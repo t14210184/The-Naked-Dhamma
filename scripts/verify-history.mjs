@@ -2128,6 +2128,7 @@ try {
     await axe(page, "dark library");
 
     await go(page, "four");
+    assert.equal(await page.locator("#evidence [data-report-table='T07']").count(),1,"T07 must be inside S08");
     await page.locator("#four details.story-more summary").click();
     await page.locator("#four a[href='#s-four']").first().click();
     await page.waitForFunction(() => !document.querySelector("#library").hidden);
