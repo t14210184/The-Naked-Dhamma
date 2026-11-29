@@ -62,12 +62,12 @@ export const ACT4_STATIONS = [
 
     <div class="story-narrative">
       <h3>原報告第 15 章完整對照表｜早期印度僧團理想 vs 日本部分傳統與近代演變</h3>
-      <div class="table-wrap"><table role="table"><caption>早期印度理想制度與日本佛教社會現實五維度對照（奈良平安 7–12c 至近現代）</caption><thead><tr><th>早期印度僧團理想</th><th>日本部分佛教傳統與制度現實</th></tr></thead><tbody>
-        <tr><th data-label="1">出家離開家庭生活</th><td data-label="現實">部分宗派僧侶可結婚生子（親鸞 13c 開其先例，1872 年太政官第 133 號佈告撤除國家刑罰；非強迫結婚）</td></tr>
-        <tr><th data-label="2">僧團成員依法共同自治生活</th><td data-label="現實">7–12 世紀（奈良至平安）受鎮護國家制度管轄，後許多地方寺院具家族經營傳承特色</td></tr>
-        <tr><th data-label="3">以修行解脫為中心</th><td data-label="現實">寺院長期兼負地方喪葬儀式與祖先法事祭祀服務（「葬式佛教」社會角色）</td></tr>
-        <tr><th data-label="4">不以血緣世襲僧團地位</th><td data-label="現實">多數男子住持寺院採家族世襲接班；惟永平寺等本山修行與日本比丘尼團體仍多守獨身傳統</td></tr>
-        <tr><th data-label="5">與國家保持一定制度自主關係</th><td data-label="現實">德川江戶時期「寺請制度／檀家制」曾令寺院實質承擔國家戶口登記等行政功能</td></tr>
+      <div class="table-wrap"><table data-report-table="T19" role="table"><caption>早期印度理想制度與日本佛教社會現實五維度對照（奈良平安 7–12c 至近現代）</caption><thead><tr><th>早期印度僧團理想</th><th>日本部分佛教傳統與制度現實</th></tr></thead><tbody>
+        <tr data-report-row="T19-R01"><th data-label="1">出家離開家庭生活</th><td data-label="現實">部分宗派僧侶可結婚生子（親鸞 13c 開其先例，1872 年太政官第 133 號佈告撤除國家刑罰；非強迫結婚）</td></tr>
+        <tr data-report-row="T19-R02"><th data-label="2">僧團成員依法共同自治生活</th><td data-label="現實">7–12 世紀（奈良至平安）受鎮護國家制度管轄，後許多地方寺院具家族經營傳承特色</td></tr>
+        <tr data-report-row="T19-R03"><th data-label="3">以修行解脫為中心</th><td data-label="現實">寺院長期兼負地方喪葬儀式與祖先法事祭祀服務（「葬式佛教」社會角色）</td></tr>
+        <tr data-report-row="T19-R04"><th data-label="4">不以血緣世襲僧團地位</th><td data-label="現實">多數男子住持寺院採家族世襲接班；惟永平寺等本山修行與日本比丘尼團體仍多守獨身傳統</td></tr>
+        <tr data-report-row="T19-R05"><th data-label="5">與國家保持一定制度自主關係</th><td data-label="現實">德川江戶時期「寺請制度／檀家制」曾令寺院實質承擔國家戶口登記等行政功能</td></tr>
       </tbody></table></div>
     </div>
 
@@ -170,12 +170,12 @@ export const ACT4_STATIONS = [
 
     <div class="story-narrative">
       <h3>五大傳承女性出家史實總覽（對應原始報告第16章）</h3>
-      <div class="table-wrap"><table role="table"><caption>各地比丘尼傳承歷史實況</caption><thead><tr><th>傳承區域</th><th>歷史沿革與制度狀態</th></tr></thead><tbody>
-        <tr><th data-label="古印度">古印度比丘尼</th><td data-label="狀態">曾經存在完整女眾僧團與長老尼偈頌，後來隨北印度大寺衰退一同消失</td></tr>
-        <tr><th data-label="斯里蘭卡">斯里蘭卡古代</th><td data-label="狀態">早期存在完整傳承（如僧伽蜜多事蹟傳說），後於戰亂與 11 世紀前後中斷</td></tr>
-        <tr><th data-label="漢傳">漢傳比丘尼</th><td data-label="狀態">5 世紀（429/433）獲斯里蘭卡比丘尼渡海相助傳戒，保存法藏部受戒傳統至今未斷</td></tr>
-        <tr><th data-label="藏傳">藏傳佛教</th><td data-label="狀態">完整比丘尼受戒曾長期未在雪域建立，至今在格隆瑪受戒合法性仍有傳統與改革討論</td></tr>
-        <tr><th data-label="現代南傳">現代南傳等區域</th><td data-label="狀態">1996–98 以降透過跨派協力在斯里蘭卡等地復戒，國家／教團官方承認度各派仍在調整中</td></tr>
+      <div class="table-wrap"><table data-report-table="T20" role="table"><caption>各地比丘尼傳承歷史實況</caption><thead><tr><th>傳承區域</th><th>歷史沿革與制度狀態</th></tr></thead><tbody>
+        <tr data-report-row="T20-R01"><th data-label="古印度">古印度比丘尼</th><td data-label="狀態">曾經存在完整女眾僧團與長老尼偈頌，後來隨北印度大寺衰退一同消失</td></tr>
+        <tr data-report-row="T20-R02"><th data-label="斯里蘭卡">斯里蘭卡古代</th><td data-label="狀態">早期存在完整傳承（如僧伽蜜多事蹟傳說），後於戰亂與 11 世紀前後中斷</td></tr>
+        <tr data-report-row="T20-R03"><th data-label="漢傳">漢傳比丘尼</th><td data-label="狀態">5 世紀（429/433）獲斯里蘭卡比丘尼渡海相助傳戒，保存法藏部受戒傳統至今未斷</td></tr>
+        <tr data-report-row="T20-R04"><th data-label="藏傳">藏傳佛教</th><td data-label="狀態">完整比丘尼受戒曾長期未在雪域建立，至今在格隆瑪受戒合法性仍有傳統與改革討論</td></tr>
+        <tr data-report-row="T20-R05"><th data-label="現代南傳">現代南傳等區域</th><td data-label="狀態">1996–98 以降透過跨派協力在斯里蘭卡等地復戒，國家／教團官方承認度各派仍在調整中</td></tr>
       </tbody></table></div>
     </div>
 
@@ -250,14 +250,14 @@ export const ACT4_STATIONS = [
 
     <div class="story-narrative">
       <h3>原報告第 17 章完整比較表｜七種常見「現代佛教形象」的歷史評估</h3>
-      <div class="table-wrap"><table role="table"><caption>七種當代大眾說法 vs 歷史學者評估（均對等中立，不貶低現代價值也不將其誤當全部古史）</caption><thead><tr><th>現代常見說法</th><th>歷史與文獻學評估</th></tr></thead><tbody>
-        <tr><th data-label="1">佛教只是哲學，不是宗教</th><td data-label="評估">近代常見的重新詮釋；古代佛教明確包含戒儀、供養與死後超世信念</td></tr>
-        <tr><th data-label="2">佛教就是現代心理學</th><td data-label="評估">現代化詮釋，無法概括兩千年全部宗教儀式與哲學歷史</td></tr>
-        <tr><th data-label="3">佛教完全沒有神祇與超自然思想</th><td data-label="評估">不符合早期巴漢文獻（早期經典本即常見天人、諸神與超越境界敘事）</td></tr>
-        <tr><th data-label="4">所有佛教教義都符合現代科學</th><td data-label="評估">缺乏實證依據（許多世界觀與宗教前提非自然科學檢驗對象）</td></tr>
-        <tr><th data-label="5">現代正念就是完整的八正道</th><td data-label="評估">過度簡化（世俗減壓常抽離倫理戒律、無常洞見、輪迴與解脫目標）</td></tr>
-        <tr><th data-label="6">現代內觀體系完全等同佛陀當年教法</th><td data-label="評估">無法證明，深受 19–20 世紀緬甸等地復興與印刷教學影響</td></tr>
-        <tr><th data-label="7">慈善醫療服務就是佛教唯一核心</th><td data-label="評估">當代人間佛教對現代社會需求的重要回應，非早期托缽僧團制度的全部原型</td></tr>
+      <div class="table-wrap"><table data-report-table="T21" role="table"><caption>七種當代大眾說法 vs 歷史學者評估（均對等中立，不貶低現代價值也不將其誤當全部古史）</caption><thead><tr><th>現代常見說法</th><th>歷史與文獻學評估</th></tr></thead><tbody>
+        <tr data-report-row="T21-R01"><th data-label="1">佛教只是哲學，不是宗教</th><td data-label="評估">近代常見的重新詮釋；古代佛教明確包含戒儀、供養與死後超世信念</td></tr>
+        <tr data-report-row="T21-R02"><th data-label="2">佛教就是現代心理學</th><td data-label="評估">現代化詮釋，無法概括兩千年全部宗教儀式與哲學歷史</td></tr>
+        <tr data-report-row="T21-R03"><th data-label="3">佛教完全沒有神祇與超自然思想</th><td data-label="評估">不符合早期巴漢文獻（早期經典本即常見天人、諸神與超越境界敘事）</td></tr>
+        <tr data-report-row="T21-R04"><th data-label="4">所有佛教教義都符合現代科學</th><td data-label="評估">缺乏實證依據（許多世界觀與宗教前提非自然科學檢驗對象）</td></tr>
+        <tr data-report-row="T21-R05"><th data-label="5">現代正念就是完整的八正道</th><td data-label="評估">過度簡化（世俗減壓常抽離倫理戒律、無常洞見、輪迴與解脫目標）</td></tr>
+        <tr data-report-row="T21-R06"><th data-label="6">現代內觀體系完全等同佛陀當年教法</th><td data-label="評估">無法證明，深受 19–20 世紀緬甸等地復興與印刷教學影響</td></tr>
+        <tr data-report-row="T21-R07"><th data-label="7">慈善醫療服務就是佛教唯一核心</th><td data-label="評估">當代人間佛教對現代社會需求的重要回應，非早期托缽僧團制度的全部原型</td></tr>
       </tbody></table></div>
     </div>
 
@@ -326,6 +326,21 @@ export const ACT4_STATIONS = [
         </ol>
       </div>
     </div>
+
+    <details class="story-more"><summary>想自己研究？打開十個可信資料入口</summary><p>以下為原始研究報告列出的資料入口與用途；列入不代表已取得全部全文或每個網址即時可用。</p>
+<div class="table-wrap"><table data-report-table="T23" role="table"><caption>十個研究入口：自己追查證據</caption><thead><tr><th scope="col">資料來源</th><th scope="col">用途與限制</th></tr></thead><tbody>
+        <tr data-report-row="T23-R01"><th scope="row" data-label="來源"><a href="https://gandhari-texts.sydney.edu.au/" target="_blank" rel="noopener noreferrer">悉尼大學犍陀羅佛典研究計畫</a></th><td data-label="用途與限制">古代手稿、文字學及平行經典；可查館藏及校讀計畫。</td></tr>
+        <tr data-report-row="T23-R02"><th scope="row" data-label="來源"><a href="https://www.loc.gov/item/2018305008/" target="_blank" rel="noopener noreferrer">美國國會圖書館犍陀羅手稿</a></th><td data-label="用途與限制">古代手稿數位館藏；先前自動取用受技術限制，不宣稱已逐頁讀完。</td></tr>
+        <tr data-report-row="T23-R03"><th scope="row" data-label="來源"><a href="https://suttacentral.net/" target="_blank" rel="noopener noreferrer">SuttaCentral</a></th><td data-label="用途與限制">巴利、漢譯及其他早期經律對讀；仍須指明版本及段落。</td></tr>
+        <tr data-report-row="T23-R04"><th scope="row" data-label="來源"><a href="https://cbetaonline.dila.edu.tw/" target="_blank" rel="noopener noreferrer">CBETA 中華電子佛典</a></th><td data-label="用途與限制">漢文佛典與歷代註釋，收錄不等於證明佛世成書。</td></tr>
+        <tr data-report-row="T23-R05"><th scope="row" data-label="來源"><a href="https://cbc.dila.edu.tw/" target="_blank" rel="noopener noreferrer">漢文佛典歸屬研究資料庫 CBC@</a></th><td data-label="用途與限制">作者、翻譯者與經典來源爭議。</td></tr>
+        <tr data-report-row="T23-R06"><th scope="row" data-label="來源"><a href="https://buddhism.lib.ntu.edu.tw/" target="_blank" rel="noopener noreferrer">臺灣大學佛學數位圖書館</a></th><td data-label="用途與限制">國際佛學研究及中文學術資源。</td></tr>
+        <tr data-report-row="T23-R07"><th scope="row" data-label="來源"><a href="https://plato.stanford.edu/entries/buddha/" target="_blank" rel="noopener noreferrer">史丹佛哲學百科全書：佛陀</a></th><td data-label="用途與限制">歷史佛陀與哲學思想的學術綜述，不是佛經原文。</td></tr>
+        <tr data-report-row="T23-R08"><th scope="row" data-label="來源"><a href="https://plato.stanford.edu/entries/buddhism-chan/" target="_blank" rel="noopener noreferrer">史丹佛哲學百科全書：禪宗</a></th><td data-label="用途與限制">禪宗思想與傳承史的學術綜述。</td></tr>
+        <tr data-report-row="T23-R09"><th scope="row" data-label="來源"><a href="https://academic.oup.com/book/7301" target="_blank" rel="noopener noreferrer">牛津大學出版社印度佛教考古史</a></th><td data-label="用途與限制">佛教物質文化、經濟與制度變遷；全文存取依出版社授權。</td></tr>
+        <tr data-report-row="T23-R10"><th scope="row" data-label="來源"><a href="https://www.cambridge.org/core/books/cambridge-world-history/spread-of-buddhism/3FDC0DD76C76AF2CFA056ACD9E620C66" target="_blank" rel="noopener noreferrer">劍橋世界史：佛教的傳播</a></th><td data-label="用途與限制">跨地區傳播與歷史發展；書目、摘要與全文不可混為一談。</td></tr>
+      </tbody></table></div>
+    </details>
 
     <div class="play" id="workbench">
       <span class="kicker">實用七步查證工作台（完全儲存在你的裝置本機，可一鍵清除、不上傳伺服器）</span>

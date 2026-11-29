@@ -630,27 +630,27 @@ export const ACT1_STATIONS = [
         </div>
       </div>
 
-      <div class="table-wrap"><table role="table"><caption>原報告第 1 章｜認識論與史學證據六層級判準（拒絕偽精確百分比，如假裝「80% 為真」或「95% 被竄改」）</caption><thead><tr><th>可信程度</th><th>判定依據（定性證據強弱，非投票或虛構分數）</th></tr></thead><tbody>
-        <tr><th data-label="極高">極高</th><td data-label="依據">有可靠年代的考古遺跡、碑銘、實物及相互印證的證據（如阿育王石柱、可定年手稿）</td></tr>
-        <tr><th data-label="高">高</th><td data-label="依據">不同語言、不同傳承的早期文獻相互印證（如巴利尼柯耶與漢譯阿含共義）</td></tr>
-        <tr><th data-label="中">中</th><td data-label="依據">有歷史文獻與合理推論，但缺乏同時代直接證據（如佛滅後早年集體背誦記憶）</td></tr>
-        <tr><th data-label="低">低</th><td data-label="依據">主要依賴數百年後的宗教傳記、宗派自述或單一傳承</td></tr>
-        <tr><th data-label="極低">極低</th><td data-label="依據">缺乏獨立證據的神話、神蹟、秘密傳承與神聖身分主張</td></tr>
-        <tr><th data-label="無法判定">無法判定</th><td data-label="依據">現有歷史研究方法無法證實或證偽（如超驗神通或心識輪迴宣稱）</td></tr>
+      <div class="table-wrap"><table data-report-table="T01" role="table"><caption>原報告第 1 章｜認識論與史學證據六層級判準（拒絕偽精確百分比，如假裝「80% 為真」或「95% 被竄改」）</caption><thead><tr><th>可信程度</th><th>判定依據（定性證據強弱，非投票或虛構分數）</th></tr></thead><tbody>
+        <tr data-report-row="T01-R01"><th data-label="極高">極高</th><td data-label="依據">有可靠年代的考古遺跡、碑銘、實物及相互印證的證據（如阿育王石柱、可定年手稿）</td></tr>
+        <tr data-report-row="T01-R02"><th data-label="高">高</th><td data-label="依據">不同語言、不同傳承的早期文獻相互印證（如巴利尼柯耶與漢譯阿含共義）</td></tr>
+        <tr data-report-row="T01-R03"><th data-label="中">中</th><td data-label="依據">有歷史文獻與合理推論，但缺乏同時代直接證據（如佛滅後早年集體背誦記憶）</td></tr>
+        <tr data-report-row="T01-R04"><th data-label="低">低</th><td data-label="依據">主要依賴數百年後的宗教傳記、宗派自述或單一傳承</td></tr>
+        <tr data-report-row="T01-R05"><th data-label="極低">極低</th><td data-label="依據">缺乏獨立證據的神話、神蹟、秘密傳承與神聖身分主張</td></tr>
+        <tr data-report-row="T01-R06"><th data-label="無法判定">無法判定</th><td data-label="依據">現有歷史研究方法無法證實或證偽（如超驗神通或心識輪迴宣稱）</td></tr>
       </tbody></table></div>
 
-      <div class="table-wrap"><table role="table"><caption>影響兩千五百年佛教傳承與文獻變化的十一項主要因素</caption><thead><tr><th>影響因素</th><th>可能造成的歷史結果</th></tr></thead><tbody>
-        <tr><th data-label="1">長期口耳相傳</th><td data-label="結果">遺漏、記憶偏差、公式化編排與內容擴寫</td></tr>
-        <tr><th data-label="2">語言與文字轉換</th><td data-label="結果">原始概念在轉譯或新語境中被重新解釋</td></tr>
-        <tr><th data-label="3">宗派競爭</th><td data-label="結果">新增支持自身立場或批判對手的教義</td></tr>
-        <tr><th data-label="4">政治權力介入</th><td data-label="結果">選擇性保存、禁止、統合或重編官修藏經</td></tr>
-        <tr><th data-label="5">戰爭與宗教迫害</th><td data-label="結果">寺院、文獻與傳承人群體中斷消失（形成存世偏差）</td></tr>
-        <tr><th data-label="6">經濟與生存需求</th><td data-label="結果">宗教儀式、祈福消災與喪葬超度服務增加</td></tr>
-        <tr><th data-label="7">地方文化融合</th><td data-label="結果">吸收當地神祇、孝道習俗與社會價值觀</td></tr>
-        <tr><th data-label="8">性別與社會階級</th><td data-label="結果">教義詮釋及受戒出家制度受到社會階級與性別規範影響</td></tr>
-        <tr><th data-label="9">祖師權威與正統競爭</th><td data-label="結果">建構祖師世系、追溯神聖來源以確認制度正統</td></tr>
-        <tr><th data-label="10">後世抄寫與編輯</th><td data-label="結果">註解混入正文、不同傳承版本互相合併擴寫</td></tr>
-        <tr><th data-label="11">殖民與現代化</th><td data-label="結果">佛教在近代衝擊下被重新詮釋成哲學、心理科學或民族文化</td></tr>
+      <div class="table-wrap"><table data-report-table="T02" role="table"><caption>影響兩千五百年佛教傳承與文獻變化的十一項主要因素</caption><thead><tr><th>影響因素</th><th>可能造成的歷史結果</th></tr></thead><tbody>
+        <tr data-report-row="T02-R01"><th data-label="1">長期口耳相傳</th><td data-label="結果">遺漏、記憶偏差、公式化編排與內容擴寫</td></tr>
+        <tr data-report-row="T02-R02"><th data-label="2">語言與文字轉換</th><td data-label="結果">原始概念在轉譯或新語境中被重新解釋</td></tr>
+        <tr data-report-row="T02-R03"><th data-label="3">宗派競爭</th><td data-label="結果">新增支持自身立場或批判對手的教義</td></tr>
+        <tr data-report-row="T02-R04"><th data-label="4">政治權力介入</th><td data-label="結果">選擇性保存、禁止、統合或重編官修藏經</td></tr>
+        <tr data-report-row="T02-R05"><th data-label="5">戰爭與宗教迫害</th><td data-label="結果">寺院、文獻與傳承人群體中斷消失（形成存世偏差）</td></tr>
+        <tr data-report-row="T02-R06"><th data-label="6">經濟與生存需求</th><td data-label="結果">宗教儀式、祈福消災與喪葬超度服務增加</td></tr>
+        <tr data-report-row="T02-R07"><th data-label="7">地方文化融合</th><td data-label="結果">吸收當地神祇、孝道習俗與社會價值觀</td></tr>
+        <tr data-report-row="T02-R08"><th data-label="8">性別與社會階級</th><td data-label="結果">教義詮釋及受戒出家制度受到社會階級與性別規範影響</td></tr>
+        <tr data-report-row="T02-R09"><th data-label="9">祖師權威與正統競爭</th><td data-label="結果">建構祖師世系、追溯神聖來源以確認制度正統</td></tr>
+        <tr data-report-row="T02-R10"><th data-label="10">後世抄寫與編輯</th><td data-label="結果">註解混入正文、不同傳承版本互相合併擴寫</td></tr>
+        <tr data-report-row="T02-R11"><th data-label="11">殖民與現代化</th><td data-label="結果">佛教在近代衝擊下被重新詮釋成哲學、心理科學或民族文化</td></tr>
       </tbody></table></div>
     </div>
 

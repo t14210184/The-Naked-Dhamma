@@ -77,16 +77,16 @@ export const ACT3_STATIONS = [
     <div class="story-narrative">
       <h3>原報告第 9 章完整對照表｜九大乘思想與早期佛教關係（反對單一原因簡化）</h3>
       <p>歷史研究（Paul Harrison、David Drewes 等）顯示：大乘早期作者包含重視禪觀苦行的出家僧侶，既不是「在家人造反推翻出家人」，也不是「為了吸引信徒收香油錢」而改造，更不是「從大眾部單一條直線分家」或晚至中國才編造的運動（西元 1 世紀大犍陀羅已出現《八千頌般若》樺樹皮實物寫本）。</p>
-      <div class="table-wrap"><table role="table"><caption>九項重要思想觀念與早期佛教的關聯度評估</caption><thead><tr><th>思想觀念</th><th>與早期佛教之關聯與形成評估</th></tr></thead><tbody>
-        <tr><th data-label="1">1. 慈悲</th><td data-label="評估">早期佛教已存在（四無量心與不害倫理為共義）</td></tr>
-        <tr><th data-label="2">2. 菩薩概念</th><td data-label="評估">早期文獻已有相關概念（多指佛陀過去生修行者），大乘進一步將其發展成所有人皆可立願的普遍修行道路</td></tr>
-        <tr><th data-label="3">3. 般若與空性（śūnyatā）</th><td data-label="評估">與早期無我、緣起有思想關聯，但後來中觀等形成獨立而精密的「無自性」哲學體系（不可簡化等同於「無常」）</td></tr>
-        <tr><th data-label="4">4. 六波羅蜜</th><td data-label="評估">布施持戒忍辱精進禪定智慧各有早期基礎，整合為定型六度體系經過後世編輯發展</td></tr>
-        <tr><th data-label="5">5. 無量佛及佛國</th><td data-label="評估">具有較早的古佛與未來彌勒之思想基礎，後世大幅擴充為十方同時並存諸佛國土</td></tr>
-        <tr><th data-label="6">6. 阿彌陀佛與西方極樂世界</th><td data-label="評估">屬於後來在印度西北／中亞至東亞興起發展的淨土信仰系統（非早傳尼柯耶／阿含共載）</td></tr>
-        <tr><th data-label="7">7. 如來藏、佛性</th><td data-label="評估">約 3–5 世紀以後印度大乘與東亞傳統之重要思想發展，與中觀對「空」之詮釋形成豐富張力</td></tr>
-        <tr><th data-label="8">8. 唯識學</th><td data-label="評估">約西元 4–5 世紀（無著、世親等）逐漸形成高度系統化的心識認識論與三性理論</td></tr>
-        <tr><th data-label="9">9. 完整三身佛理論</th><td data-label="評估">後世佛教整合早期法身／色身區分，進一步建立法身・報身・應化身三身哲學體系</td></tr>
+      <div class="table-wrap"><table data-report-table="T10" role="table"><caption>九項重要思想觀念與早期佛教的關聯度評估</caption><thead><tr><th>思想觀念</th><th>與早期佛教之關聯與形成評估</th></tr></thead><tbody>
+        <tr data-report-row="T10-R01"><th data-label="1">1. 慈悲</th><td data-label="評估">早期佛教已存在（四無量心與不害倫理為共義）</td></tr>
+        <tr data-report-row="T10-R02"><th data-label="2">2. 菩薩概念</th><td data-label="評估">早期文獻已有相關概念（多指佛陀過去生修行者），大乘進一步將其發展成所有人皆可立願的普遍修行道路</td></tr>
+        <tr data-report-row="T10-R03"><th data-label="3">3. 般若與空性（śūnyatā）</th><td data-label="評估">與早期無我、緣起有思想關聯，但後來中觀等形成獨立而精密的「無自性」哲學體系（不可簡化等同於「無常」）</td></tr>
+        <tr data-report-row="T10-R04"><th data-label="4">4. 六波羅蜜</th><td data-label="評估">布施持戒忍辱精進禪定智慧各有早期基礎，整合為定型六度體系經過後世編輯發展</td></tr>
+        <tr data-report-row="T10-R05"><th data-label="5">5. 無量佛及佛國</th><td data-label="評估">具有較早的古佛與未來彌勒之思想基礎，後世大幅擴充為十方同時並存諸佛國土</td></tr>
+        <tr data-report-row="T10-R06"><th data-label="6">6. 阿彌陀佛與西方極樂世界</th><td data-label="評估">屬於後來在印度西北／中亞至東亞興起發展的淨土信仰系統（非早傳尼柯耶／阿含共載）</td></tr>
+        <tr data-report-row="T10-R07"><th data-label="7">7. 如來藏、佛性</th><td data-label="評估">約 3–5 世紀以後印度大乘與東亞傳統之重要思想發展，與中觀對「空」之詮釋形成豐富張力</td></tr>
+        <tr data-report-row="T10-R08"><th data-label="8">8. 唯識學</th><td data-label="評估">約西元 4–5 世紀（無著、世親等）逐漸形成高度系統化的心識認識論與三性理論</td></tr>
+        <tr data-report-row="T10-R09"><th data-label="9">9. 完整三身佛理論</th><td data-label="評估">後世佛教整合早期法身／色身區分，進一步建立法身・報身・應化身三身哲學體系</td></tr>
       </tbody></table></div>
     </div>
 
@@ -186,23 +186,23 @@ export const ACT3_STATIONS = [
 
     <div class="story-narrative">
       <h3>全 16 部文獻與道安／僧祐疑經錄・CBETA 收錄立場一覽（原始報告第10章完整保存）</h3>
-      <div class="table-wrap"><table role="table"><caption>原報告第 10 章｜全部 16 部重要佛教文獻之歷史研究評估與直接出自釋迦牟尼證據強度</caption><thead><tr><th>文獻</th><th>歷史研究評估</th><th>直接出自釋迦牟尼的證據</th></tr></thead><tbody>
-        <tr><th data-label="1">巴利四部尼柯耶</th><td data-label="評估">保存上座部所傳大量早期佛教核心教義內容</td><td data-label="強度">相對較強（非現場逐字錄音）</td></tr>
-        <tr><th data-label="2">漢譯四阿含經</th><td data-label="評估">保存說一切有部、法藏部等不同印度部派早期經文</td><td data-label="強度">相對較強（須逐篇交叉比對）</td></tr>
-        <tr><th data-label="3">《法句經》</th><td data-label="評估">多部派（巴漢藏犍陀羅）保存相關古老道德修心偈頌</td><td data-label="強度">部分章節具有較強早期證據</td></tr>
-        <tr><th data-label="4">《經集》Suttanipāta</th><td data-label="評估">其中「義品」「彼岸道品」等具極古老語言與思想特徵</td><td data-label="強度">相對較強（全書內部仍有早晚年代差）</td></tr>
-        <tr><th data-label="5">《金剛經》</th><td data-label="評估">印度大乘般若體系重要經典</td><td data-label="強度">缺乏直接史證</td></tr>
-        <tr><th data-label="6">《法華經》</th><td data-label="評估">早期印度大乘經典，具有不同時期匯合層次</td><td data-label="強度">缺乏直接史證</td></tr>
-        <tr><th data-label="7">《華嚴經》</th><td data-label="評估">多個印度及中亞大乘單行經典逐漸集合編集而成</td><td data-label="強度">缺乏直接史證</td></tr>
-        <tr><th data-label="8">《阿彌陀經》</th><td data-label="評估">印度西北及中亞淨土思想信仰傳統代表經典</td><td data-label="強度">缺乏直接史證</td></tr>
-        <tr><th data-label="9">《無量壽經》</th><td data-label="評估">跨梵藏漢呈現多種差異甚大的異本淨土經典</td><td data-label="強度">缺乏直接史證</td></tr>
-        <tr><th data-label="10">《心經》(T0250/T0251 vs T0223)</th><td data-label="評估">具備強而有力的漢地《大品般若》摘編再回譯研究證據；亦存日本陀羅尼異說</td><td data-label="強度">極弱（作者與過程無單一定論）</td></tr>
-        <tr><th data-label="11">《楞嚴經》(T945，嚴區分羅什 T642)</th><td data-label="評估">譯者歸屬、漢地風格潤飾及印度來源存在長期學術爭議</td><td data-label="強度">極弱</td></tr>
-        <tr><th data-label="12">《大乘起信論》(T1666)</th><td data-label="評估">體裁本身即是「論書」，多數學者判為六世紀中國哲學著作</td><td data-label="強度">非佛陀親授（屬宗派論著）</td></tr>
-        <tr><th data-label="13">《盂蘭盆經》(T685)</th><td data-label="評估">明顯融合中國孝道宗親與超薦儀式文化</td><td data-label="強度">極弱（缺乏印度早期平行本）</td></tr>
-        <tr><th data-label="14">《父母恩重難報經》</th><td data-label="評估">具備明顯漢地孝道倫理與本土撰述文本特徵</td><td data-label="強度">極弱</td></tr>
-        <tr><th data-label="15">《六祖壇經》</th><td data-label="評估">中國禪宗祖師語錄文獻（8–10c 敦煌簡約本 vs 1310 元代擴寫本）</td><td data-label="強度">本身是祖師文獻，非釋迦牟尼教導</td></tr>
-        <tr><th data-label="16">佛教密續（Tantras）</th><td data-label="評估">主要於西元 7 世紀以後在印度發展成熟並傳入雪域東亞（區別於早年護持咒）</td><td data-label="強度">極弱（屬晚期宗教實踐發展）</td></tr>
+      <div class="table-wrap"><table data-report-table="T11" role="table"><caption>原報告第 10 章｜全部 16 部重要佛教文獻之歷史研究評估與直接出自釋迦牟尼證據強度</caption><thead><tr><th>文獻</th><th>歷史研究評估</th><th>直接出自釋迦牟尼的證據</th></tr></thead><tbody>
+        <tr data-report-row="T11-R01"><th data-label="1">巴利四部尼柯耶</th><td data-label="評估">保存上座部所傳大量早期佛教核心教義內容</td><td data-label="強度">相對較強（非現場逐字錄音）</td></tr>
+        <tr data-report-row="T11-R02"><th data-label="2">漢譯四阿含經</th><td data-label="評估">保存說一切有部、法藏部等不同印度部派早期經文</td><td data-label="強度">相對較強（須逐篇交叉比對）</td></tr>
+        <tr data-report-row="T11-R03"><th data-label="3">《法句經》</th><td data-label="評估">多部派（巴漢藏犍陀羅）保存相關古老道德修心偈頌</td><td data-label="強度">部分章節具有較強早期證據</td></tr>
+        <tr data-report-row="T11-R04"><th data-label="4">《經集》Suttanipāta</th><td data-label="評估">其中「義品」「彼岸道品」等具極古老語言與思想特徵</td><td data-label="強度">相對較強（全書內部仍有早晚年代差）</td></tr>
+        <tr data-report-row="T11-R05"><th data-label="5">《金剛經》</th><td data-label="評估">印度大乘般若體系重要經典</td><td data-label="強度">缺乏直接史證</td></tr>
+        <tr data-report-row="T11-R06"><th data-label="6">《法華經》</th><td data-label="評估">早期印度大乘經典，具有不同時期匯合層次</td><td data-label="強度">缺乏直接史證</td></tr>
+        <tr data-report-row="T11-R07"><th data-label="7">《華嚴經》</th><td data-label="評估">多個印度及中亞大乘單行經典逐漸集合編集而成</td><td data-label="強度">缺乏直接史證</td></tr>
+        <tr data-report-row="T11-R08"><th data-label="8">《阿彌陀經》</th><td data-label="評估">印度西北及中亞淨土思想信仰傳統代表經典</td><td data-label="強度">缺乏直接史證</td></tr>
+        <tr data-report-row="T11-R09"><th data-label="9">《無量壽經》</th><td data-label="評估">跨梵藏漢呈現多種差異甚大的異本淨土經典</td><td data-label="強度">缺乏直接史證</td></tr>
+        <tr data-report-row="T11-R10"><th data-label="10">《心經》(T0250/T0251 vs T0223)</th><td data-label="評估">具備強而有力的漢地《大品般若》摘編再回譯研究證據；亦存日本陀羅尼異說</td><td data-label="強度">極弱（作者與過程無單一定論）</td></tr>
+        <tr data-report-row="T11-R11"><th data-label="11">《楞嚴經》(T945，嚴區分羅什 T642)</th><td data-label="評估">譯者歸屬、漢地風格潤飾及印度來源存在長期學術爭議</td><td data-label="強度">極弱</td></tr>
+        <tr data-report-row="T11-R12"><th data-label="12">《大乘起信論》(T1666)</th><td data-label="評估">體裁本身即是「論書」，多數學者判為六世紀中國哲學著作</td><td data-label="強度">非佛陀親授（屬宗派論著）</td></tr>
+        <tr data-report-row="T11-R13"><th data-label="13">《盂蘭盆經》(T685)</th><td data-label="評估">明顯融合中國孝道宗親與超薦儀式文化</td><td data-label="強度">極弱（缺乏印度早期平行本）</td></tr>
+        <tr data-report-row="T11-R14"><th data-label="14">《父母恩重難報經》</th><td data-label="評估">具備明顯漢地孝道倫理與本土撰述文本特徵</td><td data-label="強度">極弱</td></tr>
+        <tr data-report-row="T11-R15"><th data-label="15">《六祖壇經》</th><td data-label="評估">中國禪宗祖師語錄文獻（8–10c 敦煌簡約本 vs 1310 元代擴寫本）</td><td data-label="強度">本身是祖師文獻，非釋迦牟尼教導</td></tr>
+        <tr data-report-row="T11-R16"><th data-label="16">佛教密續（Tantras）</th><td data-label="評估">主要於西元 7 世紀以後在印度發展成熟並傳入雪域東亞（區別於早年護持咒）</td><td data-label="強度">極弱（屬晚期宗教實踐發展）</td></tr>
       </tbody></table></div>
       <p class="small">提醒：中國佛教早在東晉道安、梁僧祐《出三藏記集》便有辨別「疑經／偽經」傳統；CBETA 也明示電子藏經收錄標準不一，<strong>「CBETA／大藏經有收」絕不代表「歷史學認證佛陀親口所說」</strong>。</p>
     </div>
@@ -251,23 +251,23 @@ export const ACT3_STATIONS = [
 
     <div class="story-narrative">
       <h3>原報告第 11 章完整對照表｜佛教進入中國後的六項社會適應 × 素食制度史實評估</h3>
-      <div class="table-wrap"><table role="table"><caption>一、古印度出家佛教特色 vs 中國社會面臨衝突及後來適應方式</caption><thead><tr><th>古印度出家特色</th><th>進入中國社會面臨之衝突</th><th>漢傳佛教後來的制度適應</th></tr></thead><tbody>
-        <tr><th data-label="1">離家、棄絕姓氏出家</th><td data-label="衝突">被批評疏於奉養生身父母、破壞宗法名教</td><td data-label="適應">重新闡發「出家功德實為報父母深恩」的大孝論述（早期《善生經》本亦教導奉親五事）</td></tr>
-        <tr><th data-label="2">獨身不婚、不留後嗣</th><td data-label="衝突">撞擊儒家「不孝有三，無後為大」觀念</td><td data-label="適應">融合孝親倫理，大規模發展《盂蘭盆經》七月十五追薦與祖先超度迴向</td></tr>
-        <tr><th data-label="3">托缽乞食、不耕不織</th><td data-label="衝突">被部分士大夫批評游食不從事農桑生產</td><td data-label="適應">發展大型常住寺院土地與農禪自耕勞作傳統</td></tr>
-        <tr><th data-label="4">以出世解脫輪迴為重心</th><td data-label="衝突">民間與家戶往往更重視現世消災延壽與平安</td><td data-label="適應">擴大祈福法會、消災治病與集體法事儀式</td></tr>
-        <tr><th data-label="5">古印度諸天業報宇宙觀</th><td data-label="衝突">須面對漢地既有鬼神、十殿閻羅及社稷祭祀</td><td data-label="適應">融合地獄十王、城隍與地方信仰系統</td></tr>
-        <tr><th data-label="6">外來宗教與「沙門不敬王者」爭議</th><td data-label="衝突">須與儒家正統、道教及中央皇權高度競合</td><td data-label="適應">發展護國佛教、僧官體制與儒釋道三教調和思想</td></tr>
+      <div class="table-wrap"><table data-report-table="T12" role="table"><caption>一、古印度出家佛教特色 vs 中國社會面臨衝突及後來適應方式</caption><thead><tr><th>古印度出家特色</th><th>進入中國社會面臨之衝突</th><th>漢傳佛教後來的制度適應</th></tr></thead><tbody>
+        <tr data-report-row="T12-R01"><th data-label="1">離家、棄絕姓氏出家</th><td data-label="衝突">被批評疏於奉養生身父母、破壞宗法名教</td><td data-label="適應">重新闡發「出家功德實為報父母深恩」的大孝論述（早期《善生經》本亦教導奉親五事）</td></tr>
+        <tr data-report-row="T12-R02"><th data-label="2">獨身不婚、不留後嗣</th><td data-label="衝突">撞擊儒家「不孝有三，無後為大」觀念</td><td data-label="適應">融合孝親倫理，大規模發展《盂蘭盆經》七月十五追薦與祖先超度迴向</td></tr>
+        <tr data-report-row="T12-R03"><th data-label="3">托缽乞食、不耕不織</th><td data-label="衝突">被部分士大夫批評游食不從事農桑生產</td><td data-label="適應">發展大型常住寺院土地與農禪自耕勞作傳統</td></tr>
+        <tr data-report-row="T12-R04"><th data-label="4">以出世解脫輪迴為重心</th><td data-label="衝突">民間與家戶往往更重視現世消災延壽與平安</td><td data-label="適應">擴大祈福法會、消災治病與集體法事儀式</td></tr>
+        <tr data-report-row="T12-R05"><th data-label="5">古印度諸天業報宇宙觀</th><td data-label="衝突">須面對漢地既有鬼神、十殿閻羅及社稷祭祀</td><td data-label="適應">融合地獄十王、城隍與地方信仰系統</td></tr>
+        <tr data-report-row="T12-R06"><th data-label="6">外來宗教與「沙門不敬王者」爭議</th><td data-label="衝突">須與儒家正統、道教及中央皇權高度競合</td><td data-label="適應">發展護國佛教、僧官體制與儒釋道三教調和思想</td></tr>
       </tbody></table></div>
 
       <p><strong>素食制度演變實據（MN 55 三淨肉 → 6c 梁武帝 → 10c 漢地定型）：</strong>早期《中部・耆婆經》MN 55 明確允許未親眼看見、未聽聞、也不懷疑專為自己殺害的「三淨肉」（另有律藏禁止特定動物肉類）。後來在漢傳因大乘不殺生思潮（如《大般涅槃經》）加上六世紀南朝梁武帝大力推動斷酒肉，經歷數百年僧團內激烈爭辯，才約在公元十世紀定型成為漢傳僧團全面素食常規（Kieschnick 2005；2025《Religions》研究）。</p>
 
-      <div class="table-wrap"><table role="table"><caption>二、關於「素食與三淨肉」五項常見說法的歷史評估</caption><thead><tr><th>說法</th><th>歷史與文獻評估</th></tr></thead><tbody>
-        <tr><th data-label="1">佛陀反對殺生</th><td data-label="評估">有極強的跨語系早期文獻基礎（五戒首條為不殺生）</td></tr>
-        <tr><th data-label="2">佛陀要求所有佛教徒終生全面吃素</th><td data-label="評估">缺乏充分早期文獻支持（MN 55 等反顯早期允食三淨肉）</td></tr>
-        <tr><th data-label="3">大乘佛教發展出強烈素食倫理</th><td data-label="評估">有明確經典與戒律文獻依據（如《楞伽》《梵網》等系統）</td></tr>
-        <tr><th data-label="4">中國皇帝（梁武帝 6 世紀初）推動僧團斷酒肉素食</th><td data-label="評估">有確實史書與法集記載（至 10 世紀左右方完全普及定型）</td></tr>
-        <tr><th data-label="5">吃三淨肉的南傳僧侶全部違反佛陀戒律</th><td data-label="評估">不符合巴利與早期多部派律藏之歷史記載（對多元生活規矩應予以如實區分）</td></tr>
+      <div class="table-wrap"><table data-report-table="T13" role="table"><caption>二、關於「素食與三淨肉」五項常見說法的歷史評估</caption><thead><tr><th>說法</th><th>歷史與文獻評估</th></tr></thead><tbody>
+        <tr data-report-row="T13-R01"><th data-label="1">佛陀反對殺生</th><td data-label="評估">有極強的跨語系早期文獻基礎（五戒首條為不殺生）</td></tr>
+        <tr data-report-row="T13-R02"><th data-label="2">佛陀要求所有佛教徒終生全面吃素</th><td data-label="評估">缺乏充分早期文獻支持（MN 55 等反顯早期允食三淨肉）</td></tr>
+        <tr data-report-row="T13-R03"><th data-label="3">大乘佛教發展出強烈素食倫理</th><td data-label="評估">有明確經典與戒律文獻依據（如《楞伽》《梵網》等系統）</td></tr>
+        <tr data-report-row="T13-R04"><th data-label="4">中國皇帝（梁武帝 6 世紀初）推動僧團斷酒肉素食</th><td data-label="評估">有確實史書與法集記載（至 10 世紀左右方完全普及定型）</td></tr>
+        <tr data-report-row="T13-R05"><th data-label="5">吃三淨肉的南傳僧侶全部違反佛陀戒律</th><td data-label="評估">不符合巴利與早期多部派律藏之歷史記載（對多元生活規矩應予以如實區分）</td></tr>
       </tbody></table></div>
     </div>
 
@@ -288,16 +288,16 @@ export const ACT3_STATIONS = [
     <div class="story-narrative">
       <h3>先讀懂禪宗史料的時間落差與研究界線（對應原始報告第12章）</h3>
       <p>史丹佛哲學百科與 John McRae 等學者研究指出：禪宗祖師世系是在中國禪宗逐步建立宗派認同時整理出來的，具有「確認法脈傳承、寺院正統與授課資格」的制度功能，但<strong>「具有制度功能」不等於編撰者出於惡意詐欺</strong>。早期《阿含》與 8–10 世紀敦煌寫本簡約《壇經》中尚未載入完整的拈花定型公案；801 年《寶林傳》今僅存殘卷；1004 年《景德傳燈錄》尚無定型情節；直到 1029 年編成／1036 年刊行的《天聖廣燈錄》才在官刻大書裡完整登場，《大梵天王問佛決疑經》則屬更晚受疑偽爭議的宋後文獻。</p>
-      <div class="table-wrap"><table role="table"><caption>原報告第 12 章｜禪宗祖師傳承九項說法與六部核心文獻時間落差總表</caption><thead><tr><th>禪宗傳承說法／文獻定位</th><th>歷史證據評估</th></tr></thead><tbody>
-        <tr><th data-label="1">佛陀本人曾經修習及教導禪定正念</th><td data-label="評估">高（跨語系阿含／尼柯耶一致記錄）</td></tr>
-        <tr><th data-label="2">印度存在長期佛教禪修實踐傳統</th><td data-label="評估">高（與古印度禪定行者歷史一致）</td></tr>
-        <tr><th data-label="3">菩提達摩具有歷史人物基礎</th><td data-label="評估">中高（見《洛陽伽藍記》等早傳史料，惟後世附會甚多）</td></tr>
-        <tr><th data-label="4">達摩一葦渡江、面壁九年等所有神異傳說</th><td data-label="評估">低（屬後世傳奇性敘事層累）</td></tr>
-        <tr><th data-label="5">靈山拈花、迦葉微笑定型公案</th><td data-label="評估">高度可能為後世傳承敘事（1004《景德傳燈錄》未見，至 1029/1036《天聖廣燈錄》首度出現官刻定型；與宋後《決疑經》分列）</td></tr>
-        <tr><th data-label="6">印度二十八祖完整逐代單線傳承</th><td data-label="評估">缺乏可靠的逐代同時代印度歷史證據</td></tr>
-        <tr><th data-label="7">禪宗祖師傳承譜系經過唐宋後世整理建構</th><td data-label="評估">高（具建立寺院正統之歷史功能，非單純惡意造假）</td></tr>
-        <tr><th data-label="8">六祖慧能所有後世擴編故事均為當時逐字實錄</th><td data-label="評估">不能成立（比較 8–10c 敦煌早本與 1310 元代木刻擴編本即可見大幅增訂）</td></tr>
-        <tr><th data-label="9">唐宋禪宗的寺院制度與思想發展真實存在</th><td data-label="評估">高（中國宗教與思想史上真實重要歷史遺產）</td></tr>
+      <div class="table-wrap"><table data-report-table="T14" role="table"><caption>原報告第 12 章｜禪宗祖師傳承九項說法與六部核心文獻時間落差總表</caption><thead><tr><th>禪宗傳承說法／文獻定位</th><th>歷史證據評估</th></tr></thead><tbody>
+        <tr data-report-row="T14-R01"><th data-label="1">佛陀本人曾經修習及教導禪定正念</th><td data-label="評估">高（跨語系阿含／尼柯耶一致記錄）</td></tr>
+        <tr data-report-row="T14-R02"><th data-label="2">印度存在長期佛教禪修實踐傳統</th><td data-label="評估">高（與古印度禪定行者歷史一致）</td></tr>
+        <tr data-report-row="T14-R03"><th data-label="3">菩提達摩具有歷史人物基礎</th><td data-label="評估">中高（見《洛陽伽藍記》等早傳史料，惟後世附會甚多）</td></tr>
+        <tr data-report-row="T14-R04"><th data-label="4">達摩一葦渡江、面壁九年等所有神異傳說</th><td data-label="評估">低（屬後世傳奇性敘事層累）</td></tr>
+        <tr data-report-row="T14-R05"><th data-label="5">靈山拈花、迦葉微笑定型公案</th><td data-label="評估">高度可能為後世傳承敘事（1004《景德傳燈錄》未見，至 1029/1036《天聖廣燈錄》首度出現官刻定型；與宋後《決疑經》分列）</td></tr>
+        <tr data-report-row="T14-R06"><th data-label="6">印度二十八祖完整逐代單線傳承</th><td data-label="評估">缺乏可靠的逐代同時代印度歷史證據</td></tr>
+        <tr data-report-row="T14-R07"><th data-label="7">禪宗祖師傳承譜系經過唐宋後世整理建構</th><td data-label="評估">高（具建立寺院正統之歷史功能，非單純惡意造假）</td></tr>
+        <tr data-report-row="T14-R08"><th data-label="8">六祖慧能所有後世擴編故事均為當時逐字實錄</th><td data-label="評估">不能成立（比較 8–10c 敦煌早本與 1310 元代木刻擴編本即可見大幅增訂）</td></tr>
+        <tr data-report-row="T14-R09"><th data-label="9">唐宋禪宗的寺院制度與思想發展真實存在</th><td data-label="評估">高（中國宗教與思想史上真實重要歷史遺產）</td></tr>
       </tbody></table></div>
     </div>
 
@@ -488,15 +488,15 @@ export const ACT3_STATIONS = [
       <div class="grid">
         <div class="card-box">
           <h4>桑耶寺與吐蕃 7–20 世紀八段時序（完整 8 列）</h4>
-          <div class="table-wrap"><table role="table"><caption>原報告第 13 章｜西藏佛教八個歷史關鍵時期</caption><thead><tr><th>時期</th><th>主要歷史與制度變化</th></tr></thead><tbody>
-            <tr><th data-label="1">7–9 世紀</th><td data-label="變化">吐蕃王室引進並以國家資源支持佛教</td></tr>
-            <tr><th data-label="2">約 779 年</th><td data-label="變化">赤松德贊支持興建桑耶寺與建立僧團制度（留存同時代石碑與建築史蹟）</td></tr>
-            <tr><th data-label="3">9–10 世紀</th><td data-label="變化">政治動盪與滅法衝擊，傳統寺院制度及傳承受重大影響</td></tr>
-            <tr><th data-label="4">10–12 世紀</th><td data-label="變化">後弘期再度興盛，大量翻譯並保存已在印度趨近失傳的論典與成熟密續（7c起在印度成熟）</td></tr>
-            <tr><th data-label="5">11–15 世紀</th><td data-label="變化">寧瑪、薩迦、噶舉等不同藏傳宗派與寺院網路逐漸形成</td></tr>
-            <tr><th data-label="6">15 世紀</th><td data-label="變化">格魯派形成並整合僧院辯經與戒律重整傳統</td></tr>
-            <tr><th data-label="7">17 世紀</th><td data-label="變化">格魯派與蒙古軍政支持結合形成新政教秩序（及 1792 清廷金瓶掣籤制度）</td></tr>
-            <tr><th data-label="8">20 世紀</th><td data-label="變化">經歷重大政治衝突、寺院制度破壞及海外流亡社群傳承重整（Wedemeyer 2012 提醒勿以刻板印象貶稱密教）</td></tr>
+          <div class="table-wrap"><table data-report-table="T15" role="table"><caption>原報告第 13 章｜西藏佛教八個歷史關鍵時期</caption><thead><tr><th>時期</th><th>主要歷史與制度變化</th></tr></thead><tbody>
+            <tr data-report-row="T15-R01"><th data-label="1">7–9 世紀</th><td data-label="變化">吐蕃王室引進並以國家資源支持佛教</td></tr>
+            <tr data-report-row="T15-R02"><th data-label="2">約 779 年</th><td data-label="變化">赤松德贊支持興建桑耶寺與建立僧團制度（留存同時代石碑與建築史蹟）</td></tr>
+            <tr data-report-row="T15-R03"><th data-label="3">9–10 世紀</th><td data-label="變化">政治動盪與滅法衝擊，傳統寺院制度及傳承受重大影響</td></tr>
+            <tr data-report-row="T15-R04"><th data-label="4">10–12 世紀</th><td data-label="變化">後弘期再度興盛，大量翻譯並保存已在印度趨近失傳的論典與成熟密續（7c起在印度成熟）</td></tr>
+            <tr data-report-row="T15-R05"><th data-label="5">11–15 世紀</th><td data-label="變化">寧瑪、薩迦、噶舉等不同藏傳宗派與寺院網路逐漸形成</td></tr>
+            <tr data-report-row="T15-R06"><th data-label="6">15 世紀</th><td data-label="變化">格魯派形成並整合僧院辯經與戒律重整傳統</td></tr>
+            <tr data-report-row="T15-R07"><th data-label="7">17 世紀</th><td data-label="變化">格魯派與蒙古軍政支持結合形成新政教秩序（及 1792 清廷金瓶掣籤制度）</td></tr>
+            <tr data-report-row="T15-R08"><th data-label="8">20 世紀</th><td data-label="變化">經歷重大政治衝突、寺院制度破壞及海外流亡社群傳承重整（Wedemeyer 2012 提醒勿以刻板印象貶稱密教）</td></tr>
           </tbody></table></div>
         </div>
         <div class="card-box">
@@ -505,15 +505,15 @@ export const ACT3_STATIONS = [
           <p class="small">藏傳內部歷史上（如薩迦班智達）也曾嚴肅辯論某些伏藏是否具真實印度來源；晚出不證全部蓄意偽造，亦不證秘密親授之歷史性。</p>
         </div>
       </div>
-      <div class="table-wrap"><table role="table"><caption>原報告第 13 章｜藏傳與密教八項重要主張之歷史證據評估</caption><thead><tr><th>傳承主張</th><th>歷史學評估</th></tr></thead><tbody>
-        <tr><th data-label="1">印度密教文獻確實傳入西藏</th><td data-label="評估">高（吐蕃期與後弘期大量可考譯典）</td></tr>
-        <tr><th data-label="2">西藏保存大量已在印度失傳的佛教文獻</th><td data-label="評估">高（甘珠爾與丹珠爾可與殘存梵文寫本互證）</td></tr>
-        <tr><th data-label="3">蓮花生具有歷史人物基礎</th><td data-label="評估">有一定歷史支持，但須區分早期史實與後世傳奇傳說</td></tr>
-        <tr><th data-label="4">蓮花生所有神異降魔事蹟</th><td data-label="評估">無法以歷史實證方法獨立驗證</td></tr>
-        <tr><th data-label="5">伏藏經典由古代祖師預先隱藏待指定人員發掘</th><td data-label="評估">必須逐份檢驗年代與文本；歷史上如薩迦班智達曾質疑，秘密來源主張難以歷史證實</td></tr>
-        <tr><th data-label="6">透過精神感應或心意取藏取得古代經典</th><td data-label="評估">屬宗教信仰實踐經驗，無法以一般史料方法確認</td></tr>
-        <tr><th data-label="7">活佛轉世者確實是前世同一位心識人物再生</th><td data-label="評估">宗教信仰與宗派神聖認證主張，歷史與自然科學方法無法驗證（須別於 1792 金瓶掣籤政治制度史）</td></tr>
-        <tr><th data-label="8">密宗傳承可追溯至佛陀的完整生前秘密親授教法</th><td data-label="評估">缺乏充分直接早期證據（成熟密續約自 7 世紀起見於歷史文獻）</td></tr>
+      <div class="table-wrap"><table data-report-table="T16" role="table"><caption>原報告第 13 章｜藏傳與密教八項重要主張之歷史證據評估</caption><thead><tr><th>傳承主張</th><th>歷史學評估</th></tr></thead><tbody>
+        <tr data-report-row="T16-R01"><th data-label="1">印度密教文獻確實傳入西藏</th><td data-label="評估">高（吐蕃期與後弘期大量可考譯典）</td></tr>
+        <tr data-report-row="T16-R02"><th data-label="2">西藏保存大量已在印度失傳的佛教文獻</th><td data-label="評估">高（甘珠爾與丹珠爾可與殘存梵文寫本互證）</td></tr>
+        <tr data-report-row="T16-R03"><th data-label="3">蓮花生具有歷史人物基礎</th><td data-label="評估">有一定歷史支持，但須區分早期史實與後世傳奇傳說</td></tr>
+        <tr data-report-row="T16-R04"><th data-label="4">蓮花生所有神異降魔事蹟</th><td data-label="評估">無法以歷史實證方法獨立驗證</td></tr>
+        <tr data-report-row="T16-R05"><th data-label="5">伏藏經典由古代祖師預先隱藏待指定人員發掘</th><td data-label="評估">必須逐份檢驗年代與文本；歷史上如薩迦班智達曾質疑，秘密來源主張難以歷史證實</td></tr>
+        <tr data-report-row="T16-R06"><th data-label="6">透過精神感應或心意取藏取得古代經典</th><td data-label="評估">屬宗教信仰實踐經驗，無法以一般史料方法確認</td></tr>
+        <tr data-report-row="T16-R07"><th data-label="7">活佛轉世者確實是前世同一位心識人物再生</th><td data-label="評估">宗教信仰與宗派神聖認證主張，歷史與自然科學方法無法驗證（須別於 1792 金瓶掣籤政治制度史）</td></tr>
+        <tr data-report-row="T16-R08"><th data-label="8">密宗傳承可追溯至佛陀的完整生前秘密親授教法</th><td data-label="評估">缺乏充分直接早期證據（成熟密續約自 7 世紀起見於歷史文獻）</td></tr>
       </tbody></table></div>
     </div>
 
@@ -565,28 +565,28 @@ export const ACT3_STATIONS = [
 
     <div class="story-narrative">
       <h3>真實史料｜全部 11 次政治歷史事件 × Fogelin 印度衰退七大結構因素（對應原始報告第14章）</h3>
-      <div class="table-wrap"><table role="table"><caption>一、影響經典留存與傳承強度的 11 項代表性政治歷史事件（逐一完整表列）</caption><thead><tr><th>地區與事件</th><th>時間</th><th>實際造成的制度或文獻歷史影響</th></tr></thead><tbody>
-        <tr><th data-label="1">阿育王支持佛教</th><td data-label="時間">西元前 3 世紀</td><td data-label="影響">大幅提升跨區傳播能力、石刻紀念與早期制度化程度</td></tr>
-        <tr><th data-label="2">北魏滅佛</th><td data-label="時間">446 年</td><td data-label="影響">北方寺院與僧團遭到破壞，促使後來造像與石經保存意識強化</td></tr>
-        <tr><th data-label="3">北周滅佛</th><td data-label="時間">574 年起</td><td data-label="影響">宗教資產、僧團組織與經典流布受到重創限制</td></tr>
-        <tr><th data-label="4">唐武宗會昌滅佛</th><td data-label="時間">845 年</td><td data-label="影響">大量寺院遭裁撤、資產沒收、僧尼大規模還俗、義學宗派書卷失散</td></tr>
-        <tr><th data-label="5">斯里蘭卡僧團整合</th><td data-label="時間">12 世紀</td><td data-label="影響">王權統一三中心，大寺派取得絕對主導地位，另兩派制度消失</td></tr>
-        <tr><th data-label="6">印度北部佛教大寺院衰退</th><td data-label="時間">11～13 世紀</td><td data-label="影響">那爛陀、超戒寺等寺院高等教育、文獻與師承網絡嚴重萎縮</td></tr>
-        <tr><th data-label="7">中國太平天國戰爭</th><td data-label="時間">1850～1864 年</td><td data-label="影響">江南大量佛教建築、刻板經房及文物遭到戰火重創，戰後歷經重建</td></tr>
-        <tr><th data-label="8">日本明治神佛分離</th><td data-label="時間">1868 年起</td><td data-label="影響">傳統神佛習合體制崩解並引發廢佛毀釋浪潮，重塑日本寺院資產</td></tr>
-        <tr><th data-label="9">英國殖民斯里蘭卡與緬甸</th><td data-label="時間">19 世紀</td><td data-label="影響">衝擊傳統寺院教育與王室護法體系，催生民族認同及佛教現代改革</td></tr>
-        <tr><th data-label="10">泰國《僧團法》改革</th><td data-label="時間">1902 年起</td><td data-label="影響">原本分散的地方僧團被納入中央集權的現代國家行政管理架構</td></tr>
-        <tr><th data-label="11">中國文化大革命</th><td data-label="時間">1966～1976 年</td><td data-label="影響">寺院、傳統宗教文物、儀式與公開傳承活動遭到極嚴重破壞，1980 年代後逐步恢復</td></tr>
+      <div class="table-wrap"><table data-report-table="T17" role="table"><caption>一、影響經典留存與傳承強度的 11 項代表性政治歷史事件（逐一完整表列）</caption><thead><tr><th>地區與事件</th><th>時間</th><th>實際造成的制度或文獻歷史影響</th></tr></thead><tbody>
+        <tr data-report-row="T17-R01"><th data-label="1">阿育王支持佛教</th><td data-label="時間">西元前 3 世紀</td><td data-label="影響">大幅提升跨區傳播能力、石刻紀念與早期制度化程度</td></tr>
+        <tr data-report-row="T17-R02"><th data-label="2">北魏滅佛</th><td data-label="時間">446 年</td><td data-label="影響">北方寺院與僧團遭到破壞，促使後來造像與石經保存意識強化</td></tr>
+        <tr data-report-row="T17-R03"><th data-label="3">北周滅佛</th><td data-label="時間">574 年起</td><td data-label="影響">宗教資產、僧團組織與經典流布受到重創限制</td></tr>
+        <tr data-report-row="T17-R04"><th data-label="4">唐武宗會昌滅佛</th><td data-label="時間">845 年</td><td data-label="影響">大量寺院遭裁撤、資產沒收、僧尼大規模還俗、義學宗派書卷失散</td></tr>
+        <tr data-report-row="T17-R05"><th data-label="5">斯里蘭卡僧團整合</th><td data-label="時間">12 世紀</td><td data-label="影響">王權統一三中心，大寺派取得絕對主導地位，另兩派制度消失</td></tr>
+        <tr data-report-row="T17-R06"><th data-label="6">印度北部佛教大寺院衰退</th><td data-label="時間">11～13 世紀</td><td data-label="影響">那爛陀、超戒寺等寺院高等教育、文獻與師承網絡嚴重萎縮</td></tr>
+        <tr data-report-row="T17-R07"><th data-label="7">中國太平天國戰爭</th><td data-label="時間">1850～1864 年</td><td data-label="影響">江南大量佛教建築、刻板經房及文物遭到戰火重創，戰後歷經重建</td></tr>
+        <tr data-report-row="T17-R08"><th data-label="8">日本明治神佛分離</th><td data-label="時間">1868 年起</td><td data-label="影響">傳統神佛習合體制崩解並引發廢佛毀釋浪潮，重塑日本寺院資產</td></tr>
+        <tr data-report-row="T17-R09"><th data-label="9">英國殖民斯里蘭卡與緬甸</th><td data-label="時間">19 世紀</td><td data-label="影響">衝擊傳統寺院教育與王室護法體系，催生民族認同及佛教現代改革</td></tr>
+        <tr data-report-row="T17-R10"><th data-label="10">泰國《僧團法》改革</th><td data-label="時間">1902 年起</td><td data-label="影響">原本分散的地方僧團被納入中央集權的現代國家行政管理架構</td></tr>
+        <tr data-report-row="T17-R11"><th data-label="11">中國文化大革命</th><td data-label="時間">1966～1976 年</td><td data-label="影響">寺院、傳統宗教文物、儀式與公開傳承活動遭到極嚴重破壞，1980 年代後逐步恢復</td></tr>
       </tbody></table></div>
 
-      <div class="table-wrap"><table role="table"><caption>二、印度北部佛教衰微的七項複合結構因素（依 Lars Fogelin 等考古研究；絕非單一族群「外敵一夕消滅」）</caption><thead><tr><th>衰退結構因素</th><th>歷史重要性說明</th></tr></thead><tbody>
-        <tr><th data-label="1">1. 軍事入侵與寺院破壞</th><td data-label="說明">重要直接因素（如北印度大寺院遭攻打摧毀，不可否認戰爭衝擊，亦不可簡化為唯一原因）</td></tr>
-        <tr><th data-label="2">2. 王室與權貴轉移宗教資源</th><td data-label="說明">重要制度因素（統治者與新興地方政權不再主要資助大規模佛教寺院）</td></tr>
-        <tr><th data-label="3">3. 寺院過度集中土地與資源</th><td data-label="說明">部分研究認為是結構性脆弱因素（高度依賴莊園租金與大型機構維生）</td></tr>
-        <tr><th data-label="4">4. 與印度教傳統競爭及融合</th><td data-label="說明">長期結構因素（地方信仰崇拜與神祇禮儀漸融入印度教等主流社群網絡）</td></tr>
-        <tr><th data-label="5">5. 商業活動及城市結構改變</th><td data-label="說明">地區性經濟因素（長途商業路線與支持居士城鎮體系之興衰更替）</td></tr>
-        <tr><th data-label="6">6. 寺院與民間宗教實踐疏離</th><td data-label="說明">部分學者的重要解釋（高牆內經院佛學與普通百姓日用宗教需要逐漸脫節）</td></tr>
-        <tr><th data-label="7">7. 師承、教育及抄經網絡瓦解</th><td data-label="說明">傳承中斷的關鍵機構因素（核心學院瓦解後難以補充受戒師與寫本；另部分地區社群其實仍延續至後期）</td></tr>
+      <div class="table-wrap"><table data-report-table="T18" role="table"><caption>二、印度北部佛教衰微的七項複合結構因素（依 Lars Fogelin 等考古研究；絕非單一族群「外敵一夕消滅」）</caption><thead><tr><th>衰退結構因素</th><th>歷史重要性說明</th></tr></thead><tbody>
+        <tr data-report-row="T18-R01"><th data-label="1">1. 軍事入侵與寺院破壞</th><td data-label="說明">重要直接因素（如北印度大寺院遭攻打摧毀，不可否認戰爭衝擊，亦不可簡化為唯一原因）</td></tr>
+        <tr data-report-row="T18-R02"><th data-label="2">2. 王室與權貴轉移宗教資源</th><td data-label="說明">重要制度因素（統治者與新興地方政權不再主要資助大規模佛教寺院）</td></tr>
+        <tr data-report-row="T18-R03"><th data-label="3">3. 寺院過度集中土地與資源</th><td data-label="說明">部分研究認為是結構性脆弱因素（高度依賴莊園租金與大型機構維生）</td></tr>
+        <tr data-report-row="T18-R04"><th data-label="4">4. 與印度教傳統競爭及融合</th><td data-label="說明">長期結構因素（地方信仰崇拜與神祇禮儀漸融入印度教等主流社群網絡）</td></tr>
+        <tr data-report-row="T18-R05"><th data-label="5">5. 商業活動及城市結構改變</th><td data-label="說明">地區性經濟因素（長途商業路線與支持居士城鎮體系之興衰更替）</td></tr>
+        <tr data-report-row="T18-R06"><th data-label="6">6. 寺院與民間宗教實踐疏離</th><td data-label="說明">部分學者的重要解釋（高牆內經院佛學與普通百姓日用宗教需要逐漸脫節）</td></tr>
+        <tr data-report-row="T18-R07"><th data-label="7">7. 師承、教育及抄經網絡瓦解</th><td data-label="說明">傳承中斷的關鍵機構因素（核心學院瓦解後難以補充受戒師與寫本；另部分地區社群其實仍延續至後期）</td></tr>
       </tbody></table></div>
 
       <div class="grid">

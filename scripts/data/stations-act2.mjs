@@ -32,6 +32,15 @@ export const ACT2_STATIONS = [
       </div>
     </div>
 
+    <details class="story-more"><summary>四種阿育王碑銘各能證明什麼？</summary>
+<div class="table-wrap"><table data-report-table="T07" role="table"><caption>四種阿育王碑銘的歷史證據與界線</caption><thead><tr><th scope="col">碑銘</th><th scope="col">可以確認的歷史事實與限制</th></tr></thead><tbody>
+        <tr data-report-row="T07-R01"><th scope="row" data-label="碑銘">藍毘尼石柱</th><td data-label="可以確認的歷史事實與限制">王室支持佛教聖地與紀念活動；碑文記錄當時的誕生地認定，並非佛陀出生當年的紀錄。</td></tr>
+        <tr data-report-row="T07-R02"><th scope="row" data-label="碑銘">拜拉特（Bhabra）碑銘</th><td data-label="可以確認的歷史事實與限制">國王推薦七項教導供僧俗學習；不等於可確知各推薦題名與現存經文逐字相同。</td></tr>
+        <tr data-report-row="T07-R03"><th scope="row" data-label="碑銘">僧團分裂相關詔令</th><td data-label="可以確認的歷史事實與限制">王權曾介入僧團秩序與分裂問題；不能據此證明所有佛經均遭王權重寫。</td></tr>
+        <tr data-report-row="T07-R04"><th scope="row" data-label="碑銘">尼迦利薩格爾石柱</th><td data-label="可以確認的歷史事實與限制">當時已存在過去佛拘那含佛的信仰及佛塔紀念活動。</td></tr>
+      </tbody></table></div>
+<p class="small"><a href="./history-research.html#ashoka-inscriptions">逐項核對館藏及轉寫來源</a></p></details>
+
     <div class="play">
       <span class="scene-label-tag">真實館藏圖版檢驗台｜無遮蓋原圖＋可點選行次放大＋一鍵切換轉寫提示</span>
       <div class="tab-row js-only" role="group" aria-label="選擇五張博物館真跡照片">
@@ -320,43 +329,43 @@ export const ACT2_STATIONS = [
 
     <div class="story-narrative">
       <h3>十二個時期完整時間軸＋歷史佛陀＆四次結集核查（不用操作地圖也能通讀）</h3>
-      <div class="table-wrap"><table role="table"><caption>佛教歷史十二個學術約略時期與史料基礎（對應原始報告第2章）</caption><thead><tr><th>時期</th><th>主要歷史與文化發展（不同地區並不同步）</th><th>史料評估</th></tr></thead><tbody>
-        <tr><th data-label="1">前 600–400 年</th><td data-label="發展">古印度沙門修行運動興起，歷史喬達摩活動於北印度與尼泊爾南麓一帶</td><td data-label="評估">存在性高；個人精確年代與神異細節欠直接同時代證據</td></tr>
-        <tr><th data-label="2">前 400–300 年</th><td data-label="發展">佛滅後約一個半世紀史料斷層；僧團口傳、戒律爭議與早期分化</td><td data-label="評估">中（依後代結集記憶，各律藏互見差異）</td></tr>
-        <tr><th data-label="3">前 268–232 年左右</th><td data-label="發展">孔雀王朝阿育王統治，留下真實石刻詔令與聖地紀念石柱</td><td data-label="評估">極高（實體石刻可交叉核對）</td></tr>
-        <tr><th data-label="4">前 300–100 年</th><td data-label="發展">各印度部派分化發展並傳入斯里蘭卡，各自背誦整理經律</td><td data-label="評估">高（但譜系時間各史書矛盾）</td></tr>
-        <tr><th data-label="5">前 100–西元 200 年</th><td data-label="發展">現存最早樺樹皮寫本（大犍陀羅）、早期大乘般若手稿出現</td><td data-label="評估">高（手稿實物與碳十四測年）</td></tr>
-        <tr><th data-label="6">100–500 年</th><td data-label="發展">般若、中觀、瑜伽行派與如來藏等系統哲學發展，巴利註釋家覺音活躍</td><td data-label="評估">高（大量可追溯譯本與論典）</td></tr>
-        <tr><th data-label="7">100–600 年</th><td data-label="發展">佛教廣泛進入漢地、中亞、朝鮮與日本；429/433 斯里蘭卡比丘尼赴南京授戒</td><td data-label="評估">高（翻譯紀年與史籍互證）</td></tr>
-        <tr><th data-label="8">500–1000 年</th><td data-label="發展">印度密教成熟、約779桑耶寺立碑、漢地禪淨天台各宗成形、宋《開寶藏》刊行</td><td data-label="評估">高（史冊、碑銘與敦煌封存寫本）</td></tr>
-        <tr><th data-label="9">1000–1300 年</th><td data-label="發展">北印那爛陀等大寺逐步衰退；斯里蘭卡 12 世紀統合僧團；日本鎌倉新佛教與親鸞成家先例</td><td data-label="評估">高（提醒：同時段各區並非單線相連！）</td></tr>
-        <tr><th data-label="10">1200–1600 年</th><td data-label="發展">上座部逐步確立東南亞主流；西藏多派與 15c 格魯形成</td><td data-label="評估">高</td></tr>
-        <tr><th data-label="11">1600–1900 年</th><td data-label="發展">江戶寺請制、1753 泰錫跨海傳戒、1868/1872 日本新政、1860–68 緬甸 729 碑、殖民現代主義興起</td><td data-label="評估">極高（大量公文書與近現代檔案）</td></tr>
-        <tr><th data-label="12">1900 年至今</th><td data-label="發展">人間佛教（太虛・印順）、全球正念運動、1998/2022/2025 比丘尼跨傳承授戒與臺灣多元佛教</td><td data-label="評估">極高（當代檔案、組織史與科學界線研究）</td></tr>
+      <div class="table-wrap"><table data-report-table="T03" role="table"><caption>佛教歷史十二個學術約略時期與史料基礎（對應原始報告第2章）</caption><thead><tr><th>時期</th><th>主要歷史與文化發展（不同地區並不同步）</th><th>史料評估</th></tr></thead><tbody>
+        <tr data-report-row="T03-R01"><th data-label="1">前 600–400 年</th><td data-label="發展">古印度沙門修行運動興起，歷史喬達摩活動於北印度與尼泊爾南麓一帶</td><td data-label="評估">存在性高；個人精確年代與神異細節欠直接同時代證據</td></tr>
+        <tr data-report-row="T03-R02"><th data-label="2">前 400–300 年</th><td data-label="發展">佛滅後約一個半世紀史料斷層；僧團口傳、戒律爭議與早期分化</td><td data-label="評估">中（依後代結集記憶，各律藏互見差異）</td></tr>
+        <tr data-report-row="T03-R03"><th data-label="3">前 268–232 年左右</th><td data-label="發展">孔雀王朝阿育王統治，留下真實石刻詔令與聖地紀念石柱</td><td data-label="評估">極高（實體石刻可交叉核對）</td></tr>
+        <tr data-report-row="T03-R04"><th data-label="4">前 300–100 年</th><td data-label="發展">各印度部派分化發展並傳入斯里蘭卡，各自背誦整理經律</td><td data-label="評估">高（但譜系時間各史書矛盾）</td></tr>
+        <tr data-report-row="T03-R05"><th data-label="5">前 100–西元 200 年</th><td data-label="發展">現存最早樺樹皮寫本（大犍陀羅）、早期大乘般若手稿出現</td><td data-label="評估">高（手稿實物與碳十四測年）</td></tr>
+        <tr data-report-row="T03-R06"><th data-label="6">100–500 年</th><td data-label="發展">般若、中觀、瑜伽行派與如來藏等系統哲學發展，巴利註釋家覺音活躍</td><td data-label="評估">高（大量可追溯譯本與論典）</td></tr>
+        <tr data-report-row="T03-R07"><th data-label="7">100–600 年</th><td data-label="發展">佛教廣泛進入漢地、中亞、朝鮮與日本；429/433 斯里蘭卡比丘尼赴南京授戒</td><td data-label="評估">高（翻譯紀年與史籍互證）</td></tr>
+        <tr data-report-row="T03-R08"><th data-label="8">500–1000 年</th><td data-label="發展">印度密教成熟、約779桑耶寺立碑、漢地禪淨天台各宗成形、宋《開寶藏》刊行</td><td data-label="評估">高（史冊、碑銘與敦煌封存寫本）</td></tr>
+        <tr data-report-row="T03-R09"><th data-label="9">1000–1300 年</th><td data-label="發展">北印那爛陀等大寺逐步衰退；斯里蘭卡 12 世紀統合僧團；日本鎌倉新佛教與親鸞成家先例</td><td data-label="評估">高（提醒：同時段各區並非單線相連！）</td></tr>
+        <tr data-report-row="T03-R10"><th data-label="10">1200–1600 年</th><td data-label="發展">上座部逐步確立東南亞主流；西藏多派與 15c 格魯形成</td><td data-label="評估">高</td></tr>
+        <tr data-report-row="T03-R11"><th data-label="11">1600–1900 年</th><td data-label="發展">江戶寺請制、1753 泰錫跨海傳戒、1868/1872 日本新政、1860–68 緬甸 729 碑、殖民現代主義興起</td><td data-label="評估">極高（大量公文書與近現代檔案）</td></tr>
+        <tr data-report-row="T03-R12"><th data-label="12">1900 年至今</th><td data-label="發展">人間佛教（太虛・印順）、全球正念運動、1998/2022/2025 比丘尼跨傳承授戒與臺灣多元佛教</td><td data-label="評估">極高（當代檔案、組織史與科學界線研究）</td></tr>
       </tbody></table></div>
 
       <div class="note">
         <strong>歷史起源因果脈絡（原報告第 3 章）：</strong>歷史上的喬達摩並非在「文化真空」中憑空創造一套孤立思想，而是生活於公元前 6–5 世紀北印度恒河流域城市化興起、商業發達、各沙門修行團體（śramaṇa）激烈競爭與回應既有婆羅門制度的共同歷史環境之中。
       </div>
 
-      <div class="table-wrap"><table role="table"><caption>原報告第 3 章｜關於釋迦牟尼生平十項常見說法的歷史證據評估</caption><thead><tr><th>流傳說法</th><th>歷史學證據評估</th></tr></thead><tbody>
-        <tr><th data-label="1">曾有一位稱為喬達摩的修行導師</th><td data-label="評估">高（跨傳承與地區地名共同指涉，確實存在共識高）</td></tr>
-        <tr><th data-label="2">活動於古印度北部及今尼泊爾南部一帶</th><td data-label="評估">高（考古與早期經典地理網彼此相符）</td></tr>
-        <tr><th data-label="3">建立修行者團體並傳授解脫方法</th><td data-label="評估">高（早期僧團戒律與核心教義互見）</td></tr>
-        <tr><th data-label="4">出身具有一定社會地位的釋迦族</th><td data-label="評估">中高（藍毘尼立柱與部派記錄相應）</td></tr>
-        <tr><th data-label="5">是現代人理解的王國王子</th><td data-label="評估">中低（釋迦族更近寡頭共和或地方貴族議會制，可能有後世王室化追述）</td></tr>
-        <tr><th data-label="6">29 歲出家、35 歲成道、80 歲入滅</th><td data-label="評估">傳統記載，精確年歲與生卒紀年未獲同時代獨立檔案證實</td></tr>
-        <tr><th data-label="7">出生時走七步並宣告「天上天下唯我獨尊」</th><td data-label="評估">無獨立歷史證據（屬神聖化敘事傳統）</td></tr>
-        <tr><th data-label="8">菩提樹下遭遇魔王及超自然事件</th><td data-label="評估">歷史科學方法無法驗證</td></tr>
-        <tr><th data-label="9">具有宿命通、天眼通等神通</th><td data-label="評估">歷史方法無法驗證</td></tr>
-        <tr><th data-label="10">後世佛傳的全部對話及事件</th><td data-label="評估">不可直接當成當場逐字錄音史實</td></tr>
+      <div class="table-wrap"><table data-report-table="T04" role="table"><caption>原報告第 3 章｜關於釋迦牟尼生平十項常見說法的歷史證據評估</caption><thead><tr><th>流傳說法</th><th>歷史學證據評估</th></tr></thead><tbody>
+        <tr data-report-row="T04-R01"><th data-label="1">曾有一位稱為喬達摩的修行導師</th><td data-label="評估">高（跨傳承與地區地名共同指涉，確實存在共識高）</td></tr>
+        <tr data-report-row="T04-R02"><th data-label="2">活動於古印度北部及今尼泊爾南部一帶</th><td data-label="評估">高（考古與早期經典地理網彼此相符）</td></tr>
+        <tr data-report-row="T04-R03"><th data-label="3">建立修行者團體並傳授解脫方法</th><td data-label="評估">高（早期僧團戒律與核心教義互見）</td></tr>
+        <tr data-report-row="T04-R04"><th data-label="4">出身具有一定社會地位的釋迦族</th><td data-label="評估">中高（藍毘尼立柱與部派記錄相應）</td></tr>
+        <tr data-report-row="T04-R05"><th data-label="5">是現代人理解的王國王子</th><td data-label="評估">中低（釋迦族更近寡頭共和或地方貴族議會制，可能有後世王室化追述）</td></tr>
+        <tr data-report-row="T04-R06"><th data-label="6">29 歲出家、35 歲成道、80 歲入滅</th><td data-label="評估">傳統記載，精確年歲與生卒紀年未獲同時代獨立檔案證實</td></tr>
+        <tr data-report-row="T04-R07"><th data-label="7">出生時走七步並宣告「天上天下唯我獨尊」</th><td data-label="評估">無獨立歷史證據（屬神聖化敘事傳統）</td></tr>
+        <tr data-report-row="T04-R08"><th data-label="8">菩提樹下遭遇魔王及超自然事件</th><td data-label="評估">歷史科學方法無法驗證</td></tr>
+        <tr data-report-row="T04-R09"><th data-label="9">具有宿命通、天眼通等神通</th><td data-label="評估">歷史方法無法驗證</td></tr>
+        <tr data-report-row="T04-R10"><th data-label="10">後世佛傳的全部對話及事件</th><td data-label="評估">不可直接當成當場逐字錄音史實</td></tr>
       </tbody></table></div>
 
-      <div class="table-wrap"><table role="table"><caption>原報告第 4 章｜四次「結集」傳統敘述與歷史學評價</caption><thead><tr><th>結集</th><th>傳統敘述</th><th>歷史學評估</th></tr></thead><tbody>
-        <tr><th data-label="第一次">第一次結集（王舍城）</th><td data-label="敘述">佛陀去世後，500 名阿羅漢共同背誦經律</td><td data-label="評估">可能保留早期僧團集體整理教法的記憶，但 Prebish (1974) 等對會議細節及完整經藏一次形成的說法爭議很大</td></tr>
-        <tr><th data-label="第二次">第二次結集（毗舍離）</th><td data-label="敘述">約百年後，因戒律十事問題召開會議</td><td data-label="評估">具有相對較強的歷史基礎，但是否直接造成第一次部派分裂仍有爭議</td></tr>
-        <tr><th data-label="第三次">第三次結集（華氏城／阿育王時期）</th><td data-label="敘述">阿育王支持僧團清除異端、統一教義</td><td data-label="評估">政治權力介入僧團具有石碑證據（如分裂敕令）；傳統巴利會議全部細節則欠缺充分獨立佐證</td></tr>
-        <tr><th data-label="第四次">第四次結集（錫蘭 vs 迦濕彌羅）</th><td data-label="敘述">完成巴利三藏書寫（錫蘭）或《大毘婆沙論》整理（北印說一切有部）</td><td data-label="評估">不同傳承所稱的第四次結集實際上是時代與地點皆不同的事件，不可混為一談</td></tr>
+      <div class="table-wrap"><table data-report-table="T05" role="table"><caption>原報告第 4 章｜四次「結集」傳統敘述與歷史學評價</caption><thead><tr><th>結集</th><th>傳統敘述</th><th>歷史學評估</th></tr></thead><tbody>
+        <tr data-report-row="T05-R01"><th data-label="第一次">第一次結集（王舍城）</th><td data-label="敘述">佛陀去世後，500 名阿羅漢共同背誦經律</td><td data-label="評估">可能保留早期僧團集體整理教法的記憶，但 Prebish (1974) 等對會議細節及完整經藏一次形成的說法爭議很大</td></tr>
+        <tr data-report-row="T05-R02"><th data-label="第二次">第二次結集（毗舍離）</th><td data-label="敘述">約百年後，因戒律十事問題召開會議</td><td data-label="評估">具有相對較強的歷史基礎，但是否直接造成第一次部派分裂仍有爭議</td></tr>
+        <tr data-report-row="T05-R03"><th data-label="第三次">第三次結集（華氏城／阿育王時期）</th><td data-label="敘述">阿育王支持僧團清除異端、統一教義</td><td data-label="評估">政治權力介入僧團具有石碑證據（如分裂敕令）；傳統巴利會議全部細節則欠缺充分獨立佐證</td></tr>
+        <tr data-report-row="T05-R04"><th data-label="第四次">第四次結集（錫蘭 vs 迦濕彌羅）</th><td data-label="敘述">完成巴利三藏書寫（錫蘭）或《大毘婆沙論》整理（北印說一切有部）</td><td data-label="評估">不同傳承所稱的第四次結集實際上是時代與地點皆不同的事件，不可混為一談</td></tr>
       </tbody></table></div>
     </div>
 
@@ -431,34 +440,42 @@ export const ACT2_STATIONS = [
 
     <div class="story-narrative">
       <h3>可直讀總表｜早期核心教義（12 項）× 古七部派 × 三大傳承十維交叉比較</h3>
-      <div class="table-wrap"><table role="table"><caption>一、最具早期跨傳承共同依據的 12 項思想（及輪迴的科學邊界）</caption><thead><tr><th>教義內容</th><th>早期可信度</th><th>白話核心與證據提醒</th></tr></thead><tbody>
-        <tr><th data-label="四諦">苦、集、滅、道</th><td data-label="高">高（多本共載）</td><td data-label="說明">認識痛苦、找出成因、確認止息可能與實踐道路（SN 56.11 / SA 379 等）</td></tr>
-        <tr><th data-label="八正道">八正道</th><td data-label="高">高</td><td data-label="說明">正見至正定，兼顧認知、倫理生活與精神訓練</td></tr>
-        <tr><th data-label="無常無我緣起">無常・無我・緣起・五蘊</th><td data-label="高">高</td><td data-label="說明">條件改變中無永恆主宰我，依條件相生（《無我相經》等跨五語）</td></tr>
-        <tr><th data-label="戒定貪瞋癡">戒律倫理・禪定正念・貪瞋癡・涅槃</th><td data-label="高">高</td><td data-label="說明">減少傷害、穩定覺察與去除貪瞋癡為早傳重心</td></tr>
-        <tr><th data-label="業力輪迴">業力與輪迴</th><td data-label="高（教義早有）">有早傳，超越死亡不作科學證實</td><td data-label="說明">古代印度已有並為早經接受；不因出現在古經就等於現代科學已證明</td></tr>
-        <tr><th data-label="阿毘達磨">完整阿毘達磨體系</th><td data-label="較晚分化">各派分化較晚成立</td><td data-label="說明">對早期教義進一步哲學分類，各部派阿毘達磨彼此差異甚大</td></tr>
+      <div class="table-wrap"><table data-report-table="T06" role="table"><caption>一、最具早期跨傳承共同依據的 12 項思想（及輪迴的科學邊界）</caption><thead><tr><th scope="col">教義內容</th><th scope="col">早期可信度</th><th scope="col">白話解釋與限制</th></tr></thead><tbody>
+        <tr data-report-row="T06-R01"><th scope="row" data-label="教義內容">苦、集、滅、道</th><td data-label="早期可信度">高</td><td data-label="白話解釋與限制">認識痛苦、找出成因、確認止息可能與實踐道路（SN 56.11 / SA 379 等）。</td></tr>
+        <tr data-report-row="T06-R02"><th scope="row" data-label="教義內容">八正道</th><td data-label="早期可信度">高</td><td data-label="白話解釋與限制">從認知、言行、生活方式、努力、覺察與心的穩定著手。</td></tr>
+        <tr data-report-row="T06-R03"><th scope="row" data-label="教義內容">無常</th><td data-label="早期可信度">高</td><td data-label="白話解釋與限制">一切有條件形成的事物都會變化。</td></tr>
+        <tr data-report-row="T06-R04"><th scope="row" data-label="教義內容">無我</th><td data-label="早期可信度">高</td><td data-label="白話解釋與限制">不把身心經驗視為永恆不變、能任意掌控的自我；SN 22.59 / SA 34。</td></tr>
+        <tr data-report-row="T06-R05"><th scope="row" data-label="教義內容">緣起</th><td data-label="早期可信度">高</td><td data-label="白話解釋與限制">現象依條件生起或止息，而非完全獨立存在。</td></tr>
+        <tr data-report-row="T06-R06"><th scope="row" data-label="教義內容">五蘊</th><td data-label="早期可信度">高</td><td data-label="白話解釋與限制">以色身、感受、辨識、心理活動與識分析經驗。</td></tr>
+        <tr data-report-row="T06-R07"><th scope="row" data-label="教義內容">戒律與倫理</th><td data-label="早期可信度">高</td><td data-label="白話解釋與限制">避免傷害他人及不善行為，出家戒與在家生活仍須區分。</td></tr>
+        <tr data-report-row="T06-R08"><th scope="row" data-label="教義內容">禪定與正念</th><td data-label="早期可信度">高</td><td data-label="白話解釋與限制">訓練注意力、覺察與心的穩定，不等同某種神通已獲證實。</td></tr>
+        <tr data-report-row="T06-R09"><th scope="row" data-label="教義內容">貪、瞋、癡</th><td data-label="早期可信度">高</td><td data-label="白話解釋與限制">執著的欲望、敵意與錯誤認知是重要苦因。</td></tr>
+        <tr data-report-row="T06-R10"><th scope="row" data-label="教義內容">業力、輪迴</th><td data-label="早期可信度">高（教義早有）</td><td data-label="白話解釋與限制">古印度已見此思想，早期經典保留相關教導；死亡之後的真實性不是歷史學能驗證的。</td></tr>
+        <tr data-report-row="T06-R11"><th scope="row" data-label="教義內容">涅槃與解脫</th><td data-label="早期可信度">高</td><td data-label="白話解釋與限制">解除苦及其成因，是早期佛教的核心修行目標。</td></tr>
+        <tr data-report-row="T06-R12"><th scope="row" data-label="教義內容">完整阿毘達磨理論體系</th><td data-label="早期可信度">較晚形成</td><td data-label="白話解釋與限制">各部派將早期思想進一步分類與哲學分析，不能把所有後期體系當成同一古老原本。</td></tr>
       </tbody></table></div>
 
-      <div class="table-wrap"><table role="table"><caption>二、原始報告「七個重要古代部派」與史料偏差提醒（報告第7章）</caption><thead><tr><th>古部派系統</th><th>歷史與制度定位</th></tr></thead><tbody>
-        <tr><th data-label="大眾部">大眾部</th><td data-label="特色">部分支系發展出較超越人間世俗之佛陀觀（非大乘唯一直接來源）</td></tr>
-        <tr><th data-label="說一切有部">說一切有部</th><td data-label="特色">提出系統化「法體三世實有」時間與存在論（西北印核心大派）</td></tr>
-        <tr><th data-label="經量部">經量部</th><td data-label="特色">重視以經量為準，批判部分論藏實體化主張</td></tr>
-        <tr><th data-label="犢子部">犢子部及相關系統</th><td data-label="特色">探討無我與「補特伽羅（不可說我）」延續之哲學難題；今天多藉對手批判文獻才見其說</td></tr>
-        <tr><th data-label="法藏部">法藏部</th><td data-label="特色">傳下長阿含一部及今日漢傳僧團通行的《四分律》</td></tr>
-        <tr><th data-label="南傳上座部">斯里蘭卡上座部</th><td data-label="特色">保存完整巴利三藏及覺音註釋傳統</td></tr>
-        <tr><th data-label="根本說一切有部">根本說一切有部</th><td data-label="特色">其完整漢／藏譯律藏成為今日藏傳僧團主要制度與戒律基礎</td></tr>
+      <div class="table-wrap"><table data-report-table="T08" role="table"><caption>二、原始報告「七個重要古代部派」與史料偏差提醒（報告第7章）</caption><thead><tr><th>古部派系統</th><th>歷史與制度定位</th></tr></thead><tbody>
+        <tr data-report-row="T08-R01"><th data-label="大眾部">大眾部</th><td data-label="特色">部分支系發展出較超越人間世俗之佛陀觀（非大乘唯一直接來源）</td></tr>
+        <tr data-report-row="T08-R02"><th data-label="說一切有部">說一切有部</th><td data-label="特色">提出系統化「法體三世實有」時間與存在論（西北印核心大派）</td></tr>
+        <tr data-report-row="T08-R03"><th data-label="經量部">經量部</th><td data-label="特色">重視以經量為準，批判部分論藏實體化主張</td></tr>
+        <tr data-report-row="T08-R04"><th data-label="犢子部">犢子部及相關系統</th><td data-label="特色">探討無我與「補特伽羅（不可說我）」延續之哲學難題；今天多藉對手批判文獻才見其說</td></tr>
+        <tr data-report-row="T08-R05"><th data-label="法藏部">法藏部</th><td data-label="特色">傳下長阿含一部及今日漢傳僧團通行的《四分律》</td></tr>
+        <tr data-report-row="T08-R06"><th data-label="南傳上座部">斯里蘭卡上座部</th><td data-label="特色">保存完整巴利三藏及覺音註釋傳統</td></tr>
+        <tr data-report-row="T08-R07"><th data-label="根本說一切有部">根本說一切有部</th><td data-label="特色">其完整漢／藏譯律藏成為今日藏傳僧團主要制度與戒律基礎</td></tr>
       </tbody></table></div>
 
-      <div class="table-wrap"><table role="table"><caption>三、南傳・漢傳・藏傳十維度交叉比較（完整對應原始報告第19章）</caption><thead><tr><th>比較維度</th><th>南傳上座部</th><th>漢傳佛教</th><th>藏傳佛教</th></tr></thead><tbody>
-        <tr><th data-label="1">1. 早期經典保存</th><td data-label="南傳">完整巴利經藏</td><td data-label="漢傳">保存重要阿含經與早傳律典</td><td data-label="藏傳">部分早期經律與大批印度後期譯典</td></tr>
-        <tr><th data-label="2">2. 主要戒律來源</th><td data-label="南傳">上座部銅鍱律</td><td data-label="漢傳">法藏部《四分律》</td><td data-label="藏傳">根本說一切有部律</td></tr>
-        <tr><th data-label="3">3. 後世哲學發展</th><td data-label="南傳">巴利阿毘達磨與覺音註釋</td><td data-label="漢傳">中觀、唯識、天台、華嚴、禪淨</td><td data-label="藏傳">中觀、因明、密續與辯經傳統</td></tr>
-        <tr><th data-label="4">4. 地方文化融合</th><td data-label="南傳">南亞與東南亞習俗神祇</td><td data-label="漢傳">儒家孝道、道教與祖先禮俗</td><td data-label="藏傳">西藏山神信仰與苯教雙向互動</td></tr>
-        <tr><th data-label="5">5. 政治干預</th><td data-label="南傳">12c王室統合、1902泰國僧團法</td><td data-label="漢傳">帝王供養、四次滅佛、欽定藏經</td><td data-label="藏傳">吐蕃王室、蒙藏盟約與政教轉折</td></tr>
-        <tr><th data-label="6">6. 中斷與重建</th><td data-label="南傳">有（如 1753 跨海迎暹羅僧重立大戒）</td><td data-label="漢傳">有（429/433 尼眾赴華及戰後重整）</td><td data-label="藏傳">有（9–10c 後弘期重建及流亡重整）</td></tr>
-        <tr><th data-label="7">7–9. 編纂・祖師敘事・儀式</th><td data-label="南傳">均有（覺音註釋・護衛誦呪禮儀）</td><td data-label="漢傳">均有（燈錄世系・法會超薦齋儀）</td><td data-label="藏傳">均有（伏藏轉世・本尊灌頂儀軌）</td></tr>
-        <tr><th data-label="10">10. 能證實完整逐字保存佛說？</th><td data-label="南傳"><strong>無法單獨證明</strong></td><td data-label="漢傳"><strong>無法單獨證明</strong></td><td data-label="藏傳"><strong>無法單獨證明</strong></td></tr>
+      <div class="table-wrap"><table data-report-table="T22" role="table"><caption>三、南傳・漢傳・藏傳十維度交叉比較（完整對應原始報告第19章）</caption><thead><tr><th>比較維度</th><th>南傳上座部</th><th>漢傳佛教</th><th>藏傳佛教</th></tr></thead><tbody>
+        <tr data-report-row="T22-R01"><th data-label="1">1. 早期經典保存</th><td data-label="南傳">完整巴利經藏</td><td data-label="漢傳">保存重要阿含經與早傳律典</td><td data-label="藏傳">部分早期經律與大批印度後期譯典</td></tr>
+        <tr data-report-row="T22-R02"><th data-label="2">2. 主要戒律來源</th><td data-label="南傳">上座部銅鍱律</td><td data-label="漢傳">法藏部《四分律》</td><td data-label="藏傳">根本說一切有部律</td></tr>
+        <tr data-report-row="T22-R03"><th data-label="3">3. 後世哲學發展</th><td data-label="南傳">巴利阿毘達磨與覺音註釋</td><td data-label="漢傳">中觀、唯識、天台、華嚴、禪淨</td><td data-label="藏傳">中觀、因明、密續與辯經傳統</td></tr>
+        <tr data-report-row="T22-R04"><th data-label="4">4. 地方文化融合</th><td data-label="南傳">南亞與東南亞習俗神祇</td><td data-label="漢傳">儒家孝道、道教與祖先禮俗</td><td data-label="藏傳">西藏山神信仰與苯教雙向互動</td></tr>
+        <tr data-report-row="T22-R05"><th data-label="5">5. 政治干預</th><td data-label="南傳">12c王室統合、1902泰國僧團法</td><td data-label="漢傳">帝王供養、四次滅佛、欽定藏經</td><td data-label="藏傳">吐蕃王室、蒙藏盟約與政教轉折</td></tr>
+        <tr data-report-row="T22-R06"><th data-label="6">6. 中斷與重建</th><td data-label="南傳">有（如 1753 跨海迎暹羅僧重立大戒）</td><td data-label="漢傳">有（429/433 尼眾赴華及戰後重整）</td><td data-label="藏傳">有（9–10c 後弘期重建及流亡重整）</td></tr>
+        <tr data-report-row="T22-R07"><th data-label="7">7. 後世編纂與註釋</th><td data-label="南傳">有（覺音等註釋傳統）</td><td data-label="漢傳">有（漢譯、註疏與藏經編纂）</td><td data-label="藏傳">有（譯經、論著及註釋傳統）</td></tr>
+        <tr data-report-row="T22-R08"><th data-label="8">8. 祖師權威與傳承敘事</th><td data-label="南傳">有（師承與僧團譜系）</td><td data-label="漢傳">有（禪宗燈錄、各派祖師傳承）</td><td data-label="藏傳">有（上師譜系與轉世制度等）</td></tr>
+        <tr data-report-row="T22-R09"><th data-label="9">9. 宗教儀式與民間信仰</th><td data-label="南傳">有（護衛誦、供養、地方習俗）</td><td data-label="漢傳">有（法會、超薦、地方禮俗）</td><td data-label="藏傳">有（本尊修法、灌頂及地方習俗）</td></tr>
+        <tr data-report-row="T22-R10"><th data-label="10">10. 能證實完整逐字保存佛說？</th><td data-label="南傳"><strong>無法單獨證明</strong></td><td data-label="漢傳"><strong>無法單獨證明</strong></td><td data-label="藏傳"><strong>無法單獨證明</strong></td></tr>
       </tbody></table></div>
     </div>
 
@@ -564,10 +581,10 @@ export const ACT2_STATIONS = [
 
     <div class="story-narrative">
       <h3>南傳斯里蘭卡三大中心與跨海重整實錄（對應原始報告第 8 章）</h3>
-      <div class="table-wrap"><table role="table"><caption>斯里蘭卡古代曾長期並立的三大佛教僧團中心</caption><thead><tr><th>僧團名稱</th><th>歷史特色與近代結局</th></tr></thead><tbody>
-        <tr><th data-label="大寺派">大寺派（Mahāvihāra）</th><td data-label="特色">五世紀覺音論師於此編定巴利註釋書，十二世紀獲王權統合後成為現代上座部佛教的主要制度與文獻來源</td></tr>
-        <tr><th data-label="無畏山寺">無畏山寺派（Abhayagiri）</th><td data-label="特色">規模曾極為宏大（法顯行記見證），曾經接觸並接納較多不同印度大乘思想與多元修行傳統</td></tr>
-        <tr><th data-label="祇陀林寺">祇陀林寺派（Jetavanārāmaya）</th><td data-label="特色">具有自身的獨立僧團組織及思想傳承，至十二世紀波羅迦羅摩巴胡一世主導統合後不再保持獨立制度</td></tr>
+      <div class="table-wrap"><table data-report-table="T09" role="table"><caption>斯里蘭卡古代曾長期並立的三大佛教僧團中心</caption><thead><tr><th>僧團名稱</th><th>歷史特色與近代結局</th></tr></thead><tbody>
+        <tr data-report-row="T09-R01"><th data-label="大寺派">大寺派（Mahāvihāra）</th><td data-label="特色">五世紀覺音論師於此編定巴利註釋書，十二世紀獲王權統合後成為現代上座部佛教的主要制度與文獻來源</td></tr>
+        <tr data-report-row="T09-R02"><th data-label="無畏山寺">無畏山寺派（Abhayagiri）</th><td data-label="特色">規模曾極為宏大（法顯行記見證），曾經接觸並接納較多不同印度大乘思想與多元修行傳統</td></tr>
+        <tr data-report-row="T09-R03"><th data-label="祇陀林寺">祇陀林寺派（Jetavanārāmaya）</th><td data-label="特色">具有自身的獨立僧團組織及思想傳承，至十二世紀波羅迦羅摩巴胡一世主導統合後不再保持獨立制度</td></tr>
       </tbody></table></div>
 
       <div class="table-wrap"><table role="table"><caption>南傳重整、跨海求戒與國家立碑對照明細</caption><thead><tr><th>歷史事蹟</th><th>年代與關鍵事實</th><th>史料證據狀態與誤區澄清</th></tr></thead><tbody>
