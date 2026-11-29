@@ -121,6 +121,16 @@ function buildHistoryHtml() {
   </header>
 
   <main id="main">
+    <div id="journey-hud" class="journey-hud js-only" hidden aria-live="polite">
+      <div class="container journey-hud-inner">
+        <span class="journey-step-pill" id="hud-step-pill">第 01／22 關</span>
+        <div class="journey-track" aria-hidden="true">
+          <div class="journey-track-fill" id="hud-track-fill"></div>
+          <span class="journey-walker" id="hud-walker">🚶</span>
+        </div>
+        <span class="journey-clue-pill" id="hud-clue-pill">線索 0</span>
+      </div>
+    </div>
     <section id="top" class="hero" tabindex="-1">
       <div class="container">
         <div id="route-notice" class="note" role="status" aria-live="polite" hidden></div>
@@ -130,17 +140,22 @@ function buildHistoryHtml() {
 
         <div class="hero-grid">
           <div class="hero-intro">
-            <span class="kicker">邊玩邊看懂｜佛教歷史互動故事館</span>
+            <span class="kicker">邊玩邊看懂｜佛教歷史互動探險館</span>
             <h1>這真的是<em>佛陀說的嗎？</em></h1>
-            <p class="lead">兩千五百年前還沒有錄音機！今天聽到的經典、宗派和習俗，哪些真的找得到古石刻和古書證據，哪些是後來慢慢演變加進來的？挑一關進來動手玩玩看，不用懂佛學術語也看得出門道。</p>
-            <p class="small">每個故事都取材自真實古經與研究；想知道佛經原文跟學者詳細考證，隨時可點進 <a href="./history-research.html">專業研究與完整書目頁</a>。</p>
+            <div class="hero-pills" aria-label="探索資訊">
+              <span class="badge ok">22 關互動闖關</span>
+              <span class="badge">約 5 分鐘速覽</span>
+              <span class="badge">免下載・免登入</span>
+            </div>
+            <p class="lead">兩千五百年前還沒有錄音機！透過考古放大鏡、五人傳話實驗與真實亞洲地圖，邊玩邊找出經典、宗派與生活習俗的歷史證據。</p>
+            <p class="small">全部內容皆取材自真實古經與學術研究；隨時可進 <a href="./history-research.html">專業研究與完整書目頁</a> 查核原文出處。</p>
           </div>
           <div class="hero-action">
             <div class="button-row">
-              <a class="button" href="#four">從第 01 關開始玩</a>
-              <a class="button secondary" href="#kalama">直接去第 04 關小鎮偵探</a>
-              <a class="button secondary" href="#quick">五分鐘先看重點</a>
-              <a class="button secondary" href="#all">全部展開一起看</a>
+              <a class="button" href="#four">發動偵探指南針，開始闖關 ▶</a>
+              <a class="button secondary" href="#kalama">先玩第 04 關小鎮偵探</a>
+              <a class="button secondary" href="#quick">五分鐘精華</a>
+              <a class="button secondary" href="#all">全部展開</a>
             </div>
           </div>
           <figure class="art" style="margin:0">

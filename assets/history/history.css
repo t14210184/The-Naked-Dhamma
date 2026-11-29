@@ -117,6 +117,61 @@ small,.small{font-size:.86em;color:var(--muted)}
 .progress{height:3px;background:var(--soft)}
 .progress span{height:100%;display:block;width:0;background:var(--accent)}
 
+/* Guided Journey Track HUD */
+.journey-hud{
+  background:var(--surface);border-bottom:1.5px solid var(--line);
+}
+.journey-hud-inner{
+  display:flex;align-items:center;gap:10px;padding-top:10px;padding-bottom:10px;
+  font-size:13px;font-weight:750;color:var(--ink);
+}
+.journey-step-pill,.journey-clue-pill{
+  padding:4px 10px;border-radius:999px;border:1.5px solid var(--line);
+  background:var(--soft);white-space:nowrap;
+}
+.journey-track{
+  position:relative;flex:1;height:10px;border-radius:999px;
+  background:var(--soft);border:1px solid var(--line);overflow:visible;
+}
+.journey-track-fill{
+  height:100%;width:5%;border-radius:999px;background:var(--accent);
+  transition:width .35s ease;
+}
+.journey-walker{
+  position:absolute;top:50%;left:5%;transform:translate(-50%,-54%);
+  font-size:16px;line-height:1;transition:left .35s ease;pointer-events:none;
+}
+.hero-pills{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}
+.enhanced .journey-hud.js-only:not([hidden]){display:block!important}
+
+/* Detective Result Card & Shareable License (S22) */
+.license-card{
+  background:var(--surface);border:2px solid var(--accent);border-radius:18px;
+  padding:16px;box-shadow:0 8px 24px rgba(21,91,76,.1);
+}
+.license-head{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px;
+  background:var(--accent);color:var(--action-ink);border-radius:12px;
+  padding:14px 16px;margin-bottom:12px;
+}
+.license-head h3,.license-head .kicker{margin:4px 0 6px;color:var(--action-ink)}
+.license-head .small{color:var(--action-ink);opacity:.95}
+.license-head .badge{background:var(--surface);color:var(--ink)}
+.metric-grid{display:grid;gap:10px;margin:12px 0}
+.metric-row{display:grid;grid-template-columns:86px 1fr 48px;gap:10px;align-items:center;font-size:.88em;font-weight:750}
+.metric-track{height:12px;background:var(--soft);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.metric-fill{height:100%;background:var(--accent);border-radius:999px;transition:width .35s ease}
+.ticket-list{display:grid;gap:8px;margin:12px 0}
+.ticket-card{
+  background:var(--surface);border:1.5px solid var(--line);border-left:5px solid var(--warn);
+  border-radius:0 12px 12px 0;padding:10px 12px;
+}
+.ticket-head{display:flex;justify-content:space-between;gap:8px;font-size:.82em;font-weight:800;color:var(--warn)}
+.license-preview-img{
+  display:block;width:100%;max-width:420px;height:auto;margin:12px auto 0;
+  border-radius:14px;border:2px solid var(--line);
+}
+
 .hero{padding:24px 0 18px;background:var(--bg);min-height:min(620px,100svh);display:flex;align-items:center}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:center}
 .hero-intro{grid-column:1;grid-row:1}

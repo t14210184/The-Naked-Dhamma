@@ -49,6 +49,16 @@
   </header>
 
   <main id="main">
+    <div id="journey-hud" class="journey-hud js-only" hidden aria-live="polite">
+      <div class="container journey-hud-inner">
+        <span class="journey-step-pill" id="hud-step-pill">第 01／22 關</span>
+        <div class="journey-track" aria-hidden="true">
+          <div class="journey-track-fill" id="hud-track-fill"></div>
+          <span class="journey-walker" id="hud-walker">🚶</span>
+        </div>
+        <span class="journey-clue-pill" id="hud-clue-pill">線索 0</span>
+      </div>
+    </div>
     <section id="top" class="hero" tabindex="-1">
       <div class="container">
         <div id="route-notice" class="note" role="status" aria-live="polite" hidden></div>
@@ -58,17 +68,22 @@
 
         <div class="hero-grid">
           <div class="hero-intro">
-            <span class="kicker">邊玩邊看懂｜佛教歷史互動故事館</span>
+            <span class="kicker">邊玩邊看懂｜佛教歷史互動探險館</span>
             <h1>這真的是<em>佛陀說的嗎？</em></h1>
-            <p class="lead">兩千五百年前還沒有錄音機！今天聽到的經典、宗派和習俗，哪些真的找得到古石刻和古書證據，哪些是後來慢慢演變加進來的？挑一關進來動手玩玩看，不用懂佛學術語也看得出門道。</p>
-            <p class="small">每個故事都取材自真實古經與研究；想知道佛經原文跟學者詳細考證，隨時可點進 <a href="./history-research.html">專業研究與完整書目頁</a>。</p>
+            <div class="hero-pills" aria-label="探索資訊">
+              <span class="badge ok">22 關互動闖關</span>
+              <span class="badge">約 5 分鐘速覽</span>
+              <span class="badge">免下載・免登入</span>
+            </div>
+            <p class="lead">兩千五百年前還沒有錄音機！透過考古放大鏡、五人傳話實驗與真實亞洲地圖，邊玩邊找出經典、宗派與生活習俗的歷史證據。</p>
+            <p class="small">全部內容皆取材自真實古經與學術研究；隨時可進 <a href="./history-research.html">專業研究與完整書目頁</a> 查核原文出處。</p>
           </div>
           <div class="hero-action">
             <div class="button-row">
-              <a class="button" href="#four">從第 01 關開始玩</a>
-              <a class="button secondary" href="#kalama">直接去第 04 關小鎮偵探</a>
-              <a class="button secondary" href="#quick">五分鐘先看重點</a>
-              <a class="button secondary" href="#all">全部展開一起看</a>
+              <a class="button" href="#four">發動偵探指南針，開始闖關 ▶</a>
+              <a class="button secondary" href="#kalama">先玩第 04 關小鎮偵探</a>
+              <a class="button secondary" href="#quick">五分鐘精華</a>
+              <a class="button secondary" href="#all">全部展開</a>
             </div>
           </div>
           <figure class="art" style="margin:0">
@@ -1704,6 +1719,30 @@
     <div class="kicker">第 22 關 · 把整座故事館的工具帶回家</div>
     <h2>下一次有人說「這是佛陀講的」……</h2>
     <p class="story-lead">逛完兩千五百年的線索，我們不需要全部相信、也不用一竿子打翻說全都假的！自己拿一句網路常看到的說法在這張七步工作台試查一遍——不打成績、不上傳資料，純粹是讓你隨時帶走的工具。</p>
+
+    <div class="license-card js-only" id="s22-license-card">
+      <div class="license-head">
+        <div>
+          <span class="kicker">你的《看見更多》歷史偵探證照</span>
+          <h3 id="s22-persona-title">史料小偵探 × 證據查證派</h3>
+          <p id="s22-persona-sub" class="small">已逛過 1／22 關 · 趣味旅程回顧，不代表宗教修行或功德分數。</p>
+        </div>
+        <span class="badge" id="s22-clue-badge">已解鎖 0 條線索</span>
+      </div>
+      <div class="metric-grid" aria-label="四項偵探查證能力探索進度">
+        <div class="metric-row"><span>史料查證</span><div class="metric-track"><div class="metric-fill" id="s22-m-check" style="width:12%"></div></div><span class="metric-val" id="s22-v-check">0/4</span></div>
+        <div class="metric-row"><span>古物年代</span><div class="metric-track"><div class="metric-fill" id="s22-m-arch" style="width:12%"></div></div><span class="metric-val" id="s22-v-arch">0/3</span></div>
+        <div class="metric-row"><span>版本對讀</span><div class="metric-track"><div class="metric-fill" id="s22-m-text" style="width:12%"></div></div><span class="metric-val" id="s22-v-text">0/4</span></div>
+        <div class="metric-row"><span>信仰邊界</span><div class="metric-track"><div class="metric-fill" id="s22-m-faith" style="width:12%"></div></div><span class="metric-val" id="s22-v-faith">0/3</span></div>
+      </div>
+      <div class="ticket-list" id="s22-tickets" aria-live="polite"></div>
+      <div class="controls">
+        <button type="button" class="button" id="download-license-png">生成並存下我的偵探圖卡 (PNG)</button>
+      </div>
+      <p id="license-status" class="small" role="status" aria-live="polite"></p>
+      <canvas id="license-canvas" width="900" height="1080" hidden></canvas>
+      <img id="license-preview" width="900" height="1080" class="license-preview-img" hidden alt="你的《看見更多》歷史偵探結案證照預覽圖">
+    </div>
 
     <div class="play" id="workbench">
       <span class="kicker">偵探工作台 · 選題目再勾選檢查，最後可複製純文字筆記（只留在你這台電腦）</span>

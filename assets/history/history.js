@@ -119,6 +119,68 @@
 
   // External hook for stopping S10 map autoplay when leaving #history
   let stopS10Auto = () => {};
+  let renderLicense = () => {};
+
+  // Global Guided Journey HUD & Detective License Telemetry
+  const stats = (() => {
+    try {
+      const raw = JSON.parse(get("stats") || "{}");
+      return {
+        visited: new Set(Array.isArray(raw.visited) ? raw.visited : []),
+        clues: new Set(Array.isArray(raw.clues) ? raw.clues : []),
+        check: new Set(Array.isArray(raw.check) ? raw.check : []),
+        arch: new Set(Array.isArray(raw.arch) ? raw.arch : []),
+        text: new Set(Array.isArray(raw.text) ? raw.text : []),
+        faith: new Set(Array.isArray(raw.faith) ? raw.faith : []),
+        tickets: raw.tickets && typeof raw.tickets === "object" ? raw.tickets : {}
+      };
+    } catch {
+      return { visited: new Set(), clues: new Set(), check: new Set(), arch: new Set(), text: new Set(), faith: new Set(), tickets: {} };
+    }
+  })();
+
+  let currentView = $("#top");
+  let currentAll = false;
+
+  function updateHud(view = currentView, all = currentAll) {
+    const hud = $("#journey-hud");
+    if (!hud) return;
+    const stNum = Number(view?.dataset?.station || 0);
+    hud.hidden = !stNum || !!all;
+    if (hud.hidden) return;
+    const pct = Math.max(4, Math.min(100, Math.round(stNum / 22 * 100)));
+    const sp = $("#hud-step-pill"), tf = $("#hud-track-fill"), wk = $("#hud-walker"), cp = $("#hud-clue-pill");
+    if (sp) sp.textContent = "第 " + String(stNum).padStart(2, "0") + "／22 關";
+    if (tf) tf.style.width = pct + "%";
+    if (wk) wk.style.left = Math.max(4, Math.min(94, pct)) + "%";
+    if (cp) cp.textContent = "線索 " + stats.clues.size;
+  }
+
+  function saveStats() {
+    put("stats", JSON.stringify({
+      visited: [...stats.visited],
+      clues: [...stats.clues],
+      check: [...stats.check],
+      arch: [...stats.arch],
+      text: [...stats.text],
+      faith: [...stats.faith],
+      tickets: stats.tickets
+    }));
+    updateHud();
+    renderLicense();
+  }
+
+  function recordSkill(dim, key, clueId) {
+    if (!stats[dim]) return;
+    stats[dim].add(key);
+    stats.clues.add(clueId || (dim + ":" + key));
+    saveStats();
+  }
+
+  function recordTicket(id, stationLabel, questionTitle, pickedText, truthText, detailText) {
+    stats.tickets[id] = { id, stationLabel, questionTitle, pickedText, truthText, detailText };
+    saveStats();
+  }
 
   // Routing
   const routeNotice = $("#route-notice");
@@ -138,6 +200,8 @@
     if (!target && !all) target = $("#top");
     let view = views.find(v => v === target || v.contains(target)) || $("#top");
     if (id === "main") view = $("#top");
+    currentView = view;
+    currentAll = all;
     if (view.id !== "history" && !all) stopS10Auto();
     if (target?.matches("[data-source]") && search) { search.value = ""; filterSources(); }
     views.forEach(v => { v.hidden = !all && v !== view; });
@@ -148,10 +212,14 @@
       const bar = $("#reading");
       if (bar) bar.style.width = (Number(view.dataset.station) / 22 * 100) + "%";
       backSource = view.id;
+      stats.visited.add(view.dataset.station);
+      saveStats();
     } else {
       const bar = $("#reading");
       if (bar) bar.style.width = all ? "100%" : "0%";
+      updateHud(view, all);
     }
+    if (view.id === "lab" || all) renderLicense();
     if (view.id === "top") {
       resumeUpdate();
       if (backSource) {
@@ -242,12 +310,14 @@
       if (act === "believe") {
         if (vOut) vOut.textContent = "哎呀，不能這樣就直接相信！" + visitors[curV].ok;
         renderV("桌上警示：不能只靠搬出權威就點頭！", false);
+        recordTicket("s01-believe", "第 01 關・四位來客", "搬出「親耳聽見或大寺同意」，能直接算數嗎？", "直接相信這位大來頭的客人", "不能只憑名氣或身分點頭，要先核對公認經典與戒律。", visitors[curV].ok);
       } else if (act === "reject") {
         if (vOut) vOut.textContent = "先別急著趕走或罵人！故事說「不要急著誇，也不要急著斥責」，先把每句話記下來看仔細。";
         renderV("桌上提醒：不先入為主反對，先把話記下", false);
       } else {
         if (vOut) vOut.textContent = "✓ 做得好！" + visitors[curV].ok;
         renderV("桌上印章：已放上經律桌仔細比對 ✓", true);
+        recordSkill("check", "s01", "s01-compare");
       }
     }));
     $("#s01-reset")?.addEventListener("click", () => {
@@ -367,14 +437,17 @@
       if (!jOut) return;
       if (j === "mind") {
         jOut.textContent = "超過我們能看得到的範圍囉！人的內心境界不是看表面幾件事就能打開黑盒斷言的。";
+        recordTicket("s03-mind", "第 03 關・老師觀察筆記", "看過表面幾次表現，能直接打開黑盒斷言他人內心境界嗎？", "可以，看得出他的內心修證高度", "內在悟境不在外人能直接檢驗的可見事實範圍。", "我們只能觀察看得到的長期言行與倫理表現，不能隨便宣布誰已經開悟。");
       } else if (j === "insufficient") {
         jOut.textContent = cur === "early"
           ? "✓ 很準！相處才兩週資料太少，故事裡本來就說要長時間慢慢觀察才算數。"
           : "✓ 很公道！當線索還不夠時，留下觀察記錄而不亂下定論最誠實。";
+        recordSkill("check", "s03", "s03-observe");
       } else {
         jOut.textContent = cur === "famous"
           ? "✓ 記下這些實際看得到的行為：紅起來之後出現貪心或發脾氣，正是這則故事最提醒我們留意的時刻。"
           : "✓ 你看得很仔細！記下看得到的言行、又不斷言人家的心靈境界，就是最踏實的態度。";
+        recordSkill("check", "s03", "s03-observe");
       }
     }));
     $("#s03-reset")?.addEventListener("click", () => {
@@ -434,6 +507,7 @@
       e.currentTarget.setAttribute("aria-pressed", "true");
       if (savedBadge) savedBadge.textContent = "已放進「先保留不亂定案」板：" + pinned.size + "／10 則";
       if (nOut) nOut.textContent = "✓ 記下這條線索先擱著！目前已經留待查對 " + pinned.size + "／10 位居民的話。";
+      recordSkill("check", "s04", "s04-pin");
     });
     $("#s04-next-npc")?.addEventListener("click", () => {
       curN = keys[(keys.indexOf(curN) + 1) % keys.length];
@@ -523,7 +597,8 @@
     };
     allNodes("[data-dir]").forEach(b => b.addEventListener("click", () => {
       allNodes("[data-dir]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-      const c = cases[b.dataset.dir] || cases.d1;
+      const dirKey = b.dataset.dir;
+      const c = cases[dirKey] || cases.d1;
       if (badge) badge.textContent = c.b;
       if (pBadge) pBadge.textContent = c.pb;
       if (calmTxt) calmTxt.textContent = c.cTxt;
@@ -531,6 +606,18 @@
       colCalm?.classList.toggle("is-active", c.calm);
       colHeavy?.classList.toggle("is-active", !c.calm);
       if (out) out.textContent = c.t;
+      if (dirKey === "d2" || dirKey === "d_counter") {
+        recordTicket(
+          "s06-trap",
+          "第 06 關・生活方式檢驗",
+          "生活檢驗尺可以用來鑑定「古經寫於何時」或只看外表嗎？",
+          dirKey === "d2" ? "點選了鼓勵花錢買安心的重包袱路線" : "以為看人穿得樸素或用生活八尺就能猜經書年代",
+          "生活方向盤只能看是否少貪少怨，不能拿來測經典寫作年代。",
+          c.t
+        );
+      } else {
+        recordSkill("faith", "s06", "s06-dir");
+      }
     }));
   })();
 
@@ -563,6 +650,11 @@
       updateCount();
       if ($("#s07-result")) {
         $("#s07-result").textContent = (pick === info.rec ? "✓ 放得很對！" : "換個抽屜想想看：") + info.why;
+      }
+      if (pick === info.rec) {
+        recordSkill("faith", "s07-" + cur, "s07-" + cur);
+      } else {
+        recordTicket("s07-drawer", "第 07 關・三個誠實抽屜", info.text, "放到和目前證據性質不同的抽屜裡", "依證據分流：個人信仰、已查實物、還不知道三個抽屜互不取代。", info.why);
       }
     }));
     $("#s07-reset")?.addEventListener("click", () => {
@@ -721,7 +813,7 @@
       $("#viewer-fullview")?.setAttribute("aria-pressed", String(zoom === 1));
     };
 
-    const selectSpot = (spotId) => {
+    const selectSpot = (spotId, byUser = false) => {
       const a = artifacts[curA];
       const sp = a.spots.find(s => s.id === spotId) || a.spots[0];
       activeSpot = sp.id;
@@ -731,9 +823,10 @@
       if (spPlain) spPlain.textContent = sp.plain;
       allNodes("#viewer-hotspots button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.spot === activeSpot)));
       applyTransform();
+      if (byUser) recordSkill("arch", "s08-" + curA, "s08-" + curA + "-" + sp.id);
     };
 
-    const renderArtifact = () => {
+    const renderArtifact = (byUser = false) => {
       const a = artifacts[curA];
       if (!a || !img) return;
       allNodes("[data-artifact]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.artifact === curA)));
@@ -753,12 +846,12 @@
         hotspotsDiv.innerHTML = a.spots.map(s =>
           `<button type="button" data-spot="${s.id}" aria-pressed="${s.id === a.spots[0].id}">${s.label}</button>`
         ).join("");
-        allNodes("#viewer-hotspots button").forEach(b => b.addEventListener("click", () => selectSpot(b.dataset.spot)));
+        allNodes("#viewer-hotspots button").forEach(b => b.addEventListener("click", () => selectSpot(b.dataset.spot, true)));
       }
-      selectSpot(a.spots[0].id);
+      selectSpot(a.spots[0].id, byUser);
     };
 
-    allNodes("[data-artifact]").forEach(b => b.addEventListener("click", () => { curA = b.dataset.artifact; renderArtifact(); }));
+    allNodes("[data-artifact]").forEach(b => b.addEventListener("click", () => { curA = b.dataset.artifact; renderArtifact(true); }));
     $("#viewer-fullview")?.addEventListener("click", () => { zoom = 1; px = 0; py = 0; activeSpot = "full"; applyTransform(); });
     $("#viewer-zoom-in")?.addEventListener("click", () => { zoom = Math.min(2.4, +(zoom + 0.4).toFixed(1)); applyTransform(); });
     $("#viewer-zoom-out")?.addEventListener("click", () => { zoom = Math.max(1, +(zoom - 0.4).toFixed(1)); if (zoom === 1) { px = 0; py = 0; } applyTransform(); });
@@ -844,7 +937,10 @@
     };
     allNodes("[data-txmode]").forEach(b => b.addEventListener("click", () => { curM = b.dataset.txmode; stepIdx = 0; renderRelay(); }));
     persons.forEach(pEl => pEl.addEventListener("click", () => { stepIdx = Number(pEl.dataset.ridx) || 0; renderRelay(); }));
-    $("#s09-next-person")?.addEventListener("click", () => { if (stepIdx < 4) { stepIdx++; renderRelay(); } });
+    $("#s09-next-person")?.addEventListener("click", () => {
+      if (stepIdx < 4) { stepIdx++; renderRelay(); }
+      recordSkill("text", "s09", "s09-relay");
+    });
     $("#s09-reset")?.addEventListener("click", () => { stepIdx = 0; renderRelay(); });
     $("#s09-compare-btn")?.addEventListener("click", e => {
       const box = $("#s09-compare-box");
@@ -994,8 +1090,8 @@
         if (dTxt) dTxt.textContent = pieces[key].diff;
       }
     };
-    allNodes("[data-jigsaw]").forEach(b => b.addEventListener("click", () => renderJig(b.dataset.jigsaw)));
-    allNodes(".jigsaw-slot").forEach(g => g.addEventListener("click", () => renderJig(g.dataset.piece)));
+    allNodes("[data-jigsaw]").forEach(b => b.addEventListener("click", () => { renderJig(b.dataset.jigsaw); recordSkill("text", "s11", "s11-" + b.dataset.jigsaw); }));
+    allNodes(".jigsaw-slot").forEach(g => g.addEventListener("click", () => { renderJig(g.dataset.piece); recordSkill("text", "s11", "s11-" + g.dataset.piece); }));
     $("#s11-reset")?.addEventListener("click", () => {
       snapped.clear(); snapped.add("pali");
       if (mTxt) mTxt.textContent = pieces.pali.match;
@@ -1067,9 +1163,9 @@
       if (cOut) cOut.textContent = c.t;
     };
     allNodes("[data-mahac]").forEach(el => {
-      el.addEventListener("click", () => pickNode(el.dataset.mahac));
+      el.addEventListener("click", () => { pickNode(el.dataset.mahac); recordSkill("text", "s13", "s13-" + el.dataset.mahac); });
       if (el.tagName !== "BUTTON") {
-        el.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pickNode(el.dataset.mahac); } });
+        el.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pickNode(el.dataset.mahac); recordSkill("text", "s13", "s13-" + el.dataset.mahac); } });
       }
     });
     const vOut = $("#s13-bvacana-out");
@@ -1248,9 +1344,9 @@
     };
 
     sel?.addEventListener("change", () => { curKey = sel.value; stepIdx = 0; showAll = false; renderDesk(); });
-    stepBtns.forEach(b => b.addEventListener("click", () => { stepIdx = Number(b.dataset.fstep) || 0; showAll = false; renderDesk(); }));
-    $("#s14-next-clue")?.addEventListener("click", () => { showAll = false; stepIdx = Math.min(3, stepIdx + 1); renderDesk(); });
-    $("#s14-all-clues")?.addEventListener("click", () => { showAll = true; renderDesk(); });
+    stepBtns.forEach(b => b.addEventListener("click", () => { stepIdx = Number(b.dataset.fstep) || 0; showAll = false; renderDesk(); recordSkill("text", "s14", "s14-dossier"); }));
+    $("#s14-next-clue")?.addEventListener("click", () => { showAll = false; stepIdx = Math.min(3, stepIdx + 1); renderDesk(); recordSkill("text", "s14", "s14-dossier"); });
+    $("#s14-all-clues")?.addEventListener("click", () => { showAll = true; renderDesk(); recordSkill("text", "s14", "s14-dossier"); });
     $("#s14-reset-desk")?.addEventListener("click", () => { stepIdx = 0; showAll = false; renderDesk(); });
     renderDesk();
 
@@ -1433,6 +1529,11 @@
       const d = items[cur];
       const ok = pickArch === d.recArch && pickFaith === d.recFaith;
       tOut.textContent = (ok ? "✓ 拆解得非常清楚！" : "再調整其中一邊試試看：") + d.why;
+      if (ok) {
+        recordSkill("faith", "s17", "s17-split");
+      } else {
+        recordTicket("s17-split", "第 17 關・雙面線索分離器", d.label, "「檔案有無」或「信仰詮釋」分類與史料記載還沒對齊", "跨區史料檔案與宗派信仰意義應各自獨立評估，不互相當成另一邊的替代品。", d.why);
+      }
     };
     allNodes("[data-tibet-item]").forEach(b => b.addEventListener("click", () => {
       cur = b.dataset.tibetItem;
@@ -1581,7 +1682,7 @@
     }));
   })();
 
-  // S22: Final Detective Desk
+  // S22: Final Detective Desk & Shareable Detective License Card
   (() => {
     const checks = allNodes(".audit-check"), sample = $("#audit-case");
     let selected = "";
@@ -1590,6 +1691,245 @@
       "《伽藍經》是否叫人只相信自己？": "回第 04 關小鎮偵探：不是「喜歡就好」，還要看會不會讓人更貪、更氣、傷害別人以及明理人會不會稱讚！",
       "「佛陀說過」的網路語錄圖卡": "先問查得到哪部經嗎？查不到具體出處時，先收進「目前還不知道」最穩當！"
     };
+
+    const pickPersona = (visitedCount, clueCount) => {
+      if (clueCount >= 8 || visitedCount >= 14) {
+        return "全能史料領航員 × 跨界對讀派";
+      }
+      if (stats.arch.size >= stats.text.size && stats.arch.size > 0) {
+        return "古物放大鏡 × 石刻檔案派";
+      }
+      if (stats.text.size >= 2) {
+        return "版本拆解師 × 文獻拼圖派";
+      }
+      return "史料小偵探 × 證據查證派";
+    };
+
+    const drawRoundRect = (ctx, x, y, w, h, r) => {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.lineTo(x + w - rr, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+      ctx.lineTo(x + w, y + h - rr);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+      ctx.lineTo(x + rr, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+      ctx.lineTo(x, y + rr);
+      ctx.quadraticCurveTo(x, y, x + rr, y);
+      ctx.closePath();
+    };
+
+    const wrapLines = (ctx, text, maxW) => {
+      const lines = [];
+      let line = "";
+      for (const ch of String(text || "")) {
+        if (ctx.measureText(line + ch).width > maxW && line) {
+          lines.push(line);
+          line = ch;
+        } else {
+          line += ch;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    };
+
+    const getMetricsData = () => ([
+      { label: "史料查證", val: Math.min(4, stats.check.size), max: 4, bar: "#s22-m-check", txt: "#s22-v-check" },
+      { label: "古物年代", val: Math.min(3, stats.arch.size), max: 3, bar: "#s22-m-arch", txt: "#s22-v-arch" },
+      { label: "版本對讀", val: Math.min(4, stats.text.size), max: 4, bar: "#s22-m-text", txt: "#s22-v-text" },
+      { label: "信仰邊界", val: Math.min(3, stats.faith.size), max: 3, bar: "#s22-m-faith", txt: "#s22-v-faith" }
+    ]);
+
+    renderLicense = () => {
+      const card = $("#s22-license-card");
+      if (!card) return;
+      const visitedCount = Math.max(1, stats.visited.size);
+      const clueCount = stats.clues.size;
+      const pTitle = $("#s22-persona-title"), pSub = $("#s22-persona-sub"), badge = $("#s22-clue-badge");
+      if (pTitle) pTitle.textContent = pickPersona(visitedCount, clueCount);
+      if (pSub) pSub.textContent = "已逛過 " + visitedCount + "／22 關 · 趣味旅程回顧，不代表宗教修行或功德分數。";
+      if (badge) badge.textContent = "已解鎖 " + clueCount + " 條線索";
+
+      getMetricsData().forEach(m => {
+        const bEl = $(m.bar), tEl = $(m.txt);
+        const pct = m.val > 0 ? Math.max(18, Math.round(m.val / m.max * 100)) : 8;
+        if (bEl) bEl.style.width = pct + "%";
+        if (tEl) tEl.textContent = m.val + "/" + m.max;
+      });
+
+      const list = $("#s22-tickets");
+      if (list) {
+        list.textContent = "";
+        const items = Object.values(stats.tickets);
+        if (!items.length) {
+          const emptyCard = document.createElement("div");
+          emptyCard.className = "ticket-card";
+          const head = document.createElement("div");
+          head.className = "ticket-head";
+          const left = document.createElement("span");
+          left.textContent = "探索小提醒｜目前尚未觸發迷思陷阱";
+          const right = document.createElement("span");
+          right.textContent = "0 則反思小卡";
+          head.append(left, right);
+          const p = document.createElement("p");
+          p.className = "small";
+          p.textContent = "你在前面各關都非常謹慎！也可以試著回第 01、03、06 或 17 關故意踩一個常見誤區看看，這裡會立刻收集成反思小卡喔。";
+          emptyCard.append(head, p);
+          list.appendChild(emptyCard);
+        } else {
+          items.slice(-4).forEach(tk => {
+            const tc = document.createElement("div");
+            tc.className = "ticket-card";
+            const head = document.createElement("div");
+            head.className = "ticket-head";
+            const sLbl = document.createElement("span");
+            sLbl.textContent = "反思小卡｜" + tk.stationLabel;
+            const badgeLbl = document.createElement("span");
+            badgeLbl.textContent = "待複習";
+            head.append(sLbl, badgeLbl);
+
+            const qEl = document.createElement("p");
+            qEl.innerHTML = "";
+            const qBold = document.createElement("strong");
+            qBold.textContent = tk.questionTitle;
+            qEl.appendChild(qBold);
+
+            const pickEl = document.createElement("p");
+            pickEl.className = "small";
+            pickEl.textContent = "你當時試選：" + tk.pickedText;
+
+            const truthEl = document.createElement("p");
+            truthEl.className = "small";
+            const tBold = document.createElement("strong");
+            tBold.textContent = "原來史料是：";
+            truthEl.append(tBold, document.createTextNode(tk.truthText));
+
+            tc.append(head, qEl, pickEl, truthEl);
+            list.appendChild(tc);
+          });
+        }
+      }
+    };
+
+    function renderDetectivePng() {
+      const canvas = $("#license-canvas"), preview = $("#license-preview"), st = $("#license-status");
+      if (!canvas || !canvas.getContext) return;
+      const ctx = canvas.getContext("2d");
+      const W = 900, H = 1080;
+      canvas.width = W;
+      canvas.height = H;
+
+      // Cream archival card canvas
+      ctx.fillStyle = "#f8f5ee";
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "#c9d8cd";
+      ctx.lineWidth = 4;
+      drawRoundRect(ctx, 24, 24, W - 48, H - 48, 28);
+      ctx.stroke();
+
+      // Forest green hero header block
+      ctx.fillStyle = "#155b4c";
+      drawRoundRect(ctx, 56, 56, W - 112, 232, 22);
+      ctx.fill();
+
+      const visitedCount = Math.max(1, stats.visited.size);
+      const clueCount = stats.clues.size;
+      const persona = pickPersona(visitedCount, clueCount);
+
+      ctx.fillStyle = "#efe6d4";
+      ctx.font = "bold 24px sans-serif";
+      ctx.fillText("《看見更多》｜歷史偵探互動館結案證照", 92, 114);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 40px sans-serif";
+      ctx.fillText(persona, 92, 180);
+      ctx.font = "24px sans-serif";
+      ctx.fillStyle = "#e6f2ec";
+      ctx.fillText("已探索 " + visitedCount + "／22 關  ·  解鎖 " + clueCount + " 條查證線索", 92, 238);
+
+      // Four capability bars
+      ctx.fillStyle = "#1b2420";
+      ctx.font = "bold 26px sans-serif";
+      ctx.fillText("四項歷史查證探索紀錄", 60, 344);
+
+      const metrics = getMetricsData();
+      let y = 374;
+      metrics.forEach(m => {
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#d8ded7";
+        ctx.lineWidth = 2;
+        drawRoundRect(ctx, 56, y, W - 112, 68, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#1b2420";
+        ctx.font = "bold 23px sans-serif";
+        ctx.fillText(m.label, 82, y + 42);
+
+        const barX = 220, barW = 500, barY = y + 23, barH = 22;
+        ctx.fillStyle = "#e7ebe6";
+        drawRoundRect(ctx, barX, barY, barW, barH, 11);
+        ctx.fill();
+
+        const fillW = Math.max(24, Math.round((m.val > 0 ? m.val / m.max : 0.08) * barW));
+        ctx.fillStyle = "#155b4c";
+        drawRoundRect(ctx, barX, barY, fillW, barH, 11);
+        ctx.fill();
+
+        ctx.fillStyle = "#155b4c";
+        ctx.font = "bold 23px sans-serif";
+        ctx.fillText(m.val + "/" + m.max, 748, y + 42);
+        y += 84;
+      });
+
+      // Reflection ticket summary box
+      const tickets = Object.values(stats.tickets);
+      ctx.fillStyle = "#1b2420";
+      ctx.font = "bold 26px sans-serif";
+      ctx.fillText(tickets.length ? "本次反思小卡重點" : "查證習慣小叮嚀", 60, 742);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#d8ded7";
+      ctx.lineWidth = 2;
+      drawRoundRect(ctx, 56, 764, W - 112, 198, 18);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#b8432b";
+      drawRoundRect(ctx, 56, 764, 10, 198, 6);
+      ctx.fill();
+
+      ctx.font = "22px sans-serif";
+      const boxSummary = tickets.length
+        ? ("反思提醒（" + tickets[0].stationLabel + "）：" + tickets[0].truthText + " 共收錄 " + tickets.length + " 則反思小卡。")
+        : "不憑單一權威名號斷定真偽、把個人信仰與有實物史料分層看待、未知之事老實保留「現在還不知道」。";
+      const wrapped = wrapLines(ctx, boxSummary, W - 172).slice(0, 4);
+      ctx.fillStyle = "#1b2420";
+      wrapped.forEach((ln, idx) => ctx.fillText(ln, 92, 820 + idx * 38));
+
+      // Footer caveat
+      ctx.fillStyle = "#5c665f";
+      ctx.font = "18px sans-serif";
+      ctx.fillText("趣味旅程回顧，僅供紀念與自我提醒；不代表修行或功德分數｜The Naked Dhamma", 56, 1024);
+
+      const url = canvas.toDataURL("image/png");
+      if (preview) {
+        preview.src = url;
+        preview.hidden = false;
+      }
+      if (st) st.textContent = "✓ 證照圖卡已經產生！可直接點擊下載或長按下方預覽圖保存 PNG。";
+      try {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "naked-dhamma-detective-card.png";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } catch {}
+    }
+
+    $("#download-license-png")?.addEventListener("click", renderDetectivePng);
+
     function audit() {
       if (!checks.length) return;
       const n = checks.filter(x => x.checked).length, as = $("#audit-status");
@@ -1606,7 +1946,12 @@
         if ($("#case-status")) $("#case-status").textContent = cases[selected];
       }
     } catch {}
-    checks.forEach(c => c.addEventListener("change", audit));
+    checks.forEach(c => c.addEventListener("change", () => {
+      audit();
+      if (checks.some(x => x.checked) && !stats.check.has("s22-checks")) {
+        recordSkill("check", "s22-checks", "s22-checks");
+      }
+    }));
     $("#load-case")?.addEventListener("click", () => {
       if (!sample) return;
       selected = sample.value;
@@ -1637,5 +1982,7 @@
       }
     });
     audit();
+    renderLicense();
+    updateHud();
   })();
 })();

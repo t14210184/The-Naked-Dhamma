@@ -486,7 +486,9 @@ try {
     });
     assert.equal(smallTargets.length, 0, "touch target < 44px: " + smallTargets.join(","));
 
-    // Landing Hero + Image check
+    // Landing Hero + Pills + HUD hidden check
+    assert.equal(await page.locator("#top .hero-pills .badge").count(), 3);
+    assert.equal(await page.locator("#journey-hud").isHidden(), true);
     await checkVisibleImgs(page, "landing hero");
 
     // Menu -> S01
@@ -494,6 +496,8 @@ try {
     await page.locator("#act-1 a[href='#four']").click();
     await page.waitForFunction(() => !document.querySelector("#four").hidden);
     assert.equal((await inspect(page, "station one", 56)).visible[0], "four");
+    assert.equal(await page.locator("#journey-hud").isVisible(), true);
+    assert.equal(await page.locator("#hud-step-pill").textContent(), "第 01／22 關");
 
     // S01 Visitors + storybook gate verification
     await go(page, "four");
@@ -786,8 +790,18 @@ try {
     assert.equal(await page.locator("[data-twphoto='modern'].is-active").count(), 1);
     await shots(page, "s21-light");
 
-    // S22 Lab Workbench
+    // S22 Lab Workbench & Detective License Card
     await go(page, "lab");
+    assert.equal(await page.locator("#hud-step-pill").textContent(), "第 22／22 關");
+    assert(await page.locator("#s22-license-card").isVisible(), "S22 license card missing");
+    assert(await page.locator("#s22-tickets .ticket-card").count() >= 1, "S22 reflection ticket not recorded from S01 trap");
+    await page.locator("#download-license-png").click();
+    await page.waitForFunction(() => {
+      const img = document.querySelector("#license-preview");
+      return img && !img.hidden && img.src.startsWith("data:image/png") && img.complete && img.naturalWidth >= 800;
+    });
+    await checkVisibleImgs(page, "S22 license PNG");
+    await shots(page, "visual-audit/s22-license-desktop");
     await page.locator("#audit-case").selectOption({ label: "1. 「聽說靈山拈花微笑是佛陀當場發生的事？」" });
     await page.locator("#load-case").click();
     for (const c of await page.locator(".audit-check").all()) await c.check();

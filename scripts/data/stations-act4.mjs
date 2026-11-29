@@ -180,11 +180,35 @@ export const ACT4_STATIONS = [
     <nav class="station-nav" aria-label="第 21 關導覽"><p class="small">目前第 21／22 關</p><div class="button-row"><a class="button secondary" href="#menu">↑ 回到全館地圖</a><a class="button secondary" href="#women">← 上一關</a><a class="button" href="#lab">最後一關：歷史偵探結案工具台 →</a></div></nav>
   </div></section>`,
 
-  // S22: Final Detective Workbench + 5-Layer Model + 6 Cautions
+  // S22: Final Detective Workbench + License Card + 5-Layer Model + 6 Cautions
   `<section id="lab" class="chapter theme-archive" data-station="22" tabindex="-1"><div class="container">
     <div class="kicker">第 22 關 · 把整座故事館的工具帶回家</div>
     <h2>下一次有人說「這是佛陀講的」……</h2>
     <p class="story-lead">逛完兩千五百年的線索，我們不需要全部相信、也不用一竿子打翻說全都假的！自己拿一句網路常看到的說法在這張七步工作台試查一遍——不打成績、不上傳資料，純粹是讓你隨時帶走的工具。</p>
+
+    <div class="license-card js-only" id="s22-license-card">
+      <div class="license-head">
+        <div>
+          <span class="kicker">你的《看見更多》歷史偵探證照</span>
+          <h3 id="s22-persona-title">史料小偵探 × 證據查證派</h3>
+          <p id="s22-persona-sub" class="small">已逛過 1／22 關 · 趣味旅程回顧，不代表宗教修行或功德分數。</p>
+        </div>
+        <span class="badge" id="s22-clue-badge">已解鎖 0 條線索</span>
+      </div>
+      <div class="metric-grid" aria-label="四項偵探查證能力探索進度">
+        <div class="metric-row"><span>史料查證</span><div class="metric-track"><div class="metric-fill" id="s22-m-check" style="width:12%"></div></div><span class="metric-val" id="s22-v-check">0/4</span></div>
+        <div class="metric-row"><span>古物年代</span><div class="metric-track"><div class="metric-fill" id="s22-m-arch" style="width:12%"></div></div><span class="metric-val" id="s22-v-arch">0/3</span></div>
+        <div class="metric-row"><span>版本對讀</span><div class="metric-track"><div class="metric-fill" id="s22-m-text" style="width:12%"></div></div><span class="metric-val" id="s22-v-text">0/4</span></div>
+        <div class="metric-row"><span>信仰邊界</span><div class="metric-track"><div class="metric-fill" id="s22-m-faith" style="width:12%"></div></div><span class="metric-val" id="s22-v-faith">0/3</span></div>
+      </div>
+      <div class="ticket-list" id="s22-tickets" aria-live="polite"></div>
+      <div class="controls">
+        <button type="button" class="button" id="download-license-png">生成並存下我的偵探圖卡 (PNG)</button>
+      </div>
+      <p id="license-status" class="small" role="status" aria-live="polite"></p>
+      <canvas id="license-canvas" width="900" height="1080" hidden></canvas>
+      <img id="license-preview" width="900" height="1080" class="license-preview-img" hidden alt="你的《看見更多》歷史偵探結案證照預覽圖">
+    </div>
 
     <div class="play" id="workbench">
       <span class="kicker">偵探工作台 · 選題目再勾選檢查，最後可複製純文字筆記（只留在你這台電腦）</span>
