@@ -1515,6 +1515,7 @@ try {
     assert((await page.locator("#hud-step-pill").textContent()).includes("精選 1／7 站"));
     assert.equal(await page.locator("#hud-track-fill").evaluate(el => el.style.width), "0%", "Task bar must start at 0% before completing any task");
     assert((await page.locator("#hud-clue-pill").textContent()).includes("實作 0 · 線索 0"));
+    assert.equal(await page.locator("#hud-completion").textContent(),"練習 0／7");
 
     await page.locator("[data-visitor='v1']").click();
     await page.locator("[data-vaction='believe']").click();
@@ -1744,6 +1745,12 @@ try {
     await page.locator("#s07-dr-supported").focus();
     await page.keyboard.press("Enter");
     assert((await page.locator("#s07-list-supported").textContent()).includes("卡片 4"));
+    assert.equal(await page.locator('[data-practice="07"]').getAttribute("data-completed"),"false","partial cards are not a completed exercise");
+    await page.locator("[data-epitem='t1']").click();
+    await page.locator("[data-epcat='belief']").click();
+    await page.locator("[data-epitem='t2']").click();
+    await page.locator("[data-epcat='supported']").click();
+    assert.equal(await page.locator('[data-practice="07"]').getAttribute("data-completed"),"true");
     await shots(page, "visual-audit/s07-move");
     await page.locator("#s07-reset").click();
 
@@ -1906,6 +1913,9 @@ try {
     assert((await page.locator("#s11-match-progress").textContent()).includes("2／3"));
     await page.locator("[data-jigsaw='other']").click();
     assert((await page.locator("#s11-match-progress").textContent()).includes("3／3"));
+    assert.equal(await page.locator('[data-practice="11"]').getAttribute("data-completed"),"false","placing pieces is not yet comparing them");
+    await page.locator("#s11-compare").click();
+    assert.equal(await page.locator('[data-practice="11"]').getAttribute("data-completed"),"true");
     await page.locator("[data-trad='east']").click();
     assert((await page.locator("#s11-trad-out").textContent()).includes("法藏部"));
     await shots(page, "s11-dark");
@@ -2262,8 +2272,12 @@ try {
     assert((await page.locator("#notes-output").inputValue()).includes("非真偽評分"));
     await page.locator("#reset-audit").click();
     assert.equal(await page.locator(".audit-check:checked").count(), 0);
-    await page.locator("#s22-clear-journey").click();
+    await Promise.all([page.waitForNavigation({waitUntil:"domcontentloaded"}),page.locator("#s22-clear-journey").click()]);
+    await page.waitForFunction(()=>document.documentElement.classList.contains("enhanced"));
     assert.equal(await page.locator("#s22-clues-stat").textContent(), "0 條");
+    assert.equal(await page.locator("#s22-custom-claim").inputValue(),"");
+    assert.equal(await page.locator(".audit-check:checked").count(),0);
+    assert.equal(await page.locator("#hud-completion").textContent(),"練習 0／22");
     await shots(page, "s22-dark");
 
     // Library NFKC + 0-result + pills + 42 cards + return
@@ -2434,45 +2448,71 @@ try {
     await vp.waitForFunction(() => document.documentElement.classList.contains("enhanced"));
     await vp.waitForTimeout(450);
     await vp.locator("#start-curated").click();
-    await vp.waitForTimeout(350);
+    await vp.waitForFunction(()=>!document.querySelector("#four").hidden);
+    const verifyCurated = async (n,station) => {
+      assert.equal(await vp.locator("#hud-completion").textContent(),"練習 "+n+"／7","curated full-practice counter");
+      assert.equal(await vp.locator("#hud-track-fill").evaluate(el=>el.style.width),Math.round(n/7*100)+"%");
+      if(station)assert.equal(await vp.locator('[data-practice="'+station+'"]').getAttribute("data-completed"),"true");
+    };
+    const advanceCurated = async id => {await vp.locator("#sticky-next-btn").click();await vp.waitForFunction(k=>!document.getElementById(k).hidden,id);};
+    await verifyCurated(0);
     await vp.locator("[data-visitor='v2']").click();
     await vp.locator("[data-vaction='check']").click();
     await vp.locator("[data-s01case='caseA']").click();
     await vp.locator("#s01-ev-sutta summary").click();
     await vp.locator("#s01-ev-vinaya summary").click();
     await vp.locator("[data-s01judge='align']").click();
-    await vp.waitForTimeout(380);
-    await vp.locator("#sticky-next-btn").click();
-    await vp.waitForTimeout(350);
-    await vp.locator("[data-kalama-npc='n8']").click();
-    await vp.locator("#s04-weigh-harm").click();
-    await vp.waitForTimeout(350);
-    await vp.locator("#sticky-next-btn").click();
-    await vp.waitForTimeout(350);
+    await verifyCurated(1,"01");
+    await advanceCurated("kalama");
+    for(const k of ["n8","n7"]){
+      await vp.locator("[data-kalama-npc='"+k+"']").click();
+      await vp.locator("#s04-flip-clue").click();
+      await vp.locator("#s04-weigh-harm").click();
+      await vp.locator("#s04-pin-hold").click();
+    }
+    await vp.locator("#s04-board-compare").click();
+    await verifyCurated(2,"04");
+    await advanceCurated("evidence");
     await vp.locator("[data-spot='line2_budha']").click();
-    await vp.waitForTimeout(400);
-    await vp.locator("#sticky-next-btn").click();
-    await vp.waitForTimeout(350);
-    await vp.locator("#s09-next-person").click();
-    await vp.locator("#s09-next-person").click();
-    await vp.waitForTimeout(350);
-    await vp.locator("#sticky-next-btn").click();
-    await vp.waitForTimeout(350);
+    await verifyCurated(2); // A single stone-inscription clue is not the full comparison.
+    await vp.locator("#s08-snapshot-a").click();
+    await vp.locator("[data-artifact='bhabra']").click();
+    await vp.locator("#s08-snapshot-b").click();
+    await vp.locator("#s08-snapshot-compare").click();
+    await verifyCurated(3,"08"); // Must count actual route station 08, not 07.
+    await advanceCurated("transmission");
+    for(const mode of ["whisper","chorus"]){
+      await vp.locator("[data-txmode='"+mode+"']").click();
+      for(let k=0;k<4;k++)await vp.locator("#s09-next-person").click();
+    }
+    await vp.locator("#s09-compare-btn").click();
+    await verifyCurated(4,"09");
+    await advanceCurated("history");
+    await vp.locator("#s10-snapshot-a").click();
     await vp.locator("#s10-slider").fill("10");
     await vp.locator("#s10-slider").dispatchEvent("input");
-    await vp.waitForTimeout(400);
-    await vp.locator("#sticky-next-btn").click();
-    await vp.waitForTimeout(350);
-    await vp.locator("#s14-next-clue").click();
-    await vp.waitForTimeout(350);
-    await vp.locator("#sticky-next-btn").click();
-    await vp.waitForTimeout(350);
-    await vp.locator("[data-chan='dafan']").click();
-    await vp.waitForTimeout(400);
-    await vp.locator("#sticky-next-btn").click();
-    await vp.waitForFunction(() => !document.querySelector("#lab").hidden);
+    await vp.locator("#s10-snapshot-b").click();
+    await vp.locator("#s10-snapshot-compare").click();
+    await verifyCurated(5,"10");
+    await advanceCurated("texts");
+    for(let k=0;k<3;k++)await vp.locator("#s14-next-clue").click();
+    await vp.locator("#s14-submit-dossier").click();
+    await verifyCurated(6,"14");
+    await advanceCurated("chan");
+    await vp.locator("[data-s16target='A']").click();
+    await vp.locator("[data-chan='baolin']").click();
+    await vp.locator("[data-s16flip='a']").click();
+    await vp.locator("[data-s16target='B']").click();
+    await vp.locator("[data-chan='tiansheng']").click();
+    await vp.locator("[data-s16flip='b']").click();
+    await verifyCurated(7,"16");
+    await advanceCurated("lab");
+    await verifyCurated(7);
+    const recorded=await vp.evaluate(()=>JSON.parse(localStorage.getItem("dhamma-history-stats")));
+    assert.deepEqual([...recorded.completed].sort(),["01","04","08","09","10","14","16"]);
+    assert((await vp.locator("#s22-persona-sub").textContent()).includes("完整練習 7／22"));
     await vp.locator("#download-license-png").click();
-    await vp.waitForFunction(() => !document.querySelector("#license-preview").hidden);
+    await vp.waitForFunction(()=>!document.querySelector("#license-preview").hidden);
     await vp.waitForTimeout(550);
     await vidCtx.close();
 

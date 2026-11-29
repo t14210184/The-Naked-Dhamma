@@ -1034,3 +1034,19 @@ html:not(.enhanced) .choices:has(button[data-feedback]){display:none}
 .r83-order-list:empty{display:none}
 .r83-order-list>.r83-snapshot-card{margin:0}
 .r83-order-list>.r83-snapshot-grid{margin:0}
+
+/* Explicit optional quest goals and distinct full-practice progress. */
+.practice-brief{padding:10px 12px;margin-block:10px;border:1px solid var(--line);border-inline-start:4px solid var(--gold);border-radius:10px;background:var(--surface);min-width:0}
+.practice-brief-top{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:4px 10px}
+.practice-brief-state{font-size:max(16px,.8em);font-weight:750;color:var(--muted)}
+.practice-brief[data-completed="true"] .practice-brief-state{color:var(--accent)}
+.practice-brief p{margin:6px 0 0;overflow-wrap:anywhere}
+.journey-completion{font-size:15px;white-space:nowrap;color:var(--ink);font-weight:750}
+@media(max-width:700px){
+  .journey-hud-inner{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:3px 10px;padding-block:5px}
+  .journey-step-pill{grid-column:1;grid-row:1}
+  .journey-clue-pill{grid-column:2;grid-row:1;justify-self:end}
+  .journey-step-pill,.journey-clue-pill{white-space:normal;overflow-wrap:anywhere;padding:3px 7px}
+  .journey-completion{grid-column:1;grid-row:2;font-size:14px}
+  .journey-track{grid-column:2;grid-row:2;min-width:0}
+}

@@ -127,27 +127,87 @@
   let stopS10Auto = () => {};
   let renderLicense = () => {};
 
+  // Each full practice has one exact completion event. Merely opening a source
+  // or collecting a partial clue must never be counted as a completed practice.
+  const PRACTICE_RULES = {
+    "01":["s01-compare","選一位來客，打開兩份經律證據，再判斷他的說法。"],
+    "02":["s02-drum","操作兩面古鼓的不同修補方式，再比較故事。"],
+    "03":["s03-observe","翻閱三期觀察日記，保存可見言行後比較。"],
+    "04":["s04-pin","找兩位居民，打開線索、檢視後留存，再比較。"],
+    "05":["s05-mirror","走一次轉傳後補救的故事，再重來體驗事前避免傷害。"],
+    "06":["s06-dir","收錄一個日常生活例子及一個不能判定經書年代的反例，再比較。"],
+    "07":["s07-sort","把四張卡分到合適的抽屜；收到新資料後親手調整分類。"],
+    "08":["s08-compare","選兩件真實文物，分別保存到比較桌 A、B，再檢視證據限制。"],
+    "09":["s09-relay","親自走完耳語、合誦兩條傳話路線，再並排比較終點。"],
+    "10":["s10-compare","移動歷史年代滑桿，保存兩段不同時期的資料再比較。"],
+    "11":["s11-compare","拼入漢譯與其他古本，對照三組文獻的共同核心和缺口。"],
+    "12":["s12-compare","保存兩份不同寺院、跨國受戒或刻經資料，觀察制度變化。"],
+    "13":["s13-pairs","收錄兩組思想的早期材料與後來發展，再比較。"],
+    "14":["s14-dossier","選一部文獻，逐一調閱四步資料，最後收好查證筆記。"],
+    "15":["s15-adaptation","探索兩處不同生活場景，保存早期與後來的對照。"],
+    "16":["s16-chan","選兩本不同的書放入 A、B，翻開兩本的文獻頁。"],
+    "17":["s17-split","至少正確分開兩份案例的歷史檔案與信仰層。"],
+    "18":["s18-archive","模擬甲館藏書消失；復原後安排異地複本，再試同一事件。"],
+    "19":["s19-compare","保存兩個日本佛教時代，比較法律與宗派戒律。"],
+    "20":["s20-chronology","用上下移動將四份受戒歷史檔案依年代排列，再檢查。"],
+    "21":["s21-photo","檢視四張照片的拍攝資訊，放入合適的兩個證據盤。"],
+    "22":["s22-checks","寫下或選取查證題目，逐一自查七項；這只是個人練習紀錄。"]
+  };
+  const COMPLETION_BY_CLUE = Object.fromEntries(Object.entries(PRACTICE_RULES).map(([n,v]) => [v[0],n]));
+  // Only these new R8.3 markers cannot have been awarded by an older shortcut.
+  const LEGACY_RELIABLE_COMPLETIONS = new Set(["s02-drum","s05-mirror","s08-compare","s10-compare","s12-compare","s13-pairs","s15-adaptation","s18-archive","s19-compare","s20-chronology","s21-photo"]);
   // Global Guided Journey HUD & Detective License Telemetry
   const stats = (() => {
     try {
       const raw = JSON.parse(get("stats") || "{}");
       return {
-        visited: new Set(Array.isArray(raw.visited) ? raw.visited : []),
-        clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => raw.ruleVersion === 2 || !["s09-relay","s14-dossier","s22-checks"].includes(k))),
-        check: new Set((Array.isArray(raw.check) ? raw.check : []).filter(k => raw.ruleVersion === 2 || k !== "s22-checks")),
+        visited: new Set((Array.isArray(raw.visited) ? raw.visited : []).filter(n => Object.hasOwn(PRACTICE_RULES,n))),
+        completed: new Set(Number(raw.ruleVersion) >= 3
+          ? (Array.isArray(raw.completed) ? raw.completed : []).filter(n => Object.hasOwn(PRACTICE_RULES,n))
+          : (Array.isArray(raw.clues) ? raw.clues : []).filter(c => LEGACY_RELIABLE_COMPLETIONS.has(c)).map(c => COMPLETION_BY_CLUE[c])),
+        clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => Number(raw.ruleVersion) >= 2 || !["s09-relay","s14-dossier","s22-checks"].includes(k))),
+        check: new Set((Array.isArray(raw.check) ? raw.check : []).filter(k => Number(raw.ruleVersion) >= 2 || k !== "s22-checks")),
         arch: new Set(Array.isArray(raw.arch) ? raw.arch : []),
-        text: new Set((Array.isArray(raw.text) ? raw.text : []).filter(k => raw.ruleVersion === 2 || !["s09","s14"].includes(k))),
+        text: new Set((Array.isArray(raw.text) ? raw.text : []).filter(k => Number(raw.ruleVersion) >= 2 || !["s09","s14"].includes(k))),
         faith: new Set(Array.isArray(raw.faith) ? raw.faith : []),
         tickets: raw.tickets && typeof raw.tickets === "object" ? raw.tickets : {}
       };
     } catch {
-      return { visited: new Set(), clues: new Set(), check: new Set(), arch: new Set(), text: new Set(), faith: new Set(), tickets: {} };
+      return { visited: new Set(), completed: new Set(), clues: new Set(), check: new Set(), arch: new Set(), text: new Set(), faith: new Set(), tickets: {} };
     }
   })();
 
   let currentView = $("#top");
   let currentAll = false;
   const CURATED_ROUTE = ["four", "kalama", "evidence", "transmission", "history", "texts", "chan"];
+  // Resolve route station numbers from the actual sections, not a hand-maintained
+  // second list (the old list accidentally counted 07 instead of 08).
+  const CURATED_NUMBERS = CURATED_ROUTE.map(id => stations.find(s => s.id === id)?.dataset.station).filter(n => Object.hasOwn(PRACTICE_RULES,n));
+  let journeyMode = get("mode") === "curated" ? "curated" : "free";
+  function setJourneyMode(mode) { journeyMode = mode === "curated" ? "curated" : "free"; put("mode",journeyMode); }
+  const practiceBriefs = [];
+  for (const station of stations) {
+    const n=station.dataset.station, rule=PRACTICE_RULES[n], play=station.querySelector(".play");
+    if (!rule || !play) continue;
+    const panel=document.createElement("div");
+    panel.className="practice-brief js-only"; panel.dataset.practice=n;
+    const top=document.createElement("div"); top.className="practice-brief-top";
+    const label=document.createElement("strong"); label.textContent="本關探索任務（可跳過）";
+    const state=document.createElement("span"); state.className="practice-brief-state"; state.setAttribute("role","status");
+    top.append(label,state);
+    const hint=document.createElement("p"); hint.textContent=rule[1];
+    panel.append(top,hint); play.before(panel); practiceBriefs.push({n,panel,state});
+  }
+  const progressLabel=document.createElement("span"); progressLabel.id="hud-completion"; progressLabel.className="journey-completion";
+  $("#hud-track-fill")?.parentElement?.after(progressLabel);
+  function refreshPracticeBriefs(all) {
+    for(const {n,panel,state} of practiceBriefs) {
+      const done=stats.completed.has(n);
+      panel.dataset.completed=String(done); panel.hidden=!!all;
+      const msg=done?"已完成練習":"尚未完成";
+      if(state.textContent!==msg)state.textContent=msg;
+    }
+  }
   const CLUE_LABELS = {
     "s01-compare": "門口查證原則：不看身分先比對經律",
     "s02-drum": "兩種古鼓譬喻：修補方式不同，提醒傳承改變",
@@ -164,6 +224,8 @@
     "s03-observe": "長時間言行觀察（不靠臆測內心）",
     "s04-pin": "伽藍經天平：先擱置單一傳聞再檢驗結果",
     "s06-dir": "生活檢驗尺與歷史測年分開看",
+    "s07-sort": "四張證據卡分類與取得新資料後的修正",
+    "s11-compare": "三組早期文獻的共同核心、異文與證據缺口",
     "s07-t1": "三個誠實抽屜：未驗證的說法歸信仰",
     "s07-t2": "藍毘尼石柱屬於找得到實物的證據",
     "s07-t3": "沒有誕生年份紀錄就老實放「還不知道」",
@@ -208,25 +270,27 @@
     const stickyBtn = $("#sticky-next-btn");
     const stNum = Number(view?.dataset?.station || 0);
     const showHud = !!stNum && !all;
+    refreshPracticeBriefs(all);
     if (hud) hud.hidden = !showHud;
     if (stickyBar) stickyBar.hidden = !showHud || view?.id === "lab";
     if (!showHud) return;
 
-    const mode = get("mode") || "free";
     const cIdx = CURATED_ROUTE.indexOf(view.id);
-    const inCurated = mode === "curated" && cIdx >= 0;
+    const inCurated = journeyMode === "curated" && cIdx >= 0;
+    const curatedSummary = journeyMode === "curated" && view.id === "lab";
     const stepVal = inCurated ? (cIdx + 1) : stNum;
     const interactedCount = stats.check.size + stats.arch.size + stats.text.size + stats.faith.size;
-    // Progress is unique clue-bearing stations, not the number of collected cards.
-    const eligible = inCurated ? ["01","04","07","09","10","14","16"] : ["01","02","03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","20","21","22"];
-    const reached = new Set([...stats.clues].map(cid => /^s(\d{2})-/.exec(cid)?.[1]).filter(n => eligible.includes(n)));
-    const pct = Math.round(reached.size / eligible.length * 100);
+    const eligible = inCurated || curatedSummary ? CURATED_NUMBERS : Object.keys(PRACTICE_RULES);
+    const reached = eligible.filter(n => stats.completed.has(n));
+    const pct = Math.round(reached.length / eligible.length * 100);
+    progressLabel.textContent = "練習 " + reached.length + "／" + eligible.length;
+    progressLabel.title = "僅計完成的互動練習，不代表閱讀或學術驗收";
 
     const sp = $("#hud-step-pill"), tf = $("#hud-track-fill"), wk = $("#hud-walker"), cp = $("#hud-clue-pill");
-    if (sp) sp.textContent = inCurated ? ("位置｜精選 " + stepVal + "／7 站") : ("位置｜第 " + String(stNum).padStart(2, "0") + "／22 站");
+    if (sp) sp.textContent = curatedSummary ? "精選路線結算" : inCurated ? ("位置｜精選 " + stepVal + "／7 站") : ("位置｜第 " + String(stNum).padStart(2, "0") + "／22 站");
     if (tf) {
       tf.style.width = pct + "%";
-      if (tf.parentElement) tf.parentElement.title = "目前路線中已取得線索的站數：" + reached.size + "／" + eligible.length + "（不等於全部閱讀或學術驗收）";
+      if (tf.parentElement) tf.parentElement.title = "目前路線中已完成的練習：" + reached.length + "／" + eligible.length + "（不等於全部閱讀或學術驗收）";
     }
     if (wk) wk.style.left = Math.max(4, Math.min(94, pct)) + "%";
     if (cp) cp.textContent = "實作 " + interactedCount + " · 線索 " + stats.clues.size;
@@ -259,8 +323,9 @@
 
   function saveStats() {
     put("stats", JSON.stringify({
-      ruleVersion: 2,
+      ruleVersion: 3,
       visited: [...stats.visited],
+      completed: [...stats.completed],
       clues: [...stats.clues],
       check: [...stats.check],
       arch: [...stats.arch],
@@ -278,6 +343,8 @@
     const isNew = !stats.clues.has(cid);
     stats[dim].add(key);
     stats.clues.add(cid);
+    const practice = COMPLETION_BY_CLUE[cid];
+    if (practice) stats.completed.add(practice);
     saveStats();
     if (isNew) pulseClueHud();
   }
@@ -304,12 +371,12 @@
 
   $("#start-curated")?.addEventListener("click", ev => {
     ev.preventDefault();
-    put("mode", "curated");
+    setJourneyMode("curated");
     location.hash = "#" + CURATED_ROUTE[0];
   });
 
   allNodes(".station-list a, #menu a[href^='#'], #quick a[href^='#']").forEach(a => {
-    a.addEventListener("click", () => { put("mode", "free"); });
+    a.addEventListener("click", () => { setJourneyMode("free"); });
   });
 
   // Routing
@@ -330,8 +397,8 @@
     if (!target && !all) target = $("#top");
     let view = views.find(v => v === target || v.contains(target)) || $("#top");
     if (id === "main") view = $("#top");
-    if (view.dataset.station && get("mode") === "curated" && !CURATED_ROUTE.includes(view.id) && view.id !== "lab") {
-      put("mode", "free");
+    if (view.dataset.station && journeyMode === "curated" && !CURATED_ROUTE.includes(view.id) && view.id !== "lab") {
+      setJourneyMode("free");
     }
     currentView = view;
     currentAll = all;
@@ -1164,7 +1231,13 @@
       if(out){out.dataset.tone=ok?"good":"rethink";out.textContent=(ok?"✓ 放得很對！":"先保留這個選擇，再看看證據：")+why+(cur==="t4"&&!newEvidence?" 現在打開新研究信封。":"");}
       render();
       if(!reducedMotion()&&drawers[cat]?.animate)drawers[cat].animate([{transform:"translateY(-4px)",boxShadow:"0 0 0 3px var(--gold)"},{transform:"translateY(0)",boxShadow:"none"}],{duration:420,easing:"ease-out"});
-      if(finished)recordSkill("faith","s07-"+cur,"s07-"+cur);
+      if(finished) {
+        recordSkill("faith","s07-"+cur,"s07-"+cur);
+        if(solved.size===4) {
+          recordSkill("check","s07","s07-sort");
+          if(out)out.textContent += " 四份資料已比較完成，包含新證據出現後的分類修正。";
+        }
+      }
       else if(!ok)recordTicket("s07-drawer","第 07 關・三個誠實抽屜",items[cur].text,"放到與現有證據不符的抽屜","分類應依目前證據，而非身分或喜好。",why);
     }
     allNodes("[data-epitem]").forEach(b=>b.addEventListener("click",()=>{cur=b.dataset.epitem;render();if(out){out.dataset.tone="";out.textContent="把手上的卡拖到抽屜；手機也可直接點抽屜。";}}));
@@ -1800,10 +1873,12 @@
     };
     const snapped = new Set(["pali"]);
     const mTxt = $("#s11-match-txt"), dTxt = $("#s11-diff-txt"), prog = $("#s11-match-progress");
+    let compareJigsaw=null;
     const renderJig = (key) => {
       if (key) snapped.add(key);
       allNodes("[data-jigsaw]").forEach(b => b.setAttribute("aria-pressed", String(snapped.has(b.dataset.jigsaw))));
       if (prog) prog.textContent = "目前拼入比較盤：" + snapped.size + "／3 群早年文獻";
+      if (compareJigsaw) compareJigsaw.disabled = snapped.size !== 3;
       const hanPath = $("#s11-svg-han path"), otherPath = $("#s11-svg-other path");
       if (hanPath) hanPath.setAttribute("fill-opacity", snapped.has("han") ? "0.28" : "0.08");
       if (otherPath) otherPath.setAttribute("fill-opacity", snapped.has("other") ? "0.28" : "0.08");
@@ -1862,6 +1937,13 @@
     takeBack.id = "s11-remove-last";
     takeBack.textContent = "取回最後放入的經卷";
     $("#s11-reset")?.after(takeBack);
+    compareJigsaw=document.createElement("button");compareJigsaw.type="button";compareJigsaw.id="s11-compare";compareJigsaw.textContent="比較三組文獻";compareJigsaw.disabled=true;
+    takeBack.after(compareJigsaw);
+    compareJigsaw.addEventListener("click",()=>{
+      if(snapped.size!==3)return;
+      jigNote.textContent="比較完成：巴利與漢譯有共同教義，但問答與措辭不同；犍陀羅殘片、梵文與藏譯須保留各自見證範圍，不能說三組逐字相同。";
+      recordSkill("text","s11","s11-compare");
+    });
     takeBack.addEventListener("click", () => {
       const last = [...snapped].filter(k => k !== "pali").pop();
       if (!last) { jigNote.textContent = "目前只有巴利文基準件。"; return; }
@@ -3228,12 +3310,12 @@
     renderLicense = () => {
       const card = $("#s22-license-card");
       if (!card) return;
-      const visitedCount = Math.max(1, stats.visited.size);
+      const visitedCount = stats.visited.size;
       const clueCount = stats.clues.size;
       const interactedCount = stats.check.size + stats.arch.size + stats.text.size + stats.faith.size;
       const pTitle = $("#s22-persona-title"), pSub = $("#s22-persona-sub"), badge = $("#s22-clue-badge");
       if (pTitle) pTitle.textContent = pickPersona(visitedCount, clueCount);
-      if (pSub) pSub.textContent = "已造訪 " + visitedCount + "／22 關 · 本頁只記錄實際逛過的關卡與線索，絕不換算能力分數或修行高低。";
+      if (pSub) pSub.textContent = "已造訪 " + visitedCount + "／22 關 · 完整練習 " + stats.completed.size + "／22 關 · 單一線索、完整練習和造訪分開記錄，不換算能力或修行高低。";
       if (badge) badge.textContent = "已找到 " + clueCount + " 條線索";
 
       if ($("#s22-visited-stat")) $("#s22-visited-stat").textContent = visitedCount + "／22 關";
@@ -3331,7 +3413,7 @@
       drawRoundRect(ctx, 56, 56, W - 112, 238, 22);
       ctx.fill();
 
-      const visitedCount = Math.max(1, stats.visited.size);
+      const visitedCount = stats.visited.size;
       const clueCount = stats.clues.size;
       const persona = pickPersona(visitedCount, clueCount);
 
@@ -3343,7 +3425,7 @@
       ctx.fillText(persona, 88, 180);
       ctx.font = "23px sans-serif";
       ctx.fillStyle = "#e6f2ec";
-      ctx.fillText("實際造訪 " + visitedCount + "／22 關  ·  帶回 " + clueCount + " 條歷史線索", 88, 240);
+      ctx.fillText("造訪 " + visitedCount + "／22 · 完整練習 " + stats.completed.size + "／22 · 線索 " + clueCount + " 條", 88, 240);
 
       // True exploration count pills (No fabricated ability scores)
       ctx.fillStyle = "#1b2420";
@@ -3446,6 +3528,7 @@
       stats.visited.clear();
       if (currentView?.dataset?.station) stats.visited.add(currentView.dataset.station);
       stats.clues.clear();
+      stats.completed.clear();
       stats.check.clear();
       stats.arch.clear();
       stats.text.clear();
@@ -3454,10 +3537,19 @@
       lastPngUrl = "";
       put("stats", null);
       put("last", null);
+      selected="";
+      if(sample)sample.value="";
+      if(customInput)customInput.value="";
+      checks.forEach(c=>{c.checked=false;});
+      for(const k of ["checks","case","custom"])put(k,null);
+      if($("#notes-output")){$("#notes-output").value="";$("#notes-output").hidden=true;}
+      if($("#copy-status"))$("#copy-status").textContent="";
+      if($("#share-include-notes"))$("#share-include-notes").checked=false;
       if ($("#license-preview")) $("#license-preview").hidden = true;
       if ($("#save-license-file")) $("#save-license-file").hidden = true;
-      if ($("#license-status")) $("#license-status").textContent = "已清除本機紀錄（僅保留目前所在頁籤）。";
+      if ($("#license-status")) $("#license-status").textContent = "已清除本機旅程與查證筆記；重新開啟本頁以清空各關操作。";
       saveStats();
+      location.reload();
     });
 
     function audit() {
