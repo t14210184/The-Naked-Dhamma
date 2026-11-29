@@ -570,6 +570,7 @@ try {
     await page.waitForFunction(() => !document.querySelector("#kalama").hidden);
     assert((await page.locator("#hud-step-pill").textContent()).includes("精選探險｜第 2／7 關"));
     assert.equal(await page.locator("#kalama .result[data-tone='rethink']").count(), 0);
+    await checkVisibleImgs(page, "curated s04");
     await page.goto(base);
     await page.waitForFunction(() => document.documentElement.classList.contains("enhanced"));
     await checkVisibleImgs(page, "menu act dioramas");
