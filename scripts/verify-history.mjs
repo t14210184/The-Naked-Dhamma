@@ -503,6 +503,11 @@ try {
     await page.locator("[data-visitor='v1']").click();
     await page.locator("[data-vaction='believe']").click();
     assert.equal(await page.locator("#s01-result").getAttribute("data-tone"), "rethink");
+    // Hover over pressed button -> background MUST stay dark accent, never washed out to soft beige!
+    await page.locator("[data-vaction='believe']").hover();
+    const pressedBg = await page.locator("[data-vaction='believe']").evaluate(el => getComputedStyle(el).backgroundColor);
+    const bodyBg = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--soft").trim());
+    assert(pressedBg !== "rgb(238, 233, 223)" && pressedBg !== bodyBg, "Pressed button hover regressed to soft bg contrast bug: " + pressedBg);
     // Criterion F: scroll to bottom of station -> sticky bar must NOT occlude source link!
     const sourceOccluded = await page.evaluate(() => {
       const door = document.querySelector("#four .source-door a");

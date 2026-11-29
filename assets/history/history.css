@@ -35,7 +35,7 @@
 }
 *{box-sizing:border-box}
 html{
-  scroll-padding-top:calc(var(--sticky) + env(safe-area-inset-top,0px) + 14px);
+  scroll-padding-top:calc(104px + env(safe-area-inset-top,0px));
   overflow-x:clip;
 }
 body{
@@ -119,6 +119,7 @@ small,.small{font-size:.86em;color:var(--muted)}
 
 /* Guided Journey Track HUD */
 .journey-hud{
+  position:sticky;top:calc(52px + env(safe-area-inset-top,0px));z-index:24;
   background:var(--surface);border-bottom:1.5px solid var(--line);
 }
 .journey-hud-inner{
@@ -672,8 +673,8 @@ button[data-dir][aria-pressed=true],button[data-epcat][aria-pressed=true]{
 html:not(.enhanced) .choices:has(button[data-feedback]){display:none}
 
 @media(hover:hover) and (pointer:fine){
-  button:hover:not(:disabled),.station-list a:hover,summary:hover{background:var(--soft)}
-  a.button:not(.secondary):hover,button.button:hover:not(:disabled){filter:brightness(.92)}
+  button:hover:not(:disabled):not([aria-pressed=true]),.station-list a:hover,summary:hover{background:var(--soft)}
+  a.button:not(.secondary):hover,button.button:hover:not(:disabled),button[data-vaction][aria-pressed=true]:hover,button[data-tjudge][aria-pressed=true]:hover,button[data-dir][aria-pressed=true]:hover,button[data-epcat][aria-pressed=true]:hover{filter:brightness(.92)}
 }
 @media(max-width:700px){
   .hero{min-height:auto;padding:12px 0 18px}

@@ -209,7 +209,7 @@
       if (inCurated) {
         const nextId = cIdx < CURATED_ROUTE.length - 1 ? CURATED_ROUTE[cIdx + 1] : "lab";
         stickyNextTarget = nextId;
-        stickyBtn.textContent = nextId === "lab" ? "前往探索紀念卡（結算）▶" : ("繼續下一關（第 " + (cIdx + 2) + "／7 關）▶");
+        stickyBtn.textContent = nextId === "lab" ? "領取探索紀念卡 ▶" : "繼續下一關 ▶";
       } else {
         const nextHref = view.querySelector(".station-nav a.button:last-child")?.getAttribute("href") || "#lab";
         stickyNextTarget = nextHref.replace(/^#/, "");
