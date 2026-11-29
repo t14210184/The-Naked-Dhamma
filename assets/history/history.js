@@ -11,6 +11,12 @@
 
   // Font & Theme
   const stations = allNodes("[data-station]");
+  // Preserve the actual originating station, even when multiple stations share a source chapter.
+  // The static href remains a normal readable anchor with JS disabled.
+  for(const station of stations)for(const a of station.querySelectorAll('a[href^="./history-research.html#src-"]')){
+    const href=a.getAttribute("href"),hash=href.slice(href.indexOf("#"));
+    a.setAttribute("href","./history-research.html?from="+encodeURIComponent(station.id)+hash);
+  }
   const views = [$("#top"), $("#quick"), ...stations, $("#library")].filter(Boolean);
   let size = Number(get("size")) || 20;
   size = Math.min(28, Math.max(16, size));

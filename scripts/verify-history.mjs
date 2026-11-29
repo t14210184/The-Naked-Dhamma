@@ -2641,6 +2641,19 @@ try {
     await page.goto(resUrl+"#src-discern-l0022");
     await page.waitForFunction(()=>document.querySelector("#src-discern-ch01").open);
     assert.equal(await page.locator("#src-discern-l0022").isVisible(),true);
+    // Shared chapter: station 03 must not be silently redirected to station 22.
+    await go(page,"teacher");
+    const originLink=page.locator("#teacher .source-restoration-door a").filter({hasText:"實際用這套方法檢驗現代常見的佛教說法"});
+    assert.equal(await originLink.count(),1);
+    assert.equal(await originLink.getAttribute("href"),"./history-research.html?from=teacher#src-discern-ch09");
+    await originLink.click();
+    await page.waitForFunction(()=>document.querySelector("#src-discern-ch09").open);
+    assert.equal(await page.locator("#src-discern-ch09 [data-source-origin-return]").getAttribute("href"),"./history.html#teacher");
+    assert.equal(await page.locator("#src-discern-ch09 a[href='./history.html#lab']").count(),1,"canonical related-station link must remain");
+    await page.locator("#src-discern-ch09 [data-source-origin-return]").click();
+    await page.waitForFunction(()=>!document.querySelector("#teacher").hidden);
+    await page.goto(resUrl+"?from=invalid#src-discern-ch09");
+    assert.equal(await page.locator("[data-source-origin-return]").count(),0,"unknown origin must not generate a return route");
     await page.goto(resUrl);
     // Witness toggle + Term highlighter on #four-authority A06
     await page.locator("[data-pw-term='saṅgho']").click();

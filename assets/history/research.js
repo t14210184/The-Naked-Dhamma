@@ -158,6 +158,17 @@
     const target=document.getElementById(id);if(!target)return;
     const parent=target.closest("details.source-chapter");if(parent)parent.open=true;
     if(target.matches("details.source-chapter"))target.open=true;
+    // Keep the canonical chapter return link and offer the actual incoming station separately.
+    all("[data-source-origin-return]").forEach(a=>a.remove());
+    const origin=new URLSearchParams(location.search).get("from");
+    const stationIds=["four","drum","teacher","kalama","rahula","direction","truth","evidence","transmission","history","branches","south","mahayana","texts","china","chan","tibet","politics","japan","women","modern","lab"];
+    const stationIndex=stationIds.indexOf(origin);
+    if(parent&&stationIndex>=0){
+      const back=document.createElement("a");back.dataset.sourceOriginReturn="true";
+      back.className="button secondary";back.href="./history.html#"+origin;
+      back.textContent="← 返回剛才的第 "+String(stationIndex+1).padStart(2,"0")+" 站";
+      parent.querySelector(".source-chapter-body")?.prepend(back);
+    }
     requestAnimationFrame(()=>target.scrollIntoView({block:"start"}));
   }
   window.addEventListener("hashchange",revealSourceHash);revealSourceHash();
