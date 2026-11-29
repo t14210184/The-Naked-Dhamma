@@ -151,7 +151,7 @@
     "19":["s19-compare","保存兩個日本佛教時代，比較法律與宗派戒律。"],
     "20":["s20-chronology","用上下移動將四份受戒歷史檔案依年代排列，再檢查。"],
     "21":["s21-photo","檢視四張照片的拍攝資訊，放入合適的兩個證據盤。"],
-    "22":["s22-dossier","先記下三種初判，再拆開、歸檔七份證據，最後以證據完成複判。"]
+    "22":["s22-dossier","先記下三種初判，再拆開、歸檔七份證據，最後為三個複判各配適切證據。"]
   };
   const COMPLETION_BY_CLUE = Object.fromEntries(Object.entries(PRACTICE_RULES).map(([n,v]) => [v[0],n]));
   // Source HTML uses data-station="1"–"22"; stored v3 practice IDs are padded.
@@ -165,10 +165,10 @@
       return {
         visited: new Set((Array.isArray(raw.visited) ? raw.visited : []).map(practiceNumber).filter(Boolean)),
         completed: new Set(Number(raw.ruleVersion) >= 3
-          ? (Array.isArray(raw.completed) ? raw.completed : []).map(practiceNumber).filter(n=>n&&(n!=="22"||Number(raw.ruleVersion)>=4))
+          ? (Array.isArray(raw.completed) ? raw.completed : []).map(practiceNumber).filter(n=>n&&(n!=="22"||Number(raw.ruleVersion)>=5))
           : (Array.isArray(raw.clues) ? raw.clues : []).filter(c => LEGACY_RELIABLE_COMPLETIONS.has(c)).map(c => COMPLETION_BY_CLUE[c])),
-        clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => k!=="s22-checks" && (Number(raw.ruleVersion) >= 2 || !["s09-relay","s14-dossier"].includes(k)))),
-        check: new Set((Array.isArray(raw.check) ? raw.check : []).filter(k => k !== "s22-checks")),
+        clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => k!=="s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion) >= 2 || !["s09-relay","s14-dossier"].includes(k)))),
+        check: new Set((Array.isArray(raw.check) ? raw.check : []).filter(k => k !== "s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5))),
         arch: new Set(Array.isArray(raw.arch) ? raw.arch : []),
         text: new Set((Array.isArray(raw.text) ? raw.text : []).filter(k => Number(raw.ruleVersion) >= 2 || !["s09","s14"].includes(k))),
         faith: new Set(Array.isArray(raw.faith) ? raw.faith : []),
@@ -325,7 +325,7 @@
 
   function saveStats() {
     put("stats", JSON.stringify({
-      ruleVersion: 4,
+      ruleVersion: 5,
       visited: [...stats.visited],
       completed: [...stats.completed],
       clues: [...stats.clues],
@@ -3544,7 +3544,7 @@
       if(sample)sample.value="";
       if(customInput)customInput.value="";
       checks.forEach(c=>{c.checked=false;});
-      for(const k of ["checks","checks-v4","case","custom"])put(k,null);
+      for(const k of ["checks","checks-v4","case","custom","dossier-notes-v5"])put(k,null);
       if($("#notes-output")){$("#notes-output").value="";$("#notes-output").hidden=true;}
       if($("#copy-status"))$("#copy-status").textContent="";
       if($("#share-include-notes"))$("#share-include-notes").checked=false;
@@ -3562,12 +3562,29 @@
         title:el.querySelector("[data-case-title]").textContent,
         claim:el.querySelector("[data-case-claim]").textContent,
         expected:el.dataset.expected.split(","),
+        reasons:el.dataset.reasons.split(";").map(row=>row.split(",").map(Number)),
         cards:[...el.querySelectorAll("[data-case-card]")].map(x=>({title:x.querySelector("[data-card-title]").textContent,text:x.querySelector("[data-card-text]").textContent,desk:x.dataset.desk,link:x.querySelector("[data-card-source]").getAttribute("href"),source:x.querySelector("[data-card-source]").textContent}))
       }]));
       const steps=allNodes("[data-dossier-progress]").map(el=>({name:el.querySelector("[data-step-name]").textContent,question:el.dataset.question,el}));
       const desks=Object.fromEntries(allNodes("[data-dossier-desk]").map(el=>[el.dataset.dossierDesk,el.querySelector("strong").textContent]));
       const names=["歷史真實性","教義一致性","實際有效性"], labels={support:"有足夠證據支持",unknown:"證據不足／保留",conflict:"與已查證據矛盾"};
       let key="kalama",initial=[],idx=0,opened=false,filed=false,files=[],done=false;
+      const reasonInputs=allNodes("[data-dossier-reason]");
+      let notes={};
+      try { const raw=JSON.parse(get("dossier-notes-v5")||"{}"); if(raw&&typeof raw==="object") for(const k of Object.keys(cases)) if(typeof raw[k]==="string")notes[k]=raw[k]; } catch {}
+      function showNotebook(previous=false){
+        const note=notes[key]||"";
+        $("#s22-dossier-notebook").hidden=!note;
+        $("#s22-dossier-note").value=note;
+        $("#s22-dossier-note-label").textContent=previous?"本案先前完成的筆記（不是本次練習已完成）。":"這是你本次的完整查證紀錄。只留在本機，不會自動加入分享圖卡。";
+        $("#s22-dossier-copy-status").textContent="";
+      }
+      $("#s22-dossier-copy").addEventListener("click",async()=>{
+        const value=$("#s22-dossier-note").value;
+        if(!value)return;
+        try{await navigator.clipboard.writeText(value);$("#s22-dossier-copy-status").textContent="完整筆記已複製。";}
+        catch{$("#s22-dossier-note").focus();$("#s22-dossier-note").select();$("#s22-dossier-copy-status").textContent="請手動複製已選取的筆記。";}
+      });
       const status=msg=>{$("#s22-dossier-status").textContent=msg;};
       const show=(id,b)=>{$(id).hidden=!b;};
       function reset(k=key){
@@ -3576,8 +3593,9 @@
         allNodes("[data-dossier-case]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.dossierCase===key)));
         allNodes("[data-dossier-first],[data-dossier-final]").forEach(x=>{x.value="";x.disabled=false;});
         steps.forEach(x=>{x.el.removeAttribute("data-filed");x.el.removeAttribute("aria-current");});
-        $("#s22-dossier-file").replaceChildren();$("#s22-dossier-reason").replaceChildren(new Option("選出已看過的證據",""));
-        $("#s22-dossier-reason").disabled=false;$("#s22-dossier-submit").disabled=false;
+        $("#s22-dossier-file").replaceChildren();
+        reasonInputs.forEach(el=>{el.replaceChildren(new Option("選出相關證據",""));el.disabled=false;});
+        $("#s22-dossier-submit").disabled=false;showNotebook(true);
         show("#s22-dossier-initial",true);show("#s22-dossier-stage",false);show("#s22-dossier-final",false);show("#s22-dossier-card",false);
         status("這份案卷尚未完成。先留下三個暫時判斷。");
       }
@@ -3618,18 +3636,25 @@
         idx++;if(idx<7){renderStep();$("#s22-dossier-open").focus();return;}
         show("#s22-dossier-stage",false);show("#s22-dossier-final",true);
         $("#s22-dossier-before").textContent="你的初判："+initial.map((v,i)=>names[i]+"："+labels[v]).join("；");
-        files.forEach((c,i)=>$("#s22-dossier-reason").append(new Option(steps[i].name+"｜"+c.title,String(i))));
+        reasonInputs.forEach(el=>files.forEach((c,i)=>el.append(new Option(steps[i].name+"｜"+c.title,String(i)))));
         status("可根據新資料修正，也可以有理由地維持初判。");allNodes("[data-dossier-final]")[0].focus();
       });
       $("#s22-dossier-submit").addEventListener("click",()=>{
         if(done||files.length!==7||initial.length!==3)return;
-        const v=allNodes("[data-dossier-final]").map(x=>x.value),reason=$("#s22-dossier-reason").value;
-        if(v.length!==3||v.some(x=>!labels[x])||reason===""||!files[Number(reason)]){status("請分別複判三個問題並選一份實際看過的證據。");return;}
+        const v=allNodes("[data-dossier-final]").map(x=>x.value),reasons=reasonInputs.map(x=>x.value);
+        if(v.length!==3||v.some(x=>!labels[x])||reasons.length!==3||reasons.some(x=>x===""||!files[Number(x)])){status("請分別複判三個問題，並各選一份實際看過的相關證據。");return;}
         const errs=v.flatMap((x,i)=>x===cases[key].expected[i]?[]:[names[i]+"：本案證據只支持「"+labels[cases[key].expected[i]]+"」"]);
         if(errs.length){status(errs.join("；")+"。不要把其中一種證據擴張到其他問題。");return;}
-        done=true;allNodes("[data-dossier-final]").forEach(x=>x.disabled=true);$("#s22-dossier-reason").disabled=true;$("#s22-dossier-submit").disabled=true;
+        const wrong=reasons.flatMap((x,i)=>cases[key].reasons[i].includes(Number(x))?[]:[names[i]+"：所選「"+files[Number(x)].title+"」不足以支持這個判斷。請重讀對應證據。"]);
+        if(wrong.length){status(wrong.join("；"));return;}
+        done=true;allNodes("[data-dossier-final]").forEach(x=>x.disabled=true);reasonInputs.forEach(x=>x.disabled=true);$("#s22-dossier-submit").disabled=true;
+        const lines=["《看見更多》完整案卷查證筆記（教學練習，非真偽認證）",cases[key].title,"待查主張："+cases[key].claim,"","三項判斷與依據："];
+        v.forEach((x,i)=>{const c=files[Number(reasons[i])];lines.push(names[i]+"｜初判："+labels[initial[i]]+" → 複判："+labels[x],"依據："+c.title+"｜"+c.text,"來源："+c.source+" "+new URL(c.link,location.href).href);});
+        lines.push("","七份已歸檔證據：");
+        files.forEach((c,i)=>lines.push((i+1)+". "+steps[i].name+"｜"+c.title+"｜"+desks[c.desk],c.text,"來源："+c.source+" "+new URL(c.link,location.href).href));
+        notes[key]=lines.join("\n");put("dossier-notes-v5",JSON.stringify(notes));showNotebook();
         recordSkill("check","s22-dossier","s22-dossier");
-        status("案卷完成："+(v.some((x,i)=>x!==initial[i])?"你依證據修正了初判。":"你以七份資料重新檢驗並維持初判。")+"帶走的證據："+files[Number(reason)].title+"。這是完成練習，不是信仰評分。");
+        status("案卷完成："+(v.some((x,i)=>x!==initial[i])?"你依證據修正了初判。":"你以七份資料重新檢驗並維持初判。")+"三項判斷均有相關證據；可複製完整筆記。這是完成練習，不是信仰評分。");
       });
       reset();
     }
