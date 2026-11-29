@@ -152,4 +152,13 @@
   });
 
   filterRes();
+  function revealSourceHash(){
+    let id;try{id=decodeURIComponent(location.hash.slice(1));}catch{return;}
+    if(!id.startsWith("src-"))return;
+    const target=document.getElementById(id);if(!target)return;
+    const parent=target.closest("details.source-chapter");if(parent)parent.open=true;
+    if(target.matches("details.source-chapter"))target.open=true;
+    requestAnimationFrame(()=>target.scrollIntoView({block:"start"}));
+  }
+  window.addEventListener("hashchange",revealSourceHash);revealSourceHash();
 })();

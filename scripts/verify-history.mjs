@@ -1122,8 +1122,11 @@ const landingColdCompressedBytes =
   gzipSync(readFileSync("assets/history/history.js")).length;
 assert(landingColdCompressedBytes <= 512000, `cold compressed bundle exceeds 500 KiB: ${landingColdCompressedBytes}`);
 
-const sourceCorpus = JSON.parse(readFileSync("inputs/research-corpus.json", "utf8"));
-const inputHashCheck = "NORMALIZED_CORPUS_CONTENT_CHECKED_RAW_BYTES_NOT_PINNED";
+const sourceCorpusBytes = readFileSync("inputs/research-corpus.json");
+const sourceBlob = createHash("sha1").update("blob "+sourceCorpusBytes.length+"\0").update(sourceCorpusBytes).digest("hex");
+assert.equal(sourceBlob,"4785372a1a636e2ec4e95013b03c81599d57e084","normalized source corpus changed; re-audit against original inputs before updating pin");
+const sourceCorpus = JSON.parse(sourceCorpusBytes.toString("utf8"));
+const inputHashCheck = "NORMALIZED_CORPUS_GIT_BLOB_PIN_MATCHED_RAW_UPLOAD_BYTES_NOT_PINNED";
 const sourceCoverage = validateSourceCorpus(sourceCorpus, historyHtml, researchHtml, readFileSync("docs/HISTORY_COVERAGE.tsv", "utf8"));
 const removedInputRow = researchHtml.replace(/<tr id="src-discern-l0022"[^>]*>[\s\S]*?<\/tr>/, "");
 assert.notEqual(removedInputRow, researchHtml);
@@ -2282,7 +2285,7 @@ try {
     await auditChecks[0].check();
     assert.equal(await hasClue("s22-checks"), false, "one checkbox is not seven-step practice");
     for (const c of auditChecks.slice(1)) await c.check();
-    assert.equal(await hasClue("s22-checks"), true);
+    assert.equal(await hasClue("s22-dossier"), false, "seven note checkboxes do not complete evidence practice");
     await page.locator("#s22-custom-claim").fill("另一項自訂查證");
     assert.equal(await page.locator(".audit-check:checked").count(), 0, "new claim must not inherit checklist");
     for (const c of auditChecks) await c.check();
@@ -2296,6 +2299,34 @@ try {
     assert((await page.locator("#notes-output").inputValue()).includes("非真偽評分"));
     await page.locator("#reset-audit").click();
     assert.equal(await page.locator(".audit-check:checked").count(), 0);
+    assert.equal(await page.locator("#s22-nine-risk tbody tr").count(),9);
+    await page.locator("#s22-dossier-start").click();
+    assert.equal(await page.locator("#s22-dossier-stage").isVisible(),false,"missing initial judgment cannot start");
+    for(const c of await page.locator("[data-dossier-first]").all()) await c.selectOption("support");
+    await page.locator("#s22-dossier-start").click();
+    assert.equal(await page.locator("#s22-dossier-next").isDisabled(),true,"cannot skip unopened card");
+    const correct=["history","history","limit","doctrine","limit","effect","doctrine"];
+    for(let i=0;i<7;i++){
+      await page.locator("#s22-dossier-open").click();
+      if(i===0){await page.locator("[data-dossier-desk='effect']").click();assert.equal(await page.locator("#s22-dossier-next").isDisabled(),true);}
+      await page.locator("[data-dossier-desk='"+correct[i]+"']").click();
+      assert.equal(await page.locator("#s22-dossier-file li").count(),i+1);
+      if(i<6)assert.equal(await hasClue("s22-dossier"),false);
+      await page.locator("#s22-dossier-next").click();
+    }
+    for(const c of await page.locator("[data-dossier-final]").all())await c.selectOption("support");
+    await page.locator("#s22-dossier-reason").selectOption("6");
+    await page.locator("#s22-dossier-submit").click();
+    assert.equal(await hasClue("s22-dossier"),false,"unsupported guarantee cannot complete");
+    for(const [i,val] of ["unknown","conflict","unknown"].entries())await page.locator("[data-dossier-final='"+i+"']").selectOption(val);
+    await page.locator("#s22-dossier-submit").click();
+    assert.equal(await hasClue("s22-dossier"),true);
+    await shots(page,"visual-audit/s22-dossier-complete");
+    await page.locator("[data-dossier-case='bairat']").click();
+    assert.equal(await page.locator("#s22-dossier-file li").count(),0,"new case cannot inherit evidence");
+    assert.equal(await page.locator("#s22-dossier-initial").isVisible(),true);
+    assert.equal(await page.locator("#s22-dossier-final").isVisible(),false);
+    assert.equal(await page.locator("[data-dossier-first]").first().inputValue(),"");
     await Promise.all([page.waitForNavigation({waitUntil:"domcontentloaded"}),page.locator("#s22-clear-journey").click()]);
     await page.waitForFunction(()=>document.documentElement.classList.contains("enhanced"));
     assert.equal(await page.locator("#s22-clues-stat").textContent(), "0 條");
@@ -2589,6 +2620,11 @@ try {
     assert(containerW >= 1280, `Research wide container expected >=1280px, got ${containerW}`);
     assert.equal(await page.locator("#four-authority [id^='four-unit-A']").count(), 10, "Research #four-authority must render all 10 units A01-A10");
     assert.equal(await page.locator("#chapter-recovery tbody tr").count(), 22, "Research #chapter-recovery must cover all 22 chapters");
+    assert.equal(await page.locator("#source-restoration tr[data-input-unit]").count(),366);
+    await page.goto(resUrl+"#src-discern-l0022");
+    await page.waitForFunction(()=>document.querySelector("#src-discern-ch01").open);
+    assert.equal(await page.locator("#src-discern-l0022").isVisible(),true);
+    await page.goto(resUrl);
     // Witness toggle + Term highlighter on #four-authority A06
     await page.locator("[data-pw-term='saṅgho']").click();
     assert(await page.locator("#four-authority mark.pw-term-hit").count() >= 1, "Term highlight must mark Pāli saṅgho matches");
