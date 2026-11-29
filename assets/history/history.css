@@ -1000,3 +1000,19 @@ html:not(.enhanced) .choices:has(button[data-feedback]){display:none}
 .s16-evidence-leaf{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
 .s16-evidence-leaf blockquote{overflow-wrap:anywhere;margin:10px 0;font-weight:600}
 @media(prefers-reduced-motion:reduce){.s16-book-codex{transition:none}}
+
+/* R8.3: focused, reversible evidence exercises, no extra runtime dependencies. */
+.r83-workbench{margin-block:12px;padding:clamp(10px,2vw,18px);border:1px solid var(--line);border-radius:14px;background:var(--surface-elevated);min-width:0;overflow-wrap:anywhere}
+.r83-workbench h3{margin-top:0}
+.r83-progress{margin-block:8px;color:var(--ink);font-weight:650;overflow-wrap:anywhere}
+.r83-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-block:10px}
+.r83-controls>*{min-width:0;max-width:100%}
+.r83-controls label{display:grid;gap:6px;flex:1 1 12rem}
+.r83-controls select{width:100%;min-height:44px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.r83-controls button,.r83-workbench button{min-height:44px;white-space:normal}
+.r83-copy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:10px;margin-block:12px}
+.r83-copy-site{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-width:0}
+.r83-copy-book{padding:6px 8px;border:1px dashed var(--line);border-radius:8px;color:var(--muted)}
+.r83-copy-book.is-present{border-style:solid;border-color:var(--accent);color:var(--ink);font-weight:750}
+.jigsaw-slot.r83-drop-ready path{stroke:var(--accent);stroke-width:6;stroke-dasharray:9 5}
+@media(prefers-reduced-motion:reduce){.jigsaw-slot.r83-drop-ready{transition:none}}

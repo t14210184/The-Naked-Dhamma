@@ -1772,6 +1772,13 @@ try {
     assert((await page.locator("#s09-step-note").textContent()).includes("Allon 2022"));
     await page.locator("#s09-compare-btn").click();
     assert(!(await page.locator("#s09-compare-box").isHidden()));
+    const hasClue = async id => page.evaluate(k => JSON.parse(localStorage.getItem("dhamma-history-stats") || "{}").clues?.includes(k) || false, id);
+    assert.equal(await hasClue("s09-relay"), false, "S09 must not award after one full mode and partial other");
+    await page.locator("[data-txmode='whisper']").click();
+    for (let k = 0; k < 4; k++) await page.locator("#s09-next-person").click();
+    await page.locator("#s09-compare-btn").click();
+    await page.locator("#s09-compare-btn").click();
+    assert.equal(await hasClue("s09-relay"), true, "S09 both modes plus comparison awards clue");
     await shots(page, "s09-dark");
     await shots(page, "visual-audit/s09-mobile-after");
     await page.locator("#s09-reset").click();
@@ -1835,6 +1842,13 @@ try {
     await page.locator("[data-jigsaw='han']").click();
     assert((await page.locator("#s11-match-progress").textContent()).includes("2／3"));
     assert((await page.locator("#s11-diff-txt").textContent()).includes("不完全一樣"));
+    await page.locator("#s11-remove-last").click();
+    assert((await page.locator("#s11-match-progress").textContent()).includes("1／3"));
+    await page.locator("#s11-svg-han").focus();
+    await page.keyboard.press("Enter");
+    assert((await page.locator("#s11-match-progress").textContent()).includes("2／3"));
+    await page.locator("[data-jigsaw='other']").click();
+    assert((await page.locator("#s11-match-progress").textContent()).includes("3／3"));
     await page.locator("[data-trad='east']").click();
     assert((await page.locator("#s11-trad-out").textContent()).includes("法藏部"));
     await shots(page, "s11-dark");
@@ -1870,8 +1884,15 @@ try {
     assert((await page.locator("#s14-step-badge").textContent()).includes("步驟 2／4"));
     await page.locator("#s14-all-clues").click();
     assert((await page.locator("#s14-desk-out").textContent()).includes("Jia"));
+    assert(await page.locator("#s14-submit-dossier").isDisabled(), "S14 overview must not complete dossier");
+    await page.locator("[data-fstep='2']").click();
+    await page.locator("[data-fstep='3']").click();
+    assert.equal(await page.locator("#s14-submit-dossier").isDisabled(), false);
+    await page.locator("#s14-submit-dossier").click();
+    assert((await page.locator("#s14-dossier-progress").textContent()).includes("四步已逐項調閱"));
     await page.locator("#s14-text-select").selectOption("platform");
     assert((await page.locator("#s14-desk-out").textContent()).includes("非孤例"));
+    assert(await page.locator("#s14-submit-dossier").isDisabled(), "S14 another text must not inherit inspected steps");
     assert((await page.locator("#s14-flow-diagram").textContent()).includes("Attwood (2020"));
     await page.locator("[data-heart='nattier']").click();
     assert((await page.locator("#s14-heart-out").textContent()).includes("Attwood 2020"));
@@ -1954,6 +1975,18 @@ try {
     await shots(page, "visual-audit/s18-mobile-after");
     await page.locator("#s18-reset").click();
     assert.equal(await page.locator("#s18-st-india").textContent(), "局部暫時保存");
+    await page.locator("#s18-copy-shock").click();
+    assert((await page.locator("#s18-copy-result").textContent()).includes("仍可查閱：沒有"));
+    await page.locator("#s18-copy-undo").click();
+    await page.locator("#s18-copy-send").click();
+    assert((await page.locator("#s18-copy-budget").textContent()).includes("2／3"));
+    await page.locator("#s18-copy-send").click();
+    assert((await page.locator("#s18-copy-budget").textContent()).includes("2／3"), "duplicate copy must not consume budget");
+    await page.locator("#s18-copy-shock").click();
+    assert((await page.locator("#s18-copy-result").textContent()).includes("仍可查閱：甲卷"));
+    assert((await page.locator("#s18-copy-result").textContent()).includes("已比較"));
+    await page.locator("#s18-copy-reset").click();
+    assert((await page.locator("#s18-copy-budget").textContent()).includes("3／3"));
 
     // S19 Japan 5-Stage Institutional Blueprint Slider + Buttons
     await go(page, "japan");
@@ -2102,7 +2135,14 @@ try {
     await page.locator("#audit-case").selectOption({ value: "拈花微笑是否有早期文獻？" });
     await page.locator("#load-case").click();
     await page.locator("#s22-custom-claim").fill("自訂查證測試條目");
-    for (const c of await page.locator(".audit-check").all()) await c.check();
+    const auditChecks = await page.locator(".audit-check").all();
+    await auditChecks[0].check();
+    assert.equal(await hasClue("s22-checks"), false, "one checkbox is not seven-step practice");
+    for (const c of auditChecks.slice(1)) await c.check();
+    assert.equal(await hasClue("s22-checks"), true);
+    await page.locator("#s22-custom-claim").fill("另一項自訂查證");
+    assert.equal(await page.locator(".audit-check:checked").count(), 0, "new claim must not inherit checklist");
+    for (const c of auditChecks) await c.check();
     assert((await page.locator("#audit-status").textContent()).includes("7／7"));
     await page.reload();
     assert.equal(await page.locator(".audit-check:checked").count(), 7);

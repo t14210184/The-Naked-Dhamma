@@ -133,10 +133,10 @@
       const raw = JSON.parse(get("stats") || "{}");
       return {
         visited: new Set(Array.isArray(raw.visited) ? raw.visited : []),
-        clues: new Set(Array.isArray(raw.clues) ? raw.clues : []),
-        check: new Set(Array.isArray(raw.check) ? raw.check : []),
+        clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => raw.ruleVersion === 2 || !["s09-relay","s14-dossier","s22-checks"].includes(k))),
+        check: new Set((Array.isArray(raw.check) ? raw.check : []).filter(k => raw.ruleVersion === 2 || k !== "s22-checks")),
         arch: new Set(Array.isArray(raw.arch) ? raw.arch : []),
-        text: new Set(Array.isArray(raw.text) ? raw.text : []),
+        text: new Set((Array.isArray(raw.text) ? raw.text : []).filter(k => raw.ruleVersion === 2 || !["s09","s14"].includes(k))),
         faith: new Set(Array.isArray(raw.faith) ? raw.faith : []),
         tickets: raw.tickets && typeof raw.tickets === "object" ? raw.tickets : {}
       };
@@ -150,6 +150,8 @@
   const CURATED_ROUTE = ["four", "kalama", "evidence", "transmission", "history", "texts", "chan"];
   const CLUE_LABELS = {
     "s01-compare": "門口查證原則：不看身分先比對經律",
+    "s02-drum": "兩種古鼓譬喻：修補方式不同，提醒傳承改變",
+    "s18-archive": "異地抄本保存實驗：現存文獻不等於曾經全部文獻",
     "s03-observe": "長時間言行觀察（不靠臆測內心）",
     "s04-pin": "伽藍經天平：先擱置單一傳聞再檢驗結果",
     "s06-dir": "生活檢驗尺與歷史測年分開看",
@@ -206,12 +208,17 @@
     const inCurated = mode === "curated" && cIdx >= 0;
     const stepVal = inCurated ? (cIdx + 1) : stNum;
     const interactedCount = stats.check.size + stats.arch.size + stats.text.size + stats.faith.size;
-    const targetClues = inCurated ? CURATED_ROUTE.length : 16;
-    const pct = Math.min(100, Math.round((stats.clues.size / targetClues) * 100));
+    // Progress is unique clue-bearing stations, not the number of collected cards.
+    const eligible = inCurated ? ["01","04","07","09","14","16"] : ["01","02","03","04","06","07","08","09","11","13","14","16","17","18","22"];
+    const reached = new Set([...stats.clues].map(cid => /^s(\d{2})-/.exec(cid)?.[1]).filter(n => eligible.includes(n)));
+    const pct = Math.round(reached.size / eligible.length * 100);
 
     const sp = $("#hud-step-pill"), tf = $("#hud-track-fill"), wk = $("#hud-walker"), cp = $("#hud-clue-pill");
     if (sp) sp.textContent = inCurated ? ("位置｜精選 " + stepVal + "／7 站") : ("位置｜第 " + String(stNum).padStart(2, "0") + "／22 站");
-    if (tf) tf.style.width = pct + "%";
+    if (tf) {
+      tf.style.width = pct + "%";
+      if (tf.parentElement) tf.parentElement.title = "目前路線中已取得線索的站數：" + reached.size + "／" + eligible.length + "（不等於全部閱讀或學術驗收）";
+    }
     if (wk) wk.style.left = Math.max(4, Math.min(94, pct)) + "%";
     if (cp) cp.textContent = "實作 " + interactedCount + " · 線索 " + stats.clues.size;
 
@@ -243,6 +250,7 @@
 
   function saveStats() {
     put("stats", JSON.stringify({
+      ruleVersion: 2,
       visited: [...stats.visited],
       clues: [...stats.clues],
       check: [...stats.check],
@@ -680,6 +688,13 @@
   // S02: Ancient Drum Workshop (+ Undo #unpatch)
   (() => {
     let mode = "pali", step = 0, soundOn = false;
+    const completed = new Set();
+    let compareButton = null, compareNote = null;
+    function compareDrums() {
+      if (!compareButton || !compareNote) return;
+      compareButton.disabled = completed.size !== 2;
+      compareNote.textContent = "已操作至終點：" + completed.size + "／2 種修補方式。";
+    }
     const patches = allNodes(".drum-patch"), status = $("#drum-status"), patch = $("#patch"), unpatch = $("#unpatch"), soundBtn = $("#drum-sound");
     function beep(pitch, damp) {
       if (!soundOn) return;
@@ -693,6 +708,8 @@
         g.gain.setValueAtTime(0.18, ctx.currentTime);
         g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (damp ? 0.15 : 0.35));
         osc.connect(g); g.connect(ctx.destination);
+        osc.onended = () => { ctx.close().catch(() => {}); };
+        ctx.resume().catch(() => {});
         osc.start(); osc.stop(ctx.currentTime + 0.36);
       } catch {}
     }
@@ -725,11 +742,27 @@
       step = Math.min(mode === "pali" ? 5 : 2, step + 1);
       drum();
       beep(mode === "pali" ? 160 - step * 12 : 95, step > 0);
+      if (step === (mode === "pali" ? 5 : 2)) completed.add(mode);
+      compareDrums();
     });
     unpatch?.addEventListener("click", () => {
       if (step > 0) { step--; drum(); }
     });
-    $("#reset-drum")?.addEventListener("click", () => { step = 0; drum(); });
+    $("#reset-drum")?.addEventListener("click", () => { step = 0; completed.clear(); drum(); compareDrums(); });
+    if (status) {
+      const panel = document.createElement("div");
+      panel.className = "r83-workbench js-only";
+      panel.innerHTML = '<strong>兩面鼓的修補紀錄</strong><p id="s02-compare-note" role="status"></p><button type="button" id="s02-compare" disabled>把兩面鼓並排比較</button>';
+      status.after(panel);
+      compareButton = panel.querySelector("#s02-compare");
+      compareNote = panel.querySelector("#s02-compare-note");
+      compareButton.addEventListener("click", () => {
+        if (completed.size !== 2) return;
+        compareNote.textContent = "一面慢慢換掉木片，另一面用牛皮修補後又脫落。兩個譬喻的敘事細節不同，不能把它們拼成一段原文；共同的警示是傳承內容可能逐步改變。";
+        recordSkill("text", "s02", "s02-drum");
+      });
+      compareDrums();
+    }
     soundBtn?.addEventListener("click", () => {
       soundOn = !soundOn;
       soundBtn.setAttribute("aria-pressed", String(soundOn));
@@ -1306,12 +1339,19 @@
       }
     };
     let curM = "whisper", stepIdx = 0;
+    const inspected = new Map(Object.keys(modes).map(k => [k, new Set()]));
+    let relayProgress = null;
+    function updateRelayProgress() {
+      inspected.get(curM).add(stepIdx);
+      if (relayProgress) relayProgress.textContent = "已查看傳話紀錄：耳語 " + inspected.get("whisper").size + "／5、合誦 " + inspected.get("chorus").size + "／5。兩種都讀完，再打開終點比較，才取得比較線索。";
+    }
     const pill = $("#s09-mode-pill"), diffBadge = $("#s09-diff-badge");
     const sentBox = $("#s09-heard-sentence"), diffView = $("#s09-diff-view"), noteBox = $("#s09-step-note"), out = $("#s09-out");
     const persons = allNodes(".relay-person");
 
     const renderRelay = () => {
       const m = modes[curM], s = m.steps[stepIdx];
+      updateRelayProgress();
       allNodes("[data-txmode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.txmode === curM)));
       if (pill) pill.textContent = `${m.name}（目前：第 ${stepIdx + 1}／5 人）`;
       if (diffBadge) diffBadge.textContent = s.badge;
@@ -1346,16 +1386,26 @@
     });
     $("#s09-next-person")?.addEventListener("click", () => {
       if (stepIdx < 4) { stepIdx++; renderRelay(); }
-      recordSkill("text", "s09", "s09-relay");
     });
-    $("#s09-reset")?.addEventListener("click", () => { stepIdx = 0; renderRelay(); });
+    $("#s09-reset")?.addEventListener("click", () => { inspected.forEach(s => s.clear()); stepIdx = 0; renderRelay(); });
     $("#s09-compare-btn")?.addEventListener("click", e => {
       const box = $("#s09-compare-box");
       if (!box) return;
       const show = box.hidden;
       box.hidden = !show;
       e.currentTarget.setAttribute("aria-pressed", String(show));
+      if (show && inspected.get("whisper").size === 5 && inspected.get("chorus").size === 5) {
+        recordSkill("text", "s09", "s09-relay");
+        if (relayProgress) relayProgress.textContent = "比較線索已取得：集體校對可減少個人漏字，也可能固定整個群體共同採用的異文。這是教學模擬，不是古代錯誤率。";
+      }
     });
+    if (out) {
+      relayProgress = document.createElement("p");
+      relayProgress.id = "s09-inspected";
+      relayProgress.className = "r83-progress js-only";
+      relayProgress.setAttribute("role", "status");
+      out.after(relayProgress);
+    }
     renderRelay();
   })();
 
@@ -1588,10 +1638,66 @@
         if (dTxt) dTxt.textContent = pieces[key].diff;
       }
     };
-    allNodes("[data-jigsaw]").forEach(b => b.addEventListener("click", () => { renderJig(b.dataset.jigsaw); recordSkill("text", "s11", "s11-" + b.dataset.jigsaw); }));
-    allNodes(".jigsaw-slot").forEach(g => g.addEventListener("click", () => { renderJig(g.dataset.piece); recordSkill("text", "s11", "s11-" + g.dataset.piece); }));
+    const jigButtons = allNodes("[data-jigsaw]"), slots = allNodes(".jigsaw-slot");
+    const jigNote = document.createElement("p");
+    jigNote.id = "s11-action-status";
+    jigNote.className = "r83-progress js-only";
+    jigNote.setAttribute("role", "status");
+    jigNote.textContent = "把經卷拖到對應拼圖位置；手機也可直接點下方經卷。拼合只表示可比較，不代表逐字相同。";
+    prog?.parentElement?.after(jigNote);
+    let draggedPiece = null;
+    function placePiece(key) {
+      if (!Object.hasOwn(pieces, key)) return;
+      renderJig(key);
+      recordSkill("text", "s11", "s11-" + key);
+      jigNote.textContent = snapped.size === 3 ? "三組文獻已入盤。請注意共同核心、異文與殘卷缺口是三件不同的事。" : "經卷已放入比較盤；請看下方對應內容與限制。";
+    }
+    jigButtons.forEach(b => {
+      b.draggable = true;
+      b.addEventListener("click", () => placePiece(b.dataset.jigsaw));
+      b.addEventListener("dragstart", ev => {
+        draggedPiece = b.dataset.jigsaw;
+        if (ev.dataTransfer) {
+          ev.dataTransfer.effectAllowed = "move";
+          ev.dataTransfer.setData("text/plain", draggedPiece);
+        }
+        slots.forEach(g => g.classList.toggle("r83-drop-ready", g.dataset.piece === draggedPiece));
+      });
+      b.addEventListener("dragend", () => { draggedPiece = null; slots.forEach(g => g.classList.remove("r83-drop-ready")); });
+    });
+    slots.forEach(g => {
+      g.addEventListener("click", () => placePiece(g.dataset.piece));
+      g.setAttribute("role", "button");
+      g.setAttribute("aria-label", "查看或拼入 " + (g.dataset.piece === "pali" ? "巴利文" : g.dataset.piece === "han" ? "古代漢譯" : "其他古本"));
+      g.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); placePiece(g.dataset.piece); } });
+      g.addEventListener("dragover", ev => { if (draggedPiece) ev.preventDefault(); });
+      g.addEventListener("drop", ev => {
+        ev.preventDefault();
+        if (!draggedPiece) return;
+        if (draggedPiece !== g.dataset.piece) {
+          jigNote.textContent = "這個位置對應另一個傳本。請將經卷移到同名位置，不能用一份文獻冒充另一份。";
+          return;
+        }
+        placePiece(draggedPiece);
+      });
+    });
+    const takeBack = document.createElement("button");
+    takeBack.type = "button";
+    takeBack.id = "s11-remove-last";
+    takeBack.textContent = "取回最後放入的經卷";
+    $("#s11-reset")?.after(takeBack);
+    takeBack.addEventListener("click", () => {
+      const last = [...snapped].filter(k => k !== "pali").pop();
+      if (!last) { jigNote.textContent = "目前只有巴利文基準件。"; return; }
+      snapped.delete(last);
+      renderJig(null);
+      if (mTxt) mTxt.textContent = pieces.pali.match;
+      if (dTxt) dTxt.textContent = "比較盤已取回一件，尚存的文獻不代表當年全部文獻。";
+      jigNote.textContent = "已取回經卷，可以再拼入其他版本。歷史取得過的線索不重複計算。";
+    });
     $("#s11-reset")?.addEventListener("click", () => {
       snapped.clear(); snapped.add("pali");
+      jigNote.textContent = "比較盤已重設；拖放或直接點擊經卷重新比較。";
       if (mTxt) mTxt.textContent = pieces.pali.match;
       if (dTxt) dTxt.textContent = "各本問答細節不同；大犍陀羅僅殘片、藏見律夾敘，絕非單一原本。";
       renderJig(null);
@@ -1833,10 +1939,18 @@
     const sel = $("#s14-text-select"), out = $("#s14-desk-out"), badge = $("#s14-step-badge");
     const stepBtns = allNodes("[data-fstep]");
     let curKey = "nikaya", stepIdx = 0, showAll = false;
+    const seenSteps = new Set([0]);
+    let dossierProgress = null, dossierSubmit = null;
+    function updateDossier() {
+      if (!showAll) seenSteps.add(stepIdx);
+      if (dossierSubmit) dossierSubmit.disabled = seenSteps.size !== 4;
+      if (dossierProgress) dossierProgress.textContent = "此案已逐步調閱 " + seenSteps.size + "／4；展開總覽不等於逐步調閱。";
+    }
     const stepNames = ["調閱版本・年代・語言・經錄", "比較實際文字與異文", "對照支持與相異證據", "蓋上具限制的暫時判斷"];
 
     const renderDesk = () => {
       const t = texts[curKey] || texts.nikaya;
+      updateDossier();
       if (badge) badge.textContent = showAll ? `已展開全部 4 個調查步驟｜${t.title}` : `調查進度：步驟 ${stepIdx + 1}／4（${stepNames[stepIdx]}）`;
       stepBtns.forEach((b, i) => b.setAttribute("aria-pressed", String(showAll || i === stepIdx)));
       if (!out) return;
@@ -1847,11 +1961,24 @@
       }
     };
 
-    sel?.addEventListener("change", () => { curKey = sel.value; stepIdx = 0; showAll = false; renderDesk(); });
-    stepBtns.forEach(b => b.addEventListener("click", () => { stepIdx = Number(b.dataset.fstep) || 0; showAll = false; renderDesk(); recordSkill("text", "s14", "s14-dossier"); }));
-    $("#s14-next-clue")?.addEventListener("click", () => { showAll = false; stepIdx = Math.min(3, stepIdx + 1); renderDesk(); recordSkill("text", "s14", "s14-dossier"); });
-    $("#s14-all-clues")?.addEventListener("click", () => { showAll = true; renderDesk(); recordSkill("text", "s14", "s14-dossier"); });
-    $("#s14-reset-desk")?.addEventListener("click", () => { stepIdx = 0; showAll = false; renderDesk(); });
+    sel?.addEventListener("change", () => { curKey = sel.value; seenSteps.clear(); stepIdx = 0; showAll = false; renderDesk(); });
+    stepBtns.forEach(b => b.addEventListener("click", () => { stepIdx = Number(b.dataset.fstep) || 0; showAll = false; renderDesk(); }));
+    $("#s14-next-clue")?.addEventListener("click", () => { showAll = false; stepIdx = Math.min(3, stepIdx + 1); renderDesk(); });
+    $("#s14-all-clues")?.addEventListener("click", () => { showAll = true; renderDesk(); });
+    $("#s14-reset-desk")?.addEventListener("click", () => { seenSteps.clear(); stepIdx = 0; showAll = false; renderDesk(); });
+    if (out) {
+      const panel = document.createElement("div");
+      panel.className = "r83-workbench js-only";
+      panel.innerHTML = '<p id="s14-dossier-progress" role="status"></p><button type="button" id="s14-submit-dossier" disabled>收好這份查證筆記</button>';
+      out.after(panel);
+      dossierProgress = panel.querySelector("#s14-dossier-progress");
+      dossierSubmit = panel.querySelector("#s14-submit-dossier");
+      dossierSubmit.addEventListener("click", () => {
+        if (seenSteps.size !== 4) return;
+        recordSkill("text", "s14", "s14-dossier");
+        dossierProgress.textContent = "案卷四步已逐項調閱。這只是查證練習紀錄，不是對經典真偽的認證。";
+      });
+    }
     renderDesk();
 
     const p223 = $("#s14-p-t223"), p250 = $("#s14-p-t250"), p251 = $("#s14-p-t251"), pSkt = $("#s14-p-skt");
@@ -2328,6 +2455,80 @@
     allNodes("[data-pol]").forEach(c => c.addEventListener("change", calc));
     $("#s18-reset")?.addEventListener("click", () => { allNodes("[data-pol]").forEach(c => { c.checked = false; }); calc(); });
     calc();
+
+    // Deterministic, explicitly fictional archival preservation experiment.
+    // Individual manuscript identity survives only while at least one copy exists.
+    const mount = $("#politics .play");
+    if (mount) {
+      const board = document.createElement("section");
+      board.className = "r83-workbench js-only";
+      board.setAttribute("aria-labelledby", "s18-copy-title");
+      board.innerHTML = '<h3 id="s18-copy-title">藏書救援：你只有三次抄寫機會</h3><p>這是虛構的三館三卷實驗，不是古代史料或損失機率。甲館原有三份不同經卷，乙、丙館起初沒有複本。先決定抄哪卷、存哪裡，再模擬一館失去全部藏書。</p><p id="s18-copy-budget" class="r83-progress"></p><div id="s18-copy-grid" class="r83-copy-grid"></div><div class="r83-controls"><label>要抄的經卷 <select id="s18-copy-book"><option value="甲卷">甲卷</option><option value="乙卷">乙卷</option><option value="丙卷">丙卷</option></select></label><label>存入哪一館 <select id="s18-copy-dest"><option value="乙館">乙館</option><option value="丙館">丙館</option><option value="甲館">甲館</option></select></label><button type="button" id="s18-copy-send">抄寫一份複本</button></div><div class="r83-controls"><label>模擬哪一館失去藏書 <select id="s18-copy-disaster"><option value="甲館">甲館</option><option value="乙館">乙館</option><option value="丙館">丙館</option></select></label><button type="button" id="s18-copy-shock">模擬藏書消失</button><button type="button" id="s18-copy-undo" disabled>復原上一步</button><button type="button" id="s18-copy-reset">重新開局</button></div><p id="s18-copy-result" class="result" role="status"></p>';
+      mount.append(board);
+      const q = id => board.querySelector("#s18-copy-" + id);
+      const books = ["甲卷", "乙卷", "丙卷"], places = ["甲館", "乙館", "丙館"];
+      const initial = () => ({ sites: { "甲館": [...books], "乙館": [], "丙館": [] }, budget: 3, lostSite: null });
+      let state = initial(), history = [], triedWithCopy = false, triedWithoutCopy = false;
+      const surviving = () => books.filter(b => places.some(p => state.sites[p].includes(b)));
+      function renderCopies(message) {
+        q("budget").textContent = "剩餘抄寫機會：" + state.budget + "／3；現在仍有複本的不同經卷：" + surviving().length + "／3";
+        q("grid").replaceChildren(...places.map(p => {
+          const item = document.createElement("div");
+          item.className = "r83-copy-site";
+          const heading = document.createElement("strong");
+          heading.textContent = p + (state.lostSite === p ? "（藏書已消失）" : "");
+          item.append(heading);
+          books.forEach(b => {
+            const book = document.createElement("span");
+            const exists = state.sites[p].includes(b);
+            book.className = "r83-copy-book" + (exists ? " is-present" : "");
+            book.textContent = b + (exists ? " · 存" : " · 無");
+            item.append(book);
+          });
+          return item;
+        }));
+        q("send").disabled = !state.budget || !!state.lostSite;
+        q("shock").disabled = !!state.lostSite;
+        q("undo").disabled = history.length === 0;
+        q("result").textContent = message;
+      }
+      const remember = () => history.push(JSON.parse(JSON.stringify(state)));
+      q("send").addEventListener("click", () => {
+        const b = q("book").value, p = q("dest").value;
+        if (!state.budget || state.lostSite || !books.includes(b) || !places.includes(p)) return;
+        if (state.sites[p].includes(b)) { renderCopies(p + "已經有" + b + "；沒有消耗抄寫機會，請選另一館或另一卷。"); return; }
+        if (!surviving().includes(b)) return;
+        remember();
+        state.sites[p].push(b);
+        state.budget--;
+        renderCopies(b + "已新增一份異地複本。現在可再分散其他經卷，或模擬藏書消失。");
+      });
+      q("shock").addEventListener("click", () => {
+        const p = q("disaster").value;
+        if (state.lostSite || !places.includes(p)) return;
+        remember();
+        state.sites[p] = [];
+        state.lostSite = p;
+        const remain = surviving(), lost = books.filter(b => !remain.includes(b));
+        if (p === "甲館") {
+          if (state.budget === 3) triedWithoutCopy = true;
+          else triedWithCopy = true;
+        }
+        const compared = triedWithCopy && triedWithoutCopy;
+        renderCopies(p + "藏書消失。仍可查閱：" + (remain.join("、") || "沒有") + "；已無任何複本：" + (lost.join("、") || "沒有") + "。" + (compared ? "已比較有無異地複本兩個情境：後人看到的材料取決於保存條件。" : "復原後改變抄寫安排，試試同一館消失但結果不同。"));
+        if (compared) recordSkill("arch", "s18", "s18-archive");
+      });
+      q("undo").addEventListener("click", () => {
+        if (!history.length) return;
+        state = history.pop();
+        renderCopies("已復原上一個操作；可以改變抄寫決策再比較。");
+      });
+      q("reset").addEventListener("click", () => {
+        state = initial(); history = []; triedWithCopy = false; triedWithoutCopy = false;
+        renderCopies("新開局：三份原卷都在甲館。");
+      });
+      renderCopies("先試不抄寫就讓甲館消失，再復原並留下異地複本。");
+    }
   })();
 
   // S19: 5-Stage Single-Temple Cross-Section Timeline (#s19-slider + Law/Vinaya Sync)
@@ -2952,10 +3153,13 @@
       }
       if (customInput) customInput.value = get("custom") || "";
     } catch {}
-    customInput?.addEventListener("input", audit);
+    customInput?.addEventListener("input", () => {
+      checks.forEach(c => { c.checked = false; });
+      audit();
+    });
     checks.forEach(c => c.addEventListener("change", () => {
       audit();
-      if (checks.some(x => x.checked) && !stats.check.has("s22-checks")) {
+      if (checks.length === 7 && checks.every(x => x.checked) && (customInput?.value || selected || "").trim() && !stats.check.has("s22-checks")) {
         recordSkill("check", "s22-checks", "s22-checks");
       }
     }));
