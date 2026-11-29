@@ -570,29 +570,33 @@ try {
     assert((await page.locator("#s05-el-badge").textContent()).includes("捲進象牙後面"));
     await page.locator("[data-mirror='after']").click();
     assert((await page.locator("#s05-mirror-tag").textContent()).includes("右邊畫面"));
+    assert.equal(await page.locator("#s05-mz-after.is-focus").count(), 1);
     await shots(page, "s05-light");
     await shots(page, "visual-audit/s05-mobile-after");
     await axe(page, "light s05");
 
-    // S06 Direction Two Paths
+    // S06 Direction Two Paths + Live Backpack Meter
     await go(page, "direction");
     await checkVisibleImgs(page, "S06 two paths");
     await page.locator("[data-dir='d_counter']").click();
     assert((await page.locator("#s06-dir-out").textContent()).includes("公元前"));
     assert((await page.locator("#s06-path-badge").textContent()).includes("陷阱"));
+    assert((await page.locator("#s06-heavy-txt").textContent()).includes("關鍵警示"));
     await shots(page, "s06-light");
 
-    // S07 Truth 3-Drawer Cabinet
+    // S07 Truth 3-Drawer Progress Game
     await go(page, "truth");
     await page.locator("[data-epitem='t3']").click();
     await page.locator("[data-epcat='unknown']").click();
     assert((await page.locator("#s07-result").textContent()).includes("✓ 放得很對"));
+    assert((await page.locator("#s07-sorted-count").textContent()).includes("1／4"));
     assert(await page.locator("#s07-dr-unknown.is-active").count() === 1);
     await shots(page, "s07-light");
     await page.locator("#s07-reset").click();
 
-    // S08 Evidence Magnifier: ALL 5 artifacts dynamically verified (UI timing separated from img decode)
+    // S08 Evidence Magnifier (Zero image overlay + verified coordinates + full/zoom controls)
     await go(page, "evidence");
+    assert.equal(await page.locator("#viewer-stage .artifact-overlay").count(), 0, "S08 image stage must have no text overlay");
     let totalS08DecodeMs = 0;
     for (const [artKey, expectedFrag] of [
       ["lumbini", "釋迦牟尼"],
@@ -604,9 +608,10 @@ try {
       const tUi = Date.now();
       await page.locator(`[data-artifact='${artKey}']`).click();
       const fullCap = (await page.locator("#viewer-obs").textContent())
-        + " " + (await page.locator("#viewer-cue").textContent())
-        + " " + (await page.locator("#viewer-trans").textContent())
-        + " " + (await page.locator("#viewer-limit").textContent());
+        + " " + (await page.locator("#viewer-spot-title").textContent())
+        + " " + (await page.locator("#viewer-spot-plain").textContent())
+        + " " + (await page.locator("#viewer-limit").textContent())
+        + " " + (await page.locator("#viewer-obj-date").textContent());
       assert(fullCap.includes(expectedFrag), `S08 ${artKey} caption missing '${expectedFrag}'`);
       if (artKey === "gandhara") interactionLatencies.s08UiSwitchMs = Date.now() - tUi;
       const tDec = Date.now();
@@ -614,73 +619,98 @@ try {
       totalS08DecodeMs += Date.now() - tDec;
     }
     interactionLatencies.s08ImgDecodeMs = totalS08DecodeMs;
+    await page.locator("[data-artifact='lumbini']").click();
+    await page.locator("[data-spot='line2_budha']").click();
+    assert((await page.locator("#viewer-spot-translit").textContent()).includes("hida budhe"));
+    await page.locator("#viewer-fullview").click();
+    assert((await page.locator("#viewer-zoom-status").textContent()).includes("100%"));
     await page.locator("[data-artifact='bhabra']").click();
     await page.locator("#viewer-zoom-in").click();
     assert((await page.locator("#viewer-zoom-status").textContent()).includes("140%"));
-    await page.locator("#viewer-toggle-trans").click();
-    assert(!(await page.locator("#viewer-trans").isHidden()));
     await shots(page, "visual-audit/s08-mobile-after");
-    await page.locator("#viewer-reset").click();
+    await page.locator("#viewer-fullview").click();
     await shots(page, "s08-light");
 
-    // S09 Transmission Circle
+    // S09 Transmission Step-by-Step Relay (Same starter sentence across modes + PMC8789374)
     await go(page, "transmission");
     await checkVisibleImgs(page, "S09 banyan circle");
+    await page.locator("[data-txmode='whisper']").click();
+    await page.locator("#s09-next-person").click();
+    await page.locator("#s09-next-person").click();
+    assert((await page.locator("#s09-mode-pill").textContent()).includes("第 3／5 人"));
+    assert((await page.locator("#s09-heard-sentence").innerHTML()).includes("diff-del"));
     await page.locator("[data-txmode='chorus']").click();
-    assert((await page.locator("#s09-out").textContent()).includes("合唱團"));
-    assert((await page.locator("#s09-n2-txt").textContent()).includes("集體合誦"));
-    assert((await page.locator("#s09-mode-pill").textContent()).includes("測試二"));
+    for (let k = 0; k < 4; k++) await page.locator("#s09-next-person").click();
+    assert((await page.locator("#s09-heard-sentence").textContent()).includes("先想想，這件事會不會傷害別人。"));
+    assert((await page.locator("#s09-step-note").textContent()).includes("Allon 2022"));
+    await page.locator("#s09-compare-btn").click();
+    assert(!(await page.locator("#s09-compare-box").isHidden()));
     await shots(page, "s09-light");
     await shots(page, "visual-audit/s09-mobile-after");
     await page.locator("#s09-reset").click();
-    assert((await page.locator("#s09-mode-pill").textContent()).includes("還沒有開始"));
+    assert((await page.locator("#s09-mode-pill").textContent()).includes("第 1／5 人"));
 
-    // S10 Natural Earth History Timeline & Map + Play toggle
+    // S10 Event-Driven Natural Earth Map (No false Era 9 links, Bhutan coords in Era 11, stopAuto on leave)
     await go(page, "history");
     const nePathLen = await page.locator("#s10-atlas-svg .atlas-land").getAttribute("d");
     assert(nePathLen && nePathLen.length > 1000, "S10 missing Natural Earth coastline path");
     await page.locator("[data-era='2']").click();
     assert((await page.locator("#s10-time").textContent()).includes("前 268–232"));
-    assert.equal(await page.locator("#s10-map-dot2").getAttribute("opacity"), "1");
-    await page.locator("#s10-next").click();
-    assert((await page.locator("#s10-time").textContent()).includes("前 300–100"));
-    assert.equal(await page.locator("#s10-map-dot").getAttribute("cx"), "88.6");
+    await page.locator("#s10-slider").fill("9");
+    await page.locator("#s10-slider").dispatchEvent("input");
+    assert.equal(await page.locator("#s10-dynamic-routes path").count(), 0, "Era 9 Japan vs SE Asia must not have fake connecting line");
+    await page.locator("[data-era='10']").click();
+    assert.equal(await page.locator("#s10-dynamic-routes path").count(), 1, "Era 10 1753 Ayutthaya->Sri Lanka must display maritime arc");
+    await page.locator("[data-era='11']").click();
+    assert.equal(await page.locator("#s10-map-dot").getAttribute("cx"), "259.3", "Era 11 Bhutan must map to real Bhutan coords");
+    await page.locator("#pin-bhutan").click();
+    assert((await page.locator("#s10-pin-body").textContent()).includes("265"));
     await page.locator("#s10-autoplay").click();
-    await page.locator("#s10-autoplay").click();
+    await go(page, "four");
+    await go(page, "history");
+    assert.equal(await page.locator("#s10-autoplay").getAttribute("aria-pressed"), "false", "Leaving #history must stop autoplay");
     await shots(page, "s10-light");
     await shots(page, "visual-audit/s10-mobile-after");
     await axe(page, "light s10");
 
-    // S11 Branches & 5-Language
+    // S11 Interlocking Jigsaw & Parallel Variant Preservation
     await go(page, "branches");
+    await page.locator("[data-jigsaw='han']").click();
+    assert((await page.locator("#s11-match-progress").textContent()).includes("2／3"));
+    assert((await page.locator("#s11-diff-txt").textContent()).includes("不完全一樣"));
     await page.locator("[data-trad='east']").click();
-    assert((await page.locator("#s11-pz-vinaya-txt").textContent()).includes("法藏部"));
-    await page.locator("[data-lang5='lzh']").click();
-    assert((await page.locator("#s11-lang5-out").textContent()).includes("雜阿含"));
+    assert((await page.locator("#s11-trad-out").textContent()).includes("法藏部"));
     await shots(page, "s11-light");
 
-    // S12 South Theravada Natural Earth map & real relics
+    // S12 Three Monasteries, 1753 Maritime Relay & 729 Slabs
     await go(page, "south");
     await checkVisibleImgs(page, "S12 kuthodaw/sri-lanka");
     await page.locator("[data-south='relay1753']").click();
     assert.equal(await page.locator("#s12-sea-arc").getAttribute("stroke-opacity"), "0.95");
+    assert((await page.locator("#s12-inst-body").textContent()).includes("種姓"));
     await page.locator("[data-south='kuthodaw']").click();
     assert((await page.locator("#s12-out").textContent()).includes("729"));
     await shots(page, "s12-light");
 
-    // S13 Mahayana
+    // S13 Clickable SVG Thought Tree & Strict Doctrinal Precision
     await go(page, "mahayana");
-    await page.locator("[data-mahac='sunyata']").click();
+    await page.locator(".tree-node[data-mahac='sunyata']").click();
+    assert((await page.locator("#s13-seed-txt").textContent()).includes("無常") && (await page.locator("#s13-seed-txt").textContent()).includes("無我"));
+    assert((await page.locator("#s13-bloom-txt").textContent()).includes("śūnyatā"));
     await page.locator("[data-bvacana='trad']").click();
     await shots(page, "s13-light");
 
-    // S14 Texts (16 options + parallel segments + Attwood 2020 + Fukui chronology)
+    // S14 Texts (16 options + 4-step forensic folder + Heart Sutra parallels)
     await go(page, "texts");
     assert.equal(await page.locator("#s14-text-select option").count(), 16);
     await page.locator("#s14-text-select").selectOption("surangama");
-    await page.locator("#s14-next-clue").click();
     assert((await page.locator("#s14-desk-out").textContent()).includes("T945"));
+    await page.locator("#s14-next-clue").click();
+    assert((await page.locator("#s14-step-badge").textContent()).includes("步驟 2／4"));
     await page.locator("#s14-all-clues").click();
+    assert((await page.locator("#s14-desk-out").textContent()).includes("Jia"));
+    await page.locator("#s14-text-select").selectOption("platform");
+    assert((await page.locator("#s14-desk-out").textContent()).includes("非孤例"));
     assert((await page.locator("#s14-heart-out").textContent()).includes("Attwood 2020"));
     await page.locator("[data-heartseg='seg3']").click();
     assert((await page.locator("#s14-p-skt").textContent()).includes("aprāptitvāt"));
@@ -692,27 +722,30 @@ try {
     await shots(page, "s14-light");
     await shots(page, "visual-audit/s14-mobile-after");
 
-    // S15 China
+    // S15 China Courtyard Hotspots
     await go(page, "china");
     await checkVisibleImgs(page, "S15 china arrival");
     await page.locator("[data-cscene='food']").click();
+    assert((await page.locator("#s15-visited-count").textContent()).includes("2／4"));
     assert((await page.locator("#s15-out").textContent()).includes("十世紀"));
     await shots(page, "s15-light");
 
-    // S16 Chan Bookshelf
+    // S16 Chan Wood Bookcase & Open Dual-Page Spread
     await go(page, "chan");
     await checkVisibleImgs(page, "S16 chan");
     await page.locator("[data-chan='tiansheng']").click();
+    assert((await page.locator("#s16-opened-count").textContent()).includes("2／5"));
+    assert((await page.locator("#s16-folio-right-body").textContent()).includes("1029"));
     assert((await page.locator("#s16-out").textContent()).includes("1036"));
     await shots(page, "s16-light");
 
-    // S17 Tibet
+    // S17 Tibet Dual-Facet Historical/Faith Splitter
     await go(page, "tibet");
     await checkVisibleImgs(page, "S17 samye");
     await page.locator("[data-tibet-item='tb4']").click();
-    await page.locator("[data-tbox='belief']").click();
-    assert((await page.locator("#s17-result").textContent()).includes("✓ 分得很對"));
-    assert(await page.locator("#s17-box-belief.is-active").count() === 1);
+    await page.locator("[data-tarch='has_arch']").click();
+    await page.locator("[data-tfaith='faith_present']").click();
+    assert((await page.locator("#s17-result").textContent()).includes("✓ 拆解得非常清楚"));
     await shots(page, "s17-light");
 
     // S18 Politics & Archives
@@ -728,10 +761,11 @@ try {
     await page.locator("#s18-reset").click();
     assert.equal(await page.locator("#s18-st-india").textContent(), "局部暫時保存");
 
-    // S19 Japan Time Machine
+    // S19 Japan Institutional Blueprint
     await go(page, "japan");
     await checkVisibleImgs(page, "S19 kyoto");
     await page.locator("[data-jpera='meiji']").click();
+    assert((await page.locator("#s19-bp-law").textContent()).includes("1872"));
     assert((await page.locator("#s19-out").textContent()).includes("沒有強迫全部僧人都要結婚"));
     await shots(page, "s19-light");
 
@@ -743,12 +777,13 @@ try {
     await page.locator("[data-wview='conserv']").click();
     await shots(page, "s20-light");
 
-    // S21 Modern & Taiwan
+    // S21 Modern & Taiwan Photo Synchronizer
     await go(page, "modern");
     await checkVisibleImgs(page, "S21 taiwan");
     await page.locator("[data-modclaim='mindfulness']").click();
     assert((await page.locator("#s21-mod-out").textContent()).includes("不適"));
     await page.locator("[data-twera='modern']").click();
+    assert.equal(await page.locator("[data-twphoto='modern'].is-active").count(), 1);
     await shots(page, "s21-light");
 
     // S22 Lab Workbench
@@ -907,10 +942,14 @@ try {
       ["drum", async () => { await page.locator("#reset-drum").click(); }, async () => { await page.locator("#patch").click(); await page.locator("#patch").click(); await page.locator("#patch").click(); }],
       ["kalama", async () => {}, async () => { await page.locator("[data-kalama-npc='n8']").click(); await page.locator("#s04-flip-clue").click(); await page.locator("[data-assasa='a2']").click(); }],
       ["rahula", async () => { await page.locator("[data-basin='full']").click(); }, async () => { await page.locator("[data-basin='flipped']").click(); await page.locator("[data-mirror='during']").click(); }],
-      ["evidence", async () => { await page.locator("[data-artifact='lumbini']").click(); }, async () => { await page.locator("[data-artifact='gandhara']").click(); await page.locator("#viewer-zoom-in").click(); await page.locator("#viewer-toggle-trans").click(); await checkVisibleImgs(page, "visual gandhara"); }],
-      ["transmission", async () => { await page.locator("#s09-reset").click(); }, async () => { await page.locator("[data-txmode='whisper']").click(); }],
-      ["history", async () => { await page.locator("[data-era='0']").click(); }, async () => { await page.locator("[data-era='7']").click(); }],
-      ["texts", async () => { await page.locator("[data-heartseg='seg1']").click(); }, async () => { await page.locator("[data-heartseg='seg3']").click(); await page.locator("[data-heart='nattier']").click(); }],
+      ["evidence", async () => { await page.locator("[data-artifact='lumbini']").click(); }, async () => { await page.locator("[data-spot='line2_budha']").click(); await checkVisibleImgs(page, "visual lumbini"); }],
+      ["transmission", async () => { await page.locator("#s09-reset").click(); }, async () => { await page.locator("[data-txmode='whisper']").click(); await page.locator("#s09-next-person").click(); await page.locator("#s09-next-person").click(); }],
+      ["history", async () => { await page.locator("[data-era='0']").click(); }, async () => { await page.locator("[data-era='10']").click(); }],
+      ["branches", async () => { await page.locator("#s11-reset").click(); }, async () => { await page.locator("[data-jigsaw='han']").click(); }],
+      ["mahayana", async () => {}, async () => { await page.locator(".tree-node[data-mahac='sunyata']").click(); }],
+      ["texts", async () => { await page.locator("[data-heartseg='seg1']").click(); }, async () => { await page.locator("#s14-next-clue").click(); await page.locator("[data-heartseg='seg3']").click(); await page.locator("[data-heart='nattier']").click(); }],
+      ["chan", async () => {}, async () => { await page.locator("[data-chan='tiansheng']").click(); }],
+      ["tibet", async () => {}, async () => { await page.locator("[data-tibet-item='tb4']").click(); await page.locator("[data-tarch='has_arch']").click(); await page.locator("[data-tfaith='faith_present']").click(); }],
       ["politics", async () => { await page.locator("#s18-reset").click(); }, async () => { await page.locator("[data-pol='war']").check(); await page.locator("[data-pol='copy']").check(); }]
     ]) {
       await go(page, stId);
@@ -941,7 +980,10 @@ try {
     for (let k = 0; k < 4; k++) { await vp.locator("#patch").click(); await vp.waitForTimeout(280); }
     await vp.evaluate(() => { location.hash = "#history"; });
     await vp.waitForFunction(() => !document.querySelector("#history").hidden);
-    for (const era of [0, 2, 4, 7, 11]) { await vp.locator(`[data-era='${era}']`).click(); await vp.waitForTimeout(350); }
+    for (const era of [0, 2, 4, 10, 11]) { await vp.locator(`[data-era='${era}']`).click(); await vp.waitForTimeout(350); }
+    await vp.evaluate(() => { location.hash = "#transmission"; });
+    await vp.waitForFunction(() => !document.querySelector("#transmission").hidden);
+    for (let k = 0; k < 4; k++) { await vp.locator("#s09-next-person").click(); await vp.waitForTimeout(300); }
     await vidCtx.close();
 
     // Dark + 28px spot captures on key upgraded stations

@@ -75,9 +75,11 @@ h3{font-size:1.16em}
 h4{font-size:1.02em}
 p{margin:.6em 0 .85em}
 small,.small{font-size:.86em;color:var(--muted)}
-.container{width:min(1080px,calc(100% - 2*var(--padding)));margin:auto}
-.chapter>.container,.research-sec>.container{max-width:36em}
+.container{width:min(1120px,calc(100% - 2*var(--padding)));margin:auto}
+.chapter>.container{max-width:1120px}
+.research-sec>.container{max-width:36em}
 .research-sec.wide>.container{max-width:52em}
+.story-lead,.story-takeaway,.source-door,.story-more{max-width:48em}
 .skip{
   position:absolute;left:8px;top:-120px;
   background:var(--surface);color:var(--ink);
@@ -166,7 +168,7 @@ small,.small{font-size:.86em;color:var(--muted)}
 .chapter,.research-sec{padding:30px 0 40px;border-top:2px solid var(--line);background:var(--bg)}
 .chapter h2,.research-sec h2{margin:8px 0 14px}
 .chapter h3,.research-sec h3{margin:18px 0 8px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0;align-items:start}
 .card,.evidence{min-width:0;padding:12px 0;border-top:2px solid var(--line);background:transparent}
 .card-box{
   min-width:0;padding:14px;background:var(--surface);
@@ -195,16 +197,119 @@ small,.small{font-size:.86em;color:var(--muted)}
 :root[data-theme=dark] .theme-atlas{--stage-bg:#162529;--stage-border:#588488}
 :root[data-theme=dark] .theme-documentary{--stage-bg:#1b2221;--stage-border:#617b74}
 
-/* Interactive Illustrated Stage & Overlays */
+/* Interactive Illustrated Stage & Desktop Side-by-Side Exhibit Grid */
+.play-split{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:16px;align-items:start;margin-top:8px}
+.play-split-main,.play-split-side{min-width:0}
+@media(max-width:900px){.play-split{grid-template-columns:1fr;gap:12px}}
 .story-stage{
   position:relative;overflow:hidden;border-radius:14px;
   border:2px solid var(--stage-border,var(--line));
-  background:var(--stage-bg,var(--soft));margin:10px 0 14px;
+  background:var(--stage-bg,var(--soft));margin:8px 0 12px;
 }
-.story-stage .stage-art{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.story-stage .stage-art,.stage-art{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;max-height:420px}
+.play-split-side .actor-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+.book-spine{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px}
 .stage-overlay-row{
   display:flex;flex-wrap:wrap;gap:8px;align-items:center;
   padding:10px 12px;background:var(--surface);border-top:2px solid var(--stage-border,var(--line));
+}
+.stage-top-bar{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+  padding:8px 12px;background:var(--surface);border-bottom:2px solid var(--stage-border,var(--line));
+  font-size:.86em;font-weight:700;color:var(--ink);
+}
+
+/* S08 External Epigraphy Header (NEVER overlays inscription image) */
+.ep-top-meta{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+  padding:8px 12px;margin-bottom:8px;border-radius:10px;
+  background:var(--soft);border:1.5px solid var(--line);
+}
+.ep-hotspot-bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.ep-hotspot-bar button{font-size:.88em}
+
+/* S09 Banyan Oral Relay & Live Diff Highlighter */
+.relay-chain{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:10px 12px;align-items:stretch}
+@media(max-width:680px){.relay-chain{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.relay-person{
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;
+  padding:8px 6px;border-radius:10px;border:2px solid var(--line);
+  background:var(--surface);color:var(--ink);font-size:.82em;cursor:pointer;
+}
+.relay-person.is-current{border-color:var(--accent);background:var(--soft);box-shadow:0 0 0 2px var(--accent)}
+.relay-person.is-visited{border-style:solid;border-color:var(--ok)}
+.relay-avatar{
+  width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  font-weight:850;color:#fffdf7;background:#687464;font-size:.9em;
+}
+.relay-person.is-current .relay-avatar,.relay-person.is-visited .relay-avatar{background:var(--accent)}
+.relay-link-badge{font-size:.76em;color:var(--muted)}
+.diff-del{background:#f8d7da;color:#721c24;text-decoration:line-through;padding:1px 4px;border-radius:4px}
+.diff-ins{background:#d4edda;color:#155724;text-decoration:underline;padding:1px 4px;border-radius:4px;font-weight:750}
+:root[data-theme=dark] .diff-del{background:#522528;color:#f8b4ba}
+:root[data-theme=dark] .diff-ins{background:#1b4531;color:#9fe0bd}
+
+/* S10 Mobile pin declutter & interactive map hotspots */
+.map-pin{cursor:pointer}
+.map-pin circle{transition:r .2s ease,fill .2s ease}
+@media(max-width:640px){
+  #s10-atlas-svg:not(.show-all-labels) .map-pin:not(.is-active-pin) text{display:none}
+}
+
+/* S11 Interlocking Jigsaw */
+.jigsaw-svg{width:100%;height:auto;display:block;border-radius:12px}
+.jigsaw-slot{cursor:pointer;transition:opacity .25s ease,transform .25s ease}
+.jigsaw-slot:focus-visible{outline:3px solid var(--focus)}
+
+/* S13 Interactive SVG Thought Tree */
+.tree-stage svg{width:100%;height:auto;display:block;border-radius:12px}
+.tree-node{cursor:pointer}
+.tree-node circle,.tree-node rect{transition:fill .2s ease,stroke-width .2s ease}
+
+/* S14 4-Step Forensic Folder */
+.forensic-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+@media(max-width:680px){.forensic-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.forensic-step{
+  padding:8px 10px;border-radius:10px;border:2px solid var(--line);
+  background:var(--surface);text-align:left;font-size:.86em;
+}
+.forensic-step[aria-pressed=true]{border-color:var(--accent);background:var(--soft);font-weight:750}
+
+/* S15 Village Courtyard Hotspots */
+.village-hotspots{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;padding:10px 12px}
+.hotspot-chip{
+  display:flex;flex-direction:column;align-items:flex-start;gap:3px;
+  padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--surface);
+  text-align:left;font-size:.86em;
+}
+.hotspot-chip[aria-pressed=true]{border-color:var(--accent);background:var(--soft);box-shadow:0 3px 10px rgba(21,91,76,.14)}
+
+/* S16 Wood Bookcase & Open Dual-Page Spread */
+.bookcase-shelves{
+  background:var(--stage-bg);border:2px solid var(--stage-border,var(--line));
+  border-radius:14px;padding:12px;margin:8px 0 12px;
+}
+.open-folio{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;
+  background:var(--surface);border:2px solid var(--stage-border,var(--line));
+  border-radius:12px;padding:12px;box-shadow:inset 0 0 0 1px var(--soft);
+}
+@media(max-width:640px){.open-folio{grid-template-columns:1fr}}
+.folio-page h4{margin:0 0 6px;color:var(--accent)}
+
+/* S17 Dual-Facet Splitter */
+.split-facets{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+@media(max-width:640px){.split-facets{grid-template-columns:1fr}}
+.facet-col{border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
+
+/* S05 Mirror Active Third Highlight Bar */
+.mirror-markers{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 12px;background:var(--surface);border-top:2px solid var(--stage-border,var(--line))}
+.mirror-zone{padding:6px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--soft);font-size:.8em;text-align:center;font-weight:700}
+.mirror-zone.is-focus{border-color:var(--accent);background:var(--accent);color:var(--action-ink)}
+
+/* Compact mobile illustration height so first interactive controls remain visible without long scroll */
+@media(max-width:700px){
+  .story-stage .stage-art{max-height:220px}
 }
 .speech-bubble{
   margin:8px 0 0;padding:12px 14px;border-radius:12px;
@@ -419,8 +524,8 @@ input[type=range]{padding:4px 0;min-height:44px;accent-color:var(--accent)}
 
 .js-only{display:none!important}
 .enhanced .js-only{display:revert!important}
-.enhanced .controls.js-only,.enhanced .drum-actions.js-only,.enhanced .tab-row.js-only{display:flex!important}
-.enhanced .actor-strip.js-only,.enhanced .drawer-bank.js-only,.enhanced .shelf-row.js-only,.enhanced .puzzle-board.js-only{display:grid!important}
+.enhanced .controls.js-only,.enhanced .drum-actions.js-only,.enhanced .tab-row.js-only,.enhanced .ep-hotspot-bar.js-only{display:flex!important}
+.enhanced .actor-strip.js-only,.enhanced .drawer-bank.js-only,.enhanced .shelf-row.js-only,.enhanced .puzzle-board.js-only,.enhanced .forensic-steps.js-only,.enhanced .village-hotspots.js-only,.enhanced .relay-chain.js-only,.enhanced .split-facets.js-only{display:grid!important}
 .enhanced a.js-only{display:inline-flex!important}
 .enhanced .search.js-only{display:block!important}
 [hidden]{display:none!important}
@@ -470,7 +575,7 @@ html:not(.enhanced) .choices:has(button[data-feedback]){display:none}
   .drum-patch{transition:opacity .26s ease,transform .26s ease}
   .artifact-stage img{transition:transform .18s ease-out}
   .stage-animated{transition:transform .38s cubic-bezier(.22,.8,.28,1),opacity .28s ease}
-  #basin-bowl{transform-origin:150px 108px;transition:transform .45s cubic-bezier(.22,.8,.28,1)}
+  #basin-bowl{transform-origin:0 0;transition:transform .45s cubic-bezier(.22,.8,.28,1)}
   #basin-water{transition:y .38s ease,height .38s ease,opacity .28s ease}
   .atlas-route{transition:stroke-opacity .35s ease,stroke-dashoffset .6s ease}
 }
