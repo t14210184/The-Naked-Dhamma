@@ -1365,6 +1365,15 @@
     let zoom = 1, focusX = baseW / 2, focusY = baseH / 2;
     let panX = 0, panY = 0;
 
+    const readableLabels = () => {
+      if (!svg || svg.getBoundingClientRect().width <= 0) return;
+      svg.querySelectorAll(".map-label").forEach(label => {
+        const matrix = label.getScreenCTM();
+        const scale = matrix ? Math.hypot(matrix.c, matrix.d) : 0;
+        const px = parseFloat(getComputedStyle(label).fontSize) * scale;
+        label.classList.toggle("label-too-small", !Number.isFinite(px) || px < 16);
+      });
+    };
     const applyViewBox = () => {
       if (!svg) return;
       const w = baseW / zoom, h = baseH / zoom;
@@ -1382,6 +1391,7 @@
         const z = Number(btn.dataset.mapzoom.split(":")[1]);
         btn.setAttribute("aria-pressed", String(z === zoom));
       });
+      readableLabels();
     };
 
     allNodes(`[data-mapzoom^="${key}:"]`).forEach(btn => btn.addEventListener("click", () => {
@@ -1400,9 +1410,12 @@
       const showAll = svg.classList.toggle("show-all-labels");
       btn.setAttribute("aria-pressed", String(showAll));
       btn.textContent = showAll ? "收起圖面標籤" : "顯示圖面標籤";
+      readableLabels();
     }));
 
     if (svg) {
+      if (typeof ResizeObserver !== "undefined") new ResizeObserver(readableLabels).observe(svg);
+      readableLabels();
       let dragging = false, startX = 0, startY = 0, origPanX = 0, origPanY = 0;
       svg.addEventListener("pointerdown", ev => {
         if (zoom <= 1 || ev.target?.closest?.(".map-pin")) return;
@@ -2016,14 +2029,56 @@
       }
     };
 
-    const opened = new Set(["early_agama", "tiansheng"]);
+    // R8.2: directly checked CBETA witnesses, not research summaries.
+    const verifiedBooks = {
+  "jingde": [
+    {
+      "label": "《景德傳燈錄》",
+      "locator": "T51 no. 2076 p. 205b27–29",
+      "quote": "吾以清淨法眼涅槃妙心實相無相微妙正法將付於汝。汝當護持。并勅阿難副貳傳化無令斷絕。",
+      "url": "https://github.com/cbeta-git/xml-p5/blob/master/T/T51/T51n2076.xml",
+      "meaning": "此段記有迦葉護持法與阿難助傳；未敘述花或微笑。"
+    }
+  ],
+  "tiansheng": [
+    {
+      "label": "《天聖廣燈錄》",
+      "locator": "X78 no. 1553 p. 428c02–05",
+      "quote": "如來在靈山說法。諸天献華。世尊持華示眾。迦葉微笑。",
+      "url": "https://github.com/cbeta-git/xml-p5/blob/master/X/X78/X78n1553.xml",
+      "meaning": "多出了靈山、持華與微笑的細節。"
+    }
+  ],
+  "dafan": [
+    {
+      "label": "《決疑經》X26 本",
+      "locator": "X01 no. 26 p. 418c18–21",
+      "quote": "爾時世尊即拈奉獻□色婆羅華。瞬目揚眉。示諸大眾。是時大眾。默然毋措。□□有迦葉□□破顏微笑",
+      "url": "https://github.com/cbeta-git/xml-p5/blob/master/X/X01/X01n0026.xml",
+      "meaning": "新增瞬目揚眉與大眾默然。□是原版缺字，不自行猜補。"
+    },
+    {
+      "label": "《決疑經》X27 本",
+      "locator": "X01 no. 27 p. 442a07–12",
+      "quote": "於時長老摩訶迦葉。見佛拈華示眾佛事。即今廓然。破顏微笑。佛即告言是也。我有正法眼藏涅槃妙心。實相無相微妙法門。不立文字。教外別傳。",
+      "url": "https://github.com/cbeta-git/xml-p5/blob/master/X/X01/X01n0027.xml",
+      "meaning": "本版明寫不立文字與教外別傳。兩本不能合併成一段原文。"
+    }
+  ]
+};
+    Object.assign(books.jingde, { juanLocator: "T51 no. 2076 p. 205b27–29", verifiedExcerpt: null, judgment: "所核段落記有付法與阿難助傳，未敘持華微笑；不能由局部缺載推出歷史上絕無此事。" });
+    Object.assign(books.tiansheng, { juanLocator: "X78 no. 1553 p. 428c02–05", verifiedExcerpt: null, missingMaterial: "已取得指定 CBETA 電子版段落，未逐頁校對原刻掃描。", judgment: "所核段落明載持華、迦葉微笑；1036 年刊行與1029 年編成須分開，不能確定故事首次口傳時間。" });
+    Object.assign(books.dafan, { juanLocator: "X01 no. 26 p. 418c18–21；X01 no. 27 p. 442a07–12", verifiedExcerpt: null, missingMaterial: "已取得兩種 CBETA 指定段落；X26 有缺字，仍未取得可確定作者、初稿與成書年代的早期見證。", judgment: "兩本皆出現拈華微笑，卻有不同細節；不立文字、教外別傳在 X27 原文可見。不可由後出文本倒推佛世實錄。" });
+    books.early_agama.verifiedExcerpt = null;
+    const opened = new Set();
     let targetSlot = "A", slotA = "early_agama", slotB = "tiansheng";
     const flipState = { a: false, b: false };
     const cnt = $("#s16-opened-count"), out = $("#s16-out"), slotBCard = $("#s16-slot-b"), matrixEl = $("#s16-diff-matrix");
 
-    const buildMetaList = (b, flipped) => {
-      const origLine = b.verifiedExcerpt
-        ? `<li><strong>已核對原文／範圍：</strong>${b.verifiedExcerpt}</li>`
+    const buildMetaList = (b, flipped, key) => {
+      const witnesses = verifiedBooks[key] || [];
+      const origLine = witnesses.length
+        ? witnesses.map(w => `<li class="s16-evidence-leaf"><strong>${w.label} · ${w.locator}</strong><blockquote>${w.quote}</blockquote><p>${w.meaning}</p><a class="src" href="${w.url}" target="_blank" rel="noopener noreferrer">查看 CBETA 原文</a></li>`).join("")
         : `<li><strong>已核對原文／範圍：</strong><em>目前尚未取得可逐字核實原文全文（依公開目錄與研究綜述報告）</em></li>`;
       if (!flipped) {
         return `
@@ -2047,7 +2102,7 @@
       if ($("#s16-" + prefix + "-tag")) $("#s16-" + prefix + "-tag").textContent = label;
       if ($("#s16-" + prefix + "-title")) $("#s16-" + prefix + "-title").textContent = b.title;
       const metaEl = $("#s16-" + prefix + "-meta");
-      if (metaEl) metaEl.innerHTML = buildMetaList(b, flipState[prefix]);
+      if (metaEl) metaEl.innerHTML = buildMetaList(b, flipState[prefix], key);
       const flipBtn = document.querySelector(`[data-s16flip="${prefix}"]`);
       if (flipBtn) {
         flipBtn.setAttribute("aria-pressed", String(flipState[prefix]));
@@ -2072,9 +2127,9 @@
         if (slotBCard) slotBCard.hidden = false;
         renderBook("b", slotB, "比較欄 B");
         if (matrixEl) {
-          matrixEl.innerHTML = `<strong>並排對比焦點：</strong><u>${books[slotA].title}</u>（${books[slotA].composedDate}） ⇄ <u>${books[slotB].title}</u>（${books[slotB].composedDate}）。點擊上方兩冊書卡上的「翻到內頁檢視原文與缺失」，即可分層核對該書是否取得逐字原文或僅屬書目摘要！`;
+          matrixEl.textContent = slotA === slotB ? "你拿了同一本書，換一本才有比較價值。" : !flipState.a || !flipState.b ? "任選兩冊、翻開內頁：找一找後代增加了哪些詞句。" : [slotA,slotB].includes("jingde") && [slotA,slotB].includes("tiansheng") ? "找到變化了！較早的傳法段未寫花與微笑，較晚的段落明載持華與迦葉微笑。這是兩段文字的差異，不是佛世現場的錄影。" : "比較完成：留意哪些字句有實際原文，哪些材料仍未取得；沒有原文的格子不能當作不存在的證明。";
         }
-        if (out) out.textContent = `目前並排比較：【A】${books[slotA].title} ⇄ 【B】${books[slotB].title}。已將《天聖廣燈錄》(1029/1036) 與《決疑經》(宋後) 拆為獨立檔案，可任意抽選六書任兩本交換位置。`;
+        if (out) out.textContent = `桌上有 ${books[slotA].title} 與 ${books[slotB].title}。拖一本書到左右桌面，或先選桌面再點書；翻開內頁才算完成檢閱。`;
       } else {
         if (slotBCard) slotBCard.hidden = true;
         if (matrixEl) matrixEl.innerHTML = `<strong>單一文獻精讀模式：</strong>目前只抽出 <u>${books[slotA].title}</u>（成書：${books[slotA].composedDate}）。點選「下一步抽書放入：右側比較台 B」可隨時加開第二本書對讀。`;
@@ -2086,25 +2141,43 @@
       targetSlot = b.dataset.s16target === "B" ? "B" : "A";
       renderDesk();
     }));
+    const awardComparison = () => { if (slotA && slotB && slotA !== slotB && flipState.a && flipState.b) recordSkill("text", "s16", "s16-chan"); };
     allNodes("[data-s16flip]").forEach(b => b.addEventListener("click", () => {
       const slot = b.dataset.s16flip === "b" ? "b" : "a";
       flipState[slot] = !flipState[slot];
+      const key = slot === "a" ? slotA : slotB;
+      if (key && flipState[slot]) opened.add(key);
       renderDesk();
+      if (flipState[slot] && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) $("#s16-" + slot + "-meta")?.animate?.([{opacity:.35,transform:"translateX(7px)"},{opacity:1,transform:"translateX(0)"}],{duration:220});
+      awardComparison();
     }));
-    allNodes("[data-chan]").forEach(b => b.addEventListener("click", () => {
-      const k = b.dataset.chan;
-      if (!books[k]) return;
-      opened.add(k);
-      if (targetSlot === "B") slotB = k; else slotA = k;
+    const placeBook = (k, slot) => {
+      if (!Object.hasOwn(books,k)) return;
+      if (slot === "B") { if (slotB !== k) flipState.b = false; slotB = k; }
+      else { if (slotA !== k) flipState.a = false; slotA = k; }
+      targetSlot = slot;
       renderDesk();
-      if (slotA && slotB && slotA !== slotB) recordSkill("text", "s16", "s16-chan");
-    }));
+    };
+    allNodes("[data-chan]").forEach(b => {
+      b.draggable = true;
+      b.addEventListener("dragstart", e => e.dataTransfer?.setData("text/plain", "dhamma-book:" + b.dataset.chan));
+      b.addEventListener("click", () => placeBook(b.dataset.chan, targetSlot));
+    });
+    for (const slot of ["A", "B"]) {
+      const table = $("#s16-slot-" + slot.toLowerCase());
+      table?.addEventListener("dragover", e => { e.preventDefault(); });
+      table?.addEventListener("drop", e => {
+        e.preventDefault();
+        const value = e.dataTransfer?.getData("text/plain") || "";
+        if (value.startsWith("dhamma-book:")) placeBook(value.slice(12), slot);
+      });
+    }
     $("#s16-swap")?.addEventListener("click", () => {
       if (!slotB) return;
       [slotA, slotB] = [slotB, slotA];
       [flipState.a, flipState.b] = [flipState.b, flipState.a];
       renderDesk();
-      recordSkill("text", "s16", "s16-chan");
+      awardComparison();
     });
     $("#s16-clear-b")?.addEventListener("click", () => {
       slotB = null;
@@ -2114,6 +2187,7 @@
     $("#s16-reset")?.addEventListener("click", () => {
       slotA = "early_agama"; slotB = "tiansheng"; targetSlot = "A";
       flipState.a = false; flipState.b = false;
+      opened.clear();
       renderDesk();
     });
     renderDesk();

@@ -991,3 +991,12 @@ html:not(.enhanced) .choices:has(button[data-feedback]){display:none}
 #truth #s07-item-text.is-dragging{opacity:.55}
 @media(max-width:540px){#truth #s07-drawers{grid-template-columns:1fr}#truth #s07-drawers .drawer-box{min-height:108px}}
 @media(prefers-reduced-motion:reduce){#four .s01-visitor-figure,#four #s01-slip-card,#truth #s07-item-text{transition:none;animation:none}}
+
+/* R8.2: tactile book objects and actual readable map labels */
+.atlas-stage svg .map-label.label-too-small{visibility:hidden}
+.s16-book-codex{min-height:136px;border-left:9px solid var(--gold);box-shadow:inset -5px 0 0 var(--line),0 4px 0 var(--line);cursor:grab;transition:transform .18s ease,box-shadow .18s ease}
+.s16-book-codex:active{cursor:grabbing;transform:translateY(3px);box-shadow:inset -5px 0 0 var(--line)}
+.s16-book-codex small,.s16-book-tag,.s16-folio-card,.s16-evidence-leaf{font-size:max(16px,1rem);line-height:1.65}
+.s16-evidence-leaf{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.s16-evidence-leaf blockquote{overflow-wrap:anywhere;margin:10px 0;font-weight:600}
+@media(prefers-reduced-motion:reduce){.s16-book-codex{transition:none}}

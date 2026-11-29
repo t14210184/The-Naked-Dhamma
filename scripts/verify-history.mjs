@@ -927,7 +927,7 @@ function validateS01CompletionGate({ action, suttaOpened, vinayaOpened, judged }
 }
 
 function assertMapReadableMetric({ renderedSvgLabelPx, htmlReadoutFontPx, visibleClutterLabelsOnNarrow }) {
-  if ((visibleClutterLabelsOnNarrow > 0 && renderedSvgLabelPx < 12) && htmlReadoutFontPx < 16) {
+  if (visibleClutterLabelsOnNarrow > 0 && renderedSvgLabelPx < 15.9) {
     throw new Error(`MAP_UNREADABLE: shrunk SVG label (${renderedSvgLabelPx}px) without >=16px HTML readout (${htmlReadoutFontPx}px)`);
   }
   if (htmlReadoutFontPx < 16) {
@@ -1783,16 +1783,17 @@ try {
     assert(nePathLen && nePathLen.length > 1000, "S10 missing Natural Earth coastline path");
     for (const mw of [320, 360, 390, 430, 768, 1440]) {
       await page.setViewportSize({ width: mw, height: 844 });
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       const m = await page.evaluate((vw) => {
         const readout = document.getElementById("s10-active-readout");
         const htmlReadoutFontPx = readout ? parseFloat(getComputedStyle(readout).fontSize) : 0;
         const visHeights = [...document.querySelectorAll("#s10-atlas-svg .map-label")]
           .filter(el => { const st = getComputedStyle(el); return st.display !== "none" && st.visibility !== "hidden" && el.getBoundingClientRect().height > 0; })
-          .map(el => el.getBoundingClientRect().height);
+          .map(el => { const m = el.getScreenCTM(); return m ? parseFloat(getComputedStyle(el).fontSize) * Math.hypot(m.c,m.d) : 0; });
         const renderedSvgLabelPx = visHeights.length ? Math.min(...visHeights) : 99;
         const land = getComputedStyle(document.querySelector("#s10-atlas-svg .atlas-land")).fill;
         const overflow = document.documentElement.scrollWidth > document.documentElement.clientWidth;
-        return { vw, htmlReadoutFontPx, renderedSvgLabelPx, visibleClutterLabelsOnNarrow: vw <= 700 ? visHeights.length : 0, land, overflow };
+        return { vw, htmlReadoutFontPx, renderedSvgLabelPx, visibleClutterLabelsOnNarrow: visHeights.length, land, overflow };
       }, mw);
       assert(m.land !== "rgb(232, 236, 232)", `S10 dark-mode land fill leaked light color at ${mw}px`);
       assert.equal(m.overflow, false, `S10 horizontal overflow at ${mw}px`);
@@ -1910,6 +1911,9 @@ try {
     await page.locator("[data-chan='tiansheng']").click();
     assert((await page.locator("#s16-b-meta").textContent()).includes("1029"));
     assert((await page.locator("#s16-b-meta").textContent()).includes("1036"));
+    await page.locator("[data-s16flip='b']").click();
+    assert((await page.locator("#s16-b-meta").textContent()).includes("世尊持華示眾。迦葉微笑。"));
+    assert.equal(await page.locator("#s16-b-meta a[href*='X78n1553.xml']").count(),1);
     await page.locator("[data-chan='dafan']").click();
     assert.equal(await page.locator("[data-chan='dafan'].is-in-b").count(), 1);
     assert((await page.locator("#s16-b-meta").textContent()).includes("疑偽爭議"));
