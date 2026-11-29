@@ -10,7 +10,7 @@ import { chromium, webkit } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 import { EVIDENCE_ITEMS } from "./data/evidence-registry.mjs";
 import { CLAIMS } from "./data/claims-registry.mjs";
-import { validatePrimarySourceIntegrity } from "./data/parallel-alignments.mjs";
+import { validatePrimarySourceIntegrity, FOUR_AUTHORITY_UNITS } from "./data/parallel-alignments.mjs";
 import { verifySiteBundle, verifyRightsLedger, buildSiteBundle } from "./prepare-site.mjs";
 
 const MIME = {
@@ -390,6 +390,17 @@ assert.throws(() => validateR8PageStatic("history-research.html", '<html data-th
 assert.throws(() => validateR8PageStatic("history.html", '<html data-theme="dark"><div id="s16-desk-region"></div><div id="s16-slot-a"></div><div id="s16-slot-b"></div>合住僧團多位長老通達經律<a href="./history-research.html#bad-anchor">x</a></html>', rIds, "history-research.html"), /broken cross-page link/);
 assert.throws(() => validateQrExpectedUrl(true, "https://t14210184.github.io/The-Naked-Dhamma/history.html"), /QR URL mismatch/);
 
+// R8.2: each mutation starts from an otherwise valid complete record.
+for (const mutate of [
+  c => { c.original = c.original.replace("asukasmiṁ", "amukasmiṁ"); },
+  c => { c.locator = "an4.180:3.2"; },
+  c => { c.original = "這是一段研究者摘要"; },
+  c => { c.accessState = "PRIMARY_PENDING"; },
+]) {
+  const units = structuredClone(FOUR_AUTHORITY_UNITS);
+  mutate(units.find(u => u.unitId === "A02").cells["an4-180-pi"]);
+  assert.throws(() => validatePrimarySourceIntegrity(units), /PINNED_PALI_MISMATCH: A02\.an4-180-pi/);
+}
 // R8.1 Mandatory 5 Negative Self-Tests
 assert.throws(() => validatePrimarySourceIntegrity([{
   unitId: "A01",

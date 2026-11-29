@@ -51,7 +51,7 @@ export const FOUR_AUTHORITY_WITNESSES = [
     edition: "Mahāsaṅgīti (PTS AN 2.167–170)",
     lang: "Pāli",
     tradition: "上座部（法集情境平行經）",
-    locator: "PTS AN 2.167–170 (an4.180:1.1–6.5)",
+    locator: "PTS AN 2.167–170 (an4.180:1.1–9.11)",
     url: "https://suttacentral.net/an4.180",
     access: "PRIMARY_CHECKED",
     defaultVisible: false
@@ -120,7 +120,7 @@ export const FOUR_AUTHORITY_UNITS = [
         original: "‘sammukhā metaṁ, āvuso, bhagavato sutaṁ sammukhā paṭiggahitaṁ, ayaṁ dhammo ayaṁ vinayo idaṁ satthusāsanan’ti.",
         researchParaphrase: "賢友們，這是我親面從世尊聽聞、親面領受的：這是法、這是律、這是導師的教誡。",
         researchSummary: "以「親見世尊聽聞」作為第一種來客宣稱來源。",
-        note: "第一項權威聲明即使搬出親見佛陀，仍不得省略後續檢驗。"
+        note: "第一項權威聲明即使搬出親見佛陀，仍不得省略後續檢驗。 原文直接擷取 SuttaCentral Mahāsaṅgīti 指定段落（Git blob 639428bc657a1550d612d7f2638b127d291a6a5f；僅合併段落空白）。"
       }),
       "da2-lzh": makeCell({
         witnessKey: "da2-lzh", witness: W["da2-lzh"], relation: "PARALLEL",
@@ -135,8 +135,8 @@ export const FOUR_AUTHORITY_UNITS = [
         sourceKind: "VERBATIM_CANON", locator: "an4.180:2.3–2.4",
         original: "‘sammukhā metaṁ, āvuso, bhagavato sutaṁ sammukhā paṭiggahitaṁ— ayaṁ dhammo, ayaṁ vinayo, idaṁ satthusāsanan’ti.",
         researchParaphrase: "這是我親面自世尊聽聞與領受的法、律與導師教誡。",
-        researchSummary: "置於一般法會開示而非涅槃遊行前夕，文字與 DN 16 相同。",
-        note: "證明四大教法審查原則不限於臨終場合。"
+        researchSummary: "置於一般法會開示而非涅槃遊行前夕，核心措辭與 DN 16 平行。",
+        note: "證明四大教法審查原則不限於臨終場合。 原文直接擷取 SuttaCentral Mahāsaṅgīti 指定段落（Git blob d6dbd39fef628d3aa44cacf5cdc51d46be15907d；僅合併段落空白）。"
       }),
       "sf245-sa": makeCell({
         witnessKey: "sf245-sa", witness: W["sf245-sa"], relation: "PARALLEL",
@@ -161,7 +161,7 @@ export const FOUR_AUTHORITY_UNITS = [
         original: "‘amukasmiṁ nāma āvāse saṅgho viharati sathero sapāmokkho. Tassa me saṅghassa sammukhā sutaṁ sammukhā paṭiggahitaṁ, ayaṁ dhammo ayaṁ vinayo idaṁ satthusāsanan’ti.",
         researchParaphrase: "在名叫某處的住處，有一個包含長老與上首在內的僧團共同居住；我親面從該僧團聽聞領受。",
         researchSummary: "第二種宣稱來源訴諸地方共住僧團集體共識，仍需經律查核。",
-        note: "指人員組成的僧團（saṅgha），非建築物本身。"
+        note: "指人員組成的僧團（saṅgha），非建築物本身。 原文直接擷取 SuttaCentral Mahāsaṅgīti 指定段落（Git blob 639428bc657a1550d612d7f2638b127d291a6a5f；僅合併段落空白）。"
       }),
       "da2-lzh": makeCell({
         witnessKey: "da2-lzh", witness: W["da2-lzh"], relation: "VARIANT",
@@ -173,11 +173,11 @@ export const FOUR_AUTHORITY_UNITS = [
       }),
       "an4-180-pi": makeCell({
         witnessKey: "an4-180-pi", witness: W["an4-180-pi"], relation: "PARALLEL",
-        sourceKind: "VERBATIM_CANON", locator: "an4.180:3.2",
-        original: "‘amukasmiṁ nāma āvāse saṅgho viharati sathero sapāmokkho. Tassa me saṅghassa sammukhā sutaṁ sammukhā paṭiggahitaṁ— ayaṁ dhammo, ayaṁ vinayo, idaṁ satthusāsanan’ti.",
+        sourceKind: "VERBATIM_CANON", locator: "an4.180:4.2–4.4",
+        original: "‘asukasmiṁ nāma āvāse saṅgho viharati sathero sapāmokkho. Tassa me saṅghassa sammukhā sutaṁ sammukhā paṭiggahitaṁ— ayaṁ dhammo, ayaṁ vinayo, idaṁ satthusāsanan’ti.",
         researchParaphrase: "同 DN 16：某住處有長老與上首之僧團共住，親面從彼僧團聽聞領受。",
-        researchSummary: "字句與 DN 16 第二教法一致。",
-        note: "集體背書不能代替文本比對。"
+        researchSummary: "與 DN 16 同為僧團轉述，但此版用 asukasmiṁ，DN 16 用 amukasmiṁ。",
+        note: "集體背書不能代替文本比對。 原文直接擷取 SuttaCentral Mahāsaṅgīti 指定段落（Git blob d6dbd39fef628d3aa44cacf5cdc51d46be15907d；僅合併段落空白）。"
       }),
       "sf245-sa": makeCell({
         witnessKey: "sf245-sa", witness: W["sf245-sa"], relation: "VARIANT",
@@ -202,7 +202,7 @@ export const FOUR_AUTHORITY_UNITS = [
         original: "‘amukasmiṁ nāma āvāse sambahulā therā bhikkhū viharanti bahussutā āgatāgamā dhammadharā vinayadharā mātikādharā. Tesaṁ me therānaṁ sammukhā sutaṁ sammukhā paṭiggahitaṁ— ayaṁ dhammo ayaṁ vinayo idaṁ satthusāsanan’ti.",
         researchParaphrase: "某住處住有多位（sambahulā）長老比丘，多聞、熟習阿含傳承、持法、持律、持摩呾理迦（論母）。",
         researchSummary: "巴利明確指複數多位長老，並以四項專長（熟阿含・持法・持律・持論母）標定資格，並無「三位」數字限制。",
-        note: "比較時可特別注意「mātikā（論母／綱目）」一詞在此處與漢譯 DA 2 的用詞分歧。"
+        note: "比較時可特別注意「mātikā（論母／綱目）」一詞在此處與漢譯 DA 2 的用詞分歧。 原文直接擷取 SuttaCentral Mahāsaṅgīti 指定段落（Git blob 639428bc657a1550d612d7f2638b127d291a6a5f；僅合併段落空白）。"
       }),
       "da2-lzh": makeCell({
         witnessKey: "da2-lzh", witness: W["da2-lzh"], relation: "VARIANT",
@@ -214,11 +214,11 @@ export const FOUR_AUTHORITY_UNITS = [
       }),
       "an4-180-pi": makeCell({
         witnessKey: "an4-180-pi", witness: W["an4-180-pi"], relation: "PARALLEL",
-        sourceKind: "VERBATIM_CANON", locator: "an4.180:4.2–4.3",
-        original: "‘amukasmiṁ nāma āvāse sambahulā therā bhikkhū viharanti bahussutā āgatāgamā dhammadharā vinayadharā mātikādharā. Tesaṁ me therānaṁ sammukhā sutaṁ sammukhā paṭiggahitaṁ— ayaṁ dhammo, ayaṁ vinayo, idaṁ satthusāsanan’ti.",
+        sourceKind: "VERBATIM_CANON", locator: "an4.180:6.2–6.4",
+        original: "‘asukasmiṁ nāma āvāse sambahulā therā bhikkhū viharanti bahussutā āgatāgamā dhammadharā vinayadharā mātikādharā. Tesaṁ me therānaṁ sammukhā sutaṁ sammukhā paṭiggahitaṁ— ayaṁ dhammo, ayaṁ vinayo, idaṁ satthusāsanan’ti.",
         researchParaphrase: "某住處住有多位多聞、熟習傳承、持法持律持論母的長老比丘，親從彼等聽聞。",
-        researchSummary: "與 DN 16 第三教法全同。",
-        note: "同為 sambahulā therā 複數用法。"
+        researchSummary: "第三類皆指多位長老；此版用 asukasmiṁ，DN 16 用 amukasmiṁ。",
+        note: "同為 sambahulā therā 複數用法。 原文直接擷取 SuttaCentral Mahāsaṅgīti 指定段落（Git blob d6dbd39fef628d3aa44cacf5cdc51d46be15907d；僅合併段落空白）。"
       }),
       "sf245-sa": makeCell({
         witnessKey: "sf245-sa", witness: W["sf245-sa"], relation: "VARIANT",
@@ -243,7 +243,7 @@ export const FOUR_AUTHORITY_UNITS = [
         original: "‘amukasmiṁ nāma āvāse eko thero bhikkhu viharati bahussuto āgatāgamo dhammadharo vinayadharo mātikādharo. Tassa me therassa sammukhā sutaṁ sammukhā paṭiggahitaṁ— ayaṁ dhammo ayaṁ vinayo idaṁ satthusāsanan’ti.",
         researchParaphrase: "某住處住有一位多聞、熟習阿含、持法、持律、持論母的長老比丘，我親從這位長老聽聞。",
         researchSummary: "即使搬出單一博學長老權威，一樣不可跳過查驗。",
-        note: "經文強調的是「多聞、熟習阿含、持法律論母」的專業資格，不是公眾名聲。"
+        note: "經文強調的是「多聞、熟習阿含、持法律論母」的專業資格，不是公眾名聲。 原文直接擷取 SuttaCentral Mahāsaṅgīti 指定段落（Git blob 639428bc657a1550d612d7f2638b127d291a6a5f；僅合併段落空白）。"
       }),
       "da2-lzh": makeCell({
         witnessKey: "da2-lzh", witness: W["da2-lzh"], relation: "VARIANT",
@@ -255,11 +255,11 @@ export const FOUR_AUTHORITY_UNITS = [
       }),
       "an4-180-pi": makeCell({
         witnessKey: "an4-180-pi", witness: W["an4-180-pi"], relation: "PARALLEL",
-        sourceKind: "VERBATIM_CANON", locator: "an4.180:5.2",
-        original: "‘amukasmiṁ nāma āvāse eko thero bhikkhu viharati bahussuto āgatāgamo dhammadharo vinayadharo mātikādharo. Tassa me therassa sammukhā sutaṁ sammukhā paṭiggahitaṁ— ayaṁ dhammo, ayaṁ vinayo, idaṁ satthusāsanan’ti.",
+        sourceKind: "VERBATIM_CANON", locator: "an4.180:8.2–8.4",
+        original: "‘asukasmiṁ nāma āvāse eko thero bhikkhu viharati bahussuto āgatāgamo dhammadharo vinayadharo mātikādharo. Tassa me therassa sammukhā sutaṁ sammukhā paṭiggahitaṁ— ayaṁ dhammo, ayaṁ vinayo, idaṁ satthusāsanan’ti.",
         researchParaphrase: "同 DN 16 第四教法：一位多聞持法持律持論母長老。",
         researchSummary: "巴利雙經一致使用 eko thero。",
-        note: "同樣不允許因個人威望而免除經律比對。"
+        note: "同樣不允許因個人威望而免除經律比對。 原文直接擷取 SuttaCentral Mahāsaṅgīti 指定段落（Git blob d6dbd39fef628d3aa44cacf5cdc51d46be15907d；僅合併段落空白）。"
       }),
       "sf245-sa": makeCell({
         witnessKey: "sf245-sa", witness: W["sf245-sa"], relation: "VARIANT",
@@ -282,10 +282,10 @@ export const FOUR_AUTHORITY_UNITS = [
       "dn16-pi": makeCell({
         witnessKey: "dn16-pi", witness: W["dn16-pi"], relation: "PARALLEL",
         sourceKind: "VERBATIM_CANON", locator: "dn16:4.8.4–4.8.5",
-        original: "Tassa, bhikkhave, bhikkhuno bhāsitaṁ neva abhinanditabbaṁ nappaṭikkositabbaṁ. Anabhinanditvā appaṭikkositvā tāni padabyañjanāni sādhukaṁ uggahetvā",
+        original: "Tassa, bhikkhave, bhikkhuno bhāsitaṁ neva abhinanditabbaṁ nappaṭikkositabbaṁ. Anabhinanditvā appaṭikkositvā tāni padabyañjanāni sādhukaṁ uggahetvā sutte osāretabbāni, vinaye sandassetabbāni.",
         researchParaphrase: "比丘們，對該位比丘的話既不應欣喜讚歎（neva abhinanditabbaṁ），也不應斥拒反對（nappaṭikkositabbaṁ）；應善巧記取那些字詞與文句。",
         researchSummary: "要求先行懸置好惡態度並精確記錄待查話語。",
-        note: "直接盲信與直接斥罵皆違背此原則。"
+        note: "直接盲信與直接斥罵皆違背此原則。 原文直接擷取 SuttaCentral Mahāsaṅgīti 指定段落（Git blob 639428bc657a1550d612d7f2638b127d291a6a5f；僅合併段落空白）。"
       }),
       "da2-lzh": makeCell({
         witnessKey: "da2-lzh", witness: W["da2-lzh"], relation: "PARALLEL",
@@ -298,10 +298,10 @@ export const FOUR_AUTHORITY_UNITS = [
       "an4-180-pi": makeCell({
         witnessKey: "an4-180-pi", witness: W["an4-180-pi"], relation: "PARALLEL",
         sourceKind: "VERBATIM_CANON", locator: "an4.180:2.5–2.6",
-        original: "Tassa, bhikkhave, bhikkhuno bhāsitaṁ neva abhinanditabbaṁ nappaṭikkositabbaṁ. Anabhinanditvā appaṭikkositvā tāni padabyañjanāni sādhukaṁ uggahetvā",
+        original: "Tassa, bhikkhave, bhikkhuno bhāsitaṁ neva abhinanditabbaṁ nappaṭikkositabbaṁ. Anabhinanditvā appaṭikkositvā tāni padabyañjanāni sādhukaṁ uggahetvā sutte otāretabbāni, vinaye sandassetabbāni.",
         researchParaphrase: "不欣讚亦不斥拒，善巧記清文句（padabyañjanāni）。",
         researchSummary: "與 DN 16 用字同源一致。",
-        note: "強調先記清楚原本句子而非先入為主反應。"
+        note: "強調先記清楚原本句子而非先入為主反應。 原文直接擷取 SuttaCentral Mahāsaṅgīti 指定段落（Git blob d6dbd39fef628d3aa44cacf5cdc51d46be15907d；僅合併段落空白）。"
       }),
       "sf245-sa": makeCell({
         witnessKey: "sf245-sa", witness: W["sf245-sa"], relation: "VARIANT",
@@ -323,10 +323,10 @@ export const FOUR_AUTHORITY_UNITS = [
       "dn16-pi": makeCell({
         witnessKey: "dn16-pi", witness: W["dn16-pi"], relation: "VARIANT",
         sourceKind: "VERBATIM_CANON", locator: "dn16:4.8.5",
-        original: "sutte osāretabbāni, vinaye sandassetabbāni.",
+        original: "Anabhinanditvā appaṭikkositvā tāni padabyañjanāni sādhukaṁ uggahetvā sutte osāretabbāni, vinaye sandassetabbāni.",
         researchParaphrase: "須將該文句放入「經（sutta）」中比對會通、並在「律（vinaya）」中對照察看。",
         researchSummary: "巴利系明列「經」與「律」兩項核對尺度。",
-        note: "此時 sutta 指早年共有口傳核心，尚非指印刷大藏經。"
+        note: "此時 sutta 指早年共有口傳核心，尚非指印刷大藏經。 原文直接擷取 SuttaCentral Mahāsaṅgīti 指定段落（Git blob 639428bc657a1550d612d7f2638b127d291a6a5f；僅合併段落空白）。"
       }),
       "da2-lzh": makeCell({
         witnessKey: "da2-lzh", witness: W["da2-lzh"], relation: "VARIANT",
@@ -339,10 +339,10 @@ export const FOUR_AUTHORITY_UNITS = [
       "an4-180-pi": makeCell({
         witnessKey: "an4-180-pi", witness: W["an4-180-pi"], relation: "VARIANT",
         sourceKind: "VERBATIM_CANON", locator: "an4.180:2.6",
-        original: "sutte otāretabbāni, vinaye sandassetabbāni.",
+        original: "Anabhinanditvā appaṭikkositvā tāni padabyañjanāni sādhukaṁ uggahetvā sutte otāretabbāni, vinaye sandassetabbāni.",
         researchParaphrase: "與 DN 16 同為「於經比對（otāretabbāni / osāretabbāni）、於律檢視」。",
         researchSummary: "動詞拼寫僅微異（otāretabbāni vs osāretabbāni），實質維持經、律兩項基準。",
-        note: "不包含後代「阿毘曇／論藏」於此公式中。"
+        note: "不包含後代「阿毘曇／論藏」於此公式中。 原文直接擷取 SuttaCentral Mahāsaṅgīti 指定段落（Git blob d6dbd39fef628d3aa44cacf5cdc51d46be15907d；僅合併段落空白）。"
       }),
       "sf245-sa": makeCell({
         witnessKey: "sf245-sa", witness: W["sf245-sa"], relation: "VARIANT",
@@ -367,7 +367,7 @@ export const FOUR_AUTHORITY_UNITS = [
         original: "Tāni ce sutte osāriyamānāni vinaye sandassiyamānāni na ceva sutte osaranti, na ca vinaye sandissanti, niṭṭhamettha gantabbaṁ: ‘addhā idaṁ na ceva tassa bhagavato vacanaṁ; imassa ca bhikkhuno duggahitan’ti. Iti hetaṁ, bhikkhave, chaḍḍeyyātha.",
         researchParaphrase: "若經此對照既不會通於經、也不見於律，便應下定判斷：這確定非世尊親說，而是該位比丘誤領誤記了，從而將其捨棄。",
         researchSummary: "不歸咎對方存心造偽，而斷定是傳述失誤並予以捨棄（chaḍḍeyyātha）。",
-        note: "對待四種來源的拒絕判準皆同。"
+        note: "對待四種來源的拒絕判準皆同。 原文直接擷取 SuttaCentral Mahāsaṅgīti 指定段落（Git blob 639428bc657a1550d612d7f2638b127d291a6a5f；僅合併段落空白）。"
       }),
       "da2-lzh": makeCell({
         witnessKey: "da2-lzh", witness: W["da2-lzh"], relation: "PARALLEL",
@@ -379,11 +379,11 @@ export const FOUR_AUTHORITY_UNITS = [
       }),
       "an4-180-pi": makeCell({
         witnessKey: "an4-180-pi", witness: W["an4-180-pi"], relation: "PARALLEL",
-        sourceKind: "VERBATIM_CANON", locator: "an4.180:2.10",
-        original: "Iti hetaṁ, bhikkhave, chaḍḍeyyātha.",
+        sourceKind: "VERBATIM_CANON", locator: "an4.180:2.7–2.10",
+        original: "Tāni ce sutte otāriyamānāni vinaye sandassiyamānāni na ceva sutte otaranti na vinaye sandissanti, niṭṭhamettha gantabbaṁ: ‘addhā idaṁ na ceva tassa bhagavato vacanaṁ arahato sammāsambuddhassa; imassa ca bhikkhuno duggahitan’ti. Iti hetaṁ, bhikkhave, chaḍḍeyyātha.",
         researchParaphrase: "如是，比丘們，你們應當捨棄此說。",
         researchSummary: "結語與 DN 16 全同。",
-        note: "對應 AN 4.180 全經四輪結語。"
+        note: "對應 AN 4.180 全經四輪結語。 原文直接擷取 SuttaCentral Mahāsaṅgīti 指定段落（Git blob d6dbd39fef628d3aa44cacf5cdc51d46be15907d；僅合併段落空白）。"
       }),
       "sf245-sa": makeCell({
         witnessKey: "sf245-sa", witness: W["sf245-sa"], relation: "PARALLEL",
@@ -408,7 +408,7 @@ export const FOUR_AUTHORITY_UNITS = [
         original: "Tāni ce sutte osāriyamānāni vinaye sandassiyamānāni sutte ceva osaranti, vinaye ca sandissanti, niṭṭhamettha gantabbaṁ: ‘addhā idaṁ tassa bhagavato vacanaṁ; imassa ca bhikkhuno suggahitan’ti. Idaṁ, bhikkhave, paṭhamaṁ mahāpadesaṁ dhāreyyātha.",
         researchParaphrase: "若經比對既會通於經、也符合律，便認定：「這確是世尊所說，這位比丘領受無誤」，你們當記持此第一大教法。",
         researchSummary: "確立與經律一致即可納為僧團共有教誡。",
-        note: "應注意：在佛教史研究上，這是「教義相容性審查」，不同於現場錄音實證。"
+        note: "應注意：在佛教史研究上，這是「教義相容性審查」，不同於現場錄音實證。 原文直接擷取 SuttaCentral Mahāsaṅgīti 指定段落（Git blob 639428bc657a1550d612d7f2638b127d291a6a5f；僅合併段落空白）。"
       }),
       "da2-lzh": makeCell({
         witnessKey: "da2-lzh", witness: W["da2-lzh"], relation: "PARALLEL",
@@ -420,11 +420,11 @@ export const FOUR_AUTHORITY_UNITS = [
       }),
       "an4-180-pi": makeCell({
         witnessKey: "an4-180-pi", witness: W["an4-180-pi"], relation: "PARALLEL",
-        sourceKind: "VERBATIM_CANON", locator: "an4.180:2.14",
-        original: "Idaṁ, bhikkhave, paṭhamaṁ mahāpadesaṁ dhāreyyātha.",
+        sourceKind: "VERBATIM_CANON", locator: "an4.180:3.6–3.9",
+        original: "Tāni ce sutte otāriyamānāni vinaye sandassiyamānāni sutte ceva otaranti vinaye ca sandissanti, niṭṭhamettha gantabbaṁ: ‘addhā idaṁ tassa bhagavato vacanaṁ arahato sammāsambuddhassa; imassa ca bhikkhuno suggahitan’ti. Idaṁ, bhikkhave, paṭhamaṁ mahāpadesaṁ dhāreyyātha.",
         researchParaphrase: "比丘們，你們應記持此第一大教法。",
         researchSummary: "與 DN 16 同款結語。",
-        note: "全經共分四段平行對稱完結。"
+        note: "全經共分四段平行對稱完結。 原文直接擷取 SuttaCentral Mahāsaṅgīti 指定段落（Git blob d6dbd39fef628d3aa44cacf5cdc51d46be15907d；僅合併段落空白）。"
       }),
       "sf245-sa": makeCell({
         witnessKey: "sf245-sa", witness: W["sf245-sa"], relation: "PARALLEL",
@@ -496,11 +496,11 @@ export const FOUR_AUTHORITY_UNITS = [
     cells: {
       "dn16-pi": makeCell({
         witnessKey: "dn16-pi", witness: W["dn16-pi"], relation: "ABSENT_IN_CHECKED_SCOPE",
-        sourceKind: "VERBATIM_CANON", locator: "dn16:4.8.6 & 4.8.10",
-        original: "niṭṭhamettha gantabbaṁ: ‘addhā idaṁ na ceva tassa bhagavato vacanaṁ…’ / ‘addhā idaṁ tassa bhagavato vacanaṁ…’",
+        sourceKind: "VERBATIM_CANON", locator: "dn16:4.8.6–4.8.12",
+        original: "Tāni ce sutte osāriyamānāni vinaye sandassiyamānāni na ceva sutte osaranti, na ca vinaye sandissanti, niṭṭhamettha gantabbaṁ: ‘addhā idaṁ na ceva tassa bhagavato vacanaṁ; imassa ca bhikkhuno duggahitan’ti. Iti hetaṁ, bhikkhave, chaḍḍeyyātha. Tāni ce sutte osāriyamānāni vinaye sandassiyamānāni sutte ceva osaranti, vinaye ca sandissanti, niṭṭhamettha gantabbaṁ: ‘addhā idaṁ tassa bhagavato vacanaṁ; imassa ca bhikkhuno suggahitan’ti.",
         researchParaphrase: "原經文僅設二元處置：「確非世尊所說（捨棄）」與「確屬世尊所說（受持）」，並未另設現代「證據不足先保留」選項。",
         researchSummary: "第 01 站互動工作台案卷丙補充的「證據不足先保留」，屬於現代歷史與資訊識別延伸練習，已明確標註非原典原有第三分支。",
-        note: "嚴防現代教育延伸假借古經原文名義。",
+        note: "嚴防現代教育延伸假借古經原文名義。 原文直接擷取 SuttaCentral Mahāsaṅgīti 指定段落（Git blob 639428bc657a1550d612d7f2638b127d291a6a5f；僅合併段落空白）。",
         conclusion: "古經機制建立「程序審查」，現代歷史學則須在此基礎上補進物證與檔案測年。"
       }),
       "da2-lzh": makeCell({
@@ -514,11 +514,11 @@ export const FOUR_AUTHORITY_UNITS = [
       }),
       "an4-180-pi": makeCell({
         witnessKey: "an4-180-pi", witness: W["an4-180-pi"], relation: "PARALLEL",
-        sourceKind: "VERBATIM_CANON", locator: "an4.180:6.1–6.5",
+        sourceKind: "VERBATIM_CANON", locator: "an4.180:9.11",
         original: "Ime kho, bhikkhave, cattāro mahāpadesā”ti.",
         researchParaphrase: "比丘們，此即所謂四種大教法。",
         researchSummary: "Sujato 等討論指出當時 sutta 主要指向早期共有法義誦本核心，並非今日定版全部尼柯耶目錄。",
-        note: "不能因 AN 4.180 與 DN 16 字句平行，就雙重計算為兩名互不關聯的獨立歷史見證人。",
+        note: "不能因 AN 4.180 與 DN 16 字句平行，就雙重計算為兩名互不關聯的獨立歷史見證人。 原文直接擷取 SuttaCentral Mahāsaṅgīti 指定段落（Git blob d6dbd39fef628d3aa44cacf5cdc51d46be15907d；僅合併段落空白）。",
         conclusion: "確認早期重視文本一致性的態度極為可信，但其核對樣本仍有時代範圍限制。"
       }),
       "sf245-sa": makeCell({
@@ -932,6 +932,100 @@ export const EXTRA_PARALLELS = [
  * if unobtained texts pretend to have verbatim originals, if DA 2 imports Pali `mātikā`,
  * or if A09 hijacks DN16/DA2/AN4.180/SF245 slots.
  */
+// Pinned independently fetched primary segments, limited to DN16 and AN4.180 in A01–A10.
+export const PALI_SOURCE_CHECKS = {
+  "A01.dn16-pi": {
+    "locator": "dn16:4.8.2–4.8.3",
+    "original": "‘sammukhā metaṁ, āvuso, bhagavato sutaṁ sammukhā paṭiggahitaṁ, ayaṁ dhammo ayaṁ vinayo idaṁ satthusāsanan’ti.",
+    "sourceBlob": "639428bc657a1550d612d7f2638b127d291a6a5f"
+  },
+  "A01.an4-180-pi": {
+    "locator": "an4.180:2.3–2.4",
+    "original": "‘sammukhā metaṁ, āvuso, bhagavato sutaṁ sammukhā paṭiggahitaṁ— ayaṁ dhammo, ayaṁ vinayo, idaṁ satthusāsanan’ti.",
+    "sourceBlob": "d6dbd39fef628d3aa44cacf5cdc51d46be15907d"
+  },
+  "A02.dn16-pi": {
+    "locator": "dn16:4.9.2–4.9.4",
+    "original": "‘amukasmiṁ nāma āvāse saṅgho viharati sathero sapāmokkho. Tassa me saṅghassa sammukhā sutaṁ sammukhā paṭiggahitaṁ, ayaṁ dhammo ayaṁ vinayo idaṁ satthusāsanan’ti.",
+    "sourceBlob": "639428bc657a1550d612d7f2638b127d291a6a5f"
+  },
+  "A02.an4-180-pi": {
+    "locator": "an4.180:4.2–4.4",
+    "original": "‘asukasmiṁ nāma āvāse saṅgho viharati sathero sapāmokkho. Tassa me saṅghassa sammukhā sutaṁ sammukhā paṭiggahitaṁ— ayaṁ dhammo, ayaṁ vinayo, idaṁ satthusāsanan’ti.",
+    "sourceBlob": "d6dbd39fef628d3aa44cacf5cdc51d46be15907d"
+  },
+  "A03.dn16-pi": {
+    "locator": "dn16:4.10.2–4.10.4",
+    "original": "‘amukasmiṁ nāma āvāse sambahulā therā bhikkhū viharanti bahussutā āgatāgamā dhammadharā vinayadharā mātikādharā. Tesaṁ me therānaṁ sammukhā sutaṁ sammukhā paṭiggahitaṁ— ayaṁ dhammo ayaṁ vinayo idaṁ satthusāsanan’ti.",
+    "sourceBlob": "639428bc657a1550d612d7f2638b127d291a6a5f"
+  },
+  "A03.an4-180-pi": {
+    "locator": "an4.180:6.2–6.4",
+    "original": "‘asukasmiṁ nāma āvāse sambahulā therā bhikkhū viharanti bahussutā āgatāgamā dhammadharā vinayadharā mātikādharā. Tesaṁ me therānaṁ sammukhā sutaṁ sammukhā paṭiggahitaṁ— ayaṁ dhammo, ayaṁ vinayo, idaṁ satthusāsanan’ti.",
+    "sourceBlob": "d6dbd39fef628d3aa44cacf5cdc51d46be15907d"
+  },
+  "A04.dn16-pi": {
+    "locator": "dn16:4.11.2–4.11.4",
+    "original": "‘amukasmiṁ nāma āvāse eko thero bhikkhu viharati bahussuto āgatāgamo dhammadharo vinayadharo mātikādharo. Tassa me therassa sammukhā sutaṁ sammukhā paṭiggahitaṁ— ayaṁ dhammo ayaṁ vinayo idaṁ satthusāsanan’ti.",
+    "sourceBlob": "639428bc657a1550d612d7f2638b127d291a6a5f"
+  },
+  "A04.an4-180-pi": {
+    "locator": "an4.180:8.2–8.4",
+    "original": "‘asukasmiṁ nāma āvāse eko thero bhikkhu viharati bahussuto āgatāgamo dhammadharo vinayadharo mātikādharo. Tassa me therassa sammukhā sutaṁ sammukhā paṭiggahitaṁ— ayaṁ dhammo, ayaṁ vinayo, idaṁ satthusāsanan’ti.",
+    "sourceBlob": "d6dbd39fef628d3aa44cacf5cdc51d46be15907d"
+  },
+  "A05.dn16-pi": {
+    "locator": "dn16:4.8.4–4.8.5",
+    "original": "Tassa, bhikkhave, bhikkhuno bhāsitaṁ neva abhinanditabbaṁ nappaṭikkositabbaṁ. Anabhinanditvā appaṭikkositvā tāni padabyañjanāni sādhukaṁ uggahetvā sutte osāretabbāni, vinaye sandassetabbāni.",
+    "sourceBlob": "639428bc657a1550d612d7f2638b127d291a6a5f"
+  },
+  "A05.an4-180-pi": {
+    "locator": "an4.180:2.5–2.6",
+    "original": "Tassa, bhikkhave, bhikkhuno bhāsitaṁ neva abhinanditabbaṁ nappaṭikkositabbaṁ. Anabhinanditvā appaṭikkositvā tāni padabyañjanāni sādhukaṁ uggahetvā sutte otāretabbāni, vinaye sandassetabbāni.",
+    "sourceBlob": "d6dbd39fef628d3aa44cacf5cdc51d46be15907d"
+  },
+  "A06.dn16-pi": {
+    "locator": "dn16:4.8.5",
+    "original": "Anabhinanditvā appaṭikkositvā tāni padabyañjanāni sādhukaṁ uggahetvā sutte osāretabbāni, vinaye sandassetabbāni.",
+    "sourceBlob": "639428bc657a1550d612d7f2638b127d291a6a5f"
+  },
+  "A06.an4-180-pi": {
+    "locator": "an4.180:2.6",
+    "original": "Anabhinanditvā appaṭikkositvā tāni padabyañjanāni sādhukaṁ uggahetvā sutte otāretabbāni, vinaye sandassetabbāni.",
+    "sourceBlob": "d6dbd39fef628d3aa44cacf5cdc51d46be15907d"
+  },
+  "A07.dn16-pi": {
+    "locator": "dn16:4.8.6–4.8.9",
+    "original": "Tāni ce sutte osāriyamānāni vinaye sandassiyamānāni na ceva sutte osaranti, na ca vinaye sandissanti, niṭṭhamettha gantabbaṁ: ‘addhā idaṁ na ceva tassa bhagavato vacanaṁ; imassa ca bhikkhuno duggahitan’ti. Iti hetaṁ, bhikkhave, chaḍḍeyyātha.",
+    "sourceBlob": "639428bc657a1550d612d7f2638b127d291a6a5f"
+  },
+  "A07.an4-180-pi": {
+    "locator": "an4.180:2.7–2.10",
+    "original": "Tāni ce sutte otāriyamānāni vinaye sandassiyamānāni na ceva sutte otaranti na vinaye sandissanti, niṭṭhamettha gantabbaṁ: ‘addhā idaṁ na ceva tassa bhagavato vacanaṁ arahato sammāsambuddhassa; imassa ca bhikkhuno duggahitan’ti. Iti hetaṁ, bhikkhave, chaḍḍeyyātha.",
+    "sourceBlob": "d6dbd39fef628d3aa44cacf5cdc51d46be15907d"
+  },
+  "A08.dn16-pi": {
+    "locator": "dn16:4.8.10–4.8.13",
+    "original": "Tāni ce sutte osāriyamānāni vinaye sandassiyamānāni sutte ceva osaranti, vinaye ca sandissanti, niṭṭhamettha gantabbaṁ: ‘addhā idaṁ tassa bhagavato vacanaṁ; imassa ca bhikkhuno suggahitan’ti. Idaṁ, bhikkhave, paṭhamaṁ mahāpadesaṁ dhāreyyātha.",
+    "sourceBlob": "639428bc657a1550d612d7f2638b127d291a6a5f"
+  },
+  "A08.an4-180-pi": {
+    "locator": "an4.180:3.6–3.9",
+    "original": "Tāni ce sutte otāriyamānāni vinaye sandassiyamānāni sutte ceva otaranti vinaye ca sandissanti, niṭṭhamettha gantabbaṁ: ‘addhā idaṁ tassa bhagavato vacanaṁ arahato sammāsambuddhassa; imassa ca bhikkhuno suggahitan’ti. Idaṁ, bhikkhave, paṭhamaṁ mahāpadesaṁ dhāreyyātha.",
+    "sourceBlob": "d6dbd39fef628d3aa44cacf5cdc51d46be15907d"
+  },
+  "A10.dn16-pi": {
+    "locator": "dn16:4.8.6–4.8.12",
+    "original": "Tāni ce sutte osāriyamānāni vinaye sandassiyamānāni na ceva sutte osaranti, na ca vinaye sandissanti, niṭṭhamettha gantabbaṁ: ‘addhā idaṁ na ceva tassa bhagavato vacanaṁ; imassa ca bhikkhuno duggahitan’ti. Iti hetaṁ, bhikkhave, chaḍḍeyyātha. Tāni ce sutte osāriyamānāni vinaye sandassiyamānāni sutte ceva osaranti, vinaye ca sandissanti, niṭṭhamettha gantabbaṁ: ‘addhā idaṁ tassa bhagavato vacanaṁ; imassa ca bhikkhuno suggahitan’ti.",
+    "sourceBlob": "639428bc657a1550d612d7f2638b127d291a6a5f"
+  },
+  "A10.an4-180-pi": {
+    "locator": "an4.180:9.11",
+    "original": "Ime kho, bhikkhave, cattāro mahāpadesā”ti.",
+    "sourceBlob": "d6dbd39fef628d3aa44cacf5cdc51d46be15907d"
+  }
+};
+
 export function validatePrimarySourceIntegrity(fourUnits = FOUR_AUTHORITY_UNITS, extraBlocks = EXTRA_PARALLELS) {
   const errors = [];
   const pollutionPatterns = [
@@ -948,6 +1042,10 @@ export function validatePrimarySourceIntegrity(fourUnits = FOUR_AUTHORITY_UNITS,
       if (!cell[req] || typeof cell[req] !== "string") {
         errors.push(`${ctx}: missing required metadata field '${req}'`);
       }
+    }
+    const pinned = PALI_SOURCE_CHECKS[ctx];
+    if (pinned && (cell.witnessKey !== ctx.split(".")[1] || cell.locator !== pinned.locator || cell.original !== pinned.original || cell.sourceKind !== "VERBATIM_CANON" || cell.accessState !== "PRIMARY_CHECKED")) {
+      errors.push(`PINNED_PALI_MISMATCH: ${ctx} differs from source blob ${pinned.sourceBlob} / ${pinned.locator}`);
     }
     if (cell.sourceKind === "UNOBTAINED_OR_FRAGMENT" || ["CATALOG_ONLY", "PRIMARY_PENDING"].includes(cell.accessState)) {
       if (cell.original !== null) {
