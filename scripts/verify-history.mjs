@@ -1833,6 +1833,16 @@ try {
     await go(page, "four");
     await go(page, "history");
     assert.equal(await page.locator("#s10-autoplay").getAttribute("aria-pressed"), "false", "Leaving #history must stop autoplay");
+    await page.locator("[data-era='0']").click();
+    await page.locator("#s10-snapshot-a").click();
+    const pinnedEra = await page.locator("#s10-snapshot-slot-a").textContent();
+    await page.locator("[data-era='10']").click();
+    assert.equal(await page.locator("#s10-snapshot-slot-a").textContent(), pinnedEra, "moving timeline must not mutate snapshot");
+    await page.locator("#s10-snapshot-b").click();
+    await page.locator("#s10-snapshot-compare").click();
+    assert((await page.locator("#s10-snapshot-status").textContent()).includes("年代先後不等於"));
+    await page.locator("#s10-snapshot-swap").click();
+    assert.equal(await page.locator("#s10-snapshot-slot-b").textContent(), pinnedEra.replace(/^A｜/,"B｜"));
     await shots(page, "s10-dark");
     await shots(page, "visual-audit/s10-mobile-after");
     await axe(page, "dark s10");
@@ -1865,6 +1875,13 @@ try {
     await page.locator('[data-mappan-reset="s12"]').click();
     await page.locator("[data-south='kuthodaw']").first().click();
     assert((await page.locator("#s12-out").textContent()).includes("729"));
+    await page.locator("#s12-snapshot-a").click();
+    await page.locator("[data-south='abhaya']").first().click();
+    await page.locator("#s12-snapshot-b").click();
+    assert((await page.locator("#s12-snapshot-slot-a").textContent()).includes("729"));
+    assert((await page.locator("#s12-snapshot-slot-b").textContent()).includes("無畏山寺"));
+    await page.locator("#s12-snapshot-compare").click();
+    assert((await page.locator("#s12-snapshot-status").textContent()).includes("不同歷史現象"));
     await shots(page, "s12-dark");
 
     // S13 Clickable SVG Thought Tree & Strict Doctrinal Precision
@@ -1994,9 +2011,15 @@ try {
     await page.locator("[data-jpera='meiji']").click();
     assert((await page.locator("#s19-line-law").textContent()).includes("1872"));
     assert((await page.locator("#s19-out").textContent()).includes("強迫"));
+    await page.locator("#s19-snapshot-a").click();
     await page.locator("#s19-slider").fill("1");
     await page.locator("#s19-slider").dispatchEvent("input");
     assert((await page.locator("#s19-era-badge").textContent()).includes("親鸞"));
+    await page.locator("#s19-snapshot-b").click();
+    assert((await page.locator("#s19-snapshot-slot-a").textContent()).includes("1872"));
+    assert((await page.locator("#s19-snapshot-slot-b").textContent()).includes("親鸞"));
+    await page.locator("#s19-snapshot-compare").click();
+    assert((await page.locator("#s19-snapshot-status").textContent()).includes("不是宗派要求"));
     await shots(page, "s19-dark");
 
     // S20 Women Ordination Relay Map (.map-place-grid + Zoom + >=16px Readout)
@@ -2009,6 +2032,14 @@ try {
     assert(Number((await page.locator("#s20-atlas-svg").getAttribute("viewBox")).split(/\s+/)[2]) <= 405);
     await page.locator('[data-mappan-reset="s20"]').click();
     assert((await page.locator("#women .split-facets").textContent()).includes("本派"));
+    await page.locator("#s20-order-check").click();
+    assert((await page.locator("#s20-order-status").textContent()).includes("還未排對"));
+    await page.locator('[data-relay-order="early"] [data-move="up"]').click();
+    await page.locator('[data-relay-order="nanjing"] [data-move="up"]').click();
+    await page.locator('[data-relay-order="nanjing"] [data-move="up"]').click();
+    await page.locator('[data-relay-order="revival96"] [data-move="up"]').click();
+    await page.locator("#s20-order-check").click();
+    assert((await page.locator("#s20-order-status").textContent()).includes("年代排列完成"));
     await shots(page, "visual-audit/s20-mobile-dark");
 
     // S21 Modern & Taiwan Photo Synchronizer Slider
@@ -2019,6 +2050,20 @@ try {
     await page.locator("#s21-slider").fill("3");
     await page.locator("#s21-slider").dispatchEvent("input");
     assert.equal(await page.locator("[data-twphoto='modern'].is-active").count(), 1);
+    await page.locator("[data-photo-select='postwar']").click();
+    await page.locator("#s21-place-historical").click();
+    assert((await page.locator("#s21-photo-status").textContent()).includes("組織創立年代不是照片拍攝年代"));
+    assert.equal(await page.locator("#s21-bin-historical button").count(),0);
+    await page.locator("#s21-place-modern").click();
+    for (const k of ["qing","jp"]) {
+      await page.locator("[data-photo-select='"+k+"']").click();
+      await page.locator("#s21-place-historical").click();
+    }
+    await page.locator("[data-photo-select='modern']").click();
+    await page.locator("#s21-place-modern").click();
+    assert((await page.locator("#s21-photo-status").textContent()).includes("4／4"));
+    await page.locator("#s21-bin-modern button").first().click();
+    assert.equal(await page.locator("#s21-bin-modern button").count(),1);
     await shots(page, "s21-dark");
 
     // S22 Honest Telemetry Check on Fresh Direct Visit + Full QR/Card Check

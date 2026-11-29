@@ -1016,3 +1016,16 @@ html:not(.enhanced) .choices:has(button[data-feedback]){display:none}
 .r83-copy-book.is-present{border-style:solid;border-color:var(--accent);color:var(--ink);font-weight:750}
 .jigsaw-slot.r83-drop-ready path{stroke:var(--accent);stroke-width:6;stroke-dasharray:9 5}
 @media(prefers-reduced-motion:reduce){.jigsaw-slot.r83-drop-ready{transition:none}}
+
+/* R8.3 evidence desk: real, fixed A/B selections and reversible chronology/photo sorting. */
+.r83-snapshot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:10px;margin-block:12px}
+.r83-snapshot-card,.r83-order-card{min-width:0;padding:12px;border:1px solid var(--line);background:var(--bg);border-radius:10px;overflow-wrap:anywhere}
+.r83-snapshot-card p,.r83-order-card p{margin:8px 0 0}
+.r83-snapshot-card button{display:block;width:100%;margin-top:8px;text-align:start}
+.r83-order-list{display:grid;gap:10px}
+.r83-order-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+.r83-order-actions{display:grid;gap:8px}
+.r83-order-actions button{min-width:44px}
+.r83-photo-desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:12px}
+.r83-photo-desk img{width:100%;max-height:220px;object-fit:contain;border-radius:8px}
+@media(max-width:560px){.r83-order-card,.r83-photo-desk{grid-template-columns:minmax(0,1fr)}.r83-order-actions{grid-template-columns:1fr 1fr}}

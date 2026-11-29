@@ -152,6 +152,11 @@
     "s01-compare": "門口查證原則：不看身分先比對經律",
     "s02-drum": "兩種古鼓譬喻：修補方式不同，提醒傳承改變",
     "s18-archive": "異地抄本保存實驗：現存文獻不等於曾經全部文獻",
+    "s10-compare": "歷史地圖：並行發展不等於一條師承線",
+    "s12-compare": "南傳制度的三寺並立與跨國受戒史料比較",
+    "s19-compare": "日本寺院：國家法令與宗派戒律分層比較",
+    "s20-chronology": "女眾受戒：分清四個歷史階段及傳承限制",
+    "s21-photo": "臺灣照片：拍攝年代不等於組織創立年代",
     "s03-observe": "長時間言行觀察（不靠臆測內心）",
     "s04-pin": "伽藍經天平：先擱置單一傳聞再檢驗結果",
     "s06-dir": "生活檢驗尺與歷史測年分開看",
@@ -209,7 +214,7 @@
     const stepVal = inCurated ? (cIdx + 1) : stNum;
     const interactedCount = stats.check.size + stats.arch.size + stats.text.size + stats.faith.size;
     // Progress is unique clue-bearing stations, not the number of collected cards.
-    const eligible = inCurated ? ["01","04","07","09","14","16"] : ["01","02","03","04","06","07","08","09","11","13","14","16","17","18","22"];
+    const eligible = inCurated ? ["01","04","07","09","10","14","16"] : ["01","02","03","04","06","07","08","09","10","11","12","13","14","16","17","18","19","20","21","22"];
     const reached = new Set([...stats.clues].map(cid => /^s(\d{2})-/.exec(cid)?.[1]).filter(n => eligible.includes(n)));
     const pct = Math.round(reached.size / eligible.length * 100);
 
@@ -1494,6 +1499,59 @@
     };
   }
 
+
+  // A shared, reversible two-slot comparison tool. Only an explicit capture copies
+  // the selected record; changing a source selection does not mutate pinned evidence.
+  function createSnapshotBench({ anchor, id, title, intro, items, readKey, onCompare }) {
+    if (!anchor) return;
+    const panel = document.createElement("section");
+    panel.className = "r83-workbench js-only";
+    panel.setAttribute("aria-labelledby", id + "-title");
+    const heading = document.createElement("h3");
+    heading.id = id + "-title"; heading.textContent = title;
+    const instruction = document.createElement("p");
+    instruction.textContent = intro;
+    const grid = document.createElement("div"); grid.className = "r83-snapshot-grid";
+    const controls = document.createElement("div"); controls.className = "r83-controls";
+    const status = document.createElement("p"); status.id = id + "-status"; status.setAttribute("role", "status");
+    const slots = [null, null];
+    const button = (suffix, text, action) => {
+      const b = document.createElement("button"); b.type = "button"; b.id = id + "-" + suffix; b.textContent = text;
+      b.addEventListener("click", action); controls.append(b); return b;
+    };
+    const capture = (side) => {
+      const key = readKey();
+      if (!Object.hasOwn(items, key)) return;
+      if (slots[1-side] === key) { status.textContent = "另一格已保存同一筆資料，請選一份不同的材料。"; return; }
+      slots[side] = key;
+      render("已將目前資料保存到 " + (side ? "B" : "A") + "；原本的選取可繼續改變。");
+    };
+    button("a","保存在 A",() => capture(0));
+    button("b","保存在 B",() => capture(1));
+    button("swap","交換 A／B",() => { slots.reverse(); render("已交換兩份資料的位置。"); });
+    button("clear","清空比較盤",() => { slots[0] = slots[1] = null; render("兩格已清空。"); });
+    const compare = button("compare","比較兩份資料",() => {
+      if (slots.some(k => k === null)) return;
+      status.textContent = onCompare(slots[0], slots[1], items[slots[0]], items[slots[1]]);
+    });
+    function render(message) {
+      grid.replaceChildren(...slots.map((key,i) => {
+        const card = document.createElement("div");
+        card.className = "r83-snapshot-card"; card.id = id + "-slot-" + (i ? "b" : "a");
+        const h = document.createElement("strong"); h.textContent = (i ? "B｜" : "A｜") + (key === null ? "等待保存" : items[key].title); card.append(h);
+        if (key !== null) for (const line of items[key].lines) {
+          const p = document.createElement("p"); p.textContent = line; card.append(p);
+        }
+        return card;
+      }));
+      compare.disabled = slots.some(k => k === null);
+      status.textContent = message;
+    }
+    panel.append(heading,instruction,controls,grid,status);
+    anchor.after(panel);
+    render("先選一筆資料，存入 A；再選不同資料存入 B。");
+  }
+
   // S10: Event-Driven Natural Earth Map Explorer (Distinct places, documented routes ONLY, clickable pins, mobile zoom & readout)
   (() => {
     const s10Map = createMapZoomController("s10", 800, 500);
@@ -1613,6 +1671,16 @@
       }, 2400);
     });
     render();
+    createSnapshotBench({
+      anchor: outMeta?.parentElement, id: "s10-snapshot", title: "把兩段歷史放在同一張桌上",
+      intro: "移動年代滑桿，保存兩個不同時段。畫面資料各自固定，不因滑桿移動而變成另一個時代。",
+      items: Object.fromEntries(periods.map((p,i) => [String(i), {title:p.time,lines:[p.title,p.note,p.meta]}])),
+      readKey: () => String(idx),
+      onCompare: () => {
+        recordSkill("arch","s10","s10-compare");
+        return "兩個時段的地點、史料與限制可以並列觀察。年代先後不等於單一師徒或傳播路線；無直接證據的地點不應畫成接力線。";
+      }
+    });
   })();
 
   // S11: Authentic Interlocking Jigsaw + Cross-Language Variant Matcher
@@ -1723,6 +1791,7 @@
     const sOut = $("#s12-out"), arc = $("#s12-sea-arc"), sl = $("#s12-pin-sl"), mm = $("#s12-pin-mm"), th = $("#s12-pin-th");
     const instTi = $("#s12-inst-title"), instBd = $("#s12-inst-body"), readout = $("#s12-active-readout");
     const pinXY = { sl: [254, 312], mm: [403, 157], th: [446, 244] };
+    let activeSouth = null;
     const items = {
       maha: { p: "sl", arcOp: "0.3", place: "斯里蘭卡大寺派（Mahāvihāra）", title: "12 世紀統合與王權整備", body: "波羅迦羅摩巴胡一世主導將原三大中心統合整理並以大寺派規範為主；同時透過碑銘與海外行記仍看得見其餘系統史蹟。", txt: "【大寺派（Mahāvihāra）】五世紀編定巴利註釋，十二世紀獲王權統合確立今日南傳主流地位（歷史書雖常以其為主幹，但非唯一定見，無畏山與祇陀林實績仍可查證）。" },
       abhaya: { p: "sl", arcOp: "0.3", place: "斯里蘭卡無畏山寺（Abhayagiri）", title: "跨區域開放與行記佐證", body: "法顯等漢地求法僧記錄曾親見無畏山寺規模繁盛（見 Max Deeg 2024），證實古代錫蘭原本存在包容大乘的並立大寺系統。", txt: "【無畏山寺（Abhayagiri）】規模曾極為龐大（見下方真實大塔照片），且接納大乘與各地論義；十二世紀統合後機構被整併，其歷史記錄仍保存在漢文行記與遺址磚石裡。" },
@@ -1732,6 +1801,7 @@
     };
     allNodes("[data-south]").forEach(b => b.addEventListener("click", () => {
       const k = b.dataset.south;
+      activeSouth = k;
       allNodes("[data-south]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.south === k)));
       const d = items[k] || items.maha;
       if (arc) arc.setAttribute("stroke-opacity", d.arcOp);
@@ -1745,6 +1815,16 @@
       const pt = pinXY[d.p];
       if (pt) s12Map.setFocus(pt[0], pt[1]);
     }));
+    createSnapshotBench({
+      anchor: instBd?.parentElement, id:"s12-snapshot", title:"把寺院與制度史料放上比較桌",
+      intro:"點選大寺、無畏山寺、祇陀林寺或後來的跨國受戒／刻經紀錄，再保存兩份不同材料。",
+      items:Object.fromEntries(Object.entries(items).map(([k,v]) => [k,{title:v.place,lines:[v.title,v.body]}])),
+      readKey:() => activeSouth,
+      onCompare:() => {
+        recordSkill("arch","s12","s12-compare");
+        return "古代多中心並存、後來制度統合、跨國補足受戒條件及刻經保存，是不同歷史現象。不能用今日單一主流樣貌倒推古代只有一個傳承。";
+      }
+    });
   })();
 
   // S13: Interactive SVG Thought Tree & Philosophy Accuracy
@@ -2055,9 +2135,9 @@
       },
       work: {
         b: "目前探索現場：3. 寺院菜園與耕種",
-        before: "古印度律藏規定出家人不能自己耕種開墾，食物全靠每天早晨出門托缽取得。",
+        before: "古印度早期出家戒律限制挖土與損害植物；食物多依托缽或應邀接受施主供養，並非只有每天出門托缽一種方式。",
         after: "遭中國批評「不耕而食」後，逐步形成寺院自給自足的莊園耕種與「一日不作，一日不食」農禪制度。",
-        t: "【托缽 vs 自耕農禪】從原本完全靠沿門乞食不能種田，在中國社會現實壓力下轉變成農禪自耕傳統。"
+        t: "【托缽 vs 自耕農禪】從主要仰賴在家施主供養的出家理想，在中國社會的經濟與制度壓力下，部分寺院發展農禪自耕傳統。"
       },
       blessing: {
         b: "目前探索現場：4. 祈福超度與民間法會",
@@ -2067,7 +2147,7 @@
       },
       food: {
         b: "目前探索現場：5. 齋堂三餐與全素",
-        before: "早期印度戒律（MN 55）禁止大象等十種肉，但允許「不見、不聞、不疑為己而殺」的三淨肉。",
+        before: "巴利《中部》MN 55 說明不見、不聞、不疑為自己而殺的三淨肉；巴利律藏《大品》Kd 6 另列不得食用的特定肉類，兩處來源不可混稱為同一經文。",
         after: "到中國後結合大乘不殺生經典與六世紀梁武帝強力推動，一路演變至約十世紀才成為漢傳全面素食規矩。",
         t: "【三淨肉到十世紀全面素食】早年印度律藏本來就允許三淨肉；十世紀後全面吃全素是漢傳自己的重要發展，不可反過去批評守三淨肉的南傳比丘。"
       },
@@ -2574,9 +2654,11 @@
         t: "今天的日本同時看得到「代代相傳的家族住持寺院」與「嚴格獨身的本山道場及比丘尼僧眾」，切忌以偏概全。"
       }
     };
+    let currentEra = "india";
     const setEra = (k) => {
       const idx = Math.max(0, order.indexOf(k));
       const key = order[idx];
+      currentEra = key;
       const e = eras[key];
       allNodes("[data-jpera]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.jpera === key)));
       if (slider) slider.value = String(idx);
@@ -2593,6 +2675,16 @@
     slider?.addEventListener("input", () => setEra(order[Number(slider.value) || 0]));
     allNodes("[data-jpera]").forEach(b => b.addEventListener("click", () => setEra(b.dataset.jpera)));
     setEra("india");
+    createSnapshotBench({
+      anchor:out, id:"s19-snapshot", title:"寺院制度的時光對照",
+      intro:"滑到兩個不同時代，將國家法律線、僧團規範及寺院生活固定在 A／B 格。例如比較江戶與明治。",
+      items:Object.fromEntries(order.map(k=>[k,{title:eras[k].b,lines:["國家法律："+eras[k].law,"宗派戒律："+eras[k].vinaya,"生活："+eras[k].ti]}])),
+      readKey:()=>currentEra,
+      onCompare:()=> {
+        recordSkill("check","s19","s19-compare");
+        return "國家解除刑罰不是宗派要求所有人結婚，寺院的實際制度也不等於早期律藏的原始規範。";
+      }
+    });
   })();
 
   // S20: Women Ordination Relay Map + Place Chips + Dual Viewpoint Scale + Zoom Readout
@@ -2626,6 +2718,49 @@
         ? "支持跨派別協力恢復的一方指出：古戒本曾記錄特殊情況下的變通做法，而且現存漢傳法脈當年就是靠斯里蘭卡幫忙跨海接起來的！"
         : "強調依本派舊律條嚴守的一方認為：既然該地本派原有尼眾傳承已中斷，就不能隨便拿別派戒規來替換算數——兩方各有依據，本館不代裁判誰對誰錯。";
     }));
+
+    const relayHost = $("#women .play");
+    if (relayHost) {
+      const panel = document.createElement("section"); panel.className = "r83-workbench js-only";
+      panel.innerHTML = '<h3>把四份受戒歷史檔案排回年代</h3><p>用上下移動把檔案排序。這是年代排列，不是一條從未中斷的傳承線；地圖及原有說明可隨時查閱。</p><div id="s20-order-list" class="r83-order-list"></div><div class="r83-controls"><button type="button" id="s20-order-check">檢查年代順序</button><button type="button" id="s20-order-reset">重新打散</button></div><p id="s20-order-status" role="status"></p>';
+      relayHost.append(panel);
+      const list = panel.querySelector("#s20-order-list"), result = panel.querySelector("#s20-order-status");
+      const chronological = ["early","nanjing","revival96","bhutan"];
+      let ordering = ["bhutan","early","revival96","nanjing"];
+      function renderOrder() {
+        list.replaceChildren(...ordering.map((k,i) => {
+          const row = document.createElement("div"); row.className = "r83-order-card"; row.dataset.relayOrder = k;
+          const info = document.createElement("div");
+          const name = document.createElement("strong"); name.textContent = (i+1) + ". " + focusTitle[k];
+          const detail = document.createElement("p"); detail.textContent = relays[k]; info.append(name,detail);
+          const ctr = document.createElement("div"); ctr.className = "r83-order-actions";
+          for (const delta of [-1,1]) {
+            const b = document.createElement("button"); b.type = "button"; b.textContent = delta < 0 ? "上移" : "下移";
+            b.dataset.move = delta < 0 ? "up" : "down"; b.setAttribute("aria-label",(delta<0?"上移":"下移")+focusTitle[k]);
+            b.disabled = i+delta<0 || i+delta>=ordering.length;
+            b.addEventListener("click", () => {
+              [ordering[i],ordering[i+delta]]=[ordering[i+delta],ordering[i]];
+              renderOrder(); result.textContent = "已移動 " + focusTitle[k] + "。";
+              const newRow = list.querySelector('[data-relay-order="'+k+'"]');
+              const nextButton = newRow?.querySelector('button[data-move="'+b.dataset.move+'"]:not([disabled])') || newRow?.querySelector("button:not([disabled])");
+              nextButton?.focus();
+            });
+            ctr.append(b);
+          }
+          row.append(info,ctr);return row;
+        }));
+      }
+      panel.querySelector("#s20-order-check").addEventListener("click", () => {
+        const wrong = ordering.findIndex((k,i)=>k!==chronological[i]);
+        if(wrong>=0){result.textContent="第 "+(wrong+1)+" 格還未排對；可回頭看每份檔案的年代，移動後再查。";return;}
+        result.textContent="年代排列完成：早期文獻、5 世紀渡海、1990 年代復戒、2022／2025 不丹授戒。史料只證明不同事件，不能把空缺年代補成無間斷師承。";
+        recordSkill("arch","s20","s20-chronology");
+      });
+      panel.querySelector("#s20-order-reset").addEventListener("click",()=>{ordering=["bhutan","early","revival96","nanjing"];renderOrder();result.textContent="已重新打散。";});
+      renderOrder();
+      result.textContent="先看年代，再上下移動檔案。";
+    }
+
   })();
 
   // S21: Taiwan Photo Synchronizer (#s21-slider) + Modern Myths
@@ -2658,6 +2793,53 @@
       allNodes("[data-modclaim]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
       if (mOut) mOut.textContent = myths[b.dataset.modclaim] || "";
     }));
+
+    const photoGrid = $("#s21-photo-grid");
+    if (photoGrid) {
+      const cards = [...photoGrid.querySelectorAll("[data-twphoto]")];
+      const kinds = { qing:"historical", jp:"historical", postwar:"modern", modern:"modern" };
+      const panel = document.createElement("section"); panel.className = "r83-workbench js-only";
+      panel.innerHTML = '<h3>照片鑑識桌：別把新照片當舊證據</h3><p>從下方四張照片選一張，把它放進同時代歷史照片或當代實景的證據盤。可以回頭調閱拍攝資訊，隨時取回重放。</p><div class="r83-snapshot-grid" id="s21-photo-bins"><div class="r83-snapshot-card"><strong>同時代歷史照片</strong><div id="s21-bin-historical"></div></div><div class="r83-snapshot-card"><strong>當代實景／公共建築</strong><div id="s21-bin-modern"></div></div></div><div class="r83-photo-desk" id="s21-photo-selected"></div><div class="r83-controls"><button type="button" id="s21-place-historical">放入歷史照片盤</button><button type="button" id="s21-place-modern">放入當代實景盤</button><button type="button" id="s21-photo-reset">全部取回</button></div><p id="s21-photo-status" role="status"></p>';
+      photoGrid.before(panel);
+      const result = panel.querySelector("#s21-photo-status"), desk = panel.querySelector("#s21-photo-selected");
+      const placed = new Map(), selections = new Map();
+      let selected = "qing";
+      const labelFor = k => cards.find(c=>c.dataset.twphoto===k)?.querySelector("h4")?.textContent || k;
+      function showSelected() {
+        const card = cards.find(c=>c.dataset.twphoto===selected);
+        if(!card)return;
+        const img=card.querySelector("img"), tag=card.querySelector(".tag");
+        desk.replaceChildren();
+        if(img) { const copy=img.cloneNode(false);copy.loading="lazy";copy.removeAttribute("style");desk.append(copy); }
+        const p=document.createElement("p"); p.textContent=labelFor(selected)+"｜"+(tag?.textContent||"拍攝資訊待查");desk.append(p);
+        for(const [k,b] of selections)b.setAttribute("aria-pressed",String(k===selected));
+      }
+      function showBins() {
+        for(const kind of ["historical","modern"]){
+          const bin=panel.querySelector("#s21-bin-"+kind);
+          bin.replaceChildren(...[...placed].filter(([,v])=>v===kind).map(([k])=>{
+            const b=document.createElement("button");b.type="button";b.textContent="取回："+labelFor(k);
+            b.addEventListener("click",()=>{placed.delete(k);selected=k;showBins();showSelected();selections.get(k)?.focus();result.textContent="已取回該照片。";});return b;
+          }));
+        }
+      }
+      for(const card of cards){
+        const k=card.dataset.twphoto,b=document.createElement("button");b.type="button";b.dataset.photoSelect=k;b.textContent="送到鑑識桌";
+        card.append(b);selections.set(k,b);
+        b.addEventListener("click",()=>{selected=k;showSelected();result.textContent="已選取 "+labelFor(k)+"，請依拍攝年代及實際可證範圍放入證據盤。";desk.scrollIntoView({block:"nearest",behavior:"auto"});panel.querySelector("#s21-place-historical").focus({preventScroll:true});});
+      }
+      const place = kind => {
+        if (kinds[selected]!==kind) { result.textContent="先讀照片拍攝資訊。組織創立年代不是照片拍攝年代；照片只能證明它所記錄的場景，不足以單獨證明整段歷史。";return; }
+        placed.set(selected,kind);showBins();
+        result.textContent="已放入："+labelFor(selected)+"（"+placed.size+"／4）。"+(placed.size===4?"兩張歷史照與兩張當代實景已分開；現代照片不可以倒推早期制度。":"可再選另一張照片。");
+        if(placed.size===4)recordSkill("arch","s21","s21-photo");
+      };
+      panel.querySelector("#s21-place-historical").addEventListener("click",()=>place("historical"));
+      panel.querySelector("#s21-place-modern").addEventListener("click",()=>place("modern"));
+      panel.querySelector("#s21-photo-reset").addEventListener("click",()=>{placed.clear();selected="qing";showBins();showSelected();result.textContent="全部取回，重新比較。";});
+      showBins();showSelected();result.textContent="先查看拍攝資訊，再決定哪一盤適合它。";
+    }
+
   })();
 
   // S22: Final Detective Desk, Commemorative Card & Environment-Aware Scannable QR PNG Share
