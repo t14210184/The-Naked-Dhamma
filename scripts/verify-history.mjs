@@ -2150,6 +2150,22 @@ try {
     assert.equal(await fp.locator("#s22-visited-stat").textContent(), "1／22 關", "Direct jump to #lab must report 1/22 visited, NEVER 22/22");
     assert.equal(await fp.locator("#s22-interacted-stat").textContent(), "0 項", "Direct jump to #lab must report 0 interacted");
     assert.equal(await fp.locator("#hud-track-fill").evaluate(el => el.style.width), "0%", "Direct jump to #lab must have 0% task progress bar");
+    // Check internal overflow, not only document scrollWidth: a clipped QR is unusable.
+    for (const width of [320, 360, 390, 768, 1440]) {
+      await fp.setViewportSize({width, height:844});
+      const qrLayout = await fp.evaluate(() => {
+        const row = document.querySelector("#lab .qr-share-row");
+        const box = row.querySelector(".qr-box"), canvas = box.querySelector("canvas"), caption = box.querySelector("small");
+        const r = row.getBoundingClientRect(), b = box.getBoundingClientRect(), c = canvas.getBoundingClientRect();
+        return {rowLeft:r.left,rowRight:r.right,boxLeft:b.left,boxRight:b.right,canvasLeft:c.left,canvasRight:c.right,canvasWidth:c.width,captionWidth:caption.clientWidth,captionScroll:caption.scrollWidth};
+      });
+      assert(qrLayout.boxLeft >= qrLayout.rowLeft - 1 && qrLayout.boxRight <= qrLayout.rowRight + 1, `S22 QR box clips at ${width}px: ${JSON.stringify(qrLayout)}`);
+      assert(qrLayout.canvasLeft >= qrLayout.boxLeft - 1 && qrLayout.canvasRight <= qrLayout.boxRight + 1 && qrLayout.canvasRight <= width + 1 && qrLayout.canvasWidth >= 120, `S22 QR canvas clips/shrinks excessively at ${width}px`);
+      assert(qrLayout.captionScroll <= qrLayout.captionWidth + 1, `S22 QR caption overflows at ${width}px`);
+    }
+    await fp.setViewportSize({width:390,height:844});
+    await fp.locator("#s22-qr-inline").scrollIntoViewIfNeeded();
+    await fp.screenshot({path:`${output}/visual-audit/s22-qr-mobile.png`,fullPage:false});
     await freshCtx.close();
 
     await go(page, "lab");
@@ -2515,7 +2531,9 @@ try {
     assert((await vp.locator("#s22-persona-sub").textContent()).includes("完整練習 7／22"));
     await vp.locator("#download-license-png").click();
     await vp.waitForFunction(()=>!document.querySelector("#license-preview").hidden);
-    await vp.waitForTimeout(550);
+    await vp.locator("#license-preview").scrollIntoViewIfNeeded();
+    await vp.screenshot({path:`${output}/visual-audit/s22-curated-seven-complete.png`,fullPage:false});
+    await vp.waitForTimeout(1800);
     await vidCtx.close();
 
     // Dark + 28px spot captures on key upgraded stations (incl. S20 dark map 28px)

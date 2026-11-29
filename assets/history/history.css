@@ -206,10 +206,10 @@ small,.small{font-size:max(16px,.86em);color:var(--muted)}
 .qr-box{
   display:flex;flex-direction:column;align-items:center;gap:6px;
   background:#FFFDF7;border:2px solid var(--line);border-radius:14px;
-  padding:10px;color:#15211E;text-align:center;flex:none;
+  padding:10px;color:#15211E;text-align:center;flex:0 1 auto;min-width:0;max-width:100%;
 }
-.qr-box canvas{display:block;border-radius:6px}
-.qr-box small{color:#15211E;font-size:14px;font-weight:700}
+.qr-box canvas{display:block;border-radius:6px;max-width:100%;height:auto}
+.qr-box small{color:#15211E;font-size:14px;font-weight:700;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
 .share-controls-col{flex:1 1 260px;min-width:0}
 .privacy-toggle{
   display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;
