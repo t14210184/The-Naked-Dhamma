@@ -10,6 +10,7 @@ import { chromium, webkit } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 import { EVIDENCE_ITEMS } from "./data/evidence-registry.mjs";
 import { CLAIMS } from "./data/claims-registry.mjs";
+import { validateSourceCorpus } from "./data/source-restoration.mjs";
 import { validatePrimarySourceIntegrity, FOUR_AUTHORITY_UNITS } from "./data/parallel-alignments.mjs";
 import { verifySiteBundle, verifyRightsLedger, buildSiteBundle } from "./prepare-site.mjs";
 
@@ -1121,12 +1122,16 @@ const landingColdCompressedBytes =
   gzipSync(readFileSync("assets/history/history.js")).length;
 assert(landingColdCompressedBytes <= 512000, `cold compressed bundle exceeds 500 KiB: ${landingColdCompressedBytes}`);
 
-let inputHashCheck = "SKIPPED_INPUTS_NOT_COMMITTED";
-if (existsSync("inputs/buddhist_history_original.txt")) {
-  const txtSha = createHash("sha256").update(readFileSync("inputs/buddhist_history_original.txt")).digest("hex");
-  assert.equal(txtSha, "2916c64e045f427b7959e5aa79ffedb888803a96d1e8c0e325adff4044f86f27", "buddhist_history_original.txt SHA256 mismatch");
-  inputHashCheck = "TXT_SHA256_MATCHED";
-}
+const sourceCorpus = JSON.parse(readFileSync("inputs/research-corpus.json", "utf8"));
+const inputHashCheck = "NORMALIZED_CORPUS_CONTENT_CHECKED_RAW_BYTES_NOT_PINNED";
+const sourceCoverage = validateSourceCorpus(sourceCorpus, historyHtml, researchHtml, readFileSync("docs/HISTORY_COVERAGE.tsv", "utf8"));
+const removedInputRow = researchHtml.replace(/<tr id="src-discern-l0022"[^>]*>[\s\S]*?<\/tr>/, "");
+assert.notEqual(removedInputRow, researchHtml);
+assert.throws(()=>validateSourceCorpus(sourceCorpus, historyHtml, removedInputRow, readFileSync("docs/HISTORY_COVERAGE.tsv", "utf8")), /SOURCE_CONTENT_MISSING_OR_CHANGED/);
+const removedInputProse = researchHtml.replace(/<p id="src-early-l0005"[^>]*>[\s\S]*?<\/p>/, "");
+assert.notEqual(removedInputProse, researchHtml);
+assert.throws(()=>validateSourceCorpus(sourceCorpus, historyHtml, removedInputProse, readFileSync("docs/HISTORY_COVERAGE.tsv", "utf8")), /SOURCE_CONTENT_MISSING_OR_CHANGED/);
+
 
 assert.equal((historyHtml.match(/data-station="/g) || []).length, 22, "expected 22 stations");
 assert.equal((historyHtml.match(/data-source\b/g) || []).length, expectedSources, `expected ${expectedSources} source cards`);
@@ -1239,6 +1244,7 @@ console.log("PASS static + 22 negative self-tests (incl. R8.1 primary-source, S0
   stagedBundleFiles: bundleInfo.files.length,
   landingColdCompressedBytes,
   inputHashCheck,
+  sourceCoverage,
   coverage: covResult,
   legacyUrls: legacyResult
 }));

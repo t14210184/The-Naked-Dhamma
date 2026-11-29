@@ -14,6 +14,8 @@ on:
       - "scripts/build-history.mjs"
       - "scripts/prepare-site.mjs"
       - "scripts/data/**"
+      - "inputs/research-corpus.json"
+      - "docs/HISTORY_REDESIGN.md"
       - "scripts/render-social.py"
       - "scripts/verify-history.mjs"
       - "scripts/verify-merit.mjs"

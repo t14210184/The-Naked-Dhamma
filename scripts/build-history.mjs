@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
+import { enhanceHistory, enhanceResearch, validateSourceCorpus } from "./data/source-restoration.mjs";
 import { ACT1_STATIONS } from "./data/stations-act1.mjs";
 import { ACT2_STATIONS } from "./data/stations-act2.mjs";
 import { ACT3_STATIONS } from "./data/stations-act3.mjs";
@@ -861,8 +862,10 @@ validatePrimarySourceIntegrity();
 const covRows = parseTsv("docs/HISTORY_COVERAGE.tsv");
 const rightsRows = parseTsv("docs/HISTORY_IMAGES_RIGHTS.tsv");
 const legacyRows = parseTsv("docs/HISTORY_LEGACY_URLS.tsv");
-const historyHtml = buildHistoryHtml().replace(/[ \t]+$/gm, "");
-const researchHtml = buildResearchHtml(rightsRows, legacyRows, covRows).replace(/[ \t]+$/gm, "");
+const sourceCorpus = JSON.parse(readFileSync("inputs/research-corpus.json", "utf8"));
+const historyHtml = enhanceHistory(buildHistoryHtml(), sourceCorpus, covRows.length).replace(/[ \t]+$/gm, "");
+const researchHtml = enhanceResearch(buildResearchHtml(rightsRows, legacyRows, covRows), sourceCorpus, covRows.length).replace(/[ \t]+$/gm, "");
+validateSourceCorpus(sourceCorpus, historyHtml, researchHtml, readFileSync("docs/HISTORY_COVERAGE.tsv", "utf8"));
 
 const hIds = auditHtml("history.html", historyHtml);
 const rIds = auditHtml("history-research.html", researchHtml);
