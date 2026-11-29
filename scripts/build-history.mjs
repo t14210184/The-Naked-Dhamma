@@ -138,42 +138,53 @@ function buildHistoryHtml() {
           <p><strong>上次玩到這裡：</strong><a id="resume-link" href="#four">接著繼續</a> <button type="button" id="resume-close" class="small">清除紀錄</button></p>
         </div>
 
-        <div class="hero-grid">
-          <div class="hero-intro">
-            <span class="kicker">邊玩邊看懂｜佛教歷史互動探險館</span>
-            <h1>這真的是<em>佛陀說的嗎？</em></h1>
-            <div class="hero-pills" aria-label="探索資訊">
-              <span class="badge ok">22 關互動闖關</span>
-              <span class="badge">約 5 分鐘速覽</span>
-              <span class="badge">免下載・免登入</span>
+        <div class="hero-card">
+          <div class="hero-grid">
+            <div class="hero-intro">
+              <span class="kicker">一場跨越兩千五百年的探索之旅</span>
+              <h1>這真的是<em>佛陀說的嗎？</em></h1>
+              <p class="lead">如果佛經也有不同版本，你會怎麼找出真相？</p>
+              <div class="hero-pills" aria-label="探索資訊">
+                <span class="badge ok">歷史探險</span>
+                <span class="badge">自由探索</span>
+                <span class="badge">免登入</span>
+              </div>
             </div>
-            <p class="lead">兩千五百年前還沒有錄音機！透過考古放大鏡、五人傳話實驗與真實亞洲地圖，邊玩邊找出經典、宗派與生活習俗的歷史證據。</p>
-            <p class="small">全部內容皆取材自真實古經與學術研究；隨時可進 <a href="./history-research.html">專業研究與完整書目頁</a> 查核原文出處。</p>
-          </div>
-          <div class="hero-action">
-            <div class="button-row">
-              <a class="button" href="#four">發動偵探指南針，開始闖關 ▶</a>
-              <a class="button secondary" href="#kalama">先玩第 04 關小鎮偵探</a>
-              <a class="button secondary" href="#quick">五分鐘精華</a>
-              <a class="button secondary" href="#all">全部展開</a>
+            <figure class="art" style="margin:0">
+              <img src="assets/history/illustrations/hero-diorama.webp" width="960" height="720" alt="陽光溫柔的古印度佛塔與石柱庭院微縮立體模型場景" style="width:100%;height:auto;border-radius:16px;display:block">
+            </figure>
+            <div class="hero-action">
+              <div class="button-row hero-primary-row">
+                <a class="button hero-cta" id="start-curated" href="#four">出發！尋找佛陀留下的線索 ▶</a>
+              </div>
+              <div class="hero-sec-links" aria-label="其他探索入口">
+                <a href="#menu">自由探索全 22 關</a>
+                <span aria-hidden="true">·</span>
+                <a href="#quick">五個核心發現</a>
+                <span aria-hidden="true">·</span>
+                <a href="./history-research.html">專業研究與完整書目</a>
+              </div>
             </div>
           </div>
-          <figure class="art" style="margin:0">
-            <img src="assets/history/illustrations/hero-museum.webp" width="1200" height="675" alt="一位微笑的阿公和好奇的小孫女一起拿著放大鏡，查看木桌上的古代石柱模型、棕櫚葉書卷和小木鼓（現代繪本導覽插畫）" style="width:100%;height:auto;border-radius:14px;border:2px solid var(--line);display:block">
-            <figcaption><p>故事館導覽插畫（現代繪畫）：跟著放大鏡，一起分清故事、古物證據跟信仰的界線。</p></figcaption>
-          </figure>
         </div>
 
         <noscript>
           <div class="note"><p><strong>目前瀏覽器沒有開啟互動腳本：</strong>沒關係！這座故事館已經把全部 22 關故事文字、對照表跟 ${EVIDENCE_ITEMS.length} 組資料來源全部展開好了，您直接往下滑就能順順讀完。</p></div>
         </noscript>
 
-        <section id="menu" class="menu" tabindex="-1" aria-label="全館四區二十二關地圖">
-          <h2>全館四區地圖（共 22 關 · 想玩哪一關就點進去）</h2>
-          <p class="small">先挑有興趣的一區打開，或者直接點上面的「從第 01 關開始玩」慢慢逛。</p>
+        <section id="menu" class="menu" tabindex="-1" aria-label="全館四章節二十二關自由探索地圖">
+          <h2>全館四章節地圖（共 22 關 · 想玩哪一關就點進去）</h2>
+          <p class="small">喜歡先玩重點可點上方「出發！」走 7 關精選探險路線；想慢慢逛全部 22 關，展開下面四個章節即可！</p>
           <div class="act-grid">
             <details class="act" id="act-1">
-              <summary><span class="act-num">第一區 · 第 01–07 關</span><strong>佛經自己怎麼教我們不要亂相信？</strong><small>門口四位客人、修破木鼓、觀察老師、小鎮傳聞跟洗腳盆</small></summary>
+              <summary class="act-summary-card">
+                <img class="act-thumb" src="assets/history/illustrations/act1-diorama.webp" width="640" height="640" loading="lazy" alt="第一章微縮立體模型：古印度磚塔、菩提樹、棕櫚葉書卷與銅水盆">
+                <span class="act-summary-body">
+                  <span class="act-num">第一章｜第 01–07 關</span>
+                  <strong>佛陀留下的話</strong>
+                  <small>走進古印度，親自體驗佛陀如何教人思考與查證。</small>
+                </span>
+              </summary>
               <ol class="station-list">
                 <li><a href="#four"><span class="station-num">01</span><span>誰說的都要放上桌子查</span><small>就算來客搬出大人物，還是要一起比對</small></a></li>
                 <li><a href="#drum"><span class="station-num">02</span><span>這面鼓還是原本那面鼓嗎？</span><small>一直換木塊或貼牛皮之後發生什麼事</small></a></li>
@@ -186,7 +197,14 @@ function buildHistoryHtml() {
             </details>
 
             <details class="act" id="act-2">
-              <summary><span class="act-num">第二區 · 第 08–12 關</span><strong>真的挖得到的古董，和兩千年的傳話</strong><small>阿育王石刻、樹皮手稿、真實世界地圖與海上求戒接力</small></summary>
+              <summary class="act-summary-card">
+                <img class="act-thumb" src="assets/history/illustrations/act2-diorama.webp" width="640" height="640" loading="lazy" alt="第二章微縮立體模型：石柱考古坑道、木桌與樺樹皮書卷">
+                <span class="act-summary-body">
+                  <span class="act-num">第二章｜第 08–12 關</span>
+                  <strong>古老線索的秘密</strong>
+                  <small>從石碑、古書與歷史地圖中，找出佛教如何流傳。</small>
+                </span>
+              </summary>
               <ol class="station-list">
                 <li><a href="#evidence"><span class="station-num">08</span><span>真實古物放大尋寶</span><small>親手放大兩千多年前刻在石頭和樹皮上的字</small></a></li>
                 <li><a href="#transmission"><span class="station-num">09</span><span>榕樹下的古代傳話實驗室</span><small>沒錄音機的時代怎麼靠人背誦兩百年？</small></a></li>
@@ -197,7 +215,14 @@ function buildHistoryHtml() {
             </details>
 
             <details class="act" id="act-3">
-              <summary><span class="act-num">第三區 · 第 13–18 關</span><strong>走進中國、禪門與雪域高原之後</strong><small>大乘思想大樹、古經身分鑑定、《心經》、一朵花與藏書庫</small></summary>
+              <summary class="act-summary-card">
+                <img class="act-thumb" src="assets/history/illustrations/act3-diorama.webp" width="640" height="640" loading="lazy" alt="第三章微縮立體模型：絲路岩窟洞窟、木棧道與綠洲商隊">
+                <span class="act-summary-body">
+                  <span class="act-num">第三章｜第 13–18 關</span>
+                  <strong>佛教走向不同世界</strong>
+                  <small>看看不同文化、戰爭、政治與生活環境如何影響傳承。</small>
+                </span>
+              </summary>
               <ol class="station-list">
                 <li><a href="#mahayana"><span class="station-num">13</span><span>一棵不斷長出新枝葉的思想樹</span><small>大乘佛教是早年就有種子還是後來才創？</small></a></li>
                 <li><a href="#texts"><span class="station-num">14</span><span>古經身分證鑑定所</span><small>打開16部古書線索，對比《心經》和《楞嚴經》</small></a></li>
@@ -209,12 +234,19 @@ function buildHistoryHtml() {
             </details>
 
             <details class="act" id="act-4">
-              <summary><span class="act-num">第四區 · 第 19–22 關</span><strong>近代大變身、臺灣現場與偵探結案台</strong><small>日本明治改變、女眾受戒接力、臺灣百年照片與自己查證</small></summary>
+              <summary class="act-summary-card">
+                <img class="act-thumb" src="assets/history/illustrations/act4-diorama.webp" width="640" height="640" loading="lazy" alt="第四章微縮立體模型：翻開的大書上立著木頭書桌、綠燈與放大鏡">
+                <span class="act-summary-body">
+                  <span class="act-num">第四章｜第 19–22 關</span>
+                  <strong>成為歷史小偵探</strong>
+                  <small>探索近代佛教，試著運用自己學到的查證方法。</small>
+                </span>
+              </summary>
               <ol class="station-list">
                 <li><a href="#japan"><span class="station-num">19</span><span>日本寺院的時光機</span><small>為什麼看得到日本和尚結婚生小孩？</small></a></li>
                 <li><a href="#women"><span class="station-num">20</span><span>跨越海洋與高山的接力棒</span><small>女性出家受戒的中斷、渡海到南京與近年恢復</small></a></li>
                 <li><a href="#modern"><span class="station-num">21</span><span>你以為的佛教，其實只有一百年？</span><small>現代正念減壓與臺灣百年來的四段歷史</small></a></li>
-                <li><a href="#lab"><span class="station-num">22</span><span>下一次有人說「這是佛陀講的」…</span><small>像剝千層派看歷史，帶著查證筆記回家</small></a></li>
+                <li><a href="#lab"><span class="station-num">22</span><span>下一次有人說「這是佛陀講的」…</span><small>領取探索紀念卡與自己查證工作台</small></a></li>
               </ol>
             </details>
           </div>
@@ -224,7 +256,7 @@ function buildHistoryHtml() {
 
     <section id="quick" class="chapter theme-storybook" tabindex="-1">
       <div class="container">
-        <span class="kicker">五分鐘故事精華</span>
+        <span class="kicker">關鍵發現速讀</span>
         <h2>不想一次走完 22 關？先看懂這五個關鍵發現</h2>
         <ol class="quick-list">
           <li><strong>最早的佛經自己就在教人先查一查：</strong>不管是<a href="#four">第 01 關的門口來客</a>還是<a href="#kalama">第 04 關的小鎮居民</a>，故事都要大家別只看名氣、傳統或剛好合胃口，還要看做法會不會讓心更貪氣、會不會傷害別人。</li>
@@ -268,6 +300,13 @@ function buildHistoryHtml() {
         <nav class="station-nav" aria-label="資料來源底端導覽"><div class="button-row"><a class="button secondary" href="#menu">↑ 回到四區地圖</a><a class="button secondary" href="#lab">← 回到第 22 關</a><a class="button" href="./history-research.html">前往完整專業研究頁 →</a></div></nav>
       </div>
     </section>
+
+    <div id="station-sticky-bar" class="station-sticky-bar js-only" hidden>
+      <div class="container sticky-bar-inner">
+        <a class="button secondary sticky-map-btn" href="#menu" aria-label="回到全館地圖">地圖</a>
+        <button type="button" class="button sticky-next-btn" id="sticky-next-btn">繼續找線索 ▶</button>
+      </div>
+    </div>
   </main>
 
   <footer class="footer">

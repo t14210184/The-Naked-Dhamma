@@ -18,6 +18,7 @@ const MIME = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
   ".png": "image/png",
+  ".webp": "image/webp",
   ".svg": "image/svg+xml"
 };
 
@@ -486,12 +487,42 @@ try {
     });
     assert.equal(smallTargets.length, 0, "touch target < 44px: " + smallTargets.join(","));
 
-    // Landing Hero + Pills + HUD hidden check
+    // Landing Hero + Pills + HUD & Sticky Bar hidden check (Criterion A)
+    assert(await page.locator("#start-curated").isVisible(), "Primary start CTA #start-curated missing");
     assert.equal(await page.locator("#top .hero-pills .badge").count(), 3);
     assert.equal(await page.locator("#journey-hud").isHidden(), true);
+    assert.equal(await page.locator("#station-sticky-bar").isHidden(), true);
     await checkVisibleImgs(page, "landing hero");
 
-    // Menu -> S01
+    // Curated 7-Stage Mode launch & progression check (Criteria B, D, F)
+    await page.locator("#start-curated").click();
+    await page.waitForFunction(() => !document.querySelector("#four").hidden);
+    assert.equal(await page.locator("#journey-hud").isVisible(), true);
+    assert.equal(await page.locator("#station-sticky-bar").isVisible(), true);
+    assert((await page.locator("#hud-step-pill").textContent()).includes("精選探險｜第 1／7 關"));
+    await page.locator("[data-visitor='v1']").click();
+    await page.locator("[data-vaction='believe']").click();
+    assert.equal(await page.locator("#s01-result").getAttribute("data-tone"), "rethink");
+    // Criterion F: scroll to bottom of station -> sticky bar must NOT occlude source link!
+    const sourceOccluded = await page.evaluate(() => {
+      const door = document.querySelector("#four .source-door a");
+      const sticky = document.querySelector("#station-sticky-bar");
+      if (!door || !sticky) return false;
+      door.scrollIntoView({ block: "center" });
+      const dr = door.getBoundingClientRect();
+      const sr = sticky.getBoundingClientRect();
+      return dr.bottom > sr.top;
+    });
+    assert.equal(sourceOccluded, false, "Sticky bottom bar occluded #four source link on mobile");
+    // Advance via sticky bar to Curated 2/7 (#kalama) -> verify stale rethink tone cleared (Criterion D)
+    await page.locator("#sticky-next-btn").click();
+    await page.waitForFunction(() => !document.querySelector("#kalama").hidden);
+    assert((await page.locator("#hud-step-pill").textContent()).includes("精選探險｜第 2／7 關"));
+    assert.equal(await page.locator("#kalama .result[data-tone='rethink']").count(), 0);
+    await page.goto(base);
+    await page.waitForFunction(() => document.documentElement.classList.contains("enhanced"));
+
+    // Menu -> S01 (switches cleanly back to free 22-station mode)
     await page.locator("#act-1 summary").click();
     await page.locator("#act-1 a[href='#four']").click();
     await page.waitForFunction(() => !document.querySelector("#four").hidden);
@@ -790,16 +821,101 @@ try {
     assert.equal(await page.locator("[data-twphoto='modern'].is-active").count(), 1);
     await shots(page, "s21-light");
 
-    // S22 Lab Workbench & Detective License Card
+    // S22 Lab Workbench, Commemorative Card, Privacy Toggle, & Scannable QR Verification (Criteria E, H)
     await go(page, "lab");
     assert.equal(await page.locator("#hud-step-pill").textContent(), "第 22／22 關");
+    assert.equal(await page.locator("#station-sticky-bar").isHidden(), true);
     assert(await page.locator("#s22-license-card").isVisible(), "S22 license card missing");
     assert(await page.locator("#s22-tickets .ticket-card").count() >= 1, "S22 reflection ticket not recorded from S01 trap");
+    assert.equal(await page.locator("#share-include-notes").isChecked(), false, "Share privacy checkbox must default unchecked");
+    const cluesBeforeReload = await page.locator("#s22-clues-stat").textContent();
+    await page.reload();
+    await page.waitForFunction(() => !document.querySelector("#lab").hidden);
+    assert.equal(await page.locator("#s22-clues-stat").textContent(), cluesBeforeReload, "Reload must not duplicate clue count");
+
+    // Real mathematical pixel-sample decode of #s22-qr-inline canvas -> exact expected URL
+    const decodedQrUrl = await page.evaluate(() => {
+      const c = document.getElementById("s22-qr-inline");
+      if (!c) return null;
+      const ctx = c.getContext("2d");
+      const w = c.width, total = 33 + 4; // V4=33 + 2+2 quiet
+      const cell = w / total;
+      const img = ctx.getImageData(0, 0, w, w).data;
+      const isDark = (r, col) => {
+        const px = Math.floor((col + 2 + 0.5) * cell);
+        const py = Math.floor((r + 2 + 0.5) * cell);
+        return img[(py * w + px) * 4] < 128 ? 1 : 0;
+      };
+      const N = 33;
+      const m = Array.from({ length: N }, (_, r) => Array.from({ length: N }, (_, col) => isDark(r, col)));
+      // Reconstruct func mask for V4 (33x33)
+      const func = Array.from({ length: N }, () => new Uint8Array(N));
+      const markRect = (r0, c0, r1, c1) => { for (let r = Math.max(0, r0); r <= Math.min(N - 1, r1); r++) for (let col = Math.max(0, c0); col <= Math.min(N - 1, c1); col++) func[r][col] = 1; };
+      markRect(0, 0, 8, 8); markRect(0, N - 8, 8, N - 1); markRect(N - 8, 0, N - 1, 8);
+      markRect(24, 24, 28, 28);
+      for (let i = 0; i < N; i++) { func[6][i] = 1; func[i][6] = 1; }
+      func[25][8] = 1;
+      // Read 15-bit format info from top-left
+      const tlC = [0, 1, 2, 3, 4, 5, 7, 8, 8, 8, 8, 8, 8, 8, 8];
+      const tlR = [8, 8, 8, 8, 8, 8, 8, 8, 7, 5, 4, 3, 2, 1, 0];
+      let fmt = 0;
+      for (let i = 0; i < 15; i++) fmt = (fmt << 1) | m[tlR[i]][tlC[i]];
+      const rawFmt = fmt ^ 0x5412;
+      const maskId = (rawFmt >> 10) & 7;
+      const maskFn = [
+        (r, col) => (r + col) % 2 === 0, (r) => r % 2 === 0, (_r, col) => col % 3 === 0,
+        (r, col) => (r + col) % 3 === 0, (r, col) => (Math.floor(r / 2) + Math.floor(col / 3)) % 2 === 0,
+        (r, col) => ((r * col) % 2 + (r * col) % 3) === 0, (r, col) => (((r * col) % 2 + (r * col) % 3) % 2) === 0,
+        (r, col) => (((r + col) % 2 + (r * col) % 3) % 2) === 0
+      ][maskId];
+      // Extract unmasked zig-zag stream
+      const stream = [];
+      let dir = -1, row = N - 1, col = N - 1;
+      while (col > 0) {
+        if (col === 6) col--;
+        while (row >= 0 && row < N) {
+          for (let dx = 0; dx < 2; dx++) {
+            const cc = col - dx;
+            if (!func[row][cc]) stream.push(m[row][cc] ^ (maskFn(row, cc) ? 1 : 0));
+          }
+          row += dir;
+        }
+        dir = -dir; row += dir; col -= 2;
+      }
+      // Verify GF(256) RS syndrome === 0 across 100 codewords
+      const cws = [];
+      for (let i = 0; i < 100; i++) {
+        let v = 0;
+        for (let b = 0; b < 8; b++) v = (v << 1) | stream[i * 8 + b];
+        cws.push(v);
+      }
+      const exp = new Uint8Array(256), log = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) { exp[i] = x; log[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+      const gfMul = (a, b) => (a && b) ? exp[(log[a] + log[b]) % 255] : 0;
+      for (let s = 0; s < 20; s++) {
+        let syn = 0;
+        for (const cw of cws) syn = gfMul(syn, exp[s]) ^ cw;
+        if (syn !== 0) return "BAD_SYNDROME_" + s;
+      }
+      // Decode Byte mode payload
+      const mode = (cws[0] >> 4) & 0xf;
+      const len = ((cws[0] & 0xf) << 4) | ((cws[1] >> 4) & 0xf);
+      if (mode !== 4) return "BAD_MODE_" + mode;
+      const outBytes = [];
+      for (let i = 0; i < len; i++) {
+        outBytes.push(((cws[i + 1] & 0xf) << 4) | ((cws[i + 2] >> 4) & 0xf));
+      }
+      return new TextDecoder().decode(new Uint8Array(outBytes));
+    });
+    assert.equal(decodedQrUrl, "https://t14210184.github.io/The-Naked-Dhamma/history.html", "QR code failed mathematical decode");
+
     await page.locator("#download-license-png").click();
     await page.waitForFunction(() => {
       const img = document.querySelector("#license-preview");
       return img && !img.hidden && img.src.startsWith("data:image/png") && img.complete && img.naturalWidth >= 800;
     });
+    assert.equal(await page.locator("#save-license-file").isVisible(), true);
     await checkVisibleImgs(page, "S22 license PNG");
     await shots(page, "visual-audit/s22-license-desktop");
     await page.locator("#audit-case").selectOption({ label: "1. 「聽說靈山拈花微笑是佛陀當場發生的事？」" });
@@ -976,28 +1092,52 @@ try {
       await page.locator(`#${stId} .play`).first().evaluate(el => el.scrollIntoView({ block: "start" }));
       await page.screenshot({ path: `${output}/visual-audit/${stId}-desktop-after.png`, fullPage: false });
     }
-    // Representative Playwright animation recordings (S02 drum pegs, S05 copper basin pour/flip, S10 Natural Earth travel)
+    // Real 390x844 Mobile Curated Adventure End-to-End Video Recording (Home -> 7 Curated Stops -> Settlement Preview PNG)
     const vidCtx = await browser.newContext({
-      viewport: { width: 1024, height: 760 },
+      viewport: { width: 390, height: 844 },
       locale: "zh-TW",
-      recordVideo: { dir: `${output}/videos`, size: { width: 1024, height: 760 } }
+      recordVideo: { dir: `${output}/videos`, size: { width: 390, height: 844 } }
     });
     const vp = await vidCtx.newPage();
-    await vp.goto(base + "#rahula");
+    await vp.goto(base);
     await vp.waitForFunction(() => document.documentElement.classList.contains("enhanced"));
-    for (const st of ["little", "empty", "flipped", "upright", "full"]) {
-      await vp.locator(`[data-basin='${st}']`).click();
-      await vp.waitForTimeout(380);
-    }
-    await vp.evaluate(() => { location.hash = "#drum"; });
-    await vp.waitForFunction(() => !document.querySelector("#drum").hidden);
-    for (let k = 0; k < 4; k++) { await vp.locator("#patch").click(); await vp.waitForTimeout(280); }
-    await vp.evaluate(() => { location.hash = "#history"; });
-    await vp.waitForFunction(() => !document.querySelector("#history").hidden);
-    for (const era of [0, 2, 4, 10, 11]) { await vp.locator(`[data-era='${era}']`).click(); await vp.waitForTimeout(350); }
-    await vp.evaluate(() => { location.hash = "#transmission"; });
-    await vp.waitForFunction(() => !document.querySelector("#transmission").hidden);
-    for (let k = 0; k < 4; k++) { await vp.locator("#s09-next-person").click(); await vp.waitForTimeout(300); }
+    await vp.waitForTimeout(450);
+    await vp.locator("#start-curated").click();
+    await vp.waitForTimeout(350);
+    await vp.locator("[data-visitor='v2']").click();
+    await vp.locator("[data-vaction='check']").click();
+    await vp.waitForTimeout(380);
+    await vp.locator("#sticky-next-btn").click();
+    await vp.waitForTimeout(350);
+    await vp.locator("[data-kalama-npc='n8']").click();
+    await vp.locator("#s04-weigh-harm").click();
+    await vp.waitForTimeout(350);
+    await vp.locator("#sticky-next-btn").click();
+    await vp.waitForTimeout(350);
+    await vp.locator("[data-spot='line2_budha']").click();
+    await vp.waitForTimeout(400);
+    await vp.locator("#sticky-next-btn").click();
+    await vp.waitForTimeout(350);
+    await vp.locator("#s09-next-person").click();
+    await vp.locator("#s09-next-person").click();
+    await vp.waitForTimeout(350);
+    await vp.locator("#sticky-next-btn").click();
+    await vp.waitForTimeout(350);
+    await vp.locator("[data-era='10']").click();
+    await vp.waitForTimeout(400);
+    await vp.locator("#sticky-next-btn").click();
+    await vp.waitForTimeout(350);
+    await vp.locator("#s14-next-clue").click();
+    await vp.waitForTimeout(350);
+    await vp.locator("#sticky-next-btn").click();
+    await vp.waitForTimeout(350);
+    await vp.locator("[data-chan='tiansheng']").click();
+    await vp.waitForTimeout(400);
+    await vp.locator("#sticky-next-btn").click();
+    await vp.waitForFunction(() => !document.querySelector("#lab").hidden);
+    await vp.locator("#download-license-png").click();
+    await vp.waitForFunction(() => !document.querySelector("#license-preview").hidden);
+    await vp.waitForTimeout(550);
     await vidCtx.close();
 
     // Dark + 28px spot captures on key upgraded stations

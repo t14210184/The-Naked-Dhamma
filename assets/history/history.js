@@ -141,19 +141,81 @@
 
   let currentView = $("#top");
   let currentAll = false;
+  const CURATED_ROUTE = ["four", "kalama", "evidence", "transmission", "history", "texts", "chan"];
+  const CLUE_LABELS = {
+    "s01-compare": "門口查證原則：不看身分先比對經律",
+    "s03-observe": "長時間言行觀察（不靠臆測內心）",
+    "s04-pin": "伽藍經天平：先擱置單一傳聞再檢驗結果",
+    "s06-dir": "生活檢驗尺與歷史測年分開看",
+    "s07-t1": "三個誠實抽屜：未驗證的說法歸信仰",
+    "s07-t2": "藍毘尼石柱屬於找得到實物的證據",
+    "s07-t3": "沒有誕生年份紀錄就老實放「還不知道」",
+    "s07-t4": "證據出現後誠實更新抽屜位置",
+    "s09-relay": "集體合誦對詞 vs 單人耳語比較",
+    "s11-pali": "《無我相經》巴利文早期傳本",
+    "s11-han": "《無我相經》巴利本與漢譯《雜阿含》互拼",
+    "s11-other": "犍陀羅與梵藏各古本平行與異文保留",
+    "s13-sunyata": "區分無常、無我與中觀空性哲學",
+    "s14-dossier": "古經身分四步驟檔案查證",
+    "s17-split": "雪域歷史檔案與宗教信仰雙層分離",
+    "s22-checks": "七步偵探自檢工作台練習"
+  };
+
+  function formatClueLabel(cid) {
+    if (CLUE_LABELS[cid]) return CLUE_LABELS[cid];
+    if (cid.startsWith("s08-lumbini")) return "藍毘尼阿育王石柱銘文（前3世紀實物）";
+    if (cid.startsWith("s08-bhabra")) return "拜拉特石刻推薦七法門（含羅睺羅教誡）";
+    if (cid.startsWith("s08-nigali")) return "尼迦利石柱擴建過去佛塔史料";
+    if (cid.startsWith("s08-sarnath")) return "鹿野苑防僧團分裂王權詔令拓片";
+    if (cid.startsWith("s08-gandhara")) return "大犍陀羅樺樹皮兩千歲寫本真跡";
+    if (cid.startsWith("s13-")) return "大乘思想多重交織樹狀線索";
+    return "歷史探索實證線索";
+  }
+
+  function pulseClueHud() {
+    const cp = $("#hud-clue-pill");
+    if (!cp || reducedMotion()) return;
+    cp.classList.remove("clue-pop");
+    void cp.offsetWidth;
+    cp.classList.add("clue-pop");
+  }
+
+  let stickyNextTarget = "kalama";
 
   function updateHud(view = currentView, all = currentAll) {
     const hud = $("#journey-hud");
-    if (!hud) return;
+    const stickyBar = $("#station-sticky-bar");
+    const stickyBtn = $("#sticky-next-btn");
     const stNum = Number(view?.dataset?.station || 0);
-    hud.hidden = !stNum || !!all;
-    if (hud.hidden) return;
-    const pct = Math.max(4, Math.min(100, Math.round(stNum / 22 * 100)));
+    const showHud = !!stNum && !all;
+    if (hud) hud.hidden = !showHud;
+    if (stickyBar) stickyBar.hidden = !showHud || view?.id === "lab";
+    if (!showHud) return;
+
+    const mode = get("mode") || "free";
+    const cIdx = CURATED_ROUTE.indexOf(view.id);
+    const inCurated = mode === "curated" && cIdx >= 0;
+    const total = inCurated ? CURATED_ROUTE.length : 22;
+    const stepVal = inCurated ? (cIdx + 1) : stNum;
+    const pct = Math.max(6, Math.min(100, Math.round(stepVal / total * 100)));
+
     const sp = $("#hud-step-pill"), tf = $("#hud-track-fill"), wk = $("#hud-walker"), cp = $("#hud-clue-pill");
-    if (sp) sp.textContent = "第 " + String(stNum).padStart(2, "0") + "／22 關";
+    if (sp) sp.textContent = inCurated ? ("精選探險｜第 " + stepVal + "／7 關") : ("第 " + String(stNum).padStart(2, "0") + "／22 關");
     if (tf) tf.style.width = pct + "%";
     if (wk) wk.style.left = Math.max(4, Math.min(94, pct)) + "%";
     if (cp) cp.textContent = "線索 " + stats.clues.size;
+
+    if (stickyBtn) {
+      if (inCurated) {
+        const nextId = cIdx < CURATED_ROUTE.length - 1 ? CURATED_ROUTE[cIdx + 1] : "lab";
+        stickyNextTarget = nextId;
+        stickyBtn.textContent = nextId === "lab" ? "前往探索紀念卡（結算）▶" : ("繼續下一關（第 " + (cIdx + 2) + "／7 關）▶");
+      } else {
+        const nextHref = view.querySelector(".station-nav a.button:last-child")?.getAttribute("href") || "#lab";
+        stickyNextTarget = nextHref.replace(/^#/, "");
+        stickyBtn.textContent = stickyNextTarget === "lab" ? "前往結算紀念卡 ▶" : "繼續下一關 ▶";
+      }
+    }
   }
 
   function saveStats() {
@@ -172,15 +234,37 @@
 
   function recordSkill(dim, key, clueId) {
     if (!stats[dim]) return;
+    const cid = clueId || (dim + ":" + key);
+    const isNew = !stats.clues.has(cid);
     stats[dim].add(key);
-    stats.clues.add(clueId || (dim + ":" + key));
+    stats.clues.add(cid);
     saveStats();
+    if (isNew) pulseClueHud();
   }
 
   function recordTicket(id, stationLabel, questionTitle, pickedText, truthText, detailText) {
     stats.tickets[id] = { id, stationLabel, questionTitle, pickedText, truthText, detailText };
     saveStats();
   }
+
+  function resetStationTransientUi(view) {
+    if (!view) return;
+    view.querySelectorAll(".result[data-tone]").forEach(r => r.removeAttribute("data-tone"));
+  }
+
+  $("#sticky-next-btn")?.addEventListener("click", () => {
+    if (stickyNextTarget) location.hash = "#" + stickyNextTarget;
+  });
+
+  $("#start-curated")?.addEventListener("click", ev => {
+    ev.preventDefault();
+    put("mode", "curated");
+    location.hash = "#" + CURATED_ROUTE[0];
+  });
+
+  allNodes(".station-list a, #menu a[href^='#'], #quick a[href^='#']").forEach(a => {
+    a.addEventListener("click", () => { put("mode", "free"); });
+  });
 
   // Routing
   const routeNotice = $("#route-notice");
@@ -200,11 +284,15 @@
     if (!target && !all) target = $("#top");
     let view = views.find(v => v === target || v.contains(target)) || $("#top");
     if (id === "main") view = $("#top");
+    if (view.dataset.station && get("mode") === "curated" && !CURATED_ROUTE.includes(view.id) && view.id !== "lab") {
+      put("mode", "free");
+    }
     currentView = view;
     currentAll = all;
     if (view.id !== "history" && !all) stopS10Auto();
     if (target?.matches("[data-source]") && search) { search.value = ""; filterSources(); }
     views.forEach(v => { v.hidden = !all && v !== view; });
+    resetStationTransientUi(view);
     const settings = $("#settings");
     if (settings) settings.open = false;
     if (view.dataset.station) {
@@ -308,14 +396,23 @@
       const act = b.dataset.vaction;
       tested.add(curV);
       if (act === "believe") {
-        if (vOut) vOut.textContent = "哎呀，不能這樣就直接相信！" + visitors[curV].ok;
+        if (vOut) {
+          vOut.dataset.tone = "rethink";
+          vOut.textContent = "再看看另一個可能｜哎呀，不能這樣就直接相信！" + visitors[curV].ok;
+        }
         renderV("桌上警示：不能只靠搬出權威就點頭！", false);
         recordTicket("s01-believe", "第 01 關・四位來客", "搬出「親耳聽見或大寺同意」，能直接算數嗎？", "直接相信這位大來頭的客人", "不能只憑名氣或身分點頭，要先核對公認經典與戒律。", visitors[curV].ok);
       } else if (act === "reject") {
-        if (vOut) vOut.textContent = "先別急著趕走或罵人！故事說「不要急著誇，也不要急著斥責」，先把每句話記下來看仔細。";
+        if (vOut) {
+          vOut.dataset.tone = "rethink";
+          vOut.textContent = "再看看另一個可能｜先別急著趕走或罵人！故事說「不要急著誇，也不要急著斥責」，先把每句話記下來看仔細。";
+        }
         renderV("桌上提醒：不先入為主反對，先把話記下", false);
       } else {
-        if (vOut) vOut.textContent = "✓ 做得好！" + visitors[curV].ok;
+        if (vOut) {
+          vOut.dataset.tone = "good";
+          vOut.textContent = "✨ 找到重要線索｜做得好！" + visitors[curV].ok;
+        }
         renderV("桌上印章：已放上經律桌仔細比對 ✓", true);
         recordSkill("check", "s01", "s01-compare");
       }
@@ -436,17 +533,20 @@
       $("#s03-box-blackbox")?.classList.toggle("is-active", j === "mind");
       if (!jOut) return;
       if (j === "mind") {
-        jOut.textContent = "超過我們能看得到的範圍囉！人的內心境界不是看表面幾件事就能打開黑盒斷言的。";
+        jOut.dataset.tone = "rethink";
+        jOut.textContent = "再看看另一個可能｜超過我們能看得到的範圍囉！人的內心境界不是看表面幾件事就能打開黑盒斷言的。";
         recordTicket("s03-mind", "第 03 關・老師觀察筆記", "看過表面幾次表現，能直接打開黑盒斷言他人內心境界嗎？", "可以，看得出他的內心修證高度", "內在悟境不在外人能直接檢驗的可見事實範圍。", "我們只能觀察看得到的長期言行與倫理表現，不能隨便宣布誰已經開悟。");
       } else if (j === "insufficient") {
+        jOut.dataset.tone = "good";
         jOut.textContent = cur === "early"
-          ? "✓ 很準！相處才兩週資料太少，故事裡本來就說要長時間慢慢觀察才算數。"
-          : "✓ 很公道！當線索還不夠時，留下觀察記錄而不亂下定論最誠實。";
+          ? "✨ 找到重要線索｜很準！相處才兩週資料太少，故事裡本來就說要長時間慢慢觀察才算數。"
+          : "✨ 找到重要線索｜很公道！當線索還不夠時，留下觀察記錄而不亂下定論最誠實。";
         recordSkill("check", "s03", "s03-observe");
       } else {
+        jOut.dataset.tone = "good";
         jOut.textContent = cur === "famous"
-          ? "✓ 記下這些實際看得到的行為：紅起來之後出現貪心或發脾氣，正是這則故事最提醒我們留意的時刻。"
-          : "✓ 你看得很仔細！記下看得到的言行、又不斷言人家的心靈境界，就是最踏實的態度。";
+          ? "✨ 找到重要線索｜記下這些實際看得到的行為：紅起來之後出現貪心或發脾氣，正是這則故事最提醒我們留意的時刻。"
+          : "✨ 找到重要線索｜你看得很仔細！記下看得到的言行、又不斷言人家的心靈境界，就是最踏實的態度。";
         recordSkill("check", "s03", "s03-observe");
       }
     }));
@@ -605,7 +705,10 @@
       if (heavyTxt) heavyTxt.textContent = c.hTxt;
       colCalm?.classList.toggle("is-active", c.calm);
       colHeavy?.classList.toggle("is-active", !c.calm);
-      if (out) out.textContent = c.t;
+      if (out) {
+        out.dataset.tone = (dirKey === "d2" || dirKey === "d_counter") ? "rethink" : "good";
+        out.textContent = c.t;
+      }
       if (dirKey === "d2" || dirKey === "d_counter") {
         recordTicket(
           "s06-trap",
@@ -649,7 +752,8 @@
       if (pick === info.rec) solved.add(cur);
       updateCount();
       if ($("#s07-result")) {
-        $("#s07-result").textContent = (pick === info.rec ? "✓ 放得很對！" : "換個抽屜想想看：") + info.why;
+        $("#s07-result").dataset.tone = pick === info.rec ? "good" : "rethink";
+        $("#s07-result").textContent = (pick === info.rec ? "✨ 找到重要線索｜✓ 放得很對！" : "再看看另一個可能｜換個抽屜想想看：") + info.why;
       }
       if (pick === info.rec) {
         recordSkill("faith", "s07-" + cur, "s07-" + cur);
@@ -964,7 +1068,7 @@
       lumbini: { txt: "藍毘尼（尼泊爾南部）：約前 249 年阿育王立柱銘文直接點名為「釋迦牟尼佛出生地」。限度：無當年確切生日年份檔案。", href: "./history-research.html#ashoka-inscriptions" },
       magadha: { txt: "摩揭陀（前 5 世紀王舍城等沙門活動帶）vs 那爛陀（西元 5–12 世紀磚造大寺遺址）：地理位置相近但時期差近千年！", href: "./history-research.html#chronology" },
       gandhara: { txt: "大犍陀羅地區（巴基斯坦／阿富汗北部一帶）：保存西元前 1 世紀至後數世紀最早可測年樺樹皮佛經實物（含 Split 大乘般若殘卷）。", href: "./history-research.html#ashoka-inscriptions" },
-      anuradhapura: { txt: "斯里蘭卡（阿努拉德普勒大寺／無畏山／祇陀林與康提）：保存完整巴利三藏；經歷 12 世紀統合與 1753 跨海重新授戒。", href: "./history-research.html#theravada-history" },
+      anuradhapura: { txt: "斯里蘭卡（早期阿努拉德普勒大寺／無畏山／祇陀林 → 18 世紀康提王國）：早期保存完整巴利三藏；經歷 1165 年統合與 1753 年康提王朝跨海請泰國重新授戒。", href: "./history-research.html#theravada-history" },
       bhutan: { txt: "不丹王國（2022／2025 年）：由不丹官方與尼眾基金會主辦大型比丘尼授戒（2025 年 11 月公布來自 14 國共 265 位）。絕不用西藏桑耶寺替代此地標！", href: "./history-research.html#bhikkhuni-history" },
       samye: { txt: "西藏桑耶寺（約 779 年吐蕃赤松德贊王室建立）：印度論典與密續系統傳入雪域的重要歷史起點。", href: "./history-research.html#tibetan-lineages" },
       dunhuang: { txt: "敦煌莫高窟藏經洞：保存九至十世紀以前唐代禪宗《壇經》早本與眾多漢藏寫本，與後代印本差很大。", href: "./history-research.html#flower-sermon" },
@@ -982,11 +1086,11 @@
       { time: "西元前 300–100 年", title: "北印各地與海島｜區域分化並存在先於單一書本前", active: ["magadha", "gandhara", "anuradhapura"], p1: pts.gandhara, p2: pts.anuradhapura, routes: [], meta: "地點：印度多區、犍陀羅、斯里蘭卡並行｜物件：口傳各部派｜不確定性：十八部名單在各家書本互相矛盾，不畫偽造直連箭頭", note: "各地距離遠又以口傳為主，逐漸分出不同部派（此時並行分頭演變，彼此並非單向一條線接棒）。" },
       { time: "西元前 100–西元 200 年", title: "大犍陀羅｜人類手邊最古老的實物寫本出現了！", active: ["gandhara", "magadha"], p1: pts.gandhara, p2: pts.magadha, routes: [], meta: "地點：大犍陀羅｜實證：BL Or.14915、LOC 2018305008、Split 約 75 CE 般若殘片｜不確定性：早期寫本仍晚於佛陀數百年", note: "科學測年顯示早期大乘般若殘卷與阿含同在此乾燥西北地區保存下來（濕熱南亞同時期貝葉多半已腐毀）。" },
       { time: "西元 100–500 年", title: "印度・斯里蘭卡・長安｜多語言翻譯與大哲學書並行", active: ["gandhara", "dunhuang", "changan", "anuradhapura"], p1: pts.changan, p2: pts.anuradhapura, routes: [{ d: `M${pts.gandhara[0]} ${pts.gandhara[1]} Q195 62 ${pts.dunhuang[0]} ${pts.dunhuang[1]} Q370 92 ${pts.changan[0]} ${pts.changan[1]}`, col: "#9e5a1f" }], meta: "地點：西域絲路→長安（羅什譯經）、斯里蘭卡並進｜證據：漢譯藏經與巴利註釋｜不確定性：中亞許多原語寫本僅存殘片", note: "絲路將不同西北印度部派的阿含經與大乘經典帶進長安譯場；同一時期斯里蘭卡也完成大部頭巴利註釋書，彼此獨立進行。" },
-      { time: "西元 429–600 年", title: "海路與陸路｜斯里蘭卡尼眾赴南京傳戒與玄奘譯經圈", active: ["anuradhapura", "nanjing", "changan"], p1: pts.nanjing, p2: pts.anuradhapura, routes: [{ d: `M${pts.anuradhapura[0]} ${pts.anuradhapura[1]} Q370 365 ${pts.nanjing[0]} ${pts.nanjing[1]}`, col: "#18594b" }], meta: "地點：斯里蘭卡→建康（南京）｜實證：《比丘尼傳》等史載｜不確定性：古代航海中途停靠詳港細節不強作補寫", note: "史籍載 429 年第一批斯里蘭卡尼眾渡海來華不足十人，433 年又補足人數在南京行大戒，建立東亞女眾法脈。" },
+      { time: "西元 429–664 年", title: "海路與陸路｜429／433 斯里蘭卡尼眾赴南京傳戒・629–664 玄奘取經譯場", active: ["anuradhapura", "nanjing", "changan"], p1: pts.nanjing, p2: pts.anuradhapura, routes: [{ d: `M${pts.anuradhapura[0]} ${pts.anuradhapura[1]} Q370 365 ${pts.nanjing[0]} ${pts.nanjing[1]}`, col: "#18594b" }], meta: "地點：5世紀斯里蘭卡→南京；7世紀玄奘往返長安天竺｜注意：兩事件相隔兩世紀", note: "史籍載 429／433 年兩批斯里蘭卡尼眾渡海赴南京建立東亞女眾比丘尼戒脈；兩百餘年後的唐初（629–664 年），玄奘赴印度取經並於長安主持國家譯場（譯《心經》T251 等），兩事年代不同。" },
       { time: "西元 779–1036 年", title: "西藏桑耶寺與唐宋中原｜吐蕃建寺、敦煌藏經與宋版印刷", active: ["samye", "dunhuang", "changan"], p1: pts.samye, p2: pts.dunhuang, routes: [{ d: `M${pts.magadha[0]} ${pts.magadha[1]} Q246 196 ${pts.samye[0]} ${pts.samye[1]}`, col: "#7d4a82" }], meta: "地點：吐蕃桑耶寺（約 779）、敦煌古寫本、開封《開寶藏》｜實證：桑耶寺碑、敦煌遺書與宋代書目", note: "西藏由王室邀請印度師長建桑耶寺譯經（橘點）；同時期中國經歷滅佛後，北宋刻成木板大藏經（綠點），北印與中原並行推進。" },
       { time: "西元 1000–1300 年", title: "斯里蘭卡統合與北印那爛陀衰退｜兩地反差同時發生", active: ["magadha", "anuradhapura"], p1: pts.magadha, p2: pts.anuradhapura, routes: [], meta: "地點：北印那爛陀／超戒寺遺址 vs 斯里蘭卡三寺統合｜注意：已過千年不再視同早年王舍城｜不確定性：那爛陀衰退涵蓋七股因素", note: "北印那爛陀磚造大寺因戰火與疏離百姓而沒落；幾乎同世紀斯里蘭卡王權卻統合三座大寺建立強勢大寺機構——兩地各有歷史邏輯，互不相連。" },
       { time: "西元 1200–1600 年", title: "東南亞跟日本｜各自在地深耕定型（絕非同一條傳播線！）", active: ["ayutthaya", "kyoto"], p1: pts.ayutthaya, p2: pts.kyoto, routes: [], meta: "地點：東南亞王室上座部 vs 日本京都親鸞／諸宗派｜⚠️ 故意不畫連接線：兩地各自發展，無單線承接證據！", note: "東南亞確立巴利語傳統的同時，日本也正長出淨土真宗等在地制度。因為兩地沒有直接制度承接路線，本圖刻意維持兩個獨立光點而不連成偽路線！" },
-      { time: "西元 1753–1872 年", title: "1753 泰國赴斯里蘭卡跨海受戒・1868 緬甸刻經・1872 日本解禁", active: ["ayutthaya", "anuradhapura", "mandalay", "kyoto"], p1: pts.ayutthaya, p2: pts.anuradhapura, routes: [{ d: `M${pts.ayutthaya[0]} ${pts.ayutthaya[1]} Q282 405 ${pts.anuradhapura[0]} ${pts.anuradhapura[1]}`, col: "#18594b" }], meta: "聚焦連線：僅 1753 泰國阿瑜陀耶→斯里蘭卡有真實跨海授戒文獻（橘線起→綠點終）；緬甸刻 729 碑與日本解禁僅作同世紀獨立點位", note: "1753 年斯里蘭卡因比丘不足請泰國阿瑜陀耶高僧跨海重建戒脈；下個世紀緬甸王刻完 729 塊大理石碑、日本明治政府取消僧侶婚食刑罰。" },
+      { time: "西元 1753–1872 年", title: "1753 泰國赴康提跨海受戒・1868 緬甸刻經・1872 日本解禁", active: ["ayutthaya", "anuradhapura", "mandalay", "kyoto"], p1: pts.ayutthaya, p2: pts.anuradhapura, routes: [{ d: `M${pts.ayutthaya[0]} ${pts.ayutthaya[1]} Q282 405 ${pts.anuradhapura[0]} ${pts.anuradhapura[1]}`, col: "#18594b" }], meta: "聚焦連線：僅 1753 泰國阿瑜陀耶→斯里蘭卡康提王國有真實跨海授戒文獻（橘線起→綠點終）；緬甸刻 729 碑與日本解禁僅作同世紀獨立點位", note: "1753 年斯里蘭卡康提王國（Kandy）因比丘斷缺請泰國阿瑜陀耶高僧跨海重建戒脈；下個世紀緬甸王刻完 729 塊大理石碑、日本明治政府取消僧侶婚食刑罰。" },
       { time: "西元 1900 年至今", title: "現代臺灣與不丹（2022／2025）｜百年轉型與當代女性受戒", active: ["taipei", "bhutan"], p1: pts.bhutan, p2: pts.taipei, routes: [], meta: "地點：不丹（2022 授 144 位、2025 公布來自 14 國 265 位；準確定位不丹座標）& 臺灣百年｜不畫單向箭頭", note: "近現代佛教轉向公共醫療與教育；同時 2022／2025 年不丹舉辦跨國大型比丘尼授戒（本版地圖已精確標在真實不丹位置，不再借用桑耶寺！）。" }
     ];
 
@@ -1682,8 +1786,9 @@
     }));
   })();
 
-  // S22: Final Detective Desk & Shareable Detective License Card
+  // S22: Final Detective Desk, Commemorative Card & Offline Scannable QR PNG Share
   (() => {
+    const SITE_URL = "https://t14210184.github.io/The-Naked-Dhamma/history.html";
     const checks = allNodes(".audit-check"), sample = $("#audit-case");
     let selected = "";
     const cases = {
@@ -1692,17 +1797,194 @@
       "「佛陀說過」的網路語錄圖卡": "先問查得到哪部經嗎？查不到具體出處時，先收進「目前還不知道」最穩當！"
     };
 
+    // Pure-JS ISO/IEC 18004 Version 4-L (33x33) Deterministic Byte-Mode QR Encoder (n=100, k=80, ec=20)
+    function buildQrMatrix(text) {
+      const N = 33;
+      const bytes = Array.from(new TextEncoder().encode(text));
+      const exp = new Uint8Array(256), log = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        exp[i] = x; log[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      const gfMul = (a, b) => (a && b) ? exp[(log[a] + log[b]) % 255] : 0;
+      let gen = [1];
+      for (let i = 0; i < 20; i++) {
+        const next = new Array(gen.length + 1).fill(0);
+        for (let j = 0; j < gen.length; j++) {
+          next[j] ^= gen[j];
+          next[j + 1] ^= gfMul(gen[j], exp[i]);
+        }
+        gen = next;
+      }
+
+      const bits = [];
+      const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+      pushBits(0b0100, 4);
+      pushBits(bytes.length, 8);
+      for (const b of bytes) pushBits(b, 8);
+      pushBits(0, Math.min(4, 80 * 8 - bits.length));
+      while (bits.length % 8 !== 0) bits.push(0);
+      let padIdx = 0;
+      while (bits.length < 80 * 8) {
+        pushBits(padIdx++ % 2 === 0 ? 0xEC : 0x11, 8);
+      }
+
+      const data = new Array(80);
+      for (let i = 0; i < 80; i++) {
+        let v = 0;
+        for (let b = 0; b < 8; b++) v = (v << 1) | bits[i * 8 + b];
+        data[i] = v;
+      }
+      const rem = [...data, ...new Array(20).fill(0)];
+      for (let i = 0; i < 80; i++) {
+        const factor = rem[i];
+        if (factor) for (let j = 0; j <= 20; j++) rem[i + j] ^= gfMul(gen[j], factor);
+      }
+      const codewords = [...data, ...rem.slice(80)];
+      const stream = [];
+      for (const cw of codewords) for (let b = 7; b >= 0; b--) stream.push((cw >> b) & 1);
+
+      const grid = Array.from({ length: N }, () => new Uint8Array(N));
+      const func = Array.from({ length: N }, () => new Uint8Array(N));
+      const setF = (r, c, v) => { if (r >= 0 && r < N && c >= 0 && c < N) { grid[r][c] = v ? 1 : 0; func[r][c] = 1; } };
+
+      const drawFinder = (r0, c0) => {
+        for (let dr = -1; dr <= 7; dr++) {
+          for (let dc = -1; dc <= 7; dc++) {
+            const on = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6 &&
+              (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+            setF(r0 + dr, c0 + dc, on ? 1 : 0);
+          }
+        }
+      };
+      drawFinder(0, 0);
+      drawFinder(0, N - 7);
+      drawFinder(N - 7, 0);
+
+      for (let dr = -2; dr <= 2; dr++) {
+        for (let dc = -2; dc <= 2; dc++) {
+          setF(26 + dr, 26 + dc, (Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0)) ? 1 : 0);
+        }
+      }
+      for (let i = 8; i <= N - 9; i++) {
+        setF(6, i, i % 2 === 0 ? 1 : 0);
+        setF(i, 6, i % 2 === 0 ? 1 : 0);
+      }
+      setF(4 * 4 + 9, 8, 1);
+
+      const reserveFormat = () => {
+        for (let i = 0; i <= 8; i++) {
+          if (!func[8][i]) func[8][i] = 1;
+          if (!func[i][8]) func[i][8] = 1;
+        }
+        for (let i = N - 8; i < N; i++) {
+          if (!func[8][i]) func[8][i] = 1;
+          if (i >= N - 7 && !func[i][8]) func[i][8] = 1;
+        }
+      };
+      reserveFormat();
+
+      let sIdx = 0, dir = -1, row = N - 1, col = N - 1;
+      while (col > 0) {
+        if (col === 6) col--;
+        while (row >= 0 && row < N) {
+          for (let dx = 0; dx < 2; dx++) {
+            const c = col - dx;
+            if (!func[row][c]) {
+              grid[row][c] = sIdx < stream.length ? stream[sIdx++] : 0;
+            }
+          }
+          row += dir;
+        }
+        dir = -dir;
+        row += dir;
+        col -= 2;
+      }
+
+      const maskFn = [
+        (r, c) => (r + c) % 2 === 0,
+        (r) => r % 2 === 0,
+        (_r, c) => c % 3 === 0,
+        (r, c) => (r + c) % 3 === 0,
+        (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+        (r, c) => ((r * c) % 2 + (r * c) % 3) === 0,
+        (r, c) => (((r * c) % 2 + (r * c) % 3) % 2) === 0,
+        (r, c) => (((r + c) % 2 + (r * c) % 3) % 2) === 0
+      ];
+
+      const writeFormat = (mGrid, maskId) => {
+        const d = (0b01 << 3) | maskId;
+        let r = d << 10;
+        for (let b = 14; b >= 10; b--) if ((r >> b) & 1) r ^= 0x537 << (b - 10);
+        const fmt = ((d << 10) | r) ^ 0x5412;
+        const tlC = [0, 1, 2, 3, 4, 5, 7, 8, 8, 8, 8, 8, 8, 8, 8];
+        const tlR = [8, 8, 8, 8, 8, 8, 8, 8, 7, 5, 4, 3, 2, 1, 0];
+        const brC = [8, 8, 8, 8, 8, 8, 8, N - 8, N - 7, N - 6, N - 5, N - 4, N - 3, N - 2, N - 1];
+        const brR = [N - 1, N - 2, N - 3, N - 4, N - 5, N - 6, N - 7, 8, 8, 8, 8, 8, 8, 8, 8];
+        for (let i = 0; i < 15; i++) {
+          const bit = (fmt >> (14 - i)) & 1;
+          mGrid[tlR[i]][tlC[i]] = bit;
+          mGrid[brR[i]][brC[i]] = bit;
+        }
+      };
+
+      const scoreMatrix = (m) => {
+        let pen = 0, dark = 0;
+        for (let r = 0; r < N; r++) {
+          let runR = 1, runC = 1;
+          for (let c = 0; c < N; c++) {
+            dark += m[r][c];
+            if (c > 0) {
+              runR = m[r][c] === m[r][c - 1] ? runR + 1 : 1;
+              if (runR === 5) pen += 3; else if (runR > 5) pen += 1;
+              runC = m[c][r] === m[c - 1][r] ? runC + 1 : 1;
+              if (runC === 5) pen += 3; else if (runC > 5) pen += 1;
+            }
+            if (r < N - 1 && c < N - 1 && m[r][c] === m[r + 1][c] && m[r][c] === m[r][c + 1] && m[r][c] === m[r + 1][c + 1]) pen += 3;
+          }
+        }
+        pen += Math.abs(Math.round((dark * 100) / (N * N)) - 50) * 2;
+        return pen;
+      };
+
+      let bestGrid = null, bestScore = Infinity;
+      for (let mId = 0; mId < 8; mId++) {
+        const cand = grid.map((rowArr, r) => rowArr.map((v, c) => (!func[r][c] && maskFn[mId](r, c)) ? (v ^ 1) : v));
+        writeFormat(cand, mId);
+        const sc = scoreMatrix(cand);
+        if (sc < bestScore) { bestScore = sc; bestGrid = cand; }
+      }
+      return bestGrid;
+    }
+
+    const qrMatrix = buildQrMatrix(SITE_URL);
+    function drawQrToCanvas(ctx, matrix, x, y, size) {
+      const N = matrix.length, quiet = 2, total = N + quiet * 2;
+      const cell = size / total;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(x, y, size, size);
+      ctx.fillStyle = "#1b2420";
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (matrix[r][c]) {
+            ctx.fillRect(Math.floor(x + (c + quiet) * cell), Math.floor(y + (r + quiet) * cell), Math.ceil(cell), Math.ceil(cell));
+          }
+        }
+      }
+    }
+
+    const inlineQr = $("#s22-qr-inline");
+    if (inlineQr && inlineQr.getContext) {
+      drawQrToCanvas(inlineQr.getContext("2d"), qrMatrix, 0, 0, inlineQr.width);
+    }
+
     const pickPersona = (visitedCount, clueCount) => {
-      if (clueCount >= 8 || visitedCount >= 14) {
-        return "全能史料領航員 × 跨界對讀派";
-      }
-      if (stats.arch.size >= stats.text.size && stats.arch.size > 0) {
-        return "古物放大鏡 × 石刻檔案派";
-      }
-      if (stats.text.size >= 2) {
-        return "版本拆解師 × 文獻拼圖派";
-      }
-      return "史料小偵探 × 證據查證派";
+      if (clueCount >= 8 || visitedCount >= 14) return "全能史料領航員 × 跨界對讀派";
+      if (stats.arch.size >= stats.text.size && stats.arch.size > 0) return "古物放大鏡 × 石刻檔案派";
+      if (stats.text.size >= 2) return "版本拆解師 × 文獻拼圖派";
+      return "古印田野小偵探 × 證據查證派";
     };
 
     const drawRoundRect = (ctx, x, y, w, h, r) => {
@@ -1735,29 +2017,38 @@
       return lines;
     };
 
-    const getMetricsData = () => ([
-      { label: "史料查證", val: Math.min(4, stats.check.size), max: 4, bar: "#s22-m-check", txt: "#s22-v-check" },
-      { label: "古物年代", val: Math.min(3, stats.arch.size), max: 3, bar: "#s22-m-arch", txt: "#s22-v-arch" },
-      { label: "版本對讀", val: Math.min(4, stats.text.size), max: 4, bar: "#s22-m-text", txt: "#s22-v-text" },
-      { label: "信仰邊界", val: Math.min(3, stats.faith.size), max: 3, bar: "#s22-m-faith", txt: "#s22-v-faith" }
-    ]);
-
     renderLicense = () => {
       const card = $("#s22-license-card");
       if (!card) return;
       const visitedCount = Math.max(1, stats.visited.size);
       const clueCount = stats.clues.size;
+      const interactedCount = stats.check.size + stats.arch.size + stats.text.size + stats.faith.size;
       const pTitle = $("#s22-persona-title"), pSub = $("#s22-persona-sub"), badge = $("#s22-clue-badge");
       if (pTitle) pTitle.textContent = pickPersona(visitedCount, clueCount);
-      if (pSub) pSub.textContent = "已逛過 " + visitedCount + "／22 關 · 趣味旅程回顧，不代表宗教修行或功德分數。";
-      if (badge) badge.textContent = "已解鎖 " + clueCount + " 條線索";
+      if (pSub) pSub.textContent = "已造訪 " + visitedCount + "／22 關 · 本頁只記錄實際逛過的關卡與線索，絕不換算能力分數或修行高低。";
+      if (badge) badge.textContent = "已找到 " + clueCount + " 條線索";
 
-      getMetricsData().forEach(m => {
-        const bEl = $(m.bar), tEl = $(m.txt);
-        const pct = m.val > 0 ? Math.max(18, Math.round(m.val / m.max * 100)) : 8;
-        if (bEl) bEl.style.width = pct + "%";
-        if (tEl) tEl.textContent = m.val + "/" + m.max;
-      });
+      if ($("#s22-visited-stat")) $("#s22-visited-stat").textContent = visitedCount + "／22 關";
+      if ($("#s22-interacted-stat")) $("#s22-interacted-stat").textContent = interactedCount + " 項";
+      if ($("#s22-clues-stat")) $("#s22-clues-stat").textContent = clueCount + " 條";
+
+      const chipsEl = $("#s22-clue-chips");
+      if (chipsEl) {
+        chipsEl.textContent = "";
+        if (!clueCount) {
+          const emptyNote = document.createElement("span");
+          emptyNote.className = "small";
+          emptyNote.textContent = "還沒收集到特定關卡線索（試著點上面各關卡或下方工作台開始收集！）";
+          chipsEl.appendChild(emptyNote);
+        } else {
+          [...stats.clues].forEach(cid => {
+            const chip = document.createElement("span");
+            chip.className = "clue-chip";
+            chip.textContent = "✓ " + formatClueLabel(cid);
+            chipsEl.appendChild(chip);
+          });
+        }
+      }
 
       const list = $("#s22-tickets");
       if (list) {
@@ -1769,13 +2060,13 @@
           const head = document.createElement("div");
           head.className = "ticket-head";
           const left = document.createElement("span");
-          left.textContent = "探索小提醒｜目前尚未觸發迷思陷阱";
+          left.textContent = "探索小提醒｜目前尚未觸發迷思小陷阱";
           const right = document.createElement("span");
           right.textContent = "0 則反思小卡";
           head.append(left, right);
           const p = document.createElement("p");
           p.className = "small";
-          p.textContent = "你在前面各關都非常謹慎！也可以試著回第 01、03、06 或 17 關故意踩一個常見誤區看看，這裡會立刻收集成反思小卡喔。";
+          p.textContent = "你在前面各關都非常謹慎！也可以試著回第 01、03、06 或 17 關故意點看看常見誤區，這裡會私下收錄成反思提醒。";
           emptyCard.append(head, p);
           list.appendChild(emptyCard);
         } else {
@@ -1785,13 +2076,12 @@
             const head = document.createElement("div");
             head.className = "ticket-head";
             const sLbl = document.createElement("span");
-            sLbl.textContent = "反思小卡｜" + tk.stationLabel;
+            sLbl.textContent = "值得複習｜" + tk.stationLabel;
             const badgeLbl = document.createElement("span");
-            badgeLbl.textContent = "待複習";
+            badgeLbl.textContent = "僅自己可見";
             head.append(sLbl, badgeLbl);
 
             const qEl = document.createElement("p");
-            qEl.innerHTML = "";
             const qBold = document.createElement("strong");
             qBold.textContent = tk.questionTitle;
             qEl.appendChild(qBold);
@@ -1813,15 +2103,15 @@
       }
     };
 
+    let lastPngUrl = "";
     function renderDetectivePng() {
-      const canvas = $("#license-canvas"), preview = $("#license-preview"), st = $("#license-status");
+      const canvas = $("#license-canvas"), preview = $("#license-preview"), st = $("#license-status"), saveBtn = $("#save-license-file");
       if (!canvas || !canvas.getContext) return;
       const ctx = canvas.getContext("2d");
-      const W = 900, H = 1080;
+      const W = 900, H = 1140;
       canvas.width = W;
       canvas.height = H;
 
-      // Cream archival card canvas
       ctx.fillStyle = "#f8f5ee";
       ctx.fillRect(0, 0, W, H);
       ctx.strokeStyle = "#c9d8cd";
@@ -1829,9 +2119,8 @@
       drawRoundRect(ctx, 24, 24, W - 48, H - 48, 28);
       ctx.stroke();
 
-      // Forest green hero header block
       ctx.fillStyle = "#155b4c";
-      drawRoundRect(ctx, 56, 56, W - 112, 232, 22);
+      drawRoundRect(ctx, 56, 56, W - 112, 238, 22);
       ctx.fill();
 
       const visitedCount = Math.max(1, stats.visited.size);
@@ -1840,95 +2129,110 @@
 
       ctx.fillStyle = "#efe6d4";
       ctx.font = "bold 24px sans-serif";
-      ctx.fillText("《看見更多》｜歷史偵探互動館結案證照", 92, 114);
+      ctx.fillText("《看見更多》｜這真的是佛陀說的嗎？探索紀念卡", 88, 114);
       ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 40px sans-serif";
-      ctx.fillText(persona, 92, 180);
-      ctx.font = "24px sans-serif";
+      ctx.font = "bold 38px sans-serif";
+      ctx.fillText(persona, 88, 180);
+      ctx.font = "23px sans-serif";
       ctx.fillStyle = "#e6f2ec";
-      ctx.fillText("已探索 " + visitedCount + "／22 關  ·  解鎖 " + clueCount + " 條查證線索", 92, 238);
+      ctx.fillText("實際造訪 " + visitedCount + "／22 關  ·  帶回 " + clueCount + " 條歷史線索", 88, 240);
 
-      // Four capability bars
+      // True exploration count pills (No fabricated ability scores)
       ctx.fillStyle = "#1b2420";
       ctx.font = "bold 26px sans-serif";
-      ctx.fillText("四項歷史查證探索紀錄", 60, 344);
+      ctx.fillText("這次帶回來的關鍵線索", 60, 348);
 
-      const metrics = getMetricsData();
-      let y = 374;
-      metrics.forEach(m => {
+      const clueList = [...stats.clues].map(c => formatClueLabel(c));
+      const shownClues = clueList.length ? clueList.slice(0, 4) : ["還沒從關卡收集線索，歡迎去第 01、04、08 關探險！"];
+      let y = 376;
+      shownClues.forEach(txt => {
         ctx.fillStyle = "#ffffff";
-        ctx.strokeStyle = "#d8ded7";
+        ctx.strokeStyle = "#c9d8cd";
         ctx.lineWidth = 2;
-        drawRoundRect(ctx, 56, y, W - 112, 68, 14);
+        drawRoundRect(ctx, 56, y, W - 112, 64, 14);
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = "#1b2420";
-        ctx.font = "bold 23px sans-serif";
-        ctx.fillText(m.label, 82, y + 42);
-
-        const barX = 220, barW = 500, barY = y + 23, barH = 22;
-        ctx.fillStyle = "#e7ebe6";
-        drawRoundRect(ctx, barX, barY, barW, barH, 11);
-        ctx.fill();
-
-        const fillW = Math.max(24, Math.round((m.val > 0 ? m.val / m.max : 0.08) * barW));
         ctx.fillStyle = "#155b4c";
-        drawRoundRect(ctx, barX, barY, fillW, barH, 11);
-        ctx.fill();
-
-        ctx.fillStyle = "#155b4c";
-        ctx.font = "bold 23px sans-serif";
-        ctx.fillText(m.val + "/" + m.max, 748, y + 42);
-        y += 84;
+        ctx.font = "bold 22px sans-serif";
+        ctx.fillText("✓  " + txt, 82, y + 40);
+        y += 78;
       });
 
-      // Reflection ticket summary box
+      // Default private reminder box: NEVER prints user mistakes unless #share-include-notes is explicitly checked
+      const includeNotes = !!$("#share-include-notes")?.checked;
       const tickets = Object.values(stats.tickets);
-      ctx.fillStyle = "#1b2420";
-      ctx.font = "bold 26px sans-serif";
-      ctx.fillText(tickets.length ? "本次反思小卡重點" : "查證習慣小叮嚀", 60, 742);
-
       ctx.fillStyle = "#ffffff";
       ctx.strokeStyle = "#d8ded7";
       ctx.lineWidth = 2;
-      drawRoundRect(ctx, 56, 764, W - 112, 198, 18);
+      drawRoundRect(ctx, 56, 706, W - 112, 168, 18);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = "#b8432b";
-      drawRoundRect(ctx, 56, 764, 10, 198, 6);
+      ctx.fillStyle = includeNotes && tickets.length ? "#8b3a2e" : "#155b4c";
+      drawRoundRect(ctx, 56, 706, 10, 168, 6);
       ctx.fill();
 
-      ctx.font = "22px sans-serif";
-      const boxSummary = tickets.length
-        ? ("反思提醒（" + tickets[0].stationLabel + "）：" + tickets[0].truthText + " 共收錄 " + tickets.length + " 則反思小卡。")
-        : "不憑單一權威名號斷定真偽、把個人信仰與有實物史料分層看待、未知之事老實保留「現在還不知道」。";
-      const wrapped = wrapLines(ctx, boxSummary, W - 172).slice(0, 4);
       ctx.fillStyle = "#1b2420";
-      wrapped.forEach((ln, idx) => ctx.fillText(ln, 92, 820 + idx * 38));
+      ctx.font = "bold 23px sans-serif";
+      const boxTitle = (includeNotes && tickets.length) ? "自我提醒小卡" : "給下一位旅伴的查證原則";
+      ctx.fillText(boxTitle, 88, 748);
+      ctx.font = "21px sans-serif";
+      const boxBody = (includeNotes && tickets.length)
+        ? ("重點回顧（" + tickets[0].stationLabel + "）：" + tickets[0].truthText)
+        : "不憑單一權威名號斷定真偽、把個人信仰與實物史料分層看待、未知之事老實保留「現在還不知道」。";
+      wrapLines(ctx, boxBody, W - 170).slice(0, 3).forEach((ln, idx) => ctx.fillText(ln, 88, 790 + idx * 34));
 
-      // Footer caveat
-      ctx.fillStyle = "#5c665f";
-      ctx.font = "18px sans-serif";
-      ctx.fillText("趣味旅程回顧，僅供紀念與自我提醒；不代表修行或功德分數｜The Naked Dhamma", 56, 1024);
+      // Footer Invite & Genuine Offline Scannable QR Code
+      ctx.fillStyle = "#155b4c";
+      ctx.font = "bold 24px sans-serif";
+      ctx.fillText("邀請朋友一起找出真相", 60, 940);
+      ctx.fillStyle = "#475b55";
+      ctx.font = "19px sans-serif";
+      ctx.fillText("掃描右側 QR Code 前往正式網頁", 60, 976);
+      ctx.fillText("趣味探索紀念，絕不代表宗教修行或功德分數", 60, 1014);
+      ctx.font = "16px sans-serif";
+      ctx.fillText("https://t14210184.github.io/The-Naked-Dhamma/history.html", 60, 1052);
 
-      const url = canvas.toDataURL("image/png");
+      drawQrToCanvas(ctx, qrMatrix, W - 216, 902, 160);
+
+      lastPngUrl = canvas.toDataURL("image/png");
       if (preview) {
-        preview.src = url;
+        preview.src = lastPngUrl;
         preview.hidden = false;
       }
-      if (st) st.textContent = "✓ 證照圖卡已經產生！可直接點擊下載或長按下方預覽圖保存 PNG。";
-      try {
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "naked-dhamma-detective-card.png";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-      } catch {}
+      if (saveBtn) {
+        saveBtn.href = lastPngUrl;
+        saveBtn.hidden = false;
+      }
+      if (st) st.textContent = "✓ 探索紀念圖卡預覽已產生！可按「儲存 PNG 圖片」或「邀請朋友一起玩」。";
     }
 
     $("#download-license-png")?.addEventListener("click", renderDetectivePng);
+    $("#share-include-notes")?.addEventListener("change", () => {
+      if (lastPngUrl) renderDetectivePng();
+    });
+
+    $("#native-share-btn")?.addEventListener("click", async () => {
+      const st = $("#license-status");
+      const shareData = {
+        title: "這真的是佛陀說的嗎？｜看見更多",
+        text: "來玩這場跨越兩千五百年的歷史探索之旅，找找經典跟古物的真實線索！",
+        url: SITE_URL
+      };
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+          if (st) st.textContent = "✓ 已開啟系統分享面板！";
+          return;
+        } catch {}
+      }
+      try {
+        await navigator.clipboard.writeText(SITE_URL);
+        if (st) st.textContent = "✓ 已複製網站連結（" + SITE_URL + "），可以直接傳給朋友！";
+      } catch {
+        if (st) st.textContent = "分享連結：" + SITE_URL + "（可掃描上方 QR Code 或儲存預覽圖卡分享）";
+      }
+    });
 
     function audit() {
       if (!checks.length) return;

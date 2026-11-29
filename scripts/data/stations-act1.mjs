@@ -336,7 +336,7 @@ export const ACT1_STATIONS = [
                     <rect id="basin-water" x="78" y="66" width="144" height="86" fill="url(#waterGrad)"/>
                     <ellipse id="basin-surface" cx="150" cy="66" rx="64" ry="10" fill="#b7f2ed" opacity="0.88"/>
                   </g>
-                  <path d="M80 62 L220 62 L198 145 Q150 160 102 145 Z" fill="url(#copperGrad)" fill-opacity="0.32" stroke="#5f3314" stroke-width="3.5" stroke-linejoin="round"/>
+                  <path d="M80 62 L220 62 L198 145 Q150 160 102 145 Z" fill="url(#copperGrad)" fill-opacity="0.72" stroke="#5f3314" stroke-width="3.5" stroke-linejoin="round"/>
                   <path d="M77 62 Q150 76 223 62" fill="none" stroke="url(#rimGrad)" stroke-width="7" stroke-linecap="round"/>
                   <ellipse cx="150" cy="62" rx="73" ry="14" fill="none" stroke="#5f3314" stroke-width="3"/>
                   <circle cx="80" cy="96" r="6" fill="none" stroke="#dfab75" stroke-width="3"/>

@@ -189,25 +189,51 @@ export const ACT4_STATIONS = [
     <div class="license-card js-only" id="s22-license-card">
       <div class="license-head">
         <div>
-          <span class="kicker">你的《看見更多》歷史偵探證照</span>
+          <span class="kicker">你的《看見更多》歷史探索紀念卡</span>
           <h3 id="s22-persona-title">史料小偵探 × 證據查證派</h3>
-          <p id="s22-persona-sub" class="small">已逛過 1／22 關 · 趣味旅程回顧，不代表宗教修行或功德分數。</p>
+          <p id="s22-persona-sub" class="small">已造訪 1／22 關 · 本頁只記錄實際逛過的關卡與線索，絕不換算能力分數或修行高低。</p>
         </div>
-        <span class="badge" id="s22-clue-badge">已解鎖 0 條線索</span>
+        <span class="badge" id="s22-clue-badge">已找到 0 條線索</span>
       </div>
-      <div class="metric-grid" aria-label="四項偵探查證能力探索進度">
-        <div class="metric-row"><span>史料查證</span><div class="metric-track"><div class="metric-fill" id="s22-m-check" style="width:12%"></div></div><span class="metric-val" id="s22-v-check">0/4</span></div>
-        <div class="metric-row"><span>古物年代</span><div class="metric-track"><div class="metric-fill" id="s22-m-arch" style="width:12%"></div></div><span class="metric-val" id="s22-v-arch">0/3</span></div>
-        <div class="metric-row"><span>版本對讀</span><div class="metric-track"><div class="metric-fill" id="s22-m-text" style="width:12%"></div></div><span class="metric-val" id="s22-v-text">0/4</span></div>
-        <div class="metric-row"><span>信仰邊界</span><div class="metric-track"><div class="metric-fill" id="s22-m-faith" style="width:12%"></div></div><span class="metric-val" id="s22-v-faith">0/3</span></div>
+
+      <div class="summary-stats-row" aria-label="本次真實探索紀錄">
+        <div class="stat-pill-box"><strong>已造訪關卡</strong><span id="s22-visited-stat">1／22 關</span></div>
+        <div class="stat-pill-box"><strong>完成互動操作</strong><span id="s22-interacted-stat">0 項</span></div>
+        <div class="stat-pill-box"><strong>實際發現線索</strong><span id="s22-clues-stat">0 條</span></div>
       </div>
-      <div class="ticket-list" id="s22-tickets" aria-live="polite"></div>
-      <div class="controls">
-        <button type="button" class="button" id="download-license-png">生成並存下我的偵探圖卡 (PNG)</button>
+
+      <div class="discovered-clues-wrap">
+        <h4>🔎 你這次實際帶回來的線索</h4>
+        <div id="s22-clue-chips" class="clue-chip-list"></div>
       </div>
-      <p id="license-status" class="small" role="status" aria-live="polite"></p>
-      <canvas id="license-canvas" width="900" height="1080" hidden></canvas>
-      <img id="license-preview" width="900" height="1080" class="license-preview-img" hidden alt="你的《看見更多》歷史偵探結案證照預覽圖">
+
+      <div class="ticket-section">
+        <h4>📝 值得再次閱讀的內容（只顯示在你自己的畫面上）</h4>
+        <div class="ticket-list" id="s22-tickets" aria-live="polite"></div>
+      </div>
+
+      <div class="next-recommend-box">
+        <h4>🧭 下一步推薦閱讀與邀請朋友</h4>
+        <p class="small">想讀原典出處嗎？推薦接著看 <a href="./history-research.html#kalama-context">《伽藍經》雙版本原典與考證</a> 或 <a href="./history-research.html#ashoka-inscriptions">阿育王石柱拓片檔案</a>，也可以回 <a href="#menu">全館 22 關地圖</a> 補逛還沒玩到的現場。</p>
+        <div class="qr-share-row">
+          <div class="qr-box">
+            <canvas id="s22-qr-inline" width="132" height="132" aria-label="前往《看見更多》故事館正式網頁的 QR Code"></canvas>
+            <small>掃描開啟故事館正式網頁</small>
+          </div>
+          <div class="share-controls-col">
+            <label class="privacy-toggle"><input type="checkbox" id="share-include-notes"> <span>在分享圖卡附上一句反思備忘（預設不包含個人答錯紀錄）</span></label>
+            <div class="controls">
+              <button type="button" class="button" id="download-license-png">產生探索紀念圖卡預覽</button>
+              <a class="button secondary" id="save-license-file" download="naked-dhamma-explorer-card.png" href="#lab" hidden>儲存 PNG 圖片</a>
+              <button type="button" class="button secondary" id="native-share-btn">邀請朋友一起玩</button>
+            </div>
+            <p id="license-status" class="small" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+
+      <canvas id="license-canvas" width="900" height="1140" hidden></canvas>
+      <img id="license-preview" width="900" height="1140" class="license-preview-img" hidden alt="你的《看見更多》歷史探索紀念圖卡預覽圖">
     </div>
 
     <div class="play" id="workbench">
