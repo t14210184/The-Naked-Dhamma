@@ -973,3 +973,21 @@ html:not(.enhanced) .choices:has(button[data-feedback]){display:none}
   .art{max-width:260px}
   .chapter h2,.research-sec h2{break-after:avoid}
 }
+
+/* R8.2: tactile museum objects, readable controls, actual card movement. */
+#four .s01-visitor-figure{cursor:pointer;min-height:130px;position:relative;overflow:hidden}
+#four .s01-visitor-figure .s01-figure-avatar{width:76px;height:76px;border-radius:18px;font-size:0;background-image:url("illustrations/s01-visitors.webp");background-size:530% auto;background-position:27% 43%;box-shadow:inset 0 0 12px #0004}
+#four #s01-fig-v2 .s01-figure-avatar{background-position:41% 43%}
+#four #s01-fig-v3 .s01-figure-avatar{background-position:55% 43%}
+#four #s01-fig-v4 .s01-figure-avatar{background-position:66% 43%}
+#four .s01-visitor-stage[data-context="modern"] .s01-figure-avatar{background-image:none;font-size:24px;border-radius:22px;background-color:var(--soft)}
+#four .s01-figure-state,.s16-book-tag{font-size:max(16px,.8em)}
+#four #s01-slip-card,#truth #s07-item-text{cursor:grab;background:var(--surface-elevated);border:2px solid var(--gold);border-radius:15px;box-shadow:0 5px 0 var(--stage-border);padding:16px;min-height:88px;transition:transform .2s ease,box-shadow .2s ease}
+#four #s01-slip-card:active,#truth #s07-item-text:active{cursor:grabbing;transform:translateY(3px);box-shadow:0 2px 0 var(--stage-border)}
+#truth #s07-drawers .drawer-box{min-height:155px;cursor:pointer;border-radius:12px 12px 18px 18px;border-bottom-width:7px;position:relative;padding-top:38px;background:linear-gradient(180deg,var(--surface-elevated),var(--surface))}
+#truth #s07-drawers .drawer-box::before{content:"";position:absolute;width:50px;height:10px;left:calc(50% - 25px);top:13px;border:2px solid var(--gold);border-radius:6px;background:var(--bg)}
+#truth #s07-drawers .drawer-box.is-drop-target{outline:3px dashed var(--gold);outline-offset:3px}
+#truth .s07-file-chip{display:block;padding:8px 10px;margin:6px 0;border-left:4px solid var(--gold);border-radius:6px;background:var(--soft);color:var(--ink);font-size:max(16px,.8em);cursor:grab}
+#truth #s07-item-text.is-dragging{opacity:.55}
+@media(max-width:540px){#truth #s07-drawers{grid-template-columns:1fr}#truth #s07-drawers .drawer-box{min-height:108px}}
+@media(prefers-reduced-motion:reduce){#four .s01-visitor-figure,#four #s01-slip-card,#truth #s07-item-text{transition:none;animation:none}}

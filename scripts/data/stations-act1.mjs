@@ -31,10 +31,10 @@ export const ACT1_STATIONS = [
 
     <div class="play">
       <span class="scene-label-tag" id="s01-scene-kind">古代原典情境 × 多步驟經律查證台（切換情境不改動經文原意）</span>
-      <span class="kicker">互動查證桌｜1. 聽來客轉述 → 2. 預做直覺暫判或送查證台 → 3. 必須親自翻開「經」與「律」雙抽屜再下結論</span>
+      <span class="kicker">你是今天的查證員。請來客上前、收下紙條，翻開證據再決定。</span>
       <div class="tab-row js-only" role="group" aria-label="切換古代原典與現代虛構模擬情境">
-        <button type="button" data-s01ctx="canon" aria-pressed="true">情境 A｜古代原典意譯（僧團・多位／一位通達經律長老）</button>
-        <button type="button" data-s01ctx="modern" aria-pressed="false">情境 B｜現代虛構群組模擬（明標虛構・非佛經原文）</button>
+        <button type="button" data-s01ctx="canon" aria-pressed="true">回到古代｜四位來客</button>
+        <button type="button" data-s01ctx="modern" aria-pressed="false">來到今天｜群組傳聞（虛構）</button>
       </div>
 
       <div class="play-split">
@@ -90,28 +90,28 @@ export const ACT1_STATIONS = [
           </div>
 
           <div class="controls js-only" style="margin-top:10px" role="group" aria-label="你打算怎麼回應這位來客">
-            <button type="button" data-vaction="believe" aria-pressed="false">先相信（憑來者身分直接收下）</button>
-            <button type="button" data-vaction="reject" aria-pressed="false">先斥回（直覺懷疑直接趕走）</button>
-            <button type="button" data-vaction="check" aria-pressed="false">不讚歎也不斥責：記清楚詞句，送經律查證台</button>
+            <button type="button" data-vaction="believe" aria-pressed="false">直接相信</button>
+            <button type="button" data-vaction="reject" aria-pressed="false">直接否定</button>
+            <button type="button" data-vaction="check" aria-pressed="false">把紙條拿去查證</button>
             <button type="button" id="s01-reset">全部重設再來</button>
           </div>
           <div id="s01-result" class="result" role="status" aria-live="polite">先挑來客並選擇回應方式；即使先猜「相信」或「斥回」，也隨時可以改送經律工作台親自查對！</div>
 
           <div id="s01-compare-bench" class="card-box" style="margin-top:12px">
-            <span class="kicker">經律證據工作台（先選一宗待判案卷 → 親手打開經與律兩個證據抽屜 → 再選你的判斷）</span>
+            <span class="kicker">拆開兩份證據，看看話裡有沒有漏洞</span>
             <div class="tab-row js-only" role="group" aria-label="挑選一宗待查證的具體說法">
-              <button type="button" data-s01case="caseA" aria-pressed="false">案卷甲｜「諸行無常、離執息瞋」</button>
-              <button type="button" data-s01case="caseB" aria-pressed="false">案卷乙｜「花錢宰牲即可一次消罪」</button>
-              <button type="button" data-s01case="caseC" aria-pressed="false">案卷丙｜「圓月東飲溫水延年」</button>
+              <button type="button" data-s01case="caseA" aria-pressed="false">紙條 A｜身心能完全掌控嗎？</button>
+              <button type="button" data-s01case="caseB" aria-pressed="false">紙條 B｜花錢祭祀就能抵罪？</button>
+              <button type="button" data-s01case="caseC" aria-pressed="false">紙條 C｜一張神奇養生圖卡</button>
             </div>
             <p class="small" id="s01-case-claim">步驟 1：點上方「案卷甲／乙／丙」檢視具體待查宣稱（按鈕不預告答案，請自行比對下方的經典與戒律原文）。</p>
 
             <details class="s01-evidence-drawer" id="s01-ev-sutta">
-              <summary>📖 步驟 2a｜點此翻開「公認經典（Sutta）」原文對照</summary>
+              <summary>📖 打開經典：這句話有出處嗎？</summary>
               <p class="small" id="s01-case-sutta">尚未挑選待查案卷。</p>
             </details>
             <details class="s01-evidence-drawer" id="s01-ev-vinaya">
-              <summary>⚖️ 步驟 2b｜點此翻開「戒律原則與範圍（Vinaya）」檢視</summary>
+              <summary>⚖️ 打開戒律：哪些規則適用？</summary>
               <p class="small" id="s01-case-vinaya">尚未挑選待查案卷。</p>
             </details>
 
@@ -682,16 +682,16 @@ export const ACT1_STATIONS = [
             <button type="button" data-epitem="t1" aria-pressed="true">卡片 1：預知樂透</button>
             <button type="button" data-epitem="t2" aria-pressed="false">卡片 2：藍毘尼石柱</button>
             <button type="button" data-epitem="t3" aria-pressed="false">卡片 3：佛陀出生年日</button>
-            <button type="button" data-epitem="t4" aria-pressed="false">卡片 4：教學模擬（新證據出現後搬動）</button>
+            <button type="button" data-epitem="t4" aria-pressed="false">卡片 4：研究信封（模擬）</button>
           </div>
           <div class="controls js-only" role="group" aria-label="放入哪個抽屜">
             <button type="button" data-epcat="belief" aria-pressed="false">放入「目前只有個人相信」</button>
             <button type="button" data-epcat="supported" aria-pressed="false">放入「目前有可查證的支持」</button>
             <button type="button" data-epcat="unknown" aria-pressed="false">放入「資料不足未判定」</button>
-            <button type="button" id="s07-sim-evidence" hidden>📎 模擬：取得新的限制條件研究後重新移動！</button>
+            <button type="button" id="s07-sim-evidence" hidden>打開新研究信封（教學模擬）</button>
             <button type="button" id="s07-reset">全部拿出重分類</button>
           </div>
-          <p id="s07-result" class="result" role="status" aria-live="polite">先挑卡片放入抽屜；挑卡片 4 時可先看它在「個人信念」，再點擊新證據出現後如何移動！（註：卡片 4 為教學機制模擬，不冒充特定醫院真實試驗）</p>
+          <p id="s07-result" class="result" role="status" aria-live="polite">選一張說法卡，拖到抽屜，或直接點抽屜。第四張卡還有一封新研究：證據變了，你會把它搬去哪？（純教學模擬）</p>
         </div>
       </div>
     </div>

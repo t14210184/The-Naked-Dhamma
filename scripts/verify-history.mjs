@@ -781,6 +781,18 @@ try {
     assert((await page.locator("#s01-case-sutta").textContent()).includes("SN 22.59"));
     assert.equal(await page.locator("#s01-chk-v2").textContent(), "已查 ✓", "Opening both drawers + judging must complete visitor");
     assert((await page.locator("#hud-clue-pill").textContent()).includes("線索 1"), "S01 completed verification unlocks s01-compare clue");
+    // R8.2: previously completed visitor must not transfer drawers or judgment.
+    await page.locator("[data-visitor='v3']").click();
+    await page.locator("[data-vaction='check']").click();
+    assert.notEqual(await page.locator("#s01-chk-v3").textContent(), "已查 ✓");
+    assert.equal(await page.locator("#s01-ev-sutta").getAttribute("open"), null);
+    await page.locator("[data-s01judge='align']").click();
+    assert.notEqual(await page.locator("#s01-chk-v3").textContent(), "已查 ✓");
+    await page.locator("[data-s01ctx='modern']").click();
+    assert.notEqual(await page.locator("#s01-chk-v2").textContent(), "已查 ✓");
+    await page.locator("[data-s01ctx='canon']").click();
+    await page.locator("[data-visitor='v2']").click();
+    assert.equal(await page.locator("#s01-chk-v2").textContent(), "已查 ✓");
     interactionLatencies.s01Ms = Date.now() - tS01;
     await shots(page, "visual-audit/s01-mobile-after");
     await page.locator("#s01-reset").click();
@@ -876,7 +888,13 @@ try {
     assert((await page.locator("#s07-sorted-count").textContent()).includes("1／4"));
     assert((await page.locator("#s07-list-unknown").textContent()).includes("卡片 3"));
     await page.locator("[data-epitem='t4']").click();
+    await page.locator("#s07-dr-belief").click();
+    assert((await page.locator("#s07-list-belief").textContent()).includes("卡片 4"));
     await page.locator("#s07-sim-evidence").click();
+    assert((await page.locator("#s07-list-belief").textContent()).includes("卡片 4"), "new evidence must not auto-answer");
+    assert(!(await page.locator("#s07-list-supported").textContent()).includes("卡片 4"));
+    await page.locator("#s07-dr-supported").focus();
+    await page.keyboard.press("Enter");
     assert((await page.locator("#s07-list-supported").textContent()).includes("卡片 4"));
     await shots(page, "visual-audit/s07-move");
     await page.locator("#s07-reset").click();

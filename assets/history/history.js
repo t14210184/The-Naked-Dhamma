@@ -388,42 +388,45 @@
   (() => {
     const contexts = {
       canon: {
-        kind: "古代原典情境 × 多步驟經律查證台（DN 16 / DA 2 / AN 4.180 / SF 245）",
+        kind: "古代故事｜依早期經典改編",
         v1: { lbl: "1. 親自聽佛說的來客", sub: "「我當面從世尊聽受！」", tag: "1. 親自聽說的來客", quote: "第一位來客說：「這是我從佛陀親自聽來的教法，這是法、這是律、這是導師教誡！」", ok: "不能直接照收，也不必先起嗔否定；要記清楚詞句，放到經（Sutta）與律（Vinaya）面前核對。" },
         v2: { lbl: "2. 某處合住僧團所傳", sub: "「某處有長老的僧團這樣持誦！」", tag: "2. 來自某處合住僧團（saṅgha）的來客", quote: "第二位來客說：「這段教法是某處由長老與和合僧眾共同組成的僧團所公認傳誦的！」", ok: "合住僧團（saṅgha）的共識一樣不能跳過核對步驟，仍需放進經與律裡逐字查驗。" },
-        v3: { lbl: "3. 多位通達經律長老", sub: "「多位通達經律者一致這樣教！」", tag: "3. 多位長老（sambahulā therā）共同傳承的來客", quote: "第三位來客說：「某處有許多熟習經律的長老（巴利本併列 mātikā 論母，漢譯 DA 2 則作持法、持律、持律儀者）一致這樣教導！」", ok: "多位長老一致傳誦，依然不是直接放行的免檢票；照樣要先翻閱經與律證據再判斷。" },
-        v4: { lbl: "4. 一位通達經律長老", sub: "「一位多聞持法持律的長老這樣說！」", tag: "4. 推舉一位通達經律長老的來客", quote: "第四位來客說：「某處有一位多聞、精熟經法與戒行的一位長老親自如此傳授！」", ok: "單憑一位長老聲望同樣不能省略程序，必須比對經與律後再下判斷。" }
+        v3: { lbl: "3. 多位通達經律長老", sub: "「多位通達經律者一致這樣教！」", tag: "3. 多位長老（sambahulā therā）共同傳承的來客", quote: "第三位來客說：「好幾位熟讀經典、熟悉出家規矩的長老都這樣教！」", ok: "多位長老一致傳誦，依然不是直接放行的免檢票；照樣要先翻閱經與律證據再判斷。" },
+        v4: { lbl: "4. 一位通達經律長老", sub: "「一位多聞持法持律的長老這樣說！」", tag: "4. 推舉一位通達經律長老的來客", quote: "第四位來客說：「我親自跟一位熟讀經典、懂得戒律的長老學到這句話！」", ok: "單憑一位長老聲望同樣不能省略程序，必須比對經與律後再下判斷。" }
       },
       modern: {
-        kind: "現代虛構教學模擬｜以下四種當代情境僅作類比示範（非原經文記載角色）",
+        kind: "現代虛構｜群組裡流傳的名師語錄",
         v1: { lbl: "1. 群組「親耳轉述」", sub: "「我昨晚親自聽老師這樣講！」", tag: "現代模擬 1｜群組轉傳親耳聽見", quote: "群友在訊息寫道：「昨晚講座我就在現場親耳聽到老師這樣說！」（虛構教學案例）", ok: "就算轉述者人在現場，也可能記錯脈絡或斷章取義；還是要先打開原典與紀錄查對。" },
         v2: { lbl: "2. 整個讀書會背書", sub: "「我們整個共修團體都這樣流傳！」", tag: "現代模擬 2｜整個共修團體集體背書", quote: "朋友說：「我們整個讀書會與和合團體幾十個人都一致認定這張語錄！」（虛構教學案例）", ok: "很多人一起這樣念或共信，依然不代表它合乎古經記載，一樣要點開證據逐字比對。" },
         v3: { lbl: "3. 數位資深版主一致推薦", sub: "「幾位很資深的前輩合議認可！」", tag: "現代模擬 3｜多位資深前輩共同推薦", quote: "論壇貼文說：「多位讀過很多部大經、整理筆記的資深長輩都共同核准這段說法！」（虛構教學案例）", ok: "多位前輩共同推薦時，依然要親自打開原始經典證據核對，不拿頭銜取代證據。" },
-        v4: { lbl: "4. 單一名家講者名義", sub: "「某位很通曉經律的大講者這樣解釋！」", tag: "現代模擬 4｜推舉一位著名講者權威", quote: "轉貼圖卡寫：「那位演講受歡迎、熟讀經書的大講者都肯定這句話！」（虛構教學案例）", ok: "再敬重講者，也應該親自核對原始出處與條文邊界再下判斷。" }
+        v4: { lbl: "4. 單一名家講者名義", sub: "「某位很通曉經律的大講者這樣解釋！」", tag: "現代模擬 4｜推舉一位著名講者權威", quote: "群組轉貼：「流量大師說過！有一百萬人追蹤呢，還需要查嗎？」（虛構教學案例）", ok: "再敬重講者，也應該親自核對原始出處與條文邊界再下判斷。" }
       }
     };
     const cases = {
       caseA: {
         title: "案卷甲",
-        claim: "待查宣稱（案卷甲）：「一切因緣和合的事物（諸行）都在變化無常、無固定獨立自我；觀察無常與無執能遠離苦患。」",
-        sutta: "已核對原文 ① 巴利《相應部》SN 22.59：「Rūpaṁ, bhikkhave, anattā… yaṁ aniccaṁ taṁ dukkhaṁ」 ② 漢譯《雜阿含》SA 34（T02, 7c15）：「色非有我。若色有我者，不應於色病苦生。」（與無常、非我核心教法相合）",
-        vinaya: "戒行與版本邊界：引導人減少執著與貪愛、不傷自他；同時須記住 DN 16 所指「sutta」為早期核心法義綱要，而非後代全部印刷大藏經。",
+        claim: "待查宣稱（案卷甲）：「身體、感受等身心經驗，不是能任意掌控的永恆自我。」",
+        sutta: "巴利《相應部》SN 22.59 §2.1 原文：“Rūpaṁ, bhikkhave, anattā.（本館意譯：色身非我。）此經接著逐一討論身心五蘊。可從漢譯《雜阿含》SA 34 另作對讀。",
+        vinaya: "本案是教義宣稱，不是特定違戒行為，不能假造戒條來證明無我。DN 16 §4.8.5 原文：Anabhinanditvā appaṭikkositvā tāni padabyañjanāni sādhukaṁ uggahetvā sutte osāretabbāni, vinaye sandassetabbāni.（本館意譯：記清字句，對照經與律。）",
+        linksS: [["SN 22.59 原典","https://suttacentral.net/sn22.59/pli/ms#2.1"],["SA 34 對讀入口","https://suttacentral.net/sa34"]], linksV: [["DN 16 查證規則","https://suttacentral.net/dn16/pli/ms#4.8.5"]],
         expected: "align",
-        note: "核對過 SN 22.59 / SA 34 原文與無害界線後，可合理判為「與早期公認經律核心相合」。"
+        note: "SN 22.59 支持非我的方向；這是教義相容性練習，不表示每個字都是佛陀原話。"
       },
       caseB: {
         title: "案卷乙",
         claim: "待查宣稱（案卷乙）：「只要繳錢供養並宰殺牲畜獻祭，就算平時欺騙害人，也能靠儀式一次買斷惡業。」",
-        sutta: "已核對原文 ① 巴利《增支部》AN 3.65：「貪（lobha）、瞋（dosa）、癡（moha）生起即帶來損害，應靠親自觀察斷除，不憑傳言或儀式免除。」 ② 《中部》MN 95 強調檢驗言行清淨，而非金錢獻祭。",
-        vinaya: "戒行與版本邊界：直接違背早期出家與在家居士「不殺生、不偷盜、不妄語」與業報自我負責原則。",
+        sutta: "巴利《相應部》SN 42.6 §5.5 原文：api nu sā puthusilā mahato janakāyassa āyācanahetu vā thomanahetu vā pañjalikā anuparisakkanahetu vā ummujjeyya vā uplaveyya vā thalaṁ vā uplaveyyā”ti?（本館意譯：眾人祈求，能讓沉石浮出水面嗎？）經中以沉石譬喻行為及後果，不支持以祈禱取代自己的行為。",
+        vinaya: "巴利比丘律波逸提第61條 §1.16.1 原文：“Yo pana bhikkhu sañcicca pāṇaṁ jīvitā voropeyya, pācittiyan”ti.（本館意譯：比丘故意殺害生命，犯波逸提。）此條是出家戒，不直接判處在家人；另須比較在家倫理及業報教導。",
+        linksS: [["SN 42.6 原典","https://suttacentral.net/sn42.6/pli/ms#5.5"]], linksV: [["比丘波逸提61 原典","https://suttacentral.net/pli-tv-bu-vb-pc61/pli/ms#1.16.1"]],
         expected: "conflict",
-        note: "核對 AN 3.65 與戒行原則後，應冷靜放下，不採信「花錢殺牲抵罪」的說法。"
+        note: "核對 SN 42.6 與比丘律波逸提61後，應冷靜放下，不採信「花錢殺牲抵罪」的說法。"
       },
       caseC: {
         title: "案卷丙",
         claim: "待查宣稱（案卷丙）：「網路圖卡印著佛陀名號說：『每個月圓夜面朝東方喝溫水能延年二十歲』，但未附任何經名與卷頁。」",
-        sutta: "已核對檢索範圍：比對 SuttaCentral 巴利尼柯耶與 CBETA 漢譯《阿含部》常用經典目錄，找不到任何記載該句的出處。",
-        vinaya: "證據與範圍邊界：喝溫水雖不直接犯傷人戒，但『出處未證實』不等於『佛陀說過』——這屬於目前缺乏文本根據、無法證實的宣稱，應誠實保留（INSUFFICIENT_DATA）。",
+        sutta: "虛構圖卡沒有經名、原語、譯者或段落。本遊戲未提供可核對原文；不能聲稱已搜尋完所有佛典，也不能證明這句話不存在。",
+        vinaya: "本案沒有可辨識的戒律出處。喝溫水本身與證明延壽二十年是不同主張；沒有違戒證據並不表示此說是佛說。",
+        linksS: [["查詢經典","https://suttacentral.net/"]], linksV: [["DN 16 查證方法","https://suttacentral.net/dn16"]],
         expected: "insufficient",
         note: "因為沒有可核對的早期經律出處，誠實標記「證據不足、暫不歸入佛說」是正確做法；你也可以隨時切回其他案卷修改判斷。"
       }
@@ -432,14 +435,15 @@
     const STATE_LABEL = {
       UNTOUCHED: "尚未聽取",
       HEARD: "已站前陳述",
-      PROPOSED: "暫猜未查（無效 ✓）",
+      PROPOSED: "暫時猜想，尚未核實",
       EVIDENCE_VIEWED: "正查經律原文",
       COMPLETED: "查證完成 ✓"
     };
-    const vState = { v1: "HEARD", v2: "UNTOUCHED", v3: "UNTOUCHED", v4: "UNTOUCHED" };
-    const vAction = { v1: null, v2: null, v3: null, v4: null };
-    const completedVisitors = new Set();
+    const newContextState = () => ({ vState: { v1: "HEARD", v2: "UNTOUCHED", v3: "UNTOUCHED", v4: "UNTOUCHED" }, vAction: { v1: null, v2: null, v3: null, v4: null }, completedVisitors: new Set() });
+    let states = { canon: newContextState(), modern: newContextState() };
     let curCtx = "canon", curV = "v1", curCase = null;
+    let { vState, vAction, completedVisitors } = states.canon;
+    const selectContext = key => { curCtx = key; ({ vState, vAction, completedVisitors } = states[key]); };
     let suttaDrawerOpened = false, vinayaDrawerOpened = false, didCaseJudge = false;
 
     const kindEl = $("#s01-scene-kind"), vText = $("#s01-visitor-text"), vOut = $("#s01-result"), vCount = $("#s01-progress");
@@ -448,6 +452,23 @@
     const tSutTxt = $("#s01-tray-sutta-txt"), tVinTxt = $("#s01-tray-vinaya-txt");
     const evSutta = $("#s01-ev-sutta"), evVinaya = $("#s01-ev-vinaya"), judgeOut = $("#s01-judge-out");
 
+    const clearEvidence = () => {
+      curCase = null; suttaDrawerOpened = false; vinayaDrawerOpened = false; didCaseJudge = false;
+      if (evSutta) evSutta.open = false;
+      if (evVinaya) evVinaya.open = false;
+      allNodes("[data-s01case],[data-s01judge]").forEach(x => x.setAttribute("aria-pressed", "false"));
+      for (const id of ["#s01-case-sutta","#s01-case-vinaya"]) { const el = $(id); if (el) el.textContent = "先選一張待查說法。"; }
+      if ($("#s01-case-claim")) $("#s01-case-claim").textContent = "選一張說法紙條，翻開兩份證據，再決定你會怎麼處理。";
+      if (judgeOut) judgeOut.textContent = "這次尚未查閱證據。";
+    };
+    const paintEvidence = (id, text, links) => {
+      const el = $(id); if (!el) return;
+      el.textContent = text;
+      for (const [label,url] of links || []) {
+        const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = label;
+        el.append(document.createElement("br"), a);
+      }
+    };
     const bothDrawersRead = () => Boolean(curCase && suttaDrawerOpened && vinayaDrawerOpened);
     const maybeCompleteVisitor = () => {
       if (vAction[curV] === "check" && bothDrawersRead() && didCaseJudge) {
@@ -461,6 +482,8 @@
       const ctx = contexts[curCtx] || contexts.canon;
       const v = ctx[curV] || ctx.v1;
       if (kindEl) kindEl.textContent = ctx.kind;
+      $("#four .s01-visitor-stage")?.setAttribute("data-context", curCtx);
+      $("#four .story-stage")?.setAttribute("data-active-visitor",curV);
       allNodes("[data-s01ctx]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s01ctx === curCtx)));
       ["v1", "v2", "v3", "v4"].forEach(k => {
         if ($("#s01-lbl-" + k)) $("#s01-lbl-" + k).textContent = ctx[k].lbl;
@@ -472,6 +495,8 @@
         if (fig) {
           fig.classList.toggle("is-active", k === curV);
           fig.dataset.state = st;
+          fig.setAttribute("aria-pressed",String(k===curV));
+          fig.setAttribute("aria-label","請"+ctx[k].lbl+"上前");
         }
         const figst = $("#s01-figst-" + k);
         if (figst) figst.textContent = STATE_LABEL[st] || st;
@@ -505,17 +530,19 @@
         vOut.dataset.tone = "good";
         vOut.textContent = "步驟 2 已解鎖！" + ctx[curV].ok + " 請在下方挑一宗案卷（甲／乙／丙），親自打開「2a 公認經典」與「2b 戒律原則」雙抽屜後再做結論。";
       }
-      maybeCompleteVisitor();
-      renderV(vState[curV] === "COMPLETED" ? "段階完成：已完成經律原文核對並判斷 ✓" : "段階：正比對經與律原文（需展開雙抽屜後判斷）");
+      if (slipCard && !reducedMotion() && slipCard.animate) slipCard.animate([{transform:"translateY(0)",opacity:1},{transform:"translateY(8px)",opacity:.65},{transform:"translateY(0)",opacity:1}],{duration:360,easing:"ease-out"});
+      renderV(vState[curV] === "COMPLETED" ? "這位來客曾完成一宗查證" : "紙條已送到查證桌，打開兩份證據再決定");
     };
 
     allNodes("[data-s01ctx]").forEach(b => b.addEventListener("click", () => {
-      curCtx = b.dataset.s01ctx === "modern" ? "modern" : "canon";
+      const next = b.dataset.s01ctx === "modern" ? "modern" : "canon";
+      if (next !== curCtx) { selectContext(next); clearEvidence(); }
+      if(vState[curV]==="UNTOUCHED")vState[curV]="HEARD";
       renderV("已切換情境：" + (curCtx === "canon" ? "古代原典記載" : "現代教學模擬"));
     }));
 
     allNodes("[data-visitor]").forEach(b => b.addEventListener("click", () => {
-      curV = b.dataset.visitor;
+      if (curV !== b.dataset.visitor) { curV = b.dataset.visitor; clearEvidence(); }
       if (vState[curV] === "UNTOUCHED") vState[curV] = "HEARD";
       if (vOut) {
         vOut.dataset.tone = "";
@@ -528,6 +555,7 @@
       const act = b.dataset.vaction;
       const ctx = contexts[curCtx] || contexts.canon;
       if (act === "believe") {
+        clearEvidence();
         vAction[curV] = "believe";
         vState[curV] = "PROPOSED";
         completedVisitors.delete(curV);
@@ -536,8 +564,9 @@
           vOut.textContent = "你先選擇「相信身分」——這只算暫時猜想（不會標記為已查 ✓）！四大教法提醒「勿即讚歎」，隨時可以改選「送經律查證台」重新核對。";
         }
         recordTicket("s01-believe", "第 01 關・四大教法", "聽到親見或長老僧團轉述，能直接省略比對嗎？", "直接相信來客並收下（尚未比對經律）", "四大教法規則是『勿即讚歎、勿即斥責』，必須先比對公認經（Sutta）與律（Vinaya）。", ctx[curV].ok);
-        renderV("段階：暫憑身分相信（尚未查證，未過關）");
+        renderV("進度：暫憑身分相信（尚未查證，未過關）");
       } else if (act === "reject") {
+        clearEvidence();
         vAction[curV] = "reject";
         vState[curV] = "PROPOSED";
         completedVisitors.delete(curV);
@@ -545,7 +574,7 @@
           vOut.dataset.tone = "rethink";
           vOut.textContent = "你先選擇「直接斥回」——同樣不會標記為已查 ✓！規則提醒「既不立刻讚歎，也不立刻斥責」，可以改把字句送經律工作台檢查。";
         }
-        renderV("段階：暫憑直覺斥回（尚未查證，未過關）");
+        renderV("進度：暫憑直覺斥回（尚未查證，未過關）");
       } else {
         promoteToEvidenceStage();
       }
@@ -557,6 +586,15 @@
     });
     slipCard?.addEventListener("dragend", () => slipCard.classList.remove("is-dragging"));
     slipCard?.addEventListener("click", () => promoteToEvidenceStage());
+    slipCard?.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); promoteToEvidenceStage(); } });
+    for (const key of ["v1","v2","v3","v4"]) {
+      const actor = $("#s01-fig-"+key);
+      if (!actor) continue;
+      actor.setAttribute("role","button"); actor.tabIndex = 0;
+      const choose = () => document.querySelector('[data-visitor="'+key+'"]')?.click();
+      actor.addEventListener("click",choose);
+      actor.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();choose();}});
+    }
     [tSut, tVin].forEach(tray => {
       tray?.addEventListener("dragover", ev => { ev.preventDefault(); tray.classList.add("is-active"); });
       tray?.addEventListener("drop", ev => { ev.preventDefault(); promoteToEvidenceStage(); });
@@ -576,10 +614,10 @@
       allNodes("[data-s01case]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
       allNodes("[data-s01judge]").forEach(x => x.setAttribute("aria-pressed", "false"));
       if ($("#s01-case-claim")) $("#s01-case-claim").textContent = c.claim;
-      if ($("#s01-case-sutta")) $("#s01-case-sutta").textContent = c.sutta;
-      if ($("#s01-case-vinaya")) $("#s01-case-vinaya").textContent = c.vinaya;
+      paintEvidence("#s01-case-sutta", c.sutta, c.linksS);
+      paintEvidence("#s01-case-vinaya", c.vinaya, c.linksV);
       if (judgeOut) judgeOut.textContent = "已載入" + c.title + "！請先親自點開上方 2a（公認經典）與 2b（戒律原則）兩個抽屜閱讀，再於下方選擇你的結論。";
-      renderV("段階：已載入" + c.title + "（待開啟經律雙抽屜）");
+      renderV("進度：已載入" + c.title + "（待開啟經律雙抽屜）");
     }));
 
     const onDrawerToggle = () => {
@@ -592,7 +630,7 @@
           ? "✓ 你已親手閱讀完「經」與「律」兩個證據抽屜，現在可以選擇下方結論（也可隨時修改答案）！"
           : "已查看部分證據；請確認 2a 經典與 2b 戒律兩個抽屜都已點開閱讀。";
       }
-      renderV(bothDrawersRead() ? "段階：雙證據抽屜已閱，可下判斷" : "段階：尚缺另一項證據抽屜");
+      renderV(bothDrawersRead() ? "進度：雙證據抽屜已閱，可下判斷" : "進度：尚缺另一項證據抽屜");
     };
     evSutta?.addEventListener("toggle", onDrawerToggle);
     evVinaya?.addEventListener("toggle", onDrawerToggle);
@@ -611,22 +649,21 @@
         // User inspected case drawers directly, record visitor action cleanly as checking on the desk
         vAction[curV] = "check";
       }
-      didCaseJudge = true;
       allNodes("[data-s01judge]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
       const c = cases[curCase];
       const matched = pick === c.expected;
+      didCaseJudge = matched;
       if (judgeOut) {
         judgeOut.textContent = (matched ? "✓ 你做出了與證據一致的判斷：" : "你可以隨時修改這項判斷，對照看看原因：") + c.note;
       }
-      maybeCompleteVisitor();
-      renderV("段階：" + c.title + "查證與判斷完成 ✓");
+      if (matched) maybeCompleteVisitor();
+      else { vState[curV] = "EVIDENCE_VIEWED"; completedVisitors.delete(curV); }
+      renderV(matched ? "查證完成：已按這組證據做出判斷 ✓" : "已提出判斷，仍可返回證據重新比較");
     }));
 
     $("#s01-reset")?.addEventListener("click", () => {
-      curCtx = "canon"; curV = "v1"; curCase = null;
-      suttaDrawerOpened = false; vinayaDrawerOpened = false; didCaseJudge = false;
-      completedVisitors.clear();
-      ["v1", "v2", "v3", "v4"].forEach(k => { vState[k] = k === "v1" ? "HEARD" : "UNTOUCHED"; vAction[k] = null; });
+      states = { canon: newContextState(), modern: newContextState() };
+      selectContext("canon"); curV = "v1"; clearEvidence();
       if (evSutta) evSutta.open = false;
       if (evVinaya) evVinaya.open = false;
       allNodes("[data-vaction],[data-s01case],[data-s01judge]").forEach(x => x.setAttribute("aria-pressed", "false"));
@@ -950,90 +987,66 @@
     }));
   })();
 
-  // S07: 4-Card Drawer Assignment Game + Evidence-Driven Relocation (Live Lists)
+  // S07: direct manipulation of evidence cards; new evidence never auto-answers.
   (() => {
     const items = {
-      t1: { label: "卡片 1：神通猜彩券", text: "卡片 1：「聽說某位師父會神通，能算準下次樂透頭獎號碼。」", rec: "belief", why: "沒有公開可重複檢驗紀錄，誠實留在抽屜一（個人信仰）最安全！" },
-      t2: { label: "卡片 2：藍毘尼阿育王柱", text: "卡片 2：「西元前三世紀阿育王曾走訪藍毘尼村並立石柱紀念佛陀出生地。」", rec: "supported", why: "這找得到實體石頭刻字與考古記錄！放在抽屜二（實物證據）完全正確！" },
-      t3: { label: "卡片 3：佛陀出生年月日", text: "卡片 3：「釋迦牟尼佛確切是在公元前幾年幾月幾號出生的？」", rec: "unknown", why: "沒有當年出生登記，至今學者仍有數十年差距——老實放進抽屜三「現在還不知道」最對！" },
-      t4: { label: "卡片 4：靜坐臨床減慮（模擬演變）", text: "卡片 4：「朋友說『每天靜坐十分鐘比較不焦慮』，一開始只有傳聞；若日後看到多中心臨床試驗證據呢？」", rec: "supported", why: "這就是三個抽屜的活規則：還沒證據前先放抽屜一；等真實公開臨床試驗出現（仍註明適用界線），就能誠實搬進抽屜二！" }
+      t1: { label:"卡片 1：預知樂透", text:"卡片 1｜有人聲稱師父能預知下一期樂透號碼，但沒有公開可核對紀錄。", rec:"belief", why:"這是尚未被公開證據支持的說法，不等於已證實或已證偽。" },
+      t2: { label:"卡片 2：藍毘尼阿育王柱", text:"卡片 2｜古代石柱銘文記錄阿育王到訪藍毘尼，並指出這是釋迦牟尼出生地。", rec:"supported", why:"有可查的碑銘與年代；它支持當時已有這項認定，不提供佛陀確切出生日期。" },
+      t3: { label:"卡片 3：佛陀出生年日", text:"卡片 3｜佛陀究竟在哪一年、哪一天出生？", rec:"unknown", why:"現存資料不足以判定確切年月日，保留未知是合理結論。" },
+      t4: { label:"卡片 4：靜坐研究（模擬）", text:"卡片 4｜朋友說每天靜坐十分鐘能減少焦慮。目前只有朋友轉述。", rec:"belief", why:"朋友的經驗值得聽，但尚不足以確定普遍效果。" }
     };
-    let cur = "t1";
-    const solved = new Set();
-    const placed = {};
-    const drawers = { belief: $("#s07-dr-belief"), supported: $("#s07-dr-supported"), unknown: $("#s07-dr-unknown") };
-    const lists = { belief: $("#s07-list-belief"), supported: $("#s07-list-supported"), unknown: $("#s07-list-unknown") };
-    const simBtn = $("#s07-sim-evidence");
-    const activateDrawer = k => Object.entries(drawers).forEach(([id, el]) => el?.classList.toggle("is-active", id === k));
-    const renderLists = () => {
-      Object.entries(lists).forEach(([cat, ul]) => {
-        if (!ul) return;
-        ul.textContent = "";
-        Object.entries(placed).filter(([, c]) => c === cat).forEach(([id]) => {
-          const li = document.createElement("li");
-          li.textContent = items[id].label;
-          ul.appendChild(li);
+    let cur="t1", newEvidence=false;
+    const solved=new Set(), placed={};
+    const card=$("#s07-item-text"), out=$("#s07-result"), sim=$("#s07-sim-evidence");
+    const drawers={belief:$("#s07-dr-belief"),supported:$("#s07-dr-supported"),unknown:$("#s07-dr-unknown")};
+    const lists={belief:$("#s07-list-belief"),supported:$("#s07-list-supported"),unknown:$("#s07-list-unknown")};
+    const expected=()=>cur==="t4"&&newEvidence?"supported":items[cur].rec;
+    function render(){
+      for(const [cat,el] of Object.entries(lists)){
+        if(!el)continue; el.textContent="";
+        const ids=Object.keys(placed).filter(id=>placed[id]===cat);
+        if(!ids.length)el.textContent="（空）";
+        ids.forEach(id=>{
+          const chip=document.createElement("span");chip.className="s07-file-chip";chip.textContent=items[id].label;chip.draggable=true;
+          chip.addEventListener("dragstart",ev=>{ev.stopPropagation();ev.dataTransfer?.setData("text/plain","dhamma-card:"+id);});
+          el.append(chip);
         });
-      });
-      if (simBtn) simBtn.hidden = cur !== "t4";
-    };
-    const updateCount = () => { if ($("#s07-sorted-count")) $("#s07-sorted-count").textContent = solved.size + "／4 已收妥"; };
-
-    allNodes("[data-epitem]").forEach(b => b.addEventListener("click", () => {
-      cur = b.dataset.epitem;
-      allNodes("[data-epitem]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-      allNodes("[data-epcat]").forEach(x => x.setAttribute("aria-pressed", String(placed[cur] === x.dataset.epcat)));
-      if ($("#s07-item-text")) $("#s07-item-text").textContent = items[cur].text;
-      if ($("#s07-result")) $("#s07-result").textContent = cur === "t4"
-        ? "先收進其中一個抽屜，也可以點旁邊「教學機制模擬：導入新臨床證據」看卡片怎麼從抽屜一誠實搬進抽屜二！"
-        : "這張卡片適合收進上面哪一個抽屜呢？";
-      renderLists();
-    }));
-    allNodes("[data-epcat]").forEach(b => b.addEventListener("click", () => {
-      allNodes("[data-epcat]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-      const pick = b.dataset.epcat, info = items[cur];
-      placed[cur] = pick;
-      activateDrawer(pick);
-      if (pick === info.rec) solved.add(cur);
-      updateCount();
-      renderLists();
-      if ($("#s07-result")) {
-        $("#s07-result").dataset.tone = pick === info.rec ? "good" : "rethink";
-        $("#s07-result").textContent = (pick === info.rec ? "✨ 找到重要線索｜✓ 放得很對！" : "再看看另一個可能｜換個抽屜想想看：") + info.why;
+        drawers[cat]?.classList.toggle("is-active",placed[cur]===cat);
       }
-      if (pick === info.rec) {
-        recordSkill("faith", "s07-" + cur, "s07-" + cur);
-      } else {
-        recordTicket("s07-drawer", "第 07 關・三個誠實抽屜", info.text, "放到和目前證據性質不同的抽屜裡", "依證據分流：個人信仰、已查實物、還不知道三個抽屜互不取代。", info.why);
-      }
-    }));
-    simBtn?.addEventListener("click", () => {
-      cur = "t4";
-      placed.t4 = "supported";
-      solved.add("t4");
-      allNodes("[data-epitem]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.epitem === "t4")));
-      allNodes("[data-epcat]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.epcat === "supported")));
-      activateDrawer("supported");
-      updateCount();
-      renderLists();
-      if ($("#s07-result")) {
-        $("#s07-result").dataset.tone = "good";
-        $("#s07-result").textContent = "🔬 教學機制模擬：原本收在抽屜一（個人經驗／傳聞）的「卡片 4」，因為公開臨床對照實驗數據出現，系統將它誠實搬進抽屜二（可公開複核實證）！";
-      }
-      recordSkill("faith", "s07-t4", "s07-t4");
-    });
-    $("#s07-reset")?.addEventListener("click", () => {
-      cur = "t1"; solved.clear();
-      Object.keys(placed).forEach(k => delete placed[k]);
-      updateCount();
-      allNodes("[data-epitem]").forEach((x, i) => x.setAttribute("aria-pressed", String(i === 0)));
-      allNodes("[data-epcat]").forEach(x => x.setAttribute("aria-pressed", "false"));
-      activateDrawer("belief");
-      renderLists();
-      if ($("#s07-item-text")) $("#s07-item-text").textContent = items.t1.text;
-      if ($("#s07-result")) $("#s07-result").textContent = "抽屜重整完畢！挑張卡片重新收收看。";
-    });
-    renderLists();
+      allNodes("[data-epitem]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.epitem===cur)));
+      allNodes("[data-epcat]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.epcat===placed[cur])));
+      if(card)card.textContent=cur==="t4"&&newEvidence?"卡片 4｜教學模擬：假設一項有對照組的公開研究支持特定參與者焦慮改善；結果仍受樣本與研究方法限制。":items[cur].text;
+      if(sim){sim.hidden=cur!=="t4";sim.disabled=newEvidence;sim.textContent=newEvidence?"已收到模擬研究，請親手搬卡":"打開新研究信封（教學模擬）";}
+      if($("#s07-sorted-count"))$("#s07-sorted-count").textContent=solved.size+"／4 已收妥";
+    }
+    function place(cat){
+      if(!drawers[cat])return;
+      placed[cur]=cat;
+      const ok=cat===expected(), finished=ok&&(cur!=="t4"||newEvidence);
+      if(finished)solved.add(cur);else solved.delete(cur);
+      const why=cur==="t4"&&newEvidence?"模擬的公開研究增加有限支持，不證明對每個人都有效；資料出現後可以更改分類。":items[cur].why;
+      if(out){out.dataset.tone=ok?"good":"rethink";out.textContent=(ok?"✓ 放得很對！":"先保留這個選擇，再看看證據：")+why+(cur==="t4"&&!newEvidence?" 現在打開新研究信封。":"");}
+      render();
+      if(!reducedMotion()&&drawers[cat]?.animate)drawers[cat].animate([{transform:"translateY(-4px)",boxShadow:"0 0 0 3px var(--gold)"},{transform:"translateY(0)",boxShadow:"none"}],{duration:420,easing:"ease-out"});
+      if(finished)recordSkill("faith","s07-"+cur,"s07-"+cur);
+      else if(!ok)recordTicket("s07-drawer","第 07 關・三個誠實抽屜",items[cur].text,"放到與現有證據不符的抽屜","分類應依目前證據，而非身分或喜好。",why);
+    }
+    allNodes("[data-epitem]").forEach(b=>b.addEventListener("click",()=>{cur=b.dataset.epitem;render();if(out){out.dataset.tone="";out.textContent="把手上的卡拖到抽屜；手機也可直接點抽屜。";}}));
+    allNodes("[data-epcat]").forEach(b=>b.addEventListener("click",()=>place(b.dataset.epcat)));
+    card?.addEventListener("dragstart",ev=>{ev.dataTransfer?.setData("text/plain","dhamma-card:"+cur);card.classList.add("is-dragging");});
+    card?.addEventListener("dragend",()=>card.classList.remove("is-dragging"));
+    for(const [cat,el] of Object.entries(drawers)){
+      if(!el)continue;
+      el.tabIndex=0;el.setAttribute("role","button");el.setAttribute("aria-label","放入"+el.querySelector("strong")?.textContent);
+      el.addEventListener("click",()=>place(cat));
+      el.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();place(cat);}});
+      el.addEventListener("dragover",ev=>{ev.preventDefault();el.classList.add("is-drop-target");});
+      el.addEventListener("dragleave",()=>el.classList.remove("is-drop-target"));
+      el.addEventListener("drop",ev=>{ev.preventDefault();el.classList.remove("is-drop-target");const data=ev.dataTransfer?.getData("text/plain")||"";if(data.startsWith("dhamma-card:")&&Object.hasOwn(items,data.slice(12))){cur=data.slice(12);place(cat);}});
+    }
+    sim?.addEventListener("click",()=>{if(cur!=="t4"||newEvidence)return;newEvidence=true;solved.delete("t4");render();if(out){out.dataset.tone="";out.textContent="新線索到了！卡片仍留在原抽屜。讀完模擬研究，請親手移到合適的位置。這不是真實臨床試驗。";}});
+    $("#s07-reset")?.addEventListener("click",()=>{cur="t1";newEvidence=false;solved.clear();Object.keys(placed).forEach(k=>delete placed[k]);render();if(out){out.dataset.tone="";out.textContent="所有卡片已拿回桌面，可以重新分類。";}});
+    render();
   })();
 
   // S08: Museum Archaeological Epigraphy Magnifier (NO overlays over text; verified Hultzsch/Salomon positions only!)
