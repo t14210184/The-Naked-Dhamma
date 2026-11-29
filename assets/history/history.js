@@ -20,25 +20,31 @@
     root.dataset.fontScale = size >= 22 ? "large" : "normal";
     const fs = $("#font-status");
     if (fs) fs.textContent = "現在字級 " + size + "px";
+    allNodes("[data-fpreset]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.fpreset) === size)));
     put("size", size);
   }
   $("#fontDown")?.addEventListener("click", () => { size = Math.max(16, size - 2); applyFont(); });
   $("#fontUp")?.addEventListener("click", () => { size = Math.min(28, size + 2); applyFont(); });
+  allNodes("[data-fpreset]").forEach(b => b.addEventListener("click", () => {
+    const val = Number(b.dataset.fpreset);
+    if (val >= 16 && val <= 28) { size = val; applyFont(); }
+  }));
 
-  function applyTheme(dark) {
+  function applyTheme(dark, persist = true) {
     root.dataset.theme = dark ? "dark" : "light";
     const mc = document.querySelector("meta[name=theme-color]");
-    if (mc) mc.content = dark ? "#14171a" : "#f8f5ee";
+    if (mc) mc.content = dark ? "#101820" : "#F8F5EE";
     const tb = $("#theme");
     if (tb) {
       tb.setAttribute("aria-pressed", String(dark));
-      tb.textContent = dark ? "換成暖紙淺色" : "換成柔光深色";
+      tb.textContent = dark ? "切換暖紙淺色" : "切回預設深色";
     }
-    put("theme", dark ? "dark" : "light");
+    if (persist) put("theme", dark ? "dark" : "light");
   }
-  $("#theme")?.addEventListener("click", () => applyTheme(root.dataset.theme !== "dark"));
+  $("#theme")?.addEventListener("click", () => applyTheme(root.dataset.theme !== "dark", true));
+  $("#theme-reset")?.addEventListener("click", () => { put("theme", null); applyTheme(true, false); });
   applyFont();
-  applyTheme(get("theme") === "dark");
+  applyTheme(get("theme") === "light" ? false : true, false);
 
   // Optional speech reader (OFF by default)
   const ttsBtn = $("#tts-toggle"), ttsStatus = $("#tts-status");
@@ -157,6 +163,7 @@
     "s11-other": "犍陀羅與梵藏各古本平行與異文保留",
     "s13-sunyata": "區分無常、無我與中觀空性哲學",
     "s14-dossier": "古經身分四步驟檔案查證",
+    "s16-chan": "雙文獻比對：《寶林傳》《景德傳燈錄》《天聖廣燈錄》",
     "s17-split": "雪域歷史檔案與宗教信仰雙層分離",
     "s22-checks": "七步偵探自檢工作台練習"
   };
@@ -180,11 +187,13 @@
     cp.classList.add("clue-pop");
   }
 
+  let stickyPrevTarget = "";
   let stickyNextTarget = "kalama";
 
   function updateHud(view = currentView, all = currentAll) {
     const hud = $("#journey-hud");
     const stickyBar = $("#station-sticky-bar");
+    const stickyPrev = $("#sticky-prev-btn");
     const stickyBtn = $("#sticky-next-btn");
     const stNum = Number(view?.dataset?.station || 0);
     const showHud = !!stNum && !all;
@@ -195,25 +204,39 @@
     const mode = get("mode") || "free";
     const cIdx = CURATED_ROUTE.indexOf(view.id);
     const inCurated = mode === "curated" && cIdx >= 0;
-    const total = inCurated ? CURATED_ROUTE.length : 22;
     const stepVal = inCurated ? (cIdx + 1) : stNum;
-    const pct = Math.max(6, Math.min(100, Math.round(stepVal / total * 100)));
+    const interactedCount = stats.check.size + stats.arch.size + stats.text.size + stats.faith.size;
+    const targetClues = inCurated ? CURATED_ROUTE.length : 16;
+    const pct = Math.min(100, Math.round((stats.clues.size / targetClues) * 100));
 
     const sp = $("#hud-step-pill"), tf = $("#hud-track-fill"), wk = $("#hud-walker"), cp = $("#hud-clue-pill");
-    if (sp) sp.textContent = inCurated ? ("精選探險｜第 " + stepVal + "／7 關") : ("第 " + String(stNum).padStart(2, "0") + "／22 關");
+    if (sp) sp.textContent = inCurated ? ("位置｜精選 " + stepVal + "／7 站") : ("位置｜第 " + String(stNum).padStart(2, "0") + "／22 站");
     if (tf) tf.style.width = pct + "%";
     if (wk) wk.style.left = Math.max(4, Math.min(94, pct)) + "%";
-    if (cp) cp.textContent = "線索 " + stats.clues.size;
+    if (cp) cp.textContent = "實作 " + interactedCount + " · 線索 " + stats.clues.size;
+
+    if (stickyPrev) {
+      let prevId = "";
+      if (inCurated && cIdx > 0) prevId = CURATED_ROUTE[cIdx - 1];
+      else if (!inCurated) {
+        const navLinks = [...view.querySelectorAll(".station-nav a.button")];
+        const prevA = navLinks.find(a => a.textContent.includes("上一站") || a.textContent.includes("上一關") || a.textContent.includes("←"));
+        if (prevA) prevId = (prevA.getAttribute("href") || "").replace(/^#/, "");
+      }
+      stickyPrevTarget = prevId;
+      stickyPrev.hidden = !prevId || prevId === "top";
+      if (prevId) stickyPrev.setAttribute("href", "#" + prevId);
+    }
 
     if (stickyBtn) {
       if (inCurated) {
         const nextId = cIdx < CURATED_ROUTE.length - 1 ? CURATED_ROUTE[cIdx + 1] : "lab";
         stickyNextTarget = nextId;
-        stickyBtn.textContent = nextId === "lab" ? "領取探索紀念卡 ▶" : "繼續下一關 ▶";
+        stickyBtn.textContent = nextId === "lab" ? "領取探索紀念卡 ▶" : "繼續下一站 ▶";
       } else {
         const nextHref = view.querySelector(".station-nav a.button:last-child")?.getAttribute("href") || "#lab";
         stickyNextTarget = nextHref.replace(/^#/, "");
-        stickyBtn.textContent = stickyNextTarget === "lab" ? "前往結算紀念卡 ▶" : "繼續下一關 ▶";
+        stickyBtn.textContent = stickyNextTarget === "lab" ? "前往結算工作台 ▶" : "繼續下一站 ▶";
       }
     }
   }
@@ -252,6 +275,12 @@
     view.querySelectorAll(".result[data-tone]").forEach(r => r.removeAttribute("data-tone"));
   }
 
+  $("#sticky-prev-btn")?.addEventListener("click", ev => {
+    if (stickyPrevTarget) {
+      ev.preventDefault();
+      location.hash = "#" + stickyPrevTarget;
+    }
+  });
   $("#sticky-next-btn")?.addEventListener("click", () => {
     if (stickyNextTarget) location.hash = "#" + stickyNextTarget;
   });
@@ -355,81 +384,159 @@
     });
   });
 
-  // S01: Four Visitors Interactive Gate + Sutta/Vinaya Desk Trays
+  // S01: Four Visitors Interactive Gate + Canon/Modern Context + Slip Tray + Real Textual Comparison Bench
   (() => {
-    const visitors = {
-      v1: { tag: "1. 說親耳聽過的人", quote: "第一位客人開口：「我在佛陀面前親耳聽到這段話！」", ok: "就算搬出親耳聽見佛陀，一樣先不直接點頭或趕走，把句子記下來送去跟公認的經和律核對！" },
-      v2: { tag: "2. 代表一整座大寺的人", quote: "第二位客人拿出印章：「我們整座大寺院的長老都同意這段說法！」", ok: "整間廟人多勢眾也不能跳過檢查，照樣比對經典與生活規範。" },
-      v3: { tag: "3. 三位博學前輩代表", quote: "第三位客人說：「好幾位最會背經典、最懂戒規的老前輩都背書了！」", ok: "幾位老專家一致推薦一樣要拿上桌面核對，不合的就客氣放下。" },
-      v4: { tag: "4. 最受敬重的老師傳人", quote: "第四位客人自信滿滿：「我那位非常有名的師父親自這樣教我！」", ok: "不管師父名氣多響亮，查證程序跟其他人完全一模一樣。" }
+    const contexts = {
+      canon: {
+        kind: "古代經典記載｜大般涅槃經（DN 16 / DA 2）・增支部（AN 4.180）四大教法（S01）",
+        v1: { lbl: "1. 親自聽佛說的來客", sub: "「我當面從世尊聽受！」", tag: "1. 親自聽說的來客", quote: "第一位來客說：「這是我從佛陀親自聽來的教法，這是法、這是律、這是導師教誡！」", ok: "不能直接照收，也不必先起嗔否定；要記清楚詞句，跟公認的經（Sutta）與律（Vinaya）字句對照。" },
+        v2: { lbl: "2. 某處合住僧團所傳", sub: "「某處有長老的僧團這樣持誦！」", tag: "2. 來自某處合住僧團（saṅgha）的來客", quote: "第二位來客說：「這段教法是某處由長老與和合僧眾共同組成的合住僧團所公認傳誦的！」", ok: "合住僧團（saṅgha）的共識一樣不能跳過核對步驟，仍需放進經與律裡逐字查驗。" },
+        v3: { lbl: "3. 多位長老共同傳承", sub: "「多位通達經律論母的長老這樣教！」", tag: "3. 多位長老（sambahulā therā）共同傳承的來客", quote: "第三位來客說：「某處有許多熟習經典、戒律與論母（mātikā）的多位長老一致這樣教導！」", ok: "多位通達經律的多位長老（sambahulā therā）一致傳誦，依然不是直接放行的免檢票；照樣要放進經與律桌上對照。" },
+        v4: { lbl: "4. 一位通達經律長老", sub: "「一位多聞持法持律的長老這樣說！」", tag: "4. 推舉一位通達經律長老（eko thero）的來客", quote: "第四位來客說：「某處有一位極多聞、精熟三藏與論母的一位通達經律長老親自如此傳授！」", ok: "單憑一位通達經律的長老（eko thero）的聲望同樣不能省略程序，必須比對經與律後決定取捨。" }
+      },
+      modern: {
+        kind: "現代虛構教學模擬｜以下四種當代情境僅作類比示範（非原經文記載角色）",
+        v1: { lbl: "1. 群組「親耳轉述」", sub: "「我昨晚親自聽老師這樣講！」", tag: "現代模擬 1｜群組轉傳親耳聽見", quote: "群友在訊息寫道：「昨晚講座我就在現場親耳聽到老師這樣說！」（虛構教學案例）", ok: "就算聽轉述的人在現場，人也常記錯重點或斷章取義；還是要先查對原文紀錄與公開講稿。" },
+        v2: { lbl: "2. 整個讀書會背書", sub: "「我們整個共修團體都這樣流傳！」", tag: "現代模擬 2｜整個共修團體集體背書", quote: "朋友說：「我們整個讀書會與和合團體幾十個人都一致認定這張語錄！」（虛構教學案例）", ok: "很多人一起這樣念或共信，依然不代表它合乎古經記載，一樣要查出處與實質內涵。" },
+        v3: { lbl: "3. 數位資深版主一致推薦", sub: "「幾位很資深的前輩合議認可！」", tag: "現代模擬 3｜多位資深讀書前輩共同推薦", quote: "論壇貼文說：「多位讀過很多部大經、整理筆記的資深長輩都共同核准這段說法！」（虛構教學案例）", ok: "多位長輩或版主共同推薦時，依然要請出可查證的原始經典對照，不拿背書取代原文。" },
+        v4: { lbl: "4. 單一名家講者名義", sub: "「某位很通曉經律的大講者這樣解釋！」", tag: "現代模擬 4｜推舉一位著名講者權威", quote: "轉貼圖卡寫：「那位演講受歡迎、精讀許多部書的通達長者都肯定這句話！」（虛構教學案例）", ok: "再敬重這位通曉經典的老師，也應該替老師負責任地回到文本原文比對。" }
+      }
     };
-    let curV = "v1";
+    const cases = {
+      match: {
+        claim: "【待查案例一（相合例）】「一切有為的組合現象（諸行）都在變化無常，執著不放就會帶來苦；止息貪瞋能讓人平靜。」",
+        sutta: "✓ 核對公認經藏（如 SN 22.59 / SA 34 / AN 3.136）：三法印「諸行無常、諸行苦、諸法無我」貫徹巴漢各早期尼柯耶與阿含核心。",
+        vinaya: "✓ 核對生活與戒律：教人減貪去怨、不害自他。結果：可安心接納受持！"
+      },
+      mismatch: {
+        claim: "【待查案例二（相違例）】「某儀式說：只要拿錢或特定動物獻祭供奉，不管平常是否傷人說謊，也能一次買掉所有惡業。」",
+        sutta: "✗ 核對公認經藏（如 MN 95 / AN 3.65 / Dhp 183）：早期經教反覆否定「用血祭或金錢賄賂洗罪」，強調止惡行善與心念修習。",
+        vinaya: "✗ 核對戒律精神：助長不殺生禁令與不負責任之心。結果：應禮貌客氣地放下不予採信！"
+      },
+      insufficient: {
+        claim: "【待查案例三（現代延伸・證據不足）】「網路圖卡印著佛陀名號說：『每個月圓夜面朝東方喝溫水能延年』，但沒寫明出自哪一經。」",
+        sutta: "❓ 核對公認經藏：查遍公開的巴利尼柯耶與漢譯阿含目錄，找不到任何一段這樣教的原文紀錄。",
+        vinaya: "❓ 判斷邊界：喝溫水不害人，但不能只因聽起來無害就偽稱為「佛陀所說」！誠實處理：暫列「出處不明／證據不足」，不亂貼佛陀名義。"
+      }
+    };
+    let curCtx = "canon", curV = "v1", didCheckAction = false, didCaseBench = false;
     const tested = new Set();
-    const vText = $("#s01-visitor-text"), vOut = $("#s01-result"), vCount = $("#s01-progress");
+    const kindEl = $("#s01-scene-kind"), vText = $("#s01-visitor-text"), vOut = $("#s01-result"), vCount = $("#s01-progress");
     const badge = $("#s01-stage-badge"), stamp = $("#s01-desk-stamp");
-    const tSut = $("#s01-tray-sutta"), tVin = $("#s01-tray-vinaya");
+    const slipCard = $("#s01-slip-card"), tSut = $("#s01-tray-sutta"), tVin = $("#s01-tray-vinaya");
     const tSutTxt = $("#s01-tray-sutta-txt"), tVinTxt = $("#s01-tray-vinaya-txt");
 
+    const maybeRecordS01 = () => {
+      if (didCheckAction && didCaseBench) recordSkill("check", "s01", "s01-compare");
+    };
+
     const renderV = (actText, checkedMode = false) => {
-      allNodes("[data-visitor]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.visitor === curV)));
-      if (vText && visitors[curV]) vText.textContent = visitors[curV].quote;
-      if (badge && visitors[curV]) badge.textContent = "目前站在桌前：" + visitors[curV].tag;
-      if (vCount) vCount.textContent = "已經盤問過的來客：" + tested.size + "／4 位（四位裡面沒有半個可以跳過比對！）";
-      Object.keys(visitors).forEach(k => {
+      const ctx = contexts[curCtx] || contexts.canon;
+      const v = ctx[curV] || ctx.v1;
+      if (kindEl) kindEl.textContent = ctx.kind;
+      allNodes("[data-s01ctx]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s01ctx === curCtx)));
+      ["v1", "v2", "v3", "v4"].forEach(k => {
+        if ($("#s01-lbl-" + k)) $("#s01-lbl-" + k).textContent = ctx[k].lbl;
+        if ($("#s01-sub-" + k)) $("#s01-sub-" + k).textContent = ctx[k].sub;
         const chk = $("#s01-chk-" + k);
         if (chk) chk.textContent = tested.has(k) ? "已查 ✓" : "未查";
       });
+      allNodes("[data-visitor]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.visitor === curV)));
+      if (vText) vText.textContent = v.quote;
+      if (badge) badge.textContent = "目前站在桌前：" + v.tag;
+      if (vCount) vCount.textContent = "已經盤問過的來客：" + tested.size + "／4 位" + (didCaseBench ? " · 已實作經律比對案卷 ✓" : " · 請點上方實文比對台完成查證");
       if (stamp && actText) stamp.textContent = actText;
       tSut?.classList.toggle("is-active", checkedMode);
       tVin?.classList.toggle("is-active", checkedMode);
-      if (tSutTxt) tSutTxt.textContent = checkedMode ? "✓ 正在逐字比對公認教導核心，不合則禮貌擱置" : "等待把對方說的文句擺上桌檢查…";
-      if (tVinTxt) tVinTxt.textContent = checkedMode ? "✓ 正在核對日常戒律精神是否一致" : "等待核對生活規範…";
+      if (tSutTxt) tSutTxt.textContent = checkedMode ? "✓ 紙條已入盤：核對公認經（Sutta）文義是否相合" : "點此盤或將紙條拖入，與公認經法互相比對…";
+      if (tVinTxt) tVinTxt.textContent = checkedMode ? "✓ 紙條已入盤：核對生活戒律（Vinaya）原則是否一致" : "點此盤或將紙條拖入，核對戒行原則…";
     };
+
+    const runCheckAction = () => {
+      const ctx = contexts[curCtx] || contexts.canon;
+      tested.add(curV);
+      didCheckAction = true;
+      allNodes("[data-vaction]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.vaction === "check")));
+      if (vOut) {
+        vOut.dataset.tone = "good";
+        vOut.textContent = "✓ 紙條已放入「經」與「律」比對台！" + ctx[curV].ok + (didCaseBench ? "（已完成第 01 關雙步驟查證 ✓）" : " 請接著點下方「經律實文比對練習台」任一案例，確認怎麼判斷相合或相違！");
+      }
+      renderV("桌上狀態：已放入經律比對台" + (didCaseBench ? " ✓" : "（請接續比對案例）"), true);
+      maybeRecordS01();
+    };
+
+    allNodes("[data-s01ctx]").forEach(b => b.addEventListener("click", () => {
+      curCtx = b.dataset.s01ctx === "modern" ? "modern" : "canon";
+      renderV("情境已切換：" + (curCtx === "canon" ? "古代原典意譯" : "現代教學模擬"), didCheckAction);
+    }));
     allNodes("[data-visitor]").forEach(b => b.addEventListener("click", () => {
       curV = b.dataset.visitor;
       allNodes("[data-vaction]").forEach(x => x.setAttribute("aria-pressed", "false"));
-      if (vOut) vOut.textContent = "輪到這位客人了！試著點下面三種回應看看桌面反應。";
-      renderV("桌上狀態：等著聽清楚他說的話", false);
+      if (vOut) vOut.textContent = "輪到這位客人站在桌前了！請點選右邊回應方式或把紙條放進經律比對盤。";
+      renderV("桌上狀態：聽取來客陳述詞句中", false);
     }));
     allNodes("[data-vaction]").forEach(b => b.addEventListener("click", () => {
       allNodes("[data-vaction]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
       const act = b.dataset.vaction;
+      const ctx = contexts[curCtx] || contexts.canon;
       tested.add(curV);
       if (act === "believe") {
-        if (vOut) {
-          vOut.dataset.tone = "rethink";
-          vOut.textContent = "再看看另一個可能｜哎呀，不能這樣就直接相信！" + visitors[curV].ok;
-        }
-        renderV("桌上警示：不能只靠搬出權威就點頭！", false);
-        recordTicket("s01-believe", "第 01 關・四位來客", "搬出「親耳聽見或大寺同意」，能直接算數嗎？", "直接相信這位大來頭的客人", "不能只憑名氣或身分點頭，要先核對公認經典與戒律。", visitors[curV].ok);
+        if (vOut) { vOut.dataset.tone = "rethink"; vOut.textContent = "再想想｜先別因來者身分就直接答應！" + ctx[curV].ok; }
+        renderV("桌上警示：不能只靠權威身分就點頭！", false);
+        recordTicket("s01-believe", "第 01 關・四大教法", "聽到親見或長老僧團轉述，能直接省略比對嗎？", "直接相信來客並點頭收下", "四大教法規則是『勿即讚歎、勿即斥責』，應把句子比對公認經（Sutta）與律（Vinaya）。", ctx[curV].ok);
       } else if (act === "reject") {
-        if (vOut) {
-          vOut.dataset.tone = "rethink";
-          vOut.textContent = "再看看另一個可能｜先別急著趕走或罵人！故事說「不要急著誇，也不要急著斥責」，先把每句話記下來看仔細。";
-        }
-        renderV("桌上提醒：不先入為主反對，先把話記下", false);
+        if (vOut) { vOut.dataset.tone = "rethink"; vOut.textContent = "再想想｜原文特別提醒『既不要立刻稱讚，也不要立刻斥責』！先把句子記清楚再比對。"; }
+        renderV("桌上提醒：不預設立場直接斥責，先記下詞句", false);
       } else {
-        if (vOut) {
-          vOut.dataset.tone = "good";
-          vOut.textContent = "✨ 找到重要線索｜做得好！" + visitors[curV].ok;
-        }
-        renderV("桌上印章：已放上經律桌仔細比對 ✓", true);
-        recordSkill("check", "s01", "s01-compare");
+        runCheckAction();
       }
     }));
+
+    slipCard?.addEventListener("dragstart", ev => {
+      slipCard.classList.add("is-dragging");
+      try { ev.dataTransfer.setData("text/plain", curV); } catch {}
+    });
+    slipCard?.addEventListener("dragend", () => slipCard.classList.remove("is-dragging"));
+    slipCard?.addEventListener("click", () => runCheckAction());
+    [tSut, tVin].forEach(tray => {
+      tray?.addEventListener("dragover", ev => { ev.preventDefault(); tray.classList.add("is-active"); });
+      tray?.addEventListener("drop", ev => { ev.preventDefault(); runCheckAction(); });
+      tray?.addEventListener("click", () => runCheckAction());
+      tray?.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); runCheckAction(); } });
+    });
+
+    allNodes("[data-s01case]").forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.s01case, c = cases[k];
+      if (!c) return;
+      didCaseBench = true;
+      allNodes("[data-s01case]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      if ($("#s01-case-claim")) $("#s01-case-claim").textContent = c.claim;
+      if ($("#s01-case-sutta")) $("#s01-case-sutta").textContent = c.sutta;
+      if ($("#s01-case-vinaya")) $("#s01-case-vinaya").textContent = c.vinaya;
+      if (!didCheckAction) {
+        tested.add(curV);
+        didCheckAction = true;
+      }
+      renderV("桌上印章：已比對「" + b.textContent.trim() + "」 ✓", true);
+      maybeRecordS01();
+    }));
+
     $("#s01-reset")?.addEventListener("click", () => {
-      curV = "v1"; tested.clear();
-      allNodes("[data-vaction]").forEach(x => x.setAttribute("aria-pressed", "false"));
-      if (vOut) vOut.textContent = "重設完成！再讓四位客人輪流走上前試試看。";
+      curCtx = "canon"; curV = "v1"; didCheckAction = false; didCaseBench = false; tested.clear();
+      allNodes("[data-vaction],[data-s01case]").forEach(x => x.setAttribute("aria-pressed", "false"));
+      if ($("#s01-case-claim")) $("#s01-case-claim").textContent = "點上面任一案例，翻開待查文句與經／律的對照理由（不以單純點擊按鈕冒充已校勘完整大藏經）。";
+      if ($("#s01-case-sutta")) $("#s01-case-sutta").textContent = "—";
+      if ($("#s01-case-vinaya")) $("#s01-case-vinaya").textContent = "—";
+      if (vOut) vOut.textContent = "先挑一位來客，再選擇你的處理方式；只有實際比對下面案卷才會解鎖本站查證線索！";
       renderV("桌上狀態：還沒決定怎麼處理", false);
     });
     renderV("桌上狀態：還沒決定怎麼處理", false);
   })();
 
-  // S02: Ancient Drum Workshop
+  // S02: Ancient Drum Workshop (+ Undo #unpatch)
   (() => {
     let mode = "pali", step = 0, soundOn = false;
-    const patches = allNodes(".drum-patch"), status = $("#drum-status"), patch = $("#patch"), soundBtn = $("#drum-sound");
+    const patches = allNodes(".drum-patch"), status = $("#drum-status"), patch = $("#patch"), unpatch = $("#unpatch"), soundBtn = $("#drum-sound");
     function beep(pitch, damp) {
       if (!soundOn) return;
       try {
@@ -454,6 +561,7 @@
       if (leather) leather.setAttribute("opacity", String(!pali && step >= 1 ? 1 : 0));
       if (peel) peel.setAttribute("opacity", String(!pali && step >= 2 ? 1 : 0));
       patch.disabled = step >= max;
+      if (unpatch) unpatch.disabled = step <= 0;
       $("#mode-pali")?.setAttribute("aria-pressed", String(pali));
       $("#mode-han")?.setAttribute("aria-pressed", String(!pali));
       const dm = $("#drum-mode");
@@ -474,6 +582,9 @@
       drum();
       beep(mode === "pali" ? 160 - step * 12 : 95, step > 0);
     });
+    unpatch?.addEventListener("click", () => {
+      if (step > 0) { step--; drum(); }
+    });
     $("#reset-drum")?.addEventListener("click", () => { step = 0; drum(); });
     soundBtn?.addEventListener("click", () => {
       soundOn = !soundOn;
@@ -483,7 +594,7 @@
     drum();
   })();
 
-  // S03: Teacher Diary Across 3 Timepoints + Blackbox separation
+  // S03: Teacher Diary Across 3 Timepoints + Visible vs Hearsay vs Blackbox Separation
   (() => {
     const pages = {
       early: {
@@ -491,6 +602,7 @@
         title: "看起來簡單樸素、講課也很清楚",
         metrics: "👀 看得到的：每天穿很樸素、說話輕聲細語。<br>❓ 還看不到的：沒看過他生氣、遇到錢或被人批評會怎麼樣。",
         visLog: "已累積 1／3 期日常觀察，目前樣本仍太短。",
+        hearsayLog: "群眾聽聞：「大家都稱讚新來的法師很有學問。」",
         quote: "「才相處兩個禮拜，課講得很順，可是他平常真的都這樣嗎？」"
       },
       famous: {
@@ -498,6 +610,7 @@
         title: "人前很溫和，私下對問問題的人發火",
         metrics: "👀 看得到的：舞台上還是笑咪咪，但私下被看到責罵發問的學生、開口要求高額捐款。<br>⚖️ 線索改變了：前面好印象不代表後面不用看！",
         visLog: "已累積 2／3 期：面對名利出現言行落差，必須列入記錄！",
+        hearsayLog: "名氣傳聞：「粉絲說那些被罵的人都是福報不夠。」（不可當成事實！）",
         quote: "「奇怪，有錢跟名氣進來之後，怎麼跟兩個禮拜前不太一樣？」"
       },
       critic: {
@@ -505,12 +618,13 @@
         title: "坦白承認講錯了並向對方說謝謝",
         metrics: "👀 看得到的：沒生氣、沒叫粉絲去罵人，當場認錯修正。<br>🔍 還是記得分寸：這只能證明他願意改錯，依然不能猜測他心裡有沒有完全開悟。",
         visLog: "已累積 3／3 期：可見言行出現悔改，但內心黑盒依然不打開猜測。",
+        hearsayLog: "外頭傳聞仍兩極，此時應以長期直接言行記錄為準、不憑單方流言判生死。",
         quote: "「他被挑毛病的時候能這麼平靜道歉，這部分滿值得敬佩，不過還是繼續觀察最穩妥。」"
       }
     };
     let cur = "early";
     const sOut = $("#s03-stage-text"), jOut = $("#s03-judge-result");
-    const bEl = $("#s03-time-badge"), tEl = $("#s03-scene-title"), mEl = $("#s03-scene-metrics"), visEl = $("#s03-vis-log");
+    const bEl = $("#s03-time-badge"), tEl = $("#s03-scene-title"), mEl = $("#s03-scene-metrics"), visEl = $("#s03-vis-log"), hearEl = $("#s03-hearsay-log");
     const renderS = () => {
       const p = pages[cur];
       allNodes("[data-tstage]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tstage === cur)));
@@ -518,6 +632,7 @@
       if (tEl) tEl.textContent = p.title;
       if (mEl) mEl.innerHTML = p.metrics;
       if (visEl) visEl.textContent = p.visLog;
+      if (hearEl) hearEl.textContent = p.hearsayLog;
       if (sOut) sOut.textContent = p.quote;
     };
     allNodes("[data-tstage]").forEach(b => b.addEventListener("click", () => {
@@ -674,14 +789,18 @@
       during: { tag: "故事定格：中間畫面｜話講到一半看見朋友臉色不對", txt: "【正在做時察覺到不對】講到一半看到朋友神情慌了，立刻像中間畫面這樣急剎車停下，不硬把傷害講完！" },
       after: { tag: "故事定格：右邊畫面｜做錯之後主動跟朋友道歉修補", txt: "【做錯了之後怎麼辦】若話已經傷到別人，就像右邊畫面這樣坦白向受影響的人認錯更正、不再重犯。" }
     };
-    allNodes("[data-mirror]").forEach(b => b.addEventListener("click", () => {
-      const k = b.dataset.mirror;
-      allNodes("[data-mirror]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    const setMirror = (k) => {
+      allNodes("[data-mirror]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.mirror === k)));
       Object.entries(mZones).forEach(([zk, el]) => el?.classList.toggle("is-focus", zk === k));
       const m = mTexts[k] || mTexts.before;
       if (mTag) mTag.textContent = m.tag;
       if (mOut) mOut.textContent = m.txt;
-    }));
+    };
+    allNodes("[data-mirror]").forEach(b => b.addEventListener("click", () => setMirror(b.dataset.mirror)));
+    $("#s05-mirror-redo")?.addEventListener("click", () => {
+      setMirror("before");
+      if (mOut) mOut.textContent = "🔄 重新模擬「換作還沒開口前」：下一次類似的話要講出口前，先照鏡子問一次「會不會傷到自己或朋友？」就能從源頭少一次傷口！";
+    });
   })();
 
   // S06: Two Lifestyle Paths + Live Trail & Backpack Meter
@@ -724,33 +843,53 @@
     }));
   })();
 
-  // S07: 4-Card Drawer Assignment Game + Evidence-Driven Relocation
+  // S07: 4-Card Drawer Assignment Game + Evidence-Driven Relocation (Live Lists)
   (() => {
     const items = {
-      t1: { text: "卡片 1：「聽說某位師父會神通，能算準下次樂透頭獎號碼。」", rec: "belief", why: "沒有公開可重複檢驗紀錄，誠實留在抽屜一（個人信仰）最安全！" },
-      t2: { text: "卡片 2：「西元前三世紀阿育王曾走訪藍毘尼村並立石柱紀念佛陀出生地。」", rec: "supported", why: "這找得到實體石頭刻字與考古記錄！放在抽屜二（實物證據）完全正確！" },
-      t3: { text: "卡片 3：「釋迦牟尼佛確切是在公元前幾年幾月幾號出生的？」", rec: "unknown", why: "沒有當年出生登記，至今學者仍有數十年差距——老實放進抽屜三「現在還不知道」最對！" },
-      t4: { text: "卡片 4：「朋友說『每天靜坐十分鐘比較不焦慮』，一開始只有網路傳聞，後來看到醫院做了對照臨床試驗！」", rec: "supported", why: "這就是「守護真實」最厲害的一步：一開始只放抽屜一；等真實實證出現（仍有適用條件），就可以誠實搬移到抽屜二！" }
+      t1: { label: "卡片 1：神通猜彩券", text: "卡片 1：「聽說某位師父會神通，能算準下次樂透頭獎號碼。」", rec: "belief", why: "沒有公開可重複檢驗紀錄，誠實留在抽屜一（個人信仰）最安全！" },
+      t2: { label: "卡片 2：藍毘尼阿育王柱", text: "卡片 2：「西元前三世紀阿育王曾走訪藍毘尼村並立石柱紀念佛陀出生地。」", rec: "supported", why: "這找得到實體石頭刻字與考古記錄！放在抽屜二（實物證據）完全正確！" },
+      t3: { label: "卡片 3：佛陀出生年月日", text: "卡片 3：「釋迦牟尼佛確切是在公元前幾年幾月幾號出生的？」", rec: "unknown", why: "沒有當年出生登記，至今學者仍有數十年差距——老實放進抽屜三「現在還不知道」最對！" },
+      t4: { label: "卡片 4：靜坐臨床減慮（模擬演變）", text: "卡片 4：「朋友說『每天靜坐十分鐘比較不焦慮』，一開始只有傳聞；若日後看到多中心臨床試驗證據呢？」", rec: "supported", why: "這就是三個抽屜的活規則：還沒證據前先放抽屜一；等真實公開臨床試驗出現（仍註明適用界線），就能誠實搬進抽屜二！" }
     };
     let cur = "t1";
     const solved = new Set();
+    const placed = {};
     const drawers = { belief: $("#s07-dr-belief"), supported: $("#s07-dr-supported"), unknown: $("#s07-dr-unknown") };
+    const lists = { belief: $("#s07-list-belief"), supported: $("#s07-list-supported"), unknown: $("#s07-list-unknown") };
+    const simBtn = $("#s07-sim-evidence");
     const activateDrawer = k => Object.entries(drawers).forEach(([id, el]) => el?.classList.toggle("is-active", id === k));
+    const renderLists = () => {
+      Object.entries(lists).forEach(([cat, ul]) => {
+        if (!ul) return;
+        ul.textContent = "";
+        Object.entries(placed).filter(([, c]) => c === cat).forEach(([id]) => {
+          const li = document.createElement("li");
+          li.textContent = items[id].label;
+          ul.appendChild(li);
+        });
+      });
+      if (simBtn) simBtn.hidden = cur !== "t4";
+    };
     const updateCount = () => { if ($("#s07-sorted-count")) $("#s07-sorted-count").textContent = solved.size + "／4 已收妥"; };
 
     allNodes("[data-epitem]").forEach(b => b.addEventListener("click", () => {
       cur = b.dataset.epitem;
       allNodes("[data-epitem]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-      allNodes("[data-epcat]").forEach(x => x.setAttribute("aria-pressed", "false"));
+      allNodes("[data-epcat]").forEach(x => x.setAttribute("aria-pressed", String(placed[cur] === x.dataset.epcat)));
       if ($("#s07-item-text")) $("#s07-item-text").textContent = items[cur].text;
-      if ($("#s07-result")) $("#s07-result").textContent = "這張卡片適合收進上面哪一個抽屜呢？";
+      if ($("#s07-result")) $("#s07-result").textContent = cur === "t4"
+        ? "先收進其中一個抽屜，也可以點旁邊「教學機制模擬：導入新臨床證據」看卡片怎麼從抽屜一誠實搬進抽屜二！"
+        : "這張卡片適合收進上面哪一個抽屜呢？";
+      renderLists();
     }));
     allNodes("[data-epcat]").forEach(b => b.addEventListener("click", () => {
       allNodes("[data-epcat]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
       const pick = b.dataset.epcat, info = items[cur];
+      placed[cur] = pick;
       activateDrawer(pick);
       if (pick === info.rec) solved.add(cur);
       updateCount();
+      renderLists();
       if ($("#s07-result")) {
         $("#s07-result").dataset.tone = pick === info.rec ? "good" : "rethink";
         $("#s07-result").textContent = (pick === info.rec ? "✨ 找到重要線索｜✓ 放得很對！" : "再看看另一個可能｜換個抽屜想想看：") + info.why;
@@ -761,14 +900,33 @@
         recordTicket("s07-drawer", "第 07 關・三個誠實抽屜", info.text, "放到和目前證據性質不同的抽屜裡", "依證據分流：個人信仰、已查實物、還不知道三個抽屜互不取代。", info.why);
       }
     }));
+    simBtn?.addEventListener("click", () => {
+      cur = "t4";
+      placed.t4 = "supported";
+      solved.add("t4");
+      allNodes("[data-epitem]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.epitem === "t4")));
+      allNodes("[data-epcat]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.epcat === "supported")));
+      activateDrawer("supported");
+      updateCount();
+      renderLists();
+      if ($("#s07-result")) {
+        $("#s07-result").dataset.tone = "good";
+        $("#s07-result").textContent = "🔬 教學機制模擬：原本收在抽屜一（個人經驗／傳聞）的「卡片 4」，因為公開臨床對照實驗數據出現，系統將它誠實搬進抽屜二（可公開複核實證）！";
+      }
+      recordSkill("faith", "s07-t4", "s07-t4");
+    });
     $("#s07-reset")?.addEventListener("click", () => {
-      cur = "t1"; solved.clear(); updateCount();
+      cur = "t1"; solved.clear();
+      Object.keys(placed).forEach(k => delete placed[k]);
+      updateCount();
       allNodes("[data-epitem]").forEach((x, i) => x.setAttribute("aria-pressed", String(i === 0)));
       allNodes("[data-epcat]").forEach(x => x.setAttribute("aria-pressed", "false"));
       activateDrawer("belief");
+      renderLists();
       if ($("#s07-item-text")) $("#s07-item-text").textContent = items.t1.text;
       if ($("#s07-result")) $("#s07-result").textContent = "抽屜重整完畢！挑張卡片重新收收看。";
     });
+    renderLists();
   })();
 
   // S08: Museum Archaeological Epigraphy Magnifier (NO overlays over text; verified Hultzsch/Salomon positions only!)
@@ -903,13 +1061,25 @@
       }
     };
 
-    let curA = "lumbini", zoom = 1, px = 0, py = 0, activeSpot = "full";
+    let curA = "lumbini", zoom = 1, px = 0, py = 0, activeSpot = "full", showTrace = false;
     const img = $("#viewer-img"), fb = $("#viewer-fallback");
     const objDate = $("#viewer-obj-date"), phoDate = $("#viewer-photo-date");
     const infoObs = $("#viewer-obs"), infoLim = $("#viewer-limit"), zStat = $("#viewer-zoom-status");
     const hotspotsDiv = $("#viewer-hotspots");
     const spTitle = $("#viewer-spot-title"), spTranslit = $("#viewer-spot-translit"), spPlain = $("#viewer-spot-plain");
     const archLink = $("#viewer-archive-link");
+    const traceLayer = $("#viewer-trace-layer"), tracePill = $("#viewer-trace-pill"), traceToggle = $("#viewer-toggle-overlay");
+
+    const syncTrace = () => {
+      if (traceLayer) traceLayer.hidden = !showTrace;
+      if (traceToggle) {
+        traceToggle.setAttribute("aria-pressed", String(showTrace));
+        traceToggle.textContent = showTrace ? "隱藏轉寫提示標籤（看完整原碑）" : "顯示轉寫提示對照條";
+      }
+      const a = artifacts[curA];
+      const sp = a?.spots?.find(s => s.id === activeSpot) || a?.spots?.[0];
+      if (tracePill && sp) tracePill.textContent = sp.translit;
+    };
 
     const applyTransform = () => {
       if (img) img.style.transform = `translate(${px}px, ${py}px) scale(${zoom})`;
@@ -927,6 +1097,7 @@
       if (spPlain) spPlain.textContent = sp.plain;
       allNodes("#viewer-hotspots button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.spot === activeSpot)));
       applyTransform();
+      syncTrace();
       if (byUser) recordSkill("arch", "s08-" + curA, "s08-" + curA + "-" + sp.id);
     };
 
@@ -955,6 +1126,7 @@
       selectSpot(a.spots[0].id, byUser);
     };
 
+    traceToggle?.addEventListener("click", () => { showTrace = !showTrace; syncTrace(); });
     allNodes("[data-artifact]").forEach(b => b.addEventListener("click", () => { curA = b.dataset.artifact; renderArtifact(true); }));
     $("#viewer-fullview")?.addEventListener("click", () => { zoom = 1; px = 0; py = 0; activeSpot = "full"; applyTransform(); });
     $("#viewer-zoom-in")?.addEventListener("click", () => { zoom = Math.min(2.4, +(zoom + 0.4).toFixed(1)); applyTransform(); });
@@ -985,10 +1157,10 @@
           { link: "領誦定調", badge: "目前字詞對照：原句完整", html: "先想想，這件事會不會傷害別人。", note: "第 1 位長老／前輩用固定韻律帶領僧團齊聲定句。" },
           { link: "集體跟念 ✓", badge: "集體背誦穩定 ✓", html: "先想想，這件事會不會傷害別人。", note: "第 2 組幾十個人同時發音對拍，誰忘記或念錯字馬上聽出來！" },
           { link: "漏字被即時揪出 ✓", badge: "⚠️ 第 3 人漏字 → 合誦當場救回！", html: "先想想，<ins class='diff-ins'>這件事（旁人合唱提醒補回✓）</ins>會不會傷害別人。", note: "就像 Alexander Wynne (2004) 指出的合唱團校對效果：有人剛漏掉「這件事」，旁邊同伴立刻用集體聲調幫他拉回來！" },
-          { link: "繼續合誦複核 ✓", badge: "核對保持一致 ✓", html: "先想想，這件事會不會傷害別人。", note: "第 4 組定期布薩集會再次互對文句，核心邏輯完全保留。" },
-          { link: "核心架構穩住 ✓", badge: "✓ 終點結果：重點骨架沒走樣", html: "先想想，這件事會不會傷害別人。", note: "總結（Allon 2022 PMC8789374）：集體合誦確實強力保護了早期教義骨幹不會像派對耳語那樣全數崩壞。" }
+          { link: "繼續合誦複核 ✓", badge: "核對保持一致 ✓", html: "先想想，這件事會不會傷害別人。", note: "第 4 組定期布薩集會再次互對文句；同時若該團共同採用了一組標準公式，合誦也會一起把該共同異文定型保留下來。" },
+          { link: "核心架構穩住 ✓", badge: "✓ 終點結果：重點骨架沒走樣", html: "先想想，這件事會不會傷害別人。", note: "總結（Allon 2022 PMC8789374）：集體合誦確實強力保護了早期教義骨幹不會像派對耳語那樣全數崩壞；但共同傳誦的整編套語也會一併穩定留存。" }
         ],
-        summary: "【大家一起合誦結果】因為靠群體固定對詞互相牽制，核心原則完整保住了！但為什麼不同國家版本還是會有差異？點看模式三與模式四！"
+        summary: "【大家一起合誦結果】因為靠群體固定對詞互相牽制，核心原則完整保住了（同時部派共同編定進去的整齊套語也會一起穩固傳承）！"
       },
       translate: {
         name: "模式三｜翻譯成不同國家的語言",
@@ -1015,7 +1187,7 @@
     };
     let curM = "whisper", stepIdx = 0;
     const pill = $("#s09-mode-pill"), diffBadge = $("#s09-diff-badge");
-    const sentBox = $("#s09-heard-sentence"), noteBox = $("#s09-step-note"), out = $("#s09-out");
+    const sentBox = $("#s09-heard-sentence"), diffView = $("#s09-diff-view"), noteBox = $("#s09-step-note"), out = $("#s09-out");
     const persons = allNodes(".relay-person");
 
     const renderRelay = () => {
@@ -1024,6 +1196,12 @@
       if (pill) pill.textContent = `${m.name}（目前：第 ${stepIdx + 1}／5 人）`;
       if (diffBadge) diffBadge.textContent = s.badge;
       if (sentBox) sentBox.innerHTML = `第 ${stepIdx + 1} 站記憶：<span style="font-weight:750">${s.html}</span>`;
+      if (diffView) {
+        diffView.textContent = "";
+        const bLbl = document.createElement("strong");
+        bLbl.textContent = "起點原句對照：";
+        diffView.append(bLbl, document.createTextNode(BASE_SENTENCE + " ｜ 本站變化：" + s.link));
+      }
       if (noteBox) noteBox.textContent = s.note;
       if (out) out.textContent = stepIdx >= 4 ? m.summary : s.note;
       persons.forEach((el, i) => {
@@ -1033,6 +1211,8 @@
         const stEl = $("#s09-st-" + i);
         if (stEl) stEl.textContent = i <= stepIdx ? m.steps[i].link : "還沒輪到";
       });
+      const prevBtn = $("#s09-prev-person");
+      if (prevBtn) prevBtn.disabled = stepIdx <= 0;
       const nextBtn = $("#s09-next-person");
       if (nextBtn) {
         nextBtn.disabled = stepIdx >= 4;
@@ -1041,6 +1221,9 @@
     };
     allNodes("[data-txmode]").forEach(b => b.addEventListener("click", () => { curM = b.dataset.txmode; stepIdx = 0; renderRelay(); }));
     persons.forEach(pEl => pEl.addEventListener("click", () => { stepIdx = Number(pEl.dataset.ridx) || 0; renderRelay(); }));
+    $("#s09-prev-person")?.addEventListener("click", () => {
+      if (stepIdx > 0) { stepIdx--; renderRelay(); }
+    });
     $("#s09-next-person")?.addEventListener("click", () => {
       if (stepIdx < 4) { stepIdx++; renderRelay(); }
       recordSkill("text", "s09", "s09-relay");
@@ -1082,15 +1265,15 @@
     const periods = [
       { time: "西元前 600–400 年", title: "北印恆河流域｜歷史上的佛陀誕生與教學", active: ["lumbini", "magadha"], p1: pts.lumbini, p2: pts.magadha, routes: [], meta: "地點：藍毘尼・摩揭陀｜證據：後世碑銘地名與阿含/尼柯耶共有核心｜不確定性：確切生卒年無當代文件", note: "確定有位喬達摩在北印度教導離苦方法；但當時無文字存世，生卒年份至今在研究界仍有長短紀年之爭。" },
       { time: "西元前 400–300 年", title: "摩揭陀一帶｜僧團集體背誦與早期分家", active: ["magadha"], p1: pts.magadha, routes: [], meta: "地點：摩揭陀王舍城一帶｜人物/物件：早年出家僧團合誦｜不確定性：各派對第一次結集及根本分裂原因說法彼此不同", note: "各組靠合誦維持結構並出現規矩討論；此時摩揭陀是前 5–4 世紀聚落帶，不可誤混為千年後的那爛陀磚造大學。" },
-      { time: "西元前 268–232 年左右", title: "孔雀帝國境內至斯里蘭卡交流｜阿育王石柱實證", active: ["lumbini", "anuradhapura"], p1: pts.lumbini, p2: pts.anuradhapura, routes: [{ d: `M${pts.magadha[0]} ${pts.magadha[1]} Q182 325 ${pts.anuradhapura[0]} ${pts.anuradhapura[1]}`, col: "#18594b" }], meta: "地點：藍毘尼（石柱）・斯里蘭卡（編年史傳承）｜實證：阿育王碑銘｜不確定性：斯里蘭卡早期使者年代多仰賴後出編年史", note: "這是目前最早有實物紀年的鐵證！阿育王在藍毘尼立柱刻字紀念佛陀生處，並派使節傳往各地。" },
+      { time: "西元前 268–232 年左右", title: "孔雀帝國境內至斯里蘭卡交流｜阿育王石柱實證", active: ["lumbini", "anuradhapura"], p1: pts.lumbini, p2: pts.anuradhapura, routes: [{ d: `M${pts.magadha[0]} ${pts.magadha[1]} Q182 325 ${pts.anuradhapura[0]} ${pts.anuradhapura[1]}`, col: "#A5E0C7" }], meta: "地點：藍毘尼（石柱）・斯里蘭卡（編年史傳承）｜實證：阿育王碑銘｜不確定性：斯里蘭卡早期使者年代多仰賴後出編年史", note: "這是目前最早有實物紀年的鐵證！阿育王在藍毘尼立柱刻字紀念佛陀生處，並派使節傳往各地。" },
       { time: "西元前 300–100 年", title: "北印各地與海島｜區域分化並存在先於單一書本前", active: ["magadha", "gandhara", "anuradhapura"], p1: pts.gandhara, p2: pts.anuradhapura, routes: [], meta: "地點：印度多區、犍陀羅、斯里蘭卡並行｜物件：口傳各部派｜不確定性：十八部名單在各家書本互相矛盾，不畫偽造直連箭頭", note: "各地距離遠又以口傳為主，逐漸分出不同部派（此時並行分頭演變，彼此並非單向一條線接棒）。" },
       { time: "西元前 100–西元 200 年", title: "大犍陀羅｜人類手邊最古老的實物寫本出現了！", active: ["gandhara", "magadha"], p1: pts.gandhara, p2: pts.magadha, routes: [], meta: "地點：大犍陀羅｜實證：BL Or.14915、LOC 2018305008、Split 約 75 CE 般若殘片｜不確定性：早期寫本仍晚於佛陀數百年", note: "科學測年顯示早期大乘般若殘卷與阿含同在此乾燥西北地區保存下來（濕熱南亞同時期貝葉多半已腐毀）。" },
-      { time: "西元 100–500 年", title: "印度・斯里蘭卡・長安｜多語言翻譯與大哲學書並行", active: ["gandhara", "dunhuang", "changan", "anuradhapura"], p1: pts.changan, p2: pts.anuradhapura, routes: [{ d: `M${pts.gandhara[0]} ${pts.gandhara[1]} Q195 62 ${pts.dunhuang[0]} ${pts.dunhuang[1]} Q370 92 ${pts.changan[0]} ${pts.changan[1]}`, col: "#9e5a1f" }], meta: "地點：西域絲路→長安（羅什譯經）、斯里蘭卡並進｜證據：漢譯藏經與巴利註釋｜不確定性：中亞許多原語寫本僅存殘片", note: "絲路將不同西北印度部派的阿含經與大乘經典帶進長安譯場；同一時期斯里蘭卡也完成大部頭巴利註釋書，彼此獨立進行。" },
-      { time: "西元 429–664 年", title: "海路與陸路｜429／433 斯里蘭卡尼眾赴南京傳戒・629–664 玄奘取經譯場", active: ["anuradhapura", "nanjing", "changan"], p1: pts.nanjing, p2: pts.anuradhapura, routes: [{ d: `M${pts.anuradhapura[0]} ${pts.anuradhapura[1]} Q370 365 ${pts.nanjing[0]} ${pts.nanjing[1]}`, col: "#18594b" }], meta: "地點：5世紀斯里蘭卡→南京；7世紀玄奘往返長安天竺｜注意：兩事件相隔兩世紀", note: "史籍載 429／433 年兩批斯里蘭卡尼眾渡海赴南京建立東亞女眾比丘尼戒脈；兩百餘年後的唐初（629–664 年），玄奘赴印度取經並於長安主持國家譯場（譯《心經》T251 等），兩事年代不同。" },
-      { time: "西元 779–1036 年", title: "西藏桑耶寺與唐宋中原｜吐蕃建寺、敦煌藏經與宋版印刷", active: ["samye", "dunhuang", "changan"], p1: pts.samye, p2: pts.dunhuang, routes: [{ d: `M${pts.magadha[0]} ${pts.magadha[1]} Q246 196 ${pts.samye[0]} ${pts.samye[1]}`, col: "#7d4a82" }], meta: "地點：吐蕃桑耶寺（約 779）、敦煌古寫本、開封《開寶藏》｜實證：桑耶寺碑、敦煌遺書與宋代書目", note: "西藏由王室邀請印度師長建桑耶寺譯經（橘點）；同時期中國經歷滅佛後，北宋刻成木板大藏經（綠點），北印與中原並行推進。" },
+      { time: "西元 100–500 年", title: "印度・斯里蘭卡・長安｜多語言翻譯與大哲學書並行", active: ["gandhara", "dunhuang", "changan", "anuradhapura"], p1: pts.changan, p2: pts.anuradhapura, routes: [{ d: `M${pts.gandhara[0]} ${pts.gandhara[1]} Q195 62 ${pts.dunhuang[0]} ${pts.dunhuang[1]} Q370 92 ${pts.changan[0]} ${pts.changan[1]}`, col: "#E9C47F" }], meta: "地點：西域絲路→長安（羅什譯經）、斯里蘭卡並進｜證據：漢譯藏經與巴利註釋｜不確定性：中亞許多原語寫本僅存殘片", note: "絲路將不同西北印度部派的阿含經與大乘經典帶進長安譯場；同一時期斯里蘭卡也完成大部頭巴利註釋書，彼此獨立進行。" },
+      { time: "西元 429–664 年", title: "海路與陸路｜429／433 斯里蘭卡尼眾赴南京傳戒・629–664 玄奘取經譯場", active: ["anuradhapura", "nanjing", "changan"], p1: pts.nanjing, p2: pts.anuradhapura, routes: [{ d: `M${pts.anuradhapura[0]} ${pts.anuradhapura[1]} Q370 365 ${pts.nanjing[0]} ${pts.nanjing[1]}`, col: "#A5E0C7" }], meta: "地點：5世紀斯里蘭卡→南京；7世紀玄奘往返長安天竺｜注意：兩事件相隔兩世紀", note: "史籍載 429／433 年兩批斯里蘭卡尼眾渡海赴南京建立東亞女眾比丘尼戒脈；兩百餘年後的唐初（629–664 年），玄奘赴印度取經並於長安主持國家譯場（譯《心經》T251 等），兩事年代不同。" },
+      { time: "西元 779–1036 年", title: "西藏桑耶寺與唐宋中原｜吐蕃建寺、敦煌藏經與宋版印刷", active: ["samye", "dunhuang", "changan"], p1: pts.samye, p2: pts.dunhuang, routes: [{ d: `M${pts.magadha[0]} ${pts.magadha[1]} Q246 196 ${pts.samye[0]} ${pts.samye[1]}`, col: "#F4A79B" }], meta: "地點：吐蕃桑耶寺（約 779）、敦煌古寫本、開封《開寶藏》｜實證：桑耶寺碑、敦煌遺書與宋代書目", note: "西藏由王室邀請印度師長建桑耶寺譯經（橘點）；同時期中國經歷滅佛後，北宋刻成木板大藏經（綠點），北印與中原並行推進。" },
       { time: "西元 1000–1300 年", title: "斯里蘭卡統合與北印那爛陀衰退｜兩地反差同時發生", active: ["magadha", "anuradhapura"], p1: pts.magadha, p2: pts.anuradhapura, routes: [], meta: "地點：北印那爛陀／超戒寺遺址 vs 斯里蘭卡三寺統合｜注意：已過千年不再視同早年王舍城｜不確定性：那爛陀衰退涵蓋七股因素", note: "北印那爛陀磚造大寺因戰火與疏離百姓而沒落；幾乎同世紀斯里蘭卡王權卻統合三座大寺建立強勢大寺機構——兩地各有歷史邏輯，互不相連。" },
       { time: "西元 1200–1600 年", title: "東南亞跟日本｜各自在地深耕定型（絕非同一條傳播線！）", active: ["ayutthaya", "kyoto"], p1: pts.ayutthaya, p2: pts.kyoto, routes: [], meta: "地點：東南亞王室上座部 vs 日本京都親鸞／諸宗派｜⚠️ 故意不畫連接線：兩地各自發展，無單線承接證據！", note: "東南亞確立巴利語傳統的同時，日本也正長出淨土真宗等在地制度。因為兩地沒有直接制度承接路線，本圖刻意維持兩個獨立光點而不連成偽路線！" },
-      { time: "西元 1753–1872 年", title: "1753 泰國赴康提跨海受戒・1868 緬甸刻經・1872 日本解禁", active: ["ayutthaya", "anuradhapura", "mandalay", "kyoto"], p1: pts.ayutthaya, p2: pts.anuradhapura, routes: [{ d: `M${pts.ayutthaya[0]} ${pts.ayutthaya[1]} Q282 405 ${pts.anuradhapura[0]} ${pts.anuradhapura[1]}`, col: "#18594b" }], meta: "聚焦連線：僅 1753 泰國阿瑜陀耶→斯里蘭卡康提王國有真實跨海授戒文獻（橘線起→綠點終）；緬甸刻 729 碑與日本解禁僅作同世紀獨立點位", note: "1753 年斯里蘭卡康提王國（Kandy）因比丘斷缺請泰國阿瑜陀耶高僧跨海重建戒脈；下個世紀緬甸王刻完 729 塊大理石碑、日本明治政府取消僧侶婚食刑罰。" },
+      { time: "西元 1753–1872 年", title: "1753 泰國赴康提跨海受戒・1868 緬甸刻經・1872 日本解禁", active: ["ayutthaya", "anuradhapura", "mandalay", "kyoto"], p1: pts.ayutthaya, p2: pts.anuradhapura, routes: [{ d: `M${pts.ayutthaya[0]} ${pts.ayutthaya[1]} Q282 405 ${pts.anuradhapura[0]} ${pts.anuradhapura[1]}`, col: "#A5E0C7" }], meta: "聚焦連線：僅 1753 泰國阿瑜陀耶→斯里蘭卡康提王國有真實跨海授戒文獻（橘線起→綠點終）；緬甸刻 729 碑與日本解禁僅作同世紀獨立點位", note: "1753 年斯里蘭卡康提王國（Kandy）因比丘斷缺請泰國阿瑜陀耶高僧跨海重建戒脈；下個世紀緬甸王刻完 729 塊大理石碑、日本明治政府取消僧侶婚食刑罰。" },
       { time: "西元 1900 年至今", title: "現代臺灣與不丹（2022／2025）｜百年轉型與當代女性受戒", active: ["taipei", "bhutan"], p1: pts.bhutan, p2: pts.taipei, routes: [], meta: "地點：不丹（2022 授 144 位、2025 公布來自 14 國 265 位；準確定位不丹座標）& 臺灣百年｜不畫單向箭頭", note: "近現代佛教轉向公共醫療與教育；同時 2022／2025 年不丹舉辦跨國大型比丘尼授戒（本版地圖已精確標在真實不丹位置，不再借用桑耶寺！）。" }
     ];
 
@@ -1108,6 +1291,7 @@
     const showPinInfo = (k) => {
       const pd = pinDetails[k];
       if (!pd) return;
+      allNodes("#history .map-place-chip[data-pin]").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.pin === k)));
       if (pinBody) pinBody.textContent = pd.txt;
       if (pinLink) pinLink.href = pd.href;
     };
@@ -1146,6 +1330,9 @@
       const handle = () => showPinInfo(g.dataset.pin);
       g.addEventListener("click", handle);
       g.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); handle(); } });
+    });
+    allNodes("#history .map-place-chip[data-pin]").forEach(c => {
+      c.addEventListener("click", () => showPinInfo(c.dataset.pin));
     });
     lblToggle?.addEventListener("click", () => {
       if (!svg) return;
@@ -1491,7 +1678,12 @@
       if (pSkt) pSkt.textContent = s.skt;
     }));
 
-    const hOut = $("#s14-heart-out");
+    const hOut = $("#s14-heart-out"), hFlow = $("#s14-flow-diagram");
+    const hFlows = {
+      trad: "路徑示意：古印度梵文母本 →（直接翻譯）→ 漢譯《心經》（T251 / T250）",
+      nattier: "路徑示意：羅什漢譯《大品》（404 CE, T223） → 中國編纂漢文精要節本 → 回譯／改寫為今本《心經》梵文本",
+      alt: "路徑示意：陀羅尼與般若核心摘本並存傳統（多路徑競合，學界對回譯與「故意造作說」仍無單一共識）"
+    };
     const hTexts = {
       trad: "【傳統一直認為的說法：印度原本寫好 → 玄奘翻成中文】困難點是：這樣很難解釋為什麼《心經》最有名那段跟早兩百多年羅什翻的大經字句幾乎一樣，也解釋不了為什麼通行梵文原本缺了開頭的「度一切苦厄」。",
       nattier: "【先在中國整理再回譯的看法】有研究者對字句發現《心經》中段跟早兩百多年翻譯的《大品般若經》幾乎一樣，連古文裡一處特別的詞「以無所得故」轉成梵文時也留下一樣的小疙瘩（Attwood 2020 完整論文看得出這些文字證據；另兩篇 1992 與 2021 詳細論文因網站防抓取或付費牆還沒拿到全本核對）。另外要分開：有些學者覺得這只是當時常見的重點摘錄，另一位學者個人則推論部分舊本可能屬故意托名——這點學者間還在吵，沒有定論！",
@@ -1499,11 +1691,12 @@
     };
     allNodes("[data-heart]").forEach(b => b.addEventListener("click", () => {
       allNodes("[data-heart]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      if (hFlow) hFlow.textContent = hFlows[b.dataset.heart] || hFlows.trad;
       if (hOut) hOut.textContent = hTexts[b.dataset.heart] || "";
     }));
   })();
 
-  // S15: Interactive Village Courtyard Hotspots & Cultural Shift Explorer
+  // S15: Interactive Village Courtyard Hotspots & Cultural Shift Explorer (6 zones)
   (() => {
     const visited = new Set(["filial"]);
     const out = $("#s15-out"), badge = $("#s15-scene-badge"), cnt = $("#s15-visited-count"), bTxt = $("#s15-before-txt"), aTxt = $("#s15-after-txt");
@@ -1514,20 +1707,32 @@
         after: "為回應儒家「無後為大」質疑，發展出「出家回向七世父母」與盂蘭盆追思法會。",
         t: "【孝親與家族】其實最早的印度古經早就重視照顧父母；面對中國家族傳統後，更加發展出祭祖孝親與報恩法會。"
       },
+      heir: {
+        b: "目前探索現場：2. 香火宗族與出家倫理",
+        before: "古印度把出家視為超越血脈宗族、依合住僧團傳法。",
+        after: "在華人宗法文化下面對「不孝有三，無後為大」張力，出現強調「大孝釋迦、報親恩於法界」的孝道詮釋重塑。",
+        t: "【不孝與宗法張力】在高度重視傳宗接代的華人家族倫理下，佛教社群大量發展出結合家庭紀念的倫理敘事。"
+      },
       work: {
-        b: "目前探索現場：2. 寺院菜園與耕種",
+        b: "目前探索現場：3. 寺院菜園與耕種",
         before: "古印度律藏規定出家人不能自己耕種開墾，食物全靠每天早晨出門托缽取得。",
         after: "遭中國批評「不耕而食」後，逐步形成寺院自給自足的莊園耕種與「一日不作，一日不食」農禪制度。",
         t: "【托缽 vs 自耕農禪】從原本完全靠沿門乞食不能種田，在中國社會現實壓力下轉變成農禪自耕傳統。"
       },
+      blessing: {
+        b: "目前探索現場：4. 祈福超度與民間法會",
+        before: "早年經典重視個人離貪、持戒與正念觀察苦的止息，不以超薦儀式代替倫理實修。",
+        after: "結合華人祖先祭祀與喪葬需求，發展出放焰口、水陸法會與盂蘭盆等龐大民間追薦儀軌（並形成《父母恩重難報經》等在地作品）。",
+        t: "【祖先祭祀與儀軌適應】法會與超薦深植華人民間生活，正反映宗教進入他文化後的功能轉換，需與公元前早年形態分開辨識。"
+      },
       food: {
-        b: "目前探索現場：3. 齋堂三餐與全素",
+        b: "目前探索現場：5. 齋堂三餐與全素",
         before: "早期印度戒律（MN 55）禁止大象等十種肉，但允許「不見、不聞、不疑為己而殺」的三淨肉。",
         after: "到中國後結合大乘不殺生經典與六世紀梁武帝強力推動，一路演變至約十世紀才成為漢傳全面素食規矩。",
         t: "【三淨肉到十世紀全面素食】早年印度律藏本來就允許三淨肉；十世紀後全面吃全素是漢傳自己的重要發展，不可反過去批評守三淨肉的南傳比丘。"
       },
       state: {
-        b: "目前探索現場：4. 官府禮制與叢林",
+        b: "目前探索現場：6. 官府禮制與叢林",
         before: "古印度早期沙門團體雖偶受王室護持（如阿育王），多半不替皇室編戶與發度牒。",
         after: "進入帝國官僚強大的中國後，形成度牒發放、皇帝設僧錄官及十方大叢林清規體系。",
         t: "【官府禮制與制度重編】出家名額、度牒管制與「拜不拜王者」爭辯，反映佛教走進中央集權帝國後的結構調適。"
@@ -1538,7 +1743,7 @@
       visited.add(k);
       allNodes("[data-cscene]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
       const s = scenes[k] || scenes.filial;
-      if (cnt) cnt.textContent = visited.size + "／4";
+      if (cnt) cnt.textContent = visited.size + "／6";
       if (badge) badge.textContent = s.b;
       if (bTxt) bTxt.textContent = s.before;
       if (aTxt) aTxt.textContent = s.after;
@@ -1546,88 +1751,150 @@
     }));
   })();
 
-  // S16: Interactive Wood Bookcase + Dual-Page Open Folio Spread (Explicit Epistemological Rule)
+  // S16: P0 Dual-Worktable Bookcase (5 Archival Entries, A/B Swap & Clear, Strict Witness/Range Honesty)
   (() => {
-    const opened = new Set(["early"]);
-    const out = $("#s16-out"), cnt = $("#s16-opened-count");
-    const lT = $("#s16-folio-left-title"), lB = $("#s16-folio-left-body"), rT = $("#s16-folio-right-title"), rB = $("#s16-folio-right-body");
     const books = {
-      early: {
-        lt: "左頁｜早年大藏經與唐代敦煌寫本（Or.8210/S.5475 等）",
-        lb: "早年阿含經典與 8–10 世紀敦煌寫本字數簡約（敦煌《壇經》甚至只有約一萬多字，比後來 1310 年高麗刻本少將近一半！）。",
-        rt: "右頁｜找得到「佛陀拈花、迦葉微笑」嗎？ ❌ 未見記載",
-        rb: "還沒看到這個故事。但謹記原則：早期書沒記，不等於百分之百證明從沒任何無聲教會；只看得出這段定型情節在早年書面裡尚缺載。",
-        out: "【早年大藏經與唐代敦煌手抄本】沒有寫「佛陀舉花、迦葉微笑」；同時看出早年手寫《壇經》比後世木刻厚本簡樸得多。"
+      early_agama: {
+        title: "早期《阿含經》與巴利尼柯耶",
+        dates: "時代與現存本年代：形成約公元前數世紀至部派口傳整理；現存漢譯為 4–5 世紀譯本，巴利寫本主要較晚。",
+        loc: "定位與檢索範圍：SuttaCentral / CBETA 已檢索之四部尼柯耶與四阿含對應文本（非聲稱讀遍古代失傳異本）。",
+        body: "記載實況：可見佛陀教導禪定正念與大迦葉事蹟，未見「靈山舉花、唯迦葉微笑」定型故事。",
+        limit: "推論界線：早期已存經文裡沒寫這故事，不能單獨證明歷史上從未出現任何無言相契的教學；只顯示定型文字情節尚未寫入這批文獻。"
+      },
+      dunhuang: {
+        title: "唐代敦煌《壇經》等手抄古寫本（8–10 世紀）",
+        dates: "文本與實物年代：約 8–10 世紀敦煌抄本家族（如 Or.8210 / S.5475，遠比 1310 年高麗木刻本簡短約一半）。",
+        loc: "定位與檢索狀態：大英圖書館 / IDP（IDP 設有防自動化保護，頁面依學界標準綜述呈現並附研究目錄定位，不假冒掃圖讀頁）。",
+        body: "記載實況：敦煌本《壇經》呈現早期簡樸問答與無相頌，仍未出現後世完整定型之「靈鷲山舉花、迦葉破顏微笑」一段。",
+        limit: "推論界線：證實唐代至五代敦煌流行文本尚簡約、後世宋元版大幅擴寫；對無法直接開啟 IDP 掃描檔的頁碼老實維持檢索界線。"
       },
       baolin: {
-        lt: "左頁｜西元 801 年《寶林傳》（現存僅有殘卷）",
-        lb: "現存殘卷已把禪宗「二十八祖」和付法傳承名單慢慢接起來，提及佛陀把微妙法門交付給大迦葉。",
-        rt: "右頁｜找得到「拈花微笑」嗎？ ⏳ 現存殘片沒寫花",
-        rb: "現存看得見的殘卷裡已經寫付法，卻還沒出現「拿起一朵花」情節；至於遺失不見的那幾卷裡面到底有沒有寫，我們老實說不知道。",
-        out: "【西元 801 年《寶林傳》（現在只剩下殘缺部分）】已有付法架構但現存殘片尚未見舉花畫面（對佚失卷數保持老實保留）。"
+        title: "西元 801 年《寶林傳》（僅存部分殘卷）",
+        dates: "成書與現存差異：智炬著於西元 801 年（十卷）；原書不全，今日僅存部分殘缺卷數（非完整十卷）。",
+        loc: "定位與檢索狀態：禪宗祖師史研究綜述與現存殘卷錄文比對（無法核查已散佚亡佚的幾卷）。",
+        body: "記載實況：現存殘卷已系統建構禪宗二十八祖與大迦葉受付法傳承，但「現存殘篇裡」尚未出現「舉起一朵花」情節。",
+        limit: "推論界線：不可把「現存《寶林傳》殘卷未見拈花」說成「原本十卷絕對一個字都沒寫過」——對亡佚部分必須誠實保留未知！"
       },
       jingde: {
-        lt: "左頁｜西元 1004 年《景德傳燈錄》",
-        lb: "北宋官修最具代表性的禪宗祖師大家譜，把印度與漢地祖師傳承事蹟有系統整理出版。",
-        rt: "右頁｜找得到「拈花微笑」嗎？ ❌ 依然未完整登場",
-        rb: "連這部 1004 年完成的權威官修大譜裡，依然沒有將「靈山會上佛陀拈花、迦葉微笑」作為完整標準情節收錄！",
-        out: "【西元 1004 年《景德傳燈錄》】這本超有名的禪宗大家譜把各位祖師名單全排出來了，不過裡面依然沒把「拈花微笑」這段故事完整寫上去。"
+        title: "西元 1004 年《景德傳燈錄》",
+        dates: "編成與時代：北宋道原編成於西元 1004 年（景德元年）、楊億等刪定，全書三十卷傳世完整。",
+        loc: "定位與檢索範圍：CBETA T2076 全卷電子文本檢索與禪史學研究（SEP / 釋惠敏 2013）。",
+        body: "記載實況：作為北宋權威官修禪宗大家譜，清楚排列印度與漢地祖師傳承與大迦葉付法，依然尚未收錄「佛陀拈花、迦葉微笑」定型故事！",
+        limit: "推論界線：在 1004 年完整官方大書仍未定型記載此事，是極有力的「成書年代推遲至宋初以後」對照點。"
       },
-      tiansheng: {
-        lt: "左頁｜1029 年編纂／約 1036 年行世《天聖廣燈錄》",
-        lb: "北宋禪林官刻繼作，匯整比景德錄更多流傳於世的祖師語錄與傳承公案故事。",
-        rt: "右頁｜找得到「拈花微笑」嗎？ 🌸✓ 首度在正典燈錄完整出現！",
-        rb: "直到了約西元 1029／1036 年（距離佛陀過世超過一千年！），我們首次在印刷成冊的正經大部頭燈錄裡，清清楚楚看見完整的「佛陀拈花、迦葉破顏微笑」！",
-        out: "【西元 1029 年編好／約 1036 年印行的《天聖廣燈錄》】在北宋禪宗興盛環境下，首度於正經印行書籍中見到完整的「拈花微笑」！"
-      },
-      dafan: {
-        lt: "左頁｜宋代流傳之《大梵天王問佛決疑經》",
-        lb: "後世為了圓滿這個故事還傳出一整部託稱現場的經典，近代禪宗史學者對比認為多半成形於宋代漢地禪文化。",
-        rt: "右頁｜晚出的故事等於沒價值嗎？ 📚 歷史年代與哲學意義分開看",
-        rb: "文獻史上此情節確係千年之後定型文字，不應混當西元前紀錄；但在哲學與文學比喻上「不用多說、心領神會」的意境一樣深刻動人。",
-        out: "【宋代《大梵天王問佛決疑經》】屬於較晚出書寫；故事晚出不減哲學啟發價值，但不能當成早於唐宋的歷史實錄。"
+      tiansheng_dafan: {
+        title: "《天聖廣燈錄》(1029/1036) 與《大梵天王問佛決疑經》",
+        dates: "編成與刊行區別：《天聖廣燈錄》由李遵勗於 1029 年編纂、約 1036 年刊行；《決疑經》成書年代於宋以後備受學界爭議。",
+        loc: "定位與檢索狀態：釋惠敏 (2013)、SEP《Chan Buddhism》（摘要與研究綜述核對；McRae/Welter 專書目錄限度明標）。",
+        body: "記載實況：《天聖廣燈錄》首度在大型印刷燈錄中清楚出現「世尊在靈山會上拈花示眾…金色頭陀破顏微笑」完整公案！",
+        limit: "推論界線：顯示該文學情節在北宋定型流布，不可推稱西元前已文字寫定；同時「晚出」不減其作為宗教哲學隱喻的價值。"
       }
     };
-    allNodes("[data-chan]").forEach(b => b.addEventListener("click", () => {
-      const k = b.dataset.chan, bk = books[k];
-      if (!bk) return;
-      opened.add(k);
-      allNodes("[data-chan]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    const opened = new Set(["early_agama", "tiansheng_dafan"]);
+    let targetSlot = "A", slotA = "early_agama", slotB = "tiansheng_dafan";
+    const cnt = $("#s16-opened-count"), out = $("#s16-out"), slotBCard = $("#s16-slot-b");
+    const renderBook = (prefix, key, label) => {
+      const b = books[key];
+      if (!b) return;
+      if ($("#s16-" + prefix + "-tag")) $("#s16-" + prefix + "-tag").textContent = label;
+      if ($("#s16-" + prefix + "-title")) $("#s16-" + prefix + "-title").textContent = b.title;
+      if ($("#s16-" + prefix + "-dates")) $("#s16-" + prefix + "-dates").textContent = b.dates;
+      if ($("#s16-" + prefix + "-loc")) $("#s16-" + prefix + "-loc").textContent = b.loc;
+      if ($("#s16-" + prefix + "-body")) $("#s16-" + prefix + "-body").textContent = b.body;
+      if ($("#s16-" + prefix + "-limit")) $("#s16-" + prefix + "-limit").textContent = b.limit;
+    };
+    const renderDesk = () => {
       if (cnt) cnt.textContent = opened.size + "／5";
-      if (lT) lT.textContent = bk.lt;
-      if (lB) lB.textContent = bk.lb;
-      if (rT) rT.textContent = bk.rt;
-      if (rB) rB.textContent = bk.rb;
-      if (out) out.textContent = bk.out;
+      allNodes("[data-s16target]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s16target === targetSlot)));
+      allNodes("[data-chan]").forEach(b => {
+        const k = b.dataset.chan;
+        b.setAttribute("aria-pressed", String(k === slotA || k === slotB));
+      });
+      renderBook("a", slotA, slotB ? "比較文獻 A" : "本日檢閱單一文獻 A");
+      if (slotB && books[slotB]) {
+        if (slotBCard) slotBCard.hidden = false;
+        renderBook("b", slotB, "比較文獻 B");
+        if (out) out.textContent = `目前對比：【A】${books[slotA].title} ⇄ 【B】${books[slotB].title}。對讀兩欄的「年代與現存差異」及「推論界線」，看清故事如何在唐宋之間定型！`;
+      } else {
+        if (slotBCard) slotBCard.hidden = true;
+        if (out) out.textContent = `目前僅單獨檢閱：【${books[slotA].title}】（比較文獻 B 已清除；點「下一步選書放入：比較文獻 B」再選另一本書即可恢復並排比較）。`;
+      }
+    };
+    allNodes("[data-s16target]").forEach(b => b.addEventListener("click", () => {
+      targetSlot = b.dataset.s16target === "B" ? "B" : "A";
+      renderDesk();
     }));
+    allNodes("[data-chan]").forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.chan;
+      if (!books[k]) return;
+      opened.add(k);
+      if (targetSlot === "B") slotB = k; else slotA = k;
+      renderDesk();
+      if (slotA && slotB && slotA !== slotB) recordSkill("text", "s16", "s16-chan");
+    }));
+    $("#s16-swap")?.addEventListener("click", () => {
+      if (!slotB) return;
+      [slotA, slotB] = [slotB, slotA];
+      renderDesk();
+      recordSkill("text", "s16", "s16-chan");
+    });
+    $("#s16-clear-b")?.addEventListener("click", () => {
+      slotB = null;
+      targetSlot = "A";
+      renderDesk();
+    });
+    $("#s16-reset")?.addEventListener("click", () => {
+      slotA = "early_agama"; slotB = "tiansheng_dafan"; targetSlot = "A";
+      renderDesk();
+    });
+    renderDesk();
   })();
 
-  // S17: Dual-Facet Tibet Historical/Faith Clue Splitter (Cannot force complex claims into 1 box!)
+  // S17: Dual-Facet Tibet Historical/Faith Clue Splitter + Peelable Visual Layers
   (() => {
     const items = {
       tb1: {
         label: "題目 1：「西元 779 年吐蕃國王支持建立了桑耶寺，現場留有同時期石碑記載建寺與法脈確立。」",
+        archTxt: "歷史檔案與考古層：桑耶寺建築與同時期王室石刻碑銘留有明確紀年紀錄（779 CE）。",
+        faithTxt: "宗教與文學詮釋層：後世傳記常加上降伏神魔的敘事；這層意義歸宗教文學，不替代石碑紀年。",
         recArch: "has_arch", recFaith: "no_faith",
         why: "✓ 拆解準確！桑耶寺石碑與王室建築年代有現場石刻和檔案直接支持，這項歷史史實不靠宗教信仰才能成立（至於後世伴隨的神異降魔敘事才另歸宗教文學／信仰）。"
       },
       tb2: {
         label: "題目 2：「西藏用藏文保存了好大批印度本土後來燒毀找不到的古老佛學論著與密教文獻。」",
+        archTxt: "歷史檔案與考古層：甘珠爾／丹珠爾確存大量譯文，並可與現存尼泊爾／中亞梵文殘片互證對讀。",
+        faithTxt: "宗教與文學詮釋層：至於密續法門是否為公元前釋迦牟尼親自面對面密傳，則屬宗派內信心議題，非中世紀譯史本身。",
         recArch: "has_arch", recFaith: "no_faith",
         why: "✓ 拆解準確！藏文甘珠爾／丹珠爾裡真找得到大部譯典，還常能跟零碎梵文出土殘片對讀——這是實實在在的文獻保存檔案（但密續是否佛陀當場親傳則屬信仰／歷史演變另題）。"
       },
       tb3: {
         label: "題目 3：「十一世紀起藏傳伏藏傳統記載『蓮花生大士早把秘密經卷埋於土地或心中待幾百年後挖掘』，但薩迦班智達曾公開批評部分伏藏。」",
+        archTxt: "歷史檔案與考古層：伏藏文獻遲至十一世紀後才集中見諸記載，且歷史上確曾受薩迦班智達等人公開質疑（有文字限制與時代落差）。",
+        faithTxt: "宗教與文學詮釋層：相信秘密伏藏乃八世紀蓮師跨越時空預藏並由伏藏師依神聖加持開啟，屬於不可被考古證實亦非單純科學否證之宗教信仰。",
         recArch: "late_record", recFaith: "faith_present",
         why: "✓ 拆解精確！這種「既有 11 世紀以來才記載出土的宗派歷史檔案，又有無法實證的神聖預藏秘密心識信念」的複雜主題，正該分成：出土文字較晚且存在教內批評（檔案限制）＋ 對預藏祕密啟示之信任（信仰層）！"
       },
       tb4: {
         label: "題目 4：「『活佛轉世與 1792 清廷金瓶掣籤制度』——那位被尋訪出來的孩子，真的就是前世同一位心識人物再生嗎？」",
+        archTxt: "歷史檔案與考古層：十三世紀噶瑪巴起發展轉世制度、明清政教往來及 1792 年金瓶掣籤均屬有大量文書依據的制度史實。",
+        faithTxt: "宗教與文學詮釋層：『這位孩子就是前世同一位上師心識輪迴轉生』屬於超驗的心識信仰領域，檔案與歷史科學完全無法證明或推翻。",
         recArch: "has_arch", recFaith: "faith_present",
         why: "✓ 完全正確！這就是最不能硬塞進單一箱子的典型！『十三世紀噶瑪巴起發展轉世制度、1792 年乾隆制定金瓶掣籤』完全是有據可查的政教歷史檔案（左邊）；『心識前世再生實有』則是考古與科學儀器完全無法證實也無法推翻的宗教信仰（右邊）！"
       }
     };
-    let cur = "tb1", pickArch = null, pickFaith = null;
-    const tText = $("#s17-item-text"), tOut = $("#s17-result");
+    let cur = "tb1", pickArch = null, pickFaith = null, peeled = false;
+    const tText = $("#s17-item-text"), tOut = $("#s17-result"), archTxt = $("#s17-layer-arch-txt"), faithTxt = $("#s17-layer-faith-txt");
+    const faithCard = $("#s17-layer-faith"), peelBtn = $("#s17-peel-toggle");
+    const renderLayers = () => {
+      const d = items[cur];
+      if (archTxt) archTxt.textContent = d.archTxt;
+      if (faithTxt) faithTxt.textContent = d.faithTxt;
+      if (faithCard) faithCard.classList.toggle("is-peeled", peeled);
+      if (peelBtn) {
+        peelBtn.setAttribute("aria-pressed", String(peeled));
+        peelBtn.textContent = peeled ? "合回「檔案層 × 信仰層」對照視圖" : "把右層宗教詮釋掀開，單看下方檔案底層";
+      }
+    };
     const evalPair = () => {
       if (!pickArch || !pickFaith || !tOut) return;
       const d = items[cur];
@@ -1639,6 +1906,7 @@
         recordTicket("s17-split", "第 17 關・雙面線索分離器", d.label, "「檔案有無」或「信仰詮釋」分類與史料記載還沒對齊", "跨區史料檔案與宗派信仰意義應各自獨立評估，不互相當成另一邊的替代品。", d.why);
       }
     };
+    peelBtn?.addEventListener("click", () => { peeled = !peeled; renderLayers(); });
     allNodes("[data-tibet-item]").forEach(b => b.addEventListener("click", () => {
       cur = b.dataset.tibetItem;
       pickArch = null; pickFaith = null;
@@ -1646,6 +1914,7 @@
       allNodes("[data-tarch],[data-tfaith]").forEach(x => x.setAttribute("aria-pressed", "false"));
       if (tText) tText.textContent = items[cur].label;
       if (tOut) tOut.textContent = "請同時選定左邊「檔案狀態」與右邊「是否含信仰成分」來拆解這題！";
+      renderLayers();
     }));
     allNodes("[data-tarch]").forEach(b => b.addEventListener("click", () => {
       pickArch = b.dataset.tarch;
@@ -1657,6 +1926,7 @@
       allNodes("[data-tfaith]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
       evalPair();
     }));
+    renderLayers();
   })();
 
   // S18: Vanishing Libraries Sandbox
@@ -1698,41 +1968,71 @@
     calc();
   })();
 
-  // S19: Japan Institutional Blueprint
+  // S19: 5-Stage Single-Temple Cross-Section Timeline (#s19-slider + Law/Vinaya Sync)
   (() => {
-    const out = $("#s19-out"), eb = $("#s19-era-badge"), et = $("#s19-era-title"), bpL = $("#s19-bp-life"), bpLaw = $("#s19-bp-law");
+    const out = $("#s19-out"), eb = $("#s19-era-badge"), et = $("#s19-era-title"), slider = $("#s19-slider");
+    const dMed = $("#s19-d-med"), dRes = $("#s19-d-res"), dFam = $("#s19-d-fam"), dAdm = $("#s19-d-admin");
+    const lnLaw = $("#s19-line-law"), lnVin = $("#s19-line-vinaya");
+    const order = ["india", "shinran", "edo", "meiji", "modern"];
     const eras = {
       india: {
-        b: "⏳ 時代一｜兩千多年前古印度", ti: "離開家庭生活、靠大家一起守規矩",
-        life: "早年理想：離開原生家庭獨身清修，廟產屬全體公有、不傳子孫。",
-        law: "與世俗王權保持距離，僧團靠律藏自治會議管理。",
-        t: "古印度出家人的理想是離開自己原本的家、不結婚、不靠血緣把廟傳給親生兒子，跟國王保持一點獨立距離。"
+        b: "⏳ 時代一｜兩千多年前古印度", ti: "離開家庭生活、僧產公有、靠集會自律",
+        med: "大殿坐禪講經", res: "獨身清修僧寮", fam: "（不傳子孫私產）", adm: "合住僧團自治",
+        law: "古印度王室可護持或規範僧團秩序，尚無近現代國家全面登錄寺院戶籍法。",
+        vinaya: "律藏規範離家獨身；廟產屬公有（saṅgha），不採親子血緣繼承。",
+        t: "古印度出家理想是離開原生家庭獨身清修、廟產屬公有，並不傳給親生子女。"
       },
-      medieval: {
-        b: "⏳ 時代二｜13 世紀親鸞與江戶檀家制", ti: "淨土真宗公開成家＋江戶戶口登記角色",
-        life: "13 世紀親鸞提出「非僧非俗」公開成家；江戶時期百姓寺院辦喪事與家業傳承逐步普遍。",
-        law: "德川幕府透過寺院「檀家制」嚴密登記人民戶籍並高度政治管制寺院。",
-        t: "早在明治時代前數百年，淨土真宗親鸞就公開成家；江戶幕府的檀家制更使許多寺院運作變成與家族戶籍綁定的常態。"
+      shinran: {
+        b: "⏳ 時代二｜13 世紀親鸞開創先例", ti: "淨土真宗「非僧非俗」與公開成家傳承",
+        med: "念佛道場空間", res: "住持生活住宅", fam: "公開成家與血緣法嗣", adm: "道場家族傳承",
+        law: "鐮倉幕府時期宗派多元，尚非全體全國寺院皆走同一家族傳承制。",
+        vinaya: "親鸞以在家身分信仰生活突破律藏獨身框架；天台、禪宗等主流寺刹仍多持出家規。",
+        t: "十三世紀親鸞開創淨土真宗公開成家與世襲住持先例，這發生在明治維新前六百年！"
+      },
+      edo: {
+        b: "⏳ 時代三｜江戶幕府「寺請制／檀家制」", ti: "寺院兼作國家戶籍登記與祖先喪葬據點",
+        med: "檀家法會與葬儀", res: "住持專職居所", fam: "地方家寺維持傳繼", adm: "戶籍／寺請行政櫃台",
+        law: "德川幕府嚴密推行寺請制度，規定人民必隸屬寺院並登錄戶口、防禁基督教。",
+        vinaya: "名義戒律與現實生活並存：部分寺院事實上形成類似家族事業運作結構。",
+        t: "江戶時代透過「寺請制」把寺院跟百姓家族戶口綁定，許多地方寺院因此需要固定後代接班管理。"
       },
       meiji: {
-        b: "⏳ 時代三｜1872 年明治政府撤銷禁令", ti: "不是強迫每個和尚都要結婚，而是撤銷國家懲罰！",
-        life: "明治政策撤銷國家刑事處分後各派自主演變，今天日本依然有嚴格單身叢林與尼眾存在。",
-        law: "1872 年太政官 133 號佈告解除政府針對僧侶婚食之刑事管制。",
-        t: "1872 年日本政府撤除「和尚吃肉結婚要被官方治罪」的規定，並沒有強迫全部僧人都要結婚；今天日本各宗派與個人選擇仍然很多樣。"
+        b: "⏳ 時代四｜1868 神佛分離 × 1872 太政官 133 號佈告", ti: "重點：是撤除國家刑事罰則，不是強迫每個人結婚！",
+        med: "宗教建築改組", res: "住持生活民法化", fam: "娶妻吃肉刑禁解除", adm: "近代神佛分離管制",
+        law: "1868 年推動神佛分離（並波及廢佛毀釋）；1872 年太政官第 133 號佈告規定「自今僧侶肉食妻帶等可隨意」，意指國家不再處罰。",
+        vinaya: "國家刑法退場後，宗派本身還是各有戒律立場；並沒有哪條政府法律下令「和尚必須結婚」。",
+        t: "1872 年明治政府解除對僧侶吃肉娶妻的「國家刑罰」，而不是強迫所有日本僧人結婚！"
+      },
+      modern: {
+        b: "⏳ 時代五｜當代日本寺院現場的真實多樣性", ti: "家族世襲住持寺院與嚴格獨身修道院／尼眾並存",
+        med: "現代講堂與坐禪", res: "住持家眷住宅／僧堂並存", fam: "多數男子寺院走世襲傳承", adm: "法人與檀家營運",
+        law: "戰後憲法保障政教分離；多數寺院依宗教法人法及家產制度延續。",
+        vinaya: "曹洞宗大本山永平寺訓練期間與不少日本比丘尼僧團仍嚴守獨身清規——不可把全部日本佛教徒一概而論！",
+        t: "今天的日本同時看得到「代代相傳的家族住持寺院」與「嚴格獨身的本山道場及比丘尼僧眾」，切忌以偏概全。"
       }
     };
-    allNodes("[data-jpera]").forEach(b => b.addEventListener("click", () => {
-      allNodes("[data-jpera]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-      const e = eras[b.dataset.jpera] || eras.india;
+    const setEra = (k) => {
+      const idx = Math.max(0, order.indexOf(k));
+      const key = order[idx];
+      const e = eras[key];
+      allNodes("[data-jpera]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.jpera === key)));
+      if (slider) slider.value = String(idx);
       if (eb) eb.textContent = e.b;
       if (et) et.textContent = e.ti;
-      if (bpL) bpL.textContent = e.life;
-      if (bpLaw) bpLaw.textContent = e.law;
+      if (dMed) dMed.textContent = e.med;
+      if (dRes) dRes.textContent = e.res;
+      if (dFam) dFam.textContent = e.fam;
+      if (dAdm) dAdm.textContent = e.adm;
+      if (lnLaw) lnLaw.textContent = e.law;
+      if (lnVin) lnVin.textContent = e.vinaya;
       if (out) out.textContent = e.t;
-    }));
+    };
+    slider?.addEventListener("input", () => setEra(order[Number(slider.value) || 0]));
+    allNodes("[data-jpera]").forEach(b => b.addEventListener("click", () => setEra(b.dataset.jpera)));
+    setEra("india");
   })();
 
-  // S20: Women Ordination Relay Map + Dual Viewpoint Scale
+  // S20: Women Ordination Relay Map + Place Chips + Dual Viewpoint Scale
   (() => {
     const rOut = $("#s20-relay-out"), baton = $("#s20-baton"), arcNj = $("#s20-arc-nanjing"), arcRev = $("#s20-arc-revival");
     const pts = { early: [198, 140.9], nanjing: [528.4, 89.9], revival96: [215.3, 163.3], bhutan: [259.3, 139.6] };
@@ -1742,14 +2042,15 @@
       revival96: "【1996 鹿野苑／1998 菩提伽耶｜跨國合作復戒】當代南傳透過跨國請師幫忙（1998 年含臺灣佛光山等漢傳師長參與協助）舉辦復戒，但東南亞各國官方或宗派承認程度至今仍有差別。",
       bhutan: "【2022 與 2025 不丹大型授戒】2022 年不丹首度替 144 位女眾授具足戒；2025 年 11 月第二屆，主辦方公布來自 14 國共 265 位受戒（部分新聞寫近 270 位）。"
     };
-    allNodes("[data-wrelay]").forEach(b => b.addEventListener("click", () => {
-      allNodes("[data-wrelay]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-      const k = b.dataset.wrelay, pt = pts[k] || pts.early;
+    const setRelay = (k) => {
+      allNodes("[data-wrelay]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.wrelay === k)));
+      const pt = pts[k] || pts.early;
       if (baton) { baton.setAttribute("cx", String(pt[0])); baton.setAttribute("cy", String(pt[1])); }
-      if (arcNj) arcNj.setAttribute("opacity", k === "nanjing" ? "0.95" : "0.25");
-      if (arcRev) arcRev.setAttribute("opacity", k === "revival96" ? "0.95" : "0.2");
+      if (arcNj) arcNj.setAttribute("opacity", k === "nanjing" ? "0.95" : "0.28");
+      if (arcRev) arcRev.setAttribute("opacity", k === "revival96" ? "0.95" : "0.25");
       if (rOut) rOut.textContent = relays[k] || "";
-    }));
+    };
+    allNodes("[data-wrelay]").forEach(b => b.addEventListener("click", () => setRelay(b.dataset.wrelay)));
     const vOut = $("#s20-view-out");
     allNodes("[data-wview]").forEach(b => b.addEventListener("click", () => {
       allNodes("[data-wview]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
@@ -1759,21 +2060,26 @@
     }));
   })();
 
-  // S21: Taiwan Photo Synchronizer + Modern Myths
+  // S21: Taiwan Photo Synchronizer (#s21-slider) + Modern Myths
   (() => {
-    const tOut = $("#s21-tw-out"), mOut = $("#s21-mod-out");
+    const tOut = $("#s21-tw-out"), mOut = $("#s21-mod-out"), slider = $("#s21-slider");
+    const order = ["qing", "jp", "postwar", "modern"];
     const eras = {
       qing: "【清代到近代早期】觀音菩薩、祖先祭祀跟地方神明常常同在一座廟裡（下方已標亮約百年前的艋舺龍山寺老照片！）。",
       jp: "【1895–1945 日本時代】日本宗派來臺設別院、推動教育與組織化運動（下方已標亮約 1932 年西本願寺臺灣別院老照片）。",
       postwar: "【1945 戰後重建與人間佛教】來臺法師建立規範傳戒、太虛與印順推動貼近人群的「人間佛教」（下方標亮當代佛光山實景，組織創於 1967，非戰後初期老照）。",
       modern: "【20 世紀後期至今的多元現場】解嚴後大型慈善、醫療與教育並起（下方已標亮 2011 臺北慈濟醫院外觀照，只拍建築不拍路人保護隱私）。"
     };
-    allNodes("[data-twera]").forEach(b => b.addEventListener("click", () => {
-      const k = b.dataset.twera;
-      allNodes("[data-twera]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-      allNodes("[data-twphoto]").forEach(card => card.classList.toggle("is-active", card.dataset.twphoto === k));
-      if (tOut) tOut.textContent = eras[k] || "";
-    }));
+    const setTw = (k) => {
+      const idx = Math.max(0, order.indexOf(k));
+      const key = order[idx];
+      allNodes("[data-twera]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.twera === key)));
+      allNodes("[data-twphoto]").forEach(card => card.classList.toggle("is-active", card.dataset.twphoto === key));
+      if (slider) slider.value = String(idx);
+      if (tOut) tOut.textContent = eras[key] || "";
+    };
+    slider?.addEventListener("input", () => setTw(order[Number(slider.value) || 0]));
+    allNodes("[data-twera]").forEach(b => b.addEventListener("click", () => setTw(b.dataset.twera)));
     const myths = {
       phil: "把佛教講成純哲學或心理學，是近百多年亞洲改革者面對西方科學跟殖民衝擊時重新定位出的樣子——早年古書照樣寫到諸天鬼神與宗教求解脫。",
       science: "古代修行思考有深刻的地方，但並不是早年每一條宇宙觀跟宗教信念都能交給現代自然科學實驗室驗證。",
@@ -1786,16 +2092,22 @@
     }));
   })();
 
-  // S22: Final Detective Desk, Commemorative Card & Offline Scannable QR PNG Share
+  // S22: Final Detective Desk, Commemorative Card & Environment-Aware Scannable QR PNG Share
   (() => {
-    const SITE_URL = "https://t14210184.github.io/The-Naked-Dhamma/history.html";
-    const checks = allNodes(".audit-check"), sample = $("#audit-case");
+    const isPreviewEnv = root.dataset.channel === "candidate-preview" || location.pathname.includes("/The-Naked-Dhamma-preview");
+    const SITE_URL = isPreviewEnv
+      ? "https://t14210184.github.io/The-Naked-Dhamma-preview/history.html"
+      : "https://t14210184.github.io/The-Naked-Dhamma/history.html";
+    const checks = allNodes(".audit-check"), sample = $("#audit-case"), customInput = $("#s22-custom-claim");
     let selected = "";
     const cases = {
-      "拈花微笑是否有早期文獻？": "回第 16 關木書架對比：早年敦煌本還沒這段，一直到約 1029／1036 年北宋書裡才首次完整登場——晚出不減哲學意境，但非當場實錄！",
+      "拈花微笑是否有早期文獻？": "回第 16 關比對工作台：早年敦煌本還沒這段，一直到約 1029／1036 年北宋書裡才首次完整登場——晚出不減哲學意境，但非當場實錄！",
       "《伽藍經》是否叫人只相信自己？": "回第 04 關小鎮偵探：不是「喜歡就好」，還要看會不會讓人更貪、更氣、傷害別人以及明理人會不會稱讚！",
       "「佛陀說過」的網路語錄圖卡": "先問查得到哪部經嗎？查不到具體出處時，先收進「目前還不知道」最穩當！"
     };
+    allNodes(".s22-strata").forEach((el, idx) => { if (idx === 0) el.open = true; });
+    $("#s22-strata-expand-all")?.addEventListener("click", () => allNodes(".s22-strata").forEach(el => { el.open = true; }));
+    $("#s22-strata-collapse")?.addEventListener("click", () => allNodes(".s22-strata").forEach(el => { el.open = false; }));
 
     // Pure-JS ISO/IEC 18004 Version 4-L (33x33) Deterministic Byte-Mode QR Encoder (n=100, k=80, ec=20)
     function buildQrMatrix(text) {
@@ -1979,6 +2291,8 @@
     if (inlineQr && inlineQr.getContext) {
       drawQrToCanvas(inlineQr.getContext("2d"), qrMatrix, 0, 0, inlineQr.width);
     }
+    const qrCap = $("#s22-qr-caption");
+    if (qrCap) qrCap.textContent = (isPreviewEnv ? "掃描開啟候選預覽版：" : "掃描開啟正式版：") + SITE_URL;
 
     const pickPersona = (visitedCount, clueCount) => {
       if (clueCount >= 8 || visitedCount >= 14) return "全能史料領航員 × 跨界對讀派";
@@ -2188,10 +2502,10 @@
       ctx.fillText("邀請朋友一起找出真相", 60, 940);
       ctx.fillStyle = "#475b55";
       ctx.font = "19px sans-serif";
-      ctx.fillText("掃描右側 QR Code 前往正式網頁", 60, 976);
+      ctx.fillText(isPreviewEnv ? "掃描右側 QR Code 前往候選預覽網頁" : "掃描右側 QR Code 前往正式網頁", 60, 976);
       ctx.fillText("趣味探索紀念，絕不代表宗教修行或功德分數", 60, 1014);
-      ctx.font = "16px sans-serif";
-      ctx.fillText("https://t14210184.github.io/The-Naked-Dhamma/history.html", 60, 1052);
+      ctx.font = "15px sans-serif";
+      ctx.fillText(SITE_URL, 60, 1052);
 
       drawQrToCanvas(ctx, qrMatrix, W - 216, 902, 160);
 
@@ -2234,12 +2548,32 @@
       }
     });
 
+    $("#s22-clear-journey")?.addEventListener("click", () => {
+      stats.visited.clear();
+      if (currentView?.dataset?.station) stats.visited.add(currentView.dataset.station);
+      stats.clues.clear();
+      stats.check.clear();
+      stats.arch.clear();
+      stats.text.clear();
+      stats.faith.clear();
+      stats.tickets = {};
+      lastPngUrl = "";
+      put("stats", null);
+      put("last", null);
+      if ($("#license-preview")) $("#license-preview").hidden = true;
+      if ($("#save-license-file")) $("#save-license-file").hidden = true;
+      if ($("#license-status")) $("#license-status").textContent = "已清除本機紀錄（僅保留目前所在頁籤）。";
+      saveStats();
+    });
+
     function audit() {
       if (!checks.length) return;
       const n = checks.filter(x => x.checked).length, as = $("#audit-status");
-      if (as) as.textContent = "目前進度：" + n + "／7（只是筆記進度，不是什麼聰明或功德分數喔！）";
+      const claimLabel = (customInput?.value || selected || "").trim();
+      if (as) as.textContent = "目前進度：" + n + "／7" + (claimLabel ? " · 目前自查題目：" + claimLabel : "（僅本機備忘，不傳上網）");
       put("checks", JSON.stringify(checks.map(x => x.checked)));
       put("case", selected);
+      if (customInput) put("custom", customInput.value);
     }
     try {
       const saved = JSON.parse(get("checks") || "[]");
@@ -2249,7 +2583,9 @@
         sample.value = selected;
         if ($("#case-status")) $("#case-status").textContent = cases[selected];
       }
+      if (customInput) customInput.value = get("custom") || "";
     } catch {}
+    customInput?.addEventListener("input", audit);
     checks.forEach(c => c.addEventListener("change", () => {
       audit();
       if (checks.some(x => x.checked) && !stats.check.has("s22-checks")) {
@@ -2259,6 +2595,7 @@
     $("#load-case")?.addEventListener("click", () => {
       if (!sample) return;
       selected = sample.value;
+      if (customInput) customInput.value = selected;
       checks.forEach(c => { c.checked = false; });
       if ($("#case-status")) $("#case-status").textContent = cases[selected] || "自己在心裡想好要查的一句話，跟著左側清單檢查一遍！";
       audit();
@@ -2266,6 +2603,7 @@
     $("#reset-audit")?.addEventListener("click", () => {
       selected = "";
       if (sample) sample.value = "";
+      if (customInput) customInput.value = "";
       checks.forEach(c => { c.checked = false; });
       if ($("#case-status")) $("#case-status").textContent = "清單已清空，隨時可以拿來檢驗下一個聽來的故事。";
       const box = $("#notes-output");
@@ -2274,8 +2612,9 @@
       audit();
     });
     $("#copy-notes")?.addEventListener("click", async () => {
+      const topic = (customInput?.value || selected || "自選主張").trim();
       const lines = checks.map(c => (c.checked ? "[x] " : "[ ] ") + c.parentElement.textContent.trim());
-      const out = "《看見更多》歷史偵探查證筆記（僅供個人備忘，非真偽評分）\n題目：" + (selected || "自選主張") + "\n" + lines.join("\n");
+      const out = "《看見更多》歷史偵探查證筆記（僅供個人備忘，非真偽評分）\n題目：" + topic + "\n" + lines.join("\n");
       const box = $("#notes-output"), st = $("#copy-status");
       if (box) { box.hidden = false; box.value = out; }
       try {

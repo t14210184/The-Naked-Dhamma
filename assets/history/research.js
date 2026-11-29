@@ -14,26 +14,87 @@
     root.style.setProperty("--base", size + "px");
     root.dataset.fontScale = size >= 22 ? "large" : "normal";
     const fs = $("#font-status");
-    if (fs) fs.textContent = "字級 " + size + "px";
+    if (fs) fs.textContent = "現在字級 " + size + "px";
     put("size", size);
+    all("[data-fpreset]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.fpreset) === size)));
   }
   $("#fontDown")?.addEventListener("click", () => { size = Math.max(16, size - 2); applyFont(); });
   $("#fontUp")?.addEventListener("click", () => { size = Math.min(28, size + 2); applyFont(); });
+  all("[data-fpreset]").forEach(b => b.addEventListener("click", () => { size = Number(b.dataset.fpreset) || 20; applyFont(); }));
 
   function applyTheme(dark) {
     root.dataset.theme = dark ? "dark" : "light";
     const mc = document.querySelector("meta[name=theme-color]");
-    if (mc) mc.content = dark ? "#14171a" : "#f8f5ee";
+    if (mc) mc.content = dark ? "#101820" : "#F8F5EE";
     const tb = $("#theme");
     if (tb) {
-      tb.setAttribute("aria-pressed", String(dark));
-      tb.textContent = dark ? "切換暖紙淺色" : "切換柔光深色";
+      tb.setAttribute("aria-pressed", String(!dark));
+      tb.textContent = dark ? "切換暖紙淺色" : "切回預設深色";
     }
     put("theme", dark ? "dark" : "light");
   }
   $("#theme")?.addEventListener("click", () => applyTheme(root.dataset.theme !== "dark"));
+  $("#theme-reset")?.addEventListener("click", () => applyTheme(true));
   applyFont();
-  applyTheme(get("theme") === "dark");
+  const savedTheme = get("theme");
+  applyTheme(savedTheme === "light" ? false : true);
+
+  // S01 Multi-Witness Parallel Text Workbench (Toggle Witnesses + Term Highlighter + Copy Unit Link)
+  const wBtns = all("[data-pw-witness]");
+  wBtns.forEach(btn => btn.addEventListener("click", () => {
+    const k = btn.dataset.pwWitness;
+    const active = btn.getAttribute("aria-pressed") === "true";
+    const activeCount = wBtns.filter(b => b.getAttribute("aria-pressed") === "true").length;
+    if (active && activeCount <= 1) return; // Keep at least 1 witness visible
+    const next = !active;
+    btn.setAttribute("aria-pressed", String(next));
+    all(`[data-pw-col="${k}"]`).forEach(el => { el.hidden = !next; });
+  }));
+
+  const originalsCache = new WeakMap();
+  function applyTermHighlight(term) {
+    all("[data-pw-highlightable]").forEach(el => {
+      if (!originalsCache.has(el)) originalsCache.set(el, el.textContent);
+      const raw = originalsCache.get(el) || "";
+      el.textContent = "";
+      if (!term) { el.textContent = raw; return; }
+      const lowerRaw = raw.toLowerCase();
+      const lowerTerm = term.toLowerCase();
+      let idx = 0;
+      let hit = lowerRaw.indexOf(lowerTerm, idx);
+      if (hit === -1) { el.textContent = raw; return; }
+      while (hit !== -1) {
+        if (hit > idx) el.appendChild(document.createTextNode(raw.slice(idx, hit)));
+        const mark = document.createElement("mark");
+        mark.className = "pw-term-hit";
+        mark.textContent = raw.slice(hit, hit + term.length);
+        el.appendChild(mark);
+        idx = hit + term.length;
+        hit = lowerRaw.indexOf(lowerTerm, idx);
+      }
+      if (idx < raw.length) el.appendChild(document.createTextNode(raw.slice(idx)));
+    });
+  }
+
+  let activeTerm = "";
+  all("[data-pw-term]").forEach(btn => btn.addEventListener("click", () => {
+    const t = btn.dataset.pwTerm;
+    activeTerm = activeTerm === t ? "" : t;
+    all("[data-pw-term]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.pwTerm === activeTerm)));
+    applyTermHighlight(activeTerm);
+  }));
+
+  all("[data-copy-unit]").forEach(btn => btn.addEventListener("click", async () => {
+    const hash = btn.getAttribute("data-copy-unit") || "";
+    const url = location.href.split("#")[0] + hash;
+    const st = $("#pw-copy-status");
+    try {
+      await navigator.clipboard.writeText(url);
+      if (st) st.textContent = "已複製穩定定位網址：" + url;
+    } catch {
+      if (st) st.textContent = "目前定位網址：" + url;
+    }
+  }));
 
   // Bibliography & Evidence filter
   const qInput = $("#res-search");
@@ -67,7 +128,6 @@
     filterRes();
   });
 
-  // Copy full bibliography
   $("#copy-bib")?.addEventListener("click", async () => {
     const text = all("[data-bib-line]").map(el => el.textContent.trim()).join("\n");
     const box = $("#bib-output");
@@ -83,7 +143,6 @@
     }
   });
 
-  // Bad image graceful fallback
   all("img[data-fallback]").forEach(img => {
     img.addEventListener("error", () => {
       img.hidden = true;

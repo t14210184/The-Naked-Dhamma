@@ -6,6 +6,7 @@ import { ACT3_STATIONS } from "./data/stations-act3.mjs";
 import { ACT4_STATIONS } from "./data/stations-act4.mjs";
 import { EVIDENCE_ITEMS } from "./data/evidence-registry.mjs";
 import { RESEARCH_SECTIONS, CLAIMS } from "./data/claims-registry.mjs";
+import { FOUR_AUTHORITY_WITNESSES, FOUR_AUTHORITY_UNITS, EXTRA_PARALLELS } from "./data/parallel-alignments.mjs";
 
 const esc = s => String(s)
   .replace(/&/g, "&amp;")
@@ -13,9 +14,9 @@ const esc = s => String(s)
   .replace(/>/g, "&gt;")
   .replace(/"/g, "&quot;");
 
-// Map E01..E31 to unique article IDs while preserving all 30 legacy #s-* IDs cleanly.
-// Specifically: E01 -> s-four, E02 -> s-four-da2, E03 -> s-fourmore, E04 -> s-fourmore-vinaya,
-// E13 -> s-baums, E19 -> s-mahayana, and add #s-veg inside E23 (#s-meat) and #s-sen inside E26 (#s-fogelin).
+// Synchronous first-paint boot script (prevents white flash; defaults cleanly to dark)
+const THEME_BOOT_SCRIPT = `<script>(function(){try{var t=localStorage.getItem("dhamma-history-theme");var d=document.documentElement;if(t==="light"){d.dataset.theme="light";var mc=document.querySelector('meta[name="theme-color"]');if(mc)mc.content="#F8F5EE";}else{d.dataset.theme="dark";}var s=Number(localStorage.getItem("dhamma-history-size"));if(s>=16&&s<=28){d.style.setProperty("--base",s+"px");d.dataset.fontScale=s>=22?"large":"normal";}}catch(e){}})();</script>`;
+
 function resolveSourceId(item, seenIds) {
   let id = item.legacyAnchor;
   if (seenIds.has(id)) {
@@ -45,22 +46,22 @@ function buildLibraryArticles() {
       ? `<span id="s-veg"></span>`
       : (id === "s-fogelin" ? `<span id="s-sen"></span>` : "");
     const accessLabel = {
-      PRIMARY_CHECKED: "我們直接看過古書或碑文原件",
-      FULLTEXT_CHECKED: "我們直接讀完公開的研究全文",
-      ABSTRACT_ONLY: "目前只看到出版商公開的摘要與目錄",
-      CATALOG_ONLY: "目前只看到圖書館書目，還沒讀到全書"
+      PRIMARY_CHECKED: "PRIMARY_CHECKED · 原典逐段查核",
+      FULLTEXT_CHECKED: "FULLTEXT_CHECKED · 公開全文已讀",
+      ABSTRACT_ONLY: "ABSTRACT_ONLY · 僅讀摘要或編目",
+      CATALOG_ONLY: "CATALOG_ONLY · 館藏目錄檢索"
     }[item.access] || "已記錄書目資料";
     return `<article class="evidence" id="${id}" data-source tabindex="-1">${extraAnchor}
       <p><span class="tag">${esc(typeLabel[item.type] || "資料來源")}</span> <span class="badge">${esc(accessLabel)}</span></p>
       <h3>${esc(item.title)}</h3>
-      <p class="small"><strong>作者或編者：</strong>${esc(item.author)} · <strong>年代：</strong>${esc(item.year)} · <strong>出處位置：</strong>${esc(item.locator)}</p>
+      <p class="small"><strong>作者／編者：</strong>${esc(item.author)} · <strong>年代：</strong>${esc(item.year)} · <strong>精確定位：</strong>${esc(item.locator)}</p>
       <p>${esc(item.summary)}</p>
-      <p class="small"><strong>它能幫我們確認：</strong>${esc(item.supports)} · <strong>但不能多猜：</strong>${esc(item.doesNotSupport)}</p>
+      <p class="small"><strong>它支持什麼：</strong>${esc(item.supports)} · <strong>但不能推論：</strong>${esc(item.doesNotSupport)}</p>
       <p class="small">關鍵詞：${esc(item.topics.join("、"))}</p>
       <div class="links">
         <a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">前往原始館藏或公開網站</a>
-        ${item.altUrl ? `<a href="${esc(item.altUrl)}" target="_blank" rel="noopener noreferrer">另一個參考網站</a>` : ""}
-        <a href="./history-research.html#${esc(item.id.toLowerCase())}">到專業研究頁看原文引文 →</a>
+        ${item.altUrl ? `<a href="${esc(item.altUrl)}" target="_blank" rel="noopener noreferrer">另一個平行參考網站</a>` : ""}
+        <a href="./history-research.html#${esc(item.id.toLowerCase())}">到專業研究頁看原文與授權 →</a>
       </div>
     </article>`;
   }).join("\n");
@@ -71,24 +72,25 @@ function buildHistoryHtml() {
   const libraryArticles = buildLibraryArticles();
 
   return `<!DOCTYPE html>
-<html lang="zh-Hant" data-theme="light">
+<html lang="zh-Hant-TW" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f8f5ee">
-  <title>這真的是佛陀說的嗎？｜可以玩的佛教歷史故事館｜看見更多</title>
-  <meta name="description" content="用小朋友和阿公阿嬤都看得懂的白話與互動小遊戲，一起探索兩千五百年佛教經典、古老石刻、樹皮手稿與各地歷史是怎麼演變來的。">
+  <meta name="theme-color" content="#101820">
+  <title>這真的是佛陀說的嗎？｜數位佛教歷史展館｜看見更多</title>
+  <meta name="description" content="預設深色暖光數位歷史博物館：透過真實史料、完整歷史故事與高互動展品探索兩千五百年佛教文獻與歷史發展；完全自由探索、免登入，附專業研究對讀工作台。">
   <link rel="canonical" href="https://t14210184.github.io/The-Naked-Dhamma/history.html">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:site_name" content="看見更多｜The Naked Dhamma">
-  <meta property="og:title" content="這真的是佛陀說的嗎？｜可以玩的佛教歷史故事館">
-  <meta property="og:description" content="修破鼓、當小鎮偵探、把水盆翻過來、用真實亞洲地圖時光旅行——用輕鬆遊戲認識佛教兩千五百年歷史的真實模樣。">
+  <meta property="og:title" content="這真的是佛陀說的嗎？｜數位佛教歷史展館">
+  <meta property="og:description" content="走過兩千多年的佛教史，看看一段話、一部經、一個傳承如何留下來。">
   <meta property="og:url" content="https://t14210184.github.io/The-Naked-Dhamma/history.html">
   <meta property="og:image" content="https://t14210184.github.io/The-Naked-Dhamma/social-history.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
+  ${THEME_BOOT_SCRIPT}
   <link rel="stylesheet" href="assets/history/history.css">
   <script defer src="assets/history/history.js"></script>
 </head>
@@ -99,20 +101,27 @@ function buildHistoryHtml() {
       <div class="bar">
         <a class="logo" href="./index.html">看見更多</a>
         <a class="top-link" href="#menu">地圖</a>
-        <a class="top-link" href="./history-research.html">專業研究</a>
+        <a class="top-link" href="#all">全展</a>
+        <a class="top-link" href="./history-research.html">研究</a>
         <details class="settings" id="settings">
-          <summary aria-label="設定字的大小、深淺配色與朗讀">設定</summary>
+          <summary aria-label="設定字級大小、切換淺色或恢復深色與唸讀">設定</summary>
           <div class="settings-panel" role="group" aria-label="畫面閱讀設定">
-            <p class="small">覺得字太小或太刺眼嗎？可以在這裡放大或換深色底。</p>
+            <p class="small">本展館預設採用高對比深色展廳；字級可切換 20px、24px 或 28px。</p>
             <div class="controls">
-              <button type="button" id="fontDown" aria-label="把字縮小">字變小 −</button>
-              <button type="button" id="fontUp" aria-label="把字放大">字變大 ＋</button>
-              <button type="button" id="theme" aria-pressed="false">換成柔光深色</button>
+              <button type="button" id="fontDown" aria-label="把字縮小">字− </button>
+              <button type="button" id="fontUp" aria-label="把字放大">字＋</button>
+              <button type="button" data-fpreset="20">20px</button>
+              <button type="button" data-fpreset="24">24px</button>
+              <button type="button" data-fpreset="28">28px</button>
+            </div>
+            <div class="controls" style="margin-top:8px">
+              <button type="button" id="theme" aria-pressed="true">切換暖紙淺色</button>
+              <button type="button" id="theme-reset">恢復深色預設</button>
             </div>
             <p id="font-status" class="small" role="status" aria-live="polite">現在字級 20px</p>
             <p><button type="button" id="tts-toggle" aria-pressed="false" hidden>唸這頁給我聽</button></p>
             <p id="tts-status" class="small" role="status" aria-live="polite"></p>
-            <p class="small"><a href="./index.html">系列首頁</a> · <a href="./merit.html">第二篇</a> · <a href="./history-research.html">專業研究頁</a> · <a href="#library">資料來源</a></p>
+            <p class="small"><a href="./index.html">系列首頁</a> · <a href="./merit.html">第二篇</a> · <a href="./history-research.html">專業研究頁</a> · <a href="#library">直接查經典來源</a></p>
           </div>
         </details>
       </div>
@@ -123,130 +132,130 @@ function buildHistoryHtml() {
   <main id="main">
     <div id="journey-hud" class="journey-hud js-only" hidden aria-live="polite">
       <div class="container journey-hud-inner">
-        <span class="journey-step-pill" id="hud-step-pill">第 01／22 關</span>
+        <span class="journey-step-pill" id="hud-step-pill">位置｜第 01／22 站</span>
         <div class="journey-track" aria-hidden="true">
           <div class="journey-track-fill" id="hud-track-fill"></div>
           <span class="journey-walker" id="hud-walker">🚶</span>
         </div>
-        <span class="journey-clue-pill" id="hud-clue-pill">線索 0</span>
+        <span class="journey-clue-pill" id="hud-clue-pill">實作 0 · 線索 0</span>
       </div>
     </div>
     <section id="top" class="hero" tabindex="-1">
       <div class="container">
         <div id="route-notice" class="note" role="status" aria-live="polite" hidden></div>
         <div id="resume" class="note" hidden>
-          <p><strong>上次玩到這裡：</strong><a id="resume-link" href="#four">接著繼續</a> <button type="button" id="resume-close" class="small">清除紀錄</button></p>
+          <p><strong>上次探索位置：</strong><a id="resume-link" href="#four">繼續上次探索</a> <button type="button" id="resume-close" class="small">清除匿名紀錄</button></p>
         </div>
 
         <div class="hero-card">
           <div class="hero-grid">
             <div class="hero-intro">
-              <span class="kicker">一場跨越兩千五百年的探索之旅</span>
+              <span class="kicker">數位歷史博物館 × 四幕 22 站完整紀錄</span>
               <h1>這真的是<em>佛陀說的嗎？</em></h1>
-              <p class="lead">如果佛經也有不同版本，你會怎麼找出真相？</p>
-              <div class="hero-pills" aria-label="探索資訊">
-                <span class="badge ok">歷史探險</span>
-                <span class="badge">自由探索</span>
-                <span class="badge">免登入</span>
+              <p class="lead">走過兩千多年的佛教史，看看一段話、一部經、一個傳承如何留下來。</p>
+              <div class="hero-pills" aria-label="展館導覽說明">
+                <span class="badge ok">精選 7 站路線</span>
+                <span class="badge">22 站完整故事可不作答直讀</span>
+                <span class="badge">免登入・不跨派別貶抑</span>
               </div>
             </div>
             <figure class="art" style="margin:0">
-              <img src="assets/history/illustrations/hero-diorama.webp" width="960" height="720" alt="陽光溫柔的古印度佛塔與石柱庭院微縮立體模型場景" style="width:100%;height:auto;border-radius:16px;display:block">
+              <img src="assets/history/illustrations/hero-diorama.webp" width="960" height="720" alt="深邃微縮博物館聚光舞台上的古印度石柱、樹皮古卷與古典經書微縮模型（現代原創示意）" style="width:100%;height:auto;border-radius:16px;display:block">
+              <figcaption>原創數位微縮展覽場景（實際古物照片收於第 08、12、16、17、18、19、21 站與研究庫）</figcaption>
             </figure>
             <div class="hero-action">
               <div class="button-row hero-primary-row">
-                <a class="button hero-cta" id="start-curated" href="#four">出發！尋找佛陀留下的線索 ▶</a>
+                <a class="button hero-cta" id="start-curated" href="#four">開始探索（精選 7 站 ▶）</a>
               </div>
-              <div class="hero-sec-links" aria-label="其他探索入口">
-                <a href="#menu">自由探索全 22 關</a>
-                <span aria-hidden="true">·</span>
-                <a href="#quick">五個核心發現</a>
-                <span aria-hidden="true">·</span>
-                <a href="./history-research.html">專業研究與完整書目</a>
+              <div class="hero-sec-links" aria-label="同級直接閱讀與查詢入口">
+                <a href="#all" id="read-full-story">完整故事（直讀 22 章）</a>
+                <a href="#menu">自由逛全 22 站</a>
+                <a href="#library">直接查經典（42組來源）</a>
+                <a href="./history-research.html">專業研究與原文對讀</a>
               </div>
             </div>
           </div>
         </div>
 
         <noscript>
-          <div class="note"><p><strong>目前瀏覽器沒有開啟互動腳本：</strong>沒關係！這座故事館已經把全部 22 關故事文字、對照表跟 ${EVIDENCE_ITEMS.length} 組資料來源全部展開好了，您直接往下滑就能順順讀完。</p></div>
+          <div class="note"><p><strong>目前為無互動腳本靜態模式：</strong>全部 22 站歷史故事、原典比較表及 ${EVIDENCE_ITEMS.length} 組資料來源已全數維持深色模式展開在下方，您無須登入或開啟腳本即可順利完整閱讀。</p></div>
         </noscript>
 
-        <section id="menu" class="menu" tabindex="-1" aria-label="全館四章節二十二關自由探索地圖">
-          <h2>全館四章節地圖（共 22 關 · 想玩哪一關就點進去）</h2>
-          <p class="small">喜歡先玩重點可點上方「出發！」走 7 關精選探險路線；想慢慢逛全部 22 關，展開下面四個章節即可！</p>
+        <section id="menu" class="menu" tabindex="-1" aria-label="全館四大區二十二站展覽總目錄">
+          <h2>四大歷史展區（全 22 站，先看時代連結再挑展站）</h2>
+          <p class="small">不一定要玩完整遊戲才能讀歷史！想快速走訪核心可點上方「開始探索（精選 7 站）」，或點「完整故事」一口氣從頭讀到尾，也能直接在下表挑有興趣的主題。</p>
           <div class="act-grid">
             <details class="act" id="act-1">
               <summary class="act-summary-card">
-                <img class="act-thumb" src="assets/history/illustrations/act1-diorama.webp" width="640" height="640" loading="lazy" alt="第一章微縮立體模型：古印度磚塔、菩提樹、棕櫚葉書卷與銅水盆">
+                <img class="act-thumb" src="assets/history/illustrations/act1-diorama.webp" width="640" height="640" loading="lazy" alt="A 區微縮展品：古印度磚塔、貝葉經典與銅水盆">
                 <span class="act-summary-body">
-                  <span class="act-num">第一章｜第 01–07 關</span>
-                  <strong>佛陀留下的話</strong>
-                  <small>走進古印度，親自體驗佛陀如何教人思考與查證。</small>
+                  <span class="act-num">A 區｜第 01–07 站</span>
+                  <strong>佛陀留下的查證方法</strong>
+                  <small>早期經典本身怎麼教人面對權威傳聞、老師品行、生活方向與「保護真實」？</small>
                 </span>
               </summary>
               <ol class="station-list">
-                <li><a href="#four"><span class="station-num">01</span><span>誰說的都要放上桌子查</span><small>就算來客搬出大人物，還是要一起比對</small></a></li>
-                <li><a href="#drum"><span class="station-num">02</span><span>這面鼓還是原本那面鼓嗎？</span><small>一直換木塊或貼牛皮之後發生什麼事</small></a></li>
-                <li><a href="#teacher"><span class="station-num">03</span><span>觀察老師的三頁筆記本</span><small>不會讀心術，怎麼看一位老師值不值得信？</small></a></li>
-                <li><a href="#kalama"><span class="station-num">04</span><span>小鎮傳聞偵探與四個假設世界</span><small>十個街坊理由跟不確定來世時怎麼選</small></a></li>
-                <li><a href="#rahula"><span class="station-num">05</span><span>一盆水、大象，和一面鏡子</span><small>倒水盆、保護長鼻的大象與鏡前自照</small></a></li>
-                <li><a href="#direction"><span class="station-num">06</span><span>把人帶去哪裡的兩條路</span><small>這套方法讓生活變輕鬆還是更緊繃？</small></a></li>
-                <li><a href="#truth"><span class="station-num">07</span><span>把故事放進三個不同的抽屜</span><small>分開「我自己信」「找得到證據」與「還不知道」</small></a></li>
+                <li><a href="#four"><span class="station-num">01</span><span>誰的話可以直接相信？</span><small>僧團與多位/一位長老的四大教法原意與實文比對</small></a></li>
+                <li><a href="#drum"><span class="station-num">02</span><span>每次換一塊，還是原來的鼓嗎？</span><small>巴利木楔與漢譯牛皮兩個同源變異版本</small></a></li>
+                <li><a href="#teacher"><span class="station-num">03</span><span>有名，還是值得信任？</span><small>沒有讀心術時如何長期觀察身口行止</small></a></li>
+                <li><a href="#kalama"><span class="station-num">04</span><span>群組裡十種傳聞，怎麼判斷？</span><small>《伽藍經》全篇倫理與四種安穩（含 MA 16 差別）</small></a></li>
+                <li><a href="#rahula"><span class="station-num">05</span><span>水盆、大象與鏡子</span><small>戒妄語故事、三時檢查與前 3 世紀拜拉特碑交叉</small></a></li>
+                <li><a href="#direction"><span class="station-num">06</span><span>一種教導把生活帶往何處？</span><small>AN 8.53/7.83 生活檢驗尺與歷史測年界線</small></a></li>
+                <li><a href="#truth"><span class="station-num">07</span><span>一張說法卡，證據改變後會怎樣？</span><small>MN 95 五依據、三個知識分類與移動重審</small></a></li>
               </ol>
             </details>
 
             <details class="act" id="act-2">
               <summary class="act-summary-card">
-                <img class="act-thumb" src="assets/history/illustrations/act2-diorama.webp" width="640" height="640" loading="lazy" alt="第二章微縮立體模型：石柱考古坑道、木桌與樺樹皮書卷">
+                <img class="act-thumb" src="assets/history/illustrations/act2-diorama.webp" width="640" height="640" loading="lazy" alt="B 區微縮展品：石柱坑道、白晝考古檯與樺樹皮捲軸">
                 <span class="act-summary-body">
-                  <span class="act-num">第二章｜第 08–12 關</span>
-                  <strong>古老線索的秘密</strong>
-                  <small>從石碑、古書與歷史地圖中，找出佛教如何流傳。</small>
+                  <span class="act-num">B 區｜第 08–12 站（連接至阿育王、大犍陀羅與跨海保存）</span>
+                  <strong>歷史線索與早期共同思想</strong>
+                  <small>跨越佛滅數百年斷層：阿育王碑銘、口傳結構、12 期時間地圖、核心教義與南傳整合。</small>
                 </span>
               </summary>
               <ol class="station-list">
-                <li><a href="#evidence"><span class="station-num">08</span><span>真實古物放大尋寶</span><small>親手放大兩千多年前刻在石頭和樹皮上的字</small></a></li>
-                <li><a href="#transmission"><span class="station-num">09</span><span>榕樹下的古代傳話實驗室</span><small>沒錄音機的時代怎麼靠人背誦兩百年？</small></a></li>
-                <li><a href="#history"><span class="station-num">10</span><span>兩千五百年的亞洲探索之旅</span><small>拉動真實世界地圖，看各地故事一起亮起來</small></a></li>
-                <li><a href="#branches"><span class="station-num">11</span><span>把各派擺在一起，拼出共同拼圖</span><small>南傳、漢傳、藏傳哪些一樣、哪些不同？</small></a></li>
-                <li><a href="#south"><span class="station-num">12</span><span>斯里蘭卡三座古寺與海上接力</span><small>保存經典的地方也曾中斷、搭船重立傳承</small></a></li>
+                <li><a href="#evidence"><span class="station-num">08</span><span>真正的古物會說什麼？</span><small>藍毘尼・拜拉特等四類石刻與樺樹皮真跡檢驗</small></a></li>
+                <li><a href="#transmission"><span class="station-num">09</span><span>一句話傳過幾代會怎樣？</span><small>六步形成過程、集體背誦極限與十一項變化力</small></a></li>
+                <li><a href="#history"><span class="station-num">10</span><span>兩千多年不是一條直線</span><small>事件驅動時間軸、佛陀生平證據與四次結集評估</small></a></li>
+                <li><a href="#branches"><span class="station-num">11</span><span>不同傳承保存了哪些共同內容？</span><small>12 項早傳核心、古七部派與三大系統十維度比較</small></a></li>
+                <li><a href="#south"><span class="station-num">12</span><span>同一座島上，曾有不同佛教傳統</span><small>三寺競爭、12c 統合、1753 跨海接力與緬甸 729 碑</small></a></li>
               </ol>
             </details>
 
             <details class="act" id="act-3">
               <summary class="act-summary-card">
-                <img class="act-thumb" src="assets/history/illustrations/act3-diorama.webp" width="640" height="640" loading="lazy" alt="第三章微縮立體模型：絲路岩窟洞窟、木棧道與綠洲商隊">
+                <img class="act-thumb" src="assets/history/illustrations/act3-diorama.webp" width="640" height="640" loading="lazy" alt="C 區微縮展品：絲路石窟群、山嶺卷軸與古寫經桌">
                 <span class="act-summary-body">
-                  <span class="act-num">第三章｜第 13–18 關</span>
-                  <strong>佛教走向不同世界</strong>
-                  <small>看看不同文化、戰爭、政治與生活環境如何影響傳承。</small>
+                  <span class="act-num">C 區｜第 13–18 站（跨出印度進入多元區域文化與政經環境）</span>
+                  <strong>傳承在不同環境中發展</strong>
+                  <small>大乘思想形成、16 部經典疑偽考證、漢地適應、禪宗書架、雪域與戰火存活偏差。</small>
                 </span>
               </summary>
               <ol class="station-list">
-                <li><a href="#mahayana"><span class="station-num">13</span><span>一棵不斷長出新枝葉的思想樹</span><small>大乘佛教是早年就有種子還是後來才創？</small></a></li>
-                <li><a href="#texts"><span class="station-num">14</span><span>古經身分證鑑定所</span><small>打開16部古書線索，對比《心經》和《楞嚴經》</small></a></li>
-                <li><a href="#china"><span class="station-num">15</span><span>印度僧人的中國生活大適應</span><small>孝順父母、不靠托缽跟全面吃素怎麼來</small></a></li>
-                <li><a href="#chan"><span class="station-num">16</span><span>一朵花的秘密時光書架</span><small>翻遍五本古書，找拈花微笑何時第一次寫出來</small></a></li>
-                <li><a href="#tibet"><span class="station-num">17</span><span>翻越喜馬拉雅山的書卷</span><small>高原古寺、伏藏和轉世放進哪個箱子？</small></a></li>
-                <li><a href="#politics"><span class="station-num">18</span><span>誰留下書，誰沒能留下？</span><small>戰亂、王室、木板刻經如何決定我們讀到什麼</small></a></li>
+                <li><a href="#mahayana"><span class="station-num">13</span><span>思想如何長成新的枝葉？</span><small>九組大乘發展、空性釐清與歷史/信仰「佛說」</small></a></li>
+                <li><a href="#texts"><span class="station-num">14</span><span>16 部文獻的身分調查</span><small>《心經》與《大品般若》比對、T945 與疑經錄</small></a></li>
+                <li><a href="#china"><span class="station-num">15</span><span>印度僧人來到中國，生活會遇到什麼？</span><small>孝道、勞作與三淨肉到十世紀全面吃素</small></a></li>
+                <li><a href="#chan"><span class="station-num">16</span><span>一朵花的故事，在哪一本書裡？</span><small>5 類典籍 A/B 比較工作台、殘卷提示與 1310 版區別</small></a></li>
+                <li><a href="#tibet"><span class="station-num">17</span><span>哪些是歷史檔案，哪些屬信仰？</span><small>吐蕃王室、苯教雙向互動與可移層雙重檔案檢查</small></a></li>
+                <li><a href="#politics"><span class="station-num">18</span><span>如果一座藏書館消失，歷史會少掉什麼？</span><small>11 大政治事件、印度衰退 7 因素與存活者偏差</small></a></li>
               </ol>
             </details>
 
             <details class="act" id="act-4">
               <summary class="act-summary-card">
-                <img class="act-thumb" src="assets/history/illustrations/act4-diorama.webp" width="640" height="640" loading="lazy" alt="第四章微縮立體模型：翻開的大書上立著木頭書桌、綠燈與放大鏡">
+                <img class="act-thumb" src="assets/history/illustrations/act4-diorama.webp" width="640" height="640" loading="lazy" alt="D 區微縮展品：暖色桌燈照耀翻開的研究典籍與放大鏡">
                 <span class="act-summary-body">
-                  <span class="act-num">第四章｜第 19–22 關</span>
-                  <strong>成為歷史小偵探</strong>
-                  <small>探索近代佛教，試著運用自己學到的查證方法。</small>
+                  <span class="act-num">D 區｜第 19–22 站（近代制度改革、臺灣本土與讀者自主查證）</span>
+                  <strong>近現代、制度與自己查證</strong>
+                  <small>日本明治佈告、亞洲女性傳戒接力、百年臺灣佛教，以及五層模型與旅行紀念冊。</small>
                 </span>
               </summary>
               <ol class="station-list">
-                <li><a href="#japan"><span class="station-num">19</span><span>日本寺院的時光機</span><small>為什麼看得到日本和尚結婚生小孩？</small></a></li>
-                <li><a href="#women"><span class="station-num">20</span><span>跨越海洋與高山的接力棒</span><small>女性出家受戒的中斷、渡海到南京與近年恢復</small></a></li>
-                <li><a href="#modern"><span class="station-num">21</span><span>你以為的佛教，其實只有一百年？</span><small>現代正念減壓與臺灣百年來的四段歷史</small></a></li>
-                <li><a href="#lab"><span class="station-num">22</span><span>下一次有人說「這是佛陀講的」…</span><small>領取探索紀念卡與自己查證工作台</small></a></li>
+                <li><a href="#japan"><span class="station-num">19</span><span>為什麼有些日本僧侶可以成家？</span><small>親鸞、江戶寺請與 1872 撤銷刑罰時光剖面</small></a></li>
+                <li><a href="#women"><span class="station-num">20</span><span>跨海傳戒如何接續？</span><small>深色高對比亞洲接力圖與雙方律學理由公平對讀</small></a></li>
+                <li><a href="#modern"><span class="station-num">21</span><span>現代佛教，為何看起來如此不同？</span><small>7 種現代迷思對比、正念臨床限制與臺灣四期照</small></a></li>
+                <li><a href="#lab"><span class="station-num">22</span><span>把查證方法帶回生活</span><small>五層模型、9 類質性舉證負擔、七步台與紀念冊</small></a></li>
               </ol>
             </details>
           </div>
@@ -255,19 +264,19 @@ function buildHistoryHtml() {
     </section>
 
     <section id="quick" class="chapter theme-storybook" tabindex="-1">
-      <div class="container">
-        <span class="kicker">關鍵發現速讀</span>
-        <h2>不想一次走完 22 關？先看懂這五個關鍵發現</h2>
+      <div class="container prose-col">
+        <span class="kicker">給只閱讀故事的訪客｜五個研究總結重點</span>
+        <h2>不想玩任何小遊戲？一分鐘看懂全館核心發現</h2>
         <ol class="quick-list">
-          <li><strong>最早的佛經自己就在教人先查一查：</strong>不管是<a href="#four">第 01 關的門口來客</a>還是<a href="#kalama">第 04 關的小鎮居民</a>，故事都要大家別只看名氣、傳統或剛好合胃口，還要看做法會不會讓心更貪氣、會不會傷害別人。</li>
-          <li><strong>真的摸得到的古董寫本，比多數人以為的晚：</strong>目前找得到最早的實物，是兩千兩百多年前的<a href="#evidence">石柱刻字</a>和約西元前後起的<a href="#evidence">樹皮古卷</a>；在寫本普遍出現前後的長時間裡，主要仰賴僧團集體背誦傳遞，使核心架構穩定，同時仍出現詞句調整與局部增補。</li>
-          <li><strong>沒有單一宗派能獨佔「百分之百原汁原味」：</strong>每個留到今天的傳統都在保護古書的同時，也經歷過<a href="#branches">戰火整理、王室干預、跨國求戒</a>和<a href="#politics">印刷挑選</a>，拿不同版本互相對照最可靠。</li>
-          <li><strong>晚一點出現的文化發展，不等於壞人故意騙人：</strong>從印度長出的大乘思想、中國吃全素的演變、日本取消僧侶婚禁，到現代人熟悉的減壓課程，很多都是為了回應當下社會需要而一步步長出來的。</li>
-          <li><strong>學會分開三件事，就不會吵成一團：</strong>歷史找得到什麼事實、故事哲學對人生有沒有啟發、以及個人的宗教信仰，原本就是三個不同的抽屜。可以用第 22 關的<a href="#lab">偵探工作台</a>自己練習看看。</li>
+          <li><strong>古經本身就要求核對：</strong>從<a href="#four">第 01 站四大教法</a>到<a href="#kalama">第 04 站伽藍經</a>，原典都在提醒不能僅憑名氣或師門就跳過內容檢驗。</li>
+          <li><strong>實物碑銘與寫本晚於佛陀數十年至數百年：</strong><a href="#evidence">第 08 站</a>可見阿育王石碑與犍陀羅古卷，中間依賴集體口傳與區域編修（<a href="#transmission">第 09 站</a>）。</li>
+          <li><strong>沒有單一宗派能獨力證實逐字原音：</strong>三大傳統保存與發展各有所長，彼此平行校勘遠勝單派宣稱絕對正統（<a href="#branches">第 11 站</a>）。</li>
+          <li><strong>後世演變不等於惡意偽造：</strong>大乘哲學、中國素食化、日本寺院法制與現代人間佛教多半回應當代歷史需求（<a href="#mahayana">第 13–21 站</a>）。</li>
+          <li><strong>尊重宗教與查證事實並行不悖：</strong>把歷史檔案、哲學思考與超越經驗的宗教信仰分開看待（<a href="#truth">第 07 站</a>、<a href="#tibet">第 17 站</a>、<a href="#lab">第 22 站</a>）。</li>
         </ol>
         <div class="button-row">
-          <a class="button" href="#four">進第 01 關開始玩</a>
-          <a class="button secondary" href="#menu">回到四區地圖</a>
+          <a class="button" href="#all">展開閱讀完整 22 章歷史故事</a>
+          <a class="button secondary" href="#four">進第 01 站開始體驗</a>
           <a class="button secondary" href="./history-research.html">打開學術專業研究頁</a>
         </div>
       </div>
@@ -277,18 +286,18 @@ function buildHistoryHtml() {
 
     <section id="library" class="chapter theme-archive" tabindex="-1">
       <div class="container">
-        <span class="kicker">這座故事館查過的資料 · 共 ${EVIDENCE_ITEMS.length} 組</span>
-        <h2>全部古書、文物與研究來源庫</h2>
-        <p><a id="source-back" class="button secondary js-only" href="#four" hidden>← 回到剛剛玩的那一關</a></p>
-        <p class="small">這裡把全館提到的真實古書、博物館照片和研究文章全部列出來；想看學術命題、原文引文與完整書目細節，歡迎點進 <a href="./history-research.html#bib">專業研究頁書目總表</a>。</p>
-        <label class="js-only" for="source-search"><b>想找哪一本經、哪個朝代或地點？打字試試看：</b>
-          <input type="search" id="source-search" class="search" placeholder="例如：伽藍經、阿育王、樹皮、心經、不丹、臺灣">
+        <span class="kicker">直接查經典與歷史文獻庫｜共 ${EVIDENCE_ITEMS.length} 組結構化來源</span>
+        <h2>古書、碑銘與現代歷史研究總目</h2>
+        <p><a id="source-back" class="button secondary js-only" href="#four" hidden>← 回到剛才看的那一站</a></p>
+        <p class="small">每一筆均誠實區分 <code>PRIMARY_CHECKED</code>（原典核對）、<code>FULLTEXT_CHECKED</code>（公開全文）、<code>ABSTRACT_ONLY</code>（僅讀摘要）與 <code>CATALOG_ONLY</code>。進 <a href="./history-research.html#bib">專業研究頁</a> 可對讀原文段落與複製書目。</p>
+        <label class="js-only" for="source-search"><b>搜尋經名、作者或關鍵詞：</b>
+          <input type="search" id="source-search" class="search" placeholder="例如：DN 16、伽藍經、阿育王、心經、禪宗、不丹、臺灣">
         </label>
-        <div class="controls js-only" role="group" aria-label="熱門關鍵詞快速尋找">
+        <div class="controls js-only" role="group" aria-label="熱門關鍵詞快速篩選">
           <button type="button" data-filter="四大教法">四大教法</button>
           <button type="button" data-filter="伽藍經">伽藍經</button>
           <button type="button" data-filter="阿育王">阿育王</button>
-          <button type="button" data-filter="犍陀羅">樹皮古卷</button>
+          <button type="button" data-filter="犍陀羅">樺樹皮手稿</button>
           <button type="button" data-filter="心經">心經</button>
           <button type="button" data-filter="禪宗">禪宗</button>
           <button type="button" data-filter="比丘尼">比丘尼</button>
@@ -297,23 +306,24 @@ function buildHistoryHtml() {
         </div>
         <p id="source-count" class="small" role="status" aria-live="polite">目前顯示 ${EVIDENCE_ITEMS.length}／${EVIDENCE_ITEMS.length} 組資料。</p>
         ${libraryArticles}
-        <nav class="station-nav" aria-label="資料來源底端導覽"><div class="button-row"><a class="button secondary" href="#menu">↑ 回到四區地圖</a><a class="button secondary" href="#lab">← 回到第 22 關</a><a class="button" href="./history-research.html">前往完整專業研究頁 →</a></div></nav>
+        <nav class="station-nav" aria-label="資料來源底端導覽"><div class="button-row"><a class="button secondary" href="#menu">↑ 回到四大展區</a><a class="button secondary" href="#lab">← 回到第 22 站</a><a class="button" href="./history-research.html">前往完整專業研究與原文對讀頁 →</a></div></nav>
       </div>
     </section>
 
     <div id="station-sticky-bar" class="station-sticky-bar js-only" hidden>
       <div class="container sticky-bar-inner">
-        <a class="button secondary sticky-map-btn" href="#menu" aria-label="回到全館地圖">地圖</a>
-        <button type="button" class="button sticky-next-btn" id="sticky-next-btn">繼續找線索 ▶</button>
+        <a class="button secondary sticky-map-btn" href="#menu" aria-label="回到全館展區目錄">地圖</a>
+        <a class="button secondary sticky-map-btn" id="sticky-prev-btn" href="#top" aria-label="回到上一站">上站</a>
+        <button type="button" class="button sticky-next-btn" id="sticky-next-btn">下一站 ▶</button>
       </div>
     </div>
   </main>
 
   <footer class="footer">
     <div class="container">
-      <p><strong>看見更多｜The Naked Dhamma</strong> · 第三篇《這真的是佛陀說的嗎？》互動故事館</p>
-      <p class="small">本網站沒有廣告追蹤也不會收集任何個人資料；故事裡的歷史考證只針對看得到的史料與研究，不能代替個人宗教信仰選擇或專業醫療意見。</p>
-      <p><a href="./index.html">系列首頁</a><a href="./merit.html">第二篇：功德真相</a><a href="./history-research.html">專業研究與完整書目</a><a href="https://github.com/t14210184/The-Naked-Dhamma" target="_blank" rel="noopener noreferrer">GitHub 原始碼</a><a href="https://github.com/t14210184/The-Naked-Dhamma/issues" target="_blank" rel="noopener noreferrer">勘誤與建議</a><a href="#top">回到頂端</a></p>
+      <p><strong>看見更多｜The Naked Dhamma</strong> · 第三篇《這真的是佛陀說的嗎？》數位歷史展館</p>
+      <p class="small">本網站不採廣告追蹤亦不上傳個人閱讀筆記；所有歷史考證限於可見史料，不替代任何宗派宗教信仰或醫療建議。</p>
+      <p><a href="./index.html">系列首頁</a><a href="./merit.html">第二篇：功德真相</a><a href="./history-research.html">專業研究與原文對讀</a><a href="https://github.com/t14210184/The-Naked-Dhamma" target="_blank" rel="noopener noreferrer">GitHub 原始碼</a><a href="https://github.com/t14210184/The-Naked-Dhamma/issues" target="_blank" rel="noopener noreferrer">勘誤與建議</a><a href="#top">回到頂端</a></p>
     </div>
   </footer>
 </body>
@@ -367,6 +377,104 @@ function renderSectionGallery(secId) {
     </figure>`).join("")}</div>`;
 }
 
+function renderS01ParallelWorkbench() {
+  const relLabel = {
+    PARALLEL: "平行相合",
+    VARIANT: "用詞／基準異文",
+    RELATED_NOT_PARALLEL: "架構不同（切勿硬併）",
+    ABSENT_IN_CHECKED_SCOPE: "查核範圍內缺載／現代延伸"
+  };
+
+  const wButtons = FOUR_AUTHORITY_WITNESSES.map(w => `
+    <button type="button" data-pw-witness="${esc(w.key)}" aria-pressed="${w.defaultVisible ? "true" : "false"}">${esc(w.label)} (${esc(w.lang)})</button>
+  `).join("");
+
+  const termButtons = ["saṅgha", "sambahulā", "sutta", "dharmatā", "EA 28.5"].map(t => `
+    <button type="button" data-pw-term="${esc(t)}" aria-pressed="false">標亮詞彙：${esc(t)}</button>
+  `).join("");
+
+  const unitJump = FOUR_AUTHORITY_UNITS.map(u => `
+    <a class="claim-tag" href="#four-unit-${esc(u.unitId)}">${esc(u.unitId)}</a>
+  `).join("");
+
+  const unitsHtml = FOUR_AUTHORITY_UNITS.map(u => {
+    const cellsHtml = FOUR_AUTHORITY_WITNESSES.map(w => {
+      const cell = u.cells[w.key];
+      const hiddenAttr = w.defaultVisible ? "" : " hidden";
+      const relTxt = relLabel[cell.relation] || cell.relation;
+      return `
+      <article class="pw-cell" data-pw-col="${esc(w.key)}" data-rel="${esc(cell.relation)}"${hiddenAttr}>
+        <div class="pw-cell-meta">
+          <span class="tag">${esc(w.label)}</span>
+          <span class="badge">${esc(relTxt)}</span>
+        </div>
+        <p class="small" style="margin:2px 0"><strong>定位：</strong>${esc(w.locator)} · <a href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">開源入口 ↗</a></p>
+        <p class="pw-orig" data-pw-highlightable>${esc(cell.original)}</p>
+        <p class="small"><strong>研究白話意譯（譯註區別於原典）：</strong>${esc(cell.translationZh)}</p>
+        <p class="small"><strong>差異／限制說明：</strong>${esc(cell.note)}</p>
+      </article>`;
+    }).join("");
+
+    return `
+    <div class="pw-unit-card" id="four-unit-${esc(u.unitId)}" tabindex="-1">
+      <div class="pw-unit-head">
+        <div>
+          <span class="badge ok">${esc(u.unitId)} · <a href="#${esc(u.claimId.toLowerCase())}">${esc(u.claimId)}</a></span>
+          <h4 style="margin:4px 0 0">${esc(u.heading)}</h4>
+        </div>
+        <button type="button" class="small js-only" data-copy-unit="#four-unit-${esc(u.unitId)}">複製本節網址</button>
+      </div>
+      <p class="small"><strong>語義核心：</strong>${esc(u.glossZh)}</p>
+      <div class="pw-witness-grid">${cellsHtml}</div>
+    </div>`;
+  }).join("\n");
+
+  return `
+  <div class="parallel-workbench" id="s01-parallel-workbench">
+    <span class="kicker">S01｜P0 跨部派多語逐段平行對讀工作台（A01–A10 · 桌面全寬並讀／手機逐版堆疊）</span>
+    <h3>四大教法：DN 16 / AN 4.180（巴利）、DA 2（漢譯）與 SF 245（吐魯番梵本）逐節對讀</h3>
+    <p class="small prose-col">預設並讀 <strong>DN 16 巴利原典</strong> 與 <strong>DA 2 法藏部漢譯</strong>；可自由加開 <strong>AN 4.180</strong> 與 <strong>SF 245 梵文</strong>。至於漢譯 <strong>《增壹阿含》EA 28.5</strong> 四方來僧與律藏 <strong>Kd 6</strong> 淨物規矩已明確置於 A09 獨立對照槽，絕不混進同源欄冒充一致。亦請參 Anālayo &amp; Travagnin 論文（<a href="https://www.buddhismuskunde.uni-hamburg.de/pdf/5-personen/analayo/assessingyinshun.pdf" target="_blank" rel="noopener noreferrer">Hamburg Open PDF ↗</a>）與印順《原始佛教聖典之集成》（<a href="#e04c">E04C CATALOG_ONLY 入口</a>）。</p>
+    <div class="controls js-only" role="group" aria-label="選擇對讀版本">
+      ${wButtons}
+    </div>
+    <div class="tab-row js-only" role="group" aria-label="同義詞與概念跨欄標亮">
+      ${termButtons}
+    </div>
+    <div class="src-inline" aria-label="快速跳至 A01 至 A10 對齊單元">${unitJump}</div>
+    <p id="pw-copy-status" class="small" role="status" aria-live="polite"></p>
+    ${unitsHtml}
+  </div>`;
+}
+
+function renderExtraParallelForSection(secId) {
+  const blocks = EXTRA_PARALLELS.filter(x => x.sectionId === secId);
+  if (!blocks.length) return "";
+  const relText = {
+    PARALLEL: "跨傳承平行相合",
+    VARIANT: "存在明顯架構或用字異文",
+    ABSENT_IN_CHECKED_SCOPE: "查核範圍內未載",
+    PRIMARY_PENDING: "待核對（未冒稱已完對讀）",
+    RELATED_NOT_PARALLEL: "相關議題・非平行文本"
+  };
+  return blocks.map(b => `
+  <div class="parallel-workbench">
+    <span class="kicker">§6.2 指定跨版本平行對讀｜<a href="#${esc(b.claimId.toLowerCase())}">${esc(b.claimId)}</a></span>
+    <h3>${esc(b.heading)}</h3>
+    <p class="small prose-col"><strong>核對與授權範圍：</strong>${esc(b.honestyNote)}</p>
+    ${b.rows.map(r => `
+      <div class="pw-unit-card">
+        <div class="pw-unit-head">
+          <strong>${esc(r.unit)}</strong>
+          <span class="badge">${esc(relText[r.rel] || r.rel)}</span>
+        </div>
+        <div class="pw-witness-grid">
+          <div class="pw-cell"><span class="tag">${esc(r.w1Label)}</span><p class="small">${esc(r.w1Text)}</p></div>
+          <div class="pw-cell" data-rel="${esc(r.rel)}"><span class="tag">${esc(r.w2Label)}</span><p class="small">${esc(r.w2Text)}</p></div>
+        </div>
+      </div>`).join("")}
+  </div>`).join("");
+}
+
 function buildResearchHtml(rightsRows, legacyRows, covRows) {
   const evById = new Map(EVIDENCE_ITEMS.map(e => [e.id, e]));
   const accessBadge = acc => {
@@ -383,33 +491,61 @@ function buildResearchHtml(rightsRows, legacyRows, covRows) {
   const sectionHtml = RESEARCH_SECTIONS.map(sec => {
     const secClaims = CLAIMS.filter(c => c.researchAnchor === "#" + sec.id);
     const secEv = EVIDENCE_ITEMS.filter(e => sec.evidenceIds.includes(e.id));
-    const claimCards = secClaims.map(c => {
+    const s01Bench = sec.id === "four-authority" ? renderS01ParallelWorkbench() : "";
+    const extraBench = renderExtraParallelForSection(sec.id);
+
+    const claimEssays = secClaims.map(c => {
       const evList = (c.evidenceIds || []).map(eid => evById.get(eid)).filter(Boolean);
       const locators = evList.map(e => `${e.id}: ${e.locator}`).join("；") || "見下方專區書目";
       const excerptsHtml = evList.length
-        ? `<ul class="small" style="margin:0;padding-left:1.2em">${evList.map(e => `<li><strong>${esc(e.id)}（${esc(e.lang)}）：</strong>「${esc(e.excerpt)}」</li>`).join("")}</ul>`
-        : "無直接引文";
+        ? `<ul class="small" style="margin:6px 0;padding-left:1.2em">${evList.map(e => `<li><strong>${esc(e.id)}（${esc(e.lang)} · <code>${esc(e.access)}</code>）：</strong>「${esc(e.excerpt)}」</li>`).join("")}</ul>`
+        : "<p class='small'>無直接引文</p>";
       const bibHtml = evList.length
-        ? `<ul class="small" style="margin:0;padding-left:1.2em">${evList.map(e => `<li><a href="#${esc(e.id.toLowerCase())}">${esc(e.id)}</a>. ${esc(e.author)} (${esc(e.year)}). ${esc(e.title)}. ${esc(e.locator)}. [<code>${esc(e.access)}</code>] <a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.url)}</a></li>`).join("")}</ul>`
-        : "請參閱下方書目總表";
+        ? `<ul class="small" style="margin:6px 0;padding-left:1.2em">${evList.map(e => `<li><a href="#${esc(e.id.toLowerCase())}">${esc(e.id)}</a>. ${esc(e.author)} (${esc(e.year)}). ${esc(e.title)}. ${esc(e.locator)}. [<code>${esc(e.access)}</code>] <a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.url)}</a></li>`).join("")}</ul>`
+        : "<p class='small'>見下方書目總表</p>";
+
       return `
-      <article class="card-box" id="${esc(c.id.toLowerCase())}" style="margin:14px 0">
-        <p><span class="tag">${esc(c.id)}</span> <span class="badge">站 ${String(c.station).padStart(2, "0")}</span> <span class="badge">${esc(c.type)}</span> <span class="badge ok">評估：${esc(c.assessment)}</span></p>
+      <article class="card-box" id="${esc(c.id.toLowerCase())}" style="margin:16px 0" tabindex="-1">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
+          <p style="margin:0"><span class="tag">${esc(c.id)}</span> <span class="badge">站 ${String(c.station).padStart(2, "0")}</span> <span class="badge">${esc(c.type)}</span> <span class="badge ok">結論：${esc(c.assessment)}</span></p>
+          <button type="button" class="small js-only" data-copy-unit="#${esc(c.id.toLowerCase())}">複製命題網址</button>
+        </div>
         <h3>${esc(c.plain)}</h3>
-        <div class="table-wrap"><table role="table"><caption>命題 ${esc(c.id)} 十項學術可重現審查細目</caption><thead><tr><th>審查維度</th><th>核查結論與依據</th></tr></thead><tbody>
-          <tr><th data-label="1. 研究問題">1. 研究問題（可檢驗命題）</th><td data-label="核查結論與依據">${esc(c.proposition)}</td></tr>
-          <tr><th data-label="2. 個別材料定位">2. 個別材料定位</th><td data-label="核查結論與依據">${esc(locators)}</td></tr>
-          <tr><th data-label="3. 原文／譯文與短引">3. 原文／合法引文與譯注</th><td data-label="核查結論與依據">${excerptsHtml}</td></tr>
-          <tr><th data-label="4. 版本差異">4. 版本差異與平行對讀</th><td data-label="核查結論與依據">${esc(c.counterEvidence)}</td></tr>
-          <tr><th data-label="5. 個別書目">5. 個別書目與官方入口</th><td data-label="核查結論與依據">${bibHtml}</td></tr>
-          <tr><th data-label="6. 推導">6. 推導方式</th><td data-label="核查結論與依據">${esc(c.reason)}</td></tr>
-          <tr><th data-label="7. 支持與反證">7. 支持證據／反證張力</th><td data-label="核查結論與依據"><strong>支持：</strong>${esc(c.directSupport)}<br><strong>反證與張力：</strong>${esc(c.counterEvidence)}</td></tr>
-          <tr><th data-label="8. 依賴性">8. 獨立性與依賴關係</th><td data-label="核查結論與依據">${esc(c.dependency)}</td></tr>
-          <tr><th data-label="9. 替代假說">9. 替代假說</th><td data-label="核查結論與依據">${esc(c.alternatives)}</td></tr>
-          <tr><th data-label="10. 判斷與不確定性">10. 評估判斷與不確定性</th><td data-label="核查結論與依據"><strong>結論：</strong>${esc(c.assessment)}；<strong>成立範圍：</strong>${esc(c.scope)}；<strong>研究限制：</strong>${esc(c.limitations)}；<strong>未解問題：</strong>${esc(c.openQuestions)}</td></tr>
-        </tbody></table></div>
+        <div class="research-grid-2">
+          <div class="pw-cell">
+            <h4>1. 研究問題、史料脈絡與直接定位</h4>
+            <p class="small"><strong>可檢驗命題：</strong>${esc(c.proposition)}</p>
+            <p class="small"><strong>個別材料與出處定位：</strong>${esc(locators)}</p>
+            ${excerptsHtml}
+          </div>
+          <div class="pw-cell">
+            <h4>2. 支持、反證、替代假說與依賴邊界</h4>
+            <p class="small"><strong>直接支持：</strong>${esc(c.directSupport)}</p>
+            <p class="small"><strong>版本差異／反證張力：</strong>${esc(c.counterEvidence)}</p>
+            <p class="small"><strong>來源獨立性與替代解釋：</strong>${esc(c.dependency)}｜${esc(c.alternatives)}</p>
+          </div>
+        </div>
+        <div class="note" style="margin:8px 0">
+          <p class="small" style="margin:0"><strong>3. 成立範圍與誠實研究限制：</strong><strong>結論：</strong>${esc(c.assessment)} · <strong>成立範圍：</strong>${esc(c.scope)} · <strong>研究限制：</strong>${esc(c.limitations)} · <strong>未解問題：</strong>${esc(c.openQuestions)}</p>
+        </div>
+        <details class="story-more">
+          <summary>展開命題 ${esc(c.id)} 完整十項學術審查附錄＆書目入口</summary>
+          ${bibHtml}
+          <div class="table-wrap"><table role="table"><caption>${esc(c.id)} 十項可重現審查附錄</caption><thead><tr><th>審查維度</th><th>核查結論與依據</th></tr></thead><tbody>
+            <tr><th data-label="1. 研究問題">1. 研究問題</th><td data-label="依據">${esc(c.proposition)}</td></tr>
+            <tr><th data-label="2. 定位">2. 個別材料定位</th><td data-label="依據">${esc(locators)}</td></tr>
+            <tr><th data-label="3. 原文短引">3. 原文／短引與存取深度</th><td data-label="依據">${excerptsHtml}</td></tr>
+            <tr><th data-label="4. 異文">4. 版本差異</th><td data-label="依據">${esc(c.counterEvidence)}</td></tr>
+            <tr><th data-label="5. 書目">5. 書目與官連</th><td data-label="依據">${bibHtml}</td></tr>
+            <tr><th data-label="6. 推導">6. 推導方式</th><td data-label="依據">${esc(c.reason)}</td></tr>
+            <tr><th data-label="7. 反證">7. 支持與反證</th><td data-label="依據">支持：${esc(c.directSupport)}；反證：${esc(c.counterEvidence)}</td></tr>
+            <tr><th data-label="8. 依賴性">8. 獨立與依賴</th><td data-label="依據">${esc(c.dependency)}</td></tr>
+            <tr><th data-label="9. 替代假說">9. 替代假說</th><td data-label="依據">${esc(c.alternatives)}</td></tr>
+            <tr><th data-label="10. 結論邊界">10. 結論與不確定性</th><td data-label="依據">${esc(c.assessment)}｜範圍：${esc(c.scope)}｜限制：${esc(c.limitations)}｜未解：${esc(c.openQuestions)}</td></tr>
+          </tbody></table></div>
+        </details>
         <div class="src-inline">
-          <a class="claim-tag" href="./history.html${esc(c.publicAnchor)}">← 返回大眾探索館（第 ${String(c.station).padStart(2, "0")} 站）</a>
+          <a class="claim-tag" href="./history.html${esc(c.publicAnchor)}">← 返回大眾展館（第 ${String(c.station).padStart(2, "0")} 站）</a>
           ${c.evidenceIds.map(eid => `<a class="claim-tag" href="#${esc(eid.toLowerCase())}">證據 ${esc(eid)}</a>`).join("")}
         </div>
       </article>`;
@@ -418,12 +554,23 @@ function buildResearchHtml(rightsRows, legacyRows, covRows) {
     return `<section class="research-sec wide" id="${esc(sec.id)}" tabindex="-1"><div class="container">
       <div class="kicker">第 ${String(sec.station).padStart(2, "0")} 站研究專區 · 錨點 #${esc(sec.id)}</div>
       <h2>${esc(sec.title)}</h2>
-      <p><a class="button secondary" href="./history.html${esc(sec.publicAnchor)}">← 回到大眾互動頁面（${esc(sec.publicAnchor)}）</a></p>
+      <p><a class="button secondary" href="./history.html${esc(sec.publicAnchor)}">← 回到大眾展館現場（${esc(sec.publicAnchor)}）</a></p>
       ${renderSectionGallery(sec.id)}
-      ${claimCards || `<p class="note">本專區為方法與綜述背景；主要資料來源如下：${secEv.map(e => `${e.id} ${esc(e.title)}`).join("；")}。</p>`}
-      ${secEv.length ? `<p class="small"><strong>對應關鍵證據群：</strong>${secEv.map(e => `<a href="#${esc(e.id.toLowerCase())}">${esc(e.id)}（${esc(e.title.slice(0, 24))}…）</a>`).join(" · ")}</p>` : ""}
+      ${s01Bench}
+      ${extraBench}
+      ${claimEssays || `<p class="note">本專區為研究方法與綜述總覽；引用來源：${secEv.map(e => `${e.id} ${esc(e.title)}`).join("；")}。</p>`}
+      ${secEv.length ? `<p class="small"><strong>對應關鍵證據群：</strong>${secEv.map(e => `<a href="#${esc(e.id.toLowerCase())}">${esc(e.id)}（${esc(e.title.slice(0, 26))}…）</a>`).join(" · ")}</p>` : ""}
     </div></section>`;
   }).join("\n");
+
+  const chRecoveryRows = covRows.filter(r => /^CH\d{2}$/.test(r.input_id)).map(r => `
+    <tr>
+      <th data-label="章節">${esc(r.input_id)} (${esc(r.locator)})</th>
+      <td data-label="原始重點與處置"><span class="badge">${esc(r.disposition)}</span> <span class="badge ok">${esc(r.verification_state)}</span><br><span class="small">${esc(r.source_summary)}</span></td>
+      <td data-label="差異與修正理由"><span class="small">${esc(r.reason)}</span></td>
+      <td data-label="大眾＆研究對照入口"><a href="./history.html${esc(r.public_anchor)}">大眾頁 ${esc(r.public_anchor)}</a> · <a href="${esc(r.research_anchor)}">研究 ${esc(r.research_anchor)}</a><br><span class="small">${esc(r.claim_ids)}</span></td>
+    </tr>
+  `).join("\n");
 
   const rightsTableRows = rightsRows.map(r => `
     <tr>
@@ -438,10 +585,10 @@ function buildResearchHtml(rightsRows, legacyRows, covRows) {
     <article class="evidence" id="${esc(item.id.toLowerCase())}" data-evidence-card data-type="${esc(item.type)}" data-access="${esc(item.access)}" tabindex="-1">
       <p><span class="tag">${esc(item.id)}</span> <span class="tag">${esc(item.type)}</span> ${accessBadge(item.access)}</p>
       <h3>${esc(item.title)}</h3>
-      <p data-bib-line>${esc(item.id)}. ${esc(item.author)} (${esc(item.year)}). ${esc(item.title)}. ${esc(item.locator)}. [檢索日期: ${esc(item.retrieved)}; 驗證狀態: ${esc(item.access)}]. ${esc(item.url)}</p>
-      <blockquote cite="${esc(item.url)}">${esc(item.excerpt)}<cite>來源摘要／合法短引（${esc(item.lang)}）· 權利：${esc(item.rights)}</cite></blockquote>
+      <p data-bib-line>${esc(item.id)}. ${esc(item.author)} (${esc(item.year)}). ${esc(item.title)}. ${esc(item.locator)}. [檢索: ${esc(item.retrieved)}; 驗證狀態: ${esc(item.access)}]. ${esc(item.url)}</p>
+      <blockquote cite="${esc(item.url)}">${esc(item.excerpt)}<cite>引文／摘要（${esc(item.lang)}）· 權利：${esc(item.rights)}</cite></blockquote>
       <p><strong>本研究運用：</strong>${esc(item.summary)}</p>
-      <p class="small"><strong>可以直接支持：</strong>${esc(item.supports)}<br><strong>不可據以推論：</strong>${esc(item.doesNotSupport)}</p>
+      <p class="small"><strong>支持範圍：</strong>${esc(item.supports)}<br><strong>不可據以推論：</strong>${esc(item.doesNotSupport)}</p>
       <div class="links">
         <a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">主要線上來源</a>
         ${item.altUrl ? `<a href="${esc(item.altUrl)}" target="_blank" rel="noopener noreferrer">平行／館藏連結</a>` : ""}
@@ -451,24 +598,25 @@ function buildResearchHtml(rightsRows, legacyRows, covRows) {
   `).join("\n");
 
   return `<!DOCTYPE html>
-<html lang="zh-Hant" data-theme="light">
+<html lang="zh-Hant-TW" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f8f5ee">
-  <title>這真的是佛陀說的嗎？｜學術研究、多語原典與書目詳頁｜看見更多</title>
-  <meta name="description" content="第三篇《這真的是佛陀說的嗎？》獨立可重現學術查證詳頁：三軸證據評級、${CLAIMS.length}項命題評估、跨語言異文、圖片授權審計與${EVIDENCE_ITEMS.length}筆書目。">
+  <meta name="theme-color" content="#101820">
+  <title>這真的是佛陀說的嗎？｜學術研究、多語原典對讀與書目詳頁｜看見更多</title>
+  <meta name="description" content="預設深色專業研究工作台：巴利／漢譯／梵本逐段對讀（A01–A10）、${CLAIMS.length}項命題正反證據、原始22章恢復對照表、實物影像權審與${EVIDENCE_ITEMS.length}筆書目。">
   <link rel="canonical" href="https://t14210184.github.io/The-Naked-Dhamma/history-research.html">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:site_name" content="看見更多｜The Naked Dhamma">
-  <meta property="og:title" content="這真的是佛陀說的嗎？｜學術研究證據與完整書目詳頁">
-  <meta property="og:description" content="命題級正反證據、巴利／漢譯／梵本多語對讀、考古碑銘與寫本權利核實，每條皆可互連返回大眾探索館 22 站。">
+  <meta property="og:title" content="這真的是佛陀說的嗎？｜專業研究與多語對讀工作台">
+  <meta property="og:description" content="逐句原典平行對讀、版本差異、學術反證、實物影像權審與 277 列來源覆蓋清冊。">
   <meta property="og:url" content="https://t14210184.github.io/The-Naked-Dhamma/history-research.html">
   <meta property="og:image" content="https://t14210184.github.io/The-Naked-Dhamma/social-history-research.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
+  ${THEME_BOOT_SCRIPT}
   <link rel="stylesheet" href="assets/history/history.css">
   <script defer src="assets/history/research.js"></script>
 </head>
@@ -478,18 +626,26 @@ function buildResearchHtml(rightsRows, legacyRows, covRows) {
     <div class="container">
       <div class="bar">
         <a class="logo" href="./index.html">看見更多</a>
-        <a class="top-link" href="./history.html">探索館</a>
+        <a class="top-link" href="./history.html">展館</a>
+        <a class="top-link" href="#four-authority">對讀</a>
+        <a class="top-link" href="#chapter-recovery">22章</a>
         <a class="top-link" href="#bib">書目</a>
         <details class="settings" id="settings">
           <summary aria-label="設定字級與配色">設定</summary>
           <div class="settings-panel" role="group" aria-label="閱讀顯示設定">
             <div class="controls">
-              <button type="button" id="fontDown" aria-label="縮小文字">字－</button>
+              <button type="button" id="fontDown" aria-label="縮小文字">字−</button>
               <button type="button" id="fontUp" aria-label="放大文字">字＋</button>
-              <button type="button" id="theme" aria-pressed="false">切換柔光深色</button>
+              <button type="button" data-fpreset="20">20px</button>
+              <button type="button" data-fpreset="24">24px</button>
+              <button type="button" data-fpreset="28">28px</button>
+            </div>
+            <div class="controls" style="margin-top:8px">
+              <button type="button" id="theme" aria-pressed="true">切換暖紙淺色</button>
+              <button type="button" id="theme-reset">恢復深色預設</button>
             </div>
             <p id="font-status" class="small" role="status" aria-live="polite">字級 20px</p>
-            <p class="small"><a href="./index.html">首頁</a> · <a href="./merit.html">第二篇</a> · <a href="./history.html">大眾探索館</a></p>
+            <p class="small"><a href="./index.html">首頁</a> · <a href="./merit.html">第二篇</a> · <a href="./history.html">大眾展館</a></p>
           </div>
         </details>
       </div>
@@ -498,12 +654,13 @@ function buildResearchHtml(rightsRows, legacyRows, covRows) {
 
   <main id="main">
     <section class="hero" tabindex="-1"><div class="container">
-      <span class="kicker">第三篇專業伴隨頁 · 可獨立重現查證之學術證據庫</span>
-      <h1>研究方法、<em>命題證據</em>與完整書目</h1>
-      <p class="lead">本頁為《這真的是佛陀說的嗎？》22 站大眾互動探索館的學術依據庫，收錄 ${CLAIMS.length} 項命題級審查表、跨部派多語平行對讀、${rightsRows.length} 筆實物影像授權審計，以及 ${EVIDENCE_ITEMS.length} 組結構化核心參考資料。</p>
+      <span class="kicker">第三篇專業伴隨頁 · 預設高對比深色研究工作台</span>
+      <h1>研究方法、<em>多語原文對讀</em>與完整書目</h1>
+      <p class="lead prose-col">本頁收錄 ${CLAIMS.length} 項研究論文與正反證據、S01 A01–A10 及全館跨語平行文獻工作台、原始 22 章保護恢復總表、${rightsRows.length} 筆實物權利審計及 ${EVIDENCE_ITEMS.length} 組結構化書目。</p>
       <div class="button-row">
         <a class="button" href="./history.html">回到大眾探索館</a>
-        <a class="button secondary" href="#method">方法與 277 項盤點</a>
+        <a class="button secondary" href="#four-authority">跳到 S01 原文對讀 (A01–A10)</a>
+        <a class="button secondary" href="#chapter-recovery">原始 22 章對照矩陣</a>
         <a class="button secondary" href="#image-rights">實物圖片授權表</a>
         <a class="button secondary" href="#legacy-urls">v1.1 95 連結追查</a>
         <a class="button secondary" href="#bib">全部書目（${EVIDENCE_ITEMS.length} 組）</a>
@@ -511,37 +668,44 @@ function buildResearchHtml(rightsRows, legacyRows, covRows) {
     </div></section>
 
     <section class="research-sec wide" id="overview-standards" tabindex="-1"><div class="container">
-      <h2>本頁遵守的三軸證據分級、狀態盤點與四大公平準則</h2>
+      <h2>三軸證據分級、狀態盤點與四大公平準則</h2>
       <div class="grid">
         <article class="card-box">
           <h3>三軸證據評級標準</h3>
           <ul class="small">
-            <li><strong>軸一｜材料性質：</strong>P1 跨傳承早期經律共見（同源分化非完全獨立）／ P2 單一部派早期經律 ／ P3 各派律藏與阿毘達磨 ／ P4 大乘與後期宗派文獻 ／ P5 註釋編年語錄 ／ A 實物考古碑銘檔案 ／ R 同行評審歷史研究 ／ E 現代教育心理實證。</li>
-            <li><strong>軸二｜支持程度：</strong>極強 · 強 · 中 · 弱 · 無法證明 · 目前未知（不提供虛構百分比）。</li>
-            <li><strong>軸三｜實際查證深度：</strong><code>PRIMARY_CHECKED</code>（原典逐段核對）、<code>FULLTEXT_CHECKED</code>（公開論文全文已讀）、<code>ABSTRACT_ONLY</code>（付費／館藏僅讀摘要與編目）、<code>CATALOG_ONLY</code>。全館 277 列來源覆蓋清冊誠實區分 <code>SEMANTIC_VERIFIED</code>、<code>ACCESS_LIMITED</code>、<code>RIGHTS_EXCEPTION</code>、<code>INSUFFICIENT_DATA</code> 與 <code>PRIMARY_PENDING</code>。</li>
+            <li><strong>軸一｜材料性質：</strong>P1 跨傳承早期經律共見（同源分化非完全獨立）／ P2 單一部派 ／ P3 律藏論藏 ／ P4 大乘與後期 ／ P5 註釋語錄 ／ A 實物碑銘檔案 ／ R 學術研究 ／ E 教育心理。</li>
+            <li><strong>軸二｜支持程度：</strong>極強 · 強 · 中 · 弱 · 無法證明 · 目前未知（不給予虛構統計百分比）。</li>
+            <li><strong>軸三｜實際查證深度：</strong><code>PRIMARY_CHECKED</code>（原典核對）、<code>FULLTEXT_CHECKED</code>（全文已讀）、<code>ABSTRACT_ONLY</code>（僅讀摘要編目）、<code>CATALOG_ONLY</code>。全清冊 ${covRows.length} 列誠實區分各狀態。</li>
           </ul>
         </article>
         <article class="card-box">
           <h3>四大跨宗派對等準則</h3>
           <ul class="small">
-            <li><strong>古老 ≠ 逐字佛說：</strong>巴利或阿含較古只代表跨部派共有核心，不等於錄音筆原話。</li>
-            <li><strong>晚出 ≠ 蓄意造假：</strong>大乘、疑偽經或漢藏日演變多數出於哲學系統化或文化調適，不可輕率貼上詐欺標籤。</li>
-            <li><strong>跨傳承相同 ≠ 完全獨立：</strong>各部派經典同源分化，屬於相關證詞而非互不認識的多位目擊者。</li>
-            <li><strong>史學 ≠ 宗教真偽與醫療療效：</strong>歷史文獻不能證明或證偽超越經驗的宗教信念，也不能替代醫療建議。</li>
+            <li><strong>古老 ≠ 逐字佛說：</strong>共有核心反映早期架構，不等於當場逐字錄音。</li>
+            <li><strong>晚出 ≠ 蓄意造假：</strong>後世系統化與地方適應不應輕率貼作惡意詐欺。</li>
+            <li><strong>跨傳承相同 ≠ 完全獨立：</strong>部派文獻屬同源分岐證詞，非完全獨立目擊者。</li>
+            <li><strong>史學 ≠ 宗教真偽與醫療處方：</strong>史料分析不能驗證超越經驗信仰或代替醫療。</li>
           </ul>
         </article>
       </div>
       <div class="note">
-        <h3>第二輪獨立稽核與勘誤紀錄</h3>
-        <ul>
-          <li><strong>《增壹阿含經》EA 28.5（T02, 652b13–653a18）實文勘誤：</strong>EA 28.5〈聲聞品〉所載並非巴利四種權威轉述人，而是依契經、律、阿毘曇、戒四項檢驗從「東南西北」四方來僧對經本、義、味與戒行之理解；與 DN 16／AN 4.180／DA 2 平行對讀時嚴格保留其敘事與判準差異。</li>
-          <li><strong>《心經》T0223 vs T0250／T0251 字句更正與日本學界替代假說：</strong>實際對照 CBETA《大品般若經》（T0223 卷1, 223a13–21）確見「非色異空、非空異色…無苦集滅道，亦無智亦無得」；「度一切苦厄」見於 T0250／T0251 而<strong>不在</strong> T0223〈習應品〉對應段（修正第一輪誤植）。除 Jan Nattier (1992) 與 Attwood (2021, 付費全文 22 點未逐一查證) 外，並列福井文雅（1987, 1994, 2000）對漢撰回譯說的反論與陀羅尼修持脈絡解釋。</li>
-          <li><strong>原覆蓋清冊 CH03 年代倒置更正：</strong>已將「早於佛陀數百年」勘正為「晚於佛陀數十年至數百年」，並逐列擴充 <code>docs/HISTORY_COVERAGE.tsv</code> 至 ${covRows.length} 列，誠實保留受限與資料不足項目。</li>
-          <li><strong>緬甸曼德勒固都陶碑林與 2025 不丹授戒口徑：</strong>準確區分為 <strong>729 塊三藏經文石碑</strong>（另有第 730 塊建碑史誌碑），以及 Bhutan Nuns Foundation 官方公布 2025 年 11 月來自 14 國之 <strong>265 位</strong>（部分外媒作近 270 位）。</li>
-          <li><strong>《楞嚴經》經號防混：</strong>唐代《大佛頂首楞嚴經》為 <strong>T945</strong>，嚴格區分鳩摩羅什譯《首楞嚴三昧經》<strong>T642</strong>。</li>
-          <li><strong>技術封鎖（ACCESS_BLOCKED）不等於版權禁止（RIGHTS_DENIED）：</strong>美國國會圖書館 <code>2018305008</code> 館藏標示 Public Domain Mark 1.0，但對自動 HTTP 請求回傳 HTTP 403；大英圖書館 IDP <code>Or.8210/S.5475</code> 亦採反爬蟲挑戰。本站不繞過任何安全機制，均改以官方直連提供讀者查閱，且絕不以 1310 年高麗刻本混充敦煌寫本替代件。</li>
+        <h3>第二輪／R8 實文勘誤與資料存取界線紀實</h3>
+        <ul class="small">
+          <li><strong>EA 28.5 (T02, 652b13–653a18)：</strong>講「東南西北四方來僧與契經、律、阿毘曇、戒」，不混入 DN 16 四權威轉述者。</li>
+          <li><strong>《心經》T0223 vs T0250/T0251：</strong>「度一切苦厄」不在 T0223〈習應品〉；Attwood (2021) 22點與 Nattier (1992) 仍為 <code>ABSTRACT_ONLY</code>，福井 (1987/1994/2000) 為 <code>CATALOG_ONLY</code>。</li>
+          <li><strong>CH03 修正・固都陶・不丹・T945：</strong>碑銘寫本晚於佛陀數十年至數百年；729 經碑（＋1 誌碑）；2025 不丹官方 265 位（媒體約 270 位）；T945 嚴區別 T642。</li>
+          <li><strong>技術封鎖（ACCESS_BLOCKED）≠ 版權禁止：</strong>LOC 2018305008 與 BL IDP S.5475 改附官方入口，絕不拿 1310 高麗刻本當敦煌本替身。</li>
         </ul>
       </div>
+    </div></section>
+
+    <section class="research-sec wide" id="chapter-recovery" tabindex="-1"><div class="container">
+      <div class="kicker">R8 保護基準稽核｜源於 docs/HISTORY_COVERAGE.tsv（單一資料庫來源）</div>
+      <h2>原始研究報告 22 章內容保護、修正與雙向定位對照</h2>
+      <p class="small prose-col">全覆蓋清冊計 <strong>${covRows.length} 列</strong>（包含 244 個原始基準單元與勘誤增列）；下表直接展示原報告第 1 章至第 22 章在大眾故事館與研究工作台的實際對應與誠實狀態。</p>
+      <div class="table-wrap"><table role="table"><caption>原始《佛教史證據分析.txt》第 1–22 章恢復與核對總表</caption><thead><tr><th>原報告章節</th><th>處置／實際驗證狀態與重點</th><th>差異與修正理由</th><th>對應大眾與研究位置</th></tr></thead><tbody>
+        ${chRecoveryRows}
+      </tbody></table></div>
     </div></section>
 
     ${sectionHtml}
@@ -549,7 +713,7 @@ function buildResearchHtml(rightsRows, legacyRows, covRows) {
     <section class="research-sec wide" id="image-rights" tabindex="-1"><div class="container">
       <div class="kicker">實物與檔案影像透明稽核 · ${rightsRows.length} 筆紀錄</div>
       <h2>歷史實物影像來源、權利授權與證明界線</h2>
-      <p class="small">本站絕不使用 AI 圖像充當歷史文物。凡可合法嵌入之文物與實景照均經 SHA-256 與授權驗證（Public Domain、CC0、CC BY、CC BY-SA）；對自動請求回傳封鎖者誠實標為 <code>ACCESS_BLOCKED</code>（技術受阻而非版權禁止）並附官方館藏網址；基於個人肖像隱私保留者標為 <code>NOT_EMBEDDED_PRIVACY</code>；完整清冊見 <code>docs/HISTORY_IMAGES_RIGHTS.tsv</code>。</p>
+      <p class="small">絕不用 AI 生成圖像冒充真實文物。凡可合法嵌入之照片均經 SHA-256 驗證；技術封鎖誠實標為 <code>ACCESS_BLOCKED</code> 並提供官連。</p>
       <div class="table-wrap"><table role="table"><caption>歷史證據圖像與權利稽核表</caption><thead><tr><th>編號與主題</th><th>授權與狀態</th><th>館藏／年代基礎</th><th>證明範圍與限制</th></tr></thead><tbody>
         ${rightsTableRows}
       </tbody></table></div>
@@ -558,13 +722,12 @@ function buildResearchHtml(rightsRows, legacyRows, covRows) {
     <section class="research-sec wide" id="legacy-urls" tabindex="-1"><div class="container">
       <div class="kicker">v1.1 外部連結逐條稽核 · 共 ${legacyRows.length} 個不重複網址</div>
       <h2>原版 95 個外部 HTTPS 連結去向總表</h2>
-      <p class="small">逐一核對 v1.1 基準提交（<code>6c8cc58</code>）內出現的全部 ${legacyRows.length} 個不重複外部 HTTPS 連結，並依實務測試紀錄為保留（<code>KEPT</code>）、補回（<code>RESTORED</code>）、等效學術來源替代（<code>REPLACED_EQUIVALENT</code>）或鏡像冗餘排除（<code>EXCLUDED_MIRROR_OR_REDUNDANT</code>）；完整 TSV 見 <code>docs/HISTORY_LEGACY_URLS.tsv</code>。</p>
       <div class="table-wrap"><table role="table"><caption>v1.1 舊版連結處理清冊（${legacyRows.length} 列）</caption><thead><tr><th>原網址／歸屬證據</th><th>處理決定</th><th>現用網址或替代目標</th><th>2026-11-28 查核／說明</th></tr></thead><tbody>
         ${legacyRows.map(u => `<tr>
-          <th data-label="原網址／歸屬"><code>${esc(u.legacy_url)}</code><br><span class="small">${esc(u.evidence_id)}</span></th>
-          <td data-label="處理決定"><span class="badge">${esc(u.disposition)}</span></td>
-          <td data-label="現用或替代目標">${u.v2_target_url && u.v2_target_url.startsWith("http") ? `<a href="${esc(u.v2_target_url)}" target="_blank" rel="noopener noreferrer">${esc(u.v2_target_url)}</a>` : `<code>${esc(u.v2_target_url || "—")}</code>`}</td>
-          <td data-label="查核與理由"><code>${esc(u.http_check_20261128)}</code> · ${esc(u.rationale)}</td>
+          <th data-label="原網址">${`<code>${esc(u.legacy_url)}</code>`}<br><span class="small">${esc(u.evidence_id)}</span></th>
+          <td data-label="處理"><span class="badge">${esc(u.disposition)}</span></td>
+          <td data-label="現目標">${u.v2_target_url && u.v2_target_url.startsWith("http") ? `<a href="${esc(u.v2_target_url)}" target="_blank" rel="noopener noreferrer">${esc(u.v2_target_url)}</a>` : `<code>${esc(u.v2_target_url || "—")}</code>`}</td>
+          <td data-label="理由"><code>${esc(u.http_check_20261128)}</code> · ${esc(u.rationale)}</td>
         </tr>`).join("\n")}
       </tbody></table></div>
     </div></section>
@@ -612,8 +775,8 @@ function buildResearchHtml(rightsRows, legacyRows, covRows) {
 
   <footer class="footer">
     <div class="container">
-      <p><strong>看見更多｜The Naked Dhamma</strong> · 第三篇研究與書目伴隨頁</p>
-      <p class="small">核查檢索基準日：2026-11-28。凡標示 <code>ABSTRACT_ONLY</code> 者皆未主張讀過付費全書，保留待閱限制。</p>
+      <p><strong>看見更多｜The Naked Dhamma</strong> · 第三篇研究與多語原典對讀伴隨頁</p>
+      <p class="small">核查檢索基準日：2026-11-28。凡標示 <code>ABSTRACT_ONLY</code>／<code>CATALOG_ONLY</code> 者皆誠實保留待閱限制。</p>
       <p><a href="./index.html">系列首頁</a><a href="./merit.html">第二篇：功德真相</a><a href="./history.html">大眾探索館</a><a href="https://github.com/t14210184/The-Naked-Dhamma" target="_blank" rel="noopener noreferrer">GitHub 原始碼</a><a href="https://github.com/t14210184/The-Naked-Dhamma/issues" target="_blank" rel="noopener noreferrer">勘誤與建議（Issues）</a></p>
     </div>
   </footer>
@@ -640,8 +803,8 @@ function auditHtml(label, html) {
   const idSet = new Set(ids);
   const broken = [...html.matchAll(/href="#([^"]+)"/g)].map(m => m[1]).filter(x => !idSet.has(x));
   if (broken.length) throw new Error(`${label} broken internal anchors: ${[...new Set(broken)].join(", ")}`);
-  const leaks = html.match(/(turn\d+search|<Cite\b|<AsyncImage|TODO:)/g);
-  if (leaks) throw new Error(`${label} leaked source markers: ${leaks.slice(0, 5).join(", ")}`);
+  const leaks = html.match(/(turn\d+search|<Cite\b|<AsyncImage|TODO:|整間廟|三位專家|左頁｜|右頁｜)/g);
+  if (leaks) throw new Error(`${label} leaked forbidden/stale markers: ${leaks.slice(0, 5).join(", ")}`);
   return idSet;
 }
 
@@ -654,7 +817,6 @@ const researchHtml = buildResearchHtml(rightsRows, legacyRows, covRows).replace(
 const hIds = auditHtml("history.html", historyHtml);
 const rIds = auditHtml("history-research.html", researchHtml);
 
-// Verify all 30 legacy #s-* IDs and all 22 stations
 const expectedLegacy = [
   "s-four","s-fourmore","s-drum","s-teacher","s-kalama","s-rahula","s-direction","s-truth",
   "s-core","s-meat","s-ashoka","s-scroll","s-allon","s-baums","s-buddha","s-council",
@@ -666,13 +828,11 @@ if (missingLegacy.length) throw new Error("Missing legacy #s-* anchors: " + miss
 const stationCount = (historyHtml.match(/data-station="/g) || []).length;
 if (stationCount !== 22) throw new Error("Expected 22 stations, got " + stationCount);
 
-// Verify cross-page anchors
 const toResearch = [...historyHtml.matchAll(/href="\.\/history-research\.html#([^"]+)"/g)].map(m => m[1]).filter(x => !rIds.has(x));
 if (toResearch.length) throw new Error("Broken links to history-research.html: " + [...new Set(toResearch)].join(", "));
 const toPublic = [...researchHtml.matchAll(/href="\.\/history\.html#([^"]+)"/g)].map(m => m[1]).filter(x => !hIds.has(x));
 if (toPublic.length) throw new Error("Broken links to history.html: " + [...new Set(toPublic)].join(", "));
 
-// Verify all local evidence images exist, are registered in HISTORY_IMAGES_RIGHTS.tsv, and have width/height
 const claimSet = new Set(CLAIMS.map(c => c.id));
 const evIdSet = new Set(EVIDENCE_ITEMS.map(e => e.id));
 const evFiles = readdirSync("assets/history/evidence").filter(f => /\.(jpg|jpeg|png|webp)$/i.test(f));
@@ -700,7 +860,6 @@ for (const html of [historyHtml, researchHtml]) {
   }
 }
 
-// Verify coverage matrix completeness and non-uniform verification states
 if (covRows.length < 244) throw new Error("Expected >= 244 coverage rows, got " + covRows.length);
 const seenInputIds = new Set();
 const allowedStates = new Set(["SEMANTIC_VERIFIED", "INVENTORY_ONLY", "PRIMARY_PENDING", "INSUFFICIENT_DATA", "ACCESS_LIMITED", "RIGHTS_EXCEPTION"]);
@@ -723,7 +882,6 @@ for (const row of covRows) {
 }
 if (seenStates.size < 3) throw new Error("Coverage matrix must reflect diverse verification states, got: " + [...seenStates].join(", "));
 
-// Verify 95 legacy URL dispositions
 if (legacyRows.length !== 95) throw new Error("Expected 95 legacy URL rows, got " + legacyRows.length);
 const seenLegacyUrls = new Set();
 const allowedDispositions = new Set(["KEPT", "RESTORED", "REPLACED_EQUIVALENT", "EXCLUDED_MIRROR_OR_REDUNDANT"]);

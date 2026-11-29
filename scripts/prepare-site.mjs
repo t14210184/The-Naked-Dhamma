@@ -180,10 +180,11 @@ export function buildSiteBundle(siteDir = "_site", { candidatePreview = false, r
   // 4. Optional candidate-preview identification ribbon (ONLY when staging isolated preview repo)
   const { sha } = gitInfo();
   if (candidatePreview) {
-    const noticeHtml = `<div id="candidate-preview-banner" class="note" style="margin:0 0 12px;padding:10px 14px;font-size:14px;border-left-color:#79521e;background:#fff8ea;color:#243330"><strong>候選驗收預覽版</strong>（非正式上線 main 版本）｜來源：<a href="https://github.com/t14210184/The-Naked-Dhamma/pull/10" target="_blank" rel="noopener noreferrer" style="color:#155b4c;font-weight:800">t14210184/The-Naked-Dhamma PR #10</a> · Commit <code>${sha.slice(0, 7)}</code></div>`;
+    const noticeHtml = `<div id="candidate-preview-banner" class="note" style="margin:0 0 12px;padding:10px 14px;font-size:14px;border-left-color:var(--gold,#F0C779);background:var(--surface,#1A292C);color:var(--ink,#EDE8DB)"><strong>候選驗收預覽版</strong>（非正式上線 main 版本）｜來源：<a href="https://github.com/t14210184/The-Naked-Dhamma/pull/10" target="_blank" rel="noopener noreferrer" style="color:var(--accent,#A5E0C7);font-weight:800">t14210184/The-Naked-Dhamma PR #10</a> · Commit <code>${sha.slice(0, 7)}</code></div>`;
     for (const htmlFile of ["history.html", "history-research.html"]) {
       const p = resolve(root, htmlFile);
       let s = readFileSync(p, "utf8");
+      s = s.replace(/<html([^>]*)>/, (_, attrs) => `<html${attrs.replace(/\sdata-channel="[^"]*"/g, "")} data-channel="candidate-preview">`);
       if (htmlFile === "history.html") {
         s = s.replace('<div id="route-notice"', noticeHtml + '\n        <div id="route-notice"');
       } else {
