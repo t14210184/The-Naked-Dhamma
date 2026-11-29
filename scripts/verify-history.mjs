@@ -1787,6 +1787,18 @@ try {
     assert((await page.locator("#viewer-zoom-status").textContent()).includes("140%"));
     await shots(page, "visual-audit/s08-mobile-after");
     await page.locator("#viewer-fullview").click();
+    await page.locator("#s08-snapshot-a").click();
+    assert((await page.locator("#s08-snapshot-slot-a").textContent()).includes("1925"));
+    assert((await page.locator("#s08-snapshot-slot-a").textContent()).includes("前 3 世紀"));
+    assert(await page.locator("#s08-snapshot-compare").isDisabled());
+    await page.locator("#s08-snapshot-b").click();
+    assert(await page.locator("#s08-snapshot-compare").isDisabled(), "identical artifact is not a comparison");
+    await page.locator("[data-artifact='lumbini']").click();
+    await page.locator("#s08-snapshot-b").click();
+    assert((await page.locator("#s08-snapshot-slot-b").textContent()).includes("1896"));
+    assert.equal(await page.locator("#s08-snapshot-slot-b a").getAttribute("href"),"https://commons.wikimedia.org/wiki/File:Rummindei_Ashoka_inscription.jpg");
+    await page.locator("#s08-snapshot-compare").click();
+    assert((await page.locator("#s08-snapshot-status").textContent()).includes("不代表所有後世故事"));
     await shots(page, "s08-dark");
 
     // S09 Transmission Step-by-Step Relay (+ #s09-prev-person & #s09-diff-view & Chorus nuance)
@@ -1870,7 +1882,8 @@ try {
     await page.locator("[data-era='0']").click();
     await page.locator("#s10-snapshot-a").click();
     const pinnedEra = await page.locator("#s10-snapshot-slot-a").textContent();
-    await page.locator("[data-era='10']").click();
+    await page.locator("#s10-slider").fill("10");
+    await page.locator("#s10-slider").dispatchEvent("input");
     assert.equal(await page.locator("#s10-snapshot-slot-a").textContent(), pinnedEra, "moving timeline must not mutate snapshot");
     await page.locator("#s10-snapshot-b").click();
     await page.locator("#s10-snapshot-compare").click();
