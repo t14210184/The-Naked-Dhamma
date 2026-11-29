@@ -585,40 +585,71 @@ export const EXTRA_PARALLELS = [
     ]
   },
   {
-    sectionId: "teacher-investigation",
-    station: 3,
-    claimId: "C03-001",
-    heading: "S03 觀察導師：MN 47《思察經》vs MA 186《求解經》",
-    honestyNote: "兩經皆已直接全文比對（PRIMARY_CHECKED）。應區分「經文中對宣稱圓滿覺悟者之檢驗」與「S03 現代教育課堂中觀察老師日常言行（含認錯示範）」兩層脈絡。",
-    rows: [
+    "sectionId": "teacher-investigation",
+    "station": 3,
+    "claimId": "C03-001",
+    "heading": "S03 觀察導師：MN 47《思察經》vs MA 186《求解經》",
+    "honestyNote": "兩經皆已直接全文比對（PRIMARY_CHECKED）。應區分「經文中對宣稱圓滿覺悟者之檢驗」與「S03 現代教育課堂中觀察老師日常言行（含認錯示範）」兩層脈絡。 此輪另核對指定巴利段落，新增各段漢譯對應尚待獨立校勘。",
+    "rows": [
       {
-        unit: "無法直探他心者如何透過眼耳查證言行",
-        rel: "PARALLEL",
-        w1: extraCell({
-          label: "巴利《中部》MN 47 Vīmaṁsakasutta",
-          sutraId: "MN 47",
-          edition: "Mahāsaṅgīti (PTS MN 1.317)",
-          locator: "mn47:2.1; mn47:4.1",
-          sourceUrl: "https://suttacentral.net/mn47",
-          accessState: "PRIMARY_CHECKED",
-          sourceKind: "VERBATIM_CANON",
-          original: "“vīmaṁsakena, bhikkhave, bhikkhunā parassa cetopariyāyaṁ ajānantena tathāgate samannesanā kātabbā ‘sammāsambuddho vā no vā’ iti viññāṇāyā”ti. … “dvīsu dhammesu tathāgato samannesitabbo cakkhusotaviññeyyesu dhammesu",
-          researchParaphrase: "無讀心神通（不知他人心行）的查驗比丘，應從眼睛看得見與耳朵聽得見兩類實際表現去長期察驗如來。",
-          note: "不鼓勵只聽自稱悟境或幻想讀心，主張眼見耳聞實績。"
-        }),
-        w2: extraCell({
-          label: "漢譯《中阿含》MA 186《求解經》",
-          sutraId: "MA 186 (T01, no. 26)",
-          edition: "CBETA 大正藏 第一冊（僧伽提婆譯）",
-          locator: "T01, no. 26, 731b03–11",
-          sourceUrl: "https://suttacentral.net/ma186/lzh/taisho",
-          accessState: "PRIMARY_CHECKED",
-          sourceKind: "VERBATIM_CANON",
-          original: "「緣於彼意，不知他心如真者，當以二事求解如來，一者眼知色，二者耳聞聲。」",
-          researchParaphrase: "若人無法如實知悉他人的內心狀態，應從看得到的舉止與聽得到的言辭兩項事實驗證。",
-          note: "隨後條目皆問成名與獲供養後之清淨行持是否一致。",
-          conclusion: "跨語共同確立「反對盲從、反對打開他人內心黑盒臆測、堅持長期眼耳驗證」。"
-        })
+        "unit": "無法直探他心者如何透過眼耳查證言行",
+        "rel": "PARALLEL",
+        "w1": {
+          "label": "巴利《中部》MN 47 Vīmaṁsakasutta",
+          "sutraId": "MN 47",
+          "edition": "Mahāsaṅgīti (PTS MN 1.317)",
+          "locator": "mn47:2.1; mn47:4.1",
+          "sourceUrl": "https://suttacentral.net/mn47",
+          "accessState": "PRIMARY_CHECKED",
+          "sourceKind": "VERBATIM_CANON",
+          "original": "“vīmaṁsakena, bhikkhave, bhikkhunā parassa cetopariyāyaṁ ajānantena tathāgate samannesanā kātabbā ‘sammāsambuddho vā no vā’ iti viññāṇāyā”ti. … “dvīsu dhammesu tathāgato samannesitabbo cakkhusotaviññeyyesu dhammesu",
+          "publishedTranslation": null,
+          "researchParaphrase": "無讀心神通（不知他人心行）的查驗比丘，應從眼睛看得見與耳朵聽得見兩類實際表現去長期察驗如來。",
+          "note": "不鼓勵只聽自稱悟境或幻想讀心，主張眼見耳聞實績。",
+          "conclusion": null
+        },
+        "w2": {
+          "label": "漢譯《中阿含》MA 186《求解經》",
+          "sutraId": "MA 186 (T01, no. 26)",
+          "edition": "CBETA 大正藏 第一冊（僧伽提婆譯）",
+          "locator": "T01, no. 26, 731b03–11",
+          "sourceUrl": "https://suttacentral.net/ma186/lzh/taisho",
+          "accessState": "PRIMARY_CHECKED",
+          "sourceKind": "VERBATIM_CANON",
+          "original": "「緣於彼意，不知他心如真者，當以二事求解如來，一者眼知色，二者耳聞聲。」",
+          "publishedTranslation": null,
+          "researchParaphrase": "若人無法如實知悉他人的內心狀態，應從看得到的舉止與聽得到的言辭兩項事實驗證。",
+          "note": "隨後條目皆問成名與獲供養後之清淨行持是否一致。",
+          "conclusion": "跨語共同確立「反對盲從、反對打開他人內心黑盒臆測、堅持長期眼耳驗證」。"
+        }
+      },
+      {
+        "unit": "名聞後的過患及非因恐懼而止息",
+        "rel": "PRIMARY_PENDING",
+        "w1": {
+          "label": "巴利 MN47",
+          "sutraId": "MN 47",
+          "edition": "SuttaCentral Mahāsaṅgīti；bilara-data blob 59554b8bbb2d3f7ae4f34ff0573ef7031530b793",
+          "locator": "mn47:7.3; mn47:8.3; mn47:9.3; mn47:10.8",
+          "sourceUrl": "https://suttacentral.net/mn47",
+          "accessState": "PRIMARY_CHECKED",
+          "sourceKind": "VERBATIM_CANON",
+          "original": "‘dīgharattaṁ samāpanno ayamāyasmā imaṁ kusalaṁ dhammaṁ, udāhu ittarasamāpanno’ti? ‘ñattajjhāpanno ayamāyasmā bhikkhu yasappatto, saṁvijjantassa idhekacce ādīnavā’ti? ‘abhayūparato ayamāyasmā, nāyamāyasmā bhayūparato; abhayūparatohamasmi, nāhamasmi bhayūparato, vītarāgattā kāme na sevāmi khayā rāgassā’ti.",
+          "researchParaphrase": "依序詢問善法是否持久、成名後有無過患、是否出於恐懼而止息，以及因離貪不受用欲樂。",
+          "note": "四處不連續段落；外在可觀察行為不等於證實內在動機。；原文快照：https://github.com/suttacentral/bilara-data/blob/published/root/pli/ms/sutta/mn/mn47_root-pli-ms.json"
+        },
+        "w2": {
+          "label": "漢譯及其他傳承對應待核",
+          "sutraId": "尚待確認",
+          "edition": "未確認漢譯平行本",
+          "locator": "未完成獨立校勘",
+          "sourceUrl": "https://cbetaonline.dila.edu.tw/",
+          "accessState": "PRIMARY_PENDING",
+          "sourceKind": "UNOBTAINED_OR_FRAGMENT",
+          "original": null,
+          "researchParaphrase": "本輪只核對指定巴利原文；對應關係待研究。",
+          "note": "不得將現代漢語意譯當作古漢譯原典。"
+        }
       }
     ]
   },
@@ -699,39 +730,123 @@ export const EXTRA_PARALLELS = [
     ]
   },
   {
-    sectionId: "direction-tests",
-    station: 6,
-    claimId: "C06-001",
-    heading: "S06 八項／七項法義辨別與 S07 五依歸認識論：漢譯全對校尚待完成",
-    honestyNote: "巴利 AN 8.53、AN 7.83 與 MN 95:14 已直接全文核對（PRIMARY_CHECKED）；漢譯《阿含》平行段落之完整異同校對標為 PRIMARY_PENDING。",
-    rows: [
+    "sectionId": "direction-tests",
+    "station": 6,
+    "claimId": "C06-001",
+    "heading": "S06 八組方向、七項準則及 S07 守護真實：獨立巴利段落",
+    "honestyNote": "依指定 bilara-data 版本逐段核對；不宣稱漢譯或全文跨部派校勘完成。",
+    "rows": [
       {
-        unit: "AN 8.53（八條）與 AN 7.83（七條）原文 vs 漢譯平行待核",
-        rel: "PRIMARY_PENDING",
-        w1: extraCell({
-          label: "巴利 AN 8.53 & AN 7.83",
-          sutraId: "AN 8.53 / AN 7.83",
-          edition: "Mahāsaṅgīti (PTS AN 4.280; 4.143)",
-          locator: "an8.53:2.3–10; an7.83:2.3",
-          sourceUrl: "https://suttacentral.net/an8.53",
-          accessState: "PRIMARY_CHECKED",
-          sourceKind: "VERBATIM_CANON",
-          original: "‘ime dhammā sarāgāya saṁvattanti, no virāgāya; saṁyogāya saṁvattanti, no visaṁyogāya; ācayāya saṁvattanti, no apacayāya; mahicchatāya saṁvattanti, no appicchatāya; asantuṭṭhiyā saṁvattanti, no santuṭṭhiyā; saṅgaṇikāya saṁvattanti, no pavivekāya; kosajjāya saṁvattanti, no vīriyārambhāya; dubbharatāya saṁvattanti, no subharatāyā’ti",
-          researchParaphrase: "檢驗教導究竟讓人增貪還是離貪、繫縛還是解縛、積集還是減聚、大欲還是少欲、不知足還是知足、愛喧鬧還是喜獨處、懈怠還是精進、難養還是易養。",
-          note: "AN 7.83 則列從「厭離、離貪、滅、寂止、證智、正覺、涅槃」角度的七項準則。"
-        }),
-        w2: extraCell({
-          label: "漢譯對應阿含平行段（S06／S07 誠實揭露缺口）",
-          sutraId: "相關阿含／《中阿含》對應經（未定案）",
-          edition: "CBETA T01–T02（尚未完成逐段比對）",
-          locator: "待後繼校對補足",
-          sourceUrl: "https://cbetaonline.dila.edu.tw/",
-          accessState: "PRIMARY_PENDING",
-          sourceKind: "UNOBTAINED_OR_FRAGMENT",
-          original: null,
-          researchParaphrase: "S06 與 S07（MN 95:14 五種兩面性依據：saddhā, ruci, anussava, ākāraparivitakka, diṭṭhinijjhānakkhanti）之漢譯全部平行異文核對尚未完成，依實證誠實標示暫缺。",
-          note: "絕不以巴利譯漢文本冒充漢譯《中阿含》原文。"
-        })
+        "unit": "AN 8.53 八組不符合教法的方向",
+        "rel": "PRIMARY_PENDING",
+        "w1": {
+          "label": "巴利 AN8.53",
+          "sutraId": "AN 8.53",
+          "edition": "SuttaCentral Mahāsaṅgīti；bilara-data blob cbfd05579fa11582fcaa1da424cfbf97bc90a440",
+          "locator": "an8.53:2.3; an8.53:2.4; an8.53:2.5; an8.53:2.6; an8.53:2.7; an8.53:2.8; an8.53:2.9; an8.53:2.10",
+          "sourceUrl": "https://suttacentral.net/an8.53",
+          "accessState": "PRIMARY_CHECKED",
+          "sourceKind": "VERBATIM_CANON",
+          "original": "‘ime dhammā sarāgāya saṁvattanti, no virāgāya; saṁyogāya saṁvattanti, no visaṁyogāya; ācayāya saṁvattanti, no apacayāya; mahicchatāya saṁvattanti, no appicchatāya; asantuṭṭhiyā saṁvattanti, no santuṭṭhiyā; saṅgaṇikāya saṁvattanti, no pavivekāya; kosajjāya saṁvattanti, no vīriyārambhāya; dubbharatāya saṁvattanti, no subharatāyā’ti,",
+          "researchParaphrase": "增貪、繫縛、積聚、大欲、不知足、群聚、懈怠、難養。",
+          "note": "連續八段；非覺悟量表。；原文快照：https://github.com/suttacentral/bilara-data/blob/published/root/pli/ms/sutta/an/an8/an8.53_root-pli-ms.json"
+        },
+        "w2": {
+          "label": "漢譯及其他傳承對應待核",
+          "sutraId": "尚待確認",
+          "edition": "未確認漢譯平行本",
+          "locator": "未完成獨立校勘",
+          "sourceUrl": "https://cbetaonline.dila.edu.tw/",
+          "accessState": "PRIMARY_PENDING",
+          "sourceKind": "UNOBTAINED_OR_FRAGMENT",
+          "original": null,
+          "researchParaphrase": "本輪只核對指定巴利原文；對應關係待研究。",
+          "note": "不得將現代漢語意譯當作古漢譯原典。"
+        }
+      },
+      {
+        "unit": "AN 8.53 八組符合教法的方向",
+        "rel": "PRIMARY_PENDING",
+        "w1": {
+          "label": "巴利 AN8.53",
+          "sutraId": "AN 8.53",
+          "edition": "SuttaCentral Mahāsaṅgīti；bilara-data blob cbfd05579fa11582fcaa1da424cfbf97bc90a440",
+          "locator": "an8.53:3.2; an8.53:3.3; an8.53:3.4; an8.53:3.5; an8.53:3.6; an8.53:3.7; an8.53:3.8; an8.53:3.9",
+          "sourceUrl": "https://suttacentral.net/an8.53",
+          "accessState": "PRIMARY_CHECKED",
+          "sourceKind": "VERBATIM_CANON",
+          "original": "‘ime dhammā virāgāya saṁvattanti, no sarāgāya; visaṁyogāya saṁvattanti, no saṁyogāya; apacayāya saṁvattanti, no ācayāya; appicchatāya saṁvattanti, no mahicchatāya; santuṭṭhiyā saṁvattanti, no asantuṭṭhiyā; pavivekāya saṁvattanti, no saṅgaṇikāya; vīriyārambhāya saṁvattanti, no kosajjāya; subharatāya saṁvattanti, no dubbharatāyā’ti,",
+          "researchParaphrase": "離貪、離結、減聚、少欲、知足、遠離、精進、易養。",
+          "note": "喬達彌問答，連續八段。；原文快照：https://github.com/suttacentral/bilara-data/blob/published/root/pli/ms/sutta/an/an8/an8.53_root-pli-ms.json"
+        },
+        "w2": {
+          "label": "漢譯及其他傳承對應待核",
+          "sutraId": "尚待確認",
+          "edition": "未確認漢譯平行本",
+          "locator": "未完成獨立校勘",
+          "sourceUrl": "https://cbetaonline.dila.edu.tw/",
+          "accessState": "PRIMARY_PENDING",
+          "sourceKind": "UNOBTAINED_OR_FRAGMENT",
+          "original": null,
+          "researchParaphrase": "本輪只核對指定巴利原文；對應關係待研究。",
+          "note": "不得將現代漢語意譯當作古漢譯原典。"
+        }
+      },
+      {
+        "unit": "AN 7.83 優波離問答的七項準則",
+        "rel": "PRIMARY_PENDING",
+        "w1": {
+          "label": "巴利 AN7.83",
+          "sutraId": "AN 7.83",
+          "edition": "SuttaCentral Mahāsaṅgīti；bilara-data blob 66c3c08389d4ed9b394c2d8635e1d5e4eeb18ae1",
+          "locator": "an7.83:2.3; an7.83:2.7",
+          "sourceUrl": "https://suttacentral.net/an7.83",
+          "accessState": "PRIMARY_CHECKED",
+          "sourceKind": "VERBATIM_CANON",
+          "original": "‘ime dhammā na ekantanibbidāya virāgāya nirodhāya upasamāya abhiññāya sambodhāya nibbānāya saṁvattantī’ti; ‘ime dhammā ekantanibbidāya virāgāya nirodhāya upasamāya abhiññāya sambodhāya nibbānāya saṁvattantī’ti;",
+          "researchParaphrase": "是否導向厭離、離貪、止息、寂靜、證智、正覺、涅槃。",
+          "note": "非連續正反兩段；不是 AN 8.53 第九項。；原文快照：https://github.com/suttacentral/bilara-data/blob/published/root/pli/ms/sutta/an/an7/an7.83_root-pli-ms.json"
+        },
+        "w2": {
+          "label": "漢譯及其他傳承對應待核",
+          "sutraId": "尚待確認",
+          "edition": "未確認漢譯平行本",
+          "locator": "未完成獨立校勘",
+          "sourceUrl": "https://cbetaonline.dila.edu.tw/",
+          "accessState": "PRIMARY_PENDING",
+          "sourceKind": "UNOBTAINED_OR_FRAGMENT",
+          "original": null,
+          "researchParaphrase": "本輪只核對指定巴利原文；對應關係待研究。",
+          "note": "不得將現代漢語意譯當作古漢譯原典。"
+        }
+      },
+      {
+        "unit": "MN 95 信念表述與守護真實",
+        "rel": "PRIMARY_PENDING",
+        "w1": {
+          "label": "巴利 MN95",
+          "sutraId": "MN 95",
+          "edition": "SuttaCentral Mahāsaṅgīti；bilara-data blob 4d5d8f0ca60ccea46d464d3b684bfaf7b02e7b74",
+          "locator": "mn95:15.3; mn95:15.4; mn95:15.5",
+          "sourceUrl": "https://suttacentral.net/mn95",
+          "accessState": "PRIMARY_CHECKED",
+          "sourceKind": "VERBATIM_CANON",
+          "original": "“Saddhā cepi, bhāradvāja, purisassa hoti; ‘evaṁ me saddhā’ti— iti vadaṁ saccamanurakkhati, na tveva tāva ekaṁsena niṭṭhaṁ gacchati:",
+          "researchParaphrase": "可以如實說明自己的信念；不得僅憑信念作絕對結論。",
+          "note": "連續三段；非六個現代例句的逐字原文。；原文快照：https://github.com/suttacentral/bilara-data/blob/published/root/pli/ms/sutta/mn/mn95_root-pli-ms.json"
+        },
+        "w2": {
+          "label": "漢譯及其他傳承對應待核",
+          "sutraId": "尚待確認",
+          "edition": "未確認漢譯平行本",
+          "locator": "未完成獨立校勘",
+          "sourceUrl": "https://cbetaonline.dila.edu.tw/",
+          "accessState": "PRIMARY_PENDING",
+          "sourceKind": "UNOBTAINED_OR_FRAGMENT",
+          "original": null,
+          "researchParaphrase": "本輪只核對指定巴利原文；對應關係待研究。",
+          "note": "不得將現代漢語意譯當作古漢譯原典。"
+        }
       }
     ]
   },

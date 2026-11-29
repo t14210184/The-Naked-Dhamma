@@ -1128,6 +1128,8 @@ assert.equal(sourceBlob,"4785372a1a636e2ec4e95013b03c81599d57e084","normalized s
 const sourceCorpus = JSON.parse(sourceCorpusBytes.toString("utf8"));
 const inputHashCheck = "NORMALIZED_CORPUS_GIT_BLOB_PIN_MATCHED_RAW_UPLOAD_BYTES_NOT_PINNED";
 const sourceCoverage = validateSourceCorpus(sourceCorpus, historyHtml, researchHtml, readFileSync("docs/HISTORY_COVERAGE.tsv", "utf8"));
+assert.equal((historyHtml.match(/data-field-guide="/g)||[]).length,20,"missing in-station source field guide");
+assert.equal((historyHtml.match(/data-field-row="/g)||[]).length,156,"missing in-station source comparison row");
 const removedInputRow = researchHtml.replace(/<tr id="src-discern-l0022"[^>]*>[\s\S]*?<\/tr>/, "");
 assert.notEqual(removedInputRow, researchHtml);
 assert.throws(()=>validateSourceCorpus(sourceCorpus, historyHtml, removedInputRow, readFileSync("docs/HISTORY_COVERAGE.tsv", "utf8")), /SOURCE_CONTENT_MISSING_OR_CHANGED/);
