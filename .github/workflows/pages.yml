@@ -32,20 +32,21 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Prepare whitelisted public site bundle
-        run: |
-          mkdir -p _site/assets/history/evidence
-          cp index.html merit.html history.html history-research.html _site/
-          cp assets/history/history.css assets/history/history.js assets/history/research.js _site/assets/history/
-          cp assets/history/evidence/* _site/assets/history/evidence/
-          touch _site/.nojekyll
+      - name: Prepare complete whitelisted public site bundle
+        run: node scripts/prepare-site.mjs _site
       - name: Generate four independent share images
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq python3-pil fonts-noto-cjk
           /usr/bin/python3 scripts/render-social.py _site
+      - name: Finalize and strictly verify site manifest
+        run: node scripts/prepare-site.mjs --finalize _site
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
@@ -53,22 +54,17 @@ jobs:
       - name: Deploy Pages
         id: deployment
         uses: actions/deploy-pages@v4
-      - name: Verify exact deployed bytes over public HTTPS
+      - name: Verify exact deployed bytes over public HTTPS for entire manifest
         env:
           SITE: https://t14210184.github.io/The-Naked-Dhamma
         run: |
           set -euo pipefail
-          files=(
-            index.html merit.html history.html history-research.html
-            assets/history/history.css assets/history/history.js assets/history/research.js
-            social-index.png social-merit.png social-history.png social-history-research.png
-          )
-          for img in _site/assets/history/evidence/*; do
-            files+=("${img#_site/}")
-          done
+          mapfile -t files < <(node -e 'const m=JSON.parse(require("fs").readFileSync("_site/release-manifest.json","utf8")); for(const f of m.files) if(!f.path.startsWith(".")) console.log(f.path);')
+          files+=("release-manifest.json")
+          echo "Verifying ${#files[@]} deployed files over HTTPS..."
           for file in "${files[@]}"; do
             matched=0
-            for attempt in {1..8}; do
+            for attempt in {1..10}; do
               if curl --fail --silent --show-error --location --max-time 20 -H 'Cache-Control: no-cache' "$SITE/$file?rev=$GITHUB_SHA" -o /tmp/dhamma-live && cmp -s "_site/$file" /tmp/dhamma-live; then
                 matched=1; break
               fi

@@ -1,14 +1,16 @@
 import assert from "node:assert/strict";
 import { Script } from "node:vm";
-import { readFileSync, mkdirSync, existsSync, statSync } from "node:fs";
+import { readFileSync, mkdirSync, existsSync, statSync, cpSync, mkdtempSync, rmSync, unlinkSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
 import { createServer } from "node:http";
-import { extname, resolve } from "node:path";
+import { tmpdir } from "node:os";
+import { extname, join, resolve } from "node:path";
 import { chromium, webkit } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 import { EVIDENCE_ITEMS } from "./data/evidence-registry.mjs";
 import { CLAIMS } from "./data/claims-registry.mjs";
+import { verifySiteBundle, verifyRightsLedger, buildSiteBundle } from "./prepare-site.mjs";
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -230,7 +232,24 @@ for (const m of researchHtml.matchAll(/href="\.\/history\.html#([^"]+)"/g)) {
 
 const covResult = validateCoverageStatic(readFileSync("docs/HISTORY_COVERAGE.tsv", "utf8"), hIds, rIds, claimSet, evAccessMap, 244, 3, true);
 const rightsCount = validateRightsStatic(readFileSync("docs/HISTORY_IMAGES_RIGHTS.tsv", "utf8"), claimSet);
+const illusRightsCount = verifyRightsLedger("docs/HISTORY_ILLUSTRATIONS_RIGHTS.tsv", ".").length;
+assert.equal(illusRightsCount, 15, `expected 15 verified illustration records, got ${illusRightsCount}`);
 const legacyResult = validateLegacyUrlsStatic(readFileSync("docs/HISTORY_LEGACY_URLS.tsv", "utf8"), evIdSet, 95, htmlBundle);
+
+// Verify actual staged _site bundle completeness + negative missing-asset rejection test
+const siteDir = resolve(process.env.SITE_DIR || "_site");
+if (!existsSync(siteDir) && !process.env.SITE_DIR && !process.env.PUBLIC_PREVIEW_URL) {
+  buildSiteBundle(siteDir);
+}
+const bundleInfo = verifySiteBundle(siteDir, { requireSocial: false });
+const negSiteTmp = mkdtempSync(join(tmpdir(), "dhamma-neg-site-"));
+try {
+  cpSync(siteDir, negSiteTmp, { recursive: true });
+  unlinkSync(join(negSiteTmp, "assets/history/illustrations/hero-diorama.webp"));
+  assert.throws(() => verifySiteBundle(negSiteTmp, { requireSocial: false }), /Missing or empty referenced asset/);
+} finally {
+  rmSync(negSiteTmp, { recursive: true, force: true });
+}
 
 // 2. Negative self-tests (ensure verifier catches broken HTML/TSV/states/URLs/baseline)
 assert.throws(() => validateHtmlStatic("neg-dup", '<div id="x"></div><div id="x"></div>'), /duplicate IDs/);
@@ -262,10 +281,12 @@ assert.throws(() => validateCoverageStatic(
 assert.throws(() => validateLegacyUrlsStatic("legacy_url\tdisposition\tevidence_id\tv2_target_url\nhttps://example.com\tBAD\tE01\thttps://example.com", evIdSet, 1), /invalid disposition/);
 assert.throws(() => validateLegacyUrlsStatic("legacy_url\tdisposition\tevidence_id\tv2_target_url\nhttps://example.com\tKEPT\tE01\thttps://not-in-built-html.invalid/x", evIdSet, 1, htmlBundle), /target missing in HTML bundle/);
 
-console.log("PASS static + 10 negative self-tests", JSON.stringify({
+console.log("PASS static + 11 negative self-tests (incl. _site missing-illustration rejection)", JSON.stringify({
   sources: expectedSources,
   claims: expectedClaims,
   rightsRows: rightsCount,
+  illusRightsCount,
+  stagedBundleFiles: bundleInfo.files.length,
   landingColdCompressedBytes,
   inputHashCheck,
   coverage: covResult,
@@ -290,21 +311,26 @@ mkdirSync(output, { recursive: true });
 mkdirSync(output + "/visual-audit", { recursive: true });
 mkdirSync(output + "/videos", { recursive: true });
 
-const rootDir = resolve(".");
-const server = createServer((req, res) => {
-  const cleanPath = decodeURIComponent(req.url.split("?")[0]);
-  const rel = cleanPath === "/" ? "history.html" : cleanPath.slice(1);
-  const abs = resolve(rootDir, rel);
-  if (!abs.startsWith(rootDir) || !existsSync(abs) || statSync(abs).isDirectory()) {
-    res.writeHead(404);
-    res.end("Not found");
-    return;
-  }
-  res.setHeader("content-type", MIME[extname(abs)] || "application/octet-stream");
-  res.end(readFileSync(abs));
-});
-await new Promise(r => server.listen(0, "127.0.0.1", r));
-const origin = "http://127.0.0.1:" + server.address().port;
+const publicPreviewUrl = process.env.PUBLIC_PREVIEW_URL ? process.env.PUBLIC_PREVIEW_URL.replace(/\/+$/, "") : "";
+const rootDir = siteDir;
+let server = null;
+let origin = publicPreviewUrl;
+if (!publicPreviewUrl) {
+  server = createServer((req, res) => {
+    const cleanPath = decodeURIComponent(req.url.split("?")[0]);
+    const rel = cleanPath === "/" ? "history.html" : cleanPath.slice(1);
+    const abs = resolve(rootDir, rel);
+    if (!abs.startsWith(rootDir) || !existsSync(abs) || statSync(abs).isDirectory()) {
+      res.writeHead(404);
+      res.end("Not found");
+      return;
+    }
+    res.setHeader("content-type", MIME[extname(abs)] || "application/octet-stream");
+    res.end(readFileSync(abs));
+  });
+  await new Promise(r => server.listen(0, "127.0.0.1", r));
+  origin = "http://127.0.0.1:" + server.address().port;
+}
 const base = origin + "/history.html";
 const resUrl = origin + "/history-research.html";
 
@@ -464,6 +490,26 @@ try {
   await context.tracing.start({ screenshots: true, snapshots: true, sources: true });
   const page = await context.newPage();
   page.on("pageerror", e => { errors.push(String(e)); console.error("PAGE_ERROR", e.stack || String(e)); });
+  page.on("requestfailed", req => {
+    const u = req.url();
+    if (u.startsWith(origin)) errors.push(`REQUEST_FAILED ${req.failure()?.errorText || "unknown"}: ${u}`);
+  });
+  page.on("response", res => {
+    const u = res.url();
+    if (!u.startsWith(origin)) return;
+    if (res.status() >= 400) {
+      errors.push(`HTTP_${res.status()}: ${u}`);
+      return;
+    }
+    const clean = u.split("?")[0].split("#")[0];
+    const ext = extname(clean);
+    const ct = (res.headers()["content-type"] || "").toLowerCase();
+    if (ext === ".webp" && !ct.includes("image/webp")) errors.push(`BAD_MIME ${ct} for ${u}`);
+    if ((ext === ".jpg" || ext === ".jpeg") && !ct.includes("image/jpeg")) errors.push(`BAD_MIME ${ct} for ${u}`);
+    if (ext === ".png" && !ct.includes("image/png")) errors.push(`BAD_MIME ${ct} for ${u}`);
+    if (ext === ".css" && !ct.includes("text/css")) errors.push(`BAD_MIME ${ct} for ${u}`);
+    if (ext === ".js" && !ct.includes("javascript")) errors.push(`BAD_MIME ${ct} for ${u}`);
+  });
 
   if (runFullInteractiveAndShots) {
     // Landing + Quick
@@ -526,6 +572,7 @@ try {
     assert.equal(await page.locator("#kalama .result[data-tone='rethink']").count(), 0);
     await page.goto(base);
     await page.waitForFunction(() => document.documentElement.classList.contains("enhanced"));
+    await checkVisibleImgs(page, "menu act dioramas");
 
     // Menu -> S01 (switches cleanly back to free 22-station mode)
     await page.locator("#act-1 summary").click();
@@ -1259,5 +1306,5 @@ try {
     await context.close();
   }
   await browser.close();
-  server.close();
+  if (server) server.close();
 }

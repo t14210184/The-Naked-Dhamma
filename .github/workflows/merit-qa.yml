@@ -9,13 +9,16 @@ on:
       - "assets/history/**"
       - "docs/HISTORY_COVERAGE.tsv"
       - "docs/HISTORY_IMAGES_RIGHTS.tsv"
+      - "docs/HISTORY_ILLUSTRATIONS_RIGHTS.tsv"
       - "docs/HISTORY_LEGACY_URLS.tsv"
       - "scripts/build-history.mjs"
+      - "scripts/prepare-site.mjs"
       - "scripts/data/**"
       - "scripts/render-social.py"
       - "scripts/verify-history.mjs"
       - "scripts/verify-merit.mjs"
       - ".github/workflows/merit-qa.yml"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -29,11 +32,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install Traditional Chinese font coverage for real screenshots
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
-      - name: Check stories, links, interactions and mobile layouts in Chrome
+      - name: Install Traditional Chinese font coverage and preview image dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk python3-pil
+      - name: Assemble staged _site bundle for release-faithful QA
+        run: |
+          node scripts/prepare-site.mjs _site
+          /usr/bin/python3 scripts/render-social.py _site
+          node scripts/prepare-site.mjs --finalize _site
+      - name: Check stories, links, interactions and mobile layouts in staged bundle
         env:
           QA_PRINT_PREVIEW: '1'
+          SITE_DIR: '_site'
         run: node scripts/verify-merit.mjs
       - name: Upload responsive screenshots
         if: always()
@@ -61,13 +70,16 @@ jobs:
         run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.57.0 @axe-core/playwright@4.10.2
       - name: Install test browser
         run: npx playwright install --with-deps ${{ matrix.engine }}
-      - name: Verify all four share preview images
-        if: matrix.batch == 0
-        run: /usr/bin/python3 scripts/render-social.py qa-screenshots/social
-      - name: Verify history in native test browser and axe
+      - name: Assemble and verify staged _site release bundle
+        run: |
+          node scripts/prepare-site.mjs _site
+          /usr/bin/python3 scripts/render-social.py _site
+          node scripts/prepare-site.mjs --finalize _site
+      - name: Verify history in native test browser against _site bundle
         env:
           ENGINE: ${{ matrix.engine }}
           MATRIX_BATCH: ${{ matrix.batch }}
+          SITE_DIR: '_site'
         run: node scripts/verify-history.mjs
       - name: Upload screenshots and trace
         if: always()

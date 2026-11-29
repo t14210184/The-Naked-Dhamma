@@ -4,9 +4,16 @@ import {spawn} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-const file=resolve('merit.html'),html=readFileSync(file,'utf8');
+const siteRoot=resolve(process.env.SITE_DIR||'_site');
+const file=resolve(siteRoot,'merit.html'),html=readFileSync(file,'utf8');
+const idxFile=resolve(siteRoot,'index.html'),idxHtml=readFileSync(idxFile,'utf8');
 let failures=0;
 function check(ok,msg){console.log((ok?'PASS ':'FAIL ')+msg);if(!ok)failures++;}
+check(existsSync(file)&&existsSync(idxFile),'Both index.html and merit.html staged in '+siteRoot);
+const idxIds=[...idxHtml.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
+check(idxIds.length===new Set(idxIds).size,'index.html unique ID attributes');
+const idxJs=[...idxHtml.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(x=>x[1]);
+check(idxJs.length>=1,'index.html inline script present');for(const src of idxJs){try{new Function(src);check(true,'index.html JS syntax')}catch(e){check(false,'index.html JS syntax: '+e.message);}}
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
 check(!html.includes('末級'),'No unexplained Buddhist ranking jargon');
 check(ids.length===new Set(ids).size,'Unique ID attributes');
