@@ -380,6 +380,7 @@ function renderSectionGallery(secId) {
 function renderSourceSeparatedBlock(cell, badgeHtml, hiddenAttr = "", extraAttr = "") {
   const kindLabel = {
     VERBATIM_CANON: "經文逐字原文",
+    VERBATIM_DOCUMENT: "文獻逐字原文",
     SCHOLARLY_TRANSLITERATION: "文獻轉寫",
     PUBLISHED_TRANSLATION: "已出版譯文",
     RESEARCH_PARAPHRASE: "研究者意譯",

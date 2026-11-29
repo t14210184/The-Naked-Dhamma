@@ -9,6 +9,7 @@
 
 export const SOURCE_KINDS = {
   VERBATIM_CANON: "經文逐字原文",
+  VERBATIM_DOCUMENT: "文獻逐字原文",
   SCHOLARLY_TRANSLITERATION: "文獻轉寫",
   PUBLISHED_TRANSLATION: "已出版譯文",
   RESEARCH_PARAPHRASE: "研究者意譯",
@@ -852,37 +853,92 @@ export const EXTRA_PARALLELS = [
     sectionId: "flower-sermon",
     station: 16,
     claimId: "C16-001",
-    heading: "S16「拈花微笑」與禪宗譜系：唐宋文獻分冊實查限界",
-    honestyNote: "嚴格分立《天聖廣燈錄》(1029/1036) 與晚出託名《大梵天王問佛決疑經》，不予合併。因《寶林傳》殘卷、IDP Or.8210/S.5475（防爬阻擋）及 McRae/Welter 專著在本站尚未取得全文原文檢閱，皆誠實維持 `original: null` 與 `ABSTRACT_ONLY`/`CATALOG_ONLY`。",
+    heading: "S16「拈花微笑」：四段原典、三組對讀與未取得的寫本",
+    honestyNote: "四段漢文已直接讀取 CBETA 指定卷頁，保留原字（含□缺字），不把後世禪籍稱為早期佛說。所見差異是現存文本比較，不等於證明故事首次創作年或歷史上從未發生。敦煌原卷、《寶林傳》殘卷與部分研究專著仍有限制。",
     rows: [
       {
-        unit: "唐代敦煌本／《寶林傳》與北宋官修《景德錄》之缺載限界",
-        rel: "ABSENT_IN_CHECKED_SCOPE",
+        unit: "早期寫本／殘卷：未取得的材料不補造",
+        rel: "RELATED_NOT_PARALLEL",
         w1: extraCell({
-          label: "敦煌唐本《壇經》S.5475 與 801 CE《寶林傳》殘卷",
-          sutraId: "Dunhuang S.5475 &《寶林傳》(801 CE)",
-          edition: "IDP BL Collection (ACCESS_BLOCKED) / 殘卷研究目錄",
-          locator: "Or.8210/S.5475; SEP Chan Buddhism (E24)",
-          sourceUrl: "https://idp.bl.uk/collection/C4D4682ACF944CAF9378F5C5701576A0/",
-          accessState: "ABSTRACT_ONLY",
-          sourceKind: "UNOBTAINED_OR_FRAGMENT",
-          original: null,
-          researchParaphrase: "敦煌唐代抄本《壇經》篇幅較 1310 年高麗刻本短約一半且未見靈山舉花；《寶林傳》現存殘卷已載迦葉付法卻未見舉花（亡佚卷數誠實不知）。",
-          note: "IDP 真跡影像系統對自動化阻擋，本站不強抓頁面也不以 BnF 1310 版充當敦煌古寫本。"
-        }),
+  "label": "敦煌《壇經》S.5475",
+  "sutraId": "Or.8210/S.5475",
+  "edition": "大英圖書館 IDP",
+  "locator": "S.5475",
+  "sourceUrl": "https://idp.bl.uk/collection/C4D4682ACF944CAF9378F5C5701576A0/",
+  "accessState": "CATALOG_ONLY",
+  "sourceKind": "UNOBTAINED_OR_FRAGMENT",
+  "original": null,
+  "researchParaphrase": "早本與後世增編版本的關係仍須直接逐行對勘。",
+  "note": "本輪未取得掃描原卷，不以1310年高麗刻本替代。"
+}),
         w2: extraCell({
-          label: "1004 CE《景德傳燈錄》vs 1029/1036《天聖廣燈錄》vs 宋後《決疑經》",
-          sutraId: "T2076《景德錄》/《天聖廣燈錄》/《決疑經》",
-          edition: "CBETA T51 / 《卍續藏》/ 釋惠敏 (2013)《正觀》65",
-          locator: "T51, no. 2076 (1004 CE); DLBS seq 390273; SEP Chan",
-          sourceUrl: "https://plato.stanford.edu/entries/buddhism-chan/",
-          accessState: "ABSTRACT_ONLY",
-          sourceKind: "RESEARCH_SUMMARY",
-          original: null,
-          researchParaphrase: "1004 年《景德傳燈錄》尚未載完整拈花微笑公案；1029 年編成、約 1036 年刊行的《天聖廣燈錄》首度於大型官刻燈錄呈現該故事；《大梵天王問佛決疑經》則屬更晚託名流通本。",
-          note: "因 McRae (2003) 與《卍續藏》該頁逐字引文未完整接入本驗證檔，保持 `original: null` 與 `ABSTRACT_ONLY`。",
-          conclusion: "故事定型於北宋十一世紀的文獻演化證據明確；但譜系具備寺院正統功能不等於單純惡意造假，亦不減其無言相契哲學價值。"
-        })
+  "label": "《寶林傳》現存殘卷",
+  "sutraId": "《寶林傳》",
+  "edition": "801 年成書；現存殘卷目錄",
+  "locator": "SEP Chan Buddhism / E24",
+  "sourceUrl": "https://plato.stanford.edu/entries/buddhism-chan/",
+  "accessState": "CATALOG_ONLY",
+  "sourceKind": "UNOBTAINED_OR_FRAGMENT",
+  "original": null,
+  "researchParaphrase": "研究涉及西天祖師世系的形成。",
+  "note": "原書殘缺；未取得完整可校電子版，不宣稱逐字查無。"
+})
+      },
+      {
+        unit: "1004年與1029／1036年：同一傳法敘事增加了什麼？",
+        rel: "VARIANT",
+        w1: extraCell({
+  "label": "《景德傳燈錄》",
+  "sutraId": "T51n2076",
+  "edition": "CBETA 大正藏／卍續藏 XML 電子版",
+  "locator": "T51, no. 2076, p. 205b27–29",
+  "sourceUrl": "https://github.com/cbeta-git/xml-p5/blob/master/T/T51/T51n2076.xml",
+  "accessState": "PRIMARY_CHECKED",
+  "sourceKind": "VERBATIM_DOCUMENT",
+  "original": "吾以清淨法眼涅槃妙心實相無相微妙正法將付於汝。汝當護持。并勅阿難副貳傳化無令斷絕。",
+  "researchParaphrase": "此段記錄迦葉護持法與阿難協助傳化，該段未敘述拈花微笑。",
+  "note": "已核對指定段落，來源 Git blob 6a79cc0fcdc351f192054a74c027725dac3a98d4。電子版屬現存版本見證，並非原作者手稿或佛世錄音。"
+}),
+        w2: extraCell({
+  "label": "《天聖廣燈錄》",
+  "sutraId": "X78n1553",
+  "edition": "CBETA 大正藏／卍續藏 XML 電子版",
+  "locator": "X78, no. 1553, p. 428c02–05",
+  "sourceUrl": "https://github.com/cbeta-git/xml-p5/blob/master/X/X78/X78n1553.xml",
+  "accessState": "PRIMARY_CHECKED",
+  "sourceKind": "VERBATIM_DOCUMENT",
+  "original": "如來在靈山說法。諸天献華。世尊持華示眾。迦葉微笑。",
+  "researchParaphrase": "明文出現靈山、持華與迦葉微笑，可與1004年傳法段直接比較。",
+  "note": "已核對指定段落，來源 Git blob 13bf4437701772b9775158f4f849cccfa2a26399。電子版屬現存版本見證，並非原作者手稿或佛世錄音。"
+})
+      },
+      {
+        unit: "《決疑經》兩種續藏本：缺字與敘事增補不能抹平",
+        rel: "VARIANT",
+        w1: extraCell({
+  "label": "《大梵天王問佛決疑經》X26 本",
+  "sutraId": "X01n0026",
+  "edition": "CBETA 大正藏／卍續藏 XML 電子版",
+  "locator": "X01, no. 26, p. 418c18–21",
+  "sourceUrl": "https://github.com/cbeta-git/xml-p5/blob/master/X/X01/X01n0026.xml",
+  "accessState": "PRIMARY_CHECKED",
+  "sourceKind": "VERBATIM_DOCUMENT",
+  "original": "爾時世尊即拈奉獻□色婆羅華。瞬目揚眉。示諸大眾。是時大眾。默然毋措。□□有迦葉□□破顏微笑",
+  "researchParaphrase": "另有瞬目揚眉與眾人默然，缺字照錄，不猜補。",
+  "note": "已核對指定段落，來源 Git blob da1dd922da87f7382d4179d90aa8cdce1b61ba8a。電子版屬現存版本見證，並非原作者手稿或佛世錄音。"
+}),
+        w2: extraCell({
+  "label": "《大梵天王問佛決疑經》X27 本",
+  "sutraId": "X01n0027",
+  "edition": "CBETA 大正藏／卍續藏 XML 電子版",
+  "locator": "X01, no. 27, p. 442a07–12",
+  "sourceUrl": "https://github.com/cbeta-git/xml-p5/blob/master/X/X01/X01n0027.xml",
+  "accessState": "PRIMARY_CHECKED",
+  "sourceKind": "VERBATIM_DOCUMENT",
+  "original": "於時長老摩訶迦葉。見佛拈華示眾佛事。即今廓然。破顏微笑。佛即告言是也。我有正法眼藏涅槃妙心。實相無相微妙法門。不立文字。教外別傳。",
+  "researchParaphrase": "此版本還將不立文字、教外別傳明寫進佛陀的話。",
+  "note": "已核對指定段落，來源 Git blob b9199d58332eeb323d8c196eb0d887d1e5b6e440。電子版屬現存版本見證，並非原作者手稿或佛世錄音。"
+})
       }
     ]
   },
@@ -1028,6 +1084,24 @@ export const PALI_SOURCE_CHECKS = {
 
 export function validatePrimarySourceIntegrity(fourUnits = FOUR_AUTHORITY_UNITS, extraBlocks = EXTRA_PARALLELS) {
   const errors = [];
+  const cbetaPins = {
+  "T51n2076": {
+    "locator": "T51, no. 2076, p. 205b27–29",
+    "original": "吾以清淨法眼涅槃妙心實相無相微妙正法將付於汝。汝當護持。并勅阿難副貳傳化無令斷絕。"
+  },
+  "X78n1553": {
+    "locator": "X78, no. 1553, p. 428c02–05",
+    "original": "如來在靈山說法。諸天献華。世尊持華示眾。迦葉微笑。"
+  },
+  "X01n0026": {
+    "locator": "X01, no. 26, p. 418c18–21",
+    "original": "爾時世尊即拈奉獻□色婆羅華。瞬目揚眉。示諸大眾。是時大眾。默然毋措。□□有迦葉□□破顏微笑"
+  },
+  "X01n0027": {
+    "locator": "X01, no. 27, p. 442a07–12",
+    "original": "於時長老摩訶迦葉。見佛拈華示眾佛事。即今廓然。破顏微笑。佛即告言是也。我有正法眼藏涅槃妙心。實相無相微妙法門。不立文字。教外別傳。"
+  }
+};
   const pollutionPatterns = [
     /（大意/, /大意定位/, /系統對讀/, /對應段/, /系統\）/, /【CATALOG_ONLY】/, /【ABSENT/,
     /^對讀結論：/, /^後世論書/, /^同源於/, /^意譯：/, /PRIMARY_PENDING/
@@ -1043,6 +1117,8 @@ export function validatePrimarySourceIntegrity(fourUnits = FOUR_AUTHORITY_UNITS,
         errors.push(`${ctx}: missing required metadata field '${req}'`);
       }
     }
+    const cb = cbetaPins[cell.sutraId];
+    if (cb && (cell.original !== cb.original || cell.locator !== cb.locator || cell.sourceKind !== "VERBATIM_DOCUMENT" || cell.accessState !== "PRIMARY_CHECKED")) errors.push(`PINNED_CBETA_MISMATCH: ${ctx}`);
     const pinned = PALI_SOURCE_CHECKS[ctx];
     if (pinned && (cell.witnessKey !== ctx.split(".")[1] || cell.locator !== pinned.locator || cell.original !== pinned.original || cell.sourceKind !== "VERBATIM_CANON" || cell.accessState !== "PRIMARY_CHECKED")) {
       errors.push(`PINNED_PALI_MISMATCH: ${ctx} differs from source blob ${pinned.sourceBlob} / ${pinned.locator}`);
