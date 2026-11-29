@@ -151,6 +151,10 @@
   const CLUE_LABELS = {
     "s01-compare": "門口查證原則：不看身分先比對經律",
     "s02-drum": "兩種古鼓譬喻：修補方式不同，提醒傳承改變",
+    "s05-mirror": "行為反省：預防傷害與事後修正不可混為一談",
+    "s08-compare": "考古資料比較：文物年代、照片年代與可證範圍",
+    "s13-pairs": "早期思想與後來哲學系統的雙層對照",
+    "s15-adaptation": "文化適應：分辨早期已有的做法與後來制度改變",
     "s18-archive": "異地抄本保存實驗：現存文獻不等於曾經全部文獻",
     "s10-compare": "歷史地圖：並行發展不等於一條師承線",
     "s12-compare": "南傳制度的三寺並立與跨國受戒史料比較",
@@ -214,7 +218,7 @@
     const stepVal = inCurated ? (cIdx + 1) : stNum;
     const interactedCount = stats.check.size + stats.arch.size + stats.text.size + stats.faith.size;
     // Progress is unique clue-bearing stations, not the number of collected cards.
-    const eligible = inCurated ? ["01","04","07","09","10","14","16"] : ["01","02","03","04","06","07","08","09","10","11","12","13","14","16","17","18","19","20","21","22"];
+    const eligible = inCurated ? ["01","04","07","09","10","14","16"] : ["01","02","03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","20","21","22"];
     const reached = new Set([...stats.clues].map(cid => /^s(\d{2})-/.exec(cid)?.[1]).filter(n => eligible.includes(n)));
     const pct = Math.round(reached.size / eligible.length * 100);
 
@@ -805,6 +809,7 @@
       }
     };
     let cur = "early";
+    const diary = new Map();
     const sOut = $("#s03-stage-text"), jOut = $("#s03-judge-result");
     const bEl = $("#s03-time-badge"), tEl = $("#s03-scene-title"), mEl = $("#s03-scene-metrics"), visEl = $("#s03-vis-log"), hearEl = $("#s03-hearsay-log");
     const renderS = () => {
@@ -838,23 +843,46 @@
         jOut.textContent = cur === "early"
           ? "✨ 找到重要線索｜很準！相處才兩週資料太少，故事裡本來就說要長時間慢慢觀察才算數。"
           : "✨ 找到重要線索｜很公道！當線索還不夠時，留下觀察記錄而不亂下定論最誠實。";
-        recordSkill("check", "s03", "s03-observe");
+        // A single judgment is not a completed multi-period observation.
       } else {
         jOut.dataset.tone = "good";
         jOut.textContent = cur === "famous"
           ? "✨ 找到重要線索｜記下這些實際看得到的行為：紅起來之後出現貪心或發脾氣，正是這則故事最提醒我們留意的時刻。"
           : "✨ 找到重要線索｜你看得很仔細！記下看得到的言行、又不斷言人家的心靈境界，就是最踏實的態度。";
-        recordSkill("check", "s03", "s03-observe");
+        // A single judgment is not a completed multi-period observation.
       }
     }));
     $("#s03-reset")?.addEventListener("click", () => {
-      cur = "early";
+      cur = "early"; diary.clear(); renderDiary();
       allNodes("[data-tjudge]").forEach(x => x.setAttribute("aria-pressed", "false"));
       $("#s03-box-visible")?.classList.add("is-active");
       $("#s03-box-blackbox")?.classList.remove("is-active");
       if (jOut) jOut.textContent = "筆記本重設完成，從第一頁重新翻起。";
       renderS();
     });
+    const diaryPanel = document.createElement("div");
+    diaryPanel.className = "r83-workbench js-only";
+    diaryPanel.innerHTML = '<strong>三期觀察筆記簿</strong><p>每次翻頁先記錄可見言行。流言及看不見的心境另列，不當作直接觀察。</p><div id="s03-diary-list" class="r83-order-list"></div><div class="r83-controls"><button type="button" id="s03-diary-save">收錄這頁可見紀錄</button><button type="button" id="s03-diary-review" disabled>比較三期觀察</button></div><p id="s03-diary-status" role="status"></p>';
+    jOut?.after(diaryPanel);
+    const dList=diaryPanel.querySelector("#s03-diary-list"),dStatus=diaryPanel.querySelector("#s03-diary-status"),dReview=diaryPanel.querySelector("#s03-diary-review");
+    function renderDiary(){
+      dList.replaceChildren(...Object.keys(pages).map(k=>{
+        const entry=document.createElement("div");entry.className="r83-snapshot-card";
+        const heading=document.createElement("strong");heading.textContent=pages[k].badge;entry.append(heading);
+        const detail=document.createElement("p");detail.textContent=diary.get(k)||"尚未收錄";entry.append(detail);return entry;
+      }));
+      dReview.disabled=diary.size!==3;dStatus.textContent="已收錄 "+diary.size+"／3 期；傳聞不計為直接觀察。";
+    }
+    diaryPanel.querySelector("#s03-diary-save").addEventListener("click",()=>{
+      const visible=pages[cur].metrics.split("<br>")[0].replace(/<[^>]*>/g,"");
+      diary.set(cur,visible);renderDiary();
+    });
+    dReview.addEventListener("click",()=>{
+      if(diary.size!==3)return;
+      dStatus.textContent="已比對三期：良好初印象、後來可見的失當言行、以及認錯修正都應保留。仍不能由外表判定他人的內心修證。";
+      recordSkill("check","s03","s03-observe");
+    });
+    renderDiary();
     renderS();
   })();
 
@@ -874,7 +902,7 @@
     };
     const keys = Object.keys(npcs);
     let curN = "n1";
-    const pinned = new Set();
+    const pinned = new Set(), readClue = new Set(), weighed = new Set();
     const nTag = $("#s04-speaker-tag"), nQuote = $("#s04-npc-quote"), nOut = $("#s04-clue-out"), savedBadge = $("#s04-saved-badge");
     const renderNpc = () => {
       const info = npcs[curN];
@@ -893,25 +921,51 @@
     }));
     $("#s04-flip-clue")?.addEventListener("click", e => {
       e.currentTarget.setAttribute("aria-pressed", "true");
+      readClue.add(curN);
       if (nOut) nOut.textContent = npcs[curN].clue;
+      renderBoard();
     });
     $("#s04-weigh-harm")?.addEventListener("click", e => {
       e.currentTarget.setAttribute("aria-pressed", "true");
+      weighed.add(curN);
       if (nOut) nOut.textContent = npcs[curN].scale;
+      renderBoard();
     });
     $("#s04-pin-hold")?.addEventListener("click", e => {
       pinned.add(curN);
       e.currentTarget.setAttribute("aria-pressed", "true");
       if (savedBadge) savedBadge.textContent = "已放進「先保留不亂定案」板：" + pinned.size + "／10 則";
       if (nOut) nOut.textContent = "✓ 記下這條線索先擱著！目前已經留待查對 " + pinned.size + "／10 位居民的話。";
-      recordSkill("check", "s04", "s04-pin");
+      renderBoard();
     });
     $("#s04-next-npc")?.addEventListener("click", () => {
       curN = keys[(keys.indexOf(curN) + 1) % keys.length];
       if (nOut) nOut.textContent = "換下一位街坊站上來講他的理由了！";
       renderNpc();
     });
-    renderNpc();
+    const board=document.createElement("div");board.className="r83-workbench js-only";
+    board.innerHTML='<strong>街坊傳聞留存板</strong><p>先收留傳聞，再打開線索、放上天平。兩份經過檢視的不同說法才可比較；收錄不是認定正確。</p><div id="s04-board-list" class="r83-order-list"></div><button type="button" id="s04-board-compare" disabled>比較已檢視的傳聞</button><p id="s04-board-status" role="status"></p>';
+    nOut?.after(board);
+    const bList=board.querySelector("#s04-board-list"),bStatus=board.querySelector("#s04-board-status"),bCompare=board.querySelector("#s04-board-compare");
+    const readyKeys=()=>[...pinned].filter(k=>readClue.has(k)&&weighed.has(k));
+    function renderBoard(){
+      bList.replaceChildren(...[...pinned].map(k=>{
+        const row=document.createElement("div");row.className="r83-snapshot-card";
+        const head=document.createElement("strong");head.textContent=npcs[k].tag;
+        const msg=document.createElement("p");msg.textContent=npcs[k].quote+"｜"+(readClue.has(k)?"已開線索":"待開線索")+"；"+(weighed.has(k)?"已檢視結果":"待檢視結果");
+        const remove=document.createElement("button");remove.type="button";remove.textContent="取回這張傳聞";
+        remove.addEventListener("click",()=>{pinned.delete(k);renderNpc();renderBoard();});
+        row.append(head,msg,remove);return row;
+      }));
+      bCompare.disabled=readyKeys().length<2;
+      bStatus.textContent="已留存 "+pinned.size+" 則，其中 "+readyKeys().length+" 則已完成兩項檢視。";
+    }
+    bCompare.addEventListener("click",()=>{
+      const keys=readyKeys();if(keys.length<2)return;
+      bStatus.textContent="比較完成：不同傳聞可各自保留，也要分開檢查是否助長貪、瞋、癡或傷害。來源有名氣、符合喜好或流傳很久，都不是充分證據。";
+      recordSkill("check","s04","s04-pin");
+    });
+    renderBoard();renderNpc();
 
     const worlds = {
       a1: { badge: "假設世界 1／4｜假如有下輩子，好壞也有報應", title: "阿明幫助鄰居，心安理得走下去", scene: "🌤️ <strong>眼前生活：</strong>街坊喜歡他，每天睡得安穩。<br>🚶 <strong>未來路徑：</strong>照這假設，不傷人的人走到未來也會走向好地方。", txt: "世界 1：如果真的有死後世界和善惡報應，阿明因為平常不害人、心裡善良，死後也能安心。（這只是故事裡的假設安慰，不用來證明真有來世！）" },
@@ -979,6 +1033,34 @@
       if (mOut) mOut.textContent = m.txt;
     };
     allNodes("[data-mirror]").forEach(b => b.addEventListener("click", () => setMirror(b.dataset.mirror)));
+    const scenario=document.createElement("div");scenario.className="r83-workbench js-only";
+    scenario.innerHTML='<strong>如果群組裡正要轉傳同學的糗事</strong><p>下面是現代虛構情境，不是經文原句，也不預測所有人的感受。你的選擇會決定故事走到哪一步。</p><div id="s05-story-log" class="r83-order-list"></div><div id="s05-story-actions" class="r83-controls"></div><button type="button" id="s05-story-rewind">重來，比較另一條路</button><p id="s05-story-status" role="status"></p>';
+    mOut?.after(scenario);
+    const storyLog=scenario.querySelector("#s05-story-log"),storyActions=scenario.querySelector("#s05-story-actions"),storyStatus=scenario.querySelector("#s05-story-status");
+    let stage=0, path=[], prevention=false, repair=false;
+    function story(){
+      storyLog.replaceChildren(...path.map(t=>{const p=document.createElement("p");p.className="r83-snapshot-card";p.textContent=t;return p;}));
+      storyActions.replaceChildren();
+      function choose(id,text,action){const b=document.createElement("button");b.type="button";b.id="s05-story-"+id;b.textContent=text;b.addEventListener("click",action);storyActions.append(b);}
+      if(stage===0){
+        setMirror("before");storyStatus.textContent="第一面鏡：動手前。還能選擇不轉傳。";
+        choose("hold","先停住，不轉傳",()=>{path.push("先問這則訊息會不會傷害別人，決定不轉傳。");prevention=true;stage=3;story();});
+        choose("send","先按下轉傳",()=>{path.push("訊息已轉傳；在這個情境中，朋友看到後表示不舒服。");stage=1;story();});
+      }else if(stage===1){
+        setMirror("during");storyStatus.textContent="第二面鏡：看見朋友的反應，仍可停止擴大傷害。";
+        choose("stop","停止轉傳並嘗試撤回",()=>{path.push("停止後續轉傳；已被看到的訊息不一定能收回。");stage=2;story();});
+        choose("continue","繼續把話說完",()=>{path.push("更多人看到訊息；朋友在此情境中仍感到受傷。");stage=2;story();});
+      }else if(stage===2){
+        setMirror("after");storyStatus.textContent="第三面鏡：已發生的事情不能靠假裝沒發生抹除。";
+        choose("apologize","承認錯誤、道歉與更正",()=>{path.push("向受影響的人道歉、澄清並承諾避免再犯；不能要求對方立即原諒。");repair=true;stage=3;story();});
+        choose("deny","不處理這件事",()=>{path.push("沒有採取補救；後果可能繼續存在。");stage=3;story();});
+      }else{
+        storyStatus.textContent=prevention&&repair?"兩條路都已經歷：預防與事後修正各有作用，不能互相替代。":"這條故事結束了。重來走另一條路，看看事前與事後能做的事情有何不同。";
+        if(prevention&&repair)recordSkill("check","s05","s05-mirror");
+      }
+    }
+    scenario.querySelector("#s05-story-rewind").addEventListener("click",()=>{stage=0;path=[];story();});
+    story();
     $("#s05-mirror-redo")?.addEventListener("click", () => {
       setMirror("before");
       if (mOut) mOut.textContent = "🔄 重新模擬「換作還沒開口前」：下一次類似的話要講出口前，先照鏡子問一次「會不會傷到自己或朋友？」就能從源頭少一次傷口！";
@@ -990,15 +1072,17 @@
     const badge = $("#s06-path-badge"), pBadge = $("#s06-pack-badge"), out = $("#s06-dir-out");
     const calmTxt = $("#s06-calm-txt"), heavyTxt = $("#s06-heavy-txt");
     const colCalm = $("#s06-col-calm"), colHeavy = $("#s06-col-heavy");
+    let currentDirection=null;
     const cases = {
       d1: { calm: true, b: "🚶 旅人腳步：走上左邊清爽森林路", pb: "行囊負擔：輕快（少執著 🌿）", cTxt: "不藏私分享正確知識、讓人少怕少貪，背包越背越輕！", hTxt: "目前無多餘負擔。提醒：這把尺看的是「心情方向」，不猜經書年代。", t: "【不藏私分享正確知識】這條路讓人越走越輕快：不誇大不索求，心裡更安定。" },
-      d2: { calm: false, b: "🏋️ 旅人腳步：被拉往右邊背金袋的累人陡坡", pb: "行囊負擔：變沉重（+3 貪憂包袱）", cTxt: "這個選擇讓人更擔心、想花錢買安心或更想要好處。", hTxt: "⚠️ 警告：越鼓勵囤積或用恐懼推銷，背上的包袱越重，正偏離減苦方向！", t: "【一直推銷花錢改運法會】只會增加慾望、焦慮和執著，跟經典建議的清減方向正好相反。" },
+      d2: { calm: false, b: "🏋️ 旅人腳步：被拉往右邊背金袋的累人陡坡", pb: "行囊負擔：象徵性增加（貪憂包袱）", cTxt: "這個選擇讓人更擔心、想花錢買安心或更想要好處。", hTxt: "⚠️ 警告：越鼓勵囤積或用恐懼推銷，背上的包袱越重，正偏離減苦方向！", t: "【一直推銷花錢改運法會】只會增加慾望、焦慮和執著，跟經典建議的清減方向正好相反。" },
       d3: { calm: true, b: "🚶 旅人腳步：走在左邊踏實不誇張的小路", pb: "行囊負擔：剛剛好（知足常樂 ✓）", cTxt: "正當工作養家照顧彼此，合情合理又不給人添麻煩！", hTxt: "沒有沉重貪愛。經典反對的是被貪心綁死，不是否定正常謀生。", t: "【認真工作養家、量力幫助人】在家人踏實工作生活完全健康；經典要檢查的是有沒有陷入無止境貪求。" },
       d_counter: { calm: false, b: "⚠️ 小心看走眼的陷阱！", pb: "儀表提醒：外表與書本年代都無法這樣判斷", cTxt: "「看起來很簡樸」不等於心裡沒貪心或沒驕傲！", hTxt: "⚠️ 關鍵警示：不能靠這八個方向去鑑定「哪部佛經是公元前寫的」！", t: "就算有人穿得很破舊、住深山，也不代表他內心真的不貪不氣；而且這八個生活方向只能量「身心健康」，絕對不能拿來鑑定「這部佛經是不是公元前寫的」！" }
     };
     allNodes("[data-dir]").forEach(b => b.addEventListener("click", () => {
       allNodes("[data-dir]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
       const dirKey = b.dataset.dir;
+      currentDirection=dirKey;
       const c = cases[dirKey] || cases.d1;
       if (badge) badge.textContent = c.b;
       if (pBadge) pBadge.textContent = c.pb;
@@ -1019,10 +1103,24 @@
           "生活方向盤只能看是否少貪少怨，不能拿來測經典寫作年代。",
           c.t
         );
-      } else {
-        recordSkill("faith", "s06", "s06-dir");
       }
+      refreshTrail();
     }));
+    const trail=document.createElement("div");trail.className="r83-workbench js-only";
+    trail.innerHTML='<strong>把生活決定放進旅途紀錄</strong><p>選擇上方例子再收錄。每個例子只計一次，沒有虛構的業力或心情分數。</p><div id="s06-trail-list" class="r83-order-list"></div><div class="r83-controls"><button type="button" id="s06-trail-add" disabled>收錄這個例子</button><button type="button" id="s06-trail-undo" disabled>取回最後一例</button><button type="button" id="s06-trail-compare" disabled>比較生活與史料判斷</button></div><p id="s06-trail-status" role="status"></p>';
+    out?.after(trail);
+    const trailKeys=[],trailList=trail.querySelector("#s06-trail-list"),trailStatus=trail.querySelector("#s06-trail-status");
+    function refreshTrail(){
+      trailList.replaceChildren(...trailKeys.map(k=>{const p=document.createElement("p");p.className="r83-snapshot-card";p.textContent=cases[k].t;return p;}));
+      trail.querySelector("#s06-trail-add").disabled=!currentDirection||trailKeys.includes(currentDirection);
+      trail.querySelector("#s06-trail-undo").disabled=!trailKeys.length;
+      trail.querySelector("#s06-trail-compare").disabled=!(trailKeys.includes("d_counter")&&(trailKeys.includes("d1")||trailKeys.includes("d3")));
+      trailStatus.textContent="已收錄 "+trailKeys.length+" 種情境。請比較一個生活例子與無法推定經書年代的反例。";
+    }
+    trail.querySelector("#s06-trail-add").addEventListener("click",()=>{if(currentDirection&&!trailKeys.includes(currentDirection))trailKeys.push(currentDirection);refreshTrail();});
+    trail.querySelector("#s06-trail-undo").addEventListener("click",()=>{trailKeys.pop();refreshTrail();});
+    trail.querySelector("#s06-trail-compare").addEventListener("click",()=>{trailStatus.textContent="善待他人是倫理及生活方向的問題；經典年代須用文獻與歷史證據判定，不能靠外表或主觀感受。";recordSkill("faith","s06","s06-dir");});
+    refreshTrail();
   })();
 
   // S07: direct manipulation of evidence cards; new evidence never auto-answers.
@@ -1292,6 +1390,13 @@
     $("#viewer-pan-left")?.addEventListener("click", () => { px += 28; applyTransform(); });
     $("#viewer-pan-right")?.addEventListener("click", () => { px -= 28; applyTransform(); });
     renderArtifact();
+    createSnapshotBench({
+      anchor:$("#evidence .play"),id:"s08-snapshot",title:"文物檔案雙欄鑑識桌",
+      intro:"選兩件文物並保存。每份檔案同時記錄文物年代、影像年代、實際觀察、證據限制與原始館藏；不是用今天拍的照片直接證明兩千年前每一件事。",
+      items:Object.fromEntries(Object.entries(artifacts).map(([k,a])=>[k,{title:a.alt,lines:[a.objDate,a.photoDate,a.obs,a.limit],source:a.archive}])),
+      readKey:()=>curA,
+      onCompare:()=>{recordSkill("arch","s08","s08-compare");return "兩份文物的年代、影像與可支持主張不同。即使文物古老，也不代表所有後世故事都已得到考古證實。";}
+    });
   })();
 
   // S09: Step-by-Step Unified Sentence Oral Transmission Lab (Allon 2022 PMC8789374 + Wynne 2004)
@@ -1521,7 +1626,7 @@
     };
     const capture = (side) => {
       const key = readKey();
-      if (!Object.hasOwn(items, key)) return;
+      if (!Object.hasOwn(items, key)) { status.textContent = "請先選擇一份資料，再保存。"; return; }
       if (slots[1-side] === key) { status.textContent = "另一格已保存同一筆資料，請選一份不同的材料。"; return; }
       slots[side] = key;
       render("已將目前資料保存到 " + (side ? "B" : "A") + "；原本的選取可繼續改變。");
@@ -1541,6 +1646,9 @@
         const h = document.createElement("strong"); h.textContent = (i ? "B｜" : "A｜") + (key === null ? "等待保存" : items[key].title); card.append(h);
         if (key !== null) for (const line of items[key].lines) {
           const p = document.createElement("p"); p.textContent = line; card.append(p);
+        }
+        if (key !== null && items[key].source) {
+          const a=document.createElement("a"); a.href=items[key].source; a.textContent="查閱該文物來源"; a.target="_blank"; a.rel="noopener noreferrer"; card.append(a);
         }
         return card;
       }));
@@ -1841,9 +1949,11 @@
       yogacara: { s: "早年已有心念與六根觸境的基本認識分析。", b: "時期：約西元 4–5 世紀印度唯識學派（無著、世親等）｜寫成八識與認知轉依的精深心理哲學。", t: "「唯識心理學」：至西元 4–5 世紀方成形為嚴謹學派理論。" },
       trikaya: { s: "早年已有區別「老師血肉之身」與「他講的法」。", b: "時期：後世哲學統合期｜完整條理化出法身、報身、應化身三身理論。", t: "「佛的三種呈現身分」：是後世學者反思佛陀本質的系統整合論說。" }
     };
+    let selectedConcept=null;
     const pickNode = k => {
       const c = concepts[k];
       if (!c) return;
+      selectedConcept=k;
       allNodes("[data-mahac]").forEach(el => {
         if (el.tagName === "BUTTON") el.setAttribute("aria-pressed", String(el.dataset.mahac === k));
         else el.querySelector("rect")?.setAttribute("stroke", el.dataset.mahac === k ? "var(--accent)" : "var(--line)");
@@ -1853,11 +1963,26 @@
       if (cOut) cOut.textContent = c.t;
     };
     allNodes("[data-mahac]").forEach(el => {
-      el.addEventListener("click", () => { pickNode(el.dataset.mahac); recordSkill("text", "s13", "s13-" + el.dataset.mahac); });
+      el.addEventListener("click", () => { pickNode(el.dataset.mahac); renderConceptLedger(); });
       if (el.tagName !== "BUTTON") {
-        el.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pickNode(el.dataset.mahac); recordSkill("text", "s13", "s13-" + el.dataset.mahac); } });
+        el.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pickNode(el.dataset.mahac); renderConceptLedger(); } });
       }
     });
+    const ledger=document.createElement("div");ledger.className="r83-workbench js-only";
+    ledger.innerHTML='<strong>思想樹的根與新枝：保留兩層</strong><p>選一個思想節點，再收錄它的早期基礎及後來發展。比較兩組之後，才能看見思想延續不代表完整體系自古存在。</p><div id="s13-pair-list" class="r83-order-list"></div><div class="r83-controls"><button type="button" id="s13-pair-add" disabled>收錄這組根與枝</button><button type="button" id="s13-pair-undo" disabled>取回最後一組</button><button type="button" id="s13-pair-compare" disabled>比較思想發展</button></div><p id="s13-pair-status" role="status"></p>';
+    cOut?.after(ledger);
+    const conceptKeys=[],pairList=ledger.querySelector("#s13-pair-list"),pairStatus=ledger.querySelector("#s13-pair-status");
+    function renderConceptLedger(){
+      pairList.replaceChildren(...conceptKeys.map(k=>{const c=concepts[k],box=document.createElement("div");box.className="r83-snapshot-grid";for(const t of [["早期材料",c.s],["後來發展",c.b]]){const x=document.createElement("div");x.className="r83-snapshot-card";const h=document.createElement("strong");h.textContent=t[0];const p=document.createElement("p");p.textContent=t[1];x.append(h,p);box.append(x);}return box;}));
+      ledger.querySelector("#s13-pair-add").disabled=!selectedConcept||conceptKeys.includes(selectedConcept);
+      ledger.querySelector("#s13-pair-undo").disabled=!conceptKeys.length;
+      ledger.querySelector("#s13-pair-compare").disabled=conceptKeys.length<2;
+      pairStatus.textContent="已收錄 "+conceptKeys.length+" 組不同思想的發展對照。";
+    }
+    ledger.querySelector("#s13-pair-add").addEventListener("click",()=>{if(selectedConcept&&!conceptKeys.includes(selectedConcept))conceptKeys.push(selectedConcept);renderConceptLedger();});
+    ledger.querySelector("#s13-pair-undo").addEventListener("click",()=>{conceptKeys.pop();renderConceptLedger();});
+    ledger.querySelector("#s13-pair-compare").addEventListener("click",()=>{pairStatus.textContent="思想有歷史關聯，不代表其後來的完整理論已見於佛陀時代；歷史年代與宗教價值仍要分別評估。";recordSkill("text","s13","s13-pairs");});
+    renderConceptLedger();
     const vOut = $("#s13-bvacana-out");
     allNodes("[data-bvacana]").forEach(b => b.addEventListener("click", () => {
       allNodes("[data-bvacana]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
@@ -2119,6 +2244,7 @@
   // S15: Interactive Village Courtyard Hotspots & Cultural Shift Explorer (6 zones)
   (() => {
     const visited = new Set(["filial"]);
+    let currentScene="filial";
     const out = $("#s15-out"), badge = $("#s15-scene-badge"), cnt = $("#s15-visited-count"), bTxt = $("#s15-before-txt"), aTxt = $("#s15-after-txt");
     const scenes = {
       filial: {
@@ -2160,6 +2286,7 @@
     };
     allNodes("[data-cscene]").forEach(b => b.addEventListener("click", () => {
       const k = b.dataset.cscene;
+      currentScene=k;
       visited.add(k);
       allNodes("[data-cscene]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
       const s = scenes[k] || scenes.filial;
@@ -2169,6 +2296,13 @@
       if (aTxt) aTxt.textContent = s.after;
       if (out) out.textContent = s.t;
     }));
+    createSnapshotBench({
+      anchor:out,id:"s15-snapshot",title:"文化改變前後的對照",
+      intro:"到兩處不同的村莊場景收集紀錄，例如家族與齋堂。保存時保留早期已存在的做法與後來適應，不能只留下改變的一半。",
+      items:Object.fromEntries(Object.entries(scenes).map(([k,s])=>[k,{title:s.b,lines:["早期："+s.before,"後來："+s.after]}])),
+      readKey:()=>currentScene,
+      onCompare:()=>{recordSkill("arch","s15","s15-adaptation");return "不同社會條件使制度與儀式產生適應；後來改變不必然等於欺騙，早期已有的觀念也不代表後來每一項制度都是原樣。";}
+    });
   })();
 
   // S16: Physical 6-Book Case + Dual Open-Folio Comparison Workbench (splits Tiansheng & Dafan!) (R8.1 P0 #4)
@@ -2446,6 +2580,8 @@
       }
     };
     let cur = "tb1", pickArch = null, pickFaith = null, peeled = false;
+    const solved=new Set();
+    let progress=null;
     const tText = $("#s17-item-text"), tOut = $("#s17-result"), archTxt = $("#s17-layer-arch-txt"), faithTxt = $("#s17-layer-faith-txt");
     const faithCard = $("#s17-layer-faith"), peelBtn = $("#s17-peel-toggle");
     const renderLayers = () => {
@@ -2462,12 +2598,18 @@
       if (!pickArch || !pickFaith || !tOut) return;
       const d = items[cur];
       const ok = pickArch === d.recArch && pickFaith === d.recFaith;
-      tOut.textContent = (ok ? "✓ 拆解得非常清楚！" : "再調整其中一邊試試看：") + d.why;
+      const detail=d.why.replace(/^✓\s*[^！!]*[！!]\s*/,"");
       if (ok) {
-        recordSkill("faith", "s17", "s17-split");
+        solved.add(cur);
+        tOut.textContent="✓ 拆解得非常清楚！"+detail;
+        if(solved.size>=2)recordSkill("faith","s17","s17-split");
       } else {
-        recordTicket("s17-split", "第 17 關・雙面線索分離器", d.label, "「檔案有無」或「信仰詮釋」分類與史料記載還沒對齊", "跨區史料檔案與宗派信仰意義應各自獨立評估，不互相當成另一邊的替代品。", d.why);
+        solved.delete(cur);
+        const wrong=[pickArch!==d.recArch?"檔案層":null,pickFaith!==d.recFaith?"信仰層":null].filter(Boolean);
+        tOut.textContent="待修正："+wrong.join("、")+"。"+detail;
+        recordTicket("s17-split-"+cur, "第 17 關・雙面線索分離器", d.label, "「檔案有無」或「信仰詮釋」分類與史料記載還沒對齊", "跨區史料檔案與宗派信仰意義應各自獨立評估，不互相當成另一邊的替代品。", d.why);
       }
+      if(progress)progress.textContent="已完成 "+solved.size+"／4 份雙層案例；至少兩份不同案例才取得比較線索。";
     };
     peelBtn?.addEventListener("click", () => { peeled = !peeled; renderLayers(); });
     allNodes("[data-tibet-item]").forEach(b => b.addEventListener("click", () => {
@@ -2489,6 +2631,8 @@
       allNodes("[data-tfaith]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
       evalPair();
     }));
+    progress=document.createElement("p");progress.id="s17-case-progress";progress.className="r83-progress js-only";progress.setAttribute("role","status");progress.textContent="已完成 0／4 份雙層案例。";
+    tOut?.after(progress);
     renderLayers();
   })();
 

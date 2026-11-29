@@ -1627,6 +1627,11 @@ try {
     await page.locator("#mode-han").click();
     await page.locator("#patch").click();
     assert.equal(await page.locator("#leather").getAttribute("opacity"), "1");
+    assert(await page.locator("#s02-compare").isDisabled());
+    await page.locator("#patch").click();
+    assert.equal(await page.locator("#s02-compare").isDisabled(),false);
+    await page.locator("#s02-compare").click();
+    assert((await page.locator("#s02-compare-note").textContent()).includes("不能把它們拼成一段原文"));
     await shots(page, "s02-dark");
     await page.locator("#reset-drum").click();
     assert.equal(await page.locator("#leather").getAttribute("opacity"), "0");
@@ -1642,6 +1647,13 @@ try {
     await page.locator("[data-tjudge='observe']").click();
     assert((await page.locator("#s03-judge-result").textContent()).includes("言行"));
     assert((await page.locator("#teacher .story-narrative").textContent()).includes("MN 47"));
+    assert(await page.locator("#s03-diary-review").isDisabled());
+    for (const k of ["early","famous","critic"]) {
+      await page.locator("[data-tstage='"+k+"']").click();
+      await page.locator("#s03-diary-save").click();
+    }
+    await page.locator("#s03-diary-review").click();
+    assert((await page.locator("#s03-diary-status").textContent()).includes("已比對三期"));
     await shots(page, "s03-dark");
     await page.locator("#s03-reset").click();
 
@@ -1654,6 +1666,15 @@ try {
     assert((await page.locator("#s04-clue-out").textContent()).includes("胃口一樣"));
     await page.locator("#s04-pin-hold").click();
     assert((await page.locator("#s04-saved-badge").textContent()).includes("1／10"));
+    assert(await page.locator("#s04-board-compare").isDisabled());
+    await page.locator("#s04-weigh-harm").click();
+    await page.locator("[data-kalama-npc='n7']").click();
+    await page.locator("#s04-flip-clue").click();
+    await page.locator("#s04-weigh-harm").click();
+    await page.locator("#s04-pin-hold").click();
+    await page.locator("#s04-board-compare").click();
+    assert((await page.locator("#s04-board-status").textContent()).includes("比較完成"));
+    await page.locator("[data-kalama-npc='n8']").click();
     await page.locator("#s04-next-npc").click();
     assert((await page.locator("#s04-speaker-tag").textContent()).includes("9."));
     await page.locator("[data-assasa='a4']").click();
@@ -1681,6 +1702,13 @@ try {
     assert.equal(await page.locator("#s05-mz-after.is-focus").count(), 1);
     await page.locator("#s05-mirror-redo").click();
     assert.equal(await page.locator("#s05-mz-before.is-focus").count(), 1);
+    await page.locator("#s05-story-send").click();
+    await page.locator("#s05-story-stop").click();
+    await page.locator("#s05-story-apologize").click();
+    assert((await page.locator("#s05-story-status").textContent()).includes("另一條路"));
+    await page.locator("#s05-story-rewind").click();
+    await page.locator("#s05-story-hold").click();
+    assert((await page.locator("#s05-story-status").textContent()).includes("兩條路都已經歷"));
     await shots(page, "s05-dark");
     await shots(page, "visual-audit/s05-mobile-after");
     await axe(page, "dark s05");
@@ -1692,6 +1720,12 @@ try {
     assert((await page.locator("#s06-dir-out").textContent()).includes("公元前"));
     assert((await page.locator("#s06-path-badge").textContent()).includes("陷阱"));
     assert((await page.locator("#s06-heavy-txt").textContent()).includes("關鍵警示"));
+    await page.locator("#s06-trail-add").click();
+    assert(await page.locator("#s06-trail-compare").isDisabled());
+    await page.locator("[data-dir='d1']").click();
+    await page.locator("#s06-trail-add").click();
+    await page.locator("#s06-trail-compare").click();
+    assert((await page.locator("#s06-trail-status").textContent()).includes("經典年代須用文獻"));
     await shots(page, "s06-dark");
 
     // S07 Truth 3-Drawer Progress Game (+ live movable lists & #s07-sim-evidence)
@@ -1889,6 +1923,12 @@ try {
     await page.locator(".tree-node[data-mahac='sunyata']").click();
     assert((await page.locator("#s13-seed-txt").textContent()).includes("無常") && (await page.locator("#s13-seed-txt").textContent()).includes("無我"));
     assert((await page.locator("#s13-bloom-txt").textContent()).includes("śūnyatā"));
+    await page.locator("#s13-pair-add").click();
+    assert(await page.locator("#s13-pair-compare").isDisabled());
+    await page.locator(".tree-node[data-mahac='compassion']").click();
+    await page.locator("#s13-pair-add").click();
+    await page.locator("#s13-pair-compare").click();
+    assert((await page.locator("#s13-pair-status").textContent()).includes("思想有歷史關聯"));
     await page.locator("[data-bvacana='trad']").click();
     await shots(page, "s13-dark");
 
@@ -1930,8 +1970,12 @@ try {
     await page.locator("[data-cscene='food']").click();
     assert((await page.locator("#s15-visited-count").textContent()).includes("2／6"));
     assert((await page.locator("#s15-out").textContent()).includes("十世紀"));
+    await page.locator("#s15-snapshot-a").click();
     await page.locator("[data-cscene='heir']").click();
     assert((await page.locator("#s15-visited-count").textContent()).includes("3／6"));
+    await page.locator("#s15-snapshot-b").click();
+    await page.locator("#s15-snapshot-compare").click();
+    assert((await page.locator("#s15-snapshot-status").textContent()).includes("不同社會條件"));
     await shots(page, "s15-dark");
 
     // S16 Physical 6-Book Case + Dual Open-Folio Comparison (Tiansheng & Dafan split cleanly!) (R8.1 P0 #4)
@@ -1973,8 +2017,15 @@ try {
     await page.locator('[data-mappan-reset="s17"]').click();
     await page.locator("[data-tibet-item='tb4']").click();
     await page.locator("[data-tarch='has_arch']").click();
+    await page.locator("[data-tfaith='no_faith']").click();
+    assert((await page.locator("#s17-result").textContent()).startsWith("待修正：信仰層"));
+    assert(!(await page.locator("#s17-result").textContent()).includes("✓"));
     await page.locator("[data-tfaith='faith_present']").click();
     assert((await page.locator("#s17-result").textContent()).includes("✓ 拆解得非常清楚"));
+    await page.locator("[data-tibet-item='tb1']").click();
+    await page.locator("[data-tarch='has_arch']").click();
+    await page.locator("[data-tfaith='no_faith']").click();
+    assert((await page.locator("#s17-case-progress").textContent()).includes("2／4"));
     await page.locator("#s17-peel-toggle").click();
     assert.equal(await page.locator("#s17-layer-faith.is-peeled").count(), 1);
     await shots(page, "s17-dark");
