@@ -10,6 +10,7 @@ import { chromium, webkit } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 import { EVIDENCE_ITEMS } from "./data/evidence-registry.mjs";
 import { CLAIMS } from "./data/claims-registry.mjs";
+import { validatePrimarySourceIntegrity } from "./data/parallel-alignments.mjs";
 import { verifySiteBundle, verifyRightsLedger, buildSiteBundle } from "./prepare-site.mjs";
 
 const MIME = {
@@ -68,12 +69,81 @@ function validateHtmlStatic(label, html) {
   return idSet;
 }
 
+function validateContentRestoration(html) {
+  const txt = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  const mustInclude = [
+    ["T01 6-tier evidence", /可信程度.*判定依據.*極高.*無法判定/],
+    ["CH01 80/95 rejection", /80%.*95%/],
+    ["T04 Buddha life 10 rows", /曾有一位稱為喬達摩的修行導師.*後世佛傳的全部對話及事件/],
+    ["T05 Four councils", /第一次結集.*第二次結集.*第三次結集.*第四次結集/],
+    ["CH03 non-vacuum", /非在「文化真空」/],
+    ["T09 SL 3 monasteries", /大寺派.*無畏山寺派.*祇陀林寺派/],
+    ["T10 9 Mahayana items", /慈悲.*如來藏、佛性.*完整三身佛理論/],
+    ["T11 16 texts individual", /巴利四部尼柯耶.*《楞嚴經》.*《大乘起信論》.*佛教密續/],
+    ["T12 China 6 adaptations", /離家、棄絕姓氏出家.*外來宗教與「沙門不敬王者」爭議/],
+    ["T13 Vegetarianism 5 rows", /佛陀反對殺生.*吃三淨肉的南傳僧侶全部違反/],
+    ["T14 Chan 9 rows", /印度二十八祖完整逐代單線傳承.*1029\/1036《天聖廣燈錄》/],
+    ["T15 Tibet 8 periods", /7–9 世紀.*約 779 年.*17 世紀.*20 世紀/],
+    ["T16 Tibet 8 claims", /活佛轉世者確實是前世同一位心識人物再生/],
+    ["T17 11 political events", /北魏滅佛.*北周滅佛.*唐武宗會昌滅佛.*太平天國.*文化大革命/],
+    ["T18 Fogelin 7 factors", /軍事入侵與寺院破壞.*寺院與民間宗教實踐疏離.*師承、教育及抄經網絡瓦解/],
+    ["T19 Japan 5 rows", /出家離開家庭生活.*1872 年太政官第 133 號佈告/],
+    ["T21 Modern 7 images", /佛教只是哲學，不是宗教.*慈善醫療服務就是佛教唯一核心/]
+  ];
+  const missing = mustInclude.filter(([, rx]) => !rx.test(txt)).map(([name]) => name);
+  if (missing.length) {
+    throw new Error(`MISSING_REPORT_CONTENT: missing essential restored tables/arguments in public HTML: ${missing.join(", ")}`);
+  }
+}
+
+function validateS16BooksContract(html, jsSrc) {
+  if (/tiansheng_dafan/.test(html) || /tiansheng_dafan/.test(jsSrc)) {
+    throw new Error("S16_MERGED_BOOKS_FORBIDDEN: Tiansheng Guangdenglu and Dafanwenfo Jueyijing must NOT share merged tiansheng_dafan key");
+  }
+  const requiredKeys = ["early_agama", "dunhuang", "baolin", "jingde", "tiansheng", "dafan"];
+  for (const k of requiredKeys) {
+    if (!html.includes(`data-chan="${k}"`) || !jsSrc.includes(`${k}:`)) {
+      throw new Error(`S16_MISSING_BOOK: missing independent book entry '${k}'`);
+    }
+  }
+}
+
+function validateS01CompletionGate({ action, suttaOpened, vinayaOpened, judged }) {
+  if (action === "believe" || action === "reject") {
+    throw new Error(`S01_PREMATURE_COMPLETION: action '${action}' must never complete visitor or unlock S01`);
+  }
+  if (!suttaOpened || !vinayaOpened || !judged) {
+    throw new Error("S01_EVIDENCE_INCOMPLETE: must open both Sutta & Vinaya drawers and submit judgment");
+  }
+}
+
+function assertMapReadableMetric({ renderedSvgLabelPx, htmlReadoutFontPx, visibleClutterLabelsOnNarrow }) {
+  if ((visibleClutterLabelsOnNarrow > 0 && renderedSvgLabelPx < 12) && htmlReadoutFontPx < 16) {
+    throw new Error(`MAP_UNREADABLE: shrunk SVG label (${renderedSvgLabelPx}px) without >=16px HTML readout (${htmlReadoutFontPx}px)`);
+  }
+  if (htmlReadoutFontPx < 16) {
+    throw new Error(`MAP_UNREADABLE: active HTML readout font (${htmlReadoutFontPx}px) < 16px`);
+  }
+}
+
 function validateR8PageStatic(label, html, otherIds = null, otherName = "") {
   assert(/<html\b[^>]*\bdata-theme="dark"/.test(html), `${label}: must default <html data-theme="dark">`);
   assert(/data-theme=["']dark["']/.test(html), `${label}: boot script must default data-theme="dark"`);
+  if (otherIds && otherName) {
+    const rx = new RegExp(`href="\\./${otherName.replace(".", "\\.")}#([^"]+)"`, "g");
+    for (const m of html.matchAll(rx)) {
+      assert(otherIds.has(m[1]), `${label}: broken cross-page link ./${otherName}#${m[1]}`);
+    }
+  }
   if (label === "history.html") {
     assert(html.includes('id="s16-desk-region"') && html.includes('id="s16-slot-a"') && html.includes('id="s16-slot-b"'), `${label}: missing S16 A/B dual worktable`);
-    assert(html.includes('僧團') && html.includes('多位長老') && html.includes('通達經律'), `${label}: missing S01 canonical terms`);
+    assert(html.includes('僧團') && html.includes('多位') && html.includes('通達經律'), `${label}: missing S01 canonical terms`);
+    for (const mapKey of ["s10", "s12", "s17", "s20"]) {
+      assert(html.includes(`id="${mapKey}-atlas-svg"`), `${label}: missing #${mapKey}-atlas-svg`);
+      assert(html.includes(`id="${mapKey}-active-readout"`), `${label}: missing >=16px HTML readout #${mapKey}-active-readout`);
+      assert(html.includes(`data-mapzoom="${mapKey}:2"`), `${label}: missing 2x map zoom control for ${mapKey}`);
+    }
+    validateContentRestoration(html);
   }
   if (label === "history-research.html") {
     assert(html.includes('id="four-authority"') && html.includes('id="chapter-recovery"'), `${label}: missing R8 research workbenches`);
@@ -81,16 +151,11 @@ function validateR8PageStatic(label, html, otherIds = null, otherName = "") {
       const uid = `four-unit-A${String(i).padStart(2, "0")}`;
       assert(html.includes(`id="${uid}"`), `${label}: missing Four Authority unit #${uid}`);
     }
+    assert(html.includes("目前尚未取得可核實原文"), `${label}: missing honest null-original disclosure`);
     const chSection = html.slice(html.indexOf('id="chapter-recovery"'));
     for (let ch = 1; ch <= 22; ch++) {
       const chId = `CH${String(ch).padStart(2, "0")}`;
       assert(chSection.includes(chId), `${label}: #chapter-recovery missing chapter ${chId}`);
-    }
-  }
-  if (otherIds && otherName) {
-    const rx = new RegExp(`href="\\./${otherName.replace(".", "\\.")}#([^"]+)"`, "g");
-    for (const m of html.matchAll(rx)) {
-      assert(otherIds.has(m[1]), `${label}: broken cross-page link ./${otherName}#${m[1]}`);
     }
   }
 }
@@ -218,9 +283,12 @@ function validateLegacyUrlsStatic(legacyText, evIdSet, exactRows = 95, htmlBundl
 // 1. Static checks on build outputs, JS files, TSVs, and assets
 const historyHtml = readFileSync("history.html", "utf8");
 const researchHtml = readFileSync("history-research.html", "utf8");
-new Script(readFileSync("assets/history/history.js", "utf8"), { filename: "assets/history/history.js" });
+const historyJsSrc = readFileSync("assets/history/history.js", "utf8");
+new Script(historyJsSrc, { filename: "assets/history/history.js" });
 new Script(readFileSync("assets/history/research.js", "utf8"), { filename: "assets/history/research.js" });
 
+validatePrimarySourceIntegrity();
+validateS16BooksContract(historyHtml, historyJsSrc);
 const hIds = validateHtmlStatic("history.html", historyHtml);
 const rIds = validateHtmlStatic("history-research.html", researchHtml);
 validateR8PageStatic("history.html", historyHtml, rIds, "history-research.html");
@@ -322,7 +390,23 @@ assert.throws(() => validateR8PageStatic("history-research.html", '<html data-th
 assert.throws(() => validateR8PageStatic("history.html", '<html data-theme="dark"><div id="s16-desk-region"></div><div id="s16-slot-a"></div><div id="s16-slot-b"></div>合住僧團多位長老通達經律<a href="./history-research.html#bad-anchor">x</a></html>', rIds, "history-research.html"), /broken cross-page link/);
 assert.throws(() => validateQrExpectedUrl(true, "https://t14210184.github.io/The-Naked-Dhamma/history.html"), /QR URL mismatch/);
 
-console.log("PASS static + 16 negative self-tests (incl. _site missing-illustration & R8 stale/dark/chapter/crosslink/QR rejections)", JSON.stringify({
+// R8.1 Mandatory 5 Negative Self-Tests
+assert.throws(() => validatePrimarySourceIntegrity([{
+  unitId: "A01",
+  cells: {
+    "dn16-pi": { witnessKey: "dn16-pi", sutraId: "DN 16", original: "研究者摘要：本段結論顯示後人增廣" },
+    "da2-lzh": { witnessKey: "da2-lzh", sutraId: "DA 2", original: null },
+    "an4-180-pi": { witnessKey: "an4-180-pi", sutraId: "AN 4.180", original: null },
+    "sf245-sa": { witnessKey: "sf245-sa", sutraId: "SF 245", original: null }
+  }
+}], []), /PRIMARY_SOURCE_INTEGRITY_FAILED/);
+assert.throws(() => validateS01CompletionGate({ action: "believe", suttaOpened: false, vinayaOpened: false, judged: false }), /S01_PREMATURE_COMPLETION/);
+assert.throws(() => validateS01CompletionGate({ action: "check", suttaOpened: true, vinayaOpened: false, judged: true }), /S01_EVIDENCE_INCOMPLETE/);
+assert.throws(() => assertMapReadableMetric({ renderedSvgLabelPx: 6.4, htmlReadoutFontPx: 12, visibleClutterLabelsOnNarrow: 5 }), /MAP_UNREADABLE/);
+assert.throws(() => validateContentRestoration("<html><body><p>僅存摘要與結論</p></body></html>"), /MISSING_REPORT_CONTENT/);
+assert.throws(() => validateS16BooksContract('<button data-chan="tiansheng_dafan"></button>', "const books={tiansheng_dafan:{}};"), /S16_MERGED_BOOKS_FORBIDDEN/);
+
+console.log("PASS static + 22 negative self-tests (incl. R8.1 primary-source, S01 gate, map readability, report restoration & S16 split rejections)", JSON.stringify({
   sources: expectedSources,
   claims: expectedClaims,
   rightsRows: rightsCount,
@@ -654,7 +738,7 @@ try {
     assert.equal(await page.locator("#journey-hud").isVisible(), true);
     assert.equal(await page.locator("#hud-step-pill").textContent(), "位置｜第 01／22 站");
 
-    // S01 Canonical Terms + Modern Switch + Slip & Textual Case Bench verification
+    // S01 Canonical Terms + Multi-Stage State Gate + Evidence Drawer Enforcement (R8.1 P0 #2)
     await go(page, "four");
     await checkVisibleImgs(page, "S01 visitors");
     const tS01 = Date.now();
@@ -666,19 +750,31 @@ try {
     assert((await page.locator("#s01-lbl-v4").textContent()).includes("一位通達經律長老"));
     await page.locator("[data-visitor='v2']").click();
     await page.locator("[data-vaction='believe']").click();
-    assert((await page.locator("#s01-result").textContent()).includes("再想想"));
-    assert.equal(await page.locator("#s01-chk-v2").textContent(), "已查 ✓");
+    assert((await page.locator("#s01-result").textContent()).includes("暫時猜想"));
+    assert.notEqual(await page.locator("#s01-chk-v2").textContent(), "已查 ✓", "Believe must NEVER mark visitor 已查 ✓");
+    assert.equal(await page.locator("#s01-fig-v2").getAttribute("data-state"), "PROPOSED");
     assert((await page.locator("#hud-clue-pill").textContent()).includes("線索 0"), "S01 believe trap must not unlock clue");
+    await page.locator("[data-vaction='reject']").click();
+    assert.notEqual(await page.locator("#s01-chk-v2").textContent(), "已查 ✓", "Reject must NEVER mark visitor 已查 ✓");
     await page.locator("[data-vaction='check']").click();
-    assert((await page.locator("#hud-clue-pill").textContent()).includes("線索 0"), "S01 check button alone must wait for real textual case check");
-    await page.locator("[data-s01case='match']").click();
+    assert((await page.locator("#hud-clue-pill").textContent()).includes("線索 0"), "S01 check button alone must wait for drawers");
+    // Unjudged labels must NOT leak verdict
+    const caseATxt = await page.locator("[data-s01case='caseA']").textContent();
+    assert(!caseATxt.includes("與經律相合") && !caseATxt.includes("結論"), "S01 case buttons must not leak verdict");
+    await page.locator("[data-s01case='caseA']").click();
+    await page.locator("[data-s01judge='align']").click();
+    assert((await page.locator("#hud-clue-pill").textContent()).includes("線索 0"), "S01 must refuse completion before opening BOTH Sutta & Vinaya drawers");
+    await page.locator("#s01-ev-sutta summary").click();
+    await page.locator("#s01-ev-vinaya summary").click();
+    await page.locator("[data-s01judge='align']").click();
     assert((await page.locator("#s01-case-sutta").textContent()).includes("SN 22.59"));
-    assert((await page.locator("#hud-clue-pill").textContent()).includes("線索 1"), "S01 textual case compare unlocks s01-compare clue");
+    assert.equal(await page.locator("#s01-chk-v2").textContent(), "已查 ✓", "Opening both drawers + judging must complete visitor");
+    assert((await page.locator("#hud-clue-pill").textContent()).includes("線索 1"), "S01 completed verification unlocks s01-compare clue");
     interactionLatencies.s01Ms = Date.now() - tS01;
     await shots(page, "visual-audit/s01-mobile-after");
     await page.locator("#s01-reset").click();
     assert((await page.locator("#s01-progress").textContent()).includes("0／4"));
-    assert.equal(await page.locator("#s01-chk-v2").textContent(), "未查");
+    assert.equal(await page.locator("#s01-chk-v2").textContent(), "未談");
     await shots(page, "s01-dark");
     await axe(page, "dark s01");
 
@@ -838,17 +934,36 @@ try {
     await page.locator("#s09-reset").click();
     assert((await page.locator("#s09-mode-pill").textContent()).includes("第 1／5 人"));
 
-    // S10 Event-Driven Natural Earth Map (Dark contrast check + .map-place-chip + Era 9/10/11 + stopAuto)
+    // S10 Event-Driven Natural Earth Map + Multi-Viewport Readability & Inside-Viewport Zoom Audit (R8.1 P0 #3)
     await go(page, "history");
     const nePathLen = await page.locator("#s10-atlas-svg .atlas-land").getAttribute("d");
     assert(nePathLen && nePathLen.length > 1000, "S10 missing Natural Earth coastline path");
-    const s10MapColors = await page.evaluate(() => {
-      const land = getComputedStyle(document.querySelector("#s10-atlas-svg .atlas-land")).fill;
-      const svgBg = getComputedStyle(document.querySelector("#s10-atlas-svg")).backgroundColor;
-      const minLblPx = Math.min(...[...document.querySelectorAll("#s10-atlas-svg .map-label")].map(el => el.getBoundingClientRect().height).filter(h => h > 0));
-      return { land, svgBg, minLblPx };
-    });
-    assert(s10MapColors.land !== "rgb(232, 236, 232)", "S10 dark-mode land fill leaked light color: " + s10MapColors.land);
+    for (const mw of [320, 360, 390, 430, 768, 1440]) {
+      await page.setViewportSize({ width: mw, height: 844 });
+      const m = await page.evaluate((vw) => {
+        const readout = document.getElementById("s10-active-readout");
+        const htmlReadoutFontPx = readout ? parseFloat(getComputedStyle(readout).fontSize) : 0;
+        const visHeights = [...document.querySelectorAll("#s10-atlas-svg .map-label")]
+          .filter(el => { const st = getComputedStyle(el); return st.display !== "none" && st.visibility !== "hidden" && el.getBoundingClientRect().height > 0; })
+          .map(el => el.getBoundingClientRect().height);
+        const renderedSvgLabelPx = visHeights.length ? Math.min(...visHeights) : 99;
+        const land = getComputedStyle(document.querySelector("#s10-atlas-svg .atlas-land")).fill;
+        const overflow = document.documentElement.scrollWidth > document.documentElement.clientWidth;
+        return { vw, htmlReadoutFontPx, renderedSvgLabelPx, visibleClutterLabelsOnNarrow: vw <= 700 ? visHeights.length : 0, land, overflow };
+      }, mw);
+      assert(m.land !== "rgb(232, 236, 232)", `S10 dark-mode land fill leaked light color at ${mw}px`);
+      assert.equal(m.overflow, false, `S10 horizontal overflow at ${mw}px`);
+      assertMapReadableMetric(m);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    // Verify 2x inside-viewport zoom + pan reset works with zero page overflow
+    await page.locator('[data-mapzoom="s10:2"]').click();
+    const vb2x = await page.locator("#s10-atlas-svg").getAttribute("viewBox");
+    assert(Number(vb2x.split(/\s+/)[2]) <= 405, `S10 2x zoom did not narrow viewBox: ${vb2x}`);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true, "S10 2x zoom overflowed horizontally");
+    await page.locator('[data-mappan-reset="s10"]').click();
+    assert.equal(await page.locator("#s10-atlas-svg").getAttribute("viewBox"), "0 0 800 500");
+
     await page.locator("[data-era='2']").click();
     assert((await page.locator("#s10-time").textContent()).includes("前 268–232"));
     await page.locator("#s10-slider").fill("9");
@@ -880,13 +995,17 @@ try {
     assert((await page.locator("#s11-trad-out").textContent()).includes("法藏部"));
     await shots(page, "s11-dark");
 
-    // S12 Three Monasteries, 1753 Maritime Relay & 729 Slabs
+    // S12 Three Monasteries, 1753 Maritime Relay & 729 Slabs (+ Zoom & Readout)
     await go(page, "south");
     await checkVisibleImgs(page, "S12 kuthodaw/sri-lanka");
-    await page.locator("[data-south='relay1753']").click();
+    await page.locator("[data-south='relay1753']").first().click();
     assert.equal(await page.locator("#s12-sea-arc").getAttribute("stroke-opacity"), "0.95");
     assert((await page.locator("#s12-inst-body").textContent()).includes("種姓"));
-    await page.locator("[data-south='kuthodaw']").click();
+    assert(parseFloat(await page.locator("#s12-active-readout").evaluate(el => getComputedStyle(el).fontSize)) >= 16);
+    await page.locator('[data-mapzoom="s12:2"]').click();
+    assert(Number((await page.locator("#s12-atlas-svg").getAttribute("viewBox")).split(/\s+/)[2]) <= 405);
+    await page.locator('[data-mappan-reset="s12"]').click();
+    await page.locator("[data-south='kuthodaw']").first().click();
     assert((await page.locator("#s12-out").textContent()).includes("729"));
     await shots(page, "s12-dark");
 
@@ -933,28 +1052,40 @@ try {
     assert((await page.locator("#s15-visited-count").textContent()).includes("3／6"));
     await shots(page, "s15-dark");
 
-    // S16 P0 Rebuilt Dual A/B Archival Bookcase (No fake 左頁/右頁)
+    // S16 Physical 6-Book Case + Dual Open-Folio Comparison (Tiansheng & Dafan split cleanly!) (R8.1 P0 #4)
     await go(page, "chan");
     await checkVisibleImgs(page, "S16 chan");
+    assert.equal(await page.locator("#chan [data-chan]").count(), 6, "S16 must have all 6 independent books");
     await page.locator("[data-s16target='A']").click();
     await page.locator("[data-chan='baolin']").click();
-    assert((await page.locator("#s16-a-dates").textContent()).includes("殘缺"));
-    assert((await page.locator("#s16-a-limit").textContent()).includes("未知"));
+    assert.equal(await page.locator("[data-chan='baolin'].is-in-a").count(), 1);
+    assert((await page.locator("#s16-a-meta").textContent()).includes("801"));
+    await page.locator("[data-s16flip='a']").click();
+    assert((await page.locator("#s16-a-meta").textContent()).includes("目前尚未取得可逐字核實原文"));
+    assert((await page.locator("#s16-a-meta").textContent()).includes("亡佚"));
     await page.locator("[data-s16target='B']").click();
-    await page.locator("[data-chan='tiansheng_dafan']").click();
-    assert((await page.locator("#s16-b-dates").textContent()).includes("1029"));
-    assert((await page.locator("#s16-out").textContent()).includes("1036") || (await page.locator("#s16-b-dates").textContent()).includes("1036"));
+    await page.locator("[data-chan='tiansheng']").click();
+    assert((await page.locator("#s16-b-meta").textContent()).includes("1029"));
+    assert((await page.locator("#s16-b-meta").textContent()).includes("1036"));
+    await page.locator("[data-chan='dafan']").click();
+    assert.equal(await page.locator("[data-chan='dafan'].is-in-b").count(), 1);
+    assert((await page.locator("#s16-b-meta").textContent()).includes("疑偽爭議"));
     await page.locator("#s16-swap").click();
-    assert((await page.locator("#s16-a-dates").textContent()).includes("1029"));
+    assert.equal(await page.locator("[data-chan='dafan'].is-in-a").count(), 1);
     await shots(page, "s16-dark");
     await page.locator("#s16-clear-b").click();
     assert.equal(await page.locator("#s16-slot-b").isHidden(), true);
     await page.locator("#s16-reset").click();
     assert.equal(await page.locator("#s16-slot-b").isHidden(), false);
 
-    // S17 Tibet Dual-Facet Historical/Faith Splitter + Peelable Layer
+    // S17 Tibet Dual-Facet Historical/Faith Splitter + Peelable Layer + Zoom Map
     await go(page, "tibet");
     await checkVisibleImgs(page, "S17 samye");
+    await page.locator("[data-s17focus='samye']").click();
+    assert(parseFloat(await page.locator("#s17-active-readout").evaluate(el => getComputedStyle(el).fontSize)) >= 16);
+    await page.locator('[data-mapzoom="s17:2"]').click();
+    assert(Number((await page.locator("#s17-atlas-svg").getAttribute("viewBox")).split(/\s+/)[2]) <= 405);
+    await page.locator('[data-mappan-reset="s17"]').click();
     await page.locator("[data-tibet-item='tb4']").click();
     await page.locator("[data-tarch='has_arch']").click();
     await page.locator("[data-tfaith='faith_present']").click();
@@ -963,7 +1094,7 @@ try {
     assert.equal(await page.locator("#s17-layer-faith.is-peeled").count(), 1);
     await shots(page, "s17-dark");
 
-    // S18 Politics & Archives
+    // S18 Politics & Archives (+ Live Bar Meters)
     await go(page, "politics");
     await checkVisibleImgs(page, "S18 india");
     await page.locator("[data-pol='war']").check();
@@ -971,6 +1102,7 @@ try {
     await page.locator("[data-pol='canon']").check();
     assert((await page.locator("#s18-out").textContent()).includes("只挑特定書目"));
     assert.equal(await page.locator("#s18-st-india").textContent(), "戰亂＋斷援重創");
+    assert.equal(await page.locator("#s18-bar-india").evaluate(el => el.style.width), "12%");
     await shots(page, "s18-dark");
     await shots(page, "visual-audit/s18-mobile-after");
     await page.locator("#s18-reset").click();
@@ -987,11 +1119,15 @@ try {
     assert((await page.locator("#s19-era-badge").textContent()).includes("親鸞"));
     await shots(page, "s19-dark");
 
-    // S20 Women Ordination Relay Map (.map-place-grid + SVG Contrast Check)
+    // S20 Women Ordination Relay Map (.map-place-grid + Zoom + >=16px Readout)
     await go(page, "women");
     await page.locator(".map-place-grid [data-wrelay='bhutan']").click();
     assert.equal(await page.locator("#s20-baton").getAttribute("cx"), "259.3");
     assert((await page.locator("#s20-relay-out").textContent()).includes("265"));
+    assert(parseFloat(await page.locator("#s20-active-readout").evaluate(el => getComputedStyle(el).fontSize)) >= 16);
+    await page.locator('[data-mapzoom="s20:2"]').click();
+    assert(Number((await page.locator("#s20-atlas-svg").getAttribute("viewBox")).split(/\s+/)[2]) <= 405);
+    await page.locator('[data-mappan-reset="s20"]').click();
     assert((await page.locator("#women .split-facets").textContent()).includes("本派"));
     await shots(page, "visual-audit/s20-mobile-dark");
 
@@ -1265,7 +1401,7 @@ try {
     await page.waitForFunction(() => document.documentElement.classList.contains("enhanced"));
     await page.screenshot({ path: `${output}/visual-audit/hero-desktop-dark.png`, fullPage: false });
     for (const [stId, fnBefore, fnAfter] of [
-      ["four", async () => {}, async () => { await page.locator("[data-visitor='v3']").click(); await page.locator("[data-vaction='check']").click(); await page.locator("[data-s01case='match']").click(); }],
+      ["four", async () => {}, async () => { await page.locator("[data-visitor='v3']").click(); await page.locator("[data-vaction='check']").click(); await page.locator("[data-s01case='caseA']").click(); await page.locator("#s01-ev-sutta summary").click(); await page.locator("#s01-ev-vinaya summary").click(); await page.locator("[data-s01judge='align']").click(); }],
       ["drum", async () => { await page.locator("#reset-drum").click(); }, async () => { await page.locator("#patch").click(); await page.locator("#patch").click(); await page.locator("#patch").click(); }],
       ["kalama", async () => {}, async () => { await page.locator("[data-kalama-npc='n8']").click(); await page.locator("#s04-flip-clue").click(); await page.locator("[data-assasa='a2']").click(); }],
       ["rahula", async () => { await page.locator("[data-basin='full']").click(); }, async () => { await page.locator("[data-basin='flipped']").click(); await page.locator("[data-mirror='during']").click(); }],
@@ -1275,7 +1411,7 @@ try {
       ["branches", async () => { await page.locator("#s11-reset").click(); }, async () => { await page.locator("[data-jigsaw='han']").click(); }],
       ["mahayana", async () => {}, async () => { await page.locator(".tree-node[data-mahac='sunyata']").click(); }],
       ["texts", async () => { await page.locator("[data-heartseg='seg1']").click(); }, async () => { await page.locator("#s14-next-clue").click(); await page.locator("[data-heartseg='seg3']").click(); await page.locator("[data-heart='nattier']").click(); }],
-      ["chan", async () => { await page.locator("#s16-reset").click(); }, async () => { await page.locator("[data-s16target='A']").click(); await page.locator("[data-chan='baolin']").click(); await page.locator("[data-s16target='B']").click(); await page.locator("[data-chan='tiansheng_dafan']").click(); }],
+      ["chan", async () => { await page.locator("#s16-reset").click(); }, async () => { await page.locator("[data-s16target='A']").click(); await page.locator("[data-chan='baolin']").click(); await page.locator("[data-s16target='B']").click(); await page.locator("[data-chan='dafan']").click(); }],
       ["tibet", async () => {}, async () => { await page.locator("[data-tibet-item='tb4']").click(); await page.locator("[data-tarch='has_arch']").click(); await page.locator("[data-tfaith='faith_present']").click(); await page.locator("#s17-peel-toggle").click(); }],
       ["politics", async () => { await page.locator("#s18-reset").click(); }, async () => { await page.locator("[data-pol='war']").check(); await page.locator("[data-pol='copy']").check(); }],
       ["women", async () => { await page.locator("[data-wrelay='early']").first().click(); }, async () => { await page.locator("[data-wrelay='bhutan']").first().click(); }]
@@ -1304,7 +1440,10 @@ try {
     await vp.waitForTimeout(350);
     await vp.locator("[data-visitor='v2']").click();
     await vp.locator("[data-vaction='check']").click();
-    await vp.locator("[data-s01case='match']").click();
+    await vp.locator("[data-s01case='caseA']").click();
+    await vp.locator("#s01-ev-sutta summary").click();
+    await vp.locator("#s01-ev-vinaya summary").click();
+    await vp.locator("[data-s01judge='align']").click();
     await vp.waitForTimeout(380);
     await vp.locator("#sticky-next-btn").click();
     await vp.waitForTimeout(350);
@@ -1331,7 +1470,7 @@ try {
     await vp.waitForTimeout(350);
     await vp.locator("#sticky-next-btn").click();
     await vp.waitForTimeout(350);
-    await vp.locator("[data-chan='tiansheng_dafan']").click();
+    await vp.locator("[data-chan='dafan']").click();
     await vp.waitForTimeout(400);
     await vp.locator("#sticky-next-btn").click();
     await vp.waitForFunction(() => !document.querySelector("#lab").hidden);
@@ -1388,8 +1527,10 @@ try {
     assert.equal(await page.locator("#four-authority [id^='four-unit-A']").count(), 10, "Research #four-authority must render all 10 units A01-A10");
     assert.equal(await page.locator("#chapter-recovery tbody tr").count(), 22, "Research #chapter-recovery must cover all 22 chapters");
     // Witness toggle + Term highlighter on #four-authority A06
-    await page.locator("[data-pw-term='saṅgha']").click();
-    assert(await page.locator("#four-authority mark.pw-term-hit").count() >= 1, "Term highlight must mark matches");
+    await page.locator("[data-pw-term='saṅgho']").click();
+    assert(await page.locator("#four-authority mark.pw-term-hit").count() >= 1, "Term highlight must mark Pāli saṅgho matches");
+    await page.locator("[data-pw-term='持律儀者']").click();
+    assert(await page.locator("#four-authority mark.pw-term-hit").count() >= 1, "Term highlight must mark DA 2 verbatim 持律儀者");
     await page.locator("[data-pw-witness='da2-lzh']").click();
     assert.equal(await page.locator("[data-pw-col='da2-lzh']").first().isHidden(), true, "Witness toggle must hide active witness column");
     await page.locator("[data-pw-witness='da2-lzh']").click();

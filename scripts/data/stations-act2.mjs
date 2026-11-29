@@ -227,44 +227,57 @@ export const ACT2_STATIONS = [
       <span class="scene-label-tag">Natural Earth 1:50m 現代地理底圖（非古代疆界）× 深色高對比事件標點</span>
       <div class="play-split">
         <div class="play-split-main">
-          <div class="atlas-stage">
-            <svg id="s10-atlas-svg" viewBox="0 0 800 500" role="img" aria-labelledby="s10-map-t s10-map-d">
-              <title id="s10-map-t">佛教兩千五百年事件驅動亞洲真實地圖</title>
-              <desc id="s10-map-d">高對比深色亞洲地圖，呈現十二個時代有文獻實物依據的地點與方向，同時代無直接聯繫區域互不連線。</desc>
-              <rect class="atlas-sea" width="800" height="500" rx="12"/>
-              <path class="atlas-land" d="${ASIA_LAND_PATH}"/>
-              <path class="atlas-lake" d="${ASIA_LAKES_PATH}"/>
+          <div class="atlas-stage" data-map-stage="s10">
+            <div class="map-zoom-controls js-only" role="group" aria-label="地圖視窗內縮放與視野控制">
+              <div class="map-zoom-group">
+                <button type="button" class="map-zoom-btn" data-mapzoom="s10:1" aria-pressed="true">1× 全區</button>
+                <button type="button" class="map-zoom-btn" data-mapzoom="s10:1.5" aria-pressed="false">1.5× 放大</button>
+                <button type="button" class="map-zoom-btn" data-mapzoom="s10:2" aria-pressed="false">2× 近距檢視</button>
+                <button type="button" class="map-zoom-btn" data-mappan-reset="s10">重設視野</button>
+              </div>
+              <button type="button" id="s10-labels-toggle" class="map-zoom-btn" aria-pressed="false">顯示圖面全部地名</button>
+            </div>
+            <div class="map-viewport-wrap">
+              <div class="map-viewport">
+                <svg id="s10-atlas-svg" viewBox="0 0 800 500" data-base-vb="0 0 800 500" role="img" aria-labelledby="s10-map-t s10-map-d">
+                  <title id="s10-map-t">佛教兩千五百年事件驅動亞洲真實地圖</title>
+                  <desc id="s10-map-d">高對比深色亞洲地圖，呈現十二個時代有文獻實物依據的地點與方向，同時代無直接聯繫區域互不連線。</desc>
+                  <rect class="atlas-sea" width="800" height="500" rx="12"/>
+                  <path class="atlas-land" d="${ASIA_LAND_PATH}"/>
+                  <path class="atlas-lake" d="${ASIA_LAKES_PATH}"/>
 
-              <g id="s10-dynamic-routes" pointer-events="none"></g>
+                  <g id="s10-dynamic-routes" pointer-events="none"></g>
 
-              <g>
-                <g class="map-pin" id="pin-lumbini" data-pin="lumbini" tabindex="0"><circle cx="${p.lumbini[0]}" cy="${p.lumbini[1]}" r="5.5"/><text class="map-label" x="${p.lumbini[0]-10}" y="${p.lumbini[1]-9}" text-anchor="end">藍毘尼</text></g>
-                <g class="map-pin" id="pin-magadha" data-pin="magadha" tabindex="0"><circle cx="${p.magadha[0]}" cy="${p.magadha[1]}" r="5.5"/><text class="map-label" x="${p.magadha[0]+10}" y="${p.magadha[1]+16}">摩揭陀／那爛陀</text></g>
-                <g class="map-pin" id="pin-gandhara" data-pin="gandhara" tabindex="0"><circle cx="${p.gandhara[0]}" cy="${p.gandhara[1]}" r="5.5"/><text class="map-label" x="${p.gandhara[0]+10}" y="${p.gandhara[1]+5}">大犍陀羅</text></g>
-                <g class="map-pin" id="pin-anuradhapura" data-pin="anuradhapura" tabindex="0"><circle cx="${p.anuradhapura[0]}" cy="${p.anuradhapura[1]}" r="5.5"/><text class="map-label" x="${p.anuradhapura[0]+10}" y="${p.anuradhapura[1]+5}">斯里蘭卡</text></g>
-                <g class="map-pin" id="pin-bhutan" data-pin="bhutan" tabindex="0"><circle cx="${p.bhutan[0]}" cy="${p.bhutan[1]}" r="5.5"/><text class="map-label" x="${p.bhutan[0]-10}" y="${p.bhutan[1]+15}" text-anchor="end">不丹</text></g>
-                <g class="map-pin" id="pin-samye" data-pin="samye" tabindex="0"><circle cx="${p.samye[0]}" cy="${p.samye[1]}" r="5.5"/><text class="map-label" x="${p.samye[0]+10}" y="${p.samye[1]-5}">桑耶寺</text></g>
-                <g class="map-pin" id="pin-dunhuang" data-pin="dunhuang" tabindex="0"><circle cx="${p.dunhuang[0]}" cy="${p.dunhuang[1]}" r="5.5"/><text class="map-label" x="${p.dunhuang[0]+10}" y="${p.dunhuang[1]+5}">敦煌</text></g>
-                <g class="map-pin" id="pin-mandalay" data-pin="mandalay" tabindex="0"><circle cx="${p.mandalay[0]}" cy="${p.mandalay[1]}" r="5.5"/><text class="map-label" x="${p.mandalay[0]+10}" y="${p.mandalay[1]+5}">曼德勒</text></g>
-                <g class="map-pin" id="pin-ayutthaya" data-pin="ayutthaya" tabindex="0"><circle cx="${p.ayutthaya[0]}" cy="${p.ayutthaya[1]}" r="5.5"/><text class="map-label" x="${p.ayutthaya[0]+10}" y="${p.ayutthaya[1]+5}">阿瑜陀耶</text></g>
-                <g class="map-pin" id="pin-changan" data-pin="changan" tabindex="0"><circle cx="${p.changan[0]}" cy="${p.changan[1]}" r="5.5"/><text class="map-label" x="${p.changan[0]-10}" y="${p.changan[1]-9}" text-anchor="end">長安</text></g>
-                <g class="map-pin" id="pin-nanjing" data-pin="nanjing" tabindex="0"><circle cx="${p.nanjing[0]}" cy="${p.nanjing[1]}" r="5.5"/><text class="map-label" x="${p.nanjing[0]+10}" y="${p.nanjing[1]-5}">南京</text></g>
-                <g class="map-pin" id="pin-taipei" data-pin="taipei" tabindex="0"><circle cx="${p.taipei[0]}" cy="${p.taipei[1]}" r="5.5"/><text class="map-label" x="${p.taipei[0]+10}" y="${p.taipei[1]+5}">臺灣</text></g>
-                <g class="map-pin" id="pin-kyoto" data-pin="kyoto" tabindex="0"><circle cx="${p.kyoto[0]}" cy="${p.kyoto[1]}" r="5.5"/><text class="map-label" x="${p.kyoto[0]-10}" y="${p.kyoto[1]-6}" text-anchor="end">京都</text></g>
-              </g>
+                  <g>
+                    <g class="map-pin" id="pin-lumbini" data-pin="lumbini" tabindex="0"><circle cx="${p.lumbini[0]}" cy="${p.lumbini[1]}" r="6"/><text class="map-label" x="${p.lumbini[0]-10}" y="${p.lumbini[1]-9}" text-anchor="end">藍毘尼</text></g>
+                    <g class="map-pin" id="pin-magadha" data-pin="magadha" tabindex="0"><circle cx="${p.magadha[0]}" cy="${p.magadha[1]}" r="6"/><text class="map-label" x="${p.magadha[0]+10}" y="${p.magadha[1]+16}">摩揭陀／那爛陀</text></g>
+                    <g class="map-pin" id="pin-gandhara" data-pin="gandhara" tabindex="0"><circle cx="${p.gandhara[0]}" cy="${p.gandhara[1]}" r="6"/><text class="map-label" x="${p.gandhara[0]+10}" y="${p.gandhara[1]+5}">大犍陀羅</text></g>
+                    <g class="map-pin" id="pin-anuradhapura" data-pin="anuradhapura" tabindex="0"><circle cx="${p.anuradhapura[0]}" cy="${p.anuradhapura[1]}" r="6"/><text class="map-label" x="${p.anuradhapura[0]+10}" y="${p.anuradhapura[1]+5}">斯里蘭卡</text></g>
+                    <g class="map-pin" id="pin-bhutan" data-pin="bhutan" tabindex="0"><circle cx="${p.bhutan[0]}" cy="${p.bhutan[1]}" r="6"/><text class="map-label" x="${p.bhutan[0]-10}" y="${p.bhutan[1]+15}" text-anchor="end">不丹</text></g>
+                    <g class="map-pin" id="pin-samye" data-pin="samye" tabindex="0"><circle cx="${p.samye[0]}" cy="${p.samye[1]}" r="6"/><text class="map-label" x="${p.samye[0]+10}" y="${p.samye[1]-5}">桑耶寺</text></g>
+                    <g class="map-pin" id="pin-dunhuang" data-pin="dunhuang" tabindex="0"><circle cx="${p.dunhuang[0]}" cy="${p.dunhuang[1]}" r="6"/><text class="map-label" x="${p.dunhuang[0]+10}" y="${p.dunhuang[1]+5}">敦煌</text></g>
+                    <g class="map-pin" id="pin-mandalay" data-pin="mandalay" tabindex="0"><circle cx="${p.mandalay[0]}" cy="${p.mandalay[1]}" r="6"/><text class="map-label" x="${p.mandalay[0]+10}" y="${p.mandalay[1]+5}">曼德勒</text></g>
+                    <g class="map-pin" id="pin-ayutthaya" data-pin="ayutthaya" tabindex="0"><circle cx="${p.ayutthaya[0]}" cy="${p.ayutthaya[1]}" r="6"/><text class="map-label" x="${p.ayutthaya[0]+10}" y="${p.ayutthaya[1]+5}">阿瑜陀耶</text></g>
+                    <g class="map-pin" id="pin-changan" data-pin="changan" tabindex="0"><circle cx="${p.changan[0]}" cy="${p.changan[1]}" r="6"/><text class="map-label" x="${p.changan[0]-10}" y="${p.changan[1]-9}" text-anchor="end">長安</text></g>
+                    <g class="map-pin" id="pin-nanjing" data-pin="nanjing" tabindex="0"><circle cx="${p.nanjing[0]}" cy="${p.nanjing[1]}" r="6"/><text class="map-label" x="${p.nanjing[0]+10}" y="${p.nanjing[1]-5}">南京</text></g>
+                    <g class="map-pin" id="pin-taipei" data-pin="taipei" tabindex="0"><circle cx="${p.taipei[0]}" cy="${p.taipei[1]}" r="6"/><text class="map-label" x="${p.taipei[0]+10}" y="${p.taipei[1]+5}">臺灣</text></g>
+                    <g class="map-pin" id="pin-kyoto" data-pin="kyoto" tabindex="0"><circle cx="${p.kyoto[0]}" cy="${p.kyoto[1]}" r="6"/><text class="map-label" x="${p.kyoto[0]-10}" y="${p.kyoto[1]-6}" text-anchor="end">京都</text></g>
+                  </g>
 
-              <circle id="s10-map-ring" pointer-events="none" cx="${p.lumbini[0]}" cy="${p.lumbini[1]}" r="22" fill="#F0C779" fill-opacity="0.22" stroke="#F0C779" stroke-width="2.5" stroke-dasharray="4 3"/>
-              <circle id="s10-map-dot" pointer-events="none" cx="${p.lumbini[0]}" cy="${p.lumbini[1]}" r="10.5" fill="#F0C779" stroke="#101820" stroke-width="2.5"/>
-              <circle id="s10-map-dot2" pointer-events="none" cx="${p.magadha[0]}" cy="${p.magadha[1]}" r="8.5" fill="#A5E0C7" stroke="#101820" stroke-width="2" opacity="1"/>
-              <rect class="map-banner-bg" x="14" y="454" width="772" height="34" rx="8"/>
-              <text id="s10-era-note-svg" class="map-banner-text" x="400" y="476" text-anchor="middle">現代海岸線底圖（非古國界）｜僅顯示當期具歷史根據地點，無直證者不連線</text>
-            </svg>
+                  <circle id="s10-map-ring" pointer-events="none" cx="${p.lumbini[0]}" cy="${p.lumbini[1]}" r="22" fill="#F0C779" fill-opacity="0.22" stroke="#F0C779" stroke-width="2.5" stroke-dasharray="4 3"/>
+                  <circle id="s10-map-dot" pointer-events="none" cx="${p.lumbini[0]}" cy="${p.lumbini[1]}" r="10.5" fill="#F0C779" stroke="#101820" stroke-width="2.5"/>
+                  <circle id="s10-map-dot2" pointer-events="none" cx="${p.magadha[0]}" cy="${p.magadha[1]}" r="8.5" fill="#A5E0C7" stroke="#101820" stroke-width="2" opacity="1"/>
+                </svg>
+              </div>
+            </div>
+            <div class="map-active-readout" id="s10-active-readout" role="status" aria-live="polite">
+              <strong>目前地圖焦點：</strong>藍毘尼 × 摩揭陀｜現代海岸線底圖（非古代疆界），無直證者不連線；可於上方點「1.5×／2× 放大」或直接點擊下方地點清單。
+            </div>
             <div class="stage-overlay-row">
               <span class="badge ok" id="s10-time">西元前 600–400 年（第 1／12 期）</span>
               <button type="button" id="s10-autoplay" class="js-only" aria-pressed="false">▶ 沿時間軸播放</button>
-              <button type="button" id="s10-labels-toggle" class="js-only" aria-pressed="false">顯示所有地名</button>
             </div>
-            <div class="map-place-grid js-only" aria-label="快速選點瀏覽各地事件檔案">
+            <div class="map-place-grid js-only" aria-label="快速選點瀏覽各地事件檔案（手機高對比清晰字級）">
               <button type="button" class="map-place-chip" data-pin="lumbini"><strong>藍毘尼／尼泊爾</strong><small>前5c活動・前249石柱</small></button>
               <button type="button" class="map-place-chip" data-pin="magadha"><strong>摩揭陀／那爛陀</strong><small>前5c集聚 vs 後期大寺</small></button>
               <button type="button" class="map-place-chip" data-pin="gandhara"><strong>大犍陀羅</strong><small>1c樺樹皮與般若殘卷</small></button>
@@ -322,25 +335,29 @@ export const ACT2_STATIONS = [
         <tr><th data-label="12">1900 年至今</th><td data-label="發展">人間佛教（太虛・印順）、全球正念運動、1998/2022/2025 比丘尼跨傳承授戒與臺灣多元佛教</td><td data-label="評估">極高（當代檔案、組織史與科學界線研究）</td></tr>
       </tbody></table></div>
 
-      <div class="grid">
-        <div class="card-box">
-          <h4>釋迦牟尼生平十項流傳說法的證據評估（報告第3章）</h4>
-          <ul class="small">
-            <li><strong>高／中高：</strong>喬達摩真實存在（約前5c）；活動於北印度與尼泊爾南部；建立修行團體；出身釋迦族；處於競爭的沙門環境。</li>
-            <li><strong>中低／傳統：</strong>近代定義的王國「王子」形象（可能有王室化追述）；29出家／35成道／80入滅之精確年歲（未獲獨立同時代出生紀錄）。</li>
-            <li><strong>無獨立歷史證據或無法驗證：</strong>出生走七步宣告；樹下魔王等超自然情節；神通；後世佛傳全部對話當成錄音實錄。</li>
-          </ul>
-        </div>
-        <div class="card-box">
-          <h4>四次「結集」各傳承異說與史料限度（報告第4章）</h4>
-          <ul class="small">
-            <li><strong>第一次（王舍城五百羅漢）：</strong>見多部律藏，反映早期集體誦出記憶；但 Prebish (1974) 等對細部實錄與「已一次定出今日全大藏經」高度保留。</li>
-            <li><strong>第二次（百年後毗舍離）：</strong>具相對較強歷史基礎，但是否即刻引發根本部派分裂仍有爭議。</li>
-            <li><strong>第三次（阿育王時期）：</strong>石碑證實王權關切僧團分裂秩序，但巴利編年史會議全部細節乏獨立印證。</li>
-            <li><strong>第四次：</strong>斯里蘭卡寫經傳說 vs 迦濕彌羅說一切有部編論並非同一場事件，各派異義不能混同。</li>
-          </ul>
-        </div>
+      <div class="note">
+        <strong>歷史起源因果脈絡（原報告第 3 章）：</strong>歷史上的喬達摩並非在「文化真空」中憑空創造一套孤立思想，而是生活於公元前 6–5 世紀北印度恒河流域城市化興起、商業發達、各沙門修行團體（śramaṇa）激烈競爭與回應既有婆羅門制度的共同歷史環境之中。
       </div>
+
+      <div class="table-wrap"><table role="table"><caption>原報告第 3 章｜關於釋迦牟尼生平十項常見說法的歷史證據評估</caption><thead><tr><th>流傳說法</th><th>歷史學證據評估</th></tr></thead><tbody>
+        <tr><th data-label="1">曾有一位稱為喬達摩的修行導師</th><td data-label="評估">高（跨傳承與地區地名共同指涉，確實存在共識高）</td></tr>
+        <tr><th data-label="2">活動於古印度北部及今尼泊爾南部一帶</th><td data-label="評估">高（考古與早期經典地理網彼此相符）</td></tr>
+        <tr><th data-label="3">建立修行者團體並傳授解脫方法</th><td data-label="評估">高（早期僧團戒律與核心教義互見）</td></tr>
+        <tr><th data-label="4">出身具有一定社會地位的釋迦族</th><td data-label="評估">中高（藍毘尼立柱與部派記錄相應）</td></tr>
+        <tr><th data-label="5">是現代人理解的王國王子</th><td data-label="評估">中低（釋迦族更近寡頭共和或地方貴族議會制，可能有後世王室化追述）</td></tr>
+        <tr><th data-label="6">29 歲出家、35 歲成道、80 歲入滅</th><td data-label="評估">傳統記載，精確年歲與生卒紀年未獲同時代獨立檔案證實</td></tr>
+        <tr><th data-label="7">出生時走七步並宣告「天上天下唯我獨尊」</th><td data-label="評估">無獨立歷史證據（屬神聖化敘事傳統）</td></tr>
+        <tr><th data-label="8">菩提樹下遭遇魔王及超自然事件</th><td data-label="評估">歷史科學方法無法驗證</td></tr>
+        <tr><th data-label="9">具有宿命通、天眼通等神通</th><td data-label="評估">歷史方法無法驗證</td></tr>
+        <tr><th data-label="10">後世佛傳的全部對話及事件</th><td data-label="評估">不可直接當成當場逐字錄音史實</td></tr>
+      </tbody></table></div>
+
+      <div class="table-wrap"><table role="table"><caption>原報告第 4 章｜四次「結集」傳統敘述與歷史學評價</caption><thead><tr><th>結集</th><th>傳統敘述</th><th>歷史學評估</th></tr></thead><tbody>
+        <tr><th data-label="第一次">第一次結集（王舍城）</th><td data-label="敘述">佛陀去世後，500 名阿羅漢共同背誦經律</td><td data-label="評估">可能保留早期僧團集體整理教法的記憶，但 Prebish (1974) 等對會議細節及完整經藏一次形成的說法爭議很大</td></tr>
+        <tr><th data-label="第二次">第二次結集（毗舍離）</th><td data-label="敘述">約百年後，因戒律十事問題召開會議</td><td data-label="評估">具有相對較強的歷史基礎，但是否直接造成第一次部派分裂仍有爭議</td></tr>
+        <tr><th data-label="第三次">第三次結集（華氏城／阿育王時期）</th><td data-label="敘述">阿育王支持僧團清除異端、統一教義</td><td data-label="評估">政治權力介入僧團具有石碑證據（如分裂敕令）；傳統巴利會議全部細節則欠缺充分獨立佐證</td></tr>
+        <tr><th data-label="第四次">第四次結集（錫蘭 vs 迦濕彌羅）</th><td data-label="敘述">完成巴利三藏書寫（錫蘭）或《大毘婆沙論》整理（北印說一切有部）</td><td data-label="評估">不同傳承所稱的第四次結集實際上是時代與地點皆不同的事件，不可混為一談</td></tr>
+      </tbody></table></div>
     </div>
 
     <div class="source-door">
@@ -463,25 +480,47 @@ export const ACT2_STATIONS = [
       <span class="scene-label-tag">Natural Earth 海上求戒路線圖（現代地理底圖）× 四階段場景切換</span>
       <div class="play-split">
         <div class="play-split-main">
-          <div class="atlas-stage">
-            <svg viewBox="0 0 800 380" role="img" aria-labelledby="s12-map-t s12-map-d">
-              <title id="s12-map-t">斯里蘭卡三寺統合、1753 阿瑜陀耶渡海傳戒與緬甸 729 碑林圖</title>
-              <desc id="s12-map-d">呈現斯里蘭卡、緬甸曼德勒與泰國阿瑜陀耶相對位置，並示範 1753 跨海傳戒方向。</desc>
-              <rect class="atlas-sea" width="800" height="380" rx="12"/>
-              <g transform="translate(80,-115) scale(1.02)">
-                <path class="atlas-land" d="${ASIA_LAND_PATH}"/>
-                <path class="atlas-lake" d="${ASIA_LAKES_PATH}"/>
-              </g>
-              <path id="s12-sea-arc" class="map-route-accent" d="M446 244 Q360 322 254 312" stroke-opacity="0.45" stroke-width="3.5" stroke-dasharray="8 5"/>
-              <circle id="s12-pin-sl" cx="254" cy="312" r="10.5" fill="#F0C779" stroke="#101820" stroke-width="2.5"/>
-              <circle id="s12-pin-mm" cx="403" cy="157" r="7.5" fill="#A5E0C7" stroke="#101820" stroke-width="2"/>
-              <circle id="s12-pin-th" cx="446" cy="244" r="7.5" fill="#A5E0C7" stroke="#101820" stroke-width="2"/>
-              <g>
-                <text class="map-label" x="270" y="317">終點｜斯里蘭卡（三寺並立 → 12c統合 → 1753重立戒）</text>
-                <text class="map-label" x="418" y="154">緬甸曼德勒（729經碑・1803 亦有緬派引入）</text>
-                <text class="map-label" x="460" y="252">起點｜泰國阿瑜陀耶（1753渡海助復戒）</text>
-              </g>
-            </svg>
+          <div class="atlas-stage" data-map-stage="s12">
+            <div class="map-zoom-controls js-only" role="group" aria-label="南傳地圖縮放與視野控制">
+              <div class="map-zoom-group">
+                <button type="button" class="map-zoom-btn" data-mapzoom="s12:1" aria-pressed="true">1× 全域</button>
+                <button type="button" class="map-zoom-btn" data-mapzoom="s12:1.5" aria-pressed="false">1.5× 放大</button>
+                <button type="button" class="map-zoom-btn" data-mapzoom="s12:2" aria-pressed="false">2× 近距</button>
+                <button type="button" class="map-zoom-btn" data-mappan-reset="s12">重設視野</button>
+              </div>
+              <button type="button" class="map-zoom-btn" data-maplabels="s12" aria-pressed="false">顯示圖面標籤</button>
+            </div>
+            <div class="map-viewport-wrap">
+              <div class="map-viewport">
+                <svg id="s12-atlas-svg" viewBox="0 0 800 380" data-base-vb="0 0 800 380" role="img" aria-labelledby="s12-map-t s12-map-d">
+                  <title id="s12-map-t">斯里蘭卡三寺統合、1753 阿瑜陀耶渡海傳戒與緬甸 729 碑林圖</title>
+                  <desc id="s12-map-d">呈現斯里蘭卡、緬甸曼德勒與泰國阿瑜陀耶相對位置，並示範 1753 跨海傳戒方向。</desc>
+                  <rect class="atlas-sea" width="800" height="380" rx="12"/>
+                  <g transform="translate(80,-115) scale(1.02)">
+                    <path class="atlas-land" d="${ASIA_LAND_PATH}"/>
+                    <path class="atlas-lake" d="${ASIA_LAKES_PATH}"/>
+                  </g>
+                  <path id="s12-sea-arc" class="map-route-accent" d="M446 244 Q360 322 254 312" stroke-opacity="0.45" stroke-width="3.5" stroke-dasharray="8 5"/>
+                  <circle id="s12-pin-sl" cx="254" cy="312" r="10.5" fill="#F0C779" stroke="#101820" stroke-width="2.5"/>
+                  <circle id="s12-pin-mm" cx="403" cy="157" r="7.5" fill="#A5E0C7" stroke="#101820" stroke-width="2"/>
+                  <circle id="s12-pin-th" cx="446" cy="244" r="7.5" fill="#A5E0C7" stroke="#101820" stroke-width="2"/>
+                  <g>
+                    <text class="map-label" x="270" y="317">斯里蘭卡（三寺統合・1753復戒）</text>
+                    <text class="map-label" x="418" y="154">緬甸曼德勒（729經碑）</text>
+                    <text class="map-label" x="460" y="252">泰國阿瑜陀耶（1753起點）</text>
+                  </g>
+                </svg>
+              </div>
+            </div>
+            <div class="map-active-readout" id="s12-active-readout" role="status" aria-live="polite">
+              <strong>目前地圖焦點：斯里蘭卡阿努拉德普勒</strong>｜並存大寺、無畏山、祇陀林三中心 → 12c 統合 → 1753 泰錫跨海重建。
+            </div>
+            <div class="map-place-grid js-only" aria-label="快速選點南傳三國地理事件">
+              <button type="button" class="map-place-chip" data-south="maha" aria-pressed="true"><strong>斯里蘭卡・大寺</strong><small>12c 王權統合主流</small></button>
+              <button type="button" class="map-place-chip" data-south="abhaya" aria-pressed="false"><strong>斯里蘭卡・無畏山</strong><small>接納大乘與法顯見證</small></button>
+              <button type="button" class="map-place-chip" data-south="relay1753" aria-pressed="false"><strong>泰國阿瑜陀耶</strong><small>1753 渡海赴康提傳戒</small></button>
+              <button type="button" class="map-place-chip" data-south="kuthodaw" aria-pressed="false"><strong>緬甸曼德勒</strong><small>1860–68 刻 729 經碑</small></button>
+            </div>
           </div>
           <p id="s12-out" class="result" role="status" aria-live="polite">【大寺派與 5c 覺音】覺音論師於大寺編定巴利註釋及《清淨道論》（屬後世論典，非佛世經典）；12 世紀波羅迦羅摩跋訶一世統一僧團後，另兩座古寺不再保持獨立制度，但「失去制度」不等於它們的所有典籍都被銷毀！</p>
         </div>
@@ -523,8 +562,23 @@ export const ACT2_STATIONS = [
       </article>
     </div>
 
+    <div class="story-narrative">
+      <h3>南傳斯里蘭卡三大中心與跨海重整實錄（對應原始報告第 8 章）</h3>
+      <div class="table-wrap"><table role="table"><caption>斯里蘭卡古代曾長期並立的三大佛教僧團中心</caption><thead><tr><th>僧團名稱</th><th>歷史特色與近代結局</th></tr></thead><tbody>
+        <tr><th data-label="大寺派">大寺派（Mahāvihāra）</th><td data-label="特色">五世紀覺音論師於此編定巴利註釋書，十二世紀獲王權統合後成為現代上座部佛教的主要制度與文獻來源</td></tr>
+        <tr><th data-label="無畏山寺">無畏山寺派（Abhayagiri）</th><td data-label="特色">規模曾極為宏大（法顯行記見證），曾經接觸並接納較多不同印度大乘思想與多元修行傳統</td></tr>
+        <tr><th data-label="祇陀林寺">祇陀林寺派（Jetavanārāmaya）</th><td data-label="特色">具有自身的獨立僧團組織及思想傳承，至十二世紀波羅迦羅摩巴胡一世主導統合後不再保持獨立制度</td></tr>
+      </tbody></table></div>
+
+      <div class="table-wrap"><table role="table"><caption>南傳重整、跨海求戒與國家立碑對照明細</caption><thead><tr><th>歷史事蹟</th><th>年代與關鍵事實</th><th>史料證據狀態與誤區澄清</th></tr></thead><tbody>
+        <tr><th data-label="阿育王使節">摩哂陀赴錫蘭傳法傳說</th><td data-label="事實">傳統記阿育王時代（前 3c）遣摩哂陀赴斯里蘭卡建教</td><td data-label="評估">阿育王在南亞派使確有石刻映照，但錫蘭細節仰賴數百年後寫成的《島史》《大史》編年史</td></tr>
+        <tr><th data-label="寫經傳說">佛滅後五百年（前 1c）錫蘭寫本記錄</th><td data-label="事實">巴利《島史》《大史》記阿魯維哈拉時期開始書寫三藏貝葉</td><td data-label="評估">最早實物貝葉手稿因氣候難以保存，今日最古實物寫本多在大犍陀羅，錫蘭早期文字靠後世抄寫流傳</td></tr>
+        <tr><th data-label="1753 1902 729">1753 泰錫復戒・1902 泰國《僧團法》・729 經碑</th><td data-label="事實">1753 年康提王朝因比丘斷缺請泰國阿瑜陀耶助立暹羅派；1902 泰國以《僧團法》集中管理地方寺院；1860–68 緬甸刻 729 塊三藏石碑</td><td data-label="評估">均具近現代極高檔案與遺產目錄實證，推翻「南傳兩千年單一從未間斷」之簡化想像</td></tr>
+      </tbody></table></div>
+    </div>
+
     <div class="source-door">
-      <p>📖 <strong>主張精確出處：</strong>Max Deeg (2024)、1753 暹羅派史料、1902 泰國僧團法、UNESCO 固都陶石碑目錄。</p>
+      <p>📖 <strong>主張精確出處：</strong>Max Deeg (2024)、1753 暹羅派史料、1902 泰國《僧團法》、UNESCO 固都陶石碑目錄。</p>
       <a class="button secondary" href="./history-research.html#theravada-history">看南傳三寺統合、1902 泰國改革與完整研究 →</a>
     </div>
 

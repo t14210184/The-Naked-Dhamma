@@ -30,8 +30,8 @@ export const ACT1_STATIONS = [
     </div>
 
     <div class="play">
-      <span class="scene-label-tag" id="s01-scene-kind">現代繪本示意 × 原典操作台（切換情境不會改動佛經原意）</span>
-      <span class="kicker">互動查證桌｜先選情境 → 讓四位來客依序走到桌前 → 把紙條送進「經」與「律」實際比對</span>
+      <span class="scene-label-tag" id="s01-scene-kind">古代原典情境 × 多步驟經律查證台（切換情境不改動經文原意）</span>
+      <span class="kicker">互動查證桌｜1. 聽來客轉述 → 2. 預做直覺暫判或送查證台 → 3. 必須親自翻開「經」與「律」雙抽屜再下結論</span>
       <div class="tab-row js-only" role="group" aria-label="切換古代原典與現代虛構模擬情境">
         <button type="button" data-s01ctx="canon" aria-pressed="true">情境 A｜古代原典意譯（僧團・多位／一位通達經律長老）</button>
         <button type="button" data-s01ctx="modern" aria-pressed="false">情境 B｜現代虛構群組模擬（明標虛構・非佛經原文）</button>
@@ -42,53 +42,88 @@ export const ACT1_STATIONS = [
           <div class="story-stage">
             <img class="stage-art" src="assets/history/illustrations/s01-visitors.webp" width="1200" height="675" loading="lazy" alt="四位行者走進院子走向擺放棕櫚葉經典的木桌（現代繪本原創示意圖，非歷史寫真）">
             <div class="stage-overlay-row">
-              <span class="badge ok" id="s01-stage-badge">目前站在桌前：1. 說親耳聽佛陀說的人</span>
-              <span class="badge" id="s01-desk-stamp">桌上狀態：還沒決定怎麼處理</span>
+              <span class="badge ok" id="s01-stage-badge">目前站在桌前：1. 親自聽說的來客</span>
+              <span class="badge" id="s01-desk-stamp">階段：尚未聽取並紀錄</span>
             </div>
           </div>
 
-          <div id="s01-slip-card" class="speech-bubble" draggable="true" tabindex="0" aria-label="目前來客遞上的傳聞紙條，可點擊或拖入經典盤">
-            <span class="badge" id="s01-slip-badge">📝 傳聞紙條（可點「記下送桌」或直接點下方比對盤）</span>
-            <p id="s01-visitor-text" style="margin:6px 0 0">第一位來客說：「我在佛陀面前親耳聽見、親手領受這句話：這就是法、律與導師教誡！」</p>
+          <div class="s01-visitor-stage js-only" aria-label="四位來客站在門前與查證狀態階段">
+            <div class="s01-visitor-figure is-active" id="s01-fig-v1" data-state="HEARD">
+              <div class="s01-figure-avatar" aria-hidden="true">一</div>
+              <strong>1. 親聞佛說</strong>
+              <span class="s01-figure-state" id="s01-figst-v1">已站在桌前</span>
+            </div>
+            <div class="s01-visitor-figure" id="s01-fig-v2" data-state="UNTOUCHED">
+              <div class="s01-figure-avatar" aria-hidden="true">二</div>
+              <strong>2. 合住僧團</strong>
+              <span class="s01-figure-state" id="s01-figst-v2">尚未聽說</span>
+            </div>
+            <div class="s01-visitor-figure" id="s01-fig-v3" data-state="UNTOUCHED">
+              <div class="s01-figure-avatar" aria-hidden="true">三</div>
+              <strong>3. 多位長老</strong>
+              <span class="s01-figure-state" id="s01-figst-v3">尚未聽說</span>
+            </div>
+            <div class="s01-visitor-figure" id="s01-fig-v4" data-state="UNTOUCHED">
+              <div class="s01-figure-avatar" aria-hidden="true">四</div>
+              <strong>4. 一位長老</strong>
+              <span class="s01-figure-state" id="s01-figst-v4">尚未聽說</span>
+            </div>
+          </div>
+
+          <div id="s01-slip-card" class="speech-bubble" draggable="true" tabindex="0" aria-label="目前來客遞上的傳聞紙條，可點擊或拖入經律核對盤">
+            <span class="badge" id="s01-slip-badge">📝 來客陳述字條（可點或拖放至下方經／律比對盤）</span>
+            <p id="s01-visitor-text" style="margin:6px 0 0">第一位來客說：「這是我從佛陀親自聽來的教法，這是法、這是律、這是導師教誡！」</p>
           </div>
 
           <div class="drawer-bank" style="margin:10px 0 0">
-            <div class="drawer-box" id="s01-tray-sutta" tabindex="0"><strong>📜 經（Sutta 核心教導）比對盤</strong><p class="small" id="s01-tray-sutta-txt">等著把對方的句子記清楚後，拿去跟公認經法互相比對…</p></div>
-            <div class="drawer-box" id="s01-tray-vinaya" tabindex="0"><strong>⚖️ 律（Vinaya 戒行原則）核對盤</strong><p class="small" id="s01-tray-vinaya-txt">等著核對是否符合出家／不害戒行精神…</p></div>
+            <div class="drawer-box" id="s01-tray-sutta" tabindex="0"><strong>📜 經（Sutta 核心教導）比對盤</strong><p class="small" id="s01-tray-sutta-txt">等待把字句記清楚並放入此盤，再到下方翻開經藏原典核對…</p></div>
+            <div class="drawer-box" id="s01-tray-vinaya" tabindex="0"><strong>⚖️ 律（Vinaya 戒行原則）核對盤</strong><p class="small" id="s01-tray-vinaya-txt">等待核對戒行精神與版本檢證範圍…</p></div>
           </div>
         </div>
 
         <div class="play-split-side">
           <div class="actor-strip js-only" role="group" aria-label="請四位來客依序走上前">
-            <button type="button" class="actor-card" data-visitor="v1" aria-pressed="true"><span class="actor-badge" id="s01-chk-v1">未查</span><strong id="s01-lbl-v1">1. 親耳聽佛陀說的人</strong><small id="s01-sub-v1">「我當面聽世尊講！」</small></button>
-            <button type="button" class="actor-card" data-visitor="v2" aria-pressed="false"><span class="actor-badge" id="s01-chk-v2">未查</span><strong id="s01-lbl-v2">2. 某僧團所傳代表</strong><small id="s01-sub-v2">「某處有長老的僧團這樣講！」</small></button>
-            <button type="button" class="actor-card" data-visitor="v3" aria-pressed="false"><span class="actor-badge" id="s01-chk-v3">未查</span><strong id="s01-lbl-v3">3. 多位通達經律長老</strong><small id="s01-sub-v3">「多位熟習經律論母的長老這樣教！」</small></button>
+            <button type="button" class="actor-card" data-visitor="v1" aria-pressed="true"><span class="actor-badge" id="s01-chk-v1">正談</span><strong id="s01-lbl-v1">1. 親自聽佛說的來客</strong><small id="s01-sub-v1">「我當面從世尊聽受！」</small></button>
+            <button type="button" class="actor-card" data-visitor="v2" aria-pressed="false"><span class="actor-badge" id="s01-chk-v2">未查</span><strong id="s01-lbl-v2">2. 某處合住僧團所傳</strong><small id="s01-sub-v2">「某處有長老的僧團這樣持誦！」</small></button>
+            <button type="button" class="actor-card" data-visitor="v3" aria-pressed="false"><span class="actor-badge" id="s01-chk-v3">未查</span><strong id="s01-lbl-v3">3. 多位通達經律長老</strong><small id="s01-sub-v3">「多位通達經律者這樣教！」</small></button>
             <button type="button" class="actor-card" data-visitor="v4" aria-pressed="false"><span class="actor-badge" id="s01-chk-v4">未查</span><strong id="s01-lbl-v4">4. 一位通達經律長老</strong><small id="s01-sub-v4">「一位多聞持法持律長老這樣說！」</small></button>
           </div>
 
           <div class="controls js-only" style="margin-top:10px" role="group" aria-label="你打算怎麼回應這位來客">
-            <button type="button" data-vaction="believe" aria-pressed="false">馬上點頭相信（跳過查證）</button>
-            <button type="button" data-vaction="reject" aria-pressed="false">覺得他在瞎編，直接趕走</button>
-            <button type="button" data-vaction="check" aria-pressed="false">記清楚字句，放上經書與戒律比對台</button>
-            <button type="button" id="s01-reset">全部重來</button>
+            <button type="button" data-vaction="believe" aria-pressed="false">先相信（憑來者身分直接收下）</button>
+            <button type="button" data-vaction="reject" aria-pressed="false">先斥回（直覺懷疑直接趕走）</button>
+            <button type="button" data-vaction="check" aria-pressed="false">不讚歎也不斥責：記清楚詞句，送經律查證台</button>
+            <button type="button" id="s01-reset">全部重設再來</button>
           </div>
-          <div id="s01-result" class="result" role="status" aria-live="polite">先挑一位來客，再選擇你的處理方式；只有實際比對下面案卷才會解鎖本站查證線索！</div>
+          <div id="s01-result" class="result" role="status" aria-live="polite">先挑來客並選擇回應方式；即使先猜「相信」或「斥回」，也隨時可以改送經律工作台親自查對！</div>
 
           <div id="s01-compare-bench" class="card-box" style="margin-top:12px">
-            <span class="kicker">經律實文比對練習台（必須點看至少一例，才算完成 S01 查證）</span>
-            <div class="tab-row js-only" role="group" aria-label="打開三個查證比對案例">
-              <button type="button" data-s01case="match" aria-pressed="false">案例一｜與經律相合</button>
-              <button type="button" data-s01case="mismatch" aria-pressed="false">案例二｜與經律相違</button>
-              <button type="button" data-s01case="insufficient" aria-pressed="false">案例三｜現代延伸：證據不足先保留</button>
+            <span class="kicker">經律證據工作台（先選一宗待判案卷 → 親手打開經與律兩個證據抽屜 → 再選你的判斷）</span>
+            <div class="tab-row js-only" role="group" aria-label="挑選一宗待查證的具體說法">
+              <button type="button" data-s01case="caseA" aria-pressed="false">案卷甲｜「諸行無常、離執息瞋」</button>
+              <button type="button" data-s01case="caseB" aria-pressed="false">案卷乙｜「花錢宰牲即可一次消罪」</button>
+              <button type="button" data-s01case="caseC" aria-pressed="false">案卷丙｜「圓月東飲溫水延年」</button>
             </div>
-            <p class="small" id="s01-case-claim">點上面任一案例，翻開待查文句與經／律的對照理由（不以單純點擊按鈕冒充已校勘完整大藏經）。</p>
-            <div class="drawer-bank" style="margin:8px 0 0">
-              <div class="drawer-box"><strong>📖 公認經法依據</strong><p class="small" id="s01-case-sutta">—</p></div>
-              <div class="drawer-box"><strong>⚖️ 戒律與判斷邊界</strong><p class="small" id="s01-case-vinaya">—</p></div>
+            <p class="small" id="s01-case-claim">步驟 1：點上方「案卷甲／乙／丙」檢視具體待查宣稱（按鈕不預告答案，請自行比對下方的經典與戒律原文）。</p>
+
+            <details class="s01-evidence-drawer" id="s01-ev-sutta">
+              <summary>📖 步驟 2a｜點此翻開「公認經典（Sutta）」原文對照</summary>
+              <p class="small" id="s01-case-sutta">尚未挑選待查案卷。</p>
+            </details>
+            <details class="s01-evidence-drawer" id="s01-ev-vinaya">
+              <summary>⚖️ 步驟 2b｜點此翻開「戒律原則與範圍（Vinaya）」檢視</summary>
+              <p class="small" id="s01-case-vinaya">尚未挑選待查案卷。</p>
+            </details>
+
+            <div class="controls js-only" style="margin-top:10px" role="group" aria-label="看過經與律兩個抽屜後，下你的判斷（可隨時修改）">
+              <button type="button" data-s01judge="align" aria-pressed="false">結論：與公認經律相合，可接受</button>
+              <button type="button" data-s01judge="conflict" aria-pressed="false">結論：與公認經律相違，禮貌放下</button>
+              <button type="button" data-s01judge="insufficient" aria-pressed="false">結論：出處不明／證據不足，暫先保留</button>
             </div>
+            <p id="s01-judge-out" class="small" role="status" aria-live="polite">未看過上面經（2a）與律（2b）兩個原文抽屜前，系統不會讓你直接過關，也不會扣分或羞辱，隨時能重新查改。</p>
           </div>
 
-          <p id="s01-progress" class="small" role="status" aria-live="polite">已查看來客：0／4 位 · 實文比對完成：尚未開啟比對案卷</p>
+          <p id="s01-progress" class="small" role="status" aria-live="polite">已實文查完並下判斷的來客：0／4 位 · 雙抽屜證據核對：尚未完成</p>
         </div>
       </div>
     </div>
@@ -106,10 +141,10 @@ export const ACT1_STATIONS = [
     <details class="story-more">
       <summary>想再多看一點：不同早期版本在「拿什麼比對」上的真實差異</summary>
       <div class="table-wrap"><table role="table"><caption>《四大教法》跨部派對照與同名異文提示</caption><thead><tr><th>文獻系統與編號</th><th>四來源描述重點</th><th>比對標準與學者提醒</th></tr></thead><tbody>
-        <tr><th data-label="版本">巴利 DN 16 / AN 4.180</th><td data-label="來源">親聞佛説 / 某住處有長老與上首之僧團 / 多位（sambahulā）熟習經律母長老 / 一位長老</td><td data-label="標準">於經（sutta）會通、於律（vinaya）對照。當時 sutta 可能指早期法義綱要，非今日印刷全本大藏經。</td></tr>
-        <tr><th data-label="版本">漢譯《長阿含・遊行經》DA 2 (T01, 17c–18a)</th><td data-label="來源">從佛聞 / 某處和合眾僧上座 / 眾多比丘持法持律持摩夷 / 一比丘</td><td data-label="標準">「於諸經推其虛實，依律、依法究其本末」——比巴利明確多寫「依法」。</td></tr>
-        <tr><th data-label="版本">說一切有部梵本 SF 245</th><td data-label="來源">明揭「比丘當依契經，不依於人」</td><td data-label="標準">以契經（sūtra）、律（vinaya）並加「不違法性（dharmatā）」檢驗。</td></tr>
-        <tr><th data-label="版本">《增壹阿含》EA 28.5 (T02, 652b) &amp; 律藏 Kd 6</th><td data-label="來源">分別敘述「東南西北四方來僧」與「飲食淨物四大標準」</td><td data-label="標準">同名但架構完全不同，不得把 EA 28.5 四方來僧或提及的「阿毘曇」混入 DN 16。</td></tr>
+        <tr><th data-label="版本">巴利 DN 16 / AN 4.180</th><td data-label="來源">親聞佛説 / 某住處有長老與上首之僧團 / 多位（sambahulā）熟習經律論母（mātikā）長老 / 一位長老</td><td data-label="標準">於經（sutta）會通、於律（vinaya）對照。當時 sutta 可能指早期法義綱要，非今日印刷全本大藏經。</td></tr>
+        <tr><th data-label="版本">漢譯《長阿含・遊行經》DA 2 (T01, 17c–18a)</th><td data-label="來源">從佛聞 / 某處和合眾僧上座 / 眾多比丘持法、持律、持律儀者 / 一比丘（實文無「摩夷」一詞）</td><td data-label="標準">「於諸經推其虛實，依律、依法究其本末」——比巴利明確多寫「依法」。</td></tr>
+        <tr><th data-label="版本">說一切有部梵本 SF 245 (Waldschmidt 24)</th><td data-label="來源">明揭「比丘當依契經，不依於人」；第三項有 mātṛkādhara，第四項殘本省略僅存 sthaviraḥ</td><td data-label="標準">以契經（sūtra）、律（vinaya）並加「不違法性（dharmatā）」檢驗。</td></tr>
+        <tr><th data-label="版本">《增壹阿含》EA 28.5 (T02, 652b) &amp; 律藏 Kd 6</th><td data-label="來源">分別敘述「東南西北四方來僧」與「飲食淨物四大標準」</td><td data-label="標準">同名但架構完全不同，不得把 EA 28.5 四方來僧或「阿毘曇」混入 DN 16。</td></tr>
       </tbody></table></div>
       <p class="small"><a href="#s-four">在本頁來源庫查看 DN 16 / DA 2 / EA 28.5 / SF 245 書目詳情 →</a></p>
     </details>
@@ -594,6 +629,29 @@ export const ACT1_STATIONS = [
           <p>遇到還沒親證或沒公開證據的事，先老實說「這是我現在的信念／這目前還找不到證明」；等日後有新的公開研究或考古證據出現時，就能夠誠實地把卡片改放到合適的新抽屜，而不是死不認錯或亂罵他人。</p>
         </div>
       </div>
+
+      <div class="table-wrap"><table role="table"><caption>原報告第 1 章｜認識論與史學證據六層級判準（拒絕偽精確百分比，如假裝「80% 為真」或「95% 被竄改」）</caption><thead><tr><th>可信程度</th><th>判定依據（定性證據強弱，非投票或虛構分數）</th></tr></thead><tbody>
+        <tr><th data-label="極高">極高</th><td data-label="依據">有可靠年代的考古遺跡、碑銘、實物及相互印證的證據（如阿育王石柱、可定年手稿）</td></tr>
+        <tr><th data-label="高">高</th><td data-label="依據">不同語言、不同傳承的早期文獻相互印證（如巴利尼柯耶與漢譯阿含共義）</td></tr>
+        <tr><th data-label="中">中</th><td data-label="依據">有歷史文獻與合理推論，但缺乏同時代直接證據（如佛滅後早年集體背誦記憶）</td></tr>
+        <tr><th data-label="低">低</th><td data-label="依據">主要依賴數百年後的宗教傳記、宗派自述或單一傳承</td></tr>
+        <tr><th data-label="極低">極低</th><td data-label="依據">缺乏獨立證據的神話、神蹟、秘密傳承與神聖身分主張</td></tr>
+        <tr><th data-label="無法判定">無法判定</th><td data-label="依據">現有歷史研究方法無法證實或證偽（如超驗神通或心識輪迴宣稱）</td></tr>
+      </tbody></table></div>
+
+      <div class="table-wrap"><table role="table"><caption>影響兩千五百年佛教傳承與文獻變化的十一項主要因素</caption><thead><tr><th>影響因素</th><th>可能造成的歷史結果</th></tr></thead><tbody>
+        <tr><th data-label="1">長期口耳相傳</th><td data-label="結果">遺漏、記憶偏差、公式化編排與內容擴寫</td></tr>
+        <tr><th data-label="2">語言與文字轉換</th><td data-label="結果">原始概念在轉譯或新語境中被重新解釋</td></tr>
+        <tr><th data-label="3">宗派競爭</th><td data-label="結果">新增支持自身立場或批判對手的教義</td></tr>
+        <tr><th data-label="4">政治權力介入</th><td data-label="結果">選擇性保存、禁止、統合或重編官修藏經</td></tr>
+        <tr><th data-label="5">戰爭與宗教迫害</th><td data-label="結果">寺院、文獻與傳承人群體中斷消失（形成存世偏差）</td></tr>
+        <tr><th data-label="6">經濟與生存需求</th><td data-label="結果">宗教儀式、祈福消災與喪葬超度服務增加</td></tr>
+        <tr><th data-label="7">地方文化融合</th><td data-label="結果">吸收當地神祇、孝道習俗與社會價值觀</td></tr>
+        <tr><th data-label="8">性別與社會階級</th><td data-label="結果">教義詮釋及受戒出家制度受到社會階級與性別規範影響</td></tr>
+        <tr><th data-label="9">祖師權威與正統競爭</th><td data-label="結果">建構祖師世系、追溯神聖來源以確認制度正統</td></tr>
+        <tr><th data-label="10">後世抄寫與編輯</th><td data-label="結果">註解混入正文、不同傳承版本互相合併擴寫</td></tr>
+        <tr><th data-label="11">殖民與現代化</th><td data-label="結果">佛教在近代衝擊下被重新詮釋成哲學、心理科學或民族文化</td></tr>
+      </tbody></table></div>
     </div>
 
     <div class="play">

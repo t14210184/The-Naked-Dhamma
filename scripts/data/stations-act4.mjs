@@ -57,7 +57,18 @@ export const ACT4_STATIONS = [
 
     <div class="story-takeaway">
       <h3>兩個容易講錯的地方：1872 撤銷刑罰 ≠ 修改全部戒律，也不叫「強制結婚」</h3>
-      <p>淨土真宗早在 13 世紀親鸞時期即開娶妻食肉先例；江戶幕府藉「寺請制度」要求家戶歸屬特定寺院登記戶口並綁定喪葬經濟；1868 年明治神佛分離衝擊寺院地位，而 <strong>1872 年太政官佈告只是廢除國家刑法對僧侶婚食的處罰</strong>，並未強制結婚——今日日本仍有守獨身戒的禪宗、律宗或尼眾修道院。</p>
+      <p>淨土真宗早在 13 世紀親鸞時期即開娶妻食肉先例；江戶幕府藉「寺請制度」要求家戶歸屬特定寺院登記戶口並綁定喪葬經濟；1868 年明治神佛分離衝擊寺院地位，而 <strong>1872 年（太政官第 133 號佈告）只是廢除國家刑法對僧侶婚食的處罰</strong>，並未強制結婚——今日日本仍有守獨身戒的禪宗、律宗或尼眾修道院。</p>
+    </div>
+
+    <div class="story-narrative">
+      <h3>原報告第 15 章完整對照表｜早期印度僧團理想 vs 日本部分傳統與近代演變</h3>
+      <div class="table-wrap"><table role="table"><caption>早期印度理想制度與日本佛教社會現實五維度對照（奈良平安 7–12c 至近現代）</caption><thead><tr><th>早期印度僧團理想</th><th>日本部分佛教傳統與制度現實</th></tr></thead><tbody>
+        <tr><th data-label="1">出家離開家庭生活</th><td data-label="現實">部分宗派僧侶可結婚生子（親鸞 13c 開其先例，1872 年太政官第 133 號佈告撤除國家刑罰；非強迫結婚）</td></tr>
+        <tr><th data-label="2">僧團成員依法共同自治生活</th><td data-label="現實">7–12 世紀（奈良至平安）受鎮護國家制度管轄，後許多地方寺院具家族經營傳承特色</td></tr>
+        <tr><th data-label="3">以修行解脫為中心</th><td data-label="現實">寺院長期兼負地方喪葬儀式與祖先法事祭祀服務（「葬式佛教」社會角色）</td></tr>
+        <tr><th data-label="4">不以血緣世襲僧團地位</th><td data-label="現實">多數男子住持寺院採家族世襲接班；惟永平寺等本山修行與日本比丘尼團體仍多守獨身傳統</td></tr>
+        <tr><th data-label="5">與國家保持一定制度自主關係</th><td data-label="現實">德川江戶時期「寺請制度／檀家制」曾令寺院實質承擔國家戶口登記等行政功能</td></tr>
+      </tbody></table></div>
     </div>
 
     <div class="source-door">
@@ -78,35 +89,51 @@ export const ACT4_STATIONS = [
       <span class="scene-label-tag">Natural Earth 現代亞洲海岸底圖（非古代疆界）× 事件路線動態呈現</span>
       <div class="play-split">
         <div class="play-split-main">
-          <div class="atlas-stage">
-            <svg id="s20-atlas-svg" viewBox="0 0 800 380" role="img" aria-labelledby="s20-map-t s20-map-d">
-              <title id="s20-map-t">亞洲女眾受戒傳承接力真實深色高對比地圖</title>
-              <desc id="s20-map-d">呈現古印度早傳、429與433斯里蘭卡赴南京、1996-98菩提伽耶復戒與2022/2025不丹大型授戒地點；無史料者不繪製確切航線。</desc>
-              <rect class="atlas-sea" width="800" height="380" rx="12"/>
-              <g transform="translate(0,-65)">
-                <path class="atlas-land" d="${ASIA_LAND_PATH}"/>
-                <path class="atlas-lake" d="${ASIA_LAKES_PATH}"/>
-              </g>
-              <!-- Attested 429/433 Maritime Transfer Route -->
-              <path id="s20-arc-nanjing" class="map-route-accent" d="M${p.anuradhapura[0]} ${p.anuradhapura[1]-65} Q390 310 ${p.nanjing[0]} ${p.nanjing[1]-65}" stroke-width="4" stroke-dasharray="8 5" opacity="0.35"/>
-              <!-- Contemporary cross-tradition revival link -->
-              <path id="s20-arc-revival" stroke="#A5E0C7" fill="none" d="M${p.nanjing[0]} ${p.nanjing[1]-65} Q390 140 ${p.magadha[0]} ${p.magadha[1]-65}" stroke-width="3" stroke-dasharray="6 5" opacity="0.3"/>
+          <div class="atlas-stage" data-map-stage="s20">
+            <div class="map-zoom-controls js-only" role="group" aria-label="比丘尼傳戒地圖縮放與視野控制">
+              <div class="map-zoom-group">
+                <button type="button" class="map-zoom-btn" data-mapzoom="s20:1" aria-pressed="true">1× 全域</button>
+                <button type="button" class="map-zoom-btn" data-mapzoom="s20:1.5" aria-pressed="false">1.5× 放大</button>
+                <button type="button" class="map-zoom-btn" data-mapzoom="s20:2" aria-pressed="false">2× 近距</button>
+                <button type="button" class="map-zoom-btn" data-mappan-reset="s20">重設視野</button>
+              </div>
+              <button type="button" class="map-zoom-btn" data-maplabels="s20" aria-pressed="false">顯示圖面標籤</button>
+            </div>
+            <div class="map-viewport-wrap">
+              <div class="map-viewport">
+                <svg id="s20-atlas-svg" viewBox="0 0 800 380" data-base-vb="0 0 800 380" role="img" aria-labelledby="s20-map-t s20-map-d">
+                  <title id="s20-map-t">亞洲女眾受戒傳承接力真實深色高對比地圖</title>
+                  <desc id="s20-map-d">呈現古印度早傳、429與433斯里蘭卡赴南京、1996-98菩提伽耶復戒與2022/2025不丹大型授戒地點；無史料者不繪製確切航線。</desc>
+                  <rect class="atlas-sea" width="800" height="380" rx="12"/>
+                  <g transform="translate(0,-65)">
+                    <path class="atlas-land" d="${ASIA_LAND_PATH}"/>
+                    <path class="atlas-lake" d="${ASIA_LAKES_PATH}"/>
+                  </g>
+                  <!-- Attested 429/433 Maritime Transfer Route -->
+                  <path id="s20-arc-nanjing" class="map-route-accent" d="M${p.anuradhapura[0]} ${p.anuradhapura[1]-65} Q390 310 ${p.nanjing[0]} ${p.nanjing[1]-65}" stroke-width="4" stroke-dasharray="8 5" opacity="0.35"/>
+                  <!-- Contemporary cross-tradition revival link -->
+                  <path id="s20-arc-revival" stroke="#A5E0C7" fill="none" d="M${p.nanjing[0]} ${p.nanjing[1]-65} Q390 140 ${p.magadha[0]} ${p.magadha[1]-65}" stroke-width="3" stroke-dasharray="6 5" opacity="0.3"/>
 
-              <circle cx="${p.lumbini[0]}" cy="${p.lumbini[1]-65}" r="6" fill="#EDE8DB" stroke="#101820" stroke-width="2"/>
-              <circle cx="${p.anuradhapura[0]}" cy="${p.anuradhapura[1]-65}" r="6.5" fill="#EDE8DB" stroke="#101820" stroke-width="2"/>
-              <circle cx="${p.nanjing[0]}" cy="${p.nanjing[1]-65}" r="6.5" fill="#EDE8DB" stroke="#101820" stroke-width="2"/>
-              <circle cx="${p.magadha[0]}" cy="${p.magadha[1]-65}" r="6.5" fill="#EDE8DB" stroke="#101820" stroke-width="2"/>
-              <circle cx="${p.bhutan[0]}" cy="${p.bhutan[1]-65}" r="6.5" fill="#EDE8DB" stroke="#101820" stroke-width="2"/>
-              <circle id="s20-baton" cx="${p.lumbini[0]}" cy="${p.lumbini[1]-65}" r="11.5" fill="#F0C779" stroke="#101820" stroke-width="3"/>
+                  <circle cx="${p.lumbini[0]}" cy="${p.lumbini[1]-65}" r="6" fill="#EDE8DB" stroke="#101820" stroke-width="2"/>
+                  <circle cx="${p.anuradhapura[0]}" cy="${p.anuradhapura[1]-65}" r="6.5" fill="#EDE8DB" stroke="#101820" stroke-width="2"/>
+                  <circle cx="${p.nanjing[0]}" cy="${p.nanjing[1]-65}" r="6.5" fill="#EDE8DB" stroke="#101820" stroke-width="2"/>
+                  <circle cx="${p.magadha[0]}" cy="${p.magadha[1]-65}" r="6.5" fill="#EDE8DB" stroke="#101820" stroke-width="2"/>
+                  <circle cx="${p.bhutan[0]}" cy="${p.bhutan[1]-65}" r="6.5" fill="#EDE8DB" stroke="#101820" stroke-width="2"/>
+                  <circle id="s20-baton" cx="${p.lumbini[0]}" cy="${p.lumbini[1]-65}" r="11.5" fill="#F0C779" stroke="#101820" stroke-width="3"/>
 
-              <g>
-                <text class="map-label" x="${p.lumbini[0]-12}" y="${p.lumbini[1]-78}" text-anchor="end">古印度早期女眾記載</text>
-                <text class="map-label" x="${p.anuradhapura[0]+12}" y="${p.anuradhapura[1]-56}">斯里蘭卡（429/433渡海起點）</text>
-                <text class="map-label" x="${p.nanjing[0]+12}" y="${p.nanjing[1]-62}">南京（東亞保存至現代）</text>
-                <text class="map-label" x="${p.magadha[0]+12}" y="${p.magadha[1]-48}">菩提伽耶（1998復戒）</text>
-                <text class="map-label" x="${p.bhutan[0]+12}" y="${p.bhutan[1]-68}">不丹（2022・2025授戒）</text>
-              </g>
-            </svg>
+                  <g>
+                    <text class="map-label" x="${p.lumbini[0]-12}" y="${p.lumbini[1]-78}" text-anchor="end">古印度早期</text>
+                    <text class="map-label" x="${p.anuradhapura[0]+12}" y="${p.anuradhapura[1]-56}">斯里蘭卡(429/433)</text>
+                    <text class="map-label" x="${p.nanjing[0]+12}" y="${p.nanjing[1]-62}">南京(東亞延續)</text>
+                    <text class="map-label" x="${p.magadha[0]+12}" y="${p.magadha[1]-48}">菩提伽耶(1998)</text>
+                    <text class="map-label" x="${p.bhutan[0]+12}" y="${p.bhutan[1]-68}">不丹(2022/2025)</text>
+                  </g>
+                </svg>
+              </div>
+            </div>
+            <div class="map-active-readout" id="s20-active-readout" role="status" aria-live="polite">
+              <strong>目前地圖焦點：古印度早期（恆河流域）</strong>｜點擊上方「1.5×／2× 放大」或點下方四個地點查看跨海接力細節。
+            </div>
             <div class="map-place-grid js-only" aria-label="快速選點瀏覽女眾傳戒四大史實站點">
               <button type="button" class="map-place-chip" data-wrelay="early" aria-pressed="true"><strong>1. 古印度早期</strong><small>解脫與八敬法異文</small></button>
               <button type="button" class="map-place-chip" data-wrelay="nanjing" aria-pressed="false"><strong>2. 429/433 錫蘭→南京</strong><small>東亞法藏部比丘尼脈</small></button>

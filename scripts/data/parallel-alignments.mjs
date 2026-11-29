@@ -1,15 +1,28 @@
-// Authoritative Parallel Text Alignment Module for The Naked Dhamma R8
-// References existing Evidence IDs (E01..E31) and Claim IDs (C01-001..C22-002).
-// Rules:
-// - Never fabricate primary quotes. Use verified excerpts from E01..E31 or exact scholar locators.
-// - Unverified witnesses stay explicit PRIMARY_PENDING / ABSTRACT_ONLY / CATALOG_ONLY.
-// - Separate distinct texts cleanly (EA 28.5 and Vinaya Kd 6 never merged into DN 16/AN 4.180/DA 2/SF 245 slots).
+// Authoritative Parallel Text Alignment Module for The Naked Dhamma R8.1
+// Strict separation of verbatim scripture/transliteration vs translation, paraphrase, summary, conclusion, and unavailable materials.
+// Rules enforced by validatePrimarySourceIntegrity():
+// 1. `original` holds ONLY verbatim primary text (Pāli/lzh/Skt) or scholarly transliteration, or `null` when unavailable/unverified.
+// 2. Editorial glosses, summaries, parentheses explanations, `CATALOG_ONLY`, or conclusions are FORBIDDEN inside `original`.
+// 3. DA 2 (T01 no.1) uses exact Taishō wording ("持法、持律、持律儀者", "和合眾僧、多聞耆舊") without importing Pāli mātikā terms.
+// 4. A09 models EA 28.5, Vinaya Kd 6, and Four Reliances as standalone witness cards (never stuffed into DN16/DA2/AN4.180/SF245 columns).
+// 5. Unverified or restricted materials set `original: null` and honest `accessState` (never masked as PRIMARY_CHECKED).
+
+export const SOURCE_KINDS = {
+  VERBATIM_CANON: "經文逐字原文",
+  SCHOLARLY_TRANSLITERATION: "文獻轉寫",
+  PUBLISHED_TRANSLATION: "已出版譯文",
+  RESEARCH_PARAPHRASE: "研究者意譯",
+  RESEARCH_SUMMARY: "研究者摘要",
+  UNOBTAINED_OR_FRAGMENT: "未取得或殘缺材料"
+};
 
 export const FOUR_AUTHORITY_WITNESSES = [
   {
     key: "dn16-pi",
     evidenceId: "E01",
     label: "巴利《長部》DN 16 (§4.7–4.11)",
+    sutraId: "DN 16",
+    edition: "Mahāsaṅgīti (PTS DN 2.123–126)",
     lang: "Pāli",
     tradition: "上座部（Mahāsaṅgīti 版）",
     locator: "PTS DN 2.123–126 (dn16:4.7–4.11)",
@@ -21,8 +34,10 @@ export const FOUR_AUTHORITY_WITNESSES = [
     key: "da2-lzh",
     evidenceId: "E02",
     label: "漢譯《長阿含・遊行經》DA 2",
+    sutraId: "DA 2 (T01, no. 1)",
+    edition: "CBETA 大正新脩大藏經 第一冊",
     lang: "Classical Chinese",
-    tradition: "法藏部（後秦 412–413 CE 譯）",
+    tradition: "法藏部（後秦 412–413 CE 佛陀耶舍・竺佛念譯）",
     locator: "T01, no. 1, 17c01–18a22",
     url: "https://suttacentral.net/da2/lzh/taisho",
     access: "PRIMARY_CHECKED",
@@ -32,9 +47,11 @@ export const FOUR_AUTHORITY_WITNESSES = [
     key: "an4-180-pi",
     evidenceId: "E01",
     label: "巴利《增支部》AN 4.180",
+    sutraId: "AN 4.180",
+    edition: "Mahāsaṅgīti (PTS AN 2.167–170)",
     lang: "Pāli",
-    tradition: "上座部（法集環境重現）",
-    locator: "PTS AN 2.167–170",
+    tradition: "上座部（法集情境平行經）",
+    locator: "PTS AN 2.167–170 (an4.180:1.1–6.5)",
     url: "https://suttacentral.net/an4.180",
     access: "PRIMARY_CHECKED",
     defaultVisible: false
@@ -43,14 +60,51 @@ export const FOUR_AUTHORITY_WITNESSES = [
     key: "sf245-sa",
     evidenceId: "E04",
     label: "吐魯番梵本 SF 245 (MPS 24)",
+    sutraId: "MPS 24 / SF 245",
+    edition: "Waldschmidt Mahāparinirvāṇasūtra (SuttaCentral text)",
     lang: "Sanskrit",
-    tradition: "說一切有部系統（Waldschmidt 校本）",
-    locator: "MPS 24.1–24.13 (SF 245)",
-    url: "https://suttacentral.net/sf245",
+    tradition: "說一切有部系統（吐魯番抄本復原校本）",
+    locator: "Wal 24.1–24.46 (SuttaCentral SF 245)",
+    url: "https://suttacentral.net/sf245/san/waldschmidt",
     access: "PRIMARY_CHECKED",
     defaultVisible: false
   }
 ];
+
+function makeCell({
+  witnessKey,
+  witness,
+  relation,
+  sourceKind,
+  locator,
+  sourceUrl,
+  accessState,
+  original = null,
+  publishedTranslation = null,
+  researchParaphrase,
+  researchSummary,
+  note,
+  conclusion = null
+}) {
+  return {
+    witnessKey,
+    sutraId: witness.sutraId,
+    edition: witness.edition,
+    locator,
+    sourceUrl: sourceUrl || witness.url,
+    accessState: accessState || witness.access,
+    relation,
+    sourceKind,
+    original,
+    publishedTranslation,
+    researchParaphrase,
+    researchSummary,
+    note,
+    conclusion
+  };
+}
+
+const W = Object.fromEntries(FOUR_AUTHORITY_WITNESSES.map(w => [w.key, w]));
 
 export const FOUR_AUTHORITY_UNITS = [
   {
@@ -58,365 +112,474 @@ export const FOUR_AUTHORITY_UNITS = [
     claimId: "C01-001",
     heading: "第一教法來源：聲稱親耳從佛陀聽聞",
     glossZh: "若有比丘宣稱「這是我親面從世尊聽聞受持的法與律」。",
-    terms: ["佛陀親口", "親聞"],
+    terms: ["bhagavato", "躬從佛聞", "śāstuḥ"],
     cells: {
-      "dn16-pi": {
-        relation: "PARALLEL",
-        original: "Sammukhā metaṁ, āvuso, bhagavato sutaṁ sammukhā paṭiggahitaṁ: ayaṁ dhammo ayaṁ vinayo idaṁ satthusāsanan ti.",
-        translationZh: "意譯：賢友們，這是我親面從世尊聽聞、親面領受的：這是法、這是律、這是導師的教誡。",
-        note: "第一項來源以親耳聽佛所說為最高個人見證宣稱。"
-      },
-      "da2-lzh": {
-        relation: "PARALLEL",
-        original: "我從佛聞如是法、如是律、如是教…",
-        translationZh: "據 T01 17c 敘事定位：宣稱親耳自佛陀聽聞相應之法、律與教言。",
-        note: "基本情境與巴利一致，仍須進入統一核對程序。"
-      },
-      "an4-180-pi": {
-        relation: "PARALLEL",
-        original: "Sammukhā metaṁ, āvuso, bhagavato sutaṁ...",
-        translationZh: "與 DN 16 同構，置於一般法會開示語境而非臨終遊行。",
-        note: "證明該檢驗原則不只出現在佛傳遊行敘事中。"
-      },
-      "sf245-sa": {
-        relation: "PARALLEL",
-        original: "bhagavato 'ntikāc chrutam udgṛhītam (Waldschmidt MPS 24 系統)",
-        translationZh: "於佛陀座前聽聞受持之說；先行開宗明義標舉依契經莫依人。",
-        note: "吐魯番梵本寫卷片段校勘，缺損細節需對照 Waldschmidt 原刊。"
-      }
+      "dn16-pi": makeCell({
+        witnessKey: "dn16-pi", witness: W["dn16-pi"], relation: "PARALLEL",
+        sourceKind: "VERBATIM_CANON", locator: "dn16:4.8.2–4.8.3",
+        original: "‘sammukhā metaṁ, āvuso, bhagavato sutaṁ sammukhā paṭiggahitaṁ, ayaṁ dhammo ayaṁ vinayo idaṁ satthusāsanan’ti.",
+        researchParaphrase: "賢友們，這是我親面從世尊聽聞、親面領受的：這是法、這是律、這是導師的教誡。",
+        researchSummary: "以「親見世尊聽聞」作為第一種來客宣稱來源。",
+        note: "第一項權威聲明即使搬出親見佛陀，仍不得省略後續檢驗。"
+      }),
+      "da2-lzh": makeCell({
+        witnessKey: "da2-lzh", witness: W["da2-lzh"], relation: "PARALLEL",
+        sourceKind: "VERBATIM_CANON", locator: "T01, no. 1, 17c03–04",
+        original: "「諸賢！我於彼村、彼城、彼國，躬從佛聞，躬受是教。」",
+        researchParaphrase: "各位賢士，我在某村某城某國，親自從佛陀聽聞、親自領受這項教法。",
+        researchSummary: "漢譯《長阿含・遊行經》具體寫出「彼村、彼城、彼國」及「躬從佛聞、躬受是教」。",
+        note: "與巴利本同樣列在第一條，情節結構一致。"
+      }),
+      "an4-180-pi": makeCell({
+        witnessKey: "an4-180-pi", witness: W["an4-180-pi"], relation: "PARALLEL",
+        sourceKind: "VERBATIM_CANON", locator: "an4.180:2.3–2.4",
+        original: "‘sammukhā metaṁ, āvuso, bhagavato sutaṁ sammukhā paṭiggahitaṁ— ayaṁ dhammo, ayaṁ vinayo, idaṁ satthusāsanan’ti.",
+        researchParaphrase: "這是我親面自世尊聽聞與領受的法、律與導師教誡。",
+        researchSummary: "置於一般法會開示而非涅槃遊行前夕，文字與 DN 16 相同。",
+        note: "證明四大教法審查原則不限於臨終場合。"
+      }),
+      "sf245-sa": makeCell({
+        witnessKey: "sf245-sa", witness: W["sf245-sa"], relation: "PARALLEL",
+        sourceKind: "VERBATIM_CANON", locator: "Wal 24.5",
+        original: "saṁmukhaṁ me bhagavato ’ntikāc chrutaṁ saṁmukham udgṛhītam ayaṁ dharmo ’yaṁ vinaya idaṁ śāstuḥ śāsanam ||",
+        researchParaphrase: "我親自於世尊座前聽聞、親自受持：這是法、這是律、這是導師之教。",
+        researchSummary: "吐魯番梵本字句與巴利幾乎同詞根平行（bhagavato ’ntikāc chrutaṁ）。",
+        note: "由 Waldschmidt 校勘自吐魯番寫本片段復原；個別斷簡標點依 SuttaCentral 電子版。"
+      })
     }
   },
   {
     unitId: "A02",
     claimId: "C01-001",
-    heading: "第二教法來源：某處「僧團」與資深長老",
-    glossZh: "注意用語：saṅgha 是合住僧團，並非現代俗稱的「一間寺廟建築」。",
-    terms: ["saṅgha", "僧團"],
+    heading: "第二教法來源：某處「合住僧團」與長老上首",
+    glossZh: "saṅgha／和合眾僧是指在特定住處共同生活的比丘集體，並非現代俗語所稱「一棟廟」。",
+    terms: ["saṅgho", "和合眾僧", "bhikṣusaṁghaḥ"],
     cells: {
-      "dn16-pi": {
-        relation: "PARALLEL",
-        original: "Amukasmiṁ nāma āvāse saṅgho viharati sathero sapāmokkho...",
-        translationZh: "在某個名叫某處的住處，有一群包含長老與上首在內的僧團同住，我親面從該僧團聽聞。",
-        note: "重點在僧團（saṅgha）共住體與其中有長老／上首，而非建築物或名氣。"
-      },
-      "da2-lzh": {
-        relation: "VARIANT",
-        original: "某國某城某村有和合眾僧，多有上座耆舊（大意定位 T01 17c–18a）",
-        translationZh: "漢譯用「和合眾僧」指稱地方僧團，並明寫有多位上座耆舊長老。",
-        note: "用語微調為漢語習慣，涵義仍指地域僧團集體而非某棟寺廟建物。"
-      },
-      "an4-180-pi": {
-        relation: "PARALLEL",
-        original: "Amukasmiṁ nāma āvāse saṅgho viharati sathero sapāmokkho...",
-        translationZh: "與 DN 16 同為「某住處有長老與上首之僧團」。",
-        note: "明確以地方共住僧團為第二種權威來源。"
-      },
-      "sf245-sa": {
-        relation: "VARIANT",
-        original: "saṅgha（某聚落／僧伽伽藍眾僧系統，Waldschmidt 24）",
-        translationZh: "說一切有部梵本同列某方眾僧與上座之轉述情境。",
-        note: "仍須經文本對照，不得藉多數人同意免查。"
-      }
+      "dn16-pi": makeCell({
+        witnessKey: "dn16-pi", witness: W["dn16-pi"], relation: "PARALLEL",
+        sourceKind: "VERBATIM_CANON", locator: "dn16:4.9.2–4.9.4",
+        original: "‘amukasmiṁ nāma āvāse saṅgho viharati sathero sapāmokkho. Tassa me saṅghassa sammukhā sutaṁ sammukhā paṭiggahitaṁ, ayaṁ dhammo ayaṁ vinayo idaṁ satthusāsanan’ti.",
+        researchParaphrase: "在名叫某處的住處，有一個包含長老與上首在內的僧團共同居住；我親面從該僧團聽聞領受。",
+        researchSummary: "第二種宣稱來源訴諸地方共住僧團集體共識，仍需經律查核。",
+        note: "指人員組成的僧團（saṅgha），非建築物本身。"
+      }),
+      "da2-lzh": makeCell({
+        witnessKey: "da2-lzh", witness: W["da2-lzh"], relation: "VARIANT",
+        sourceKind: "VERBATIM_CANON", locator: "T01, no. 1, 17c14–16",
+        original: "「我於彼村、彼城、彼國，和合眾僧、多聞耆舊，親從其聞，親受是法、是律、是教。」",
+        researchParaphrase: "我在某村城國中，從當地的和合眾僧與多聞耆舊長老親耳聽聞並領受此法、律與教言。",
+        researchSummary: "漢譯使用「和合眾僧、多聞耆舊」來對應僧團與上座長老之義。",
+        note: "經實讀 CBETA/SuttaCentral T01 17c15 確認：絕無「整間大廟」說法。"
+      }),
+      "an4-180-pi": makeCell({
+        witnessKey: "an4-180-pi", witness: W["an4-180-pi"], relation: "PARALLEL",
+        sourceKind: "VERBATIM_CANON", locator: "an4.180:3.2",
+        original: "‘amukasmiṁ nāma āvāse saṅgho viharati sathero sapāmokkho. Tassa me saṅghassa sammukhā sutaṁ sammukhā paṭiggahitaṁ— ayaṁ dhammo, ayaṁ vinayo, idaṁ satthusāsanan’ti.",
+        researchParaphrase: "同 DN 16：某住處有長老與上首之僧團共住，親面從彼僧團聽聞領受。",
+        researchSummary: "字句與 DN 16 第二教法一致。",
+        note: "集體背書不能代替文本比對。"
+      }),
+      "sf245-sa": makeCell({
+        witnessKey: "sf245-sa", witness: W["sf245-sa"], relation: "VARIANT",
+        sourceKind: "VERBATIM_CANON", locator: "Wal 24.10–24.11",
+        original: "amuṣminn āvāse mahān bhikṣusaṁghaḥ prativasati sasthaviraḥ sapramokṣaḥ || saṁmukhaṁ me tasya mahato bhikṣusaṁghasyāntikāc chrutaṁ saṁmukham udgṛhītam ayaṁ dharmo ’yaṁ vinaya idaṁ śāstuḥ śāsanaṁ ||",
+        researchParaphrase: "某住處住有包含上座與領導者在內的大比丘僧團，我親面從該大比丘僧團座前聽聞受持。",
+        researchSummary: "梵本特別加上 mahān（大比丘僧團），強調即使眾多人數的大僧團說法同樣必須接受查驗。",
+        note: "與巴利 saṅgho sathero sapāmokkho 對應明確。"
+      })
     }
   },
   {
     unitId: "A03",
     claimId: "C01-001",
-    heading: "第三教法來源：「多位」通達經、律的長老",
-    glossZh: "sambahulā therā 指「多位長老」（複數），不設固定人數限制，更不表示任何現代世俗專家頭銜。",
-    terms: ["sambahulā", "多位長老", "通達經律"],
+    heading: "第三教法來源：「多位」長老（注意：DA 2 不含「持摩夷」）",
+    glossZh: "巴利與梵文作 sambahulā（「多位」，複數，並無固定三人），而法藏部漢譯 DA 2 實為「持法、持律、持律儀者」，切勿把巴利「摩呾理迦（mātikā）」強填進 DA 2 原文。",
+    terms: ["sambahulā", "持律儀者", "mātṛkādharāḥ"],
     cells: {
-      "dn16-pi": {
-        relation: "PARALLEL",
-        original: "Amukasmiṁ nāma āvāse sambahulā therā bhikkhū viharanti bahussutā āgatāgamā dhammadharā vinayadharā mātikādharā...",
-        translationZh: "意譯：某處住著「多位」長老比丘，多聞、熟習阿含傳承、持法（通達經法）、持律、持摩呾理迦（論母）。",
-        note: "強調資格是熟習阿含、持法、持律、持母，且人數為複數「多位」而非固定三位。"
-      },
-      "da2-lzh": {
-        relation: "VARIANT",
-        original: "有眾多比丘持法、持律、持摩夷（T01 18a 系統對讀）",
-        translationZh: "漢譯作「眾多比丘」持法、持律、持摩夷（論母）。",
-        note: "與巴利同樣保留「持母／摩夷」早期綱要專長描述，無固定數字三。"
-      },
-      "an4-180-pi": {
-        relation: "PARALLEL",
-        original: "sambahulā therā bhikkhū viharanti bahussutā āgatāgamā...",
-        translationZh: "與 DN 16 同列「多位熟習阿含、持法持律持母之長老」。",
-        note: "兩處巴利經一致使用 sambahulā therā。"
-      },
-      "sf245-sa": {
-        relation: "VARIANT",
-        original: "sambahulāḥ sthavirā... dharmadharā vinayadharā māṭṛkādharāḥ",
-        translationZh: "多位熟諳法、律、母（論母）之上座長老。",
-        note: "梵巴漢三語於「複數長老＋專長經律母」高度平行，更顯誤寫「三位」為不當現代改寫。"
-      }
+      "dn16-pi": makeCell({
+        witnessKey: "dn16-pi", witness: W["dn16-pi"], relation: "VARIANT",
+        sourceKind: "VERBATIM_CANON", locator: "dn16:4.10.2–4.10.4",
+        original: "‘amukasmiṁ nāma āvāse sambahulā therā bhikkhū viharanti bahussutā āgatāgamā dhammadharā vinayadharā mātikādharā. Tesaṁ me therānaṁ sammukhā sutaṁ sammukhā paṭiggahitaṁ— ayaṁ dhammo ayaṁ vinayo idaṁ satthusāsanan’ti.",
+        researchParaphrase: "某住處住有多位（sambahulā）長老比丘，多聞、熟習阿含傳承、持法、持律、持摩呾理迦（論母）。",
+        researchSummary: "巴利明確指複數多位長老，並以四項專長（熟阿含・持法・持律・持論母）標定資格，並無「三位」數字限制。",
+        note: "比較時可特別注意「mātikā（論母／綱目）」一詞在此處與漢譯 DA 2 的用詞分歧。"
+      }),
+      "da2-lzh": makeCell({
+        witnessKey: "da2-lzh", witness: W["da2-lzh"], relation: "VARIANT",
+        sourceKind: "VERBATIM_CANON", locator: "T01, no. 1, 17c26–29",
+        original: "「我於彼村、彼城、彼國，眾多比丘持法、持律、持律儀者，親從其聞，親受是法、是律、是教。」",
+        researchParaphrase: "我在彼處親從「眾多比丘持法、持律、持律儀者」聽聞並受持此法、律、教。",
+        researchSummary: "法藏部漢譯作「眾多比丘持法、持律、持律儀者」，並不見巴利本 mātikā 或摩夷一詞。",
+        note: "R8.1 逐字修正重點：經實查 T01 17c27–28 原文是「持律儀者」，過去筆記曾誤填摩夷／論母，現已依實際大藏經字句更正。"
+      }),
+      "an4-180-pi": makeCell({
+        witnessKey: "an4-180-pi", witness: W["an4-180-pi"], relation: "PARALLEL",
+        sourceKind: "VERBATIM_CANON", locator: "an4.180:4.2–4.3",
+        original: "‘amukasmiṁ nāma āvāse sambahulā therā bhikkhū viharanti bahussutā āgatāgamā dhammadharā vinayadharā mātikādharā. Tesaṁ me therānaṁ sammukhā sutaṁ sammukhā paṭiggahitaṁ— ayaṁ dhammo, ayaṁ vinayo, idaṁ satthusāsanan’ti.",
+        researchParaphrase: "某住處住有多位多聞、熟習傳承、持法持律持論母的長老比丘，親從彼等聽聞。",
+        researchSummary: "與 DN 16 第三教法全同。",
+        note: "同為 sambahulā therā 複數用法。"
+      }),
+      "sf245-sa": makeCell({
+        witnessKey: "sf245-sa", witness: W["sf245-sa"], relation: "VARIANT",
+        sourceKind: "VERBATIM_CANON", locator: "Wal 24.16–24.17",
+        original: "amuṣminn āvāse saṁbahulā bhikṣavaḥ prativasanti sūtradharā vinayadharā mātṛkādharāḥ || saṁmukhaṁ me teṣāṁ saṁbahulānāṁ bhikṣūṇām antikāc chrutaṁ saṁmukham udgṛhītam ayaṁ dharmo ’yaṁ vinaya idaṁ śāstuḥ śāsanaṁ",
+        researchParaphrase: "某住處住有多位比丘，持契經（sūtradharā）、持律、持母（mātṛkādharāḥ），我親面從彼等聽聞受持。",
+        researchSummary: "有部梵本寫「saṁbahulā bhikṣavaḥ（多位比丘）」且首項作 sūtradharā（持經者）而非巴利 dhammadharā，並保留 mātṛkā。",
+        note: "巴利作 therā dhammadharā，梵本作 bhikṣavaḥ sūtradharā，漢譯 DA 2 作持法持律持律儀者，三語各有實據異文。"
+      })
     }
   },
   {
     unitId: "A04",
     claimId: "C01-001",
-    heading: "第四教法來源：「一位」通達經、律的長老",
-    glossZh: "資格是「精通阿含與戒律的資深長老」，而非靠名氣、頭銜或網路聲量當「最有名大師」。",
-    terms: ["一位長老", "通達經律"],
+    heading: "第四教法來源：「一位」通達長老（含 SF 245 殘缺註記）",
+    glossZh: "第四類仍要求經、律專長（而非俗世名氣）；且 SF 245 該處校本明標省略符號殘簡，不得腦補還原。",
+    terms: ["eko thero", "一比丘", "sthaviraḥ"],
     cells: {
-      "dn16-pi": {
-        relation: "PARALLEL",
-        original: "Amukasmiṁ nāma āvāse eko thero bhikkhu viharati bahussuto āgatāgamo dhammadharo vinayadharo mātikādharo...",
-        translationZh: "某處住著「一位」多聞、熟習傳承、持法、持律、持論母的長老比丘。",
-        note: "尊重該長老學養，卻依然禁止單憑個人學養定論。"
-      },
-      "da2-lzh": {
-        relation: "PARALLEL",
-        original: "有一比丘持法、持律、持摩夷（T01 18a）",
-        translationZh: "漢譯作某住處有「一比丘」具持法、持律、持摩夷專長。",
-        note: "全四種權威來源從未以「名聲大小」取代「持法持律」資格。"
-      },
-      "an4-180-pi": {
-        relation: "PARALLEL",
-        original: "eko thero bhikkhu viharati bahussuto...",
-        translationZh: "同為「一位多聞持法持律長老」。",
-        note: "無任何名氣崇拜條件。"
-      },
-      "sf245-sa": {
-        relation: "PARALLEL",
-        original: "ekasthavira... dharmadhara vinayadhara māṭṛkādhara",
-        translationZh: "一位熟習法、律、母之上座長老。",
-        note: "四個早期系統結構對稱完整。"
-      }
+      "dn16-pi": makeCell({
+        witnessKey: "dn16-pi", witness: W["dn16-pi"], relation: "VARIANT",
+        sourceKind: "VERBATIM_CANON", locator: "dn16:4.11.2–4.11.4",
+        original: "‘amukasmiṁ nāma āvāse eko thero bhikkhu viharati bahussuto āgatāgamo dhammadharo vinayadharo mātikādharo. Tassa me therassa sammukhā sutaṁ sammukhā paṭiggahitaṁ— ayaṁ dhammo ayaṁ vinayo idaṁ satthusāsanan’ti.",
+        researchParaphrase: "某住處住有一位多聞、熟習阿含、持法、持律、持論母的長老比丘，我親從這位長老聽聞。",
+        researchSummary: "即使搬出單一博學長老權威，一樣不可跳過查驗。",
+        note: "經文強調的是「多聞、熟習阿含、持法律論母」的專業資格，不是公眾名聲。"
+      }),
+      "da2-lzh": makeCell({
+        witnessKey: "da2-lzh", witness: W["da2-lzh"], relation: "VARIANT",
+        sourceKind: "VERBATIM_CANON", locator: "T01, no. 1, 18a10–12",
+        original: "「我於彼村、彼城、彼國，一比丘持法、持律、持律儀者，親從其聞，親受是法、是律、是教。」",
+        researchParaphrase: "我在彼處親從一位持法、持律、持律儀的比丘聽聞領受。",
+        researchSummary: "與第三大教法對稱，唯將「眾多比丘」改為「一比丘」，同樣作「持律儀者」。",
+        note: "核對 T01 18a10–12 確認完全不含摩夷或論母字樣。"
+      }),
+      "an4-180-pi": makeCell({
+        witnessKey: "an4-180-pi", witness: W["an4-180-pi"], relation: "PARALLEL",
+        sourceKind: "VERBATIM_CANON", locator: "an4.180:5.2",
+        original: "‘amukasmiṁ nāma āvāse eko thero bhikkhu viharati bahussuto āgatāgamo dhammadharo vinayadharo mātikādharo. Tassa me therassa sammukhā sutaṁ sammukhā paṭiggahitaṁ— ayaṁ dhammo, ayaṁ vinayo, idaṁ satthusāsanan’ti.",
+        researchParaphrase: "同 DN 16 第四教法：一位多聞持法持律持論母長老。",
+        researchSummary: "巴利雙經一致使用 eko thero。",
+        note: "同樣不允許因個人威望而免除經律比對。"
+      }),
+      "sf245-sa": makeCell({
+        witnessKey: "sf245-sa", witness: W["sf245-sa"], relation: "VARIANT",
+        sourceKind: "SCHOLARLY_TRANSLITERATION", locator: "Wal 24.22–24.23 / 24.45–46",
+        accessState: "PARTIAL_WITNESS",
+        original: "amuṣminn āvāse bhikṣuḥ prativasati sthaviraḥ … = 24.45 || saṁmukhaṁ me tasya bhikṣor antikāc chrutaṁ saṁmukham udgṛhītam ayaṁ dharmo ’yaṁ vinaya idaṁ śāstuḥ śāsanaṁ ||",
+        researchParaphrase: "某住處住有一位上座比丘（以下三項專長在 Waldschmidt 校勘電子版為省略號對照），我親面從該比丘聽聞受持。",
+        researchSummary: "Waldschmidt 校本於 24.22 與 24.45 處以省略號略寫該上座資格頭銜，不可擅補 dharmadhara 等未印出的詞。",
+        note: "忠實標記為文獻轉寫含略號（PARTIAL_WITNESS）。"
+      })
     }
   },
   {
     unitId: "A05",
     claimId: "C01-001",
-    heading: "接到任何一句說法的首要態度：勿遽贊同、勿遽排拒",
-    glossZh: "聽到四類來源之一時，不因說話者身分立刻附和，也不直接嘲笑趕走。",
-    terms: ["勿遽贊同", "勿遽排拒"],
+    heading: "首要審慎態度：既不立即讚歎、也不立即斥責毀謗",
+    glossZh: "面對以上任何一位來客或傳承主張，第一個動作都是懸置情緒性反應、專心記清文句。",
+    terms: ["abhinanditabbaṁ", "不應不信", "notsāhayitavyaṁ"],
     cells: {
-      "dn16-pi": {
-        relation: "PARALLEL",
-        original: "Tassa, bhikkhave, bhikkhuno bhāsitaṁ neva abhinanditabbaṁ nappaṭikkositabbaṁ.",
-        translationZh: "比丘們，對於那位比丘所說的話，既不應立刻歡喜讚許（neva abhinanditabbaṁ），也不應立刻斥拒否定（nappaṭikkositabbaṁ）。",
-        note: "先懸置情緒性的讚歎或拒斥。"
-      },
-      "da2-lzh": {
-        relation: "PARALLEL",
-        original: "不應不信，亦不應毀（DA 2, T01 17c）",
-        translationZh: "聞已不應立刻否定（不信）或毀謗，而應追問實情。",
-        note: "保留審慎中立、暫時懸置判斷的共同程序。"
-      },
-      "an4-180-pi": {
-        relation: "PARALLEL",
-        original: "neva abhinanditabbaṁ nappaṭikkositabbaṁ",
-        translationZh: "同 DN 16：不遽讚許亦不遽斥拒。",
-        note: "雙經字句高度重疊。"
-      },
-      "sf245-sa": {
-        relation: "VARIANT",
-        original: "naiva pratinanditavyaṁ na pratikrośitavyaṁ（並先舉「當依契經，莫依於人」）",
-        translationZh: "先揭示核心原則「比丘當依契經，不依於人（sūtrāntapratisaraṇair... na pudgalapratisaraṇaiḥ）」，再說不遽讚喜亦不遽呵責。",
-        note: "梵本直接點破「莫依個人而依經典」總前提。"
-      }
+      "dn16-pi": makeCell({
+        witnessKey: "dn16-pi", witness: W["dn16-pi"], relation: "PARALLEL",
+        sourceKind: "VERBATIM_CANON", locator: "dn16:4.8.4–4.8.5",
+        original: "Tassa, bhikkhave, bhikkhuno bhāsitaṁ neva abhinanditabbaṁ nappaṭikkositabbaṁ. Anabhinanditvā appaṭikkositvā tāni padabyañjanāni sādhukaṁ uggahetvā",
+        researchParaphrase: "比丘們，對該位比丘的話既不應欣喜讚歎（neva abhinanditabbaṁ），也不應斥拒反對（nappaṭikkositabbaṁ）；應善巧記取那些字詞與文句。",
+        researchSummary: "要求先行懸置好惡態度並精確記錄待查話語。",
+        note: "直接盲信與直接斥罵皆違背此原則。"
+      }),
+      "da2-lzh": makeCell({
+        witnessKey: "da2-lzh", witness: W["da2-lzh"], relation: "PARALLEL",
+        sourceKind: "VERBATIM_CANON", locator: "T01, no. 1, 17c04–05",
+        original: "從其聞者，不應不信，亦不應毀，當於諸經推其虛實，",
+        researchParaphrase: "聽聞者不應立刻否定或不信任，也不應毀謗嘲諷，而應放到諸經中推究虛實。",
+        researchSummary: "「不應不信，亦不應毀」忠實保存懸置預斷的精神。",
+        note: "後接直接進入「於諸經推其虛實」。"
+      }),
+      "an4-180-pi": makeCell({
+        witnessKey: "an4-180-pi", witness: W["an4-180-pi"], relation: "PARALLEL",
+        sourceKind: "VERBATIM_CANON", locator: "an4.180:2.5–2.6",
+        original: "Tassa, bhikkhave, bhikkhuno bhāsitaṁ neva abhinanditabbaṁ nappaṭikkositabbaṁ. Anabhinanditvā appaṭikkositvā tāni padabyañjanāni sādhukaṁ uggahetvā",
+        researchParaphrase: "不欣讚亦不斥拒，善巧記清文句（padabyañjanāni）。",
+        researchSummary: "與 DN 16 用字同源一致。",
+        note: "強調先記清楚原本句子而非先入為主反應。"
+      }),
+      "sf245-sa": makeCell({
+        witnessKey: "sf245-sa", witness: W["sf245-sa"], relation: "VARIANT",
+        sourceKind: "VERBATIM_CANON", locator: "Wal 24.2; 24.6",
+        original: "tasmāt tarhi ta ānanda bhikṣubhiḥ sūtrāntapratisaraṇair bhavitavyaṁ na pudgalapratisaraṇaiḥ || tasya bhikṣavas tan notsāhayitavyaṁ nāvasādayitavyam || anutsāhayitvānavasādayitvā śrotram avadhāya tāni padavyaṁjanāny udgṛhya",
+        researchParaphrase: "阿難！因此比丘們應「以契經為依止，不以個人為依止」……既不應附和讚許，也不應貶抑斥責；傾耳諦聽、記取彼等字詞句義。",
+        researchSummary: "有部梵本在進入四教法前顯明加上「依經不依人」總則，並描寫「傾耳諦聽（śrotram avadhāya）」。",
+        note: "見出說一切有部本已開始吸收「依經莫依人」概括公式。"
+      })
     }
   },
   {
     unitId: "A06",
     claimId: "C01-001",
-    heading: "核心查證步驟：記清字句，放到經與律（及法／法性）中比對",
-    glossZh: "把聽來的每個字與句子記清楚後，拿去與「經」「律」交叉核對；注意漢本「法」與梵本「法性」差異。",
-    terms: ["sutta", "vinaya", "經律法", "dharmatā"],
+    heading: "核對基準：經、律（巴利二項）／經、律、法（漢）／經、律、法性（梵）",
+    glossZh: "各傳統在此揭示關鍵基準差異：巴利列二項，漢譯 DA 2 列「諸經・律・法」，梵本 SF 245 列「sūtra・vinaya・dharmatā」。",
+    terms: ["sutte", "vinaye", "依法", "dharmatāṁ"],
     cells: {
-      "dn16-pi": {
-        relation: "VARIANT",
-        original: "Anabhinanditvā appaṭikkositvā tāni padabyañjanāni sādhukaṁ uggahetvā sutte osāretabbāni, vinaye sandassetabbāni.",
-        translationZh: "不讚亦不拒後，善加記取那些文句（padabyañjana），將之放在「經（sutta）」中比對、在「律（vinaya）」中對照。",
-        note: "巴利系明列「經、律」二項比對基準。"
-      },
-      "da2-lzh": {
-        relation: "VARIANT",
-        original: "當於諸經推其虛實，依律、依法究其本末。（T01 17c–18a）",
-        translationZh: "須於「諸經」推究虛實，並「依律、依法」查明本末（較巴利多明標『依法』）。",
-        note: "漢譯法藏部呈現「諸經、律、法」三項表述差異；同系 T0006/T0007 亦可另查CBETA異文。"
-      },
-      "an4-180-pi": {
-        relation: "PARALLEL",
+      "dn16-pi": makeCell({
+        witnessKey: "dn16-pi", witness: W["dn16-pi"], relation: "VARIANT",
+        sourceKind: "VERBATIM_CANON", locator: "dn16:4.8.5",
         original: "sutte osāretabbāni, vinaye sandassetabbāni.",
-        translationZh: "與 DN 16 同列 sutte 與 vinaye。",
-        note: "Sujato 討論當時 sutta 尚非今日定版五尼柯耶，而是早期共有之法義核心誦本。"
-      },
-      "sf245-sa": {
-        relation: "VARIANT",
-        original: "sūtre 'vatārayitavyaṁ vinaye saṁdarśayitavyaṁ dharmatāṁ ca na vilomayati...",
-        translationZh: "放進契經中會通、放在律中檢視，並且「不違背諸法本質／法性（dharmatā）」。",
-        note: "說一切有部吐魯番梵本在經、律外增加『法性不相違』第三準則。"
-      }
+        researchParaphrase: "須將該文句放入「經（sutta）」中比對會通、並在「律（vinaya）」中對照察看。",
+        researchSummary: "巴利系明列「經」與「律」兩項核對尺度。",
+        note: "此時 sutta 指早年共有口傳核心，尚非指印刷大藏經。"
+      }),
+      "da2-lzh": makeCell({
+        witnessKey: "da2-lzh", witness: W["da2-lzh"], relation: "VARIANT",
+        sourceKind: "VERBATIM_CANON", locator: "T01, no. 1, 17c05–06",
+        original: "當於諸經推其虛實，依律、依法究其本末。",
+        researchParaphrase: "應在公認諸經中推究真偽虛實，並依循戒律與根本法義追究本末。",
+        researchSummary: "漢譯明列「諸經・依律・依法」三項基準。",
+        note: "多出「依法」一項，顯示部派對檢驗標準的進一步闡明。"
+      }),
+      "an4-180-pi": makeCell({
+        witnessKey: "an4-180-pi", witness: W["an4-180-pi"], relation: "VARIANT",
+        sourceKind: "VERBATIM_CANON", locator: "an4.180:2.6",
+        original: "sutte otāretabbāni, vinaye sandassetabbāni.",
+        researchParaphrase: "與 DN 16 同為「於經比對（otāretabbāni / osāretabbāni）、於律檢視」。",
+        researchSummary: "動詞拼寫僅微異（otāretabbāni vs osāretabbāni），實質維持經、律兩項基準。",
+        note: "不包含後代「阿毘曇／論藏」於此公式中。"
+      }),
+      "sf245-sa": makeCell({
+        witnessKey: "sf245-sa", witness: W["sf245-sa"], relation: "VARIANT",
+        sourceKind: "VERBATIM_CANON", locator: "Wal 24.6; 24.29",
+        original: "sūtre ’vatārayitavyaṁ vinaye sandarśayitavyaṁ || yadi sūtre ’vatāryamāṇā vinaye sandarśyamānāḥ sūtre ’vataranti vinaye saṁdṛśyante dharmatāṁ ca na vilomayanti",
+        researchParaphrase: "放入契經中比對、在律中顯現檢查；若確能於經會通、於律可見，且「不違背法性（dharmatāṁ ca na vilomayanti）」……",
+        researchSummary: "吐魯番梵本增入「不違法性（dharmatā）」作為第三條理義檢準。",
+        note: "可對讀漢譯「依法」與有部梵本 dharmatā 之間可能的思想呼應。"
+      })
     }
   },
   {
     unitId: "A07",
     claimId: "C01-001",
-    heading: "若比對「不相合」的處置：不採信、捨棄",
-    glossZh: "若與經、律不相合，即判斷非佛所說（或該長老誤記）而予以捨棄／擱置。",
-    terms: ["不相合", "捨棄"],
+    heading: "比對不合的處置：認定對方誤記，予以下放捨棄",
+    glossZh: "若於經律不合，即認定並非世尊所說而是報告者或該師群誤領（duggahitaṁ / 謬受），莫受持而捨棄之。",
+    terms: ["chaḍḍeyyātha", "捐捨之", "chorayitavyāḥ"],
     cells: {
-      "dn16-pi": {
-        relation: "PARALLEL",
-        original: "No ce sutte otaranti na vinaye sandissanti, niṭṭhamettha gantabbaṁ: ‘addhā idaṁ na ceva tassa bhagavato vacanaṁ... imassa ca bhikkhuno duggahitaṁ’ ti. Iti hetaṁ, bhikkhave, chaḍḍeyyātha.",
-        translationZh: "若無法會通於經、不見於律，即下判斷：『這確定非世尊所說，而是這位比丘（或僧團／長老）誤記了』，從而予以捨棄。",
-        note: "對四類轉述者若比對不合，皆指出「對方誤記（duggahitaṁ）」而非直接罵人詐偽。"
-      },
-      "da2-lzh": {
-        relation: "PARALLEL",
-        original: "若其所言非經非律非法者，當棄捨之（T01 18a 系統大意；詳細用字以 CBETA 行址核對）",
-        translationZh: "不合諸經、律、法者，不當受持而捨棄之。",
-        note: "「棄捨／勿受」與巴利 chaḍḍeyyātha 功能對應。"
-      },
-      "an4-180-pi": {
-        relation: "PARALLEL",
+      "dn16-pi": makeCell({
+        witnessKey: "dn16-pi", witness: W["dn16-pi"], relation: "PARALLEL",
+        sourceKind: "VERBATIM_CANON", locator: "dn16:4.8.6–4.8.9",
+        original: "Tāni ce sutte osāriyamānāni vinaye sandassiyamānāni na ceva sutte osaranti, na ca vinaye sandissanti, niṭṭhamettha gantabbaṁ: ‘addhā idaṁ na ceva tassa bhagavato vacanaṁ; imassa ca bhikkhuno duggahitan’ti. Iti hetaṁ, bhikkhave, chaḍḍeyyātha.",
+        researchParaphrase: "若經此對照既不會通於經、也不見於律，便應下定判斷：這確定非世尊親說，而是該位比丘誤領誤記了，從而將其捨棄。",
+        researchSummary: "不歸咎對方存心造偽，而斷定是傳述失誤並予以捨棄（chaḍḍeyyātha）。",
+        note: "對待四種來源的拒絕判準皆同。"
+      }),
+      "da2-lzh": makeCell({
+        witnessKey: "da2-lzh", witness: W["da2-lzh"], relation: "PARALLEL",
+        sourceKind: "VERBATIM_CANON", locator: "T01, no. 1, 17c06–10",
+        original: "若其所言非經、非律、非法，當語彼言：『佛不說此，汝謬受耶！……賢士！汝莫受持，莫為人說，當捐捨之。』",
+        researchParaphrase: "若其話語非經、非律、非法，應當指出：「佛陀沒這麼說，是你聽錯領受誤解了吧！賢士請不要受持、也不要轉傳他人，應當捨棄。」",
+        researchSummary: "明確禁止受持與再度轉傳（莫受持、莫為人說）。",
+        note: "核對 T01 17c06–10 原文逐字無誤（中間省略行字已用刪節號標明）。"
+      }),
+      "an4-180-pi": makeCell({
+        witnessKey: "an4-180-pi", witness: W["an4-180-pi"], relation: "PARALLEL",
+        sourceKind: "VERBATIM_CANON", locator: "an4.180:2.10",
         original: "Iti hetaṁ, bhikkhave, chaḍḍeyyātha.",
-        translationZh: "與 DN 16 同結以捨棄。",
-        note: "並重申仍尊重來者不謾罵。"
-      },
-      "sf245-sa": {
-        relation: "PARALLEL",
-        original: "不應受持、捨棄不取（SF 245 / MPS 24 對應段）",
-        translationZh: "與經律法性相違者不應受持。",
-        note: "核心結論一致：不合基準即不作為教法採納。"
-      }
+        researchParaphrase: "如是，比丘們，你們應當捨棄此說。",
+        researchSummary: "結語與 DN 16 全同。",
+        note: "對應 AN 4.180 全經四輪結語。"
+      }),
+      "sf245-sa": makeCell({
+        witnessKey: "sf245-sa", witness: W["sf245-sa"], relation: "PARALLEL",
+        sourceKind: "VERBATIM_CANON", locator: "Wal 24.7–24.8",
+        original: "addhāyuṣmann ime dharmā na bhagavatā bhāṣitāḥ || āyuṣmatā vā ime dharmā durgṛhītās… nāyaṁ dharmo nāyaṁ vinayo nedaṁ śāstuḥ śāsanam iti viditvā chorayitavyāḥ ||",
+        researchParaphrase: "具壽啊！此等法確非世尊所說，或是尊者誤領受了……知非我法、非律、非導師教，應當捨棄（chorayitavyāḥ）。",
+        researchSummary: "梵本對第二至四教法且註明彼長老／眾僧「本懷正法想、正律想，卻誤說了非法與非律（dharmasaṁjñinā... adharmaś ca bhāṣitaḥ）」。",
+        note: "對人性犯錯留有寬容而不輕率指控惡意詐欺。"
+      })
     }
   },
   {
     unitId: "A08",
     claimId: "C01-001",
-    heading: "若比對「相合」的處置：認為可接受受持（仍須謹記歷史學界線）",
-    glossZh: "合於經與律時予以受持，這表示教團內部允許接納，而非現代歷史學對發音人證的證明。",
-    terms: ["相合", "受持"],
+    heading: "比對相合的處置：認可受持（屬教內一致判準）",
+    glossZh: "相合時許為善領受並予以記持；這表示當代傳承群體內部的法義確認，非現代錄音級歷史實證。",
+    terms: ["suggahitaṁ", "慎勿捐捨", "dhārayitavyāḥ"],
     cells: {
-      "dn16-pi": {
-        relation: "PARALLEL",
-        original: "Tāni ce sutte otaranti vinaye sandissanti, niṭṭhamettha gantabbaṁ: ‘addhā idaṁ tassa bhagavato vacanaṁ arahanto sammāsambuddhassa, imassa ca bhikkhuno suggahitaṁ’ ti. Idaṁ, bhikkhave, paṭhamaṁ mahāpadesaṁ dhāreyyātha.",
-        translationZh: "若與經會通、於律可見，即受持為：「這確屬佛說、該人領會正確（suggahitaṁ）」；此即當記持的第一大教法。",
-        note: "請注意：此為宗教僧團內部的『法義相容承認』，仍不等於現代歷史學證明公元前某日佛陀當場確實講出該字句。"
-      },
-      "da2-lzh": {
-        relation: "PARALLEL",
-        original: "若依經、依律、依法者，當受持之（T01 18a 系統）",
-        translationZh: "相應於諸經、律、法者即應信受奉行。",
-        note: "相合與不相合對稱完結四段來源測試。"
-      },
-      "an4-180-pi": {
-        relation: "PARALLEL",
-        original: "idaṁ... mahāpadesaṁ dhāreyyātha.",
-        translationZh: "同結為當記持的四大教法。",
-        note: "巴利兩部幾乎逐段平行。"
-      },
-      "sf245-sa": {
-        relation: "PARALLEL",
-        original: "yadi sūtre 'vatarati vinaye saṁdṛśyate dharmatāṁ ca na vilomayati... tad udgrahītavyaṁ",
-        translationZh: "與契經會通、於律可見、且不違法性者，即可受持。",
-        note: "三傳承在此關鍵判定形成交叉支持核心。"
-      }
+      "dn16-pi": makeCell({
+        witnessKey: "dn16-pi", witness: W["dn16-pi"], relation: "PARALLEL",
+        sourceKind: "VERBATIM_CANON", locator: "dn16:4.8.10–4.8.13",
+        original: "Tāni ce sutte osāriyamānāni vinaye sandassiyamānāni sutte ceva osaranti, vinaye ca sandissanti, niṭṭhamettha gantabbaṁ: ‘addhā idaṁ tassa bhagavato vacanaṁ; imassa ca bhikkhuno suggahitan’ti. Idaṁ, bhikkhave, paṭhamaṁ mahāpadesaṁ dhāreyyātha.",
+        researchParaphrase: "若經比對既會通於經、也符合律，便認定：「這確是世尊所說，這位比丘領受無誤」，你們當記持此第一大教法。",
+        researchSummary: "確立與經律一致即可納為僧團共有教誡。",
+        note: "應注意：在佛教史研究上，這是「教義相容性審查」，不同於現場錄音實證。"
+      }),
+      "da2-lzh": makeCell({
+        witnessKey: "da2-lzh", witness: W["da2-lzh"], relation: "PARALLEL",
+        sourceKind: "VERBATIM_CANON", locator: "T01, no. 1, 17c10–13",
+        original: "若其所言依經、依律、依法者，當語彼言：『汝所言是真佛所說……賢士！汝當受持，廣為人說，慎勿捐捨。』",
+        researchParaphrase: "若符合經、律、法，應肯定其合乎真佛所教之旨，並受持流通、切勿輕棄。",
+        researchSummary: "對稱四輪收結，強調確定合乎法理後亦負有傳播義務（廣為人說）。",
+        note: "文字經 CBETA / SuttaCentral DA 2 核實。"
+      }),
+      "an4-180-pi": makeCell({
+        witnessKey: "an4-180-pi", witness: W["an4-180-pi"], relation: "PARALLEL",
+        sourceKind: "VERBATIM_CANON", locator: "an4.180:2.14",
+        original: "Idaṁ, bhikkhave, paṭhamaṁ mahāpadesaṁ dhāreyyātha.",
+        researchParaphrase: "比丘們，你們應記持此第一大教法。",
+        researchSummary: "與 DN 16 同款結語。",
+        note: "全經共分四段平行對稱完結。"
+      }),
+      "sf245-sa": makeCell({
+        witnessKey: "sf245-sa", witness: W["sf245-sa"], relation: "PARALLEL",
+        sourceKind: "VERBATIM_CANON", locator: "Wal 24.30–24.31",
+        original: "addhāyuṣmann ime dharmā bhagavatā bhāṣitāḥ || āyuṣmatā ceme dharmāḥ sugṛhītās… ayaṁ dharmo ’yaṁ vinaya idaṁ śāstuḥ śāsanam iti viditvā dhārayitavyāḥ ||",
+        researchParaphrase: "尊者所言諸法確屬世尊所說、善巧受持……當作如來真法、律與教誡而持誦之。",
+        researchSummary: "梵本結語同樣在經律及法性一致後方允以受持。",
+        note: "三語四種傳承在此程序原則上形成交叉支持。"
+      })
     }
   },
   {
     unitId: "A09",
     claimId: "C01-003",
-    heading: "獨立分置對照（絕不硬合併）：漢譯《增壹阿含》EA 28.5 與律藏《大品》Kd 6",
-    glossZh: "EA 28.5講「東南西北四方來僧與契經、律、阿毘曇、戒」；律藏 Kd 6 判淨不淨物，三套規則不能混成同欄。",
-    terms: ["EA 28.5", "阿毘曇", "Vinaya Kd 6"],
-    cells: {
-      "dn16-pi": {
+    heading: "獨立識別之非同源「四大」規範：EA 28.5、律藏 Kd 6 與後世「四依」",
+    glossZh: "為防範資料汙染，此單元將各自獨立的三大體系分別立欄標明出處，絕不塞入 DN 16／DA 2／AN 4.180／SF 245 欄位中！",
+    terms: ["EA 28.5", "阿毘曇", "Kd 6"],
+    standaloneWitnesses: [
+      {
+        sutraId: "EA 28.5 (T02, no. 125)",
+        edition: "CBETA 大正藏《增壹阿含經》卷20（僧伽提婆 397–398 CE 譯改）",
+        locator: "T02, no. 125, 652b13–653a18",
+        sourceUrl: "https://suttacentral.net/ea28.5/lzh/taisho",
+        accessState: "PRIMARY_CHECKED",
         relation: "RELATED_NOT_PARALLEL",
-        original: "Vinaya Mahāvagga Kd 6 (PTS 1.250–251)：佛為比丘制「不開許與類似不淨物 / 開許與類似淨物」律制四大標準（cattāro mahāpadesā）",
-        translationZh: "注意：連巴利律藏自己也另有同名「cattāro mahāpadesā」，用來判斷食藥物品開許界限，功能不同於經藏 DN 16。",
-        note: "依據 E04B 完整對讀：不可拿律藏飲食規範與經藏教法審查混談。"
+        sourceKind: "VERBATIM_CANON",
+        original: "爾時，世尊告諸比丘：「今有四大廣演之義。云何為四？所謂契經、律、阿毘曇、戒，是謂為四。比丘當知，若有比丘從東方來……當向彼比丘說契經、布現律、分別法。……設不與契經、律、阿毘曇相應者，當報彼人作是語：『卿當知之，此非如來所說。……』」",
+        researchParaphrase: "漢譯《增壹阿含經》28.5 談的是「東南西北四方來僧」，核對基準卻列出「契經、律、阿毘曇（Abhidharma）、戒」，且對南方來者提示「當取彼義勿受經本」。",
+        researchSummary: "結構與 DN 16 四大教法完全不同，甚至已明文出現後期「阿毘曇／三藏」概念，是研究後期編輯層次極明確的反例證據。",
+        note: "已獨立分欄，不與 DA 2 或巴利 DN 16 硬湊成同一組。",
+        conclusion: "《增壹阿含》明顯摻入後期教團論藏觀念，不可當作與 DN 16 全等之最古版本。"
       },
-      "da2-lzh": {
+      {
+        sutraId: "Vinaya Mahāvagga Kd 6 (Bhesajjakkhandhaka §40)",
+        edition: "Mahāsaṅgīti (PTS Vin 1.250–251)",
+        locator: "pli-tv-kd6:40.1.4–40.1.7 (PTS 1.250–251)",
+        sourceUrl: "https://suttacentral.net/pli-tv-kd6",
+        accessState: "PRIMARY_CHECKED",
         relation: "RELATED_NOT_PARALLEL",
-        original: "EA 28.5 (T02, 652b13–653a18)：今有四大廣演之義，所謂契經、律、阿毘曇、戒… 東方來不與三藏相應當問戒行… 南方來當取彼義勿受經本…",
-        translationZh: "《增壹阿含》EA 28.5 完全未列 DN 16 的四位身分報告人，而是分東南西北四方來比丘檢查經本、義、味與戒行，還明確列入較後期的『阿毘曇』！",
-        note: "實讀 EA 28.5 全文確認之關鍵結構差異（見 E03 / C01-003）。"
+        sourceKind: "VERBATIM_CANON",
+        original: "“Yaṁ, bhikkhave, mayā ‘idaṁ na kappatī’ti appaṭikkhittaṁ tañce akappiyaṁ anulometi, kappiyaṁ paṭibāhati, taṁ vo na kappati. Yaṁ, bhikkhave, mayā ‘idaṁ na kappatī’ti appaṭikkhittaṁ tañce kappiyaṁ anulometi, akappiyaṁ paṭibāhati, taṁ vo kappati.”",
+        researchParaphrase: "比丘們！凡我雖未逐一指名「此不許」，但若該物在性質上順從「不開許物（akappiya）」而違背「開許物（kappiya）」者，對你們便不開許；反之順從開許物者，即屬開許。",
+        researchSummary: "律藏《大品・藥犍度》同名「四種廣判標準（Cattāro mahāpadesā）」，用途是類推判斷未列明食物藥品的戒律開許，不是審查教義是否為佛說。",
+        note: "核對 E04B 完整檢索；嚴防「同名 mahāpadesa 即混為同一事件」誤讀。",
+        conclusion: "同名術語在律藏中另有完全不同的實務律制定義。"
       },
-      "an4-180-pi": {
+      {
+        sutraId: "四依公式（Catvāri Pratisaraṇāni）",
+        edition: "諸阿毘達磨論書、涅槃經等後期系統（見印順 Y0033／Lamotte 1949）",
+        locator: "E04C（印順《原始佛教聖典之集成》及 Lamotte 1949 書目條目）",
+        sourceUrl: "https://www.buddhismuskunde.uni-hamburg.de/pdf/5-personen/analayo/assessingyinshun.pdf",
+        accessState: "CATALOG_ONLY",
         relation: "RELATED_NOT_PARALLEL",
-        original: "後世論書與漢地又流行「依法不依人、依義不依語…」四依（catvāri pratisaraṇāni）",
-        translationZh: "四依公式主要系統化於後世大乘與阿毘達磨文獻，印順（Y0033）及 Lamotte (1949) 專研其分化（E04C 為書目目錄級，誠實未標全書校勘）。",
-        note: "嚴防把後世四依公式倒填回公元前5世紀經文。"
-      },
-      "sf245-sa": {
-        relation: "RELATED_NOT_PARALLEL",
-        original: "SF 245 雖具 sūtrāntapratisaraṇa「依經不依人」句型，仍不同於後世完整四依。",
-        translationZh: "展現從「經律比對」過渡到「四依」的中介言語形態，但彼此仍屬不同文獻層。",
-        note: "參 Anālayo & Travagnin 對 sutta/vinaya 與印順聖典集成史方法評析（PDF 公開研究）。"
+        sourceKind: "UNOBTAINED_OR_FRAGMENT",
+        original: null,
+        researchParaphrase: "後代論藏與大乘文獻廣泛流傳「依法不依人、依義不依語、依智不依識、依了義經不依不了義經」四依公式。",
+        researchSummary: "與早期經藏以「經與律字句比對（padabyañjana）」不同，四依體現後世解釋學與義理優先轉向；因專著全本尚未完成逐頁核對，原典引文保持 null。",
+        note: "未取得合乎逐句引證條件的早年平行寫本原文，誠實顯示存取狀態為 CATALOG_ONLY。",
+        conclusion: "不可將後世成熟的「四依」公式直接當作公元前五世紀 DN 16／DA 2 原文。"
       }
-    }
+    ]
   },
   {
     unitId: "A10",
     claimId: "C01-002",
-    heading: "方法範圍界線：教團內部一致性的檢核 ≠ 現代歷史學文本還原",
-    glossZh: "古代僧團問的是「有沒有違反公認經與律」，現代史學問的是「誰何時在哪裡寫下或改動了文本」。",
-    terms: ["方法界線", "證據不足"],
+    heading: "方法界線澄清：古代僧團一致性審查 ≠ 現代歷史學實物斷代",
+    glossZh: "檢驗來客是否合乎當時共許「經與律」，只能證明早期重視文本一致，不直接證明某段文字是公元前五世紀逐字錄音；「證據不足」屬現代史學補充選項。",
+    terms: ["niṭṭhamettha gantabbaṁ", "依諸經", "sūtrāntapratisaraṇair"],
     cells: {
-      "dn16-pi": {
-        relation: "ABSENT_IN_CHECKED_SCOPE",
-        original: "DN 16 與 AN 4.180 本身僅給出「相合（受持）／不合（捨棄）」二元法義處置，無現代歷史學「證據不足暫保留」第三類別。",
-        translationZh: "「證據不足暫時保留不作歷史定論」是現代史學方法在本館 S01 互動台補充的第三選項，並非 DN 16 原典第三處置。",
-        note: "對大眾說明時必須明示此為現代研究延伸，不可冒充經文本身原有第三判準。"
-      },
-      "da2-lzh": {
-        relation: "PARALLEL",
-        original: "「當於諸經推其虛實，依律、依法究其本末」係針對當時群體共識誦本（非印刷大藏經）。",
-        translationZh: "歷史限制：早年尚未出現統一封閉三藏前，各部派的「諸經」範圍本身也會隨時間變動。",
-        note: "同源文獻（P1）僅屬相關分支證詞，非多位各自獨立無關的目擊者。"
-      },
-      "an4-180-pi": {
-        relation: "PARALLEL",
-        original: "同源於口傳背誦時代的自我校準機制（對讀 Sujato 討論早期 sutta 含義）。",
-        translationZh: "研究限制：無法僅憑四大教法反推出佛滅百年內全套經典一字未動。",
-        note: "搭配第 08 站石刻寫本實物與第 09 站 Allon 口傳比對一起解讀。"
-      },
-      "sf245-sa": {
-        relation: "PARALLEL",
-        original: "對讀結論：所有「四大教法」證詞均確認古代僧團早有『不因身分免查』之批判傳統。",
-        translationZh: "總結評估：可證明該原則具跨部派高度早期共性；不可用來單獨證明後續某部經即佛陀逐字親口所說。",
-        note: "參 E01, E02, E03, E04, E04B, E04C 完整出處鏈。"
-      }
+      "dn16-pi": makeCell({
+        witnessKey: "dn16-pi", witness: W["dn16-pi"], relation: "ABSENT_IN_CHECKED_SCOPE",
+        sourceKind: "VERBATIM_CANON", locator: "dn16:4.8.6 & 4.8.10",
+        original: "niṭṭhamettha gantabbaṁ: ‘addhā idaṁ na ceva tassa bhagavato vacanaṁ…’ / ‘addhā idaṁ tassa bhagavato vacanaṁ…’",
+        researchParaphrase: "原經文僅設二元處置：「確非世尊所說（捨棄）」與「確屬世尊所說（受持）」，並未另設現代「證據不足先保留」選項。",
+        researchSummary: "第 01 站互動工作台案卷丙補充的「證據不足先保留」，屬於現代歷史與資訊識別延伸練習，已明確標註非原典原有第三分支。",
+        note: "嚴防現代教育延伸假借古經原文名義。",
+        conclusion: "古經機制建立「程序審查」，現代歷史學則須在此基礎上補進物證與檔案測年。"
+      }),
+      "da2-lzh": makeCell({
+        witnessKey: "da2-lzh", witness: W["da2-lzh"], relation: "VARIANT",
+        sourceKind: "VERBATIM_CANON", locator: "T01, no. 1, 17c05–06",
+        original: "當於諸經推其虛實，依律、依法究其本末。",
+        researchParaphrase: "當時僧團據以為準的「諸經」乃是尚未印刷定本前的地域群體共有口傳。",
+        researchSummary: "當共有誦本自身亦歷經編輯擴充時，單靠合乎後代經本仍不足以推斷「全經自佛陀親口一字未改」。",
+        note: "同源文獻（P1）屬於相關分支的共有證詞，不等於彼此各自獨立無關的旁證。",
+        conclusion: "需搭配第 08 站碑銘年代實物與第 09 站口傳研究一併讀取。"
+      }),
+      "an4-180-pi": makeCell({
+        witnessKey: "an4-180-pi", witness: W["an4-180-pi"], relation: "PARALLEL",
+        sourceKind: "VERBATIM_CANON", locator: "an4.180:6.1–6.5",
+        original: "Ime kho, bhikkhave, cattāro mahāpadesā”ti.",
+        researchParaphrase: "比丘們，此即所謂四種大教法。",
+        researchSummary: "Sujato 等討論指出當時 sutta 主要指向早期共有法義誦本核心，並非今日定版全部尼柯耶目錄。",
+        note: "不能因 AN 4.180 與 DN 16 字句平行，就雙重計算為兩名互不關聯的獨立歷史見證人。",
+        conclusion: "確認早期重視文本一致性的態度極為可信，但其核對樣本仍有時代範圍限制。"
+      }),
+      "sf245-sa": makeCell({
+        witnessKey: "sf245-sa", witness: W["sf245-sa"], relation: "VARIANT",
+        sourceKind: "VERBATIM_CANON", locator: "Wal 24.2",
+        original: "tasmāt tarhi ta ānanda bhikṣubhiḥ sūtrāntapratisaraṇair bhavitavyaṁ na pudgalapratisaraṇaiḥ ||",
+        researchParaphrase: "應依契經（原則文本），不依個人名聲權威。",
+        researchSummary: "綜合四見證揭示共通倫理原則（不因身分放行），同時呈現「二準則→三準則（法／法性）」的歷史語境微調。",
+        note: "全部出處串聯見 E01, E02, E03, E04, E04B, E04C。",
+        conclusion: "可高度確立早期僧團確實擁有反個人盲從之審查規則。"
+      })
     }
   }
 ];
 
-// Compact Verified Parallel Workbenches for Section 6.2 Stations (S02, S03, S04, S05, S06/07 gaps, S11, S14, S15, S16, S20)
+function extraCell({
+  label, sutraId, edition, locator, sourceUrl, accessState, sourceKind,
+  original = null, publishedTranslation = null, researchParaphrase, note = "", conclusion = null
+}) {
+  return {
+    label, sutraId, edition, locator, sourceUrl, accessState, sourceKind,
+    original, publishedTranslation, researchParaphrase, note, conclusion
+  };
+}
+
 export const EXTRA_PARALLELS = [
   {
     sectionId: "drum-parallels",
     station: 2,
     claimId: "C02-001",
-    heading: "S02 古鼓譬喻：巴利 SN 20.7 vs 漢譯《雜阿含》SA 1258 關鍵句段並讀",
-    honestyNote: "兩本均已在 SuttaCentral / CBETA 直接全文核對（PRIMARY_CHECKED）；尚無可核對之同經梵文／犍陀羅完整平行本，不得假造第三欄原文。",
+    heading: "S02 古鼓譬喻：巴利 SN 20.7 vs 漢譯《雜阿含》SA 1258 逐字對讀",
+    honestyNote: "兩本均已直接全文核對 SuttaCentral 原文（PRIMARY_CHECKED）；尚無可核對之同經梵文或犍陀羅完整平行本，絕不補造第三欄。",
     rows: [
       {
-        unit: "古鼓原本狀態",
-        w1Label: "巴利 SN 20.7 (PTS SN 2.266–267)",
-        w1Text: "Ānakassa nāma mudiṅgo ahosi... （陀舍羅訶族有面名為阿能訶的大鼓）",
-        w2Label: "漢譯 SA 1258 (T02, 345b)",
-        w2Text: "「過去有王名達舍羅…有好聲、美聲、深聲，徹四十里」",
-        rel: "PARALLEL"
-      },
-      {
-        unit: "修補材料與方法差異",
-        w1Label: "巴利 SN 20.7",
-        w1Text: "每次破裂即另楔入一根木楔（āṇi），最後原鼓身木料（pokkharaphalaka）全部消失，僅存木楔聚（āṇisaṅghāṭo）。",
-        w2Label: "漢譯 SA 1258",
-        w2Text: "鼓破後「鼓士裁割牛皮，周匝纏縛」覆蓋裂處（未用木楔逐塊替換鼓身原木）。",
-        rel: "VARIANT"
-      },
-      {
-        unit: "結尾與寓意",
-        w1Label: "巴利 SN 20.7",
-        w1Text: "警示將來僧人不再聽習如來深法，專好後人所造文辭華美之詩頌。",
-        w2Label: "漢譯 SA 1258",
-        w2Text: "「不復聞有可愛之聲…久後腐敗，皮大剝落，唯有聚木」，同樣警示甚深法被外來言說蓋過。",
-        rel: "PARALLEL"
+        unit: "古鼓原本與歷次修補差異（木楔替換 vs 牛皮纏縛）",
+        rel: "VARIANT",
+        w1: extraCell({
+          label: "巴利《相應部》SN 20.7 Āṇisutta",
+          sutraId: "SN 20.7",
+          edition: "Mahāsaṅgīti (PTS SN 2.266–267)",
+          locator: "sn20.7:1.2–1.5",
+          sourceUrl: "https://suttacentral.net/sn20.7",
+          accessState: "PRIMARY_CHECKED",
+          sourceKind: "VERBATIM_CANON",
+          original: "“Bhūtapubbaṁ, bhikkhave, dasārahānaṁ ānako nāma mudiṅgo ahosi. Tassa dasārahā ānake ghaṭite aññaṁ āṇiṁ odahiṁsu. Ahu kho so, bhikkhave, samayo yaṁ ānakassa mudiṅgassa porāṇaṁ pokkharaphalakaṁ antaradhāyi. Āṇisaṅghāṭova avasissi.”",
+          researchParaphrase: "從前陀舍羅訶族有面名叫阿能訶的大鼓，鼓身裂開時眾人就楔入一根木楔；終於有一天，古鼓原本的木材完全消失，只剩下一堆木楔聚合體。",
+          note: "譬喻主軸為「原本實質被新材料一塊塊悄悄替換殆盡」。"
+        }),
+        w2: extraCell({
+          label: "漢譯《雜阿含》SA 1258",
+          sutraId: "SA 1258 (T02, no. 99)",
+          edition: "CBETA 大正藏 第二冊（求那跋陀羅譯）",
+          locator: "T02, no. 99, 345b03–08",
+          sourceUrl: "https://suttacentral.net/sa1258/lzh/taisho",
+          accessState: "PRIMARY_CHECKED",
+          sourceKind: "VERBATIM_CANON",
+          original: "「過去世時，有一人名陀舍羅訶，彼陀舍羅訶有鼓名阿能訶，好聲、美聲、深聲，徹四十里。彼鼓既久，處處裂壞。爾時，鼓士裁割牛皮，周匝纏縛；雖復纏縛，鼓猶無復高聲、美聲、深聲。彼於後時，轉復朽壞，皮大剝落，唯有聚木。」",
+          researchParaphrase: "陀舍羅訶有面阿能訶鼓聲徹四十里，久裂後鼓匠割牛皮層層纏補，從此再也沒有原有美妙聲音，後來牛皮爛落、只剩聚木。",
+          note: "可見修補材質（木楔 vs 牛皮）與喪失效果（原木替換 vs 聲音走樣剝落）在兩個傳承中各自獨立演化。",
+          conclusion: "顯示兩本同根故事各有顯著工藝與隱喻變化，並皆將核心警惕指向後代專好辭藻（kavikatā kāveyyā／文辭綺飾世俗雜句）而疏遠深義。"
+        })
       }
     ]
   },
@@ -425,23 +588,36 @@ export const EXTRA_PARALLELS = [
     station: 3,
     claimId: "C03-001",
     heading: "S03 觀察導師：MN 47《思察經》vs MA 186《求解經》",
-    honestyNote: "兩經均全文直接比對（PRIMARY_CHECKED）；顯示早期跨部派對『以眼耳長期查證』高度一致，而現代人際觀察與古代覺悟前提區別已分清。",
+    honestyNote: "兩經皆已直接全文比對（PRIMARY_CHECKED）。應區分「經文中對宣稱圓滿覺悟者之檢驗」與「S03 現代教育課堂中觀察老師日常言行（含認錯示範）」兩層脈絡。",
     rows: [
       {
-        unit: "檢驗出發點（無讀心術者）",
-        w1Label: "巴利 MN 47:2.1 (PTS 1.317)",
-        w1Text: "parassa cetopariyāyaṁ ajānantena tathāgate samannesanā kātabbā（無法直接知曉他人心意者，應對如來進行審慎觀察）",
-        w2Label: "漢譯 MA 186 (T01, 731a29–b)",
-        w2Text: "「若比丘不知他心如真者，當以二事求解如來：一者眼知色，二者耳聞聲。」",
-        rel: "PARALLEL"
-      },
-      {
-        unit: "獲得名利與時間延長後的觀察",
-        w1Label: "巴利 MN 47",
-        w1Text: "觀察導師在聲名顯赫、得到利養之後，是否仍保持不貪瞋癡、前後言行一致。",
-        w2Label: "漢譯 MA 186",
-        w2Text: "「為名譽、為利義入此禪耶？」明問成名得供養後心行是否變質。",
-        rel: "PARALLEL"
+        unit: "無法直探他心者如何透過眼耳查證言行",
+        rel: "PARALLEL",
+        w1: extraCell({
+          label: "巴利《中部》MN 47 Vīmaṁsakasutta",
+          sutraId: "MN 47",
+          edition: "Mahāsaṅgīti (PTS MN 1.317)",
+          locator: "mn47:2.1; mn47:4.1",
+          sourceUrl: "https://suttacentral.net/mn47",
+          accessState: "PRIMARY_CHECKED",
+          sourceKind: "VERBATIM_CANON",
+          original: "“vīmaṁsakena, bhikkhave, bhikkhunā parassa cetopariyāyaṁ ajānantena tathāgate samannesanā kātabbā ‘sammāsambuddho vā no vā’ iti viññāṇāyā”ti. … “dvīsu dhammesu tathāgato samannesitabbo cakkhusotaviññeyyesu dhammesu",
+          researchParaphrase: "無讀心神通（不知他人心行）的查驗比丘，應從眼睛看得見與耳朵聽得見兩類實際表現去長期察驗如來。",
+          note: "不鼓勵只聽自稱悟境或幻想讀心，主張眼見耳聞實績。"
+        }),
+        w2: extraCell({
+          label: "漢譯《中阿含》MA 186《求解經》",
+          sutraId: "MA 186 (T01, no. 26)",
+          edition: "CBETA 大正藏 第一冊（僧伽提婆譯）",
+          locator: "T01, no. 26, 731b03–11",
+          sourceUrl: "https://suttacentral.net/ma186/lzh/taisho",
+          accessState: "PRIMARY_CHECKED",
+          sourceKind: "VERBATIM_CANON",
+          original: "「緣於彼意，不知他心如真者，當以二事求解如來，一者眼知色，二者耳聞聲。」",
+          researchParaphrase: "若人無法如實知悉他人的內心狀態，應從看得到的舉止與聽得到的言辭兩項事實驗證。",
+          note: "隨後條目皆問成名與獲供養後之清淨行持是否一致。",
+          conclusion: "跨語共同確立「反對盲從、反對打開他人內心黑盒臆測、堅持長期眼耳驗證」。"
+        })
       }
     ]
   },
@@ -449,24 +625,37 @@ export const EXTRA_PARALLELS = [
     sectionId: "kalama-context",
     station: 4,
     claimId: "C04-001",
-    heading: "S04《伽藍經》：巴利 AN 3.65 vs 漢譯 MA 16 結構差異實況",
-    honestyNote: "兩本全文直接核對（PRIMARY_CHECKED）。十項「不要只因為…」清單確實僅存在於巴利 AN 3.65，MA 16 並不載該十條，切勿張冠李戴。",
+    heading: "S04《伽藍經》：巴利 AN 3.65 十項清單 vs 漢譯 MA 16 之真實結構差距",
+    honestyNote: "兩本全文直接核對（PRIMARY_CHECKED）。十項「勿僅因…」清單實只見於巴利 AN 3.65，MA 16 並不載此十條；決不可將兩者混為一談。",
     rows: [
       {
-        unit: "十條不單憑理由清單",
-        w1Label: "巴利 AN 3.65 (PTS 1.189)",
-        w1Text: "mā anussavena, mā paramparāya, mā itikirāya, mā piṭakasampadānena...（完整列舉口傳、傳統、眾議、經載、推論、類推、表面理據、合於偏好、講者看似可靠、師承尊者十條）",
-        w2Label: "漢譯 MA 16 (T01, 438b13–439c23)",
-        w2Text: "【經中未載此十項清單】MA 16 直接切入反問「汝等自無淨智…為有後世、為無後世」並轉入三不善根判斷。",
-        rel: "ABSENT_IN_CHECKED_SCOPE"
-      },
-      {
-        unit: "核心倫理基準與四種安穩（assāsa）",
-        w1Label: "巴利 AN 3.65:4–17",
-        w1Text: "同以是否增減貪瞋癡、是否損害自他、智者讚毀，及無貪瞋心者面對有無來世、有無惡報的「四種安穩（assāsa）」作結。",
-        w2Label: "漢譯 MA 16",
-        w2Text: "同結歸貪恚癡三不善根、十善業道與「四安隱住處」，並於結尾直接提出正見前提（比巴利本顯得更明確引入業報正見）。",
-        rel: "VARIANT"
+        unit: "十條不單憑理由清單 vs 漢譯直接入三業因果結構",
+        rel: "ABSENT_IN_CHECKED_SCOPE",
+        w1: extraCell({
+          label: "巴利《增支部》AN 3.65 Kesamuttisutta",
+          sutraId: "AN 3.65",
+          edition: "Mahāsaṅgīti (PTS AN 1.189)",
+          locator: "an3.65:4.1–4.2",
+          sourceUrl: "https://suttacentral.net/an3.65",
+          accessState: "PRIMARY_CHECKED",
+          sourceKind: "VERBATIM_CANON",
+          original: "Etha tumhe, kālāmā, mā anussavena, mā paramparāya, mā itikirāya, mā piṭakasampadānena, mā takkahetu, mā nayahetu, mā ākāraparivitakkena, mā diṭṭhinijjhānakkhantiyā, mā bhabbarūpatāya, mā samaṇo no garūti.",
+          researchParaphrase: "迦羅摩人！不要只因口耳相傳、傳統延續、流行轉述、藏經所載、邏輯推理、推論方法、表面理由、合於自己見解偏好、講者看似莊重可信、或是自己的導師尊長就直接認定。",
+          note: "緊接第 4.2–4.3 節即以貪瞋癡、損害自他及智者稱譽／呵責作為判準。"
+        }),
+        w2: extraCell({
+          label: "漢譯《中阿含》MA 16《伽藍經》",
+          sutraId: "MA 16 (T01, no. 26)",
+          edition: "CBETA 大正藏 第一冊（僧伽提婆譯）",
+          locator: "T01, no. 26, 438c13–17",
+          sourceUrl: "https://suttacentral.net/ma16/lzh/taisho",
+          accessState: "PRIMARY_CHECKED",
+          sourceKind: "VERBATIM_CANON",
+          original: "「伽藍！汝等自無淨智，為有後世，為無後世？……伽藍！當知諸業有三，因習本有。云何為三？伽藍！謂貪是諸業，因習本有。伽藍！恚及癡是諸業，因習本有。」",
+          researchParaphrase: "漢譯並未出現「十種不單憑的理由」列舉，而是直接點破伽藍人沒有天眼淨智判定他派真偽，旋即轉入貪、恚、癡三不善業及五戒善法。",
+          note: "且結尾「四安隱住處」首條亦作「有此世彼世，有善惡業報，我得此正見相應業」。",
+          conclusion: "「十項檢驗清單」專屬於巴利 AN 3.65 結構特色，而兩本均以離貪瞋癡不害及四種安穩收束。"
+        })
       }
     ]
   },
@@ -474,24 +663,37 @@ export const EXTRA_PARALLELS = [
     sectionId: "rahula-reflection",
     station: 5,
     claimId: "C05-001",
-    heading: "S05 羅睺羅教誡：MN 61 vs MA 14 段落次序與拜拉特石刻定位",
-    honestyNote: "MN 61 與 MA 14 及拜拉特石刻第6行均已核對（PRIMARY_CHECKED）；藏譯與梵文殘片 SHT 49 未取全文，不強塞該欄。",
+    heading: "S05 羅睺羅教誡：MN 61、MA 14 序列差異與拜拉特石刻第 6 行",
+    honestyNote: "MN 61、MA 14 與拜拉特碑銘均直接查核原文（PRIMARY_CHECKED）；藏譯與梵本 SHT 49 未取全文，不強增欄位。",
     rows: [
       {
-        unit: "銅盆水喻次序與戰象＋鏡子位置",
-        w1Label: "巴利 MN 61 (PTS 1.414–420)",
-        w1Text: "留少水 → 全數傾棄 → 覆置（nikujjitvā）→ 仰轉（uttānaṁ），緊接王象護鼻喻，再以鏡喻說明身口意做前、做中、做後三時反覆檢查。",
-        w2Label: "漢譯 MA 14 (T01, 436a12–437b24)",
-        w2Text: "「瀉留少水→盡瀉棄→覆著地→發令仰」後接一段長偈頌，再進入王象喻與照鏡省察；兩本皆強護鼻與捨身護命，無血腥互斬。",
-        rel: "VARIANT"
-      },
-      {
-        unit: "前3世紀阿育王石刻交叉定位",
-        w1Label: "Calcutta-Bairāt 拜拉特石刻 第5–6行 (CII I)",
-        w1Text: "「Lāghulovāde musāvādaṁ adhigicya」明確點名推薦「對羅睺羅關於妄語的教誡」。",
-        w2Label: "證據範圍",
-        w2Text: "證明前3世紀已存在對應主題教誡，但石碑僅列篇題並未刻出現存 MN 61 全經文字。",
-        rel: "PARALLEL"
+        unit: "銅盆四步示範：MN 61 與 MA 14 原文對照",
+        rel: "VARIANT",
+        w1: extraCell({
+          label: "巴利《中部》MN 61 Ambalaṭṭhikarāhulovāda",
+          sutraId: "MN 61",
+          edition: "Mahāsaṅgīti (PTS MN 1.414–415)",
+          locator: "mn61:3.1–6.2",
+          sourceUrl: "https://suttacentral.net/mn61",
+          accessState: "PRIMARY_CHECKED",
+          sourceKind: "VERBATIM_CANON",
+          original: "Atha kho bhagavā parittaṁ udakāvasesaṁ udakādhāne ṭhapetvā āyasmantaṁ rāhulaṁ āmantesi: “passasi no tvaṁ, rāhula, imaṁ parittaṁ udakāvasesaṁ udakādhāne ṭhapitan”ti? … parittaṁ udakāvasesaṁ chaḍḍetvā … taṁ udakādhānaṁ nikkujjitvā … taṁ udakādhānaṁ ukkujjitvā …",
+          researchParaphrase: "依序以少量餘水、將水倒棄、將盆倒覆（nikkujjitvā）、將空盆仰轉（ukkujjitvā）示範故意妄語無愧者修行空虛。",
+          note: "緊接直接以王象護鼻與三時照鏡身口意檢視。"
+        }),
+        w2: extraCell({
+          label: "漢譯《中阿含》MA 14《羅云經》",
+          sutraId: "MA 14 (T01, no. 26)",
+          edition: "CBETA 大正藏 第一冊（僧伽提婆譯）",
+          locator: "T01, no. 26, 436a19–436b10",
+          sourceUrl: "https://suttacentral.net/ma14/lzh/taisho",
+          accessState: "PRIMARY_CHECKED",
+          sourceKind: "VERBATIM_CANON",
+          original: "於是，世尊即取水器，瀉留少水已……盡瀉棄已……覆著地已……取此覆水器，發令仰已……「謂知已妄言，不羞不悔，無慚無愧，羅云！彼亦無惡不作。是故，羅云！當作是學，不得戲笑妄言。」",
+          researchParaphrase: "四步次序（瀉留少水 → 盡瀉棄 → 覆著地 → 發令仰）與巴利相合，唯漢譯於水盆之後多插入一段長偈頌再說王象與照鏡。",
+          note: "同時參看前3世紀阿育王《拜拉特石刻》第 6 行轉寫：Lāghulovāde musāvādaṁ adhigicya bhagavatā budhena bhāsite（E11）。",
+          conclusion: "拜拉特石碑證明公元前三世紀已將此「誠實勿戲笑妄語」教誡作為對羅睺羅教法的標誌典例。"
+        })
       }
     ]
   },
@@ -499,24 +701,36 @@ export const EXTRA_PARALLELS = [
     sectionId: "direction-tests",
     station: 6,
     claimId: "C06-001",
-    heading: "S06 教法方向與 S07 五依歸認識論：平行漢譯待核揭露",
-    honestyNote: "依 §6.2 規定：S06（AN 8.53 八項／AN 7.83 七項／律藏小品第十章）與 S07（MN 95 五種可真可假之據與護持真實 saccānurakkhaṇā）目前以巴利本直接核對（PRIMARY_CHECKED）；因與漢譯對應經之逐句平行校勘尚未全部完成，誠實維持 P2/P3 與 PRIMARY_PENDING 標註，絕不偽湊對照漢譯。",
+    heading: "S06 八項／七項法義辨別與 S07 五依歸認識論：漢譯全對校尚待完成",
+    honestyNote: "巴利 AN 8.53、AN 7.83 與 MN 95:14 已直接全文核對（PRIMARY_CHECKED）；漢譯《阿含》平行段落之完整異同校對標為 PRIMARY_PENDING。",
     rows: [
       {
-        unit: "AN 8.53 vs AN 7.83 條目數量差異",
-        w1Label: "巴利 AN 8.53 (PTS 4.280) & AN 7.83 (PTS 4.143)",
-        w1Text: "AN 8.53 對喬達彌列「離貪、離結、減聚、少欲、知足、遠離、精進、易養」八項；AN 7.83 則列七項（缺第8項易養／或依對象差異配置）。",
-        w2Label: "漢譯平行本（SA／中阿含相關段）",
-        w2Text: "PRIMARY_PENDING：尚未在本專案完成全面比對定案，依規範明列不宣稱完成。",
-        rel: "PRIMARY_PENDING"
-      },
-      {
-        unit: "MN 95 五種可真可假之依據（S07）",
-        w1Label: "巴利 MN 95:14 (PTS 2.170)",
-        w1Text: "明確並列五項均有兩面（可實亦可能虛妄）：1. 信（saddhā）、2. 認可偏好（ruci）、3. 口傳（anussava）、4. 思量理據（ākāraparivitakka）、5. 審慮安忍見解（diṭṭhinijjhānakkhanti）。",
-        w2Label: "漢譯／其他傳承平行（如 T01 中阿含等）",
-        w2Text: "PRIMARY_PENDING：待後續與漢譯《中阿含》相關經（如說法／求真類經）逐段完成查對後補充。",
-        rel: "PRIMARY_PENDING"
+        unit: "AN 8.53（八條）與 AN 7.83（七條）原文 vs 漢譯平行待核",
+        rel: "PRIMARY_PENDING",
+        w1: extraCell({
+          label: "巴利 AN 8.53 & AN 7.83",
+          sutraId: "AN 8.53 / AN 7.83",
+          edition: "Mahāsaṅgīti (PTS AN 4.280; 4.143)",
+          locator: "an8.53:2.3–10; an7.83:2.3",
+          sourceUrl: "https://suttacentral.net/an8.53",
+          accessState: "PRIMARY_CHECKED",
+          sourceKind: "VERBATIM_CANON",
+          original: "‘ime dhammā sarāgāya saṁvattanti, no virāgāya; saṁyogāya saṁvattanti, no visaṁyogāya; ācayāya saṁvattanti, no apacayāya; mahicchatāya saṁvattanti, no appicchatāya; asantuṭṭhiyā saṁvattanti, no santuṭṭhiyā; saṅgaṇikāya saṁvattanti, no pavivekāya; kosajjāya saṁvattanti, no vīriyārambhāya; dubbharatāya saṁvattanti, no subharatāyā’ti",
+          researchParaphrase: "檢驗教導究竟讓人增貪還是離貪、繫縛還是解縛、積集還是減聚、大欲還是少欲、不知足還是知足、愛喧鬧還是喜獨處、懈怠還是精進、難養還是易養。",
+          note: "AN 7.83 則列從「厭離、離貪、滅、寂止、證智、正覺、涅槃」角度的七項準則。"
+        }),
+        w2: extraCell({
+          label: "漢譯對應阿含平行段（S06／S07 誠實揭露缺口）",
+          sutraId: "相關阿含／《中阿含》對應經（未定案）",
+          edition: "CBETA T01–T02（尚未完成逐段比對）",
+          locator: "待後繼校對補足",
+          sourceUrl: "https://cbetaonline.dila.edu.tw/",
+          accessState: "PRIMARY_PENDING",
+          sourceKind: "UNOBTAINED_OR_FRAGMENT",
+          original: null,
+          researchParaphrase: "S06 與 S07（MN 95:14 五種兩面性依據：saddhā, ruci, anussava, ākāraparivitakka, diṭṭhinijjhānakkhanti）之漢譯全部平行異文核對尚未完成，依實證誠實標示暫缺。",
+          note: "絕不以巴利譯漢文本冒充漢譯《中阿含》原文。"
+        })
       }
     ]
   },
@@ -524,24 +738,37 @@ export const EXTRA_PARALLELS = [
     sectionId: "early-core",
     station: 11,
     claimId: "C11-002",
-    heading: "S11 五語傳統《無我相經》平行比對（SN 22.59 / SA 34 / 犍陀羅・梵・藏）",
-    honestyNote: "SN 22.59 與 SA 34 已全文核對（PRIMARY_CHECKED）；大犍陀羅 Senior 22 據雪梨大學公開目錄摘要（CATALOG_ONLY），梵藏律夾敘僅核對出處與內容架構差異。",
+    heading: "S11 五語傳統《無我相經》平行比對：SN 22.59 / SA 34 / 犍陀羅 Senior 22",
+    honestyNote: "SN 22.59 與 SA 34 已逐字校對（PRIMARY_CHECKED）；大犍陀羅 Senior 22 僅查悉尼大學公開計畫目錄（CATALOG_ONLY），不偽造殘卷逐字原文。",
     rows: [
       {
-        unit: "五蘊非我常主宰推論",
-        w1Label: "巴利 SN 22.59（Anattalakkhaṇasutta）",
-        w1Text: "逐蘊問：若色等是「我（attā）」，不應遇病苦，應能隨心令如是／不如是；既是無常苦變易法，豈可執為「此是我」？",
-        w2Label: "漢譯 SA 34 (T02, 7c–8a)",
-        w2Text: "「色非是我。若色是我者，不應於色病苦生，亦得於色欲令如是、不令如是…」——五蘊論證架構與核心結論高度平行。",
-        rel: "PARALLEL"
-      },
-      {
-        unit: "文獻位置與殘卷狀態差異",
-        w1Label: "雪梨大學 犍陀羅 Senior 22 (RS 22)",
-        w1Text: "【CATALOG_ONLY】目錄顯示為早期（約1–2世紀）樺樹皮無我經平行本，部分段落殘損不應硬補為全文一致。",
-        w2Label: "梵本《大事》＆藏譯《根本有部律》",
-        w2Text: "見於傳記或律藏《破僧事》（Saṅghabhedavastu）夾敘，對話問答輪次與收尾細節各有變體。",
-        rel: "VARIANT"
+        unit: "五蘊非我常主宰推論：巴利 vs 漢譯 vs 犍陀羅目錄",
+        rel: "PARALLEL",
+        w1: extraCell({
+          label: "巴利《相應部》SN 22.59 / 漢譯《雜阿含》SA 34",
+          sutraId: "SN 22.59 & SA 34",
+          edition: "Mahāsaṅgīti / CBETA T02, no. 99",
+          locator: "sn22.59:2.1–2.5; T02, 7c14–18",
+          sourceUrl: "https://suttacentral.net/sn22.59",
+          accessState: "PRIMARY_CHECKED",
+          sourceKind: "VERBATIM_CANON",
+          original: "SN 22.59: “Rūpaṁ, bhikkhave, anattā. Rūpañca hidaṁ, bhikkhave, attā abhavissa, nayidaṁ rūpaṁ ābādhāya saṁvatteyya… ｜ SA 34: 「色非有我。若色有我者，於色不應病、苦生，亦不得於色欲令如是、不令如是。」",
+          researchParaphrase: "若色身是獨立自主之「我」，理應不致生病痛苦且可隨心號令改變；正因無常病苦、不由己意主宰，故五蘊皆非我。",
+          note: "留意 SA 34 原文作「色非有我。若色有我者…」（已修正過去版本誤記「非是我」之二字偏差）。"
+        }),
+        w2: extraCell({
+          label: "大犍陀羅 Senior 22 (RS 22)／梵本／藏律",
+          sutraId: "RS 22 (Aṇatvalakṣaṇa) / Mahāvastu / 根本有部律",
+          edition: "University of Sydney Gandhārī Texts Catalogue",
+          locator: "Senior Collection Scroll 22 (E17B)",
+          sourceUrl: "https://gandhari-texts.sydney.edu.au/",
+          accessState: "CATALOG_ONLY",
+          sourceKind: "UNOBTAINED_OR_FRAGMENT",
+          original: null,
+          researchParaphrase: "大犍陀羅 1–2 世紀樺樹皮殘片存在平行經；梵本系統主要夾入佛傳《大事》，藏譯甘珠爾見於《根本說一切有部毘奈耶破僧事》而非單獨經文。",
+          note: "因未在本站取得殘卷或藏文本完整全文，依規範將 `original` 設為 null。",
+          conclusion: "五語文獻共同見證五蘊非我論證，同時提醒不同傳統的文本組織與殘損界線。"
+        })
       }
     ]
   },
@@ -549,24 +776,37 @@ export const EXTRA_PARALLELS = [
     sectionId: "heart-sutra-origin",
     station: 14,
     claimId: "C14-002",
-    heading: "S14《心經》與《大品般若》（T0223）關鍵段落平行對讀",
-    honestyNote: "T0223（卷1, 223a13–21）、T0250、T0251、通行梵本與 Attwood (2020 Pacific World) 全文均直接查核；Attwood (2021) 22點與 Nattier (1992) 因付費／防機器人挑戰標 ABSTRACT_ONLY，福井文雅 (1987/1994/2000) 標 CATALOG_ONLY。",
+    heading: "S14《心經》中段與《大品般若經》（T0223〈習應品〉）逐字核對",
+    honestyNote: "T0223（卷1, 223a13–21）已實證對讀（E20）；Attwood (2020 Pacific World) 公開全文已讀（E20D）；Attwood (2021) 與 Nattier (1992) 為 ABSTRACT_ONLY，福井文雅為 CATALOG_ONLY。",
     rows: [
       {
-        unit: "開頭「照見五蘊皆空，度一切苦厄」",
-        w1Label: "《大品般若經》T0223 (羅什 404 CE)",
-        w1Text: "【ABSENT_IN_CHECKED_SCOPE】223a13 對應〈習應品〉前後無「觀自在菩薩…照見五蘊皆空，度一切苦厄」一段。",
-        w2Label: "《摩訶般若大明咒經》T0250 / 玄奘 T0251 vs 梵本",
-        w2Text: "T0250/T0251 有「度一切苦厄」；但通行梵文本對應處卻「無」度一切苦厄對應句，顯示漢本開頭結構並非直接照通行梵本逐句譯出。",
-        rel: "VARIANT"
-      },
-      {
-        unit: "中段核心空義句",
-        w1Label: "T0223 (卷1, 223a13–21)",
-        w1Text: "「舍利弗！非色異空、非空異色，色即是空、空即是色…是諸法空相，不生不滅…無苦集滅道，亦無智亦無得。」",
-        w2Label: "T0251《般若波羅蜜多心經》& 通行梵本",
-        w2Text: "文字幾近逐字重疊，Attwood (2020) 指出梵本 aprāptitvāt 更對應《大品般若》『以無所得故』之漢文結構回譯（另見福井文雅陀羅尼摘編異說）。",
-        rel: "PARALLEL"
+        unit: "大品般若核心空性段 vs《心經》開首「度一切苦厄」差異",
+        rel: "VARIANT",
+        w1: extraCell({
+          label: "羅什譯《摩訶般若波羅蜜經》（T0223, 404 CE）",
+          sutraId: "T0223 卷1〈習應品〉",
+          edition: "CBETA 大正藏 第八冊（鳩摩羅什譯）",
+          locator: "T08, no. 223, 223a13–21",
+          sourceUrl: "https://cbetaonline.dila.edu.tw/zh/T0223",
+          accessState: "PRIMARY_CHECKED",
+          sourceKind: "VERBATIM_CANON",
+          original: "「舍利弗！非色異空、非空異色，色即是空、空即是色，受想行識亦如是。舍利弗！是諸法空相，不生不滅、不垢不淨、不增不減……無苦集滅道，亦無智亦無得。」",
+          researchParaphrase: "T0223 早於《心經》流行約兩百年即有此完整漢字核心句；同時 T0223 該段前後未有「觀自在菩薩……照見五蘊皆空，度一切苦厄」。",
+          note: "為釐清漢地編輯回譯說（Nattier 1992 / Attwood 2020）最核心的文字重合區段。"
+        }),
+        w2: extraCell({
+          label: "Attwood (2020) 轉述梵文 calque & 福井文雅異說",
+          sutraId: "Pacific World (2020) / Nattier (1992) / 福井文雅",
+          edition: "Shin-IBS Open Access / JIABS / 春秋社書目",
+          locator: "Attwood 2020, pp. 159–176 (E20B / E20C / E20D)",
+          sourceUrl: "https://www.shin-ibs.edu/documents/pwj4/1/4-9-Attwood.pdf",
+          accessState: "ABSTRACT_ONLY",
+          sourceKind: "RESEARCH_SUMMARY",
+          original: null,
+          researchParaphrase: "通行梵本缺「度一切苦厄」且出現對應《大品般若》『以無所得故』的 aprāptitvāt；但福井文雅 (1987/1994) 主張陀羅尼咒語傳統與摘錄解釋，且 2021 論文 22 點受阻未能讀全。",
+          note: "研究綜述不可代替《心經》未讀日文／付費全論文原文，故 original 置為 null。",
+          conclusion: "漢文編輯來源證據強，但確切成書人物、過程及是否存心偽作（knowing forgery）尚無學界單一共識。"
+        })
       }
     ]
   },
@@ -574,24 +814,37 @@ export const EXTRA_PARALLELS = [
     sectionId: "china-adaptation",
     station: 15,
     claimId: "C15-001",
-    heading: "S15 漢地適應：DN 31/DA 16 早期孝道與 MN 55 三淨肉律規",
-    honestyNote: "DN 31/DA 16 與 MN 55 均直接全文核對（PRIMARY_CHECKED）；Kieschnick (2005) 及 OUP 孝道專章受付費牆限制維持 ABSTRACT_ONLY。",
+    heading: "S15 漢地適應：DN 31 / DA 16 早期孝道與 MN 55 三淨肉律條",
+    honestyNote: "DN 31、DA 16 與 MN 55 已直接全文核對（PRIMARY_CHECKED）；Kieschnick (2005) 及 OUP 孝道專章為 ABSTRACT_ONLY。",
     rows: [
       {
-        unit: "孝養父母的印度早期文本證據",
-        w1Label: "巴利 DN 31 (Sigālaka) & DA 16 (《善生經》)",
-        w1Text: "明列子女五事奉侍父母，反駁「早年印度佛教反孝」說；但早期出家人確採離家托缽制。",
-        w2Label: "漢地發展（《盂蘭盆經》／《父母恩重經》）",
-        w2Text: "為回應儒家宗族與無後質問，強化七世父母追薦及報恩敘事（該兩經乏印度早傳平行，歸漢地文化編集脈絡）。",
-        rel: "RELATED_NOT_PARALLEL"
-      },
-      {
-        unit: "僧團肉食界線：三淨肉 vs 十世紀全面吃素",
-        w1Label: "巴利 MN 55《耆婆經》",
-        w1Text: "明確列出不見、不聞、不疑為己而殺之「三淨肉」開許條文。",
-        w2Label: "漢地梁武帝（6世紀）與約 10 世紀全面吃素定型",
-        w2Text: "受大乘不殺生經典、本土飲食倫理與皇室政令推動漸成漢地全素常規，非古律對全體佛弟子之原始規定。",
-        rel: "VARIANT"
+        unit: "早期五事奉侍父母與三淨肉律文",
+        rel: "PARALLEL",
+        w1: extraCell({
+          label: "巴利 DN 31《善生經》＆ 漢譯 DA 16",
+          sutraId: "DN 31 / DA 16",
+          edition: "Mahāsaṅgīti / CBETA T01, no. 1",
+          locator: "dn31:28.1–2; T01, 71c08–12",
+          sourceUrl: "https://suttacentral.net/dn31",
+          accessState: "PRIMARY_CHECKED",
+          sourceKind: "VERBATIM_CANON",
+          original: "DN 31: Pañcahi kho, gahapatiputta, ṭhānehi puttena puratthimā disā mātāpitaro paccupaṭṭhātabbā… ｜ DA 16: 「善生！夫為人子，當以五事敬順父母，云何為五？一者供奉能使無乏……」",
+          researchParaphrase: "早在印度早期在家人規範中即明列子女五事敬養雙親（及父母五事關愛子女），顯示古印度佛教並非忽視人倫孝道。",
+          note: "然而出家人離家遊行、不事家業與華人「無後為大」宗法仍引發衝突與後世重組。"
+        }),
+        w2: extraCell({
+          label: "巴利《中部》MN 55《耆婆經》三淨肉開許",
+          sutraId: "MN 55",
+          edition: "Mahāsaṅgīti (PTS MN 1.369)",
+          locator: "mn55:5.4–5.6",
+          sourceUrl: "https://suttacentral.net/mn55",
+          accessState: "PRIMARY_CHECKED",
+          sourceKind: "VERBATIM_CANON",
+          original: "“Tīhi kho ahaṁ, jīvaka, ṭhānehi maṁsaṁ paribhoganti vadāmi. Adiṭṭhaṁ, asutaṁ, aparisaṅkitaṁ— imehi kho ahaṁ, jīvaka, tīhi ṭhānehi maṁsaṁ paribhoganti vadāmi.”",
+          researchParaphrase: "佛陀答耆婆言：不曾親眼見為己殺、不曾耳聞為己殺、不懷疑為己而殺（三淨肉）者，允許受食。",
+          note: "漢傳僧團全面吃素是六世紀梁武帝倡議至十世紀方穩固建立之中國演變（Religions 2025 / Kieschnick）。",
+          conclusion: "不應拿漢地後世全面素食規範去批評依古律受持三淨肉的南傳比丘。"
+        })
       }
     ]
   },
@@ -599,24 +852,37 @@ export const EXTRA_PARALLELS = [
     sectionId: "flower-sermon",
     station: 16,
     claimId: "C16-001",
-    heading: "S16「拈花微笑」五類文獻跨時代比對工作台",
-    honestyNote: "區分書名成書年、現存寫本或刻本年及實際檢索範圍。IDP Or.8210/S.5475 與 McRae/Welter 專著未讀全文（標 ABSTRACT_ONLY／館藏連結），《寶林傳》僅存殘卷不推斷原全書必無。",
+    heading: "S16「拈花微笑」與禪宗譜系：唐宋文獻分冊實查限界",
+    honestyNote: "嚴格分立《天聖廣燈錄》(1029/1036) 與晚出託名《大梵天王問佛決疑經》，不予合併。因《寶林傳》殘卷、IDP Or.8210/S.5475（防爬阻擋）及 McRae/Welter 專著在本站尚未取得全文原文檢閱，皆誠實維持 `original: null` 與 `ABSTRACT_ONLY`/`CATALOG_ONLY`。",
     rows: [
       {
-        unit: "8世紀以前經典 vs 唐代敦煌寫本",
-        w1Label: "早期《阿含》／尼柯耶（漢譯4–5c）",
-        w1Text: "檢索共有早傳經典，未見靈山拈花示眾定型故事；缺載限已檢索文本範圍，不作為歷史未曾有默教的絕對證明。",
-        w2Label: "敦煌禪宗寫本（如《壇經》S.5475 等，8–10c）",
-        w2Text: "文字較後世 1310 年高麗刻本約少近半；尚未載完整拈花微笑公案（S.5475 真跡見 IDP 官網連結，非 BnF 1310 版）。",
-        rel: "ABSENT_IN_CHECKED_SCOPE"
-      },
-      {
-        unit: "宋代燈錄斷層演進（801 → 1004 → 1029/1036）",
-        w1Label: "801《寶林傳》（殘卷）& 1004《景德傳燈錄》",
-        w1Text: "《寶林傳》現存殘卷已建構迦葉付法卻未見舉花段（佚失卷數留白）；1004《景德錄》仍未見完整拈花微笑情節。",
-        w2Label: "1029編成／1036刊《天聖廣燈錄》＆《問佛決疑經》",
-        w2Text: "《天聖廣燈錄》首度於大型官刻燈錄完整記載「拈花示眾，金色頭陀破顏微笑」；晚出託名《決疑經》據現存研究屬宋後流傳爭議書。",
-        rel: "VARIANT"
+        unit: "唐代敦煌本／《寶林傳》與北宋官修《景德錄》之缺載限界",
+        rel: "ABSENT_IN_CHECKED_SCOPE",
+        w1: extraCell({
+          label: "敦煌唐本《壇經》S.5475 與 801 CE《寶林傳》殘卷",
+          sutraId: "Dunhuang S.5475 &《寶林傳》(801 CE)",
+          edition: "IDP BL Collection (ACCESS_BLOCKED) / 殘卷研究目錄",
+          locator: "Or.8210/S.5475; SEP Chan Buddhism (E24)",
+          sourceUrl: "https://idp.bl.uk/collection/C4D4682ACF944CAF9378F5C5701576A0/",
+          accessState: "ABSTRACT_ONLY",
+          sourceKind: "UNOBTAINED_OR_FRAGMENT",
+          original: null,
+          researchParaphrase: "敦煌唐代抄本《壇經》篇幅較 1310 年高麗刻本短約一半且未見靈山舉花；《寶林傳》現存殘卷已載迦葉付法卻未見舉花（亡佚卷數誠實不知）。",
+          note: "IDP 真跡影像系統對自動化阻擋，本站不強抓頁面也不以 BnF 1310 版充當敦煌古寫本。"
+        }),
+        w2: extraCell({
+          label: "1004 CE《景德傳燈錄》vs 1029/1036《天聖廣燈錄》vs 宋後《決疑經》",
+          sutraId: "T2076《景德錄》/《天聖廣燈錄》/《決疑經》",
+          edition: "CBETA T51 / 《卍續藏》/ 釋惠敏 (2013)《正觀》65",
+          locator: "T51, no. 2076 (1004 CE); DLBS seq 390273; SEP Chan",
+          sourceUrl: "https://plato.stanford.edu/entries/buddhism-chan/",
+          accessState: "ABSTRACT_ONLY",
+          sourceKind: "RESEARCH_SUMMARY",
+          original: null,
+          researchParaphrase: "1004 年《景德傳燈錄》尚未載完整拈花微笑公案；1029 年編成、約 1036 年刊行的《天聖廣燈錄》首度於大型官刻燈錄呈現該故事；《大梵天王問佛決疑經》則屬更晚託名流通本。",
+          note: "因 McRae (2003) 與《卍續藏》該頁逐字引文未完整接入本驗證檔，保持 `original: null` 與 `ABSTRACT_ONLY`。",
+          conclusion: "故事定型於北宋十一世紀的文獻演化證據明確；但譜系具備寺院正統功能不等於單純惡意造假，亦不減其無言相契哲學價值。"
+        })
       }
     ]
   },
@@ -624,25 +890,117 @@ export const EXTRA_PARALLELS = [
     sectionId: "bhikkhuni-history",
     station: 20,
     claimId: "C20-001",
-    heading: "S20 比丘尼受戒與八敬法：律藏異文、429/433 南京與 2025 不丹",
-    honestyNote: "AN 8.51、Anālayo 兩篇開源 PDF 及不丹基金會官方紀錄已全文閱讀；T2063 僅章節定位、Hüsken 專書未全讀且 Buddhistdoor 403，維持整體組別 ABSTRACT_ONLY 口徑。",
+    heading: "S20 比丘尼受戒史：AN 8.51 原典與 Anālayo 跨派律學研究",
+    honestyNote: "巴利 AN 8.51 與 Anālayo（2 篇漢堡大學開源 PDF）已全文讀取；《比丘尼傳》T2063 僅定位章節，Hüsken 論著未全讀且 Buddhistdoor 403，維持整體組別 ABSTRACT_ONLY 口徑。",
     rows: [
       {
-        unit: "八敬法（Garudhamma）跨部派律藏差異",
-        w1Label: "巴利 AN 8.51 / 律藏 Cv X.1",
-        w1Text: "記載佛陀要求大愛道遵守八敬法後方許出家受大戒（部分條款在巴利他處又被記為隨犯隨制或互有出入）。",
-        w2Label: "漢譯《中阿含》等他派律本比較（Anālayo）",
-        w2Text: "各派律藏對「究竟誰提條件、何時成立、部分規定細節」存在顯著差異，顯示故事或經長期編輯層疊。",
-        rel: "VARIANT"
-      },
-      {
-        unit: "跨海傳戒史實與現代授戒人數口徑",
-        w1Label: "《比丘尼傳》T2063 (429 / 433 CE 南京)",
-        w1Text: "記載斯里蘭卡比丘尼渡海抵建康（429 不足法定十尼，433 第二批抵華始成二部僧授戒），開展東亞法藏部律脈至今。",
-        w2Label: "2025 不丹授戒人數口徑核對",
-        w2Text: "Bhutan Nuns Foundation 官方公布 2025 年 11 月來自 14 國共 265 位；部分外媒約略報導近 270 位。各教團內部律學認可仍有分歧，本站並陳不投票裁決。",
-        rel: "PARALLEL"
+        unit: "大愛道求受大戒故事（AN 8.51 原文）與各派律本異文",
+        rel: "VARIANT",
+        w1: extraCell({
+          label: "巴利《增支部》AN 8.51 Gotamīsutta",
+          sutraId: "AN 8.51",
+          edition: "Mahāsaṅgīti (PTS AN 4.274–276)",
+          locator: "an8.51:2.3–5.5",
+          sourceUrl: "https://suttacentral.net/an8.51",
+          accessState: "PRIMARY_CHECKED",
+          sourceKind: "VERBATIM_CANON",
+          original: "“Alaṁ, gotami. Mā te rucci mātugāmassa tathāgatappavedite dhammavinaye agārasmā anagāriyaṁ pabbajjā”ti. … Atha kho mahāpajāpatī gotamī kese chedāpetvā kāsāyāni vatthāni acchādetvā sambahulāhi sākiyānīhi saddhiṁ yena vesālī tena pakkāmi.",
+          researchParaphrase: "佛陀初三拒摩訶波闍波提喬達彌之出家請求後，喬達彌與眾釋迦族女眾自行剃髮披袈裟步行至毗舍離，後續經阿難請示而立「八敬法」。",
+          note: "與漢譯《中阿含》等他派律本比對顯示八敬法制定時序與條款曾受後世編整。"
+        }),
+        w2: extraCell({
+          label: "429/433 南京傳戒（T2063）與 2025 不丹大型授戒",
+          sutraId: "T2063《比丘尼傳》& Bhutan Nuns Foundation (2025)",
+          edition: "CBETA T50（僅章節定位）／Anālayo Open PDF／BNF 官網",
+          locator: "E28 (T50, no. 2063; Nov 2025 14國 265位 / 媒約 270)",
+          sourceUrl: "https://www.buddhismuskunde.uni-hamburg.de/pdf/5-personen/analayo/bhikkhuniordination.pdf",
+          accessState: "ABSTRACT_ONLY",
+          sourceKind: "RESEARCH_SUMMARY",
+          original: null,
+          researchParaphrase: "史籍記載 429/433 年斯里蘭卡尼眾兩批赴南京建康補足受戒法定人數成為法藏部尼戒法脈；現代 1996/1998 與 2022/2025 不丹透過跨派協力授戒，各教團對律學有效性仍持保守與開放並存。",
+          note: "因 T2063 未納入逐行全文核對且綜述涵蓋跨史階段，該格誠實設 original: null。",
+          conclusion: "傳承中斷與當代復戒俱有史實依據，本網站公平並陳兩種律學詮釋立場。"
+        })
       }
     ]
   }
 ];
+
+/**
+ * Programmatic Primary-Source Integrity Validator (enforced by verify-history.mjs).
+ * Throws immediately if paraphrases/editorial markers leak into `original`,
+ * if unobtained texts pretend to have verbatim originals, if DA 2 imports Pali `mātikā`,
+ * or if A09 hijacks DN16/DA2/AN4.180/SF245 slots.
+ */
+export function validatePrimarySourceIntegrity(fourUnits = FOUR_AUTHORITY_UNITS, extraBlocks = EXTRA_PARALLELS) {
+  const errors = [];
+  const pollutionPatterns = [
+    /（大意/, /大意定位/, /系統對讀/, /對應段/, /系統\）/, /【CATALOG_ONLY】/, /【ABSENT/,
+    /^對讀結論：/, /^後世論書/, /^同源於/, /^意譯：/, /PRIMARY_PENDING/
+  ];
+
+  const checkCell = (ctx, cell, allowNull = true) => {
+    if (!cell || typeof cell !== "object") {
+      errors.push(`${ctx}: cell missing`);
+      return;
+    }
+    for (const req of ["sutraId", "edition", "locator", "sourceUrl", "accessState", "sourceKind", "researchParaphrase"]) {
+      if (!cell[req] || typeof cell[req] !== "string") {
+        errors.push(`${ctx}: missing required metadata field '${req}'`);
+      }
+    }
+    if (cell.sourceKind === "UNOBTAINED_OR_FRAGMENT" || ["CATALOG_ONLY", "PRIMARY_PENDING"].includes(cell.accessState)) {
+      if (cell.original !== null) {
+        errors.push(`${ctx}: unobtained/catalog/pending source MUST have original=null (got ${String(cell.original).slice(0, 40)})`);
+      }
+    }
+    if (cell.original !== null) {
+      if (!allowNull && !cell.original) errors.push(`${ctx}: empty original string`);
+      for (const re of pollutionPatterns) {
+        if (re.test(cell.original)) {
+          errors.push(`${ctx}: editorial/paraphrase/conclusion leaked into original: ${re} -> ${cell.original.slice(0, 60)}`);
+        }
+      }
+      if (cell.witnessKey === "da2-lzh" && /(摩夷|摩呾理迦|mātikā)/i.test(cell.original)) {
+        errors.push(`${ctx}: Pāli term leaked into DA 2 verbatim original`);
+      }
+    }
+  };
+
+  for (const u of fourUnits) {
+    if (u.unitId === "A09") {
+      if (u.cells) {
+        errors.push("A09 must NOT store EA 28.5/Kd 6/Four Reliances inside DN16/DA2/AN4.180/SF245 cells");
+      }
+      if (!Array.isArray(u.standaloneWitnesses) || u.standaloneWitnesses.length < 3) {
+        errors.push("A09 must declare standaloneWitnesses for EA 28.5, Kd 6, and Four Reliances");
+      } else {
+        u.standaloneWitnesses.forEach((sw, i) => checkCell(`A09[${i}](${sw.sutraId})`, sw));
+      }
+    } else {
+      if (!u.cells) {
+        errors.push(`${u.unitId}: missing cells map`);
+        continue;
+      }
+      for (const wk of ["dn16-pi", "da2-lzh", "an4-180-pi", "sf245-sa"]) {
+        checkCell(`${u.unitId}.${wk}`, u.cells[wk]);
+      }
+    }
+  }
+
+  for (const b of extraBlocks) {
+    if (!b.claimId || !Array.isArray(b.rows)) {
+      errors.push(`${b.sectionId}: malformed block`);
+      continue;
+    }
+    b.rows.forEach((r, idx) => {
+      checkCell(`${b.sectionId}[${idx}].w1`, r.w1);
+      checkCell(`${b.sectionId}[${idx}].w2`, r.w2);
+    });
+  }
+
+  if (errors.length) {
+    throw new Error("PRIMARY_SOURCE_INTEGRITY_FAILED:\n - " + errors.join("\n - "));
+  }
+  return { fourUnits: fourUnits.length, extraBlocks: extraBlocks.length, checked: true };
+}

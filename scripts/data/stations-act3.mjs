@@ -74,6 +74,22 @@ export const ACT3_STATIONS = [
       <p>早期經典講無常（變化）、無我（無獨立靈魂）與緣起（相依而生）；中觀派深入闡發的<strong>空性（śūnyatā）</strong>強調一切法無獨立實體自性，與後期如來藏「真常不空／佛性」、唯識「三性」乃至南傳常講「我與我所空」，各有不同哲學定義，絕不簡化為同一句話。</p>
     </div>
 
+    <div class="story-narrative">
+      <h3>原報告第 9 章完整對照表｜九大乘思想與早期佛教關係（反對單一原因簡化）</h3>
+      <p>歷史研究（Paul Harrison、David Drewes 等）顯示：大乘早期作者包含重視禪觀苦行的出家僧侶，既不是「在家人造反推翻出家人」，也不是「為了吸引信徒收香油錢」而改造，更不是「從大眾部單一條直線分家」或晚至中國才編造的運動（西元 1 世紀大犍陀羅已出現《八千頌般若》樺樹皮實物寫本）。</p>
+      <div class="table-wrap"><table role="table"><caption>九項重要思想觀念與早期佛教的關聯度評估</caption><thead><tr><th>思想觀念</th><th>與早期佛教之關聯與形成評估</th></tr></thead><tbody>
+        <tr><th data-label="1">1. 慈悲</th><td data-label="評估">早期佛教已存在（四無量心與不害倫理為共義）</td></tr>
+        <tr><th data-label="2">2. 菩薩概念</th><td data-label="評估">早期文獻已有相關概念（多指佛陀過去生修行者），大乘進一步將其發展成所有人皆可立願的普遍修行道路</td></tr>
+        <tr><th data-label="3">3. 般若與空性（śūnyatā）</th><td data-label="評估">與早期無我、緣起有思想關聯，但後來中觀等形成獨立而精密的「無自性」哲學體系（不可簡化等同於「無常」）</td></tr>
+        <tr><th data-label="4">4. 六波羅蜜</th><td data-label="評估">布施持戒忍辱精進禪定智慧各有早期基礎，整合為定型六度體系經過後世編輯發展</td></tr>
+        <tr><th data-label="5">5. 無量佛及佛國</th><td data-label="評估">具有較早的古佛與未來彌勒之思想基礎，後世大幅擴充為十方同時並存諸佛國土</td></tr>
+        <tr><th data-label="6">6. 阿彌陀佛與西方極樂世界</th><td data-label="評估">屬於後來在印度西北／中亞至東亞興起發展的淨土信仰系統（非早傳尼柯耶／阿含共載）</td></tr>
+        <tr><th data-label="7">7. 如來藏、佛性</th><td data-label="評估">約 3–5 世紀以後印度大乘與東亞傳統之重要思想發展，與中觀對「空」之詮釋形成豐富張力</td></tr>
+        <tr><th data-label="8">8. 唯識學</th><td data-label="評估">約西元 4–5 世紀（無著、世親等）逐漸形成高度系統化的心識認識論與三性理論</td></tr>
+        <tr><th data-label="9">9. 完整三身佛理論</th><td data-label="評估">後世佛教整合早期法身／色身區分，進一步建立法身・報身・應化身三身哲學體系</td></tr>
+      </tbody></table></div>
+    </div>
+
     <div class="source-door">
       <p>📖 <strong>主張精確出處：</strong>Falk &amp; Karashima (2012 Split Collection)、Paul Harrison / David Drewes 反在家起源單因研究；報告第 9 章。</p>
       <a class="button secondary" href="./history-research.html#mahayana-origins">看大乘起源假說與九項觀念研究 →</a>
@@ -160,24 +176,33 @@ export const ACT3_STATIONS = [
         <button type="button" data-heartseg="seg4" aria-pressed="false">段落 4｜神咒／陀羅尼段落</button>
       </div>
       <div class="parallel-grid" role="region" aria-live="polite" aria-label="四份文獻段落平行對讀">
-        <article class="parallel-card"><h4>《大品般若經》T0223 (卷1, 223a13–21)</h4><p id="s14-p-t223" class="small">本段不含「觀自在菩薩行深般若波羅蜜多時，照見五蘊皆空，度一切苦厄」。</p></article>
-        <article class="parallel-card"><h4>《摩訶般若大明咒經》T0250</h4><p id="s14-p-t250" class="small">「觀世音菩薩…照見五陰空，度一切苦厄」（歸羅什譯本系）。</p></article>
-        <article class="parallel-card"><h4>玄奘譯《心經》T0251</h4><p id="s14-p-t251" class="small">「觀自在菩薩…照見五蘊皆空，度一切苦厄」。</p></article>
-        <article class="parallel-card"><h4>通行梵文本</h4><p id="s14-p-skt" class="small">無「度一切苦厄」對應句！其結構更像從漢譯回譯時對照產生。</p></article>
+        <article class="parallel-card"><h4>《大品般若經》T0223 (卷1, 223a13–21)</h4><p id="s14-p-t223" class="small">本段<span class="parallel-diff">不含</span>「觀自在菩薩行深般若波羅蜜多時，照見五蘊皆空，度一切苦厄」。</p></article>
+        <article class="parallel-card"><h4>《摩訶般若大明咒經》T0250</h4><p id="s14-p-t250" class="small">「觀世音菩薩…照見<span class="parallel-diff">五陰空</span>，<span class="parallel-diff">度一切苦厄</span>」（題羅什譯，實期爭議仍存）。</p></article>
+        <article class="parallel-card"><h4>玄奘譯《心經》T0251</h4><p id="s14-p-t251" class="small">「觀自在菩薩…照見<span class="parallel-diff">五蘊皆空</span>，<span class="parallel-diff">度一切苦厄</span>」。</p></article>
+        <article class="parallel-card"><h4>通行梵文本</h4><p id="s14-p-skt" class="small"><span class="parallel-diff">無「度一切苦厄」對應句！</span>結構呈現從漢譯對照回譯疑點（Attwood 2020）。</p></article>
       </div>
       <p id="s14-heart-out" class="result" role="status" aria-live="polite">【目前謹慎歷史判斷】《心經》具備極強的漢地編集回譯語文學證據，但作者、過程與是否存心欺騙仍無法一概定論；日本福井文雅等亦提陀羅尼修持摘錄異說（僅從書目與研究轉述得知，目前尚未取得日文專書全本核對）。</p>
     </div>
 
     <div class="story-narrative">
       <h3>全 16 部文獻與道安／僧祐疑經錄・CBETA 收錄立場一覽（原始報告第10章完整保存）</h3>
-      <div class="table-wrap"><table role="table"><caption>16 部重要佛教文獻的歷史評估與直接出自釋迦牟尼證據強度</caption><thead><tr><th>文獻</th><th>文獻性質與歷史研究評估</th><th>直接出自佛陀之歷史證據</th></tr></thead><tbody>
-        <tr><th data-label="1">巴利四部尼柯耶 / 漢譯四阿含</th><td data-label="評估">分別保存上座部與不同印度部派之早期經典</td><td data-label="強度">相對較強（非逐字錄音）</td></tr>
-        <tr><th data-label="3–4">《法句經》《經集》</th><td data-label="評估">多部派古老偈頌集；內部仍有早晚年代差</td><td data-label="強度">部分章節相對較強</td></tr>
-        <tr><th data-label="5–9">《金剛》《法華》《華嚴》《阿彌陀》《無量壽》</th><td data-label="評估">古印度／中亞大乘經典，常見多時代材料匯合</td><td data-label="強度">缺乏直接史證</td></tr>
-        <tr><th data-label="10–11">《心經》《楞嚴經》(T945)</th><td data-label="評估">《心經》具強漢編研究；《楞嚴》(T945, 嚴別於 T642) 譯者與漢地潤色持續爭論</td><td data-label="強度">極弱（均不宜說一人惡意造假）</td></tr>
-        <tr><th data-label="12">《大乘起信論》(T1666)</th><td data-label="評估">本身明確屬於「論書」，多數學者判為六世紀漢地著作</td><td data-label="強度">非佛陀親授（屬哲學論著）</td></tr>
-        <tr><th data-label="13–14">《盂蘭盆經》《父母恩重經》</th><td data-label="評估">明顯融攝漢地孝道與追薦儀式文化特徵</td><td data-label="強度">極弱（乏印度早期平行）</td></tr>
-        <tr><th data-label="15–16">《六祖壇經》／佛教密續</th><td data-label="評估">《壇經》屬中國禪宗祖師語錄（敦煌簡本 vs 1310 擴編本）；密續7c以後成熟</td><td data-label="強度">非佛世文獻／極弱</td></tr>
+      <div class="table-wrap"><table role="table"><caption>原報告第 10 章｜全部 16 部重要佛教文獻之歷史研究評估與直接出自釋迦牟尼證據強度</caption><thead><tr><th>文獻</th><th>歷史研究評估</th><th>直接出自釋迦牟尼的證據</th></tr></thead><tbody>
+        <tr><th data-label="1">巴利四部尼柯耶</th><td data-label="評估">保存上座部所傳大量早期佛教核心教義內容</td><td data-label="強度">相對較強（非現場逐字錄音）</td></tr>
+        <tr><th data-label="2">漢譯四阿含經</th><td data-label="評估">保存說一切有部、法藏部等不同印度部派早期經文</td><td data-label="強度">相對較強（須逐篇交叉比對）</td></tr>
+        <tr><th data-label="3">《法句經》</th><td data-label="評估">多部派（巴漢藏犍陀羅）保存相關古老道德修心偈頌</td><td data-label="強度">部分章節具有較強早期證據</td></tr>
+        <tr><th data-label="4">《經集》Suttanipāta</th><td data-label="評估">其中「義品」「彼岸道品」等具極古老語言與思想特徵</td><td data-label="強度">相對較強（全書內部仍有早晚年代差）</td></tr>
+        <tr><th data-label="5">《金剛經》</th><td data-label="評估">印度大乘般若體系重要經典</td><td data-label="強度">缺乏直接史證</td></tr>
+        <tr><th data-label="6">《法華經》</th><td data-label="評估">早期印度大乘經典，具有不同時期匯合層次</td><td data-label="強度">缺乏直接史證</td></tr>
+        <tr><th data-label="7">《華嚴經》</th><td data-label="評估">多個印度及中亞大乘單行經典逐漸集合編集而成</td><td data-label="強度">缺乏直接史證</td></tr>
+        <tr><th data-label="8">《阿彌陀經》</th><td data-label="評估">印度西北及中亞淨土思想信仰傳統代表經典</td><td data-label="強度">缺乏直接史證</td></tr>
+        <tr><th data-label="9">《無量壽經》</th><td data-label="評估">跨梵藏漢呈現多種差異甚大的異本淨土經典</td><td data-label="強度">缺乏直接史證</td></tr>
+        <tr><th data-label="10">《心經》(T0250/T0251 vs T0223)</th><td data-label="評估">具備強而有力的漢地《大品般若》摘編再回譯研究證據；亦存日本陀羅尼異說</td><td data-label="強度">極弱（作者與過程無單一定論）</td></tr>
+        <tr><th data-label="11">《楞嚴經》(T945，嚴區分羅什 T642)</th><td data-label="評估">譯者歸屬、漢地風格潤飾及印度來源存在長期學術爭議</td><td data-label="強度">極弱</td></tr>
+        <tr><th data-label="12">《大乘起信論》(T1666)</th><td data-label="評估">體裁本身即是「論書」，多數學者判為六世紀中國哲學著作</td><td data-label="強度">非佛陀親授（屬宗派論著）</td></tr>
+        <tr><th data-label="13">《盂蘭盆經》(T685)</th><td data-label="評估">明顯融合中國孝道宗親與超薦儀式文化</td><td data-label="強度">極弱（缺乏印度早期平行本）</td></tr>
+        <tr><th data-label="14">《父母恩重難報經》</th><td data-label="評估">具備明顯漢地孝道倫理與本土撰述文本特徵</td><td data-label="強度">極弱</td></tr>
+        <tr><th data-label="15">《六祖壇經》</th><td data-label="評估">中國禪宗祖師語錄文獻（8–10c 敦煌簡約本 vs 1310 元代擴寫本）</td><td data-label="強度">本身是祖師文獻，非釋迦牟尼教導</td></tr>
+        <tr><th data-label="16">佛教密續（Tantras）</th><td data-label="評估">主要於西元 7 世紀以後在印度發展成熟並傳入雪域東亞（區別於早年護持咒）</td><td data-label="強度">極弱（屬晚期宗教實踐發展）</td></tr>
       </tbody></table></div>
       <p class="small">提醒：中國佛教早在東晉道安、梁僧祐《出三藏記集》便有辨別「疑經／偽經」傳統；CBETA 也明示電子藏經收錄標準不一，<strong>「CBETA／大藏經有收」絕不代表「歷史學認證佛陀親口所說」</strong>。</p>
     </div>
@@ -225,8 +250,25 @@ export const ACT3_STATIONS = [
     </div>
 
     <div class="story-narrative">
-      <h3>素食制度演變實據（MN 55 三淨肉 → 6c 梁武帝 → 10c 漢地定型）</h3>
-      <p>早期《中部・耆婆經》MN 55 明確允許未親眼看見、未聽聞、也不懷疑專為自己殺害的「三淨肉」（另律藏禁象馬狗蛇等肉類）。後來在漢傳因大乘不殺生思潮（如《大般涅槃經》）加上六世紀南朝梁武帝大力推行，經歷數百年僧團內激烈爭辯，才約在公元十世紀定型成為漢傳僧團全面素食常規（Kieschnick 2005；2025《Religions》研究）。所以「佛陀自始要求全體佛教徒終生全素」與「南傳吃三淨肉僧侶違犯古戒」均與早年文獻史實不符。</p>
+      <h3>原報告第 11 章完整對照表｜佛教進入中國後的六項社會適應 × 素食制度史實評估</h3>
+      <div class="table-wrap"><table role="table"><caption>一、古印度出家佛教特色 vs 中國社會面臨衝突及後來適應方式</caption><thead><tr><th>古印度出家特色</th><th>進入中國社會面臨之衝突</th><th>漢傳佛教後來的制度適應</th></tr></thead><tbody>
+        <tr><th data-label="1">離家、棄絕姓氏出家</th><td data-label="衝突">被批評疏於奉養生身父母、破壞宗法名教</td><td data-label="適應">重新闡發「出家功德實為報父母深恩」的大孝論述（早期《善生經》本亦教導奉親五事）</td></tr>
+        <tr><th data-label="2">獨身不婚、不留後嗣</th><td data-label="衝突">撞擊儒家「不孝有三，無後為大」觀念</td><td data-label="適應">融合孝親倫理，大規模發展《盂蘭盆經》七月十五追薦與祖先超度迴向</td></tr>
+        <tr><th data-label="3">托缽乞食、不耕不織</th><td data-label="衝突">被部分士大夫批評游食不從事農桑生產</td><td data-label="適應">發展大型常住寺院土地與農禪自耕勞作傳統</td></tr>
+        <tr><th data-label="4">以出世解脫輪迴為重心</th><td data-label="衝突">民間與家戶往往更重視現世消災延壽與平安</td><td data-label="適應">擴大祈福法會、消災治病與集體法事儀式</td></tr>
+        <tr><th data-label="5">古印度諸天業報宇宙觀</th><td data-label="衝突">須面對漢地既有鬼神、十殿閻羅及社稷祭祀</td><td data-label="適應">融合地獄十王、城隍與地方信仰系統</td></tr>
+        <tr><th data-label="6">外來宗教與「沙門不敬王者」爭議</th><td data-label="衝突">須與儒家正統、道教及中央皇權高度競合</td><td data-label="適應">發展護國佛教、僧官體制與儒釋道三教調和思想</td></tr>
+      </tbody></table></div>
+
+      <p><strong>素食制度演變實據（MN 55 三淨肉 → 6c 梁武帝 → 10c 漢地定型）：</strong>早期《中部・耆婆經》MN 55 明確允許未親眼看見、未聽聞、也不懷疑專為自己殺害的「三淨肉」（另有律藏禁止特定動物肉類）。後來在漢傳因大乘不殺生思潮（如《大般涅槃經》）加上六世紀南朝梁武帝大力推動斷酒肉，經歷數百年僧團內激烈爭辯，才約在公元十世紀定型成為漢傳僧團全面素食常規（Kieschnick 2005；2025《Religions》研究）。</p>
+
+      <div class="table-wrap"><table role="table"><caption>二、關於「素食與三淨肉」五項常見說法的歷史評估</caption><thead><tr><th>說法</th><th>歷史與文獻評估</th></tr></thead><tbody>
+        <tr><th data-label="1">佛陀反對殺生</th><td data-label="評估">有極強的跨語系早期文獻基礎（五戒首條為不殺生）</td></tr>
+        <tr><th data-label="2">佛陀要求所有佛教徒終生全面吃素</th><td data-label="評估">缺乏充分早期文獻支持（MN 55 等反顯早期允食三淨肉）</td></tr>
+        <tr><th data-label="3">大乘佛教發展出強烈素食倫理</th><td data-label="評估">有明確經典與戒律文獻依據（如《楞伽》《梵網》等系統）</td></tr>
+        <tr><th data-label="4">中國皇帝（梁武帝 6 世紀初）推動僧團斷酒肉素食</th><td data-label="評估">有確實史書與法集記載（至 10 世紀左右方完全普及定型）</td></tr>
+        <tr><th data-label="5">吃三淨肉的南傳僧侶全部違反佛陀戒律</th><td data-label="評估">不符合巴利與早期多部派律藏之歷史記載（對多元生活規矩應予以如實區分）</td></tr>
+      </tbody></table></div>
     </div>
 
     <div class="source-door">
@@ -245,52 +287,89 @@ export const ACT3_STATIONS = [
 
     <div class="story-narrative">
       <h3>先讀懂禪宗史料的時間落差與研究界線（對應原始報告第12章）</h3>
-      <p>史丹佛哲學百科與 John McRae 等學者研究指出：禪宗祖師世系是在中國禪宗逐步建立宗派認同時整理出來的，具有「確認法脈傳承、寺院正統與授課資格」的制度功能，但<strong>「具有制度功能」不等於編撰者出於惡意詐欺</strong>。早期《阿含》與 8–10 世紀敦煌寫本簡約《壇經》中尚未載入完整的拈花定型公案（請謹慎對讀檢索範圍，別宣稱看過千年全部遺失寫本）；801 年《寶林傳》今僅存殘卷；1004 年《景德傳燈錄》尚無定型情節；直到 1029 年編成／1036 年刊行的《天聖廣燈錄》才在官刻大書裡完整登場！</p>
+      <p>史丹佛哲學百科與 John McRae 等學者研究指出：禪宗祖師世系是在中國禪宗逐步建立宗派認同時整理出來的，具有「確認法脈傳承、寺院正統與授課資格」的制度功能，但<strong>「具有制度功能」不等於編撰者出於惡意詐欺</strong>。早期《阿含》與 8–10 世紀敦煌寫本簡約《壇經》中尚未載入完整的拈花定型公案；801 年《寶林傳》今僅存殘卷；1004 年《景德傳燈錄》尚無定型情節；直到 1029 年編成／1036 年刊行的《天聖廣燈錄》才在官刻大書裡完整登場，《大梵天王問佛決疑經》則屬更晚受疑偽爭議的宋後文獻。</p>
+      <div class="table-wrap"><table role="table"><caption>原報告第 12 章｜禪宗祖師傳承九項說法與六部核心文獻時間落差總表</caption><thead><tr><th>禪宗傳承說法／文獻定位</th><th>歷史證據評估</th></tr></thead><tbody>
+        <tr><th data-label="1">佛陀本人曾經修習及教導禪定正念</th><td data-label="評估">高（跨語系阿含／尼柯耶一致記錄）</td></tr>
+        <tr><th data-label="2">印度存在長期佛教禪修實踐傳統</th><td data-label="評估">高（與古印度禪定行者歷史一致）</td></tr>
+        <tr><th data-label="3">菩提達摩具有歷史人物基礎</th><td data-label="評估">中高（見《洛陽伽藍記》等早傳史料，惟後世附會甚多）</td></tr>
+        <tr><th data-label="4">達摩一葦渡江、面壁九年等所有神異傳說</th><td data-label="評估">低（屬後世傳奇性敘事層累）</td></tr>
+        <tr><th data-label="5">靈山拈花、迦葉微笑定型公案</th><td data-label="評估">高度可能為後世傳承敘事（1004《景德傳燈錄》未見，至 1029/1036《天聖廣燈錄》首度出現官刻定型；與宋後《決疑經》分列）</td></tr>
+        <tr><th data-label="6">印度二十八祖完整逐代單線傳承</th><td data-label="評估">缺乏可靠的逐代同時代印度歷史證據</td></tr>
+        <tr><th data-label="7">禪宗祖師傳承譜系經過唐宋後世整理建構</th><td data-label="評估">高（具建立寺院正統之歷史功能，非單純惡意造假）</td></tr>
+        <tr><th data-label="8">六祖慧能所有後世擴編故事均為當時逐字實錄</th><td data-label="評估">不能成立（比較 8–10c 敦煌早本與 1310 元代木刻擴編本即可見大幅增訂）</td></tr>
+        <tr><th data-label="9">唐宋禪宗的寺院制度與思想發展真實存在</th><td data-label="評估">高（中國宗教與思想史上真實重要歷史遺產）</td></tr>
+      </tbody></table></div>
     </div>
 
     <div class="play">
-      <span class="scene-label-tag">現代書籍比對展架｜點選或切換放入比較欄 A 與比較欄 B（無實物真頁圖者誠實標示研究摘要與存取界線）</span>
-      <span class="kicker">藏經閣五類文獻展品（已檢查：<strong id="s16-opened-count">1／5</strong> 類）</span>
+      <span class="scene-label-tag">真實 6 冊實體書架與雙頁比較工作台｜《天聖廣燈錄》與《決疑經》明確拆開 · 缺失材料誠實標「未核對」</span>
+      <span class="kicker">藏經閣六冊獨立書目（已拿起檢閱：<strong id="s16-opened-count">2／6</strong> 冊）</span>
       <div class="bookcase-shelves">
         <img class="stage-art" src="assets/history/illustrations/s16-song-library.webp" width="1200" height="675" loading="lazy" style="border-radius:10px;max-height:200px;margin-bottom:10px" alt="宋代書院木書架與桌上供奉一朵蓮花的示意情境（現代繪本原創插畫）">
 
-        <div class="tab-row js-only" role="group" aria-label="決定下一本抽出的書籍要放進比較文獻 A 還是 B">
-          <button type="button" data-s16target="A" aria-pressed="true">下一步選書放入：比較文獻 A</button>
-          <button type="button" data-s16target="B" aria-pressed="false">下一步選書放入：比較文獻 B</button>
-          <button type="button" id="s16-swap">⇄ 交換 A / B 位置</button>
-          <button type="button" id="s16-clear-b">清除文獻 B（只看單一文獻）</button>
-          <button type="button" id="s16-reset">重選回預設對比</button>
+        <div class="tab-row js-only" role="group" aria-label="決定下一本從書架抽出的書要放進左欄 A 還是右欄 B">
+          <button type="button" data-s16target="A" aria-pressed="true">下一步抽書放入：左側比較台 A</button>
+          <button type="button" data-s16target="B" aria-pressed="false">下一步抽書放入：右側比較台 B</button>
+          <button type="button" id="s16-swap">⇄ 實體交換 A / B 兩冊位置</button>
+          <button type="button" id="s16-clear-b">放回 B 冊（單看 A 冊）</button>
+          <button type="button" id="s16-reset">重設書架與對照</button>
         </div>
 
-        <div class="shelf-row js-only" role="group" aria-label="從木書架抽取五類文獻放到比較桌">
-          <button type="button" class="book-spine" data-chan="early_agama" aria-pressed="true"><span class="actor-badge">1｜約前幾c口傳・漢譯4–5c</span><strong>早期阿含與尼柯耶</strong><small>檢索早傳經藏範圍</small></button>
-          <button type="button" class="book-spine" data-chan="dunhuang" aria-pressed="false"><span class="actor-badge">2｜8–10世紀寫本家族</span><strong>唐代敦煌《壇經》等寫本</strong><small>IDP S.5475 封存防爬</small></button>
-          <button type="button" class="book-spine" data-chan="baolin" aria-pressed="false"><span class="actor-badge">3｜801年成書（殘卷）</span><strong>《寶林傳》現存殘卷</strong><small>佚失卷數誠實保留</small></button>
-          <button type="button" class="book-spine" data-chan="jingde" aria-pressed="false"><span class="actor-badge">4｜1004年北宋官修</span><strong>《景德傳燈錄》</strong><small>完整載付法卻未定型拈花</small></button>
-          <button type="button" class="book-spine" data-chan="tiansheng_dafan" aria-pressed="false"><span class="actor-badge">5｜1029/1036刊 &amp; 宋後爭議經</span><strong>《天聖廣燈錄》與《決疑經》</strong><small>宋代定型登場與托名爭議</small></button>
+        <div class="s16-bookshelf-grid js-only" role="group" aria-label="六本獨立藏書：點擊把書從書架抽出並攤開檢視">
+          <button type="button" class="s16-book-codex is-in-a" data-chan="early_agama" aria-pressed="true">
+            <span class="s16-book-tag" id="s16-tag-early_agama">已在比較欄 A</span>
+            <strong>1. 早期《阿含》與《尼柯耶》</strong>
+            <small>約前數c口傳 · 漢譯4–5c</small>
+          </button>
+          <button type="button" class="s16-book-codex" data-chan="dunhuang" aria-pressed="false">
+            <span class="s16-book-tag" id="s16-tag-dunhuang">書架上</span>
+            <strong>2. 敦煌《壇經》古寫本</strong>
+            <small>約 8–10c · S.5475 簡本</small>
+          </button>
+          <button type="button" class="s16-book-codex" data-chan="baolin" aria-pressed="false">
+            <span class="s16-book-tag" id="s16-tag-baolin">書架上</span>
+            <strong>3. 《寶林傳》（殘卷）</strong>
+            <small>801 年著 · 十卷僅存殘卷</small>
+          </button>
+          <button type="button" class="s16-book-codex" data-chan="jingde" aria-pressed="false">
+            <span class="s16-book-tag" id="s16-tag-jingde">書架上</span>
+            <strong>4. 《景德傳燈錄》</strong>
+            <small>1004 年編成 · 30 卷完整</small>
+          </button>
+          <button type="button" class="s16-book-codex is-in-b" data-chan="tiansheng" aria-pressed="true">
+            <span class="s16-book-tag" id="s16-tag-tiansheng">已在比較欄 B</span>
+            <strong>5. 《天聖廣燈錄》</strong>
+            <small>1029 編成 · 1036 刊行</small>
+          </button>
+          <button type="button" class="s16-book-codex" data-chan="dafan" aria-pressed="false">
+            <span class="s16-book-tag" id="s16-tag-dafan">書架上</span>
+            <strong>6. 《大梵天王問佛決疑經》</strong>
+            <small>宋以後疑偽爭議經</small>
+          </button>
         </div>
 
-        <div id="s16-desk-region" class="s16-ab-grid js-only" role="region" aria-live="polite" aria-label="比較文獻 A 與比較文獻 B 工作台">
-          <article class="s16-slot-card is-ready" id="s16-slot-a">
-            <span class="badge ok" id="s16-a-tag">比較文獻 A</span>
+        <div id="s16-desk-region" class="s16-ab-workbench js-only" role="region" aria-live="polite" aria-label="桌上攤開的兩本比對書頁">
+          <article class="s16-folio-card is-slot-a" id="s16-slot-a">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center">
+              <span class="badge ok" id="s16-a-tag">比較欄 A</span>
+              <button type="button" class="map-zoom-btn" data-s16flip="a" aria-pressed="false">📖 翻到內頁檢視原文與缺失</button>
+            </div>
             <h4 id="s16-a-title">早期《阿含經》與巴利尼柯耶</h4>
-            <p class="small" id="s16-a-dates"><strong>時代與現存本年代：</strong>形成約公元前數世紀至部派口傳整理；現存漢譯為4–5世紀譯本，巴利寫本主要較晚。</p>
-            <p class="small" id="s16-a-loc"><strong>定位與檢索範圍：</strong>SuttaCentral / CBETA 已檢索之四部尼柯耶與四阿含對應文本（非聲稱讀遍古代失傳異本）。</p>
-            <p class="small" id="s16-a-body"><strong>記載實況：</strong>可見佛陀教導禪定正念與大迦葉事蹟，未見「靈山舉花、唯迦葉微笑」定型故事。</p>
-            <p class="small" id="s16-a-limit"><strong>推論界線：</strong>早期已存經文裡沒寫這故事，不能單獨證明歷史上從未出現任何無言相契的教學；只顯示定型文字情節尚未寫入這批文獻。</p>
+            <ul class="s16-folio-meta" id="s16-a-meta"></ul>
           </article>
 
-          <article class="s16-slot-card is-ready" id="s16-slot-b">
-            <span class="badge ok" id="s16-b-tag">比較文獻 B</span>
-            <h4 id="s16-b-title">《天聖廣燈錄》(1029/1036) 與《大梵天王問佛決疑經》</h4>
-            <p class="small" id="s16-b-dates"><strong>編成與刊行區別：</strong>《天聖廣燈錄》由李遵勗於 1029 年編纂、約 1036 年刊行；《決疑經》成書年代於宋以後備受學界爭議。</p>
-            <p class="small" id="s16-b-loc"><strong>定位與檢索狀態：</strong>釋惠敏 (2013)、SEP《Chan Buddhism》（目前摘要與研究綜述核對；McRae/Welter 專書目錄限度明標）。</p>
-            <p class="small" id="s16-b-body"><strong>記載實況：</strong>《天聖廣燈錄》首度在大型印刷燈錄中清楚出現「世尊在靈山會上拈花示眾…金色頭陀破顏微笑」完整公案！</p>
-            <p class="small" id="s16-b-limit"><strong>推論界線：</strong>顯示該文學情節在北宋定型流布，不可推稱西元前已文字寫定；同時「晚出」不減其作為宗教哲學隱喻的價值。</p>
+          <article class="s16-folio-card is-slot-b" id="s16-slot-b">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center">
+              <span class="badge ok" id="s16-b-tag">比較欄 B</span>
+              <button type="button" class="map-zoom-btn" data-s16flip="b" aria-pressed="false">📖 翻到內頁檢視原文與缺失</button>
+            </div>
+            <h4 id="s16-b-title">《天聖廣燈錄》</h4>
+            <ul class="s16-folio-meta" id="s16-b-meta"></ul>
           </article>
         </div>
 
-        <p id="s16-out" class="result" role="status" aria-live="polite">目前並排比較：「早期阿含（A）」與「北宋 1029/1036 天聖廣燈錄（B）」。試著點選 801 年《寶林傳》殘卷、敦煌寫本，或切換交換 A/B 位置，觀察時間線如何拉開！</p>
+        <div id="s16-diff-matrix" class="note" role="status" aria-live="polite"></div>
+        <p id="s16-out" class="result" role="status" aria-live="polite">點擊上方 6 冊藏書任兩本抽出並排比較；已刻意將北宋官刻《天聖廣燈錄》與後世爭議本《大梵天王問佛決疑經》分拆為兩本獨立檔案。</p>
       </div>
     </div>
 
@@ -327,23 +406,43 @@ export const ACT3_STATIONS = [
       <span class="scene-label-tag">Natural Earth 喜馬拉雅底圖（深色高對比）× 雙層透明檔案撕除檢視（兩者同時成立，絕不毀掉原卡）</span>
       <div class="play-split">
         <div class="play-split-main">
-          <div class="atlas-stage">
-            <svg viewBox="0 0 800 300" role="img" aria-labelledby="s17-map-t s17-map-d">
-              <title id="s17-map-t">印度後期寺院至西藏桑耶寺文化交會地圖</title>
-              <desc id="s17-map-d">展示北印度寺院與西藏桑耶寺位置及跨山文化交通虛線。</desc>
-              <rect class="atlas-sea" width="800" height="300" rx="12"/>
-              <g transform="translate(110,-75) scale(1.1)">
-                <path class="atlas-land" d="${ASIA_LAND_PATH}"/>
-                <path class="atlas-lake" d="${ASIA_LAKES_PATH}"/>
-              </g>
-              <path class="map-route-accent" d="M346 176 Q380 148 412 128" stroke-width="3.5" stroke-dasharray="7 5"/>
-              <circle cx="346" cy="176" r="8" fill="#F0C779" stroke="#101820" stroke-width="2"/>
-              <circle cx="412" cy="128" r="9.5" fill="#A5E0C7" stroke="#101820" stroke-width="2.5"/>
-              <g>
-                <text class="map-label" x="210" y="186">北印度（7c起成熟密續＋大學院源頭）</text>
-                <text class="map-label" x="428" y="132">西藏桑耶寺（約 779 年王室建寺）</text>
-              </g>
-            </svg>
+          <div class="atlas-stage" data-map-stage="s17">
+            <div class="map-zoom-controls js-only" role="group" aria-label="雪域地圖縮放與視野控制">
+              <div class="map-zoom-group">
+                <button type="button" class="map-zoom-btn" data-mapzoom="s17:1" aria-pressed="true">1× 全區</button>
+                <button type="button" class="map-zoom-btn" data-mapzoom="s17:1.5" aria-pressed="false">1.5× 放大</button>
+                <button type="button" class="map-zoom-btn" data-mapzoom="s17:2" aria-pressed="false">2× 近距</button>
+                <button type="button" class="map-zoom-btn" data-mappan-reset="s17">重設視野</button>
+              </div>
+              <button type="button" class="map-zoom-btn" data-maplabels="s17" aria-pressed="false">顯示圖面標籤</button>
+            </div>
+            <div class="map-viewport-wrap">
+              <div class="map-viewport">
+                <svg id="s17-atlas-svg" viewBox="0 0 800 300" data-base-vb="0 0 800 300" role="img" aria-labelledby="s17-map-t s17-map-d">
+                  <title id="s17-map-t">印度後期寺院至西藏桑耶寺文化交會地圖</title>
+                  <desc id="s17-map-d">展示北印度寺院與西藏桑耶寺位置及跨山文化交通虛線。</desc>
+                  <rect class="atlas-sea" width="800" height="300" rx="12"/>
+                  <g transform="translate(110,-75) scale(1.1)">
+                    <path class="atlas-land" d="${ASIA_LAND_PATH}"/>
+                    <path class="atlas-lake" d="${ASIA_LAKES_PATH}"/>
+                  </g>
+                  <path class="map-route-accent" d="M346 176 Q380 148 412 128" stroke-width="3.5" stroke-dasharray="7 5"/>
+                  <circle cx="346" cy="176" r="8" fill="#F0C779" stroke="#101820" stroke-width="2"/>
+                  <circle cx="412" cy="128" r="9.5" fill="#A5E0C7" stroke="#101820" stroke-width="2.5"/>
+                  <g>
+                    <text class="map-label" x="210" y="186">北印度（7c成熟密續源頭）</text>
+                    <text class="map-label" x="428" y="132">西藏桑耶寺（約779）</text>
+                  </g>
+                </svg>
+              </div>
+            </div>
+            <div class="map-active-readout" id="s17-active-readout" role="status" aria-live="polite">
+              <strong>目前地圖焦點：北印度大寺 ⇄ 西藏桑耶寺（約 779 CE）</strong>｜印度後期論典／密續翻入雪域與吐蕃王室立碑建寺。
+            </div>
+            <div class="map-place-grid js-only" aria-label="切換雪域歷史地理焦點">
+              <button type="button" class="map-place-chip" data-s17focus="india" aria-pressed="true"><strong>北印度寺院群</strong><small>7c 成熟密續與量論傳譯起點</small></button>
+              <button type="button" class="map-place-chip" data-s17focus="samye" aria-pressed="false"><strong>西藏桑耶寺（779）</strong><small>吐蕃王室石碑建寺與雪域合譯</small></button>
+            </div>
           </div>
           <p id="s17-item-text" class="speech-bubble">題目 1：「西元 779 年吐蕃赤松德贊支持興建桑耶寺，留有同期石碑記錄建寺與法脈確立。」</p>
           <div class="drawer-bank" style="margin-top:10px">
@@ -388,13 +487,17 @@ export const ACT3_STATIONS = [
       <h3>西藏佛教 7–20 世紀八段政治轉折與八項主張評估（完整保存原始報告第13章）</h3>
       <div class="grid">
         <div class="card-box">
-          <h4>桑耶寺與吐蕃七＋二十世紀時段</h4>
-          <ul class="small">
-            <li><strong>7–9c：</strong>吐蕃王室引進佛教，約 779 年赤松德贊建桑耶寺（現存當代重修面貌）。</li>
-            <li><strong>9–12c：</strong>動盪後迎來後弘期，翻譯大量印度後期已失傳之中觀／因明與成熟密續（7c起在印度成熟，異於早期護持咒語）。</li>
-            <li><strong>11–17c：</strong>形成多派；15c 格魯崛起、17c 結合蒙藏政教秩序與 1792 金瓶掣籤制度。</li>
-            <li><strong>20c：</strong>經歷巨大政治衝突、制度毀損與海外流亡重整；Wedemeyer (2012) 提醒不應憑刻板印象將密教符號貶作迷信邪術。</li>
-          </ul>
+          <h4>桑耶寺與吐蕃 7–20 世紀八段時序（完整 8 列）</h4>
+          <div class="table-wrap"><table role="table"><caption>原報告第 13 章｜西藏佛教八個歷史關鍵時期</caption><thead><tr><th>時期</th><th>主要歷史與制度變化</th></tr></thead><tbody>
+            <tr><th data-label="1">7–9 世紀</th><td data-label="變化">吐蕃王室引進並以國家資源支持佛教</td></tr>
+            <tr><th data-label="2">約 779 年</th><td data-label="變化">赤松德贊支持興建桑耶寺與建立僧團制度（留存同時代石碑與建築史蹟）</td></tr>
+            <tr><th data-label="3">9–10 世紀</th><td data-label="變化">政治動盪與滅法衝擊，傳統寺院制度及傳承受重大影響</td></tr>
+            <tr><th data-label="4">10–12 世紀</th><td data-label="變化">後弘期再度興盛，大量翻譯並保存已在印度趨近失傳的論典與成熟密續（7c起在印度成熟）</td></tr>
+            <tr><th data-label="5">11–15 世紀</th><td data-label="變化">寧瑪、薩迦、噶舉等不同藏傳宗派與寺院網路逐漸形成</td></tr>
+            <tr><th data-label="6">15 世紀</th><td data-label="變化">格魯派形成並整合僧院辯經與戒律重整傳統</td></tr>
+            <tr><th data-label="7">17 世紀</th><td data-label="變化">格魯派與蒙古軍政支持結合形成新政教秩序（及 1792 清廷金瓶掣籤制度）</td></tr>
+            <tr><th data-label="8">20 世紀</th><td data-label="變化">經歷重大政治衝突、寺院制度破壞及海外流亡社群傳承重整（Wedemeyer 2012 提醒勿以刻板印象貶稱密教）</td></tr>
+          </tbody></table></div>
         </div>
         <div class="card-box">
           <span class="tag">現址實景（非8世紀古照）</span>
@@ -402,6 +505,16 @@ export const ACT3_STATIONS = [
           <p class="small">藏傳內部歷史上（如薩迦班智達）也曾嚴肅辯論某些伏藏是否具真實印度來源；晚出不證全部蓄意偽造，亦不證秘密親授之歷史性。</p>
         </div>
       </div>
+      <div class="table-wrap"><table role="table"><caption>原報告第 13 章｜藏傳與密教八項重要主張之歷史證據評估</caption><thead><tr><th>傳承主張</th><th>歷史學評估</th></tr></thead><tbody>
+        <tr><th data-label="1">印度密教文獻確實傳入西藏</th><td data-label="評估">高（吐蕃期與後弘期大量可考譯典）</td></tr>
+        <tr><th data-label="2">西藏保存大量已在印度失傳的佛教文獻</th><td data-label="評估">高（甘珠爾與丹珠爾可與殘存梵文寫本互證）</td></tr>
+        <tr><th data-label="3">蓮花生具有歷史人物基礎</th><td data-label="評估">有一定歷史支持，但須區分早期史實與後世傳奇傳說</td></tr>
+        <tr><th data-label="4">蓮花生所有神異降魔事蹟</th><td data-label="評估">無法以歷史實證方法獨立驗證</td></tr>
+        <tr><th data-label="5">伏藏經典由古代祖師預先隱藏待指定人員發掘</th><td data-label="評估">必須逐份檢驗年代與文本；歷史上如薩迦班智達曾質疑，秘密來源主張難以歷史證實</td></tr>
+        <tr><th data-label="6">透過精神感應或心意取藏取得古代經典</th><td data-label="評估">屬宗教信仰實踐經驗，無法以一般史料方法確認</td></tr>
+        <tr><th data-label="7">活佛轉世者確實是前世同一位心識人物再生</th><td data-label="評估">宗教信仰與宗派神聖認證主張，歷史與自然科學方法無法驗證（須別於 1792 金瓶掣籤政治制度史）</td></tr>
+        <tr><th data-label="8">密宗傳承可追溯至佛陀的完整生前秘密親授教法</th><td data-label="評估">缺乏充分直接早期證據（成熟密續約自 7 世紀起見於歷史文獻）</td></tr>
+      </tbody></table></div>
     </div>
 
     <div class="source-door">
@@ -429,6 +542,12 @@ export const ACT3_STATIONS = [
               <div class="repo-card" id="s18-box-china"><strong>📜 宋刻《開寶藏》</strong><p class="small">皇家入藏書目篩選</p><span class="badge ok" id="s18-st-china">入選刻板保留</span></div>
               <div class="repo-card" id="s18-box-dunhuang"><strong>🏜️ 敦煌・石經與外譯</strong><p class="small">異地封存與跨國複本</p><span class="badge" id="s18-st-dunhuang">看條件變化</span></div>
             </div>
+            <div class="s18-meter-list" aria-label="教學示意：四區域文獻存留條件相對敏感度（非真實統計百分比）">
+              <div class="s18-meter-row"><div class="s18-meter-head"><span>北印寫本留存條件</span><span id="s18-val-india">高度脆弱</span></div><div class="s18-meter-track"><div class="s18-meter-fill" id="s18-bar-india" style="width:28%"></div></div></div>
+              <div class="s18-meter-row"><div class="s18-meter-head"><span>海島僧團傳承延續度</span><span id="s18-val-sl">易受單點斷裂影響</span></div><div class="s18-meter-track"><div class="s18-meter-fill" id="s18-bar-sl" style="width:52%"></div></div></div>
+              <div class="s18-meter-row"><div class="s18-meter-head"><span>官刻正典覆蓋條件</span><span id="s18-val-china">入藏者較高・未收者易失</span></div><div class="s18-meter-track"><div class="s18-meter-fill" id="s18-bar-china" style="width:65%"></div></div></div>
+              <div class="s18-meter-row"><div class="s18-meter-head"><span>複本與封存抗毀度</span><span id="s18-val-dunhuang">依賴異地複本與石經</span></div><div class="s18-meter-track"><div class="s18-meter-fill" id="s18-bar-dunhuang" style="width:45%"></div></div></div>
+            </div>
           </div>
           <p id="s18-out" class="result" role="status" aria-live="polite"></p>
         </div>
@@ -445,21 +564,36 @@ export const ACT3_STATIONS = [
     </div>
 
     <div class="story-narrative">
-      <h3>真實史料｜十一次政治歷史大事件 × 印度北傳衰退七因素（對應原始報告第14章）</h3>
-      <div class="table-wrap"><table role="table"><caption>一、影響經典留存與傳承強度的 11 項代表性政治歷史事件</caption><thead><tr><th>地區事件與時間</th><th>實際造成的制度或文獻後果</th></tr></thead><tbody>
-        <tr><th data-label="印度前3c">阿育王支持（前 3 世紀）</th><td data-label="後果">大幅提升傳播網絡與早期制度化程度</td></tr>
-        <tr><th data-label="北魏北周唐">三武滅佛（北魏 446・北周 574・唐會昌 845）</th><td data-label="後果">寺院裁撤沒收、僧尼還俗、大量書卷失散</td></tr>
-        <tr><th data-label="錫蘭12c">斯里蘭卡統合（12 世紀）</th><td data-label="後果">大寺派獲王權獨大地位，另兩派失去獨立機構</td></tr>
-        <tr><th data-label="北印11-13c">印度北傳大寺衰退（11–13 世紀）</th><td data-label="後果">高等教育、寫經與僧伽師承核心網絡瓦解</td></tr>
-        <tr><th data-label="太平文革">太平天國（1850–64）＆ 文化大革命（1966–76）</th><td data-label="後果">宗教建築文物遭重創，戰後與開放後歷經重建</td></tr>
-        <tr><th data-label="明治殖民泰法">日本神佛分離（1868）・英殖民錫緬（19c）・泰國僧團法（1902）</th><td data-label="後果">徹底重塑寺院產權、民族認同與國家行政管制</td></tr>
+      <h3>真實史料｜全部 11 次政治歷史事件 × Fogelin 印度衰退七大結構因素（對應原始報告第14章）</h3>
+      <div class="table-wrap"><table role="table"><caption>一、影響經典留存與傳承強度的 11 項代表性政治歷史事件（逐一完整表列）</caption><thead><tr><th>地區與事件</th><th>時間</th><th>實際造成的制度或文獻歷史影響</th></tr></thead><tbody>
+        <tr><th data-label="1">阿育王支持佛教</th><td data-label="時間">西元前 3 世紀</td><td data-label="影響">大幅提升跨區傳播能力、石刻紀念與早期制度化程度</td></tr>
+        <tr><th data-label="2">北魏滅佛</th><td data-label="時間">446 年</td><td data-label="影響">北方寺院與僧團遭到破壞，促使後來造像與石經保存意識強化</td></tr>
+        <tr><th data-label="3">北周滅佛</th><td data-label="時間">574 年起</td><td data-label="影響">宗教資產、僧團組織與經典流布受到重創限制</td></tr>
+        <tr><th data-label="4">唐武宗會昌滅佛</th><td data-label="時間">845 年</td><td data-label="影響">大量寺院遭裁撤、資產沒收、僧尼大規模還俗、義學宗派書卷失散</td></tr>
+        <tr><th data-label="5">斯里蘭卡僧團整合</th><td data-label="時間">12 世紀</td><td data-label="影響">王權統一三中心，大寺派取得絕對主導地位，另兩派制度消失</td></tr>
+        <tr><th data-label="6">印度北部佛教大寺院衰退</th><td data-label="時間">11～13 世紀</td><td data-label="影響">那爛陀、超戒寺等寺院高等教育、文獻與師承網絡嚴重萎縮</td></tr>
+        <tr><th data-label="7">中國太平天國戰爭</th><td data-label="時間">1850～1864 年</td><td data-label="影響">江南大量佛教建築、刻板經房及文物遭到戰火重創，戰後歷經重建</td></tr>
+        <tr><th data-label="8">日本明治神佛分離</th><td data-label="時間">1868 年起</td><td data-label="影響">傳統神佛習合體制崩解並引發廢佛毀釋浪潮，重塑日本寺院資產</td></tr>
+        <tr><th data-label="9">英國殖民斯里蘭卡與緬甸</th><td data-label="時間">19 世紀</td><td data-label="影響">衝擊傳統寺院教育與王室護法體系，催生民族認同及佛教現代改革</td></tr>
+        <tr><th data-label="10">泰國《僧團法》改革</th><td data-label="時間">1902 年起</td><td data-label="影響">原本分散的地方僧團被納入中央集權的現代國家行政管理架構</td></tr>
+        <tr><th data-label="11">中國文化大革命</th><td data-label="時間">1966～1976 年</td><td data-label="影響">寺院、傳統宗教文物、儀式與公開傳承活動遭到極嚴重破壞，1980 年代後逐步恢復</td></tr>
+      </tbody></table></div>
+
+      <div class="table-wrap"><table role="table"><caption>二、印度北部佛教衰微的七項複合結構因素（依 Lars Fogelin 等考古研究；絕非單一族群「外敵一夕消滅」）</caption><thead><tr><th>衰退結構因素</th><th>歷史重要性說明</th></tr></thead><tbody>
+        <tr><th data-label="1">1. 軍事入侵與寺院破壞</th><td data-label="說明">重要直接因素（如北印度大寺院遭攻打摧毀，不可否認戰爭衝擊，亦不可簡化為唯一原因）</td></tr>
+        <tr><th data-label="2">2. 王室與權貴轉移宗教資源</th><td data-label="說明">重要制度因素（統治者與新興地方政權不再主要資助大規模佛教寺院）</td></tr>
+        <tr><th data-label="3">3. 寺院過度集中土地與資源</th><td data-label="說明">部分研究認為是結構性脆弱因素（高度依賴莊園租金與大型機構維生）</td></tr>
+        <tr><th data-label="4">4. 與印度教傳統競爭及融合</th><td data-label="說明">長期結構因素（地方信仰崇拜與神祇禮儀漸融入印度教等主流社群網絡）</td></tr>
+        <tr><th data-label="5">5. 商業活動及城市結構改變</th><td data-label="說明">地區性經濟因素（長途商業路線與支持居士城鎮體系之興衰更替）</td></tr>
+        <tr><th data-label="6">6. 寺院與民間宗教實踐疏離</th><td data-label="說明">部分學者的重要解釋（高牆內經院佛學與普通百姓日用宗教需要逐漸脫節）</td></tr>
+        <tr><th data-label="7">7. 師承、教育及抄經網絡瓦解</th><td data-label="說明">傳承中斷的關鍵機構因素（核心學院瓦解後難以補充受戒師與寫本；另部分地區社群其實仍延續至後期）</td></tr>
       </tbody></table></div>
 
       <div class="grid">
         <div class="card-box">
-          <h4>印度佛教衰微的七項結構因素（Fogelin 等）</h4>
-          <p class="small">絕不可單因歸罪「穆斯林軍隊毀寺」或任單一族群宗教！必須綜合：① 軍事破壞；② 王室贊助資源轉向；③ 大寺過度集中土地資源；④ 與印度教融合及儀式競爭；⑤ 商業城市格局變遷；⑥ 菁英寺院疏離普通百姓；⑦ 師承抄經網絡瓦解（局部社群後仍續存）。</p>
+          <h4>那爛陀考古實景提醒</h4>
           <img src="assets/history/evidence/img07-nalanda.jpg" width="900" height="613" loading="lazy" alt="印度比哈爾邦那爛陀大寺遺址磚造建築" style="width:100%;height:auto;border-radius:8px;margin:8px 0">
+          <p class="small">那爛陀磚造遺跡屬於西元五世紀後擴建的大寺院遺址，不等於公元前五世紀喬達摩生前現場。</p>
         </div>
         <div class="card-box">
           <h4>那爛陀與超戒寺遺址提醒</h4>

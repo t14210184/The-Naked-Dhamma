@@ -6,7 +6,7 @@ import { ACT3_STATIONS } from "./data/stations-act3.mjs";
 import { ACT4_STATIONS } from "./data/stations-act4.mjs";
 import { EVIDENCE_ITEMS } from "./data/evidence-registry.mjs";
 import { RESEARCH_SECTIONS, CLAIMS } from "./data/claims-registry.mjs";
-import { FOUR_AUTHORITY_WITNESSES, FOUR_AUTHORITY_UNITS, EXTRA_PARALLELS } from "./data/parallel-alignments.mjs";
+import { FOUR_AUTHORITY_WITNESSES, FOUR_AUTHORITY_UNITS, EXTRA_PARALLELS, validatePrimarySourceIntegrity } from "./data/parallel-alignments.mjs";
 
 const esc = s => String(s)
   .replace(/&/g, "&amp;")
@@ -377,11 +377,51 @@ function renderSectionGallery(secId) {
     </figure>`).join("")}</div>`;
 }
 
+function renderSourceSeparatedBlock(cell, badgeHtml, hiddenAttr = "", extraAttr = "") {
+  const kindLabel = {
+    VERBATIM_CANON: "經文逐字原文",
+    SCHOLARLY_TRANSLITERATION: "文獻轉寫",
+    PUBLISHED_TRANSLATION: "已出版譯文",
+    RESEARCH_PARAPHRASE: "研究者意譯",
+    RESEARCH_SUMMARY: "研究者摘要",
+    UNOBTAINED_OR_FRAGMENT: "未取得或殘缺材料"
+  }[cell.sourceKind] || cell.sourceKind;
+
+  const accessCls = (cell.accessState === "PRIMARY_CHECKED" || cell.accessState === "FULLTEXT_CHECKED") ? "ok" : "warn";
+  const origHtml = cell.original !== null
+    ? `<p class="small" style="margin:6px 0 2px"><strong>${esc(kindLabel)}：</strong></p><blockquote class="pw-orig" data-pw-highlightable>${esc(cell.original)}</blockquote>`
+    : `<p class="small pw-orig-missing" style="margin:6px 0 4px"><strong>經文原文：</strong>目前尚未取得可核實原文（存取狀態：<code>${esc(cell.accessState)}</code>）</p>`;
+  const transHtml = cell.publishedTranslation
+    ? `<p class="small"><strong>已出版譯文：</strong>${esc(cell.publishedTranslation)}</p>` : "";
+  const paraHtml = cell.researchParaphrase
+    ? `<p class="small"><strong>研究者意譯（譯註區別於原典）：</strong>${esc(cell.researchParaphrase)}</p>` : "";
+  const sumHtml = cell.researchSummary
+    ? `<p class="small"><strong>研究者摘要：</strong>${esc(cell.researchSummary)}</p>` : "";
+  const concHtml = cell.conclusion
+    ? `<p class="small"><strong>研究結論：</strong>${esc(cell.conclusion)}</p>` : "";
+
+  return `
+    <article class="pw-cell"${extraAttr} data-rel="${esc(cell.relation)}" data-source-kind="${esc(cell.sourceKind)}"${hiddenAttr}>
+      <div class="pw-cell-meta">
+        <span class="tag">${esc(cell.label || cell.sutraId)}</span>
+        ${badgeHtml}
+        <span class="badge ${accessCls}">${esc(cell.accessState)}</span>
+      </div>
+      <p class="small" style="margin:2px 0"><strong>經號與版本：</strong>${esc(cell.sutraId)}｜${esc(cell.edition)} · <strong>定位：</strong>${esc(cell.locator)} · <a href="${esc(cell.sourceUrl)}" target="_blank" rel="noopener noreferrer">來源入口 ↗</a></p>
+      ${origHtml}
+      ${transHtml}
+      ${paraHtml}
+      ${sumHtml}
+      ${cell.note ? `<p class="small"><strong>差異／限制說明：</strong>${esc(cell.note)}</p>` : ""}
+      ${concHtml}
+    </article>`;
+}
+
 function renderS01ParallelWorkbench() {
   const relLabel = {
     PARALLEL: "平行相合",
     VARIANT: "用詞／基準異文",
-    RELATED_NOT_PARALLEL: "架構不同（切勿硬併）",
+    RELATED_NOT_PARALLEL: "架構不同（獨立條目，絕不硬併）",
     ABSENT_IN_CHECKED_SCOPE: "查核範圍內缺載／現代延伸"
   };
 
@@ -389,7 +429,7 @@ function renderS01ParallelWorkbench() {
     <button type="button" data-pw-witness="${esc(w.key)}" aria-pressed="${w.defaultVisible ? "true" : "false"}">${esc(w.label)} (${esc(w.lang)})</button>
   `).join("");
 
-  const termButtons = ["saṅgha", "sambahulā", "sutta", "dharmatā", "EA 28.5"].map(t => `
+  const termButtons = ["bhagavato", "saṅgho", "和合眾僧", "sambahulā", "持律儀者", "mātṛkādharāḥ", "dharmatāṁ", "EA 28.5"].map(t => `
     <button type="button" data-pw-term="${esc(t)}" aria-pressed="false">標亮詞彙：${esc(t)}</button>
   `).join("");
 
@@ -398,22 +438,30 @@ function renderS01ParallelWorkbench() {
   `).join("");
 
   const unitsHtml = FOUR_AUTHORITY_UNITS.map(u => {
-    const cellsHtml = FOUR_AUTHORITY_WITNESSES.map(w => {
-      const cell = u.cells[w.key];
-      const hiddenAttr = w.defaultVisible ? "" : " hidden";
-      const relTxt = relLabel[cell.relation] || cell.relation;
-      return `
-      <article class="pw-cell" data-pw-col="${esc(w.key)}" data-rel="${esc(cell.relation)}"${hiddenAttr}>
-        <div class="pw-cell-meta">
-          <span class="tag">${esc(w.label)}</span>
-          <span class="badge">${esc(relTxt)}</span>
-        </div>
-        <p class="small" style="margin:2px 0"><strong>定位：</strong>${esc(w.locator)} · <a href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">開源入口 ↗</a></p>
-        <p class="pw-orig" data-pw-highlightable>${esc(cell.original)}</p>
-        <p class="small"><strong>研究白話意譯（譯註區別於原典）：</strong>${esc(cell.translationZh)}</p>
-        <p class="small"><strong>差異／限制說明：</strong>${esc(cell.note)}</p>
-      </article>`;
-    }).join("");
+    let bodyGrid = "";
+    if (Array.isArray(u.standaloneWitnesses)) {
+      bodyGrid = u.standaloneWitnesses.map(sw => {
+        const relTxt = relLabel[sw.relation] || sw.relation;
+        return renderSourceSeparatedBlock(
+          { ...sw, label: sw.sutraId },
+          `<span class="badge">${esc(relTxt)}</span>`,
+          "",
+          ""
+        );
+      }).join("");
+    } else {
+      bodyGrid = FOUR_AUTHORITY_WITNESSES.map(w => {
+        const cell = u.cells[w.key];
+        const hiddenAttr = w.defaultVisible ? "" : " hidden";
+        const relTxt = relLabel[cell.relation] || cell.relation;
+        return renderSourceSeparatedBlock(
+          { ...cell, label: w.label },
+          `<span class="badge">${esc(relTxt)}</span>`,
+          hiddenAttr,
+          ` data-pw-col="${esc(w.key)}"`
+        );
+      }).join("");
+    }
 
     return `
     <div class="pw-unit-card" id="four-unit-${esc(u.unitId)}" tabindex="-1">
@@ -424,16 +472,16 @@ function renderS01ParallelWorkbench() {
         </div>
         <button type="button" class="small js-only" data-copy-unit="#four-unit-${esc(u.unitId)}">複製本節網址</button>
       </div>
-      <p class="small"><strong>語義核心：</strong>${esc(u.glossZh)}</p>
-      <div class="pw-witness-grid">${cellsHtml}</div>
+      <p class="small"><strong>單元導讀：</strong>${esc(u.glossZh)}</p>
+      <div class="pw-witness-grid">${bodyGrid}</div>
     </div>`;
   }).join("\n");
 
   return `
   <div class="parallel-workbench" id="s01-parallel-workbench">
-    <span class="kicker">S01｜P0 跨部派多語逐段平行對讀工作台（A01–A10 · 桌面全寬並讀／手機逐版堆疊）</span>
+    <span class="kicker">S01｜P0 跨部派多語逐段平行對讀工作台（A01–A10 · 原文與譯註研究嚴格分欄）</span>
     <h3>四大教法：DN 16 / AN 4.180（巴利）、DA 2（漢譯）與 SF 245（吐魯番梵本）逐節對讀</h3>
-    <p class="small prose-col">預設並讀 <strong>DN 16 巴利原典</strong> 與 <strong>DA 2 法藏部漢譯</strong>；可自由加開 <strong>AN 4.180</strong> 與 <strong>SF 245 梵文</strong>。至於漢譯 <strong>《增壹阿含》EA 28.5</strong> 四方來僧與律藏 <strong>Kd 6</strong> 淨物規矩已明確置於 A09 獨立對照槽，絕不混進同源欄冒充一致。亦請參 Anālayo &amp; Travagnin 論文（<a href="https://www.buddhismuskunde.uni-hamburg.de/pdf/5-personen/analayo/assessingyinshun.pdf" target="_blank" rel="noopener noreferrer">Hamburg Open PDF ↗</a>）與印順《原始佛教聖典之集成》（<a href="#e04c">E04C CATALOG_ONLY 入口</a>）。</p>
+    <p class="small prose-col">預設並讀 <strong>DN 16 巴利原典</strong> 與 <strong>DA 2 法藏部漢譯（經文逐字原文與譯註分離）</strong>；可自由加開 <strong>AN 4.180</strong> 與 <strong>SF 245 梵文</strong>。至於漢譯 <strong>《增壹阿含》EA 28.5</strong>、巴利律藏 <strong>Kd 6</strong> 與後世「四依」已獨立置於 <strong>A09</strong> 專用欄位，絕不寄放於 DN 16／DA 2 欄內。亦參 Anālayo &amp; Travagnin 論文（<a href="https://www.buddhismuskunde.uni-hamburg.de/pdf/5-personen/analayo/assessingyinshun.pdf" target="_blank" rel="noopener noreferrer">Hamburg Open PDF ↗</a>）與印順書目（<a href="#e04c">E04C CATALOG_ONLY</a>）。</p>
     <div class="controls js-only" role="group" aria-label="選擇對讀版本">
       ${wButtons}
     </div>
@@ -468,8 +516,8 @@ function renderExtraParallelForSection(secId) {
           <span class="badge">${esc(relText[r.rel] || r.rel)}</span>
         </div>
         <div class="pw-witness-grid">
-          <div class="pw-cell"><span class="tag">${esc(r.w1Label)}</span><p class="small">${esc(r.w1Text)}</p></div>
-          <div class="pw-cell" data-rel="${esc(r.rel)}"><span class="tag">${esc(r.w2Label)}</span><p class="small">${esc(r.w2Text)}</p></div>
+          ${renderSourceSeparatedBlock({ ...r.w1, relation: r.rel }, "", "", "")}
+          ${renderSourceSeparatedBlock({ ...r.w2, relation: r.rel }, `<span class="badge">${esc(relText[r.rel] || r.rel)}</span>`, "", "")}
         </div>
       </div>`).join("")}
   </div>`).join("");
@@ -808,6 +856,7 @@ function auditHtml(label, html) {
   return idSet;
 }
 
+validatePrimarySourceIntegrity();
 const covRows = parseTsv("docs/HISTORY_COVERAGE.tsv");
 const rightsRows = parseTsv("docs/HISTORY_IMAGES_RIGHTS.tsv");
 const legacyRows = parseTsv("docs/HISTORY_LEGACY_URLS.tsv");
