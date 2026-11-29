@@ -1516,6 +1516,8 @@ try {
     assert.equal(await page.locator("#hud-track-fill").evaluate(el => el.style.width), "0%", "Task bar must start at 0% before completing any task");
     assert((await page.locator("#hud-clue-pill").textContent()).includes("實作 0 · 線索 0"));
     assert.equal(await page.locator("#hud-completion").textContent(),"練習 0／7");
+    const practiceIds=await page.locator(".practice-brief").evaluateAll(els=>els.map(el=>el.dataset.practice).sort());
+    assert.deepEqual(practiceIds,Array.from({length:22},(_,i)=>String(i+1).padStart(2,"0")),"one brief for every real station, including single-digit DOM IDs");
 
     await page.locator("[data-visitor='v1']").click();
     await page.locator("[data-vaction='believe']").click();

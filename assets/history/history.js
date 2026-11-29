@@ -154,6 +154,8 @@
     "22":["s22-checks","寫下或選取查證題目，逐一自查七項；這只是個人練習紀錄。"]
   };
   const COMPLETION_BY_CLUE = Object.fromEntries(Object.entries(PRACTICE_RULES).map(([n,v]) => [v[0],n]));
+  // Source HTML uses data-station="1"–"22"; stored v3 practice IDs are padded.
+  function practiceNumber(raw) { const n=Number(raw); return Number.isInteger(n)&&n>=1&&n<=22?String(n).padStart(2,"0"):null; }
   // Only these new R8.3 markers cannot have been awarded by an older shortcut.
   const LEGACY_RELIABLE_COMPLETIONS = new Set(["s02-drum","s05-mirror","s08-compare","s10-compare","s12-compare","s13-pairs","s15-adaptation","s18-archive","s19-compare","s20-chronology","s21-photo"]);
   // Global Guided Journey HUD & Detective License Telemetry
@@ -161,9 +163,9 @@
     try {
       const raw = JSON.parse(get("stats") || "{}");
       return {
-        visited: new Set((Array.isArray(raw.visited) ? raw.visited : []).filter(n => Object.hasOwn(PRACTICE_RULES,n))),
+        visited: new Set((Array.isArray(raw.visited) ? raw.visited : []).map(practiceNumber).filter(Boolean)),
         completed: new Set(Number(raw.ruleVersion) >= 3
-          ? (Array.isArray(raw.completed) ? raw.completed : []).filter(n => Object.hasOwn(PRACTICE_RULES,n))
+          ? (Array.isArray(raw.completed) ? raw.completed : []).map(practiceNumber).filter(Boolean)
           : (Array.isArray(raw.clues) ? raw.clues : []).filter(c => LEGACY_RELIABLE_COMPLETIONS.has(c)).map(c => COMPLETION_BY_CLUE[c])),
         clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => Number(raw.ruleVersion) >= 2 || !["s09-relay","s14-dossier","s22-checks"].includes(k))),
         check: new Set((Array.isArray(raw.check) ? raw.check : []).filter(k => Number(raw.ruleVersion) >= 2 || k !== "s22-checks")),
@@ -182,12 +184,12 @@
   const CURATED_ROUTE = ["four", "kalama", "evidence", "transmission", "history", "texts", "chan"];
   // Resolve route station numbers from the actual sections, not a hand-maintained
   // second list (the old list accidentally counted 07 instead of 08).
-  const CURATED_NUMBERS = CURATED_ROUTE.map(id => stations.find(s => s.id === id)?.dataset.station).filter(n => Object.hasOwn(PRACTICE_RULES,n));
+  const CURATED_NUMBERS = CURATED_ROUTE.map(id => practiceNumber(stations.find(s => s.id === id)?.dataset.station)).filter(Boolean);
   let journeyMode = get("mode") === "curated" ? "curated" : "free";
   function setJourneyMode(mode) { journeyMode = mode === "curated" ? "curated" : "free"; put("mode",journeyMode); }
   const practiceBriefs = [];
   for (const station of stations) {
-    const n=station.dataset.station, rule=PRACTICE_RULES[n], play=station.querySelector(".play");
+    const n=practiceNumber(station.dataset.station), rule=PRACTICE_RULES[n], play=station.querySelector(".play");
     if (!rule || !play) continue;
     const panel=document.createElement("div");
     panel.className="practice-brief js-only"; panel.dataset.practice=n;
@@ -413,7 +415,7 @@
       const bar = $("#reading");
       if (bar) bar.style.width = (Number(view.dataset.station) / 22 * 100) + "%";
       backSource = view.id;
-      stats.visited.add(view.dataset.station);
+      stats.visited.add(practiceNumber(view.dataset.station));
       saveStats();
     } else {
       const bar = $("#reading");
@@ -3526,7 +3528,7 @@
 
     $("#s22-clear-journey")?.addEventListener("click", () => {
       stats.visited.clear();
-      if (currentView?.dataset?.station) stats.visited.add(currentView.dataset.station);
+      if (currentView?.dataset?.station) stats.visited.add(practiceNumber(currentView.dataset.station));
       stats.clues.clear();
       stats.completed.clear();
       stats.check.clear();
