@@ -2062,6 +2062,17 @@ try {
     assert((await page.locator("#s12-snapshot-slot-b").textContent()).includes("無畏山寺"));
     await page.locator("#s12-snapshot-compare").click();
     assert((await page.locator("#s12-snapshot-status").textContent()).includes("不同歷史現象"));
+    assert.equal(await hasClue("s12-compare"),false,"S12 snapshots alone cannot complete");
+    assert(await page.locator("#s12-repair-submit").isDisabled());
+    for(const [i,k] of ["buddha","ordination","writing","destroy"].entries()) await page.locator("#s12-repair-"+i).selectOption(k);
+    await page.locator("#s12-repair-submit").click();
+    assert.equal(await hasClue("s12-compare"),false,"S12 conflated source claims cannot complete");
+    await page.locator("#s12-snapshot-swap").click();
+    assert(await page.locator("#s12-repair").isHidden(),"S12 changed comparison invalidates repair");
+    await page.locator("#s12-snapshot-compare").click();
+    for(const [i,k] of ["ancient","ordination","writing","bounded"].entries()) await page.locator("#s12-repair-"+i).selectOption(k);
+    await page.locator("#s12-repair-submit").click();
+    assert.equal(await hasClue("s12-compare"),true,"S12 bounded repair completes");
     await shots(page, "s12-dark");
 
     // S13 Clickable SVG Thought Tree & Strict Doctrinal Precision
@@ -2075,6 +2086,14 @@ try {
     await page.locator("#s13-pair-add").click();
     await page.locator("#s13-pair-compare").click();
     assert((await page.locator("#s13-pair-status").textContent()).includes("思想有歷史關聯"));
+    assert.equal(await hasClue("s13-pairs"),false,"S13 comparing pairs alone cannot complete");
+    assert(await page.locator("#s13-repair-submit").isDisabled());
+    for(const [i,k] of ["early","early","early","later","same"].entries()) await page.locator("#s13-repair-"+i).selectOption(k);
+    await page.locator("#s13-repair-submit").click();
+    assert.equal(await hasClue("s13-pairs"),false,"S13 cannot promote later theory to early evidence");
+    for(const [i,k] of ["later","early","early","later","bounded"].entries()) await page.locator("#s13-repair-"+i).selectOption(k);
+    await page.locator("#s13-repair-submit").click();
+    assert.equal(await hasClue("s13-pairs"),true,"S13 correctly classified roots and branches complete");
     await page.locator("[data-bvacana='trad']").click();
     await shots(page, "s13-dark");
 
@@ -2132,6 +2151,15 @@ try {
     await page.locator("#s15-snapshot-b").click();
     await page.locator("#s15-snapshot-compare").click();
     assert((await page.locator("#s15-snapshot-status").textContent()).includes("不同社會條件"));
+    assert.equal(await hasClue("s15-adaptation"),false,"S15 comparing scenes alone cannot complete");
+    assert(await page.locator("#s15-repair-submit").isDisabled());
+    await page.locator("#s15-repair-0").selectOption("over");
+    await page.locator("#s15-repair-1").selectOption("bounded");
+    await page.locator("#s15-repair-submit").click();
+    assert.equal(await hasClue("s15-adaptation"),false,"S15 later dietary rules cannot overwrite early sources");
+    await page.locator("#s15-repair-0").selectOption("bounded");
+    await page.locator("#s15-repair-submit").click();
+    assert.equal(await hasClue("s15-adaptation"),true,"S15 two bounded exhibit repairs complete");
     await shots(page, "s15-dark");
 
     // S16 Physical 6-Book Case + Dual Open-Folio Comparison (Tiansheng & Dafan split cleanly!) (R8.1 P0 #4)

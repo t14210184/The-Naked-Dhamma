@@ -147,10 +147,10 @@
     "09":["s09-relay","走完耳語、合誦，比較終點，再修復殘句並分開保存異文。"],
     "10":["s10-compare","保存兩段不同年代，從律藏、石刻與編年傳統中挑出可用證據，修正結集展牌及地圖路線。"],
     "11":["s11-compare","拼入三組文獻，辨別共有、異文與取得缺口，再分類至少兩部不同律藏。"],
-    "12":["s12-compare","保存兩份不同寺院、跨國受戒或刻經資料，觀察制度變化。"],
-    "13":["s13-pairs","收錄兩組思想的早期材料與後來發展，再比較。"],
+    "12":["s12-compare","比較兩份制度史料，再把三張檔案配對至可支持的歷史主張，修正過度推論。"],
+    "13":["s13-pairs","收錄兩組思想，替早期材料與後世理論重新貼上正確展牌，辨別歷史與信仰問題。"],
     "14":["s14-dossier","選一部文獻，調閱四步資料，剪取切題證據並修正過度推論，留下有限結論。"],
-    "15":["s15-adaptation","探索兩處不同生活場景，保存早期與後來的對照。"],
+    "15":["s15-adaptation","保存兩處生活場景，再分辨各自早期規範與在地改變，修復過度推論。"],
     "16":["s16-chan","翻開兩本不同的書，標記各見證本的相關原句或缺失，再判斷證據界線。"],
     "17":["s17-split","至少正確分開兩份案例的歷史檔案與信仰層。"],
     "18":["s18-archive","模擬甲館藏書消失；復原後安排異地複本，再試同一事件。"],
@@ -163,7 +163,7 @@
   // Source HTML uses data-station="1"–"22"; stored v3 practice IDs are padded.
   function practiceNumber(raw) { const n=Number(raw); return Number.isInteger(n)&&n>=1&&n<=22?String(n).padStart(2,"0"):null; }
   // Only these new R8.3 markers cannot have been awarded by an older shortcut.
-  const LEGACY_RELIABLE_COMPLETIONS = new Set(["s02-drum","s05-mirror","s12-compare","s13-pairs","s15-adaptation","s18-archive","s19-compare","s20-chronology","s21-photo"]);
+  const LEGACY_RELIABLE_COMPLETIONS = new Set(["s02-drum","s05-mirror","s18-archive","s19-compare","s20-chronology","s21-photo"]);
   // Global Guided Journey HUD & Detective License Telemetry
   const stats = (() => {
     try {
@@ -171,12 +171,12 @@
       return {
         visited: new Set((Array.isArray(raw.visited) ? raw.visited : []).map(practiceNumber).filter(Boolean)),
         completed: new Set(Number(raw.ruleVersion) >= 3
-          ? (Array.isArray(raw.completed) ? raw.completed : []).map(practiceNumber).filter(n=>n&&(n!=="22"||Number(raw.ruleVersion)>=5)&&(!["14","16"].includes(n)||Number(raw.ruleVersion)>=6)&&(!["03","04"].includes(n)||Number(raw.ruleVersion)>=7)&&(n!=="06"||Number(raw.ruleVersion)>=8)&&(!["08","11"].includes(n)||Number(raw.ruleVersion)>=9)&&(n!=="09"||Number(raw.ruleVersion)>=10)&&(n!=="10"||Number(raw.ruleVersion)>=11))
+          ? (Array.isArray(raw.completed) ? raw.completed : []).map(practiceNumber).filter(n=>n&&(n!=="22"||Number(raw.ruleVersion)>=5)&&(!["14","16"].includes(n)||Number(raw.ruleVersion)>=6)&&(!["03","04"].includes(n)||Number(raw.ruleVersion)>=7)&&(n!=="06"||Number(raw.ruleVersion)>=8)&&(!["08","11"].includes(n)||Number(raw.ruleVersion)>=9)&&(n!=="09"||Number(raw.ruleVersion)>=10)&&(n!=="10"||Number(raw.ruleVersion)>=11)&&(!["12","13","15"].includes(n)||Number(raw.ruleVersion)>=12))
           : (Array.isArray(raw.clues) ? raw.clues : []).filter(c => LEGACY_RELIABLE_COMPLETIONS.has(c)).map(c => COMPLETION_BY_CLUE[c])),
-        clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => k!=="s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion) >= 10 || k!=="s09-relay") && (Number(raw.ruleVersion)>=11 || k!=="s10-compare") && (Number(raw.ruleVersion)>=6 || !["s14-dossier","s16-chan"].includes(k)) && (Number(raw.ruleVersion)>=7 || !["s03-observe","s04-pin"].includes(k)) && (k!=="s06-dir"||Number(raw.ruleVersion)>=8) && (Number(raw.ruleVersion)>=9 || !["s08-compare","s11-compare"].includes(k)))),
+        clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => k!=="s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion) >= 10 || k!=="s09-relay") && (Number(raw.ruleVersion)>=11 || k!=="s10-compare") && (Number(raw.ruleVersion)>=12 || !["s12-compare","s13-pairs","s15-adaptation"].includes(k)) && (Number(raw.ruleVersion)>=6 || !["s14-dossier","s16-chan"].includes(k)) && (Number(raw.ruleVersion)>=7 || !["s03-observe","s04-pin"].includes(k)) && (k!=="s06-dir"||Number(raw.ruleVersion)>=8) && (Number(raw.ruleVersion)>=9 || !["s08-compare","s11-compare"].includes(k)))),
         check: new Set((Array.isArray(raw.check) ? raw.check : []).filter(k => k !== "s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion)>=7 || !["s03","s04"].includes(k)))),
-        arch: new Set((Array.isArray(raw.arch) ? raw.arch : []).filter(k=>k!=="s10"||Number(raw.ruleVersion)>=11)),
-        text: new Set((Array.isArray(raw.text) ? raw.text : []).filter(k => (Number(raw.ruleVersion) >= 10 || k!=="s09") && (Number(raw.ruleVersion)>=6 || !["s14","s16"].includes(k)))),
+        arch: new Set((Array.isArray(raw.arch) ? raw.arch : []).filter(k=>(k!=="s10"||Number(raw.ruleVersion)>=11)&&(!["s12","s15"].includes(k)||Number(raw.ruleVersion)>=12))),
+        text: new Set((Array.isArray(raw.text) ? raw.text : []).filter(k => (Number(raw.ruleVersion)>=12 || k!=="s13") && (Number(raw.ruleVersion) >= 10 || k!=="s09") && (Number(raw.ruleVersion)>=6 || !["s14","s16"].includes(k)))),
         faith: new Set((Array.isArray(raw.faith) ? raw.faith : []).filter(k=>k!=="s06"||Number(raw.ruleVersion)>=8)),
         tickets: raw.tickets && typeof raw.tickets === "object" ? raw.tickets : {}
       };
@@ -331,7 +331,7 @@
 
   function saveStats() {
     put("stats", JSON.stringify({
-      ruleVersion: 11,
+      ruleVersion: 12,
       visited: [...stats.visited],
       completed: [...stats.completed],
       clues: [...stats.clues],
@@ -2243,6 +2243,43 @@
     renderJig(null);
   })();
 
+  // Bounded exhibit repair: the reader must match each claim to its own evidence.
+  // Comparing records alone never confers a practice completion.
+  function createEvidenceRepair({ id, anchor, title, intro, onSolved }) {
+    const panel=document.createElement("section");
+    panel.className="r83-workbench js-only"; panel.id=id; panel.hidden=true;
+    const heading=document.createElement("h3"); heading.id=id+"-title"; heading.textContent=title;
+    panel.setAttribute("aria-labelledby",heading.id);
+    const description=document.createElement("p");description.textContent=intro;
+    const cards=document.createElement("div");cards.className="r83-order-list";
+    const submit=document.createElement("button");submit.type="button";submit.id=id+"-submit";submit.textContent="修復展牌並檢查";
+    const feedback=document.createElement("p");feedback.id=id+"-feedback";feedback.setAttribute("role","status");
+    let active=[],ready=false;
+    function reset(){active=[];ready=false;panel.hidden=true;cards.replaceChildren();feedback.textContent="";submit.disabled=true;}
+    function show(cases){
+      reset();active=cases.map((c,i)=>{
+        const card=document.createElement("div");card.className="r83-snapshot-card";
+        const h=document.createElement("label");h.htmlFor=id+"-"+i;h.textContent=c.prompt;
+        const material=document.createElement("p");material.textContent=c.material;
+        const select=document.createElement("select");select.id=id+"-"+i;select.style.maxWidth="100%";
+        const blank=document.createElement("option");blank.value="";blank.textContent="選擇可支持的解讀";select.append(blank);
+        for(const [value,label] of c.options){const option=document.createElement("option");option.value=value;option.textContent=label;select.append(option);}
+        const result=document.createElement("p");result.className="small";result.id=id+"-"+i+"-result";
+        select.addEventListener("change",()=>{result.textContent="";feedback.textContent="";submit.disabled=active.some(a=>!a.select.value);});
+        card.append(h,material,select,result);cards.append(card);
+        return {c,select,result};
+      });ready=true;panel.hidden=false;submit.disabled=true;
+    }
+    submit.addEventListener("click",()=>{
+      if(!ready||panel.hidden||!active.length||active.some(a=>!a.select.value))return;
+      let correct=0;
+      for(const {c,select,result} of active){const ok=select.value===c.answer;if(ok)correct++;result.textContent=(ok?"已修復：":"仍待修正：")+c.why;}
+      if(correct!==active.length){feedback.textContent="已修復 "+correct+"／"+active.length+" 塊展牌；請依證據界線重新配對。";return;}
+      feedback.textContent="展牌修復完成："+correct+"／"+active.length+"，保留各份史料的支持範圍。";onSolved();
+    });
+    panel.append(heading,description,cards,submit,feedback);anchor?.after(panel);reset();return {show,reset};
+  }
+
   // S12: Independent Sri Lankan Monasteries, Institutional 1753 Maritime Relay & Myanmar 729 Slabs (+ Zoom & Readout)
   (() => {
     const s12Map = createMapZoomController("s12", 800, 380);
@@ -2273,16 +2310,25 @@
       const pt = pinXY[d.p];
       if (pt) s12Map.setFocus(pt[0], pt[1]);
     }));
+    let repair12;
     createSnapshotBench({
       anchor: instBd?.parentElement, id:"s12-snapshot", title:"把寺院與制度史料放上比較桌",
       intro:"點選大寺、無畏山寺、祇陀林寺或後來的跨國受戒／刻經紀錄，再保存兩份不同材料。",
       items:Object.fromEntries(Object.entries(items).map(([k,v]) => [k,{title:v.place,lines:[v.title,v.body]}])),
       readKey:() => activeSouth,
+      onChange:()=>repair12?.reset(),
       onCompare:() => {
-        recordSkill("arch","s12","s12-compare");
-        return "古代多中心並存、後來制度統合、跨國補足受戒條件及刻經保存，是不同歷史現象。不能用今日單一主流樣貌倒推古代只有一個傳承。";
+        const opts=[["ancient","古代多個中心並存"],["ordination","近代受戒重建"],["writing","近代文字保存"],["buddha","證明佛世逐字原本"]];
+        repair12.show([
+          {prompt:"檔案甲｜無畏山寺遺址與行記",material:items.abhaya.body,options:opts,answer:"ancient",why:"古寺遺跡及行記支持寺院並存與交流；不能推論所有教義或典籍的命運。"},
+          {prompt:"檔案乙｜1753 年跨海受戒",material:items.relay1753.body,options:opts,answer:"ordination",why:"跨國傳戒是制度重建證據，不等於文字重新創造或所有佛法消失。"},
+          {prompt:"檔案丙｜729 塊巴利經碑",material:items.kuthodaw.body,options:opts,answer:"writing",why:"十九世紀刻經支持當時的保存工程，而非佛陀原話逐字證明。"},
+          {prompt:"待修復的總展牌",material:"三寺制度在十二世紀統合後，部分獨立機構不再延續。",options:[["destroy","必然銷毀另兩寺全部典籍"],["unchanged","可證今日制度與古代完全一致"],["bounded","機構統合不等於全部文獻消失"]],answer:"bounded",why:"制度改變與文本保存是兩類史料問題，後者須另外追查。"}
+        ]);
+        return "古代多中心並存、後來制度統合、跨國補足受戒條件及刻經保存，是不同歷史現象。請替下方檔案修復展牌。";
       }
     });
+    repair12=createEvidenceRepair({id:"s12-repair",anchor:$("#s12-snapshot-title")?.parentElement,title:"館藏主任：三份歷史檔案不能放錯架",intro:"展覽即將開幕，請把檔案歸入它真正能支持的歷史現象；再修正最後一則總展牌。",onSolved:()=>recordSkill("arch","s12","s12-compare")});
   })();
 
   // S13: Interactive SVG Thought Tree & Philosophy Accuracy
@@ -2322,7 +2368,9 @@
     ledger.innerHTML='<strong>思想樹的根與新枝：保留兩層</strong><p>選一個思想節點，再收錄它的早期基礎及後來發展。比較兩組之後，才能看見思想延續不代表完整體系自古存在。</p><div id="s13-pair-list" class="r83-order-list"></div><div class="r83-controls"><button type="button" id="s13-pair-add" disabled>收錄這組根與枝</button><button type="button" id="s13-pair-undo" disabled>取回最後一組</button><button type="button" id="s13-pair-compare" disabled>比較思想發展</button></div><p id="s13-pair-status" role="status"></p>';
     cOut?.after(ledger);
     const conceptKeys=[],pairList=ledger.querySelector("#s13-pair-list"),pairStatus=ledger.querySelector("#s13-pair-status");
+    const repair13=createEvidenceRepair({id:"s13-repair",anchor:ledger,title:"思想樹修復：根與枝不能互換",intro:"最近收錄的兩組思想各有早期材料及後來體系。把四張展牌貼回正確年代，再修正共同結論。",onSolved:()=>recordSkill("text","s13","s13-pairs")});
     function renderConceptLedger(){
+      repair13.reset();
       pairList.replaceChildren(...conceptKeys.map(k=>{const c=concepts[k],box=document.createElement("div");box.className="r83-snapshot-grid";for(const t of [["早期材料",c.s],["後來發展",c.b]]){const x=document.createElement("div");x.className="r83-snapshot-card";const h=document.createElement("strong");h.textContent=t[0];const p=document.createElement("p");p.textContent=t[1];x.append(h,p);box.append(x);}return box;}));
       ledger.querySelector("#s13-pair-add").disabled=!selectedConcept||conceptKeys.includes(selectedConcept);
       ledger.querySelector("#s13-pair-undo").disabled=!conceptKeys.length;
@@ -2331,7 +2379,19 @@
     }
     ledger.querySelector("#s13-pair-add").addEventListener("click",()=>{if(selectedConcept&&!conceptKeys.includes(selectedConcept))conceptKeys.push(selectedConcept);renderConceptLedger();});
     ledger.querySelector("#s13-pair-undo").addEventListener("click",()=>{conceptKeys.pop();renderConceptLedger();});
-    ledger.querySelector("#s13-pair-compare").addEventListener("click",()=>{pairStatus.textContent="思想有歷史關聯，不代表其後來的完整理論已見於佛陀時代；歷史年代與宗教價值仍要分別評估。";recordSkill("text","s13","s13-pairs");});
+    ledger.querySelector("#s13-pair-compare").addEventListener("click",()=>{
+      if(conceptKeys.length<2)return;
+      const opts=[["early","早期材料或思想基礎"],["later","後來形成的完整體系"],["proof","足以證明佛陀逐字宣說"]];
+      const cases=conceptKeys.slice(-2).flatMap((k,i)=>{
+        const c=concepts[k];
+        const root={prompt:"第 "+(i+1)+" 組｜待定位展牌",material:c.s,options:opts,answer:"early",why:"此處描述早期基礎或早期材料的界線，不等於後期完整理論。"};
+        const branch={prompt:"第 "+(i+1)+" 組｜另一張展牌",material:c.b,options:opts,answer:"later",why:"這是後來的理論或制度發展，不能直接投射回佛陀在世時。"};
+        return i===0?[branch,root]:[root,branch];
+      });
+      cases.push({prompt:"兩組思想共同結論",material:"早期思想與後期理論有承接、改寫或重新組合的可能。",options:[["same","有關聯就證明完整體系原樣存在"],["bounded","分別查歷史形成與宗教價值"],["fraud","較晚形成一律等於欺騙"]],answer:"bounded",why:"形成年代、思想承接及宗教價值必須分開研究。"});
+      repair13.show(cases);
+      pairStatus.textContent="思想有歷史關聯，不代表其後來的完整理論已見於佛陀時代；請先修復下方展牌。";
+    });
     renderConceptLedger();
     const vOut = $("#s13-bvacana-out");
     allNodes("[data-bvacana]").forEach(b => b.addEventListener("click", () => {
@@ -2792,13 +2852,32 @@
       if (aTxt) aTxt.textContent = s.after;
       if (out) out.textContent = s.t;
     }));
+    let repair15;
+    const claims={
+      filial:["中國佛教的報恩法會證明早期佛教不重視父母。","早期已重視父母，後來法會是另可追溯的在地發展。"],
+      heir:["家族倫理上的爭議足以證明出家制度沒有改變。","宗法壓力促進孝道詮釋，不能把後來詮釋當作古印度原樣。"],
+      work:["中國寺院農耕證明古印度僧團一向要求自行種植糧食。","早期供養及挖土戒條與後來農禪、寺產制度應分開。"],
+      blessing:["後來追薦儀式一律是早期戒定慧的替代品。","早期修行目標與各地追薦儀式須分別研究，不一概否定其宗教價值。"],
+      food:["漢傳全面素食能證明巴利 MN 55 從未允許三淨肉。","MN 55 三淨肉、Kd 6 特定肉類限制及漢傳後來素食制度應分開。"],
+      state:["後來的度牒證明佛世已有中國的僧官制度。","王室護持與後來中國的度牒、僧官管理是不同制度。"]
+    };
     createSnapshotBench({
       anchor:out,id:"s15-snapshot",title:"文化改變前後的對照",
       intro:"到兩處不同的村莊場景收集紀錄，例如家族與齋堂。保存時保留早期已存在的做法與後來適應，不能只留下改變的一半。",
       items:Object.fromEntries(Object.entries(scenes).map(([k,s])=>[k,{title:s.b,lines:["早期："+s.before,"後來："+s.after]}])),
       readKey:()=>currentScene,
-      onCompare:()=>{recordSkill("arch","s15","s15-adaptation");return "不同社會條件使制度與儀式產生適應；後來改變不必然等於欺騙，早期已有的觀念也不代表後來每一項制度都是原樣。";}
+      onChange:()=>repair15?.reset(),
+      onCompare:(a,b)=>{
+        const cases=[a,b].map((key,i)=>{
+          const s=scenes[key],c=claims[key],opts=[["over",c[0]],["bounded",c[1]],["erase","只保留後來制度，刪去早期材料"]];
+          if(i===1)opts.reverse();
+          return {prompt:s.b,material:"早期："+s.before+"　後來："+s.after,options:opts,answer:"bounded",why:c[1]};
+        });
+        repair15.show(cases);
+        return "不同社會條件使制度與儀式產生適應；請按兩處場景的材料修正展牌，不把後期發展冒充佛世制度。";
+      }
     });
+    repair15=createEvidenceRepair({id:"s15-repair",anchor:$("#s15-snapshot-title")?.parentElement,title:"村莊公告欄：替兩個生活現場修正說法",intro:"每個場景都有早期規範及後來制度。挑選能保留兩者差異的說明。",onSolved:()=>recordSkill("arch","s15","s15-adaptation")});
   })();
 
   // S16: Physical 6-Book Case + Dual Open-Folio Comparison Workbench (splits Tiansheng & Dafan!) (R8.1 P0 #4)
