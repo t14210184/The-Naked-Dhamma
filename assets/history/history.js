@@ -138,8 +138,8 @@
   const PRACTICE_RULES = {
     "01":["s01-compare","選一位來客，打開兩份經律證據，再判斷他的說法。"],
     "02":["s02-drum","操作兩面古鼓的不同修補方式，再比較故事。"],
-    "03":["s03-observe","翻閱三期觀察日記，保存可見言行後比較。"],
-    "04":["s04-pin","找兩位居民，打開線索、檢視後留存，再比較。"],
+    "03":["s03-observe","把三期可見言行、傳聞與內心推測分開，對照名利前後，再修正你的後續決策。"],
+    "04":["s04-pin","找兩位居民，各試走先信與先查兩條路，檢視後果並留存比較。"],
     "05":["s05-mirror","走一次轉傳後補救的故事，再重來體驗事前避免傷害。"],
     "06":["s06-dir","收錄一個日常生活例子及一個不能判定經書年代的反例，再比較。"],
     "07":["s07-sort","把四張卡分到合適的抽屜；收到新資料後親手調整分類。"],
@@ -171,10 +171,10 @@
       return {
         visited: new Set((Array.isArray(raw.visited) ? raw.visited : []).map(practiceNumber).filter(Boolean)),
         completed: new Set(Number(raw.ruleVersion) >= 3
-          ? (Array.isArray(raw.completed) ? raw.completed : []).map(practiceNumber).filter(n=>n&&(n!=="22"||Number(raw.ruleVersion)>=5)&&(!["14","16"].includes(n)||Number(raw.ruleVersion)>=6))
+          ? (Array.isArray(raw.completed) ? raw.completed : []).map(practiceNumber).filter(n=>n&&(n!=="22"||Number(raw.ruleVersion)>=5)&&(!["14","16"].includes(n)||Number(raw.ruleVersion)>=6)&&(!["03","04"].includes(n)||Number(raw.ruleVersion)>=7))
           : (Array.isArray(raw.clues) ? raw.clues : []).filter(c => LEGACY_RELIABLE_COMPLETIONS.has(c)).map(c => COMPLETION_BY_CLUE[c])),
-        clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => k!=="s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion) >= 2 || k!=="s09-relay") && (Number(raw.ruleVersion)>=6 || !["s14-dossier","s16-chan"].includes(k)))),
-        check: new Set((Array.isArray(raw.check) ? raw.check : []).filter(k => k !== "s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5))),
+        clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => k!=="s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion) >= 2 || k!=="s09-relay") && (Number(raw.ruleVersion)>=6 || !["s14-dossier","s16-chan"].includes(k)) && (Number(raw.ruleVersion)>=7 || !["s03-observe","s04-pin"].includes(k)))),
+        check: new Set((Array.isArray(raw.check) ? raw.check : []).filter(k => k !== "s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion)>=7 || !["s03","s04"].includes(k)))),
         arch: new Set(Array.isArray(raw.arch) ? raw.arch : []),
         text: new Set((Array.isArray(raw.text) ? raw.text : []).filter(k => (Number(raw.ruleVersion) >= 2 || k!=="s09") && (Number(raw.ruleVersion)>=6 || !["s14","s16"].includes(k)))),
         faith: new Set(Array.isArray(raw.faith) ? raw.faith : []),
@@ -331,7 +331,7 @@
 
   function saveStats() {
     put("stats", JSON.stringify({
-      ruleVersion: 6,
+      ruleVersion: 7,
       visited: [...stats.visited],
       completed: [...stats.completed],
       clues: [...stats.clues],
@@ -885,6 +885,12 @@
     };
     let cur = "early";
     const diary = new Map();
+    const observations={
+      early:[["visible","親眼看見：這兩週的課堂上，老師語氣柔和、衣著簡樸。"],["hearsay","朋友說老師從不收紅包，但我尚未見到相關情況。"],["mind","既然他如此樸素，他必然已完全解脫。"]],
+      famous:[["hearsay","粉絲說被責罵的學生福報不足。"],["mind","他一定只為名利而來，內心絕無善意。"],["visible","我在教室看見他責罵發問者，並開口要求高額捐款。"]],
+      critic:[["mind","這次他道歉，所以我能確定他此後永遠不生氣。"],["visible","我看見他被指出引文錯誤後當場道歉並修正。"],["hearsay","其他人轉述他私下從來不認錯，但我不在現場。"]]
+    };
+    const choices=new Map();
     const sOut = $("#s03-stage-text"), jOut = $("#s03-judge-result");
     const bEl = $("#s03-time-badge"), tEl = $("#s03-scene-title"), mEl = $("#s03-scene-metrics"), visEl = $("#s03-vis-log"), hearEl = $("#s03-hearsay-log");
     const renderS = () => {
@@ -901,7 +907,7 @@
       cur = b.dataset.tstage;
       allNodes("[data-tjudge]").forEach(x => x.setAttribute("aria-pressed", "false"));
       if (jOut) jOut.textContent = "翻到這一頁了，點下面按鈕記錄你現在對「可見行為」的判斷！";
-      renderS();
+      renderS();renderDiary();
     }));
     allNodes("[data-tjudge]").forEach(b => b.addEventListener("click", () => {
       allNodes("[data-tjudge]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
@@ -928,7 +934,7 @@
       }
     }));
     $("#s03-reset")?.addEventListener("click", () => {
-      cur = "early"; diary.clear(); renderDiary();
+      cur = "early"; diary.clear(); choices.clear(); renderDiary();
       allNodes("[data-tjudge]").forEach(x => x.setAttribute("aria-pressed", "false"));
       $("#s03-box-visible")?.classList.add("is-active");
       $("#s03-box-blackbox")?.classList.remove("is-active");
@@ -937,24 +943,47 @@
     });
     const diaryPanel = document.createElement("div");
     diaryPanel.className = "r83-workbench js-only";
-    diaryPanel.innerHTML = '<strong>三期觀察筆記簿</strong><p>每次翻頁先記錄可見言行。流言及看不見的心境另列，不當作直接觀察。</p><div id="s03-diary-list" class="r83-order-list"></div><div class="r83-controls"><button type="button" id="s03-diary-save">收錄這頁可見紀錄</button><button type="button" id="s03-diary-review" disabled>比較三期觀察</button></div><p id="s03-diary-status" role="status"></p>';
+    diaryPanel.innerHTML = '<strong>三期觀察筆記簿</strong><p>你是受邀協助社區挑選老師的讀者。三頁是虛構日記，不是佛世紀錄。先將每張材料分入正確抽屜，再決定是否推薦。</p><div id="s03-sort-cards"></div><div class="r83-controls"><button type="button" id="s03-diary-save">歸檔這頁材料</button></div><div id="s03-diary-list" class="r83-order-list"></div><button type="button" id="s03-diary-review" disabled>比較三期觀察</button><div id="s03-followup" hidden><p><strong>社區要你立刻在海報上替老師背書，你如何回覆？</strong></p><div class="controls" role="group" aria-label="後續決策"><button type="button" data-s03-followup="certify">最後一次道歉了，替他保證已完全覺悟</button><button type="button" data-s03-followup="bounded">列出已見言行，要求澄清矛盾並持續觀察</button></div></div><p id="s03-diary-status" role="status"></p>';
     jOut?.after(diaryPanel);
-    const dList=diaryPanel.querySelector("#s03-diary-list"),dStatus=diaryPanel.querySelector("#s03-diary-status"),dReview=diaryPanel.querySelector("#s03-diary-review");
+    const dList=diaryPanel.querySelector("#s03-diary-list"),dStatus=diaryPanel.querySelector("#s03-diary-status"),dReview=diaryPanel.querySelector("#s03-diary-review"),sortCards=diaryPanel.querySelector("#s03-sort-cards"),followup=diaryPanel.querySelector("#s03-followup");
+    const categories={visible:"直接觀察",hearsay:"他人轉述",mind:"超出證據的內心推論"};
     function renderDiary(){
+      followup.hidden=true;
+      sortCards.replaceChildren(...observations[cur].map(([kind,statement],i)=>{
+        const row=document.createElement("div");row.className="r83-snapshot-card";
+        const label=document.createElement("label"),sel=document.createElement("select");
+        const p=document.createElement("p");p.textContent=statement;
+        label.htmlFor="s03-sort-"+i;label.textContent="材料 "+(i+1)+" 的類別";
+        sel.id=label.htmlFor;sel.dataset.s03Sort=String(i);
+        sel.append(new Option("尚未分類",""),...Object.entries(categories).map(([key,value])=>new Option(value,key)));
+        const saved=choices.get(cur)||[];sel.value=saved[i]||"";
+        sel.addEventListener("change",()=>{const values=choices.get(cur)||["","",""];values[i]=sel.value;choices.set(cur,values);if(diary.has(cur)){diary.delete(cur);renderDiary();}});
+        row.append(p,label,sel);return row;
+      }));
       dList.replaceChildren(...Object.keys(pages).map(k=>{
         const entry=document.createElement("div");entry.className="r83-snapshot-card";
         const heading=document.createElement("strong");heading.textContent=pages[k].badge;entry.append(heading);
-        const detail=document.createElement("p");detail.textContent=diary.get(k)||"尚未收錄";entry.append(detail);return entry;
+        const detail=document.createElement("p");detail.textContent=diary.get(k)||"尚未歸檔";entry.append(detail);return entry;
       }));
       dReview.disabled=diary.size!==3;dStatus.textContent="已收錄 "+diary.size+"／3 期；傳聞不計為直接觀察。";
     }
     diaryPanel.querySelector("#s03-diary-save").addEventListener("click",()=>{
-      const visible=pages[cur].metrics.split("<br>")[0].replace(/<[^>]*>/g,"");
-      diary.set(cur,visible);renderDiary();
+      const expected=observations[cur],actual=choices.get(cur)||[];
+      const errors=expected.flatMap(([kind],i)=>actual[i]===kind?[]:[i+1]);
+      if(errors.length){dStatus.textContent="材料 "+errors.join("、")+" 尚未分對。直接看到的行為、他人說法、對內心的推論，是三種不同的資料。";return;}
+      diary.set(cur,expected.find(x=>x[0]==="visible")[1]);renderDiary();
     });
     dReview.addEventListener("click",()=>{
       if(diary.size!==3)return;
-      dStatus.textContent="已比對三期：良好初印象、後來可見的失當言行、以及認錯修正都應保留。仍不能由外表判定他人的內心修證。";
+      followup.hidden=false;
+      dStatus.textContent="已比對三期：良好初印象、後來可見的失當言行、以及認錯修正都應保留。社區正在等你的後續決策。";
+    });
+    for(const b of followup.querySelectorAll("[data-s03-followup]"))b.addEventListener("click",()=>{
+      if(diary.size!==3||followup.hidden)return;
+      if(b.dataset.s03Followup!=="bounded"){
+        dStatus.textContent="假設後果：海報上的保證超出所知範圍，其他人可能把你的觀察誤認成覺悟認證。仍可修正回覆。";return;
+      }
+      dStatus.textContent="已比對三期並修正回覆：社區能看見名利前後的矛盾、認錯事實及尚待觀察處。這不保證老師已覺悟。依 MN 47:2.1、7.3–10.8 的觀察方向改編（另見 MA 186）。";
       recordSkill("check","s03","s03-observe");
     });
     renderDiary();
@@ -978,6 +1007,59 @@
     const keys = Object.keys(npcs);
     let curN = "n1";
     const pinned = new Set(), readClue = new Set(), weighed = new Set();
+    const scenarios={
+  "n1": [
+    "阿伯傳說某口井一直安全，村裡今天要用它煮飯。",
+    "你未查水質便宣布安全，有人飲用後不適，原因還不明。",
+    "你先暫緩飲用、尋找水質資料與替代水源，避免把古老傳聞當保證。"
+  ],
+  "n2": [
+    "小師兄說祖傳規定每戶都要交同一筆費用。",
+    "你未問清用途便催繳，有困難的家庭被排斥。",
+    "你查看現行規則、詢問用途與量力選擇，尊重傳統但不逼迫。"
+  ],
+  "n3": [
+    "茶館群組轉傳一名鄰居偷拿物品的消息。",
+    "你直接轉傳，鄰居的名聲受損；後來才知道失物可能放在別處。",
+    "你先不轉傳，查失物與當事人說明，避免散播尚未證實的指控。"
+  ],
+  "n4": [
+    "古書的一句話被拿來要求每個人都捐出所有積蓄。",
+    "你只看一句就催大家捐款，有家庭無法支應日常需要。",
+    "你核對經名、完整段落與其他版本，保留對適用範圍的判斷。"
+  ],
+  "n5": [
+    "辯論員推論只要是外村人就比較不可信。",
+    "你接受錯誤前提，合作機會消失，還助長歧視。",
+    "你先查前提與個別事實，不讓形式完整的推理取代證據。"
+  ],
+  "n6": [
+    "算帳人見三筆捐款帳都對，便認定全年度沒有任何問題。",
+    "你取消其餘檢查，尚未發現的差異被忽略。",
+    "你擴大查對不同期間並尋找例外，不把三次成功當成全部。"
+  ],
+  "n7": [
+    "學生自認想通宇宙法則，說失去工作的人都是自己想錯了。",
+    "你依他的理論責備失業者，忽略實際困難，對方不再求助。",
+    "你詢問工作狀況與實際需求，不讓一套自認合理的理論取代同理與查證。"
+  ],
+  "n8": [
+    "大姊很喜歡一句『我喜歡就一定正確』的格言。",
+    "你以喜好替格言背書，討論中開始排斥不同看法。",
+    "你保留喜好，另外檢查說法來源與實踐是否造成傷害。"
+  ],
+  "n9": [
+    "講者衣著體面、口才很好，請你替一項神奇療效作保。",
+    "你因氣質便宣稱療效可靠，有人可能延誤正規求助。",
+    "你拒絕作無證據的療效保證，核對來源並提醒求助合格專業人員。"
+  ],
+  "n10": [
+    "敬重的老師請徒弟不要再問一筆公共捐款的用途。",
+    "你因尊敬而停止核對，其他人無法了解公共款項去向。",
+    "你保持禮貌、提出具體問題並要求透明紀錄，尊重不等於放棄查證。"
+  ]
+};
+    const decisions=new Map(),lastDecision=new Map();
     const nTag = $("#s04-speaker-tag"), nQuote = $("#s04-npc-quote"), nOut = $("#s04-clue-out"), savedBadge = $("#s04-saved-badge");
     const renderNpc = () => {
       const info = npcs[curN];
@@ -985,9 +1067,10 @@
       if (nTag) nTag.textContent = "目前走到廣場中間：" + info.tag;
       if (nQuote) nQuote.textContent = info.quote;
       if (savedBadge) savedBadge.textContent = "已放進「先保留不亂定案」板：" + pinned.size + "／10 則";
-      $("#s04-flip-clue")?.setAttribute("aria-pressed", "false");
-      $("#s04-weigh-harm")?.setAttribute("aria-pressed", "false");
+      $("#s04-flip-clue")?.setAttribute("aria-pressed", String(readClue.has(curN)));
+      $("#s04-weigh-harm")?.setAttribute("aria-pressed", String(weighed.has(curN)));
       $("#s04-pin-hold")?.setAttribute("aria-pressed", String(pinned.has(curN)));
+      renderDecision();
     };
     allNodes("[data-kalama-npc]").forEach(b => b.addEventListener("click", () => {
       curN = b.dataset.kalamaNpc;
@@ -1019,25 +1102,36 @@
       renderNpc();
     });
     const board=document.createElement("div");board.className="r83-workbench js-only";
-    board.innerHTML='<strong>街坊傳聞留存板</strong><p>先收留傳聞，再打開線索、放上天平。兩份經過檢視的不同說法才可比較；收錄不是認定正確。</p><div id="s04-board-list" class="r83-order-list"></div><button type="button" id="s04-board-compare" disabled>比較已檢視的傳聞</button><p id="s04-board-status" role="status"></p>';
+    board.innerHTML='<strong>街坊傳聞留存板</strong><p>十位居民各有一個虛構的生活決定。試走兩種行動、回看各自後果，再收錄比較；模擬不是實際結果或經文逐字故事。</p><div id="s04-decision"><h4 id="s04-decision-scene"></h4><div class="controls" role="group" aria-label="試走兩條路"><button type="button" data-s04-decision="rush">先依這個理由採取行動</button><button type="button" data-s04-decision="verify">回到決定前，查證再行動</button></div><p id="s04-decision-result" class="note" role="status"></p><p id="s04-decision-progress" class="small"></p></div><div id="s04-board-list" class="r83-order-list"></div><button type="button" id="s04-board-compare" disabled>比較已檢視的傳聞</button><p id="s04-board-status" role="status"></p>';
     nOut?.after(board);
     const bList=board.querySelector("#s04-board-list"),bStatus=board.querySelector("#s04-board-status"),bCompare=board.querySelector("#s04-board-compare");
-    const readyKeys=()=>[...pinned].filter(k=>readClue.has(k)&&weighed.has(k));
+    const readyKeys=()=>[...pinned].filter(k=>readClue.has(k)&&weighed.has(k)&&decisions.get(k)?.size===2);
+    function renderDecision(){
+      const scenario=scenarios[curN],choice=lastDecision.get(curN),tried=decisions.get(curN)||new Set();
+      board.querySelector("#s04-decision-scene").textContent=scenario[0];
+      board.querySelector("#s04-decision-result").textContent=choice?"假設後果："+scenario[choice==="rush"?1:2]:"還沒有採取行動。";
+      board.querySelector("#s04-decision-progress").textContent="本居民已試走 "+tried.size+"／2 條路。可回到決定前試另一條。";
+      for(const b of board.querySelectorAll("[data-s04-decision]"))b.setAttribute("aria-pressed",String(b.dataset.s04Decision===choice));
+    }
+    for(const b of board.querySelectorAll("[data-s04-decision]"))b.addEventListener("click",()=>{
+      const choice=b.dataset.s04Decision,tried=decisions.get(curN)||new Set();
+      tried.add(choice);decisions.set(curN,tried);lastDecision.set(curN,choice);renderDecision();renderBoard();
+    });
     function renderBoard(){
       bList.replaceChildren(...[...pinned].map(k=>{
         const row=document.createElement("div");row.className="r83-snapshot-card";
         const head=document.createElement("strong");head.textContent=npcs[k].tag;
-        const msg=document.createElement("p");msg.textContent=npcs[k].quote+"｜"+(readClue.has(k)?"已開線索":"待開線索")+"；"+(weighed.has(k)?"已檢視結果":"待檢視結果");
+        const msg=document.createElement("p");msg.textContent=npcs[k].quote+"｜"+(readClue.has(k)?"已開線索":"待開線索")+"；"+(weighed.has(k)?"已檢視結果":"待檢視結果")+"；試走 "+(decisions.get(k)?.size||0)+"／2 條路";
         const remove=document.createElement("button");remove.type="button";remove.textContent="取回這張傳聞";
         remove.addEventListener("click",()=>{pinned.delete(k);renderNpc();renderBoard();});
         row.append(head,msg,remove);return row;
       }));
       bCompare.disabled=readyKeys().length<2;
-      bStatus.textContent="已留存 "+pinned.size+" 則，其中 "+readyKeys().length+" 則已完成兩項檢視。";
+      bStatus.textContent="已留存 "+pinned.size+" 則，其中 "+readyKeys().length+" 則已查線索、檢視並試走兩條路。";
     }
     bCompare.addEventListener("click",()=>{
       const keys=readyKeys();if(keys.length<2)return;
-      bStatus.textContent="比較完成：不同傳聞可各自保留，也要分開檢查是否助長貪、瞋、癡或傷害。來源有名氣、符合喜好或流傳很久，都不是充分證據。";
+      bStatus.textContent="比較完成："+keys.map(k=>npcs[k].tag+"：先信時 "+scenarios[k][1]+"；先查時 "+scenarios[k][2]).join("｜")+"。這些是假設的決策後果；AN 3.65:4.1–4.3 的原則並非否定傳統，而是不能單憑一項理由，並檢查不善、傷害與智者評價。";
       recordSkill("check","s04","s04-pin");
     });
     renderBoard();renderNpc();

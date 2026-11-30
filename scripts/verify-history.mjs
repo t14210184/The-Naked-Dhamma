@@ -1671,11 +1671,23 @@ try {
     assert((await page.locator("#s03-judge-result").textContent()).includes("言行"));
     assert((await page.locator("#teacher .story-narrative").textContent()).includes("MN 47"));
     assert(await page.locator("#s03-diary-review").isDisabled());
-    for (const k of ["early","famous","critic"]) {
+    for (const [k,order] of Object.entries({early:["visible","hearsay","mind"],famous:["hearsay","mind","visible"],critic:["mind","visible","hearsay"]})) {
       await page.locator("[data-tstage='"+k+"']").click();
+      if(k==="early"){
+        for(const c of await page.locator("[data-s03-sort]").all())await c.selectOption("visible");
+        await page.locator("#s03-diary-save").click();
+        assert((await page.locator("#s03-diary-status").textContent()).includes("尚未分對"));
+        assert(await page.locator("#s03-diary-review").isDisabled());
+      }
+      for(const [i,kind] of order.entries())await page.locator("[data-s03-sort='"+i+"']").selectOption(kind);
       await page.locator("#s03-diary-save").click();
     }
     await page.locator("#s03-diary-review").click();
+    assert.equal(await hasClue("s03-observe"),false,"review alone is not completed reasoning");
+    await page.locator("[data-s03-followup='certify']").click();
+    assert.equal(await hasClue("s03-observe"),false);
+    await page.locator("[data-s03-followup='bounded']").click();
+    assert.equal(await hasClue("s03-observe"),true);
     assert((await page.locator("#s03-diary-status").textContent()).includes("已比對三期"));
     await shots(page, "s03-dark");
     await page.locator("#s03-reset").click();
@@ -1691,10 +1703,17 @@ try {
     assert((await page.locator("#s04-saved-badge").textContent()).includes("1／10"));
     assert(await page.locator("#s04-board-compare").isDisabled());
     await page.locator("#s04-weigh-harm").click();
+    await page.locator("[data-s04-decision='rush']").click();
+    assert((await page.locator("#s04-decision-result").textContent()).includes("排斥"));
+    await page.locator("[data-s04-decision='verify']").click();
     await page.locator("[data-kalama-npc='n7']").click();
+    assert((await page.locator("#s04-decision-progress").textContent()).includes("0／2"));
     await page.locator("#s04-flip-clue").click();
     await page.locator("#s04-weigh-harm").click();
     await page.locator("#s04-pin-hold").click();
+    assert(await page.locator("#s04-board-compare").isDisabled(),"cannot complete with no consequence paths for second villager");
+    await page.locator("[data-s04-decision='rush']").click();
+    await page.locator("[data-s04-decision='verify']").click();
     await page.locator("#s04-board-compare").click();
     assert((await page.locator("#s04-board-status").textContent()).includes("比較完成"));
     await page.locator("[data-kalama-npc='n8']").click();
@@ -2573,6 +2592,8 @@ try {
       await vp.locator("[data-kalama-npc='"+k+"']").click();
       await vp.locator("#s04-flip-clue").click();
       await vp.locator("#s04-weigh-harm").click();
+      await vp.locator("[data-s04-decision='rush']").click();
+      await vp.locator("[data-s04-decision='verify']").click();
       await vp.locator("#s04-pin-hold").click();
     }
     await vp.locator("#s04-board-compare").click();
