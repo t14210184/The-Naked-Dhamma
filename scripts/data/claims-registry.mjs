@@ -16,11 +16,11 @@ export const RESEARCH_SECTIONS = [
   { id: "oral-transmission", station: 9, publicAnchor: "#transmission", title: "S09｜口傳保守性、定型句編輯與十一個影響變因", evidenceIds: ["E14", "E14B"] },
   { id: "historical-buddha", station: 10, publicAnchor: "#history", title: "S10｜歷史上的釋迦牟尼：十項生平說法與佛滅年代爭議", evidenceIds: ["E15", "E15B"] },
   { id: "chronology", station: 10, publicAnchor: "#history", title: "S10｜佛教十二時期歷史時間軸與地域差異", evidenceIds: ["E15", "E26"] },
-  { id: "councils", station: 10, publicAnchor: "#history", title: "S10｜四次佛教結集的史料張力與不同傳統記載", evidenceIds: ["E16", "E11"] },
+  { id: "councils", station: 10, publicAnchor: "#history", title: "S10｜四次佛教結集的史料張力與不同傳統記載", evidenceIds: ["E16", "E11", "E35"] },
   { id: "school-schism", station: 11, publicAnchor: "#branches", title: "S11｜部派根本分裂三種史書敘事與古七部派特色", evidenceIds: ["E16"] },
   { id: "early-core", station: 11, publicAnchor: "#branches", title: "S11｜早期核心思想、緣起異文及部派論藏的比較", evidenceIds: ["E17", "E17B", "E14", "E32", "E33", "E34"] },
   { id: "traditions-comparison", station: 11, publicAnchor: "#branches", title: "S11｜南傳、漢傳、藏傳三大傳統十項交叉比較", evidenceIds: ["E17", "E18", "E25"] },
-  { id: "theravada-history", station: 12, publicAnchor: "#south", title: "S12｜南傳上座部重整史：三寺、覺音、1753 戒脈與固都陶 729 經碑", evidenceIds: ["E18", "E18B"] },
+  { id: "theravada-history", station: 12, publicAnchor: "#south", title: "S12｜南傳上座部重整史：三寺、覺音、1753 戒脈與固都陶 729 經碑", evidenceIds: ["E18", "E18B", "E36"] },
   { id: "mahayana-origins", station: 13, publicAnchor: "#mahayana", title: "S13｜大乘佛教起源假說演變與九項教義對照", evidenceIds: ["E19", "E13"] },
   { id: "text-attribution", station: 14, publicAnchor: "#texts", title: "S14｜十六類佛典來源評估、疑經錄與《格義》考證", evidenceIds: ["E21", "E21B"] },
   { id: "heart-sutra-origin", station: 14, publicAnchor: "#texts", title: "S14｜《心經》來源爭論：T223 vs T250/T251、Nattier／Attwood（含 2020 Pacific World 全文）與福井文雅書誌考辨", evidenceIds: ["E20", "E20B", "E20C", "E20D"] },
@@ -439,7 +439,7 @@ export const CLAIMS = [
     dependency: "各派律藏後附篇、數百年後的編年史及旅行記；《島史》與《大史》的近同敘事不能算成兩個獨立目擊證詞。",
     scope: "涵蓋原 TXT T05 全部四次結集列。",
     openQuestions: "第二次結集與根本分裂是否直接因果相連。",
-    evidenceIds: ["E16", "E11"]
+    evidenceIds: ["E16", "E11", "E35"]
   },
   {
     id: "C11-001",
@@ -569,18 +569,18 @@ export const CLAIMS = [
     publicAnchor: "#south",
     researchAnchor: "#theravada-history",
     plain: "現代上座部保存珍貴巴利三藏，但斯里蘭卡古代曾並存大寺、無畏山、祇陀林三寺，經歷12世紀王權統合、18世紀戒脈中斷重建及19世紀緬泰改革。",
-    proposition: "現代「統一上座部」制度面貌是由波羅迦羅摩跋訶一世統合（約1165）、1753暹羅傳戒與種姓限制、緬甸固都陶729碑刻（1868／1871）及泰國1902僧團法等歷史塑形而成。",
+    proposition: "現代上座部制度歷經多次重整。波羅迦羅摩跋訶一世在位（1153–1186）的碑銘記三僧團統合；1753暹羅傳戒、後來種姓限制、固都陶729碑刻（1868／1871）與1902泰國僧團法須各自核對。",
     type: "制度史",
     assessment: "強",
-    reason: "結合考古遺址（無畏山寺、祇陀林寺）、Max Deeg (2024)、Rupert Gethin (1998)、Schonthal (2017) 與 UNESCO 固都陶資料。",
-    directSupport: "Deeg (2024)；Gethin (1998)；UNESCO Kuthodaw (729 canonical slabs)；Abhayagiri / Jetavanaramaya archaeological sites。",
+    reason: "直接讀回 T2085、T2087 指定段及 IN03103、IN03104 的公開校譯，並比對 Deeg 2024 出版社摘要（DOI 10.60018/AcAsVa.lrct5018）。兩碑顯示較早請僧整頓與後來合一不是同一事件；其餘近代制度資料保留各自存取限制。",
+    directSupport: "T2085 T51.0864c23–27、0865b12–16、0865c24–26；T2087 T51.0934a14–19；IN03103 行5–15、16–21；IN03104 行9–18、18–24、25–30；Deeg (2024) 摘要；UNESCO 固都陶目錄。",
     counterEvidence: "部分護教觀點主張大寺派自佛滅以來一直代表未變的正統主流。",
-    limitations: "1902 泰國僧團法原條文及 Deeg 2024 全文未完全現地取得，以摘要與法制研究報告為據。",
+    limitations: "本次核對兩碑的公開校譯而非全部石面原字；王室自述不證明全面執行。法顯記載求得四種文本，但未逐項標明所取寺院；玄奘未親訪斯里蘭卡。1753、1803 與1902原始檔案及 Deeg 2024 全文仍待深入核證。",
     alternatives: "制度重整並不否定巴利尼柯耶保存極早核心文獻的學術價值；文獻層與現行機構史必須分開。",
     dependency: "大寺派編年史與漢文行記、現代法制檔案交叉校正。",
     scope: "涵蓋原 TXT T09 三僧團與 CH08 全部歷史轉折。",
     openQuestions: "無畏山寺失傳文獻的具體內容僅能由零散引用與漢藏對讀窺見。",
-    evidenceIds: ["E18", "E18B"]
+    evidenceIds: ["E18", "E18B", "E36"]
   },
   {
     id: "C12-004",

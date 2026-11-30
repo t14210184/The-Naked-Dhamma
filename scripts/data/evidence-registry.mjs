@@ -983,5 +983,69 @@ export const EVIDENCE_ITEMS = [
       "增上慢",
       "S11"
     ]
+  },
+  {
+    "id": "E35",
+    "legacyAnchor": "s-council-primary",
+    "type": "P3",
+    "author": "《島史》（Oldenberg 校本及譯文）；《大史》（Geiger 譯文）；玄奘、辯機《大唐西域記》",
+    "title": "第三次與兩種第四次結集：編年史及旅行記原典限定對讀",
+    "year": "古代斯里蘭卡編年史；7世紀漢文旅行記；1879／1912 校譯",
+    "lang": "Pāli / Classical Chinese / English",
+    "locator": "《島史》VII.39–43、49–59、XX.19–21；《大史》XXXIII.100–101；T2087 T51.0886b23–c19、0887a05–15（CBETA XML blob 4b8759598a03254a7dc73e57ab0cc27d2a97f82c）",
+    "url": "https://ancient-buddhist-texts.net/Texts-and-Translations/Dipavamsa/20-Tissa.htm",
+    "altUrl": "https://cbetaonline.dila.edu.tw/zh/T2087",
+    "extraUrls": [
+      "https://ancient-buddhist-texts.net/Texts-and-Translations/Dipavamsa/07-Third-Council.htm",
+      "https://www.vipassana.org/resources/mahavamsa/mhv33.html"
+    ],
+    "retrieved": "2026-11-30",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "限定研究摘要：《島史》VII 記目犍連子帝須、《論事》、千人與九個月；XX 與《大史》XXXIII 記三藏及註釋由口傳轉為書寫。玄奘則記迦膩色迦王召集賢聖，編釋三藏並刻赤銅板。",
+    "summary": "直接閱讀《島史》巴利校本及譯文、《大史》英譯與《大唐西域記》漢文指定段落；分離阿育王碑銘、斯里蘭卡書寫傳統與迦濕彌羅編釋傳統。兩史書所核段落未稱第四次結集。",
+    "rights": "古典文本；Oldenberg 1879、Geiger 1912；CBETA 電子版。此處只列定位及自撰研究摘要。",
+    "supports": "核證各傳統實際記載的不同事件及內容，為 SRC-HIST-L0178 的限定文本核證提供直接證據。",
+    "doesNotSupport": "不證明會議確切年份、與會人數、阿盧寺會址、銅板實物、今日經論當時全部定稿或編年史神異敘事。E16 的現代期刊摘要另保留原存取分級。",
+    "topics": [
+      "結集",
+      "島史",
+      "大史",
+      "大唐西域記",
+      "編年史",
+      "S10"
+    ]
+  },
+  {
+    "id": "E36",
+    "legacyAnchor": "s-srilanka-primary",
+    "type": "P3",
+    "author": "法顯《高僧法顯傳》；玄奘、辯機《大唐西域記》；Vēḷäikkāra 石碑及 Parakkama-Bāhu I Gal-Vihāra 石刻（Wickremasinghe 校譯）",
+    "title": "斯里蘭卡僧團多元與統合：兩漢文行記、兩件石刻的原典校讀",
+    "year": "5世紀行記、7世紀旅行記；12世紀碑銘；1912–27 校譯",
+    "lang": "Classical Chinese / Sinhala / Tamil / English",
+    "locator": "T2085 T51.0864c23–27、0865b12–16、0865c24–26（blob d8c94090727f3131aa2912b7b3057f2de9b7e5b6）；T2087 T51.0934a14–19（blob 4b8759598a03254a7dc73e57ab0cc27d2a97f82c）；IN03103 行5–15、16–21；IN03104 行9–18、18–24、25–30",
+    "url": "https://siddham.network/inscription/in03104/?section=translation",
+    "altUrl": "https://siddham.network/inscription/in03103/?section=translation",
+    "extraUrls": [
+      "https://cbetaonline.dila.edu.tw/zh/T2085",
+      "https://cbetaonline.dila.edu.tw/zh/T2087",
+      "https://doi.org/10.60018/AcAsVa.lrct5018"
+    ],
+    "retrieved": "2026-11-30",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "限定研究摘要：法顯記無畏山寺五千僧、大寺三千僧並取得彌沙塞律、長阿含、雜阿含及雜藏；玄奘所載大寺與無畏山寺對大乘態度不同。較早 Vēḷäikkāra 碑記三僧團整頓及請阿羅摩那僧；Gal-Vihāra 碑記三僧團合一與僧團制定的學習、修行規則。",
+    "summary": "直接讀回兩個 CBETA 原典指定段及兩碑公開校譯。區分法顯在島上求得文本、玄奘轉述島上情況、較早政治整頓及波羅迦羅摩跋訶一世的統合政令。Deeg 2024 的出版社摘要另供研究索引，未將其標為全文已讀。",
+    "rights": "古典原文及公開碑銘校譯；只重述指定材料並列可查來源，未重製原物照片。",
+    "supports": "直接支持多個僧團並立、跨傳承文本交流及十二世紀王權參與制度統合；現存碑銘也可辨識制度重整的具體規範。",
+    "doesNotSupport": "碑銘之王室自述不證明政令全面執行；不證明無畏山寺全部典籍銷毀、僧人皆奉同一教義，亦不證明法顯所取四種文獻全部出自同一寺。IN03104 未在本次親驗石面原字，且不以其附帶的阿育王故事證明第三次結集細節。",
+    "topics": [
+      "斯里蘭卡",
+      "大寺",
+      "無畏山寺",
+      "三僧團",
+      "王權",
+      "碑銘",
+      "S12"
+    ]
   }
 ];
