@@ -1868,6 +1868,23 @@ try {
     assert.equal(await page.locator("#s08-snapshot-slot-b a").getAttribute("href"),"https://commons.wikimedia.org/wiki/File:Rummindei_Ashoka_inscription.jpg");
     await page.locator("#s08-snapshot-compare").click();
     assert((await page.locator("#s08-snapshot-status").textContent()).includes("不代表所有後世故事"));
+    assert.equal(await page.locator('[data-practice="08"]').getAttribute("data-completed"),"false","snapshot alone must not complete");
+    await page.locator("#s08-pair-0").selectOption("bounded");
+    await page.locator("#s08-pair-1").selectOption("over");
+    await page.locator("#s08-finish").click();
+    assert.equal(await page.locator('[data-practice="08"]').getAttribute("data-completed"),"false","overclaimed display cannot complete");
+    await page.locator("#s08-title-case").selectOption("0");
+    await page.locator("#s08-title-verdict").selectOption("disputed");
+    await page.locator("#s08-title-check").click();
+    await page.locator("#s08-title-case").selectOption("6");
+    await page.locator("#s08-title-verdict").selectOption("candidate");
+    await page.locator("#s08-title-check").click();
+    await page.locator("#s08-pair-0").selectOption("bounded");
+    await page.locator("#s08-pair-1").selectOption("bounded");
+    await page.locator("#s08-finish").click();
+    assert.equal(await page.locator('[data-practice="08"]').getAttribute("data-completed"),"true");
+    await page.locator("#s08-snapshot-swap").click();
+    assert(await page.locator("#s08-judgments").isHidden(),"new comparison invalidates previous pair");
     await shots(page, "s08-dark");
 
     // S09 Transmission Step-by-Step Relay (+ #s09-prev-person & #s09-diff-view & Chorus nuance)
@@ -1976,6 +1993,16 @@ try {
     assert((await page.locator("#s11-match-progress").textContent()).includes("3／3"));
     assert.equal(await page.locator('[data-practice="11"]').getAttribute("data-completed"),"false","placing pieces is not yet comparing them");
     await page.locator("#s11-compare").click();
+    assert.equal(await page.locator('[data-practice="11"]').getAttribute("data-completed"),"false","opening comparison is not completing evidence judgments");
+    await page.locator("#s11-read-0").selectOption("common");
+    await page.locator("#s11-read-1").selectOption("common");
+    await page.locator("#s11-read-2").selectOption("unknown");
+    await page.locator("#s11-vinaya-0").selectOption("thera");
+    await page.locator("#s11-vinaya-3").selectOption("sarva");
+    await page.locator("#s11-verify-reading").click();
+    assert.equal(await page.locator('[data-practice="11"]').getAttribute("data-completed"),"false","variant cannot be relabeled as common");
+    await page.locator("#s11-read-1").selectOption("variant");
+    await page.locator("#s11-verify-reading").click();
     assert.equal(await page.locator('[data-practice="11"]').getAttribute("data-completed"),"true");
     await page.locator("[data-trad='east']").click();
     assert((await page.locator("#s11-trad-out").textContent()).includes("法藏部"));
@@ -2652,6 +2679,16 @@ try {
     await vp.locator("[data-artifact='bhabra']").click();
     await vp.locator("#s08-snapshot-b").click();
     await vp.locator("#s08-snapshot-compare").click();
+    await verifyCurated(2);
+    await vp.locator("#s08-title-case").selectOption("0");
+    await vp.locator("#s08-title-verdict").selectOption("disputed");
+    await vp.locator("#s08-title-check").click();
+    await vp.locator("#s08-title-case").selectOption("6");
+    await vp.locator("#s08-title-verdict").selectOption("candidate");
+    await vp.locator("#s08-title-check").click();
+    await vp.locator("#s08-pair-0").selectOption("bounded");
+    await vp.locator("#s08-pair-1").selectOption("bounded");
+    await vp.locator("#s08-finish").click();
     await verifyCurated(3,"08"); // Must count actual route station 08, not 07.
     await advanceCurated("transmission");
     for(const mode of ["whisper","chorus"]){

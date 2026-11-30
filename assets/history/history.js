@@ -143,10 +143,10 @@
     "05":["s05-mirror","走一次轉傳後補救的故事，再重來體驗事前避免傷害。"],
     "06":["s06-dir","試走八組方向中的一例與七項方向中的一例，各自體驗兩條路，並比較無法判定經書年代的反例。"],
     "07":["s07-sort","把四張卡分到合適的抽屜；收到新資料後親手調整分類。"],
-    "08":["s08-compare","選兩件真實文物，分別保存到比較桌 A、B，再檢視證據限制。"],
+    "08":["s08-compare","選兩件不同文物，修正兩則展牌，並正確判斷一項較強候選及一項爭議碑銘題名。"],
     "09":["s09-relay","親自走完耳語、合誦兩條傳話路線，再並排比較終點。"],
     "10":["s10-compare","移動歷史年代滑桿，保存兩段不同時期的資料再比較。"],
-    "11":["s11-compare","拼入漢譯與其他古本，對照三組文獻的共同核心和缺口。"],
+    "11":["s11-compare","拼入三組文獻，辨別共有、異文與取得缺口，再分類至少兩部不同律藏。"],
     "12":["s12-compare","保存兩份不同寺院、跨國受戒或刻經資料，觀察制度變化。"],
     "13":["s13-pairs","收錄兩組思想的早期材料與後來發展，再比較。"],
     "14":["s14-dossier","選一部文獻，調閱四步資料，剪取切題證據並修正過度推論，留下有限結論。"],
@@ -163,7 +163,7 @@
   // Source HTML uses data-station="1"–"22"; stored v3 practice IDs are padded.
   function practiceNumber(raw) { const n=Number(raw); return Number.isInteger(n)&&n>=1&&n<=22?String(n).padStart(2,"0"):null; }
   // Only these new R8.3 markers cannot have been awarded by an older shortcut.
-  const LEGACY_RELIABLE_COMPLETIONS = new Set(["s02-drum","s05-mirror","s08-compare","s10-compare","s12-compare","s13-pairs","s15-adaptation","s18-archive","s19-compare","s20-chronology","s21-photo"]);
+  const LEGACY_RELIABLE_COMPLETIONS = new Set(["s02-drum","s05-mirror","s10-compare","s12-compare","s13-pairs","s15-adaptation","s18-archive","s19-compare","s20-chronology","s21-photo"]);
   // Global Guided Journey HUD & Detective License Telemetry
   const stats = (() => {
     try {
@@ -171,9 +171,9 @@
       return {
         visited: new Set((Array.isArray(raw.visited) ? raw.visited : []).map(practiceNumber).filter(Boolean)),
         completed: new Set(Number(raw.ruleVersion) >= 3
-          ? (Array.isArray(raw.completed) ? raw.completed : []).map(practiceNumber).filter(n=>n&&(n!=="22"||Number(raw.ruleVersion)>=5)&&(!["14","16"].includes(n)||Number(raw.ruleVersion)>=6)&&(!["03","04"].includes(n)||Number(raw.ruleVersion)>=7)&&(n!=="06"||Number(raw.ruleVersion)>=8))
+          ? (Array.isArray(raw.completed) ? raw.completed : []).map(practiceNumber).filter(n=>n&&(n!=="22"||Number(raw.ruleVersion)>=5)&&(!["14","16"].includes(n)||Number(raw.ruleVersion)>=6)&&(!["03","04"].includes(n)||Number(raw.ruleVersion)>=7)&&(n!=="06"||Number(raw.ruleVersion)>=8)&&(!["08","11"].includes(n)||Number(raw.ruleVersion)>=9))
           : (Array.isArray(raw.clues) ? raw.clues : []).filter(c => LEGACY_RELIABLE_COMPLETIONS.has(c)).map(c => COMPLETION_BY_CLUE[c])),
-        clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => k!=="s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion) >= 2 || k!=="s09-relay") && (Number(raw.ruleVersion)>=6 || !["s14-dossier","s16-chan"].includes(k)) && (Number(raw.ruleVersion)>=7 || !["s03-observe","s04-pin"].includes(k)) && (k!=="s06-dir"||Number(raw.ruleVersion)>=8))),
+        clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => k!=="s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion) >= 2 || k!=="s09-relay") && (Number(raw.ruleVersion)>=6 || !["s14-dossier","s16-chan"].includes(k)) && (Number(raw.ruleVersion)>=7 || !["s03-observe","s04-pin"].includes(k)) && (k!=="s06-dir"||Number(raw.ruleVersion)>=8) && (Number(raw.ruleVersion)>=9 || !["s08-compare","s11-compare"].includes(k)))),
         check: new Set((Array.isArray(raw.check) ? raw.check : []).filter(k => k !== "s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion)>=7 || !["s03","s04"].includes(k)))),
         arch: new Set(Array.isArray(raw.arch) ? raw.arch : []),
         text: new Set((Array.isArray(raw.text) ? raw.text : []).filter(k => (Number(raw.ruleVersion) >= 2 || k!=="s09") && (Number(raw.ruleVersion)>=6 || !["s14","s16"].includes(k)))),
@@ -331,7 +331,7 @@
 
   function saveStats() {
     put("stats", JSON.stringify({
-      ruleVersion: 8,
+      ruleVersion: 9,
       visited: [...stats.visited],
       completed: [...stats.completed],
       clues: [...stats.clues],
@@ -1447,10 +1447,10 @@
             plain: "國王在這裡列出七段特別值得出家與在家人常聽常思惟的經典名目。"
           },
           {
-            id: "line6_rahula", label: "第 6 行（標號 6 旁）｜羅睺羅妄語教誡 ★", zoom: 1.7, x: 0, y: -42,
+            id: "line6_rahula", label: "第 5–6 行｜羅睺羅妄語教誡 ★", zoom: 1.7, x: 0, y: -42,
             title: "對齊左緣印刷標號「6」的那一列文字",
-            translit: "...Lāghulovāde musāvādaṁ adhigicya bhagavatā budhena bhāsite",
-            plain: "清楚列出「關於羅睺羅不說妄語的教誡（正是第 05 關那則經典主題！）」——將第 05 關水盆故事的歷史淵源至少往前定錨到西元前三世紀。"
+            translit: "Lāghulo- / vāde musā-vādaṁ adhigichya bhagavatā Budhena bhāsite",
+            plain: "碑文第5–6行有羅睺羅妄語教誡的題旨，支持前3世紀已有相關教法；不直接證明第05關水盆、大象故事或全文字句已定型。"
           }
         ]
       },
@@ -1598,12 +1598,56 @@
     $("#viewer-pan-left")?.addEventListener("click", () => { px += 28; applyTransform(); });
     $("#viewer-pan-right")?.addEventListener("click", () => { px -= 28; applyTransform(); });
     renderArtifact();
+    const titleCases=[["Vinaya-samukase","第4行","戒律／教法中最受推崇者；現存對應有數說，不能定為某一部經。","disputed","https://suttacentral.net/sn56.11","初轉法輪（僅為候選閱讀入口）"],["Aliya-vasāṇi","第5行","聖者的住處／生活方式；AN 4.28 聖種為常見候選，仍非唯一證明。","candidate","https://suttacentral.net/an4.28","AN 4.28"],["Anāgata-bhayāni","第5行","未來的危難；AN 5.77–80 有相應題名與教導。","candidate","https://suttacentral.net/an5.77","AN 5.77–80"],["Muni-gāthā","第5行","牟尼偈；《經集》1.12 為常見候選。","candidate","https://suttacentral.net/snp1.12","Snp 1.12"],["Moneya-sūte","第5行","牟尼行；Snp 3.11 那羅迦經及其他相關經文存在不同對應說。","disputed","https://suttacentral.net/snp3.11","Snp 3.11（候選）"],["Upatisa-pasine","第5行","優波底沙（舍利弗）之問；《經集》4.16 等為候選，無法唯一鎖定。","disputed","https://suttacentral.net/snp4.16","Snp 4.16（候選）"],["Lāghulo- / vāde musā-vādaṁ adhigichya","第5–6行","羅睺羅妄語教誡；MN 61／MA 14 主題相合，不證水盆、大象或每一字均已定型。","candidate","https://suttacentral.net/mn61","MN 61；另見 MA 14"]];
+    const artifactClaims={"lumbini":["藍毘尼石柱","前3世紀王室記錄此地為佛陀誕生處，並給予稅務優惠。","因此可確定佛陀出生當年與每個誕生神話。"],"bhabra":["拜拉特碑銘","前3世紀已有七項被推薦的教法題名，包含羅睺羅妄語教誡。","因此現存七部經的每個字都是佛世錄音。"],"nigali":["尼迦利薩格爾石柱","王室擴建拘那含佛塔，反映當時紀念活動。","因此已實驗證明所有過去佛傳記。"],"sarnath":["鹿野苑分裂詔令","王權曾處理僧團分裂與秩序。","因此已證明王權重寫了全部經典。"],"gandhara":["犍陀羅樺皮寫本","存世古寫本能見當時書寫與傳承痕跡。","因此可由單張殘片補寫全部佛世經文。"]};
+    const titleDone=new Set();
+    const titlePicker=$("#s08-title-case"), titleVerdict=$("#s08-title-verdict"), titleFeedback=$("#s08-title-feedback");
+    const judgments=$("#s08-judgments"), pairFields=$("#s08-pair-fields"), pairFeedback=$("#s08-pair-feedback");
+    let comparedPair=null;
+    function showTitle(){
+      const t=titleCases[Number(titlePicker.value)];
+      $("#s08-title-evidence").textContent=t[1]+"｜"+t[2];
+      titleVerdict.value="";titleFeedback.textContent="";
+    }
+    titlePicker.addEventListener("change",showTitle);
+    $("#s08-title-check").addEventListener("click",()=>{
+      const idx=Number(titlePicker.value), t=titleCases[idx];
+      if(titleVerdict.value!==t[3]){titleFeedback.textContent="尚未通過：題名相近不是現存經文唯一或逐字相同的證據。再看這一項的候選及限制。";return;}
+      titleDone.add(idx);titleFeedback.textContent="查核正確："+t[2];
+      $("#s08-title-progress").textContent="正確查核題名："+titleDone.size+"／7";
+    });
+    showTitle();
+    function resetPair(){comparedPair=null;judgments.hidden=true;pairFields.replaceChildren();pairFeedback.textContent="";}
+    function reviewPair(a,b){
+      resetPair();comparedPair=[a,b];judgments.hidden=false;
+      comparedPair.forEach((key,i)=>{
+        const data=artifactClaims[key],box=document.createElement("div");
+        box.className="r83-snapshot-card";
+        const label=document.createElement("label");label.htmlFor="s08-pair-"+i;label.textContent=(i?"B｜":"A｜")+data[0];
+        const select=document.createElement("select");select.id=label.htmlFor;
+        for(const [val,txt] of [["","選擇展牌"],...(i?[["over",data[2]],["bounded",data[1]]]:[["bounded",data[1]],["over",data[2]]])]){
+          const opt=document.createElement("option");opt.value=val;opt.textContent=txt;select.append(opt);
+        }
+        box.append(label,select);pairFields.append(box);
+      });
+    }
+    $("#s08-finish").addEventListener("click",()=>{
+      if(!comparedPair||[0,1].some(i=>$("#s08-pair-"+i)?.value!=="bounded")){
+        pairFeedback.textContent="兩則展牌都必須在各自文物可支持的證據範圍內。";return;
+      }
+      if(!["candidate","disputed"].every(k=>[...titleDone].some(i=>titleCases[i][3]===k))){
+        pairFeedback.textContent="再正確查核至少一項較強候選與一項爭議題名。";return;
+      }
+      pairFeedback.textContent="完成：已按兩件不同文物修正展牌，並區分碑銘題名的不同對應強度。";
+      recordSkill("arch","s08","s08-compare");
+    });
     createSnapshotBench({
       anchor:$("#evidence .play"),id:"s08-snapshot",title:"文物檔案雙欄鑑識桌",
       intro:"選兩件文物並保存。每份檔案同時記錄文物年代、影像年代、實際觀察、證據限制與原始館藏；不是用今天拍的照片直接證明兩千年前每一件事。",
       items:Object.fromEntries(Object.entries(artifacts).map(([k,a])=>[k,{title:a.alt,lines:[a.objDate,a.photoDate,a.obs,a.limit],source:a.archive}])),
       readKey:()=>curA,
-      onCompare:()=>{recordSkill("arch","s08","s08-compare");return "兩份文物的年代、影像與可支持主張不同。即使文物古老，也不代表所有後世故事都已得到考古證實。";}
+      onChange:resetPair,
+      onCompare:(a,b)=>{reviewPair(a,b);return "兩份文物的年代、影像與可支持主張不同。即使文物古老，也不代表所有後世故事都已得到考古證實。請繼續修正兩則展牌與碑銘題名。";}
     });
   })();
 
@@ -1815,7 +1859,7 @@
 
   // A shared, reversible two-slot comparison tool. Only an explicit capture copies
   // the selected record; changing a source selection does not mutate pinned evidence.
-  function createSnapshotBench({ anchor, id, title, intro, items, readKey, onCompare }) {
+  function createSnapshotBench({ anchor, id, title, intro, items, readKey, onCompare, onChange }) {
     if (!anchor) return;
     const panel = document.createElement("section");
     panel.className = "r83-workbench js-only";
@@ -1862,6 +1906,7 @@
       }));
       compare.disabled = slots.some(k => k === null);
       status.textContent = message;
+      onChange?.();
     }
     panel.append(heading,instruction,controls,grid,status);
     anchor.after(panel);
@@ -2002,8 +2047,8 @@
   // S11: Authentic Interlocking Jigsaw + Cross-Language Variant Matcher
   (() => {
     const pieces = {
-      pali: { match: "SN 22.59 逐蘊（色、受、想、行、識）提問「無常者是苦，非我非我所」，結構極清晰。", diff: "【巴利文保留特點】採用逐一五段完全對稱問答展開（這點反而是早期系統整理的證據之一）。" },
-      han: { match: "與巴利本同樣直指「色等五陰無常故苦、非我非我所」並能離貪解脫——兩塊主幹緊密扣合 ✓！", diff: "【古代漢譯 SA 34 差異】末尾強調與用語順序和巴利本不完全一樣（如「於彼作淨見…」）——絕不為了簡化遊戲刪掉這些異文！" },
+      pali: { match: "SN 22.59 逐蘊（色、受、想、行、識）提問「無常者是苦，非我非我所」，結構極清晰。", diff: "【巴利文保留特點】逐蘊重複問答，現存巴利文本也保留省略號；不能說每段均完整展開。" },
+      han: { match: "與巴利本同樣直指「色等五陰無常故苦、非我非我所」並能離貪解脫——兩塊主幹緊密扣合 ✓！", diff: "【古代漢譯 SA 34 差異】末尾用「無所取故無所著」等語；T02.7c15–18 的得／不得讀文也與巴利段義表面有異，須保留，不擅改文字。" },
       other: { match: "悉尼大學目錄確證大犍陀羅 Senior 22 殘片存在此經（Aṇatvalakṣaṇa），梵文系統亦見於《大事》Mahāvastu。", diff: "【其他古本缺口邊界】藏文甘珠爾多見於《根本說一切有部律・破僧事》敘事夾入，而非獨立長經單元；大犍陀羅只剩殘片，沒取得全本前絕不硬寫「三本完全一樣」！" }
     };
     const snapped = new Set(["pali"]);
@@ -2014,6 +2059,7 @@
       allNodes("[data-jigsaw]").forEach(b => b.setAttribute("aria-pressed", String(snapped.has(b.dataset.jigsaw))));
       if (prog) prog.textContent = "目前拼入比較盤：" + snapped.size + "／3 群早年文獻";
       if (compareJigsaw) compareJigsaw.disabled = snapped.size !== 3;
+      if(snapped.size!==3)$("#s11-reading-workbench").hidden=true;
       const hanPath = $("#s11-svg-han path"), otherPath = $("#s11-svg-other path");
       if (hanPath) hanPath.setAttribute("fill-opacity", snapped.has("han") ? "0.28" : "0.08");
       if (otherPath) otherPath.setAttribute("fill-opacity", snapped.has("other") ? "0.28" : "0.08");
@@ -2076,7 +2122,20 @@
     takeBack.after(compareJigsaw);
     compareJigsaw.addEventListener("click",()=>{
       if(snapped.size!==3)return;
-      jigNote.textContent="比較完成：巴利與漢譯有共同教義，但問答與措辭不同；犍陀羅殘片、梵文與藏譯須保留各自見證範圍，不能說三組逐字相同。";
+      jigNote.textContent="三組文獻已入盤。請到下方原文工作台辨認共有、異文與缺口，並查核律藏歸屬。";
+      $("#s11-reading-workbench").hidden=false;
+    });
+    const passageAnswers=["common","variant","unknown"], passageNotes=["兩本均以色無常、苦而不應執我為核心；問答措辭並不完全相同。","此漢譯現存讀文的『得／不得』與巴利段義表面相反。保留原字；尚未逐校其他底本與校記，不自行判定原因。","目錄、殘片與完整平行原文的取得程度不同。保持未知，不冒稱逐字一致。"], vinayaAnswers=["thera","dharm","mahi","sarva","maha","mula"];
+    $("#s11-verify-reading").addEventListener("click",()=>{
+      if(snapped.size!==3||$("#s11-reading-workbench").hidden)return;
+      const out=$("#s11-reading-feedback");
+      const wrong=passageAnswers.findIndex((v,i)=>$("#s11-read-"+i).value!==v);
+      if(wrong>=0){out.textContent="第"+(wrong+1)+"組原文仍需查核："+passageNotes[wrong];return;}
+      const picked=vinayaAnswers.map((v,i)=>({v,i,actual:$("#s11-vinaya-"+i).value})).filter(x=>x.actual);
+      const bad=picked.find(x=>x.actual!==x.v);
+      if(bad){out.textContent="第"+(bad.i+1)+"部律藏的歸屬尚未正確，請重新查閱來源索引。";return;}
+      if(picked.length<2){out.textContent="請至少正確分類兩部不同律藏。";return;}
+      out.textContent="完成：三組文字證據辨識正確，且已整理 "+picked.length+"／6 部律藏。這不是六部全文校勘的證明。";
       recordSkill("text","s11","s11-compare");
     });
     takeBack.addEventListener("click", () => {

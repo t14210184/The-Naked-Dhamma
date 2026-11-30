@@ -118,6 +118,32 @@ export const ACT2_STATIONS = [
       </article>
     </div>
 
+    <section class="r83-workbench" aria-labelledby="s08-title-heading">
+      <h3 id="s08-title-heading">碑銘題名查證室：七項推薦，不是七份佛世錄音</h3>
+      <p>先找題名，再比對候選經文；區分可定位、較有根據的候選與仍有爭議的對應。以下轉寫按 Hultzsch 1925，pp.172–174 的公開轉錄；本次未親驗紙本全部刻字。</p>
+      <details class="story-more"><summary>七項碑銘題名及候選經文（完整查閱）</summary><div class="table-wrap"><table><caption>碑銘第4–6行：題名與現存佛典的對應限制</caption><thead><tr><th>碑文題名／行次</th><th>候選經文及界線</th></tr></thead><tbody>
+        <tr><th scope="row">Vinaya-samukase（第4行）</th><td>戒律／教法中最受推崇者；現存對應有數說，不能定為某一部經。 <a href="https://suttacentral.net/sn56.11" target="_blank" rel="noopener noreferrer">初轉法輪（僅為候選閱讀入口）</a></td></tr>
+        <tr><th scope="row">Aliya-vasāṇi（第5行）</th><td>聖者的住處／生活方式；AN 4.28 聖種為常見候選，仍非唯一證明。 <a href="https://suttacentral.net/an4.28" target="_blank" rel="noopener noreferrer">AN 4.28</a></td></tr>
+        <tr><th scope="row">Anāgata-bhayāni（第5行）</th><td>未來的危難；AN 5.77–80 有相應題名與教導。 <a href="https://suttacentral.net/an5.77" target="_blank" rel="noopener noreferrer">AN 5.77–80</a></td></tr>
+        <tr><th scope="row">Muni-gāthā（第5行）</th><td>牟尼偈；《經集》1.12 為常見候選。 <a href="https://suttacentral.net/snp1.12" target="_blank" rel="noopener noreferrer">Snp 1.12</a></td></tr>
+        <tr><th scope="row">Moneya-sūte（第5行）</th><td>牟尼行；Snp 3.11 那羅迦經及其他相關經文存在不同對應說。 <a href="https://suttacentral.net/snp3.11" target="_blank" rel="noopener noreferrer">Snp 3.11（候選）</a></td></tr>
+        <tr><th scope="row">Upatisa-pasine（第5行）</th><td>優波底沙（舍利弗）之問；《經集》4.16 等為候選，無法唯一鎖定。 <a href="https://suttacentral.net/snp4.16" target="_blank" rel="noopener noreferrer">Snp 4.16（候選）</a></td></tr>
+        <tr><th scope="row">Lāghulo- / vāde musā-vādaṁ adhigichya（第5–6行）</th><td>羅睺羅妄語教誡；MN 61／MA 14 主題相合，不證水盆、大象或每一字均已定型。 <a href="https://suttacentral.net/mn61" target="_blank" rel="noopener noreferrer">MN 61；另見 MA 14</a></td></tr>
+      </tbody></table></div></details>
+      <p class="small">轉寫與研究入口：<a href="https://archive.org/details/InscriptionsOfAsoka.NewEditionByE.Hultzsch/page/n349/mode/2up" target="_blank" rel="noopener noreferrer">Hultzsch 原出版圖版與校本</a> · <a href="https://theosislibrary.com/library/verified-ashoka-edicts-calcutta-bairat" target="_blank" rel="noopener noreferrer">公開轉錄（第4–8行）</a> · <a href="https://find.dhamma.gift/accesstoinsight.org/lib/authors/thanissaro/asoka.html" target="_blank" rel="noopener noreferrer">Thanissaro 1993 候選辨識</a>。</p>
+      <div class="js-only">
+        <p>從七項任選題名，判斷對應強度；基本任務需正確查證至少一項較有根據的候選、一項有爭議的題名。</p>
+        <label for="s08-title-case">碑銘題名</label>
+        <select id="s08-title-case"><option value="0">Vinaya-samukase（第4行）</option><option value="1">Aliya-vasāṇi（第5行）</option><option value="2">Anāgata-bhayāni（第5行）</option><option value="3">Muni-gāthā（第5行）</option><option value="4">Moneya-sūte（第5行）</option><option value="5">Upatisa-pasine（第5行）</option><option value="6">Lāghulo- / vāde musā-vādaṁ adhigichya（第5–6行）</option></select>
+        <p id="s08-title-evidence" class="note"></p>
+        <label for="s08-title-verdict">你的判斷</label>
+        <select id="s08-title-verdict"><option value="">請選擇</option><option value="candidate">有相對較強的候選，但非唯一逐字原文</option><option value="disputed">對應仍有爭議，須保留未知</option><option value="exact">已證明唯一對應且全文逐字相同</option></select>
+        <button type="button" id="s08-title-check">查核題名判斷</button><p class="result" id="s08-title-feedback" role="status"></p>
+        <p class="small" id="s08-title-progress" role="status">正確查核題名：0／7</p>
+        <div id="s08-judgments" hidden><h4>修正雙文物展牌</h4><p>根據比較桌 A、B 的紀錄，為兩件不同文物各選一則可支持的展牌。</p><div id="s08-pair-fields" class="r83-snapshot-grid"></div><button type="button" id="s08-finish">送出雙文物與題名查證</button><p id="s08-pair-feedback" class="result" role="status"></p></div>
+      </div>
+    </section>
+
     <div class="source-door">
       <p>📖 <strong>主張精確出處：</strong>Hultzsch (1925) *CII Vol. I*、BL Or. 14915 / LOC 2018305008。</p>
       <a class="button secondary" href="./history-research.html#ashoka-inscriptions">看四座石刻＋古寫本完整研究 →</a>
@@ -478,6 +504,32 @@ export const ACT2_STATIONS = [
         <tr data-report-row="T22-R10"><th data-label="10">10. 能證實完整逐字保存佛說？</th><td data-label="南傳"><strong>無法單獨證明</strong></td><td data-label="漢傳"><strong>無法單獨證明</strong></td><td data-label="藏傳"><strong>無法單獨證明</strong></td></tr>
       </tbody></table></div>
     </div>
+
+    <section class="r83-workbench" aria-labelledby="s11-text-heading">
+      <h3 id="s11-text-heading">原文對讀與六律藏書架</h3>
+      <p>把相同核心、現存異文與未取得的原文分開。原文引用只涵蓋所列位置；中文段義明標為段義。</p>
+      <details class="story-more"><summary>三組實際文字證據（原文與取得界線）</summary>
+        <article class="note"><strong>SN 22.59:6.2–6.8</strong><p>rūpaṁ niccaṁ vā aniccaṁ vā … ‘etaṁ mama, esohamasmi, eso me attā’ … No hetaṁ, bhante.</p><strong>SA 34，T02.7c19–23</strong><p>色為是常、為無常耶？……若無常、苦，是變易法，多聞聖弟子寧於中見是我、異我、相在不？……不也，世尊！</p><p>兩本均以色無常、苦而不應執我為核心；問答措辭並不完全相同。</p></article>
+        <article class="note"><strong>SN 22.59:2.2–2.5</strong><p>若色是我，便不導向病苦，且能令色如己所願；實際色無我，故不受此控制（段義）。</p><strong>SA 34，T02.7c15–18</strong><p>若色有我者，於色不應病、苦生，亦不得於色欲令如是、不令如是。以色無我故，於色有病、有苦生，亦得於色欲令如是、不令如是。</p><p>此漢譯現存讀文的『得／不得』與巴利段義表面相反。保留原字；尚未逐校其他底本與校記，不自行判定原因。</p></article>
+        <article class="note"><strong>Senior 22／梵文《大事》／藏譯律夾敘</strong><p>已列入比較範圍，但本批未取得三類材料各自完整、精確校讀段落。</p><strong>目前可確認的取得界線</strong><p>不能把巴利或漢譯的文字填入未取得的殘缺位置。</p><p>目錄、殘片與完整平行原文的取得程度不同。保持未知，不冒稱逐字一致。</p></article>
+      </details>
+      <p class="small"><a href="https://suttacentral.net/sn22.59" target="_blank" rel="noopener noreferrer">SN 22.59</a> · <a href="https://cbetaonline.dila.edu.tw/zh/T0099_002" target="_blank" rel="noopener noreferrer">CBETA《雜阿含》卷2，第34經（T02.7c13–8a04）</a>。不得將兩本合成假想原文。</p>
+      <div class="js-only" id="s11-reading-workbench" hidden>
+        <p>三組文獻入盤後，逐項辨別下面的材料。</p>
+        <div class="note"><p><strong>SN 22.59:6.2–6.8</strong>：rūpaṁ niccaṁ vā aniccaṁ vā … ‘etaṁ mama, esohamasmi, eso me attā’ … No hetaṁ, bhante.</p><p><strong>SA 34，T02.7c19–23</strong>：色為是常、為無常耶？……若無常、苦，是變易法，多聞聖弟子寧於中見是我、異我、相在不？……不也，世尊！</p><label for="s11-read-0">這組材料屬於？</label><select id="s11-read-0"><option value="">請選擇</option><option value="common">共有核心（並非逐字相同）</option><option value="variant">現存文字有實質差異</option><option value="unknown">取得不足，保留未知</option></select></div>
+        <div class="note"><p><strong>SN 22.59:2.2–2.5</strong>：若色是我，便不導向病苦，且能令色如己所願；實際色無我，故不受此控制（段義）。</p><p><strong>SA 34，T02.7c15–18</strong>：若色有我者，於色不應病、苦生，亦不得於色欲令如是、不令如是。以色無我故，於色有病、有苦生，亦得於色欲令如是、不令如是。</p><label for="s11-read-1">這組材料屬於？</label><select id="s11-read-1"><option value="">請選擇</option><option value="common">共有核心（並非逐字相同）</option><option value="variant">現存文字有實質差異</option><option value="unknown">取得不足，保留未知</option></select></div>
+        <div class="note"><p><strong>Senior 22／梵文《大事》／藏譯律夾敘</strong>：已列入比較範圍，但本批未取得三類材料各自完整、精確校讀段落。</p><p><strong>目前可確認的取得界線</strong>：不能把巴利或漢譯的文字填入未取得的殘缺位置。</p><label for="s11-read-2">這組材料屬於？</label><select id="s11-read-2"><option value="">請選擇</option><option value="common">共有核心（並非逐字相同）</option><option value="variant">現存文字有實質差異</option><option value="unknown">取得不足，保留未知</option></select></div>
+        <h4>六種現存律藏：按文獻與部派歸屬分類</h4><p>基本任務至少正確整理兩部不同律藏；六部均可查。這是文獻歸屬查證，不是全律藏逐條校勘或宗派排名。</p>
+        <div class="note"><p><a href="https://suttacentral.net/pli-tv-vi" target="_blank" rel="noopener noreferrer">巴利律藏（巴利 Vinaya Piṭaka）</a></p><label for="s11-vinaya-0">文獻傳承</label><select id="s11-vinaya-0"><option value="">未分類</option><option value="thera">上座部巴利律</option><option value="dharm">法藏部</option><option value="mahi">化地部</option><option value="sarva">說一切有部</option><option value="maha">大眾部</option><option value="mula">根本說一切有部</option></select></div>
+        <div class="note"><p><a href="https://cbetaonline.dila.edu.tw/zh/T1428" target="_blank" rel="noopener noreferrer">《四分律》（T1428）</a></p><label for="s11-vinaya-1">文獻傳承</label><select id="s11-vinaya-1"><option value="">未分類</option><option value="thera">上座部巴利律</option><option value="dharm">法藏部</option><option value="mahi">化地部</option><option value="sarva">說一切有部</option><option value="maha">大眾部</option><option value="mula">根本說一切有部</option></select></div>
+        <div class="note"><p><a href="https://cbetaonline.dila.edu.tw/zh/T1421" target="_blank" rel="noopener noreferrer">《五分律》（T1421）</a></p><label for="s11-vinaya-2">文獻傳承</label><select id="s11-vinaya-2"><option value="">未分類</option><option value="thera">上座部巴利律</option><option value="dharm">法藏部</option><option value="mahi">化地部</option><option value="sarva">說一切有部</option><option value="maha">大眾部</option><option value="mula">根本說一切有部</option></select></div>
+        <div class="note"><p><a href="https://cbetaonline.dila.edu.tw/zh/T1435" target="_blank" rel="noopener noreferrer">《十誦律》（T1435）</a></p><label for="s11-vinaya-3">文獻傳承</label><select id="s11-vinaya-3"><option value="">未分類</option><option value="thera">上座部巴利律</option><option value="dharm">法藏部</option><option value="mahi">化地部</option><option value="sarva">說一切有部</option><option value="maha">大眾部</option><option value="mula">根本說一切有部</option></select></div>
+        <div class="note"><p><a href="https://cbetaonline.dila.edu.tw/zh/T1425" target="_blank" rel="noopener noreferrer">《摩訶僧祇律》（T1425）</a></p><label for="s11-vinaya-4">文獻傳承</label><select id="s11-vinaya-4"><option value="">未分類</option><option value="thera">上座部巴利律</option><option value="dharm">法藏部</option><option value="mahi">化地部</option><option value="sarva">說一切有部</option><option value="maha">大眾部</option><option value="mula">根本說一切有部</option></select></div>
+        <div class="note"><p><a href="https://cbetaonline.dila.edu.tw/zh/T1442" target="_blank" rel="noopener noreferrer">根本說一切有部律（T1442 等（漢譯多部；另有藏譯））</a></p><label for="s11-vinaya-5">文獻傳承</label><select id="s11-vinaya-5"><option value="">未分類</option><option value="thera">上座部巴利律</option><option value="dharm">法藏部</option><option value="mahi">化地部</option><option value="sarva">說一切有部</option><option value="maha">大眾部</option><option value="mula">根本說一切有部</option></select></div>
+        <button type="button" id="s11-verify-reading">核對原文及律藏分類</button><p id="s11-reading-feedback" class="result" role="status"></p>
+      </div>
+      <details class="story-more"><summary>六律藏來源索引（不需要遊戲也可查閱）</summary><ul><li>巴利律藏：上座部巴利律；<a href="https://suttacentral.net/pli-tv-vi" target="_blank" rel="noopener noreferrer">巴利 Vinaya Piṭaka</a>。</li><li>《四分律》：法藏部；<a href="https://cbetaonline.dila.edu.tw/zh/T1428" target="_blank" rel="noopener noreferrer">T1428</a>。</li><li>《五分律》：化地部；<a href="https://cbetaonline.dila.edu.tw/zh/T1421" target="_blank" rel="noopener noreferrer">T1421</a>。</li><li>《十誦律》：說一切有部；<a href="https://cbetaonline.dila.edu.tw/zh/T1435" target="_blank" rel="noopener noreferrer">T1435</a>。</li><li>《摩訶僧祇律》：大眾部；<a href="https://cbetaonline.dila.edu.tw/zh/T1425" target="_blank" rel="noopener noreferrer">T1425</a>。</li><li>根本說一切有部律：根本說一切有部；<a href="https://cbetaonline.dila.edu.tw/zh/T1442" target="_blank" rel="noopener noreferrer">T1442 等（漢譯多部；另有藏譯）</a>。</li></ul><p class="small">各部派歸屬為通行文獻學分類；本次定位漢譯文獻，不將書目核對冒充完整戒條對讀。</p></details>
+    </section>
 
     <div class="source-door">
       <p>📖 <strong>主張精確出處：</strong>SN 22.59 / SA 34 / RS 22（雪梨大學目錄）；Prebish &amp; Nattier (1977)；Max Deeg (2024)；報告第 5, 7, 19 章。</p>
