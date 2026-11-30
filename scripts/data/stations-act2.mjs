@@ -215,10 +215,38 @@ export const ACT2_STATIONS = [
           </div>
 
           <div id="s09-compare-box" class="drawer-bank" hidden style="margin-top:10px">
-            <div class="drawer-box"><strong>1. 耳語終點</strong><p class="small">「照自己開心就好，別故意找人麻煩。」（原反思條件脫落）</p></div>
+            <div class="drawer-box"><strong>1. 耳語終點</strong><p class="small">「聽說照自己覺得好的做就好，別找人麻煩。」（原反思條件脫落）</p></div>
             <div class="drawer-box is-active"><strong>2. 集體合誦終點</strong><p class="small">守住「會不會傷害別人」骨架，但合誦群體也可能共同定型加入新副詞。</p></div>
             <div class="drawer-box"><strong>3. 跨語翻譯終點</strong><p class="small">概念被借入新語言詞彙重新解讀。</p></div>
             <div class="drawer-box"><strong>4. 公式擴寫終點</strong><p class="small">變成「身業、口業、意業三不害…」整齊排比條目。</p></div>
+          </div>
+
+          <div id="s09-desk" class="note js-only" hidden>
+            <h3>文獻修復桌｜保留兩個見證本</h3>
+            <p>兩條傳話路線已查看。現在親自修復耳語第 3 站的殘句，再處理集體保存的不同讀法。</p>
+            <div class="drawer-box">
+              <h4>甲本：缺少反思條件的殘句</h4>
+              <p class="small">殘句：「不要傷害別人。」請回看兩條路線的共同起點，選一段文字放回去。</p>
+              <div class="controls" role="group" aria-label="選取片段修復甲本">
+                <button type="button" data-s09-fragment="command" aria-pressed="false">不要</button>
+                <button type="button" data-s09-fragment="reflection" aria-pressed="false">先想想，這件事會不會</button>
+                <button type="button" data-s09-fragment="permission" aria-pressed="false">只要自己喜歡就可以</button>
+              </div>
+              <p id="s09-assembled" role="status" aria-live="polite">甲本修復稿：不要傷害別人。</p>
+            </div>
+            <div class="drawer-box">
+              <h4>乙本：假設另一群人共同保存的異文</h4>
+              <p>先想想，這件事會不會故意傷害別人。</p>
+              <p class="small">多了「故意」兩字；集體一致仍可能保存不同內容。</p>
+              <div class="controls" role="group" aria-label="選擇兩個見證本的保存方式">
+                <button type="button" data-s09-archive="overwrite" aria-pressed="false">用乙本覆蓋甲本</button>
+                <button type="button" data-s09-archive="separate" aria-pressed="false">分開保存甲、乙本</button>
+              </div>
+              <p id="s09-archive-out" role="status" aria-live="polite">尚未決定如何保存兩本。</p>
+            </div>
+            <button type="button" class="button" id="s09-submit">檢查修復及保存結果</button>
+            <p id="s09-desk-status" class="result" role="status" aria-live="polite">請先修復殘句，再決定如何保存異文。</p>
+            <p class="small">以上是假設見證本，不是古經的實際版本。MN 61／中阿含 14 本來就共同保存反省身口意等內容，不能因本遊戲從短句擴寫就推論它們較晚。<a href="./history-research.html#rahula-reflection">查閱羅睺羅教誡研究與實際異文</a>。</p>
           </div>
 
           <p id="s09-out" class="result" role="status" aria-live="polite">按「傳給下一個人」觀察同一句話在五個人手上如何變形或定型！</p>

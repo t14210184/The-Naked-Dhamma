@@ -144,7 +144,7 @@
     "06":["s06-dir","試走八組方向中的一例與七項方向中的一例，各自體驗兩條路，並比較無法判定經書年代的反例。"],
     "07":["s07-sort","把四張卡分到合適的抽屜；收到新資料後親手調整分類。"],
     "08":["s08-compare","選兩件不同文物，修正兩則展牌，並正確判斷一項較強候選及一項爭議碑銘題名。"],
-    "09":["s09-relay","親自走完耳語、合誦兩條傳話路線，再並排比較終點。"],
+    "09":["s09-relay","走完耳語、合誦，比較終點，再修復殘句並分開保存異文。"],
     "10":["s10-compare","移動歷史年代滑桿，保存兩段不同時期的資料再比較。"],
     "11":["s11-compare","拼入三組文獻，辨別共有、異文與取得缺口，再分類至少兩部不同律藏。"],
     "12":["s12-compare","保存兩份不同寺院、跨國受戒或刻經資料，觀察制度變化。"],
@@ -171,12 +171,12 @@
       return {
         visited: new Set((Array.isArray(raw.visited) ? raw.visited : []).map(practiceNumber).filter(Boolean)),
         completed: new Set(Number(raw.ruleVersion) >= 3
-          ? (Array.isArray(raw.completed) ? raw.completed : []).map(practiceNumber).filter(n=>n&&(n!=="22"||Number(raw.ruleVersion)>=5)&&(!["14","16"].includes(n)||Number(raw.ruleVersion)>=6)&&(!["03","04"].includes(n)||Number(raw.ruleVersion)>=7)&&(n!=="06"||Number(raw.ruleVersion)>=8)&&(!["08","11"].includes(n)||Number(raw.ruleVersion)>=9))
+          ? (Array.isArray(raw.completed) ? raw.completed : []).map(practiceNumber).filter(n=>n&&(n!=="22"||Number(raw.ruleVersion)>=5)&&(!["14","16"].includes(n)||Number(raw.ruleVersion)>=6)&&(!["03","04"].includes(n)||Number(raw.ruleVersion)>=7)&&(n!=="06"||Number(raw.ruleVersion)>=8)&&(!["08","11"].includes(n)||Number(raw.ruleVersion)>=9)&&(n!=="09"||Number(raw.ruleVersion)>=10))
           : (Array.isArray(raw.clues) ? raw.clues : []).filter(c => LEGACY_RELIABLE_COMPLETIONS.has(c)).map(c => COMPLETION_BY_CLUE[c])),
-        clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => k!=="s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion) >= 2 || k!=="s09-relay") && (Number(raw.ruleVersion)>=6 || !["s14-dossier","s16-chan"].includes(k)) && (Number(raw.ruleVersion)>=7 || !["s03-observe","s04-pin"].includes(k)) && (k!=="s06-dir"||Number(raw.ruleVersion)>=8) && (Number(raw.ruleVersion)>=9 || !["s08-compare","s11-compare"].includes(k)))),
+        clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => k!=="s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion) >= 10 || k!=="s09-relay") && (Number(raw.ruleVersion)>=6 || !["s14-dossier","s16-chan"].includes(k)) && (Number(raw.ruleVersion)>=7 || !["s03-observe","s04-pin"].includes(k)) && (k!=="s06-dir"||Number(raw.ruleVersion)>=8) && (Number(raw.ruleVersion)>=9 || !["s08-compare","s11-compare"].includes(k)))),
         check: new Set((Array.isArray(raw.check) ? raw.check : []).filter(k => k !== "s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion)>=7 || !["s03","s04"].includes(k)))),
         arch: new Set(Array.isArray(raw.arch) ? raw.arch : []),
-        text: new Set((Array.isArray(raw.text) ? raw.text : []).filter(k => (Number(raw.ruleVersion) >= 2 || k!=="s09") && (Number(raw.ruleVersion)>=6 || !["s14","s16"].includes(k)))),
+        text: new Set((Array.isArray(raw.text) ? raw.text : []).filter(k => (Number(raw.ruleVersion) >= 10 || k!=="s09") && (Number(raw.ruleVersion)>=6 || !["s14","s16"].includes(k)))),
         faith: new Set((Array.isArray(raw.faith) ? raw.faith : []).filter(k=>k!=="s06"||Number(raw.ruleVersion)>=8)),
         tickets: raw.tickets && typeof raw.tickets === "object" ? raw.tickets : {}
       };
@@ -238,7 +238,7 @@
     "s07-t2": "藍毘尼石柱屬於找得到實物的證據",
     "s07-t3": "沒有誕生年份紀錄就老實放「還不知道」",
     "s07-t4": "證據出現後誠實更新抽屜位置",
-    "s09-relay": "集體合誦對詞 vs 單人耳語比較",
+    "s09-relay": "口傳殘句修復與異文保存",
     "s11-pali": "《無我相經》巴利文早期傳本",
     "s11-han": "《無我相經》巴利本與漢譯《雜阿含》互拼",
     "s11-other": "犍陀羅與梵藏各古本平行與異文保留",
@@ -331,7 +331,7 @@
 
   function saveStats() {
     put("stats", JSON.stringify({
-      ruleVersion: 9,
+      ruleVersion: 10,
       visited: [...stats.visited],
       completed: [...stats.completed],
       clues: [...stats.clues],
@@ -1664,7 +1664,7 @@
           { link: "語氣繼續改寫", badge: "字詞擴散：加進日常口頭語", html: "<ins class='diff-ins'>大家平常</ins>不要<ins class='diff-ins'>故意去</ins>傷害別人。", note: "第 4 人照自己的說話習慣重新講一遍，又離原本句型更遠一些。" },
           { link: "意思完全走樣", badge: "❌ 終點結果：核心反思已失落", html: "<ins class='diff-ins'>聽說照自己覺得好的做就好，</ins>別找人麻煩。", note: "到第 5 人，完全變成反過來合理化「只要我喜歡就好」——正像把經典誤傳走樣的耳語效果！" }
         ],
-        summary: "【一個人悄悄傳話結果】靠個人記憶一對一轉述，經過幾關容易漏字或變成完全相反的意思！但古代僧團並不是這樣靠耳語傳承的，切換「模式二」看看！"
+        summary: "【一個人悄悄傳話結果】靠個人記憶一對一轉述，經過幾關容易漏字或變成完全相反的意思！古代僧團傳承不能簡化成這種耳語遊戲，切換「模式二」看看！"
       },
       chorus: {
         name: "模式二｜一大群人定期一起合誦對詞",
@@ -1673,17 +1673,17 @@
           { link: "集體跟念 ✓", badge: "集體背誦穩定 ✓", html: "先想想，這件事會不會傷害別人。", note: "第 2 組幾十個人同時發音對拍，誰忘記或念錯字馬上聽出來！" },
           { link: "漏字被即時揪出 ✓", badge: "⚠️ 第 3 人漏字 → 合誦當場救回！", html: "先想想，<ins class='diff-ins'>這件事（旁人合唱提醒補回✓）</ins>會不會傷害別人。", note: "就像 Alexander Wynne (2004) 指出的合唱團校對效果：有人剛漏掉「這件事」，旁邊同伴立刻用集體聲調幫他拉回來！" },
           { link: "繼續合誦複核 ✓", badge: "核對保持一致 ✓", html: "先想想，這件事會不會傷害別人。", note: "第 4 組定期布薩集會再次互對文句；同時若該團共同採用了一組標準公式，合誦也會一起把該共同異文定型保留下來。" },
-          { link: "核心架構穩住 ✓", badge: "✓ 終點結果：重點骨架沒走樣", html: "先想想，這件事會不會傷害別人。", note: "總結（Allon 2022 PMC8789374）：集體合誦確實強力保護了早期教義骨幹不會像派對耳語那樣全數崩壞；但共同傳誦的整編套語也會一併穩定留存。" }
+          { link: "核心架構穩住 ✓", badge: "✓ 終點結果：重點骨架沒走樣", html: "先想想，這件事會不會傷害別人。", note: "總結（Allon 2022 PMC8789374）：集體合誦可能減少個人記憶誤差，也可能使共同採用的異文穩定流傳；此示範不測量古代傳承錯誤率。" }
         ],
         summary: "【大家一起合誦結果】因為靠群體固定對詞互相牽制，核心原則完整保住了（同時部派共同編定進去的整齊套語也會一起穩固傳承）！"
       },
       translate: {
         name: "模式三｜翻譯成不同國家的語言",
         steps: [
-          { link: "古印度起點", badge: "原地原語", html: "先想想，這件事（<ins class='diff-ins'>業與法</ins>）會不會傷害別人。", note: "印度原語用詞常同時涵蓋心理動機、宇宙規則與行為義務。" },
-          { link: "中亞多語轉手", badge: "詞義切角微調", html: "先<ins class='diff-ins'>思察</ins>，此行<del class='diff-del'>會不會傷害別人</del><ins class='diff-ins'>是否損惱他者</ins>。", note: "第 2 站經中亞口傳與多語轉譯時，需借用當地習慣語彙接軌。" },
-          { link: "古典漢譯定格", badge: "漢字語法節奏化", html: "先<ins class='diff-ins'>自思惟：身口之行</ins>，寧損他不？", note: "第 3 站翻進典雅漢字時，配合四字韻律與儒道常見字眼（如「法」「無為」）重整語氣。" },
-          { link: "另一支派別異譯", badge: "與同源巴利字序略異", html: "常<ins class='diff-ins'>自觀察彼所作事</ins>，為損己損他耶？", note: "同一原句若由不同時代／部派譯師翻譯，重點相同但用語跟排比先後依然各具特色。" },
+          { link: "示範起點", badge: "現代假設原句", html: BASE_SENTENCE, note: "這是虛構的現代教學句，不是重建的古印度原語。" },
+          { link: "假設第一次轉譯", badge: "詞義切角微調", html: "先<ins class='diff-ins'>思察</ins>，此行<del class='diff-del'>會不會傷害別人</del><ins class='diff-ins'>是否損惱他者</ins>。", note: "假設譯者改用另一組詞彙；這不是實際中亞傳播路線的重建。" },
+          { link: "模擬文言改寫", badge: "漢字語法節奏化", html: "先<ins class='diff-ins'>自思惟：身口之行</ins>，寧損他不？", note: "這裡模擬文言語法的變化，並非取自真實漢譯佛典。" },
+          { link: "另一種假設譯法", badge: "用詞及範圍改變", html: "常<ins class='diff-ins'>自觀察彼所作事</ins>，為損己損他耶？", note: "示範譯法加入了自他兩方面；實際平行經的共同內容須另外核對，不能由此虛構順序。" },
           { link: "現代白話重讀", badge: "詞義隨時代再解讀", html: "「先想想，這件事會不會傷害別人。」（<ins class='diff-ins'>現代人常直覺只當心理課</ins>）", note: "第 5 站到現代讀者面前，雖然核心勸善不害仍在，卻極易帶入現代文化濾鏡去讀古詞！" }
         ],
         summary: "【跨語言翻譯機制】即使沒有人想改經，只要跨過不同語言和文化習慣，字詞邊界與隱含意思就會悄悄位移（Allon 2022 對比巴、漢、犍、藏實例）。"
@@ -1691,11 +1691,11 @@
       expand: {
         name: "模式四｜為教學好背慢慢增補套語",
         steps: [
-          { link: "簡短核心", badge: "早期簡單句型", html: "先想想，這件事會不會傷害別人。", note: "第 1 步是樸實簡短的單句原則。" },
+          { link: "簡短核心", badge: "示範簡短句型", html: "先想想，這件事會不會傷害別人。", note: "這是現代教學用起點，不能假稱歷史上較早。" },
           { link: "套用標準重複格式", badge: "+ 擴充為三業固定套語", html: "先想想，<ins class='diff-ins'>這個身體的舉動、嘴巴說的話、心裡想的事</ins>，會不會傷害別人。", note: "第 2 步加上常見的「身・口・意」公式化套語（Mark Allon 2022 指出定型公式助記憶也讓人把短句撐整齊）。" },
           { link: "補進對稱排比詞", badge: "+ 正反害己害人整齊對照", html: "先想想，身口意這件事，會不會<ins class='diff-ins'>傷害自己、</ins>傷害別人<ins class='diff-ins'>、還同時傷害兩邊</ins>？", note: "第 3 步變成整齊的三重排比句型！很多後人看到句子好對仗就誤以為「這一定最早親口一字不差這樣念」。" },
-          { link: "接進法數清單", badge: "+ 後代教義分類整編", html: "身口意三行不傷害己他，<ins class='diff-ins'>並與經、律、以及後來編定的論典條目互相對讀</ins>。", note: "第 4 步像《增壹阿含》28.5 加入「阿毘曇」一樣，教學與目錄整理自然留下後來分類的指紋！" },
-          { link: "研究核心結論 ✓", badge: "保守核心與增補並存 ✓", html: "〔核心保留：〕先想想會不會傷害別人＋〔後世整編：整齊排比與分類增補〕", note: "雙重結論缺一不可：團體合誦留住了大架構，但念得超級整齊不代表句句都是最早原本！" }
+          { link: "接進法數清單", badge: "+ 模擬教義分類整編", html: "身口意三行不傷害己他，<ins class='diff-ins'>並與經、律、以及後來編定的論典條目互相對讀</ins>。", note: "這是模擬新增分類，不能據此斷定《增壹阿含》28.5 的阿毘曇用語何時形成。" },
+          { link: "研究核心結論 ✓", badge: "保守核心與增補並存 ✓", html: "〔核心保留：〕先想想會不會傷害別人＋〔示範整理：整齊排比與分類增補〕", note: "雙重結論缺一不可：團體合誦留住了大架構，但念得超級整齊不代表句句都是最早原本！" }
         ],
         summary: "【集體背誦與局部增補並存】正因為僧團喜歡用標準公式與分類來整理教學，「核心穩定」跟「細節整齊化擴編」往往是一起發生的（PMC8789374）。"
       }
@@ -1703,9 +1703,25 @@
     let curM = "whisper", stepIdx = 0;
     const inspected = new Map(Object.keys(modes).map(k => [k, new Set()]));
     let relayProgress = null;
+    let fragment = "", archive = "", deskDone = false;
+    const variant = "先想想，這件事會不會故意傷害別人。";
+    const fragments = {command:"不要",reflection:"先想想，這件事會不會",permission:"只要自己喜歡就可以"};
+    const deskReady = () => inspected.get("whisper").size === 5 && inspected.get("chorus").size === 5 && !$("#s09-compare-box")?.hidden;
+    function renderDesk() {
+      const desk = $("#s09-desk");
+      if (!desk) return;
+      desk.hidden = !deskReady();
+      const assembled = (fragments[fragment] || fragments.command) + "傷害別人。";
+      $("#s09-assembled").textContent = "甲本修復稿：" + assembled;
+      $("#s09-archive-out").textContent = archive === "overwrite" ? "甲本：" + variant + "｜乙本：原甲本內容已被覆蓋" : archive === "separate" ? "甲本：" + assembled + "｜乙本：" + variant : "尚未決定如何保存兩本。";
+      allNodes("[data-s09-fragment]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s09Fragment === fragment)));
+      allNodes("[data-s09-archive]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s09Archive === archive)));
+      if (deskDone) $("#s09-desk-status").textContent = "已修復並分存兩種讀法。這只是示範句的復原，不是判定古經原貌。";
+    }
     function updateRelayProgress() {
       inspected.get(curM).add(stepIdx);
-      if (relayProgress) relayProgress.textContent = "已查看傳話紀錄：耳語 " + inspected.get("whisper").size + "／5、合誦 " + inspected.get("chorus").size + "／5。兩種都讀完，再打開終點比較，才取得比較線索。";
+      if (relayProgress) relayProgress.textContent = "已查看傳話紀錄：耳語 " + inspected.get("whisper").size + "／5、合誦 " + inspected.get("chorus").size + "／5。兩種都讀完，再打開終點比較，進入修復桌。";
+      renderDesk();
     }
     const pill = $("#s09-mode-pill"), diffBadge = $("#s09-diff-badge");
     const sentBox = $("#s09-heard-sentence"), diffView = $("#s09-diff-view"), noteBox = $("#s09-step-note"), out = $("#s09-out");
@@ -1749,17 +1765,48 @@
     $("#s09-next-person")?.addEventListener("click", () => {
       if (stepIdx < 4) { stepIdx++; renderRelay(); }
     });
-    $("#s09-reset")?.addEventListener("click", () => { inspected.forEach(s => s.clear()); stepIdx = 0; renderRelay(); });
+    $("#s09-reset")?.addEventListener("click", () => {
+      inspected.forEach(s => s.clear()); curM = "whisper"; stepIdx = 0;
+      fragment = ""; archive = ""; deskDone = false;
+      $("#s09-compare-box").hidden = true;
+      $("#s09-compare-btn").setAttribute("aria-pressed", "false");
+      $("#s09-desk-status").textContent = "請先修復殘句，再決定如何保存異文。";
+      renderRelay();
+    });
     $("#s09-compare-btn")?.addEventListener("click", e => {
       const box = $("#s09-compare-box");
       if (!box) return;
       const show = box.hidden;
       box.hidden = !show;
       e.currentTarget.setAttribute("aria-pressed", String(show));
-      if (show && inspected.get("whisper").size === 5 && inspected.get("chorus").size === 5) {
-        recordSkill("text", "s09", "s09-relay");
-        if (relayProgress) relayProgress.textContent = "比較線索已取得：集體校對可減少個人漏字，也可能固定整個群體共同採用的異文。這是教學模擬，不是古代錯誤率。";
+      renderDesk();
+    });
+    allNodes("[data-s09-fragment]").forEach(b => b.addEventListener("click", () => {
+      if (!deskReady()) return;
+      fragment = b.dataset.s09Fragment; deskDone = false;
+      $("#s09-desk-status").textContent = "已更換片段；請檢查修復結果。";
+      renderDesk();
+    }));
+    allNodes("[data-s09-archive]").forEach(b => b.addEventListener("click", () => {
+      if (!deskReady()) return;
+      archive = b.dataset.s09Archive; deskDone = false;
+      $("#s09-desk-status").textContent = "已調整保存方式；可再修改。";
+      renderDesk();
+    }));
+    $("#s09-submit")?.addEventListener("click", () => {
+      if (!deskReady()) return;
+      if (fragment !== "reflection") {
+        $("#s09-desk-status").textContent = "尚未復原：請用兩條傳話紀錄的共同起點，找回先反思是否傷人的問題，而不是改成命令或許可。";
+        return;
       }
+      if (archive !== "separate") {
+        $("#s09-desk-status").textContent = "尚未完成保存：若用乙本覆蓋甲本，就失去比較兩種讀法的機會。請分開保存。";
+        return;
+      }
+      deskDone = true;
+      recordSkill("text", "s09", "s09-relay");
+      if (relayProgress) relayProgress.textContent = "比較線索已取得：修復殘句、保留異文；集體一致不能單獨證明原文。";
+      renderDesk();
     });
     if (out) {
       relayProgress = document.createElement("p");

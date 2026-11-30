@@ -1905,11 +1905,26 @@ try {
     await page.locator("#s09-compare-btn").click();
     assert(!(await page.locator("#s09-compare-box").isHidden()));
     assert.equal(await hasClue("s09-relay"), false, "S09 must not award after one full mode and partial other");
+    assert(await page.locator("#s09-desk").isHidden(), "S09 desk must remain unavailable for partial evidence");
     await page.locator("[data-txmode='whisper']").click();
     for (let k = 0; k < 4; k++) await page.locator("#s09-next-person").click();
     await page.locator("#s09-compare-btn").click();
     await page.locator("#s09-compare-btn").click();
-    assert.equal(await hasClue("s09-relay"), true, "S09 both modes plus comparison awards clue");
+    assert(!(await page.locator("#s09-desk").isHidden()));
+    assert.equal(await hasClue("s09-relay"), false, "S09 comparison alone must not award");
+    await page.locator("[data-s09-fragment='permission']").click();
+    assert((await page.locator("#s09-assembled").textContent()).includes("只要自己喜歡就可以傷害別人"));
+    await page.locator("[data-s09-archive='separate']").click();
+    await page.locator("#s09-submit").click();
+    assert.equal(await hasClue("s09-relay"), false, "S09 invalid restoration must not award");
+    await page.locator("[data-s09-fragment='reflection']").click();
+    await page.locator("[data-s09-archive='overwrite']").click();
+    await page.locator("#s09-submit").click();
+    assert.equal(await hasClue("s09-relay"), false, "S09 overwritten evidence must not award");
+    await page.locator("[data-s09-archive='separate']").click();
+    assert((await page.locator("#s09-archive-out").textContent()).includes("甲本：先想想，這件事會不會傷害別人。｜乙本：先想想，這件事會不會故意傷害別人。"));
+    await page.locator("#s09-submit").click();
+    assert.equal(await hasClue("s09-relay"), true, "S09 restoration and separate preservation award clue");
     await shots(page, "s09-dark");
     await shots(page, "visual-audit/s09-mobile-after");
     await page.locator("#s09-reset").click();
@@ -2697,6 +2712,10 @@ try {
       for(let k=0;k<4;k++)await vp.locator("#s09-next-person").click();
     }
     await vp.locator("#s09-compare-btn").click();
+    await verifyCurated(3);
+    await vp.locator("[data-s09-fragment='reflection']").click();
+    await vp.locator("[data-s09-archive='separate']").click();
+    await vp.locator("#s09-submit").click();
     await verifyCurated(4,"09");
     await advanceCurated("history");
     await vp.locator("#s10-snapshot-a").click();
