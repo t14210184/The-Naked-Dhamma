@@ -855,7 +855,7 @@ export const EXTRA_PARALLELS = [
     station: 11,
     claimId: "C11-002",
     heading: "S11 五語傳統《無我相經》平行比對：SN 22.59 / SA 34 / 犍陀羅 Senior 22",
-    honestyNote: "SN 22.59 與 SA 34 已逐字校對（PRIMARY_CHECKED）；大犍陀羅 Senior 22 僅查悉尼大學公開計畫目錄（CATALOG_ONLY），不偽造殘卷逐字原文。",
+    honestyNote: "SN 22.59 與 SA 34 所列原文已直接核對（PRIMARY_CHECKED），本輪不宣稱全文逐字校勘；大犍陀羅 Senior 22 仍為目錄線索（CATALOG_ONLY），不偽造殘卷逐字原文。",
     rows: [
       {
         unit: "五蘊非我常主宰推論：巴利 vs 漢譯 vs 犍陀羅目錄",
@@ -869,8 +869,8 @@ export const EXTRA_PARALLELS = [
           accessState: "PRIMARY_CHECKED",
           sourceKind: "VERBATIM_CANON",
           original: "SN 22.59: “Rūpaṁ, bhikkhave, anattā. Rūpañca hidaṁ, bhikkhave, attā abhavissa, nayidaṁ rūpaṁ ābādhāya saṁvatteyya… ｜ SA 34: 「色非有我。若色有我者，於色不應病、苦生，亦不得於色欲令如是、不令如是。」",
-          researchParaphrase: "若色身是獨立自主之「我」，理應不致生病痛苦且可隨心號令改變；正因無常病苦、不由己意主宰，故五蘊皆非我。",
-          note: "留意 SA 34 原文作「色非有我。若色有我者…」（已修正過去版本誤記「非是我」之二字偏差）。"
+          researchParaphrase: "這是 SN 22.59 控制論證的段義；SA 34 共有無常、苦、非我的問答，但得／不得讀文須另保留。",
+          note: "SA 34 T02.7c15–18 現存文字：有我時「亦不得」、無我時「亦得」。與巴利控制論證表面相反，保留原文，不擅改或推定其原因。"
         }),
         w2: extraCell({
           label: "大犍陀羅 Senior 22 (RS 22)／梵本／藏律",

@@ -118,7 +118,7 @@ export const ACT2_STATIONS = [
       </article>
     </div>
 
-    <section class="r83-workbench" aria-labelledby="s08-title-heading">
+    <div role="region" class="r83-workbench" aria-labelledby="s08-title-heading">
       <h3 id="s08-title-heading">碑銘題名查證室：七項推薦，不是七份佛世錄音</h3>
       <p>先找題名，再比對候選經文；區分可定位、較有根據的候選與仍有爭議的對應。以下轉寫按 Hultzsch 1925，pp.172–174 的公開轉錄；本次未親驗紙本全部刻字。</p>
       <details class="story-more"><summary>七項碑銘題名及候選經文（完整查閱）</summary><div class="table-wrap"><table><caption>碑銘第4–6行：題名與現存佛典的對應限制</caption><thead><tr><th>碑文題名／行次</th><th>候選經文及界線</th></tr></thead><tbody>
@@ -142,7 +142,7 @@ export const ACT2_STATIONS = [
         <p class="small" id="s08-title-progress" role="status">正確查核題名：0／7</p>
         <div id="s08-judgments" hidden><h4>修正雙文物展牌</h4><p>根據比較桌 A、B 的紀錄，為兩件不同文物各選一則可支持的展牌。</p><div id="s08-pair-fields" class="r83-snapshot-grid"></div><button type="button" id="s08-finish">送出雙文物與題名查證</button><p id="s08-pair-feedback" class="result" role="status"></p></div>
       </div>
-    </section>
+    </div>
 
     <div class="source-door">
       <p>📖 <strong>主張精確出處：</strong>Hultzsch (1925) *CII Vol. I*、BL Or. 14915 / LOC 2018305008。</p>
@@ -505,7 +505,7 @@ export const ACT2_STATIONS = [
       </tbody></table></div>
     </div>
 
-    <section class="r83-workbench" aria-labelledby="s11-text-heading">
+    <div role="region" class="r83-workbench" aria-labelledby="s11-text-heading">
       <h3 id="s11-text-heading">原文對讀與六律藏書架</h3>
       <p>把相同核心、現存異文與未取得的原文分開。原文引用只涵蓋所列位置；中文段義明標為段義。</p>
       <details class="story-more"><summary>三組實際文字證據（原文與取得界線）</summary>
@@ -529,7 +529,7 @@ export const ACT2_STATIONS = [
         <button type="button" id="s11-verify-reading">核對原文及律藏分類</button><p id="s11-reading-feedback" class="result" role="status"></p>
       </div>
       <details class="story-more"><summary>六律藏來源索引（不需要遊戲也可查閱）</summary><ul><li>巴利律藏：上座部巴利律；<a href="https://suttacentral.net/pli-tv-vi" target="_blank" rel="noopener noreferrer">巴利 Vinaya Piṭaka</a>。</li><li>《四分律》：法藏部；<a href="https://cbetaonline.dila.edu.tw/zh/T1428" target="_blank" rel="noopener noreferrer">T1428</a>。</li><li>《五分律》：化地部；<a href="https://cbetaonline.dila.edu.tw/zh/T1421" target="_blank" rel="noopener noreferrer">T1421</a>。</li><li>《十誦律》：說一切有部；<a href="https://cbetaonline.dila.edu.tw/zh/T1435" target="_blank" rel="noopener noreferrer">T1435</a>。</li><li>《摩訶僧祇律》：大眾部；<a href="https://cbetaonline.dila.edu.tw/zh/T1425" target="_blank" rel="noopener noreferrer">T1425</a>。</li><li>根本說一切有部律：根本說一切有部；<a href="https://cbetaonline.dila.edu.tw/zh/T1442" target="_blank" rel="noopener noreferrer">T1442 等（漢譯多部；另有藏譯）</a>。</li></ul><p class="small">各部派歸屬為通行文獻學分類；本次定位漢譯文獻，不將書目核對冒充完整戒條對讀。</p></details>
-    </section>
+    </div>
 
     <div class="source-door">
       <p>📖 <strong>主張精確出處：</strong>SN 22.59 / SA 34 / RS 22（雪梨大學目錄）；Prebish &amp; Nattier (1977)；Max Deeg (2024)；報告第 5, 7, 19 章。</p>
