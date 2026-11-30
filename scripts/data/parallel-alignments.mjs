@@ -855,10 +855,10 @@ export const EXTRA_PARALLELS = [
     station: 11,
     claimId: "C11-002",
     heading: "S11 五語傳統《無我相經》平行比對：SN 22.59 / SA 34 / 犍陀羅 Senior 22",
-    honestyNote: "SN 22.59 與 SA 34 所列原文已直接核對（PRIMARY_CHECKED），本輪不宣稱全文逐字校勘；大犍陀羅 Senior 22 仍為目錄線索（CATALOG_ONLY），不偽造殘卷逐字原文。",
+    honestyNote: "SN 22.59 與 SA 34 所列原文已直接核對（PRIMARY_CHECKED），本輪不宣稱全文逐字校勘；RS22.02 已讀正式校勘導讀及 Allon (2020) 指定研究段落；多語原典未全校，維持 CATALOG_ONLY，原文欄留空。",
     rows: [
       {
-        unit: "五蘊非我常主宰推論：巴利 vs 漢譯 vs 犍陀羅目錄",
+        unit: "五蘊非我常主宰推論：巴漢原典與犍陀羅校勘研究",
         rel: "PARALLEL",
         w1: extraCell({
           label: "巴利《相應部》SN 22.59 / 漢譯《雜阿含》SA 34",
@@ -875,14 +875,14 @@ export const EXTRA_PARALLELS = [
         w2: extraCell({
           label: "大犍陀羅 Senior 22 (RS 22)／梵本／藏律",
           sutraId: "RS 22 (Aṇatvalakṣaṇa) / Mahāvastu / 根本有部律",
-          edition: "University of Sydney Gandhārī Texts Catalogue",
-          locator: "Senior Collection Scroll 22 (E17B)",
-          sourceUrl: "https://gandhari-texts.sydney.edu.au/",
+          edition: "University of Sydney, Journal of Gandhāran Buddhist Texts (2020)",
+          locator: "RS22.02 r.8–30；Allon (2020), pp.214–233 (E17B)",
+          sourceUrl: "https://doi.org/10.30722/JGBT.2020.001",
           accessState: "CATALOG_ONLY",
           sourceKind: "UNOBTAINED_OR_FRAGMENT",
           original: null,
-          researchParaphrase: "大犍陀羅 1–2 世紀樺樹皮殘片存在平行經；梵本系統主要夾入佛傳《大事》，藏譯甘珠爾見於《根本說一切有部毘奈耶破僧事》而非單獨經文。",
-          note: "因未在本站取得殘卷或藏文本完整全文，依規範將 `original` 設為 null。",
+          researchParaphrase: "研究段落對讀（非原文轉寫）：r.8–18 開首及五蘊不可任意控制的論證，部分文字需補復；r.19–24 無常、苦、變易與不應認為我；r.25–28 厭離、離欲、解脫，承接而無 §16–17 的過去未來現在等分類段；r.28–30 解脫敘事先於歡喜結語，與巴利 SN 22.59 的結尾順序有別。",
+          note: "據 Allon (2020) VI.1–3：方括號表示不確定字，星號括號為據上下文補復，加號為缺字；不得把學者補字當作寫本墨跡。未親自驗讀全部影像及藏文，original 保留 null。",
           conclusion: "五語文獻共同見證五蘊非我論證，同時提醒不同傳統的文本組織與殘損界線。"
         })
       }

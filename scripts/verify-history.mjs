@@ -1118,6 +1118,7 @@ const expectedSources = EVIDENCE_ITEMS.length;
 const expectedClaims = CLAIMS.length;
 assert(historyHtml.includes('id="s11-abhidhamma"'),"S11 missing Abhidhamma formation exhibit");
 for (const html of [historyHtml,researchHtml]) {
+  if (html.includes('id="s11-box-diff"')) assert(html.includes('https://doi.org/10.30722/JGBT.2020.001'), 'RS22 official edition link missing');
   const matrix=html.match(/<details class="story-more" id="vinaya-four-defeats">[\s\S]*?<\/details>/)?.[0];
   assert(matrix && (matrix.match(/<tr>/g)||[]).length===8,"Six-tradition Vinaya matrix must retain seven witnesses plus header");
   for (const token of ["727da35672597c9668f3cfac5c545d9f37aaf694","T1422a","T1422b","T1429","T1426","T1436","T1454","增上慢"]) assert(matrix.includes(token),"Vinaya matrix missing "+token);

@@ -127,7 +127,7 @@ export const ACT2_STATIONS = [
       <li><a href="https://theosislibrary.com/library/verified-ashoka-edicts-nigali-sagar" target="_blank" rel="noopener noreferrer">尼迦利薩格爾，第1–4行</a>：灌頂後14年擴過去佛塔，後段殘損與校補；未證塔內舍利。</li>
       <li><a href="https://polyglotta.uio.no/index.php?page=fulltext&amp;vid=377&amp;view=fulltext" target="_blank" rel="noopener noreferrer">奧斯陸大學校錄：鹿野苑分裂詔令 D–H</a>：白衣與非僧居處之命令；不等於已執行，也非第三次結集會議紀錄。</li>
       <li><a href="https://www.loc.gov/resource/asian.2018305008/" target="_blank" rel="noopener noreferrer">美國國會圖書館 2018305008</a>：前1至後1世紀、多佛敘事、樺皮與佉盧文。館藏文字本次可讀，圖檔自動擷取未重驗。</li>
-      <li><a href="https://gandhari-texts.sydney.edu.au/s/gbt/item/25" target="_blank" rel="noopener noreferrer">雪梨大學 RS 22，text 2，r.8–30</a>：約140 CE 的無我相經；館藏導讀列出 SN 22.59、SA 34 等平行本，重建題名非原卷標題，出土地未確定。不是 LOC 多佛卷。</li>
+      <li><a href="https://doi.org/10.30722/JGBT.2020.001" target="_blank" rel="noopener noreferrer">雪梨大學 RS 22，text 2，r.8–30</a>：約140 CE 的無我相經；館藏導讀列出 SN 22.59、SA 34 等平行本，重建題名非原卷標題，出土地未確定。不是 LOC 多佛卷。</li>
       <li><a href="https://doi.org/10.1093/acrefore/9780199340378.013.588" target="_blank" rel="noopener noreferrer">Stefan Baums（2022）摘要</a>：約150件是當時回顧的近三十年發現數，不是2026年的完整現存清冊。</li></ul>
       <p><a href="./history-research.html#ashoka-inscriptions">碑銘證據與限制</a> · <a href="./history-research.html#gandhara-manuscripts">寫本研究與來源</a></p></details>
 
@@ -486,7 +486,7 @@ export const ACT2_STATIONS = [
 
           <div class="drawer-bank" style="margin:8px 0 0">
             <div class="drawer-box is-active" id="s11-box-match"><strong>🔗 確實對應得上的早期核心</strong><p class="small" id="s11-match-txt">以身體（色）及感受等五蘊無常變苦、不受自由控制，共同論證「非永恆真我（anattā）」。</p></div>
-            <div class="drawer-box" id="s11-box-diff"><strong>⚖️ 不能消抹的詞句差異與殘卷缺口</strong><p class="small" id="s11-diff-txt">各本問答節奏不同；藏本見於《根本有部律》夾敘；犍陀羅 RS 22 為殘卷目錄。同源分支並非彼此互不相識的獨立目擊者。</p></div>
+            <div class="drawer-box" id="s11-box-diff"><strong>⚖️ 不能消抹的詞句差異與殘卷缺口</strong><p class="small" id="s11-diff-txt">各本問答節奏不同；藏本見於《根本有部律》夾敘；犍陀羅 RS22.02 為實際殘卷，有正式校勘及補復，不是完整墨跡。同源分支並非彼此互不相識的獨立目擊者。</p></div>
           </div>
         </div>
 
@@ -600,7 +600,7 @@ export const ACT2_STATIONS = [
     </div>
 
     <div class="source-door">
-      <p>📖 <strong>主張精確出處：</strong>SN 22.59 / SA 34 / RS 22（雪梨大學目錄）；Prebish &amp; Nattier (1977)；Max Deeg (2024)；報告第 5, 7, 19 章。</p>
+      <p>📖 <strong>主張精確出處：</strong>SN 22.59 / SA 34 / RS22.02（雪梨大學校勘；DOI 10.30722/JGBT.2020.001）；Prebish &amp; Nattier (1977)；Max Deeg (2024)；報告第 5, 7, 19 章。</p>
       <a class="button secondary" href="./history-research.html#traditions-comparison">看部派分裂、無我五語對讀與研究細節 →</a>
     </div>
 

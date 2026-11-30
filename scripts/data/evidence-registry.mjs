@@ -469,11 +469,11 @@ export const EVIDENCE_ITEMS = [
     url: "https://gandhari-texts.sydney.edu.au/",
     retrieved: "2026-11-28",
     access: "CATALOG_ONLY",
-    excerpt: "悉尼大學計畫刊錄犍陀羅語 Aṇatvalakṣaṇa Sutra 樺皮殘片（RS 22）；梵本主要見於《大事》（Mahāvastu），藏文甘珠爾則收於《根本說一切有部毘奈耶破僧事》敘事中，而非獨立甘珠爾單經，故不可把藏譯簡稱為全藏逐字獨立平行經。",
-    summary: "將實物目錄與已核對的 SN 22.59 / SA 34 原典明確分開。",
+    excerpt: "2026-11-30 核對 Allon、Majcher、McCrabb (2020) RS22.02 正式數位校勘入口（DOI 10.30722/JGBT.2020.001）及 Allon (2020), pp.207, 214–223, 228–233 指定段落。梵文有 CPS §15、SBhV I 138–139、《大事》及 Avadānaśataka 等，藏本見於根本有部律相關敘事；各傳本不可視為五份獨立且完全相同的逐字證詞。",
+    summary: "RS22.02 正面第8–30行約140 CE；論文指上段殘損最重，後五或六行較完整。正式數位版分轉寫、重建及譯文；本站僅核指定研究段落，未親自驗讀影像全部字形。",
     rights: "University of Sydney Gandhari Texts Project",
     supports: "確認無我教導見於五大佛教語系文獻圈，且明確區分「獨立經本」與「殘卷／律典夾敘」。",
-    doesNotSupport: "未取得藏文全文校對，本站不用推測詞句補充藏譯細節。",
+    doesNotSupport: "未取得藏文全文逐字校對，未直接驗讀全部犍陀羅字形；整筆多語材料維持 CATALOG_ONLY 作保守分級，不把部分研究閱讀提升為原典全校。",
     topics: ["犍陀羅", "無我", "Senior 22", "S11"]
   },
   {
