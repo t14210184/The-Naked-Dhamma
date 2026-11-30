@@ -18,7 +18,7 @@ export const RESEARCH_SECTIONS = [
   { id: "chronology", station: 10, publicAnchor: "#history", title: "S10｜佛教十二時期歷史時間軸與地域差異", evidenceIds: ["E15", "E26"] },
   { id: "councils", station: 10, publicAnchor: "#history", title: "S10｜四次佛教結集的史料張力與不同傳統記載", evidenceIds: ["E16", "E11"] },
   { id: "school-schism", station: 11, publicAnchor: "#branches", title: "S11｜部派根本分裂三種史書敘事與古七部派特色", evidenceIds: ["E16"] },
-  { id: "early-core", station: 11, publicAnchor: "#branches", title: "S11｜十二項早期核心思想：四諦、緣起與五語《無我相經》對讀", evidenceIds: ["E17", "E17B", "E14"] },
+  { id: "early-core", station: 11, publicAnchor: "#branches", title: "S11｜早期核心思想、緣起異文及部派論藏的比較", evidenceIds: ["E17", "E17B", "E14", "E32", "E33"] },
   { id: "traditions-comparison", station: 11, publicAnchor: "#branches", title: "S11｜南傳、漢傳、藏傳三大傳統十項交叉比較", evidenceIds: ["E17", "E18", "E25"] },
   { id: "theravada-history", station: 12, publicAnchor: "#south", title: "S12｜南傳上座部重整史：三寺、覺音、1753 戒脈與固都陶 729 經碑", evidenceIds: ["E18", "E18B"] },
   { id: "mahayana-origins", station: 13, publicAnchor: "#mahayana", title: "S13｜大乘佛教起源假說演變與九項教義對照", evidenceIds: ["E19", "E13"] },
@@ -497,6 +497,50 @@ export const CLAIMS = [
     scope: "涵蓋原 TXT 第五章與 v1.1 原列 SN 56.11 / SA 379 / SN 12 來源恢復。",
     openQuestions: "SN 12 全相應 93 經與漢譯雜阿含因緣相應各篇的完整逐句異文矩陣尚待另行逐條展開。",
     evidenceIds: ["E17", "E14"]
+  },
+  {
+    "id": "C11-004",
+    "station": 11,
+    "publicAnchor": "#branches",
+    "researchAnchor": "#early-core",
+    "plain": "早期經典中的中道、三學與解脫有跨傳承支持；緣起公式不是所有平行經都逐支相同。",
+    "proposition": "SN12.15／SA301、DN33／DA9、SN22.59／SA34 支持中道、三學及解脫教導；SN12.2 與 DN15／DA13／MA97 的對讀顯示緣起公式有異。",
+    "type": "跨傳承原典比較",
+    "assessment": "強（所核共同內容與差異）；最初公式仍未能判定",
+    "reason": "直接讀回巴利 Mahāsaṅgīti 與 CBETA XML 固定 blob。並參 Dhivan Thomas Jones（2024）《Dependent Arising》§3、§6（本輪限定相關段落，非全文校讀）：https://www.saet.ac.uk/Buddhism/DependentArising 。",
+    "directSupport": "SN12.15:2–3／SA301 T02.85c17–86a03；DN33:1.10.114–115／DA9 T01.50a28–50b01；SN22.59:11.2–12.3／SA34 T02.7c27–8a04；DN15:2.1–3.1／DA13 T01.60b13–29／MA97 T01.578b23–c05。",
+    "counterEvidence": "SN56.11 的中道避欲樂與苦行，SN12.15 的中道避有無二邊；SA301 加記迦旃延成阿羅漢。DN15 的名色緣觸且識、名色互為條件；DA13 此段列十二支；MA97 此段用受字對應取義。不同不是年代先後的充分證據。",
+    "limitations": "僅核所列段落與原稿有限命題；不證明實際證果、所有經本的逐字相同或某一緣起公式最先出現。",
+    "alternatives": "短式可出自教學節略、不同編集或其他傳承；長式也可在早期共同流傳。不能只依長短建立單線年代。",
+    "dependency": "共同傳承背景下的多語保存，不是四名完全獨立目擊者。",
+    "scope": "原稿 early L233、235、242、243 的限定核證。",
+    "openQuestions": "緣起各部派梵、藏及犍陀羅證據、原始公式的歷史重建與不同古註詮釋仍須深入考證。",
+    "evidenceIds": [
+      "E33",
+      "E17"
+    ]
+  },
+  {
+    "id": "C11-005",
+    "station": 11,
+    "publicAnchor": "#branches",
+    "researchAnchor": "#early-core",
+    "plain": "現存兩套七論的編成及部分論辯立場不同；完整部派阿毘達磨體系是歷史發展的成果，而非可證的佛陀逐字講稿。",
+    "proposition": "兩套論藏不同書目、共享分析方法及部分相反論證，支持部派佛教對經律已有材料進一步分類、解釋與辯論的歷史模型。",
+    "type": "後期論典原文／歷史推論",
+    "assessment": "強（完整體系後續發展）；個別早期材料及作者待查",
+    "reason": "核對 SuttaCentral 的《法集論》《論事》相關段落、CBETA《識身足論》及七部相關書目。Noa Ronkin（2026 修訂）《Abhidharma》§1–1.2 所述形成史與共同方法已讀，並非聲稱讀完條目或十四部全論：https://plato.stanford.edu/entries/abhidharma/ 。",
+    "directSupport": "ds1.1:1.1–3.1 的善、不善、無記分類；kv1.1:1.1–2.7 的補特伽羅辯難；kv1.6:1.1–3.6 的有論質疑；T26.531a27–b16 的過未有無辯難與 T26.537b02–24 的補特伽羅辯問。早期 DN33／DA9 已見成組法數與三善、不善根。",
+    "counterEvidence": "早期經律已有法數、問答、分析與解釋，兩論又可分享補特伽羅等辯題；因此書目不同並非證明所有論藏材料全是新造。SA301／SN12.15 的有無二邊亦不能直接等同後世三世實有的技術爭論。",
+    "limitations": "不把傳統的作者、結集、天界說法認作現代史學已證，也不由後期編成否定其中任何實修價值；不是十四部逐字校勘或精確年代判定。",
+    "alternatives": "早期分析性材料可能共享祖層；後期部派可依共同清單發展不同論書及論辯。同一宗派內亦可能有變化。",
+    "dependency": "對比同源經律與部派各自論書；兩套傳本及現代研究不等於三個彼此獨立的目擊者。",
+    "scope": "原稿 hist L227、early L245；兩套七論書目、選定原典及研究段落。",
+    "openQuestions": "各論內部層次、早期母題的精確年代、《施設論》等殘缺或不同語本、結集傳統與出土實物的進一步查證。",
+    "evidenceIds": [
+      "E32",
+      "E33"
+    ]
   },
   {
     id: "C12-001",

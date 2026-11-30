@@ -509,6 +509,27 @@ export const ACT2_STATIONS = [
         <tr data-report-row="T06-R12"><th scope="row" data-label="教義內容">完整阿毘達磨理論體系</th><td data-label="早期可信度">較晚形成</td><td data-label="白話解釋與限制">各部派將早期思想進一步分類與哲學分析，不能把所有後期體系當成同一古老原本。</td></tr>
       </tbody></table></div>
 
+      <details class="story-more" id="s11-abhidhamma">
+        <summary>進一步查證｜同樣七部論，為什麼不是同一套論藏？</summary>
+        <p>古代僧團除了背誦經律，也用法數、分類和問答整理教法。現存巴利上座部與說一切有部各傳七部論，但目錄和論證不相同。這支持完整論藏經歷部派發展，不等於其中每一句都是後人憑空創造。</p>
+        <div class="table-wrap"><table role="table"><caption>兩套七論書目：並列展示，不表示同列是翻譯或平行本</caption><thead><tr><th scope="col">巴利上座部論藏</th><th scope="col">說一切有部論藏（漢譯相關傳本）</th></tr></thead><tbody>
+          <tr><td data-label="巴利">法集論 Dhammasaṅgaṇī</td><td data-label="有部">集異門足論 T1536</td></tr>
+          <tr><td data-label="巴利">分別論 Vibhaṅga</td><td data-label="有部">法蘊足論 T1537</td></tr>
+          <tr><td data-label="巴利">界論 Dhātukathā</td><td data-label="有部">施設論 T1538（漢譯相關傳本）</td></tr>
+          <tr><td data-label="巴利">人施設論 Puggalapaññatti</td><td data-label="有部">識身足論 T1539</td></tr>
+          <tr><td data-label="巴利">論事 Kathāvatthu</td><td data-label="有部">界身足論 T1540</td></tr>
+          <tr><td data-label="巴利">雙論 Yamaka</td><td data-label="有部">品類足論 T1542</td></tr>
+          <tr><td data-label="巴利">發趣論 Paṭṭhāna</td><td data-label="有部">發智論 T1544（根本論）</td></tr>
+        </tbody></table></div>
+        <p class="small">書目依原典目錄及 Noa Ronkin《Abhidharma》（2026 修訂）§1；《施設論》等傳本的完整性與梵藏異本另待校。不是十四部全文核證。</p>
+        <div class="story-subgrid">
+          <div class="story-subbox"><h4>先看早期經文：共同的法數</h4><p>DN 33《眾集經》與長阿含9已列貪瞋癡、戒定慧等成組教法。分類方法不是後世突然出現。<a href="https://suttacentral.net/dn33" target="_blank" rel="noopener noreferrer">巴利原典</a> · <a href="https://suttacentral.net/da9" target="_blank" rel="noopener noreferrer">漢譯原典</a></p></div>
+          <div class="story-subbox"><h4>再看論書：不同的辯問</h4><p>《論事》1.6 質疑過去與未來實有；《識身足論》開首則反駁過未無的主張。兩者也都討論補特伽羅是否可得。不能當成同一份逐字講稿。<a href="https://suttacentral.net/kv1.6" target="_blank" rel="noopener noreferrer">論事 1.6</a> · <a href="https://cbetaonline.dila.edu.tw/zh/T1539" target="_blank" rel="noopener noreferrer">識身足論 T1539</a></p></div>
+        </div>
+        <p class="note">結論界線：有後續編成的證據，不代表所有早期材料都已失真；宗教傳統的佛說歸屬、文本形成史、哲學是否有用是三個不同問題。</p>
+        <p><a class="claim-tag" href="./history-research.html#c11-005">查閱論藏形成史、原典及反證</a> <a class="claim-tag" href="./history-research.html#c11-004">查閱中道、三學及緣起公式異文</a></p>
+      </details>
+
       <div class="table-wrap"><table data-report-table="T08" role="table"><caption>二、原始報告「七個重要古代部派」與史料偏差提醒（報告第7章）</caption><thead><tr><th>古部派系統</th><th>歷史與制度定位</th></tr></thead><tbody>
         <tr data-report-row="T08-R01"><th data-label="大眾部">大眾部</th><td data-label="特色">部分支系發展出較超越人間世俗之佛陀觀（非大乘唯一直接來源）</td></tr>
         <tr data-report-row="T08-R02"><th data-label="說一切有部">說一切有部</th><td data-label="特色">提出系統化「法體三世實有」時間與存在論（西北印核心大派）</td></tr>

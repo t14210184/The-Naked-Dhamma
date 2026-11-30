@@ -1116,6 +1116,9 @@ const evAccessMap = new Map(EVIDENCE_ITEMS.map(e => [e.id, e.access]));
 const evIdSet = new Set(evAccessMap.keys());
 const expectedSources = EVIDENCE_ITEMS.length;
 const expectedClaims = CLAIMS.length;
+assert(historyHtml.includes('id="s11-abhidhamma"'),"S11 missing Abhidhamma formation exhibit");
+for(const id of ["c11-004","c11-005","e32","e33"])assert(researchHtml.includes('id="'+id+'"'),"S11 missing bounded evidence anchor "+id);
+for(const id of ["SRC-EARLY-L0233","SRC-EARLY-L0235","SRC-EARLY-L0242","SRC-EARLY-L0243","SRC-EARLY-L0245","SRC-HIST-L0227"])assert(researchHtml.includes('data-reviewed-unit="'+id+'"'),"S11 missing exact unit audit "+id);
 const htmlBundle = historyHtml + "\n" + researchHtml;
 
 const landingColdCompressedBytes =

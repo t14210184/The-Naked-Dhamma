@@ -883,5 +883,72 @@ export const EVIDENCE_ITEMS = [
     supports: "讓一般讀者與專業研究者能自主復核本網站任何條目並回報勘誤。",
     doesNotSupport: "僅列入口網址不足以單獨證明個別命題為真。",
     topics: ["資料庫", "SuttaCentral", "CBETA", "CBC@", "臺大佛學", "GitHub", "勘誤", "S22"]
+  },
+  {
+    "id": "E32",
+    "legacyAnchor": "s-abhidhamma-formation",
+    "type": "P4",
+    "author": "巴利《法集論》《論事》；提婆設摩造、玄奘譯《阿毘達磨識身足論》；CBETA 大正藏書目",
+    "title": "兩套論藏的十四種書目與三個原典對讀：分類、補特伽羅、三世存在",
+    "year": "部派佛教形成期；漢譯年代與原作形成期分開",
+    "lang": "Pāli / Classical Chinese",
+    "locator": "Dhammasaṅgaṇī ds1.1:1.1–3.1；Kathāvatthu kv1.1:1.1–2.7、kv1.6:1.1–3.6；T26n1539 531a05–b16、537b02–24；T26n1536–1540、1542、1544 書目",
+    "url": "https://suttacentral.net/kv1.6",
+    "altUrl": "https://cbetaonline.dila.edu.tw/zh/T1539",
+    "extraUrls": [
+      "https://suttacentral.net/kv1.1",
+      "https://suttacentral.net/ds1.1",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T26/T26n1539.xml"
+    ],
+    "retrieved": "2026-11-30",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "《法集論》分善、不善、無記三類；《論事》1.1 對實義上的補特伽羅作辯難，1.6 質疑過去未來皆有；《識身足論》開首反駁過去未來無、現在無為有的主張，又記補特伽羅論者與性空論者的辯問。",
+    "summary": "兩套七論不是一一相同的書目。確切原典例證既有共同分析方法、共享辯題，又有不同論證立場；這是後期論典的限定原文查核，不是早期經藏平行經。",
+    "rights": "古典原文；SuttaCentral Mahāsaṅgīti／CBETA 電子版，各依其來源條件",
+    "supports": "支持部派間論藏有不同編成、分類與論辯，並與經藏已有的法數及問答傳統相連。",
+    "doesNotSupport": "不能由兩套書目不同直接推論每一段都不可能源於早期教導；不能把譯者署名、宗派自稱或七部數目當成歷史作者與確切定稿年代；未逐卷校完十四部論。",
+    "topics": [
+      "阿毘達磨",
+      "論藏",
+      "論事",
+      "識身足論",
+      "部派",
+      "S11"
+    ]
+  },
+  {
+    "id": "E33",
+    "legacyAnchor": "s-core-variants",
+    "type": "P1",
+    "author": "巴利《相應部》《長部》；漢譯《雜阿含》《長阿含》《中阿含》",
+    "title": "中道、三學、解脫與不同緣起公式的原典對讀",
+    "year": "傳世巴利本；漢譯東晉、劉宋",
+    "lang": "Pāli / Classical Chinese",
+    "locator": "SN12.15:2–3／SA301 T02.85c17–86a03；DN33:1.10.114–115／DA9 T01.50a28–50b01；SN22.59:11.2–12.3／SA34 T02.7c27–8a04；SN12.2:2／DN15:2.1–3.1／DA13 T01.60b13–29／MA97 T01.578b23–c05",
+    "url": "https://suttacentral.net/sn12.15",
+    "altUrl": "https://suttacentral.net/sa301",
+    "extraUrls": [
+      "https://suttacentral.net/dn33",
+      "https://suttacentral.net/da9",
+      "https://suttacentral.net/dn15",
+      "https://suttacentral.net/da13",
+      "https://suttacentral.net/ma97",
+      "https://suttacentral.net/sn12.2"
+    ],
+    "retrieved": "2026-11-30",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "SN12.15／SA301 以有、無二邊與苦生滅談正見；DN33／DA9 共列增上戒、心、慧；SN22.59／SA34 記五比丘漏盡心得解脫。DN15:3.1 的識與名色相依、名色緣觸，與 DA13 的十二支全列不同。",
+    "summary": "分開考察同一教義的具體語境及版本差異。MA97 開首的受字依 CBETA 校注對應取義，不能望文把它與後段覺受混為同一支。",
+    "rights": "SuttaCentral Mahāsaṅgīti／CBETA 電子版",
+    "supports": "支持跨傳承中道、三學與解脫教導；早期傳世緣起公式確有長短與組織差異。",
+    "doesNotSupport": "不可把 SN12.15 的有無二邊與 SN56.11 的欲樂、苦行二邊混同；現存公式的差異不能決定哪一條最先出現，亦不能當作可實測的物理定律。",
+    "topics": [
+      "中道",
+      "三學",
+      "阿羅漢",
+      "十二支緣起",
+      "異文",
+      "S11"
+    ]
   }
 ];
