@@ -178,9 +178,16 @@ export function enhanceHistory(html,corpus,coverageCount){
  });
  return html.replace(/277 筆覆蓋清冊/g,coverageCount+" 筆覆蓋對應紀錄（含待核）");
 }
-export function enhanceResearch(html,corpus,coverageCount){
+function renderAudit(ch,ledger){
+ const items=ch.units.map(u=>ledger.get(u.id.toUpperCase())).filter(Boolean);
+ const reviewed=items.filter(r=>r.verification_state==="SEMANTIC_VERIFIED");
+ const count=reviewed.length+"／"+items.length;
+ return '<details class="source-index unit-audit" data-unit-audit="'+ch.id+'"><summary>逐單元核證紀錄 '+count+'（其餘不冒稱已核）</summary><p class="small">已核證只限所列來源與命題範圍，不是佛世原話或宗教效果認證。未列出的底稿單元仍依清冊狀態待核；歷史對應紀錄不重複計數。</p>'+ (reviewed.length?'<ol>'+reviewed.map(r=>'<li data-reviewed-unit="'+r.input_id+'"><p><a href="'+esc(r.research_anchor)+'">'+esc(r.locator)+' 原稿</a> · '+esc(r.disposition==="CORRECT"?"保留原稿／勘誤":"限定範圍核對")+' · '+r.claim_ids.split(",").map(c=>'<a href="#'+esc(c.toLowerCase())+'">'+esc(c)+'</a>').join("、")+'</p><p class="small">'+esc(r.reason)+'</p></li>').join("")+'</ol>':'<p class="small">尚無逐單元核證紀錄。</p>')+'</details>';
+}
+export function enhanceResearch(html,corpus,coverageCount,covRows){
+ const auditLedger=new Map(covRows.map(r=>[r.input_id,r]));
  const totals=corpus.reports.reduce((a,d)=>[a[0]+d.sourceLines,a[1]+d.tables,a[2]+d.tableRows],[0,0,0]);
- const section='<section class="research-sec wide" id="source-restoration" tabindex="-1"><div class="container"><div class="kicker">R8.4｜全來源原稿逐項對照</div><h2>三份研究底稿：完整閱讀、勘誤與追溯</h2><p>本館從三份專案研究底稿保留 '+totals[0]+' 行來源範圍、'+totals[1]+' 組表格與 '+totals[2]+' 筆獨立資料列。以下是可逐段追查的原研究底稿（非原典、非新核證結論）。以各章的勘誤提醒及展站正式研究命題為判斷依據。原稿的聊天引用識別無公開網址者不假造來源；原稿明示的公開連結保留，未逐個重新驗證。圖解改成文字等價物；未知影像授權不嵌入。</p><p><a href="./history.html#menu">回到全館地圖</a> · <a href="#overview-standards">研究材料與證據分級</a> · <a href="#bib">已有研究書目</a></p><nav aria-label="原稿章節目錄">'+corpus.reports.map(d=>'<details class="source-index"><summary>'+esc(d.name)+'｜'+d.tables+' 表 '+d.tableRows+' 列</summary><ol>'+d.sections.map(ch=>'<li><a href="#'+ch.id+'">'+esc(ch.title)+'</a></li>').join("")+'</ol></details>').join("")+'</nav>'+corpus.reports.map(d=>'<h3>'+esc(d.name)+'</h3>'+d.sections.map(ch=>'<details class="source-chapter" id="'+ch.id+'"><summary>'+esc(ch.title)+' <span class="small">原稿 L'+ch.start+'–'+ch.end+'</span></summary><div class="source-chapter-body"><p class="note"><strong>閱讀及勘誤提醒：</strong>'+esc(ch.note+(ch.id==="src-discern-ch05"?" 2026-11-30 勘誤：原稿第251行漏列厭離（ekantanibbidāya），abhiññāya 宜明示為直接知／證知。AN 7.83:2.7 完整七項見本章對應第06站與研究原文。":""))+'</p><p><a href="./history.html#'+ch.station+'">返回對應展站及精確證據</a></p>'+renderUnits(ch)+'</div></details>').join("")).join("")+'</div></section>';
+ const section='<section class="research-sec wide" id="source-restoration" tabindex="-1"><div class="container"><div class="kicker">R8.4｜全來源原稿逐項對照</div><h2>三份研究底稿：完整閱讀、勘誤與追溯</h2><p>本館從三份專案研究底稿保留 '+totals[0]+' 行來源範圍、'+totals[1]+' 組表格與 '+totals[2]+' 筆獨立資料列。以下是可逐段追查的原研究底稿（非原典、非新核證結論）。以各章的勘誤提醒及展站正式研究命題為判斷依據。原稿的聊天引用識別無公開網址者不假造來源；原稿明示的公開連結保留，未逐個重新驗證。圖解改成文字等價物；未知影像授權不嵌入。</p><p><a href="./history.html#menu">回到全館地圖</a> · <a href="#overview-standards">研究材料與證據分級</a> · <a href="#bib">已有研究書目</a></p><nav aria-label="原稿章節目錄">'+corpus.reports.map(d=>'<details class="source-index"><summary>'+esc(d.name)+'｜'+d.tables+' 表 '+d.tableRows+' 列</summary><ol>'+d.sections.map(ch=>'<li><a href="#'+ch.id+'">'+esc(ch.title)+'</a></li>').join("")+'</ol></details>').join("")+'</nav>'+corpus.reports.map(d=>'<h3>'+esc(d.name)+'</h3>'+d.sections.map(ch=>'<details class="source-chapter" id="'+ch.id+'"><summary>'+esc(ch.title)+' <span class="small">原稿 L'+ch.start+'–'+ch.end+'</span></summary><div class="source-chapter-body"><p class="note"><strong>閱讀及勘誤提醒：</strong>'+esc(ch.note+(ch.id==="src-discern-ch05"?" 2026-11-30 勘誤：原稿第251行漏列厭離（ekantanibbidāya），abhiññāya 宜明示為直接知／證知。AN 7.83:2.7 完整七項見本章對應第06站與研究原文。":""))+'</p><p><a href="./history.html#'+ch.station+'">返回對應展站及精確證據</a></p>'+renderUnits(ch)+renderAudit(ch,auditLedger)+'</div></details>').join("")).join("")+'</div></section>';
  html=one(html,'<section class="research-sec wide" id="image-rights"',section+'\n    <section class="research-sec wide" id="image-rights"');
  html=one(html,'<a class="button secondary" href="#chapter-recovery">原始 22 章對照矩陣</a>','<a class="button secondary" href="#chapter-recovery">原始 22 章對照矩陣</a><a class="button secondary" href="#source-restoration">三份底稿完整閱讀</a>');
  return html.replace(/277 列來源覆蓋清冊/g,coverageCount+" 列來源覆蓋對應紀錄").replace(/全清冊 277 列/g,"全清冊 "+coverageCount+" 列").replace(/全覆蓋清冊計 <strong>277 列/g,"全覆蓋清冊計 <strong>"+coverageCount+" 列");
@@ -212,6 +219,7 @@ export function validateSourceCorpus(corpus,history,research,coverageText){
     const summary=(u.cells?u.cells.join("｜"):u.text).replace(/[\t\r\n]+/g," ").trim();
     if(mapped.input_file!=="inputs/research-corpus.json ("+d.id+")"||mapped.locator!==loc||mapped.unit_type!==types[u.type]||mapped.source_summary!==summary||mapped.public_anchor!=="#"+ch.station||mapped.research_anchor!=="#"+u.id)throw Error("SOURCE_LEDGER_MAPPING_MISMATCH "+u.id);
    }
+   if(!research.includes(renderAudit(ch,ledger)))throw Error("SOURCE_UNIT_AUDIT_MISSING_OR_CHANGED "+ch.id);
   }
   if(tc!==d.tables||rc!==d.tableRows)throw Error("SOURCE_TABLE_COUNT "+d.id);
  }

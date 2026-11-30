@@ -864,7 +864,7 @@ const rightsRows = parseTsv("docs/HISTORY_IMAGES_RIGHTS.tsv");
 const legacyRows = parseTsv("docs/HISTORY_LEGACY_URLS.tsv");
 const sourceCorpus = JSON.parse(readFileSync("inputs/research-corpus.json", "utf8"));
 const historyHtml = enhanceHistory(buildHistoryHtml(), sourceCorpus, covRows.length).replace(/[ \t]+$/gm, "");
-const researchHtml = enhanceResearch(buildResearchHtml(rightsRows, legacyRows, covRows), sourceCorpus, covRows.length).replace(/[ \t]+$/gm, "");
+const researchHtml = enhanceResearch(buildResearchHtml(rightsRows, legacyRows, covRows), sourceCorpus, covRows.length, covRows).replace(/[ \t]+$/gm, "");
 validateSourceCorpus(sourceCorpus, historyHtml, researchHtml, readFileSync("docs/HISTORY_COVERAGE.tsv", "utf8"));
 
 const hIds = auditHtml("history.html", historyHtml);

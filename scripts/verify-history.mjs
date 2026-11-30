@@ -1132,6 +1132,11 @@ const inputHashCheck = "NORMALIZED_CORPUS_GIT_BLOB_PIN_MATCHED_RAW_UPLOAD_BYTES_
 const sourceCoverage = validateSourceCorpus(sourceCorpus, historyHtml, researchHtml, readFileSync("docs/HISTORY_COVERAGE.tsv", "utf8"));
 assert.equal(sourceCoverage.mappedUnits,885,"all normalized source units must have exact ledger locations");
 assert.equal(sourceCoverage.legacyRecords,277,"legacy coverage records must be retained");
+assert.equal((researchHtml.match(/data-unit-audit="/g)||[]).length,48,"all source chapters must display audit state");
+const auditedRow=researchHtml.replace(/<li data-reviewed-unit="SRC-DISCERN-L0050">[\s\S]*?<\/li>/,"");
+assert.notEqual(auditedRow,researchHtml);
+assert.throws(()=>validateSourceCorpus(sourceCorpus,historyHtml,auditedRow,readFileSync("docs/HISTORY_COVERAGE.tsv","utf8")),/SOURCE_UNIT_AUDIT_MISSING_OR_CHANGED/);
+
 const fullCoverageText=readFileSync("docs/HISTORY_COVERAGE.tsv","utf8");
 const noHistUnit=fullCoverageText.split("\n").filter(l=>!l.startsWith("SRC-HIST-L0002\t")).join("\n");
 assert.throws(()=>validateSourceCorpus(sourceCorpus,historyHtml,researchHtml,noHistUnit),/SOURCE_UNIT_NOT_MAPPED/);
