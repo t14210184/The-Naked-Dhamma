@@ -1966,6 +1966,7 @@ try {
 
     await page.locator("[data-era='2']").click();
     assert((await page.locator("#s10-time").textContent()).includes("前 268–232"));
+    assert.equal(await page.locator("#s10-dynamic-routes path").count(), 0, "Ashoka era chronicles must not draw an independently unverified mission route");
     await page.locator("#s10-slider").fill("9");
     await page.locator("#s10-slider").dispatchEvent("input");
     assert.equal(await page.locator("#s10-dynamic-routes path").count(), 0, "Era 9 Japan vs SE Asia must not have fake connecting line");
@@ -1991,6 +1992,15 @@ try {
     await page.locator("#s10-snapshot-b").click();
     await page.locator("#s10-snapshot-compare").click();
     assert((await page.locator("#s10-snapshot-status").textContent()).includes("年代先後不等於"));
+    assert.equal(await hasClue("s10-compare"), false, "S10 mere snapshot comparison must not award completion");
+    await page.locator("#s10-case-source").selectOption("council");
+    await page.locator("#s10-case-route").selectOption("draw");
+    await page.locator("#s10-case-submit").click();
+    assert.equal(await hasClue("s10-compare"), false, "S10 unsupported source and route must not complete");
+    await page.locator("#s10-case-source").selectOption("edict");
+    await page.locator("#s10-case-route").selectOption("separate");
+    await page.locator("#s10-case-submit").click();
+    assert.equal(await hasClue("s10-compare"), true, "S10 bounded exhibit repair must complete");
     await page.locator("#s10-snapshot-swap").click();
     assert.equal(await page.locator("#s10-snapshot-slot-b").textContent(), pinnedEra.replace(/^A｜/,"B｜"));
     await shots(page, "s10-dark");
@@ -2726,6 +2736,10 @@ try {
     await vp.locator("#s10-slider").dispatchEvent("input");
     await vp.locator("#s10-snapshot-b").click();
     await vp.locator("#s10-snapshot-compare").click();
+    await verifyCurated(4);
+    await vp.locator("#s10-case-source").selectOption("edict");
+    await vp.locator("#s10-case-route").selectOption("separate");
+    await vp.locator("#s10-case-submit").click();
     await verifyCurated(5,"10");
     await advanceCurated("texts");
     for(let k=0;k<3;k++)await vp.locator("#s14-next-clue").click();

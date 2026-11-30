@@ -145,7 +145,7 @@
     "07":["s07-sort","把四張卡分到合適的抽屜；收到新資料後親手調整分類。"],
     "08":["s08-compare","選兩件不同文物，修正兩則展牌，並正確判斷一項較強候選及一項爭議碑銘題名。"],
     "09":["s09-relay","走完耳語、合誦，比較終點，再修復殘句並分開保存異文。"],
-    "10":["s10-compare","移動歷史年代滑桿，保存兩段不同時期的資料再比較。"],
+    "10":["s10-compare","保存兩段不同年代，從律藏、石刻與編年傳統中挑出可用證據，修正結集展牌及地圖路線。"],
     "11":["s11-compare","拼入三組文獻，辨別共有、異文與取得缺口，再分類至少兩部不同律藏。"],
     "12":["s12-compare","保存兩份不同寺院、跨國受戒或刻經資料，觀察制度變化。"],
     "13":["s13-pairs","收錄兩組思想的早期材料與後來發展，再比較。"],
@@ -163,7 +163,7 @@
   // Source HTML uses data-station="1"–"22"; stored v3 practice IDs are padded.
   function practiceNumber(raw) { const n=Number(raw); return Number.isInteger(n)&&n>=1&&n<=22?String(n).padStart(2,"0"):null; }
   // Only these new R8.3 markers cannot have been awarded by an older shortcut.
-  const LEGACY_RELIABLE_COMPLETIONS = new Set(["s02-drum","s05-mirror","s10-compare","s12-compare","s13-pairs","s15-adaptation","s18-archive","s19-compare","s20-chronology","s21-photo"]);
+  const LEGACY_RELIABLE_COMPLETIONS = new Set(["s02-drum","s05-mirror","s12-compare","s13-pairs","s15-adaptation","s18-archive","s19-compare","s20-chronology","s21-photo"]);
   // Global Guided Journey HUD & Detective License Telemetry
   const stats = (() => {
     try {
@@ -171,11 +171,11 @@
       return {
         visited: new Set((Array.isArray(raw.visited) ? raw.visited : []).map(practiceNumber).filter(Boolean)),
         completed: new Set(Number(raw.ruleVersion) >= 3
-          ? (Array.isArray(raw.completed) ? raw.completed : []).map(practiceNumber).filter(n=>n&&(n!=="22"||Number(raw.ruleVersion)>=5)&&(!["14","16"].includes(n)||Number(raw.ruleVersion)>=6)&&(!["03","04"].includes(n)||Number(raw.ruleVersion)>=7)&&(n!=="06"||Number(raw.ruleVersion)>=8)&&(!["08","11"].includes(n)||Number(raw.ruleVersion)>=9)&&(n!=="09"||Number(raw.ruleVersion)>=10))
+          ? (Array.isArray(raw.completed) ? raw.completed : []).map(practiceNumber).filter(n=>n&&(n!=="22"||Number(raw.ruleVersion)>=5)&&(!["14","16"].includes(n)||Number(raw.ruleVersion)>=6)&&(!["03","04"].includes(n)||Number(raw.ruleVersion)>=7)&&(n!=="06"||Number(raw.ruleVersion)>=8)&&(!["08","11"].includes(n)||Number(raw.ruleVersion)>=9)&&(n!=="09"||Number(raw.ruleVersion)>=10)&&(n!=="10"||Number(raw.ruleVersion)>=11))
           : (Array.isArray(raw.clues) ? raw.clues : []).filter(c => LEGACY_RELIABLE_COMPLETIONS.has(c)).map(c => COMPLETION_BY_CLUE[c])),
-        clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => k!=="s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion) >= 10 || k!=="s09-relay") && (Number(raw.ruleVersion)>=6 || !["s14-dossier","s16-chan"].includes(k)) && (Number(raw.ruleVersion)>=7 || !["s03-observe","s04-pin"].includes(k)) && (k!=="s06-dir"||Number(raw.ruleVersion)>=8) && (Number(raw.ruleVersion)>=9 || !["s08-compare","s11-compare"].includes(k)))),
+        clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => k!=="s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion) >= 10 || k!=="s09-relay") && (Number(raw.ruleVersion)>=11 || k!=="s10-compare") && (Number(raw.ruleVersion)>=6 || !["s14-dossier","s16-chan"].includes(k)) && (Number(raw.ruleVersion)>=7 || !["s03-observe","s04-pin"].includes(k)) && (k!=="s06-dir"||Number(raw.ruleVersion)>=8) && (Number(raw.ruleVersion)>=9 || !["s08-compare","s11-compare"].includes(k)))),
         check: new Set((Array.isArray(raw.check) ? raw.check : []).filter(k => k !== "s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion)>=7 || !["s03","s04"].includes(k)))),
-        arch: new Set(Array.isArray(raw.arch) ? raw.arch : []),
+        arch: new Set((Array.isArray(raw.arch) ? raw.arch : []).filter(k=>k!=="s10"||Number(raw.ruleVersion)>=11)),
         text: new Set((Array.isArray(raw.text) ? raw.text : []).filter(k => (Number(raw.ruleVersion) >= 10 || k!=="s09") && (Number(raw.ruleVersion)>=6 || !["s14","s16"].includes(k)))),
         faith: new Set((Array.isArray(raw.faith) ? raw.faith : []).filter(k=>k!=="s06"||Number(raw.ruleVersion)>=8)),
         tickets: raw.tickets && typeof raw.tickets === "object" ? raw.tickets : {}
@@ -331,7 +331,7 @@
 
   function saveStats() {
     put("stats", JSON.stringify({
-      ruleVersion: 10,
+      ruleVersion: 11,
       visited: [...stats.visited],
       completed: [...stats.completed],
       clues: [...stats.clues],
@@ -1987,7 +1987,7 @@
     const periods = [
       { time: "西元前 600–400 年", title: "北印恆河流域｜歷史上的佛陀誕生與教學", active: ["lumbini", "magadha"], p1: pts.lumbini, p2: pts.magadha, routes: [], meta: "地點：藍毘尼・摩揭陀｜證據：後世碑銘地名與阿含/尼柯耶共有核心｜不確定性：確切生卒年無當代文件", note: "確定有位喬達摩在北印度教導離苦方法；但當時無文字存世，生卒年份至今在研究界仍有長短紀年之爭。" },
       { time: "西元前 400–300 年", title: "摩揭陀一帶｜僧團集體背誦與早期分家", active: ["magadha"], p1: pts.magadha, routes: [], meta: "地點：摩揭陀王舍城一帶｜人物/物件：早年出家僧團合誦｜不確定性：各派對第一次結集及根本分裂原因說法彼此不同", note: "各組靠合誦維持結構並出現規矩討論；此時摩揭陀是前 5–4 世紀聚落帶，不可誤混為千年後的那爛陀磚造大學。" },
-      { time: "西元前 268–232 年左右", title: "孔雀帝國境內至斯里蘭卡交流｜阿育王石柱實證", active: ["lumbini", "anuradhapura"], p1: pts.lumbini, p2: pts.anuradhapura, routes: [{ d: `M${pts.magadha[0]} ${pts.magadha[1]} Q182 325 ${pts.anuradhapura[0]} ${pts.anuradhapura[1]}`, col: "#A5E0C7" }], meta: "地點：藍毘尼（石柱）・斯里蘭卡（編年史傳承）｜實證：阿育王碑銘｜不確定性：斯里蘭卡早期使者年代多仰賴後出編年史", note: "這是目前最早有實物紀年的鐵證！阿育王在藍毘尼立柱刻字紀念佛陀生處，並派使節傳往各地。" },
+      { time: "西元前 268–232 年左右", title: "孔雀帝國境內至斯里蘭卡交流｜阿育王石柱實證", active: ["lumbini", "anuradhapura"], p1: pts.lumbini, p2: pts.anuradhapura, routes: [], meta: "地點：藍毘尼（石柱）・斯里蘭卡（編年史傳承）｜實證：阿育王碑銘｜不確定性：斯里蘭卡早期使者年代多仰賴後出編年史；石柱沒有航線記錄", note: "石柱記阿育王紀念佛陀生處；斯里蘭卡使團事蹟主要見後出的編年傳統。兩者不能拼成已知航線，本期不畫路線。" },
       { time: "西元前 300–100 年", title: "北印各地與海島｜區域分化並存在先於單一書本前", active: ["magadha", "gandhara", "anuradhapura"], p1: pts.gandhara, p2: pts.anuradhapura, routes: [], meta: "地點：印度多區、犍陀羅、斯里蘭卡並行｜物件：口傳各部派｜不確定性：十八部名單在各家書本互相矛盾，不畫偽造直連箭頭", note: "各地距離遠又以口傳為主，逐漸分出不同部派（此時並行分頭演變，彼此並非單向一條線接棒）。" },
       { time: "西元前 100–西元 200 年", title: "大犍陀羅｜人類手邊最古老的實物寫本出現了！", active: ["gandhara", "magadha"], p1: pts.gandhara, p2: pts.magadha, routes: [], meta: "地點：大犍陀羅｜實證：BL Or.14915、LOC 2018305008、Split 約 75 CE 般若殘片｜不確定性：早期寫本仍晚於佛陀數百年", note: "科學測年顯示早期大乘般若殘卷與阿含同在此乾燥西北地區保存下來（濕熱南亞同時期貝葉多半已腐毀）。" },
       { time: "西元 100–500 年", title: "印度・斯里蘭卡・長安｜多語言翻譯與大哲學書並行", active: ["gandhara", "dunhuang", "changan", "anuradhapura"], p1: pts.changan, p2: pts.anuradhapura, routes: [{ d: `M${pts.gandhara[0]} ${pts.gandhara[1]} Q195 62 ${pts.dunhuang[0]} ${pts.dunhuang[1]} Q370 92 ${pts.changan[0]} ${pts.changan[1]}`, col: "#E9C47F" }], meta: "地點：西域絲路→長安（羅什譯經）、斯里蘭卡並進｜證據：漢譯藏經與巴利註釋｜不確定性：中亞許多原語寫本僅存殘片", note: "絲路將不同西北印度部派的阿含經與大乘經典帶進長安譯場；同一時期斯里蘭卡也完成大部頭巴利註釋書，彼此獨立進行。" },
@@ -2079,16 +2079,43 @@
       }, 2400);
     });
     render();
+    const challenge = document.createElement("div");
+    challenge.className = "r83-workbench js-only";
+    challenge.hidden = true;
+    challenge.setAttribute("role", "region");
+    challenge.setAttribute("aria-labelledby", "s10-case-title");
+    challenge.innerHTML = '<h3 id="s10-case-title">修復歷史展館的兩塊錯誤展牌</h3><p id="s10-case-pair" class="note"></p><p>館員打算把石柱、結集故事、地圖線當成同一份證據。先找對材料，再替地圖刪除無直接路線證據的連線。</p><div class="r83-snapshot-grid"><div class="r83-snapshot-card"><strong>材料甲：王權命令</strong><p>鹿野苑碑銘 D–H：破僧者穿白衣、住非僧居處。</p><a href="https://polyglotta.uio.no/index.php?page=fulltext&amp;vid=377&amp;view=fulltext" target="_blank" rel="noopener noreferrer">查碑銘校錄</a></div><div class="r83-snapshot-card"><strong>材料乙：結集故事</strong><p>Kd21 與四分律：大迦葉問優波離戒律起因；不是當年會議錄。</p><a href="https://suttacentral.net/pli-tv-kd21" target="_blank" rel="noopener noreferrer">查巴利律</a> · <a href="https://cbetaonline.dila.edu.tw/zh/T1428" target="_blank" rel="noopener noreferrer">查四分律 T1428</a></div></div><p><label for="s10-case-source">展牌一：要證明前3世紀王權曾命令處置破僧，應保存哪份材料？</label></p><select id="s10-case-source"><option value="">請選擇</option><option value="council">乙：把結集故事當王權現場公文</option><option value="edict">甲：石刻政令，但不能證明執行或會議細節</option></select><p><label for="s10-case-route">展牌二：石柱與後代使團傳統能否拼成精確航線？</label></p><select id="s10-case-route"><option value="">請選擇</option><option value="draw">直接畫確定路線</option><option value="separate">保留獨立地點、編年傳統與未知路線</option></select><button type="button" id="s10-case-submit">修復展牌及路線</button><p id="s10-case-feedback" class="result" role="status"></p>';
+    const resetCase = () => {
+      challenge.hidden = true;
+      challenge.querySelector("#s10-case-source").value = "";
+      challenge.querySelector("#s10-case-route").value = "";
+      challenge.querySelector("#s10-case-feedback").textContent = "";
+    };
+    let pairCompared = false;
+    challenge.querySelector("#s10-case-submit").addEventListener("click", () => {
+      if (!pairCompared || challenge.hidden) return;
+      const a=challenge.querySelector("#s10-case-source").value, b=challenge.querySelector("#s10-case-route").value;
+      const feedback=challenge.querySelector("#s10-case-feedback");
+      if (a!=="edict" || b!=="separate") {
+        feedback.textContent = (a!=="edict" ? "展牌一仍混淆政令與後代敘事。 " : "展牌一已修正。 ") + (b!=="separate" ? "航線沒有直接證據，請保留未知。" : "展牌二已修正。");
+        return;
+      }
+      feedback.textContent = "兩塊展牌已修復：行政命令不等於已執行的結集，傳承紀錄不等於精確航線。你保存的是有限的歷史證據，不是宗派真偽判決。";
+      recordSkill("arch","s10","s10-compare");
+    });
     createSnapshotBench({
       anchor: outMeta?.parentElement, id: "s10-snapshot", title: "把兩段歷史放在同一張桌上",
       intro: "移動年代滑桿，保存兩個不同時段。畫面資料各自固定，不因滑桿移動而變成另一個時代。",
       items: Object.fromEntries(periods.map((p,i) => [String(i), {title:p.time,lines:[p.title,p.note,p.meta]}])),
       readKey: () => String(idx),
-      onCompare: () => {
-        recordSkill("arch","s10","s10-compare");
-        return "兩個時段的地點、史料與限制可以並列觀察。年代先後不等於單一師徒或傳播路線；無直接證據的地點不應畫成接力線。";
-      }
+      onCompare: (a,b) => {
+        resetCase(); pairCompared=true; challenge.hidden=false;
+        challenge.querySelector("#s10-case-pair").textContent = "已保存："+periods[Number(a)].time+" ／ "+periods[Number(b)].time+"。現在修正另一組歷史證據的錯誤展牌。";
+        return "兩個時段的地點、史料與限制可以並列觀察。年代先後不等於單一師徒或傳播路線；請完成下方展牌修復。";
+      },
+      onChange: () => { pairCompared=false; resetCase(); }
     });
+    document.getElementById("s10-snapshot-title")?.parentElement.after(challenge);
   })();
 
   // S11: Authentic Interlocking Jigsaw + Cross-Language Variant Matcher

@@ -118,6 +118,17 @@ export const ACT2_STATIONS = [
       </article>
     </div>
 
+    <details class="story-more"><summary>四件碑銘與兩件不同寫本：直接查閱證據</summary>
+      <p>以下為2026-11-30讀回的校錄及館藏導讀，並非本次逐字核驗全部拓片、古代寫本或完整研究論文。</p>
+      <ul><li><a href="https://theosislibrary.com/library/verified-ashoka-edicts-rummindei" target="_blank" rel="noopener noreferrer">藍毘尼 Rummindei，第1–5行，Hultzsch 1925 pp.164–165</a>：親訪、紀念與租稅待遇；不是出生當年紀錄。</li>
+      <li><a href="https://theosislibrary.com/library/verified-ashoka-edicts-calcutta-bairat" target="_blank" rel="noopener noreferrer">拜拉特 Calcutta-Bairat，第4–8行，pp.172–174</a>：七題與僧俗研讀；羅睺羅題名跨第5–6行，不是現存經全文。</li>
+      <li><a href="https://theosislibrary.com/library/verified-ashoka-edicts-nigali-sagar" target="_blank" rel="noopener noreferrer">尼迦利薩格爾，第1–4行</a>：灌頂後14年擴過去佛塔，後段殘損與校補；未證塔內舍利。</li>
+      <li><a href="https://polyglotta.uio.no/index.php?page=fulltext&amp;vid=377&amp;view=fulltext" target="_blank" rel="noopener noreferrer">奧斯陸大學校錄：鹿野苑分裂詔令 D–H</a>：白衣與非僧居處之命令；不等於已執行，也非第三次結集會議紀錄。</li>
+      <li><a href="https://www.loc.gov/resource/asian.2018305008/" target="_blank" rel="noopener noreferrer">美國國會圖書館 2018305008</a>：前1至後1世紀、多佛敘事、樺皮與佉盧文。館藏文字本次可讀，圖檔自動擷取未重驗。</li>
+      <li><a href="https://gandhari-texts.sydney.edu.au/s/gbt/item/25" target="_blank" rel="noopener noreferrer">雪梨大學 RS 22，text 2，r.8–30</a>：約140 CE 的無我相經；館藏導讀列出 SN 22.59、SA 34 等平行本，重建題名非原卷標題，出土地未確定。不是 LOC 多佛卷。</li>
+      <li><a href="https://doi.org/10.1093/acrefore/9780199340378.013.588" target="_blank" rel="noopener noreferrer">Stefan Baums（2022）摘要</a>：約150件是當時回顧的近三十年發現數，不是2026年的完整現存清冊。</li></ul>
+      <p><a href="./history-research.html#ashoka-inscriptions">碑銘證據與限制</a> · <a href="./history-research.html#gandhara-manuscripts">寫本研究與來源</a></p></details>
+
     <div role="region" class="r83-workbench" aria-labelledby="s08-title-heading">
       <h3 id="s08-title-heading">碑銘題名查證室：七項推薦，不是七份佛世錄音</h3>
       <p>先找題名，再比對候選經文；區分可定位、較有根據的候選與仍有爭議的對應。以下轉寫按 Hultzsch 1925，pp.172–174 的公開轉錄；本次未親驗紙本全部刻字。</p>
@@ -383,6 +394,10 @@ export const ACT2_STATIONS = [
 
     <div class="story-narrative">
       <h3>十二個時期完整時間軸＋歷史佛陀＆四次結集核查（不用操作地圖也能通讀）</h3>
+      <details class="story-more"><summary>原典查證桌：結集故事、碑銘與地圖路線不是同一種證據</summary>
+      <p>巴利律<a href="https://suttacentral.net/pli-tv-kd21" target="_blank" rel="noopener noreferrer"> Kd21（1.4、1.7、1.8）</a>記王舍城五百人誦法與律、優波離問律、阿難問法；<a href="https://cbetaonline.dila.edu.tw/zh/T1428" target="_blank" rel="noopener noreferrer">《四分律》T1428 卷54，T22.968a02–14</a>亦記大迦葉問優波離戒律起因。這是不同律藏的傳統記載，不是現場逐字紀錄；不能證明今日三藏一次成書。</p>
+      <p><a href="https://suttacentral.net/pli-tv-kd22" target="_blank" rel="noopener noreferrer">巴利律 Kd22:1.1</a>記佛滅百年後毘舍離十事爭議。Prebish（1974，<a href="https://dlbs.liberal.ntu.edu.tw/search/search_detail.jsp?seq=270599" target="_blank" rel="noopener noreferrer">臺大佛學資料庫摘要</a>）對第一次結集持懷疑態度，提出毘舍離後另一次會議與分裂的假說；本輪未讀期刊全文，不當作定論。</p>
+      <p><a href="https://polyglotta.uio.no/index.php?page=fulltext&amp;vid=377&amp;view=fulltext" target="_blank" rel="noopener noreferrer">鹿野苑詔令 D–H</a>有王權處置破僧的文字，但不記第三次結集議程，亦沒有到斯里蘭卡的精確使團航線。地圖只標示兩地各自的證據，不畫成已證實的直線傳承。<a href="./history-research.html#c10-003">完整研究限制 →</a></p></details>
       <div class="table-wrap"><table data-report-table="T03" role="table"><caption>佛教歷史十二個學術約略時期與史料基礎（對應原始報告第2章）</caption><thead><tr><th>時期</th><th>主要歷史與文化發展（不同地區並不同步）</th><th>史料評估</th></tr></thead><tbody>
         <tr data-report-row="T03-R01"><th data-label="1">前 600–400 年</th><td data-label="發展">古印度沙門修行運動興起，歷史喬達摩活動於北印度與尼泊爾南麓一帶</td><td data-label="評估">存在性高；個人精確年代與神異細節欠直接同時代證據</td></tr>
         <tr data-report-row="T03-R02"><th data-label="2">前 400–300 年</th><td data-label="發展">佛滅後約一個半世紀史料斷層；僧團口傳、戒律爭議與早期分化</td><td data-label="評估">中（依後代結集記憶，各律藏互見差異）</td></tr>

@@ -87,3 +87,9 @@ R8.5 第八批（候選）：直接讀回 CBETA xml-p5 T01n0001（DA2 17c01–18
 - 六個原稿單元限定核證：early L233、235、242、243、245 與 hist L227；累計99/885，786 INVENTORY_ONLY。early 十八列教義表與 hist 十二列教義表主題都有逐列限定核對；不等於原稿歷史可信度評級全部驗證、逐字校勘或果位驗收。
 - 新增 C11-004、C11-005、E32、E33：SN12.15／SA301 中道語境、DN33／DA9 三學、SN22.59／SA34 解脫，以及 SN12.2／DN15／DA13／MA97 不同緣起公式；《論事》與《識身足論》實際有無／補特伽羅辯難及《法集論》分類。兩套七論書目並列不代表一對一翻譯，T1538 標相關傳本。明示 Ronkin（2026 修訂）§1–1.2 及 Jones（2024）相關段落取得深度，不冒稱學術全文或十四論全文已讀。
 - 保留原始底稿固定 blob，不另設證據控制面；S11 新增可無 JS 閱讀的論藏比較展牌與研究直達連結。CI 及真機、真人另依 exact SHA 實際結果。
+
+
+### R8.5 第十四批（候選）— 碑銘限定核證、寫本辨識與 S10 展牌修復
+- 第十三批原 CI 46426916110 attempt 1 因 Chrome CDP did not start；八組 history-browser 成功。只重跑失敗 job，attempt 2 讀回 SUCCESS，未弱化驗收。
+- 新核 17 個精確底稿單元（99→116／885；769 INVENTORY_ONLY）：Hultzsch 1925 公開校錄 Rummindei pp.164–165、Calcutta-Bairat pp.172–174、Nigālī Sāgar 四行及 Oslo Bibliotheca Polyglotta Sārnāth D–H。限定校錄與譯文，不稱親驗拓片或詔令執行。E11 記各碑年代與精確出處，原稿 blob 不變。LOC 2018305008 文字與 Sydney RS22 text 2 r.8–30 館藏／版本導讀分開；未重驗圖檔自動取得或犍陀羅全文。Baums 2022 約150件僅為當時摘要數。
+- S10：補巴利律 Kd21 blob 78bd33f3f2df96babaded6cc29b909054a55c91f、Kd22 blob 06fba165e8f3be3a4e953d7c06c9430041842e94（SuttaCentral bilara-data published）與 CBETA T22n1428 blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89，T22.968a02–14（優波離問律）限定對讀；Prebish 1974 僅讀摘要，並非全文。移除把阿育王時代斯里蘭卡使團傳統當確定路線的圖形；兩時段比較後需完成政令／結集材料選擇與路線展牌修正；錯判不得取得完成。ruleVersion 11 僅撤回舊 S10 直接比較完成紀錄。更新既有雙引擎及精選路線測試。尚待 exact SHA CI、真人真機及隔離預覽。
