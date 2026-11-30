@@ -188,7 +188,11 @@ export function enhanceResearch(html,corpus,coverageCount){
 export function validateSourceCorpus(corpus,history,research,coverageText){
  const expected={hist:[871,23,185,23],discern:[426,12,83,12],early:[551,13,98,13]};
  const ids=new Set();let units=0,rows=0;
- const ledger=new Set(coverageText.trim().split(/\r?\n/).slice(1).map(l=>l.split("\t")[0]));
+ const lines=coverageText.trim().split(/\r?\n/).map(l=>l.split("\t"));
+ const [header,...records]=lines;
+ const ledger=new Map();
+ for(const cols of records){const row=Object.fromEntries(header.map((h,i)=>[h,cols[i]||""]));if(ledger.has(row.input_id))throw Error("SOURCE_LEDGER_DUPLICATE "+row.input_id);ledger.set(row.input_id,row);}
+ const types={prose:"PROSE_CLAIM",bullet:"PROSE_CLAIM",table:"PROSE_CLAIM",row:"TABLE_ROW",heading:"PROSE_CLAIM",quote:"PROSE_CLAIM",diagram:"DIAGRAM",image:"IMAGE_TOPIC"};
  if(corpus.reports.length!==3)throw Error("SOURCE_REPORT_COUNT");
  for(const d of corpus.reports){
   const e=expected[d.id];if(!e||[d.sourceLines,d.tables,d.tableRows,d.sections.length].some((v,i)=>v!==e[i]))throw Error("SOURCE_REPORT_DENOMINATOR "+d.id);
@@ -202,10 +206,15 @@ export function validateSourceCorpus(corpus,history,research,coverageText){
     ids.add(u.id);units++;
     if(u.type==="row"){rc++;rows++;}
     if(u.type==="table")tc++;
-    if(d.id!=="hist"&&!ledger.has(u.id.toUpperCase()))throw Error("SOURCE_UNIT_NOT_MAPPED "+u.id);
+    const mapped=ledger.get(u.id.toUpperCase());
+    if(!mapped)throw Error("SOURCE_UNIT_NOT_MAPPED "+u.id);
+    const loc="L"+u.line+(u.through===u.line?"":"-"+u.through);
+    const summary=(u.cells?u.cells.join("｜"):u.text).replace(/[\t\r\n]+/g," ").trim();
+    if(mapped.input_file!=="inputs/research-corpus.json ("+d.id+")"||mapped.locator!==loc||mapped.unit_type!==types[u.type]||mapped.source_summary!==summary||mapped.public_anchor!=="#"+ch.station||mapped.research_anchor!=="#"+u.id)throw Error("SOURCE_LEDGER_MAPPING_MISMATCH "+u.id);
    }
   }
   if(tc!==d.tables||rc!==d.tableRows)throw Error("SOURCE_TABLE_COUNT "+d.id);
  }
- return {reports:3,units,rows,meaning:"normalized input preserved, not scholarly verification"};
+ for(const id of ledger.keys())if(id.startsWith("SRC-")&&!ids.has(id.toLowerCase()))throw Error("SOURCE_LEDGER_ORPHAN "+id);
+ return {reports:3,units,rows,mappedUnits:units,legacyRecords:ledger.size-units,meaning:"normalized input and exact ledger location preserved, not scholarly verification"};
 }

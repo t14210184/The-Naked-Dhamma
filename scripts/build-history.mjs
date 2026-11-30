@@ -752,7 +752,7 @@ function buildResearchHtml(rightsRows, legacyRows, covRows) {
     <section class="research-sec wide" id="chapter-recovery" tabindex="-1"><div class="container">
       <div class="kicker">R8 保護基準稽核｜源於 docs/HISTORY_COVERAGE.tsv（單一資料庫來源）</div>
       <h2>原始研究報告 22 章內容保護、修正與雙向定位對照</h2>
-      <p class="small prose-col">全覆蓋清冊計 <strong>${covRows.length} 列</strong>（包含 244 個原始基準單元與勘誤增列）；下表直接展示原報告第 1 章至第 22 章在大眾故事館與研究工作台的實際對應與誠實狀態。</p>
+      <p class="small prose-col">全覆蓋清冊計 <strong>${covRows.length} 列</strong>（${covRows.filter(r=>r.input_id.startsWith("SRC-")).length} 個底稿逐單元定位及 ${covRows.filter(r=>!r.input_id.startsWith("SRC-")).length} 筆既有歷史對應紀錄，兩者重疊，不是獨立樣本或已核證數量）；下表直接展示原報告第 1 章至第 22 章在大眾故事館與研究工作台的實際對應與誠實狀態。</p>
       <div class="table-wrap"><table role="table"><caption>原始《佛教史證據分析.txt》第 1–22 章恢復與核對總表</caption><thead><tr><th>原報告章節</th><th>處置／實際驗證狀態與重點</th><th>差異與修正理由</th><th>對應大眾與研究位置</th></tr></thead><tbody>
         ${chRecoveryRows}
       </tbody></table></div>
@@ -926,11 +926,10 @@ for (const row of covRows) {
   const res = row.research_anchor.replace(/^#/, "");
   if (!hIds.has(pub)) throw new Error(`Coverage ${row.input_id} invalid public_anchor #${pub}`);
   if (!rIds.has(res)) throw new Error(`Coverage ${row.input_id} invalid research_anchor #${res}`);
-  for (const cid of row.claim_ids.split(",")) {
-    if (!claimSet.has(cid.trim())) throw new Error(`Coverage ${row.input_id} unknown claim ${cid}`);
-  }
-  for (const eid of row.evidence_ids.split(",")) {
-    if (!evIdSet.has(eid.trim())) throw new Error(`Coverage ${row.input_id} unknown evidence ${eid}`);
+  const unassigned=row.input_id.startsWith("SRC-")&&row.verification_state==="INVENTORY_ONLY"&&!row.claim_ids&&!row.evidence_ids;
+  if(!unassigned){
+    for(const cid of row.claim_ids.split(","))if(!claimSet.has(cid.trim()))throw new Error("Coverage "+row.input_id+" unknown claim "+cid);
+    for(const eid of row.evidence_ids.split(","))if(!evIdSet.has(eid.trim()))throw new Error("Coverage "+row.input_id+" unknown evidence "+eid);
   }
 }
 if (seenStates.size < 3) throw new Error("Coverage matrix must reflect diverse verification states, got: " + [...seenStates].join(", "));

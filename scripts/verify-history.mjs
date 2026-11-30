@@ -1014,6 +1014,8 @@ function validateCoverageStatic(covText, hIds, rIds, claimSet, evAccessMap, minR
     stateCounts[vstate] = (stateCounts[vstate] || 0) + 1;
     assert(pub && hIds.has(pub), `coverage ${iid}: invalid public_anchor #${pub}`);
     assert(res && rIds.has(res), `coverage ${iid}: invalid research_anchor #${res}`);
+    const unassigned=iid.startsWith("SRC-")&&vstate==="INVENTORY_ONLY"&&!cids&&!eids;
+    if(unassigned)continue;
     assert(cids.length > 0, `coverage ${iid}: empty claim_ids`);
     for (const cid of cids.split(",")) {
       assert(claimSet.has(cid.trim()), `coverage ${iid}: unknown claim_id ${cid}`);
@@ -1128,6 +1130,13 @@ assert.equal(sourceBlob,"4785372a1a636e2ec4e95013b03c81599d57e084","normalized s
 const sourceCorpus = JSON.parse(sourceCorpusBytes.toString("utf8"));
 const inputHashCheck = "NORMALIZED_CORPUS_GIT_BLOB_PIN_MATCHED_RAW_UPLOAD_BYTES_NOT_PINNED";
 const sourceCoverage = validateSourceCorpus(sourceCorpus, historyHtml, researchHtml, readFileSync("docs/HISTORY_COVERAGE.tsv", "utf8"));
+assert.equal(sourceCoverage.mappedUnits,885,"all normalized source units must have exact ledger locations");
+assert.equal(sourceCoverage.legacyRecords,277,"legacy coverage records must be retained");
+const fullCoverageText=readFileSync("docs/HISTORY_COVERAGE.tsv","utf8");
+const noHistUnit=fullCoverageText.split("\n").filter(l=>!l.startsWith("SRC-HIST-L0002\t")).join("\n");
+assert.throws(()=>validateSourceCorpus(sourceCorpus,historyHtml,researchHtml,noHistUnit),/SOURCE_UNIT_NOT_MAPPED/);
+const wrongHistUnit=fullCoverageText.split("\n").map(l=>l.startsWith("SRC-HIST-L0002\t")?l.replace("\tL2\t","\tL3\t"):l).join("\n");
+assert.throws(()=>validateSourceCorpus(sourceCorpus,historyHtml,researchHtml,wrongHistUnit),/SOURCE_LEDGER_MAPPING_MISMATCH/);
 assert.equal((historyHtml.match(/data-field-guide="/g)||[]).length,20,"missing in-station source field guide");
 assert.equal((historyHtml.match(/data-field-row="/g)||[]).length,156,"missing in-station source comparison row");
 const removedInputRow = researchHtml.replace(/<tr id="src-discern-l0022"[^>]*>[\s\S]*?<\/tr>/, "");
