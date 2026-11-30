@@ -2411,6 +2411,33 @@ try {
     await page.locator("[data-dossier-case='kalama']").click();
     assert((await page.locator("#s22-dossier-note-label").textContent()).includes("先前"));
     assert.equal(await page.locator("#s22-dossier-note").inputValue(),dossierNote);
+    assert.equal(await page.locator("[data-case-record]").count(),12);
+    assert.equal(await page.locator("[data-case-record] [data-case-card]").count(),84);
+    assert.equal(await page.locator("[data-case-record] [data-case-axis]").count(),36);
+    const dossierMatrix=[["sole-lineage",["unknown","conflict","unknown"],0,375],["teacher-authority",["unknown","conflict","unknown"],0,376],["canon-inclusion",["unknown","conflict","unknown"],0,377],["secret-scripture",["unknown","unknown","unknown"],0,378],["superpower-authority",["unknown","conflict","unknown"],0,379],["paid-karma",["unknown","unknown","unknown"],0,380],["universal-vegan",["conflict","conflict","unknown"],1,381],["doubt-karma",["unknown","conflict","unknown"],0,382],["reduce-harm",["support","support","unknown"],0,383],["oldest-correct",["unknown","conflict","unknown"],0,384]];
+    for(const [key,verdict,historyReason,line] of dossierMatrix){
+      await page.locator("#s22-case-picker").selectOption(key);
+      assert.equal(await page.locator("#s22-dossier-file li").count(),0);
+      assert.equal(await page.locator("#s22-dossier-notebook").isVisible(),false);
+      for(const c of await page.locator("[data-dossier-first]").all())await c.selectOption("unknown");
+      await page.locator("#s22-dossier-start").click();
+      for(const desk of ["history","history","limit","doctrine","limit","effect","limit"]){
+        await page.locator("#s22-dossier-open").click();
+        await page.locator("[data-dossier-desk='"+desk+"']").click();
+        assert.equal(await page.locator("#s22-dossier-next").isDisabled(),false);
+        await page.locator("#s22-dossier-next").click();
+      }
+      for(const [i,val] of verdict.entries())await page.locator("[data-dossier-final='"+i+"']").selectOption(val);
+      for(const [i,val] of [String(historyReason),"3","4"].entries())await page.locator("[data-dossier-reason='"+i+"']").selectOption(val);
+      await page.locator("#s22-dossier-submit").click();
+      assert.equal(await page.locator("#s22-dossier-notebook").isVisible(),false,"unrelated interest card cannot support practical effect");
+      await page.locator("[data-dossier-reason='2']").selectOption("5");
+      await page.locator("#s22-dossier-submit").click();
+      assert(await page.locator("#s22-dossier-notebook").isVisible());
+      const note=await page.locator("#s22-dossier-note").inputValue();
+      assert(note.includes("問題：")&&note.includes("src-discern-l"+String(line).padStart(4,"0"))&&note.includes("七份已歸檔證據"));
+    }
+    assert((await page.locator("#s22-dossier-count").textContent()).includes("11／12"));
     await Promise.all([page.waitForNavigation({waitUntil:"domcontentloaded"}),page.locator("#s22-clear-journey").click()]);
     await page.waitForFunction(()=>document.documentElement.classList.contains("enhanced"));
     assert.equal(await page.locator("#s22-clues-stat").textContent(), "0 條");

@@ -3904,6 +3904,8 @@
       const cases=Object.fromEntries(allNodes("[data-case-record]").map(el=>[el.dataset.caseRecord,{
         title:el.querySelector("[data-case-title]").textContent,
         claim:el.querySelector("[data-case-claim]").textContent,
+        questions:[...el.querySelectorAll("[data-case-axis]")].map(x=>x.textContent),
+        original:el.querySelector("[data-case-origin]")?.getAttribute("href")||"",
         expected:el.dataset.expected.split(","),
         reasons:el.dataset.reasons.split(";").map(row=>row.split(",").map(Number)),
         cards:[...el.querySelectorAll("[data-case-card]")].map(x=>({title:x.querySelector("[data-card-title]").textContent,text:x.querySelector("[data-card-text]").textContent,desk:x.dataset.desk,link:x.querySelector("[data-card-source]").getAttribute("href"),source:x.querySelector("[data-card-source]").textContent}))
@@ -3933,6 +3935,9 @@
       function reset(k=key){
         if(!cases[k])return;key=k;initial=[];idx=0;opened=false;filed=false;files=[];done=false;
         $("#s22-dossier-title").textContent=cases[key].title;$("#s22-dossier-claim").textContent=cases[key].claim;
+        $("#s22-case-picker").value=key;
+        allNodes("[data-dossier-axis-question]").forEach(x=>{x.textContent=cases[key].questions[Number(x.dataset.dossierAxisQuestion)]||"";});
+        $("#s22-dossier-count").textContent="本機已完成案卷 "+Object.keys(notes).filter(k=>cases[k]&&notes[k]).length+"／"+Object.keys(cases).length+"；完成任一案只代表一項完整練習，不代表所有案卷已查證。";
         allNodes("[data-dossier-case]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.dossierCase===key)));
         allNodes("[data-dossier-first],[data-dossier-final]").forEach(x=>{x.value="";x.disabled=false;});
         steps.forEach(x=>{x.el.removeAttribute("data-filed");x.el.removeAttribute("aria-current");});
@@ -3952,6 +3957,7 @@
         show("#s22-dossier-card",false);status("拆開封套，閱讀證據，再選主要證據桌。");
       }
       allNodes("[data-dossier-case]").forEach(x=>x.addEventListener("click",()=>reset(x.dataset.dossierCase)));
+      $("#s22-case-picker").addEventListener("change",e=>reset(e.target.value));
       $("#s22-dossier-reset").addEventListener("click",()=>reset());
       $("#s22-dossier-start").addEventListener("click",()=>{
         const v=allNodes("[data-dossier-first]").map(x=>x.value);
@@ -3992,10 +3998,12 @@
         if(wrong.length){status(wrong.join("；"));return;}
         done=true;allNodes("[data-dossier-final]").forEach(x=>x.disabled=true);reasonInputs.forEach(x=>x.disabled=true);$("#s22-dossier-submit").disabled=true;
         const lines=["《看見更多》完整案卷查證筆記（教學練習，非真偽認證）",cases[key].title,"待查主張："+cases[key].claim,"","三項判斷與依據："];
-        v.forEach((x,i)=>{const c=files[Number(reasons[i])];lines.push(names[i]+"｜初判："+labels[initial[i]]+" → 複判："+labels[x],"依據："+c.title+"｜"+c.text,"來源："+c.source+" "+new URL(c.link,location.href).href);});
+        if(cases[key].original)lines.push("原研究主張："+new URL(cases[key].original,location.href).href);
+        v.forEach((x,i)=>{const c=files[Number(reasons[i])];lines.push(names[i]+"｜問題："+cases[key].questions[i],"初判："+labels[initial[i]]+" → 複判："+labels[x],"依據："+c.title+"｜"+c.text,"來源："+c.source+" "+new URL(c.link,location.href).href);});
         lines.push("","七份已歸檔證據：");
         files.forEach((c,i)=>lines.push((i+1)+". "+steps[i].name+"｜"+c.title+"｜"+desks[c.desk],c.text,"來源："+c.source+" "+new URL(c.link,location.href).href));
         notes[key]=lines.join("\n");put("dossier-notes-v5",JSON.stringify(notes));showNotebook();
+        $("#s22-dossier-count").textContent="本機已完成案卷 "+Object.keys(notes).filter(k=>cases[k]&&notes[k]).length+"／"+Object.keys(cases).length+"；完成任一案只代表一項完整練習，不代表所有案卷已查證。";
         recordSkill("check","s22-dossier","s22-dossier");
         status("案卷完成："+(v.some((x,i)=>x!==initial[i])?"你依證據修正了初判。":"你以七份資料重新檢驗並維持初判。")+"三項判斷均有相關證據；可複製完整筆記。這是完成練習，不是信仰評分。");
       });
