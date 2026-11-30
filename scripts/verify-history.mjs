@@ -1984,6 +1984,7 @@ try {
     await page.locator("[data-jigsaw='han']").click();
     assert((await page.locator("#s11-match-progress").textContent()).includes("2／3"));
     assert((await page.locator("#s11-diff-txt").textContent()).includes("不完全一樣"));
+    assert((await page.locator("#s11-diff-txt").textContent()).includes("得／不得"),"SA 34 variant must remain explicit");
     await page.locator("#s11-remove-last").click();
     assert((await page.locator("#s11-match-progress").textContent()).includes("1／3"));
     await page.locator("#s11-svg-han").focus();
