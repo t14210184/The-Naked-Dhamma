@@ -200,7 +200,7 @@ export const CLAIMS = [
     publicAnchor: "#direction",
     researchAnchor: "#direction-tests",
     plain: "AN 8.53 八組正反方向檢驗的是教法與修行的實效方向（是否減少貪著與負擔），不是歷史作者鑑定工具。",
-    proposition: "AN 8.53（及 Cv 10.5、AN 7.83）提供八項判別法與律之修行方向標準，與歷史文獻學考據分屬不同問題。",
+    proposition: "AN 8.53:2.3–2.10、3.2–3.9（另有 Cv X.5 律藏線索）提供八組正反方向；AN 7.83:2.7 對優波離另列厭離、離貪、止息、寂靜、直接知、覺悟、涅槃七項。二者不是同一列舉，也不是歷史作者或果位鑑定工具。",
     type: "文本記載／範疇區分",
     assessment: "強",
     reason: "巴利 AN 8.53、AN 7.83 與律藏 Kd 20 條目直接核對；完整漢譯平行經尚未確認，故標 P2／P3。",

@@ -141,7 +141,7 @@
     "03":["s03-observe","把三期可見言行、傳聞與內心推測分開，對照名利前後，再修正你的後續決策。"],
     "04":["s04-pin","找兩位居民，各試走先信與先查兩條路，檢視後果並留存比較。"],
     "05":["s05-mirror","走一次轉傳後補救的故事，再重來體驗事前避免傷害。"],
-    "06":["s06-dir","收錄一個日常生活例子及一個不能判定經書年代的反例，再比較。"],
+    "06":["s06-dir","試走八組方向中的一例與七項方向中的一例，各自體驗兩條路，並比較無法判定經書年代的反例。"],
     "07":["s07-sort","把四張卡分到合適的抽屜；收到新資料後親手調整分類。"],
     "08":["s08-compare","選兩件真實文物，分別保存到比較桌 A、B，再檢視證據限制。"],
     "09":["s09-relay","親自走完耳語、合誦兩條傳話路線，再並排比較終點。"],
@@ -171,13 +171,13 @@
       return {
         visited: new Set((Array.isArray(raw.visited) ? raw.visited : []).map(practiceNumber).filter(Boolean)),
         completed: new Set(Number(raw.ruleVersion) >= 3
-          ? (Array.isArray(raw.completed) ? raw.completed : []).map(practiceNumber).filter(n=>n&&(n!=="22"||Number(raw.ruleVersion)>=5)&&(!["14","16"].includes(n)||Number(raw.ruleVersion)>=6)&&(!["03","04"].includes(n)||Number(raw.ruleVersion)>=7))
+          ? (Array.isArray(raw.completed) ? raw.completed : []).map(practiceNumber).filter(n=>n&&(n!=="22"||Number(raw.ruleVersion)>=5)&&(!["14","16"].includes(n)||Number(raw.ruleVersion)>=6)&&(!["03","04"].includes(n)||Number(raw.ruleVersion)>=7)&&(n!=="06"||Number(raw.ruleVersion)>=8))
           : (Array.isArray(raw.clues) ? raw.clues : []).filter(c => LEGACY_RELIABLE_COMPLETIONS.has(c)).map(c => COMPLETION_BY_CLUE[c])),
-        clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => k!=="s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion) >= 2 || k!=="s09-relay") && (Number(raw.ruleVersion)>=6 || !["s14-dossier","s16-chan"].includes(k)) && (Number(raw.ruleVersion)>=7 || !["s03-observe","s04-pin"].includes(k)))),
+        clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => k!=="s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion) >= 2 || k!=="s09-relay") && (Number(raw.ruleVersion)>=6 || !["s14-dossier","s16-chan"].includes(k)) && (Number(raw.ruleVersion)>=7 || !["s03-observe","s04-pin"].includes(k)) && (k!=="s06-dir"||Number(raw.ruleVersion)>=8))),
         check: new Set((Array.isArray(raw.check) ? raw.check : []).filter(k => k !== "s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion)>=7 || !["s03","s04"].includes(k)))),
         arch: new Set(Array.isArray(raw.arch) ? raw.arch : []),
         text: new Set((Array.isArray(raw.text) ? raw.text : []).filter(k => (Number(raw.ruleVersion) >= 2 || k!=="s09") && (Number(raw.ruleVersion)>=6 || !["s14","s16"].includes(k)))),
-        faith: new Set(Array.isArray(raw.faith) ? raw.faith : []),
+        faith: new Set((Array.isArray(raw.faith) ? raw.faith : []).filter(k=>k!=="s06"||Number(raw.ruleVersion)>=8)),
         tickets: raw.tickets && typeof raw.tickets === "object" ? raw.tickets : {}
       };
     } catch {
@@ -331,7 +331,7 @@
 
   function saveStats() {
     put("stats", JSON.stringify({
-      ruleVersion: 7,
+      ruleVersion: 8,
       visited: [...stats.visited],
       completed: [...stats.completed],
       clues: [...stats.clues],
@@ -1279,6 +1279,39 @@
     trail.innerHTML='<strong>把生活決定放進旅途紀錄</strong><p>選擇上方例子再收錄。每個例子只計一次，沒有虛構的業力或心情分數。</p><div id="s06-trail-list" class="r83-order-list"></div><div class="r83-controls"><button type="button" id="s06-trail-add" disabled>收錄這個例子</button><button type="button" id="s06-trail-undo" disabled>取回最後一例</button><button type="button" id="s06-trail-compare" disabled>比較生活與史料判斷</button></div><p id="s06-trail-status" role="status"></p>';
     out?.after(trail);
     const trailKeys=[],trailList=trail.querySelector("#s06-trail-list"),trailStatus=trail.querySelector("#s06-trail-status");
+    let trailCompared=false;
+    const workshop=$("#s06-directions-workshop"),workshopSelect=$("#s06-workshop-case");
+    const directionRecords=Object.fromEntries(allNodes("[data-s06-direction]").map(el=>[el.dataset.s06Direction,{
+      group:el.dataset.s06Group,title:el.querySelector("[data-direction-title]").textContent,
+      quote:el.querySelector("[data-direction-quote]").textContent,source:el.querySelector("[data-direction-source]"),
+      scene:el.querySelector("[data-direction-scene]").textContent,
+      actions:Object.fromEntries(["rush","reflect"].map(k=>[k,{label:el.querySelector("[data-direction-choice='"+k+"']").textContent,effect:el.querySelector("[data-direction-effect='"+k+"']").textContent}]))
+    }]));
+    const triedDirections=new Map(),lastDirection=new Map();
+    function doneFor(group){return Object.keys(directionRecords).filter(k=>directionRecords[k].group===group&&triedDirections.get(k)?.size===2);}
+    function refreshWorkshop(){
+      const key=workshopSelect.value,rec=directionRecords[key],last=lastDirection.get(key);
+      if(!rec)return;
+      const link=document.createElement("a");link.href=rec.source.href;link.textContent=rec.source.textContent;link.target="_blank";link.rel="noopener noreferrer";
+      const quote=document.createElement("code");quote.lang="pi";quote.textContent=rec.quote;
+      $("#s06-workshop-source").replaceChildren(link,document.createTextNode(" · "),quote);
+      $("#s06-workshop-scene").textContent=rec.scene;
+      for(const b of workshop.querySelectorAll("[data-s06-action]")){const k=b.dataset.s06Action;b.textContent=rec.actions[k].label;b.setAttribute("aria-pressed",String(last===k));}
+      $("#s06-workshop-effect").textContent=last?"假設後果："+rec.actions[last].effect:"試走一條路，再回到岔路口嘗試另一種。";
+      $("#s06-workshop-progress").textContent="本情境 "+(triedDirections.get(key)?.size||0)+"／2 路；八組已完成 "+doneFor("eight").length+"／8，七項已完成 "+doneFor("seven").length+"／7；年代反例 "+(trailCompared?"已比較":"尚未比較")+"。";
+      $("#s06-workshop-check").disabled=!(doneFor("eight").length&&doneFor("seven").length&&trailCompared);
+    }
+    workshopSelect.addEventListener("change",()=>{$("#s06-workshop-result").textContent="";refreshWorkshop();});
+    for(const b of workshop.querySelectorAll("[data-s06-action]"))b.addEventListener("click",()=>{
+      const k=workshopSelect.value,choice=b.dataset.s06Action,tried=triedDirections.get(k)||new Set();
+      tried.add(choice);triedDirections.set(k,tried);lastDirection.set(k,choice);$("#s06-workshop-result").textContent="";refreshWorkshop();
+    });
+    $("#s06-workshop-check").addEventListener("click",()=>{
+      if($("#s06-workshop-check").disabled)return;
+      const examples=[doneFor("eight")[0],doneFor("seven")[0]].map(k=>{const rec=directionRecords[k];return rec.title+"："+rec.actions.rush.effect+"／"+rec.actions.reflect.effect;});
+      $("#s06-workshop-result").textContent="已完成有限比較："+examples.join("；")+"。AN 8.53 與 AN 7.83 是不同修行方向；不能由生活模擬推論經書年代或證明任何果位。";
+      recordSkill("faith","s06","s06-dir");
+    });
     function refreshTrail(){
       trailList.replaceChildren(...trailKeys.map(k=>{const p=document.createElement("p");p.className="r83-snapshot-card";p.textContent=cases[k].t;return p;}));
       trail.querySelector("#s06-trail-add").disabled=!currentDirection||trailKeys.includes(currentDirection);
@@ -1286,10 +1319,10 @@
       trail.querySelector("#s06-trail-compare").disabled=!(trailKeys.includes("d_counter")&&(trailKeys.includes("d1")||trailKeys.includes("d3")));
       trailStatus.textContent="已收錄 "+trailKeys.length+" 種情境。請比較一個生活例子與無法推定經書年代的反例。";
     }
-    trail.querySelector("#s06-trail-add").addEventListener("click",()=>{if(currentDirection&&!trailKeys.includes(currentDirection))trailKeys.push(currentDirection);refreshTrail();});
-    trail.querySelector("#s06-trail-undo").addEventListener("click",()=>{trailKeys.pop();refreshTrail();});
-    trail.querySelector("#s06-trail-compare").addEventListener("click",()=>{trailStatus.textContent="善待他人是倫理及生活方向的問題；經典年代須用文獻與歷史證據判定，不能靠外表或主觀感受。";recordSkill("faith","s06","s06-dir");});
-    refreshTrail();
+    trail.querySelector("#s06-trail-add").addEventListener("click",()=>{if(currentDirection&&!trailKeys.includes(currentDirection)){trailKeys.push(currentDirection);trailCompared=false;}refreshTrail();refreshWorkshop();});
+    trail.querySelector("#s06-trail-undo").addEventListener("click",()=>{trailKeys.pop();trailCompared=false;refreshTrail();refreshWorkshop();});
+    trail.querySelector("#s06-trail-compare").addEventListener("click",()=>{if(trail.querySelector("#s06-trail-compare").disabled)return;trailCompared=true;trailStatus.textContent="善待他人是倫理及生活方向的問題；經典年代須用文獻與歷史證據判定，不能靠外表或主觀感受。接著完成兩種經文方向的岔路練習。";refreshWorkshop();});
+    refreshTrail();refreshWorkshop();
   })();
 
   // S07: direct manipulation of evidence cards; new evidence never auto-answers.

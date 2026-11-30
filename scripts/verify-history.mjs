@@ -1659,6 +1659,7 @@ try {
     await page.locator("#reset-drum").click();
     assert.equal(await page.locator("#leather").getAttribute("opacity"), "0");
 
+    const hasClue = async id => page.evaluate(k => JSON.parse(localStorage.getItem("dhamma-history-stats") || "{}").clues?.includes(k) || false, id);
     // S03 Teacher diary (+ hearsay box + optional <details> quiz)
     await go(page, "teacher");
     await page.locator("[data-tstage='famous']").click();
@@ -1768,6 +1769,21 @@ try {
     await page.locator("#s06-trail-add").click();
     await page.locator("#s06-trail-compare").click();
     assert((await page.locator("#s06-trail-status").textContent()).includes("經典年代須用文獻"));
+    assert.equal(await page.locator("[data-s06-direction]").count(),15);
+    assert.equal(await hasClue("s06-dir"),false,"boundary comparison alone cannot complete");
+    await page.locator("#s06-workshop-case").selectOption("eight-0");
+    await page.locator("[data-s06-action='rush']").click();
+    await page.locator("[data-s06-action='reflect']").click();
+    assert(await page.locator("#s06-workshop-check").isDisabled(),"both textual groups required");
+    await page.locator("#s06-workshop-case").selectOption("seven-0");
+    assert((await page.locator("#s06-workshop-source").textContent()).includes("ekantanibbidāya"));
+    assert((await page.locator("#s06-workshop-progress").textContent()).includes("本情境 0／2"));
+    await page.locator("[data-s06-action='rush']").click();
+    assert(await page.locator("#s06-workshop-check").isDisabled());
+    await page.locator("[data-s06-action='reflect']").click();
+    await page.locator("#s06-workshop-check").click();
+    assert.equal(await hasClue("s06-dir"),true);
+    assert((await page.locator("#s06-workshop-result").textContent()).includes("不能由生活模擬推論經書年代"));
     await shots(page, "s06-dark");
 
     // S07 Truth 3-Drawer Progress Game (+ live movable lists & #s07-sim-evidence)
@@ -1866,7 +1882,6 @@ try {
     assert((await page.locator("#s09-step-note").textContent()).includes("Allon 2022"));
     await page.locator("#s09-compare-btn").click();
     assert(!(await page.locator("#s09-compare-box").isHidden()));
-    const hasClue = async id => page.evaluate(k => JSON.parse(localStorage.getItem("dhamma-history-stats") || "{}").clues?.includes(k) || false, id);
     assert.equal(await hasClue("s09-relay"), false, "S09 must not award after one full mode and partial other");
     await page.locator("[data-txmode='whisper']").click();
     for (let k = 0; k < 4; k++) await page.locator("#s09-next-person").click();
