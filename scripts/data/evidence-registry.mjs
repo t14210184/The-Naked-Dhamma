@@ -950,5 +950,38 @@ export const EVIDENCE_ITEMS = [
       "異文",
       "S11"
     ]
+  },
+  {
+    "id": "E34",
+    "legacyAnchor": "s-six-vinaya",
+    "type": "P1",
+    "author": "六傳承比丘戒本；SuttaCentral Mahāsaṅgīti、CBETA XML",
+    "title": "六傳承比丘四波羅夷戒：七個戒本的原典定位與異文",
+    "year": "傳世戒本；不同翻譯與編纂年代",
+    "lang": "Pāli / Classical Chinese",
+    "locator": "巴利 pli-tv-bu-pm:9.1–12.4；T1429 T22.1015c06–21；T1422a T22.195a08–20；T1422b T22.200c20–201a06；T1436 T23.471a04–21；T1426 T22.549b27–549c24；T1454 T24.501a08–25",
+    "url": "https://suttacentral.net/pli-tv-bu-pm",
+    "altUrl": "https://cbetaonline.dila.edu.tw/zh/T1429",
+    "extraUrls": [
+      "https://cbetaonline.dila.edu.tw/zh/T1422a",
+      "https://cbetaonline.dila.edu.tw/zh/T1422b",
+      "https://cbetaonline.dila.edu.tw/zh/T1436",
+      "https://cbetaonline.dila.edu.tw/zh/T1426",
+      "https://cbetaonline.dila.edu.tw/zh/T1454"
+    ],
+    "retrieved": "2026-11-30",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "研究摘要：七本皆見未捨戒而行性交、達重罪條件的不與取、故意斷人命或致死、虛稱殊勝證法四類重戒；第四條均除增上慢。細部要件、語句和附帶敘事不同。",
+    "summary": "六傳承、七戒本各四條的直接原典定位；化地部兩戒本不重複計為獨立傳承。詳見第11站及研究頁逐條矩陣（包含各電子版 blob）。",
+    "rights": "古典文本；電子版依 SuttaCentral Mahāsaṅgīti 與 CBETA 來源條件；僅列定位與研究摘要",
+    "supports": "支持跨傳承共享四項比丘重戒骨架，並可查明具體異文及各自後果用語。",
+    "doesNotSupport": "不證明六部廣律全文、戒條數量、例外或制度完全一致；不能直接證明佛世制戒故事的精確日期或據此裁定現代個案。",
+    "topics": [
+      "比丘戒本",
+      "波羅夷",
+      "六律藏",
+      "增上慢",
+      "S11"
+    ]
   }
 ];

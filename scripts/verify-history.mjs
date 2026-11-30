@@ -1117,6 +1117,11 @@ const evIdSet = new Set(evAccessMap.keys());
 const expectedSources = EVIDENCE_ITEMS.length;
 const expectedClaims = CLAIMS.length;
 assert(historyHtml.includes('id="s11-abhidhamma"'),"S11 missing Abhidhamma formation exhibit");
+for (const html of [historyHtml,researchHtml]) {
+  const matrix=html.match(/<details class="story-more" id="vinaya-four-defeats">[\s\S]*?<\/details>/)?.[0];
+  assert(matrix && (matrix.match(/<tr>/g)||[]).length===8,"Six-tradition Vinaya matrix must retain seven witnesses plus header");
+  for (const token of ["727da35672597c9668f3cfac5c545d9f37aaf694","T1422a","T1422b","T1429","T1426","T1436","T1454","增上慢"]) assert(matrix.includes(token),"Vinaya matrix missing "+token);
+}
 for(const id of ["c11-004","c11-005","e32","e33"])assert(researchHtml.includes('id="'+id+'"'),"S11 missing bounded evidence anchor "+id);
 for(const id of ["SRC-EARLY-L0233","SRC-EARLY-L0235","SRC-EARLY-L0242","SRC-EARLY-L0243","SRC-EARLY-L0245","SRC-HIST-L0227"])assert(researchHtml.includes('data-reviewed-unit="'+id+'"'),"S11 missing exact unit audit "+id);
 const htmlBundle = historyHtml + "\n" + researchHtml;

@@ -18,7 +18,7 @@ export const RESEARCH_SECTIONS = [
   { id: "chronology", station: 10, publicAnchor: "#history", title: "S10｜佛教十二時期歷史時間軸與地域差異", evidenceIds: ["E15", "E26"] },
   { id: "councils", station: 10, publicAnchor: "#history", title: "S10｜四次佛教結集的史料張力與不同傳統記載", evidenceIds: ["E16", "E11"] },
   { id: "school-schism", station: 11, publicAnchor: "#branches", title: "S11｜部派根本分裂三種史書敘事與古七部派特色", evidenceIds: ["E16"] },
-  { id: "early-core", station: 11, publicAnchor: "#branches", title: "S11｜早期核心思想、緣起異文及部派論藏的比較", evidenceIds: ["E17", "E17B", "E14", "E32", "E33"] },
+  { id: "early-core", station: 11, publicAnchor: "#branches", title: "S11｜早期核心思想、緣起異文及部派論藏的比較", evidenceIds: ["E17", "E17B", "E14", "E32", "E33", "E34"] },
   { id: "traditions-comparison", station: 11, publicAnchor: "#branches", title: "S11｜南傳、漢傳、藏傳三大傳統十項交叉比較", evidenceIds: ["E17", "E18", "E25"] },
   { id: "theravada-history", station: 12, publicAnchor: "#south", title: "S12｜南傳上座部重整史：三寺、覺音、1753 戒脈與固都陶 729 經碑", evidenceIds: ["E18", "E18B"] },
   { id: "mahayana-origins", station: 13, publicAnchor: "#mahayana", title: "S13｜大乘佛教起源假說演變與九項教義對照", evidenceIds: ["E19", "E13"] },
@@ -540,6 +540,27 @@ export const CLAIMS = [
     "evidenceIds": [
       "E32",
       "E33"
+    ]
+  },
+  {
+    "id": "C11-006",
+    "station": 11,
+    "publicAnchor": "#branches",
+    "researchAnchor": "#early-core",
+    "plain": "六個古代傳承的比丘戒本都有四類重大戒條；共同規範與不同條文須逐項分開。",
+    "proposition": "六傳承七戒本共同保存四波羅夷的戒條主題及不共住／不應共事等後果，但各本用語、細部條件及附帶敘事不同。",
+    "type": "跨傳承戒本直接核對",
+    "assessment": "強（所核四戒共同核心與異文）",
+    "reason": "2026-11-30 直接讀回 SuttaCentral bilara-data published 巴利戒本及 CBETA xml-p5 master 五傳承六漢譯戒本；以各本具體四條定位核對，而非以宗派戒條總數推定同異。固定電子版 blob 逐本列於六傳承矩陣。",
+    "directSupport": "巴利 pli-tv-bu-pm:9.1–12.4；T1429 T22.1015c06–21；T1422a T22.195a08–20；T1422b T22.200c20–201a06；T1436 T23.471a04–21；T1426 T22.549b27–549c24；T1454 T24.501a08–25。七本第四條均有除增上慢的限定；根本說一切有部第3條明列人或人胎。",
+    "counterEvidence": "化地部 T1422a／b 有不共住／不應共事與盜戒文字差別；大眾部 T1426 在戒條後另附成佛年次、時地、人物等敘事；巴利本相應段只列戒條，不能以一本文字取代另一本文字。",
+    "limitations": "核對的是比丘戒本四條，不是六部廣律逐卷校勘，也不認定制戒敘事、所有例外或現代僧團受戒制度已證實。",
+    "alternatives": "共享的基本戒條可來自早期共同規範；戒本後續編輯、翻譯及傳承交流也可能造成共同或不同內容。",
+    "dependency": "七戒本為六傳承相關材料，並非七個獨立歷史目擊者；戒本與本部廣律的版本關係仍須另核。",
+    "scope": "原稿 early L186–191 六條書目列的傳承限定核證，另補四條重戒逐項定位；L193、195 仍待更完整制度與敘事史核證。",
+    "openQuestions": "六廣律對盜戒門檻、斷命構成與例外、僧殘、財產、布薩、羯磨與比丘尼戒本仍待逐項研究。",
+    "evidenceIds": [
+      "E34"
     ]
   },
   {

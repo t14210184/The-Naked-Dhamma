@@ -93,3 +93,7 @@ R8.5 第八批（候選）：直接讀回 CBETA xml-p5 T01n0001（DA2 17c01–18
 - 第十三批原 CI 46426916110 attempt 1 因 Chrome CDP did not start；八組 history-browser 成功。只重跑失敗 job，attempt 2 讀回 SUCCESS，未弱化驗收。
 - 新核 17 個精確底稿單元（99→116／885；769 INVENTORY_ONLY）：Hultzsch 1925 公開校錄 Rummindei pp.164–165、Calcutta-Bairat pp.172–174、Nigālī Sāgar 四行及 Oslo Bibliotheca Polyglotta Sārnāth D–H。限定校錄與譯文，不稱親驗拓片或詔令執行。E11 記各碑年代與精確出處，原稿 blob 不變。LOC 2018305008 文字與 Sydney RS22 text 2 r.8–30 館藏／版本導讀分開；未重驗圖檔自動取得或犍陀羅全文。Baums 2022 約150件僅為當時摘要數。
 - S10：補巴利律 Kd21 blob 78bd33f3f2df96babaded6cc29b909054a55c91f、Kd22 blob 06fba165e8f3be3a4e953d7c06c9430041842e94（SuttaCentral bilara-data published）與 CBETA T22n1428 blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89，T22.968a02–14（優波離問律）限定對讀；Prebish 1974 僅讀摘要，並非全文。移除把阿育王時代斯里蘭卡使團傳統當確定路線的圖形；兩時段比較後需完成政令／結集材料選擇與路線展牌修正；錯判不得取得完成。ruleVersion 11 僅撤回舊 S10 直接比較完成紀錄。更新既有雙引擎及精選路線測試。尚待 exact SHA CI、真人真機及隔離預覽。
+
+### R8.5 第十五批（候選）— 六傳承四重戒逐條定位
+- 第十四批 CI browser-check 的三處 E11 縮略索引生成差異，已按實際 diff 同步於 00e80020d874e269452c1b373b022d204d40cf08；遠端終態另讀回。
+- C11-006／E34：2026-11-30 直接讀回巴利比丘戒本及五傳承六漢譯戒本，對照四波羅夷的28個戒本定位（含化地部雙本），各電子版 blob、差異、證據限制見第11站與研究頁共用矩陣。原稿 early L186–191 六列有限核證；116→122／885，763待核；L193、195及六廣律全文、制度、制戒敘事未升格。固定原稿不改，無正式部署或真人接受。
