@@ -20,7 +20,7 @@ export const RESEARCH_SECTIONS = [
   { id: "school-schism", station: 11, publicAnchor: "#branches", title: "S11｜部派根本分裂三種史書敘事與古七部派特色", evidenceIds: ["E16"] },
   { id: "early-core", station: 11, publicAnchor: "#branches", title: "S11｜早期核心思想、緣起異文及部派論藏的比較", evidenceIds: ["E17", "E17B", "E14", "E32", "E33", "E34"] },
   { id: "traditions-comparison", station: 11, publicAnchor: "#branches", title: "S11｜南傳、漢傳、藏傳三大傳統十項交叉比較", evidenceIds: ["E17", "E18", "E25"] },
-  { id: "theravada-history", station: 12, publicAnchor: "#south", title: "S12｜南傳上座部重整史：三寺、覺音、1753 戒脈與固都陶 729 經碑", evidenceIds: ["E18", "E18B", "E36"] },
+  { id: "theravada-history", station: 12, publicAnchor: "#south", title: "S12｜南傳上座部重整史：三寺、覺音、1753 戒脈與固都陶 729 經碑", evidenceIds: ["E18", "E18B", "E36", "E37"] },
   { id: "mahayana-origins", station: 13, publicAnchor: "#mahayana", title: "S13｜大乘佛教起源假說演變與九項教義對照", evidenceIds: ["E19", "E13"] },
   { id: "text-attribution", station: 14, publicAnchor: "#texts", title: "S14｜十六類佛典來源評估、疑經錄與《格義》考證", evidenceIds: ["E21", "E21B"] },
   { id: "heart-sutra-origin", station: 14, publicAnchor: "#texts", title: "S14｜《心經》來源爭論：T223 vs T250/T251、Nattier／Attwood（含 2020 Pacific World 全文）與福井文雅書誌考辨", evidenceIds: ["E20", "E20B", "E20C", "E20D"] },
@@ -572,15 +572,15 @@ export const CLAIMS = [
     proposition: "現代上座部制度歷經多次重整。波羅迦羅摩跋訶一世在位（1153–1186）的碑銘記三僧團統合；1753暹羅傳戒、後來種姓限制、固都陶729碑刻（1868／1871）與1902泰國僧團法須各自核對。",
     type: "制度史",
     assessment: "強",
-    reason: "直接讀回 T2085、T2087 指定段及 IN03103、IN03104 的公開校譯，並比對 Deeg 2024 出版社摘要（DOI 10.60018/AcAsVa.lrct5018）。兩碑顯示較早請僧整頓與後來合一不是同一事件；其餘近代制度資料保留各自存取限制。",
-    directSupport: "T2085 T51.0864c23–27、0865b12–16、0865c24–26；T2087 T51.0934a14–19；IN03103 行5–15、16–21；IN03104 行9–18、18–24、25–30；Deeg (2024) 摘要；UNESCO 固都陶目錄。",
+    reason: "直接讀回 T2085、T2087 指定段及 IN03103、IN03104 的公開校譯，並比對 Deeg 2024 出版社摘要（DOI 10.60018/AcAsVa.lrct5018）。兩碑顯示較早請僧整頓與後來合一不是同一事件；兩封後世跨國文書的指定校譯可查外交、受戒作法與赴緬受具時間；不以後世書信代替1753當日、1803建派或1902法令原件。",
+    directSupport: "T2085 T51.0864c23–27、0865b12–16、0865c24–26；T2087 T51.0934a14–19；IN03103 行5–15、16–21；IN03104 行9–18、18–24、25–30；Deeg (2024) 摘要；UNESCO 固都陶目錄；Filliozat (2021) pp.51–52、65–67；Borgland (2025) §5.2、§§14–21、33。",
     counterEvidence: "部分護教觀點主張大寺派自佛滅以來一直代表未變的正統主流。",
-    limitations: "本次核對兩碑的公開校譯而非全部石面原字；王室自述不證明全面執行。法顯記載求得四種文本，但未逐項標明所取寺院；玄奘未親訪斯里蘭卡。1753、1803 與1902原始檔案及 Deeg 2024 全文仍待深入核證。",
+    limitations: "本次核對兩碑的公開校譯而非全部石面原字；王室自述不證明全面執行。法顯記載求得四種文本，但未逐項標明所取寺院；玄奘未親訪斯里蘭卡。已讀1756書信指定巴利轉寫及1801書信指定英譯；1753首次復戒細節、1803建派、種姓限制、1902原始政令與 Deeg 2024 全文仍待深入核證。",
     alternatives: "制度重整並不否定巴利尼柯耶保存極早核心文獻的學術價值；文獻層與現行機構史必須分開。",
     dependency: "大寺派編年史與漢文行記、現代法制檔案交叉校正。",
     scope: "涵蓋原 TXT T09 三僧團與 CH08 全部歷史轉折。",
     openQuestions: "無畏山寺失傳文獻的具體內容僅能由零散引用與漢藏對讀窺見。",
-    evidenceIds: ["E18", "E18B", "E36"]
+    evidenceIds: ["E18", "E18B", "E36", "E37"]
   },
   {
     id: "C12-004",

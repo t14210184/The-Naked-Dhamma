@@ -1047,5 +1047,32 @@ export const EVIDENCE_ITEMS = [
       "碑銘",
       "S12"
     ]
+  },
+  {
+    "id": "E37",
+    "legacyAnchor": "s-ordination-letters",
+    "type": "P3",
+    "author": "1756 暹羅使臣書信與羯磨殘文（Jacqueline Filliozat, 2021 校錄）；1801 緬甸僧王 Ñāṇābhivaṃsa 書信（Jens W. Borgland, 2025 英譯）",
+    "title": "1756 暹羅書信與 1801 緬甸僧王書信：跨海受戒、文書與建派年份分離",
+    "year": "1756／1801 文書；2021／2025 公開校譯",
+    "lang": "Pāli / English",
+    "locator": "JOCBS 21 (2021), pp.44–45、51–52（fols 1–4）、65–67（fols 34–37）；JPTS 36 (2025), §5.2 p.33、§§14–21 pp.42–45、§33",
+    "url": "https://jocbs.org/index.php/jocbs/article/download/246/340",
+    "altUrl": "https://hasp.ub.uni-heidelberg.de/journals/jpts/article/download/28259/27650/57502",
+    "retrieved": "2026-11-30",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "指定校錄及譯文摘要：1756 暹羅書信涉及外交使團，其附存羯磨殘文記雙式三皈、依止、受具資格問答。1801 緬甸僧王書信記六名沙彌於同日受具、另一人後受具；研究者換算約為1800-10-30、1801-04-24。",
+    "summary": "直接核讀暹羅文書指定巴利轉寫及緬甸書信指定英譯。1753 首次復戒日期來自 Filliozat pp.44–45 所引研究，不是1756書信本身的事件日期。Borgland §5.2 揭示最後一人受具日期約在書信自述完成日次日，故日期換算保留不確定性。",
+    "rights": "公開期刊校譯；僅列出處及自撰研究摘要，不重製原件或現代全文。",
+    "supports": "具體支持18至19世紀跨境僧團交流、受戒規範傳遞及赴緬實際受具；分開文書年份、受戒事件與後續制度建立。",
+    "doesNotSupport": "未親驗兩封原件全部字形；1801材料係現代英譯，非本次巴利原字校勘。1753首次復戒與1803建派及種姓限制政令需各自來源；不以這兩份文書證明全島一切佛法中斷、全部經典重造或判決今日任何戒脈有效性。",
+    "topics": [
+      "斯里蘭卡",
+      "暹羅",
+      "緬甸",
+      "具足戒",
+      "書信",
+      "S12"
+    ]
   }
 ];
