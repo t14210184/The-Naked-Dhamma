@@ -1987,6 +1987,16 @@ try {
     await page.locator("#s08-pair-1").selectOption("over");
     await page.locator("#s08-finish").click();
     assert.equal(await page.locator('[data-practice="08"]').getAttribute("data-completed"),"false","overclaimed display cannot complete");
+    // The readable source table is also the interactive source of truth.
+    assert.equal(await page.locator("#s08-title-source-table tbody tr").count(),7);
+    await page.locator("#s08-title-case").selectOption("1");
+    assert((await page.locator("#s08-title-evidence").textContent()).includes("十種聖者住處"));
+    assert.deepEqual(await page.locator("#s08-title-links a").evaluateAll(nodes=>nodes.map(a=>a.getAttribute("href"))),["https://suttacentral.net/an4.28","https://suttacentral.net/an10.19","https://suttacentral.net/dn33"]);
+    await page.locator("#s08-title-case").selectOption("2");
+    assert.deepEqual(await page.locator("#s08-title-links a").evaluateAll(nodes=>nodes.map(a=>a.getAttribute("href"))),["https://suttacentral.net/an5.77","https://suttacentral.net/an5.78","https://suttacentral.net/an5.79","https://suttacentral.net/an5.80"]);
+    await page.locator("#s08-title-verdict").selectOption("exact");
+    await page.locator("#s08-title-check").click();
+    assert((await page.locator("#s08-title-progress").textContent()).includes("0／7"),"exact claim must not earn title credit");
     await page.locator("#s08-title-case").selectOption("0");
     await page.locator("#s08-title-verdict").selectOption("disputed");
     await page.locator("#s08-title-check").click();

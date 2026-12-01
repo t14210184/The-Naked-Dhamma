@@ -1598,7 +1598,12 @@
     $("#viewer-pan-left")?.addEventListener("click", () => { px += 28; applyTransform(); });
     $("#viewer-pan-right")?.addEventListener("click", () => { px -= 28; applyTransform(); });
     renderArtifact();
-    const titleCases=[["Vinaya-samukase","第4行","戒律／教法中最受推崇者；現存對應有數說，不能定為某一部經。","disputed","https://suttacentral.net/sn56.11","初轉法輪（僅為候選閱讀入口）"],["Aliya-vasāṇi","第5行","聖者的住處／生活方式；AN 4.28 聖種為常見候選，仍非唯一證明。","candidate","https://suttacentral.net/an4.28","AN 4.28"],["Anāgata-bhayāni","第5行","未來的危難；AN 5.77–80 有相應題名與教導。","candidate","https://suttacentral.net/an5.77","AN 5.77–80"],["Muni-gāthā","第5行","牟尼偈；《經集》1.12 為常見候選。","candidate","https://suttacentral.net/snp1.12","Snp 1.12"],["Moneya-sūte","第5行","牟尼行；Snp 3.11 那羅迦經及其他相關經文存在不同對應說。","disputed","https://suttacentral.net/snp3.11","Snp 3.11（候選）"],["Upatisa-pasine","第5行","優波底沙（舍利弗）之問；《經集》4.16 等為候選，無法唯一鎖定。","disputed","https://suttacentral.net/snp4.16","Snp 4.16（候選）"],["Lāghulo- / vāde musā-vādaṁ adhigichya","第5–6行","羅睺羅妄語教誡；MN 61／MA 14 主題相合，不證水盆、大象或每一字均已定型。","candidate","https://suttacentral.net/mn61","MN 61；另見 MA 14"]];
+    const titleCases=allNodes("#s08-title-source-table tbody tr").map(row=>({
+      title:row.querySelector("th").textContent,
+      summary:row.querySelector("[data-s08-title-summary]").textContent,
+      strength:row.dataset.s08TitleStrength,
+      links:[...row.querySelectorAll("a")]
+    }));
     const artifactClaims={"lumbini":["藍毘尼石柱","前3世紀王室記錄此地為佛陀誕生處，並給予稅務優惠。","因此可確定佛陀出生當年與每個誕生神話。"],"bhabra":["拜拉特碑銘","前3世紀已有七項被推薦的教法題名，包含羅睺羅妄語教誡。","因此現存七部經的每個字都是佛世錄音。"],"nigali":["尼迦利薩格爾石柱","王室擴建拘那含佛塔，反映當時紀念活動。","因此已實驗證明所有過去佛傳記。"],"sarnath":["鹿野苑分裂詔令","王權曾處理僧團分裂與秩序。","因此已證明王權重寫了全部經典。"],"gandhara":["犍陀羅樺皮寫本","存世古寫本能見當時書寫與傳承痕跡。","因此可由單張殘片補寫全部佛世經文。"]};
     const titleDone=new Set();
     const titlePicker=$("#s08-title-case"), titleVerdict=$("#s08-title-verdict"), titleFeedback=$("#s08-title-feedback");
@@ -1606,14 +1611,17 @@
     let comparedPair=null;
     function showTitle(){
       const t=titleCases[Number(titlePicker.value)];
-      $("#s08-title-evidence").textContent=t[1]+"｜"+t[2];
+      $("#s08-title-evidence").textContent=t.title+"｜"+t.summary;
+      const links=$("#s08-title-links");
+      links.replaceChildren();
+      t.links.forEach((link,i)=>{if(i)links.append(" · ");links.append(link.cloneNode(true));});
       titleVerdict.value="";titleFeedback.textContent="";
     }
     titlePicker.addEventListener("change",showTitle);
     $("#s08-title-check").addEventListener("click",()=>{
       const idx=Number(titlePicker.value), t=titleCases[idx];
-      if(titleVerdict.value!==t[3]){titleFeedback.textContent="尚未通過：題名相近不是現存經文唯一或逐字相同的證據。再看這一項的候選及限制。";return;}
-      titleDone.add(idx);titleFeedback.textContent="查核正確："+t[2];
+      if(titleVerdict.value!==t.strength){titleFeedback.textContent="尚未通過：題名相近不是現存經文唯一或逐字相同的證據。再看這一項的候選及限制。";return;}
+      titleDone.add(idx);titleFeedback.textContent="查核正確："+t.summary;
       $("#s08-title-progress").textContent="正確查核題名："+titleDone.size+"／7";
     });
     showTitle();
@@ -1635,7 +1643,7 @@
       if(!comparedPair||[0,1].some(i=>$("#s08-pair-"+i)?.value!=="bounded")){
         pairFeedback.textContent="兩則展牌都必須在各自文物可支持的證據範圍內。";return;
       }
-      if(!["candidate","disputed"].every(k=>[...titleDone].some(i=>titleCases[i][3]===k))){
+      if(!["candidate","disputed"].every(k=>[...titleDone].some(i=>titleCases[i].strength===k))){
         pairFeedback.textContent="再正確查核至少一項較強候選與一項爭議題名。";return;
       }
       pairFeedback.textContent="完成：已按兩件不同文物修正展牌，並區分碑銘題名的不同對應強度。";
