@@ -137,7 +137,7 @@
   // or collecting a partial clue must never be counted as a completed practice.
   const PRACTICE_RULES = {
     "01":["s01-compare","選一位來客，打開兩份經律證據，再判斷他的說法。"],
-    "02":["s02-drum","操作兩面古鼓的不同修補方式，再比較故事。"],
+    "02":["s02-drum","走完兩種古鼓修補方式，比較原典異文，再把三塊展牌修復到各自的證據範圍。"],
     "03":["s03-observe","把三期可見言行、傳聞與內心推測分開，對照名利前後，再修正你的後續決策。"],
     "04":["s04-pin","找兩位居民，各試走先信與先查兩條路，檢視後果並留存比較。"],
     "05":["s05-mirror","走一次轉傳後補救的故事，再重來體驗事前避免傷害。"],
@@ -163,7 +163,7 @@
   // Source HTML uses data-station="1"–"22"; stored v3 practice IDs are padded.
   function practiceNumber(raw) { const n=Number(raw); return Number.isInteger(n)&&n>=1&&n<=22?String(n).padStart(2,"0"):null; }
   // Only these new R8.3 markers cannot have been awarded by an older shortcut.
-  const LEGACY_RELIABLE_COMPLETIONS = new Set(["s02-drum","s05-mirror"]);
+  const LEGACY_RELIABLE_COMPLETIONS = new Set(["s05-mirror"]);
   // Global Guided Journey HUD & Detective License Telemetry
   const stats = (() => {
     try {
@@ -171,12 +171,12 @@
       return {
         visited: new Set((Array.isArray(raw.visited) ? raw.visited : []).map(practiceNumber).filter(Boolean)),
         completed: new Set(Number(raw.ruleVersion) >= 3
-          ? (Array.isArray(raw.completed) ? raw.completed : []).map(practiceNumber).filter(n=>n&&(n!=="22"||Number(raw.ruleVersion)>=5)&&(!["14","16"].includes(n)||Number(raw.ruleVersion)>=6)&&(!["03","04"].includes(n)||Number(raw.ruleVersion)>=7)&&(n!=="06"||Number(raw.ruleVersion)>=8)&&(!["08","11"].includes(n)||Number(raw.ruleVersion)>=9)&&(n!=="09"||Number(raw.ruleVersion)>=10)&&(n!=="10"||Number(raw.ruleVersion)>=11)&&(!["12","13","15"].includes(n)||Number(raw.ruleVersion)>=12)&&(n!=="19"||Number(raw.ruleVersion)>=13)&&(!["20","21"].includes(n)||Number(raw.ruleVersion)>=14)&&(n!=="18"||Number(raw.ruleVersion)>=15))
+          ? (Array.isArray(raw.completed) ? raw.completed : []).map(practiceNumber).filter(n=>n&&(n!=="22"||Number(raw.ruleVersion)>=5)&&(!["14","16"].includes(n)||Number(raw.ruleVersion)>=6)&&(!["03","04"].includes(n)||Number(raw.ruleVersion)>=7)&&(n!=="06"||Number(raw.ruleVersion)>=8)&&(!["08","11"].includes(n)||Number(raw.ruleVersion)>=9)&&(n!=="09"||Number(raw.ruleVersion)>=10)&&(n!=="10"||Number(raw.ruleVersion)>=11)&&(!["12","13","15"].includes(n)||Number(raw.ruleVersion)>=12)&&(n!=="19"||Number(raw.ruleVersion)>=13)&&(!["20","21"].includes(n)||Number(raw.ruleVersion)>=14)&&(n!=="18"||Number(raw.ruleVersion)>=15)&&(n!=="02"||Number(raw.ruleVersion)>=16))
           : (Array.isArray(raw.clues) ? raw.clues : []).filter(c => LEGACY_RELIABLE_COMPLETIONS.has(c)).map(c => COMPLETION_BY_CLUE[c])),
-        clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => k!=="s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion) >= 10 || k!=="s09-relay") && (Number(raw.ruleVersion)>=11 || k!=="s10-compare") && (Number(raw.ruleVersion)>=12 || !["s12-compare","s13-pairs","s15-adaptation"].includes(k)) && (Number(raw.ruleVersion)>=6 || !["s14-dossier","s16-chan"].includes(k)) && (Number(raw.ruleVersion)>=7 || !["s03-observe","s04-pin"].includes(k)) && (k!=="s06-dir"||Number(raw.ruleVersion)>=8) && (Number(raw.ruleVersion)>=9 || !["s08-compare","s11-compare"].includes(k)) && (k!=="s19-compare"||Number(raw.ruleVersion)>=13)&&(Number(raw.ruleVersion)>=14||!["s20-chronology","s21-photo"].includes(k))&&(k!=="s18-archive"||Number(raw.ruleVersion)>=15))),
+        clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => k!=="s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion) >= 10 || k!=="s09-relay") && (Number(raw.ruleVersion)>=11 || k!=="s10-compare") && (Number(raw.ruleVersion)>=12 || !["s12-compare","s13-pairs","s15-adaptation"].includes(k)) && (Number(raw.ruleVersion)>=6 || !["s14-dossier","s16-chan"].includes(k)) && (Number(raw.ruleVersion)>=7 || !["s03-observe","s04-pin"].includes(k)) && (k!=="s06-dir"||Number(raw.ruleVersion)>=8) && (Number(raw.ruleVersion)>=9 || !["s08-compare","s11-compare"].includes(k)) && (k!=="s19-compare"||Number(raw.ruleVersion)>=13)&&(Number(raw.ruleVersion)>=14||!["s20-chronology","s21-photo"].includes(k))&&(k!=="s18-archive"||Number(raw.ruleVersion)>=15)&&(k!=="s02-drum"||Number(raw.ruleVersion)>=16))),
         check: new Set((Array.isArray(raw.check) ? raw.check : []).filter(k => k !== "s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion)>=7 || !["s03","s04"].includes(k)) && (k!=="s19"||Number(raw.ruleVersion)>=13))),
         arch: new Set((Array.isArray(raw.arch) ? raw.arch : []).filter(k=>(k!=="s10"||Number(raw.ruleVersion)>=11)&&(!["s12","s15"].includes(k)||Number(raw.ruleVersion)>=12)&&(!["s20","s21"].includes(k)||Number(raw.ruleVersion)>=14)&&(k!=="s18"||Number(raw.ruleVersion)>=15))),
-        text: new Set((Array.isArray(raw.text) ? raw.text : []).filter(k => (Number(raw.ruleVersion)>=12 || k!=="s13") && (Number(raw.ruleVersion) >= 10 || k!=="s09") && (Number(raw.ruleVersion)>=6 || !["s14","s16"].includes(k)))),
+        text: new Set((Array.isArray(raw.text) ? raw.text : []).filter(k => (Number(raw.ruleVersion)>=12 || k!=="s13") && (Number(raw.ruleVersion) >= 10 || k!=="s09") && (Number(raw.ruleVersion)>=6 || !["s14","s16"].includes(k)) && (k!=="s02"||Number(raw.ruleVersion)>=16))),
         faith: new Set((Array.isArray(raw.faith) ? raw.faith : []).filter(k=>k!=="s06"||Number(raw.ruleVersion)>=8)),
         tickets: raw.tickets && typeof raw.tickets === "object" ? raw.tickets : {}
       };
@@ -331,7 +331,7 @@
 
   function saveStats() {
     put("stats", JSON.stringify({
-      ruleVersion: 15,
+      ruleVersion: 16,
       visited: [...stats.visited],
       completed: [...stats.completed],
       clues: [...stats.clues],
@@ -773,7 +773,7 @@
   (() => {
     let mode = "pali", step = 0, soundOn = false;
     const completed = new Set();
-    let compareButton = null, compareNote = null;
+    let compareButton = null, compareNote = null, repair = null;
     function compareDrums() {
       if (!compareButton || !compareNote) return;
       compareButton.disabled = completed.size !== 2;
@@ -820,30 +820,42 @@
           : (step === 1 ? "步驟 1／2：用牛皮把鼓面緊緊纏補一圈，雖然補起來了，美妙響聲卻再也回不來。" : "步驟 2／2：日子一久牛皮整片脫落爛掉，地上只剩下碎掉的木堆！");
       }
     }
-    $("#mode-pali")?.addEventListener("click", () => { mode = "pali"; step = 0; drum(); });
-    $("#mode-han")?.addEventListener("click", () => { mode = "han"; step = 0; drum(); });
+    function resetComparison() { repair?.reset(); compareDrums(); }
+    $("#mode-pali")?.addEventListener("click", () => { mode = "pali"; step = 0; drum(); resetComparison(); });
+    $("#mode-han")?.addEventListener("click", () => { mode = "han"; step = 0; drum(); resetComparison(); });
     patch?.addEventListener("click", () => {
       step = Math.min(mode === "pali" ? 5 : 2, step + 1);
       drum();
       beep(mode === "pali" ? 160 - step * 12 : 95, step > 0);
       if (step === (mode === "pali" ? 5 : 2)) completed.add(mode);
-      compareDrums();
+      resetComparison();
     });
     unpatch?.addEventListener("click", () => {
-      if (step > 0) { step--; drum(); }
+      if (step > 0) { step--; drum(); resetComparison(); }
     });
-    $("#reset-drum")?.addEventListener("click", () => { step = 0; completed.clear(); drum(); compareDrums(); });
+    $("#reset-drum")?.addEventListener("click", () => { step = 0; completed.clear(); drum(); resetComparison(); });
     if (status) {
       const panel = document.createElement("div");
       panel.className = "r83-workbench js-only";
-      panel.innerHTML = '<strong>兩面鼓的修補紀錄</strong><p id="s02-compare-note" role="status"></p><button type="button" id="s02-compare" disabled>把兩面鼓並排比較</button>';
+      panel.innerHTML = '<strong>兩面鼓的修補紀錄</strong><p id="s02-compare-note" role="status"></p><button type="button" id="s02-compare" disabled>把兩面鼓並排比較</button><p class="small"><a href="./history-research.html#drum-parallels">先查看 SN 20.7 與雜阿含1258 原典對讀</a></p>';
       status.after(panel);
       compareButton = panel.querySelector("#s02-compare");
       compareNote = panel.querySelector("#s02-compare-note");
+      repair = createEvidenceRepair({
+        id:"s02-repair",anchor:panel,title:"博物館收到三張混淆的展牌，請你修復",
+        intro:"你已親手走過兩種修鼓過程。現在回到古經：將木楔、牛皮與共同警示分開歸檔，避免把教學動畫當成歷史證據。每張展牌都能重選。",
+        onSolved:()=>recordSkill("text","s02","s02-drum")
+      });
+      const sourceOptions=[["pali","巴利《相應部》SN 20.7"],["han","漢譯《雜阿含經》1258"],["both","兩版逐字相同"]];
+      const repairCases=[
+        {prompt:"展牌甲｜木楔與原鼓木",material:"SN 20.7 §§1.2–1.5：原鼓木消失，只剩木楔拼組（現代意譯）。請將這段敘事放回正確的見證本。",options:sourceOptions,answer:"pali",why:"巴利版本的材料是逐次加入的木楔；不能把漢譯的牛皮、聲徹四十里拼進這段巴利原文。"},
+        {prompt:"展牌乙｜聲音與牛皮",material:"《雜阿含經》1258（T02.345b03–08）：「好聲、美聲、深聲，徹四十里」；後有牛皮纏縛、剝落及聚木敘事。",options:sourceOptions,answer:"han",why:"所列鼓聲與牛皮敘事出自漢譯見證本。文獻記載不是古鼓音量的獨立實測。"},
+        {prompt:"展牌丙｜我們究竟證明了什麼？",material:"兩版都以鼓的變化提醒後人可能不再重視甚深教法，修補材料及敘事卻不同。遊戲的五塊木楔、兩步牛皮與模擬鼓聲是現代教學設計。",options:[["all","證明某一宗派所有經典都被竄改"],["rate","動畫五次修補就是歷史上的變造次數"],["bounded","保存共同警示與異文；最早版本及實際改動史仍待證"]],answer:"bounded",why:"共同母題與異文可比較，但不能由譬喻或遊戲數量確定何者最早、真實竄改次數或整體宗派正誤。"}
+      ];
       compareButton.addEventListener("click", () => {
         if (completed.size !== 2) return;
         compareNote.textContent = "一面慢慢換掉木片，另一面用牛皮修補後又脫落。兩個譬喻的敘事細節不同，不能把它們拼成一段原文；共同的警示是傳承內容可能逐步改變。";
-        recordSkill("text", "s02", "s02-drum");
+        repair.show(repairCases);
       });
       compareDrums();
     }

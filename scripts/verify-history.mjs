@@ -1826,8 +1826,29 @@ try {
     await axe(page, "dark s01");
 
     // S02 Drum workshop (+ #unpatch undo check)
+    const hasClue = async id => page.evaluate(k => JSON.parse(localStorage.getItem("dhamma-history-stats") || "{}").clues?.includes(k) || false, id);
+    // Only S02's previously insufficient completion is invalidated by rule v16.
+    for (const legacyVersion of [2,15]) {
+      const legacyCtx = await browser.newContext({viewport:{width:390,height:844},locale:"zh-TW"});
+      try {
+        const legacyPage = await legacyCtx.newPage();
+        await legacyPage.addInitScript(version => {
+          localStorage.setItem("dhamma-history-stats",JSON.stringify({
+            ruleVersion:version,visited:["02","05"],completed:["02","05"],
+            clues:["s02-drum","s05-mirror"],text:["s02"],check:["s05"]
+          }));
+        },legacyVersion);
+        await legacyPage.goto(base+"#drum");
+        await legacyPage.waitForFunction(()=>document.documentElement.classList.contains("enhanced") && !!document.querySelector('[data-practice="02"]'));
+        assert.equal(await legacyPage.locator('[data-practice="02"]').getAttribute("data-completed"),"false","old drum shortcut cannot count under v16");
+        assert.equal(await legacyPage.locator('[data-practice="05"]').getAttribute("data-completed"),"true","valid S05 legacy completion must survive");
+      } finally { await legacyCtx.close(); }
+    }
     await go(page, "drum");
     await checkVisibleImgs(page, "S02 workshop");
+    assert.equal(await hasClue("s02-drum"),false);
+    assert.equal(await page.locator("#s02-repair").isVisible(),false);
+    assert(await page.locator("#s02-compare").isDisabled());
     for (let i = 0; i < 5; i++) await page.locator("#patch").click();
     assert.equal(await page.locator(".drum-patch.visible").count(), 5);
     assert(await page.locator("#patch").isDisabled());
@@ -1842,11 +1863,38 @@ try {
     assert.equal(await page.locator("#s02-compare").isDisabled(),false);
     await page.locator("#s02-compare").click();
     assert((await page.locator("#s02-compare-note").textContent()).includes("不能把它們拼成一段原文"));
+    assert.equal(await hasClue("s02-drum"),false,"comparison alone must not award S02");
+    assert.equal(await page.locator("#s02-repair").isVisible(),true);
+    assert(await page.locator("#s02-repair-submit").isDisabled(),"empty exhibit repair cannot submit");
+    await page.locator("#s02-repair-0").selectOption("han");
+    assert(await page.locator("#s02-repair-submit").isDisabled(),"partial repair cannot submit");
+    await page.locator("#s02-repair-1").selectOption("pali");
+    await page.locator("#s02-repair-2").selectOption("rate");
+    await page.locator("#s02-repair-submit").click();
+    assert((await page.locator("#s02-repair-feedback").textContent()).includes("0／3"));
+    assert.equal(await hasClue("s02-drum"),false,"wrong attribution and historical inference must not complete S02");
+    await page.locator("#unpatch").click();
+    assert.equal(await page.locator("#s02-repair").isVisible(),false,"changed drum must invalidate the previous comparison");
+    await page.locator("#patch").click();
+    await page.locator("#s02-compare").click();
+    assert.equal(await page.locator("#s02-repair-0").inputValue(),"","comparison must not reuse prior answers");
+    await page.locator("#s02-repair-0").selectOption("pali");
+    await page.locator("#s02-repair-1").selectOption("han");
+    await page.locator("#s02-repair-2").selectOption("all");
+    await page.locator("#s02-repair-submit").click();
+    assert((await page.locator("#s02-repair-feedback").textContent()).includes("2／3"));
+    assert.equal(await hasClue("s02-drum"),false,"correct attribution does not excuse overclaim");
+    await page.locator("#s02-repair-2").selectOption("bounded");
+    await page.locator("#s02-repair-submit").click();
+    assert((await page.locator("#s02-repair-feedback").textContent()).includes("3／3"));
+    assert.equal(await hasClue("s02-drum"),true);
+    assert.equal(await page.locator('[data-practice="02"]').getAttribute("data-completed"),"true");
     await shots(page, "s02-dark");
     await page.locator("#reset-drum").click();
     assert.equal(await page.locator("#leather").getAttribute("opacity"), "0");
+    assert.equal(await page.locator("#s02-repair").isVisible(),false);
+    assert(await page.locator("#s02-compare").isDisabled());
 
-    const hasClue = async id => page.evaluate(k => JSON.parse(localStorage.getItem("dhamma-history-stats") || "{}").clues?.includes(k) || false, id);
     // S03 Teacher diary (+ hearsay box + optional <details> quiz)
     await go(page, "teacher");
     await page.locator("[data-tstage='famous']").click();
