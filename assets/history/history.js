@@ -140,7 +140,7 @@
     "02":["s02-drum","走完兩種古鼓修補方式，比較原典異文，再把三塊展牌修復到各自的證據範圍。"],
     "03":["s03-observe","把三期可見言行、傳聞與內心推測分開，對照名利前後，再修正你的後續決策。"],
     "04":["s04-pin","找兩位居民，各試走先信與先查兩條路，檢視後果並留存比較。"],
-    "05":["s05-mirror","走一次轉傳後補救的故事，再重來體驗事前避免傷害。"],
+    "05":["s05-mirror","走完事前預防與事後補救兩條路，再依巴利原典修復四張身口意省察展牌。"],
     "06":["s06-dir","試走八組方向中的一例與七項方向中的一例，各自體驗兩條路，並比較無法判定經書年代的反例。"],
     "07":["s07-sort","把四張卡分到合適的抽屜；收到新資料後親手調整分類。"],
     "08":["s08-compare","選兩件不同文物，修正兩則展牌，並正確判斷一項較強候選及一項爭議碑銘題名。"],
@@ -162,8 +162,7 @@
   const COMPLETION_BY_CLUE = Object.fromEntries(Object.entries(PRACTICE_RULES).map(([n,v]) => [v[0],n]));
   // Source HTML uses data-station="1"–"22"; stored v3 practice IDs are padded.
   function practiceNumber(raw) { const n=Number(raw); return Number.isInteger(n)&&n>=1&&n<=22?String(n).padStart(2,"0"):null; }
-  // Only these new R8.3 markers cannot have been awarded by an older shortcut.
-  const LEGACY_RELIABLE_COMPLETIONS = new Set(["s05-mirror"]);
+  // Earlier unversioned completions no longer prove the current station requirements.
   // Global Guided Journey HUD & Detective License Telemetry
   const stats = (() => {
     try {
@@ -171,10 +170,10 @@
       return {
         visited: new Set((Array.isArray(raw.visited) ? raw.visited : []).map(practiceNumber).filter(Boolean)),
         completed: new Set(Number(raw.ruleVersion) >= 3
-          ? (Array.isArray(raw.completed) ? raw.completed : []).map(practiceNumber).filter(n=>n&&(n!=="22"||Number(raw.ruleVersion)>=5)&&(!["14","16"].includes(n)||Number(raw.ruleVersion)>=6)&&(!["03","04"].includes(n)||Number(raw.ruleVersion)>=7)&&(n!=="06"||Number(raw.ruleVersion)>=8)&&(!["08","11"].includes(n)||Number(raw.ruleVersion)>=9)&&(n!=="09"||Number(raw.ruleVersion)>=10)&&(n!=="10"||Number(raw.ruleVersion)>=11)&&(!["12","13","15"].includes(n)||Number(raw.ruleVersion)>=12)&&(n!=="19"||Number(raw.ruleVersion)>=13)&&(!["20","21"].includes(n)||Number(raw.ruleVersion)>=14)&&(n!=="18"||Number(raw.ruleVersion)>=15)&&(n!=="02"||Number(raw.ruleVersion)>=16))
-          : (Array.isArray(raw.clues) ? raw.clues : []).filter(c => LEGACY_RELIABLE_COMPLETIONS.has(c)).map(c => COMPLETION_BY_CLUE[c])),
-        clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => k!=="s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion) >= 10 || k!=="s09-relay") && (Number(raw.ruleVersion)>=11 || k!=="s10-compare") && (Number(raw.ruleVersion)>=12 || !["s12-compare","s13-pairs","s15-adaptation"].includes(k)) && (Number(raw.ruleVersion)>=6 || !["s14-dossier","s16-chan"].includes(k)) && (Number(raw.ruleVersion)>=7 || !["s03-observe","s04-pin"].includes(k)) && (k!=="s06-dir"||Number(raw.ruleVersion)>=8) && (Number(raw.ruleVersion)>=9 || !["s08-compare","s11-compare"].includes(k)) && (k!=="s19-compare"||Number(raw.ruleVersion)>=13)&&(Number(raw.ruleVersion)>=14||!["s20-chronology","s21-photo"].includes(k))&&(k!=="s18-archive"||Number(raw.ruleVersion)>=15)&&(k!=="s02-drum"||Number(raw.ruleVersion)>=16))),
-        check: new Set((Array.isArray(raw.check) ? raw.check : []).filter(k => k !== "s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion)>=7 || !["s03","s04"].includes(k)) && (k!=="s19"||Number(raw.ruleVersion)>=13))),
+          ? (Array.isArray(raw.completed) ? raw.completed : []).map(practiceNumber).filter(n=>n&&(n!=="22"||Number(raw.ruleVersion)>=5)&&(!["14","16"].includes(n)||Number(raw.ruleVersion)>=6)&&(!["03","04"].includes(n)||Number(raw.ruleVersion)>=7)&&(n!=="06"||Number(raw.ruleVersion)>=8)&&(!["08","11"].includes(n)||Number(raw.ruleVersion)>=9)&&(n!=="09"||Number(raw.ruleVersion)>=10)&&(n!=="10"||Number(raw.ruleVersion)>=11)&&(!["12","13","15"].includes(n)||Number(raw.ruleVersion)>=12)&&(n!=="19"||Number(raw.ruleVersion)>=13)&&(!["20","21"].includes(n)||Number(raw.ruleVersion)>=14)&&(n!=="18"||Number(raw.ruleVersion)>=15)&&(n!=="02"||Number(raw.ruleVersion)>=16)&&(n!=="05"||Number(raw.ruleVersion)>=17))
+          : []),
+        clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => k!=="s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion) >= 10 || k!=="s09-relay") && (Number(raw.ruleVersion)>=11 || k!=="s10-compare") && (Number(raw.ruleVersion)>=12 || !["s12-compare","s13-pairs","s15-adaptation"].includes(k)) && (Number(raw.ruleVersion)>=6 || !["s14-dossier","s16-chan"].includes(k)) && (Number(raw.ruleVersion)>=7 || !["s03-observe","s04-pin"].includes(k)) && (k!=="s06-dir"||Number(raw.ruleVersion)>=8) && (Number(raw.ruleVersion)>=9 || !["s08-compare","s11-compare"].includes(k)) && (k!=="s19-compare"||Number(raw.ruleVersion)>=13)&&(Number(raw.ruleVersion)>=14||!["s20-chronology","s21-photo"].includes(k))&&(k!=="s18-archive"||Number(raw.ruleVersion)>=15)&&(k!=="s02-drum"||Number(raw.ruleVersion)>=16)&&(k!=="s05-mirror"||Number(raw.ruleVersion)>=17))),
+        check: new Set((Array.isArray(raw.check) ? raw.check : []).filter(k => k !== "s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion)>=7 || !["s03","s04"].includes(k)) && (k!=="s19"||Number(raw.ruleVersion)>=13)&&(k!=="s05"||Number(raw.ruleVersion)>=17))),
         arch: new Set((Array.isArray(raw.arch) ? raw.arch : []).filter(k=>(k!=="s10"||Number(raw.ruleVersion)>=11)&&(!["s12","s15"].includes(k)||Number(raw.ruleVersion)>=12)&&(!["s20","s21"].includes(k)||Number(raw.ruleVersion)>=14)&&(k!=="s18"||Number(raw.ruleVersion)>=15))),
         text: new Set((Array.isArray(raw.text) ? raw.text : []).filter(k => (Number(raw.ruleVersion)>=12 || k!=="s13") && (Number(raw.ruleVersion) >= 10 || k!=="s09") && (Number(raw.ruleVersion)>=6 || !["s14","s16"].includes(k)) && (k!=="s02"||Number(raw.ruleVersion)>=16))),
         faith: new Set((Array.isArray(raw.faith) ? raw.faith : []).filter(k=>k!=="s06"||Number(raw.ruleVersion)>=8)),
@@ -331,7 +330,7 @@
 
   function saveStats() {
     put("stats", JSON.stringify({
-      ruleVersion: 16,
+      ruleVersion: 17,
       visited: [...stats.visited],
       completed: [...stats.completed],
       clues: [...stats.clues],
@@ -1188,9 +1187,9 @@
 
     const elBadge = $("#s05-el-badge"), elOut = $("#s05-el-out");
     const elSteps = {
-      look: { badge: "目前聚焦：看清楚這頭真實的亞洲大象", txt: "古印度國王的戰象有粗壯像柱子的四腿、象牙和大耳朵——但牠全身上下最敏感又不能受傷的是長鼻子。" },
-      protect: { badge: "目前聚焦：鼻子捲進象牙後面保護起來！", txt: "馴象師觀察戰象上陣時，看到牠雖然衝鋒陷陣，卻牢牢把長鼻子捲進象牙裡護住；只要連鼻子都不保護了，就知道這頭象已經徹底失控。" },
-      meaning: { badge: "目前聚焦：這跟說話誠實有什麼關係？", txt: "故事告訴羅睺羅：一個人如果連「故意講假話欺騙人」都不在乎、不覺羞愧，就像戰象放棄保護長鼻子一樣危險。" }
+      look: { badge: "目前聚焦：看清楚這頭真實的亞洲大象", txt: "MN 61:7.1 以王象前後足、身體、頭、耳、牙與尾投入戰鬥，卻保護長鼻的情境作比喻；圖中的大象只是現代插畫。" },
+      protect: { badge: "目前聚焦：插畫示意捲進象牙後面；原典只說護著長鼻", txt: "MN 61:7.1–8 的敘事中，馴象者先認為牠還未捨命；當牠連長鼻也投入，馴象者認為牠已捨命而無所不為。原文並未指定鼻子捲在哪裡，也不是動物行為學定律。" },
+      meaning: { badge: "目前聚焦：這跟說話誠實有什麼關係？", txt: "MN 61:7.9–11 用此比喻警示故意說謊而不知羞愧的危險，並教導即使開玩笑也不故意說假話；不是說每次失言都必然造成所有惡行。" }
     };
     allNodes("[data-elstep]").forEach(b => b.addEventListener("click", () => {
       allNodes("[data-elstep]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
@@ -1219,6 +1218,18 @@
     mOut?.after(scenario);
     const storyLog=scenario.querySelector("#s05-story-log"),storyActions=scenario.querySelector("#s05-story-actions"),storyStatus=scenario.querySelector("#s05-story-status");
     let stage=0, path=[], prevention=false, repair=false;
+    // MN 61 source-specific self-check; summaries, not invented quotations.
+    const sourceRepair=createEvidenceRepair({
+      id:"s05-source-repair",anchor:scenario,title:"把三面鏡子的展牌修好",
+      intro:"比較兩條生活路線後，依巴利《中部》MN 61 的指定段落判斷原典要求；生活故事並不等於經文中的僧團程序。",
+      onSolved:()=>{if(stage===3&&prevention&&repair){recordSkill("check","s05","s05-mirror");storyStatus.textContent="兩條路與四張原典展牌都已完成：事前預防、做中停止、事後修正，以及身口意的不同處置。";}}
+    });
+    const sourceCases=[
+      {prompt:"展牌一｜話說到一半，發現正在傷害別人",material:"MN 61:12.1–6、13.1–6：事前反省欲作的語行；進行中若發現有害，應停止該語行。",options:[["finish","既然已經開始，必須說完"],["stop","事前避免；進行中發現有害就停止"],["wait","只需要等事後再反省"]],answer:"stop",why:"事前不作與做中停止是不同時點的處置；不是只靠事後道歉。"},
+      {prompt:"展牌二｜傷人的行為已經做完",material:"MN 61:11.6–7、14.6–7：有害身行或語行，向導師或有智慧的同修發露、說明並在未來防護。",options:[["disclose","如實發露、說明，防止再犯"],["erase","只要道歉就能抹去已發生的所有後果"],["conceal","不必承認，當作沒發生"]],answer:"disclose",why:"經文要求身、語行的發露與未來防護；現代道歉是應用，不保證後果消失。"},
+      {prompt:"展牌三｜只有內心生起有害的念頭",material:"MN 61:17.6–7：有害意行應知其不善、厭離並防護；此段未重複身語行向師長或同修發露的措辭。",options:[["same","三種事後程序逐字一樣"],["ignore","沒有說出口就完全不須省察"],["mind","辨識不善的意行，厭離並防止再犯"]],answer:"mind",why:"身、口、意都要省察，但巴利本在事後處置上有具體區別。"},
+      {prompt:"展牌四｜檢查之後，確定這次行為善且無害",material:"MN 61:11.8–10、14.8–10、17.8–10：已做的身口意善行，應歡喜並持續學習善法。",options:[["quit","所有行為都應停止，不論善惡"],["cultivate","繼續培育無害善行，並保持反省"],["guarantee","這證明好人永遠不會遭遇任何傷害"]],answer:"cultivate",why:"省察不是一律停止；正向培育也不保證免除所有外在傷害。"}
+    ];
     function story(){
       storyLog.replaceChildren(...path.map(t=>{const p=document.createElement("p");p.className="r83-snapshot-card";p.textContent=t;return p;}));
       storyActions.replaceChildren();
@@ -1237,10 +1248,10 @@
         choose("deny","不處理這件事",()=>{path.push("沒有採取補救；後果可能繼續存在。");stage=3;story();});
       }else{
         storyStatus.textContent=prevention&&repair?"兩條路都已經歷：預防與事後修正各有作用，不能互相替代。":"這條故事結束了。重來走另一條路，看看事前與事後能做的事情有何不同。";
-        if(prevention&&repair)recordSkill("check","s05","s05-mirror");
+        if(prevention&&repair){storyStatus.textContent+=" 接著依原典修復四張展牌。";sourceRepair.show(sourceCases);}
       }
     }
-    scenario.querySelector("#s05-story-rewind").addEventListener("click",()=>{stage=0;path=[];story();});
+    scenario.querySelector("#s05-story-rewind").addEventListener("click",()=>{sourceRepair.reset();stage=0;path=[];story();});
     story();
     $("#s05-mirror-redo")?.addEventListener("click", () => {
       setMirror("before");

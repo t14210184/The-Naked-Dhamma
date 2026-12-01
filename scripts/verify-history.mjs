@@ -1827,21 +1827,22 @@ try {
 
     // S02 Drum workshop (+ #unpatch undo check)
     const hasClue = async id => page.evaluate(k => JSON.parse(localStorage.getItem("dhamma-history-stats") || "{}").clues?.includes(k) || false, id);
-    // Only S02's previously insufficient completion is invalidated by rule v16.
-    for (const legacyVersion of [2,15]) {
+    // Old drum and mirror shortcuts are separately invalidated by rules v16 and v17.
+    for (const legacyVersion of [2,15,16,17]) {
       const legacyCtx = await browser.newContext({viewport:{width:390,height:844},locale:"zh-TW"});
       try {
         const legacyPage = await legacyCtx.newPage();
         await legacyPage.addInitScript(version => {
           localStorage.setItem("dhamma-history-stats",JSON.stringify({
-            ruleVersion:version,visited:["02","05"],completed:["02","05"],
-            clues:["s02-drum","s05-mirror"],text:["s02"],check:["s05"]
+            ruleVersion:version,visited:["02","04","05"],completed:["02","04","05"],
+            clues:["s02-drum","s04-pin","s05-mirror"],text:["s02"],check:["s04","s05"]
           }));
         },legacyVersion);
         await legacyPage.goto(base+"#drum");
         await legacyPage.waitForFunction(()=>document.documentElement.classList.contains("enhanced") && !!document.querySelector('[data-practice="02"]'));
-        assert.equal(await legacyPage.locator('[data-practice="02"]').getAttribute("data-completed"),"false","old drum shortcut cannot count under v16");
-        assert.equal(await legacyPage.locator('[data-practice="05"]').getAttribute("data-completed"),"true","valid S05 legacy completion must survive");
+        assert.equal(await legacyPage.locator('[data-practice="02"]').getAttribute("data-completed"),String(legacyVersion>=16),"v16 drum completion must survive S05 migration");
+        assert.equal(await legacyPage.locator('[data-practice="04"]').getAttribute("data-completed"),String(legacyVersion>=7),"other valid completion must survive");
+        assert.equal(await legacyPage.locator('[data-practice="05"]').getAttribute("data-completed"),String(legacyVersion>=17),"old S05 shortcut must not count; v17 must survive");
       } finally { await legacyCtx.close(); }
     }
     await go(page, "drum");
@@ -1980,6 +1981,8 @@ try {
     assert.equal(await page.locator("#s05-mz-after.is-focus").count(), 1);
     await page.locator("#s05-mirror-redo").click();
     assert.equal(await page.locator("#s05-mz-before.is-focus").count(), 1);
+    assert.equal(await hasClue("s05-mirror"),false);
+    assert.equal(await page.locator("#s05-source-repair").isVisible(),false);
     await page.locator("#s05-story-send").click();
     await page.locator("#s05-story-stop").click();
     await page.locator("#s05-story-apologize").click();
@@ -1987,6 +1990,25 @@ try {
     await page.locator("#s05-story-rewind").click();
     await page.locator("#s05-story-hold").click();
     assert((await page.locator("#s05-story-status").textContent()).includes("兩條路都已經歷"));
+    assert.equal(await hasClue("s05-mirror"),false,"two simulated paths alone must not award S05");
+    assert(await page.locator("#s05-source-repair").isVisible());
+    assert(await page.locator("#s05-source-repair-submit").isDisabled());
+    await page.locator("#s05-source-repair-0").selectOption("finish");
+    assert(await page.locator("#s05-source-repair-submit").isDisabled(),"partial choices must not submit");
+    await page.locator("#s05-source-repair-1").selectOption("erase");
+    await page.locator("#s05-source-repair-2").selectOption("same");
+    await page.locator("#s05-source-repair-3").selectOption("guarantee");
+    await page.locator("#s05-source-repair-submit").click();
+    assert((await page.locator("#s05-source-repair-feedback").textContent()).includes("0／4"));
+    assert.equal(await hasClue("s05-mirror"),false,"wrong source interpretations cannot award S05");
+    await page.locator("#s05-story-rewind").click();
+    assert.equal(await page.locator("#s05-source-repair").isVisible(),false,"rewind clears the active source repair");
+    await page.locator("#s05-story-hold").click();
+    assert(await page.locator("#s05-source-repair-submit").isDisabled(),"rewind must not reuse answers");
+    for(const [i,answer] of ["stop","disclose","mind","cultivate"].entries())await page.locator("#s05-source-repair-"+i).selectOption(answer);
+    await page.locator("#s05-source-repair-submit").click();
+    assert((await page.locator("#s05-source-repair-feedback").textContent()).includes("4／4"));
+    assert.equal(await hasClue("s05-mirror"),true);
     await shots(page, "s05-dark");
     await shots(page, "visual-audit/s05-mobile-after");
     await axe(page, "dark s05");
