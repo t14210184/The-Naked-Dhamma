@@ -1225,6 +1225,27 @@ const inputHashCheck = "NORMALIZED_CORPUS_GIT_BLOB_PIN_MATCHED_RAW_UPLOAD_BYTES_
 const sourceCoverage = validateSourceCorpus(sourceCorpus, historyHtml, researchHtml, readFileSync("docs/HISTORY_COVERAGE.tsv", "utf8"));
 assert.equal(sourceCoverage.mappedUnits,885,"all normalized source units must have exact ledger locations");
 assert.equal(sourceCoverage.legacyRecords,277,"legacy coverage records must be retained");
+
+function validateDossierWitnessLinks(html) {
+  const required = [
+    ["superpower-authority", "1", "e53", "DA 24"],
+    ["paid-karma", "1", "e55", "中阿含111"],
+    ["paid-karma", "3", "e54", "MA 17"],
+    ["universal-vegan", "1", "e23", "四分律"]
+  ];
+  for (const [key, card, target, text] of required) {
+    const record = [...html.matchAll(/<details\b[^>]*data-case-record="([^"]+)"[\s\S]*?<\/details>/g)].find(m => m[1] === key)?.[0];
+    assert(record, "missing dossier witness record: " + key);
+    const item = [...record.matchAll(/<li\b[^>]*data-case-card="([^"]+)"[\s\S]*?<\/li>/g)].find(m => m[1] === card)?.[0];
+    assert(item && item.includes('href="./history-research.html#' + target + '" data-card-source') && item.includes(text),
+      "missing dossier witness link/text: " + key + "/" + card);
+  }
+}
+validateDossierWitnessLinks(historyHtml);
+const missingWitnessLink = historyHtml.replace('href="./history-research.html#e53" data-card-source', 'href="./history-research.html#method" data-card-source');
+assert.notEqual(missingWitnessLink, historyHtml);
+assert.throws(() => validateDossierWitnessLinks(missingWitnessLink), /missing dossier witness link\/text/);
+
 assert.equal((researchHtml.match(/data-unit-audit="/g)||[]).length,48,"all source chapters must display audit state");
 const auditedRow=researchHtml.replace(/<li data-reviewed-unit="SRC-DISCERN-L0050">[\s\S]*?<\/li>/,"");
 assert.notEqual(auditedRow,researchHtml);
