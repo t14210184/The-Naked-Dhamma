@@ -18,7 +18,7 @@ export const RESEARCH_SECTIONS = [
   { id: "chronology", station: 10, publicAnchor: "#history", title: "S10｜佛教十二時期歷史時間軸與地域差異", evidenceIds: ["E15", "E26"] },
   { id: "councils", station: 10, publicAnchor: "#history", title: "S10｜四次佛教結集的史料張力與不同傳統記載", evidenceIds: ["E16", "E11", "E35"] },
   { id: "school-schism", station: 11, publicAnchor: "#branches", title: "S11｜部派根本分裂三種史書敘事與古七部派特色", evidenceIds: ["E16"] },
-  { id: "early-core", station: 11, publicAnchor: "#branches", title: "S11｜早期核心思想、緣起異文及部派論藏的比較", evidenceIds: ["E17", "E17B", "E14", "E32", "E33", "E34", "E38", "E39"] },
+  { id: "early-core", station: 11, publicAnchor: "#branches", title: "S11｜早期核心思想、緣起異文及部派論藏的比較", evidenceIds: ["E17", "E17B", "E14", "E32", "E33", "E34", "E38", "E39", "E40"] },
   { id: "traditions-comparison", station: 11, publicAnchor: "#branches", title: "S11｜南傳、漢傳、藏傳三大傳統十項交叉比較", evidenceIds: ["E17", "E18", "E25"] },
   { id: "theravada-history", station: 12, publicAnchor: "#south", title: "S12｜南傳上座部重整史：三寺、覺音、1753 戒脈與固都陶 729 經碑", evidenceIds: ["E18", "E18B", "E36", "E37"] },
   { id: "mahayana-origins", station: 13, publicAnchor: "#mahayana", title: "S13｜大乘佛教起源假說演變與九項教義對照", evidenceIds: ["E19", "E13"] },
@@ -603,6 +603,27 @@ export const CLAIMS = [
     "openQuestions": "六部布薩與羯磨定數、受戒及僧團財產法的全面比較；根有捨悔細則及相關商業例外；各文本層的形成時間。",
     "evidenceIds": [
       "E39"
+    ]
+  },
+  {
+    "id": "C11-009",
+    "station": 11,
+    "publicAnchor": "#branches",
+    "researchAnchor": "#early-core",
+    "plain": "六傳承布薩材料保存四人誦戒、二三人相向、一人自行作法的共同骨架，但布薩定數不等於全部羯磨定數。",
+    "proposition": "比較各本指定布薩段落，可辨認依實際到場人數改變作法的共同結構；缺席傳達清淨、其他僧事及受具足戒須另核個別條件。",
+    "type": "跨傳承廣律制度限定核對",
+    "assessment": "強（指定段落共同制度及差異；非現行儀式認證）",
+    "reason": "2026-12-01 直接核讀巴利 Kd2、四分律卷36、五分律卷18、十誦律卷22、摩訶僧祇律卷27及根有百一羯磨卷3指定段落；巴利與百一羯磨以固定電子版核對，另四本以公開原典電子閱讀。",
+    "directSupport": "巴利 Kd2:26.1–10；T1428卷36說戒揵度下；T1421卷18布薩法；T1435卷22布薩法；T1425卷27四布薩與四說；T1453 T24.469a21–b09。六傳承呈現四、二三、一人的相應作法。",
+    "counterEvidence": "巴利 Kd2:26.10 禁用傳達清淨替代不足定數；三人清淨布薩與二人作法的宣告程序有別。根有百一羯磨 T24.469a17–20 區分布薩與其他羯磨，並於469b10–24分別處理憶罪及疑罪。各本不能合併為同一套逐字儀軌。",
+    "limitations": "只核指定比丘布薩段落及根有羯磨材料，不證明所有羯磨的定數、結界、僧籍資格、缺席代理、比丘尼作法或當代受戒效力。四本漢譯未固定XML逐字校勘；無法由現存規範確定佛世逐字原說。",
+    "alternatives": "共同結構可反映早期僧團共同生活規範；不同措辭、程序與例外仍可能經不同傳承發展。",
+    "dependency": "六傳承並非六份獨立佛世事件紀錄；根有材料本次用百一羯磨 T1453，並非聲稱已核完整根有廣律 T1442。",
+    "scope": "補充原稿 early L193 的已核制度研究方法；未增加原稿核證單元，L195仍待核。",
+    "openQuestions": "逐本核其他羯磨定數、結界、受戒及代理條件；根有布薩事其他版本；各本制戒敘事年代。",
+    "evidenceIds": [
+      "E40"
     ]
   },
   {

@@ -1145,5 +1145,39 @@ export const EVIDENCE_ITEMS = [
       "羯磨",
       "S11"
     ]
+  },
+  {
+    "id": "E40",
+    "legacyAnchor": "s-vinaya-uposatha-comparison",
+    "type": "P1",
+    "author": "六傳承比丘律與羯磨文獻；SuttaCentral、CBETA 公開電子文本",
+    "title": "六傳承布薩人數與僧團作法的指定段落比較",
+    "year": "傳世律藏；文本形成及翻譯年代各異",
+    "lang": "Pāli / Classical Chinese",
+    "locator": "巴利 Kd2:26.1–10；T1428卷36說戒揵度下；T1421卷18布薩法；T1435卷22布薩法；T1425卷27四布薩、四說；T1453 T24.469a17–b24",
+    "url": "https://suttacentral.net/pli-tv-kd2",
+    "altUrl": "https://deerpark.app/cbeta/T1428/36",
+    "extraUrls": [
+      "https://deerpark.app/cbeta/T1421/18",
+      "https://hermit.place/zh-TW/canon/t/t23n1435/juan-22/",
+      "https://hermit.place/zh-TW/canon/t/t22n1425/juan-27/",
+      "https://cbetaonline.dila.edu.tw/zh/T24n1453_p0469a21",
+      "https://github.com/suttacentral/bilara-data/blob/published/root/pli/ms/vinaya/pli-tv-kd/pli-tv-kd2_root-pli-ms.json",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T24/T24n1453.xml"
+    ],
+    "retrieved": "2026-12-01",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "研究摘要：指定六傳承材料都有四人誦戒、二三人相向與一人自行作法的共同結構。不同作法的宣告、缺席及憶罪等條件須分本核查。",
+    "summary": "比丘布薩人數對讀；巴利固定電子版 blob 82dc229964497c1fa32a14434f13b2d8b1ccac02，根有百一羯磨 CBETA XML blob 106cb99cc18d4281bbb3da7a26f4ee4387b3435b；其他四漢譯以指定卷公開原典電子閱讀或明示鏡像。",
+    "rights": "古典原文；僅提供定位、原典閱讀入口及自撰研究摘要，未嵌入現代校勘全文。",
+    "supports": "支持六傳承布薩規範具有依人數變更作法的共同骨架；支持個別傳本區分布薩定數、缺席傳達及其他作法的必要性。",
+    "doesNotSupport": "不證明六本儀軌完全一致、所有羯磨都只要四人、缺席傳達可任意替代到場，亦不裁定當代僧團的宗教或法律效力。四漢譯尚未固定XML校勘。",
+    "topics": [
+      "布薩",
+      "波羅提木叉",
+      "羯磨",
+      "僧團定數",
+      "S11"
+    ]
   }
 ];
