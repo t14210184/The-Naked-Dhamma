@@ -1149,6 +1149,11 @@ for(const html of [historyHtml,researchHtml]){
 }
 for(const id of ["c12-006","c12-007","e43","e44"])assert(researchHtml.includes('id="'+id+'"'),"new S12 research card missing "+id);
 assert(researchHtml.includes('data-reviewed-unit="SRC-HIST-L0343"'),"S12 unit audit missing");
+for(const html of [historyHtml,researchHtml]){
+  for(const id of ["vinaya-sima-comparison","sima-source-pali","sima-source-dharm","sima-source-mahi","sima-source-sarva","sima-source-maha","sima-source-mula"])assert(html.includes('id="'+id+'"'),"sima source missing "+id);
+  for(const token of ["82dc229964497c1fa32a14434f13b2d8b1ccac02","T24.467a17–b28","兩瑜膳那半","十誦及僧祇僅取得檢索摘錄"])assert(html.includes(token),"sima evidence boundary missing "+token);
+}
+assert(researchHtml.includes('id="c11-011"')&&researchHtml.includes('id="e45"'),"sima claim/evidence missing");
 for(const id of ["c11-004","c11-005","e32","e33"])assert(researchHtml.includes('id="'+id+'"'),"S11 missing bounded evidence anchor "+id);
 for(const id of ["SRC-EARLY-L0233","SRC-EARLY-L0235","SRC-EARLY-L0242","SRC-EARLY-L0243","SRC-EARLY-L0245","SRC-HIST-L0227"])assert(researchHtml.includes('data-reviewed-unit="'+id+'"'),"S11 missing exact unit audit "+id);
 const htmlBundle = historyHtml + "\n" + researchHtml;
@@ -2079,6 +2084,22 @@ try {
     await page.locator("#s11-money-start").click();
     assert(await page.locator("#s11-money-repair-submit").isDisabled(),"reset does not inherit choices");
     await page.locator("#s11-money-reset").click();
+    await page.locator("#s11-sima-start").click();
+    assert(await page.locator("#s11-sima-repair").isVisible(),"sima exercise visible");
+    assert(await page.locator("#s11-sima-repair-submit").isDisabled(),"empty sima choices cannot complete");
+    for(const [i,k] of ["ignore","resolve","different","full"].entries())await page.locator("#s11-sima-repair-"+i).selectOption(k);
+    await page.locator("#s11-sima-repair-submit").click();
+    assert((await page.locator("#s11-sima-repair-feedback").textContent()).includes("2／4"),"unsafe cross-river and overclaimed excerpt rejected");
+    await page.locator("#s11-sima-repair-0").selectOption("bridge");
+    await page.locator("#s11-sima-repair-3").selectOption("bounded");
+    await page.locator("#s11-sima-repair-submit").click();
+    assert((await page.locator("#s11-sima-repair-feedback").textContent()).includes("4／4"),"bounded sima exercise succeeds");
+    assert.equal(await page.locator('[data-practice="11"]').getAttribute("data-completed"),"false","optional sima exercise cannot confer main completion");
+    await page.locator("#s11-sima-reset").click();
+    assert(await page.locator("#s11-sima-repair").isHidden(),"sima exercise reversible");
+    await page.locator("#s11-sima-start").click();
+    assert(await page.locator("#s11-sima-repair-submit").isDisabled(),"sima reset cannot inherit answers");
+    await page.locator("#s11-sima-reset").click();
     await page.locator("[data-jigsaw='han']").click();
     assert((await page.locator("#s11-match-progress").textContent()).includes("2／3"));
     assert((await page.locator("#s11-diff-txt").textContent()).includes("不完全一樣"));

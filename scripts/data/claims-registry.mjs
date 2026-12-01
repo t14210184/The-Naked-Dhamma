@@ -18,7 +18,7 @@ export const RESEARCH_SECTIONS = [
   { id: "chronology", station: 10, publicAnchor: "#history", title: "S10｜佛教十二時期歷史時間軸與地域差異", evidenceIds: ["E15", "E26"] },
   { id: "councils", station: 10, publicAnchor: "#history", title: "S10｜四次佛教結集的史料張力與不同傳統記載", evidenceIds: ["E16", "E11", "E35"] },
   { id: "school-schism", station: 11, publicAnchor: "#branches", title: "S11｜部派根本分裂三種史書敘事與古七部派特色", evidenceIds: ["E16"] },
-  { id: "early-core", station: 11, publicAnchor: "#branches", title: "S11｜早期核心思想、緣起異文及部派論藏的比較", evidenceIds: ["E17", "E17B", "E14", "E32", "E33", "E34", "E38", "E39", "E40", "E41"] },
+  { id: "early-core", station: 11, publicAnchor: "#branches", title: "S11｜早期核心思想、緣起異文及部派論藏的比較", evidenceIds: ["E17", "E17B", "E14", "E32", "E33", "E34", "E38", "E39", "E40", "E41", "E45"] },
   { id: "traditions-comparison", station: 11, publicAnchor: "#branches", title: "S11｜南傳、漢傳、藏傳三大傳統十項交叉比較", evidenceIds: ["E17", "E18", "E25"] },
   { id: "theravada-history", station: 12, publicAnchor: "#south", title: "S12｜南傳上座部重整史：三寺、覺音、1753 戒脈與固都陶 729 經碑", evidenceIds: ["E18", "E18B", "E36", "E37", "E42", "E43", "E44"] },
   { id: "mahayana-origins", station: 13, publicAnchor: "#mahayana", title: "S13｜大乘佛教起源假說演變與九項教義對照", evidenceIds: ["E19", "E13"] },
@@ -645,6 +645,27 @@ export const CLAIMS = [
     "openQuestions": "五分與十誦完整羯磨總表、各部結界及授戒儀式、比丘尼二部受戒與年代形成另核。",
     "evidenceIds": [
       "E41"
+    ]
+  },
+  {
+    "id": "C11-011",
+    "station": 11,
+    "publicAnchor": "#branches",
+    "researchAnchor": "#early-core",
+    "plain": "古代僧團界域用來確定共同作法範圍；畫在圖上的線或符合某一人數，不能單獨證明羯磨成立。",
+    "proposition": "四部直接核讀材料具共同作法與界域規範，另兩部指定原典摘錄支持區域與避難制度的比較；各傳本界量、跨河條件及水域規則不可互相代換。",
+    "type": "跨傳承結界制度限定核對",
+    "assessment": "強（四部指定原文；另兩部僅摘錄）",
+    "reason": "2026-12-01 直接核讀 Kd2:6.1–2、7.1–2、12.5–7、13.1–2、T1428卷35、T1421卷18、T1453 T24.467a17–468a29；另取得 T1435卷22、T1425卷9指定檢索摘錄，未讀其完整上下文。",
+    "directSupport": "巴利 Kd2:7.1 最大三由旬、7.2跨河須常船橋、13.1–2禁止後界相涉及覆蓋；五分卷18三由旬及水中自然界；四分卷35同說戒跨河船橋及合界先解舊界；T1453 T24.467c12–28兩瑜膳那半、468a01–29重結及橋梁條件。十誦、僧祇摘錄另見 E45。",
+    "counterEvidence": "百一羯磨指定大界定量與巴利、五分不同；四分指定段未列相同三由旬上限；僧祇摘錄的避難界不能當作一般大界通則，十誦摘錄亦非全卷界量總表。",
+    "limitations": "巴利與T1453固定電子版，四分與五分公開原文指定段；十誦、僧祇只核檢索摘錄，未取得後續整頁。未校異本、未判規則形成年代、古代單位不作現代定值換算，不裁定現代宗教法效力。",
+    "alternatives": "相似界域規範可反映共同僧團生活需要；各傳本不同細目可能反映後續整理或地方制度，不能僅憑差異指定哪一條為佛世原話。",
+    "dependency": "同源電子轉載不計獨立證人；百一羯磨是根有律相關羯磨文獻，不宣稱本輪根有廣律全卷校勘。",
+    "scope": "補充已核 early L193 的制度研究方法，非新增已核原稿單元；原稿核證計數不變。",
+    "openQuestions": "十誦、僧祇完整結界段落及根有廣律平行段、古代度量與地區異文、比丘尼界及後世水界論爭須另核。",
+    "evidenceIds": [
+      "E45"
     ]
   },
   {

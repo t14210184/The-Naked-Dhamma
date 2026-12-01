@@ -2247,6 +2247,23 @@
     });
     moneyReset?.addEventListener("click",()=>moneyRepair.reset());
 
+    const simaStart=$("#s11-sima-start"),simaReset=$("#s11-sima-reset");
+    const simaRepair=createEvidenceRepair({
+      id:"s11-sima-repair",anchor:simaStart?.parentElement,title:"結界事件修復桌",
+      intro:"替古寺的四個虛構情境修復展牌，依旁邊實際原典摘要判讀。這不是執行真正羯磨，也不替代第11站原完成條件。",
+      onSolved:()=>{}
+    });
+    const simaMaterial=key=>Array.from(document.querySelectorAll("#sima-source-"+key+" td")).map(td=>td.textContent).join("｜");
+    simaStart?.addEventListener("click",()=>{
+      simaRepair.show([
+        {prompt:"事件甲｜洪水隔斷兩座寺院，無常設船橋。可以因人數足夠而跨河結共同布薩界嗎？（巴利律）",material:simaMaterial("pali"),options:[["ignore","照原計畫跨河，忽略交通"],["bridge","先撤回跨河方案，查符合船橋及其他條件的作法"],["vote","人數足夠即可"]],answer:"bridge",why:"Kd2:7.2敘述僧人及衣鉢遭水沖，禁止無相應交通條件的跨河結界；本案缺條件，不可宣稱共同結界成立。"},
+        {prompt:"事件乙｜新界圖與未解除的舊界重疊。整理檔案時應如何標記？（五分律）",material:simaMaterial("mahi"),options:[["overlay","以新圖覆蓋舊界就算完成"],["resolve","暫不認定新界成立；先確認舊界、解界及重新結界程序"],["count","只要到場人多就不用查"]],answer:"resolve",why:"五分卷18明記相入不成；合併兩住處須先解本界，再依法結共界。不能靠新圖消除舊界。"},
+        {prompt:"事件丙｜有人把所有律藏的大界上限都標成三由旬。百一羯磨能支持嗎？",material:simaMaterial("mula"),options:[["same","全部相同，統一成一個公里數"],["different","保留兩瑜膳那半及其他傳本各自界量，不直接換成固定公里"],["date","較短就一定較早"]],answer:"different",why:"T24.467c12–28列兩瑜膳那半；不能用某本界量替代其他文本，更不能單憑不同數字推定年代。"},
+        {prompt:"事件丁｜只取得十誦律指定檢索摘錄，能否宣布已完整對校其水界制度？",material:simaMaterial("sarva"),options:[["full","已核全卷"],["bounded","僅核摘錄所示界相與作法，其他規則仍待原文"],["none","摘錄可證十誦律沒有水界"]],answer:"bounded",why:"摘錄可支持所見明文，不能把未取得的段落當作沒有記載，也不算全卷校勘。"}
+      ]);
+    });
+    simaReset?.addEventListener("click",()=>simaRepair.reset());
+
     const tOut = $("#s11-trad-out");
     const info = {
       south: "南傳保存了一整套完整的巴利語早期經律，但經歷過十二世紀統合與十八世紀外援傳戒，並非原封不動兩千年；也不等於其他傳統的祖先。",

@@ -1306,5 +1306,38 @@ export const EVIDENCE_ITEMS = [
       "羯磨",
       "S12"
     ]
+  },
+  {
+    "id": "E45",
+    "legacyAnchor": "s-vinaya-sima",
+    "type": "P1",
+    "author": "巴利律、四分律、五分律、十誦律、摩訶僧祇律及根有百一羯磨",
+    "title": "僧團結界：界相、共同布薩、界量與交通條件",
+    "year": "古代傳世律典及羯磨文獻；各傳本年代不同",
+    "lang": "Pāli / Classical Chinese",
+    "locator": "Kd2:6.1–2、7.1–2、12.5–7、13.1–2；T1428卷35；T1421卷18；T1435卷22、T1425卷9指定檢索摘錄；T1453 T24.467a17–468a29",
+    "url": "https://suttacentral.net/pli-tv-kd2",
+    "altUrl": "https://deerpark.app/cbeta/T1428/35",
+    "extraUrls": [
+      "https://deerpark.app/cbeta/T1421/18",
+      "https://tripitaka.zensoul.org/T/T1435/22",
+      "https://www.shidianguji.com/zh/book/JS1122/chapter/1m6bd09ralwyb",
+      "https://cbetaonline.dila.edu.tw/zh/T24n1453_p0467a17"
+    ],
+    "retrieved": "2026-12-01",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "限定核對摘要：巴利、四分、五分與百一羯磨指定段均見僧團界域、作法或解除程序；各本界量、跨河及水域規範有異。十誦及僧祇另見指定原典檢索摘錄，未核全段上下文。",
+    "summary": "直接讀巴利 Kd2 固定 blob 82dc229964497c1fa32a14434f13b2d8b1ccac02、CBETA T1453 固定 blob 106cb99cc18d4281bbb3da7a26f4ee4387b3435b、四分卷35及五分卷18公開電子原文；十誦卷22、僧祇卷9取得指定檢索摘錄，整頁追加讀取受限。分開已核原文與摘錄，未完成六部整卷逐字對校。",
+    "rights": "古典電子原文及公開檢索摘錄；使用自撰摘要、原典定位與來源連結，不重製現代翻譯或版面。",
+    "supports": "支持古代僧團以界域組織共同作法、規避跨河及相涉界等實際困難；各本具體界量、交通例外及水域規則需各自閱讀。",
+    "doesNotSupport": "不證明六部所有規則相同、古代長度單位可固定換算、指定原典摘錄等於整頁校勘、現代國家寺院產權等同律藏結界或任何當代受戒必然有效。",
+    "topics": [
+      "結界",
+      "布薩",
+      "羯磨",
+      "水界",
+      "界相",
+      "S11"
+    ]
   }
 ];
