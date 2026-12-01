@@ -1566,43 +1566,46 @@ export const EVIDENCE_ITEMS = [
   {
     "id": "E53",
     "legacyAnchor": "s-miracle-inquiry",
-    "title": "DN 11《堅固經》：神變、他心示現與教誡",
-    "locator": "DN11:3.8–10、5.1–7、7.1–8、8.1–4；bilara-data blob 64192d27d51aadccf0918e76bd5380720a6adb2a",
+    "title": "DN 11／長阿含24《堅固經》：神變、他心與教誡",
+    "locator": "DN11:3.8–10、5.1–7、7.1–8、8.1–4；bilara-data blob 64192d27d51aadccf0918e76bd5380720a6adb2a；DA24 T01.101b17–102a21（CBETA blob c58eeb71af9574cb98879b6a0ac5903a79c746f1）",
     "url": "https://suttacentral.net/dn11",
     "extraUrls": [
-      "https://api.github.com/repos/suttacentral/bilara-data/git/blobs/64192d27d51aadccf0918e76bd5380720a6adb2a"
+      "https://api.github.com/repos/suttacentral/bilara-data/git/blobs/64192d27d51aadccf0918e76bd5380720a6adb2a",
+      "https://github.com/cbeta-org/xml-p5/blob/8ebac86d00719479db5777dc6cd77ba111c3067a/T/T01/T01n0001.xml"
     ],
     "excerpt": "Iddhipāṭihāriyaṁ, ādesanāpāṭihāriyaṁ, anusāsanīpāṭihāriyaṁ.",
-    "summary": "在家人希望比丘表演神變以增進信心；佛陀列神變、他心示現、教誡三類。前兩類均有旁觀者提出不同解釋的情境；第8段則說明應如何思惟、作意、捨離及實踐的教誡。",
-    "supports": "現存巴利文本將神變與教誡分開，並明列神變與他心示現的過患及其他解釋。",
-    "doesNotSupport": "不證明神通實際存在或不存在；不證明表演者必已解脫，也不使其其他教說自動為真。僅核巴利指定段，未做本經跨部派全文校勘。",
+    "summary": "在家人希望比丘表演神變以增進信心；佛陀列神變、他心示現、教誡三類。前兩類均有旁觀者提出不同解釋的情境；第8段則說明應如何思惟、作意、捨離及實踐的教誡。 漢譯 DA24 同列神足、觀察他心及教誡；另記瞿羅呪、乾陀羅呪的替代解釋，及隱藏功德、發露過失、閑處修道的教導；教誡段展開聞法、出家、精勤乃至三明，與巴利指定段的簡要教誡形式不同。",
+    "supports": "兩傳承指定段都區分神異示現與教誡，並保存對神異示現的不同解釋與不宜向居士表演的敘事。",
+    "doesNotSupport": "不證明神通存在或不存在、表演者已解脫或其一切教說皆真；漢譯的出家與三明段不可當成巴利逐字內容。限巴漢指定段，未核梵藏傳本全文。",
     "topics": [
       "神通",
       "教誡",
       "DN11",
       "S22"
     ],
-    "type": "P2",
-    "author": "巴利三藏（Mahāsaṅgīti 電子版）",
+    "type": "P1",
+    "author": "巴利三藏（Mahāsaṅgīti 電子版）／漢譯《長阿含》",
     "year": "古代傳世經典；形成日期未定",
-    "lang": "Pāli",
+    "lang": "Pāli／漢文",
     "retrieved": "2026-12-01",
     "access": "PRIMARY_CHECKED",
-    "rights": "SuttaCentral Mahāsaṅgīti 巴利原文及自撰摘要；只引指定段，不轉載現代譯文。"
+    "rights": "SuttaCentral Mahāsaṅgīti 巴利原文與 CBETA 古典漢譯指定段落；自撰研究摘要、精確定位及連結，不轉載現代譯文或 XML 全文。",
+    "altUrl": "https://cbetaonline.dila.edu.tw/zh/T01n0001_p0101b17"
   },
   {
     "id": "E54",
     "legacyAnchor": "s-prayer-karma",
-    "title": "SN 42.6：祈求、石沉與油浮",
-    "locator": "SN42.6:4.1–5.9、6.1–7.6；bilara-data blob f84b2bee0b59db984ba142383d757061ad9d0279",
+    "title": "SN 42.6／中阿含17《伽彌尼經》：祈求、石沉與油浮",
+    "locator": "SN42.6:4.1–5.9、6.1–7.6；bilara-data blob f84b2bee0b59db984ba142383d757061ad9d0279；MA17 T01.439c26–440c11（CBETA blob b663ce5abbfe76d84586569652780369f59a85af）",
     "url": "https://suttacentral.net/sn42.6",
     "extraUrls": [
-      "https://api.github.com/repos/suttacentral/bilara-data/git/blobs/f84b2bee0b59db984ba142383d757061ad9d0279"
+      "https://api.github.com/repos/suttacentral/bilara-data/git/blobs/f84b2bee0b59db984ba142383d757061ad9d0279",
+      "https://github.com/cbeta-org/xml-p5/blob/8ebac86d00719479db5777dc6cd77ba111c3067a/T/T01/T01n0026.xml"
     ],
     "excerpt": "Seyyathāpi, gāmaṇi, puriso mahatiṁ puthusilaṁ gambhīre udakarahade pakkhipeyya.",
-    "summary": "以石頭入深水仍沉、破碎油罐中的油脂向上為譬喻，對照眾人祈願惡行者生善處、善行者生惡處；經文否定僅憑眾人祈求即可反轉所述去向。",
-    "supports": "支持現存經文區分一個人的行為與旁人祈求；可用來檢視以儀式保證指定結果的推論。",
-    "doesNotSupport": "此段不直接討論金錢捐贈、回向或一切業果消除機制；不能據此宣稱布施無益，也不構成死後去向的現代實證。僅核巴利指定段。",
+    "summary": "以石頭入深水仍沉、破碎油罐中的油脂向上為譬喻，對照眾人祈願惡行者生善處、善行者生惡處；經文否定僅憑眾人祈求即可反轉所述去向。 MA17 同見十不善／十善業道、重石入水及酥油瓶破裂的譬喻；漢譯另述身體毀壞、心意識受信、精進、多聞、布施、智慧所熏及八支聖道，並非與巴利逐句一致。",
+    "supports": "兩傳承指定段均區分個人善惡行與旁人祈求；漢譯並明述布施等修行因素，不能把經意簡化成布施無作用。",
+    "doesNotSupport": "不提供指定捐款金額可消除全部舊業的公式；不能否定布施、回向或修行的其他作用，也不是死後去向的現代實證。只核巴漢指定段。",
     "topics": [
       "祈願",
       "石油譬喻",
@@ -1610,27 +1613,29 @@ export const EVIDENCE_ITEMS = [
       "SN42.6",
       "S22"
     ],
-    "type": "P2",
-    "author": "巴利三藏（Mahāsaṅgīti 電子版）",
+    "type": "P1",
+    "author": "巴利三藏（Mahāsaṅgīti 電子版）／漢譯《中阿含》",
     "year": "古代傳世經典；形成日期未定",
-    "lang": "Pāli",
+    "lang": "Pāli／漢文",
     "retrieved": "2026-12-01",
     "access": "PRIMARY_CHECKED",
-    "rights": "SuttaCentral Mahāsaṅgīti 巴利原文及自撰摘要；只引指定段，不轉載現代譯文。"
+    "rights": "SuttaCentral Mahāsaṅgīti 巴利原文與 CBETA 古典漢譯指定段落；自撰研究摘要、精確定位及連結，不轉載現代譯文或 XML 全文。",
+    "altUrl": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0439c26"
   },
   {
     "id": "E55",
     "legacyAnchor": "s-intention-karma",
-    "title": "AN 6.63：以思為業與身口意",
-    "locator": "AN6.63:33.1–33.5；bilara-data blob d7fedefb5232885c34d12b34e6465f8141f0bc75",
+    "title": "AN 6.63／中阿含111《達梵行經》：思與業",
+    "locator": "AN6.63:33.1–33.5；bilara-data blob d7fedefb5232885c34d12b34e6465f8141f0bc75；MA111 T01.600a23–600b08（CBETA blob b663ce5abbfe76d84586569652780369f59a85af）",
     "url": "https://suttacentral.net/an6.63",
     "extraUrls": [
-      "https://api.github.com/repos/suttacentral/bilara-data/git/blobs/d7fedefb5232885c34d12b34e6465f8141f0bc75"
+      "https://api.github.com/repos/suttacentral/bilara-data/git/blobs/d7fedefb5232885c34d12b34e6465f8141f0bc75",
+      "https://github.com/cbeta-org/xml-p5/blob/8ebac86d00719479db5777dc6cd77ba111c3067a/T/T01/T01n0026.xml"
     ],
     "excerpt": "Cetanāhaṁ, bhikkhave, kammaṁ vadāmi. Cetayitvā kammaṁ karoti—kāyena vācāya manasā.",
-    "summary": "經文在論述應知業與業滅道時，明稱思（cetanā，意志／意向）為業，起思後經由身、語、意造業。",
-    "supports": "可查到巴利教法對思與身口意行為的明確說明；不得把它簡化成單純的金錢交易或外在儀式。",
-    "doesNotSupport": "該指定段未承諾任何付費消業公式，也沒有證明所有業果如何變化。不能據此否定布施、悔過或修行的其他作用；未做跨部派全文校勘。",
+    "summary": "經文在論述應知業與業滅道時，明稱思（cetanā，意志／意向）為業，起思後經由身、語、意造業。 MA111 分思、已思業二項，另論更樂（觸）、業報、業的差別、業滅及八支聖道；不能把漢譯二項逐詞替換為巴利身語意句，也不能抹去兩本在業報分類上的差異。",
+    "supports": "巴漢指定段共同保存思與業的關係及業的條件、止息議題，並有不同分類方式。",
+    "doesNotSupport": "兩本未承諾付費消除全部既往業的公式，也不證成全部業果機制；不否定布施、悔過或修行。限指定段，非全經逐字校勘。",
     "topics": [
       "思",
       "身口意",
@@ -1638,12 +1643,13 @@ export const EVIDENCE_ITEMS = [
       "AN6.63",
       "S22"
     ],
-    "type": "P2",
-    "author": "巴利三藏（Mahāsaṅgīti 電子版）",
+    "type": "P1",
+    "author": "巴利三藏（Mahāsaṅgīti 電子版）／漢譯《中阿含》",
     "year": "古代傳世經典；形成日期未定",
-    "lang": "Pāli",
+    "lang": "Pāli／漢文",
     "retrieved": "2026-12-01",
     "access": "PRIMARY_CHECKED",
-    "rights": "SuttaCentral Mahāsaṅgīti 巴利原文及自撰摘要；只引指定段，不轉載現代譯文。"
+    "rights": "SuttaCentral Mahāsaṅgīti 巴利原文與 CBETA 古典漢譯指定段落；自撰研究摘要、精確定位及連結，不轉載現代譯文或 XML 全文。",
+    "altUrl": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0600a23"
   }
 ];
