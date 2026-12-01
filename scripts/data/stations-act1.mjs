@@ -167,11 +167,11 @@ export const ACT1_STATIONS = [
         </div>
         <div class="story-subbox">
           <h4>2. 現存證據與差別</h4>
-          <p>兩經於 SuttaCentral 與 CBETA 均已全文核對 <a class="src" href="./history-research.html#drum-parallels">見 SN 20.7 vs SA 1258 原典對讀</a>。兩者共有「警告未來不再聽習甚深核心道理、只追逐後人好聽文辭」的主旨，卻連核心道具意象都各自演化。</p>
+          <p>2026-12-01 直接核讀巴利 SN 20.7 全經與 CBETA T02.345b01–23 的漢譯全文 <a class="src" href="./history-research.html#drum-parallels">見 SN 20.7 vs SA 1258 原典對讀</a>。兩版都警告後人忽略甚深教法、偏好華麗文辭，並明列與空相應的教法。漢譯另明列隨順緣起、出離饒益，以及修身、修戒、修心、修慧；巴利本在舍衛城開場，漢譯在波羅㮈鹿野苑開場。這些是文本實際差異，不是兩份獨立的佛世目擊紀錄。</p>
         </div>
         <div class="story-subbox">
           <h4>3. 為何可能改變？</h4>
-          <p>古印度寺院靠不同地方團體口耳背誦記憶，同樣一則譬喻的故事母題，在口頭重講時常因各地匠師生活經驗不同而替換修補材料。</p>
+          <p>口傳、編輯、翻譯或傳本分化都可能造成不同敘事。現有兩本足以確認差異，但尚不能證明是各地匠師的生活經驗造成，也不能判定修補材料、說法地點或修行段落何者先變。</p>
         </div>
         <div class="story-subbox">
           <h4>4. 仍不確定什麼？</h4>
