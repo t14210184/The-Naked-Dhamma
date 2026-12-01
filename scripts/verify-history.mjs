@@ -1127,6 +1127,12 @@ for (const html of [historyHtml, researchHtml]) {
   for (const token of ['id="vinaya-institutions"','id="vinaya-check-purpose"','id="vinaya-check-story"','id="vinaya-check-money"','bda178b354b054222563491de3b18c14b5dc0b45','ee44cd469ef05a1572f56a96820fdd725fcc5997','T1421','T1425','T1428','T1435','T1442','未取得大型 XML 本文']) assert(html.includes(token), "Six-Vinaya institution exhibit missing "+token);
 }
 assert(researchHtml.includes('id="c11-007"') && researchHtml.includes('id="e38"'),"S11 institution claim/evidence missing");
+for (const html of [historyHtml,researchHtml]) {
+  const exhibit=html.match(/<details class="story-more" id="vinaya-money-comparison">[\s\S]*?<\/details>/)?.[0];
+  assert(exhibit && (exhibit.match(/id="money-source-/g)||[]).length===6,"six distinct money-rule sources required");
+  for(const token of ["T1428","T1421","T1435","T1425","T1442","np18","突吉羅","無盡物","白二羯磨"]) assert(exhibit.includes(token),"money-rule comparison missing "+token);
+}
+assert(researchHtml.includes('id="c11-008"') && researchHtml.includes('id="e39"') && researchHtml.includes('data-reviewed-unit="SRC-EARLY-L0193"'),"money claim/evidence/unit audit missing");
 for(const id of ["c11-004","c11-005","e32","e33"])assert(researchHtml.includes('id="'+id+'"'),"S11 missing bounded evidence anchor "+id);
 for(const id of ["SRC-EARLY-L0233","SRC-EARLY-L0235","SRC-EARLY-L0242","SRC-EARLY-L0243","SRC-EARLY-L0245","SRC-HIST-L0227"])assert(researchHtml.includes('data-reviewed-unit="'+id+'"'),"S11 missing exact unit audit "+id);
 const htmlBundle = historyHtml + "\n" + researchHtml;
@@ -2031,6 +2037,23 @@ try {
       assert.equal(await page.locator('[data-practice="11"]').getAttribute("data-completed"),"false","optional reading must not award completion");
     }
     await page.locator("#vinaya-institutions > summary").click();
+    await page.locator("#s11-money-start").click();
+    assert(await page.locator("#s11-money-repair").isVisible(),"money repair visible");
+    assert(await page.locator("#s11-money-repair-submit").isDisabled(),"empty choices cannot complete");
+    await page.locator("#s11-money-repair-0").selectOption("all");
+    await page.locator("#s11-money-repair-1").selectOption("graded");
+    await page.locator("#s11-money-repair-2").selectOption("fund");
+    await page.locator("#s11-money-repair-submit").click();
+    assert((await page.locator("#s11-money-repair-feedback").textContent()).includes("2／3"),"overgeneralized money rule must fail");
+    await page.locator("#s11-money-repair-0").selectOption("collective");
+    await page.locator("#s11-money-repair-submit").click();
+    assert((await page.locator("#s11-money-repair-feedback").textContent()).includes("3／3"),"bounded source-based repair succeeds");
+    assert.equal(await page.locator('[data-practice="11"]').getAttribute("data-completed"),"false","optional money repair cannot award main clue");
+    await page.locator("#s11-money-reset").click();
+    assert(!(await page.locator("#s11-money-repair").isVisible()),"money reset hides repair");
+    await page.locator("#s11-money-start").click();
+    assert(await page.locator("#s11-money-repair-submit").isDisabled(),"reset does not inherit choices");
+    await page.locator("#s11-money-reset").click();
     await page.locator("[data-jigsaw='han']").click();
     assert((await page.locator("#s11-match-progress").textContent()).includes("2／3"));
     assert((await page.locator("#s11-diff-txt").textContent()).includes("不完全一樣"));

@@ -18,7 +18,7 @@ export const RESEARCH_SECTIONS = [
   { id: "chronology", station: 10, publicAnchor: "#history", title: "S10｜佛教十二時期歷史時間軸與地域差異", evidenceIds: ["E15", "E26"] },
   { id: "councils", station: 10, publicAnchor: "#history", title: "S10｜四次佛教結集的史料張力與不同傳統記載", evidenceIds: ["E16", "E11", "E35"] },
   { id: "school-schism", station: 11, publicAnchor: "#branches", title: "S11｜部派根本分裂三種史書敘事與古七部派特色", evidenceIds: ["E16"] },
-  { id: "early-core", station: 11, publicAnchor: "#branches", title: "S11｜早期核心思想、緣起異文及部派論藏的比較", evidenceIds: ["E17", "E17B", "E14", "E32", "E33", "E34", "E38"] },
+  { id: "early-core", station: 11, publicAnchor: "#branches", title: "S11｜早期核心思想、緣起異文及部派論藏的比較", evidenceIds: ["E17", "E17B", "E14", "E32", "E33", "E34", "E38", "E39"] },
   { id: "traditions-comparison", station: 11, publicAnchor: "#branches", title: "S11｜南傳、漢傳、藏傳三大傳統十項交叉比較", evidenceIds: ["E17", "E18", "E25"] },
   { id: "theravada-history", station: 12, publicAnchor: "#south", title: "S12｜南傳上座部重整史：三寺、覺音、1753 戒脈與固都陶 729 經碑", evidenceIds: ["E18", "E18B", "E36", "E37"] },
   { id: "mahayana-origins", station: 13, publicAnchor: "#mahayana", title: "S13｜大乘佛教起源假說演變與九項教義對照", evidenceIds: ["E19", "E13"] },
@@ -582,6 +582,27 @@ export const CLAIMS = [
     "openQuestions": "五部漢譯相應金銀戒、布薩、羯磨及受戒程序的精確對讀；各本最早文本層及制戒故事成形時間。",
     "evidenceIds": [
       "E38"
+    ]
+  },
+  {
+    "id": "C11-008",
+    "station": 11,
+    "publicAnchor": "#branches",
+    "researchAnchor": "#early-core",
+    "plain": "六部廣律都限制個人收受金銀，但財物分類、處分及淨人開許不能一概而論。",
+    "proposition": "金銀及代理收受規範有跨部派共同骨架；指定律條同時保存不同的罪級、財物用途與僧團處理程序，因此必須分傳本、財物、行為與例外判讀。",
+    "type": "跨傳承廣律制度限定核對",
+    "assessment": "強（指定戒條共同核心及異文；非當代法律裁定）",
+    "reason": "2026-12-01 查閱六部廣律金銀相關指定段落，以五分律第30事對第29事的回指及 SAT 行號，對照巴利原文和其他四漢譯本；比較個人收受與捨物後僧團使用，不把共同戒語外推成完全相同制度。",
+    "directSupport": "巴利 np18 指定段及 T1428卷8第18事、T1421卷5第29、30事、T1435卷7第18事、T1425卷10生色似色戒、T1442卷21第18學處。六本均規範直接或使人收受；五分律另有白二羯磨及不分給犯者的處分。",
+    "counterEvidence": "十誦律將所列鐵等錢自取列突吉羅，並依寶物多寡處置；僧祇律有無盡物利息用途限制與疾病條件；四分律可交淨人且有施主不返還之處分；根有第18學處列十八種指示情形。",
+    "limitations": "只限所核比丘廣律段落；不能推論全部比丘尼、寺院法人財產、現代帳戶、電子支付、捐贈或所有淨人行為。未逐字校勘漢文固定版本、根有完整捨悔流程或古代實際執行。",
+    "alternatives": "規範可反映較早共同生活原則，也可因經濟、語言與制度演化而出現不同解釋；異文的存在本身不能確定各規定的早晚。",
+    "dependency": "六傳承不是六份獨立事件實錄；同一漢譯的 CBETA、SAT 或維基文庫電子版也不是新的傳承。",
+    "scope": "原稿 early L193 的限定制度研究方法核證；此例支持財物、集體決策及僧團管理可用各部廣律比較研究。L195 的制戒敘事形成年代尚未核定。",
+    "openQuestions": "六部布薩與羯磨定數、受戒及僧團財產法的全面比較；根有捨悔細則及相關商業例外；各文本層的形成時間。",
+    "evidenceIds": [
+      "E39"
     ]
   },
   {

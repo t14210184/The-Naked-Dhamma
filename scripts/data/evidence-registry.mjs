@@ -1110,5 +1110,40 @@ export const EVIDENCE_ITEMS = [
       "僧團決議",
       "S11"
     ]
+  },
+  {
+    "id": "E39",
+    "legacyAnchor": "s-vinaya-money-comparison",
+    "type": "P1",
+    "author": "六傳承比丘廣律；SuttaCentral、CBETA 公開電子文本與 SAT",
+    "title": "六部廣律金銀收受、捨墮處置與財物界線的指定段落比較",
+    "year": "傳世律藏；文本形成及翻譯年代各異",
+    "lang": "Pāli / Classical Chinese",
+    "locator": "巴利 np18:1.28.1、2.5–52、2.59.1–63；T1428卷8第18、19事；T1421卷5第29、30事；T1435卷7第18事；T1425卷10生色似色戒；T1442卷21捉金銀等學處第18",
+    "url": "https://suttacentral.net/pli-tv-bu-vb-np18",
+    "altUrl": "https://deerpark.app/cbeta/T1428/8",
+    "extraUrls": [
+      "https://zh.wikisource.org/wiki/彌沙塞部和醯五分律/卷第_05",
+      "https://deerpark.app/cbeta/T1435/7",
+      "https://deerpark.app/cbeta/T1425/10",
+      "https://deerpark.app/cbeta/T1442/21",
+      "https://21dzk.l.u-tokyo.ac.jp/SAT/ddb-sat2.php?key=%E4%BE%86&mode=detail&useid=1421_%2C22%2C0037",
+      "https://zh.wikisource.org/zh-hant/根本說一切有部毘奈耶/卷第_21"
+    ],
+    "retrieved": "2026-12-01",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "研究摘要：六本皆有金銀收受及使他人收受的限制。五分律的僧中捨、十誦律的幣材罪級、大眾部無盡物和法藏部淨人處置等不可混成單一程序。",
+    "summary": "依第11站六部廣律指定段落逐項比較戒條、違犯與處理、例外及材料缺口；巴利固定電子版原文，漢譯公開原典電子閱讀或明示鏡像，五分律指定處分另以 SAT T22.37a05–26 核對。",
+    "rights": "古典原文；僅提供定位、原典閱讀入口及自撰研究摘要，未嵌入現代校勘全文。",
+    "supports": "支持跨部派對個人收受貴金屬財物及使人收受的共同限制、相應的捨墮制度，以及不同財物種類、用途、淨人或僧團處置的差異。",
+    "doesNotSupport": "不證明六本制度一字不差、其規定全部同時成立於佛世、僧團禁止一切公有財物、或任何特定當代金融交易的戒律裁決。漢譯指定段落未完成固定 XML 逐字校勘；根有完整捨悔流程另待核。",
+    "topics": [
+      "廣律",
+      "捨墮",
+      "財產",
+      "淨人",
+      "羯磨",
+      "S11"
+    ]
   }
 ];

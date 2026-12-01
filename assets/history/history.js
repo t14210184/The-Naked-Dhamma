@@ -2229,6 +2229,24 @@
       renderJig(null);
     });
 
+    // Optional institutional exhibit: use actual rendered source rows, never award the main station clue.
+    const moneyStart=$("#s11-money-start"), moneyReset=$("#s11-money-reset");
+    const moneyRepair=createEvidenceRepair({
+      id:"s11-money-repair",anchor:moneyStart?.parentElement,title:"財物展牌修復桌",
+      intro:"比較六份律藏資料。這個獨立練習不替代既有第11站完成條件。",
+      onSolved:()=>{}
+    });
+    const moneyMaterial=key=>Array.from(document.querySelectorAll("#money-source-"+key+" td")).map(td=>td.textContent).join("｜");
+    moneyStart?.addEventListener("click",()=>{
+      const options=[["collective","僧中捨並依程序處置，犯者不得分"],["graded","依財物類型、多寡及淨人情況分別處理"],["fund","大量捨物可入無盡物，但用途受限"],["all","所有傳承一律同規，任意代收都無罪"]];
+      moneyRepair.show([
+        {prompt:"展牌甲｜五分律的捨物如何處理？",material:moneyMaterial("mahi"),options,answer:"collective",why:"第30事回指第29事，並有僧中捨、白二羯磨及不分給犯者的條件。"},
+        {prompt:"展牌乙｜十誦律的不同財物都同罪嗎？",material:moneyMaterial("sarva"),options,answer:"graded",why:"指定條文依金銀與其他幣材及多寡分別處理；較輕罪並非無犯。"},
+        {prompt:"展牌丙｜大眾部的公用財物沒有任何限制嗎？",material:moneyMaterial("maha"),options,answer:"fund",why:"捨物不返還、不分配，並列無盡物利息的用途限制，不能用來證明任意個人代收。"}
+      ]);
+    });
+    moneyReset?.addEventListener("click",()=>moneyRepair.reset());
+
     const tOut = $("#s11-trad-out");
     const info = {
       south: "南傳保存了一整套完整的巴利語早期經律，但經歷過十二世紀統合與十八世紀外援傳戒，並非原封不動兩千年；也不等於其他傳統的祖先。",
