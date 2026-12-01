@@ -153,7 +153,7 @@
     "15":["s15-adaptation","保存兩處生活場景，再分辨各自早期規範與在地改變，修復過度推論。"],
     "16":["s16-chan","翻開兩本不同的書，標記各見證本的相關原句或缺失，再判斷證據界線。"],
     "17":["s17-split","至少正確分開兩份案例的歷史檔案與信仰層。"],
-    "18":["s18-archive","模擬甲館藏書消失；復原後安排異地複本，再試同一事件。"],
+    "18":["s18-archive","比較甲館失書的無複本、部分救援、三卷全存三種結果；最後修復歷史推論。"],
     "19":["s19-compare","保存兩個不同時代，核對法律、宗派與生活的證據界線，再修復三塊展牌。"],
     "20":["s20-chronology","排列四份受戒歷史檔案，再依四份材料分辨史料能證明什麼與不能證明什麼。"],
     "21":["s21-photo","檢視四張照片的拍攝資訊、分入兩個證據盤，再修復四張超出影像證據範圍的展牌。"],
@@ -163,7 +163,7 @@
   // Source HTML uses data-station="1"–"22"; stored v3 practice IDs are padded.
   function practiceNumber(raw) { const n=Number(raw); return Number.isInteger(n)&&n>=1&&n<=22?String(n).padStart(2,"0"):null; }
   // Only these new R8.3 markers cannot have been awarded by an older shortcut.
-  const LEGACY_RELIABLE_COMPLETIONS = new Set(["s02-drum","s05-mirror","s18-archive"]);
+  const LEGACY_RELIABLE_COMPLETIONS = new Set(["s02-drum","s05-mirror"]);
   // Global Guided Journey HUD & Detective License Telemetry
   const stats = (() => {
     try {
@@ -171,11 +171,11 @@
       return {
         visited: new Set((Array.isArray(raw.visited) ? raw.visited : []).map(practiceNumber).filter(Boolean)),
         completed: new Set(Number(raw.ruleVersion) >= 3
-          ? (Array.isArray(raw.completed) ? raw.completed : []).map(practiceNumber).filter(n=>n&&(n!=="22"||Number(raw.ruleVersion)>=5)&&(!["14","16"].includes(n)||Number(raw.ruleVersion)>=6)&&(!["03","04"].includes(n)||Number(raw.ruleVersion)>=7)&&(n!=="06"||Number(raw.ruleVersion)>=8)&&(!["08","11"].includes(n)||Number(raw.ruleVersion)>=9)&&(n!=="09"||Number(raw.ruleVersion)>=10)&&(n!=="10"||Number(raw.ruleVersion)>=11)&&(!["12","13","15"].includes(n)||Number(raw.ruleVersion)>=12)&&(n!=="19"||Number(raw.ruleVersion)>=13)&&(!["20","21"].includes(n)||Number(raw.ruleVersion)>=14))
+          ? (Array.isArray(raw.completed) ? raw.completed : []).map(practiceNumber).filter(n=>n&&(n!=="22"||Number(raw.ruleVersion)>=5)&&(!["14","16"].includes(n)||Number(raw.ruleVersion)>=6)&&(!["03","04"].includes(n)||Number(raw.ruleVersion)>=7)&&(n!=="06"||Number(raw.ruleVersion)>=8)&&(!["08","11"].includes(n)||Number(raw.ruleVersion)>=9)&&(n!=="09"||Number(raw.ruleVersion)>=10)&&(n!=="10"||Number(raw.ruleVersion)>=11)&&(!["12","13","15"].includes(n)||Number(raw.ruleVersion)>=12)&&(n!=="19"||Number(raw.ruleVersion)>=13)&&(!["20","21"].includes(n)||Number(raw.ruleVersion)>=14)&&(n!=="18"||Number(raw.ruleVersion)>=15))
           : (Array.isArray(raw.clues) ? raw.clues : []).filter(c => LEGACY_RELIABLE_COMPLETIONS.has(c)).map(c => COMPLETION_BY_CLUE[c])),
-        clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => k!=="s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion) >= 10 || k!=="s09-relay") && (Number(raw.ruleVersion)>=11 || k!=="s10-compare") && (Number(raw.ruleVersion)>=12 || !["s12-compare","s13-pairs","s15-adaptation"].includes(k)) && (Number(raw.ruleVersion)>=6 || !["s14-dossier","s16-chan"].includes(k)) && (Number(raw.ruleVersion)>=7 || !["s03-observe","s04-pin"].includes(k)) && (k!=="s06-dir"||Number(raw.ruleVersion)>=8) && (Number(raw.ruleVersion)>=9 || !["s08-compare","s11-compare"].includes(k)) && (k!=="s19-compare"||Number(raw.ruleVersion)>=13)&&(Number(raw.ruleVersion)>=14||!["s20-chronology","s21-photo"].includes(k)))),
+        clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => k!=="s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion) >= 10 || k!=="s09-relay") && (Number(raw.ruleVersion)>=11 || k!=="s10-compare") && (Number(raw.ruleVersion)>=12 || !["s12-compare","s13-pairs","s15-adaptation"].includes(k)) && (Number(raw.ruleVersion)>=6 || !["s14-dossier","s16-chan"].includes(k)) && (Number(raw.ruleVersion)>=7 || !["s03-observe","s04-pin"].includes(k)) && (k!=="s06-dir"||Number(raw.ruleVersion)>=8) && (Number(raw.ruleVersion)>=9 || !["s08-compare","s11-compare"].includes(k)) && (k!=="s19-compare"||Number(raw.ruleVersion)>=13)&&(Number(raw.ruleVersion)>=14||!["s20-chronology","s21-photo"].includes(k))&&(k!=="s18-archive"||Number(raw.ruleVersion)>=15))),
         check: new Set((Array.isArray(raw.check) ? raw.check : []).filter(k => k !== "s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion)>=7 || !["s03","s04"].includes(k)) && (k!=="s19"||Number(raw.ruleVersion)>=13))),
-        arch: new Set((Array.isArray(raw.arch) ? raw.arch : []).filter(k=>(k!=="s10"||Number(raw.ruleVersion)>=11)&&(!["s12","s15"].includes(k)||Number(raw.ruleVersion)>=12)&&(!["s20","s21"].includes(k)||Number(raw.ruleVersion)>=14))),
+        arch: new Set((Array.isArray(raw.arch) ? raw.arch : []).filter(k=>(k!=="s10"||Number(raw.ruleVersion)>=11)&&(!["s12","s15"].includes(k)||Number(raw.ruleVersion)>=12)&&(!["s20","s21"].includes(k)||Number(raw.ruleVersion)>=14)&&(k!=="s18"||Number(raw.ruleVersion)>=15))),
         text: new Set((Array.isArray(raw.text) ? raw.text : []).filter(k => (Number(raw.ruleVersion)>=12 || k!=="s13") && (Number(raw.ruleVersion) >= 10 || k!=="s09") && (Number(raw.ruleVersion)>=6 || !["s14","s16"].includes(k)))),
         faith: new Set((Array.isArray(raw.faith) ? raw.faith : []).filter(k=>k!=="s06"||Number(raw.ruleVersion)>=8)),
         tickets: raw.tickets && typeof raw.tickets === "object" ? raw.tickets : {}
@@ -331,7 +331,7 @@
 
   function saveStats() {
     put("stats", JSON.stringify({
-      ruleVersion: 14,
+      ruleVersion: 15,
       visited: [...stats.visited],
       completed: [...stats.completed],
       clues: [...stats.clues],
@@ -3440,15 +3440,24 @@
       const board = document.createElement("section");
       board.className = "r83-workbench js-only";
       board.setAttribute("aria-labelledby", "s18-copy-title");
-      board.innerHTML = '<h3 id="s18-copy-title">藏書救援：你只有三次抄寫機會</h3><p>這是虛構的三館三卷實驗，不是古代史料或損失機率。甲館原有三份不同經卷，乙、丙館起初沒有複本。先決定抄哪卷、存哪裡，再模擬一館失去全部藏書。</p><p id="s18-copy-budget" class="r83-progress"></p><div id="s18-copy-grid" class="r83-copy-grid"></div><div class="r83-controls"><label>要抄的經卷 <select id="s18-copy-book"><option value="甲卷">甲卷</option><option value="乙卷">乙卷</option><option value="丙卷">丙卷</option></select></label><label>存入哪一館 <select id="s18-copy-dest"><option value="乙館">乙館</option><option value="丙館">丙館</option><option value="甲館">甲館</option></select></label><button type="button" id="s18-copy-send">抄寫一份複本</button></div><div class="r83-controls"><label>模擬哪一館失去藏書 <select id="s18-copy-disaster"><option value="甲館">甲館</option><option value="乙館">乙館</option><option value="丙館">丙館</option></select></label><button type="button" id="s18-copy-shock">模擬藏書消失</button><button type="button" id="s18-copy-undo" disabled>復原上一步</button><button type="button" id="s18-copy-reset">重新開局</button></div><p id="s18-copy-result" class="result" role="status"></p>';
+      board.innerHTML = '<h3 id="s18-copy-title">藏書救援：你只有三次抄寫機會</h3><p>這是虛構的三館三卷實驗，不是古代史料或損失機率。甲館原有三份不同經卷，乙、丙館起初沒有複本。任務：用同一個甲館消失事件，分別保留零卷、部分經卷、全部三卷，觀察保存策略改變了哪些材料能被後人看見。最後修復展牌。你只有三次抄寫機會，反覆抄同一卷不等於保存更多種文獻。</p><p id="s18-copy-budget" class="r83-progress"></p><div id="s18-copy-grid" class="r83-copy-grid"></div><p id="s18-copy-observations" class="r83-progress" role="status"></p><div class="r83-controls"><label>要抄的經卷 <select id="s18-copy-book"><option value="甲卷">甲卷</option><option value="乙卷">乙卷</option><option value="丙卷">丙卷</option></select></label><label>存入哪一館 <select id="s18-copy-dest"><option value="乙館">乙館</option><option value="丙館">丙館</option><option value="甲館">甲館</option></select></label><button type="button" id="s18-copy-send">抄寫一份複本</button></div><div class="r83-controls"><label>模擬哪一館失去藏書 <select id="s18-copy-disaster"><option value="甲館">甲館</option><option value="乙館">乙館</option><option value="丙館">丙館</option></select></label><button type="button" id="s18-copy-shock">模擬藏書消失</button><button type="button" id="s18-copy-undo" disabled>復原上一步</button><button type="button" id="s18-copy-reset">重新開局</button></div><p id="s18-copy-result" class="result" role="status"></p>';
       mount.append(board);
       const q = id => board.querySelector("#s18-copy-" + id);
       const books = ["甲卷", "乙卷", "丙卷"], places = ["甲館", "乙館", "丙館"];
       const initial = () => ({ sites: { "甲館": [...books], "乙館": [], "丙館": [] }, budget: 3, lostSite: null });
-      let state = initial(), history = [], triedWithCopy = false, triedWithoutCopy = false;
+      let state = initial(), history = [], observations = new Map();
+      const repair = createEvidenceRepair({id:"s18-repair",anchor:board,title:"文獻館重新開幕：修復歷史展牌",intro:"現在用你親手觀察的三種結果，辨別文獻留存、文獻形成與歷史事實。這是虛構實驗，不是古代資料統計。",onSolved:()=>recordSkill("arch","s18","s18-archive")});
+      function offerRepair(){
+        if(state.lostSite!=="甲館"||surviving().length!==3||observations.size!==3)return;
+        repair.show([
+          {prompt:"存活者偏差",material:"同一甲館消失：無複本："+observations.get("none")+"；部分救援："+observations.get("partial")+"；全部救援："+observations.get("full")+"。",options:[["complete","只要今天找得到某一卷，就能證明古代只有這一卷。"],["bounded","現存材料受到保存方式影響；不能由存留集合反推全部原始內容。"],["false","只要藏書遺失，就能證明後來所有經典都是偽造。"]],answer:"bounded",why:"本實驗只改變保存安排，未改變原來三卷曾經存在的設定；現存與原有範圍不能混同。"},
+          {prompt:"複本與原文",material:"三卷都有異地複本，甲館消失後三卷仍可讀取；本模型未模擬抄寫異文、編輯或年代。",options:[["bounded","能保存更多卷，不代表複本逐字等同最初原本；還要做版本比對。"],["authentic","救回三卷便已證明三卷逐字由佛陀親說。"],["rate","本次救回比例就是古代佛典實際留存率。"]],answer:"bounded",why:"存在、文字一致性、年代與歷史歸屬是不同問題；虛構試驗不能當成歷史統計。"}
+        ]);
+      }
       const surviving = () => books.filter(b => places.some(p => state.sites[p].includes(b)));
       function renderCopies(message) {
         q("budget").textContent = "剩餘抄寫機會：" + state.budget + "／3；現在仍有複本的不同經卷：" + surviving().length + "／3";
+        q("observations").textContent = "同一災害實驗：" + observations.size + "／3。無複本：" + (observations.get("none")||"待試") + "；部分救援：" + (observations.get("partial")||"待試") + "；全部救援：" + (observations.get("full")||"待試") + "。";
         q("grid").replaceChildren(...places.map(p => {
           const item = document.createElement("div");
           item.className = "r83-copy-site";
@@ -3487,24 +3496,26 @@
         state.sites[p] = [];
         state.lostSite = p;
         const remain = surviving(), lost = books.filter(b => !remain.includes(b));
+        repair.reset();
         if (p === "甲館") {
-          if (state.budget === 3) triedWithoutCopy = true;
-          else triedWithCopy = true;
+          const kind = remain.length===0 ? "none" : remain.length===books.length ? "full" : "partial";
+          observations.set(kind, remain.length+"／3卷（"+(remain.join("、")||"沒有")+"）");
         }
-        const compared = triedWithCopy && triedWithoutCopy;
-        renderCopies(p + "藏書消失。仍可查閱：" + (remain.join("、") || "沒有") + "；已無任何複本：" + (lost.join("、") || "沒有") + "。" + (compared ? "已比較有無異地複本兩個情境：後人看到的材料取決於保存條件。" : "復原後改變抄寫安排，試試同一館消失但結果不同。"));
-        if (compared) recordSkill("arch", "s18", "s18-archive");
+        const compared = observations.size >= 2;
+        renderCopies(p + "藏書消失。仍可查閱：" + (remain.join("、") || "沒有") + "；已無任何複本：" + (lost.join("、") || "沒有") + "。" + (compared ? "已比較不同保存結果。": "") + (p!=="甲館"?" 此次是另一館的災害，不列入同一甲館的對照。":observations.size===3?" 三個對照已取得；以三卷全存的結果修復歷史展牌。":" 復原後改變抄寫安排，取得尚缺的對照。"));
+        offerRepair();
       });
       q("undo").addEventListener("click", () => {
         if (!history.length) return;
         state = history.pop();
-        renderCopies("已復原上一個操作；可以改變抄寫決策再比較。");
+        repair.reset();
+        renderCopies("已復原上一個操作；可保留本輪觀察，改變抄寫決策再比較。");
       });
       q("reset").addEventListener("click", () => {
-        state = initial(); history = []; triedWithCopy = false; triedWithoutCopy = false;
-        renderCopies("新開局：三份原卷都在甲館。");
+        state = initial(); history = []; observations.clear(); repair.reset();
+        renderCopies("新開局：三份原卷都在甲館，本輪對照已清除。");
       });
-      renderCopies("先試不抄寫就讓甲館消失，再復原並留下異地複本。");
+      renderCopies("先試不抄寫就讓甲館消失，再復原並留下異地複本。請保留部分及全部救援兩種結果。");
     }
   })();
 
