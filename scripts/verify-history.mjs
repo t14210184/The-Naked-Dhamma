@@ -1177,7 +1177,11 @@ assert(researchHtml.includes('id="c11-015"')&&researchHtml.includes('id="e50"'),
 assert(researchHtml.includes('id="c11-016"')&&researchHtml.includes('id="e51"'),"admonition claim/evidence missing");
 for(const html of [historyHtml,researchHtml]){
   for(const key of ["pali","dharm","mahi","sarva","maha","mula"])assert(html.includes('id="admonition-source-'+key+'"'),"admonition source missing "+key);
-  for(const blob of ["54d70538771dfaa933a3c72dd73128661f894b35","865c13852d4a4201d8835499a9a852f83ce29ed7","a3b63250bd3399d9825bca571259baf96dbecbe0","58691aad3a043ad8438fdbf54640b135554ce7f3","7ad27a9ea7b2e962f27712501d855f295a30d60b","e135f3a1a0a6e55d6cf47d143bdd0dc1276afdd9"])assert(html.includes(blob),"admonition fixed blob missing "+blob);
+  // Bind each fixed blob to its own witness row; a SHA elsewhere on the page is insufficient.
+  for(const [key,blob] of [["pali","54d70538771dfaa933a3c72dd73128661f894b35"],["dharm","35e7b25abd64a1297a720e1cbeb0fedbff51ca89"],["mahi","94567fb3f2cc5f6bfb1c4fb5bb052f568859d714"],["sarva","72c82cf81242c8ced0369d61a7a17786671d4e31"],["maha","88041d071b2c60e6705815f8dbed9b28a0c6728e"],["mula","3619c57ccd71986c5f1e1355d6cf95229df356a4"]]){
+    const row=html.match(new RegExp('<tr id="admonition-source-'+key+'">[\\s\\S]*?<\\/tr>'))?.[0];
+    assert(row&&row.includes(blob),"admonition witness/blob mismatch "+key);
+  }
 }
 assert(researchHtml.includes('id="c11-017"')&&researchHtml.includes('id="e52"'),"training claim/evidence missing");
 for(const html of [historyHtml,researchHtml]){
