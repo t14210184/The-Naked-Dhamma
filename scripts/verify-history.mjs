@@ -1174,6 +1174,11 @@ for(const html of [historyHtml,researchHtml]){
   for(const token of ["白二羯磨","八難時不犯","助調達比丘尼","越敬法","吐羅難陀","765c14–766b09","89b10–19","339b22–c08","476a12–b11","1009a15–29","2682ae8655317e4ffafded320e883fe1784d1202","35e7b25abd64a1297a720e1cbeb0fedbff51ca89","94567fb3f2cc5f6bfb1c4fb5bb052f568859d714","72c82cf81242c8ced0369d61a7a17786671d4e31","88041d071b2c60e6705815f8dbed9b28a0c6728e","3619c57ccd71986c5f1e1355d6cf95229df356a4"])assert(html.includes(token),"invitation evidence boundary missing "+token);
 }
 assert(researchHtml.includes('id="c11-015"')&&researchHtml.includes('id="e50"'),"invitation claim/evidence missing");
+assert(researchHtml.includes('id="c11-016"')&&researchHtml.includes('id="e51"'),"admonition claim/evidence missing");
+for(const html of [historyHtml,researchHtml]){
+  for(const key of ["pali","dharm","mahi","sarva","maha","mula"])assert(html.includes('id="admonition-source-'+key+'"'),"admonition source missing "+key);
+  for(const blob of ["54d70538771dfaa933a3c72dd73128661f894b35","865c13852d4a4201d8835499a9a852f83ce29ed7","a3b63250bd3399d9825bca571259baf96dbecbe0","58691aad3a043ad8438fdbf54640b135554ce7f3","7ad27a9ea7b2e962f27712501d855f295a30d60b","e135f3a1a0a6e55d6cf47d143bdd0dc1276afdd9"])assert(html.includes(blob),"admonition fixed blob missing "+blob);
+}
 for(const id of ["c11-004","c11-005","e32","e33"])assert(researchHtml.includes('id="'+id+'"'),"S11 missing bounded evidence anchor "+id);
 for(const id of ["SRC-EARLY-L0233","SRC-EARLY-L0235","SRC-EARLY-L0242","SRC-EARLY-L0243","SRC-EARLY-L0245","SRC-HIST-L0227"])assert(researchHtml.includes('data-reviewed-unit="'+id+'"'),"S11 missing exact unit audit "+id);
 const htmlBundle = historyHtml + "\n" + researchHtml;
@@ -2175,6 +2180,17 @@ try {
     await page.locator("#s11-formation-repair-submit").click();
     assert((await page.locator("#s11-formation-repair-feedback").textContent()).includes("3／3"),"bounded invitation exercise succeeds");
     assert.equal(await page.locator('[data-practice="11"]').getAttribute("data-completed"),"false","optional invitation mode cannot confer main completion");
+    await page.locator("#s11-admonition-start").click();
+    assert(await page.locator("#s11-formation-repair-submit").isDisabled(),"admonition switch clears previous choices");
+    const admonitionText=await page.locator("#s11-formation-repair").textContent();
+    assert(admonitionText.includes("白二羯磨")&&admonitionText.includes("請不得")&&admonitionText.includes("第152事")&&admonitionText.includes("第126學處"),"admonition mode uses distinct source records");
+    for(const [i,k] of ["copy","same","unify"].entries())await page.locator("#s11-formation-repair-"+i).selectOption(k);
+    await page.locator("#s11-formation-repair-submit").click();
+    assert((await page.locator("#s11-formation-repair-feedback").textContent()).includes("0／3"),"unsupported admonition claims rejected");
+    for(const [i,k] of ["separate","variant","bounded"].entries())await page.locator("#s11-formation-repair-"+i).selectOption(k);
+    await page.locator("#s11-formation-repair-submit").click();
+    assert((await page.locator("#s11-formation-repair-feedback").textContent()).includes("3／3"),"bounded admonition exercise succeeds");
+    assert.equal(await page.locator('[data-practice="11"]').getAttribute("data-completed"),"false","optional admonition mode cannot confer main completion");
     await page.locator("#s11-formation-start").click();
     assert(await page.locator("#s11-formation-repair-submit").isDisabled(),"return to original mode clears retreat choices");
     assert((await page.locator("#s11-formation-repair").textContent()).includes("Thanissaro"),"original formation cases restored");

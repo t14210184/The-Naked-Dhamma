@@ -2284,7 +2284,7 @@
     const formationStart=$("#s11-formation-start"),formationReset=$("#s11-formation-reset");
     const formationRepair=createEvidenceRepair({
       id:"s11-formation-repair",anchor:formationStart?.parentElement,title:"戒條形成史修復桌",
-      intro:"你是古寺檔案員，請分清故事、規範、例外、罪責與歷史推論。可切換巴利形成史、跨傳承安居案與安居後自恣案；切換即清空本輪選擇，均不替代第11站原完成條件。",
+      intro:"你是古寺檔案員，請分清故事、規範、例外、罪責與歷史推論。可切換巴利形成史、跨傳承安居案、安居後自恣案與半月教誡案；切換即清空本輪選擇，均不替代第11站原完成條件。",
       onSolved:()=>{}
     });
     const formationMaterial=n=>Array.from(document.querySelectorAll("#formation-source-pc"+n+" td")).map(td=>td.textContent).join("｜");
@@ -2309,6 +2309,14 @@
         {prompt:"自恣案甲｜印刷員把四分律代表羯磨及陪伴人數貼到五分律。如何修復？",material:invitationMaterial("dharm","mahi"),options:[["copy","直接照搬四分程序"],["separate","分存四分代表程序與五分請見聞疑罪"],["ignore","刪除五分戒條"]],answer:"separate",why:"四分T22.766a06–19明列代表羯磨及陪伴；五分T22.89b17–19明列請罪及不犯條件，未在該條明列代表作法。"},
         {prompt:"自恣案乙｜四分十四／十五日和僧祇十六／十七日，能否印成共同日期與罪級？",material:invitationMaterial("dharm","maha"),options:[["same","統一日期及罪級"],["variant","分存日期與程序，並標示僧祇越敬法"],["no","兩本日期不同就否定自恣制度"]],answer:"variant",why:"四分766a24–b08與僧祇476a12–b11保存不同程序及日期；僧祇指定段是第八敬法，非已核獨立波逸提條。"},
         {prompt:"自恣案丙｜五分和根有的故事回指先前規範，是否就能填上佛世確切立法年？",material:invitationMaterial("mahi","mula","pali","sarva"),options:[["date","已證明確切年代"],["late","已證明全部八敬法晚出"],["bounded","保留文本回指、共同規範與未知形成日期"]],answer:"bounded",why:"五分89b14–15與根有1009a20–23均回指規範；這支持文本比較及可能先有一般原則的解釋，不是獨立可定年的外部證據。"}
+      ]);
+    });
+    const admonitionMaterial=(...keys)=>keys.map(key=>Array.from(document.querySelectorAll("#admonition-source-"+key+" td")).map(td=>td.textContent).join("｜")).join("｜");
+    $("#s11-admonition-start")?.addEventListener("click",()=>{
+      formationRepair.show([
+        {"prompt":"四分的代表羯磨可以直接填進五分戒條嗎？","options":[["copy","直接移入"],["separate","分列四分程序與五分條文"],["ignore","兩者都略過"]],"answer":"separate","why":"四分 T22.765a11–c13 另有代表程序，五分 T22.90a21–b01 自有規範與例外。",material:admonitionMaterial("dharm","mahi")},
+        {"prompt":"十誦第151事與第152事應如何呈現？","options":[["same","合併同一罪條"],["variant","分列求教誡與受教誡，保留各自例外"],["none","只列巴利"]],"answer":"variant","why":"十誦兩事分立，第152事的患病例外不可逕移至第151事；巴利 Pc59 另有自身條文。",material:admonitionMaterial("sarva","pali")},
+        {"prompt":"能否從僧祇敬法程序直接推出與根有完全相同的罪級？","options":[["unify","全部等同"],["absent","當作沒有教誡制度"],["bounded","保留共同制度，未核罪條與回指留待核"]],"answer":"bounded","why":"本次核的是僧祇第六敬法程序與根有第126、127學處；不同文本範圍不應冒充同一罪級。",material:admonitionMaterial("maha","mula")}
       ]);
     });
     formationReset?.addEventListener("click",()=>formationRepair.reset());
