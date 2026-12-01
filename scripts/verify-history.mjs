@@ -1164,6 +1164,11 @@ for(const html of [historyHtml,researchHtml]){
   for(const token of ["518c2b8cf8b430f451e23f0ad7a832311a246c73","661bf452c2fb0295cf041ef3b92d823b582a992c","2682ae8655317e4ffafded320e883fe1784d1202","54d70538771dfaa933a3c72dd73128661f894b35","344eb4fccf281bcd13524842d832e6dc9deeeba7","dd610d9548f098b6467e183751e19df300066dba","caf5358c85acb8b007f474320062adf67ed43883","Pc63:","依法羯磨","二年六法","初犯","PDF頁面影像未取得"])assert(html.includes(token),"formation evidence boundary missing "+token);
 }
 assert(researchHtml.includes('id="c11-013"')&&researchHtml.includes('id="e47"')&&researchHtml.includes('id="e48"'),"formation claim/evidence missing");
+for(const html of [historyHtml,researchHtml]){
+  for(const id of ["vinaya-retreat-comparison","retreat-research-boundary","retreat-source-pali","retreat-source-dharm","retreat-source-mahi","retreat-source-sarva","retreat-source-maha","retreat-source-mula"])assert(html.includes('id="'+id+'"'),"retreat source missing "+id);
+  for(const token of ["我先不說八敬法","修闍多","三由延內","越敬法","1009a01–14","339b07–21","未核得獨立波逸提平行條","661bf452c2fb0295cf041ef3b92d823b582a992c","35e7b25abd64a1297a720e1cbeb0fedbff51ca89","94567fb3f2cc5f6bfb1c4fb5bb052f568859d714","72c82cf81242c8ced0369d61a7a17786671d4e31","88041d071b2c60e6705815f8dbed9b28a0c6728e","3619c57ccd71986c5f1e1355d6cf95229df356a4"])assert(html.includes(token),"retreat evidence boundary missing "+token);
+}
+assert(researchHtml.includes('id="c11-014"')&&researchHtml.includes('id="e49"')&&researchHtml.includes('data-reviewed-unit="SRC-EARLY-L0195"'),"retreat claim/evidence/unit audit missing");
 for(const id of ["c11-004","c11-005","e32","e33"])assert(researchHtml.includes('id="'+id+'"'),"S11 missing bounded evidence anchor "+id);
 for(const id of ["SRC-EARLY-L0233","SRC-EARLY-L0235","SRC-EARLY-L0242","SRC-EARLY-L0243","SRC-EARLY-L0245","SRC-HIST-L0227"])assert(researchHtml.includes('data-reviewed-unit="'+id+'"'),"S11 missing exact unit audit "+id);
 const htmlBundle = historyHtml + "\n" + researchHtml;
@@ -2142,6 +2147,23 @@ try {
     await page.locator("#s11-formation-repair-submit").click();
     assert((await page.locator("#s11-formation-repair-feedback").textContent()).includes("3／3"),"bounded formation exercise succeeds");
     assert.equal(await page.locator('[data-practice="11"]').getAttribute("data-completed"),"false","optional formation exercise cannot confer main completion");
+    await page.locator("#s11-retreat-start").click();
+    assert(await page.locator("#s11-formation-repair").isVisible(),"retreat mode reuses formation repair");
+    assert(await page.locator("#s11-formation-repair-submit").isDisabled(),"switch to retreat clears previous answers");
+    const retreatText=await page.locator("#s11-formation-repair").textContent();
+    assert(retreatText.includes("修闍多")&&retreatText.includes("我先不說八敬法")&&retreatText.includes("三由延內")&&retreatText.includes("越敬法"),"retreat mode reads distinct source evidence");
+    for(const [i,k] of ["merge","date","same"].entries())await page.locator("#s11-formation-repair-"+i).selectOption(k);
+    await page.locator("#s11-formation-repair-submit").click();
+    assert((await page.locator("#s11-formation-repair-feedback").textContent()).includes("0／3"),"three unsupported cross-tradition claims rejected");
+    for(const [i,k] of ["separate","bounded","variant"].entries())await page.locator("#s11-formation-repair-"+i).selectOption(k);
+    await page.locator("#s11-formation-repair-submit").click();
+    assert((await page.locator("#s11-formation-repair-feedback").textContent()).includes("3／3"),"bounded retreat exercise succeeds");
+    assert.equal(await page.locator('[data-practice="11"]').getAttribute("data-completed"),"false","optional retreat mode cannot confer main completion");
+    await page.locator("#s11-formation-start").click();
+    assert(await page.locator("#s11-formation-repair-submit").isDisabled(),"return to original mode clears retreat choices");
+    assert((await page.locator("#s11-formation-repair").textContent()).includes("Thanissaro"),"original formation cases restored");
+    await page.locator("#s11-retreat-start").click();
+    assert(await page.locator("#s11-formation-repair-submit").isDisabled(),"retreat mode can be replayed");
     await page.locator("#s11-formation-reset").click();
     assert(await page.locator("#s11-formation-repair").isHidden(),"formation exercise reversible");
     await page.locator("#s11-formation-start").click();

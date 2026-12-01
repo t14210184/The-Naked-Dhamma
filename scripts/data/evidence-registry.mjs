@@ -1433,5 +1433,37 @@ export const EVIDENCE_ITEMS = [
       "Anālayo",
       "S11"
     ]
+  },
+  {
+    "id": "E49",
+    "legacyAnchor": "s-vinaya-retreat",
+    "type": "P1",
+    "author": "巴利律；四分律、五分律、十誦律、摩訶僧祇律、根本說一切有部苾芻尼毘奈耶",
+    "title": "六傳承比丘尼安居材料：共通規範、不同制戒因緣及例外",
+    "year": "古代傳世律典；各本形成時間不等於制定年代",
+    "lang": "Pāli / Classical Chinese",
+    "locator": "Pc56:1.1–1.16.1、2.1.5–8、2.2.1–5；四分律 T1428 T22.766b10–c02；649a18–19；五分律 T1421 T22.89a20–b03；185c20–22；十誦律 T1435 T23.339b07–21；345c12–13；摩訶僧祇律 T1425 T22.475c26–476a12；苾芻尼毘奈耶 T1443 T23.1008c27–29、1009a01–14",
+    "url": "https://suttacentral.net/pli-tv-bi-vb-pc56",
+    "altUrl": "https://cbetaonline.dila.edu.tw/zh/T22n1428_p0766b10",
+    "extraUrls": [
+      "https://cbetaonline.dila.edu.tw/zh/T22n1421_p0089a20",
+      "https://cbetaonline.dila.edu.tw/zh/T23n1435_p0339b07",
+      "https://cbetaonline.dila.edu.tw/zh/T22n1425_p0475c26",
+      "https://cbetaonline.dila.edu.tw/zh/T23n1443_p1009a01"
+    ],
+    "retrieved": "2026-12-01",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "限定對讀：五個別戒條與僧祇第七敬法程序皆見安居與比丘僧聯繫的相關規範。五分及根有敘事回指先前規範；十誦另記修闍多。不同例外及罪級須分開。",
+    "summary": "直接讀SuttaCentral bilara-data published Mahāsaṅgīti與CBETA xml-p5固定電子版：巴利上座部 blob 661bf452c2fb0295cf041ef3b92d823b582a992c；法藏部 blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89；化地部 blob 94567fb3f2cc5f6bfb1c4fb5bb052f568859d714；說一切有部 blob 72c82cf81242c8ced0369d61a7a17786671d4e31；大眾部 blob 88041d071b2c60e6705815f8dbed9b28a0c6728e；根本說一切有部 blob 3619c57ccd71986c5f1e1355d6cf95229df356a4。各材料的精確段落、敘事及例外見共用展牌，非全本校勘。",
+    "rights": "古典原典，使用自撰摘要、定位與正式電子版連結，不重製現代翻譯或XML全文。",
+    "supports": "支持共同安居規範、異文敘事、不同不犯或應對程序；支持把規範與敘事分開核證的方法。",
+    "doesNotSupport": "不證明哪個故事較早、哪段確實後增、六本罪級與程序完全一致或當代安居的法律及宗教效力。僧祇獨立波逸提平行條未核。",
+    "topics": [
+      "比丘尼",
+      "安居",
+      "八敬法",
+      "制戒因緣",
+      "S11"
+    ]
   }
 ];

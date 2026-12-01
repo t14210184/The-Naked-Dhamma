@@ -2284,7 +2284,7 @@
     const formationStart=$("#s11-formation-start"),formationReset=$("#s11-formation-reset");
     const formationRepair=createEvidenceRepair({
       id:"s11-formation-repair",anchor:formationStart?.parentElement,title:"戒條形成史修復桌",
-      intro:"你是古寺檔案員，請分清故事、規範、例外、罪責與歷史推論。三案均可重做，並不替代第11站原完成條件。",
+      intro:"你是古寺檔案員，請分清故事、規範、例外、罪責與歷史推論。可切換巴利形成史與跨傳承安居案；切換即清空本輪選擇，均不替代第11站原完成條件。",
       onSolved:()=>{}
     });
     const formationMaterial=n=>Array.from(document.querySelectorAll("#formation-source-pc"+n+" td")).map(td=>td.textContent).join("｜");
@@ -2293,6 +2293,14 @@
         {prompt:"案卷甲｜把無比丘處安居的敬法印成沒有任何例外的正式戒條，可以嗎？",material:formationMaterial(56),options:[["absolute","一律不許，沒有例外"],["exceptions","保存Pc56的定義與不犯條件"],["none","既有例外便刪掉戒條"]],answer:"exceptions",why:"Pc56:2.2列比丘離去、危難等情況；例外不等於取消一般規範。"},
         {prompt:"案卷乙｜授戒者因未完成二年六法而犯波逸提，就能直接裁定所有羯磨非法嗎？",material:formationMaterial(63),options:[["invalid","一律非法"],["separate","分開授戒者罪責與羯磨是否依法"],["always","一律有效"]],answer:"separate",why:"Pc63:2.2.1–3明列依法羯磨仍有波逸提；不可把個人罪責與羯磨分類混同，也不能認證現代儀式。"},
         {prompt:"案卷丙｜個別制戒與八敬法有重疊，是否已證實全部八敬法後增？",material:formationMaterial(61)+"｜"+formationMaterial(63)+"｜"+($("#formation-study-a")?.textContent||"")+"｜"+($("#formation-study-b")?.textContent||""),options:[["late","已證實全部後增"],["original","已證實全部逐字原說"],["bounded","保留部分條文發展及原則後續具體化兩種解釋"]],answer:"bounded",why:"相似規範與故事差異值得研究，但Pc63敘事已提二年六法；無著2018也保留不確定性，另一律學解釋是後續具體化。沒有獨立年代證據。"}
+      ]);
+    });
+    const retreatMaterial=(...keys)=>keys.map(key=>Array.from(document.querySelectorAll("#retreat-source-"+key+" td")).map(td=>td.textContent).join("｜")).join("｜");
+    $("#s11-retreat-start")?.addEventListener("click",()=>{
+      formationRepair.show([
+        {prompt:"雨季案甲｜你收到兩張展牌：修闍多因舊識離開住處、尼眾無處受教誡。印刷廠想合併成同一個佛世故事，應如何修復？",material:retreatMaterial("sarva","dharm"),options:[["merge","兩個故事一定是同一件事"],["separate","分存十誦與四分的敘事，只比較相關規範"],["discard","故事不同就把全部戒條丟棄"]],answer:"separate",why:"十誦T23.339b07–21記修闍多；四分T22.766b10–c02記教誡、諮詢困難。共有戒條議題不等於同一事件。"},
+        {prompt:"雨季案乙｜五分和根有都提及先前規範。檔案員因此填上八敬法的確切制定年份，你會怎麼處理？",material:retreatMaterial("mahi","mula"),options:[["date","兩本證明確切佛世年份"],["late","兩本證明八敬法全部後增"],["bounded","保存先前規範的敘事回指，撤回確切年代結論"]],answer:"bounded",why:"五分89a26–27回指八敬法，根有1009a05–08回指世尊的規範；這可容許原則先於個別制戒的解釋，但不是獨立年代證據。"},
+        {prompt:"雨季案丙｜安居途中比丘離去，路上又有危難。可以把僧祇的通結界、巴利的不犯清單和其他律本合成一條 通用規則嗎？",material:retreatMaterial("pali","maha","dharm"),options:[["same","統一所有律本的罪級及例外"],["variant","保存巴利及四分的例外與僧祇第七敬法的不同程序"],["none","指定段未列者一律視為沒有例外"]],answer:"variant",why:"僧祇T22.475c26–476a12稱越敬法並列三由延內結界等程序；巴利Pc56:2.2及四分各列不犯。本輪未核僧祇獨立波逸提平行條，不可把指定段當成各本通則。"}
       ]);
     });
     formationReset?.addEventListener("click",()=>formationRepair.reset());

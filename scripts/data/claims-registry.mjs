@@ -18,7 +18,7 @@ export const RESEARCH_SECTIONS = [
   { id: "chronology", station: 10, publicAnchor: "#history", title: "S10｜佛教十二時期歷史時間軸與地域差異", evidenceIds: ["E15", "E26"] },
   { id: "councils", station: 10, publicAnchor: "#history", title: "S10｜四次佛教結集的史料張力與不同傳統記載", evidenceIds: ["E16", "E11", "E35"] },
   { id: "school-schism", station: 11, publicAnchor: "#branches", title: "S11｜部派根本分裂三種史書敘事與古七部派特色", evidenceIds: ["E16"] },
-  { id: "early-core", station: 11, publicAnchor: "#branches", title: "S11｜早期核心思想、緣起異文及部派論藏的比較", evidenceIds: ["E17", "E17B", "E14", "E32", "E33", "E34", "E38", "E39", "E40", "E41", "E45", "E46", "E47", "E48"] },
+  { id: "early-core", station: 11, publicAnchor: "#branches", title: "S11｜早期核心思想、緣起異文及部派論藏的比較", evidenceIds: ["E17", "E17B", "E14", "E32", "E33", "E34", "E38", "E39", "E40", "E41", "E45", "E46", "E47", "E48", "E49"] },
   { id: "traditions-comparison", station: 11, publicAnchor: "#branches", title: "S11｜南傳、漢傳、藏傳三大傳統十項交叉比較", evidenceIds: ["E17", "E18", "E25"] },
   { id: "theravada-history", station: 12, publicAnchor: "#south", title: "S12｜南傳上座部重整史：三寺、覺音、1753 戒脈與固都陶 729 經碑", evidenceIds: ["E18", "E18B", "E36", "E37", "E42", "E43", "E44"] },
   { id: "mahayana-origins", station: 13, publicAnchor: "#mahayana", title: "S13｜大乘佛教起源假說演變與九項教義對照", evidenceIds: ["E19", "E13"] },
@@ -704,12 +704,36 @@ export const CLAIMS = [
     "limitations": "此批只核巴利指定文本；六傳承創立異文沿E46限定證據。未完成各部尼戒平行全本、2016專著全文或PDF頁面影像。故事並非佛世獨立實錄；不作當代授戒裁決。",
     "alternatives": "部分敬法表述可能後增；也可能先有一般規範，再對具體行為增加罪責、定義與例外。兩種機制可同時存在。",
     "dependency": "同一巴利律不同章節不是相互獨立目擊；兩份現代律學解釋不能代替古代史料。",
-    "scope": "深化已核early L193的方法性核證；原稿early L195仍待跨傳承個別制戒比較，不重複計數。",
+    "scope": "第三十二批深化已核early L193的方法性核證，當批未核early L195；後續跨傳承安居案例另見C11-014，不重複計數。",
     "openQuestions": "六部尼戒對應故事與條文、梵藏異本、無著2016全文、每條敬法相對年代及可定年證據。",
     "evidenceIds": [
       "E46",
       "E47",
       "E48"
+    ]
+  },
+  {
+    "id": "C11-014",
+    "station": 11,
+    "publicAnchor": "#branches",
+    "researchAnchor": "#early-core",
+    "plain": "共同安居規範與不同制戒故事是兩種資料；例外也須各本核讀。",
+    "proposition": "六傳承所查安居材料保存相近規範；五本個別戒條的敘事或解釋並不相同，僧祇指定第七敬法段提供另一種程序材料。文本差異支持分開研究制戒故事與戒條，而非確定後世增補的年代。",
+    "type": "跨傳承律典指定案例比較",
+    "assessment": "強（限定原典對讀及研究方法）；歷史先後未定",
+    "reason": "2026-12-01直接從SuttaCentral published及CBETA xml-p5讀回六個固定blob指定段，見E49；延續C11-013/E48的形成史替代解釋。",
+    "directSupport": "巴利上座部：Pc56:1.1–1.16.1、2.1.5–8、2.2.1–5；法藏部：四分律 T1428 T22.766b10–c02；649a18–19；化地部：五分律 T1421 T22.89a20–b03；185c20–22；說一切有部：十誦律 T1435 T23.339b07–21；345c12–13；大眾部：摩訶僧祇律 T1425 T22.475c26–476a12；根本說一切有部：苾芻尼毘奈耶 T1443 T23.1008c27–29、1009a01–14。五分律89a26–27與根有尼律1009a05–08的敘事都回指既有規範；十誦339b07–21另有修闍多故事。",
+    "counterEvidence": "五分和根有的敘事回指先前規範，與先有一般原則、後有個別罪責的可能性相容，不能因重複而認定全部晚出。巴利、四分、五分所查例外不同；僧祇指定段稱越敬法，不能統一成同一波逸提條。",
+    "limitations": "只核指定安居材料；未核僧祇獨立波逸提平行條、根有完整援引的釋罪相、梵藏異本或六部全部尼戒。不能把指定段未明列例外當成全律無例外，也不能證明故事真實日期、插入者或現代安居效力。",
+    "alternatives": "共同規範可能有較早的傳承基礎；不同故事可能源於編輯、地方傳承或對具體問題的解釋。亦可能有一般規範先於個別制定的敘事安排；沒有獨立可定年證據判定每段先後。",
+    "dependency": "巴利與漢譯不同傳承的相似或差異可以用來比較文本，並非六件獨立目擊事件；同一律典的敬法與個別戒條亦不重計為獨立證人。",
+    "scope": "原稿early L195限定核證：以安居案例與前批形成史研究支持故事及條文分開考察、保留可能發展的假說；不核定任何故事實際增補。",
+    "openQuestions": "六傳承其他尼戒的平行制戒故事、僧祇獨立條文是否有相應材料、根有釋罪相、梵藏對應及歷史年代。",
+    "evidenceIds": [
+      "E46",
+      "E47",
+      "E48",
+      "E49"
     ]
   },
   {
