@@ -1373,5 +1373,65 @@ export const EVIDENCE_ITEMS = [
       "羯磨",
       "S11"
     ]
+  },
+  {
+    "id": "E47",
+    "legacyAnchor": "s-vinaya-formation",
+    "type": "P2",
+    "author": "巴利上座部律藏；SuttaCentral Mahāsaṅgīti 電子版",
+    "title": "巴利比丘尼波逸提七條：制戒故事、條文、罪責與例外",
+    "year": "古代傳世律典；現存電子版不等於原始制定日期",
+    "lang": "Pāli",
+    "locator": "Kd20:1.4.5–19；Pc52:1.1–1.29.1、2.1.5–10、2.3.1–6；Pc56:1.1–1.16.1、2.1.5–8、2.2.1–5；Pc57:1.1–1.15.1、2.1.7、2.2.1–7；Pc59:1.1–1.11.1、2.3–2.7、2.8.1–2.14；Pc61:1.1–1.17.1、2.1.5–13、2.2.1–6；Pc63:1.1–1.41.1、2.1.5–15、2.2.1–6；Pc64:1.1–1.36.1、2.9–2.23",
+    "url": "https://suttacentral.net/pli-tv-kd20",
+    "altUrl": "https://suttacentral.net/pli-tv-bi-vb-pc52",
+    "extraUrls": [
+      "https://suttacentral.net/pli-tv-bi-vb-pc56",
+      "https://suttacentral.net/pli-tv-bi-vb-pc57",
+      "https://suttacentral.net/pli-tv-bi-vb-pc59",
+      "https://suttacentral.net/pli-tv-bi-vb-pc61",
+      "https://suttacentral.net/pli-tv-bi-vb-pc63",
+      "https://suttacentral.net/pli-tv-bi-vb-pc64"
+    ],
+    "retrieved": "2026-12-01",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "自撰摘要：比較第2、3、4、6、7敬法與對應個別戒條；Pc61只作背景。區分制戒故事、正式規範、例外與羯磨是否合法。",
+    "summary": "直接讀取 SuttaCentral bilara-data published 七個原典JSON；Pc52 blob 518c2b8cf8b430f451e23f0ad7a832311a246c73；Pc56 blob 661bf452c2fb0295cf041ef3b92d823b582a992c；Pc57 blob 2682ae8655317e4ffafded320e883fe1784d1202；Pc59 blob 54d70538771dfaa933a3c72dd73128661f894b35；Pc61 blob 344eb4fccf281bcd13524842d832e6dc9deeeba7；Pc63 blob dd610d9548f098b6467e183751e19df300066dba；Pc64 blob caf5358c85acb8b007f474320062adf67ed43883。Kd20 blob f8f14b6cec02e837bf04713dac8af8b2928ad40b。",
+    "rights": "古典文本，自撰中文摘要、段落定位及連結；不重製現代譯文。",
+    "supports": "支持現存巴利文本的相似規範、獨立制戒敘事、例外、罪責及依法羯磨分類。",
+    "doesNotSupport": "不證明八敬法全部後增、全屬佛陀親說、古代事件實際順序或當代受戒效力。",
+    "topics": [
+      "比丘尼",
+      "八敬法",
+      "制戒因緣",
+      "波逸提",
+      "S11"
+    ]
+  },
+  {
+    "id": "E48",
+    "legacyAnchor": "s-vinaya-formation-studies",
+    "type": "R",
+    "author": "Bhikkhu Anālayo；Thanissaro Bhikkhu",
+    "title": "八敬法形成與一般原則／戒條關係：兩份現代研究的指定段落",
+    "year": "2018；線上律學回應出版年未核",
+    "lang": "English",
+    "locator": "Anālayo, Bhikkhunī Ordination: From Ancient India to Contemporary Sri Lanka (2018), pp.82,98,100,102 指定英文段；Thanissaro, On Ordaining Bhikkhunīs Unilaterally, The Status of the Garudhammas 及 Are the Garudhammas Anomalous? 指定段",
+    "url": "https://www.buddhismuskunde.uni-hamburg.de/pdf/5-personen/analayo/bhikkhuni.pdf#page=83",
+    "altUrl": "https://www.dhammatalks.org/books/QuestionofBhikkhuniOrdination/Section0004.html",
+    "retrieved": "2026-12-01",
+    "access": "FULLTEXT_CHECKED",
+    "excerpt": "兩份指定論述段直接閱讀；研究範圍不是整本著作。無著比丘（2018）pp.82、98、100、102：八項指導原則的組合可能古老，部分表述可能發展；第六敬法的二年學戒可能後增，但第63條故事也已提及二年六法，作者保留判斷。Thanissaro Bhikkhu〈The Buddha’s Legislative Principles: The Status of the Garudhammas〉及〈Are the Garudhammas Anomalous?〉：認為一般原則可先於具體的制戒與罪責，重複本身不能證明較晚；此為律學解釋，不是獨立史料。",
+    "summary": "指定頁及線上章節的全文段落已讀；未核2016專著全文、2018全書及PDF頁面影像。兩位作者的研究目的及律學立場不同，不將解釋當獨立歷史記錄。",
+    "rights": "僅自撰摘要與原出版／作者網站連結，不重製書籍或現代翻譯。",
+    "supports": "提供兩種可競爭的形成與律學解釋，及二年學戒可能後增而仍有反證的論證。",
+    "doesNotSupport": "不證成任一歷史假說已定論，不以作者立場代替所有傳承或當代法律效力。",
+    "topics": [
+      "比丘尼",
+      "八敬法",
+      "文獻形成",
+      "Anālayo",
+      "S11"
+    ]
   }
 ];

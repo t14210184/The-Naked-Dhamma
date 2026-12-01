@@ -18,7 +18,7 @@ export const RESEARCH_SECTIONS = [
   { id: "chronology", station: 10, publicAnchor: "#history", title: "S10｜佛教十二時期歷史時間軸與地域差異", evidenceIds: ["E15", "E26"] },
   { id: "councils", station: 10, publicAnchor: "#history", title: "S10｜四次佛教結集的史料張力與不同傳統記載", evidenceIds: ["E16", "E11", "E35"] },
   { id: "school-schism", station: 11, publicAnchor: "#branches", title: "S11｜部派根本分裂三種史書敘事與古七部派特色", evidenceIds: ["E16"] },
-  { id: "early-core", station: 11, publicAnchor: "#branches", title: "S11｜早期核心思想、緣起異文及部派論藏的比較", evidenceIds: ["E17", "E17B", "E14", "E32", "E33", "E34", "E38", "E39", "E40", "E41", "E45", "E46"] },
+  { id: "early-core", station: 11, publicAnchor: "#branches", title: "S11｜早期核心思想、緣起異文及部派論藏的比較", evidenceIds: ["E17", "E17B", "E14", "E32", "E33", "E34", "E38", "E39", "E40", "E41", "E45", "E46", "E47", "E48"] },
   { id: "traditions-comparison", station: 11, publicAnchor: "#branches", title: "S11｜南傳、漢傳、藏傳三大傳統十項交叉比較", evidenceIds: ["E17", "E18", "E25"] },
   { id: "theravada-history", station: 12, publicAnchor: "#south", title: "S12｜南傳上座部重整史：三寺、覺音、1753 戒脈與固都陶 729 經碑", evidenceIds: ["E18", "E18B", "E36", "E37", "E42", "E43", "E44"] },
   { id: "mahayana-origins", station: 13, publicAnchor: "#mahayana", title: "S13｜大乘佛教起源假說演變與九項教義對照", evidenceIds: ["E19", "E13"] },
@@ -687,6 +687,29 @@ export const CLAIMS = [
     "openQuestions": "僧祇所指線經、其他部派學戒及受具細節、根有藏譯梵文對應、八敬法形成史與歷史反證仍待核。",
     "evidenceIds": [
       "E46"
+    ]
+  },
+  {
+    "id": "C11-013",
+    "station": 11,
+    "publicAnchor": "#branches",
+    "researchAnchor": "#early-core",
+    "plain": "八敬法的共同制度、個別戒條與制戒故事，不等於已確定同一制定時間。",
+    "proposition": "巴利Kd20的相關敬法與比丘尼波逸提52、56、57、59、63、64存在制度重疊；61提供懷孕授具的敘事背景。戒條、故事、解釋、例外及罪責和作法效力須分開。",
+    "type": "律典內部比較及形成史假說",
+    "assessment": "強（指定文本所見）；形成年代未定",
+    "reason": "2026-12-01從SuttaCentral bilara-data published Mahāsaṅgīti讀取Kd20及七個完整JSON戒條，固定blob及段落見E47與共用展牌；另直接讀E48指定研究段。",
+    "directSupport": "Kd20:1.4.5–19與Pc52:1.29.1、Pc56:1.16.1、Pc57:1.15.1、Pc59:1.11.1、Pc63:1.41.1、Pc64:1.36.1有相關規範；Pc56:2.2列例外，Pc63:2.2.1–6及Pc64:2.18.1、2.19–23分依法與非法羯磨及授戒者的罪責。",
+    "counterEvidence": "Pc61懷孕授具敘事、若干傳本未在對應敬法列二年學戒支持形成史問題；Pc63:1.2–5的批評已提到二年六法，故不能以其敘事單向證明規範未存在。",
+    "limitations": "此批只核巴利指定文本；六傳承創立異文沿E46限定證據。未完成各部尼戒平行全本、2016專著全文或PDF頁面影像。故事並非佛世獨立實錄；不作當代授戒裁決。",
+    "alternatives": "部分敬法表述可能後增；也可能先有一般規範，再對具體行為增加罪責、定義與例外。兩種機制可同時存在。",
+    "dependency": "同一巴利律不同章節不是相互獨立目擊；兩份現代律學解釋不能代替古代史料。",
+    "scope": "深化已核early L193的方法性核證；原稿early L195仍待跨傳承個別制戒比較，不重複計數。",
+    "openQuestions": "六部尼戒對應故事與條文、梵藏異本、無著2016全文、每條敬法相對年代及可定年證據。",
+    "evidenceIds": [
+      "E46",
+      "E47",
+      "E48"
     ]
   },
   {

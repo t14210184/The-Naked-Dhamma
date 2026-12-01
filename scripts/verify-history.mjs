@@ -1159,6 +1159,11 @@ for(const html of [historyHtml,researchHtml]){
   for(const token of ["f8f14b6cec02e837bf04713dac8af8b2928ad40b","35e7b25abd64a1297a720e1cbeb0fedbff51ca89","94567fb3f2cc5f6bfb1c4fb5bb052f568859d714","72c82cf81242c8ced0369d61a7a17786671d4e31","88041d071b2c60e6705815f8dbed9b28a0c6728e","fe14208bc2956b7de01e09fc8bc54c76f711783e","106cb99cc18d4281bbb3da7a26f4ee4387b3435b","T24.462b23–463a14","十比丘、十二比丘尼","初一人","五百釋女","先受食與床褥"])assert(html.includes(token),"nuns evidence boundary missing "+token);
 }
 assert(researchHtml.includes('id="c11-012"')&&researchHtml.includes('id="e46"'),"nuns claim/evidence missing");
+for(const html of [historyHtml,researchHtml]){
+  for(const id of ["vinaya-formation-comparison","formation-source-pc52","formation-source-pc56","formation-source-pc57","formation-source-pc59","formation-source-pc61","formation-source-pc63","formation-source-pc64","formation-study-a","formation-study-b"])assert(html.includes('id="'+id+'"'),"formation source missing "+id);
+  for(const token of ["518c2b8cf8b430f451e23f0ad7a832311a246c73","661bf452c2fb0295cf041ef3b92d823b582a992c","2682ae8655317e4ffafded320e883fe1784d1202","54d70538771dfaa933a3c72dd73128661f894b35","344eb4fccf281bcd13524842d832e6dc9deeeba7","dd610d9548f098b6467e183751e19df300066dba","caf5358c85acb8b007f474320062adf67ed43883","Pc63:","依法羯磨","二年六法","初犯","PDF頁面影像未取得"])assert(html.includes(token),"formation evidence boundary missing "+token);
+}
+assert(researchHtml.includes('id="c11-013"')&&researchHtml.includes('id="e47"')&&researchHtml.includes('id="e48"'),"formation claim/evidence missing");
 for(const id of ["c11-004","c11-005","e32","e33"])assert(researchHtml.includes('id="'+id+'"'),"S11 missing bounded evidence anchor "+id);
 for(const id of ["SRC-EARLY-L0233","SRC-EARLY-L0235","SRC-EARLY-L0242","SRC-EARLY-L0243","SRC-EARLY-L0245","SRC-HIST-L0227"])assert(researchHtml.includes('data-reviewed-unit="'+id+'"'),"S11 missing exact unit audit "+id);
 const htmlBundle = historyHtml + "\n" + researchHtml;
@@ -2125,6 +2130,23 @@ try {
     await page.locator("#s11-nuns-start").click();
     assert(await page.locator("#s11-nuns-repair-submit").isDisabled(),"nuns reset cannot inherit answers");
     await page.locator("#s11-nuns-reset").click();
+    await page.locator("#s11-formation-start").click();
+    assert(await page.locator("#s11-formation-repair").isVisible(),"formation exercise visible");
+    assert(await page.locator("#s11-formation-repair-submit").isDisabled(),"empty formation choices cannot complete");
+    const formationText=await page.locator("#s11-formation-repair").textContent();
+    assert(formationText.includes("危難")&&formationText.includes("依法羯磨")&&formationText.includes("Thanissaro"),"formation exercise reads actual evidence and both interpretations");
+    for(const [i,k] of ["absolute","invalid","late"].entries())await page.locator("#s11-formation-repair-"+i).selectOption(k);
+    await page.locator("#s11-formation-repair-submit").click();
+    assert((await page.locator("#s11-formation-repair-feedback").textContent()).includes("0／3"),"three unsupported formation claims rejected");
+    for(const [i,k] of ["exceptions","separate","bounded"].entries())await page.locator("#s11-formation-repair-"+i).selectOption(k);
+    await page.locator("#s11-formation-repair-submit").click();
+    assert((await page.locator("#s11-formation-repair-feedback").textContent()).includes("3／3"),"bounded formation exercise succeeds");
+    assert.equal(await page.locator('[data-practice="11"]').getAttribute("data-completed"),"false","optional formation exercise cannot confer main completion");
+    await page.locator("#s11-formation-reset").click();
+    assert(await page.locator("#s11-formation-repair").isHidden(),"formation exercise reversible");
+    await page.locator("#s11-formation-start").click();
+    assert(await page.locator("#s11-formation-repair-submit").isDisabled(),"formation reset cannot inherit answers");
+    await page.locator("#s11-formation-reset").click();
     await page.locator("[data-jigsaw='han']").click();
     assert((await page.locator("#s11-match-progress").textContent()).includes("2／3"));
     assert((await page.locator("#s11-diff-txt").textContent()).includes("不完全一樣"));

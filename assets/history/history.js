@@ -2281,6 +2281,23 @@
     });
     nunsReset?.addEventListener("click",()=>nunsRepair.reset());
 
+    const formationStart=$("#s11-formation-start"),formationReset=$("#s11-formation-reset");
+    const formationRepair=createEvidenceRepair({
+      id:"s11-formation-repair",anchor:formationStart?.parentElement,title:"戒條形成史修復桌",
+      intro:"你是古寺檔案員，請分清故事、規範、例外、罪責與歷史推論。三案均可重做，並不替代第11站原完成條件。",
+      onSolved:()=>{}
+    });
+    const formationMaterial=n=>Array.from(document.querySelectorAll("#formation-source-pc"+n+" td")).map(td=>td.textContent).join("｜");
+    formationStart?.addEventListener("click",()=>{
+      formationRepair.show([
+        {prompt:"案卷甲｜把無比丘處安居的敬法印成沒有任何例外的正式戒條，可以嗎？",material:formationMaterial(56),options:[["absolute","一律不許，沒有例外"],["exceptions","保存Pc56的定義與不犯條件"],["none","既有例外便刪掉戒條"]],answer:"exceptions",why:"Pc56:2.2列比丘離去、危難等情況；例外不等於取消一般規範。"},
+        {prompt:"案卷乙｜授戒者因未完成二年六法而犯波逸提，就能直接裁定所有羯磨非法嗎？",material:formationMaterial(63),options:[["invalid","一律非法"],["separate","分開授戒者罪責與羯磨是否依法"],["always","一律有效"]],answer:"separate",why:"Pc63:2.2.1–3明列依法羯磨仍有波逸提；不可把個人罪責與羯磨分類混同，也不能認證現代儀式。"},
+        {prompt:"案卷丙｜個別制戒與八敬法有重疊，是否已證實全部八敬法後增？",material:formationMaterial(61)+"｜"+formationMaterial(63)+"｜"+($("#formation-study-a")?.textContent||"")+"｜"+($("#formation-study-b")?.textContent||""),options:[["late","已證實全部後增"],["original","已證實全部逐字原說"],["bounded","保留部分條文發展及原則後續具體化兩種解釋"]],answer:"bounded",why:"相似規範與故事差異值得研究，但Pc63敘事已提二年六法；無著2018也保留不確定性，另一律學解釋是後續具體化。沒有獨立年代證據。"}
+      ]);
+    });
+    formationReset?.addEventListener("click",()=>formationRepair.reset());
+
+
     const tOut = $("#s11-trad-out");
     const info = {
       south: "南傳保存了一整套完整的巴利語早期經律，但經歷過十二世紀統合與十八世紀外援傳戒，並非原封不動兩千年；也不等於其他傳統的祖先。",
