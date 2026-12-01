@@ -25,12 +25,33 @@ check(js.length===1,'One inline script');for(const src of js){try{new Function(s
 const chrome=process.env.CHROME_BIN||['/usr/bin/google-chrome','/usr/bin/google-chrome-stable','/usr/bin/chromium'].find(existsSync);
 if(!chrome)throw Error('No Chrome binary; browser checks remain UNKNOWN');
 const dir=mkdtempSync(join(tmpdir(),'merit-test-')),imgs=resolve('qa-screenshots');mkdirSync(imgs,{recursive:true});
-const proc=spawn(chrome,['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--remote-debugging-port=0','--remote-allow-origins=*','--user-data-dir='+dir,'about:blank'],{stdio:'ignore'});
+const proc=spawn(chrome,['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--remote-debugging-port=0','--remote-allow-origins=*','--user-data-dir='+dir,'about:blank'],{stdio:['ignore','ignore','pipe']});
+let startupError=null, startupExit=null, chromeStderr='';
+proc.once('error',e=>{startupError=e;});
+proc.once('exit',(code,signal)=>{startupExit={code,signal};});
+proc.stderr.setEncoding('utf8');
+proc.stderr.on('data',chunk=>{chromeStderr=(chromeStderr+chunk).slice(-8192);});
 const sleep=n=>new Promise(r=>setTimeout(r,n));
 let ws;
 async function run(){
- let port=0;for(let i=0;i<100;i++){const p=join(dir,'DevToolsActivePort');if(existsSync(p)){port=Number(readFileSync(p,'utf8').split('\n')[0]);break;}await sleep(100);}if(!port)throw Error('Chrome CDP did not start');
- const list=await(await fetch('http://127.0.0.1:'+port+'/json/list')).json(),page=list.find(x=>x.type==='page');if(!page)throw Error('No page');
+ let port=0,page;
+ const portFile=join(dir,'DevToolsActivePort'),deadline=Date.now()+30000;
+ console.log('CHROME_START '+chrome);
+ while(Date.now()<deadline){
+  if(startupError||startupExit)throw Error('Chrome exited before CDP ready: '+JSON.stringify({error:startupError?.message,exit:startupExit})+'\n'+chromeStderr);
+  if(existsSync(portFile)){
+   port=Number(readFileSync(portFile,'utf8').split('\n')[0]);
+   if(Number.isInteger(port)&&port>0&&port<=65535){
+    try{
+     const response=await fetch('http://127.0.0.1:'+port+'/json/list',{signal:AbortSignal.timeout(1000)});
+     if(response.ok)page=(await response.json()).find(x=>x.type==='page'&&x.webSocketDebuggerUrl);
+    }catch(e){/* Endpoint may not be ready yet; retry within the fixed startup deadline. */}
+    if(page)break;
+   }
+  }
+  await sleep(100);
+ }
+ if(!page)throw Error('Chrome CDP did not start within 30s: '+JSON.stringify({chrome,port,exit:startupExit})+'\n'+chromeStderr);
  ws=new WebSocket(page.webSocketDebuggerUrl);
  await new Promise((ok,fail)=>{ws.addEventListener('open',ok,{once:true});ws.addEventListener('error',fail,{once:true});});
  let seq=0;const jobs=new Map(),exceptions=[];
