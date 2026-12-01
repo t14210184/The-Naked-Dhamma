@@ -705,25 +705,25 @@ export const EXTRA_PARALLELS = [
           label: "巴利《中部》MN 61 Ambalaṭṭhikarāhulovāda",
           sutraId: "MN 61",
           edition: "Mahāsaṅgīti (PTS MN 1.414–415)",
-          locator: "mn61:3.1–6.2",
+          locator: "mn61:3.1–6.4",
           sourceUrl: "https://suttacentral.net/mn61",
           accessState: "PRIMARY_CHECKED",
           sourceKind: "VERBATIM_CANON",
           original: "Atha kho bhagavā parittaṁ udakāvasesaṁ udakādhāne ṭhapetvā āyasmantaṁ rāhulaṁ āmantesi: “passasi no tvaṁ, rāhula, imaṁ parittaṁ udakāvasesaṁ udakādhāne ṭhapitan”ti? … parittaṁ udakāvasesaṁ chaḍḍetvā … taṁ udakādhānaṁ nikkujjitvā … taṁ udakādhānaṁ ukkujjitvā …",
           researchParaphrase: "依序以少量餘水、將水倒棄、將盆倒覆（nikkujjitvā）、將空盆仰轉（ukkujjitvā）示範故意妄語無愧者修行空虛。",
-          note: "緊接直接以王象護鼻與三時照鏡身口意檢視。"
+          note: "固定版本：SuttaCentral bilara-data published Mahāsaṅgīti，blob dcf6e856d884bfe5e6f1cc10eef423ed3e24a2f3。MN61:7 王象、8 鏡喻、9–17 三業反省；引文省略處以 … 明示。"
         }),
         w2: extraCell({
           label: "漢譯《中阿含》MA 14《羅云經》",
           sutraId: "MA 14 (T01, no. 26)",
           edition: "CBETA 大正藏 第一冊（僧伽提婆譯）",
-          locator: "T01, no. 26, 436a19–436b10",
+          locator: "T01, no. 26, 436a19–436b12",
           sourceUrl: "https://suttacentral.net/ma14/lzh/taisho",
           accessState: "PRIMARY_CHECKED",
           sourceKind: "VERBATIM_CANON",
-          original: "於是，世尊即取水器，瀉留少水已……盡瀉棄已……覆著地已……取此覆水器，發令仰已……「謂知已妄言，不羞不悔，無慚無愧，羅云！彼亦無惡不作。是故，羅云！當作是學，不得戲笑妄言。」",
-          researchParaphrase: "四步次序（瀉留少水 → 盡瀉棄 → 覆著地 → 發令仰）與巴利相合，唯漢譯於水盆之後多插入一段長偈頌再說王象與照鏡。",
-          note: "同時參看前3世紀阿育王《拜拉特石刻》第 6 行轉寫：Lāghulovāde musāvādaṁ adhigicya bhagavatā budhena bhāsite（E11）。",
+          original: "於是，世尊即取水器，瀉留少水已……盡瀉棄已……覆著地已……取此覆水器，發令仰已……謂知已妄言，不羞不悔，不慚不愧，羅云！彼亦無惡不作。是故，羅云！當作是學，不得戲笑妄言。",
+          researchParaphrase: "四步次序（瀉留少水 → 盡瀉棄 → 覆著地 → 發令仰）與巴利相合。MA 14 先說王象（T01.436b12–27），再說偈頌（436b27–c06），而後鏡喻（436c07起）；非先偈頌再王象。",
+          note: "固定 CBETA xml-p5 commit 8ebac86d00719479db5777dc6cd77ba111c3067a，T/T01/T01n0026.xml，blob b663ce5abbfe76d84586569652780369f59a85af。引文省略處以 …… 明示；末句取 436b09–12。另參拜拉特石刻題旨 E11，不由碑銘推定故事細節。",
           conclusion: "拜拉特石碑證明公元前三世紀已將此「誠實勿戲笑妄語」教誡作為對羅睺羅教法的標誌典例。"
         })
       }

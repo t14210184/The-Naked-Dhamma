@@ -1110,6 +1110,22 @@ function validateAsokaNarratives(html) {
 // 1. Static checks on build outputs, JS files, TSVs, and assets
 const historyHtml = readFileSync("history.html", "utf8");
 const researchHtml = readFileSync("history-research.html", "utf8");
+function validateRahulaSequence(publicHtml, researchHtml) {
+  // Fixed CBETA T01.436b12–c09: elephant, verse, then mirror.
+  assert(publicHtml.includes("MA 14 在王象之後、鏡喻之前另有偈頌"), "S05 incorrect MA14 sequence");
+  assert(researchHtml.includes("MA 14 先說王象（T01.436b12–27），再說偈頌（436b27–c06），而後鏡喻（436c07起）"), "research MA14 incorrect sequence");
+  assert(researchHtml.includes("MN 61:3–18；MA 14 T01.436a19–437b22"), "S05 reflection source range missing");
+  assert(researchHtml.includes("b663ce5abbfe76d84586569652780369f59a85af"), "S05 fixed Chinese witness missing");
+  assert(researchHtml.includes("437a29–b01"), "S05 Chinese witness reading limitation missing");
+  for (const html of [publicHtml, researchHtml]) {
+    assert(!html.includes("在水盆後接了長偈再入王象"), "stale S05 order");
+    assert(!html.includes("發令仰後接長偈與王象"), "stale E08 order");
+    assert(!html.includes("水盆之後多插入一段長偈頌再說王象"), "stale parallel order");
+  }
+}
+validateRahulaSequence(historyHtml,researchHtml);
+assert.throws(() => validateRahulaSequence(historyHtml.replace("MA 14 在王象之後、鏡喻之前另有偈頌","MA 14 在水盆後接了長偈再入王象"),researchHtml), /S05 incorrect MA14 sequence/);
+
 const historyJsSrc = readFileSync("assets/history/history.js", "utf8");
 validateReportRows(historyHtml);
 // Real complete baseline with precisely one interior row removed.
