@@ -2259,7 +2259,7 @@
         {prompt:"事件甲｜洪水隔斷兩座寺院，無常設船橋。可以因人數足夠而跨河結共同布薩界嗎？（巴利律）",material:simaMaterial("pali"),options:[["ignore","照原計畫跨河，忽略交通"],["bridge","先撤回跨河方案，查符合船橋及其他條件的作法"],["vote","人數足夠即可"]],answer:"bridge",why:"Kd2:7.2敘述僧人及衣鉢遭水沖，禁止無相應交通條件的跨河結界；本案缺條件，不可宣稱共同結界成立。"},
         {prompt:"事件乙｜新界圖與未解除的舊界重疊。整理檔案時應如何標記？（五分律）",material:simaMaterial("mahi"),options:[["overlay","以新圖覆蓋舊界就算完成"],["resolve","暫不認定新界成立；先確認舊界、解界及重新結界程序"],["count","只要到場人多就不用查"]],answer:"resolve",why:"五分卷18明記相入不成；合併兩住處須先解本界，再依法結共界。不能靠新圖消除舊界。"},
         {prompt:"事件丙｜有人把所有律藏的大界上限都標成三由旬。百一羯磨能支持嗎？",material:simaMaterial("mula"),options:[["same","全部相同，統一成一個公里數"],["different","保留兩瑜膳那半及其他傳本各自界量，不直接換成固定公里"],["date","較短就一定較早"]],answer:"different",why:"T24.467c12–28列兩瑜膳那半；不能用某本界量替代其他文本，更不能單憑不同數字推定年代。"},
-        {prompt:"事件丁｜只取得十誦律指定檢索摘錄，能否宣布已完整對校其水界制度？",material:simaMaterial("sarva"),options:[["full","已核全卷"],["bounded","僅核摘錄所示界相與作法，其他規則仍待原文"],["none","摘錄可證十誦律沒有水界"]],answer:"bounded",why:"摘錄可支持所見明文，不能把未取得的段落當作沒有記載，也不算全卷校勘。"}
+        {prompt:"事件丁｜檔案員把十誦未結界的方一拘盧舍與已作法界混為一談，還把僧祇跨河規則當成所有律藏通則。如何修復？",material:simaMaterial("sarva")+"｜"+simaMaterial("maha"),options:[["full","已核全卷，兩種規則完全相同"],["bounded","區分未結界與作法界，保留各本跨河條件及指定核對範圍"],["none","把方一拘盧舍列為所有傳承的上限"]],answer:"bounded",why:"十誦 T23.159a17–22 指未結界；158b07–17 另列作法界。僧祇 T22.295b12–17 明列跨河三處、河中有洲五處。核對指定段不等於整卷校勘，更不能把不同傳承規則混同。"}
       ]);
     });
     simaReset?.addEventListener("click",()=>simaRepair.reset());

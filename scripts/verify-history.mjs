@@ -1151,7 +1151,7 @@ for(const id of ["c12-006","c12-007","e43","e44"])assert(researchHtml.includes('
 assert(researchHtml.includes('data-reviewed-unit="SRC-HIST-L0343"'),"S12 unit audit missing");
 for(const html of [historyHtml,researchHtml]){
   for(const id of ["vinaya-sima-comparison","sima-source-pali","sima-source-dharm","sima-source-mahi","sima-source-sarva","sima-source-maha","sima-source-mula"])assert(html.includes('id="'+id+'"'),"sima source missing "+id);
-  for(const token of ["82dc229964497c1fa32a14434f13b2d8b1ccac02","T24.467a17–b28","兩瑜膳那半","十誦及僧祇僅取得檢索摘錄"])assert(html.includes(token),"sima evidence boundary missing "+token);
+  for(const token of ["82dc229964497c1fa32a14434f13b2d8b1ccac02","T24.467a17–b28","兩瑜膳那半","72c82cf81242c8ced0369d61a7a17786671d4e31","88041d071b2c60e6705815f8dbed9b28a0c6728e","T23.158b07–17、159a08–22","T22.295b12–27、296a16–296b07","河中有洲五處羯磨"])assert(html.includes(token),"sima evidence boundary missing "+token);
 }
 assert(researchHtml.includes('id="c11-011"')&&researchHtml.includes('id="e45"'),"sima claim/evidence missing");
 for(const id of ["c11-004","c11-005","e32","e33"])assert(researchHtml.includes('id="'+id+'"'),"S11 missing bounded evidence anchor "+id);
@@ -2087,9 +2087,11 @@ try {
     await page.locator("#s11-sima-start").click();
     assert(await page.locator("#s11-sima-repair").isVisible(),"sima exercise visible");
     assert(await page.locator("#s11-sima-repair-submit").isDisabled(),"empty sima choices cannot complete");
+    const simaText=await page.locator("#s11-sima-repair").textContent();
+    assert(simaText.includes("方一拘盧舍")&&simaText.includes("河中有洲五處"),"fourth case compares the two directly checked source rows");
     for(const [i,k] of ["ignore","resolve","different","full"].entries())await page.locator("#s11-sima-repair-"+i).selectOption(k);
     await page.locator("#s11-sima-repair-submit").click();
-    assert((await page.locator("#s11-sima-repair-feedback").textContent()).includes("2／4"),"unsafe cross-river and overclaimed excerpt rejected");
+    assert((await page.locator("#s11-sima-repair-feedback").textContent()).includes("2／4"),"unsafe cross-river and conflation of distinct boundary rules rejected");
     await page.locator("#s11-sima-repair-0").selectOption("bridge");
     await page.locator("#s11-sima-repair-3").selectOption("bounded");
     await page.locator("#s11-sima-repair-submit").click();
