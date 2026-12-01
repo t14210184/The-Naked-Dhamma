@@ -146,7 +146,12 @@ export const ACT2_STATIONS = [
       <li><a href="https://polyglotta.uio.no/index.php?page=fulltext&amp;vid=377&amp;view=fulltext" target="_blank" rel="noopener noreferrer">奧斯陸大學校錄：鹿野苑分裂詔令 D–H</a>：白衣與非僧居處之命令；不等於已執行，也非第三次結集會議紀錄。</li>
       <li><a href="https://www.loc.gov/resource/asian.2018305008/" target="_blank" rel="noopener noreferrer">美國國會圖書館 2018305008</a>：前1至後1世紀、多佛敘事、樺皮與佉盧文。館藏文字本次可讀，圖檔自動擷取未重驗。</li>
       <li><a href="https://doi.org/10.30722/JGBT.2020.001" target="_blank" rel="noopener noreferrer">雪梨大學 RS 22，text 2，r.8–30</a>：約140 CE 的無我相經；館藏導讀列出 SN 22.59、SA 34 等平行本，重建題名非原卷標題，出土地未確定。不是 LOC 多佛卷。</li>
-      <li><a href="https://doi.org/10.1093/acrefore/9780199340378.013.588" target="_blank" rel="noopener noreferrer">Stefan Baums（2022）摘要</a>：約150件是當時回顧的近三十年發現數，不是2026年的完整現存清冊。</li></ul>
+      <li><a href="https://stefanbaums.com/publications/baums_2022_2.pdf" target="_blank" rel="noopener noreferrer">Stefan Baums（2022）公開全文，pp.1–2</a>：約150卷樺皮，另約150片小貝葉殘片；兩者不是300部完整佛經，也不是2026年完整清冊。近代取得寫本多數缺乏可靠發掘脈絡。</li></ul>
+      <details class="story-more" id="s08-manuscript-genres"><summary>修復三張寫本展牌：一片、一卷、一部經</summary><p>館員收到三張標錯的展牌。先想想每張牌哪裡超出證據，再展開核對理由。以下是依 Baums 2022 pp.5–8 設計的現代查證練習，不是古代事件。</p>
+      <details><summary>展牌甲：「150卷＋150片＝300部完整經典」</summary><p>修正：分開卷軸與殘片，不能換算完整經典數量。</p></details>
+      <details><summary>展牌乙：「早期寫本只有原始經藏」</summary><p>修正：Split 般若與 Bajaur 大乘材料、經文註釋及論書亦見於寫本群；存在與成書年代是兩個問題。</p></details>
+      <details><summary>展牌丙：「《眾集經》所有傳本排列完全一致」</summary><p>修正：犍陀羅註釋所引根本文本編排近漢譯長阿含，與巴利、梵文傳本有差異。這是研究者的比較結果，本站未逐字校完整卷。</p></details>
+      <p><a href="./history-research.html#c08-008">研究命題 C08-008</a> · <a href="./history-research.html#e59">研究全文定位 E59</a></p></details>
       <p><a href="./history-research.html#ashoka-inscriptions">碑銘證據與限制</a> · <a href="./history-research.html#gandhara-manuscripts">寫本研究與來源</a></p></details>
 
     <div role="region" class="r83-workbench" aria-labelledby="s08-title-heading">

@@ -316,8 +316,8 @@ export const EVIDENCE_ITEMS = [
     id: "E13",
     legacyAnchor: "s-baums",
     type: "A/R",
-    author: "Harry Falk & Seishi Karashima（2012）；LMU 慕尼黑犍陀羅研究目錄（Stefan Baums, 2022）",
-    title: "Split 藏本《八千頌般若》碳十四測年（約 75 CE）與犍陀羅佛典研究書目",
+    author: "Harry Falk & Seishi Karashima（2012）",
+    title: "Split 藏本《八千頌般若》碳十四測年研究（約 75 CE）",
     year: "2012–2022",
     lang: "English / Gāndhārī",
     locator: "ARIRIAB 15 (2012): 19–91；Oxford Research Encyclopedia of Religion (2022)；LMU Publications",
@@ -327,7 +327,7 @@ export const EVIDENCE_ITEMS = [
     retrieved: "2026-11-28",
     access: "ABSTRACT_ONLY",
     excerpt: "Split 藏本《八千頌般若》樺皮殘片 C14 測年約西元 75 年（2σ 47–147 CE），文義接近 179 CE 支婁迦讖漢譯本；公開連結並納慕尼黑大學犍陀羅研究目錄。",
-    summary: "Falk-Karashima PDF 記錄碳十四年代結論（ORE 2022 Baums 專條屬摘要／館藏授權索引故整體慎標 ABSTRACT_ONLY）。",
+    summary: "Falk-Karashima 2012 保留原有限核證與 ABSTRACT_ONLY；Baums 2022 為另一著作，已分立 E59，相關入口仍保留。",
     rights: "IRIAB Soka Univ. / LMU open bibliography / OUP",
     supports: "證實大乘般若類文獻於公元1世紀已在大犍陀羅／印度文化圈寫成書卷。",
     doesNotSupport: "不能證明般若經由西元前5世紀歷史佛陀親口宣說，也不等於完整現行大藏經年代。",
@@ -1735,6 +1735,33 @@ export const EVIDENCE_ITEMS = [
       "法勝",
       "使節",
       "S10"
+    ]
+  },
+  {
+    "id": "E59",
+    "legacyAnchor": "s-baums-canon-commentary",
+    "type": "R",
+    "author": "Stefan Baums",
+    "title": "犍陀羅早期寫本的經、註釋與論書：Canon and Commentary in the Earliest Buddhist Manuscripts",
+    "year": "2022-08-15",
+    "lang": "English",
+    "locator": "Oxford Research Encyclopedia of Religion, DOI 10.1093/acrefore/9780199340378.013.588；作者公開 PDF pp.1–9 正文；重點 pp.1–3、5–8",
+    "url": "https://stefanbaums.com/publications/baums_2022_2.pdf",
+    "altUrl": "https://doi.org/10.1093/acrefore/9780199340378.013.588",
+    "retrieved": "2026-12-01",
+    "access": "FULLTEXT_CHECKED",
+    "excerpt": "研究摘要（非原典）：2022年盤點約150卷樺皮及相近數量的小貝葉殘片；1994年大英圖書館購入29件。早期卷軸與後期葉冊的材料、選編規模不同。Senior 經卷有巴利平行材料但排列有異；另存早期大乘及註釋、論書。",
+    "summary": "作者公開全文正文已讀，並查閱可取得的頁面影像；個別底層原卷、全部圖像、引用研究與測年報告未逐一核證。多數近代取得寫本無可靠科學發掘脈絡。",
+    "rights": "公開研究連結與本站自撰摘要；不轉載論文或原卷影像。",
+    "supports": "支持手稿的數量口徑、體裁多樣性及傳本差異；註釋《眾集經》的編排近漢譯本而異於巴利及梵本（pp.7–8）。",
+    "doesNotSupport": "不等於2026年全球完整清冊、300部完整佛經、各卷皆有可信出土地點、全部古經同年成形或佛陀逐字親說。",
+    "topics": [
+      "犍陀羅",
+      "寫本",
+      "經藏",
+      "註釋",
+      "S08",
+      "S11"
     ]
   }
 ];

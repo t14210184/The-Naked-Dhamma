@@ -1306,6 +1306,23 @@ for (const m of researchHtml.matchAll(/href="\.\/history\.html#([^"]+)"/g)) {
 }
 
 const covResult = validateCoverageStatic(readFileSync("docs/HISTORY_COVERAGE.tsv", "utf8"), hIds, rIds, claimSet, evAccessMap, 244, 3, true);
+
+function verifyGandharaAudit(text) {
+  const records = new Map(text.trim().split(/\r?\n/).slice(1).map(line => { const cols = line.split("\t"); return [cols[0], cols]; }));
+  for (const suffix of ["0147","0149","0151","0157","0158","0159","0160","0161"]) {
+    const row = records.get("SRC-EARLY-L"+suffix);
+    assert(row && row[6] === "C08-008" && row[9] === "E59" && row[11] === "SEMANTIC_VERIFIED", "Gandhara review source mismatch "+suffix);
+  }
+}
+const gandharaLedger = readFileSync("docs/HISTORY_COVERAGE.tsv", "utf8");
+verifyGandharaAudit(gandharaLedger);
+assert.throws(() => verifyGandharaAudit(gandharaLedger.split("\n").map(line => {
+  if (!line.startsWith("SRC-EARLY-L0151\t")) return line;
+  const cols = line.split("\t"); cols[9] = "E13"; return cols.join("\t");
+}).join("\n")), /Gandhara review source mismatch 0151/);
+assert(historyHtml.includes('id="s08-manuscript-genres"') && historyHtml.includes('另約150片小貝葉殘片'), "Gandhara count scope missing from public station");
+assert(researchHtml.includes('id="e59"') && researchHtml.includes('id="c08-008"'), "Gandhara separate research source missing");
+
 const rightsCount = validateRightsStatic(readFileSync("docs/HISTORY_IMAGES_RIGHTS.tsv", "utf8"), claimSet);
 const illusRightsCount = verifyRightsLedger("docs/HISTORY_ILLUSTRATIONS_RIGHTS.tsv", ".").length;
 assert.equal(illusRightsCount, 15, `expected 15 verified illustration records, got ${illusRightsCount}`);

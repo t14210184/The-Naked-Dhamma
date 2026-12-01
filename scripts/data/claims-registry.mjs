@@ -12,7 +12,7 @@ export const RESEARCH_SECTIONS = [
   { id: "direction-tests", station: 6, publicAnchor: "#direction", title: "S06｜教法方向八對判準：AN 8.53、AN 7.83 與律藏線索", evidenceIds: ["E09"] },
   { id: "truth-epistemology", station: 7, publicAnchor: "#truth", title: "S07｜MN 95《商伽經》五種依據與真理三階梯", evidenceIds: ["E10"] },
   { id: "ashoka-inscriptions", station: 8, publicAnchor: "#evidence", title: "S08｜阿育王四項關鍵碑銘實物與證明界線", evidenceIds: ["E11"] },
-  { id: "gandhara-manuscripts", station: 8, publicAnchor: "#evidence", title: "S08｜犍陀羅樺樹皮手稿（BL Or.14915／LOC／Split）與編年區別", evidenceIds: ["E12", "E13"] },
+  { id: "gandhara-manuscripts", station: 8, publicAnchor: "#evidence", title: "S08｜犍陀羅樺樹皮手稿（BL Or.14915／LOC／Split）與編年區別", evidenceIds: ["E12", "E13", "E59"] },
   { id: "oral-transmission", station: 9, publicAnchor: "#transmission", title: "S09｜口傳保守性、定型句編輯與十一個影響變因", evidenceIds: ["E14", "E14B"] },
   { id: "historical-buddha", station: 10, publicAnchor: "#history", title: "S10｜歷史上的釋迦牟尼：十項生平說法與佛滅年代爭議", evidenceIds: ["E15", "E15B"] },
   { id: "chronology", station: 10, publicAnchor: "#history", title: "S10｜佛教十二時期歷史時間軸與地域差異", evidenceIds: ["E15", "E26"] },
@@ -364,6 +364,27 @@ export const CLAIMS = [
     scope: "對應 IMG02-B 與 §5 史料存取規範。",
     openQuestions: "國會圖書館日後是否釋出無阻擋之純靜態 Wikimedia 同步公開檔。",
     evidenceIds: ["E12"]
+  },
+  {
+    "id": "C08-008",
+    "station": 8,
+    "publicAnchor": "#evidence",
+    "researchAnchor": "#gandhara-manuscripts",
+    "plain": "古寫本不只保存經，還有大乘、註釋與論書；一卷、一片與一部完整經典不是同一計數單位。",
+    "proposition": "Baums 2022（pp.1–9）呈現犍陀羅寫本的不同體裁、保存格式及跨語傳本關係；寫本年代不等於內容初創年代。",
+    "type": "現代寫本文獻研究",
+    "assessment": "強（已讀研究所列實物群與文獻比較）",
+    "reason": "作者公開全文正文、1994年收購紀錄敘述及寫本分類已讀，部分頁面影像亦核對。",
+    "directSupport": "E59，pp.1–3、5–8：收藏史、數量、阿含材料、法句、大乘及註釋論書。",
+    "counterEvidence": "多數近代取得寫本缺乏科學發掘脈絡；資料零散，不能據現存樣本排除其他傳本。",
+    "limitations": "未逐卷驗字、複核個別測年或核查全部引文；2022年回顧不代表2026年總量。",
+    "alternatives": "共同文本可源自古老共同傳承或後續交流；現存版本差異不必然代表特定宗派造假。",
+    "dependency": "學者整理的寫本資料、版本比較與物質保存條件。",
+    "scope": "原稿 early L147、149、151、157–161，限所列研究明示範圍。",
+    "openQuestions": "更多寫本的精確出土脈絡、文本初創年代、完整跨語校勘。",
+    "evidenceIds": [
+      "E59"
+    ]
   },
   {
     id: "C09-001",
