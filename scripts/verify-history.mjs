@@ -1140,7 +1140,7 @@ for(const html of [historyHtml,researchHtml]) {
 assert(researchHtml.includes('id="c11-009"') && researchHtml.includes('id="e40"'),"uposatha claim/evidence missing");
 for(const html of [historyHtml,researchHtml]) {
   for(const id of ["vinaya-quorum-comparison","quorum-five-check","quorum-number-check","thai-act-1902","thai-act-boundary-check"])assert(html.includes('id="'+id+'"'),"new institutional exhibit missing "+id);
-  for(const token of ["774537dc26f65ebebc6ee14016af2fe870aaf2b2","T24.468b12–19","T1441 卷7","1902-06-29","原始公報掃描尚未取回"])assert(html.includes(token),"source boundary missing "+token);
+  for(const token of ["774537dc26f65ebebc6ee14016af2fe870aaf2b2","T24.468b12–19","T1441 卷7","1902-06-29","原始皇家公報掃描尚未取回"])assert(html.includes(token),"source boundary missing "+token);
 }
 assert(researchHtml.includes('id="c11-010"')&&researchHtml.includes('id="c12-005"')&&researchHtml.includes('id="e41"')&&researchHtml.includes('id="e42"')&&researchHtml.includes('data-reviewed-unit="SRC-HIST-L0625"'),"quorum/law evidence or unit audit missing");
 for(const id of ["c11-004","c11-005","e32","e33"])assert(researchHtml.includes('id="'+id+'"'),"S11 missing bounded evidence anchor "+id);
