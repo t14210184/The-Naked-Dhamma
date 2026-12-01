@@ -40,7 +40,12 @@ jobs:
       - name: Install pinned test-only Chromium (same Playwright version as history-browser)
         run: |
           npm install --no-save --no-package-lock --ignore-scripts playwright@1.57.0
-          npx playwright install --with-deps chromium
+          # GitHub runner Ubuntu package mirrors can time out; retry installation only.
+          if ! npx playwright install --with-deps chromium; then
+            echo '::warning::Browser dependency installation failed; retrying once after 15 seconds.'
+            sleep 15
+            npx playwright install --with-deps chromium
+          fi
           CHROME_BIN="$(node --input-type=module -e 'import { chromium } from "playwright"; console.log(chromium.executablePath())')"
           test -x "$CHROME_BIN"
           echo "CHROME_BIN=$CHROME_BIN" >> "$GITHUB_ENV"
@@ -84,7 +89,13 @@ jobs:
       - name: Install pinned test-only tools
         run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.57.0 @axe-core/playwright@4.10.2
       - name: Install test browser
-        run: npx playwright install --with-deps ${{ matrix.engine }}
+        run: |
+          # Do not retry or bypass the actual browser verification.
+          if ! npx playwright install --with-deps ${{ matrix.engine }}; then
+            echo '::warning::Browser dependency installation failed; retrying once after 15 seconds.'
+            sleep 15
+            npx playwright install --with-deps ${{ matrix.engine }}
+          fi
       - name: Assemble and verify staged _site release bundle
         run: |
           node scripts/prepare-site.mjs _site
