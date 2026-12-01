@@ -2319,6 +2319,14 @@
         {"prompt":"能否從僧祇敬法程序直接推出與根有完全相同的罪級？","options":[["unify","全部等同"],["absent","當作沒有教誡制度"],["bounded","保留共同制度，未核罪條與回指留待核"]],"answer":"bounded","why":"本次核的是僧祇第六敬法程序與根有第126、127學處；不同文本範圍不應冒充同一罪級。",material:admonitionMaterial("maha","mula")}
       ]);
     });
+    const trainingMaterial=(...keys)=>keys.map(key=>Array.from(document.querySelectorAll("#training-source-"+key+" td")).map(td=>td.textContent).join("｜")).join("｜");
+    $("#s11-training-start")?.addEventListener("click",()=>{
+      formationRepair.show([
+        {...{"prompt":"受戒檔案甲｜巴利與五分的受戒人已學滿二年，是否可跳過僧團許可？","options":[["skip","只看年數，直接授具"],["separate","分查學滿、實學與各自羯磨"],["all","一律用同一種羯磨"]],"answer":"separate","why":"巴利 Pc63、Pc64 和五分 T22.92a06–23 分立學戒完成與僧團許可。"},material:trainingMaterial("pali","mahi")},
+        {...{"prompt":"受戒檔案乙｜十誦與根有的六法、僧祇的十八事，可全部改成巴利六法嗎？","options":[["same","全部改成巴利六法"],["variant","保留各本列項和程序差異"],["delete","刪去不一致的材料"]],"answer":"variant","why":"十誦 T23.329c02–04、僧祇 T22.535a22–b08、根有 T23.1005a03–19 保存不同規範。"},material:trainingMaterial("sarva","maha","mula")},
+        {...{"prompt":"受戒檔案丙｜只看到某位授戒師犯戒，就能直接宣布所有受戒無效嗎？","options":[["invalid","全部無效"],["valid","全部有效"],["bounded","保留各本罪責及回指，暫不裁定現代效力"]],"answer":"bounded","why":"四分 T22.756c17–24 與巴利 Pc63、Pc64 區分程序與罪責；根有、五分另有不同規範及未追讀的回指。"},material:trainingMaterial("dharm","pali","mula","mahi")}
+      ]);
+    });
     formationReset?.addEventListener("click",()=>formationRepair.reset());
 
 
