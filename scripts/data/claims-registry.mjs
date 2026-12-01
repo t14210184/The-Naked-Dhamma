@@ -25,7 +25,7 @@ export const RESEARCH_SECTIONS = [
   { id: "text-attribution", station: 14, publicAnchor: "#texts", title: "S14｜十六類佛典來源評估、疑經錄與《格義》考證", evidenceIds: ["E21", "E21B"] },
   { id: "heart-sutra-origin", station: 14, publicAnchor: "#texts", title: "S14｜《心經》來源爭論：T223 vs T250/T251、Nattier／Attwood（含 2020 Pacific World 全文）與福井文雅書誌考辨", evidenceIds: ["E20", "E20B", "E20C", "E20D"] },
   { id: "surangama-origin", station: 14, publicAnchor: "#texts", title: "S14｜《楞嚴經》T945 與《首楞嚴三昧經》T642 及 T1666 考辨", evidenceIds: ["E21", "E21B"] },
-  { id: "china-adaptation", station: 15, publicAnchor: "#china", title: "S15｜漢地六項社會張力、早期孝道連續性與文化重組", evidenceIds: ["E22"] },
+  { id: "china-adaptation", station: 15, publicAnchor: "#china", title: "S15｜漢地六項社會張力、早期孝道與亡者供養文獻", evidenceIds: ["E22", "E67", "E68"] },
   { id: "food-vinaya", station: 15, publicAnchor: "#china", title: "S15｜三淨肉律規、大乘斷肉經說與梁武帝政策", evidenceIds: ["E23", "E65", "E66"] },
   { id: "flower-sermon", station: 16, publicAnchor: "#chan", title: "S16｜「拈花微笑」從《寶林傳》到北宋燈錄的成書斷層", evidenceIds: ["E24"] },
   { id: "chan-lineages", station: 16, publicAnchor: "#chan", title: "S16｜禪宗九項傳承主張、敦煌《壇經》與後世達摩藝術", evidenceIds: ["E24"] },
@@ -1030,9 +1030,9 @@ export const CLAIMS = [
     plain: "佛教進入中國後面對孝道、不婚育、生產、現世祈福、祖先鬼神與王權儒道六重衝突而調整，但早期印度佛教本就重視孝道（如《善生經》《報恩經》）。",
     proposition: "漢地佛教以出家報恩、盂蘭盆超度、寺院農作與護國思想調適儒家宗法張力，是對既有印度孝道與功德觀念的重組強化而非從零發明。",
     type: "文化適應史",
-    assessment: "強",
-    reason: "已直接核對 DN 31／DA 16《善生經》並整合 Schopen、Strong 與廣興研究。",
-    directSupport: "DN 31；DA 16 (T1, 70a20)；Oxford Filial Piety / Guang Xing (2005)；原 T12 六項適應表。",
+    assessment: "早期親子責任文本：強；六項歷史適應機制：待逐項核",
+    reason: "已直接核對 DN31:27.3、28.1–5／DA16 T01.71c05–17 親子責任，兩本條目有異；亡者受施及 T685 另見 C15-003。六項文化適應因果尚不能由指定經文或研究摘要單獨確證。",
+    directSupport: "DN31:27.3、28.1–5；DA16 T01.71c05–17。Oxford Filial Piety / Guang Xing (2005) 為研究入口；原 T12 六項適應表不等同獨立史料。",
     counterEvidence: "部分舊論將印度佛教刻畫成徹底反家庭、反孝道。",
     limitations: "《盂蘭盆經》T685 仍具漢地文化編集特徵，不能反推所有儀式細節皆源於印度。",
     alternatives: "文化適應顯示宗教生存需要與在地倫理結構協商。",
@@ -1408,5 +1408,27 @@ export const CLAIMS = [
     scope: "涵蓋原 TXT V05、CH21、CH22 全章。",
     openQuestions: "持續隨新出土寫本（如犍陀羅、吐魯番）與學術刊本更新而修訂。",
     evidenceIds: ["E31", "E14"]
+  },
+  {
+    "id": "C15-003",
+    "station": 15,
+    "publicAnchor": "#china",
+    "researchAnchor": "#china-adaptation",
+    "plain": "早期巴漢經已有亡親供施與善惡業的條件式說法；《盂蘭盆經》另把目連救母、僧自恣日及七世父母組成特定儀式敘事，不能將兩類文獻混稱佛世逐字教導。",
+    "proposition": "AN10.177 與 SA1041 共同區分亡親能否受施和施者自身果報；T685 具體連結供僧、自恣、親恩與救母敘事。兩部早期平行經明列殺生為不善業，不能將布施當作取消不善行為的保證。",
+    "type": "跨傳承原典與儀式史",
+    "assessment": "指定經文內容：強；儀式起源、地方普及及超自然效果：未確證",
+    "reason": "直接核讀巴利固定段落、CBETA SA1041 與 T685 指定原典。早期經文中已見條件式亡者受施；T685 文本另呈特定儀式，不把傳統題署當作斷代證據。",
+    "directSupport": "AN10.177:2.1–6、3.2–9.3、10.3–17.3；SA1041 T02.272b08–c17；T685 T16.779a27–b15、779b20–27、779b28–c13。",
+    "counterEvidence": "SA1041 限入處餓鬼，巴利 §6.4 的現行讀文有待異本檢查；兩本並非逐字一致。T685 有不同的救度敘事與固定日期。",
+    "limitations": "不得把文本內部的教義或救度敘事當成現代實證；未取得印度原本、歷史文物或地方寺院活動史料，不裁定 T685 作者、成書地、最初年代或普及速度。",
+    "alternatives": "把共同主題、不同儀式安排和歷史成因分開；敬親與行善可以討論，但不藉此推銷任何付費保證。",
+    "dependency": "兩部早期平行傳本與一部現存漢譯經；不能把三部文本計成三份完全獨立的目擊證據。",
+    "scope": "原稿 hist L502 的早期觀念與儀式文本差異，L518 的不殺生文本依據；L500、L504 整體文化史判斷仍待核。",
+    "openQuestions": "AN10.177:6.4 異本、T685 早期目錄與印度相關故事、各地盂蘭盆實施史。",
+    "evidenceIds": [
+      "E67",
+      "E68"
+    ]
   }
 ];

@@ -1380,12 +1380,28 @@ function verifyMeatHistory(publicPage,researchPage,ledger) {
     const row=rows.get("SRC-HIST-L"+suffix);
     assert(row && row[6]==="C15-002" && row[9]===source && row[11]==="SEMANTIC_VERIFIED","S15 source pairing mismatch "+suffix);
   }
-  for(const suffix of ["0512","0514","0518"])assert(rows.get("SRC-HIST-L"+suffix)?.[11]==="INVENTORY_ONLY","S15 broader claim remains unverified "+suffix);
+  for(const suffix of ["0512","0514"])assert(rows.get("SRC-HIST-L"+suffix)?.[11]==="INVENTORY_ONLY","S15 broader claim remains unverified "+suffix);
   assert(researchPage.includes('id="e65"') && researchPage.includes('id="e66"'),"S15 separate source registry missing");
 }
 verifyMeatHistory(historyHtml,researchHtml,gandharaLedger);
 assert.throws(()=>verifyMeatHistory(historyHtml,researchHtml,gandharaLedger.replace(/^(SRC-HIST-L0521[^\n]*?)E66\t/m,"$1E65\t")),/S15 source pairing mismatch/);
 assert.throws(()=>verifyMeatHistory(historyHtml.replace("政策文書不等於全國同時落實","政策文書證明全國同時落實"),researchHtml,gandharaLedger),/S15 dietary evidence scope mismatch/);
+function verifyAncestorOffering(publicPage,researchPage,ledger) {
+  const panels=[publicPage,researchPage].map(page=>page.match(/<div class="story-body" id="s15-ancestor-offering"[\s\S]*?<!-- end s15-ancestor-offering -->/)?.[0]);
+  for(const p of panels)assert(p && ["DN31:27.3、28.1–5","DA16 T01.71c05–17","AN10.177:2.1–6、3.2–9.3、10.3–17.3","SA1041 T02.272b08–c17","T685 T16.779a27–b15、779b20–27、779b28–c13","不斷父母正業","答覆都有條件","未見 na，待異本校勘","文本記載不等於超自然效果已獲證實","不計入主站完成線索"].every(x=>p.includes(x)) && (p.match(/<details class="story-deep">/g)||[]).length===3,"S15 ancestor evidence scope mismatch");
+  assert(panels[0]===panels[1],"S15 ancestor shared panel diverges");
+  const rows=new Map(ledger.split(/\r?\n/).map(l=>{const c=l.split("\t");return [c[0],c]}));
+  for(const [suffix,source] of Object.entries({"0502":"E67,E68","0518":"E67"})){
+    const row=rows.get("SRC-HIST-L"+suffix);
+    assert(row && row[6]==="C15-003" && row[9]===source && row[11]==="SEMANTIC_VERIFIED","S15 ancestor source pairing mismatch "+suffix);
+  }
+  for(const suffix of ["0500","0504"])assert(rows.get("SRC-HIST-L"+suffix)?.[11]==="INVENTORY_ONLY","S15 ancestor broader claim remains unverified "+suffix);
+  assert(researchPage.includes('id="e67"') && researchPage.includes('id="e68"') && researchPage.includes('id="c15-003"'),"S15 ancestor evidence registry missing");
+}
+verifyAncestorOffering(historyHtml,researchHtml,gandharaLedger);
+assert.throws(()=>verifyAncestorOffering(historyHtml,researchHtml,gandharaLedger.replace(/^(SRC-HIST-L0502[^\n]*?)E67,E68\t/m,"$1E68\t")),/S15 ancestor source pairing mismatch/);
+assert.throws(()=>verifyAncestorOffering(historyHtml.replace("答覆都有條件","所有亡親一定受施"),researchHtml,gandharaLedger),/S15 ancestor evidence scope mismatch/);
+assert.throws(()=>verifyAncestorOffering(historyHtml,researchHtml,gandharaLedger.replace(/^(SRC-HIST-L0500[^\n]*?)INVENTORY_ONLY/m,"$1SEMANTIC_VERIFIED")),/S15 ancestor broader claim remains unverified/);
 const rightsCount = validateRightsStatic(readFileSync("docs/HISTORY_IMAGES_RIGHTS.tsv", "utf8"), claimSet);
 const illusRightsCount = verifyRightsLedger("docs/HISTORY_ILLUSTRATIONS_RIGHTS.tsv", ".").length;
 assert.equal(illusRightsCount, 15, `expected 15 verified illustration records, got ${illusRightsCount}`);

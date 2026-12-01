@@ -672,14 +672,14 @@ export const EVIDENCE_ITEMS = [
     title: "早期印度佛教孝道與漢地文化重組（DN 31／DA 16、《盂蘭盆經》與《父母恩重經》）",
     year: "早期經文／1997–2023",
     lang: "Pāli / Classical Chinese / English",
-    locator: "DN 31 (PTS 3.180–193)；DA 16 (T01, 70a20)；Oxford Filial Piety chap. (OUP edited-volume/62249)",
+    locator: "DN31:27.3、28.1–5；DA16 T01.71c05–17；Oxford Filial Piety chap. (OUP edited-volume/62249)",
     url: "https://suttacentral.net/dn31",
     altUrl: "https://suttacentral.net/da16",
     extraUrls: ["https://academic.oup.com/edited-volume/62249/chapter-abstract/551404488"],
     retrieved: "2026-11-28",
     access: "PRIMARY_CHECKED",
-    excerpt: "已逐條核對 DN 31 與 DA 16《善生經》明列子女對父母五事奉養；漢地則在儒家宗法壓力下形成出家大孝、《盂蘭盆經》T685 與《父母恩重經》（OUP 孝道專章屬付費摘要，HTTP 403 自動阻擋）。",
-    summary: "以雙經原典直接否定「印度佛教全無孝道」的簡化論斷。",
+    excerpt: "DN31:28.1–5 與 DA16 T01.71c05–17 均有親子相互五項責任，但巴利子女第五項為亡親施供，漢譯第五項為不斷父母正業；二者不可逐項互套。OUP 孝道專章仍僅書誌／摘要，T685 另見 E68。",
+    summary: "2026-12-02 重新讀回 DN31 blob e3d6db7e3cc6279394cbd4a058b997019b636278 及 CBETA T01n0001 XML blob a108fba6d5cd24ee5fb98f3974b05878b79aef6b 指定段；雙經共同支持早期佛教重視親子責任。六項漢地適應機制仍需歷史史料，E67/E68 分別登錄亡者受施與 T685。",
     rights: "SuttaCentral / CBETA / OUP citation",
     supports: "證實印度早期經律本即重視孝親，而漢傳儀式則結合本地家族與冥福觀念重組。",
     doesNotSupport: "《盂蘭盆經》及《父母恩重經》缺乏早期印度實物或巴漢早傳平行支持為佛陀親說。",
@@ -1952,5 +1952,66 @@ export const EVIDENCE_ITEMS = [
     "斷酒肉文",
     "S15"
   ]
-}
+},
+  {
+    "id": "E67",
+    "legacyAnchor": "s-ancestor-early",
+    "type": "P1",
+    "author": "巴利《增支部》AN10.177；漢譯《雜阿含經》1041",
+    "title": "亡者受施的條件、施者自身果報與善惡業：巴漢平行經",
+    "year": "早期傳承文獻；2026-12-02 電子版本讀回",
+    "lang": "巴利文／漢文",
+    "locator": "AN10.177:2.1–6、3.2–9.3、10.3–17.3；SA1041 T02.272b08–c17",
+    "url": "https://suttacentral.net/an10.177",
+    "altUrl": "https://suttacentral.net/sa1041",
+    "extraUrls": [
+      "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0272b08",
+      "https://github.com/suttacentral/bilara-data/blob/published/root/pli/ms/sutta/an/an10/an10.177_root-pli-ms.json",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T02/T02n0099.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "兩本均問亡親能否接受布施，答覆有條件；漢譯明稱「入處餓鬼」，並說「施者不失達嚫」。巴利 §2.6 說在適當處才有益，§7.2–4 記餓鬼境界；§9.3 稱施者也非無果。",
+    "summary": "直接核讀 Mahāsaṅgīti AN10.177 blob fcfffff145bacb7d354bd66a8529abfd35ec39d3；CBETA T02n0099 XML blob 15b4a320aa7090232440b3e9a0802e2b7c0ac8a2。漢譯限入處餓鬼且另有貧窮乞士等施予對象；巴利 §6.4 現行固定讀文 aṭṭhānaṁ 與 upakappati 並列，未見否定詞 na，與上下文構式有疑，待異本校讀，不擅補原文。兩本皆將殺生列為不善業，不說布施可以一筆勾銷先前行為。",
+    "rights": "古典原文短句、自撰意譯及電子原典連結；不重製全文。",
+    "supports": "早期巴漢傳承已有亡親受施、施者福報、地獄等觀念及不殺生規範；受施與施者自身果報分立。",
+    "doesNotSupport": "不證亡者實際所在或超自然果報；不證所有亡者皆可受施、付費消業、固定七月十五儀式已在佛世形成，亦不裁定巴利 §6.4 最初讀文。",
+    "topics": [
+      "亡者供養",
+      "布施",
+      "不殺生",
+      "AN10.177",
+      "SA1041",
+      "S15"
+    ]
+  },
+  {
+    "id": "E68",
+    "legacyAnchor": "s-yulanpen-witness",
+    "type": "P3",
+    "author": "《佛說盂蘭盆經》T685（現行經首署西晉竺法護譯）",
+    "title": "目連救母、僧自恣日與七世父母：T685 現存漢譯經說",
+    "year": "傳統譯者題署；成書及流傳史另待核",
+    "lang": "漢文",
+    "locator": "T16 no.685, 779a27–b15、779b20–27、779b28–c13",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T16n0685_p0779a27",
+    "extraUrls": [
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T16/T16n0685.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "目連供飯給亡母而食化火炭；經說須仰眾僧之力，並規定七月十五日僧自恣時供養十方僧，為現在及七世父母祈願。",
+    "summary": "直接核讀 CBETA T16n0685 XML blob 3e49328757aeaa661d4e6f87e6de3f4493115949。經首譯者題署只是現存版本資訊，不是獨立確證；僧眾威神、救度、壽命及生天是經文敘述，不是歷史方法已證實的效果。",
+    "rights": "古典原文內容自撰摘要及電子原典連結；未重製全文。",
+    "supports": "此現存漢文經典把親恩、亡者、供僧、自恣日期、七世父母及救度敘事具體結合，可與早期經文作限定對比。",
+    "doesNotSupport": "不證譯者、精確成書地或起源；不能只由兩組經文差異證明整個盂蘭盆節在中國憑空創造，也不證超度效果或各地歷史普及程度。",
+    "topics": [
+      "盂蘭盆經",
+      "孝道",
+      "目連",
+      "七月十五",
+      "僧自恣",
+      "S15"
+    ]
+  }
 ];
