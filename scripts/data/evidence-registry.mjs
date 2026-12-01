@@ -1339,5 +1339,39 @@ export const EVIDENCE_ITEMS = [
       "界相",
       "S11"
     ]
+  },
+  {
+    "id": "E46",
+    "legacyAnchor": "s-vinaya-nuns",
+    "type": "P1",
+    "author": "巴利律、四分律、五分律、十誦律、摩訶僧祇律、根有雜事及百一羯磨",
+    "title": "六傳承比丘尼制度：創立、八敬法異文與受具程序",
+    "year": "古代傳世律典及羯磨文獻；各傳本年代不同",
+    "lang": "Pāli / Classical Chinese",
+    "locator": "Kd20:1.3.15–2.2.15、17.2.4；T1428 T22.923a22–c12、649a02–22；T1421 T22.185c16–186a28、45c26–46a11；T1435 T23.290c22–291a09、293b29–c09、345c08–22、410a21–26；T1425 T22.471a25–475a13指定段；T1451 T24.350b10–352b01指定段；T1453 T24.462b23–463a14",
+    "url": "https://suttacentral.net/pli-tv-kd20",
+    "altUrl": "https://cbetaonline.dila.edu.tw/zh/T22n1428_p0923a22",
+    "extraUrls": [
+      "https://cbetaonline.dila.edu.tw/zh/T22n1421_p0185c16",
+      "https://cbetaonline.dila.edu.tw/zh/T23n1435_p0290c22",
+      "https://cbetaonline.dila.edu.tw/zh/T22n1425_p0471a25",
+      "https://cbetaonline.dila.edu.tw/zh/T24n1451_p0350b10",
+      "https://cbetaonline.dila.edu.tw/zh/T24n1453_p0462b23"
+    ],
+    "retrieved": "2026-12-01",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "限定核對摘要：六傳承保存比丘尼規範的相關材料，創立敘事、八敬法次序與內容、一般授具與例外的文字不完全相同；不得用一種傳本填補另一種。",
+    "summary": "前輪 PR 已核巴利 Kd20、四分、五分指定段；本輪直接讀 CBETA 固定 blob：十誦 72c82cf81242c8ced0369d61a7a17786671d4e31、僧祇 88041d071b2c60e6705815f8dbed9b28a0c6728e、根有雜事 fe14208bc2956b7de01e09fc8bc54c76f711783e、百一羯磨 106cb99cc18d4281bbb3da7a26f4ee4387b3435b。先前三本固定識別及各段見共用比較表。僧祇創立敘事指回線經；未據此宣稱已取得完整創立故事。",
+    "rights": "古典電子原文；使用自撰摘要、原典定位與來源連結，不重製現代翻譯、XML 全文或版面。",
+    "supports": "支持不同古律中確有女性出家、八敬法或相關僧團規範與不同受具作法的記載；可對照制度、敘事及異文。",
+    "doesNotSupport": "不能證明創立事件全部細節、八敬法逐條原始年代、各本受戒制度完全相同、女性修證的實際結果或任何當代受戒的效力。",
+    "topics": [
+      "比丘尼",
+      "大愛道",
+      "八敬法",
+      "二部受戒",
+      "羯磨",
+      "S11"
+    ]
   }
 ];

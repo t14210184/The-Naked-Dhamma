@@ -18,7 +18,7 @@ export const RESEARCH_SECTIONS = [
   { id: "chronology", station: 10, publicAnchor: "#history", title: "S10｜佛教十二時期歷史時間軸與地域差異", evidenceIds: ["E15", "E26"] },
   { id: "councils", station: 10, publicAnchor: "#history", title: "S10｜四次佛教結集的史料張力與不同傳統記載", evidenceIds: ["E16", "E11", "E35"] },
   { id: "school-schism", station: 11, publicAnchor: "#branches", title: "S11｜部派根本分裂三種史書敘事與古七部派特色", evidenceIds: ["E16"] },
-  { id: "early-core", station: 11, publicAnchor: "#branches", title: "S11｜早期核心思想、緣起異文及部派論藏的比較", evidenceIds: ["E17", "E17B", "E14", "E32", "E33", "E34", "E38", "E39", "E40", "E41", "E45"] },
+  { id: "early-core", station: 11, publicAnchor: "#branches", title: "S11｜早期核心思想、緣起異文及部派論藏的比較", evidenceIds: ["E17", "E17B", "E14", "E32", "E33", "E34", "E38", "E39", "E40", "E41", "E45", "E46"] },
   { id: "traditions-comparison", station: 11, publicAnchor: "#branches", title: "S11｜南傳、漢傳、藏傳三大傳統十項交叉比較", evidenceIds: ["E17", "E18", "E25"] },
   { id: "theravada-history", station: 12, publicAnchor: "#south", title: "S12｜南傳上座部重整史：三寺、覺音、1753 戒脈與固都陶 729 經碑", evidenceIds: ["E18", "E18B", "E36", "E37", "E42", "E43", "E44"] },
   { id: "mahayana-origins", station: 13, publicAnchor: "#mahayana", title: "S13｜大乘佛教起源假說演變與九項教義對照", evidenceIds: ["E19", "E13"] },
@@ -666,6 +666,27 @@ export const CLAIMS = [
     "openQuestions": "十誦、僧祇其他相關結界段及根有廣律平行段、古代度量與地區異文、比丘尼界及後世水界論爭須另核。",
     "evidenceIds": [
       "E45"
+    ]
+  },
+  {
+    "id": "C11-012",
+    "station": 11,
+    "publicAnchor": "#branches",
+    "researchAnchor": "#early-core",
+    "plain": "比丘尼僧團如何形成？八敬法與後來的二部受戒規範，須看不同傳本實際記載。",
+    "proposition": "六傳承指定律典材料可比較比丘尼創立敘事、八敬法及受具程序；相關內容有共同制度議題，但不同版本的排列、條文與受具形式不能視為完全相同。",
+    "type": "跨傳承比丘尼制度限定核對",
+    "assessment": "強（指定原典的比較；歷史形成仍待核）",
+    "reason": "前輪 PR 直接核讀巴利 Kd20、四分與五分指定段；2026-12-01 接續從 CBETA 固定電子版直接讀十誦、僧祇、根有雜事及百一羯磨指定上下文，定位及版本見 E46。",
+    "directSupport": "巴利 Kd20、四分及五分的指定段承認女性四果；根有雜事 T24.350c07–09 明說可得第四沙門果。十誦 T23.410a21–26 列八重法、遣使與白四羯磨；僧祇 T22.473a28–c26 及根有百一羯磨 T24.462b23–463a14 保存不同的二部程序。",
+    "counterEvidence": "十誦限八重法受具為初一人；根有雜事記大世主及五百釋女。僧祇第四敬法涉及先受食床褥；十誦第七法為問經律論先獲允許；根有第一法為求近圓。百一羯磨指定程序至少十苾芻、十二尼，與僧祇所述依序向兩眾作法不能合併為單一規則。",
+    "limitations": "六傳承僅指定段；巴利、四分、五分沿前輪固定版本核讀收據；本輪新增四個固定 CBETA blob 的指定段核讀。未核藏譯梵文、全部戒條或僧祇所指線經全文；不從現存文本的敘述順序推定實際歷史年代，不裁決八敬法原始性或現代受戒。",
+    "alternatives": "共同制度議題可能反映較早的僧團規範；不同敘事與程序也可能反映傳承編輯、制度發展或文本語境。不能只憑順序不同決定哪一本保留佛陀逐字原話。",
+    "dependency": "六傳承不等於六個獨立目擊者；根有雜事及百一羯磨是同一傳承相關文獻，電子轉載亦不重計。",
+    "scope": "補充已核 early L193 的制度研究方法；不重複增加885個原稿核證分子。",
+    "openQuestions": "僧祇所指線經、其他部派學戒及受具細節、根有藏譯梵文對應、八敬法形成史與歷史反證仍待核。",
+    "evidenceIds": [
+      "E46"
     ]
   },
   {

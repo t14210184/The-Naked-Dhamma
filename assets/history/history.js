@@ -2264,6 +2264,23 @@
     });
     simaReset?.addEventListener("click",()=>simaRepair.reset());
 
+    const nunsStart=$("#s11-nuns-start"),nunsReset=$("#s11-nuns-reset");
+    const nunsRepair=createEvidenceRepair({
+      id:"s11-nuns-repair",anchor:nunsStart?.parentElement,title:"比丘尼文獻修復桌",
+      intro:"你是展館檔案員，請修正四張混用了不同傳本的展牌；這是文本比較，不是現代授戒裁決，也不替代第11站原完成條件。",
+      onSolved:()=>{}
+    });
+    const nunsMaterial=(...keys)=>keys.map(key=>Array.from(document.querySelectorAll("#nuns-source-"+key+" td")).map(td=>td.textContent).join("｜")).join("｜");
+    nunsStart?.addEventListener("click",()=>{
+      nunsRepair.show([
+        {prompt:"展牌甲｜所有律藏都說只有大愛道一人受八法即受具？",material:nunsMaterial("sarva","mula"),options:[["same","全部只限第一人"],["separate","分存十誦初一人與根有五百釋女的不同記載"],["history","兩本即證實全部事件"]],answer:"separate",why:"T23.410a23 限初一人；T24.351c01–09 記大世主及五百釋女。異文是文本事實，不是事件全貌。"},
+        {prompt:"展牌乙｜八敬法的順序、內容可以統一成一張不標傳承的表嗎？",material:nunsMaterial("maha","sarva","mula"),options:[["merge","任選一套覆蓋其他傳本"],["variants","保留僧祇第四法、十誦第七法、根有第一法的差異"],["date","順序不同就必然是晚出"]],answer:"variants",why:"僧祇涉及先受食床褥、十誦第七法問經律論需許可、根有第一法求近圓，不能混成逐字相同的規範。"},
+        {prompt:"展牌丙｜根有八敬法的創立敘事，可以直接替代百一羯磨的通常程序嗎？",material:nunsMaterial("mula"),options:[["founding","只受八法即可取代所有後續作法"],["procedure","區分尼僧淨行本法與二部共授，保留十比丘十二比丘尼的指定程序"],["modern","用古代人數認證今天任何儀式"]],answer:"procedure",why:"T24.462b23–463a14 另述本法、二部集會、學法及定數；創立敘事不等於常態程序，更不是現代認證。"},
+        {prompt:"展牌丁｜危難時的使受具，表示可以不經僧團程序而一律遠端受戒？",material:nunsMaterial("maha","sarva"),options:[["skip","遇危難可以省去全部僧團作法"],["exception","保留危難及使受具條件，不取消兩眾作法"],["all","任何遠端儀式都合乎全部律藏"]],answer:"exception",why:"僧祇 T22.474a03–b29 指危難情況，先尼僧受具再依比丘僧遣使程序；十誦另列遣使及道路障礙。不外推現代效力。"}
+      ]);
+    });
+    nunsReset?.addEventListener("click",()=>nunsRepair.reset());
+
     const tOut = $("#s11-trad-out");
     const info = {
       south: "南傳保存了一整套完整的巴利語早期經律，但經歷過十二世紀統合與十八世紀外援傳戒，並非原封不動兩千年；也不等於其他傳統的祖先。",
