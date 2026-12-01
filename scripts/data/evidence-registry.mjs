@@ -809,7 +809,7 @@ export const EVIDENCE_ITEMS = [
     ],
     retrieved: "2026-11-28",
     access: "ABSTRACT_ONLY",
-    excerpt: "已全文閱讀 Anālayo（validity.pdf／bhikkhuniordination.pdf）、AN 8.51、BNF (2025)、Tricycle 與 Sakyadhita（200 OK）；但因《比丘尼傳》T2063 僅定位章節、Hüsken 論著尚未逐頁閱讀全文且 Buddhistdoor 回傳 403 WAF，整組誠實維持 ABSTRACT_ONLY 而不混充整組已讀全文。2025 不丹授戒主辦方報告 265 位（媒體有作近 270 位），各派承認度不同。",
+    excerpt: "已全文閱讀 Anālayo（validity.pdf／bhikkhuniordination.pdf）、AN 8.51、BNF (2025)、Tricycle 與 Sakyadhita（200 OK）；但因《比丘尼傳》T2063 本組原僅定位章節（另見 E62 指定三傳原文核讀）、Hüsken 論著尚未逐頁閱讀全文且 Buddhistdoor 回傳 403 WAF，整組誠實維持 ABSTRACT_ONLY 而不混充整組已讀全文。2025 不丹授戒主辦方報告 265 位（媒體有作近 270 位），各派承認度不同。",
     summary: "忠實呈現「授戒事件真實發生」與「傳統律學合律性存在長期分歧」。",
     rights: "Univ. of Hamburg Open PDFs / SuttaCentral / BNF / Tricycle / Sakyadhita",
     supports: "跨區域受戒接力史實與當代女眾受戒律學爭點並陳。",
@@ -1808,6 +1808,36 @@ export const EVIDENCE_ITEMS = [
       "日本佛教",
       "宗派內規",
       "S19"
+    ]
+  },
+  {
+    "id": "E62",
+    "legacyAnchor": "s-nuns-chronology",
+    "type": "P3",
+    "author": "寶唱《比丘尼傳》卷二（CBETA 2026.R2）",
+    "title": "南京重受戒：慧果、僧果、寶賢三傳的年代與事件區別",
+    "year": "梁代編纂；記述劉宋元嘉年間",
+    "lang": "漢文",
+    "locator": "T50, no.2063, p.937b25–c06；p.939c12–24；p.941a17–22",
+    "url": "https://github.com/cbeta-org/xml-p5/blob/dbdea41071e1e260ad84b72faefd4587333cf76d/T/T50/T50n2063.xml",
+    "extraUrls": [
+      "https://cbetaonline.dila.edu.tw/zh/T50n2063_p0937b25",
+      "https://cbetaonline.dila.edu.tw/zh/T50n2063_p0939c12",
+      "https://cbetaonline.dila.edu.tw/zh/T50n2063_p0941a17"
+    ],
+    "retrieved": "2026-12-01",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "慧果傳記元嘉九年五人重受；僧果傳記六年難提載尼至宋都、十年鐵薩羅等十一尼至，後記南林寺三百餘人重受；寶賢傳記十一年南林寺重受，並說非謂先受不得。",
+    "summary": "已直接核讀指定三段電子原文，固定 commit dbdea41071e1e260ad84b72faefd4587333cf76d、blob 3ab400391ebdefe1cbec415533d3d786e1476e53。元嘉六、九、十、十一年分別約429、432、433、434年。不同傳記可能記述不同重受事件；不強行合併或裁決日期。",
+    "rights": "古典文獻短句引述與自撰摘要；提供 CBETA 原典入口。",
+    "supports": "五世紀跨海來華與重受戒的僧傳記載，並能區分抵達、重受及此前受戒效力的文本觀點。",
+    "doesNotSupport": "同一部梁代僧傳內三段，不是三件獨立同時代文書。未核所有傳本、原件影像、精確航程、各代師承、完整法藏部傳承史或今日各派律學效力。",
+    "topics": [
+      "比丘尼",
+      "南京",
+      "寶唱",
+      "元嘉",
+      "S20"
     ]
   }
 ];

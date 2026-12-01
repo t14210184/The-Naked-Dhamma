@@ -4,7 +4,7 @@ import { enhanceHistory, enhanceResearch, validateSourceCorpus } from "./data/so
 import { ACT1_STATIONS } from "./data/stations-act1.mjs";
 import { ACT2_STATIONS, VINAYA_COMPARISON, COUNCIL_COMPARISON, SRI_LANKA_COMPARISON } from "./data/stations-act2.mjs";
 import { ACT3_STATIONS } from "./data/stations-act3.mjs";
-import { ACT4_STATIONS, JAPAN_LEGAL_COMPARISON } from "./data/stations-act4.mjs";
+import { ACT4_STATIONS, JAPAN_LEGAL_COMPARISON, BHIKKHUNI_CHRONOLOGY_COMPARISON } from "./data/stations-act4.mjs";
 import { EVIDENCE_ITEMS } from "./data/evidence-registry.mjs";
 import { RESEARCH_SECTIONS, CLAIMS } from "./data/claims-registry.mjs";
 import { FOUR_AUTHORITY_WITNESSES, FOUR_AUTHORITY_UNITS, EXTRA_PARALLELS, validatePrimarySourceIntegrity } from "./data/parallel-alignments.mjs";
@@ -607,7 +607,7 @@ function buildResearchHtml(rightsRows, legacyRows, covRows) {
       <p><a class="button secondary" href="./history.html${esc(sec.publicAnchor)}">← 回到大眾展館現場（${esc(sec.publicAnchor)}）</a></p>
       ${renderSectionGallery(sec.id)}
       ${s01Bench}
-      ${extraBench}${sec.id === "early-core" ? "\n"+VINAYA_COMPARISON : ""}${sec.id === "councils" ? "\n"+COUNCIL_COMPARISON : ""}${sec.id === "theravada-history" ? "\n"+SRI_LANKA_COMPARISON : ""}${sec.id === "japan-institutions" ? "\n"+JAPAN_LEGAL_COMPARISON : ""}
+      ${extraBench}${sec.id === "early-core" ? "\n"+VINAYA_COMPARISON : ""}${sec.id === "councils" ? "\n"+COUNCIL_COMPARISON : ""}${sec.id === "theravada-history" ? "\n"+SRI_LANKA_COMPARISON : ""}${sec.id === "japan-institutions" ? "\n"+JAPAN_LEGAL_COMPARISON : ""}${sec.id === "bhikkhuni-history" ? "\n"+BHIKKHUNI_CHRONOLOGY_COMPARISON : ""}
       ${claimEssays || `<p class="note">本專區為研究方法與綜述總覽；引用來源：${secEv.map(e => `${e.id} ${esc(e.title)}`).join("；")}。</p>`}
       ${secEv.length ? `<p class="small"><strong>對應關鍵證據群：</strong>${secEv.map(e => `<a href="#${esc(e.id.toLowerCase())}">${esc(e.id)}（${esc(e.title.slice(0, 26))}…）</a>`).join(" · ")}</p>` : ""}
     </div></section>`;

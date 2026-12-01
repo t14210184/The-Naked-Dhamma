@@ -1331,6 +1331,18 @@ verifyJapanLawAudit(gandharaLedger);
 assert.throws(() => verifyJapanLawAudit(gandharaLedger.replace(/^(SRC-HIST-L0660[^\n]*?)E60,E61/m, "$1E27")), /Japan law review source mismatch/);
 assert(historyHtml.includes('id="s19-law-comparison"') && researchHtml.includes('id="s19-law-comparison"'), "S19 static legal comparison must exist in both pages");
 assert(researchHtml.includes('id="c19-002"') && researchHtml.includes('id="e60"') && researchHtml.includes('id="e61"'), "S19 source registry must resolve");
+function verifyNunsChronology(publicPage, researchPage, ledger) {
+  for (const page of [publicPage, researchPage]) {
+    const panel = page.match(/<details class="story-deep" id="s20-ordination-chronology">[\s\S]*?<\/details>/)?.[0];
+    assert(panel && ["元嘉九年（432）","元嘉六年（429）、十年（433）","元嘉十一年（434）","T50.937b25–c06","T50.939c12–24","T50.941a17–22","同一部後世僧傳"].every(x=>panel.includes(x)), "S20 chronology scope mismatch");
+  }
+  assert(researchPage.includes('id="c20-002"') && researchPage.includes('id="e62"'), "S20 separate source missing");
+  const row = ledger.split(/\r?\n/).find(l=>l.startsWith("SRC-HIST-L0692\t"))?.split("\t");
+  assert(row && row[11]==="INVENTORY_ONLY", "S20 whole lineage row must remain unverified");
+}
+verifyNunsChronology(historyHtml,researchHtml,gandharaLedger);
+assert.throws(()=>verifyNunsChronology(historyHtml.replace("元嘉十一年（434）","元嘉十年（433）"),researchHtml,gandharaLedger),/S20 chronology scope mismatch/);
+assert.throws(()=>verifyNunsChronology(historyHtml,researchHtml,gandharaLedger.replace(/^(SRC-HIST-L0692[^\n]*?)INVENTORY_ONLY/m,"$1SEMANTIC_VERIFIED")),/S20 whole lineage row must remain unverified/);
 const rightsCount = validateRightsStatic(readFileSync("docs/HISTORY_IMAGES_RIGHTS.tsv", "utf8"), claimSet);
 const illusRightsCount = verifyRightsLedger("docs/HISTORY_ILLUSTRATIONS_RIGHTS.tsv", ".").length;
 assert.equal(illusRightsCount, 15, `expected 15 verified illustration records, got ${illusRightsCount}`);
