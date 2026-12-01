@@ -5,6 +5,8 @@ const p = ASIA_PLACES;
 
 export const INDIA_DECLINE_EVIDENCE = `<details class="story-deep" id="s18-decline-evidence"><summary>🔎 遺址、官方記錄與衰退假說：證據能說到哪裡？</summary><ul><li><strong>那爛陀：</strong><a href="https://whc.unesco.org/en/list/1502/" target="_blank" rel="noopener noreferrer">UNESCO 世界遺產說明</a>記錄約公元前三世紀至十三世紀的遺存、五至十三世紀的主要僧院教育機構，以及後來發掘與保存工程。不是佛陀在世時的現場。</li><li><strong>超戒寺：</strong><a href="https://asipatnacircle.gov.in/monuments-details" target="_blank" rel="noopener noreferrer">印度考古局 Patna Circle 官方遺址資料</a>列有 Antichak 的方形僧院、208 間僧房及中央十字形塔。可支持遺址辨識與建築規模，不等同單次毀寺事件的原始記錄。</li><li><strong>判讀限制：</strong>現代照片不能單獨證明破壞者、日期或衰退成因；遺址保存與修復本身也影響今日所見。</li><li><strong>研究界線：</strong>Fogelin（2015）<a href="https://academic.oup.com/book/7301/chapter-abstract/152034877" target="_blank" rel="noopener noreferrer">第6章</a>及<a href="https://academic.oup.com/book/7301/chapter-abstract/152036987" target="_blank" rel="noopener noreferrer">第7章</a>討論居士支持、宗教融合、土地財富集中與入侵等機制。第6、7章僅讀摘要；原報告七因素表是待逐項驗證的整理架構，不是作者已核實的七項固定分類或因果權重。</li></ul><p class="note">官方網頁與研究摘要已核讀指定內容；未核考古發掘原始報告、現場層位、完整專著或各因素的獨立因果估計。不可把一處寺院衰退推成全印度佛教同步消失。</p></details>`;
 
+export const MEAT_HISTORY_COMPARISON = "<details class=\"story-deep\" id=\"s15-meat-history\"><summary>打開三份齋堂案卷：同一碗飯，哪一條規則適用？</summary><div class=\"story-body\"><p>以下是現代虛構查證情境，非佛世實錄或今日所有人的飲食建議。先想想三位記錄員各自所處的時代與文獻，再打開對照原典。</p><div class=\"table-wrap\"><table role=\"table\"><caption>受食條文、後世經說、王權文書分開讀</caption><thead><tr><th>案卷與原典</th><th>能支持什麼</th></tr></thead><tbody><tr><th>甲：施主特地為僧人殺生。<a href=\"https://suttacentral.net/mn55\" target=\"_blank\" rel=\"noopener noreferrer\">MN55:4.1、5.1–6、12.1–9</a>；<a href=\"https://suttacentral.net/pli-tv-kd6\" target=\"_blank\" rel=\"noopener noreferrer\">Kd6:31.14.4–6</a>；<a href=\"https://cbetaonline.dila.edu.tw/zh/T22n1428_p0872b05\" target=\"_blank\" rel=\"noopener noreferrer\">四分律 T22.872b05–17、998b14–16</a></th><td>為己殺的見、聞、疑是拒食條件；三淨肉屬限定受食規則。《四分律》另限大祀處肉。不能推出一切肉食皆許。</td></tr><tr><th>乙：有人引用另一部同名涅槃經，說連自死動物都不能吃。<a href=\"https://cbetaonline.dila.edu.tw/zh/T12n0374_p0386a09\" target=\"_blank\" rel=\"noopener noreferrer\">大乘 T374，T12.386a09–20、386a29–b03</a></th><td>經文本身將三淨肉解釋為漸制，後主張全面斷肉，並以大慈為理由。不是 DN16，也不能證明這是歷史佛陀最後親口命令。</td></tr><tr><th>丙：寺官收到帝王要求僧團斷酒肉的文書。<a href=\"https://cbetaonline.dila.edu.tw/zh/T52n2103_p0294b16\" target=\"_blank\" rel=\"noopener noreferrer\">《廣弘明集》所收《斷酒肉文》，T52.294b16–26、294c01–06、295a01–12、295c14–24</a></th><td>梁武帝援引大乘經說並要求僧官約束徒眾，反駁非己殺及買肉無嫌的理由。政策文書不等於全國同時落實。</td></tr></tbody></table></div><p class=\"note\">上表五份電子文本的指定段落已核，原稿 T13 五列原樣保留。表內十世紀全面普及的說法仍需逐地史料佐證，本批未重新取得 Kieschnick 專章或2025論文全文；未核《楞伽》《梵網》底本。不判當代宗派戒律效力，也不把不殺生等同於單一飲食身分。</p><p><a href=\"./history-research.html#c15-002\">研究命題 C15-002</a> · <a href=\"./history-research.html#e23\">早期受食 E23</a> · <a href=\"./history-research.html#e65\">大乘經說 E65</a> · <a href=\"./history-research.html#e66\">王權文書 E66</a></p></div></details>";
+
 export const ACT3_STATIONS = [
   // S13: Interactive Dark-Contrast SVG Thought Tree + Philosophy Accuracy + Historical vs Devotional Buddhavacana
   `<section id="mahayana" class="chapter theme-atlas" data-station="13" tabindex="-1"><div class="container">
@@ -219,7 +221,7 @@ export const ACT3_STATIONS = [
 
   // S15: China Courtyard Hotspots + Full 6-Row Cultural Adaptation Table + Three Pure Meats vs Vegetarianism
   `<section id="china" class="chapter theme-documentary" data-station="15" tabindex="-1"><div class="container">
-    <div class="kicker">第 15 關｜佛教進入中國 · 孝道、寺院農業、三淨肉到十世紀全面素食</div>
+    <div class="kicker">第 15 關｜佛教進入中國 · 孝道、寺院農業、受食規範與斷肉政策</div>
     <h2>印度僧人來到中國，生活會遇到什麼？</h2>
     <p class="story-lead">古印度出家僧人「離家剃髮、托缽乞食、未生子嗣、依三淨肉古制」，進入重視宗族血脈、自耕糧食與儒家禮教的古代中國時，出現了一連串真實衝突與制度演變！點庭院裡的六個生活現場，對比「早期印度既有基礎」與「漢地文化改編」。</p>
 
@@ -262,7 +264,8 @@ export const ACT3_STATIONS = [
         <tr data-report-row="T12-R06"><th data-label="6">外來宗教與「沙門不敬王者」爭議</th><td data-label="衝突">須與儒家正統、道教及中央皇權高度競合</td><td data-label="適應">發展護國佛教、僧官體制與儒釋道三教調和思想</td></tr>
       </tbody></table></div>
 
-      <p><strong>素食制度演變實據（MN 55 三淨肉 → 6c 梁武帝 → 10c 漢地定型）：</strong>早期《中部・耆婆經》MN 55 明確允許未親眼看見、未聽聞、也不懷疑專為自己殺害的「三淨肉」（另有律藏禁止特定動物肉類）。後來在漢傳因大乘不殺生思潮（如《大般涅槃經》）加上六世紀南朝梁武帝大力推動斷酒肉，經歷數百年僧團內激烈爭辯，才約在公元十世紀定型成為漢傳僧團全面素食常規（Kieschnick 2005；2025《Religions》研究）。</p>
+      <p><strong>素食制度演變的三種材料：</strong>巴利經律與《四分律》的有條件受食規範、大乘《大般涅槃經》的全面斷肉經說、梁武帝援引經教推行斷酒肉的文書，不能當成同一時代的規定。原報告五列表格保留，具體普及年代另待核。</p>
+      ${MEAT_HISTORY_COMPARISON}
 
       <div class="table-wrap"><table data-report-table="T13" role="table"><caption>二、關於「素食與三淨肉」五項常見說法的歷史評估</caption><thead><tr><th>說法</th><th>歷史與文獻評估</th></tr></thead><tbody>
         <tr data-report-row="T13-R01"><th data-label="1">佛陀反對殺生</th><td data-label="評估">有極強的跨語系早期文獻基礎（五戒首條為不殺生）</td></tr>

@@ -690,17 +690,17 @@ export const EVIDENCE_ITEMS = [
     legacyAnchor: "s-meat",
     type: "P1/R",
     author: "巴利 MN 55《耆婆經》、漢譯《四分律》；John Kieschnick (2005)；Religions (2025) 梁武帝研究",
-    title: "早期三淨肉律規與中國僧團十世紀素食正統化（MN 55、Kieschnick 2005 與梁武帝）",
+    title: "早期三淨肉受食規範與後世素食史研究入口（MN55、Kd6、四分律）",
     year: "早期經律／2005／2025",
     lang: "Pāli / 中文 / English",
-    locator: "MN 55:5.4–6 (PTS 1.368–371)；《四分律》T22.872b07–17、998b14–16（CBETA blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89）；Kieschnick, DOI 10.1057/9781403979278_10；Religions 16(2):164 (2025)",
+    locator: "MN55:4.1、5.1–6、12.1–9；Kd6:31.14.4–6；《四分律》T22.872b05–17、998b14–16（CBETA blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89）；Kieschnick DOI 10.1057/9781403979278_10；Religions 16(2):164 (2025)",
     url: "https://suttacentral.net/mn55",
     altUrl: "https://www.mdpi.com/2077-1444/16/2/164",
     extraUrls: ["https://cbetaonline.dila.edu.tw/zh/T22n1428_p0872b07", "https://github.com/cbeta-org/xml-p5/blob/8ebac86d00719479db5777dc6cd77ba111c3067a/T/T22/T22n1428.xml"],
-    retrieved: "2026-12-01",
+    retrieved: "2026-12-02",
     access: "PRIMARY_CHECKED",
-    excerpt: "MN 55 明載不見、不聞、不疑為己而殺三淨肉原則（另有律藏十種禁忌肉）；《Religions》2025 開源全文與 Kieschnick 專章追蹤漢地自《大般涅槃經》及梁武帝推動起，經歷數百年於公元十世紀左右確立漢傳僧團素食常規。",
-    summary: "《四分律》詳列見聞疑為己故殺不得食、非為己殺的條件，另禁大祀處肉；T22.998b14–16 再見三淨／不淨肉規則。與 MN55 的共同核心為受食條件，而非現代所有人的統一飲食義務。原典指定段已核，專著仍限摘要引用。",
+    excerpt: "MN55 與巴利律 Kd6 明列為己殺的見聞疑判準；法藏部《四分律》保存相應條件並限制大祀處肉。後世經說、梁代文書另見 E65、E66。",
+    summary: "指定三份早期經律原文已核：MN55 blob 56268c9d428c4a3674d06b68305493891559db15、Kd6 blob 18832931733c19b76d2af8baecd038b296fcae6b、CBETA T1428 固定 blob。Kieschnick 及2025論文保留為研究入口；本批未重新取得兩者全文，不以此證成十世紀各地全面普及。",
     rights: "SuttaCentral / MDPI CC BY / Palgrave citation",
     supports: "嚴格切分「印度反殺生與三淨肉」與「漢傳全面禁肉制度形成史」。",
     doesNotSupport: "不可把出家受食規則當成現代一切飲食選擇的許可或義務；不否定素食倫理、各傳承附加戒規，也不把所核兩傳承推為所有律藏全文一致。",
@@ -1900,5 +1900,57 @@ export const EVIDENCE_ITEMS = [
       "巴漢平行經",
       "S20"
     ]
-  }
+  },
+  {
+  "id": "E65",
+  "legacyAnchor": "s-mahaparinirvana-meat",
+  "type": "P3",
+  "author": "曇無讖譯大乘《大般涅槃經》",
+  "title": "大乘《大般涅槃經》對三淨肉的漸制詮釋與全面斷肉",
+  "year": "漢譯五世紀；所核為現行電子版",
+  "lang": "漢文",
+  "locator": "T12 no.374, 386a09–20、386a29–b03",
+  "url": "https://cbetaonline.dila.edu.tw/zh/T12n0374_p0386a09",
+  "extraUrls": [
+    "https://github.com/cbeta-org/xml-p5/blob/8ebac86d00719479db5777dc6cd77ba111c3067a/T/T12/T12n0374.xml"
+  ],
+  "retrieved": "2026-12-02",
+  "access": "PRIMARY_CHECKED",
+  "excerpt": "迦葉問三種淨肉，經文答「是三種淨肉，隨事漸制」，並說「不得復食一切肉也」。",
+  "summary": "直接核讀固定 CBETA XML blob d525ff8d816b1aeed6ac812e099016db4eebcd03 指定段。此大乘經以大慈為理由，將先前允食詮釋為漸次施設，連自死者亦斷；與早期《大般涅槃經》DN16 不同。",
+  "rights": "古典原文短句及自撰摘要，連結電子原典。",
+  "supports": "至少一部大乘經明確主張全面斷肉，並對先前允許三淨肉作再詮釋。",
+  "doesNotSupport": "不能據此證明歷史佛陀最後親說此一禁令、其他大乘經皆同或全印度／中國僧團同時實行。",
+  "topics": [
+    "素食",
+    "大乘涅槃經",
+    "S15"
+  ]
+},
+  {
+  "id": "E66",
+  "legacyAnchor": "s-liang-meat-edict",
+  "type": "P3",
+  "author": "梁武帝蕭衍《斷酒肉文》，唐道宣編《廣弘明集》",
+  "title": "梁武帝《斷酒肉文》：帝王援引經教與僧官治理",
+  "year": "梁代文書；唐代文集保存",
+  "lang": "漢文",
+  "locator": "T52 no.2103, 294b16–26、294c01–06、295a01–12、295c14–24",
+  "url": "https://cbetaonline.dila.edu.tw/zh/T52n2103_p0294b16",
+  "extraUrls": [
+    "https://github.com/cbeta-org/xml-p5/blob/8ebac86d00719479db5777dc6cd77ba111c3067a/T/T52/T52n2103.xml"
+  ],
+  "retrieved": "2026-12-02",
+  "access": "PRIMARY_CHECKED",
+  "excerpt": "文中自稱蕭衍，向僧尼與寺官發言，援引涅槃經斷肉，並稱「梁國編戶一民。弟子今日力能治制」。",
+  "summary": "直接核讀固定 CBETA XML blob 28865bb4c1ca5d00c52cb332898b77fe8cbadc42 指定段。文中反駁非己殺及買肉無嫌等理由，引用《涅槃經》《楞伽經》，要求僧官約束徒眾；文本是後世文集保存，不是當朝原件影像。",
+  "rights": "古典原文短句及自撰摘要，連結電子原典。",
+  "supports": "梁武帝推動斷酒肉及援用帝王治理權的文獻記載；可見所反駁的不同解釋。",
+  "doesNotSupport": "不能證明所有僧侶實際違反、全國同日改制、爭議規模或十世紀全面普及的精確時間；未核原件及其餘異本。",
+  "topics": [
+    "梁武帝",
+    "斷酒肉文",
+    "S15"
+  ]
+}
 ];

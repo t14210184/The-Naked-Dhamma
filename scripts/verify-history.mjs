@@ -1371,6 +1371,21 @@ function verifyIndiaDecline(publicPage,researchPage) {
 }
 verifyIndiaDecline(historyHtml,researchHtml);
 assert.throws(()=>verifyIndiaDecline(historyHtml.replace("現代照片不能單獨證明破壞者、日期或衰退成因","照片足以證明破壞者"),researchHtml),/S18 evidence scope mismatch/);
+function verifyMeatHistory(publicPage,researchPage,ledger) {
+  const panels = [publicPage,researchPage].map(page=>page.match(/<details class="story-deep" id="s15-meat-history">[\s\S]*?<\/details>/)?.[0]);
+  for (const panel of panels) assert(panel && ["MN55:4.1、5.1–6、12.1–9","Kd6:31.14.4–6","T22.872b05–17、998b14–16","T12.386a09–20、386a29–b03","T52.294b16–26、294c01–06、295a01–12、295c14–24","政策文書不等於全國同時落實","十世紀全面普及的說法仍需逐地史料佐證"].every(x=>panel.includes(x)),"S15 dietary evidence scope mismatch");
+  assert(panels[0]===panels[1],"S15 shared panel diverges");
+  const rows = new Map(ledger.split(/\r?\n/).map(l=>{const c=l.split("\t");return [c[0],c]}));
+  for(const [suffix,source] of Object.entries({"0508":"E23","0510":"E23","0519":"E23","0520":"E65","0521":"E66","0522":"E23"})){
+    const row=rows.get("SRC-HIST-L"+suffix);
+    assert(row && row[6]==="C15-002" && row[9]===source && row[11]==="SEMANTIC_VERIFIED","S15 source pairing mismatch "+suffix);
+  }
+  for(const suffix of ["0512","0514","0518"])assert(rows.get("SRC-HIST-L"+suffix)?.[11]==="INVENTORY_ONLY","S15 broader claim remains unverified "+suffix);
+  assert(researchPage.includes('id="e65"') && researchPage.includes('id="e66"'),"S15 separate source registry missing");
+}
+verifyMeatHistory(historyHtml,researchHtml,gandharaLedger);
+assert.throws(()=>verifyMeatHistory(historyHtml,researchHtml,gandharaLedger.replace(/^(SRC-HIST-L0521[^\n]*?)E66\t/m,"$1E65\t")),/S15 source pairing mismatch/);
+assert.throws(()=>verifyMeatHistory(historyHtml.replace("政策文書不等於全國同時落實","政策文書證明全國同時落實"),researchHtml,gandharaLedger),/S15 dietary evidence scope mismatch/);
 const rightsCount = validateRightsStatic(readFileSync("docs/HISTORY_IMAGES_RIGHTS.tsv", "utf8"), claimSet);
 const illusRightsCount = verifyRightsLedger("docs/HISTORY_ILLUSTRATIONS_RIGHTS.tsv", ".").length;
 assert.equal(illusRightsCount, 15, `expected 15 verified illustration records, got ${illusRightsCount}`);
