@@ -2309,7 +2309,9 @@
       maha: { p: "sl", arcOp: "0.3", place: "斯里蘭卡大寺派（Mahāvihāra）", title: "12 世紀統合與王權整備", body: "波羅迦羅摩巴胡一世主導將原三大中心統合整理並以大寺派規範為主；同時透過碑銘與海外行記仍看得見其餘系統史蹟。", txt: "【大寺派（Mahāvihāra）】五世紀編定巴利註釋，十二世紀獲王權統合確立今日南傳主流地位（歷史書雖常以其為主幹，但非唯一定見，無畏山與祇陀林實績仍可查證）。" },
       abhaya: { p: "sl", arcOp: "0.3", place: "斯里蘭卡無畏山寺（Abhayagiri）", title: "跨區域開放與行記佐證", body: "法顯等漢地求法僧記錄曾親見無畏山寺規模繁盛（見 Max Deeg 2024），證實古代錫蘭原本存在包容大乘的並立大寺系統。", txt: "【無畏山寺（Abhayagiri）】規模曾極為龐大（見下方真實大塔照片），且接納大乘與各地論義；十二世紀統合後機構被整併，其歷史記錄仍保存在漢文行記與遺址磚石裡。" },
       jeta: { p: "sl", arcOp: "0.3", place: "斯里蘭卡祇陀林寺（Jetavanārāmaya）", title: "三寺並立時代的建築遺存", body: "西元 3–4 世紀起建立巨大磚塔並形成獨立派別，至十二世紀統合後才消失於獨立機構體系。", txt: "【祇陀林寺（Jetavanārāmaya）】古代三大寺院中心之一（見下方真實遺址照片），現存外觀包含近代世界遺產修復工程，並非西元前三世紀原貌。" },
-      relay1753: { p: "th", arcOp: "0.95", place: "泰國阿瑜陀耶 → 斯里蘭卡康提（1753）", title: "1753 跨海制度背景：律規定數、王室與後來的種姓限制", body: "1753 暹羅助康提復戒的日期見 Filliozat (2021) pp.44–45 所引研究；1756 書信及羯磨殘文則顯示後續外交與戒律傳遞。Borgland (2025) §5.2、§§14–21 所核1801緬甸僧王書信記首六人約1800年10月受具、第七人約1801年4月受具。1803 建派不是赴緬受戒當年；種姓限制政策及其施行情況仍需獨立史料。", txt: "【1753 跨海受戒（暹羅 → 康提）】對照1756書信及1801緬甸僧王書信：跨境受戒制度可重建，但不代表整個佛教或全部經文曾經消失。" },
+      relay1753: { p: "th", arcOp: "0.95", place: "泰國阿瑜陀耶 → 斯里蘭卡康提（1753）", title: "1753 跨海制度背景：律規定數、王室與後來的種姓限制", body: "1753 暹羅助康提復戒的日期見 Filliozat (2021) pp.44–45 所引研究；1756 書信及羯磨殘文則顯示後續外交與戒律傳遞。Borgland (2025) §5.2、§§14–21 所核1801緬甸僧王書信記首六人約1800年10月受具、第七人約1801年4月受具。1803返島結界傳戒與1814、1825政治承認及1829種姓權利爭議分開；1764王令原件未取回（見 C12-006）。", txt: "【1753 跨海受戒（暹羅 → 康提）】對照1756書信及1801緬甸僧王書信：跨境受戒制度可重建，但不代表整個佛教或全部經文曾經消失。" },
+      amarapura1803: { p: "sl", arcOp: "0.3", place: "斯里蘭卡巴拉皮提亞（1803–1829）", title: "受戒、宗派承認與種姓權利", body: "Malalgoda (1976) pp.97–99、148–149：1803 返島結界傳戒；1814 證書承認個人榮銜，1825 宗派承認是後來事件。1829呈請仍爭取種姓群體的宗教權利。原始檔案未取回。", txt: "【阿摩羅補羅派】建立其他受戒管道，不等於新宗派立即獲政治承認，也不代表所有種姓隔閡消失。", source: "./history-research.html#e43" },
+      mongkut1844: { p: "th", arcOp: "0.3", place: "暹羅（1844 跨海書信）", title: "蒙固及法宗派的結界與受戒論辯", body: "Sīmāvicāraṇa（2011校訂），Letter 2 pp.32–33、35–38：加固受戒未直接載於律正文及註釋，作者以類推支持；重視水界，但羯磨文句及僧眾清淨另有條件。此為師長見解，不是佛世明文。", txt: "【1844 結界書信】近代律學解釋與1902國家僧團法不同；同一南傳制度內也有爭論。", source: "./history-research.html#e44" },
       kuthodaw: { p: "mm", arcOp: "0.3", place: "緬甸曼德勒固都陶碑林（729＋1 碑）", title: "十九世紀國家校訂石碑", body: "緬甸敏東王為防英緬戰爭導致抄本亡佚而大規模石刻保存（1860–1868 年，1871 年結集），反映十九世紀緬甸校勘水準，不等於西元前原本。", txt: "【緬甸 729 塊大石碑】固都陶碑林刻有整整 729 塊巴利三藏白色大理石經碑（另有 1 塊記錄建碑經過之紀念碑，總計常見誤寫成 730 塊經碑，實為 729 經碑＋1 記碑）。" }
     };
     allNodes("[data-south]").forEach(b => b.addEventListener("click", () => {
@@ -2331,18 +2333,21 @@
     let repair12;
     createSnapshotBench({
       anchor: instBd?.parentElement, id:"s12-snapshot", title:"把寺院與制度史料放上比較桌",
-      intro:"點選大寺、無畏山寺、祇陀林寺或後來的跨國受戒／刻經紀錄，再保存兩份不同材料。",
-      items:Object.fromEntries(Object.entries(items).map(([k,v]) => [k,{title:v.place,lines:[v.title,v.body]}])),
+      intro:"點選古寺、跨國受戒、結界書信或刻經紀錄，再保存兩份不同材料。選擇新增近代案卷時，還須修復該案的證據界線。",
+      items:Object.fromEntries(Object.entries(items).map(([k,v]) => [k,{title:v.place,lines:[v.title,v.body],source:v.source}])),
       readKey:() => activeSouth,
       onChange:()=>repair12?.reset(),
-      onCompare:() => {
+      onCompare:(a,b) => {
         const opts=[["ancient","古代多個中心並存"],["ordination","近代受戒重建"],["writing","近代文字保存"],["buddha","證明佛世逐字原本"]];
-        repair12.show([
+        const cases=[
           {prompt:"檔案甲｜無畏山寺遺址與行記",material:items.abhaya.body,options:opts,answer:"ancient",why:"古寺遺跡及行記支持寺院並存與交流；不能推論所有教義或典籍的命運。"},
           {prompt:"檔案乙｜1753 年跨海受戒",material:items.relay1753.body,options:opts,answer:"ordination",why:"跨國傳戒是制度重建證據，不等於文字重新創造或所有佛法消失。"},
           {prompt:"檔案丙｜729 塊巴利經碑",material:items.kuthodaw.body,options:opts,answer:"writing",why:"十九世紀刻經支持當時的保存工程，而非佛陀原話逐字證明。"},
           {prompt:"待修復的總展牌",material:"三寺制度在十二世紀統合後，部分獨立機構不再延續。",options:[["destroy","必然銷毀另兩寺全部典籍"],["unchanged","可證今日制度與古代完全一致"],["bounded","機構統合不等於全部文獻消失"]],answer:"bounded",why:"制度改變與文本保存是兩類史料問題，後者須另外追查。"}
-        ]);
+        ];
+        if([a,b].includes("amarapura1803"))cases.push({prompt:"新增案卷｜1814證書及1829呈請",material:items.amarapura1803.body,options:[["all","1803已取消所有種姓差異"],["recognized","1814只是個人榮銜承認，後續仍有權利爭議"],["same","赴緬受具與政治承認是同一事件"]],answer:"recognized",why:"1814證書有限範圍，1829仍有群體爭取權利；不能將受戒與政治承認混為一談。"});
+        if([a,b].includes("mongkut1844"))cases.push({prompt:"新增案卷｜1844結界書信",material:items.mongkut1844.body,options:[["original","佛陀直接制定所有重受戒作法"],["state","1902國家法令本身"],["interpretation","近代師長的律學解釋，仍需區分經律明文"]],answer:"interpretation",why:"指定書信明述加固作法並非經律與註釋直接規定，且標明是己方師長見解。"});
+        repair12.show(cases);
         return "古代多中心並存、後來制度統合、跨國補足受戒條件及刻經保存，是不同歷史現象。請替下方檔案修復展牌。";
       }
     });

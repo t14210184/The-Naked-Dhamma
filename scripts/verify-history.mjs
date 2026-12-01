@@ -1143,6 +1143,12 @@ for(const html of [historyHtml,researchHtml]) {
   for(const token of ["774537dc26f65ebebc6ee14016af2fe870aaf2b2","T24.468b12–19","T1441 卷7","1902-06-29","原始皇家公報掃描尚未取回"])assert(html.includes(token),"source boundary missing "+token);
 }
 assert(researchHtml.includes('id="c11-010"')&&researchHtml.includes('id="c12-005"')&&researchHtml.includes('id="e41"')&&researchHtml.includes('id="e42"')&&researchHtml.includes('data-reviewed-unit="SRC-HIST-L0625"'),"quorum/law evidence or unit audit missing");
+for(const html of [historyHtml,researchHtml]){
+  for(const id of ["amarapura-formation","mongkut-sima-letter"])assert(html.includes('id="'+id+'"'),"new S12 exhibit missing "+id);
+  for(const token of ["5/63/45/(2)","416/30 petition 190","Se1 CVI / Se2 XXXV","1836","1837","1764種姓王令","原始檔案及PDF頁面影像尚未取得"])assert(html.includes(token),"new S12 source boundary missing "+token);
+}
+for(const id of ["c12-006","c12-007","e43","e44"])assert(researchHtml.includes('id="'+id+'"'),"new S12 research card missing "+id);
+assert(researchHtml.includes('data-reviewed-unit="SRC-HIST-L0343"'),"S12 unit audit missing");
 for(const id of ["c11-004","c11-005","e32","e33"])assert(researchHtml.includes('id="'+id+'"'),"S11 missing bounded evidence anchor "+id);
 for(const id of ["SRC-EARLY-L0233","SRC-EARLY-L0235","SRC-EARLY-L0242","SRC-EARLY-L0243","SRC-EARLY-L0245","SRC-HIST-L0227"])assert(researchHtml.includes('data-reviewed-unit="'+id+'"'),"S11 missing exact unit audit "+id);
 const htmlBundle = historyHtml + "\n" + researchHtml;
@@ -2117,6 +2123,30 @@ try {
     await page.locator('[data-mapzoom="s12:2"]').click();
     assert(Number((await page.locator("#s12-atlas-svg").getAttribute("viewBox")).split(/\s+/)[2]) <= 405);
     await page.locator('[data-mappan-reset="s12"]').click();
+    await page.locator("[data-south='amarapura1803']").click();
+    assert((await page.locator("#s12-inst-body").textContent()).includes("1829"));
+    await page.locator("#s12-snapshot-a").click();
+    await page.locator("[data-south='mongkut1844']").click();
+    assert((await page.locator("#s12-inst-body").textContent()).includes("師長見解"));
+    await page.locator("#s12-snapshot-b").click();
+    assert((await page.locator("#s12-snapshot-slot-a").textContent()).includes("1829"));
+    assert((await page.locator("#s12-snapshot-slot-b").textContent()).includes("1844"));
+    assert.equal(await page.locator("#s12-snapshot-slot-b a").getAttribute("href"),"./history-research.html#e44");
+    await page.locator("#s12-snapshot-compare").click();
+    assert(await page.locator("#s12-repair-4").isVisible());
+    assert(await page.locator("#s12-repair-5").isVisible());
+    for(const [i,k] of ["ancient","ordination","writing","bounded","all","original"].entries()) await page.locator("#s12-repair-"+i).selectOption(k);
+    await page.locator("#s12-repair-submit").click();
+    assert.equal(await hasClue("s12-compare"),false,"new S12 claims must not be conflated");
+    await page.locator("#s12-snapshot-swap").click();
+    assert(await page.locator("#s12-repair").isHidden(),"changing new pair invalidates repair");
+    await page.locator("#s12-snapshot-compare").click();
+    assert(await page.locator("#s12-repair-submit").isDisabled(),"new pair does not inherit answers");
+    for(const [i,k] of ["ancient","ordination","writing","bounded","recognized","interpretation"].entries()) await page.locator("#s12-repair-"+i).selectOption(k);
+    assert(!(await page.locator("#s12-repair-submit").isDisabled()),"valid new pair can be checked");
+    await page.locator("#s12-snapshot-clear").click();
+    assert(await page.locator("#s12-repair").isHidden(),"clearing new pair removes repair");
+    assert(await page.locator("#s12-snapshot-compare").isDisabled());
     await page.locator("[data-south='kuthodaw']").first().click();
     assert((await page.locator("#s12-out").textContent()).includes("729"));
     await page.locator("#s12-snapshot-a").click();

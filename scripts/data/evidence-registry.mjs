@@ -1244,5 +1244,67 @@ export const EVIDENCE_ITEMS = [
       "S12",
       "S18"
     ]
+  },
+  {
+    "id": "E43",
+    "legacyAnchor": "s-amarapura-documents",
+    "type": "P3",
+    "author": "1814殖民政府證書、1829 Vilegoda Puññasara呈請；Kitsiri Malalgoda（1976）轉錄及歷史研究",
+    "title": "阿摩羅補羅派形成：受戒、政治承認與種姓分化的文書節錄",
+    "year": "1814／1829文書；1976研究",
+    "lang": "English",
+    "locator": "Malalgoda, Buddhism in Sinhalese Society 1750–1900, pp.97–99（註73–82）、148–149（註12–17）；1814-01-14證書 C.N.A. 5/63/45/(2)；1829-06-04呈請 C.O.416/30 petition 190（書內引錄）",
+    "url": "https://noolaham.net/project/810/80970/80970.pdf#page=110",
+    "altUrl": "https://noolaham.net/project/810/80970/80970.pdf",
+    "extraUrls": [
+      "https://doi.org/10.1093/icon/mox049",
+      "https://www.academia.edu/32135310"
+    ],
+    "retrieved": "2026-12-01",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "所讀文書節錄的摘要：1814證書允許受任者在英屬地使用緬甸授予的榮銜等，受既有規章限制；1829呈請要求本種姓取得其他群體享有的宗教權利。",
+    "summary": "直接閱讀1976專書所引1814證書與1829呈請指定節錄及pp.97–99、148–149的論述。1803巴拉皮提亞結界及傳戒、1825宗派正式承認來自作者的歷史研究；2000年代以後的宗派結構不能從這兩份文書直接推定。PDF頁面截圖未取回、原始檔案未取回。",
+    "rights": "只提供自撰研究摘要、精確頁碼及文書檔號，不重製現代研究全文或掃描圖。",
+    "supports": "支持區分赴緬受具、1803年本島傳戒、1814個人榮銜承認、1825宗派承認及1829仍有種姓權利爭議；後兩份文書直接核讀限所刊節錄。",
+    "doesNotSupport": "不證明1764王令原文或年份已核、不裁決各次受具有效性、不證明1803立即消除所有種姓隔閡；1803與1825的原始紀錄未直接取回。",
+    "topics": [
+      "斯里蘭卡",
+      "阿摩羅補羅派",
+      "種姓",
+      "受戒",
+      "殖民治理",
+      "S12"
+    ]
+  },
+  {
+    "id": "E44",
+    "legacyAnchor": "s-mongkut-sima-letter",
+    "type": "P3",
+    "author": "Vajirañāṇa（後來的拉瑪四世蒙固）及法宗派長老；Petra Kieffer-Pülz（2011）校訂",
+    "title": "1844巴利結界書信：重新受戒、水界與羯磨文句的爭論",
+    "year": "1844書信；2011校訂",
+    "lang": "Pāli / English",
+    "locator": "Sīmāvicāraṇa, Introduction §§2–3 pp.xv–xx、§5 pp.xxiv–xxvi；Letter 2 pp.32–33 Se1 CVI / Se2 XXXV、pp.35–38 Se1 CXIII–CXXVI；Reeder 2020/2021 指定段落及Wat Bowonniwet寺史（背景）",
+    "url": "https://www.lirilumbini.com/images/lirilumbini/virtual_library_pdf/a_pali_letter_by_petra_kieffer_pulz.pdf",
+    "altUrl": "https://doi.org/10.1017/S0026749X20000207",
+    "extraUrls": [
+      "https://watbowon.org/the-history-of-wat-bowonniwet-vihara/history/",
+      "https://www.academia.edu/32135310"
+    ],
+    "retrieved": "2026-12-01",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "書信指定巴利段落摘要：重受戒的加固作法並未直接載於經律正文與註釋，但作者認為可類推；作者重視水界，仍區別羯磨文句與集會僧眾清淨的疑慮。",
+    "summary": "直接讀2011公開羅馬字巴利校訂本 Letter 2 pp.32–33、35–38 及導論指定段；另讀 Reeder 論文所述1824、約1833、1837與現代寺史1836。兩個日期表述分別保留。PDF頁面截圖失敗，未逐校底本或全文。",
+    "rights": "古代近代文書之現代校訂出版；僅列自撰摘要、定位與閱讀入口，不重製校訂全文。",
+    "supports": "支持十九世紀暹羅王室相關僧人重整受戒與戒律解釋、跨國論辯及水界見解；書信明言是其師長所持解釋，不等於所有上座部同意。",
+    "doesNotSupport": "不能把1844師長主張當成佛世原話或古代經律明文，也不能以當時的宗派見解認證現代受戒、水界或全部泰國僧團皆採相同作法。未讀原件全部字形、1902施行細節另見E42。",
+    "topics": [
+      "暹羅",
+      "蒙固",
+      "法宗派",
+      "結界",
+      "羯磨",
+      "S12"
+    ]
   }
 ];
