@@ -1343,6 +1343,16 @@ function verifyNunsChronology(publicPage, researchPage, ledger) {
 verifyNunsChronology(historyHtml,researchHtml,gandharaLedger);
 assert.throws(()=>verifyNunsChronology(historyHtml.replace("元嘉十一年（434）","元嘉十年（433）"),researchHtml,gandharaLedger),/S20 chronology scope mismatch/);
 assert.throws(()=>verifyNunsChronology(historyHtml,researchHtml,gandharaLedger.replace(/^(SRC-HIST-L0692[^\n]*?)INVENTORY_ONLY/m,"$1SEMANTIC_VERIFIED")),/S20 whole lineage row must remain unverified/);
+function verifyIndiaDecline(publicPage,researchPage) {
+  for (const page of [publicPage,researchPage]) {
+    const panel=page.match(/<details class="story-deep" id="s18-decline-evidence">[\s\S]*?<\/details>/)?.[0];
+    assert(panel && ["現代照片不能單獨證明破壞者、日期或衰退成因","第6、7章僅讀摘要","https://whc.unesco.org/en/list/1502/","https://asipatnacircle.gov.in/monuments-details","七因素表是待逐項驗證"].every(x=>panel.includes(x)), "S18 evidence scope mismatch");
+  }
+  assert(researchPage.includes('id="e63"') && researchPage.includes('id="c18-002"'), "S18 official source missing");
+  assert(!publicPage.includes("兩處遺址證明大規模佛教教學基地確曾遭破壞與荒廢"), "S18 photograph overclaim");
+}
+verifyIndiaDecline(historyHtml,researchHtml);
+assert.throws(()=>verifyIndiaDecline(historyHtml.replace("現代照片不能單獨證明破壞者、日期或衰退成因","照片足以證明破壞者"),researchHtml),/S18 evidence scope mismatch/);
 const rightsCount = validateRightsStatic(readFileSync("docs/HISTORY_IMAGES_RIGHTS.tsv", "utf8"), claimSet);
 const illusRightsCount = verifyRightsLedger("docs/HISTORY_ILLUSTRATIONS_RIGHTS.tsv", ".").length;
 assert.equal(illusRightsCount, 15, `expected 15 verified illustration records, got ${illusRightsCount}`);

@@ -3,6 +3,8 @@ import { ASIA_LAND_PATH, ASIA_LAKES_PATH, ASIA_PLACES } from "./asia-map-data.mj
 
 const p = ASIA_PLACES;
 
+export const INDIA_DECLINE_EVIDENCE = `<details class="story-deep" id="s18-decline-evidence"><summary>🔎 遺址、官方記錄與衰退假說：證據能說到哪裡？</summary><ul><li><strong>那爛陀：</strong><a href="https://whc.unesco.org/en/list/1502/" target="_blank" rel="noopener noreferrer">UNESCO 世界遺產說明</a>記錄約公元前三世紀至十三世紀的遺存、五至十三世紀的主要僧院教育機構，以及後來發掘與保存工程。不是佛陀在世時的現場。</li><li><strong>超戒寺：</strong><a href="https://asipatnacircle.gov.in/monuments-details" target="_blank" rel="noopener noreferrer">印度考古局 Patna Circle 官方遺址資料</a>列有 Antichak 的方形僧院、208 間僧房及中央十字形塔。可支持遺址辨識與建築規模，不等同單次毀寺事件的原始記錄。</li><li><strong>判讀限制：</strong>現代照片不能單獨證明破壞者、日期或衰退成因；遺址保存與修復本身也影響今日所見。</li><li><strong>研究界線：</strong>Fogelin（2015）<a href="https://academic.oup.com/book/7301/chapter-abstract/152034877" target="_blank" rel="noopener noreferrer">第6章</a>及<a href="https://academic.oup.com/book/7301/chapter-abstract/152036987" target="_blank" rel="noopener noreferrer">第7章</a>討論居士支持、宗教融合、土地財富集中與入侵等機制。第6、7章僅讀摘要；原報告七因素表是待逐項驗證的整理架構，不是作者已核實的七項固定分類或因果權重。</li></ul><p class="note">官方網頁與研究摘要已核讀指定內容；未核考古發掘原始報告、現場層位、完整專著或各因素的獨立因果估計。不可把一處寺院衰退推成全印度佛教同步消失。</p></details>`;
+
 export const ACT3_STATIONS = [
   // S13: Interactive Dark-Contrast SVG Thought Tree + Philosophy Accuracy + Historical vs Devotional Buddhavacana
   `<section id="mahayana" class="chapter theme-atlas" data-station="13" tabindex="-1"><div class="container">
@@ -564,7 +566,7 @@ export const ACT3_STATIONS = [
     </div>
 
     <div class="story-narrative">
-      <h3>真實史料｜全部 11 次政治歷史事件 × Fogelin 印度衰退七大結構因素（對應原始報告第14章）</h3>
+      <h3>原報告對照｜11 次政治歷史事件 × 印度衰退七項待核結構因素（第14章）</h3>
       <div class="table-wrap"><table data-report-table="T17" role="table"><caption>一、影響經典留存與傳承強度的 11 項代表性政治歷史事件（逐一完整表列）</caption><thead><tr><th>地區與事件</th><th>時間</th><th>實際造成的制度或文獻歷史影響</th></tr></thead><tbody>
         <tr data-report-row="T17-R01"><th data-label="1">阿育王支持佛教</th><td data-label="時間">西元前 3 世紀</td><td data-label="影響">大幅提升跨區傳播能力、石刻紀念與早期制度化程度</td></tr>
         <tr data-report-row="T17-R02"><th data-label="2">北魏滅佛</th><td data-label="時間">446 年</td><td data-label="影響">北方寺院與僧團遭到破壞，促使後來造像與石經保存意識強化</td></tr>
@@ -594,18 +596,20 @@ export const ACT3_STATIONS = [
         <div class="card-box">
           <h4>那爛陀考古實景提醒</h4>
           <img src="assets/history/evidence/img07-nalanda.jpg" width="900" height="613" loading="lazy" alt="印度比哈爾邦那爛陀大寺遺址磚造建築" style="width:100%;height:auto;border-radius:8px;margin:8px 0">
-          <p class="small">那爛陀磚造遺跡屬於西元五世紀後擴建的大寺院遺址，不等於公元前五世紀喬達摩生前現場。</p>
+          <p class="small">那爛陀現存磚造建築反映歷代營建、發掘與保存；UNESCO 記載主要僧院教育機構活躍於五至十三世紀，不等於佛陀生前現場。</p>
         </div>
         <div class="card-box">
           <h4>那爛陀與超戒寺遺址提醒</h4>
           <img src="assets/history/evidence/img08-vikramashila.jpg" width="900" height="600" loading="lazy" alt="印度超戒寺考古遺址與傾倒石柱" style="width:100%;height:auto;border-radius:8px;margin:8px 0">
-          <p class="small">兩處遺址證明大規模佛教教學基地確曾遭破壞與荒廢；但單憑「找不到資料」不是歸零證明，歷史學研究也時刻伴隨存世偏差。</p>
+          <p class="small">照片可展示現代遺址外觀；遺址身分與歷史需對照官方資料，不能由照片推定破壞者、確切日期、因果或全印度佛教消失。</p>
         </div>
       </div>
     </div>
 
+    ${INDIA_DECLINE_EVIDENCE}
+
     <div class="source-door">
-      <p>📖 <strong>主張精確出處：</strong>Lars Fogelin (2015 OUP 摘要)、Tansen Sen (2015)、CHIBS《開寶藏》(971–983) 研究；報告第 14 章。</p>
+      <p>📖 <strong>主張精確出處：</strong>UNESCO／印度考古局遺址資料；Lars Fogelin (2015 OUP 摘要)、Tansen Sen (2015)、CHIBS《開寶藏》(971–983) 研究；報告第 14 章。</p>
       <a class="button secondary" href="./history-research.html#india-decline">看十一事件明細與印度衰退七因子研究 →</a>
     </div>
 

@@ -753,17 +753,17 @@ export const EVIDENCE_ITEMS = [
     legacyAnchor: "s-fogelin",
     type: "R/A",
     author: "Lars Fogelin (2015)；Tansen Sen (2015)；CHIBS 開寶藏研究",
-    title: "印度北傳寺院衰退七因素（Fogelin）、跨歐亞佛教貿易交流（Sen）與《開寶藏》選錄篩選",
+    title: "印度北方寺院衰退研究（Fogelin）、跨歐亞佛教貿易交流（Sen）與《開寶藏》選錄篩選",
     year: "2015",
     lang: "English / Chinese",
-    locator: "Fogelin (OUP 2015)；Sen, Cambridge World History；CHIBS chbj1808（開寶藏 971–983）",
+    locator: "Fogelin (OUP 2015), ch.6 pp.180–201、ch.7 pp.202–224（摘要）；Sen, Cambridge World History；CHIBS chbj1808（開寶藏 971–983）",
     url: "https://academic.oup.com/book/7301",
     altUrl: "https://www.chibs.edu.tw/ch_html/chbj/18/chbj1808.htm",
-    extraUrls: ["https://www.cambridge.org/core/books/cambridge-world-history/spread-of-buddhism/3FDC0DD76C76AF2CFA056ACD9E620C66"],
+    extraUrls: ["https://www.cambridge.org/core/books/cambridge-world-history/spread-of-buddhism/3FDC0DD76C76AF2CFA056ACD9E620C66","https://academic.oup.com/book/7301/chapter-abstract/152034877","https://academic.oup.com/book/7301/chapter-abstract/152036987"],
     retrieved: "2026-11-28",
     access: "ABSTRACT_ONLY",
-    excerpt: "Fogelin 指出大寺過度累積田產與疏離在俗生活使衰退不止源於單一突厥入侵；Sen 分析貿易與區域網絡交互影響；CHIBS 中文研究（HTTP 200）呈現《開寶藏》依《開元釋教錄》雕印產生顯著正典存世篩選。",
-    summary: "同時承載原 `#s-sen` 與 `#s-fogelin` 雙錨點，明標 OUP/Cambridge 為摘要存取。",
+    excerpt: "Fogelin 第6、7章公開摘要討論居士支持、宗教融合、土地財富集中及入侵等機制；不據摘要確認原報告七因素逐項皆出自作者。Sen 與 CHIBS 的既有研究索引保留。",
+    summary: "同時承載原 `#s-sen` 與 `#s-fogelin` 雙錨點。2026-12-01 直接核讀 Fogelin 第6、7章公開摘要；未取得章節全文或驗證原報告七因素的完整因果鏈。",
     rights: "OUP / Cambridge citations / CHIBS Open Access",
     supports: "展示經濟、政治及藏經編輯如何造成歷史知識「存活者偏差」。",
     doesNotSupport: "不為古代戰亂毀損編造未有檔案支持的具體量化數字。",
@@ -1838,6 +1838,36 @@ export const EVIDENCE_ITEMS = [
       "寶唱",
       "元嘉",
       "S20"
+    ]
+  },
+  {
+    "id": "E63",
+    "legacyAnchor": "s-nalanda-vikramashila-official",
+    "type": "R/A",
+    "author": "UNESCO World Heritage Centre；Archaeological Survey of India, Patna Circle；印度文化部",
+    "title": "那爛陀與超戒寺：官方遺址辨識、年代範圍及保存界線",
+    "year": "2016；官方網頁；2026",
+    "lang": "English",
+    "locator": "UNESCO Archaeological Site of Nalanda Mahavihara, property 1502, Brief synthesis / Integrity / Authenticity；ASI Patna Circle, Monuments Details, Vikramshila Monastery, Antichak；PIB 2026-03-09 protected monuments list",
+    "url": "https://whc.unesco.org/en/list/1502/",
+    "extraUrls": [
+      "https://whc.unesco.org/en/decisions/6798/",
+      "https://asipatnacircle.gov.in/monuments-details",
+      "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2236999&lang=2&reg=48"
+    ],
+    "retrieved": "2026-12-01",
+    "access": "FULLTEXT_CHECKED",
+    "excerpt": "官方網頁記述那爛陀遺存的年代範圍、主要教育機構及保存歷程；ASI 遺址資料識別 Antichak 超戒寺及其方形僧院、208 間僧房與中央十字形塔。",
+    "summary": "已核讀官方公開網頁相關內容，而非考古發掘原始報告或實地勘查。照片僅呈現現代遺址外觀；官方遺址資料與研究摘要分開引用。",
+    "rights": "官方公開網頁連結與自撰摘要；未重製官方圖片。",
+    "supports": "遺址辨識、建築規模、官方記錄的年代範圍與保存情形。",
+    "doesNotSupport": "不能以照片確認單次軍事行動、破壞者、確切日期或全印度佛教衰退的七項因果權重。",
+    "topics": [
+      "那爛陀",
+      "超戒寺",
+      "考古",
+      "證據界線",
+      "S18"
     ]
   }
 ];
