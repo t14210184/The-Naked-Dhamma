@@ -2606,6 +2606,27 @@ try {
     assert((await page.locator("#s19-snapshot-slot-b").textContent()).includes("親鸞"));
     await page.locator("#s19-snapshot-compare").click();
     assert((await page.locator("#s19-snapshot-status").textContent()).includes("不是宗派要求"));
+    assert.equal(await hasClue("s19-compare"),false,"S19 comparison alone cannot complete");
+    assert(await page.locator("#s19-repair-submit").isDisabled(),"S19 incomplete answers cannot submit");
+    assert((await page.locator("#s19-repair").textContent()).includes("可爲勝手事"));
+    assert.equal(await page.locator('#s19-repair a[href*="1000225880"]').count(),1);
+    await page.locator("#s19-repair-0").selectOption("over");
+    await page.locator("#s19-repair-1").selectOption("bounded");
+    await page.locator("#s19-repair-2").selectOption("command");
+    await page.locator("#s19-repair-submit").click();
+    assert((await page.locator("#s19-repair-feedback").textContent()).includes("1／3"));
+    assert.equal(await hasClue("s19-compare"),false,"S19 state permission is not a marriage mandate");
+    await page.locator("#s19-snapshot-swap").click();
+    assert(await page.locator("#s19-repair").isHidden(),"S19 changed saved evidence must invalidate active answers");
+    await page.locator("#s19-snapshot-compare").click();
+    assert(await page.locator("#s19-repair-submit").isDisabled());
+    assert.equal(await page.locator("#s19-repair-0").inputValue(),"");
+    await page.locator("#s19-repair-0").selectOption("bounded");
+    await page.locator("#s19-repair-1").selectOption("bounded");
+    await page.locator("#s19-repair-2").selectOption("permission");
+    await page.locator("#s19-repair-submit").click();
+    assert((await page.locator("#s19-repair-feedback").textContent()).includes("3／3"));
+    assert.equal(await hasClue("s19-compare"),true,"S19 two bounded comparisons and law repair complete");
     await shots(page, "s19-dark");
 
     // S20 Women Ordination Relay Map (.map-place-grid + Zoom + >=16px Readout)

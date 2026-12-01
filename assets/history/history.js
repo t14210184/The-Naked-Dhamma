@@ -154,7 +154,7 @@
     "16":["s16-chan","翻開兩本不同的書，標記各見證本的相關原句或缺失，再判斷證據界線。"],
     "17":["s17-split","至少正確分開兩份案例的歷史檔案與信仰層。"],
     "18":["s18-archive","模擬甲館藏書消失；復原後安排異地複本，再試同一事件。"],
-    "19":["s19-compare","保存兩個日本佛教時代，比較法律與宗派戒律。"],
+    "19":["s19-compare","保存兩個不同時代，核對法律、宗派與生活的證據界線，再修復三塊展牌。"],
     "20":["s20-chronology","用上下移動將四份受戒歷史檔案依年代排列，再檢查。"],
     "21":["s21-photo","檢視四張照片的拍攝資訊，放入合適的兩個證據盤。"],
     "22":["s22-dossier","先記下三種初判，再拆開、歸檔七份證據，最後為三個複判各配適切證據。"]
@@ -163,7 +163,7 @@
   // Source HTML uses data-station="1"–"22"; stored v3 practice IDs are padded.
   function practiceNumber(raw) { const n=Number(raw); return Number.isInteger(n)&&n>=1&&n<=22?String(n).padStart(2,"0"):null; }
   // Only these new R8.3 markers cannot have been awarded by an older shortcut.
-  const LEGACY_RELIABLE_COMPLETIONS = new Set(["s02-drum","s05-mirror","s18-archive","s19-compare","s20-chronology","s21-photo"]);
+  const LEGACY_RELIABLE_COMPLETIONS = new Set(["s02-drum","s05-mirror","s18-archive","s20-chronology","s21-photo"]);
   // Global Guided Journey HUD & Detective License Telemetry
   const stats = (() => {
     try {
@@ -171,10 +171,10 @@
       return {
         visited: new Set((Array.isArray(raw.visited) ? raw.visited : []).map(practiceNumber).filter(Boolean)),
         completed: new Set(Number(raw.ruleVersion) >= 3
-          ? (Array.isArray(raw.completed) ? raw.completed : []).map(practiceNumber).filter(n=>n&&(n!=="22"||Number(raw.ruleVersion)>=5)&&(!["14","16"].includes(n)||Number(raw.ruleVersion)>=6)&&(!["03","04"].includes(n)||Number(raw.ruleVersion)>=7)&&(n!=="06"||Number(raw.ruleVersion)>=8)&&(!["08","11"].includes(n)||Number(raw.ruleVersion)>=9)&&(n!=="09"||Number(raw.ruleVersion)>=10)&&(n!=="10"||Number(raw.ruleVersion)>=11)&&(!["12","13","15"].includes(n)||Number(raw.ruleVersion)>=12))
+          ? (Array.isArray(raw.completed) ? raw.completed : []).map(practiceNumber).filter(n=>n&&(n!=="22"||Number(raw.ruleVersion)>=5)&&(!["14","16"].includes(n)||Number(raw.ruleVersion)>=6)&&(!["03","04"].includes(n)||Number(raw.ruleVersion)>=7)&&(n!=="06"||Number(raw.ruleVersion)>=8)&&(!["08","11"].includes(n)||Number(raw.ruleVersion)>=9)&&(n!=="09"||Number(raw.ruleVersion)>=10)&&(n!=="10"||Number(raw.ruleVersion)>=11)&&(!["12","13","15"].includes(n)||Number(raw.ruleVersion)>=12)&&(n!=="19"||Number(raw.ruleVersion)>=13))
           : (Array.isArray(raw.clues) ? raw.clues : []).filter(c => LEGACY_RELIABLE_COMPLETIONS.has(c)).map(c => COMPLETION_BY_CLUE[c])),
-        clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => k!=="s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion) >= 10 || k!=="s09-relay") && (Number(raw.ruleVersion)>=11 || k!=="s10-compare") && (Number(raw.ruleVersion)>=12 || !["s12-compare","s13-pairs","s15-adaptation"].includes(k)) && (Number(raw.ruleVersion)>=6 || !["s14-dossier","s16-chan"].includes(k)) && (Number(raw.ruleVersion)>=7 || !["s03-observe","s04-pin"].includes(k)) && (k!=="s06-dir"||Number(raw.ruleVersion)>=8) && (Number(raw.ruleVersion)>=9 || !["s08-compare","s11-compare"].includes(k)))),
-        check: new Set((Array.isArray(raw.check) ? raw.check : []).filter(k => k !== "s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion)>=7 || !["s03","s04"].includes(k)))),
+        clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => k!=="s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion) >= 10 || k!=="s09-relay") && (Number(raw.ruleVersion)>=11 || k!=="s10-compare") && (Number(raw.ruleVersion)>=12 || !["s12-compare","s13-pairs","s15-adaptation"].includes(k)) && (Number(raw.ruleVersion)>=6 || !["s14-dossier","s16-chan"].includes(k)) && (Number(raw.ruleVersion)>=7 || !["s03-observe","s04-pin"].includes(k)) && (k!=="s06-dir"||Number(raw.ruleVersion)>=8) && (Number(raw.ruleVersion)>=9 || !["s08-compare","s11-compare"].includes(k)) && (k!=="s19-compare"||Number(raw.ruleVersion)>=13))),
+        check: new Set((Array.isArray(raw.check) ? raw.check : []).filter(k => k !== "s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion)>=7 || !["s03","s04"].includes(k)) && (k!=="s19"||Number(raw.ruleVersion)>=13))),
         arch: new Set((Array.isArray(raw.arch) ? raw.arch : []).filter(k=>(k!=="s10"||Number(raw.ruleVersion)>=11)&&(!["s12","s15"].includes(k)||Number(raw.ruleVersion)>=12))),
         text: new Set((Array.isArray(raw.text) ? raw.text : []).filter(k => (Number(raw.ruleVersion)>=12 || k!=="s13") && (Number(raw.ruleVersion) >= 10 || k!=="s09") && (Number(raw.ruleVersion)>=6 || !["s14","s16"].includes(k)))),
         faith: new Set((Array.isArray(raw.faith) ? raw.faith : []).filter(k=>k!=="s06"||Number(raw.ruleVersion)>=8)),
@@ -331,7 +331,7 @@
 
   function saveStats() {
     put("stats", JSON.stringify({
-      ruleVersion: 12,
+      ruleVersion: 13,
       visited: [...stats.visited],
       completed: [...stats.completed],
       clues: [...stats.clues],
@@ -3537,11 +3537,11 @@
         t: "江戶時代透過「寺請制」把寺院跟百姓家族戶口綁定，許多地方寺院因此需要固定後代接班管理。"
       },
       meiji: {
-        b: "⏳ 時代四｜1868 神佛分離 × 1872 太政官 133 號佈告", ti: "重點：是撤除國家刑事罰則，不是強迫每個人結婚！",
+        b: "⏳ 時代四｜1868 神佛分離 × 1872 太政官 133 號佈告", ti: "重點：國家准許婚食等行為，不是強迫每個人結婚！",
         med: "宗教建築改組", res: "住持生活民法化", fam: "娶妻吃肉刑禁解除", adm: "近代神佛分離管制",
-        law: "1868 年推動神佛分離（並波及廢佛毀釋）；1872 年太政官第 133 號佈告規定「自今僧侶肉食妻帶等可隨意」，意指國家不再處罰。",
-        vinaya: "國家刑法退場後，宗派本身還是各有戒律立場；並沒有哪條政府法律下令「和尚必須結婚」。",
-        t: "1872 年明治政府解除對僧侶吃肉娶妻的「國家刑罰」，而不是強迫所有日本僧人結婚！"
+        law: "1868 年推動神佛分離（並波及廢佛毀釋）；明治五年四月二十五日（1872）太政官第133號布告，據國立國會圖書館參考資料庫所引《法令全書》：「自今僧侶肉食妻帯蓄髪等可爲勝手事」。這是國家准許，不是宗派戒律正文。",
+        vinaya: "國家法令的准許不等於宗派修改戒律，更不等於每一間寺院的實際行為。",
+        t: "1872 年明治政府准許僧侶肉食、妻帶、蓄髮等，而不是強迫所有日本僧人結婚！法令原件影像本次未取得，展館所引為圖書館轉錄。"
       },
       modern: {
         b: "⏳ 時代五｜當代日本寺院現場的真實多樣性", ti: "家族世襲住持寺院與嚴格獨身修道院／尼眾並存",
@@ -3572,16 +3572,44 @@
     slider?.addEventListener("input", () => setEra(order[Number(slider.value) || 0]));
     allNodes("[data-jpera]").forEach(b => b.addEventListener("click", () => setEra(b.dataset.jpera)));
     setEra("india");
+    let repair19;
+    const boundary19 = {
+      india: ["古印度出家規範可以直接證明所有歷史寺院都從未有過私產。","律藏規範與僧團在各時代的實際財產、家庭生活是兩類問題，須另外找史料。"],
+      shinran: ["親鸞的宗派傳統代表當時全日本僧侶都已結婚。","中世宗派的婚配與傳承不能外推至其他宗派；個人事蹟與家族制度也須分開。"],
+      edo: ["有寺請制度就足以證明每座寺院住持都由子女接任。","國家管理制度與寺院家庭經營的關係仍需個別史料，不能單憑寺請制度推知全國世襲。"],
+      meiji: ["國家准許婚食等行為就是所有宗派命令僧侶結婚。","國家法令的許可不等於宗派規範改變，也不能證明實際婚配比率。"],
+      modern: ["一座寺院的家族經營或獨身修行就能代表現代日本全部寺院。","個別寺院實況不能推出全國比率；須查各宗派規範及具代表性的調查。"]
+    };
     createSnapshotBench({
       anchor:out, id:"s19-snapshot", title:"寺院制度的時光對照",
-      intro:"滑到兩個不同時代，將國家法律線、僧團規範及寺院生活固定在 A／B 格。例如比較江戶與明治。",
+      intro:"滑到兩個不同時代，將國家法律線、僧團規範及寺院生活固定在 A／B 格。再替兩份材料與一則真實法令修復展牌。",
       items:Object.fromEntries(order.map(k=>[k,{title:eras[k].b,lines:["國家法律："+eras[k].law,"宗派戒律："+eras[k].vinaya,"生活："+eras[k].ti]}])),
       readKey:()=>currentEra,
-      onCompare:()=> {
-        recordSkill("check","s19","s19-compare");
-        return "國家解除刑罰不是宗派要求所有人結婚，寺院的實際制度也不等於早期律藏的原始規範。";
+      onChange:()=>repair19?.reset(),
+      onCompare:(a,b)=> {
+        const cases=[a,b].map((key,i)=>{
+          const e=eras[key], [over,bounded]=boundary19[key];
+          const options=[["over",over],["bounded",bounded],["erase","只留下國家或宗派的單一說法，省略其他材料。"]];
+          if(i===1)options.reverse();
+          return {prompt:"展牌 "+(i===0?"A｜":"B｜")+e.b,material:"展館歷史概述（非全部原典已核）："+e.law+"　"+e.vinaya,options,answer:"bounded",why:bounded};
+        });
+        cases.push({prompt:"原始法令查證｜明治五年太政官第133號",material:"《法令全書》第五卷之一，明治五年四月二十五日（據國立國會圖書館參考資料庫轉錄）：自今僧侶肉食妻帯蓄髪等可爲勝手事。國立公文書館原件影像本次未取得。",options:[["command","下令所有僧侶必須結婚"],["permission","國家准許婚食等行為；不能推知宗派戒律、後續行政規則或所有人的實際選擇"],["unchanged","證明佛世律藏本來要求僧侶結婚"]],answer:"permission",why:"「可爲勝手事」表達許可，不是義務；歷史法令的支持範圍與實際宗教生活分開。"});
+        repair19.show(cases);
+        return "國家准許不是宗派要求所有人結婚。請根據已保存的兩個時代及法令，修復三塊展牌。";
       }
     });
+    repair19=createEvidenceRepair({id:"s19-repair",anchor:$("#s19-snapshot-title")?.parentElement,title:"寺院展覽開幕前：三塊展牌等待修復",intro:"你是展覽編輯。先從史料找出能支持的結論，再處理訪客把國家許可誤解成宗派命令的說法。兩份概述並非逐字原典；法令須另看資料來源。",onSolved:()=>recordSkill("check","s19","s19-compare")});
+    const sources19=document.createElement("p");
+    sources19.className="small";
+    sources19.append("查證入口：");
+    for(const [href,label] of [
+      ["https://crd.ndl.go.jp/reference/entry/index.php?id=1000225880&page=ref_view","《法令全書》第133號引文（神戶市立中央圖書館／國立國會圖書館資料庫）"],
+      ["https://www.digital.archives.go.jp/item/1385781","國立公文書館原件目錄（太00493100-01000）"],
+      ["./history-research.html#c19-001","研究命題與既有來源限制"]
+    ]){
+      const link=document.createElement("a");link.href=href;link.textContent=label;sources19.append(link,document.createTextNode("　"));
+    }
+    $("#s19-repair-title")?.after(sources19);
   })();
 
   // S20: Women Ordination Relay Map + Place Chips + Dual Viewpoint Scale + Zoom Readout
