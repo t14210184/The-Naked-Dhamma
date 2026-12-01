@@ -1147,7 +1147,7 @@ for (const html of [historyHtml,researchHtml]) {
 assert(researchHtml.includes('id="c11-008"') && researchHtml.includes('id="e39"') && researchHtml.includes('data-reviewed-unit="SRC-EARLY-L0193"'),"money claim/evidence/unit audit missing");
 for(const html of [historyHtml,researchHtml]) {
   assert(html.includes('id="vinaya-uposatha-comparison"'),"S11 uposatha comparison missing");
-  for(const token of ["Kd2:26.1–10","T1428 卷36","T1421 卷18","T1435 卷22","T1425 卷27","T1453 卷3","82dc229964497c1fa32a14434f13b2d8b1ccac02","106cb99cc18d4281bbb3da7a26f4ee4387b3435b","布薩定數"])assert(html.includes(token),"S11 uposatha source missing "+token);
+  for(const token of ["Kd2:26.1–10","T1428 卷36","T1421 卷18","T1435 卷22","T1425 卷27","T1453 卷3","82dc229964497c1fa32a14434f13b2d8b1ccac02","ee9aee049028434587335b2ff6ba5ad71d6a7424","布薩定數"])assert(html.includes(token),"S11 uposatha source missing "+token);
 }
 assert(researchHtml.includes('id="c11-009"') && researchHtml.includes('id="e40"'),"uposatha claim/evidence missing");
 for(const html of [historyHtml,researchHtml]) {
@@ -1163,12 +1163,12 @@ for(const id of ["c12-006","c12-007","e43","e44"])assert(researchHtml.includes('
 assert(researchHtml.includes('data-reviewed-unit="SRC-HIST-L0343"'),"S12 unit audit missing");
 for(const html of [historyHtml,researchHtml]){
   for(const id of ["vinaya-sima-comparison","sima-source-pali","sima-source-dharm","sima-source-mahi","sima-source-sarva","sima-source-maha","sima-source-mula"])assert(html.includes('id="'+id+'"'),"sima source missing "+id);
-  for(const token of ["82dc229964497c1fa32a14434f13b2d8b1ccac02","T24.467a17–b28","兩瑜膳那半","72c82cf81242c8ced0369d61a7a17786671d4e31","88041d071b2c60e6705815f8dbed9b28a0c6728e","T23.158b07–17、159a08–22","T22.295b12–27、296a16–296b07","河中有洲五處羯磨"])assert(html.includes(token),"sima evidence boundary missing "+token);
+  for(const token of ["82dc229964497c1fa32a14434f13b2d8b1ccac02","T24.467a17–b28","兩瑜膳那半","58691aad3a043ad8438fdbf54640b135554ce7f3","7ad27a9ea7b2e962f27712501d855f295a30d60b","T23.158b07–17、159a08–22","T22.295b12–27、296a16–296b07","河中有洲五處羯磨"])assert(html.includes(token),"sima evidence boundary missing "+token);
 }
 assert(researchHtml.includes('id="c11-011"')&&researchHtml.includes('id="e45"'),"sima claim/evidence missing");
 for(const html of [historyHtml,researchHtml]){
   for(const id of ["vinaya-nuns-comparison","nuns-source-pali","nuns-source-dharm","nuns-source-mahi","nuns-source-sarva","nuns-source-maha","nuns-source-mula"])assert(html.includes('id="'+id+'"'),"nuns source missing "+id);
-  for(const token of ["f8f14b6cec02e837bf04713dac8af8b2928ad40b","35e7b25abd64a1297a720e1cbeb0fedbff51ca89","94567fb3f2cc5f6bfb1c4fb5bb052f568859d714","72c82cf81242c8ced0369d61a7a17786671d4e31","88041d071b2c60e6705815f8dbed9b28a0c6728e","fe14208bc2956b7de01e09fc8bc54c76f711783e","106cb99cc18d4281bbb3da7a26f4ee4387b3435b","T24.462b23–463a14","十比丘、十二比丘尼","初一人","五百釋女","先受食與床褥"])assert(html.includes(token),"nuns evidence boundary missing "+token);
+  for(const token of ["f8f14b6cec02e837bf04713dac8af8b2928ad40b","865c13852d4a4201d8835499a9a852f83ce29ed7","a3b63250bd3399d9825bca571259baf96dbecbe0","58691aad3a043ad8438fdbf54640b135554ce7f3","7ad27a9ea7b2e962f27712501d855f295a30d60b","e6f9e976a6cee2809c6e69351412d0c498a4e153","ee9aee049028434587335b2ff6ba5ad71d6a7424","T24.462b23–463a14","十比丘、十二比丘尼","初一人","五百釋女","先受食與床褥"])assert(html.includes(token),"nuns evidence boundary missing "+token);
 }
 assert(researchHtml.includes('id="c11-012"')&&researchHtml.includes('id="e46"'),"nuns claim/evidence missing");
 for(const html of [historyHtml,researchHtml]){
@@ -1178,19 +1178,19 @@ for(const html of [historyHtml,researchHtml]){
 assert(researchHtml.includes('id="c11-013"')&&researchHtml.includes('id="e47"')&&researchHtml.includes('id="e48"'),"formation claim/evidence missing");
 for(const html of [historyHtml,researchHtml]){
   for(const id of ["vinaya-retreat-comparison","retreat-research-boundary","retreat-source-pali","retreat-source-dharm","retreat-source-mahi","retreat-source-sarva","retreat-source-maha","retreat-source-mula"])assert(html.includes('id="'+id+'"'),"retreat source missing "+id);
-  for(const token of ["我先不說八敬法","修闍多","三由延內","越敬法","1009a01–14","339b07–21","未核得獨立波逸提平行條","661bf452c2fb0295cf041ef3b92d823b582a992c","35e7b25abd64a1297a720e1cbeb0fedbff51ca89","94567fb3f2cc5f6bfb1c4fb5bb052f568859d714","72c82cf81242c8ced0369d61a7a17786671d4e31","88041d071b2c60e6705815f8dbed9b28a0c6728e","3619c57ccd71986c5f1e1355d6cf95229df356a4"])assert(html.includes(token),"retreat evidence boundary missing "+token);
+  for(const token of ["我先不說八敬法","修闍多","三由延內","越敬法","1009a01–14","339b07–21","未核得獨立波逸提平行條","661bf452c2fb0295cf041ef3b92d823b582a992c","865c13852d4a4201d8835499a9a852f83ce29ed7","a3b63250bd3399d9825bca571259baf96dbecbe0","58691aad3a043ad8438fdbf54640b135554ce7f3","7ad27a9ea7b2e962f27712501d855f295a30d60b","e135f3a1a0a6e55d6cf47d143bdd0dc1276afdd9"])assert(html.includes(token),"retreat evidence boundary missing "+token);
 }
 assert(researchHtml.includes('id="c11-014"')&&researchHtml.includes('id="e49"')&&researchHtml.includes('data-reviewed-unit="SRC-EARLY-L0195"'),"retreat claim/evidence/unit audit missing");
 for(const html of [historyHtml,researchHtml]){
   for(const id of ["vinaya-invitation-comparison","invitation-research-boundary","invitation-source-pali","invitation-source-dharm","invitation-source-mahi","invitation-source-sarva","invitation-source-maha","invitation-source-mula"])assert(html.includes('id="'+id+'"'),"invitation source missing "+id);
-  for(const token of ["白二羯磨","八難時不犯","助調達比丘尼","越敬法","吐羅難陀","765c14–766b09","89b10–19","339b22–c08","476a12–b11","1009a15–29","2682ae8655317e4ffafded320e883fe1784d1202","35e7b25abd64a1297a720e1cbeb0fedbff51ca89","94567fb3f2cc5f6bfb1c4fb5bb052f568859d714","72c82cf81242c8ced0369d61a7a17786671d4e31","88041d071b2c60e6705815f8dbed9b28a0c6728e","3619c57ccd71986c5f1e1355d6cf95229df356a4"])assert(html.includes(token),"invitation evidence boundary missing "+token);
+  for(const token of ["白二羯磨","八難時不犯","助調達比丘尼","越敬法","吐羅難陀","765c14–766b09","89b10–19","339b22–c08","476a12–b11","1009a15–29","2682ae8655317e4ffafded320e883fe1784d1202","865c13852d4a4201d8835499a9a852f83ce29ed7","a3b63250bd3399d9825bca571259baf96dbecbe0","58691aad3a043ad8438fdbf54640b135554ce7f3","7ad27a9ea7b2e962f27712501d855f295a30d60b","e135f3a1a0a6e55d6cf47d143bdd0dc1276afdd9"])assert(html.includes(token),"invitation evidence boundary missing "+token);
 }
 assert(researchHtml.includes('id="c11-015"')&&researchHtml.includes('id="e50"'),"invitation claim/evidence missing");
 assert(researchHtml.includes('id="c11-016"')&&researchHtml.includes('id="e51"'),"admonition claim/evidence missing");
 for(const html of [historyHtml,researchHtml]){
   for(const key of ["pali","dharm","mahi","sarva","maha","mula"])assert(html.includes('id="admonition-source-'+key+'"'),"admonition source missing "+key);
   // Bind each fixed blob to its own witness row; a SHA elsewhere on the page is insufficient.
-  for(const [key,blob] of [["pali","54d70538771dfaa933a3c72dd73128661f894b35"],["dharm","35e7b25abd64a1297a720e1cbeb0fedbff51ca89"],["mahi","94567fb3f2cc5f6bfb1c4fb5bb052f568859d714"],["sarva","72c82cf81242c8ced0369d61a7a17786671d4e31"],["maha","88041d071b2c60e6705815f8dbed9b28a0c6728e"],["mula","3619c57ccd71986c5f1e1355d6cf95229df356a4"]]){
+  for(const [key,blob] of [["pali","54d70538771dfaa933a3c72dd73128661f894b35"],["dharm","865c13852d4a4201d8835499a9a852f83ce29ed7"],["mahi","a3b63250bd3399d9825bca571259baf96dbecbe0"],["sarva","58691aad3a043ad8438fdbf54640b135554ce7f3"],["maha","7ad27a9ea7b2e962f27712501d855f295a30d60b"],["mula","e135f3a1a0a6e55d6cf47d143bdd0dc1276afdd9"]]){
     const row=html.match(new RegExp('<tr id="admonition-source-'+key+'">[\\s\\S]*?<\\/tr>'))?.[0];
     assert(row&&row.includes(blob),"admonition witness/blob mismatch "+key);
   }
@@ -1198,7 +1198,13 @@ for(const html of [historyHtml,researchHtml]){
 assert(researchHtml.includes('id="c11-017"')&&researchHtml.includes('id="e52"'),"training claim/evidence missing");
 for(const html of [historyHtml,researchHtml]){
   for(const key of ["pali","dharm","mahi","sarva","maha","mula"])assert(html.includes('id="training-source-'+key+'"'),"training source missing "+key);
-  for(const blob of ["dd610d9548f098b6467e183751e19df300066dba","caf5358c85acb8b007f474320062adf67ed43883","35e7b25abd64a1297a720e1cbeb0fedbff51ca89","94567fb3f2cc5f6bfb1c4fb5bb052f568859d714","72c82cf81242c8ced0369d61a7a17786671d4e31","88041d071b2c60e6705815f8dbed9b28a0c6728e","3619c57ccd71986c5f1e1355d6cf95229df356a4"])assert(html.includes(blob),"training fixed blob missing "+blob);
+  for(const blob of ["dd610d9548f098b6467e183751e19df300066dba","caf5358c85acb8b007f474320062adf67ed43883","865c13852d4a4201d8835499a9a852f83ce29ed7","a3b63250bd3399d9825bca571259baf96dbecbe0","58691aad3a043ad8438fdbf54640b135554ce7f3","7ad27a9ea7b2e962f27712501d855f295a30d60b","e135f3a1a0a6e55d6cf47d143bdd0dc1276afdd9"])assert(html.includes(blob),"training fixed blob missing "+blob);
+  for(const [key,blob] of [["pali","dd610d9548f098b6467e183751e19df300066dba"],["pali","caf5358c85acb8b007f474320062adf67ed43883"],["dharm","865c13852d4a4201d8835499a9a852f83ce29ed7"],["mahi","a3b63250bd3399d9825bca571259baf96dbecbe0"],["sarva","58691aad3a043ad8438fdbf54640b135554ce7f3"],["maha","7ad27a9ea7b2e962f27712501d855f295a30d60b"],["mula","e135f3a1a0a6e55d6cf47d143bdd0dc1276afdd9"]]){
+    const row=html.match(new RegExp('<tr id="training-source-'+key+'">[\\s\\S]*?<\\/tr>'))?.[0];
+    assert(row&&row.includes(blob),"training witness/blob mismatch "+key);
+  }
+  const fiveRow=html.match(/<tr id="training-source-mahi">[\s\S]*?<\/tr>/)?.[0];
+  for(const token of ["90c11–18","白四羯磨未竟為突吉羅","羯磨竟和尚波逸提、餘尼師僧突吉羅"])assert(fiveRow&&fiveRow.includes(token),"training cross-reference missing "+token);
   for(const token of ["十八事","六隨法","屬和上尼羯磨","學法已滿不授近圓"])assert(html.includes(token),"training distinction missing "+token);
 }
 for(const id of ["c11-004","c11-005","e32","e33"])assert(researchHtml.includes('id="'+id+'"'),"S11 missing bounded evidence anchor "+id);
