@@ -1402,6 +1402,15 @@ verifyAncestorOffering(historyHtml,researchHtml,gandharaLedger);
 assert.throws(()=>verifyAncestorOffering(historyHtml,researchHtml,gandharaLedger.replace(/^(SRC-HIST-L0502[^\n]*?)E67,E68\t/m,"$1E68\t")),/S15 ancestor source pairing mismatch/);
 assert.throws(()=>verifyAncestorOffering(historyHtml.replace("答覆都有條件","所有亡親一定受施"),researchHtml,gandharaLedger),/S15 ancestor evidence scope mismatch/);
 assert.throws(()=>verifyAncestorOffering(historyHtml,researchHtml,gandharaLedger.replace(/^(SRC-HIST-L0500[^\n]*?)INVENTORY_ONLY/m,"$1SEMANTIC_VERIFIED")),/S15 ancestor broader claim remains unverified/);
+function verifyFourAuthorityWitnessScope(publicPage,researchPage,ledger) {
+  assert(publicPage.includes("四部文獻不是四個獨立部派") && publicPage.includes("T0005 T01.167a23–167c06") && publicPage.includes("https://github.com/cbeta-org/xml-p5/blob/8ebac86d00719479db5777dc6cd77ba111c3067a/T/T01/T01n0005.xml") && publicPage.includes("不能把它冒充四類轉述者逐項對譯"),"S01 T0005 public source scope mismatch");
+  assert(researchPage.includes("55ea96c695c1aad96fa6e7944bd6444d93db6f05") && researchPage.includes("不能當作兩個獨立部派") && researchPage.includes("非四類逐項平行"),"S01 T0005 research source scope mismatch");
+  const row=ledger.split(/\r?\n/).find(l=>l.startsWith("SRC-DISCERN-L0003\t"))?.split("\t");
+  assert(row && row[6]==="C01-001" && row[9]==="E01,E02" && row[11]==="SEMANTIC_VERIFIED" && row[10].includes("55ea96c695c1aad96fa6e7944bd6444d93db6f05"),"S01 T0005 source pairing mismatch");
+}
+verifyFourAuthorityWitnessScope(historyHtml,researchHtml,gandharaLedger);
+assert.throws(()=>verifyFourAuthorityWitnessScope(historyHtml.replace("四部文獻不是四個獨立部派","四部文獻是四個獨立部派"),researchHtml,gandharaLedger),/S01 T0005 public source scope mismatch/);
+assert.throws(()=>verifyFourAuthorityWitnessScope(historyHtml,researchHtml,gandharaLedger.replace(/^(SRC-DISCERN-L0003[^\n]*?)E01,E02\t/m,"$1E01,E04\t")),/S01 T0005 source pairing mismatch/);
 const rightsCount = validateRightsStatic(readFileSync("docs/HISTORY_IMAGES_RIGHTS.tsv", "utf8"), claimSet);
 const illusRightsCount = verifyRightsLedger("docs/HISTORY_ILLUSTRATIONS_RIGHTS.tsv", ".").length;
 assert.equal(illusRightsCount, 15, `expected 15 verified illustration records, got ${illusRightsCount}`);

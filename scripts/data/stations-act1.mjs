@@ -17,6 +17,7 @@ export const ACT1_STATIONS = [
         <div class="story-subbox">
           <h4>2. 現存有何證據？</h4>
           <p>這組「四大教法」保存於巴利《長部》DN 16、《增支部》AN 4.180、法藏部漢譯《長阿含・遊行經》DA 2（T01, 17c–18a），以及說一切有部吐魯番梵文殘卷 SF 245（Waldschmidt MPS 24）。不同語系高度共有「不因身分免查」的批判骨架 <a class="src" href="./history-research.html#four-authority">見 A01–A10 原典對讀</a>。</p>
+          <p class="note">四部文獻不是四個獨立部派：DN 16 與 AN 4.180 同屬巴利傳承。另見《佛般泥洹經》T0005 T01.167a23–167c06，經文另說追溯師名、向明經戒長老參問及共同處經戒；不能把它冒充四類轉述者逐項對譯，也不能據此證明今日三藏在佛世已定稿。<a href="https://cbetaonline.dila.edu.tw/zh/T0005" target="_blank" rel="noopener noreferrer">讀漢譯全文</a> · <a href="https://github.com/cbeta-org/xml-p5/blob/8ebac86d00719479db5777dc6cd77ba111c3067a/T/T01/T01n0005.xml" target="_blank" rel="noopener noreferrer">本次固定 XML 版本</a> · <a class="src" href="./history-research.html#e02">核證限制 E02</a>。</p>
         </div>
         <div class="story-subbox">
           <h4>3. 版本之間有何差別？</h4>
