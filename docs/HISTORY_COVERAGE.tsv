@@ -1063,7 +1063,7 @@ SRC-HIST-L0651	inputs/research-corpus.json (hist)	L651	TABLE_ROW	僧團與普通
 SRC-HIST-L0652	inputs/research-corpus.json (hist)	L652	TABLE_ROW	師承、教育及抄經網絡瓦解｜傳承中斷的重要因素	KEEP		#politics	#src-hist-l0652		原稿逐單元定位；尚未逐項核證，故不指定命題或證據。既有相關清冊入口（非核證）：T18-R07,CH14。	INVENTORY_ONLY
 SRC-HIST-L0654	inputs/research-corpus.json (hist)	L654	PROSE_CLAIM	不同因素的相對重要性仍存在學術爭論，也有部分佛教社群在大型寺院衰退後繼續存在。	KEEP		#politics	#src-hist-l0654		原稿逐單元定位；尚未逐項核證，故不指定命題或證據。既有相關清冊入口（非核證）：CH14。	INVENTORY_ONLY
 SRC-HIST-L0658	inputs/research-corpus.json (hist)	L658	PROSE_CLAIM	日本佛教進入日本之後，長期與神道、皇室、地方貴族、武士政權及家族制度相互影響。	KEEP		#japan	#src-hist-l0658		原稿逐單元定位；尚未逐項核證，故不指定命題或證據。既有相關清冊入口（非核證）：CH15。	INVENTORY_ONLY
-SRC-HIST-L0660	inputs/research-corpus.json (hist)	L660	PROSE_CLAIM	日本淨土真宗在近代以前便已有僧侶婚姻的傳統。到了明治時期，1872年的政策進一步解除對僧侶婚姻、肉食等行為的國家法律限制。	KEEP		#japan	#src-hist-l0660		原稿逐單元定位；尚未逐項核證，故不指定命題或證據。既有相關清冊入口（非核證）：CH15-P01,CH15。	INVENTORY_ONLY
+SRC-HIST-L0660	inputs/research-corpus.json (hist)	L660	PROSE_CLAIM	日本淨土真宗在近代以前便已有僧侶婚姻的傳統。到了明治時期，1872年的政策進一步解除對僧侶婚姻、肉食等行為的國家法律限制。	KEEP	C19-002	#japan	#src-hist-l0660	E60,E61	限定核證：第133號布告之圖書館轉錄、Pham 2011 pp.115–118、128–129；不推論宗派內規或實際婚配比率，不聲稱原件影像已驗。	SEMANTIC_VERIFIED
 SRC-HIST-L0662	inputs/research-corpus.json (hist)	L662	PROSE_CLAIM	這項改革並非要求所有僧侶強制結婚，而是使原有的法律規範發生根本變化，後來逐漸形成許多由僧侶家族經營的寺院。	KEEP		#japan	#src-hist-l0662		原稿逐單元定位；尚未逐項核證，故不指定命題或證據。既有相關清冊入口（非核證）：CH15-P01,CH15。	INVENTORY_ONLY
 SRC-HIST-L0664	inputs/research-corpus.json (hist)	L664	PROSE_CLAIM	早期印度僧團理想｜日本部分佛教傳統的現實	KEEP		#japan	#src-hist-l0664		原稿逐單元定位；尚未逐項核證，故不指定命題或證據。既有相關清冊入口（非核證）：CH15-P01,CH15。	INVENTORY_ONLY
 SRC-HIST-L0666	inputs/research-corpus.json (hist)	L666	TABLE_ROW	出家離開家庭生活｜僧侶可以結婚生子	KEEP		#japan	#src-hist-l0666		原稿逐單元定位；尚未逐項核證，故不指定命題或證據。既有相關清冊入口（非核證）：T19-R01,CH15-P01,CH15。	INVENTORY_ONLY

@@ -1323,6 +1323,14 @@ assert.throws(() => verifyGandharaAudit(gandharaLedger.split("\n").map(line => {
 assert(historyHtml.includes('id="s08-manuscript-genres"') && historyHtml.includes('另約150片小貝葉殘片'), "Gandhara count scope missing from public station");
 assert(researchHtml.includes('id="e59"') && researchHtml.includes('id="c08-008"'), "Gandhara separate research source missing");
 
+function verifyJapanLawAudit(text) {
+  const row = text.trim().split(/\r?\n/).find(line => line.startsWith("SRC-HIST-L0660\t"))?.split("\t");
+  assert(row && row[6] === "C19-002" && row[9] === "E60,E61" && row[11] === "SEMANTIC_VERIFIED", "Japan law review source mismatch");
+}
+verifyJapanLawAudit(gandharaLedger);
+assert.throws(() => verifyJapanLawAudit(gandharaLedger.replace(/^(SRC-HIST-L0660[^\n]*?)E60,E61/m, "$1E27")), /Japan law review source mismatch/);
+assert(historyHtml.includes('id="s19-law-comparison"') && researchHtml.includes('id="s19-law-comparison"'), "S19 static legal comparison must exist in both pages");
+assert(researchHtml.includes('id="c19-002"') && researchHtml.includes('id="e60"') && researchHtml.includes('id="e61"'), "S19 source registry must resolve");
 const rightsCount = validateRightsStatic(readFileSync("docs/HISTORY_IMAGES_RIGHTS.tsv", "utf8"), claimSet);
 const illusRightsCount = verifyRightsLedger("docs/HISTORY_ILLUSTRATIONS_RIGHTS.tsv", ".").length;
 assert.equal(illusRightsCount, 15, `expected 15 verified illustration records, got ${illusRightsCount}`);

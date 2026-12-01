@@ -3,6 +3,8 @@ import { ASIA_LAND_PATH, ASIA_LAKES_PATH, ASIA_PLACES } from "./asia-map-data.mj
 
 const p = ASIA_PLACES;
 
+export const JAPAN_LEGAL_COMPARISON = "<details class=\"story-deep\" id=\"s19-law-comparison\"><summary>查證三個時間點：法令許可與宗派戒律是不是同一回事？</summary><div class=\"story-body\"><p><strong>德川時代：</strong>淨土真宗僧侶已有婚配傳統（Pham 2011，頁116）。不能說是1872年才開始。</p><p><strong>1872年：</strong>第133號布告准許婚食、蓄髮等行為，不是強迫結婚。<a href=\"https://crd.ndl.go.jp/reference/entry/index.php?id=1000225880&amp;page=ref_view\">圖書館核對《法令全書》的參考事例1000225880</a>。</p><p><strong>1878／1884年：</strong>Pham（頁118、128–129）指出，1878年通知區分國家與宗派內規，1884年曹洞宗仍禁婚。<a href=\"https://otani.repo.nii.ac.jp/record/8059/files/EB42-2_OCR_11.pdf#page=2\">公開研究原文</a>。</p><p>核證界線：法令為圖書館轉錄，論文為文字核讀；兩者原件／頁面影像尚未取回。實際婚配比率仍未知。</p></div></details>";
+
 export const ACT4_STATIONS = [
   // S19: Single Temple Cross-Section Time Slider (5 Periods x 5 Social Domains + Law vs Vinaya Lines)
   `<section id="japan" class="chapter theme-documentary" data-station="19" tabindex="-1"><div class="container">
@@ -71,6 +73,7 @@ export const ACT4_STATIONS = [
       </tbody></table></div>
     </div>
 
+    ${JAPAN_LEGAL_COMPARISON}
     <div class="source-door">
       <p>📖 <strong>主張精確出處：</strong>Richard M. Jaffe (2001) <em>Neither Monk nor Layman</em> (Princeton UP，目前只公開檢索到書介與摘要，未取得全書翻閱) 及 1872 太政官 133 號佈告史料條目；報告第 15 章。</p>
       <a class="button secondary" href="./history-research.html#japan-institutions">看日本五項比較、Jaffe 存取限制與明治法規入口 →</a>

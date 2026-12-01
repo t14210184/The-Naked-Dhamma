@@ -33,7 +33,7 @@ export const RESEARCH_SECTIONS = [
   { id: "tibetan-lineages", station: 17, publicAnchor: "#tibet", title: "S17｜吐蕃八期政教史、伏藏與轉世制度（八類主張）", evidenceIds: ["E25"] },
   { id: "politics-preservation", station: 18, publicAnchor: "#politics", title: "S18｜十一次政治與戰亂衝擊、《開寶藏》與存活者偏差", evidenceIds: ["E26"] },
   { id: "india-decline", station: 18, publicAnchor: "#politics", title: "S18｜印度北方佛教寺院衰退七大結構因素與遺址證據", evidenceIds: ["E26"] },
-  { id: "japan-institutions", station: 19, publicAnchor: "#japan", title: "S19｜日本佛教五項制度對照：親鸞先例與 1872 年解禁令", evidenceIds: ["E27"] },
+  { id: "japan-institutions", station: 19, publicAnchor: "#japan", title: "S19｜日本佛教五項制度對照：親鸞先例與 1872 年解禁令", evidenceIds: ["E27", "E60", "E61"] },
   { id: "bhikkhuni-history", station: 20, publicAnchor: "#women", title: "S20｜女性出家與受戒史：八敬法、429/433 南京與 2022/2025 不丹", evidenceIds: ["E28"] },
   { id: "buddhist-modernism", station: 21, publicAnchor: "#modern", title: "S21｜佛教現代主義七項常見說法與正念／禪修風險研究", evidenceIds: ["E29"] },
   { id: "taiwan-history", station: 21, publicAnchor: "#modern", title: "S21｜臺灣佛教四個歷史層次與現代人間佛教組織", evidenceIds: ["E30"] },
@@ -1192,6 +1192,28 @@ export const CLAIMS = [
     scope: "涵蓋原 TXT T19 五列與 CH15 全章。",
     openQuestions: "不同宗派在1872至戰後實際家族世襲化比率之跨時期差異。",
     evidenceIds: ["E27"]
+  },
+  {
+    "id": "C19-002",
+    "station": 19,
+    "publicAnchor": "#japan",
+    "researchAnchor": "#japan-institutions",
+    "plain": "日本近代以前淨土真宗已有僧侶婚配傳統；1872年太政官布告准許肉食、妻帶等，並不等於宗派戒律同步解除。",
+    "proposition": "法令許可、宗派內規與實際婚配是三個不同層次。",
+    "type": "制度史／法令轉錄與現代研究",
+    "assessment": "強（限定命題）",
+    "reason": "圖書館轉錄第133號布告與 Pham 2011 正文 pp.115–118、128–129 交互限定。",
+    "directSupport": "E60：法令文字及查詢流程；E61：德川時代淨土真宗、1878年通知與1884年曹洞宗內規的研究。",
+    "counterEvidence": "1884年曹洞宗仍禁止僧侶婚配，顯示政府許可不等於宗派同步許可。",
+    "limitations": "未親驗法令原件或論文頁面影像；不將研究摘要冒充原始宗派檔案。",
+    "alternatives": "有些宗派維持禁止，有些宗派容許；實際行為另須歷史調查。",
+    "dependency": "第133號布告《法令全書》轉錄及 Pham 2011。",
+    "scope": "固定底稿 hist L660 的兩項限定命題；不擴及 CH15 全章其他命題。",
+    "openQuestions": "各宗派不同年代的婚配與世襲比率仍待查核。",
+    "evidenceIds": [
+      "E60",
+      "E61"
+    ]
   },
   {
     id: "C20-001",

@@ -1763,5 +1763,51 @@ export const EVIDENCE_ITEMS = [
       "S08",
       "S11"
     ]
+  },
+  {
+    "id": "E60",
+    "legacyAnchor": "s-japan-edict-1872",
+    "type": "R",
+    "author": "神戶市立中央圖書館；國立國會圖書館參考協同資料庫",
+    "title": "明治五年第133號太政官布告：圖書館核對《法令全書》的公開轉錄",
+    "year": "1872（布告）；2017（參考事例）",
+    "lang": "日文",
+    "locator": "《法令全書》第五卷之一（明治五年），第133號，四月二十五日；參考事例1000225880，回答與回答流程",
+    "url": "https://crd.ndl.go.jp/reference/entry/index.php?id=1000225880&page=ref_view",
+    "retrieved": "2026-12-01",
+    "access": "FULLTEXT_CHECKED",
+    "excerpt": "自今僧侶肉食妻帯蓄髪等可爲勝手事",
+    "summary": "公開參考事例全文已讀；圖書館以法令索引查得日期後核對《法令全書》，此為該館轉錄而非本站親驗原件影像。",
+    "rights": "短句歷史法令轉錄與自撰解說。",
+    "supports": "1872年的世俗政策准許僧侶肉食、妻帶、蓄髮等事項。",
+    "doesNotSupport": "不證明宗派戒律同日改變、政府強制結婚、實際婚配比例或原始佛教允許比丘結婚。原件影像未取得。",
+    "topics": [
+      "日本佛教",
+      "太政官布告",
+      "S19"
+    ]
+  },
+  {
+    "id": "E61",
+    "legacyAnchor": "s-japan-clerical-marriage-study",
+    "type": "R",
+    "author": "Pham Thi Thu Giang；Jessica Starling（英譯）",
+    "title": "The Clerical Marriage Problem in Early Meiji Buddhism",
+    "year": "2011",
+    "lang": "英文",
+    "locator": "The Eastern Buddhist 42(2), pp.115–142；主要核證 pp.115–118、128–129、140–141",
+    "url": "https://otani.repo.nii.ac.jp/record/8059/files/EB42-2_OCR_11.pdf",
+    "retrieved": "2026-12-01",
+    "access": "FULLTEXT_CHECKED",
+    "excerpt": "研究摘要：德川時代淨土真宗已有婚配及肉食許可；1872年法令解除國家禁制，1878年政府通知澄清各宗派內規不受影響，1884年曹洞宗仍禁止僧侶婚配。",
+    "summary": "公開論文正文文字已核讀，主要查核範圍為指定頁段；PDF頁面影像未取回，未逐件查原檔、各宗派統計及引文底本。",
+    "rights": "公開學術文獻連結與自撰摘要，不轉載論文譯文。",
+    "supports": "日本淨土真宗近代以前已有僧侶婚姻傳統，1872年國家政策擴大許可，國家法令與宗派內規不能混同。",
+    "doesNotSupport": "不能據此量化全日本婚配比率、認定所有宗派或寺院相同，或判決佛陀原始戒律效力。",
+    "topics": [
+      "日本佛教",
+      "宗派內規",
+      "S19"
+    ]
   }
 ];
