@@ -383,7 +383,7 @@ export const ACT2_STATIONS = [
               <button type="button" class="map-place-chip" data-pin="magadha"><strong>摩揭陀／那爛陀</strong><small>前5c集聚 vs 後期大寺</small></button>
               <button type="button" class="map-place-chip" data-pin="gandhara"><strong>大犍陀羅</strong><small>1c樺樹皮與般若殘卷</small></button>
               <button type="button" class="map-place-chip" data-pin="anuradhapura"><strong>斯里蘭卡</strong><small>三寺競爭・12c統合・1753</small></button>
-              <button type="button" class="map-place-chip" data-pin="nanjing"><strong>建康（南京）</strong><small>429/433 斯里蘭卡赴華傳戒</small></button>
+              <button type="button" class="map-place-chip" data-pin="nanjing"><strong>建康（南京）</strong><small>五世紀尼眾抵達與重受</small></button>
               <button type="button" class="map-place-chip" data-pin="changan"><strong>長安・敦煌</strong><small>4–10c譯經・寫本封存</small></button>
               <button type="button" class="map-place-chip" data-pin="samye"><strong>桑耶寺・不丹</strong><small>779王室建寺・2025授戒</small></button>
               <button type="button" class="map-place-chip" data-pin="kyoto"><strong>京都・臺灣</strong><small>1872解除刑罰・當代人間佛教</small></button>

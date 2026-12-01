@@ -88,10 +88,10 @@ export const ACT4_STATIONS = [
   `<section id="women" class="chapter theme-atlas" data-station="20" tabindex="-1"><div class="container">
     <div class="kicker">第 20 關｜P0 深色高對比地圖 · 八敬法異文與兩方律學論辯</div>
     <h2>跨海傳戒如何接續？</h2>
-    <p class="story-lead">早期經典明載女性出家修行證果，後來印度與斯里蘭卡比丘尼戒脈一度中斷；公元 5 世紀斯里蘭卡比丘尼卻冒險渡海赴南京傳下法脈，直到當代又再跨越宗派協助復戒——而在同一張地圖上，各派對怎麼恢復受戒也有不同的嚴肅理由。</p>
+    <p class="story-lead">早期經典明載女性出家修行證果，後來印度與斯里蘭卡比丘尼戒脈一度中斷；《比丘尼傳》記公元 5 世紀斯里蘭卡尼眾抵達南京與重受戒；當代另有跨傳統協助復戒的活動——而在同一張地圖上，各派對怎麼恢復受戒也有不同的嚴肅理由。</p>
 
     <div class="play">
-      <span class="scene-label-tag">Natural Earth 現代亞洲海岸底圖（非古代疆界）× 事件路線動態呈現</span>
+      <span class="scene-label-tag">Natural Earth 現代亞洲海岸底圖（非古代疆界）× 事件地點（非確定航線或逐代法脈）</span>
       <div class="play-split">
         <div class="play-split-main">
           <div class="atlas-stage" data-map-stage="s20">
@@ -107,17 +107,13 @@ export const ACT4_STATIONS = [
             <div class="map-viewport-wrap">
               <div class="map-viewport">
                 <svg id="s20-atlas-svg" viewBox="0 0 800 380" data-base-vb="0 0 800 380" role="img" aria-labelledby="s20-map-t s20-map-d">
-                  <title id="s20-map-t">亞洲女眾受戒傳承接力真實深色高對比地圖</title>
-                  <desc id="s20-map-d">呈現古印度早傳、429與433斯里蘭卡赴南京、1996-98菩提伽耶復戒與2022/2025不丹大型授戒地點；無史料者不繪製確切航線。</desc>
+                  <title id="s20-map-t">亞洲女眾受戒史地點示意圖</title>
+                  <desc id="s20-map-d">呈現古印度早期、五世紀斯里蘭卡與南京、1996年鹿野苑及1998年菩提伽耶復戒、2022/2025不丹授戒地點。429與433為抵達記載，432與434為不同重受記載；不繪製未核實航線或跨世紀師承連線。</desc>
                   <rect class="atlas-sea" width="800" height="380" rx="12"/>
                   <g transform="translate(0,-65)">
                     <path class="atlas-land" d="${ASIA_LAND_PATH}"/>
                     <path class="atlas-lake" d="${ASIA_LAKES_PATH}"/>
                   </g>
-                  <!-- Attested 429/433 Maritime Transfer Route -->
-                  <path id="s20-arc-nanjing" class="map-route-accent" d="M${p.anuradhapura[0]} ${p.anuradhapura[1]-65} Q390 310 ${p.nanjing[0]} ${p.nanjing[1]-65}" stroke-width="4" stroke-dasharray="8 5" opacity="0.35"/>
-                  <!-- Contemporary cross-tradition revival link -->
-                  <path id="s20-arc-revival" stroke="#A5E0C7" fill="none" d="M${p.nanjing[0]} ${p.nanjing[1]-65} Q390 140 ${p.magadha[0]} ${p.magadha[1]-65}" stroke-width="3" stroke-dasharray="6 5" opacity="0.3"/>
 
                   <circle cx="${p.lumbini[0]}" cy="${p.lumbini[1]-65}" r="6" fill="#EDE8DB" stroke="#101820" stroke-width="2"/>
                   <circle cx="${p.anuradhapura[0]}" cy="${p.anuradhapura[1]-65}" r="6.5" fill="#EDE8DB" stroke="#101820" stroke-width="2"/>
@@ -128,8 +124,8 @@ export const ACT4_STATIONS = [
 
                   <g>
                     <text class="map-label" x="${p.lumbini[0]-12}" y="${p.lumbini[1]-78}" text-anchor="end">古印度早期</text>
-                    <text class="map-label" x="${p.anuradhapura[0]+12}" y="${p.anuradhapura[1]-56}">斯里蘭卡(429/433)</text>
-                    <text class="map-label" x="${p.nanjing[0]+12}" y="${p.nanjing[1]-62}">南京(東亞延續)</text>
+                    <text class="map-label" x="${p.anuradhapura[0]+12}" y="${p.anuradhapura[1]-56}">斯里蘭卡</text>
+                    <text class="map-label" x="${p.nanjing[0]+12}" y="${p.nanjing[1]-62}">南京(5世紀)</text>
                     <text class="map-label" x="${p.magadha[0]+12}" y="${p.magadha[1]-48}">菩提伽耶(1998)</text>
                     <text class="map-label" x="${p.bhutan[0]+12}" y="${p.bhutan[1]-68}">不丹(2022/2025)</text>
                   </g>
@@ -137,12 +133,13 @@ export const ACT4_STATIONS = [
               </div>
             </div>
             <div class="map-active-readout" id="s20-active-readout" role="status" aria-live="polite">
-              <strong>目前地圖焦點：古印度早期（恆河流域）</strong>｜點擊上方「1.5×／2× 放大」或點下方四個地點查看跨海接力細節。
+              <strong>目前地圖焦點：古印度早期（恆河流域）</strong>｜點擊上方「1.5×／2× 放大」或點下方四個歷史階段查看材料。
             </div>
+            <p class="small" id="s20-route-limit">地點不等於航線：429／433年為尼眾抵達記載；432／434年為不同重受記載。未取得確切航線及逐代師承資料，本圖不連線。<a href="./history-research.html#c20-002">查看三傳原典與限制</a>。</p>
             <div class="map-place-grid js-only" aria-label="快速選點瀏覽女眾傳戒四大史實站點">
               <button type="button" class="map-place-chip" data-wrelay="early" aria-pressed="true"><strong>1. 古印度早期</strong><small>解脫與八敬法異文</small></button>
-              <button type="button" class="map-place-chip" data-wrelay="nanjing" aria-pressed="false"><strong>2. 429/433 錫蘭→南京</strong><small>東亞法藏部比丘尼脈</small></button>
-              <button type="button" class="map-place-chip" data-wrelay="revival96" aria-pressed="false"><strong>3. 1996–98 菩提伽耶</strong><small>當代跨傳統協力復戒</small></button>
+              <button type="button" class="map-place-chip" data-wrelay="nanjing" aria-pressed="false"><strong>2. 五世紀斯里蘭卡→南京</strong><small>抵達與重受年代分開</small></button>
+              <button type="button" class="map-place-chip" data-wrelay="revival96" aria-pressed="false"><strong>3. 1996–98 鹿野苑／菩提伽耶</strong><small>當代跨傳統協力復戒</small></button>
               <button type="button" class="map-place-chip" data-wrelay="bhutan" aria-pressed="false"><strong>4. 2022／2025 不丹</strong><small>14國 265位（媒約270）</small></button>
             </div>
           </div>
@@ -152,7 +149,7 @@ export const ACT4_STATIONS = [
         <div class="play-split-side">
           <div class="tab-row js-only" role="group" aria-label="切換歷史階段路線">
             <button type="button" data-wrelay="early" aria-pressed="true">1. 早年印度與律典異文</button>
-            <button type="button" data-wrelay="nanjing" aria-pressed="false">2. 429/433 斯里蘭卡→南京</button>
+            <button type="button" data-wrelay="nanjing" aria-pressed="false">2. 五世紀斯里蘭卡→南京</button>
             <button type="button" data-wrelay="revival96" aria-pressed="false">3. 1996–98 跨派復戒</button>
             <button type="button" data-wrelay="bhutan" aria-pressed="false">4. 2022／2025 不丹</button>
           </div>
@@ -161,7 +158,7 @@ export const ACT4_STATIONS = [
           <div class="split-facets">
             <div class="facet-col">
               <strong>立場 A｜支持跨傳承／跨國協力恢復</strong>
-              <p class="small">指出古律曾記載無足夠比丘尼時可變通或藉現存他部比丘尼協助（如 5 世紀漢傳法脈即是斯里蘭卡比丘尼渡海接成；1998 亦採跨派協助）。</p>
+              <p class="small">指出古律曾記載無足夠比丘尼時可變通或藉現存他部比丘尼協助（如五世紀《比丘尼傳》記斯里蘭卡尼眾來華及重受戒；1998 另有跨派協助，兩者不能直接證明逐代師承）。</p>
             </div>
             <div class="facet-col">
               <strong>立場 B｜主張依本派傳統律條嚴守保留</strong>

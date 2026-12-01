@@ -1988,7 +1988,7 @@
       mandalay: { name: "緬甸曼德勒", txt: "緬甸曼德勒固都陶碑林：1860–1868 年敏東王刻成 729 塊大理石巴利三藏經碑（另加 1 塊建碑記事碑）。", href: "./history-research.html#theravada-history" },
       ayutthaya: { name: "泰國阿瑜陀耶", txt: "泰國阿瑜陀耶：1753 年應斯里蘭卡國王邀請派僧團搭船跨海重建失斷的比丘受戒脈絡（暹羅派）。", href: "./history-research.html#theravada-history" },
       changan: { name: "長安（西安）", txt: "長安（西安）：四至七世紀鳩摩羅什、玄奘等大型國家譯場中心，翻出大量阿含與大乘典籍。", href: "./history-research.html#heart-sutra-origin" },
-      nanjing: { name: "建康（南京）", txt: "建康（南京）：史籍載西元 429／433 年斯里蘭卡尼眾渡海來華並於南林寺行大戒，建立東亞女眾比丘尼法脈。", href: "./history-research.html#bhikkhuni-history" },
+      nanjing: { name: "建康（南京）", txt: "建康（南京）：《比丘尼傳》僧果傳記429／433年尼眾抵達；慧果傳記432年五人重受，寶賢傳記434年南林寺重受。抵達與重受不可混為同日，三傳同出一部後世僧傳。", href: "./history-research.html#c20-002" },
       taipei: { name: "臺灣現場", txt: "臺灣現場：經歷清代民俗交融、1895–1945 日治轉折與戰後人間佛教教育醫療發展（佛光山創於 1967；慈濟 2011 實景照）。", href: "./history-research.html#buddhist-modernism" },
       kyoto: { name: "日本京都", txt: "日本京都等處：13 世紀親鸞開創成家先例、江戶檀家制與 1872 年撤除僧侶婚食刑禁，與東南亞無單一共同連線。", href: "./history-research.html#japan-institutions" }
     };
@@ -1999,7 +1999,7 @@
       { time: "西元前 300–100 年", title: "北印各地與海島｜區域分化並存在先於單一書本前", active: ["magadha", "gandhara", "anuradhapura"], p1: pts.gandhara, p2: pts.anuradhapura, routes: [], meta: "地點：印度多區、犍陀羅、斯里蘭卡並行｜物件：口傳各部派｜不確定性：十八部名單在各家書本互相矛盾，不畫偽造直連箭頭", note: "各地距離遠又以口傳為主，逐漸分出不同部派（此時並行分頭演變，彼此並非單向一條線接棒）。" },
       { time: "西元前 100–西元 200 年", title: "大犍陀羅｜人類手邊最古老的實物寫本出現了！", active: ["gandhara", "magadha"], p1: pts.gandhara, p2: pts.magadha, routes: [], meta: "地點：大犍陀羅｜實證：BL Or.14915、LOC 2018305008、Split 約 75 CE 般若殘片｜不確定性：早期寫本仍晚於佛陀數百年", note: "科學測年顯示早期大乘般若殘卷與阿含同在此乾燥西北地區保存下來（濕熱南亞同時期貝葉多半已腐毀）。" },
       { time: "西元 100–500 年", title: "印度・斯里蘭卡・長安｜多語言翻譯與大哲學書並行", active: ["gandhara", "dunhuang", "changan", "anuradhapura"], p1: pts.changan, p2: pts.anuradhapura, routes: [{ d: `M${pts.gandhara[0]} ${pts.gandhara[1]} Q195 62 ${pts.dunhuang[0]} ${pts.dunhuang[1]} Q370 92 ${pts.changan[0]} ${pts.changan[1]}`, col: "#E9C47F" }], meta: "地點：西域絲路→長安（羅什譯經）、斯里蘭卡並進｜證據：漢譯藏經與巴利註釋｜不確定性：中亞許多原語寫本僅存殘片", note: "絲路將不同西北印度部派的阿含經與大乘經典帶進長安譯場；同一時期斯里蘭卡也完成大部頭巴利註釋書，彼此獨立進行。" },
-      { time: "西元 429–664 年", title: "海路與陸路｜429／433 斯里蘭卡尼眾赴南京傳戒・629–664 玄奘取經譯場", active: ["anuradhapura", "nanjing", "changan"], p1: pts.nanjing, p2: pts.anuradhapura, routes: [{ d: `M${pts.anuradhapura[0]} ${pts.anuradhapura[1]} Q370 365 ${pts.nanjing[0]} ${pts.nanjing[1]}`, col: "#A5E0C7" }], meta: "地點：5世紀斯里蘭卡→南京；7世紀玄奘往返長安天竺｜注意：兩事件相隔兩世紀", note: "史籍載 429／433 年兩批斯里蘭卡尼眾渡海赴南京建立東亞女眾比丘尼戒脈；兩百餘年後的唐初（629–664 年），玄奘赴印度取經並於長安主持國家譯場（譯《心經》T251 等），兩事年代不同。" },
+      { time: "西元 429–664 年", title: "五世紀南京抵達／重受記載・629–664 玄奘取經譯場", active: ["anuradhapura", "nanjing", "changan"], p1: pts.nanjing, p2: pts.anuradhapura, routes: [], meta: "地點：五世紀斯里蘭卡與南京；七世紀玄奘與長安｜未核實際航線，兩事件不能連成師承路徑", note: "《比丘尼傳》記429／433年尼眾抵達、432／434年不同重受記載；未核確切航線與逐代師承。兩百餘年後的唐初，玄奘赴印度取經並於長安主持國家譯場（譯《心經》T251 等），兩事年代不同。" },
       { time: "西元 779–1036 年", title: "西藏桑耶寺與唐宋中原｜吐蕃建寺、敦煌藏經與宋版印刷", active: ["samye", "dunhuang", "changan"], p1: pts.samye, p2: pts.dunhuang, routes: [{ d: `M${pts.magadha[0]} ${pts.magadha[1]} Q246 196 ${pts.samye[0]} ${pts.samye[1]}`, col: "#F4A79B" }], meta: "地點：吐蕃桑耶寺（約 779）、敦煌古寫本、開封《開寶藏》｜實證：桑耶寺碑、敦煌遺書與宋代書目", note: "西藏由王室邀請印度師長建桑耶寺譯經（橘點）；同時期中國經歷滅佛後，北宋刻成木板大藏經（綠點），北印與中原並行推進。" },
       { time: "西元 1000–1300 年", title: "斯里蘭卡統合與北印那爛陀衰退｜兩地反差同時發生", active: ["magadha", "anuradhapura"], p1: pts.magadha, p2: pts.anuradhapura, routes: [], meta: "地點：北印那爛陀／超戒寺遺址 vs 斯里蘭卡三寺統合｜注意：已過千年不再視同早年王舍城｜不確定性：那爛陀衰退涵蓋七股因素", note: "北印那爛陀磚造大寺因戰火與疏離百姓而沒落；幾乎同世紀斯里蘭卡王權卻統合三座大寺建立強勢大寺機構——兩地各有歷史邏輯，互不相連。" },
       { time: "西元 1200–1600 年", title: "東南亞跟日本｜各自在地深耕定型（絕非同一條傳播線！）", active: ["ayutthaya", "kyoto"], p1: pts.ayutthaya, p2: pts.kyoto, routes: [], meta: "地點：東南亞王室上座部 vs 日本京都親鸞／諸宗派｜⚠️ 故意不畫連接線：兩地各自發展，無單線承接證據！", note: "東南亞確立巴利語傳統的同時，日本也正長出淨土真宗等在地制度。因為兩地沒有直接制度承接路線，本圖刻意維持兩個獨立光點而不連成偽路線！" },
@@ -3615,10 +3615,10 @@
   // S20: Women Ordination Relay Map + Place Chips + Dual Viewpoint Scale + Zoom Readout
   (() => {
     const s20Map = createMapZoomController("s20", 800, 380);
-    const rOut = $("#s20-relay-out"), baton = $("#s20-baton"), arcNj = $("#s20-arc-nanjing"), arcRev = $("#s20-arc-revival");
+    const rOut = $("#s20-relay-out"), baton = $("#s20-baton");
     const readout = $("#s20-active-readout");
     const pts = { early: [198, 140.9], nanjing: [528.4, 89.9], revival96: [215.3, 163.3], bhutan: [259.3, 139.6] };
-    const focusTitle = { early: "古印度早期（恆河流域）", nanjing: "斯里蘭卡 → 南京（429／433 年）", revival96: "鹿野苑／菩提伽耶（1996–98 年）", bhutan: "不丹王國（2022／2025 年）" };
+    const focusTitle = { early: "古印度早期（恆河流域）", nanjing: "五世紀斯里蘭卡與南京（抵達／重受）", revival96: "鹿野苑／菩提伽耶（1996–98 年）", bhutan: "不丹王國（2022／2025 年）" };
     const relays = {
       early: "【早年記載與各派異文】早期經典記載女性出家一樣能修成大成就；至於要求尼眾從屬男眾的「八敬法」，研究各派古律的學者發現不同派別細節歧異，顯示可能經歷過後世增補演變。",
       nanjing: "【五世紀｜斯里蘭卡→南京】《比丘尼傳》僧果傳記 429 年尼眾抵達、433 年鐵薩羅等十一尼至，續記南林寺重受；慧果傳記 432 年五人重受，寶賢傳記 434 年南林寺重受。事件及日期須分辨，不把抵達日期當成所有重受戒的確定日期。",
@@ -3629,8 +3629,6 @@
       allNodes("[data-wrelay]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.wrelay === k)));
       const pt = pts[k] || pts.early;
       if (baton) { baton.setAttribute("cx", String(pt[0])); baton.setAttribute("cy", String(pt[1])); }
-      if (arcNj) arcNj.setAttribute("opacity", k === "nanjing" ? "0.95" : "0.28");
-      if (arcRev) arcRev.setAttribute("opacity", k === "revival96" ? "0.95" : "0.25");
       if (rOut) rOut.textContent = relays[k] || "";
       if (readout) readout.innerHTML = `<strong>目前地圖焦點：${focusTitle[k] || k}</strong>｜${relays[k] || ""}`;
       s20Map.setFocus(pt[0], pt[1]);
@@ -3640,7 +3638,7 @@
     allNodes("[data-wview]").forEach(b => b.addEventListener("click", () => {
       allNodes("[data-wview]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
       if (vOut) vOut.textContent = b.dataset.wview === "open"
-        ? "支持跨派別協力恢復的一方指出：古戒本曾記錄特殊情況下的變通做法，而且現存漢傳法脈當年就是靠斯里蘭卡幫忙跨海接起來的！"
+        ? "支持跨派別協力恢復的一方指出：古戒本曾記錄特殊情況下的變通做法，《比丘尼傳》亦記五世紀斯里蘭卡尼眾來華及重受戒；該記載不能單獨證明逐代法脈未斷。"
         : "強調依本派舊律條嚴守的一方認為：既然該地本派原有尼眾傳承已中斷，就不能隨便拿別派戒規來替換算數——兩方各有依據，本館不代裁判誰對誰錯。";
     }));
 

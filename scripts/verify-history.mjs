@@ -2144,6 +2144,10 @@ try {
     await page.locator("[data-era='2']").click();
     assert((await page.locator("#s10-time").textContent()).includes("前 268–232"));
     assert.equal(await page.locator("#s10-dynamic-routes path").count(), 0, "Ashoka era chronicles must not draw an independently unverified mission route");
+    await page.locator("#s10-slider").fill("6");
+    await page.locator("#s10-slider").dispatchEvent("input");
+    assert.equal(await page.locator("#s10-dynamic-routes path").count(), 0, "Nanjing arrival records do not establish a maritime route");
+    assert((await page.locator("#s10-info").textContent()).includes("432／434"));
     await page.locator("#s10-slider").fill("9");
     await page.locator("#s10-slider").dispatchEvent("input");
     assert.equal(await page.locator("#s10-dynamic-routes path").count(), 0, "Era 9 Japan vs SE Asia must not have fake connecting line");
@@ -2155,7 +2159,9 @@ try {
     await page.locator("#pin-bhutan").click();
     assert((await page.locator("#s10-pin-body").textContent()).includes("265"));
     await page.locator(".map-place-chip[data-pin='nanjing']").click();
-    assert((await page.locator("#s10-pin-body").textContent()).includes("南京"));
+    const nanjingPin = await page.locator("#s10-pin-body").textContent();
+    assert(["429／433","432年","434年","抵達與重受"].every(s=>nanjingPin.includes(s)), "S10 Nanjing pin must distinguish the three accounts");
+    assert.equal(await page.locator("#s10-pin-link").getAttribute("href"), "./history-research.html#c20-002");
     await page.locator("#s10-autoplay").click();
     await go(page, "four");
     await go(page, "history");
@@ -2651,6 +2657,13 @@ try {
 
     // S20 Women Ordination Relay Map (.map-place-grid + Zoom + >=16px Readout)
     await go(page, "women");
+    assert.equal(await page.locator("#s20-arc-nanjing, #s20-arc-revival").count(),0,"S20 must not draw unverified routes or imply an unbroken lineage");
+    assert((await page.locator("#s20-route-limit").textContent()).includes("432／434"));
+    assert.equal(await page.locator('#s20-route-limit a[href="./history-research.html#c20-002"]').count(),1);
+    await page.locator(".map-place-grid [data-wrelay='nanjing']").click();
+    assert((await page.locator("#s20-active-readout").textContent()).includes("抵達／重受"));
+    const relayText = await page.locator("#s20-relay-out").textContent();
+    assert(["429 年","432 年","433 年","434 年"].every(s=>relayText.includes(s)));
     await page.locator(".map-place-grid [data-wrelay='bhutan']").click();
     assert.equal(await page.locator("#s20-baton").getAttribute("cx"), "259.3");
     assert((await page.locator("#s20-relay-out").textContent()).includes("265"));
