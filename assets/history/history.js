@@ -155,15 +155,15 @@
     "17":["s17-split","至少正確分開兩份案例的歷史檔案與信仰層。"],
     "18":["s18-archive","模擬甲館藏書消失；復原後安排異地複本，再試同一事件。"],
     "19":["s19-compare","保存兩個不同時代，核對法律、宗派與生活的證據界線，再修復三塊展牌。"],
-    "20":["s20-chronology","用上下移動將四份受戒歷史檔案依年代排列，再檢查。"],
-    "21":["s21-photo","檢視四張照片的拍攝資訊，放入合適的兩個證據盤。"],
+    "20":["s20-chronology","排列四份受戒歷史檔案，再依四份材料分辨史料能證明什麼與不能證明什麼。"],
+    "21":["s21-photo","檢視四張照片的拍攝資訊、分入兩個證據盤，再修復四張超出影像證據範圍的展牌。"],
     "22":["s22-dossier","先記下三種初判，再拆開、歸檔七份證據，最後為三個複判各配適切證據。"]
   };
   const COMPLETION_BY_CLUE = Object.fromEntries(Object.entries(PRACTICE_RULES).map(([n,v]) => [v[0],n]));
   // Source HTML uses data-station="1"–"22"; stored v3 practice IDs are padded.
   function practiceNumber(raw) { const n=Number(raw); return Number.isInteger(n)&&n>=1&&n<=22?String(n).padStart(2,"0"):null; }
   // Only these new R8.3 markers cannot have been awarded by an older shortcut.
-  const LEGACY_RELIABLE_COMPLETIONS = new Set(["s02-drum","s05-mirror","s18-archive","s20-chronology","s21-photo"]);
+  const LEGACY_RELIABLE_COMPLETIONS = new Set(["s02-drum","s05-mirror","s18-archive"]);
   // Global Guided Journey HUD & Detective License Telemetry
   const stats = (() => {
     try {
@@ -171,11 +171,11 @@
       return {
         visited: new Set((Array.isArray(raw.visited) ? raw.visited : []).map(practiceNumber).filter(Boolean)),
         completed: new Set(Number(raw.ruleVersion) >= 3
-          ? (Array.isArray(raw.completed) ? raw.completed : []).map(practiceNumber).filter(n=>n&&(n!=="22"||Number(raw.ruleVersion)>=5)&&(!["14","16"].includes(n)||Number(raw.ruleVersion)>=6)&&(!["03","04"].includes(n)||Number(raw.ruleVersion)>=7)&&(n!=="06"||Number(raw.ruleVersion)>=8)&&(!["08","11"].includes(n)||Number(raw.ruleVersion)>=9)&&(n!=="09"||Number(raw.ruleVersion)>=10)&&(n!=="10"||Number(raw.ruleVersion)>=11)&&(!["12","13","15"].includes(n)||Number(raw.ruleVersion)>=12)&&(n!=="19"||Number(raw.ruleVersion)>=13))
+          ? (Array.isArray(raw.completed) ? raw.completed : []).map(practiceNumber).filter(n=>n&&(n!=="22"||Number(raw.ruleVersion)>=5)&&(!["14","16"].includes(n)||Number(raw.ruleVersion)>=6)&&(!["03","04"].includes(n)||Number(raw.ruleVersion)>=7)&&(n!=="06"||Number(raw.ruleVersion)>=8)&&(!["08","11"].includes(n)||Number(raw.ruleVersion)>=9)&&(n!=="09"||Number(raw.ruleVersion)>=10)&&(n!=="10"||Number(raw.ruleVersion)>=11)&&(!["12","13","15"].includes(n)||Number(raw.ruleVersion)>=12)&&(n!=="19"||Number(raw.ruleVersion)>=13)&&(!["20","21"].includes(n)||Number(raw.ruleVersion)>=14))
           : (Array.isArray(raw.clues) ? raw.clues : []).filter(c => LEGACY_RELIABLE_COMPLETIONS.has(c)).map(c => COMPLETION_BY_CLUE[c])),
-        clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => k!=="s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion) >= 10 || k!=="s09-relay") && (Number(raw.ruleVersion)>=11 || k!=="s10-compare") && (Number(raw.ruleVersion)>=12 || !["s12-compare","s13-pairs","s15-adaptation"].includes(k)) && (Number(raw.ruleVersion)>=6 || !["s14-dossier","s16-chan"].includes(k)) && (Number(raw.ruleVersion)>=7 || !["s03-observe","s04-pin"].includes(k)) && (k!=="s06-dir"||Number(raw.ruleVersion)>=8) && (Number(raw.ruleVersion)>=9 || !["s08-compare","s11-compare"].includes(k)) && (k!=="s19-compare"||Number(raw.ruleVersion)>=13))),
+        clues: new Set((Array.isArray(raw.clues) ? raw.clues : []).filter(k => k!=="s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion) >= 10 || k!=="s09-relay") && (Number(raw.ruleVersion)>=11 || k!=="s10-compare") && (Number(raw.ruleVersion)>=12 || !["s12-compare","s13-pairs","s15-adaptation"].includes(k)) && (Number(raw.ruleVersion)>=6 || !["s14-dossier","s16-chan"].includes(k)) && (Number(raw.ruleVersion)>=7 || !["s03-observe","s04-pin"].includes(k)) && (k!=="s06-dir"||Number(raw.ruleVersion)>=8) && (Number(raw.ruleVersion)>=9 || !["s08-compare","s11-compare"].includes(k)) && (k!=="s19-compare"||Number(raw.ruleVersion)>=13)&&(Number(raw.ruleVersion)>=14||!["s20-chronology","s21-photo"].includes(k)))),
         check: new Set((Array.isArray(raw.check) ? raw.check : []).filter(k => k !== "s22-checks" && (k!=="s22-dossier"||Number(raw.ruleVersion)>=5) && (Number(raw.ruleVersion)>=7 || !["s03","s04"].includes(k)) && (k!=="s19"||Number(raw.ruleVersion)>=13))),
-        arch: new Set((Array.isArray(raw.arch) ? raw.arch : []).filter(k=>(k!=="s10"||Number(raw.ruleVersion)>=11)&&(!["s12","s15"].includes(k)||Number(raw.ruleVersion)>=12))),
+        arch: new Set((Array.isArray(raw.arch) ? raw.arch : []).filter(k=>(k!=="s10"||Number(raw.ruleVersion)>=11)&&(!["s12","s15"].includes(k)||Number(raw.ruleVersion)>=12)&&(!["s20","s21"].includes(k)||Number(raw.ruleVersion)>=14))),
         text: new Set((Array.isArray(raw.text) ? raw.text : []).filter(k => (Number(raw.ruleVersion)>=12 || k!=="s13") && (Number(raw.ruleVersion) >= 10 || k!=="s09") && (Number(raw.ruleVersion)>=6 || !["s14","s16"].includes(k)))),
         faith: new Set((Array.isArray(raw.faith) ? raw.faith : []).filter(k=>k!=="s06"||Number(raw.ruleVersion)>=8)),
         tickets: raw.tickets && typeof raw.tickets === "object" ? raw.tickets : {}
@@ -331,7 +331,7 @@
 
   function saveStats() {
     put("stats", JSON.stringify({
-      ruleVersion: 13,
+      ruleVersion: 14,
       visited: [...stats.visited],
       completed: [...stats.completed],
       clues: [...stats.clues],
@@ -3621,7 +3621,7 @@
     const focusTitle = { early: "古印度早期（恆河流域）", nanjing: "斯里蘭卡 → 南京（429／433 年）", revival96: "鹿野苑／菩提伽耶（1996–98 年）", bhutan: "不丹王國（2022／2025 年）" };
     const relays = {
       early: "【早年記載與各派異文】早期經典記載女性出家一樣能修成大成就；至於要求尼眾從屬男眾的「八敬法」，研究各派古律的學者發現不同派別細節歧異，顯示可能經歷過後世增補演變。",
-      nanjing: "【西元 429／433 年｜斯里蘭卡→南京跨海傳戒】史籍載 429 年第一批斯里蘭卡尼眾渡海來華不足十人，433 年第二批抵達補足法定人數後於南京南林寺行大戒，一直延續成為東亞漢傳比丘尼法脈！",
+      nanjing: "【西元 429／433 年｜斯里蘭卡→南京跨海傳戒】史籍載 429 年第一批斯里蘭卡尼眾渡海來華不足十人，433 年第二批抵達補足法定人數後於南京南林寺行大戒，是研究東亞漢傳比丘尼受戒史的重要記載；僧傳原文與其後各代連續性須另行核查。",
       revival96: "【1996 鹿野苑／1998 菩提伽耶｜跨國合作復戒】當代南傳透過跨國請師幫忙（1998 年含臺灣佛光山等漢傳師長參與協助）舉辦復戒，但東南亞各國官方或宗派承認程度至今仍有差別。",
       bhutan: "【2022 與 2025 不丹大型授戒】2022 年不丹首度替 144 位女眾授具足戒；2025 年 11 月第二屆，主辦方公布來自 14 國共 265 位受戒（部分新聞寫近 270 位）。"
     };
@@ -3647,7 +3647,7 @@
     const relayHost = $("#women .play");
     if (relayHost) {
       const panel = document.createElement("section"); panel.className = "r83-workbench js-only";
-      panel.innerHTML = '<h3>把四份受戒歷史檔案排回年代</h3><p>用上下移動把檔案排序。這是年代排列，不是一條從未中斷的傳承線；地圖及原有說明可隨時查閱。</p><div id="s20-order-list" class="r83-order-list"></div><div class="r83-controls"><button type="button" id="s20-order-check">檢查年代順序</button><button type="button" id="s20-order-reset">重新打散</button></div><p id="s20-order-status" role="status"></p>';
+      panel.innerHTML = '<h3>把四份受戒歷史檔案排回年代</h3><p>用上下移動把檔案排序。這是年代排列，不是一條從未中斷的傳承線；地圖及原有說明可隨時查閱。排完還須修復四份展牌，才能完成練習。</p><div id="s20-order-list" class="r83-order-list"></div><div class="r83-controls"><button type="button" id="s20-order-check">檢查年代順序</button><button type="button" id="s20-order-reset">重新打散</button></div><p id="s20-order-status" role="status"></p>';
       relayHost.append(panel);
       const list = panel.querySelector("#s20-order-list"), result = panel.querySelector("#s20-order-status");
       const chronological = ["early","nanjing","revival96","bhutan"];
@@ -3665,7 +3665,7 @@
             b.disabled = i+delta<0 || i+delta>=ordering.length;
             b.addEventListener("click", () => {
               [ordering[i],ordering[i+delta]]=[ordering[i+delta],ordering[i]];
-              renderOrder(); result.textContent = "已移動 " + focusTitle[k] + "。";
+              renderOrder(); repair20.reset(); result.textContent = "已移動 " + focusTitle[k] + "。";
               const newRow = list.querySelector('[data-relay-order="'+k+'"]');
               const nextButton = newRow?.querySelector('button[data-move="'+b.dataset.move+'"]:not([disabled])') || newRow?.querySelector("button:not([disabled])");
               nextButton?.focus();
@@ -3675,13 +3675,29 @@
           row.append(info,ctr);return row;
         }));
       }
+      const repair20=createEvidenceRepair({
+        id:"s20-repair",anchor:panel,title:"傳承檔案室：四份材料，四種證據界線",
+        intro:"展館即將開幕，四塊展牌被寫得太肯定。請依各案的材料種類修復；早期律文、後世僧傳、現代事件與當代律學認定不可互相替代。",
+        onSolved:()=>recordSkill("arch","s20","s20-chronology")
+      });
+      const relayCases=[
+        {prompt:"早期律藏｜不同版本的八敬法",material:"既有 C11-012／E46 核對六傳承指定原典：創立敘事、敬法次序與受具程序存在差異。",options:[["same","各部律文字完全相同，故可確定佛世制定日期"],["variant","可比較各傳承保留的敘事與規範異文，不能直接確定形成日期"],["none","有異文就表示女性出家從未存在"]],answer:"variant",why:"異文提供傳承比較的材料，不能單獨裁定最初制定年代或當代律學效力。"},
+        {prompt:"南京渡海傳戒｜429／433 年檔案",material:"既有 C20-001／E28：寶唱《比丘尼傳》T2063 是後世僧傳；本館此組目前僅定位章節，並未直接校勘全部原文。",options:[["bounded","可追查傳戒歷史記載，仍需核對僧傳原文及其年代；不能以之證明所有中間世代"],["chain","兩個年代已足證其間每一代傳承無間斷"],["erase","後世史料一律沒有研究價值"]],answer:"bounded",why:"僧傳是一類歷史材料，不是每一代受戒的獨立收據；本案須保留原典取得限制。"},
+        {prompt:"1996／1998 復戒｜跨國合作",material:"既有 C20-001／E28 收錄復戒研究與不同律學意見。復戒活動及其法律或宗派承認是不同問題。",options:[["everyone","有跨國活動就代表所有僧團都已承認"],["bounded","可研究跨國合作與受戒活動；各地各派的認定另查"],["never","仍有爭議就表示活動沒有發生"]],answer:"bounded",why:"事件發生與所有宗派是否承認，必須以各自證據判斷。"},
+        {prompt:"不丹｜2025 年人數口徑",material:"既有 E28 登錄主辦方公布 14 國、265 位受戒；部分報導使用近 270 位。",options:[["sum","265 與近270應相加為兩場授戒"],["proof","受戒人數直接證明每一派律學均已一致"],["report","保留主辦方265位與媒體約數的不同口徑，不重複加總或外推承認"]],answer:"report",why:"精確公布值與媒體約數是同一事件的不同記述；不由人數推論各派法律或宗教認定。"}
+      ];
+      const sources20=document.createElement("p");sources20.className="small";
+      for(const [href,label] of [["./history-research.html#c11-012","六傳承原典與異文（C11-012）"],["./history-research.html#c20-001","歷史與當代受戒史（C20-001）"],["./history-research.html#e28","E28 取得範圍"]]){
+        const a=document.createElement("a");a.href=href;a.textContent=label;sources20.append(a,document.createTextNode("　"));
+      }
+      $("#s20-repair-title")?.after(sources20);
       panel.querySelector("#s20-order-check").addEventListener("click", () => {
         const wrong = ordering.findIndex((k,i)=>k!==chronological[i]);
-        if(wrong>=0){result.textContent="第 "+(wrong+1)+" 格還未排對；可回頭看每份檔案的年代，移動後再查。";return;}
+        if(wrong>=0){repair20.reset();result.textContent="第 "+(wrong+1)+" 格還未排對；可回頭看每份檔案的年代，移動後再查。";return;}
         result.textContent="年代排列完成：早期文獻、5 世紀渡海、1990 年代復戒、2022／2025 不丹授戒。史料只證明不同事件，不能把空缺年代補成無間斷師承。";
-        recordSkill("arch","s20","s20-chronology");
+        repair20.show(relayCases);
       });
-      panel.querySelector("#s20-order-reset").addEventListener("click",()=>{ordering=["bhutan","early","revival96","nanjing"];renderOrder();result.textContent="已重新打散。";});
+      panel.querySelector("#s20-order-reset").addEventListener("click",()=>{ordering=["bhutan","early","revival96","nanjing"];renderOrder();repair20.reset();result.textContent="已重新打散。";});
       renderOrder();
       result.textContent="先看年代，再上下移動檔案。";
     }
@@ -3724,12 +3740,28 @@
       const cards = [...photoGrid.querySelectorAll("[data-twphoto]")];
       const kinds = { qing:"historical", jp:"historical", postwar:"modern", modern:"modern" };
       const panel = document.createElement("section"); panel.className = "r83-workbench js-only";
-      panel.innerHTML = '<h3>照片鑑識桌：別把新照片當舊證據</h3><p>從下方四張照片選一張，把它放進同時代歷史照片或當代實景的證據盤。可以回頭調閱拍攝資訊，隨時取回重放。</p><div class="r83-snapshot-grid" id="s21-photo-bins"><div class="r83-snapshot-card"><strong>同時代歷史照片</strong><div id="s21-bin-historical"></div></div><div class="r83-snapshot-card"><strong>當代實景／公共建築</strong><div id="s21-bin-modern"></div></div></div><div class="r83-photo-desk" id="s21-photo-selected"></div><div class="r83-controls"><button type="button" id="s21-place-historical">放入歷史照片盤</button><button type="button" id="s21-place-modern">放入當代實景盤</button><button type="button" id="s21-photo-reset">全部取回</button></div><p id="s21-photo-status" role="status"></p>';
+      panel.innerHTML = '<h3>照片鑑識桌：別把新照片當舊證據</h3><p>從下方四張照片選一張，把它放進同時代歷史照片或當代實景的證據盤。可以回頭調閱拍攝資訊，隨時取回重放。四張都分對後，再修復展牌，判斷照片本身能支持的結論。</p><div class="r83-snapshot-grid" id="s21-photo-bins"><div class="r83-snapshot-card"><strong>同時代歷史照片</strong><div id="s21-bin-historical"></div></div><div class="r83-snapshot-card"><strong>當代實景／公共建築</strong><div id="s21-bin-modern"></div></div></div><div class="r83-photo-desk" id="s21-photo-selected"></div><div class="r83-controls"><button type="button" id="s21-place-historical">放入歷史照片盤</button><button type="button" id="s21-place-modern">放入當代實景盤</button><button type="button" id="s21-photo-reset">全部取回</button></div><p id="s21-photo-status" role="status"></p>';
       photoGrid.before(panel);
       const result = panel.querySelector("#s21-photo-status"), desk = panel.querySelector("#s21-photo-selected");
       const placed = new Map(), selections = new Map();
       let selected = "qing";
       const labelFor = k => cards.find(c=>c.dataset.twphoto===k)?.querySelector("h4")?.textContent || k;
+      const repair21=createEvidenceRepair({
+        id:"s21-repair",anchor:panel,title:"照片鑑識室：修復四張過度推論的展牌",
+        intro:"四張照片都是歷史研究的材料，但一張建築照不會自動證明制度、財務或信仰。依拍攝日期、畫面與原始館藏入口，替每張展牌留下有限結論。",
+        onSolved:()=>recordSkill("arch","s21","s21-photo")
+      });
+      const photoCases=[
+        {prompt:"IMG09｜龍山寺前水池",material:"館內權利清冊：寺院創於1738年，照片約攝於1895–1922年；畫面呈現寺廟、水池等。",options:[["founded","是1738年創建當天的照片"],["bounded","是約1895–1922年的地方寺院場景；不能獨立證明全臺信仰結構"],["all","證明清代全臺所有寺院制度一致"]],answer:"bounded",why:"建廟日期不等於拍攝日期；單一場景不能代表全臺歷史。"},
+        {prompt:"IMG10｜西本願寺臺灣別院",material:"館內權利清冊：大橋捨三郎書刊圖版，約1932年；照片顯示別院本堂。",options:[["all","可證全部日治僧侶均隸屬該宗派"],["education","可由建築外觀直接證明各校課程與所有女性教育活動"],["bounded","可支持日治時期該別院建築存在；教育與制度細節另查史料"]],answer:"bounded",why:"照片可呈現建築，但教育活動、制度及代表性需以其他資料查證。"},
+        {prompt:"IMG11｜佛光山當代實景",material:"館內權利清冊：組織創於1967年；照片攝於2025-10-05之前，為當代園區，確切拍攝日未列。",options:[["bounded","支持當代園區的可見景象，不能冒充1967年或1945年初期照片"],["founded","組織創於1967年，因此照片也拍於1967年"],["all","證明兩千年前僧團的所有建築與制度完全相同"]],answer:"bounded",why:"照片年代、組織創立與古代制度需要三種不同的證據。"},
+        {prompt:"IMG12｜臺北慈濟醫院外觀",material:"館內權利清冊：醫院2005年啟用，照片攝於2011-10-23；可見公共建築外觀。",options:[["finance","可從外觀判定醫院所有財務與醫療成果"],["bounded","支持2011年該公共建築外觀；服務成效、財務與其他團體的歷史需另查"],["ancient","證明早期僧團已經經營相同的現代醫院"]],answer:"bounded",why:"實景支持可見場景，不是財務報表、醫療研究或古代制度記錄。"}
+      ];
+      const sources21=document.createElement("p");sources21.className="small";
+      for(const [href,label] of [["https://commons.wikimedia.org/wiki/File:Pond_before_the_Banka_Longshan_Temple.jpg","IMG09"],["https://commons.wikimedia.org/wiki/File:Honganji_Taiwan_Betsuin_(1932).jpg","IMG10"],["https://commons.wikimedia.org/wiki/File:Fo_Guang_Shan_-_FoGuangShan5227.jpg","IMG11"],["https://commons.wikimedia.org/wiki/File:Buddhist_Tzu_Chi_General_Hospital,_Taipei_Branch_20111023a.jpg","IMG12"],["./history-research.html#c21-002","臺灣佛教史研究與限制"]]){
+        const a=document.createElement("a");a.href=href;a.textContent=label;sources21.append(a,document.createTextNode("　"));
+      }
+      $("#s21-repair-title")?.after(sources21);
       function showSelected() {
         const card = cards.find(c=>c.dataset.twphoto===selected);
         if(!card)return;
@@ -3744,7 +3776,7 @@
           const bin=panel.querySelector("#s21-bin-"+kind);
           bin.replaceChildren(...[...placed].filter(([,v])=>v===kind).map(([k])=>{
             const b=document.createElement("button");b.type="button";b.textContent="取回："+labelFor(k);
-            b.addEventListener("click",()=>{placed.delete(k);selected=k;showBins();showSelected();selections.get(k)?.focus();result.textContent="已取回該照片。";});return b;
+            b.addEventListener("click",()=>{placed.delete(k);repair21.reset();selected=k;showBins();showSelected();selections.get(k)?.focus();result.textContent="已取回該照片。";});return b;
           }));
         }
       }
@@ -3755,13 +3787,14 @@
       }
       const place = kind => {
         if (kinds[selected]!==kind) { result.textContent="先讀照片拍攝資訊。組織創立年代不是照片拍攝年代；照片只能證明它所記錄的場景，不足以單獨證明整段歷史。";return; }
+        const newlyPlaced=!placed.has(selected);
         placed.set(selected,kind);showBins();
         result.textContent="已放入："+labelFor(selected)+"（"+placed.size+"／4）。"+(placed.size===4?"兩張歷史照與兩張當代實景已分開；現代照片不可以倒推早期制度。":"可再選另一張照片。");
-        if(placed.size===4)recordSkill("arch","s21","s21-photo");
+        if(placed.size===4&&newlyPlaced)repair21.show(photoCases);
       };
       panel.querySelector("#s21-place-historical").addEventListener("click",()=>place("historical"));
       panel.querySelector("#s21-place-modern").addEventListener("click",()=>place("modern"));
-      panel.querySelector("#s21-photo-reset").addEventListener("click",()=>{placed.clear();selected="qing";showBins();showSelected();result.textContent="全部取回，重新比較。";});
+      panel.querySelector("#s21-photo-reset").addEventListener("click",()=>{placed.clear();repair21.reset();selected="qing";showBins();showSelected();result.textContent="全部取回，重新比較。";});
       showBins();showSelected();result.textContent="先查看拍攝資訊，再決定哪一盤適合它。";
     }
 

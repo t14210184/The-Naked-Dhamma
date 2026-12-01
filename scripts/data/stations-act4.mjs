@@ -173,6 +173,7 @@ export const ACT4_STATIONS = [
 
     <div class="story-narrative">
       <h3>五大傳承女性出家史實總覽（對應原始報告第16章）</h3>
+      <p class="small"><strong>史料限制：</strong>下表保留既有研究整理；「至今未斷」不能由429／433年的兩次記載單獨證成每一中間世代的傳承。《比丘尼傳》T2063在E28目前僅定位章節，尚待原文核證。現代授戒活動也不自動證明各派律學承認。</p>
       <div class="table-wrap"><table data-report-table="T20" role="table"><caption>各地比丘尼傳承歷史實況</caption><thead><tr><th>傳承區域</th><th>歷史沿革與制度狀態</th></tr></thead><tbody>
         <tr data-report-row="T20-R01"><th data-label="古印度">古印度比丘尼</th><td data-label="狀態">曾經存在完整女眾僧團與長老尼偈頌，後來隨北印度大寺衰退一同消失</td></tr>
         <tr data-report-row="T20-R02"><th data-label="斯里蘭卡">斯里蘭卡古代</th><td data-label="狀態">早期存在完整傳承（如僧伽蜜多事蹟傳說），後於戰亂與 11 世紀前後中斷</td></tr>
@@ -228,13 +229,13 @@ export const ACT4_STATIONS = [
           <span class="tag">同時代歷史照｜c.1895–1922</span>
           <h4>艋舺龍山寺（攝於清末日初）</h4>
           <img src="assets/history/evidence/img09-longshan-1900s.jpg" width="960" height="730" loading="lazy" alt="約1900年前後艋舺龍山寺前水池老照片" style="width:100%;height:auto;border-radius:8px;margin:8px 0">
-          <p class="small">見證清代以降觀音信仰與地方民間信仰共同互動。</p>
+          <p class="small">約1895–1922年的寺院與水池場景；清代創建年代、信仰活動及全臺歷史須另查文獻。</p>
         </article>
         <article class="card-box drawer-box" data-twphoto="jp">
           <span class="tag">日治時期實照｜c.1932</span>
           <h4>臺北西本願寺臺灣別院（攝於約 1932）</h4>
           <img src="assets/history/evidence/img10-honganji-1932.jpg" width="960" height="657" loading="lazy" alt="約1932年臺北西本願寺臺灣別院照片" style="width:100%;height:auto;border-radius:8px;margin:8px 0">
-          <p class="small">證明日本淨土真宗等宗派於日治期影響寺院體制、佛教教育與女性出家教育。</p>
+          <p class="small">呈現約1932年日治時期別院本堂；寺院制度、佛教教育與女性教育活動須另查文獻，非照片本身可證。</p>
         </article>
         <article class="card-box drawer-box" data-twphoto="postwar">
           <span class="tag">當代園區景觀（組織創於 1967，非1945照片）</span>
@@ -246,7 +247,7 @@ export const ACT4_STATIONS = [
           <span class="tag">當代公共建築照｜2011 年</span>
           <h4>臺北慈濟醫院外觀（攝於 2011）</h4>
           <img src="assets/history/evidence/img12-tzuchi-hospital.jpg" width="960" height="720" loading="lazy" alt="臺北慈濟醫院外觀建築" style="width:100%;height:auto;border-radius:8px;margin:8px 0">
-          <p class="small">見證當代臺灣宗教醫療慈善機構化，同時也逐步引進多元南傳、藏傳修行傳統。</p>
+          <p class="small">呈現2011年10月23日臺北慈濟醫院建築外觀；醫療服務、財務、其他團體及不同傳承的引入須另查材料。</p>
         </article>
       </div>
     </div>

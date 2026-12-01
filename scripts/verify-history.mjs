@@ -2655,6 +2655,23 @@ try {
     await page.locator('[data-relay-order="revival96"] [data-move="up"]').click();
     await page.locator("#s20-order-check").click();
     assert((await page.locator("#s20-order-status").textContent()).includes("年代排列完成"));
+    assert.equal(await hasClue("s20-chronology"),false,"S20 dates alone cannot complete the practice");
+    assert(await page.locator("#s20-repair-submit").isDisabled(),"S20 unanswered evidence repair must be disabled");
+    const wrong20=["same","chain","everyone","sum"];
+    for(let i=0;i<wrong20.length;i++)await page.locator("#s20-repair-"+i).selectOption(wrong20[i]);
+    await page.locator("#s20-repair-submit").click();
+    assert((await page.locator("#s20-repair-feedback").textContent()).includes("0／4"));
+    assert.equal(await hasClue("s20-chronology"),false);
+    await page.locator('[data-relay-order="early"] [data-move="down"]').click();
+    assert(await page.locator("#s20-repair").isHidden(),"S20 changing the arrangement must clear evidence answers");
+    await page.locator('[data-relay-order="early"] [data-move="up"]').click();
+    await page.locator("#s20-order-check").click();
+    assert(await page.locator("#s20-repair-submit").isDisabled());
+    const right20=["variant","bounded","bounded","report"];
+    for(let i=0;i<right20.length;i++)await page.locator("#s20-repair-"+i).selectOption(right20[i]);
+    await page.locator("#s20-repair-submit").click();
+    assert((await page.locator("#s20-repair-feedback").textContent()).includes("4／4"));
+    assert.equal(await hasClue("s20-chronology"),true);
     await shots(page, "visual-audit/s20-mobile-dark");
 
     // S21 Modern & Taiwan Photo Synchronizer Slider
@@ -2677,9 +2694,26 @@ try {
     await page.locator("[data-photo-select='modern']").click();
     await page.locator("#s21-place-modern").click();
     assert((await page.locator("#s21-photo-status").textContent()).includes("4／4"));
+    assert.equal(await hasClue("s21-photo"),false,"S21 photo categories alone cannot complete the practice");
+    assert(await page.locator("#s21-repair-submit").isDisabled());
+    const wrong21=["founded","education","founded","finance"];
+    for(let i=0;i<wrong21.length;i++)await page.locator("#s21-repair-"+i).selectOption(wrong21[i]);
+    await page.locator("#s21-repair-submit").click();
+    assert((await page.locator("#s21-repair-feedback").textContent()).includes("0／4"));
+    assert.equal(await hasClue("s21-photo"),false);
     await page.locator("#s21-bin-modern button").first().click();
     assert.equal(await page.locator("#s21-bin-modern button").count(),1);
+    assert(await page.locator("#s21-repair").isHidden(),"S21 retrieving a photo must clear all repair answers");
+    await page.locator("#s21-place-modern").click();
+    assert(await page.locator("#s21-repair-submit").isDisabled());
+    for(let i=0;i<4;i++)await page.locator("#s21-repair-"+i).selectOption("bounded");
+    await page.locator("#s21-repair-submit").click();
+    assert((await page.locator("#s21-repair-feedback").textContent()).includes("4／4"));
+    assert.equal(await hasClue("s21-photo"),true);
     await shots(page, "s21-dark");
+    await page.locator("#s21-photo-reset").click();
+    assert(await page.locator("#s21-repair").isHidden());
+    assert.equal(await page.locator("#s21-bin-modern button, #s21-bin-historical button").count(),0);
 
     // S22 Honest Telemetry Check on Fresh Direct Visit + Full QR/Card Check
     const freshCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "zh-TW" });
