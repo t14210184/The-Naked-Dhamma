@@ -1122,6 +1122,18 @@ for (const html of [historyHtml,researchHtml]) {
   const matrix=html.match(/<details class="story-more" id="vinaya-four-defeats">[\s\S]*?<\/details>/)?.[0];
   assert(matrix && (matrix.match(/<tr>/g)||[]).length===8,"Six-tradition Vinaya matrix must retain seven witnesses plus header");
   for (const token of ["727da35672597c9668f3cfac5c545d9f37aaf694","T1422a","T1422b","T1429","T1426","T1436","T1454","增上慢"]) assert(matrix.includes(token),"Vinaya matrix missing "+token);
+  const witnesses = [["https://suttacentral.net/pli-tv-bu-pm","727da35672597c9668f3cfac5c545d9f37aaf694"],["https://cbetaonline.dila.edu.tw/zh/T1429","6c84cf822f3424a77c79aad7ea700a40f35315d0"],["https://cbetaonline.dila.edu.tw/zh/T1422a","8661b10679f119ed13f7abe5fb87dd6a91dc4d3c"],["https://cbetaonline.dila.edu.tw/zh/T1422b","c6054b62f579bf7f0ee6667a0972802c512c635a"],["https://cbetaonline.dila.edu.tw/zh/T1436","e6e1b0446fb082b05f963ff0c3121d56a06e22b6"],["https://cbetaonline.dila.edu.tw/zh/T1426","ecd629514d97485737ac249f4b29a7c48dd46052"],["https://cbetaonline.dila.edu.tw/zh/T1454","3edb1758ac58e4e274b8489e446ee5f0de31f635"]];
+  function checkVinayaWitnessBlobs(exhibit) {
+    const rows = [...exhibit.matchAll(/<tr>[\s\S]*?<\/tr>/g)].map(m=>m[0]);
+    for (const [url, blob] of witnesses) {
+      const row = rows.filter(row=>row.includes('href="'+url+'"'));
+      assert(row.length===1 && row[0].includes(blob), "VINAYA_WITNESS_BLOB_MISMATCH: "+url);
+    }
+  }
+  checkVinayaWitnessBlobs(matrix);
+  const mismatched = matrix.replace(witnesses[1][1], witnesses[2][1]);
+  assert.notEqual(mismatched,matrix,"negative fixture must change one witness blob");
+  assert.throws(()=>checkVinayaWitnessBlobs(mismatched), /VINAYA_WITNESS_BLOB_MISMATCH: .*T1429/);
 }
 for (const html of [historyHtml, researchHtml]) {
   for (const token of ['id="vinaya-institutions"','id="vinaya-check-purpose"','id="vinaya-check-story"','id="vinaya-check-money"','bda178b354b054222563491de3b18c14b5dc0b45','ee44cd469ef05a1572f56a96820fdd725fcc5997','T1421','T1425','T1428','T1435','T1442','未取得大型 XML 本文']) assert(html.includes(token), "Six-Vinaya institution exhibit missing "+token);
