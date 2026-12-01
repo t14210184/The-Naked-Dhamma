@@ -1179,5 +1179,70 @@ export const EVIDENCE_ITEMS = [
       "僧團定數",
       "S11"
     ]
+  },
+  {
+    "id": "E41",
+    "legacyAnchor": "s-vinaya-quorum",
+    "type": "P1",
+    "author": "巴利律、四分律、摩訶僧祇律、百一羯磨與另兩部指定受戒材料",
+    "title": "羯磨定數、受戒與出罪：四部總表及兩部邊地例外",
+    "year": "傳世律藏及羯磨材料，形成與翻譯年代各異",
+    "lang": "Pāli / Classical Chinese",
+    "locator": "巴利 Kd9:4.1–2；T1428卷44瞻波揵度；T1425卷23、24；T1453 T24.468b12–19；T1421卷21；T1435卷56；T1441卷7（另部律學材料）",
+    "url": "https://suttacentral.net/pli-tv-kd9",
+    "altUrl": "https://deerpark.app/cbeta/T1428/44",
+    "extraUrls": [
+      "https://deerpark.app/cbeta/T1425/24",
+      "https://cbetaonline.dila.edu.tw/zh/T24n1453_p0468b12",
+      "https://deerpark.app/cbeta/T1421/21",
+      "https://deerpark.app/cbeta/T1435/56",
+      "https://deerpark.app/cbeta/T1425/23",
+      "https://deerpark.app/cbeta/T1441/7"
+    ],
+    "retrieved": "2026-12-01",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "指定段落研究摘要：四部材料明列四、五、十、二十人的不同作法條件；五分律與十誦律另見邊地五人受具開許。各本的其他羯磨及足數資格並非全部相同。",
+    "summary": "直接核對巴利 Kd9 固定 blob 774537dc26f65ebebc6ee14016af2fe870aaf2b2、CBETA T1453 固定 blob 106cb99cc18d4281bbb3da7a26f4ee4387b3435b 及四部漢譯指定卷公開文本；另讀 T1441 卷7，不當成 T1435 同段。",
+    "rights": "古典原文電子版；僅提供精確定位、原典入口及自撰摘要。",
+    "supports": "支持四、五、十、二十人依事分流的跨傳承規範，以及邊地受具的特定開許、足數資格及程序另有要求。",
+    "doesNotSupport": "不證明六部完整定數總表已逐條校勘、各派羯磨完全一致、古代中地即現代中國、任何現代地區必然可用五人受戒或當代戒脈有效性。",
+    "topics": [
+      "羯磨",
+      "具足戒",
+      "自恣",
+      "出罪",
+      "定數",
+      "S11"
+    ]
+  },
+  {
+    "id": "E42",
+    "legacyAnchor": "s-thai-sangha-act-1902",
+    "type": "P3",
+    "author": "暹羅拉瑪五世僧團法（R.S.121）；泰國國家佛教辦公室公開重排本",
+    "title": "1902年暹羅僧團法：指定條文與國家治理界線",
+    "year": "1902（R.S.121）；現代重排 PDF",
+    "lang": "Thai",
+    "locator": "1902 僧團法前言及第1–7條，國家佛教辦公室重排PDF第1–2頁（已逐頁讀圖）；皇家公報書目卷19第13期頁214–223（1902-06-29，原始掃描本輪未取回）",
+    "url": "https://law.onab.go.th/th/file/get/file/20210721391a9037e153158d1a8519b06b6e0f69203300.pdf",
+    "altUrl": "https://commons.wikimedia.org/wiki/File:%E0%B8%9E%E0%B8%A3%E0%B8%9A_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%87%E0%B8%86%E0%B9%8C_%E0%B9%91%E0%B9%92%E0%B9%91_(%E0%B9%91).pdf",
+    "extraUrls": [
+      "https://ratchakitcha.soc.go.th/DATA/PDF/2445/013/214.PDF"
+    ],
+    "retrieved": "2026-12-01",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "條文摘要：第1條以各地生效公告為準；第3條保留宗派既有專屬事務並統一共同治理；第4條設共同高階裁決架構；第5–7條區分寺院及土地類型。",
+    "summary": "直接讀泰文重排法令第1、2頁，並以網頁截圖核對第1–7條。皇家公報原始檔案入口存取未成功；不聲稱已校原始公報、全法或逐地生效公告。",
+    "rights": "歷史法律文本；僅提供公開閱讀入口與自撰條文摘要，不嵌入掃描圖。",
+    "supports": "支持近代暹羅以法律重整跨宗派共同治理、寺院分類與宗教財產制度；第1及第3條限制對實施範圍和宗派差異的推論。",
+    "doesNotSupport": "不證明1902同日所有地區完成實施、所有宗派教義被消滅、法令更改了巴利經文、地方僧團從此前完全無治理，或此歷史法仍現行有效。",
+    "topics": [
+      "暹羅",
+      "1902",
+      "僧團法",
+      "國家治理",
+      "S12",
+      "S18"
+    ]
   }
 ];

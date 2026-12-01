@@ -1138,6 +1138,11 @@ for(const html of [historyHtml,researchHtml]) {
   for(const token of ["Kd2:26.1–10","T1428 卷36","T1421 卷18","T1435 卷22","T1425 卷27","T1453 卷3","82dc229964497c1fa32a14434f13b2d8b1ccac02","106cb99cc18d4281bbb3da7a26f4ee4387b3435b","布薩定數"])assert(html.includes(token),"S11 uposatha source missing "+token);
 }
 assert(researchHtml.includes('id="c11-009"') && researchHtml.includes('id="e40"'),"uposatha claim/evidence missing");
+for(const html of [historyHtml,researchHtml]) {
+  for(const id of ["vinaya-quorum-comparison","quorum-five-check","quorum-number-check","thai-act-1902","thai-act-boundary-check"])assert(html.includes('id="'+id+'"'),"new institutional exhibit missing "+id);
+  for(const token of ["774537dc26f65ebebc6ee14016af2fe870aaf2b2","T24.468b12–19","T1441 卷7","1902-06-29","原始公報掃描尚未取回"])assert(html.includes(token),"source boundary missing "+token);
+}
+assert(researchHtml.includes('id="c11-010"')&&researchHtml.includes('id="c12-005"')&&researchHtml.includes('id="e41"')&&researchHtml.includes('id="e42"')&&researchHtml.includes('data-reviewed-unit="SRC-HIST-L0625"'),"quorum/law evidence or unit audit missing");
 for(const id of ["c11-004","c11-005","e32","e33"])assert(researchHtml.includes('id="'+id+'"'),"S11 missing bounded evidence anchor "+id);
 for(const id of ["SRC-EARLY-L0233","SRC-EARLY-L0235","SRC-EARLY-L0242","SRC-EARLY-L0243","SRC-EARLY-L0245","SRC-HIST-L0227"])assert(researchHtml.includes('data-reviewed-unit="'+id+'"'),"S11 missing exact unit audit "+id);
 const htmlBundle = historyHtml + "\n" + researchHtml;
@@ -2030,6 +2035,15 @@ try {
 
     // S11 Interlocking Jigsaw & Parallel Variant Preservation
     await go(page, "branches");
+    await page.locator("#vinaya-quorum-comparison > summary").click();
+    for(const id of ["quorum-five-check","quorum-number-check"]) {
+      const d=page.locator("#"+id);await d.locator("summary").click();
+      assert(await d.locator("p").isVisible(),"quorum explanation readable");
+      await d.locator("summary").click();
+      assert(!(await d.locator("p").isVisible()),"quorum explanation reversible");
+    }
+    await page.locator("#vinaya-quorum-comparison > summary").click();
+    assert.equal(await page.locator('[data-practice="11"]').getAttribute("data-completed"),"false","optional source reading cannot confer station completion");
     await page.locator("#vinaya-institutions > summary").click();
     for (const id of ["vinaya-check-purpose","vinaya-check-story","vinaya-check-money"]) {
       const details = page.locator("#"+id);
@@ -2089,6 +2103,12 @@ try {
 
     // S12 Three Monasteries, 1753 Maritime Relay & 729 Slabs (+ Zoom & Readout)
     await go(page, "south");
+    await page.locator("#thai-act-1902 > summary").click();
+    await page.locator("#thai-act-boundary-check > summary").click();
+    assert(await page.locator("#thai-act-boundary-check p").isVisible(),"law boundary answer readable");
+    await page.locator("#thai-act-boundary-check > summary").click();
+    await page.locator("#thai-act-1902 > summary").click();
+    assert.equal(await page.locator('[data-practice="12"]').getAttribute("data-completed"),"false","law reading cannot confer station completion");
     await checkVisibleImgs(page, "S12 kuthodaw/sri-lanka");
     await page.locator("[data-south='relay1753']").first().click();
     assert.equal(await page.locator("#s12-sea-arc").getAttribute("stroke-opacity"), "0.95");

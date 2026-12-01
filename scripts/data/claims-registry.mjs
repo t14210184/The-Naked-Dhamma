@@ -18,9 +18,9 @@ export const RESEARCH_SECTIONS = [
   { id: "chronology", station: 10, publicAnchor: "#history", title: "S10｜佛教十二時期歷史時間軸與地域差異", evidenceIds: ["E15", "E26"] },
   { id: "councils", station: 10, publicAnchor: "#history", title: "S10｜四次佛教結集的史料張力與不同傳統記載", evidenceIds: ["E16", "E11", "E35"] },
   { id: "school-schism", station: 11, publicAnchor: "#branches", title: "S11｜部派根本分裂三種史書敘事與古七部派特色", evidenceIds: ["E16"] },
-  { id: "early-core", station: 11, publicAnchor: "#branches", title: "S11｜早期核心思想、緣起異文及部派論藏的比較", evidenceIds: ["E17", "E17B", "E14", "E32", "E33", "E34", "E38", "E39", "E40"] },
+  { id: "early-core", station: 11, publicAnchor: "#branches", title: "S11｜早期核心思想、緣起異文及部派論藏的比較", evidenceIds: ["E17", "E17B", "E14", "E32", "E33", "E34", "E38", "E39", "E40", "E41"] },
   { id: "traditions-comparison", station: 11, publicAnchor: "#branches", title: "S11｜南傳、漢傳、藏傳三大傳統十項交叉比較", evidenceIds: ["E17", "E18", "E25"] },
-  { id: "theravada-history", station: 12, publicAnchor: "#south", title: "S12｜南傳上座部重整史：三寺、覺音、1753 戒脈與固都陶 729 經碑", evidenceIds: ["E18", "E18B", "E36", "E37"] },
+  { id: "theravada-history", station: 12, publicAnchor: "#south", title: "S12｜南傳上座部重整史：三寺、覺音、1753 戒脈與固都陶 729 經碑", evidenceIds: ["E18", "E18B", "E36", "E37", "E42"] },
   { id: "mahayana-origins", station: 13, publicAnchor: "#mahayana", title: "S13｜大乘佛教起源假說演變與九項教義對照", evidenceIds: ["E19", "E13"] },
   { id: "text-attribution", station: 14, publicAnchor: "#texts", title: "S14｜十六類佛典來源評估、疑經錄與《格義》考證", evidenceIds: ["E21", "E21B"] },
   { id: "heart-sutra-origin", station: 14, publicAnchor: "#texts", title: "S14｜《心經》來源爭論：T223 vs T250/T251、Nattier／Attwood（含 2020 Pacific World 全文）與福井文雅書誌考辨", evidenceIds: ["E20", "E20B", "E20C", "E20D"] },
@@ -627,6 +627,27 @@ export const CLAIMS = [
     ]
   },
   {
+    "id": "C11-010",
+    "station": 11,
+    "publicAnchor": "#branches",
+    "researchAnchor": "#early-core",
+    "plain": "羯磨不是人數越多就必然有效；古代不同作法有不同定數及資格要求。",
+    "proposition": "四部所核總表共享四、五、十、二十人的制度骨架，另兩部直接記邊地五人受具開許；共同定數不等於各本完整程序相同。",
+    "type": "跨傳承羯磨制度限定核對",
+    "assessment": "強（指定總表與例外；非現代受戒認證）",
+    "reason": "2026-12-01 直接核讀 Kd9:4.1–2、T1428卷44、T1425卷23、24、T1453 T24.468b12–19；另核 T1421卷21、T1435卷56及相關 T1441卷7。按材料層級分開總表與局部例外。",
+    "directSupport": "巴利 Kd9:4.1–2；T1428卷44瞻波揵度；T1425卷23、24；T1453 T24.468b12–19；T1421卷21；T1435卷56；T1441卷7（另部律學材料）。巴利、四分、根有羯磨文獻明列四人排除受具、自恣、出罪等作法；大眾部另將尼薩耆列入五眾作法。",
+    "counterEvidence": "大眾部卷24的五眾作法包括尼薩耆；卷23另列和上、受具者、與欲者等足數問題。巴利 Kd9:4.2與四分卷44明示部分人不合足數。人數達標不等於作法有效。",
+    "limitations": "五分、十誦僅直接核對邊地受具例外；T1441是相關律學文獻，非十誦律同一段。其他漢譯指定卷未完成固定XML全本逐字校勘；不外推當代宗教法效力。",
+    "alternatives": "共有定數可能保留較早共同僧團生活規範；對個別作法的分配、資格與例外仍可能隨傳承編纂而異。",
+    "dependency": "六傳承不是六份佛世目擊紀錄；同部派相關羯磨文獻或電子鏡像不應重計。",
+    "scope": "補充已核 early L193 制度研究方法；本次不因新增命題重複計入原稿核證。",
+    "openQuestions": "五分與十誦完整羯磨總表、各部結界及授戒儀式、比丘尼二部受戒與年代形成另核。",
+    "evidenceIds": [
+      "E41"
+    ]
+  },
+  {
     id: "C12-001",
     station: 12,
     publicAnchor: "#south",
@@ -638,7 +659,7 @@ export const CLAIMS = [
     reason: "直接讀回 T2085、T2087 指定段及 IN03103、IN03104 的公開校譯，並比對 Deeg 2024 出版社摘要（DOI 10.60018/AcAsVa.lrct5018）。兩碑顯示較早請僧整頓與後來合一不是同一事件；兩封後世跨國文書的指定校譯可查外交、受戒作法與赴緬受具時間；不以後世書信代替1753當日、1803建派或1902法令原件。",
     directSupport: "T2085 T51.0864c23–27、0865b12–16、0865c24–26；T2087 T51.0934a14–19；IN03103 行5–15、16–21；IN03104 行9–18、18–24、25–30；Deeg (2024) 摘要；UNESCO 固都陶目錄；Filliozat (2021) pp.51–52、65–67；Borgland (2025) §5.2、§§14–21、33。",
     counterEvidence: "部分護教觀點主張大寺派自佛滅以來一直代表未變的正統主流。",
-    limitations: "本次核對兩碑的公開校譯而非全部石面原字；王室自述不證明全面執行。法顯記載求得四種文本，但未逐項標明所取寺院；玄奘未親訪斯里蘭卡。已讀1756書信指定巴利轉寫及1801書信指定英譯；1753首次復戒細節、1803建派、種姓限制、1902原始政令與 Deeg 2024 全文仍待深入核證。",
+    limitations: "本次核對兩碑的公開校譯而非全部石面原字；王室自述不證明全面執行。法顯記載求得四種文本，但未逐項標明所取寺院；玄奘未親訪斯里蘭卡。已讀1756書信指定巴利轉寫及1801書信指定英譯；1753首次復戒細節、1803建派、種姓限制及 Deeg 2024 全文仍待深入核證；1902法令指定條文另見 C12-005，原始公報掃描仍待取得。",
     alternatives: "制度重整並不否定巴利尼柯耶保存極早核心文獻的學術價值；文獻層與現行機構史必須分開。",
     dependency: "大寺派編年史與漢文行記、現代法制檔案交叉校正。",
     scope: "涵蓋原 TXT T09 三僧團與 CH08 全部歷史轉折。",
@@ -663,6 +684,27 @@ export const CLAIMS = [
     scope: "修正 PDF 稽核中曾混稱 730 塊經文碑之數據誤差，對應 EXTRA01。",
     openQuestions: "碑面個別校勘異文與 PTS 校訂本的逐篇細部差異。",
     evidenceIds: ["E18B", "E18"]
+  },
+  {
+    "id": "C12-005",
+    "station": 12,
+    "publicAnchor": "#south",
+    "researchAnchor": "#theravada-history",
+    "plain": "1902年暹羅僧團法建立共同治理的法律架構，但沒有把所有宗派特有事務直接取消。",
+    "proposition": "法令第1–7條支持國家規範跨宗派共同治理、寺院分類與財產；其分地生效及保留宗派專屬事務的文字不支持全國即時單一化。",
+    "type": "近代法律制度史",
+    "assessment": "強（指定法令條文；非全面執行驗證）",
+    "reason": "2026-12-01 直接讀回泰國國家佛教辦公室所載法令重排本PDF第1–2頁及頁面影像；皇家公報原始掃描連結存取受限，書目與實際所讀版本分開。",
+    "directSupport": "第1、2條：依各地公告生效並排除相牴觸舊規。第3、4條：區別宗派特有事務與共同治理，建立高階共同裁決。第5–7條：寺院分類、土地種類與宗教財產保護。",
+    "counterEvidence": "第3條並非取消所有宗派特有權限；第1條不是規定一律全國同日施行。這兩條限制將集權理解成所有教義、儀式、地方制度即刻一致。",
+    "limitations": "已核的是官方網站收錄的重排法令指定頁，而非1902原始公報影像全文；未核各地施行公告、實際遵行、19世紀前期改革、後續修法與現行法。",
+    "alternatives": "國家行政整合與宗派傳承的教義、經典、受戒可以各有變化；法律文字證成制度設計，不直接證成實際接受程度。",
+    "dependency": "公報書目及重排本源於同一歷史法令，不是彼此獨立的事件紀錄。",
+    "scope": "原稿 hist L625 的限定法制核證；L343 包含19世紀改革的較廣歷史主張，仍未逐項核定。",
+    "openQuestions": "1902公報原始掃描、逐區施行與後續法制、19世紀前期改革與斯里蘭卡種姓政策須另查。",
+    "evidenceIds": [
+      "E42"
+    ]
   },
   {
     id: "C13-001",

@@ -575,7 +575,7 @@ export const ACT3_STATIONS = [
         <tr data-report-row="T17-R07"><th data-label="7">中國太平天國戰爭</th><td data-label="時間">1850～1864 年</td><td data-label="影響">江南大量佛教建築、刻板經房及文物遭到戰火重創，戰後歷經重建</td></tr>
         <tr data-report-row="T17-R08"><th data-label="8">日本明治神佛分離</th><td data-label="時間">1868 年起</td><td data-label="影響">傳統神佛習合體制崩解並引發廢佛毀釋浪潮，重塑日本寺院資產</td></tr>
         <tr data-report-row="T17-R09"><th data-label="9">英國殖民斯里蘭卡與緬甸</th><td data-label="時間">19 世紀</td><td data-label="影響">衝擊傳統寺院教育與王室護法體系，催生民族認同及佛教現代改革</td></tr>
-        <tr data-report-row="T17-R10"><th data-label="10">泰國《僧團法》改革</th><td data-label="時間">1902 年起</td><td data-label="影響">原本分散的地方僧團被納入中央集權的現代國家行政管理架構</td></tr>
+        <tr data-report-row="T17-R10"><th data-label="10">泰國《僧團法》改革</th><td data-label="時間">1902 年起</td><td data-label="影響">法令規範跨宗派共同治理，依各地公告施行，並保留宗派特有事務（第1–4條）。<a href="./history-research.html#c12-005">查閱法令與界線</a></td></tr>
         <tr data-report-row="T17-R11"><th data-label="11">中國文化大革命</th><td data-label="時間">1966～1976 年</td><td data-label="影響">寺院、傳統宗教文物、儀式與公開傳承活動遭到極嚴重破壞，1980 年代後逐步恢復</td></tr>
       </tbody></table></div>
 
