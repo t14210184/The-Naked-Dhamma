@@ -1123,6 +1123,10 @@ for (const html of [historyHtml,researchHtml]) {
   assert(matrix && (matrix.match(/<tr>/g)||[]).length===8,"Six-tradition Vinaya matrix must retain seven witnesses plus header");
   for (const token of ["727da35672597c9668f3cfac5c545d9f37aaf694","T1422a","T1422b","T1429","T1426","T1436","T1454","增上慢"]) assert(matrix.includes(token),"Vinaya matrix missing "+token);
 }
+for (const html of [historyHtml, researchHtml]) {
+  for (const token of ['id="vinaya-institutions"','id="vinaya-check-purpose"','id="vinaya-check-story"','id="vinaya-check-money"','bda178b354b054222563491de3b18c14b5dc0b45','ee44cd469ef05a1572f56a96820fdd725fcc5997','T1421','T1425','T1428','T1435','T1442','未取得大型 XML 本文']) assert(html.includes(token), "Six-Vinaya institution exhibit missing "+token);
+}
+assert(researchHtml.includes('id="c11-007"') && researchHtml.includes('id="e38"'),"S11 institution claim/evidence missing");
 for(const id of ["c11-004","c11-005","e32","e33"])assert(researchHtml.includes('id="'+id+'"'),"S11 missing bounded evidence anchor "+id);
 for(const id of ["SRC-EARLY-L0233","SRC-EARLY-L0235","SRC-EARLY-L0242","SRC-EARLY-L0243","SRC-EARLY-L0245","SRC-HIST-L0227"])assert(researchHtml.includes('data-reviewed-unit="'+id+'"'),"S11 missing exact unit audit "+id);
 const htmlBundle = historyHtml + "\n" + researchHtml;
@@ -2015,6 +2019,18 @@ try {
 
     // S11 Interlocking Jigsaw & Parallel Variant Preservation
     await go(page, "branches");
+    await page.locator("#vinaya-institutions > summary").click();
+    for (const id of ["vinaya-check-purpose","vinaya-check-story","vinaya-check-money"]) {
+      const details = page.locator("#"+id);
+      assert.equal(await details.getAttribute("open"),null,"answer must initially be closed");
+      await details.locator("summary").click();
+      assert.notEqual(await details.getAttribute("open"),null,"source answer must be independently revealable");
+      assert(await details.locator("p").isVisible(),"revealed source explanation must be readable");
+      await details.locator("summary").click();
+      assert.equal(await details.getAttribute("open"),null,"answer must be reversible");
+      assert.equal(await page.locator('[data-practice="11"]').getAttribute("data-completed"),"false","optional reading must not award completion");
+    }
+    await page.locator("#vinaya-institutions > summary").click();
     await page.locator("[data-jigsaw='han']").click();
     assert((await page.locator("#s11-match-progress").textContent()).includes("2／3"));
     assert((await page.locator("#s11-diff-txt").textContent()).includes("不完全一樣"));

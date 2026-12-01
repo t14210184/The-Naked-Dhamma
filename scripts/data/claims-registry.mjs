@@ -18,7 +18,7 @@ export const RESEARCH_SECTIONS = [
   { id: "chronology", station: 10, publicAnchor: "#history", title: "S10｜佛教十二時期歷史時間軸與地域差異", evidenceIds: ["E15", "E26"] },
   { id: "councils", station: 10, publicAnchor: "#history", title: "S10｜四次佛教結集的史料張力與不同傳統記載", evidenceIds: ["E16", "E11", "E35"] },
   { id: "school-schism", station: 11, publicAnchor: "#branches", title: "S11｜部派根本分裂三種史書敘事與古七部派特色", evidenceIds: ["E16"] },
-  { id: "early-core", station: 11, publicAnchor: "#branches", title: "S11｜早期核心思想、緣起異文及部派論藏的比較", evidenceIds: ["E17", "E17B", "E14", "E32", "E33", "E34"] },
+  { id: "early-core", station: 11, publicAnchor: "#branches", title: "S11｜早期核心思想、緣起異文及部派論藏的比較", evidenceIds: ["E17", "E17B", "E14", "E32", "E33", "E34", "E38"] },
   { id: "traditions-comparison", station: 11, publicAnchor: "#branches", title: "S11｜南傳、漢傳、藏傳三大傳統十項交叉比較", evidenceIds: ["E17", "E18", "E25"] },
   { id: "theravada-history", station: 12, publicAnchor: "#south", title: "S12｜南傳上座部重整史：三寺、覺音、1753 戒脈與固都陶 729 經碑", evidenceIds: ["E18", "E18B", "E36", "E37"] },
   { id: "mahayana-origins", station: 13, publicAnchor: "#mahayana", title: "S13｜大乘佛教起源假說演變與九項教義對照", evidenceIds: ["E19", "E13"] },
@@ -561,6 +561,27 @@ export const CLAIMS = [
     "openQuestions": "六廣律對盜戒門檻、斷命構成與例外、僧殘、財產、布薩、羯磨與比丘尼戒本仍待逐項研究。",
     "evidenceIds": [
       "E34"
+    ]
+  },
+  {
+    "id": "C11-007",
+    "station": 11,
+    "publicAnchor": "#branches",
+    "researchAnchor": "#early-core",
+    "plain": "六傳承廣律保存共同制戒目的，並不等於每一個制戒故事或制度細節相同。",
+    "proposition": "六部廣律各有十項制戒利益的列舉；相近規範目的與不同排序、敘事位置可以同時存在。巴利律金銀戒另有明確捨物及僧團任命程序。",
+    "type": "跨傳承廣律限定段落核對",
+    "assessment": "強（所核文本共有與異文；非事件史證明）",
+    "reason": "2026-12-01 讀取 SuttaCentral Mahāsaṅgīti pj1、np18 固定電子版，以及五部漢譯卷1十利段落；按各本具體文字和敘事前後位置對照，不以戒本數量推定廣律內容。",
+    "directSupport": "巴利 pj1:5.11.31–32、np18:1.28.1、2.5–52、2.59.1–63；T1421、T1425、T1428、T1435、T1442 各卷1指定段。六本均重視僧團秩序、善行、信心及防治過患；巴利 np18 另記捨物、悔過及僧團指定處理者。",
+    "counterEvidence": "四分律把信心項前置，五分律首列和合，巴利末列助益律，大眾部十利置於舍利弗問答且首戒故事名耶舍，其他所核本有須提那／蘇陣那等用名。",
+    "limitations": "漢譯僅直接查讀指定章節的公開電子閱讀及鏡像，未校固定 XML 全卷；故事差異不足以確定何時增補，巴利金錢規定不能直接套用現代寺院會計或其他五部律。",
+    "alternatives": "共同目的可能出自較早共享材料；整理、翻譯、口傳變化及傳承交流也可能造成所見異文。",
+    "dependency": "六傳承並非六位獨立目擊者；電子閱讀及同一傳本的鏡像不是新證據。",
+    "scope": "限定六部廣律十利與首戒敘事位置、巴利金錢捨墮與僧團任命；原稿 early L193、195 仍保留 INVENTORY_ONLY，尚未完成六部財產及羯磨全面核證。",
+    "openQuestions": "五部漢譯相應金銀戒、布薩、羯磨及受戒程序的精確對讀；各本最早文本層及制戒故事成形時間。",
+    "evidenceIds": [
+      "E38"
     ]
   },
   {

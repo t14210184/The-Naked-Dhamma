@@ -1074,5 +1074,41 @@ export const EVIDENCE_ITEMS = [
       "書信",
       "S12"
     ]
+  },
+  {
+    "id": "E38",
+    "legacyAnchor": "s-vinaya-institutions",
+    "type": "P1",
+    "author": "六傳承廣律；SuttaCentral Mahāsaṅgīti、漢譯傳本電子閱讀",
+    "title": "六傳承廣律制戒十利與巴利金錢捨墮程序",
+    "year": "古代傳世律藏；現存版本年代各異",
+    "lang": "Pāli / Classical Chinese",
+    "locator": "巴利 pli-tv-bu-vb-pj1:5.11.31–32、np18:1.28.1、2.5–2.52、2.59.1–63；T1421、T1425、T1428、T1435、T1442 各卷1指定十利段落",
+    "url": "https://suttacentral.net/pli-tv-bu-vb-pj1",
+    "altUrl": "https://deerpark.app/cbeta/T1428/1",
+    "extraUrls": [
+      "https://suttacentral.net/pli-tv-bu-vb-np18",
+      "https://deerpark.app/cbeta/T1428/1",
+      "https://deerpark.app/cbeta/T1421/1",
+      "https://jnbooks.oss-cn-qingdao.aliyuncs.com/books/cbeta2016html/T/%E5%8D%81%E8%AA%A6%E5%BE%8B%20T1435.html",
+      "https://zh.wikisource.org/zh-hant/%E6%91%A9%E8%A8%B6%E5%83%A7%E7%A5%87%E5%BE%8B/%E5%8D%B7%E7%AC%AC_01",
+      "https://deerpark.app/cbeta/T1442/1",
+      "https://cbetaonline.dila.edu.tw/zh/T1435",
+      "https://cbetaonline.dila.edu.tw/zh/T1425"
+    ],
+    "retrieved": "2026-12-01",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "研究摘要：六傳承均有十項制戒利益的列舉，排列與末項不同；大眾部的十利問答位置及首戒敘事人物亦異。巴利金銀戒分別規範自己取、使人取、接受為自己存放，並記載捨物與僧團程序。",
+    "summary": "直接讀取巴利原文兩段固定 blob；漢譯五本實讀卷1指定段落（其中兩本為可讀文字鏡像）。明列各自定位與限制，見第11站廣律工作台。",
+    "rights": "古典原文電子版；本館僅列原典定位、短語和自撰研究摘要，不重製現代校譯或整部律藏。",
+    "supports": "支持共同制戒目的的文本對讀、戒條與制戒故事分離，以及巴利律確有個人財物處置和僧團任命程序。",
+    "doesNotSupport": "不證明佛世制戒事件的精確年代、異文形成時間、五部漢譯金銀戒程序相同、現代寺院一切財務均違律或現代戒脈效力。漢文未核固定 XML 字形與整卷，財產制度尚未完成六部逐條比對。",
+    "topics": [
+      "廣律",
+      "制戒十利",
+      "金銀戒",
+      "僧團決議",
+      "S11"
+    ]
   }
 ];
