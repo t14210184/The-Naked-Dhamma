@@ -3690,13 +3690,13 @@
         onSolved:()=>recordSkill("arch","s20","s20-chronology")
       });
       const relayCases=[
-        {prompt:"早期律藏｜不同版本的八敬法",material:"既有 C11-012／E46 核對六傳承指定原典：創立敘事、敬法次序與受具程序存在差異。",options:[["same","各部律文字完全相同，故可確定佛世制定日期"],["variant","可比較各傳承保留的敘事與規範異文，不能直接確定形成日期"],["none","有異文就表示女性出家從未存在"]],answer:"variant",why:"異文提供傳承比較的材料，不能單獨裁定最初制定年代或當代律學效力。"},
+        {prompt:"早期律藏｜不同版本的八敬法",material:"C11-012／E46：六傳承的敬法次序與受具程序存在差異。C20-003／E64：AN 8.51 肯定女性能證四果，MN 73 與 SA 964 記比丘尼漏盡；證果能力不等於所有制度規範相同。",options:[["same","各部律文字完全相同，故可確定佛世制定日期"],["variant","可比較各傳承保留的敘事與規範異文，不能直接確定形成日期"],["none","有異文就表示女性出家從未存在"]],answer:"variant",why:"異文提供傳承比較的材料，不能單獨裁定最初制定年代或當代律學效力。"},
         {prompt:"南京渡海傳戒｜三傳年代檔案",material:"C20-002／E62：同一部《比丘尼傳》記432年五人重受、433年十一尼至、434年南林寺重受。不能強行把不同事件併為一個日期。展館已直接核對指定三傳電子原文。",options:[["bounded","區分抵達與重受，保留三傳年代差異；不能以之證明所有中間世代"],["chain","兩個年代已足證其間每一代傳承無間斷"],["erase","後世史料一律沒有研究價值"]],answer:"bounded",why:"三傳同出一部僧傳，不是三件獨立同時代文書；各代師承與現代合律性另查。"},
         {prompt:"1996／1998 復戒｜跨國合作",material:"既有 C20-001／E28 收錄復戒研究與不同律學意見。復戒活動及其法律或宗派承認是不同問題。",options:[["everyone","有跨國活動就代表所有僧團都已承認"],["bounded","可研究跨國合作與受戒活動；各地各派的認定另查"],["never","仍有爭議就表示活動沒有發生"]],answer:"bounded",why:"事件發生與所有宗派是否承認，必須以各自證據判斷。"},
         {prompt:"不丹｜2025 年人數口徑",material:"既有 E28 登錄主辦方公布 14 國、265 位受戒；部分報導使用近 270 位。",options:[["sum","265 與近270應相加為兩場授戒"],["proof","受戒人數直接證明每一派律學均已一致"],["report","保留主辦方265位與媒體約數的不同口徑，不重複加總或外推承認"]],answer:"report",why:"精確公布值與媒體約數是同一事件的不同記述；不由人數推論各派法律或宗教認定。"}
       ];
       const sources20=document.createElement("p");sources20.className="small";
-      for(const [href,label] of [["./history-research.html#c11-012","六傳承原典與異文（C11-012）"],["./history-research.html#c20-001","歷史與當代受戒史（C20-001）"],["./history-research.html#e28","E28 取得範圍"],["./history-research.html#c20-002","三傳年代對讀（C20-002）"],["./history-research.html#e62","固定原典（E62）"]]){
+      for(const [href,label] of [["./history-research.html#c11-012","六傳承原典與異文（C11-012）"],["./history-research.html#c20-001","歷史與當代受戒史（C20-001）"],["./history-research.html#e28","E28 取得範圍"],["./history-research.html#c20-002","三傳年代對讀（C20-002）"],["./history-research.html#e62","固定原典（E62）"],["./history-research.html#c20-003","早期經典與女性解脫（C20-003）"],["./history-research.html#e64","巴漢原典（E64）"]]){
         const a=document.createElement("a");a.href=href;a.textContent=label;sources20.append(a,document.createTextNode("　"));
       }
       $("#s20-repair-title")?.after(sources20);

@@ -5,6 +5,7 @@ const p = ASIA_PLACES;
 
 export const JAPAN_LEGAL_COMPARISON = "<details class=\"story-deep\" id=\"s19-law-comparison\"><summary>查證三個時間點：法令許可與宗派戒律是不是同一回事？</summary><div class=\"story-body\"><p><strong>德川時代：</strong>淨土真宗僧侶已有婚配傳統（Pham 2011，頁116）。不能說是1872年才開始。</p><p><strong>1872年：</strong>第133號布告准許婚食、蓄髮等行為，不是強迫結婚。<a href=\"https://crd.ndl.go.jp/reference/entry/index.php?id=1000225880&amp;page=ref_view\">圖書館核對《法令全書》的參考事例1000225880</a>。</p><p><strong>1878／1884年：</strong>Pham（頁118、128–129）指出，1878年通知區分國家與宗派內規，1884年曹洞宗仍禁婚。<a href=\"https://otani.repo.nii.ac.jp/record/8059/files/EB42-2_OCR_11.pdf#page=2\">公開研究原文</a>。</p><p>核證界線：法令為圖書館轉錄，論文為文字核讀；兩者原件／頁面影像尚未取回。實際婚配比率仍未知。</p></div></details>";
 
+export const BHIKKHUNI_EARLY_COMPARISON = "<details class=\"story-deep\" id=\"s20-early-witness\"><summary>打開早期經典：能否證果，與僧團制度是否相同？</summary><div class=\"story-body\"><p><strong>AN 8.51 §§9.5–10.1：</strong>阿難詢問女性出家後能否證得四果，佛陀肯定其能力；接續段落才談大愛道接受八敬法與受具足戒。兩項問題不可混同。<a href=\"https://suttacentral.net/an8.51\">巴利原典</a></p><p><strong>MN 73 §§8.2–8.3：</strong>婆蹉詢問是否有比丘尼漏盡而得心解脫、慧解脫；答覆記多於五百名。<a href=\"https://suttacentral.net/mn73\">巴利原典</a></p><p><strong>SA 964（T02 246c12–16）：</strong><q>不但一、二、三比丘尼，乃至五百，有眾多比丘尼於此法、律盡諸有漏，乃至不受後有。</q> <a href=\"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0246c12\">漢譯原典</a></p><p>查證結論：巴漢文本共同記載女性解脫，但數量措辭不完全相同；經文不是獨立人口統計，不能直接證明古代所有受戒規定的形成時間或現代律學效力。<a href=\"./history-research.html#c20-003\">命題與限制 C20-003</a>／<a href=\"./history-research.html#e64\">固定電子來源 E64</a></p></div></details>";
 export const BHIKKHUNI_CHRONOLOGY_COMPARISON = "<details class=\"story-deep\" id=\"s20-ordination-chronology\"><summary>打開三份僧傳：433 年抵達，不等於同年完成重受戒</summary><div class=\"story-body\"><p>寶唱《比丘尼傳》卷二，三傳皆出於同一部後世僧傳。先比較文本所說的事件，再討論年代。</p><p><strong>慧果傳｜元嘉九年（432）：</strong>記五人從僧伽跋摩重受具戒；並記慧果元嘉十年卒。<a href=\"https://cbetaonline.dila.edu.tw/zh/T50n2063_p0937b25\">T50.937b25–c06</a>。</p><p><strong>僧果傳｜元嘉六年（429）、十年（433）：</strong>難提載師子國尼眾來宋都；十年鐵薩羅等十一尼至，續記南林寺三百餘人重受。不能把抵達年份直接當成所有重受戒的確定日期。<a href=\"https://cbetaonline.dila.edu.tw/zh/T50n2063_p0939c12\">T50.939c12–24</a>。</p><p><strong>寶賢傳｜元嘉十一年（434）：</strong>記南林寺壇重受，且說「非謂先受不得」。<a href=\"https://cbetaonline.dila.edu.tw/zh/T50n2063_p0941a17\">T50.941a17–22</a>。</p><p>核證界線：三傳可能涉及不同重受事件；不強行統一日期，不把三傳當作三件獨立同時代文書，不據此判定所有後世法脈連續與當代合律性。<a href=\"https://github.com/cbeta-org/xml-p5/blob/dbdea41071e1e260ad84b72faefd4587333cf76d/T/T50/T50n2063.xml\">CBETA 2026.R2 固定電子原文</a>；<a href=\"./history-research.html#c20-002\">命題 C20-002</a>。</p></div></details>";
 
 export const ACT4_STATIONS = [
@@ -171,6 +172,7 @@ export const ACT4_STATIONS = [
     </div>
 
     <div class="story-narrative">
+      ${BHIKKHUNI_EARLY_COMPARISON}
       ${BHIKKHUNI_CHRONOLOGY_COMPARISON}
       <h3>五大傳承女性出家史實總覽（對應原始報告第16章）</h3>
       <p class="small"><strong>史料限制：</strong>下表保留既有研究整理；「至今未斷」不能由429／433年的兩次記載單獨證成每一中間世代的傳承。E62 已核《比丘尼傳》指定三傳，重受年代記載不同，尚待獨立史料與各代傳承核查。現代授戒活動也不自動證明各派律學承認。</p>

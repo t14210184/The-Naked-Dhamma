@@ -1869,5 +1869,36 @@ export const EVIDENCE_ITEMS = [
       "證據界線",
       "S18"
     ]
+  },
+  {
+    "id": "E64",
+    "legacyAnchor": "early-nuns-witness",
+    "type": "P1",
+    "author": "巴利《增支部》《中部》；漢譯《雜阿含經》",
+    "title": "女性出家與解脫：AN 8.51、MN 73 與 SA 964 指定原典",
+    "year": "早期傳承文獻；電子版本 2026-12-01 讀取",
+    "lang": "巴利文／漢文",
+    "locator": "AN 8.51 §§9.5–10.1、11.1、18.1、19.1；MN 73 §§8.2–8.3；T02 no. 99 p. 246c12–16（SA 964）",
+    "url": "https://suttacentral.net/an8.51",
+    "altUrl": "https://suttacentral.net/mn73",
+    "extraUrls": [
+      "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0246c12",
+      "https://github.com/suttacentral/bilara-data/blob/published/root/pli/ms/sutta/an/an8/an8.51_root-pli-ms.json",
+      "https://github.com/suttacentral/bilara-data/blob/published/root/pli/ms/sutta/mn/mn73_root-pli-ms.json",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T02/T02n0099.xml"
+    ],
+    "retrieved": "2026-12-01",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "AN 8.51 §9.6 肯定女性能證四果；§10.1 記大愛道接受八敬法與受具足戒的關聯。MN 73 §8.3 記多於五百名比丘尼漏盡解脫；SA 964 記「不但一、二、三比丘尼，乃至五百，有眾多比丘尼於此法、律盡諸有漏，乃至不受後有。」",
+    "summary": "指定電子原文直接核對。AN 8.51 blob eeb7ace85c28b76572bf77c8cb92034ca76f7006；MN 73 blob fba000ab7c1aa7942321c7e3da64034603b3c3ec；CBETA T02n0099 XML blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f。",
+    "rights": "引用古典原文短句並連結原電子文本；非全文再製。",
+    "supports": "早期佛教文本承認女性出家與證果，巴漢平行經共同記載比丘尼漏盡解脫；制度規範與解脫能力是不同問題。",
+    "doesNotSupport": "不能確定最初受戒制度形成日期、所有八敬法原始性、歷史人口精確數字、每位人物證果的獨立外部驗證或現代受戒法律效力。",
+    "topics": [
+      "比丘尼",
+      "女性解脫",
+      "巴漢平行經",
+      "S20"
+    ]
   }
 ];

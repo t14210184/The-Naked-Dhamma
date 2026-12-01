@@ -1074,7 +1074,7 @@ SRC-HIST-L0670	inputs/research-corpus.json (hist)	L670	TABLE_ROW	與國家保持
 SRC-HIST-L0672	inputs/research-corpus.json (hist)	L672	PROSE_CLAIM	這並不是所有日本佛教宗派與僧侶的共同情況，也不表示日本佛教失去全部修行傳統。	KEEP		#japan	#src-hist-l0672		原稿逐單元定位；尚未逐項核證，故不指定命題或證據。既有相關清冊入口（非核證）：CH15-P01,CH15。	INVENTORY_ONLY
 SRC-HIST-L0674	inputs/research-corpus.json (hist)	L674	PROSE_CLAIM	它說明的是，**宗教制度可以在數百年的政治與社會適應中，形成與創始時代非常不同的面貌。**	KEEP		#japan	#src-hist-l0674		原稿逐單元定位；尚未逐項核證，故不指定命題或證據。既有相關清冊入口（非核證）：CH15-P01,CH15。	INVENTORY_ONLY
 SRC-HIST-L0678	inputs/research-corpus.json (hist)	L678	PROSE_CLAIM	這是經律研究中另一個非常值得注意的問題。	KEEP		#women	#src-hist-l0678		原稿逐單元定位；尚未逐項核證，故不指定命題或證據。既有相關清冊入口（非核證）：CH16。	INVENTORY_ONLY
-SRC-HIST-L0680	inputs/research-corpus.json (hist)	L680	PROSE_CLAIM	早期佛教已經允許女性出家，也保存女性修行者獲得解脫的文獻記錄。	KEEP		#women	#src-hist-l0680		原稿逐單元定位；尚未逐項核證，故不指定命題或證據。既有相關清冊入口（非核證）：CH16。	INVENTORY_ONLY
+SRC-HIST-L0680	inputs/research-corpus.json (hist)	L680	PROSE_CLAIM	早期佛教已經允許女性出家，也保存女性修行者獲得解脫的文獻記錄。	KEEP	C20-003	#women	#src-hist-l0680	E64	指定巴利 AN 8.51、MN 73 與漢譯 SA 964 直接核對；核證女性出家與解脫之文獻記載，不等同歷史人口、證果外證或八敬法形成史。	SEMANTIC_VERIFIED
 SRC-HIST-L0682	inputs/research-corpus.json (hist)	L682	PROSE_CLAIM	然而，傳統律藏中存在八敬法等制度，使比丘尼在部分制度關係中從屬於比丘。	KEEP		#women	#src-hist-l0682		原稿逐單元定位；尚未逐項核證，故不指定命題或證據。既有相關清冊入口（非核證）：CH16。	INVENTORY_ONLY
 SRC-HIST-L0684	inputs/research-corpus.json (hist)	L684	PROSE_CLAIM	現代學者比較不同部派的律藏之後，發現女性受戒制度的相關敘述並不完全一致，部分規則可能反映後來已經發展成熟的制度，而被寫入較早的僧團創立故事。	KEEP		#women	#src-hist-l0684		原稿逐單元定位；尚未逐項核證，故不指定命題或證據。既有相關清冊入口（非核證）：CH16。	INVENTORY_ONLY
 SRC-HIST-L0686	inputs/research-corpus.json (hist)	L686	PROSE_CLAIM	女性傳承中斷後的真實情況	KEEP		#women	#src-hist-l0686		原稿逐單元定位；尚未逐項核證，故不指定命題或證據。既有相關清冊入口（非核證）：CH16。	INVENTORY_ONLY

@@ -1333,6 +1333,8 @@ assert(historyHtml.includes('id="s19-law-comparison"') && researchHtml.includes(
 assert(researchHtml.includes('id="c19-002"') && researchHtml.includes('id="e60"') && researchHtml.includes('id="e61"'), "S19 source registry must resolve");
 function verifyNunsChronology(publicPage, researchPage, ledger) {
   for (const page of [publicPage, researchPage]) {
+    const earlyPanel = page.match(/<details class="story-deep" id="s20-early-witness">[\s\S]*?<\/details>/)?.[0];
+    assert(earlyPanel && earlyPanel.includes("AN 8.51 §§9.5–10.1") && earlyPanel.includes("MN 73 §§8.2–8.3") && earlyPanel.includes("T02 246c12–16") && earlyPanel.includes("不是獨立人口統計") && earlyPanel.includes("#c20-003") && earlyPanel.includes("#e64"),"S20 early sources and limitations must stay linked");
     const panel = page.match(/<details class="story-deep" id="s20-ordination-chronology">[\s\S]*?<\/details>/)?.[0];
     assert(panel && ["元嘉九年（432）","元嘉六年（429）、十年（433）","元嘉十一年（434）","T50.937b25–c06","T50.939c12–24","T50.941a17–22","同一部後世僧傳"].every(x=>panel.includes(x)), "S20 chronology scope mismatch");
   }
