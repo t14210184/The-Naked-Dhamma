@@ -1465,5 +1465,37 @@ export const EVIDENCE_ITEMS = [
       "制戒因緣",
       "S11"
     ]
+  },
+  {
+    "id": "E50",
+    "legacyAnchor": "s-vinaya-invitation",
+    "type": "P1",
+    "author": "巴利律；四分律、五分律、十誦律、摩訶僧祇律、根本說一切有部苾芻尼毘奈耶",
+    "title": "六傳承比丘尼自恣：見聞疑、代表作法、日期及罪責",
+    "year": "古代傳世律典；所載制戒年代未定",
+    "lang": "Pāli / Classical Chinese",
+    "locator": "Pc57:1.1–1.15.1、2.1.5–7、2.2.1–7；四分律 T1428 T22.765c14–766b09；五分律 T1421 T22.89b10–19；十誦律 T1435 T23.339b22–c08、345c13–14；摩訶僧祇律 T1425 T22.476a12–b11；苾芻尼毘奈耶 T1443 T23.1009a15–29",
+    "url": "https://suttacentral.net/pli-tv-bi-vb-pc57",
+    "altUrl": "https://cbetaonline.dila.edu.tw/zh/T22n1428_p0765c14",
+    "extraUrls": [
+      "https://cbetaonline.dila.edu.tw/zh/T22n1421_p0089b10",
+      "https://cbetaonline.dila.edu.tw/zh/T23n1435_p0339b22",
+      "https://cbetaonline.dila.edu.tw/zh/T22n1425_p0476a12",
+      "https://cbetaonline.dila.edu.tw/zh/T23n1443_p1009a15"
+    ],
+    "retrieved": "2026-12-01",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "五個別戒條和僧祇第八敬法指定段均涉及安居後請見聞疑；四分另列代表羯磨、日期、遣信及危難不犯。五分與根有敘事回指既有規範，十誦另記助調達比丘尼。",
+    "summary": "2026-12-01核讀SuttaCentral bilara-data published與CBETA xml-p5固定電子版指定段：巴利上座部 blob 2682ae8655317e4ffafded320e883fe1784d1202；法藏部 blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89；化地部 blob 94567fb3f2cc5f6bfb1c4fb5bb052f568859d714；說一切有部 blob 72c82cf81242c8ced0369d61a7a17786671d4e31；大眾部 blob 88041d071b2c60e6705815f8dbed9b28a0c6728e；根本說一切有部 blob 3619c57ccd71986c5f1e1355d6cf95229df356a4。僅指定段對讀，非六部尼律全文校勘。",
+    "rights": "自撰研究摘要、定位及正式電子版入口，不轉載現代譯文或XML全文。",
+    "supports": "支持比較六本自恣相關規範與敘事、程序、日期和例外差異。",
+    "doesNotSupport": "不能判定各版本成文順序、實際佛世日期、僧祇獨立相應戒罪、根有完整釋罪相或當代儀式效力。",
+    "topics": [
+      "比丘尼",
+      "自恣",
+      "隨意",
+      "八敬法",
+      "S11"
+    ]
   }
 ];

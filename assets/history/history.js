@@ -2284,7 +2284,7 @@
     const formationStart=$("#s11-formation-start"),formationReset=$("#s11-formation-reset");
     const formationRepair=createEvidenceRepair({
       id:"s11-formation-repair",anchor:formationStart?.parentElement,title:"戒條形成史修復桌",
-      intro:"你是古寺檔案員，請分清故事、規範、例外、罪責與歷史推論。可切換巴利形成史與跨傳承安居案；切換即清空本輪選擇，均不替代第11站原完成條件。",
+      intro:"你是古寺檔案員，請分清故事、規範、例外、罪責與歷史推論。可切換巴利形成史、跨傳承安居案與安居後自恣案；切換即清空本輪選擇，均不替代第11站原完成條件。",
       onSolved:()=>{}
     });
     const formationMaterial=n=>Array.from(document.querySelectorAll("#formation-source-pc"+n+" td")).map(td=>td.textContent).join("｜");
@@ -2301,6 +2301,14 @@
         {prompt:"雨季案甲｜你收到兩張展牌：修闍多因舊識離開住處、尼眾無處受教誡。印刷廠想合併成同一個佛世故事，應如何修復？",material:retreatMaterial("sarva","dharm"),options:[["merge","兩個故事一定是同一件事"],["separate","分存十誦與四分的敘事，只比較相關規範"],["discard","故事不同就把全部戒條丟棄"]],answer:"separate",why:"十誦T23.339b07–21記修闍多；四分T22.766b10–c02記教誡、諮詢困難。共有戒條議題不等於同一事件。"},
         {prompt:"雨季案乙｜五分和根有都提及先前規範。檔案員因此填上八敬法的確切制定年份，你會怎麼處理？",material:retreatMaterial("mahi","mula"),options:[["date","兩本證明確切佛世年份"],["late","兩本證明八敬法全部後增"],["bounded","保存先前規範的敘事回指，撤回確切年代結論"]],answer:"bounded",why:"五分89a26–27回指八敬法，根有1009a05–08回指世尊的規範；這可容許原則先於個別制戒的解釋，但不是獨立年代證據。"},
         {prompt:"雨季案丙｜安居途中比丘離去，路上又有危難。可以把僧祇的通結界、巴利的不犯清單和其他律本合成一條 通用規則嗎？",material:retreatMaterial("pali","maha","dharm"),options:[["same","統一所有律本的罪級及例外"],["variant","保存巴利及四分的例外與僧祇第七敬法的不同程序"],["none","指定段未列者一律視為沒有例外"]],answer:"variant",why:"僧祇T22.475c26–476a12稱越敬法並列三由延內結界等程序；巴利Pc56:2.2及四分各列不犯。本輪未核僧祇獨立波逸提平行條，不可把指定段當成各本通則。"}
+      ]);
+    });
+    const invitationMaterial=(...keys)=>keys.map(key=>Array.from(document.querySelectorAll("#invitation-source-"+key+" td")).map(td=>td.textContent).join("｜")).join("｜");
+    $("#s11-invitation-start")?.addEventListener("click",()=>{
+      formationRepair.show([
+        {prompt:"自恣案甲｜印刷員把四分律代表羯磨及陪伴人數貼到五分律。如何修復？",material:invitationMaterial("dharm","mahi"),options:[["copy","直接照搬四分程序"],["separate","分存四分代表程序與五分請見聞疑罪"],["ignore","刪除五分戒條"]],answer:"separate",why:"四分T22.766a06–19明列代表羯磨及陪伴；五分T22.89b17–19明列請罪及不犯條件，未在該條明列代表作法。"},
+        {prompt:"自恣案乙｜四分十四／十五日和僧祇十六／十七日，能否印成共同日期與罪級？",material:invitationMaterial("dharm","maha"),options:[["same","統一日期及罪級"],["variant","分存日期與程序，並標示僧祇越敬法"],["no","兩本日期不同就否定自恣制度"]],answer:"variant",why:"四分766a24–b08與僧祇476a12–b11保存不同程序及日期；僧祇指定段是第八敬法，非已核獨立波逸提條。"},
+        {prompt:"自恣案丙｜五分和根有的故事回指先前規範，是否就能填上佛世確切立法年？",material:invitationMaterial("mahi","mula","pali","sarva"),options:[["date","已證明確切年代"],["late","已證明全部八敬法晚出"],["bounded","保留文本回指、共同規範與未知形成日期"]],answer:"bounded",why:"五分89b14–15與根有1009a20–23均回指規範；這支持文本比較及可能先有一般原則的解釋，不是獨立可定年的外部證據。"}
       ]);
     });
     formationReset?.addEventListener("click",()=>formationRepair.reset());

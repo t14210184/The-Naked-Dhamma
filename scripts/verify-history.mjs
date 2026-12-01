@@ -1169,6 +1169,11 @@ for(const html of [historyHtml,researchHtml]){
   for(const token of ["我先不說八敬法","修闍多","三由延內","越敬法","1009a01–14","339b07–21","未核得獨立波逸提平行條","661bf452c2fb0295cf041ef3b92d823b582a992c","35e7b25abd64a1297a720e1cbeb0fedbff51ca89","94567fb3f2cc5f6bfb1c4fb5bb052f568859d714","72c82cf81242c8ced0369d61a7a17786671d4e31","88041d071b2c60e6705815f8dbed9b28a0c6728e","3619c57ccd71986c5f1e1355d6cf95229df356a4"])assert(html.includes(token),"retreat evidence boundary missing "+token);
 }
 assert(researchHtml.includes('id="c11-014"')&&researchHtml.includes('id="e49"')&&researchHtml.includes('data-reviewed-unit="SRC-EARLY-L0195"'),"retreat claim/evidence/unit audit missing");
+for(const html of [historyHtml,researchHtml]){
+  for(const id of ["vinaya-invitation-comparison","invitation-research-boundary","invitation-source-pali","invitation-source-dharm","invitation-source-mahi","invitation-source-sarva","invitation-source-maha","invitation-source-mula"])assert(html.includes('id="'+id+'"'),"invitation source missing "+id);
+  for(const token of ["白二羯磨","八難時不犯","助調達比丘尼","越敬法","吐羅難陀","765c14–766b09","89b10–19","339b22–c08","476a12–b11","1009a15–29","2682ae8655317e4ffafded320e883fe1784d1202","35e7b25abd64a1297a720e1cbeb0fedbff51ca89","94567fb3f2cc5f6bfb1c4fb5bb052f568859d714","72c82cf81242c8ced0369d61a7a17786671d4e31","88041d071b2c60e6705815f8dbed9b28a0c6728e","3619c57ccd71986c5f1e1355d6cf95229df356a4"])assert(html.includes(token),"invitation evidence boundary missing "+token);
+}
+assert(researchHtml.includes('id="c11-015"')&&researchHtml.includes('id="e50"'),"invitation claim/evidence missing");
 for(const id of ["c11-004","c11-005","e32","e33"])assert(researchHtml.includes('id="'+id+'"'),"S11 missing bounded evidence anchor "+id);
 for(const id of ["SRC-EARLY-L0233","SRC-EARLY-L0235","SRC-EARLY-L0242","SRC-EARLY-L0243","SRC-EARLY-L0245","SRC-HIST-L0227"])assert(researchHtml.includes('data-reviewed-unit="'+id+'"'),"S11 missing exact unit audit "+id);
 const htmlBundle = historyHtml + "\n" + researchHtml;
@@ -2159,6 +2164,17 @@ try {
     await page.locator("#s11-formation-repair-submit").click();
     assert((await page.locator("#s11-formation-repair-feedback").textContent()).includes("3／3"),"bounded retreat exercise succeeds");
     assert.equal(await page.locator('[data-practice="11"]').getAttribute("data-completed"),"false","optional retreat mode cannot confer main completion");
+    await page.locator("#s11-invitation-start").click();
+    assert(await page.locator("#s11-formation-repair-submit").isDisabled(),"invitation switch clears previous choices");
+    const invitationText=await page.locator("#s11-formation-repair").textContent();
+    assert(invitationText.includes("白二羯磨")&&invitationText.includes("八難時不犯")&&invitationText.includes("十七日")&&invitationText.includes("吐羅難陀"),"invitation mode uses distinct source records");
+    for(const [i,k] of ["copy","same","date"].entries())await page.locator("#s11-formation-repair-"+i).selectOption(k);
+    await page.locator("#s11-formation-repair-submit").click();
+    assert((await page.locator("#s11-formation-repair-feedback").textContent()).includes("0／3"),"unsupported invitation claims rejected");
+    for(const [i,k] of ["separate","variant","bounded"].entries())await page.locator("#s11-formation-repair-"+i).selectOption(k);
+    await page.locator("#s11-formation-repair-submit").click();
+    assert((await page.locator("#s11-formation-repair-feedback").textContent()).includes("3／3"),"bounded invitation exercise succeeds");
+    assert.equal(await page.locator('[data-practice="11"]').getAttribute("data-completed"),"false","optional invitation mode cannot confer main completion");
     await page.locator("#s11-formation-start").click();
     assert(await page.locator("#s11-formation-repair-submit").isDisabled(),"return to original mode clears retreat choices");
     assert((await page.locator("#s11-formation-repair").textContent()).includes("Thanissaro"),"original formation cases restored");

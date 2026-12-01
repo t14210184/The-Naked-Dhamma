@@ -18,7 +18,7 @@ export const RESEARCH_SECTIONS = [
   { id: "chronology", station: 10, publicAnchor: "#history", title: "S10｜佛教十二時期歷史時間軸與地域差異", evidenceIds: ["E15", "E26"] },
   { id: "councils", station: 10, publicAnchor: "#history", title: "S10｜四次佛教結集的史料張力與不同傳統記載", evidenceIds: ["E16", "E11", "E35"] },
   { id: "school-schism", station: 11, publicAnchor: "#branches", title: "S11｜部派根本分裂三種史書敘事與古七部派特色", evidenceIds: ["E16"] },
-  { id: "early-core", station: 11, publicAnchor: "#branches", title: "S11｜早期核心思想、緣起異文及部派論藏的比較", evidenceIds: ["E17", "E17B", "E14", "E32", "E33", "E34", "E38", "E39", "E40", "E41", "E45", "E46", "E47", "E48", "E49"] },
+  { id: "early-core", station: 11, publicAnchor: "#branches", title: "S11｜早期核心思想、緣起異文及部派論藏的比較", evidenceIds: ["E17", "E17B", "E14", "E32", "E33", "E34", "E38", "E39", "E40", "E41", "E45", "E46", "E47", "E48", "E49", "E50"] },
   { id: "traditions-comparison", station: 11, publicAnchor: "#branches", title: "S11｜南傳、漢傳、藏傳三大傳統十項交叉比較", evidenceIds: ["E17", "E18", "E25"] },
   { id: "theravada-history", station: 12, publicAnchor: "#south", title: "S12｜南傳上座部重整史：三寺、覺音、1753 戒脈與固都陶 729 經碑", evidenceIds: ["E18", "E18B", "E36", "E37", "E42", "E43", "E44"] },
   { id: "mahayana-origins", station: 13, publicAnchor: "#mahayana", title: "S13｜大乘佛教起源假說演變與九項教義對照", evidenceIds: ["E19", "E13"] },
@@ -734,6 +734,29 @@ export const CLAIMS = [
       "E47",
       "E48",
       "E49"
+    ]
+  },
+  {
+    "id": "C11-015",
+    "station": 11,
+    "publicAnchor": "#branches",
+    "researchAnchor": "#early-core",
+    "plain": "安居後自恣的共同議題不等於各律日期、代表作法與罪級一致。",
+    "proposition": "六傳承指定材料均保存安居後請見聞疑的相關規範；巴利、十誦、根有個別條文明列二部，四分、五分個別條文重點為向比丘僧自恣或請罪，僧祇第八敬法指定段提供不同程序。",
+    "type": "跨傳承律典指定案例比較",
+    "assessment": "強（限定原典對讀）；歷史先後未定",
+    "reason": "2026-12-01讀回六個固定電子版指定段，見E50。",
+    "directSupport": "巴利上座部：Pc57:1.1–1.15.1、2.1.5–7、2.2.1–7。戒條明列二部僧及見、聞、疑三事，放棄責任即波逸提；危難、尋求未得、患病等列為不犯。 法藏部：四分律 T1428 T22.765c14–766b09。不往比丘僧說三事自恣為波逸提；以白二羯磨差一代表、二三尼為伴；比丘十四日、比丘尼十五日。僧病、別眾或不滿等改遣信問訊，不遣為突吉羅；水陸道斷等危難另有不犯。 化地部：五分律 T1421 T22.89b10–19。明列向比丘僧請見聞疑罪，未請為波逸提；僧不和集、八難時不犯。此條未明列四分律的代表羯磨。 說一切有部：十誦律 T1435 T23.339b22–c08、345c13–14。第150事明列不於二部僧求三事自恣為波夜提；指定個別戒條未明列巴利完整不犯清單。 大眾部：摩訶僧祇律 T1425 T22.476a12–b11。二眾自恣、三說及見聞疑；另稱十六日不往、十七日才往為越敬法。本段不是獨立波逸提條的全文。 根本說一切有部：苾芻尼毘奈耶 T1443 T23.1009a15–29。第129學處明列安居後不於二部以見聞疑三事作隨意為波逸底迦；其餘釋罪相指向前文，本次不外推為無例外。",
+    "counterEvidence": "四分律的代表及遣信程序不能移植到五分個別戒條；僧祇第八敬法段不等於波逸提條。五分及根有敘事回指前規範，容許先有一般規範、後有具體罪責的解釋。",
+    "limitations": "未核僧祇獨立相應波逸提、根有援引的完整釋罪相、其他廣律段與梵藏異本。指定段沒有列出不犯條件，不等於全律無例外。",
+    "alternatives": "共有規範可能出自較早共同傳承；故事、日期及程序差異可能反映不同編輯或制度實踐。不能由文本排列決定哪一部分較早。",
+    "dependency": "六傳承現存文本不是六個同時代獨立目擊證人，同一傳承的敬法與個別戒條不重複計證據。",
+    "scope": "深化已核early L193、L195的方法及制度範圍，不新增原稿核證單元。",
+    "openQuestions": "其他教誡、學戒與授具的跨傳承個別戒條，僧祇獨立相應戒罪及根有完整釋罪相。",
+    "evidenceIds": [
+      "E46",
+      "E47",
+      "E50"
     ]
   },
   {
