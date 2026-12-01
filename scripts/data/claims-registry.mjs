@@ -16,7 +16,7 @@ export const RESEARCH_SECTIONS = [
   { id: "oral-transmission", station: 9, publicAnchor: "#transmission", title: "S09｜口傳保守性、定型句編輯與十一個影響變因", evidenceIds: ["E14", "E14B"] },
   { id: "historical-buddha", station: 10, publicAnchor: "#history", title: "S10｜歷史上的釋迦牟尼：十項生平說法與佛滅年代爭議", evidenceIds: ["E15", "E15B"] },
   { id: "chronology", station: 10, publicAnchor: "#history", title: "S10｜佛教十二時期歷史時間軸與地域差異", evidenceIds: ["E15", "E26"] },
-  { id: "councils", station: 10, publicAnchor: "#history", title: "S10｜四次佛教結集的史料張力與不同傳統記載", evidenceIds: ["E16", "E11", "E35"] },
+  { id: "councils", station: 10, publicAnchor: "#history", title: "S10｜四次佛教結集的史料張力與不同傳統記載", evidenceIds: ["E16", "E11", "E35", "E56"] },
   { id: "school-schism", station: 11, publicAnchor: "#branches", title: "S11｜部派根本分裂三種史書敘事與古七部派特色", evidenceIds: ["E16"] },
   { id: "early-core", station: 11, publicAnchor: "#branches", title: "S11｜早期核心思想、緣起異文及部派論藏的比較", evidenceIds: ["E17", "E17B", "E14", "E32", "E33", "E34", "E38", "E39", "E40", "E41", "E45", "E46", "E47", "E48", "E49", "E50"] },
   { id: "traditions-comparison", station: 11, publicAnchor: "#branches", title: "S11｜南傳、漢傳、藏傳三大傳統十項交叉比較", evidenceIds: ["E17", "E18", "E25"] },
@@ -431,15 +431,15 @@ export const CLAIMS = [
     proposition: "各律藏與編年史對一至四次結集記載歧異，第一次結集細節爭議極大，第三次結集非各部派共認，第四次結集在南北傳所指不同。",
     type: "歷史批判",
     assessment: "強",
-    reason: "讀回巴利律 Kd21:1.4、1.7、1.8 及 Kd22:1.1；《四分律》T1428 卷54（968a02–14）；《島史》VII.40、43、49–59 與 XX.20–21、《大史》XXXIII.100–101、《大唐西域記》T51.0886b23–c19、0887a05–15。逐項區分原典記載、晚出傳承及考古證據。Prebish (1974) 仍僅讀摘要，非學界定論。",
-    directSupport: "巴利律 Kd21／Kd22；《四分律》T1428 卷54；Sārnāth Edict D–H；《島史》VII.40、43、49–59 與 XX.20–21；《大史》XXXIII.100–101；《大唐西域記》T2087 T51.0886b23–c19、0887a05–15。指定段落與連結見結集對讀展牌；《善見律》仍待逐段對讀。",
-    counterEvidence: "多部律藏共有第一次結集與第二次結集框架，顯示其可能保留早期集體整理教法之歷史記憶。",
+    reason: "巴利 Kd21、Kd22 與法藏部 T1428 卷54直接對讀（E56）。第一結集共同記阿難、優波離，但五部及兩分別與四分律所列三藏編排不能等同；富樓那敘事有異。第二結集兩本記毘舍離十事與七百結集，但無法證實精確年數、史實機率或立即分裂。《島史》《大史》《大唐西域記》及碑銘另按來源層級區分（E35、E11）；Prebish (1974) 僅讀摘要。",
+    directSupport: "E56：Kd21 1.2.2–7、1.4.3–14、1.6.1–6、1.7.7–37、1.8.8–19、1.11.1–7；Kd22 1.1.1–18、2.8.126、2.9.1；T22.968a02–968c28、971b26–971c02。第三、四次敘事參 E35；鹿野苑分裂詔令參 E11；現代研究摘要參 E16。《善見律》仍待逐段對讀。",
+    counterEvidence: "共同結集框架可能保留集體誦法記憶；Kd21 1.11.1–7 的富樓那保留親聞，T22.968b28–968c17 另載八事爭議，皆不足以支持第一次會議已完全消除異本。",
     limitations: "缺乏能獨立證明各次會議詳情的同時代檔案。斯里蘭卡所查兩史書段未用第四次結集稱呼；玄奘記載的赤銅寫論尚非親驗實物。",
     alternatives: "宜將結集視為長時期「漸進匯編」過程的傳統敘事縮影。",
     dependency: "各派律藏後附篇、數百年後的編年史及旅行記；《島史》與《大史》的近同敘事不能算成兩個獨立目擊證詞。",
     scope: "涵蓋原 TXT T05 全部四次結集列。",
     openQuestions: "第二次結集與根本分裂是否直接因果相連。",
-    evidenceIds: ["E16", "E11", "E35"]
+    evidenceIds: ["E16", "E11", "E35", "E56"]
   },
   {
     id: "C11-001",

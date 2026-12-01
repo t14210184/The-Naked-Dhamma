@@ -1652,5 +1652,32 @@ export const EVIDENCE_ITEMS = [
     "access": "PRIMARY_CHECKED",
     "rights": "SuttaCentral Mahāsaṅgīti 巴利原文與 CBETA 古典漢譯指定段落；自撰研究摘要、精確定位及連結，不轉載現代譯文或 XML 全文。",
     "altUrl": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0600a23"
+  },
+  {
+    "id": "E56",
+    "legacyAnchor": "s-council-vinaya",
+    "type": "P1",
+    "author": "巴利律《小品》；法藏部《四分律》",
+    "title": "第一次與第二次結集：巴利律與四分律原典對讀",
+    "year": "古代部派律藏；現存傳本年代不等於事件年代",
+    "lang": "巴利文、漢譯",
+    "locator": "Kd21 1.2.2–7、1.4.3–14、1.6.1–6、1.7.7–37、1.8.8–19、1.11.1–7；Kd22 1.1.1–18、2.8.126、2.9.1；T22.968a02–968c28、971b26–971c02",
+    "url": "https://suttacentral.net/pli-tv-kd21",
+    "altUrl": "https://suttacentral.net/pli-tv-kd22",
+    "extraUrls": [
+      "https://github.com/cbeta-org/xml-p5/blob/8ebac86d00719479db5777dc6cd77ba111c3067a/T/T22/T22n1428.xml"
+    ],
+    "retrieved": "2026-12-01",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "限定研究摘要：兩本均記五百結集與毘舍離十事爭議。巴利律記阿難答五部、優波離答兩分別；四分律另列阿含、雜藏、阿毘曇藏及三藏結集。兩本均記富樓那保留親聞內容，但四分律另載八事爭論。",
+    "summary": "本次直接核讀固定電子原典：巴利 Kd21 blob 78bd33f3f2df96babaded6cc29b909054a55c91f；Kd22 blob 06fba165e8f3be3a4e953d7c06c9430041842e94；CBETA T1428 blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89。兩個傳承的共同敘事與具體差別可確認；現存編纂體例不能倒推為歷史事件當時的完整定稿。",
+    "rights": "原典定位及研究摘要；不複製現代譯文。",
+    "supports": "五百與七百結集的律藏傳承、阿難與優波離角色、毘舍離十事及不同編纂敘事。",
+    "doesNotSupport": "不能獨立證實確切年代、人數、現存全藏逐字定稿、首次部派分裂或第二次事件的相對歷史機率。",
+    "topics": [
+      "結集",
+      "律藏",
+      "S10"
+    ]
   }
 ];
