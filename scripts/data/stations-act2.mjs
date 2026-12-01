@@ -644,7 +644,7 @@ export const ACT2_STATIONS = [
               <div class="map-viewport">
                 <svg id="s12-atlas-svg" viewBox="0 0 800 380" data-base-vb="0 0 800 380" role="img" aria-labelledby="s12-map-t s12-map-d">
                   <title id="s12-map-t">斯里蘭卡三寺統合、1753 阿瑜陀耶渡海傳戒與緬甸 729 碑林圖</title>
-                  <desc id="s12-map-d">呈現斯里蘭卡、緬甸曼德勒與泰國阿瑜陀耶相對位置，並示範 1753 跨海傳戒方向。</desc>
+                  <desc id="s12-map-d">呈現斯里蘭卡、緬甸曼德勒與泰國阿瑜陀耶相對位置，並示範 1753 跨海傳戒方向；1803–1829及1844案卷不在此圖精確定位。</desc>
                   <rect class="atlas-sea" width="800" height="380" rx="12"/>
                   <g transform="translate(80,-115) scale(1.02)">
                     <path class="atlas-land" d="${ASIA_LAND_PATH}"/>

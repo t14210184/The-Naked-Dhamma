@@ -2128,6 +2128,9 @@ try {
     await page.locator("#s12-snapshot-a").click();
     await page.locator("[data-south='mongkut1844']").click();
     assert((await page.locator("#s12-inst-body").textContent()).includes("師長見解"));
+    assert.equal(await page.locator("#s12-sea-arc").getAttribute("stroke-opacity"),"0","1844 case cannot highlight 1753 route");
+    assert((await page.locator("#s12-active-readout").textContent()).includes("此圖不定位該案"));
+    assert.notEqual(await page.locator("#s12-pin-th").getAttribute("fill"),"#F0C779","1844 case cannot mark Ayutthaya");
     await page.locator("#s12-snapshot-b").click();
     assert((await page.locator("#s12-snapshot-slot-a").textContent()).includes("1829"));
     assert((await page.locator("#s12-snapshot-slot-b").textContent()).includes("1844"));
@@ -2167,6 +2170,18 @@ try {
     for(const [i,k] of ["ancient","ordination","writing","bounded"].entries()) await page.locator("#s12-repair-"+i).selectOption(k);
     await page.locator("#s12-repair-submit").click();
     assert.equal(await hasClue("s12-compare"),true,"S12 bounded repair completes");
+    await page.locator("[data-south='amarapura1803']").click();
+    await page.locator("#s12-snapshot-clear").click();
+    await page.locator("#s12-snapshot-a").click();
+    await page.locator("[data-south='mongkut1844']").click();
+    await page.locator("#s12-snapshot-b").click();
+    await page.locator("#s12-snapshot-compare").click();
+    assert(await page.locator("#s12-repair-submit").isDisabled(),"new pair starts without old answers");
+    for(const [i,k] of ["ancient","ordination","writing","bounded","recognized","interpretation"].entries()) await page.locator("#s12-repair-"+i).selectOption(k);
+    await page.locator("#s12-repair-submit").click();
+    assert((await page.locator("#s12-repair-feedback").textContent()).includes("6／6"),"complete new pair must actually succeed");
+    await page.locator("#s12-snapshot-clear").click();
+    assert(await page.locator("#s12-repair").isHidden(),"completed new pair can be reset without inheriting choices");
     await shots(page, "s12-dark");
 
     // S13 Clickable SVG Thought Tree & Strict Doctrinal Precision
