@@ -1092,6 +1092,21 @@ function validateLegacyUrlsStatic(legacyText, evIdSet, exactRows = 95, htmlBundl
   return { total: lines.length - 1, counts };
 }
 
+function validateAsokaNarratives(html) {
+  const extract = key => {
+    const re = new RegExp('<tr data-council-witness="' + key + '">[\\s\\S]*?<\\/tr>', 'g');
+    const rows = [...html.matchAll(re)];
+    assert.equal(rows.length, 1, 'Asoka narrative row: ' + key);
+    return rows[0][0];
+  };
+  const missions = extract("missions");
+  const buildings = extract("building");
+  assert(missions.includes("https://ancient-buddhist-texts.net/Texts-and-Translations/Dipavamsa/08-Missions.htm") && missions.includes("https://ancient-buddhist-texts.net/Texts-and-Translations/Asokan-Missions/12-01.htm") && missions.includes("https://accesstoinsight.org/lib/authors/dhammika/wheel386.html"), "Asoka missions distinct sources");
+  assert(missions.includes("沒有列出這些僧侶名冊") && missions.includes("使節未到之地"), "Asoka missions evidence boundary");
+  assert(buildings.includes("https://ancient-buddhist-texts.net/Texts-and-Translations/Dipavamsa/07-Third-Council.htm") && buildings.includes("https://github.com/cbeta-org/xml-p5/blob/dbdea41071e1e260ad84b72faefd4587333cf76d/T/T50/T50n2043.xml") && buildings.includes("4607e8c5509f0681533ab1cb6585c3b0db471f7b"), "Asoka building source pairing");
+  assert(buildings.includes("僧院") && buildings.includes("不是考古清冊"), "Asoka building evidence boundary");
+}
+
 // 1. Static checks on build outputs, JS files, TSVs, and assets
 const historyHtml = readFileSync("history.html", "utf8");
 const researchHtml = readFileSync("history-research.html", "utf8");
@@ -1108,6 +1123,10 @@ validatePrimarySourceIntegrity();
 validateS16BooksContract(historyHtml, historyJsSrc);
 const hIds = validateHtmlStatic("history.html", historyHtml);
 const rIds = validateHtmlStatic("history-research.html", researchHtml);
+validateAsokaNarratives(historyHtml);
+validateAsokaNarratives(researchHtml);
+const badAsoka = historyHtml.replace(/(<tr data-council-witness="missions">[\s\S]*?)https:\/\/accesstoinsight\.org\/lib\/authors\/dhammika\/wheel386\.html/, "$1https://example.invalid/");
+assert.throws(() => validateAsokaNarratives(badAsoka), /Asoka missions distinct sources/);
 validateR8PageStatic("history.html", historyHtml, rIds, "history-research.html");
 validateR8PageStatic("history-research.html", researchHtml, hIds, "history.html");
 

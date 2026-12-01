@@ -1679,5 +1679,62 @@ export const EVIDENCE_ITEMS = [
       "律藏",
       "S10"
     ]
+  },
+  {
+    "id": "E57",
+    "legacyAnchor": "s-asoka-missions-tradition",
+    "type": "P3",
+    "author": "《島史》（Oldenberg 1879 校本）；增廣《大史》（Malalasekera 1937 校本）；僧伽婆羅譯《阿育王經》",
+    "title": "阿育王使團與八萬四千塔／僧院：古代敘事的不同說法",
+    "year": "後世古代編年史及傳記；近現代校本",
+    "lang": "巴利文、漢譯",
+    "locator": "《島史》VII.7、10–12、VIII.1–13；增廣《大史》XII.1–9（普通本 XII.1–8）；T2043 T50.0147c14–23（CBETA XML blob 4607e8c5509f0681533ab1cb6585c3b0db471f7b）",
+    "url": "https://ancient-buddhist-texts.net/Texts-and-Translations/Dipavamsa/08-Missions.htm",
+    "altUrl": "https://ancient-buddhist-texts.net/Texts-and-Translations/Dipavamsa/07-Third-Council.htm",
+    "extraUrls": [
+      "https://ancient-buddhist-texts.net/Texts-and-Translations/Asokan-Missions/12-01.htm",
+      "https://github.com/cbeta-org/xml-p5/blob/dbdea41071e1e260ad84b72faefd4587333cf76d/T/T50/T50n2043.xml"
+    ],
+    "retrieved": "2026-12-01",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "限定研究摘要：《島史》及增廣《大史》均將使團的派遣動作歸於目犍連子帝須；《島史》VIII.6 未具名 Rakkhita 所往地，增廣《大史》XII.4 則明列 Vanavāsī。《島史》VII.7、10–11 說的是 vihāra／ārāma；漢譯《阿育王經》T50.147c19 說的是塔。",
+    "summary": "分開確認使團傳說的敘事主體、地名異同與八萬四千所指建築物。南傳編年史與漢譯傳記並非阿育王當朝的工程或派遣清冊。指定巴利校本、漢譯固定 XML 已讀；未完成所有傳本全文校勘。",
+    "rights": "古典文本指定定位及自撰摘要；不轉載現代譯文或整部電子文本。",
+    "supports": "後世佛教傳統確實保存跨地區傳法與大量建設的敘事；不同文本所述名目不宜混同。",
+    "doesNotSupport": "不能證實九個使團實際出發日期、完整旅程、皈依人數、地名精確現代位置或八萬四千座塔的考古總數。",
+    "topics": [
+      "阿育王",
+      "使團",
+      "島史",
+      "大史",
+      "佛塔",
+      "S10"
+    ]
+  },
+  {
+    "id": "E58",
+    "legacyAnchor": "s-asoka-dhamma-edict",
+    "type": "A",
+    "author": "阿育王第十三大岩詔；S. Dhammika 英譯（Buddhist Publication Society 1993）",
+    "title": "第十三大岩詔：王室所宣稱的法勝與使節",
+    "year": "西元前3世紀；1993 英譯",
+    "lang": "古代印度語碑銘／英譯",
+    "locator": "Major Rock Edict XIII，法勝、境內外諸地及使節未到之地三段；另參 V 的跨宗教法大官與 XII 的宗教和諧",
+    "url": "https://accesstoinsight.org/lib/authors/dhammika/wheel386.html",
+    "altUrl": "https://www.livius.org/sources/content/ashoka-s-rock-edicts/",
+    "retrieved": "2026-12-01",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "限定譯文核讀：第十三大岩詔由王室自述法勝及其所及地區，並明言有使節未曾到達的地區。第五大岩詔的法大官面向各宗教，不能一概當成佛教僧侶。",
+    "summary": "閱讀 Dhammika 1993 公開英譯第十三大岩詔指定段及第五、十二大岩詔相關段。銘文的王室自述與晚出僧團傳法敘事分開；未親驗石面原字、各地版本全本或精確航線。",
+    "rights": "只列公開譯文入口與自撰研究摘要；不轉載現代譯文。",
+    "supports": "阿育王時代確有對境內外推行 dhamma 的王室主張及使節概念。",
+    "doesNotSupport": "所查詔文不列九組佛教僧侶使團、目犍連子帝須派遣名冊、摩哂陀航程或八萬四千座建築；王室主張亦非各地實際採行的獨立證明。",
+    "topics": [
+      "阿育王",
+      "岩詔",
+      "法勝",
+      "使節",
+      "S10"
+    ]
   }
 ];
