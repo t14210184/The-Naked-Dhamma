@@ -3621,6 +3621,20 @@ try {
     assert.equal(await page.locator("#res-search").inputValue(), "SF 245");
     await page.locator("#res-clear").click();
     assert.equal(await page.locator("[data-evidence-card]:not([hidden])").count(), expectedSources);
+    // Every registered material tag must be selectable; compound tags match by token.
+    const materialTags=await page.locator("[data-evidence-card]").evaluateAll(cards=>cards.flatMap(c=>c.dataset.type.split("/")));
+    const materialOptions=await page.locator("#res-type option").evaluateAll(options=>options.map(o=>o.value).filter(Boolean));
+    assert.deepEqual(materialOptions,["P1","P2","P3","P4","P5","A","R","H","E"]);
+    assert([...new Set(materialTags)].every(tag=>materialOptions.includes(tag)),"Evidence type lacks filter option");
+    for(const tag of materialOptions){
+      await page.locator("#res-type").selectOption(tag);
+      const visibleTypes=await page.locator("[data-evidence-card]:not([hidden])").evaluateAll(cards=>cards.map(c=>c.dataset.type));
+      assert.equal(visibleTypes.length,materialTags.filter(t=>t===tag).length,"Filtered evidence count differs for "+tag);
+      assert(visibleTypes.every(t=>t.split("/").includes(tag)),"Unexpected evidence type for "+tag);
+    }
+    await page.locator("#res-clear").click();
+    assert.equal(await page.locator("[data-evidence-card]:not([hidden])").count(), expectedSources);
+    assert((await page.locator(".hero .lead").textContent()).includes("項研究命題"));
     await page.locator("#copy-bib").click();
     assert((await page.locator("#bib-copy-status").textContent()).includes(`${expectedSources} 筆`));
     await page.locator(".settings summary").click();

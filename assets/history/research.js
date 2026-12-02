@@ -110,7 +110,7 @@
     let shown = 0;
     evCards.forEach(c => {
       const okQ = !q || norm(c.textContent).includes(q);
-      const okT = !tp || (c.dataset.type || "").includes(tp);
+      const okT = !tp || (c.dataset.type || "").split("/").includes(tp);
       const okA = !ac || (c.dataset.access || "") === ac;
       c.hidden = !(okQ && okT && okA);
       if (!c.hidden) shown++;
