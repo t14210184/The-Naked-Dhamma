@@ -3635,8 +3635,27 @@ try {
     await page.locator("#res-clear").click();
     assert.equal(await page.locator("[data-evidence-card]:not([hidden])").count(), expectedSources);
     assert((await page.locator(".hero .lead").textContent()).includes("項研究命題"));
+    // Each registered related URL remains directly reachable on its own card, even without JavaScript.
+    const actualExtraLinks = await page.locator("[data-evidence-card]").evaluateAll(cards=>cards.map(card=>({id:card.id, urls:[...card.querySelectorAll("a[data-extra-source]")].map(a=>a.getAttribute("href"))})));
+    const expectedExtraLinks = EVIDENCE_ITEMS.map(item=>({id:item.id.toLowerCase(), urls:[...new Set(item.extraUrls || [])].filter(url=>url!==item.url && url!==item.altUrl)}));
+    assert.deepEqual(actualExtraLinks,expectedExtraLinks,"Registered source link missing, duplicated or assigned to another card");
+    const extraPanel = page.locator("#e02 details.source-extra");
+    assert.equal(await extraPanel.getAttribute("open"),null);
+    await extraPanel.locator("summary").click();
+    assert.equal(await extraPanel.locator("a[data-extra-source]:visible").count(),expectedExtraLinks.find(e=>e.id==="e02").urls.length);
+    assert.equal(await extraPanel.locator("a[data-extra-source][href*=\"T01n0006.xml\"]").count(),1);
+    await extraPanel.locator("summary").click();
     await page.locator("#copy-bib").click();
     assert((await page.locator("#bib-copy-status").textContent()).includes(`${expectedSources} 筆`));
+    const copiedBib = await page.locator("#bib-output").inputValue();
+    for (const item of EVIDENCE_ITEMS) {
+      const start = copiedBib.indexOf(item.id+". ");
+      assert(start>=0,"Copied bibliography missing "+item.id);
+      const entry = copiedBib.slice(start).split(/\n(?=E[0-9A-Z]+\. )/)[0];
+      for (const url of new Set([item.altUrl,...(item.extraUrls||[])].filter(Boolean))) {
+        assert(entry.includes(url),"Copied bibliography lost source URL for "+item.id+": "+url);
+      }
+    }
     await page.locator(".settings summary").click();
     await page.locator("#theme").click();
     assert.equal(await page.locator("html").getAttribute("data-theme"), "light");

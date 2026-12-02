@@ -526,6 +526,15 @@ function renderExtraParallelForSection(secId) {
   </div>`).join("");
 }
 
+// Keep additional registered source URLs reachable without mixing access depths.
+function extraSourceUrls(item) {
+  return [...new Set(item.extraUrls || [])].filter(url => url !== item.url && url !== item.altUrl);
+}
+function renderExtraSourceLinks(item) {
+  const urls = extraSourceUrls(item);
+  return urls.length ? `<details class="source-extra"><summary>其他原典與研究來源（${urls.length} 筆）</summary><ul class="small">${urls.map(url => `<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-extra-source>${esc(url)}</a></li>`).join("")}</ul><p class="small">附加網址僅供追溯；各來源的查證深度與限制仍以本卡說明為準。</p></details>` : "";
+}
+
 function buildResearchHtml(rightsRows, legacyRows, covRows) {
   const evById = new Map(EVIDENCE_ITEMS.map(e => [e.id, e]));
   const accessBadge = acc => {
@@ -643,9 +652,10 @@ function buildResearchHtml(rightsRows, legacyRows, covRows) {
       <p class="small"><strong>支持範圍：</strong>${esc(item.supports)}<br><strong>不可據以推論：</strong>${esc(item.doesNotSupport)}</p>
       <div class="links">
         <a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">主要線上來源</a>
-        ${item.altUrl ? `<a href="${esc(item.altUrl)}" target="_blank" rel="noopener noreferrer">平行／館藏連結</a>` : ""}
+        ${item.altUrl ? `<a href="${esc(item.altUrl)}" target="_blank" rel="noopener noreferrer" data-alt-source>平行／館藏連結</a>` : ""}
         <a href="./history.html#${esc(item.legacyAnchor)}">見大眾頁來源卡</a>
       </div>
+      ${renderExtraSourceLinks(item)}
     </article>
   `).join("\n");
 

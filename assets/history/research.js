@@ -158,7 +158,11 @@
   });
 
   $("#copy-bib")?.addEventListener("click", async () => {
-    const text = all("[data-bib-line]").map(el => el.textContent.trim()).join("\n");
+    const text = all("[data-bib-line]").map(el => {
+      const card = el.closest("[data-evidence-card]");
+      const related = [...new Set([...card.querySelectorAll("a[data-alt-source], a[data-extra-source]")].map(a => a.getAttribute("href")))];
+      return [el.textContent.trim(), ...related.map(url => "另見：" + url)].join("\n");
+    }).join("\n");
     const box = $("#bib-output");
     const st = $("#bib-copy-status");
     if (box) box.value = text;
