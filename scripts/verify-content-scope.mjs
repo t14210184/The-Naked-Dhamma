@@ -3,6 +3,10 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
+import { runScopeMigrationChecks } from './scope-admission.mjs';
+import { CLAIMS } from './data/claims-registry.mjs';
+import { EVIDENCE_ITEMS } from './data/evidence-registry.mjs';
+
 
 const FROZEN = Object.freeze({
   "index.html": "871604a66844bfa54a6d67225e3d3db005895ac1",
@@ -63,5 +67,7 @@ function selfTest() {
 selfTest();
 if (!process.argv.includes('--self-test')) {
   check({hash:p=>gitBlob(readFileSync(p)),read:p=>readFileSync(p,'utf8'),modules:readdirSync('scripts/data'),release:process.argv.includes('--release')});
+  const migration = runScopeMigrationChecks(JSON.parse(readFileSync('inputs/research-corpus.json','utf8')), readFileSync('docs/HISTORY_COVERAGE.tsv','utf8'), CLAIMS, EVIDENCE_ITEMS);
+  console.log('R9 migration component checks: '+JSON.stringify(migration));
   console.log('R9 transition baseline intact; scope migration and semantic acceptance still pending.');
 }
