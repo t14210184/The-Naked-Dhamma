@@ -1434,6 +1434,28 @@ function verifyOriginLayers(h,r,ledger,ev){
   }
 }
 verifyOriginLayers(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS);
+
+function verifyCatalogDossier(h,r,ledger,ev){
+  for(const html of [h,r]){
+    const p=html.match(/<div class="story-body" id="s14-catalog-desk"[\s\S]*?<!-- end s14-catalog-desk -->/)?.[0];
+    assert.ok(p&&html.split('id="s14-catalog-desk"').length===2,"catalog exhibit missing or repeated");
+    for(const t of ["抄法華藥王品一卷","二十六部三十卷","比丘應供法行經","提謂波利經","曇靖撰","L479）仍待取得官方原文"])assert.ok(p.includes(t),"catalog source scope "+t);
+    assert.equal((p.match(/<details>/g)||[]).length,3,"catalog self checks");
+  }
+  for(const id of ["0473","0475","0477","0481"]){
+    const row=ledger.split(/\r?\n/).find(l=>l.startsWith("SRC-HIST-L"+id+"\t"))?.split("\t");
+    assert.ok(row&&row[6]==="C14-004"&&row[9]==="E103"&&row[11]==="SEMANTIC_VERIFIED","catalog ledger "+id);
+  }
+  const pending=ledger.split(/\r?\n/).find(l=>l.startsWith("SRC-HIST-L0479\t"));
+  assert.ok(pending&&pending.endsWith("INVENTORY_ONLY"),"catalog policy not yet verified");
+  const e=ev.find(x=>x.id==="E103");
+  assert.ok(e&&e.access==="PRIMARY_CHECKED"&&e.locator.includes("918b18705930757ab6e8080870b73ffee033735f"),"catalog primary source");
+}
+verifyCatalogDossier(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS);
+assert.throws(()=>verifyCatalogDossier(historyHtml.replace("曇靖撰","不詳"),researchHtml,fullCoverageText,EVIDENCE_ITEMS),/catalog source scope/);
+assert.throws(()=>verifyCatalogDossier(historyHtml,researchHtml,fullCoverageText.replace(/^(SRC-HIST-L0479[^\n]*?)INVENTORY_ONLY/m,"$1SEMANTIC_VERIFIED"),EVIDENCE_ITEMS),/catalog policy not yet verified/);
+assert.throws(()=>verifyCatalogDossier(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS.map(e=>e.id==="E103"?{...e,access:"CATALOG_ONLY"}:e)),/catalog primary source/);
+
 function verifyOriginDossier(h,r){
   const desk=h.match(/<div class="r83-workbench js-only" id="s13-origin-dossier"[\s\S]*?<p id="s13-origin-status"/)?.[0];
   assert.ok(desk&&!r.includes('id="s13-origin-dossier"'),"origin controls public only");
@@ -2929,6 +2951,18 @@ try {
     // S14 Texts (16 options + 4-step forensic folder + Heart Sutra flow & parallels)
     await go(page, "texts");
     assert.equal(await page.locator("#s14-text-select option").count(), 16);
+    const catalogDetails=page.locator("#s14-catalog-desk details");
+    assert.equal(await catalogDetails.count(),3,"S14 catalog three distinct cases");
+    for(let i=0;i<3;i++){
+      const detail=catalogDetails.nth(i), summary=detail.locator("summary");
+      assert.equal(await detail.getAttribute("open"),null,"S14 catalog initially closed");
+      await summary.click();
+      assert.equal(await detail.getAttribute("open"),"","S14 catalog reveals bounded answer");
+      await summary.focus(); await page.keyboard.press("Enter");
+      assert.equal(await detail.getAttribute("open"),null,"S14 catalog keyboard closes answer");
+    }
+    assert.equal(await page.locator('#s14-catalog-desk a[href="./history-research.html#e103"]').count(),1,"S14 catalog exact primary source");
+
     await page.locator("#s14-text-select").selectOption("surangama");
     assert((await page.locator("#s14-desk-out").textContent()).includes("T945"));
     await page.locator("#s14-next-clue").click();

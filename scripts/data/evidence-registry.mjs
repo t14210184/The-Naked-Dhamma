@@ -3057,5 +3057,36 @@ export const EVIDENCE_ITEMS = [
     "summary": "綜述修正在家反僧及大眾部單線起源舊說，另有森林修行者與經書崇拜假說。",
     "supports": "研究史導讀，非已核證原稿依據。",
     "doesNotSupport": "未讀全文，不證替代假說為確證或所有學者一致。"
+  },
+  {
+    "id": "E103",
+    "legacyAnchor": "s-catalog-sengyou-daonan",
+    "type": "P3",
+    "author": "釋僧祐《出三藏記集》卷五（保存道安錄）",
+    "title": "抄經、疑經與記名撰述的古代經錄",
+    "year": "梁代經錄；保存東晉道安材料",
+    "lang": "漢文",
+    "locator": "T55.37c01–09、37c22；38b07–16、38c16–27；39a01–07、39a19–25（CBETA T55n2145 blob 918b18705930757ab6e8080870b73ffee033735f）",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T55n2145_p0038b07",
+    "extraUrls": [
+      "https://cbetaonline.dila.edu.tw/zh/T55n2145_p0037c01",
+      "https://cbetaonline.dila.edu.tw/zh/T55n2145_p0038c17",
+      "https://cbetaonline.dila.edu.tw/zh/T55n2145_p0039a06",
+      "https://cbetaonline.dila.edu.tw/zh/T55n2145_p0039a24",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T55/T55n2145.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "道安錄序 38b14–16：「今列意謂非佛經者如左」；僧祐 39a06–07：「又無此經故入疑錄」。39a25 記曇靖撰。",
+    "summary": "抄經錄區分省文略說與後人抄撮，37c22列抄法華藥王品；道安疑經錄結計26部30卷；僧祐疑經偽撰雜錄將《比丘應供法行經》因舊無譯名、羅什所出亦無此經列疑，另記《提謂波利經》為曇靖撰。",
+    "rights": "古典短引、自撰摘要及原典連結。",
+    "supports": "古代佛教經錄已明確討論疑偽、摘編及譯者歸屬，且區分存疑與記名撰述；收錄本身不是佛世親說證明。",
+    "doesNotSupport": "現存經錄不是道安手稿，僧祐的記載及判準不等於現代獨立鑑定；未取所列經典的完整版本，不能判定所有疑經偽造或作者欺騙動機，也未核現代CBETA收錄政策。",
+    "topics": [
+      "S14",
+      "經錄",
+      "疑經",
+      "抄經"
+    ]
   }
 ];
