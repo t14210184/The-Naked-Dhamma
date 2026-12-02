@@ -1322,6 +1322,13 @@ for (const m of researchHtml.matchAll(/href="\.\/history\.html#([^"]+)"/g)) {
 }
 
 const covResult = validateCoverageStatic(readFileSync("docs/HISTORY_COVERAGE.tsv", "utf8"), hIds, rIds, claimSet, evAccessMap, 244, 3, true);
+const sf245Evidence = EVIDENCE_ITEMS.find(e => e.id === "E04");
+assert.equal(sf245Evidence.access, "PARTIAL_WITNESS", "E04 must not claim full manuscript verification");
+assert.match(researchHtml, /id="e04"[^>]*data-access="PARTIAL_WITNESS"/, "E04 public research card must preserve scope");
+const sf245PdfLedger = readFileSync("docs/HISTORY_COVERAGE.tsv", "utf8");
+assert.match(sf245PdfLedger, /^PDF-P09\t[^\n]*\tACCESS_LIMITED$/m, "unretrieved audit page must not be marked verified");
+assert.throws(() => validateCoverageStatic(sf245PdfLedger.replace(/^(PDF-P09\t[^\n]*\t)ACCESS_LIMITED$/m,"$1SEMANTIC_VERIFIED"), hIds, rIds, claimSet, evAccessMap, 244, 3, true), /SEMANTIC_VERIFIED cannot rely on non-primary\/non-fulltext evidence \(E04\)/);
+
 
 function verifyGandharaAudit(text) {
   const records = new Map(text.trim().split(/\r?\n/).slice(1).map(line => { const cols = line.split("\t"); return [cols[0], cols]; }));
