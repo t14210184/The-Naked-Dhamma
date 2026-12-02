@@ -1484,6 +1484,33 @@ assert.throws(()=>verifySurangamaWitness(historyHtml,researchHtml,fullCoverageTe
 assert.throws(()=>verifySurangamaWitness(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS.map(x=>x.id==="E106"?{...x,locator:x.locator.replace("72659c2ad1cf63a2a7302fb946c0f9cc2eb8684c","unknown")}:x)),/surangama source scope/);
 assert.throws(()=>verifySurangamaWitness(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS.map(x=>x.id==="E107"?{...x,access:"ABSTRACT_ONLY"}:x)),/surangama source scope/);
 
+
+function verifyHeartWitness(h,r,ledger,ev,js){
+  for(const html of [h,r]){
+    const p=html.match(/<div class="story-body" id="s14-heart-witness"[\s\S]*?<!-- end s14-heart-witness -->/)?.[0];
+    assert.ok(p&&html.split('id="s14-heart-witness"').length===2,"heart witness unique");
+    for(const t of ["223a16 是空法非過去、非未來、非現在","847c16 保留三世空法句","848c09–10 不增不減後接空中無色","T1710 524a25–29","T1711 543b16–19","2006年公開日譯","未取得英文原刊","尚未逐點核對全文","history-research.html#e108","history-research.html#e109","history-research.html#e110"])assert.ok(p.includes(t),"heart witness scope "+t);
+    assert.equal((p.match(/<details>/g)||[]).length,3,"heart scope checks");
+    assert.equal((p.match(/<tbody>[\s\S]*?<\/tbody>/)?.[0].match(/<tr>/g)||[]).length,5,"heart comparison rows");
+  }
+  for(const id of ["0426","0428","0456","0458"]){
+    const row=ledger.split(/\r?\n/).find(l=>l.startsWith("SRC-HIST-L"+id+"\t"))?.split("\t");
+    assert.ok(row&&row[6]==="C14-007"&&row[9].includes("E109")&&row[11]==="SEMANTIC_VERIFIED","heart ledger "+id);
+  }
+  const row=ledger.split(/\r?\n/).find(l=>l.startsWith("SRC-HIST-L0454\t"))?.split("\t");
+  assert.ok(row&&row[11]==="INVENTORY_ONLY"&&!row[6]&&!row[9],"heart 22 full points still pending");
+  for(const [id,access,parts] of [["E108","PRIMARY_CHECKED",["18f1917011c203e821ade3779eef93830e7a8f7d","63632301b20c056ee8856ed71de5745016926d6f","cb980a574c2119d7b5e9a6280d5b081d12f6a0e4"]],["E109","FULLTEXT_CHECKED",["日譯","198.10–199.12"]],["E110","PRIMARY_CHECKED",["1c348ec51a1cc5c1909a25825a63ec9c0eb8a0cf","f60712befabf23203ae50b2fe729c63c27784ce4"]]]){
+    const x=ev.find(e=>e.id===id);assert.ok(x&&x.access===access&&parts.every(s=>x.locator.includes(s)),"heart source "+id);
+  }
+  assert.ok(ev.find(x=>x.id==="E20B")?.access==="ABSTRACT_ONLY","heart english fulltext still blocked");
+  assert.ok(h.includes('id="s14-heart-collect"')&&h.includes('id="s14-heart-repair" disabled')&&js.includes("heartFolder.size!==3")&&js.includes("heartFolder.delete(heartCurrent)"),"heart collection gate");
+}
+verifyHeartWitness(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS,readFileSync("assets/history/history.js","utf8"));
+assert.throws(()=>verifyHeartWitness(historyHtml.replace("847c16 保留三世空法句","847c16 沒有三世空法句"),researchHtml,fullCoverageText,EVIDENCE_ITEMS,readFileSync("assets/history/history.js","utf8")),/heart witness scope/);
+assert.throws(()=>verifyHeartWitness(historyHtml,researchHtml,fullCoverageText.replace(/^(SRC-HIST-L0454[^\n]*?)INVENTORY_ONLY/m,"$1SEMANTIC_VERIFIED"),EVIDENCE_ITEMS,readFileSync("assets/history/history.js","utf8")),/heart 22 full points still pending/);
+assert.throws(()=>verifyHeartWitness(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS.map(e=>e.id==="E109"?{...e,access:"ABSTRACT_ONLY"}:e),readFileSync("assets/history/history.js","utf8")),/heart source/);
+assert.throws(()=>verifyHeartWitness(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS,readFileSync("assets/history/history.js","utf8").replaceAll("heartFolder.size!==3","false")),/heart collection gate/);
+
 function verifyOriginDossier(h,r){
   const desk=h.match(/<div class="r83-workbench js-only" id="s13-origin-dossier"[\s\S]*?<p id="s13-origin-status"/)?.[0];
   assert.ok(desk&&!r.includes('id="s13-origin-dossier"'),"origin controls public only");
@@ -3033,6 +3060,33 @@ try {
     assert((await page.locator("#s14-heart-out").textContent()).includes("Attwood 2020"));
     await page.locator("[data-heartseg='seg3']").click();
     assert((await page.locator("#s14-p-skt").textContent()).includes("aprāptitvāt"));
+
+    assert((await page.locator("#s14-p-t223").textContent()).includes("本段未見"),"S14 exact T223 segment limit");
+    assert(await page.locator("#s14-heart-file").isDisabled(),"S14 scholarly segment not direct card");
+    await page.locator("#s14-heart-reset").click();
+    await page.locator("#s14-heart-verdict").selectOption("bounded");
+    assert(await page.locator("#s14-heart-repair").isDisabled(),"S14 verdict without evidence cannot repair");
+    for(const key of ["seg1","seg2"]){
+      await page.locator('[data-heartseg="'+key+'"]').click();
+      await page.locator("#s14-heart-file").click();
+    }
+    assert(await page.locator("#s14-heart-repair").isDisabled(),"S14 two cards cannot repair");
+    await page.locator("[data-heartseg='seg5']").click();
+    assert((await page.locator("#s14-p-t251").textContent()).includes("直接接是故空中無色"),"S14 omitted line exact");
+    await page.locator("#s14-heart-file").focus(); await page.keyboard.press("Enter");
+    assert((await page.locator("#s14-heart-file-count").textContent()).includes("3／3"),"S14 three unique direct cards");
+    await page.locator("#s14-heart-verdict").selectOption("order");
+    await page.locator("#s14-heart-repair").click();
+    assert((await page.locator("#s14-heart-repair-out").textContent()).includes("展牌退回"),"S14 wrong inference rejected");
+    await page.locator("#s14-heart-verdict").selectOption("bounded");
+    await page.locator("#s14-heart-repair").click();
+    assert((await page.locator("#s14-heart-repair-out").textContent()).includes("已修復展牌"),"S14 three cards support bounded repair");
+    await page.locator("#s14-heart-file").click();
+    assert(await page.locator("#s14-heart-repair").isDisabled(),"S14 removing evidence invalidates repair");
+    assert(!(await page.locator("#s14-heart-repair-out").textContent()).includes("已修復展牌"),"S14 stale repair cleared");
+    await page.locator("#s14-heart-reset").click();
+    assert((await page.locator("#s14-heart-file-count").textContent()).includes("0／3"),"S14 reset isolated");
+
     const tS14 = Date.now();
     await page.locator("[data-heart='alt']").click();
     const s14AltTxt = await page.locator("#s14-heart-out").textContent();

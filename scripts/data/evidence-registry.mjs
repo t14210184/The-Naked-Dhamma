@@ -636,11 +636,12 @@ export const EVIDENCE_ITEMS = [
     extraUrls: [
       "https://journals.ub.uni-heidelberg.de/index.php/jiabs/article/view/8800",
       "https://philarchive.org/versions/ATTTCO-4",
+      "https://dlbs.liberal.ntu.edu.tw/en/search/search_detail.jsp?seq=659300",
       "https://www.academia.edu/78199454/The_Chinese_Origins_of_the_Heart_Sutra_Revisited_A_Comparative_Analysis_of_the_Chinese_and_Sanskrit_Texts"
     ],
     retrieved: "2026-11-28",
     access: "ABSTRACT_ONLY",
-    excerpt: "2026-11-28 合法實測結果：海德堡大學 UB (Nattier 1992) 設 Techaro Anubis 工作量證明反機器人驗證（ACCESS_BLOCKED，依規範絕不繞過）；Attwood (2021) 於 PhilArchive (ATTTCO-4) 與 Academia.edu 均回傳 Cloudflare HTTP 403（ACCESS_BLOCKED），且 Peeters DOI 屬訂閱付費期刊。故兩文自身之細部頁碼與 Attwood 22 項比較表目前均尚未取得合法全文逐點驗證，維持 ABSTRACT_ONLY 並絕不虛構該 22 點（其經 Attwood 2020 Pacific World 開源全文轉述的核心語言比對結構另列於 E20D）。",
+    excerpt: "2026-11-28 合法實測結果：海德堡大學 UB (Nattier 1992) 設 Techaro Anubis 工作量證明反機器人驗證（ACCESS_BLOCKED，依規範絕不繞過）；Attwood (2021) 於 PhilArchive (ATTTCO-4) 與 Academia.edu 均回傳 Cloudflare HTTP 403（ACCESS_BLOCKED），且 Peeters DOI 屬訂閱付費期刊。故兩文自身之細部頁碼與 Attwood 22 項比較表目前均尚未取得合法全文逐點驗證，維持 ABSTRACT_ONLY 並絕不虛構該 22 點（其經 Attwood 2020 Pacific World 開源全文轉述的核心語言比對結構另列於 E20D）。2026-12-02 重試原刊與 PhilArchive 仍未得全文；臺大佛學數位圖書館 seq=659300 可查2021目錄22節及摘要，不等於逐點核證。Nattier 2006日譯指定段另見 E109，非英文原刊或獨立新研究。",
     summary: "誠實交代三處典藏網址的實際存取阻礙，並嚴守「未取得全文則不虛構 22 點明細」；原個人網站鏡像 pdf（silkqin.com）已排除依賴。",
     rights: "Peeters Publishers / JIABS DOIs / Heidelberg UB (Anubis PoW) / PhilArchive & Academia (Cloudflare 403)",
     supports: "保留 Nattier (1992) 與 Attwood (2021) 之正式 DOI 與書目定位，並供讀者本人於瀏覽器開啟大學圖書館／公開倉儲檢閱。",
@@ -3210,6 +3211,99 @@ export const EVIDENCE_ITEMS = [
       "Jia",
       "房融",
       "翻譯互動"
+    ]
+  },
+  {
+    "id": "E108",
+    "legacyAnchor": "s-heart-chinese-variants",
+    "type": "P4",
+    "author": "CBETA T223、T250、T251",
+    "title": "《大品般若》與兩部《心經》的逐段漢文異讀",
+    "year": "現存漢文傳本；題署年代不等同成書年代",
+    "lang": "漢文",
+    "locator": "T08.223a10–24（T08n0223 blob 18f1917011c203e821ade3779eef93830e7a8f7d）；847c09–29（T08n0250 blob 63632301b20c056ee8856ed71de5745016926d6f）；848c02–23（T08n0251 blob cb980a574c2119d7b5e9a6280d5b081d12f6a0e4）",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T08n0223_p0223a10",
+    "extraUrls": [
+      "https://cbetaonline.dila.edu.tw/zh/T08n0250_p0847c09",
+      "https://cbetaonline.dila.edu.tw/zh/T08n0251_p0848c06",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T08/T08n0223.xml",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T08/T08n0250.xml",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T08/T08n0251.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "T223 223a16 與 T250 847c16 都有「是空法非過去、非未來、非現在」，T251 848c09–10 在不增不減後直接接空中無色。",
+    "summary": "T223 223a10–12 與 T250 847c11–13 有各蘊空故無相的句組，T251 未載；核心空相句組高度重疊。T250/T251 起首皆有度一切苦厄而 T223 本段未載；T223 223a21–24 繼續列果位，兩心經轉入以無所得故。",
+    "rights": "古典原文短引及自撰段落對照。",
+    "supports": "現存漢文文字高度重疊並有可精確定位的取捨、譯語與順序差異；與摘編說相容。",
+    "doesNotSupport": "未由這三段獨立核對梵文原件；不能僅依漢文重疊或題署決定梵漢方向、T250與T251相對年代、唯一作者及意圖。",
+    "topics": [
+      "S14",
+      "心經",
+      "T223",
+      "T250",
+      "T251",
+      "異文"
+    ]
+  },
+  {
+    "id": "E109",
+    "legacyAnchor": "s-nattier-japanese-translation",
+    "type": "R",
+    "author": "Jan Nattier 著；工藤順之、吹田隆道 日譯",
+    "title": "1992《心經》來源論文的2006年公開日譯：指定段與結論",
+    "year": "1992原刊；2006日譯",
+    "lang": "日文（英文論文之譯本）",
+    "locator": "《三康文化研究所年報》37（2006）17–83；日譯 pp.18–20（研究設計及小本）、35–37（原刊段落標記170.11–172.5及語文比較）、62–63（198.10–199.12 結論）、72–73（注47–48）",
+    "url": "https://iriab.soka.ac.jp/content/pdf/kudo/Kudo2006%28J%29-Heart%20Sutra%20%28J.Nattier%29.pdf#page=2",
+    "extraUrls": [
+      "https://dlbs.liberal.ntu.edu.tw/search/search_detail.jsp?seq=586988",
+      "https://doi.org/10.2143/JIABS.15.2.3286001"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "FULLTEXT_CHECKED",
+    "excerpt": "",
+    "summary": "已取得創價大學網站公開日譯文字，讀指定正文與結論。作者以梵漢大品和心經四者的差異支持漢語中介後回譯；例如老死盡的兩個梵文詞及不生等否定語法。玄奘本人角色是額外假設，非必須條件。注47–48討論陀羅尼與摘編體裁的替代解釋。",
+    "rights": "公開日譯論文連結；自撰摘要，不重製全文。",
+    "supports": "直接確認該論文的論證（經2006日譯）、其限定假說及體裁討論，不再僅靠其他研究轉述。",
+    "doesNotSupport": "1992英文原刊仍未取得；日譯與原刊不是獨立證據；未逐字比對全篇、梵文寫本或福井原著，PDF頁面影像取回失敗；不能由此決定玄奘確為作者、詐欺意圖或修行效果。",
+    "topics": [
+      "S14",
+      "心經",
+      "Nattier",
+      "日譯",
+      "回譯",
+      "陀羅尼"
+    ]
+  },
+  {
+    "id": "E110",
+    "legacyAnchor": "s-heart-early-commentaries",
+    "type": "P3",
+    "author": "窺基《般若波羅蜜多心經幽贊》T1710；圓測《佛說般若波羅蜜多心經贊》T1711",
+    "title": "唐代註釋對大經摘錄與簡集綱要的記載",
+    "year": "唐代註釋現存傳本",
+    "lang": "漢文",
+    "locator": "T33.524a25–29（T33n1710 blob 1c348ec51a1cc5c1909a25825a63ec9c0eb8a0cf）；543b16–19（T33n1711 blob f60712befabf23203ae50b2fe729c63c27784ce4）",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T33n1710_p0524a25",
+    "extraUrls": [
+      "https://cbetaonline.dila.edu.tw/zh/T33n1711_p0543b16",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T33/T33n1710.xml",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T33/T33n1711.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "窺基：「錄其堅實妙最之旨，別出此經」；圓測：「於諸般若簡集綱要，故唯正宗」。",
+    "summary": "窺基用大經廣博、傳習不易解釋抽取要旨；圓測以簡集綱要解釋小本無序及流通分。",
+    "rights": "古典短引、自撰摘要及原典直連。",
+    "supports": "早期漢文註釋確有摘錄／簡集的解釋，補強文本重疊可由摘編理解的歷史脈絡。",
+    "doesNotSupport": "兩註釋未在指定句證明摘編者姓名、漢梵翻譯方向或偽托動機；不是現場編纂手稿。",
+    "topics": [
+      "S14",
+      "心經",
+      "窺基",
+      "圓測",
+      "摘編"
     ]
   }
 ];

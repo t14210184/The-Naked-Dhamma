@@ -978,10 +978,10 @@ export const CLAIMS = [
     proposition: "CBETA T223（卷1〈習應品〉223a13–21）與 T250／T251 的逐字重疊，及 Attwood (2020, Pacific World) 分析之抄經與窺基/圓測早註（T1710/T1711），強力支持漢語編纂回譯假說；惟必須把「語文學編纂回譯論證」與「Attwood 另文（2020 pp. 181–182）提出之蓄意偽作假說（T250 與梵本）」嚴格區分，兩者均非全學界一致共識。",
     type: "雙語文獻比對假說／史學爭議",
     assessment: "強（T223/T250/T251 漢文重疊與 2020 Pacific World 全文驗證）／有學界爭議（是否蓄意偽作及印度原源反論）／待核全文（Attwood 2021 22 點與 Nattier 1992 原文受阻）",
-    reason: "已實讀 CBETA T223 j1、T250、T251 原典及 Attwood (2020, Pacific World 4(1): 157–184) 公開 PDF 全文；Nattier (1992) 海德堡端點具 Anubis PoW 驗證（ACCESS_BLOCKED）及 Attwood (2021, JIABS 44) 於 PhilArchive/Academia.edu 回傳 403 且期刊受訂閱限制，兩文維持 ABSTRACT_ONLY。",
+    reason: "已實讀 CBETA T223 j1、T250、T251 原典及 Attwood (2020, Pacific World 4(1): 157–184) 公開 PDF 全文；Nattier (1992) 海德堡端點具 Anubis PoW 驗證（ACCESS_BLOCKED）及 Attwood (2021, JIABS 44) 於 PhilArchive/Academia.edu 回傳 403 且期刊受訂閱限制，兩篇英文原刊仍維持 ABSTRACT_ONLY；2026-12-02 已取得 Nattier 2006 日譯指定正文（E109），另直接核三漢本與兩唐註（E108、E110，見 C14-007）。",
     directSupport: "CBETA T08, no. 223, 0223a13–21（非色異空…無智亦無得）；T08, no. 250, 0847c10–28；T08, no. 251, 0848c06–22；Attwood (2020) Pacific World pp. 157–184 (T1710/T1711、房山 661 CE 石經、以無所得故→aprāptitvāt)；Nattier (1992) DOI；Attwood (2021) DOI。",
     counterEvidence: "學界存在多重非共識立場：(1) Jonathan Silk (2015)、Dan Lusthaus (2003) 與福井文雅 (1994) 等仍質疑或反對純中國撰述定論（見 C14-002B）；(2) 在持漢源說學者內部，Kyoko Tokuno (1990)、紀贇 (2012/2017) 與 Hsu (2018) 傾向「本土撰述／抄經／陀羅尼」而非詐欺偽造；但 Attwood (2020 pp. 157, 181–182) 明確推論《大明咒經》T250 與梵本係「明知故作以偽造早期傳承表象（knowing forgeries）」——不可虛稱『所有學者皆同意無蓄意偽造』。",
-    limitations: "因 JIABS 付費與 PhilArchive/Academia 403 / 海德堡 Anubis PoW 限制，Attwood (2021) 22 項比對全文與 Nattier (1992) 原論文頁碼明細尚未直接核對，絕不杜撰未見 22 點內容。",
+    limitations: "因 JIABS 付費與 PhilArchive/Academia 403 / 海德堡 Anubis PoW 限制，Attwood (2021) 22 項比對全文與 Nattier (1992) 原論文頁碼明細尚未直接核對，絕不杜撰未見 22 點內容。臺大目錄能定位22節，不能替代2021原文；日譯指定段與結論可查 E109，非1992英文原刊。",
     alternatives: "將「文本出自何處（印度直譯 vs 漢語抄經回譯）」、「社群為何抄集課誦」與「個別學者對某版本是否蓄意製造假前史的推斷」分成三個獨立問題評估。",
     dependency: "羅什《大品般若經》T223、早期唐人經錄註釋（T1710/T1711/T2149）與漢梵多寫本詞彙比較。",
     scope: "精確涵蓋 T223 vs T250/T251 漢字實讀對照、Attwood (2020) 與 (2021) 的論證層次分化。",
@@ -1778,6 +1778,30 @@ export const CLAIMS = [
       "E105",
       "E106",
       "E107"
+    ]
+  },
+  {
+    "id": "C14-007",
+    "station": 14,
+    "publicAnchor": "#texts",
+    "researchAnchor": "#heart-sutra-origin",
+    "plain": "三漢本實際有重疊、刪節和用字差異；唐註明示摘編解釋，回譯方向則是比較文獻學論證。",
+    "proposition": "T223、T250保留三世空法句及各蘊空故無相句組，T251略去；T223本段續列果位，兩部心經轉以無所得故。T1710／T1711 明示大經摘錄；Nattier 1992（2006日譯）以漢梵差異推論漢語中介回譯。",
+    "type": "漢文原典／唐註與現代比較研究",
+    "assessment": "強：指定漢文異讀與早期註釋；回譯為具論證的學術假說，作者與動機未定。",
+    "reason": "本輪直接讀五固定 CBETA XML blob（E108、E110）；公開日譯指定正文、結論與注47–48（E109）；不將日譯當英文原刊。",
+    "directSupport": "E108 T08.223a10–24、847c09–29、848c02–23；E110 T33.524a25–29、543b16–19；E109 日譯 pp.35–37、62–63、72–73。",
+    "counterEvidence": "T250較接近T223不能單獨證明T250早於T251；注47–48討論陀羅尼及摘編解釋，Attwood 2020 另有故意塑造前史的推論（E20D）；福井日文原著仍待核。",
+    "limitations": "未取得1992與2021英文原刊全文、日譯PDF頁面影像、福井原著及梵文寫本全校；不將目錄22項等同22項論證已查證，不由題署決定作者意圖。",
+    "alternatives": "把現存重疊、抄集過程、回譯方向、玄奘角色與是否故意托名分為不同命題；保留印度前身或不同傳本的可能。",
+    "dependency": "同一原刊及其日譯非獨立研究；現代作者引用古註亦非獨立古證，故另外讀回古註。",
+    "scope": "hist L426、428、456、458 限定核證：Nattier 的兩路圖解與結論、日譯注中所述體裁替代說及歷史判斷限度；L454仍待2021正文逐點核證。",
+    "openQuestions": "1992英文原文、2021年22項正文、福井1994等反方原著與梵文不同寫本仍須取得。",
+    "evidenceIds": [
+      "E108",
+      "E109",
+      "E110",
+      "E20D"
     ]
   }
 ];

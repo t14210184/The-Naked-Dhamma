@@ -3068,25 +3068,31 @@
         t223: "這一大段裡面<span class=\"parallel-diff\">找不到</span>「觀自在菩薩行深…度一切苦厄」這幾句開頭。",
         t250: "寫作「觀世音菩薩…照見<span class=\"parallel-diff\">五陰空</span>，<span class=\"parallel-diff\">度一切苦厄</span>」（題羅什譯，真實年代爭議仍存）。",
         t251: "寫作「觀自在菩薩…照見<span class=\"parallel-diff\">五蘊皆空</span>，<span class=\"parallel-diff\">度一切苦厄</span>」。",
-        skt: "通行梵文原本<span class=\"parallel-diff\">沒有「度一切苦厄」</span>！只有別的漢譯可見相似語句，顯示開頭不像直譯現存梵本。"
+        skt: "Nattier 2006日譯 pp.19–20 所引梵文小本未列度一切苦厄；本輪未全校梵本。"
       },
       seg2: {
         t223: "早兩百多年翻譯的這段已經寫著：<span class=\"parallel-diff\">「非色異空，非空異色，色即是空，空即是色；受想行識亦如是…無苦集滅道，亦無智亦無得」</span>——字句幾乎相合！",
         t250: "用字同樣緊緊貼著這套羅什 404 年翻譯的老句型（<span class=\"parallel-diff\">五陰</span>與舊式助詞）。",
         t251: "玄奘平日慣改舊譯（「陰」改「蘊」），但核心這段幾乎只微調虛字、強烈貼近羅什舊譯！",
-        skt: "關鍵疑點（Attwood 2020）：原母經《大品》梵文寫作以無執著方式修行，通行梵本心經卻保留漢譯句式痕跡。"
+        skt: "Nattier 2006日譯 pp.36–37 以不生等否定句式及其他梵文差異提出回譯論證；此欄是研究所引文字，不是本輪梵本寫本直讀。"
       },
       seg3: {
-        t223: "接續脈絡講「<span class=\"parallel-diff\">以無所執著（anupalambhayogena）</span>的方式」修行而不害怕。",
+        t223: "T223 223a20–24 在無智亦無得之後續列果位與佛道；本段未見《心經》的以無所得故接句。",
         t250: "寫成「<span class=\"parallel-diff\">以無所得故</span>，依般若波羅蜜，心無罣礙」。",
-        t251: "同樣把「<span class=\"parallel-diff\">以無所得故</span>」接在前面當「因為沒有得到…」的原因。",
-        skt: "顯著異常：通行梵本寫了「<span class=\"parallel-diff\">aprāptitvāt（因為沒有得到東西）</span>」，字根不同於大品母經，反而酷似漢文回譯！"
+        t251: "T251 848c13–15 接「以無所得故」與心無罣礙；此處斷句及梵文對應仍有研究爭議。",
+        skt: "Attwood 2020 pp.159–163 轉述 Huifeng 比較：aprāptitvāt 與 anupalambhayogena 有差別，可能支持回譯／重新斷句；未獨立全校梵本。"
       },
       seg4: {
-        t223: "大部長篇經文這裡講完智慧道理後，<span class=\"parallel-diff\">完全沒有</span>後面的「大神咒、大明咒」與「揭諦揭諦…」短咒。",
+        t223: "T223 223a13–24 指定段未見此短咒，不表示整部《大品般若》沒有任何神咒內容。",
         t250: "書名直接叫《<span class=\"parallel-diff\">摩訶般若波羅蜜大明咒經</span>》，收束於神咒讚嘆。",
         t251: "將核心教義與「<span class=\"parallel-diff\">是大神咒…即說咒曰</span>」合併誦唸。",
-        skt: "日本學者福井文雅提醒：在印度與東亞宗教實修現場，「心（hṛdaya）」常兼具大經本質與陀羅尼雙重傳統。"
+        skt: "Nattier 日譯 pp.72–73 注47–48 討論福井陀羅尼與摘編說；未直接核福井原著。"
+      },
+      seg5: {
+        t223: "223a16：是空法非過去、非未來、非現在。",
+        t250: "847c16：保留三世空法句。",
+        t251: "848c09–10：不增不減後直接接是故空中無色。",
+        skt: "三漢文指定段的異讀已直接核對；不能僅憑多一行決定兩心經先後。"
       }
     };
     allNodes("[data-heartseg]").forEach(b => b.addEventListener("click", () => {
@@ -3099,6 +3105,47 @@
       if (pSkt) pSkt.innerHTML = s.skt;
     }));
 
+
+    // S14 Heart Sutra witness folder: only direct comparison cards; no station clue.
+    const heartCards = {
+      seg1: "起首：T223 223a10–24未見度一切苦厄；T250 847c10–11、T251 848c06–07有。",
+      seg2: "核心：T223 223a13–14、T250 847c13–14為非色異空；T251 848c07–08為色不異空。",
+      seg5: "取捨：T223 223a16、T250 847c16保留三世空法；T251 848c09–10略去。"
+    };
+    const heartFolder = new Set();
+    let heartCurrent = "seg1";
+    const heartFile=$("#s14-heart-file"), heartReset=$("#s14-heart-reset"), heartCount=$("#s14-heart-file-count"), heartList=$("#s14-heart-file-list"), heartVerdict=$("#s14-heart-verdict"), heartRepair=$("#s14-heart-repair"), heartRepairOut=$("#s14-heart-repair-out");
+    const heartClearResult=()=>{if(heartRepairOut)heartRepairOut.textContent="請採集三張證據並選擇有限結論，再修復展牌。";};
+    const renderHeartFolder=()=>{
+      if(!heartFile||!heartReset||!heartCount||!heartList||!heartVerdict||!heartRepair||!heartRepairOut)return;
+      const direct=Object.prototype.hasOwnProperty.call(heartCards,heartCurrent), filed=heartFolder.has(heartCurrent);
+      heartFile.disabled=!direct;
+      heartFile.textContent=direct?(filed?"移除目前證據":"採集目前段落"):"此段不屬本案三張直接比較證據";
+      heartFile.setAttribute("aria-pressed",String(filed));
+      heartCount.textContent="已採集 "+heartFolder.size+"／3";
+      heartList.replaceChildren();
+      for(const text of heartFolder.size?[...heartFolder].map(k=>heartCards[k]):["尚無證據"]){
+        const li=document.createElement("li");li.textContent=text;heartList.appendChild(li);
+      }
+      heartRepair.disabled=heartFolder.size!==3||!heartVerdict.value;
+    };
+    if(heartFile&&heartReset&&heartVerdict&&heartRepair&&heartRepairOut&&heartCount&&heartList){
+      allNodes("[data-heartseg]").forEach(btn=>btn.addEventListener("click",()=>{heartCurrent=btn.dataset.heartseg;renderHeartFolder();}));
+      heartFile.addEventListener("click",()=>{
+        if(!Object.prototype.hasOwnProperty.call(heartCards,heartCurrent))return;
+        if(heartFolder.has(heartCurrent))heartFolder.delete(heartCurrent);else heartFolder.add(heartCurrent);
+        heartClearResult();renderHeartFolder();
+      });
+      heartReset.addEventListener("click",()=>{heartFolder.clear();heartVerdict.value="";heartClearResult();renderHeartFolder();});
+      heartVerdict.addEventListener("change",()=>{heartClearResult();renderHeartFolder();});
+      heartRepair.addEventListener("click",()=>{
+        if(heartFolder.size!==3||!heartVerdict.value)return;
+        const v=heartVerdict.value;
+        heartRepairOut.textContent=v==="bounded"?"已修復展牌：三份漢文指定段有重疊、用詞和取捨差異；回譯方向另需梵漢比較。這不是作者及年代的最後裁決。":v==="order"?"展牌退回：多保留一行不等於成書較早，須另查年代見證。":"展牌退回：共同語句不能確認唯一作者或動機。";
+      });
+      renderHeartFolder();
+    }
+
     const hOut = $("#s14-heart-out"), hFlow = $("#s14-flow-diagram");
     const hFlows = {
       trad: "路徑示意：古印度梵文母本 →（直接翻譯）→ 漢譯《心經》（T251 / T250）",
@@ -3107,7 +3154,7 @@
     };
     const hTexts = {
       trad: "【傳統一直認為的說法：印度原本寫好 → 玄奘翻成中文】困難點是：這樣很難解釋為什麼《心經》最有名那段跟早兩百多年羅什翻的大經字句幾乎一樣，也解釋不了為什麼通行梵文原本缺了開頭的「度一切苦厄」。",
-      nattier: "【先在中國整理再回譯的看法】有研究者對字句發現《心經》中段跟早兩百多年翻譯的《大品般若經》幾乎一樣，連古文裡一處特別的詞「以無所得故」轉成梵文時也留下一樣的小疙瘩（Attwood 2020 完整論文看得出這些文字證據；另兩篇 1992 與 2021 詳細論文因網站防抓取或付費牆還沒拿到全本核對）。另外要分開：有些學者覺得這只是當時常見的重點摘錄，另一位學者個人則推論部分舊本可能屬故意托名——這點學者間還在吵，沒有定論！",
+      nattier: "【先在中國整理再回譯的看法】有研究者對字句發現《心經》中段跟早兩百多年翻譯的《大品般若經》幾乎一樣，連古文裡一處特別的詞「以無所得故」轉成梵文時也留下一樣的小疙瘩（Attwood 2020 完整論文看得出這些文字證據；1992英文原刊仍受限但2006公開日譯指定段已讀，2021只有摘要及22節目錄）。另外要分開：有些學者覺得這只是當時常見的重點摘錄，另一位學者個人則推論部分舊本可能屬故意托名——這點學者間還在吵，沒有定論！",
       alt: "【日本學者的不同反對意見】福井文雅早在 1987 年（比 Nattier 1992 還早五年！）就出版專書考察印度與漢地般若神咒傳統；1994 年也曾針對回譯說提出反對論文；2000 年把 1987 年那本書修訂擴編再版（所以 2000 年不是第三個全新證據）。因這批日文專書我們目前只查到圖書館書目、還沒讀過全書，這場學術辯論目前完全沒有誰一家獨勝的最後結論。"
     };
     allNodes("[data-heart]").forEach(b => b.addEventListener("click", () => {
