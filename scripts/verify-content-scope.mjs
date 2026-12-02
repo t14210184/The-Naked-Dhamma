@@ -280,6 +280,8 @@ async function verifyIntegratedStaging(){
  assert.throws(()=>buildIntegratedMigration({...args,indexHtml:args.indexHtml.replace('id="source-1"','id="missing"')}),/FIRST_ACTUAL_KAMMA_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,indexHtml:args.indexHtml.replace('id="source-2"','id="missing"')}),/FIRST_ACTUAL_LIFE_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,indexHtml:args.indexHtml.replace('id="source-3"','id="missing"')}),/FIRST_ACTUAL_ANG_ROUTE/);
+ assert.throws(()=>buildIntegratedMigration({...args,historyHtml:args.historyHtml.replace('id="vinaya-four-defeats"','id="missing"')}),/S11_REAL_VINAYA_ROUTE/);
+ assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E40")}),/S11_REAL_VINAYA_ROUTE/);
  assert.equal(outputs["history.html"].includes("mā anussavena"),false);assert.equal(outputs["merit.html"].includes("起於世間不可樂想"),false);
  const root=resolve("qa-screenshots/r9-integrated");mkdirSync(root,{recursive:true});
  for(const [name,content] of Object.entries(outputs))writeFileSync(resolve(root,name),content);
@@ -293,7 +295,7 @@ async function verifyIntegratedStaging(){
   await l("#s03-sort-0").waitFor({state:"visible"});
   assert.equal(await l("#four #s01-desk").count(),1);assert.equal(await l("#four #kamma-record").count(),0);assert.deepEqual(errors,[]);
   assert.equal(await l("#s03-diary-review").isDisabled(),true);
-  assert.equal(await l("section[data-station]").count(),5);
+  assert.equal(await l("section[data-station]").count(),6);
 
   await l("#four").scrollIntoViewIfNeeded();
   assert.equal(await l("#s01-arrival #s01-slip-card").count(),1);
@@ -342,11 +344,28 @@ async function verifyIntegratedStaging(){
   assert.equal(await complete("s04"),"true");await click("#s04-rewind");assert.equal(await complete("s04"),"false");
   await click('[data-s04world="3"]');assert.match(await l("#s04-world-pali").textContent(),/作惡沒有惡果/);assert.match(await l("#s04-world-han").textContent(),/慈愍一切/);assert.match(await l("#s04-world-boundary").textContent(),/未明列/);
   await click("#s04-reset");assert.equal(await complete("s04"),"false");assert.equal(await l('[data-s04-box-slot="3"] .s04-box-icons span').count(),6);
+  assert.equal(await l("#branches [data-vin-row]:visible").count(),0);
+  await click('[data-vin-rule="0"]');await click('[data-vin-rule="1"]');await click('[data-vin-rule="2"]');await click('[data-vin-rule="3"]');
+  assert.equal(await l("#branches [data-vin-row]:visible").count(),4);assert.match(await l("#vinaya-rule-result").textContent(),/不同古代傳承/);
+  await click("#vinaya-undo");assert.equal(await l("#branches [data-vin-row]:visible").count(),3);
+  await l("#vinaya-left").selectOption("mahi-a");await l("#vinaya-right").selectOption("mahi-b");
+  assert.equal(await l("#branches [data-vin-row]:visible").count(),0);assert.match(await l("#vinaya-rule-result").textContent(),/同一古代傳承/);
+  await click('[data-vin-rule="3"]');assert.match(await l("#vinaya-l-3").textContent(),/除增上慢/);assert.match(await l("#vinaya-r-3").textContent(),/除增上慢/);
+  await click("#vinaya-reset");assert.equal(await l("#branches [data-vin-row]:visible").count(),0);
+  assert.match(await l("#up-actual").textContent(),/實際到場 1 人/);assert.equal(await l("#up-away").isDisabled(),true);
+  await click("#up-add");assert.match(await l("#up-text").textContent(),/兩人互相/);await click("#up-add");assert.match(await l("#up-text").textContent(),/三人先告知/);
+  await click("#up-add");assert.equal(await l("#up-add").isDisabled(),true);assert.match(await l("#up-text").textContent(),/四人可誦/);
+  await click("#up-away");await click("#up-notice");assert.match(await l("#up-actual").textContent(),/實際到場 3 人/);assert.match(await l("#up-text").textContent(),/不得將通知算成到場/);assert.equal(await l("#up-note-icon").getAttribute("opacity"),"1");assert.equal(await l('[data-up-seat="4"]').getAttribute("opacity"),".2");
+  await l("#uposatha-version").selectOption("mula");assert.match(await l("#up-locator").textContent(),/469a17/);assert.match(await l("#up-text").textContent(),/五人以上/);
+  await click("#up-return");assert.match(await l("#up-actual").textContent(),/實際到場 4 人/);assert.equal(await l("#up-note-icon").getAttribute("opacity"),"0");
+  await click("#up-reset");assert.match(await l("#up-actual").textContent(),/實際到場 1 人/);assert.equal(await l("#up-remove").isDisabled(),true);
+  await click("#s-six-vinaya a");assert.equal(await l('#c11-006 [data-scope="CORE"] li').count(),7);await click('#c11-006 a[href="./history.html#vinaya-four-defeats"]');
+  await click("#s-vinaya-uposatha-comparison a");assert.equal(await l('#c11-009 [data-scope="CORE"] li').count(),6);await click('#c11-009 a[href="./history.html#vinaya-uposatha-comparison"]');
   await click("#r9-theme");assert.equal(await l("html").getAttribute("data-theme"),"light");await click('[data-r9-font="28"]');assert.equal(await l("html").getAttribute("data-font-scale"),"large");
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+2),false);
   await l("#teacher").scrollIntoViewIfNeeded();await l("#teacher").screenshot({path:resolve(root,"s03-mobile-light-large.png")});
   await click("#s-teacher a");assert.match(page.url(),/history-research\.html#teacher-investigation$/);
-  assert.equal(await l('[data-scope="CORE"]').count(),20);assert.equal(await l("[data-archive-reference]").count(),115);assert.equal(await l('#velama-ea27-3[data-scope="PENDING"]').count(),1);assert.equal(await l("[data-input-unit], [data-field-row], [data-evidence-card]").count(),0);
+  assert.equal(await l('[data-scope="CORE"]').count(),22);assert.equal(await l("[data-archive-reference]").count(),115);assert.equal(await l('#velama-ea27-3[data-scope="PENDING"]').count(),1);assert.equal(await l("[data-input-unit], [data-field-row], [data-evidence-card]").count(),0);
   assert.equal(await l('a[href="./history.html#teacher"]').count(),2);
   await click('#teacher-investigation a[href="./history.html#teacher"]');assert.match(page.url(),/history\.html#teacher$/);
   await page.goto(pathToFileURL(resolve(root,"history-research.html")).href);
@@ -446,11 +465,12 @@ async function verifyIntegratedStaging(){
   await page.close();
   const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});const reader=await nojs.newPage();await reader.goto(url);
   assert.equal(await reader.locator("#teacher .story-narrative").isVisible(),true);
+  assert.equal(await reader.locator("#vinaya-four-defeats .story-narrative").isVisible(),true);assert.equal(await reader.locator("#vinaya-uposatha-comparison .story-narrative").isVisible(),true);assert.equal(await reader.locator("#up-add").isVisible(),false);assert.equal(await reader.locator("#s-six-vinaya a").isVisible(),true);assert.equal(await reader.locator("#s-vinaya-uposatha-comparison a").isVisible(),true);
   assert.equal(await reader.locator('[data-tstage="early"]').isVisible(),false);
   await reader.locator("#teacher .story-more summary").click();assert.match(await reader.locator("#teacher .story-more").textContent(),/不因一次道歉/);
   await reader.locator("#s-teacher a").click();assert.equal(await reader.locator("#teacher-investigation [data-scope='CORE']").isVisible(),true);await reader.goto(url);assert.equal(await reader.locator("#kalama .story-narrative").isVisible(),true);assert.equal(await reader.locator("#s04-bad").isVisible(),false);await reader.locator("#s04-static summary").click();assert.match(await reader.locator("#s04-static").textContent(),/第三戶/);await reader.goto(pathToFileURL(resolve(root,"merit.html")).href);assert.equal(await reader.locator("#story .story-narrative").isVisible(),true);assert.equal(await reader.locator("#velama-send").isVisible(),false);await reader.locator("#compare .story-more summary").click();assert.match(await reader.locator("#compare .story-more").textContent(),/無常、苦、空及非神/);assert.equal(await reader.locator("#worship .story-narrative").isVisible(),true);assert.equal(await reader.locator("#worship-flower").isVisible(),false);assert.match(await reader.locator("#worship .story-narrative").textContent(),/親自送出更正/);await reader.goto(pathToFileURL(resolve(root,"index.html")).href);assert.equal(await reader.locator("#other-stories").isVisible(),true);assert.equal(await reader.locator("#arrow-story .story-narrative").isVisible(),true);assert.equal(await reader.locator("#raft-story .story-narrative").isVisible(),true);assert.equal(await reader.locator("#arrow-ask").isVisible(),false);assert.equal(await reader.locator("#raft-build").isVisible(),false);await reader.goto(pathToFileURL(resolve(root,"merit.html")).href);assert.equal(await reader.locator("#metta .story-narrative").isVisible(),true);assert.equal(await reader.locator("#robe .story-narrative").isVisible(),true);assert.equal(await reader.locator("#pot-give").isVisible(),false);assert.equal(await reader.locator("#robe-send").isVisible(),false);assert.equal(await reader.locator("#monopoly .story-narrative").isVisible(),true);assert.equal(await reader.locator("#ancestors .story-narrative").isVisible(),true);assert.equal(await reader.locator("#give-send").isVisible(),false);assert.equal(await reader.locator("#dead-reset").isVisible(),false);await reader.goto(pathToFileURL(resolve(root,"index.html")).href);assert.equal(await reader.locator("#footprints .story-narrative").isVisible(),true);assert.equal(await reader.locator("#track-next").isVisible(),false);assert.equal(await reader.locator("#elephant .story-narrative").isVisible(),true);assert.equal(await reader.locator("#r9-ele-art").isVisible(),true);assert.equal(await reader.locator("#ele-compare").isVisible(),false);assert.equal(await reader.locator("#salt .story-narrative").isVisible(),true);assert.equal(await reader.locator("#salt-add").isVisible(),false);assert.equal(await reader.locator("#case1").isVisible(),true);assert.equal(await reader.locator("#case4").isVisible(),true);assert.equal(await reader.locator("#kamma-record").isVisible(),false);assert.equal(await reader.locator("#seven .story-narrative").isVisible(),true);assert.equal(await reader.locator("#life-move").isVisible(),false);assert.equal(await reader.locator("#angulimala .story-narrative").isVisible(),true);assert.equal(await reader.locator("#ang-forward").isVisible(),false);assert.equal(await reader.locator("#source-3 a").isVisible(),true);await reader.goto(pathToFileURL(resolve(root,"merit.html")).href);assert.equal(await reader.locator("#king .story-narrative").isVisible(),true);assert.equal(await reader.locator("#king-give").isVisible(),false);await nojs.close();
  }finally{await browser.close()}
- console.log("R9_INTEGRATED_STAGING_PASS: five scoped history stations, Velama and first/merit fragments, both teacher links, reversible market and meal, version-specific ladders, first/merit stories, original elephant art, salt concentration, independent gift and training actions, reversible action state and prior checks; NOT release.");
+ console.log("R9_INTEGRATED_STAGING_PASS: six scoped history stations including four grave rules and uposatha attendance, Velama and first/merit fragments, both teacher links, reversible market and meal, version-specific ladders, first/merit stories, original elephant art, salt concentration, independent gift and training actions, reversible action state and prior checks; NOT release.");
 }
 
 if (process.argv.includes('--stage-integrated') && !process.argv.includes('--self-test')) await verifyIntegratedStaging();

@@ -340,3 +340,11 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: exact SHA 實際原稿、清冊、登錄及四頁生成、來源路由缺失與同傳承拒絕、JS語法及最小DOM替身操作檢驗：{"core":20,"outputs":{"index.html":32318,"merit.html":22899,"history.html":31827,"history-research.html":55888,"r9-history.js":63469},"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"claims":86,"evidence":123,"sourceRouteNegative":true,"independenceNegative":true,"jsSyntax":true,"domStub":"pass"}；增加既有整合瀏覽器操作、回鏈、待查層及無JS回歸，真瀏覽器結果待同SHA遠端CI。保持原九項QA與release阻擋。
 - Blockers: 正式四頁、舊清冊及登錄仍凍結；尚未完成完整原子遷移，未部署，真人真機NOT_RUN；此批不將附加傳本或舊底稿數量計為產品完成率。
 - Next: 同SHA CI與失敗日誌；繼續遷移其餘共同經律及既有律藏核心，完成四頁與現有登錄的原子資格隔離。
+
+
+### 第128批｜2026-12-03｜六傳承共同重戒、布薩與第11站遷移
+- 基準：`fe4feed26f26c0f66c759e5528ae2b8881f5d4fe`。第127批 46916351555 九項產品QA、progress-start/finish、R9範圍與整合瀏覽器皆SUCCESS。隔離預覽仍78d35fa9。
+- Work-Completed: C11-006-R9-01、C11-009-R9-01 重新實讀七戒本四波羅夷指定條文及六傳承布薩指定段。原典電子版及精確定位、共同條文／限制、七本六部派、化地兩本同家族、增上慢、第三條及王法異文、T1426獨有制戒敘事、布薩一人／二三人／四人及巴利四分不以通知補人數，皆入既有scope-admission.mjs。巴利PM blob 727da35672597c9668f3cfac5c545d9f37aaf694、Kd2 blob 82dc229964497c1fa32a14434f13b2d8b1ccac02，CBETA固定8ebac86d00719479db5777dc6cd77ba111c3067a各本精確blob與行段同資料欄。重用#branches、#vinaya-four-defeats、#vinaya-uposatha-comparison、#s-six-vinaya、#s-vinaya-uposatha-comparison及研究#c11-006/#e34/#c11-009/#e40。兩個實際可逆操作：七戒本四條對讀桌／取回／更換來源撤回舊卡，同家族明示；四個座位變更出席、缺席訊息不加人數、版本切換、返回、重置。不是現代個案裁決或儀式效力認證。未核全廣律釋罪及其他羯磨，保持界線。
+- Validation: exact SHA 原稿、清冊、兩registry及四頁生成；缺原證據、同家族兩本拒絕、舊資料污染隔離、JS與測試語法、最小DOM替身對讀與出席狀態實測：{"core":22,"stations":6,"outputs":{"index.html":32360,"merit.html":22941,"history.html":39442,"history-research.html":63477,"r9-history.js":77809},"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"oldClaims":86,"oldEvidence":123,"ruleWitnesses":7,"ruleFamilies":6,"uposathaFamilies":6,"sourceRouteNegative":true,"sameFamilyNegative":true,"legacyIsolation":true,"jsSyntax":true,"domStub":"pass"}；新增既有四頁瀏覽器與無JS回歸，未降低舊九項QA，實際新SHA CI另判。
+- Blockers: 正式四頁、舊清冊及登錄仍凍結，R9尚未全頁原子遷移；未部署，真人／真機NOT_RUN。指定律文不是六部廣律全文校勘。
+- Next: 讀同SHA CI及失敗日誌；接續第11站金銀、羯磨、結界等共同律制及第一二篇未遷移共同經文，優先收斂既有登錄和全部四頁原子隔離，禁止擴張後期材料或提前部署。

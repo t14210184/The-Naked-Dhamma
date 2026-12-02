@@ -1976,8 +1976,471 @@ function buildContinuation({indexHtml,meritHtml}){
  return {...pages,script:"("+installContinuation.toString()+")();\n"};
 }
 
+const vinayaRules={
+  "id": "C11-006-R9-01",
+  "scopeStatus": "CORE",
+  "statement": "六個古代律藏傳承共有四類比丘重戒，不以身分、聲望或自稱證悟豁免。",
+  "story": "想像你在展館翻開七本古代比丘戒本。它們並非同一版本：巴利、法藏、化地（兩本）、說一切、大眾、根本說一切有部。共同規範包括：一、未捨戒而行性交；二、符合重戒條件的盜取未給物；三、故意奪取人命或導致死亡的行為；四、未具殊勝證悟卻虛稱自己具備。第四條七本皆排除增上慢，即誤以為自己已證得；不能把有意欺誑與真誠誤判混為一談。四條結語皆為波羅夷及不共住或不應共事等相當表述。這是古代比丘律制的共同骨架，不是普通在家人的四條戒，也不是用於判定今日個案的法律。",
+  "differences": "七本前兩條均有適用條件，盜取的王法處置列項不同（例如T1422b、T1436列輸金罪）；第三條若人、似人或人胎的措詞及因果要件並非逐字一致；第四條增上慢例外共同，詳釋仍須回到各部廣律。T1426另保存前三戒的制戒時地與人物敘事，不能由其他戒本推出同一歷史細節。化地部兩戒本是同傳承的不同見證，不算兩個獨立部派。",
+  "limitations": "這是古代文本的規則比較，不對現實宗教師證悟、犯罪、懲罰或受戒資格作裁決；法律及人身安全依適用規範。研究只核指定戒本條文，不聲稱已對讀各部廣律的全部釋罪、例外或現行效力。",
+  "witnessIds": [
+    "E11-PM-pali",
+    "E11-PM-dharm",
+    "E11-PM-mahi-a",
+    "E11-PM-mahi-b",
+    "E11-PM-sarva",
+    "E11-PM-maha",
+    "E11-PM-mula"
+  ]
+};
+const vinayaRuleWitnesses=[
+  {
+    "id": "E11-PM-pali",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "南傳上座部",
+    "language": "巴利文",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "independence": "古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。",
+    "supportedClaimIds": [
+      "C11-006-R9-01"
+    ],
+    "textKey": "pali-bu-pm",
+    "title": "《巴利比丘波羅提木叉》",
+    "locator": "pli-tv-bu-pm:9.1、10.1–3、11.1–4、12.1–4",
+    "version": "SuttaCentral bilara-data published root/pli/ms/vinaya/pli-tv-bu-pm_root-pli-ms.json，blob 727da35672597c9668f3cfac5c545d9f37aaf694，2026-12-03實讀指定正文",
+    "url": "https://suttacentral.net/pli-tv-bu-pm",
+    "support": "未捨學處而行性交，乃至畜生。；盜取未給物；以王依法處置盜賊的程度描述。；故意奪人命或促使死亡；原文有明確心意條件。；未證而自稱上人法；除增上慢。結語為 pārājiko hoti asaṁvāso（波羅夷、不共住）。",
+    "ruleNotes": [
+      "未捨學處而行性交，乃至畜生。",
+      "盜取未給物；以王依法處置盜賊的程度描述。",
+      "故意奪人命或促使死亡；原文有明確心意條件。",
+      "未證而自稱上人法；除增上慢。結語為 pārājiko hoti asaṁvāso（波羅夷、不共住）。"
+    ],
+    "key": "pali"
+  },
+  {
+    "id": "E11-PM-dharm",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "dharmaguptaka",
+    "transmissionLabel": "法藏部",
+    "language": "漢譯",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "independence": "古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。",
+    "supportedClaimIds": [
+      "C11-006-R9-01"
+    ],
+    "textKey": "dharm-bu-pm",
+    "title": "《四分律比丘戒本》",
+    "locator": "T22 no.1429, 1015c06–21",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1429.xml，blob a5cad2c962d545465e18e0c4b2e61bc9b1349631，2026-12-03實讀指定正文",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1429_p1015c06",
+    "support": "不還戒而犯不淨行。；村落或閑靜處不與、盜心取；以王及大臣處置的程度描述。；故意斷人命、授與致死器物或勸死；本戒本條文著重故意及勸誘。；實無所知自稱得上人法；除增上慢；波羅夷、不共住。",
+    "ruleNotes": [
+      "不還戒而犯不淨行。",
+      "村落或閑靜處不與、盜心取；以王及大臣處置的程度描述。",
+      "故意斷人命、授與致死器物或勸死；本戒本條文著重故意及勸誘。",
+      "實無所知自稱得上人法；除增上慢；波羅夷、不共住。"
+    ],
+    "key": "dharm"
+  },
+  {
+    "id": "E11-PM-mahi-a",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "mahisasaka",
+    "transmissionLabel": "化地部",
+    "language": "漢譯",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "independence": "古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。",
+    "supportedClaimIds": [
+      "C11-006-R9-01"
+    ],
+    "textKey": "mahi-a-bu-pm",
+    "title": "《彌沙塞五分戒本》",
+    "locator": "T22 no.1422a, 195a08–20",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1422a.xml，blob 2087a0d94b2713fc4334b4eeddcb68e8ae97c76c，2026-12-03實讀指定正文",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1422a_p0195a08",
+    "support": "同學戒法，戒羸不捨而行婬法。；聚落或空地，盜心不與取；以王或大臣處置描述。；人或似人；列多種致死方式，並明說因是死。；不知不見過人法而自稱知見；除增上慢；波羅夷、不共住。",
+    "ruleNotes": [
+      "同學戒法，戒羸不捨而行婬法。",
+      "聚落或空地，盜心不與取；以王或大臣處置描述。",
+      "人或似人；列多種致死方式，並明說因是死。",
+      "不知不見過人法而自稱知見；除增上慢；波羅夷、不共住。"
+    ],
+    "key": "mahi-a"
+  },
+  {
+    "id": "E11-PM-mahi-b",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "mahisasaka",
+    "transmissionLabel": "化地部",
+    "language": "漢譯",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "independence": "古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。",
+    "supportedClaimIds": [
+      "C11-006-R9-01"
+    ],
+    "textKey": "mahi-b-bu-pm",
+    "title": "《五分戒本》",
+    "locator": "T22 no.1422b, 200c20–201a06",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1422b.xml，blob 1222df1f65d4b7ebeab79d5bc3632088967a3884，2026-12-03實讀指定正文",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1422b_p0200c20",
+    "support": "受具足戒、不還戒而行婬法。；不與取名盜物；另列輸金罪等王法後果。；人或似人；列致死行為並明說因是事死。；不知不見而自稱過人法；除增上慢；波羅夷、不應共事。",
+    "ruleNotes": [
+      "受具足戒、不還戒而行婬法。",
+      "不與取名盜物；另列輸金罪等王法後果。",
+      "人或似人；列致死行為並明說因是事死。",
+      "不知不見而自稱過人法；除增上慢；波羅夷、不應共事。"
+    ],
+    "key": "mahi-b"
+  },
+  {
+    "id": "E11-PM-sarva",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "sarvastivada",
+    "transmissionLabel": "說一切有部",
+    "language": "漢譯",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "independence": "古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。",
+    "supportedClaimIds": [
+      "C11-006-R9-01"
+    ],
+    "textKey": "sarva-bu-pm",
+    "title": "《十誦比丘波羅提木叉戒本》",
+    "locator": "T23 no.1436, 471a04–21",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T23/T23n1436.xml，blob 8363125203f73a7f64e4fd28ff622371677134aa，2026-12-03實讀指定正文",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T23n1436_p0471a04",
+    "support": "入戒法中、不還戒而行婬法。；聚落或空地，不與取名盜物；另列輸金罪。；人或似人，故意奪命或致死；明說因是事死。；空無所有而自稱過人法；不應共事；除增上慢。",
+    "ruleNotes": [
+      "入戒法中、不還戒而行婬法。",
+      "聚落或空地，不與取名盜物；另列輸金罪。",
+      "人或似人，故意奪命或致死；明說因是事死。",
+      "空無所有而自稱過人法；不應共事；除增上慢。"
+    ],
+    "key": "sarva"
+  },
+  {
+    "id": "E11-PM-maha",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "mahasamghika",
+    "transmissionLabel": "大眾部",
+    "language": "漢譯",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "independence": "古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。",
+    "supportedClaimIds": [
+      "C11-006-R9-01"
+    ],
+    "textKey": "maha-bu-pm",
+    "title": "《摩訶僧祇律大比丘戒本》",
+    "locator": "T22 no.1426, 549b27–549c24",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1426.xml，blob c10d164947c990fa5c9319f06d2eaaffab65b4e6，2026-12-03實讀指定正文",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1426_p0549b27",
+    "support": "於和合僧中受具足戒、不還戒而行婬法；條間另有制戒敘事。；聚落或空地不與取隨盜物；王法描述後另附制戒敘事。；奪人命或促使死亡；明說因是死非餘者；另附制戒敘事。；未知未見自稱過人聖法；除增上慢；不共住。",
+    "ruleNotes": [
+      "於和合僧中受具足戒、不還戒而行婬法；條間另有制戒敘事。",
+      "聚落或空地不與取隨盜物；王法描述後另附制戒敘事。",
+      "奪人命或促使死亡；明說因是死非餘者；另附制戒敘事。",
+      "未知未見自稱過人聖法；除增上慢；不共住。"
+    ],
+    "key": "maha"
+  },
+  {
+    "id": "E11-PM-mula",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "mulasarvastivada",
+    "transmissionLabel": "根本說一切有部",
+    "language": "漢譯",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "independence": "古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。",
+    "supportedClaimIds": [
+      "C11-006-R9-01"
+    ],
+    "textKey": "mula-bu-pm",
+    "title": "《根本說一切有部戒經》",
+    "locator": "T24 no.1454, 501a08–25",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T24/T24n1454.xml，blob 48d3484b60ec9915346706a5b539fbd63d32cf49，2026-12-03實讀指定正文",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T24n1454_p0501a08",
+    "support": "同得學處、不捨學處而作不淨行。；聚落或空閑處他不與物以盜心取；王法描述。；此本明列人或人胎，故意斷命或勸死，彼因死者。；實不得殊勝證悟而自稱知見；除增上慢；波羅市迦、不應共住。",
+    "ruleNotes": [
+      "同得學處、不捨學處而作不淨行。",
+      "聚落或空閑處他不與物以盜心取；王法描述。",
+      "此本明列人或人胎，故意斷命或勸死，彼因死者。",
+      "實不得殊勝證悟而自稱知見；除增上慢；波羅市迦、不應共住。"
+    ],
+    "key": "mula"
+  }
+];
+const vinayaUposatha={
+  "id": "C11-009-R9-01",
+  "scopeStatus": "CORE",
+  "statement": "布薩不是湊人頭：一人、二三人、四人有不同的共同作法骨架。",
+  "story": "到了僧團定期誦戒或表明清淨的日子，某住處可能只有一位比丘。六本律文都有一人自行作法、二人或三人互相表明清淨等相向作法、四人進行誦戒或集體長淨的共同結構。巴利律依次記載四人、三人、二人與一人向佛陀提出如何作布薩的問題：人數不同，程序也不同。一人整備場地與座位，等待其他比丘；無人到來則自行決意。多部漢譯也記載整備或等待。巴利律及四分律另明說：若實有四位比丘，三人不能只靠第四人傳達清淨來補足誦戒的人數；不能因為一個傳話就當成一個到場者。",
+  "differences": "巴利三人另有先告知眾人的程序，二人沒有該告知段；漢譯各本的文句、日期、整備物品、悔罪等不盡相同。十誦律對二至四人取與清淨另有規定；根有百一羯磨區別布薩欲淨與其他羯磨的與欲，四人不取欲淨、五人以上有因緣另有開許；五分另段比較集會人數與持清淨欲者。不能把這些開許拼成六律一致的全套程序。",
+  "limitations": "本節只比較各本所列比丘布薩人數結構及指定缺席條文，不是對某地僧團實際儀式的效力認證。界域、參與者資格、清淨及悔過、時日、程序、缺席條件及其他羯磨另有規則。畫面只調整虛構的人數和到場狀態，不模擬宗教效力。",
+  "witnessIds": [
+    "E11-UP-pali",
+    "E11-UP-dharm",
+    "E11-UP-mahi-a",
+    "E11-UP-sarva",
+    "E11-UP-maha",
+    "E11-UP-mula"
+  ]
+};
+const vinayaUpWitnesses=[
+  {
+    "id": "E11-UP-pali",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "南傳上座部",
+    "language": "巴利文",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "independence": "古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。",
+    "supportedClaimIds": [
+      "C11-009-R9-01"
+    ],
+    "key": "pali",
+    "textKey": "pali-uposatha",
+    "title": "《巴利律》布薩犍度",
+    "locator": "Kd2:26.1–26.10",
+    "version": "SuttaCentral bilara-data published root/pli/ms/vinaya/pli-tv-kd/pli-tv-kd2_root-pli-ms.json，blob 82dc229964497c1fa32a14434f13b2d8b1ccac02，2026-12-03實讀指定正文",
+    "url": "https://suttacentral.net/pli-tv-kd2",
+    "support": "整備場地、等待，未有人來則自行決意。；兩人互相表明清淨。；三人先告知後相向表明清淨。；四人可誦波羅提木叉。26.10 不許以缺席者傳達清淨把三人補成四人。",
+    "ruleNotes": [
+      "整備場地、等待，未有人來則自行決意。",
+      "兩人互相表明清淨。",
+      "三人先告知後相向表明清淨。",
+      "四人可誦波羅提木叉。26.10 不許以缺席者傳達清淨把三人補成四人。"
+    ]
+  },
+  {
+    "id": "E11-UP-dharm",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "dharmaguptaka",
+    "transmissionLabel": "法藏部",
+    "language": "漢譯",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "independence": "古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。",
+    "supportedClaimIds": [
+      "C11-009-R9-01"
+    ],
+    "key": "dharm",
+    "textKey": "dharm-uposatha",
+    "title": "《四分律》卷36說戒揵度",
+    "locator": "T22 no.1428, 821b14–25",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1428.xml，blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89，2026-12-03實讀指定正文",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1428_p0821b14",
+    "support": "掃灑、準備座具燈水；一人心念口言三說。；兩人相向三說。；三人各各相向三說。；四人或以上先白後說戒；三人不得受第四人欲清淨而白說戒。",
+    "ruleNotes": [
+      "掃灑、準備座具燈水；一人心念口言三說。",
+      "兩人相向三說。",
+      "三人各各相向三說。",
+      "四人或以上先白後說戒；三人不得受第四人欲清淨而白說戒。"
+    ]
+  },
+  {
+    "id": "E11-UP-mahi-a",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "mahisasaka",
+    "transmissionLabel": "化地部",
+    "language": "漢譯",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "independence": "古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。",
+    "supportedClaimIds": [
+      "C11-009-R9-01"
+    ],
+    "key": "mahi-a",
+    "textKey": "mahi-a-uposatha",
+    "title": "《五分律》卷18布薩法",
+    "locator": "T22 no.1421, 123b17–24；128a04–09",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1421.xml，blob 94567fb3f2cc5f6bfb1c4fb5bb052f568859d714，2026-12-03實讀指定正文",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1421_p0123b17",
+    "support": "等待他人，無人來則心念口言受布薩。；相向說淨，三說。；相向說淨，三說。；四人或以上廣布薩；另段限制集會者與持清淨欲人數。",
+    "ruleNotes": [
+      "等待他人，無人來則心念口言受布薩。",
+      "相向說淨，三說。",
+      "相向說淨，三說。",
+      "四人或以上廣布薩；另段限制集會者與持清淨欲人數。"
+    ]
+  },
+  {
+    "id": "E11-UP-sarva",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "sarvastivada",
+    "transmissionLabel": "說一切有部",
+    "language": "漢譯",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "independence": "古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。",
+    "supportedClaimIds": [
+      "C11-009-R9-01"
+    ],
+    "key": "sarva",
+    "textKey": "sarva-uposatha",
+    "title": "《十誦律》卷22布薩法",
+    "locator": "T23 no.1435, 159c12–160a15；160a27–160b08",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T23/T23n1435.xml，blob 72c82cf81242c8ced0369d61a7a17786671d4e31，2026-12-03實讀指定正文",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T23n1435_p0159c12",
+    "support": "掃塔、整備，等待；未有人來則自行心念口言。；一處集三語作布薩，不誦戒本。；一處集三語作布薩，不誦戒本。；四人同處廣誦；二至四人不取與清淨，過四人另有病者條件。",
+    "ruleNotes": [
+      "掃塔、整備，等待；未有人來則自行心念口言。",
+      "一處集三語作布薩，不誦戒本。",
+      "一處集三語作布薩，不誦戒本。",
+      "四人同處廣誦；二至四人不取與清淨，過四人另有病者條件。"
+    ]
+  },
+  {
+    "id": "E11-UP-maha",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "mahasamghika",
+    "transmissionLabel": "大眾部",
+    "language": "漢譯",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "independence": "古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。",
+    "supportedClaimIds": [
+      "C11-009-R9-01"
+    ],
+    "key": "maha",
+    "textKey": "maha-uposatha",
+    "title": "《摩訶僧祇律》卷27四布薩",
+    "locator": "T22 no.1425, 450b08–22",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1425.xml，blob 88041d071b2c60e6705815f8dbed9b28a0c6728e，2026-12-03實讀指定正文",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1425_p0450b08",
+    "support": "整備並待客；無人來自行受布薩，有罪另待如法除。；相向說淨；有罪先如法悔。；三人亦如是。；四人廣誦波羅提木叉。",
+    "ruleNotes": [
+      "整備並待客；無人來自行受布薩，有罪另待如法除。",
+      "相向說淨；有罪先如法悔。",
+      "三人亦如是。",
+      "四人廣誦波羅提木叉。"
+    ]
+  },
+  {
+    "id": "E11-UP-mula",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "mulasarvastivada",
+    "transmissionLabel": "根本說一切有部",
+    "language": "漢譯",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "independence": "古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。",
+    "supportedClaimIds": [
+      "C11-009-R9-01"
+    ],
+    "key": "mula",
+    "textKey": "mula-uposatha",
+    "title": "《根本說一切有部百一羯磨》卷3",
+    "locator": "T24 no.1453, 469a17–469b09",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T24/T24n1453.xml，blob 106cb99cc18d4281bbb3da7a26f4ee4387b3435b，2026-12-03實讀指定正文",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T24n1453_p0469a17",
+    "support": "整備、觀望；無人來心念口言守持長淨。；對首更互作法。；更互作法。；滿四人如法長淨、不取欲淨；五人以上有因緣另有開許。",
+    "ruleNotes": [
+      "整備、觀望；無人來心念口言守持長淨。",
+      "對首更互作法。",
+      "更互作法。",
+      "滿四人如法長淨、不取欲淨；五人以上有因緣另有開許。"
+    ]
+  }
+];
+
+function installVinaya(ruleWitnesses,upWitnesses){
+ const root=document.getElementById("branches");if(!root||!root.querySelector("#vinaya-left"))return;
+ const q=s=>root.querySelector(s), all=s=>[...root.querySelectorAll(s)];
+ const labels=["未捨戒而行性交","達重戒條件的盜取","故意奪人命或致死","虛稱殊勝證悟"];
+ const texts=new Map(ruleWitnesses.map(w=>[w.key,w]));
+ let aligned=new Set();
+ const selected=()=>[texts.get(q("#vinaya-left").value),texts.get(q("#vinaya-right").value)];
+ function drawRules(){
+  const [a,b]=selected(),distinct=a.transmissionKey!==b.transmissionKey;
+  q("#vinaya-left-title").textContent=a.title;q("#vinaya-right-title").textContent=b.title;
+  q("#vinaya-left-link").href=a.url;q("#vinaya-right-link").href=b.url;
+  for(const x of all("[data-vin-rule]")){
+   const i=Number(x.dataset.vinRule);
+   x.disabled=aligned.has(i);
+   x.textContent=(aligned.has(i)?"已放上桌：":"放上桌：")+labels[i];
+  }
+  for(const row of all("[data-vin-row]")){
+   const i=Number(row.dataset.vinRow);row.hidden=!aligned.has(i);
+   q("#vinaya-l-"+i).textContent=a.ruleNotes[i];q("#vinaya-r-"+i).textContent=b.ruleNotes[i];
+  }
+  q("#vinaya-undo").disabled=aligned.size===0;
+  q("#vinaya-rule-result").textContent=(distinct?"目前選的是兩個不同古代傳承。":"目前是同一古代傳承，不能算兩份不同部派的見證。")+" 已放上桌 "+aligned.size+"／4 條；"+(aligned.size===4&&distinct?"可對照四類共同骨架及異文，不是個案裁決。":"繼續查看或更換傳本。");
+ }
+ for(const b of all("[data-vin-rule]"))b.addEventListener("click",()=>{aligned.add(Number(b.dataset.vinRule));drawRules()});
+ for(const k of ["#vinaya-left","#vinaya-right"])q(k).addEventListener("change",()=>{aligned.clear();drawRules()});
+ q("#vinaya-undo").addEventListener("click",()=>{const last=[...aligned].pop();aligned.delete(last);drawRules()});
+ q("#vinaya-reset").addEventListener("click",()=>{q("#vinaya-left").value="pali";q("#vinaya-right").value="dharm";aligned.clear();drawRules()});
+ drawRules();
+ const ups=new Map(upWitnesses.map(w=>[w.key,w]));
+ let total=1,absent=false,notice=false;
+ function drawUp(){
+  const present=total-Number(absent),w=ups.get(q("#uposatha-version").value);
+  for(const el of all("[data-up-seat]")){
+   const i=Number(el.dataset.upSeat);
+   el.setAttribute("opacity",i<=present?"1":".2");
+   q("#up-seat-text-"+i).textContent=i<=present?"到場":absent&&i===4?"缺席":"空席";
+  }
+  q("#up-note-icon").setAttribute("opacity",notice?"1":"0");
+  q("#up-add").disabled=total>=4||absent;
+  q("#up-remove").disabled=total<=1||absent;
+  q("#up-away").disabled=total!==4||absent;
+  q("#up-return").disabled=!absent;
+  q("#up-notice").disabled=!absent||notice;
+  q("#up-source").href=w.url;q("#up-locator").textContent=w.locator;
+  q("#up-actual").textContent="本情境共有 "+total+" 人，實際到場 "+present+" 人。"+(notice?"收到缺席者清淨訊息，實到仍為三人。":"");
+  q("#up-text").textContent=absent
+   ?"四人中一人缺席：不得將通知算成到場。巴利Kd2:26.10及四分律821b22–25明文排除以傳達清淨補成四人誦戒；這不是自動批准另一種作法。所選傳本的四人條件："+w.ruleNotes[3]
+   :w.ruleNotes[present-1]+" 此處僅比對文本所列人數條件，尚未檢驗其他要件。";
+ }
+ q("#uposatha-version").addEventListener("change",drawUp);
+ q("#up-add").addEventListener("click",()=>{if(total<4&&!absent)total++;drawUp()});
+ q("#up-remove").addEventListener("click",()=>{if(total>1&&!absent)total--;drawUp()});
+ q("#up-away").addEventListener("click",()=>{if(total===4){absent=true;notice=false}drawUp()});
+ q("#up-notice").addEventListener("click",()=>{if(absent)notice=true;drawUp()});
+ q("#up-return").addEventListener("click",()=>{absent=false;notice=false;drawUp()});
+ q("#up-reset").addEventListener("click",()=>{total=1;absent=false;notice=false;q("#uposatha-version").value="pali";drawUp()});
+ drawUp();
+}
+
+function buildVinayaSection({historyHtml,claims,evidence}){
+ need(historyHtml.includes('id="branches"')&&historyHtml.includes('id="vinaya-four-defeats"')&&historyHtml.includes('id="vinaya-uposatha-comparison"')&&["C11-006","C11-009"].every(id=>claims.some(c=>c.id===id))&&["E34","E40"].every(id=>evidence.some(e=>e.id===id)),"S11_REAL_VINAYA_ROUTE");
+ const p=projectQualifiedClaim(vinayaRules,vinayaRuleWitnesses),u=projectQualifiedClaim(vinayaUposatha,vinayaUpWitnesses);
+ const labels=["未捨戒而行性交","達重戒條件的盜取","故意奪人命或致死","虛稱殊勝證悟"];
+ const opts=(ws,chosen)=>ws.map(w=>'<option value="'+esc(w.key)+'"'+(w.key===chosen?' selected':'')+'>'+esc(w.transmissionLabel+"｜"+(w.key==="mahi-a"?"戒本甲":w.key==="mahi-b"?"戒本乙":w.language))+'</option>').join("");
+ const select=(id,label,ws,chosen)=>'<label for="'+id+'">'+label+'</label><select id="'+id+'" style="display:block;width:100%;max-width:100%;min-height:48px;font:inherit">'+opts(ws,chosen)+'</select>';
+ const summary=p=>'<div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><h4>版本不同的地方</h4><p>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p><p class="small">'+p.sources.map(w=>esc(w.locator)).join("；")+'</p></div>';
+ const comparison='<div class="r83-workbench js-only"><p>選兩本戒本，將四條規則逐條搬上對讀桌。更換戒本會收起舊卡，避免把甲本的內容留在乙本名下。可取回最後一條。</p><div class="story-subgrid">'+select("vinaya-left","左邊的戒本",vinayaRuleWitnesses,"pali")+select("vinaya-right","右邊的戒本",vinayaRuleWitnesses,"dharm")+'</div><div class="controls">'+labels.map((x,i)=>'<button type="button" data-vin-rule="'+i+'">放上桌：'+esc(x)+'</button>').join("")+'</div><div class="story-subgrid"><p><strong id="vinaya-left-title"></strong> <a id="vinaya-left-link" href="'+vinayaRuleWitnesses[0].url+'">左本原典</a></p><p><strong id="vinaya-right-title"></strong> <a id="vinaya-right-link" href="'+vinayaRuleWitnesses[1].url+'">右本原典</a></p></div>'+labels.map((x,i)=>'<article data-vin-row="'+i+'" class="story-subbox" hidden><h4>'+esc(x)+'</h4><div class="story-subgrid"><p id="vinaya-l-'+i+'"></p><p id="vinaya-r-'+i+'"></p></div></article>').join("")+'<div class="controls"><button id="vinaya-undo" type="button">取回最後一條</button><button id="vinaya-reset" type="button">重新對讀</button></div><p class="result" id="vinaya-rule-result" role="status"></p></div><p>即使不操作也可直接理解：七戒本、六傳承共同四類重戒，化地部兩本不是兩個部派；條件細節要回到各本，不能將所有殺生、任何價值的取物、任何錯誤陳述一律當作同一重戒。</p>';
+ const upSvg='<svg viewBox="0 0 320 185" width="100%" role="img" aria-label="四個座位及缺席通知的示意圖"><rect x="10" y="8" width="300" height="130" rx="12" stroke="currentColor" fill="none" stroke-dasharray="5 4"/><text x="160" y="29" text-anchor="middle" font-size="13" fill="currentColor">同一住處的到場座位</text>'+[1,2,3,4].map((i)=>{const x=45+(i-1)*76;return '<g data-up-seat="'+i+'" opacity=".2"><rect x="'+(x-28)+'" y="78" width="56" height="42" rx="9" fill="#b99a61"/><circle cx="'+x+'" cy="54" r="13" fill="#d2b587"/><path d="M'+(x-18)+' 91 Q'+(x-15)+' 66 '+x+' 68 Q'+(x+16)+' 66 '+(x+18)+' 91 Z" fill="#8b673e"/></g><text id="up-seat-text-'+i+'" x="'+x+'" y="132" font-size="12" fill="currentColor" text-anchor="middle">空席</text>'}).join("")+'<g id="up-note-icon" opacity="0"><rect x="86" y="149" width="148" height="28" rx="5" fill="#a77b45"/><text x="160" y="168" fill="#fff" font-size="12" text-anchor="middle">收到清淨訊息 ≠ 到場</text></g></svg>';
+ const sim='<p>現代示意桌：從一人開始，增加同一住處的人數，觀察文本所列作法。當有四人時，讓第四人暫離並帶來一張清淨訊息；訊息不能變成一個到場者。這不是實際宗教儀式。</p><div class="r83-workbench js-only">'+select("uposatha-version","查看哪部律的規範？",vinayaUpWitnesses,"pali")+upSvg+'<div class="controls"><button type="button" id="up-add">增加一人到場</button><button type="button" id="up-remove">減少一人（另設情境）</button><button type="button" id="up-away">第四人暫離</button><button type="button" id="up-notice">收到缺席者的訊息</button><button type="button" id="up-return">第四人返回</button><button type="button" id="up-reset">重新探索</button></div><p class="result" id="up-actual" role="status"></p><p id="up-text" role="status"></p><p><a id="up-source" href="'+vinayaUpWitnesses[0].url+'">所選律文</a>：<span id="up-locator"></span></p></div><p>無需操作即可閱讀：一人自行作法；二三人相向；四人集體誦戒或長淨。四人之中一人缺席，不能把清淨傳達當作到場補人頭（巴利與四分明文）。其餘條件、罪責及不同律制須另核。</p>';
+ const story='<section id="branches" class="chapter theme-storybook" data-station="11" tabindex="-1"><div class="container"><div class="kicker">第11站｜共同律制</div><h2>古代僧團怎麼約束自己？</h2><p>比較不同傳承的規則，不是比宗派誰優誰劣。先看嚴重違規的共同界線，再看看定期誦戒如何安排。</p><div id="vinaya-four-defeats"><h3>'+esc(p.statement)+'</h3>'+summary(p)+comparison+'<div class="source-door" id="s-six-vinaya"><a class="button secondary" href="./history-research.html#c11-006">七戒本正文、定位與異文</a></div></div><div id="vinaya-uposatha-comparison"><h3>'+esc(u.statement)+'</h3>'+summary(u)+sim+'<div class="source-door" id="s-vinaya-uposatha-comparison"><a class="button secondary" href="./history-research.html#c11-009">六傳承布薩原典與異文</a></div></div></div></section>';
+ const read=(id,eid,anchor,claim,ws)=>'<section id="'+id+'" class="research-sec wide"><div class="container"><h2>'+esc(claim.statement)+'</h2><p><a class="button secondary" href="./history.html#'+anchor+'">返回故事與操作</a></p><div id="'+eid+'">'+renderQualifiedClaim(claim,ws)+'</div></div></section>';
+ return {story,research:read("c11-006","e34","vinaya-four-defeats",vinayaRules,vinayaRuleWitnesses)+read("c11-009","e40","vinaya-uposatha-comparison",vinayaUposatha,vinayaUpWitnesses),script:"("+installVinaya.toString()+")("+JSON.stringify(vinayaRuleWitnesses)+","+JSON.stringify(vinayaUpWitnesses)+");\n"};
+}
+
 function buildIntegratedMigration(args){
- const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args),continuation=buildContinuation(args);
+ const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args),continuation=buildContinuation(args),vinaya=buildVinayaSection(args);
  const body=(html,id)=>{const begin=html.indexOf('<section id="'+id+'"');const end=html.lastIndexOf("</main>");need(begin>=0&&end>begin,"INTEGRATED_SECTION "+id);return html.slice(begin,end)};
  const convert=(source,id,key)=>{
    const lines=source.split("\n"),kept=lines.filter(l=>!l.includes('$("#r9-theme")')&&!l.includes('allNodes("[data-r9-font]")')&&!l.includes('document.documentElement.classList.add("enhanced")'));
@@ -1986,9 +2449,9 @@ function buildIntegratedMigration(args){
    need(kept.join("\n").includes(old),"INTEGRATED_SELECTOR "+key);
    return kept.join("\n").replace(old,'const root=document.getElementById("'+id+'");if(!root)return;const $=s=>root.querySelector(s),allNodes=s=>[...root.querySelectorAll(s)];').replaceAll("r9-completion","r9-completion-"+key);
  };
- const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script,everyday.script,continuation.script];
+ const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script,everyday.script,continuation.script,vinaya.script];
  const controls='<div class="controls js-only" role="group" aria-label="閱讀設定"><button id="r9-theme" type="button" aria-pressed="false">切換深淺色</button><button type="button" data-r9-font="20">20px</button><button type="button" data-r9-font="24">24px</button><button type="button" data-r9-font="28">28px</button></div>';
- const nav='<nav class="controls" aria-label="目前已遷移的部分內容"><a href="./index.html#other-stories">第一篇・故事</a><a href="./index.html#arrow-story">毒箭</a><a href="./index.html#raft-story">蛇筏</a><a href="./index.html#footprints">象跡</a><a href="./index.html#elephant">摸象</a><a href="./index.html#salt">鹽喻</a><a href="./index.html#four">四類與反例</a><a href="./index.html#seven">人生七問</a><a href="./index.html#angulimala">指鬘停步</a><a href="./merit.html#metta">慈心</a><a href="./merit.html#robe">贈衣</a><a href="./merit.html#monopoly">不壟斷布施</a><a href="./merit.html#ancestors">亡者布施</a><a href="./merit.html#king">國王兩問</a><a href="./merit.html#story">第二篇・隨藍</a><a href="./merit.html#worship">花供養</a><a href="./history.html#four">第三篇・查驗</a><a href="./history.html#drum">古鼓</a><a href="./history.html#teacher">導師</a><a href="./history.html#kalama">伽藍</a><a href="./history.html#rahula">羅睺羅</a><a href="./history-research.html#four-authority">原典研究</a></nav>';
+ const nav='<nav class="controls" aria-label="目前已遷移的部分內容"><a href="./index.html#other-stories">第一篇・故事</a><a href="./index.html#arrow-story">毒箭</a><a href="./index.html#raft-story">蛇筏</a><a href="./index.html#footprints">象跡</a><a href="./index.html#elephant">摸象</a><a href="./index.html#salt">鹽喻</a><a href="./index.html#four">四類與反例</a><a href="./index.html#seven">人生七問</a><a href="./index.html#angulimala">指鬘停步</a><a href="./merit.html#metta">慈心</a><a href="./merit.html#robe">贈衣</a><a href="./merit.html#monopoly">不壟斷布施</a><a href="./merit.html#ancestors">亡者布施</a><a href="./merit.html#king">國王兩問</a><a href="./merit.html#story">第二篇・隨藍</a><a href="./merit.html#worship">花供養</a><a href="./history.html#four">第三篇・查驗</a><a href="./history.html#drum">古鼓</a><a href="./history.html#teacher">導師</a><a href="./history.html#kalama">伽藍</a><a href="./history.html#rahula">羅睺羅</a><a href="./history.html#branches">共同律制</a><a href="./history-research.html#four-authority">原典研究</a></nav>';
  const shell=(title,main,js=false)=>'<!DOCTYPE html>\n<html lang="zh-Hant-TW" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(title)+'</title><link rel="stylesheet" href="assets/history/history.css">'+(js?'<script defer src="r9-history.js"></script>':'')+'</head><body><a class="skip" href="#main">直接跳到主要內容</a><main id="main"><div class="container"><p class="note">R9 內部整合驗收：四個頁面均只包含已遷移的部分內容，不是全站成品，不發布。</p><h1>'+esc(title)+'</h1>'+(js?controls:'')+nav+'</div>'+main+'</main></body></html>\n';
  const mergedScript=`(() => {
  const d=document.documentElement;d.classList.add("enhanced");
@@ -1996,9 +2459,9 @@ function buildIntegratedMigration(args){
  if(theme)theme.addEventListener("click",()=>{d.dataset.theme=d.dataset.theme==="dark"?"light":"dark";theme.setAttribute("aria-pressed",String(d.dataset.theme==="light"));});
  for(const b of document.querySelectorAll("[data-r9-font]"))b.addEventListener("click",()=>{d.style.setProperty("--base",b.dataset.r9Font+"px");d.dataset.fontScale=Number(b.dataset.r9Font)>=22?"large":"normal";});
 })();\n`+scripts.join("\n");
- const story=s01.story+body(s02["history.html"],"drum").replaceAll("r9-completion","r9-completion-s02")+s03.story+s04.story+body(s05["history.html"],"rahula").replaceAll("r9-completion","r9-completion-s05");
- const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+other.research+velama.research+everyday.research+continuation.research;
- const outputs={"index.html":shell("第一篇｜看見的不是全部（合格片段）",other.firstBody+everyday.first+continuation.index+'<section id="kalama-story" class="chapter theme-storybook"><div class="container"><h2>每個老師都說自己是對的？</h2><p>'+esc(projectQualifiedClaim(K,KW).story)+'</p><p><a href="./history.html#kalama">操作社區物資分配</a> · <a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典與異文</a></p></div></section>',true),"merit.html":shell("第二篇｜供養與實際修行（合格片段）",velama.story+everyday.merit+continuation.merit+other.meritBody,true),"history.html":shell("第三篇｜共同早期經律五站探索",story,true),"history-research.html":shell("共同早期經律｜原典對讀",research),"r9-history.js":mergedScript};
+ const story=s01.story+body(s02["history.html"],"drum").replaceAll("r9-completion","r9-completion-s02")+s03.story+s04.story+body(s05["history.html"],"rahula").replaceAll("r9-completion","r9-completion-s05")+vinaya.story;
+ const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+other.research+velama.research+everyday.research+continuation.research+vinaya.research;
+ const outputs={"index.html":shell("第一篇｜看見的不是全部（合格片段）",other.firstBody+everyday.first+continuation.index+'<section id="kalama-story" class="chapter theme-storybook"><div class="container"><h2>每個老師都說自己是對的？</h2><p>'+esc(projectQualifiedClaim(K,KW).story)+'</p><p><a href="./history.html#kalama">操作社區物資分配</a> · <a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典與異文</a></p></div></section>',true),"merit.html":shell("第二篇｜供養與實際修行（合格片段）",velama.story+everyday.merit+continuation.merit+other.meritBody,true),"history.html":shell("第三篇｜共同早期經律六站探索",story,true),"history-research.html":shell("共同早期經律｜原典對讀",research),"r9-history.js":mergedScript};
  for(const [name,html] of Object.entries(outputs).filter(([n])=>n.endsWith(".html"))){
   assertNoLegacyRestoration(html);const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);need(new Set(ids).size===ids.length,"INTEGRATED_DUPLICATE_IDS "+name);
   for(const m of html.matchAll(/href="(?:\.\/)?((?:index|merit|history|history-research)\.html)?#([^"]+)"/g)){const dest=m[1]||name;need(outputs[dest]?.includes('id="'+m[2]+'"'),"INTEGRATED_BROKEN_LINK "+m[0]);}
