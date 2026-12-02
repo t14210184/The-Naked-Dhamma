@@ -678,6 +678,20 @@ tbody tr:nth-child(even){background:var(--surface-elevated)}
   display:inline-flex;align-items:center;min-height:48px;color:var(--accent);
   font-size:16px;font-weight:650;padding:4px 8px 4px 0;overflow-wrap:anywhere;
 }
+/* Additional bibliography URLs are independent, full-size touch targets. */
+.source-extra{
+  margin:10px 0;padding:8px 12px;border:1px solid var(--line);border-radius:12px;
+  background:var(--surface);min-width:0;max-width:100%;overflow-wrap:anywhere;
+}
+.source-extra summary{padding:10px 0;color:var(--accent);font-weight:750}
+.source-extra ul{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px;min-width:0}
+.source-extra li{min-width:0;max-width:100%}
+.source-extra a[data-extra-source]{
+  display:block;min-height:48px;min-width:48px;max-width:100%;padding:8px 10px;
+  color:var(--accent);background:var(--surface-elevated);border:1px solid var(--line);
+  border-radius:8px;line-height:1.5;overflow-wrap:anywhere;
+}
+@media(max-width:420px){.source-extra{padding-inline:8px}}
 .search,input[type=search],input[type=text],select,textarea,input[type=range]{
   width:100%;max-width:100%;background:var(--surface);
   border:2px solid var(--line);color:var(--ink);

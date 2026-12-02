@@ -3662,6 +3662,39 @@ try {
     await shots(page, "research-light");
     await axe(page, "research light");
 
+    // Open real registered extra URLs at minimum width / maximum font in both themes.
+    await page.setViewportSize({ width: 320, height: 900 });
+    for (const theme of ["light", "dark"]) {
+      if (await page.locator(".settings").getAttribute("open") === null) await page.locator(".settings summary").click();
+      if (await page.locator("html").getAttribute("data-theme") !== theme) await page.locator("#theme").click();
+      await page.locator("[data-fpreset='28']").click();
+      if (await page.locator(".settings").getAttribute("open") !== null) await page.locator(".settings summary").click();
+      assert.equal(await page.locator("html").getAttribute("data-theme"), theme);
+      assert.equal(await page.locator("html").getAttribute("data-font-scale"), "large");
+      const summary = extraPanel.locator("summary");
+      assert.equal(await extraPanel.getAttribute("open"), null);
+      await summary.focus();
+      await summary.press("Enter");
+      assert.notEqual(await extraPanel.getAttribute("open"), null);
+      const targets = await extraPanel.locator("a[data-extra-source]").evaluateAll(links => {
+        const vw = document.documentElement.clientWidth;
+        return links.map(a => {
+          const r = a.getBoundingClientRect();
+          return {width:r.width,height:r.height,left:r.left,right:r.right,top:r.top,bottom:r.bottom,vw};
+        });
+      });
+      assert.equal(targets.length, expectedExtraLinks.find(e => e.id === "e02").urls.length);
+      assert(targets.every(t => t.width >= 48 && t.height >= 48 && t.left >= -1 && t.right <= t.vw + 1),
+        "Additional source target is too small or clipped: " + theme + " " + JSON.stringify(targets));
+      assert(targets.every((t,i) => i === 0 || t.top - targets[i-1].bottom >= 7.9),
+        "Additional source targets lack 8px spacing");
+      await extraPanel.scrollIntoViewIfNeeded();
+      await page.screenshot({path:`${output}/visual-audit/research-extra-${theme}-320-28.png`,fullPage:false});
+      await summary.press("Enter");
+      assert.equal(await extraPanel.getAttribute("open"), null);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+
     // Broken image fallback + StorageDenied defaults to dark context
     const secCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "zh-TW" });
     await secCtx.addInitScript(() => {
@@ -3695,6 +3728,15 @@ try {
     await np.goto(resUrl);
     assert.equal(await np.locator("html").getAttribute("data-theme"), "dark", "No-JS research page MUST default dark");
     assert.equal(await np.locator("[data-evidence-card]").count(), expectedSources);
+    await np.setViewportSize({ width: 320, height: 844 });
+    const noJsExtra = np.locator("#e02 details.source-extra");
+    await noJsExtra.locator("summary").click();
+    const noJsLinks = await noJsExtra.locator("a[data-extra-source]").evaluateAll(links =>
+      links.map(a => ({url:a.getAttribute("href"),height:a.getBoundingClientRect().height})));
+    assert.deepEqual(noJsLinks.map(a=>a.url), expectedExtraLinks.find(e=>e.id==="e02").urls);
+    assert(noJsLinks.every(a=>a.height>=48), "No-JS extra URL target below 48px");
+    await noJsExtra.locator("summary").click();
+    assert.equal(await noJsExtra.getAttribute("open"),null);
     await no.close();
   }
 
