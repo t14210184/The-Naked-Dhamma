@@ -371,3 +371,10 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: 實際同SHA原稿、歷史清冊及registry、四頁生成、E39及原路由缺失拒絕、同家族拒絕、舊原稿污染隔離、JS／測試語法、最小DOM替身狀態實測：{"core":24,"outputs":{"index.html":36778,"merit.html":22975,"history.html":43410,"history-research.html":71348,"r9-history.js":84778},"claims":86,"evidence":123,"sourceRouteNegative":true,"sameFamilyNegative":true,"legacyIsolation":true,"jsSyntax":true,"domStub":"pass","witnesses":6,"transmissions":6}。新增現有四頁整合瀏覽器及無JS正負回歸；遠端CI另依exact SHA判定。
 - Blockers: SCOPE_TRANSITION；仍未遷移全部登錄、四頁正式輸出，未部署，真人真機NOT_RUN。十誦本批限定戒本；六部廣律完整釋罪與所有淨人程序未完成，不用未核段落充作核心。
 - Next: 讀新SHA實際CI及失敗日誌；續接S11羯磨／結界及第一篇梵網／沙門果、第二篇待遷移共同經文；收斂原子資格遷移，禁止提前部署。
+
+### 第132批｜2026-12-03｜六傳承共同作法界域及相涉圖層
+- 基準：`0c59f3b009d46ebb5dcfa9227b5abfce1560522e`；第131批CI 46993253645已出現，終態另判。
+- Work-Completed: C11-011-R9-01／E45：固定電子版本實讀 Kd2:6.1–2、7.1–2、12.5–6、13.1–2，四分T22.819b03–29、819c14–23、820a18–29、820b01–12，五分T22.124a01–19，十誦T23.158b07–17、159a08–22，僧祇T22.295b12–27、296a16–296b07，根有T1453 T24.467a17–467b28、467c01–28、468a01–13。共同作法界域與改界／相涉限制，六個電子blob及定位入既有 scope-admission；區分四分不失衣界常橋、巴利跨河界常船橋、五分水中自然界、僧祇避難及三／五處作法、根有與十誦不同定量。巴利制訂因緣限本傳本。重用#branches/#vinaya-sima-comparison/#s-vinaya-sima、#c11-011/#e45，兩圖層移動、相涉區顯隱、收起及恢復、版本切換、重置，未施作宗教法式或判定現代效力。無JS保留敘事及六本定位。
+- Validation: 以exact base 原稿、清冊、兩registry、四頁生成、缺E45或原路由拒絕、同傳承拒絕、舊原稿污染不外洩、JS及測試語法、最小DOM替身操作實測：{"core":25,"outputs":{"index.html":36778,"merit.html":22975,"history.html":47738,"history-research.html":74691,"r9-history.js":90328},"claims":86,"evidence":123,"sourceRouteNegative":true,"sameFamilyNegative":true,"legacyIsolation":true,"jsSyntax":true,"domStub":"pass","witnesses":6,"transmissions":6}；加入既有整合瀏覽器正反、無JS及原典往返斷言。真瀏覽器CI待新SHA。
+- Blockers: 仍為SCOPE_TRANSITION；舊四頁、底稿及registry凍結；不部署，真人真機NOT_RUN。未校六部整卷、各本所有結界例外或古代度量換算；無現代儀式裁決。
+- Next: 讀回131及132同SHA CI與失敗日誌；續遷羯磨、第一篇梵網／沙門果及第二篇待遷移共同經文，完成全站原子資格隔離，維持發布阻擋。

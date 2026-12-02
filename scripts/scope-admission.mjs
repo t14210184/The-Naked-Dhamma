@@ -2808,8 +2808,188 @@ function buildMoneySection({historyHtml,claims,evidence}){
  return {story,research,script:"("+installMoney.toString()+")("+JSON.stringify(moneyWitnesses)+");\n"};
 }
 
+
+// R9 batch 132: shared jurisdiction of communal acts, separate version-specific rules.
+const simaClaim={
+  "id": "C11-011-R9-01",
+  "scopeStatus": "CORE",
+  "statement": "六個古代律藏傳承以界域組織僧團共同作法；改界、相涉與交通有各本規定。",
+  "story": "兩個住處想共同誦戒，必須知道在哪個範圍內集會。古代律文有界相、共同誦戒、作法或解除界域的規範，不只是畫一條地理線。巴利、四分、五分、十誦與根有指定段均處理舊界解除、改界或新舊界相涉；大眾部指定段則明記避難而轉移時先捨先界，再另作共同布薩界。巴利版本另敘述界域太大，部分比丘直到誦戒時或誦完才到，有人途中住宿；跨河時又有人及衣鉢遭水漂流。這是巴利本的制訂背景，不冒稱每本都有同樣故事。",
+  "differences": "巴利與五分列三由旬；十誦已作法界列一至十拘盧舍，而未作法的空處另列方一拘盧舍；根有百一羯磨列兩瑜膳那半。四分所核段未列共同的三由旬上限，另有不失衣界的常橋條件。巴利跨河界列常船或常橋；五分禁止把河湖海結作界並列水中自然界；大眾部記河水、河洲三處或五處作法及避難界；根有另列不得相涉、重結及圍界例外。這些不能合併為一套統一作法。",
+  "limitations": "限各本指定律文及根有羯磨文獻，不是全部律制、法律地籍、產權、現代受戒或羯磨效力認證。古代長度不作固定現代換算；交通例外不作實際涉水安全建議。地圖為現代虛構平面示意，只展示圖層、相涉及比較證據，不施作宗教儀式。",
+  "witnessIds": [
+    "E11-SIMA-pali",
+    "E11-SIMA-dharm",
+    "E11-SIMA-mahi",
+    "E11-SIMA-sarva",
+    "E11-SIMA-maha",
+    "E11-SIMA-mula"
+  ]
+};
+const simaWitnesses=[
+  {
+    "id": "E11-SIMA-pali",
+    "key": "pali",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "sima-pali",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "南傳上座部",
+    "language": "巴利文",
+    "title": "巴利律 布薩犍度 Kd2",
+    "locator": "pli-tv-kd2:6.1–2、7.1–2、12.5–6、13.1–2",
+    "version": "SuttaCentral Mahāsaṅgīti bilara-data；blob 82dc229964497c1fa32a14434f13b2d8b1ccac02；2026-12-03 實讀指定正文",
+    "url": "https://suttacentral.net/pli-tv-kd2",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "共同住處、共同布薩，以界相及僧團作法界定；界量至三由旬；跨河須有常船或常橋；解除程序與禁止後界相涉、覆蓋明列。",
+    "independence": "不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。",
+    "supportedClaimIds": [
+      "C11-011-R9-01"
+    ]
+  },
+  {
+    "id": "E11-SIMA-dharm",
+    "key": "dharm",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "sima-dharm",
+    "transmissionKey": "dharmaguptaka",
+    "transmissionLabel": "法藏部",
+    "language": "漢譯",
+    "title": "《四分律》卷35",
+    "locator": "T22 no.1428, 819b03–29、819c14–23、820a18–29、820b01–12",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1428.xml；blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89；2026-12-03 實讀指定正文",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1428_p0819b03",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "四方界相、一住處一說戒；欲改廣狹先解前界，合二住處亦各先解。820a22–25 是不失衣界的隔急流河常橋條件，不等於巴利共同住處跨河條件。",
+    "independence": "不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。",
+    "supportedClaimIds": [
+      "C11-011-R9-01"
+    ]
+  },
+  {
+    "id": "E11-SIMA-mahi",
+    "key": "mahi",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "sima-mahi",
+    "transmissionKey": "mahisasaka",
+    "transmissionLabel": "化地部",
+    "language": "漢譯",
+    "title": "《彌沙塞部和醯五分律》卷18",
+    "locator": "T22 no.1421, 124a01–19",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1421.xml；blob 94567fb3f2cc5f6bfb1c4fb5bb052f568859d714；2026-12-03 實讀指定正文",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1421_p0124a01",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "界量至三由旬；不唱四方界相、兩界相入等不成。二住處欲共同布薩等先各解本界，再共結。河湖海不得結作界，水中另列自然界條件。",
+    "independence": "不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。",
+    "supportedClaimIds": [
+      "C11-011-R9-01"
+    ]
+  },
+  {
+    "id": "E11-SIMA-sarva",
+    "key": "sarva",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "sima-sarva",
+    "transmissionKey": "sarvastivada",
+    "transmissionLabel": "說一切有部",
+    "language": "漢譯",
+    "title": "《十誦律》卷22",
+    "locator": "T23 no.1435, 158b07–17、159a08–22",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T23/T23n1435.xml；blob 72c82cf81242c8ced0369d61a7a17786671d4e31；2026-12-03 實讀指定正文",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T23n1435_p0158b07",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "一至十拘盧舍，唱四方界相，作共住一布薩界；欲縮廣先捨本界。未結界的聚落及空處另有規定；空處方一拘盧舍。",
+    "independence": "不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。",
+    "supportedClaimIds": [
+      "C11-011-R9-01"
+    ]
+  },
+  {
+    "id": "E11-SIMA-maha",
+    "key": "maha",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "sima-maha",
+    "transmissionKey": "mahasamghika",
+    "transmissionLabel": "大眾部",
+    "language": "漢譯",
+    "title": "《摩訶僧祇律》大正藏卷8",
+    "locator": "T22 no.1425, 295b12–27、296a16–296b07",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1425.xml；blob 88041d071b2c60e6705815f8dbed9b28a0c6728e；2026-12-03 實讀指定正文",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1425_p0295b12",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "河水三處、河中有洲五處作羯磨。避難可在指定三由旬內另設共同布薩界，繼續移動先捨先界；突發危難有另條。此非一般新舊界相涉規則的完整核證。",
+    "independence": "不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。",
+    "supportedClaimIds": [
+      "C11-011-R9-01"
+    ]
+  },
+  {
+    "id": "E11-SIMA-mula",
+    "key": "mula",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "sima-mula",
+    "transmissionKey": "mulasarvastivada",
+    "transmissionLabel": "根本說一切有部",
+    "language": "漢譯",
+    "title": "《根本說一切有部百一羯磨》",
+    "locator": "T24 no.1453, 467a17–467b28、467c01–28、468a01–13",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T24/T24n1453.xml；blob 106cb99cc18d4281bbb3da7a26f4ee4387b3435b；2026-12-03 實讀指定正文",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T24n1453_p0467a17",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "以界標作同住長淨界，另列解大界及小界場程序；兩瑜膳那半；未解前界不得重結、不得相涉入，圍界有指定例外。",
+    "independence": "不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。",
+    "supportedClaimIds": [
+      "C11-011-R9-01"
+    ]
+  }
+];
+
+function installSima(witnesses){
+ const root=document.getElementById("vinaya-sima-comparison");if(!root||!root.querySelector("#sima-version"))return;
+ const q=s=>root.querySelector(s),wm=new Map(witnesses.map(w=>[w.key,w]));
+ let old=true,overlap=false;
+ function paint(){
+  const w=wm.get(q("#sima-version").value);
+  q("#sima-old").setAttribute("opacity",old?"1":"0");
+  q("#sima-new").setAttribute("transform",overlap?"translate(-88 0)":"translate(0 0)");
+  q("#sima-overlap").setAttribute("opacity",old&&overlap?"1":"0");
+  q("#sima-result").textContent=!old?"舊界圖層已收起；畫面不是實際解界或結界作法。":overlap?"兩個圖層現在相涉。請核對所選律文；不同傳承的具體規則與適用情境不可混同。":"兩個圖層現在分離；這不表示作法的其他條件都已符合。";
+  q("#sima-note").textContent=w.support;q("#sima-locator").textContent=w.locator;q("#sima-link").href=w.url;
+  q("#sima-shift").disabled=overlap;q("#sima-separate").disabled=!overlap;
+  q("#sima-remove").disabled=!old;q("#sima-restore").disabled=old;
+ }
+ q("#sima-version").addEventListener("change",paint);
+ q("#sima-shift").addEventListener("click",()=>{overlap=true;paint()});
+ q("#sima-separate").addEventListener("click",()=>{overlap=false;paint()});
+ q("#sima-remove").addEventListener("click",()=>{old=false;paint()});
+ q("#sima-restore").addEventListener("click",()=>{old=true;paint()});
+ q("#sima-reset").addEventListener("click",()=>{old=true;overlap=false;q("#sima-version").value="pali";paint()});
+ paint();
+}
+function buildSimaSection({historyHtml,claims,evidence}){
+ need(historyHtml.includes('id="vinaya-sima-comparison"')&&historyHtml.includes('id="s-vinaya-sima"')&&claims.some(c=>c.id==="C11-011")&&evidence.some(e=>e.id==="E45"),"S11_REAL_SIMA_ROUTE");
+ const p=projectQualifiedClaim(simaClaim,simaWitnesses);
+ const opts=simaWitnesses.map(w=>'<option value="'+esc(w.key)+'">'+esc(w.transmissionLabel)+'</option>').join("");
+ const art='<svg viewBox="0 0 320 170" width="100%" role="img" aria-label="舊界與候選新界的平面相涉示意"><g id="sima-old" opacity="1"><rect x="12" y="24" width="130" height="125" rx="9" fill="#688c6d" fill-opacity=".25" stroke="currentColor" stroke-width="2"/><text x="22" y="45" font-size="13" fill="currentColor">舊界圖層</text><path d="M34 94 L58 75 L82 94 M40 94 H76 V121 H40Z" fill="#b99a61" stroke="currentColor"/></g><g id="sima-new" transform="translate(0 0)"><rect x="174" y="24" width="130" height="125" rx="9" fill="#c69b59" fill-opacity=".22" stroke="currentColor" stroke-width="2" stroke-dasharray="7 4"/><text x="210" y="45" font-size="13" fill="currentColor">候選新界</text><path d="M220 94 L244 75 L268 94 M226 94 H262 V121 H226Z" fill="#b99a61" stroke="currentColor"/></g><g id="sima-overlap" opacity="0"><rect x="86" y="24" width="56" height="125" fill="#c35d42" fill-opacity=".45" stroke="#ac462e" stroke-width="2"/><text x="114" y="163" font-size="12" text-anchor="middle" fill="currentColor">相涉區</text></g></svg>';
+ const notes='<details class="story-more"><summary>六傳承原典與不同的界域條件</summary><div class="story-subgrid">'+simaWitnesses.map(w=>'<article class="story-subbox" id="sima-source-'+esc(w.key)+'"><h4>'+esc(w.transmissionLabel)+'</h4><p>'+esc(w.support)+'</p><p><a href="'+esc(w.url)+'">'+esc(w.locator)+'</a></p></article>').join("")+'</div></details>';
+ const story='<div id="vinaya-sima-comparison"><h3>'+esc(p.statement)+'</h3><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>版本差異：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><p>現代虛構的界域工作桌：把候選圖層移近或移遠，暫收舊圖層或恢復，觀察相涉區與各傳本規定。收起圖層不是施行古代解界。</p><div class="r83-workbench js-only"><label for="sima-version">查看哪部律？</label><select id="sima-version" style="display:block;width:100%;max-width:100%;min-height:48px;font:inherit">'+opts+'</select>'+art+'<div class="controls"><button id="sima-shift" type="button">將候選新界移近</button><button id="sima-separate" type="button">移回分離位置</button><button id="sima-remove" type="button">暫收舊界圖層</button><button id="sima-restore" type="button">恢復舊界圖層</button><button id="sima-reset" type="button">重新探索</button></div><p id="sima-result" class="result" role="status"></p><p id="sima-note"></p><p><a id="sima-link" href="'+esc(simaWitnesses[0].url)+'">所選律文</a>：<span id="sima-locator"></span></p></div>'+notes+'<div class="source-door" id="s-vinaya-sima"><a class="button secondary" href="./history-research.html#c11-011">六傳承結界原典與異文</a></div></div>';
+ const research='<section id="c11-011" class="research-sec wide"><div class="container"><h2>'+esc(p.statement)+'</h2><p><a class="button secondary" href="./history.html#vinaya-sima-comparison">返回故事與操作</a></p><div id="e45">'+renderQualifiedClaim(simaClaim,simaWitnesses)+'</div></div></section>';
+ return {story,research,script:"("+installSima.toString()+")("+JSON.stringify(simaWitnesses)+");\n"};
+}
+
 function buildIntegratedMigration(args){
- const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args),continuation=buildContinuation(args),vinaya=buildVinayaSection(args),ten=buildTenDeeds(args),money=buildMoneySection(args);
+ const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args),continuation=buildContinuation(args),vinaya=buildVinayaSection(args),ten=buildTenDeeds(args),money=buildMoneySection(args),sima=buildSimaSection(args);
  const body=(html,id)=>{const begin=html.indexOf('<section id="'+id+'"');const end=html.lastIndexOf("</main>");need(begin>=0&&end>begin,"INTEGRATED_SECTION "+id);return html.slice(begin,end)};
  const convert=(source,id,key)=>{
    const lines=source.split("\n"),kept=lines.filter(l=>!l.includes('$("#r9-theme")')&&!l.includes('allNodes("[data-r9-font]")')&&!l.includes('document.documentElement.classList.add("enhanced")'));
@@ -2818,7 +2998,7 @@ function buildIntegratedMigration(args){
    need(kept.join("\n").includes(old),"INTEGRATED_SELECTOR "+key);
    return kept.join("\n").replace(old,'const root=document.getElementById("'+id+'");if(!root)return;const $=s=>root.querySelector(s),allNodes=s=>[...root.querySelectorAll(s)];').replaceAll("r9-completion","r9-completion-"+key);
  };
- const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script,everyday.script,continuation.script,vinaya.script,ten.script,money.script];
+ const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script,everyday.script,continuation.script,vinaya.script,ten.script,money.script,sima.script];
  const controls='<div class="controls js-only" role="group" aria-label="閱讀設定"><button id="r9-theme" type="button" aria-pressed="false">切換深淺色</button><button type="button" data-r9-font="20">20px</button><button type="button" data-r9-font="24">24px</button><button type="button" data-r9-font="28">28px</button></div>';
  const nav='<nav class="controls" aria-label="目前已遷移的部分內容"><a href="./index.html#other-stories">第一篇・故事</a><a href="./index.html#arrow-story">毒箭</a><a href="./index.html#raft-story">蛇筏</a><a href="./index.html#footprints">象跡</a><a href="./index.html#elephant">摸象</a><a href="./index.html#salt">鹽喻</a><a href="./index.html#four">四類與反例</a><a href="./index.html#seven">人生七問</a><a href="./index.html#angulimala">指鬘停步</a><a href="./index.html#ten">十善業</a><a href="./merit.html#metta">慈心</a><a href="./merit.html#robe">贈衣</a><a href="./merit.html#monopoly">不壟斷布施</a><a href="./merit.html#ancestors">亡者布施</a><a href="./merit.html#king">國王兩問</a><a href="./merit.html#story">第二篇・隨藍</a><a href="./merit.html#worship">花供養</a><a href="./history.html#four">第三篇・查驗</a><a href="./history.html#drum">古鼓</a><a href="./history.html#teacher">導師</a><a href="./history.html#kalama">伽藍</a><a href="./history.html#rahula">羅睺羅</a><a href="./history.html#branches">共同律制</a><a href="./history-research.html#four-authority">原典研究</a></nav>';
  const shell=(title,main,js=false)=>'<!DOCTYPE html>\n<html lang="zh-Hant-TW" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(title)+'</title><link rel="stylesheet" href="assets/history/history.css">'+(js?'<script defer src="r9-history.js"></script>':'')+'</head><body><a class="skip" href="#main">直接跳到主要內容</a><main id="main"><div class="container"><p class="note">R9 內部整合驗收：四個頁面均只包含已遷移的部分內容，不是全站成品，不發布。</p><h1>'+esc(title)+'</h1>'+(js?controls:'')+nav+'</div>'+main+'</main></body></html>\n';
@@ -2828,8 +3008,8 @@ function buildIntegratedMigration(args){
  if(theme)theme.addEventListener("click",()=>{d.dataset.theme=d.dataset.theme==="dark"?"light":"dark";theme.setAttribute("aria-pressed",String(d.dataset.theme==="light"));});
  for(const b of document.querySelectorAll("[data-r9-font]"))b.addEventListener("click",()=>{d.style.setProperty("--base",b.dataset.r9Font+"px");d.dataset.fontScale=Number(b.dataset.r9Font)>=22?"large":"normal";});
 })();\n`+scripts.join("\n");
- const story=s01.story+body(s02["history.html"],"drum").replaceAll("r9-completion","r9-completion-s02")+s03.story+s04.story+body(s05["history.html"],"rahula").replaceAll("r9-completion","r9-completion-s05")+vinaya.story.replace(/<\/div><\/section>$/,()=>money.story+'</div></section>');
- const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+other.research+velama.research+everyday.research+continuation.research+vinaya.research+ten.research+money.research;
+ const story=s01.story+body(s02["history.html"],"drum").replaceAll("r9-completion","r9-completion-s02")+s03.story+s04.story+body(s05["history.html"],"rahula").replaceAll("r9-completion","r9-completion-s05")+vinaya.story.replace(/<\/div><\/section>$/,()=>money.story+sima.story+'</div></section>');
+ const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+other.research+velama.research+everyday.research+continuation.research+vinaya.research+ten.research+money.research+sima.research;
  const outputs={"index.html":shell("第一篇｜看見的不是全部（合格片段）",other.firstBody+everyday.first+continuation.index+ten.first+'<section id="kalama-story" class="chapter theme-storybook"><div class="container"><h2>每個老師都說自己是對的？</h2><p>'+esc(projectQualifiedClaim(K,KW).story)+'</p><p><a href="./history.html#kalama">操作社區物資分配</a> · <a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典與異文</a></p></div></section>',true),"merit.html":shell("第二篇｜供養與實際修行（合格片段）",velama.story+everyday.merit+continuation.merit+other.meritBody,true),"history.html":shell("第三篇｜共同早期經律六站探索",story,true),"history-research.html":shell("共同早期經律｜原典對讀",research),"r9-history.js":mergedScript};
  for(const [name,html] of Object.entries(outputs).filter(([n])=>n.endsWith(".html"))){
   assertNoLegacyRestoration(html);const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);need(new Set(ids).size===ids.length,"INTEGRATED_DUPLICATE_IDS "+name);
