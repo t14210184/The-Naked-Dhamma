@@ -364,3 +364,10 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: 在最小DOM替身重現原版未有貼紙卻稱有貼紙；修後三態一致、歸還及如實紀錄正確。實際四頁生成與JS/測試語法、23限定共同命題仍通過；新增真瀏覽器斷言待exact SHA CI。
 - Blockers: SCOPE_TRANSITION未完成；四頁凍結、全站登錄與正式遷移尚未完成，未部署；真人真機NOT_RUN。
 - Next: 查同SHA真實CI及失敗日誌；接續第一篇梵網／沙門果及第二篇待遷移內容、S11金銀與結界；遵守原子隔離與發布阻擋。
+
+### 第131批｜2026-12-03｜六傳承金銀收受規範遷移
+- 基準：`f155b68890f56da52db1763bee1bbb1d3c4b7aed`。第130批同SHA CI 46986829077 九產品QA、progress-start/finish、範圍檢查及四頁整合瀏覽器皆SUCCESS；預覽仍78d35fa9。
+- Work-Completed: C11-008-R9-01／E39：實讀巴利比丘廣律 np18、四分 T22.619b23–619c10、五分 T22.37a27–37b06、十誦戒本 T23.473b29–473c03、僧祇廣律 T22.311a07–09及311b10–25、根有廣律 T23.740c05–22；各固定電子版blob及精確來源列入既有 scope-admission。共同限制自取及代取，保留貪著／病人淨人、放置接受與處置差異；巴利制戒故事明示為個別見證。六傳承不是六份獨立歷史目擊。重用#branches/#vinaya-money-comparison/#s-vinaya-money-comparison、#c11-008/#e39；財物路徑桌以實際可見位置、直接／代收、撤回、版本切換及重置呈現，不將示意撤回當作宗教裁決或現代金流認證。
+- Validation: 實際同SHA原稿、歷史清冊及registry、四頁生成、E39及原路由缺失拒絕、同家族拒絕、舊原稿污染隔離、JS／測試語法、最小DOM替身狀態實測：{"core":24,"outputs":{"index.html":36778,"merit.html":22975,"history.html":43410,"history-research.html":71348,"r9-history.js":84778},"claims":86,"evidence":123,"sourceRouteNegative":true,"sameFamilyNegative":true,"legacyIsolation":true,"jsSyntax":true,"domStub":"pass","witnesses":6,"transmissions":6}。新增現有四頁整合瀏覽器及無JS正負回歸；遠端CI另依exact SHA判定。
+- Blockers: SCOPE_TRANSITION；仍未遷移全部登錄、四頁正式輸出，未部署，真人真機NOT_RUN。十誦本批限定戒本；六部廣律完整釋罪與所有淨人程序未完成，不用未核段落充作核心。
+- Next: 讀新SHA實際CI及失敗日誌；續接S11羯磨／結界及第一篇梵網／沙門果、第二篇待遷移共同經文；收斂原子資格遷移，禁止提前部署。

@@ -2629,8 +2629,187 @@ function buildTenDeeds({indexHtml}){
  return {first,research,script:"("+installTenDeeds.toString()+")();\n"};
 }
 
+
+// R9 batch 131: bounded shared money rule; no modern case adjudication.
+const moneyClaim={
+  "id": "C11-008-R9-01",
+  "scopeStatus": "CORE",
+  "statement": "古代六傳承比丘律共同限制自己收取金銀及叫別人代取；代手不等於解除規範。",
+  "story": "一位施主想把錢給比丘。自己拿錢、叫別人替自己拿錢、接受已為自己放置的錢，是不同的動作。六傳承的指定戒語都限制自己收取金銀類財物與使人收取，並列捨墮的相應條件。巴利律另敘述跋難陀的供餐因緣：孩子想吃原本為比丘預留的肉，家人給孩子吃了，隔天問比丘要用錢購買什麼，他卻索取那枚錢，引起施主批評。這段制戒故事是巴利版本，不是六本共有故事。古代律文中，交給他人處置與比丘指使他人為自己收取不能直接視作同一件事。",
+  "differences": "巴利及四分、五分戒語也明列接受為自己存放、置地受或發心受。十誦戒本列自手取、使人取、教他取；根有律列自手捉或教他捉，並詳分指示與捉舉的犯相。僧祇廣律明文涉及貪著，另有病人使淨人畜而不貪著的條件。巴利指定段明列僧中捨與悔過、由在家人處理合宜物品且犯者不分享；四分列守園人或優婆塞及淨物處置，細節不可拼成一套共同程序。",
+  "limitations": "只核比丘律所列金銀戒指定段，並非六部廣律全部釋罪、所有淨人規定、現代僧團財務或宗教裁決；古代貨幣不能直接等同所有電子支付、法人帳戶或公用財物。畫面為現代虛構示意，不判實際個案、不認證宗教儀式或捐款合法性。",
+  "witnessIds": [
+    "E11-MONEY-pali",
+    "E11-MONEY-dharm",
+    "E11-MONEY-mahi",
+    "E11-MONEY-sarva",
+    "E11-MONEY-maha",
+    "E11-MONEY-mula"
+  ]
+};
+const moneyWitnesses=[
+  {
+    "id": "E11-MONEY-pali",
+    "key": "pali",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "money-pali",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "南傳上座部",
+    "language": "巴利文",
+    "title": "比丘廣律第18捨墮戒 Rūpiyasikkhāpada",
+    "locator": "pli-tv-bu-vb-np18:1.1–1.28.1、2.5–2.52、2.59.1–2.63",
+    "version": "SuttaCentral Mahāsaṅgīti bilara-data；blob ee44cd469ef05a1572f56a96820fdd725fcc5997；2026-12-03 實讀指定正文",
+    "url": "https://suttacentral.net/pli-tv-bu-vb-np18",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "自己取、使別人取、接受他人為自己放置的金銀貨幣；列僧中捨、悔過及指定處置。遺落物暫存以待物主另有不犯條件。",
+    "independence": "不同古代部派律本的通行歸屬；不能當作獨立歷史目擊記錄，亦未由此確定共同祖源的精確年代。",
+    "supportedClaimIds": [
+      "C11-008-R9-01"
+    ]
+  },
+  {
+    "id": "E11-MONEY-dharm",
+    "key": "dharm",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "money-dharm",
+    "transmissionKey": "dharmaguptaka",
+    "transmissionLabel": "法藏部",
+    "language": "漢譯",
+    "title": "《四分律》卷8",
+    "locator": "T22 no.1428, 619b23–619c10",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1428.xml；blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89；2026-12-03 實讀指定正文",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1428_p0619b23",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "自手捉錢、金銀、教人捉、置地受，列捨墮；另有守園人或信樂優婆塞、淨物及施物不返還的處置。",
+    "independence": "不同古代部派律本的通行歸屬；不能當作獨立歷史目擊記錄，亦未由此確定共同祖源的精確年代。",
+    "supportedClaimIds": [
+      "C11-008-R9-01"
+    ]
+  },
+  {
+    "id": "E11-MONEY-mahi",
+    "key": "mahi",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "money-mahi",
+    "transmissionKey": "mahisasaka",
+    "transmissionLabel": "化地部",
+    "language": "漢譯",
+    "title": "《彌沙塞部和醯五分律》卷5 第30事",
+    "locator": "T22 no.1421, 37a27–37b06（第30事回指前事）",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1421.xml；blob 94567fb3f2cc5f6bfb1c4fb5bb052f568859d714；2026-12-03 實讀指定正文",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1421_p0037a27",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "難陀、跋難陀自捉金銀及錢、教人捉、人施亦受；戒語列自捉、使人捉、發心受，餘回指前一事。",
+    "independence": "不同古代部派律本的通行歸屬；不能當作獨立歷史目擊記錄，亦未由此確定共同祖源的精確年代。",
+    "supportedClaimIds": [
+      "C11-008-R9-01"
+    ]
+  },
+  {
+    "id": "E11-MONEY-sarva",
+    "key": "sarva",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "money-sarva",
+    "transmissionKey": "sarvastivada",
+    "transmissionLabel": "說一切有部",
+    "language": "漢譯",
+    "title": "《十誦比丘波羅提木叉戒本》",
+    "locator": "T23 no.1436, 473b29–473c03",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T23/T23n1436.xml；blob 8363125203f73a7f64e4fd28ff622371677134aa；2026-12-03 實讀指定正文",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T23n1436_p0473b29",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "自手取金銀、使人取、教他取，列捨墮；相鄰條文另列以金銀買物及販賣。此次限定戒本，不以之代替廣律全部釋罪。",
+    "independence": "不同古代部派律本的通行歸屬；不能當作獨立歷史目擊記錄，亦未由此確定共同祖源的精確年代。",
+    "supportedClaimIds": [
+      "C11-008-R9-01"
+    ]
+  },
+  {
+    "id": "E11-MONEY-maha",
+    "key": "maha",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "money-maha",
+    "transmissionKey": "mahasamghika",
+    "transmissionLabel": "大眾部",
+    "language": "漢譯",
+    "title": "《摩訶僧祇律》卷10",
+    "locator": "T22 no.1425, 311a07–09、311b10–25",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1425.xml；blob 88041d071b2c60e6705815f8dbed9b28a0c6728e；2026-12-03 實讀指定正文",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1425_p0311b10",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "自手捉生色、似色或使人捉舉，貪著者列捨墮；生色為金、似色為銀，並說市用物。病人得使淨人畜，莫貪著；不可略去條件。",
+    "independence": "不同古代部派律本的通行歸屬；不能當作獨立歷史目擊記錄，亦未由此確定共同祖源的精確年代。",
+    "supportedClaimIds": [
+      "C11-008-R9-01"
+    ]
+  },
+  {
+    "id": "E11-MONEY-mula",
+    "key": "mula",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "money-mula",
+    "transmissionKey": "mulasarvastivada",
+    "transmissionLabel": "根本說一切有部",
+    "language": "漢譯",
+    "title": "《根本說一切有部毘奈耶》卷21 第18學處",
+    "locator": "T23 no.1442, 740c05–740c22",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T23/T23n1442.xml；blob 2cf07bd3d5cf78ac22c68ac719b747cd3d093818；2026-12-03 實讀指定正文",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T23n1442_p0740c05",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "自手捉金銀錢等、教人捉列捨墮；另列十八類指示並區別教取與實際捉舉。完整捨悔流程回指前文，本次不宣稱已逐段校勘。",
+    "independence": "不同古代部派律本的通行歸屬；不能當作獨立歷史目擊記錄，亦未由此確定共同祖源的精確年代。",
+    "supportedClaimIds": [
+      "C11-008-R9-01"
+    ]
+  }
+];
+
+function installMoney(witnesses){
+ const root=document.getElementById("vinaya-money-comparison");
+ if(!root||!root.querySelector("#money-version"))return;
+ const q=s=>root.querySelector(s);
+ let place="donor";
+ const notes=new Map(witnesses.map(w=>[w.key,w]));
+ function paint(){
+  const w=notes.get(q("#money-version").value);
+  q("#money-coin").setAttribute("transform",place==="direct"?"translate(100 0)":place==="proxy"?"translate(200 0)":"translate(0 0)");
+  q("#money-place").textContent=place==="direct"?"錢已交到比丘手中。":place==="proxy"?"錢已由他人代比丘收取。":"錢仍由施主保管，尚未交付。";
+  q("#money-interpretation").textContent=place==="donor"?"尚未發生收受或代收。這不是對其他行為的戒律裁決。":place==="direct"?"本情境已發生直接收取；請比對所選律本的條件。":"改由他人代取，並沒有把所選律本中的代收條款消除。請比對適用條件。";
+  q("#money-note").textContent=w.support;q("#money-locator").textContent=w.locator;q("#money-link").href=w.url;
+  q("#money-direct").disabled=place!=="donor";q("#money-proxy").disabled=place!=="donor";q("#money-undo").disabled=place==="donor";
+ }
+ q("#money-version").addEventListener("change",paint);
+ q("#money-direct").addEventListener("click",()=>{if(place==="donor")place="direct";paint()});
+ q("#money-proxy").addEventListener("click",()=>{if(place==="donor")place="proxy";paint()});
+ q("#money-undo").addEventListener("click",()=>{place="donor";paint()});
+ q("#money-reset").addEventListener("click",()=>{place="donor";q("#money-version").value="pali";paint()});
+ paint();
+}
+function buildMoneySection({historyHtml,claims,evidence}){
+ need(historyHtml.includes('id="vinaya-money-comparison"')&&historyHtml.includes('id="s-vinaya-money-comparison"')&&claims.some(c=>c.id==="C11-008")&&evidence.some(e=>e.id==="E39"),"S11_REAL_MONEY_ROUTE");
+ const p=projectQualifiedClaim(moneyClaim,moneyWitnesses);
+ const opts=moneyWitnesses.map(w=>'<option value="'+esc(w.key)+'">'+esc(w.transmissionLabel)+'</option>').join("");
+ const art='<svg viewBox="0 0 320 132" width="100%" role="img" aria-label="施主、比丘與代收人三處的錢幣位置示意"><g fill="none" stroke="currentColor">'+[10,110,210].map(x=>'<rect x="'+x+'" y="10" width="100" height="112" rx="8"/>').join("")+'</g><g fill="currentColor" font-size="13" text-anchor="middle"><text x="60" y="32">施主</text><text x="160" y="32">比丘</text><text x="260" y="32">代收人</text></g><g id="money-coin" transform="translate(0 0)"><circle cx="60" cy="78" r="20" fill="#caa260" stroke="currentColor"/><circle cx="60" cy="78" r="11" fill="none" stroke="#614b29" stroke-width="2"/></g></svg>';
+ const notes='<details class="story-more"><summary>六個傳承的條文、差異及原典</summary><div class="story-subgrid">'+moneyWitnesses.map(w=>'<article class="story-subbox" id="money-source-'+esc(w.key)+'"><h4>'+esc(w.transmissionLabel)+'</h4><p>'+esc(w.support)+'</p><p><a href="'+esc(w.url)+'">'+esc(w.locator)+'</a></p></article>').join("")+'</div></details>';
+ const story='<div id="vinaya-money-comparison"><h3>'+esc(p.statement)+'</h3><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>版本差異：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><p>現代虛構的財物路徑桌：把同一枚錢交給本人或請人代收，觀察物品到了哪裡，再切換律本核對。取回只代表撤回本桌的模擬，不代表現實中的違犯已消除。</p><div class="r83-workbench js-only"><label for="money-version">查看哪部律？</label><select id="money-version" style="display:block;width:100%;max-width:100%;min-height:48px;font:inherit">'+opts+'</select>'+art+'<div class="controls"><button type="button" id="money-direct">交給比丘</button><button type="button" id="money-proxy">請他人代比丘收取</button><button type="button" id="money-undo">撤回本次示意</button><button type="button" id="money-reset">重新探索</button></div><p id="money-place" class="result" role="status"></p><p id="money-interpretation" role="status"></p><p id="money-note"></p><p><a id="money-link" href="'+esc(moneyWitnesses[0].url)+'">所選律文</a>：<span id="money-locator"></span></p></div>'+notes+'<div class="source-door" id="s-vinaya-money-comparison"><a class="button secondary" href="./history-research.html#c11-008">六傳承金銀戒原典與異文</a></div></div>';
+ const research='<section id="c11-008" class="research-sec wide"><div class="container"><h2>'+esc(p.statement)+'</h2><p><a class="button secondary" href="./history.html#vinaya-money-comparison">返回故事與操作</a></p><div id="e39">'+renderQualifiedClaim(moneyClaim,moneyWitnesses)+'</div></div></section>';
+ return {story,research,script:"("+installMoney.toString()+")("+JSON.stringify(moneyWitnesses)+");\n"};
+}
+
 function buildIntegratedMigration(args){
- const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args),continuation=buildContinuation(args),vinaya=buildVinayaSection(args),ten=buildTenDeeds(args);
+ const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args),continuation=buildContinuation(args),vinaya=buildVinayaSection(args),ten=buildTenDeeds(args),money=buildMoneySection(args);
  const body=(html,id)=>{const begin=html.indexOf('<section id="'+id+'"');const end=html.lastIndexOf("</main>");need(begin>=0&&end>begin,"INTEGRATED_SECTION "+id);return html.slice(begin,end)};
  const convert=(source,id,key)=>{
    const lines=source.split("\n"),kept=lines.filter(l=>!l.includes('$("#r9-theme")')&&!l.includes('allNodes("[data-r9-font]")')&&!l.includes('document.documentElement.classList.add("enhanced")'));
@@ -2639,7 +2818,7 @@ function buildIntegratedMigration(args){
    need(kept.join("\n").includes(old),"INTEGRATED_SELECTOR "+key);
    return kept.join("\n").replace(old,'const root=document.getElementById("'+id+'");if(!root)return;const $=s=>root.querySelector(s),allNodes=s=>[...root.querySelectorAll(s)];').replaceAll("r9-completion","r9-completion-"+key);
  };
- const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script,everyday.script,continuation.script,vinaya.script,ten.script];
+ const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script,everyday.script,continuation.script,vinaya.script,ten.script,money.script];
  const controls='<div class="controls js-only" role="group" aria-label="閱讀設定"><button id="r9-theme" type="button" aria-pressed="false">切換深淺色</button><button type="button" data-r9-font="20">20px</button><button type="button" data-r9-font="24">24px</button><button type="button" data-r9-font="28">28px</button></div>';
  const nav='<nav class="controls" aria-label="目前已遷移的部分內容"><a href="./index.html#other-stories">第一篇・故事</a><a href="./index.html#arrow-story">毒箭</a><a href="./index.html#raft-story">蛇筏</a><a href="./index.html#footprints">象跡</a><a href="./index.html#elephant">摸象</a><a href="./index.html#salt">鹽喻</a><a href="./index.html#four">四類與反例</a><a href="./index.html#seven">人生七問</a><a href="./index.html#angulimala">指鬘停步</a><a href="./index.html#ten">十善業</a><a href="./merit.html#metta">慈心</a><a href="./merit.html#robe">贈衣</a><a href="./merit.html#monopoly">不壟斷布施</a><a href="./merit.html#ancestors">亡者布施</a><a href="./merit.html#king">國王兩問</a><a href="./merit.html#story">第二篇・隨藍</a><a href="./merit.html#worship">花供養</a><a href="./history.html#four">第三篇・查驗</a><a href="./history.html#drum">古鼓</a><a href="./history.html#teacher">導師</a><a href="./history.html#kalama">伽藍</a><a href="./history.html#rahula">羅睺羅</a><a href="./history.html#branches">共同律制</a><a href="./history-research.html#four-authority">原典研究</a></nav>';
  const shell=(title,main,js=false)=>'<!DOCTYPE html>\n<html lang="zh-Hant-TW" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(title)+'</title><link rel="stylesheet" href="assets/history/history.css">'+(js?'<script defer src="r9-history.js"></script>':'')+'</head><body><a class="skip" href="#main">直接跳到主要內容</a><main id="main"><div class="container"><p class="note">R9 內部整合驗收：四個頁面均只包含已遷移的部分內容，不是全站成品，不發布。</p><h1>'+esc(title)+'</h1>'+(js?controls:'')+nav+'</div>'+main+'</main></body></html>\n';
@@ -2649,8 +2828,8 @@ function buildIntegratedMigration(args){
  if(theme)theme.addEventListener("click",()=>{d.dataset.theme=d.dataset.theme==="dark"?"light":"dark";theme.setAttribute("aria-pressed",String(d.dataset.theme==="light"));});
  for(const b of document.querySelectorAll("[data-r9-font]"))b.addEventListener("click",()=>{d.style.setProperty("--base",b.dataset.r9Font+"px");d.dataset.fontScale=Number(b.dataset.r9Font)>=22?"large":"normal";});
 })();\n`+scripts.join("\n");
- const story=s01.story+body(s02["history.html"],"drum").replaceAll("r9-completion","r9-completion-s02")+s03.story+s04.story+body(s05["history.html"],"rahula").replaceAll("r9-completion","r9-completion-s05")+vinaya.story;
- const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+other.research+velama.research+everyday.research+continuation.research+vinaya.research+ten.research;
+ const story=s01.story+body(s02["history.html"],"drum").replaceAll("r9-completion","r9-completion-s02")+s03.story+s04.story+body(s05["history.html"],"rahula").replaceAll("r9-completion","r9-completion-s05")+vinaya.story.replace(/<\/div><\/section>$/,()=>money.story+'</div></section>');
+ const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+other.research+velama.research+everyday.research+continuation.research+vinaya.research+ten.research+money.research;
  const outputs={"index.html":shell("第一篇｜看見的不是全部（合格片段）",other.firstBody+everyday.first+continuation.index+ten.first+'<section id="kalama-story" class="chapter theme-storybook"><div class="container"><h2>每個老師都說自己是對的？</h2><p>'+esc(projectQualifiedClaim(K,KW).story)+'</p><p><a href="./history.html#kalama">操作社區物資分配</a> · <a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典與異文</a></p></div></section>',true),"merit.html":shell("第二篇｜供養與實際修行（合格片段）",velama.story+everyday.merit+continuation.merit+other.meritBody,true),"history.html":shell("第三篇｜共同早期經律六站探索",story,true),"history-research.html":shell("共同早期經律｜原典對讀",research),"r9-history.js":mergedScript};
  for(const [name,html] of Object.entries(outputs).filter(([n])=>n.endsWith(".html"))){
   assertNoLegacyRestoration(html);const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);need(new Set(ids).size===ids.length,"INTEGRATED_DUPLICATE_IDS "+name);
