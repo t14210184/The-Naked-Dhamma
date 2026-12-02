@@ -1514,6 +1514,15 @@ for (const mutate of [
   mutate(units.find(u => u.unitId === "A01").cells["sf245-sa"]);
   assert.throws(() => validatePrimarySourceIntegrity(units), /SF245_CRITICAL_EDITION_MISLABELED: A01\.sf245-sa/);
 }
+// SF245 contextual finding: preserve the reported electronic-edition reading and its locator.
+for (const mutate of [
+  c => { c.locator = "Wal 24.30–24.31"; },
+  c => { c.note = c.note.replace("na saṃdṛśyante", "saṃdṛśyante"); },
+]) {
+  const units = structuredClone(FOUR_AUTHORITY_UNITS);
+  mutate(units.find(u => u.unitId === "A08").cells["sf245-sa"]);
+  assert.throws(() => validatePrimarySourceIntegrity(units), /SF245_CONTEXT_LIMIT_MISSING: A08\.sf245-sa/);
+}
 // R8.1 Mandatory 5 Negative Self-Tests
 assert.throws(() => validatePrimarySourceIntegrity([{
   unitId: "A01",
