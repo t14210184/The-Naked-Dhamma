@@ -418,7 +418,10 @@ async function verifyIntegratedStaging(){
   await click("#ang-reset");assert.equal(await l("#ang-log li").count(),1);assert.equal(await l("#ang-gate").getAttribute("opacity"),"0");assert.equal(await l('[data-ang-fix="a"]').getAttribute("opacity"),"0");
   await click("#source-3 a");assert.equal(await l('#angulimala-research [data-scope="CORE"]').isVisible(),true);assert.equal(await l('#angulimala-other-witnesses[data-scope="PENDING"] li').count(),4);await click('#angulimala-research a[href="./index.html#angulimala"]');
   assert.equal(await l("#ten-bag").getAttribute("transform"),"translate(0 0)");assert.equal(await l("#ten-receipt").getAttribute("opacity"),"0");
-  await click("#ten-stamp");assert.equal(await l("#ten-receipt").getAttribute("opacity"),"1");assert.equal(await l("#ten-bag").getAttribute("transform"),"translate(0 0)");
+  await click("#ten-claim");assert.match(await l("#ten-record").textContent(),/包包仍在活動室，卻寫成已歸還/);assert.equal(await l("#ten-receipt").getAttribute("opacity"),"0");
+  await click("#ten-stamp");assert.equal(await l("#ten-receipt").getAttribute("opacity"),"1");assert.equal(await l("#ten-bag").getAttribute("transform"),"translate(0 0)");assert.match(await l("#ten-record").textContent(),/包包仍在活動室，卻寫成已歸還/);
+  await click("#ten-stamp");assert.equal(await l("#ten-receipt").getAttribute("opacity"),"0");assert.match(await l("#ten-record").textContent(),/包包仍在活動室，卻寫成已歸還/);
+  await click("#ten-stamp");
   await click("#ten-claim");assert.match(await l("#ten-record").textContent(),/錯誤紀錄/);await click("#ten-truth");assert.match(await l("#ten-record").textContent(),/尚未交回/);
   await click("#ten-return");assert.equal(await l("#ten-bag").getAttribute("transform"),"translate(160 0)");assert.match(await l("#ten-record").textContent(),/尚未填寫/);
   await click("#ten-truth");assert.match(await l("#ten-record").textContent(),/已交回/);await click("#ten-retrieve");assert.equal(await l("#ten-bag").getAttribute("transform"),"translate(0 0)");assert.match(await l("#ten-record").textContent(),/尚未填寫/);

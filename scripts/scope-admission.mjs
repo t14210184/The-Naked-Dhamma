@@ -2607,7 +2607,7 @@ function installTenDeeds(){
   q("#ten-bag").setAttribute("transform",returned?"translate(160 0)":"translate(0 0)");
   q("#ten-stamp").setAttribute("aria-pressed",String(receipt));
   q("#ten-return").disabled=returned;q("#ten-retrieve").disabled=!returned;
-  q("#ten-record").textContent=account==="truth"?(returned?"如實紀錄：包包已交回服務台。":"如實紀錄：包包尚未交回服務台。"):account==="claim"?"錯誤紀錄：只拿到流程貼紙就說包包已歸還。":"尚未填寫物品紀錄。";
+  q("#ten-record").textContent=account==="truth"?(returned?"如實紀錄：包包已交回服務台。":"如實紀錄：包包尚未交回服務台。"):account==="claim"?"錯誤紀錄：包包仍在活動室，卻寫成已歸還。":"尚未填寫物品紀錄。";
   q("#ten-result").textContent=(receipt?"有流程貼紙；":"無流程貼紙；")+(returned?"包包已在服務台。":"包包仍在原處。")+" "+(account==="claim"?"記錄與行為沒有可靠對應。":account==="truth"?"記錄依當時所見更新。":"尚未留下紀錄。")+" 貼紙不移動包包。";
  }
  q("#ten-stamp").addEventListener("click",()=>{receipt=!receipt;paint()});
