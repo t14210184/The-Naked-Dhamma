@@ -2855,5 +2855,95 @@ export const EVIDENCE_ITEMS = [
       "佛性史",
       "S13"
     ]
+  },
+  {
+    "id": "E96",
+    "legacyAnchor": "s-dhammadinna-mn44-ma210",
+    "type": "P1",
+    "author": "巴利《中部》MN44／漢譯《中阿含》MA210",
+    "title": "法樂比丘尼問答、如法認可及敘事異文",
+    "year": "兩傳承的現存電子版本；非佛世原始抄卷",
+    "lang": "巴利文／漢文",
+    "locator": "MN44:29.14–30.6（Mahāsaṅgīti blob dea57b5a0b0c7ec84037b692046bbfa12b22e480）；MA210 T01.788a14–24、790a14–b07（CBETA T01n0026 blob 4e71dc255731518b4ad13f24f43bf02631fd543e）",
+    "url": "https://suttacentral.net/mn44",
+    "extraUrls": [
+      "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0788a14",
+      "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0790a14",
+      "https://github.com/suttacentral/bilara-data/blob/published/root/pli/ms/sutta/mn/mn44_root-pli-ms.json",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T01/T01n0026.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "MN44:30.5: ahampi taṁ evamevaṁ byākareyyaṁ；MA210 790a27–29：「汝說真實，說如法、說法次法」。",
+    "summary": "兩本都保存法樂比丘尼答問、最後由佛陀確認回答如法的敘事。巴利本稱提問者 Visākha 為 upāsaka（男居士），由其向佛轉述；漢本稱毘舍佉優婆夷（女居士），由法樂比丘尼向佛回報。巴利在涅槃之對問止於梵行以涅槃為究竟；漢本明答涅槃無對。",
+    "rights": "古典短引、自撰摘要及電子原典連結。",
+    "supports": "早期巴漢指定文本容納弟子說法及佛陀認可的敘事，並非只有佛陀作每一句回答。",
+    "doesNotSupport": "不證歷史人物身分已決、問答原話或佛陀對所有後出文獻的認可；兩本有共同傳承的可能，非兩位獨立目擊者。",
+    "topics": [
+      "佛語",
+      "法樂比丘尼",
+      "MN44",
+      "MA210",
+      "S13"
+    ]
+  },
+  {
+    "id": "E97",
+    "legacyAnchor": "s-mahayanasamgraha-authority",
+    "type": "P3",
+    "author": "《攝大乘論》T1593（題署真諦譯）／《攝大乘論本》T1594（題署玄奘譯）",
+    "title": "大乘佛語權威論證及三身譯詞",
+    "year": "現存兩種漢譯；原作形成、傳本系譜另考",
+    "lang": "漢文",
+    "locator": "T31 no.1593, 113b28–c11、129c01–10、132c04–07（CBETA T31n1593 blob b58a3fe2a4f046b85056302d7725c3d6fe0dc51b）；T31 no.1594, 133a03–27、149a18–26（CBETA T31n1594 blob 419028e96ef0ecf944e64d778898feb623e32f41）",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T31n1593_p0113c03",
+    "extraUrls": [
+      "https://cbetaonline.dila.edu.tw/zh/T31n1594_p0133a03",
+      "https://cbetaonline.dila.edu.tw/zh/T31n1593_p0129c01",
+      "https://cbetaonline.dila.edu.tw/zh/T31n1594_p0149a18",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T31/T31n1593.xml",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T31/T31n1594.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "T1593 113c08：「是如來正說」；T1594 133a27：「故許大乘真佛語」。",
+    "summary": "兩譯都以十項殊勝內容、導向無上菩提及一切智智等論證大乘正當性。T1593 113c03稱自性身、應身、化身，129c03–10又用自性身、受用身、變化身；T1594 149a19–20用自性身、受用身、變化身。應依指定段落，不混譯詞，也不將同一論書兩譯算成兩份獨立的佛世見證。",
+    "rights": "古典短引、自撰摘要及電子原典連結。",
+    "supports": "支持特定大乘論書的內部佛語正當性論證及三身術語異文。",
+    "doesNotSupport": "不把論書自身主張當作歷史佛陀親說的外部證明，不證所有早期經文都無十項內容、所有宗派皆接受同一標準或最早定型年代。",
+    "topics": [
+      "佛語",
+      "攝大乘論",
+      "三身",
+      "S13"
+    ]
+  },
+  {
+    "id": "E98",
+    "legacyAnchor": "s-tathagatagarbha-t667",
+    "type": "P3",
+    "author": "《大方廣如來藏經》T667（題署不空譯）",
+    "title": "蓮花譬喻與常恒不變的另一漢譯見證",
+    "year": "唐漢譯傳承；現存電子本非原始抄卷",
+    "lang": "漢文",
+    "locator": "T16 no.667, 461a10–21、461c16–28（CBETA T16n0667 blob a22eecadcfe11d4b0f4069015310a453645ca013）",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T16n0667_p0461c16",
+    "extraUrls": [
+      "https://cbetaonline.dila.edu.tw/zh/T16n0667_p0461a10",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T16/T16n0667.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "461c20–21：「法性、法界、一切有情如來藏常恒不變」。",
+    "summary": "T667 以萎花內如來示現、除遣煩惱藏與修行取得清淨如來實體為敘事；T666 457c07–08 用「一切眾生如來之藏常住不變」。共有覆藏與不變表述，但 T667 此段另有法性、法界等用語。",
+    "rights": "古典短引、自撰摘要及電子原典連結。",
+    "supports": "支持兩種漢譯指定段的共同意象與措辭差異。",
+    "doesNotSupport": "未遍校兩經全部譬喻、梵藏本或譯詞來源，不證最初形成先後、譬喻實物存在及佛陀親說。",
+    "topics": [
+      "如來藏",
+      "佛性",
+      "T667",
+      "S13"
+    ]
   }
 ];

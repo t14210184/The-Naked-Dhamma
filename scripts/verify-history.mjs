@@ -1408,6 +1408,22 @@ assert.throws(()=>verifyDoctrineLayers(historyHtml.replace("早期稱謂不能�
 assert.throws(()=>verifyDoctrineLayers(historyHtml,researchHtml,fullCoverageText.replace(/^(SRC-HIST-L0368[^\n]*?)E91,E93,E94/m,"$1E89"),EVIDENCE_ITEMS),/ledger mismatch 0368/);
 assert.throws(()=>verifyDoctrineLayers(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS.map(e=>e.id==="E89"?{...e,access:"ABSTRACT_ONLY"}:e)),/source E89/);
 
+function verifyAuthorityLayers(h,r,ledger,ev){
+  const expected={E96:["dea57b5a0b0c7ec84037b692046bbfa12b22e480","4e71dc255731518b4ad13f24f43bf02631fd543e"],E97:["b58a3fe2a4f046b85056302d7725c3d6fe0dc51b","419028e96ef0ecf944e64d778898feb623e32f41"],E98:["a22eecadcfe11d4b0f4069015310a453645ca013"]};
+  for(const [id,shas] of Object.entries(expected)){const e=ev.find(x=>x.id===id);assert.ok(e?.access==="PRIMARY_CHECKED"&&shas.every(sha=>e.locator.includes(sha)),"authority source "+id);}
+  for(const [n,c,ids] of [["0377","C13-011","E96,E97"],["0381","C13-011","E97"]]){const row=ledger.split(/\r?\n/).find(l=>l.startsWith("SRC-HIST-L"+n+"\t"))?.split("\t");assert.ok(row&&row[6]===c&&row[9]===ids&&row[11]==="SEMANTIC_VERIFIED","authority ledger "+n);}
+  for(const html of [h,r]){
+    for(const id of ["s13-authority-layer","s13-authority-nojs"])assert.equal(html.split('id="'+id+'"').length-1,1,"authority exhibit "+id);
+    const p=html.match(/<div class="story-body" id="s13-authority-layer"[\s\S]*?<!-- end s13-authority-layer -->/)?.[0];
+    assert.ok(p?.includes("男居士（upāsaka）")&&p.includes("毘舍佉優婆夷；法樂比丘尼向佛回報")&&p.includes("不是外部歷史親說證明")&&p.includes("T1593 113c03–04")&&p.includes("T667 461c16–21")&&p.includes("兩譯不等於兩份佛世目擊"),"authority witness scope");
+  }
+  assert.ok(h.includes('id="s13-authority-start"')&&!r.includes('id="s13-authority-start"'),"authority public controls only");
+}
+verifyAuthorityLayers(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS);
+assert.throws(()=>verifyAuthorityLayers(historyHtml.replace("不是外部歷史親說證明","就是外部歷史親說證明"),researchHtml,fullCoverageText,EVIDENCE_ITEMS),/authority witness scope/);
+assert.throws(()=>verifyAuthorityLayers(historyHtml,researchHtml,fullCoverageText.replace(/^(SRC-HIST-L0381[^\n]*?)E97/m,"$1E96"),EVIDENCE_ITEMS),/authority ledger 0381/);
+assert.throws(()=>verifyAuthorityLayers(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS.map(e=>e.id==="E98"?{...e,access:"ABSTRACT_ONLY"}:e)),/authority source E98/);
+
 const vismLayerEvidence=EVIDENCE_ITEMS.find(e=>e.id==="E70"),vismLayerScholarship=EVIDENCE_ITEMS.find(e=>e.id==="E71");
 assert.ok(vismLayerEvidence && vismLayerEvidence.access==="PRIMARY_CHECKED" && vismLayerEvidence.locator.includes("4ba3689821e98caf8bce53e4ebdea6fe848c4d26") && vismLayerEvidence.locator.includes("58d4a3c83f5a7053d90f160559bff90bdffbe09f"),"E70 exact source locators");
 assert.equal(vismLayerScholarship.access,"ABSTRACT_ONLY","E71 access limits");
@@ -2821,6 +2837,21 @@ try {
     await page.locator("#s13-fields-start").click();
     assert(await page.locator("#s13-fields-repair-submit").isDisabled(),"Buddha fields restart clears answers");
     await page.locator("#s13-fields-reset").click();
+    await page.locator("#s13-authority-start").click();
+    assert(await page.locator("#s13-authority-repair-submit").isDisabled(),"authority missing answers cannot submit");
+    for(const [i,k] of ["verbatim","same","external","two","merge"].entries()) await page.locator("#s13-authority-repair-"+i).selectOption(k);
+    await page.locator("#s13-authority-repair-submit").click();
+    assert((await page.locator("#s13-authority-repair-feedback").textContent()).includes("0／5"),"authority rejects conflated evidence");
+    assert.equal(await hasClue("s13-pairs"),false,"authority wrong answers cannot award clue");
+    for(const [i,k] of ["approval","variants","norm","parallel","locators"].entries()) await page.locator("#s13-authority-repair-"+i).selectOption(k);
+    await page.locator("#s13-authority-repair-submit").click();
+    assert((await page.locator("#s13-authority-repair-feedback").textContent()).includes("5／5"),"authority correct repairs succeed");
+    assert.equal(await hasClue("s13-pairs"),false,"independent authority exercise cannot award S13 clue");
+    await page.locator("#s13-authority-reset").click();
+    assert(await page.locator("#s13-authority-repair").isHidden(),"authority reset hides answers");
+    await page.locator("#s13-authority-start").click();
+    assert(await page.locator("#s13-authority-repair-submit").isDisabled(),"authority restart clears answers");
+    await page.locator("#s13-authority-reset").click();
     await page.locator("#s13-pair-add").click();
     assert(await page.locator("#s13-pair-compare").isDisabled());
     await page.locator(".tree-node[data-mahac='compassion']").click();

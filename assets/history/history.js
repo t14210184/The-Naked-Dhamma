@@ -2502,6 +2502,116 @@
       trikaya: { s: "早年已有區別「老師血肉之身」與「他講的法」。", b: "時期：後世哲學統合期｜完整條理化出法身、報身、應化身三身理論。", t: "「佛的三種呈現身分」：是後世學者反思佛陀本質的系統整合論說。" }
     };
     // Independent evidence repair, does not award the S13 completion clue.
+    // Independent S13 authority dossier; does not award a station clue.
+    const authorityStart=$("#s13-authority-start"),authorityReset=$("#s13-authority-reset");
+    if(authorityStart&&authorityReset){
+      const authorityRepair=createEvidenceRepair({id:"s13-authority-repair",anchor:$("#s13-authority-controls"),title:"佛語展牌修復：說者、認可與歷史證據",intro:"根據前面的原典對照修復五張展牌。每份材料只能支持自己所核範圍；不可把另一種證據移作歷史證明。",onSolved:()=>{}});
+      const authorityCases=[
+        {
+          "prompt": "展牌一｜法樂比丘尼才是回答者",
+          "material": "MN44:30.4–6 記述佛陀讚歎法樂比丘尼智慧，並說若由自己回答也會如此。",
+          "options": [
+            [
+              "verbatim",
+              "歷史佛陀逐字親答所有問句"
+            ],
+            [
+              "approval",
+              "文本中弟子答問獲佛陀認可"
+            ],
+            [
+              "all",
+              "所有後出經典均獲相同認可"
+            ]
+          ],
+          "answer": "approval",
+          "why": "把問答與認可者分開。此段不是現場錄音，也不授權其他任何文本。"
+        },
+        {
+          "prompt": "展牌二｜兩份平行經的回報者",
+          "material": "MN44 男居士 Visākha 轉述；MA210 稱毘舍佉優婆夷，由法樂比丘尼回報。",
+          "options": [
+            [
+              "same",
+              "兩本的角色和回報方式完全相同"
+            ],
+            [
+              "erase",
+              "刪除不同身分文字以免矛盾"
+            ],
+            [
+              "variants",
+              "保留角色與回報方式的異文"
+            ]
+          ],
+          "answer": "variants",
+          "why": "共同敘事不能取代具體異文；未取得獨立史料就不判定哪個角色是歷史事實。"
+        },
+        {
+          "prompt": "展牌三｜大乘論書的十項殊勝",
+          "material": "T1593 113c08、T1594 133a27 以十項殊勝等論證大乘佛語。",
+          "options": [
+            [
+              "external",
+              "已取得佛世的外部歷史證明"
+            ],
+            [
+              "norm",
+              "屬於論書內部的宗教權威論證"
+            ],
+            [
+              "denial",
+              "證明各種早期說法全部虛假"
+            ]
+          ],
+          "answer": "norm",
+          "why": "論書提出自身規範性理由，不能自動成為歷史親說的外部證據。"
+        },
+        {
+          "prompt": "展牌四｜兩種如來藏漢譯",
+          "material": "T666 說如來之藏常住不變；T667 說法性、法界、一切有情如來藏常恒不變。",
+          "options": [
+            [
+              "same",
+              "既有共同思想，逐字也完全相同"
+            ],
+            [
+              "two",
+              "兩譯是兩個佛世獨立目擊者"
+            ],
+            [
+              "parallel",
+              "保存共同意象及措辭差異"
+            ]
+          ],
+          "answer": "parallel",
+          "why": "兩部漢譯可能有共同傳承。此處限定已核段落，不做完整梵藏校勘。"
+        },
+        {
+          "prompt": "展牌五｜同一論書的三身",
+          "material": "T1593 113c03 用應身、化身，129c03 用受用身、變化身；T1594 149a19–20 亦明列後一組。",
+          "options": [
+            [
+              "merge",
+              "全部改成同一詞，不留段落"
+            ],
+            [
+              "locators",
+              "保留各譯本及段落的實際名稱"
+            ],
+            [
+              "early",
+              "可證完整三身在早期經藏已定型"
+            ]
+          ],
+          "answer": "locators",
+          "why": "同一漢譯內也有不同表述；詞彙和歷史形成層次都應分開。"
+        }
+      ];
+      authorityStart.addEventListener("click",()=>authorityRepair.show(authorityCases));
+      authorityReset.addEventListener("click",()=>{authorityRepair.reset();authorityStart.focus();});
+    }
+
     const fieldStart=$("#s13-fields-start"),fieldReset=$("#s13-fields-reset");
     if(fieldStart&&fieldReset){
       const fieldRepair=createEvidenceRepair({id:"s13-fields-repair",anchor:$("#s13-fields-controls"),title:"佛國展牌修復：時間、世界與版本",intro:"你要在開館前修正五張錯置展牌。先讀上面的對照資料，再分清每份經文究竟支持什麼。",onSolved:()=>{}});

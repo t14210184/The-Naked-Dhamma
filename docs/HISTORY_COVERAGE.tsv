@@ -908,9 +908,9 @@ SRC-HIST-L0369	inputs/research-corpus.json (hist)	L369	TABLE_ROW	完整三身佛
 SRC-HIST-L0371	inputs/research-corpus.json (hist)	L371	PROSE_CLAIM	2. 「大乘非佛說」究竟正不正確？	KEEP		#mahayana	#src-hist-l0371		原稿逐單元定位；尚未逐項核證，故不指定命題或證據。既有相關清冊入口（非核證）：CH09。	INVENTORY_ONLY
 SRC-HIST-L0373	inputs/research-corpus.json (hist)	L373	PROSE_CLAIM	必須先區分兩種「佛說」的定義。	KEEP		#mahayana	#src-hist-l0373		原稿逐單元定位；尚未逐項核證，故不指定命題或證據。既有相關清冊入口（非核證）：CH09。	INVENTORY_ONLY
 SRC-HIST-L0375	inputs/research-corpus.json (hist)	L375	PROSE_CLAIM	**歷史學意義：**釋迦牟尼本人實際說出的言論。	KEEP		#mahayana	#src-hist-l0375		原稿逐單元定位；尚未逐項核證，故不指定命題或證據。既有相關清冊入口（非核證）：CH09。	INVENTORY_ONLY
-SRC-HIST-L0377	inputs/research-corpus.json (hist)	L377	PROSE_CLAIM	**宗教傳統意義：**符合佛法、體現佛陀智慧，或被信仰團體認定具有佛陀教導權威的內容。	KEEP		#mahayana	#src-hist-l0377		原稿逐單元定位；尚未逐項核證，故不指定命題或證據。既有相關清冊入口（非核證）：CH09。	INVENTORY_ONLY
+SRC-HIST-L0377	inputs/research-corpus.json (hist)	L377	PROSE_CLAIM	**宗教傳統意義：**符合佛法、體現佛陀智慧，或被信仰團體認定具有佛陀教導權威的內容。	KEEP	C13-011	#mahayana	#src-hist-l0377	E96,E97	MN44:29.14–30.6、MA210 T01.788a14–24、790a14–b07（弟子答問及文本中佛陀如法認可，保留男／女居士與回報者異文）；T1593 113b28–c11、T1594 133a03–27（論書的佛語權威論證）。限定文本中的宗教權威，不證歷史親說或各宗派全部判準。	SEMANTIC_VERIFIED
 SRC-HIST-L0379	inputs/research-corpus.json (hist)	L379	PROSE_CLAIM	以第一種定義而言，多數成熟大乘經典缺乏足夠證據支持它們是釋迦牟尼在世時的逐字教導。	KEEP		#mahayana	#src-hist-l0379		原稿逐單元定位；尚未逐項核證，故不指定命題或證據。既有相關清冊入口（非核證）：CH09。	INVENTORY_ONLY
-SRC-HIST-L0381	inputs/research-corpus.json (hist)	L381	PROSE_CLAIM	以第二種定義而言，大乘佛教則有自身的教義解釋與正當性論證。	KEEP		#mahayana	#src-hist-l0381		原稿逐單元定位；尚未逐項核證，故不指定命題或證據。既有相關清冊入口（非核證）：CH09。	INVENTORY_ONLY
+SRC-HIST-L0381	inputs/research-corpus.json (hist)	L381	PROSE_CLAIM	以第二種定義而言，大乘佛教則有自身的教義解釋與正當性論證。	KEEP	C13-011	#mahayana	#src-hist-l0381	E97	T1593 T31.113b28–c11／T1594 T31.133a03–27 直接對讀十項殊勝、菩提與一切智智的正當性論證。限定此論書兩漢譯，不把自身宣稱當外部歷史證明。	SEMANTIC_VERIFIED
 SRC-HIST-L0383	inputs/research-corpus.json (hist)	L383	PROSE_CLAIM	歷史學可以判斷文本何時形成、如何發展，卻不能代替信徒決定什麼是具有宗教權威的教法。	KEEP		#mahayana	#src-hist-l0383		原稿逐單元定位；尚未逐項核證，故不指定命題或證據。既有相關清冊入口（非核證）：CH09。	INVENTORY_ONLY
 SRC-HIST-L0385	inputs/research-corpus.json (hist)	L385	PROSE_CLAIM	3. 大乘是否為了吸引信徒而改造佛教？	KEEP		#mahayana	#src-hist-l0385		原稿逐單元定位；尚未逐項核證，故不指定命題或證據。既有相關清冊入口（非核證）：CH09。	INVENTORY_ONLY
 SRC-HIST-L0387	inputs/research-corpus.json (hist)	L387	PROSE_CLAIM	佛教由少數專業修行者的團體，逐漸形成廣泛的民間宗教網絡，確實產生新的社會需求。	KEEP		#mahayana	#src-hist-l0387		原稿逐單元定位；尚未逐項核證，故不指定命題或證據。既有相關清冊入口（非核證）：CH09-P02,CH09。	INVENTORY_ONLY
