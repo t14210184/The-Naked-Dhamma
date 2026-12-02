@@ -3,7 +3,7 @@ import { gzipSync } from "node:zlib";
 import { enhanceHistory, enhanceResearch, validateSourceCorpus } from "./data/source-restoration.mjs";
 import { ACT1_STATIONS } from "./data/stations-act1.mjs";
 import { ACT2_STATIONS, VINAYA_COMPARISON, COUNCIL_COMPARISON, SRI_LANKA_COMPARISON } from "./data/stations-act2.mjs";
-import { ACT3_STATIONS, INDIA_DECLINE_EVIDENCE, MEAT_HISTORY_COMPARISON, ANCESTOR_OFFERING_COMPARISON, SPLIT_DATING_COMPARISON, BODHISATTVA_LAYER_COMPARISON } from "./data/stations-act3.mjs";
+import { ACT3_STATIONS, INDIA_DECLINE_EVIDENCE, MEAT_HISTORY_COMPARISON, ANCESTOR_OFFERING_COMPARISON, SPLIT_DATING_COMPARISON, BODHISATTVA_LAYER_COMPARISON, EMPTINESS_LAYER_COMPARISON } from "./data/stations-act3.mjs";
 import { ACT4_STATIONS, JAPAN_LEGAL_COMPARISON, BHIKKHUNI_CHRONOLOGY_COMPARISON, BHIKKHUNI_EARLY_COMPARISON } from "./data/stations-act4.mjs";
 import { EVIDENCE_ITEMS } from "./data/evidence-registry.mjs";
 import { RESEARCH_SECTIONS, CLAIMS } from "./data/claims-registry.mjs";
@@ -618,7 +618,7 @@ function buildResearchHtml(rightsRows, legacyRows, covRows) {
       <p><a class="button secondary" href="./history.html${esc(sec.publicAnchor)}">← 回到大眾展館現場（${esc(sec.publicAnchor)}）</a></p>
       ${renderSectionGallery(sec.id)}
       ${s01Bench}
-      ${extraBench}${sec.id === "early-core" ? "\n"+VINAYA_COMPARISON : ""}${sec.id === "councils" ? "\n"+COUNCIL_COMPARISON : ""}${sec.id === "theravada-history" ? "\n"+SRI_LANKA_COMPARISON : ""}${sec.id === "japan-institutions" ? "\n"+JAPAN_LEGAL_COMPARISON : ""}${sec.id === "bhikkhuni-history" ? "\n"+BHIKKHUNI_EARLY_COMPARISON+"\n"+BHIKKHUNI_CHRONOLOGY_COMPARISON : ""}${sec.id === "india-decline" ? "\n"+INDIA_DECLINE_EVIDENCE : ""}${sec.id === "food-vinaya" ? "\n"+MEAT_HISTORY_COMPARISON : ""}${sec.id === "china-adaptation" ? "\n"+ANCESTOR_OFFERING_COMPARISON : ""}${sec.id === "mahayana-origins" ? "\n"+SPLIT_DATING_COMPARISON+"\n"+BODHISATTVA_LAYER_COMPARISON : ""}
+      ${extraBench}${sec.id === "early-core" ? "\n"+VINAYA_COMPARISON : ""}${sec.id === "councils" ? "\n"+COUNCIL_COMPARISON : ""}${sec.id === "theravada-history" ? "\n"+SRI_LANKA_COMPARISON : ""}${sec.id === "japan-institutions" ? "\n"+JAPAN_LEGAL_COMPARISON : ""}${sec.id === "bhikkhuni-history" ? "\n"+BHIKKHUNI_EARLY_COMPARISON+"\n"+BHIKKHUNI_CHRONOLOGY_COMPARISON : ""}${sec.id === "india-decline" ? "\n"+INDIA_DECLINE_EVIDENCE : ""}${sec.id === "food-vinaya" ? "\n"+MEAT_HISTORY_COMPARISON : ""}${sec.id === "china-adaptation" ? "\n"+ANCESTOR_OFFERING_COMPARISON : ""}${sec.id === "mahayana-origins" ? "\n"+SPLIT_DATING_COMPARISON+"\n"+BODHISATTVA_LAYER_COMPARISON+"\n"+EMPTINESS_LAYER_COMPARISON : ""}
       ${claimEssays || `<p class="note">本專區為研究方法與綜述總覽；引用來源：${secEv.map(e => `${e.id} ${esc(e.title)}`).join("；")}。</p>`}
       ${secEv.length ? `<p class="small"><strong>對應關鍵證據群：</strong>${secEv.map(e => `<a href="#${esc(e.id.toLowerCase())}">${esc(e.id)}（${esc(e.title.slice(0, 26))}…）</a>`).join(" · ")}</p>` : ""}
     </div></section>`;
@@ -905,7 +905,8 @@ const toPublic = [...researchHtml.matchAll(/href="\.\/history\.html#([^"]+)"/g)]
 if (toPublic.length) throw new Error("Broken links to history.html: " + [...new Set(toPublic)].join(", "));
 
 const claimSet = new Set(CLAIMS.map(c => c.id));
-const evIdSet = new Set(EVIDENCE_ITEMS.map(e => e.id));
+const evAccessMap = new Map(EVIDENCE_ITEMS.map(e => [e.id,e.access]));
+const evIdSet = new Set(evAccessMap.keys());
 const evFiles = readdirSync("assets/history/evidence").filter(f => /\.(jpg|jpeg|png|webp)$/i.test(f));
 for (const f of evFiles) {
   const rel = "assets/history/evidence/" + f;
@@ -947,7 +948,10 @@ for (const row of covRows) {
   const unassigned=row.input_id.startsWith("SRC-")&&row.verification_state==="INVENTORY_ONLY"&&!row.claim_ids&&!row.evidence_ids;
   if(!unassigned){
     for(const cid of row.claim_ids.split(","))if(!claimSet.has(cid.trim()))throw new Error("Coverage "+row.input_id+" unknown claim "+cid);
-    for(const eid of row.evidence_ids.split(","))if(!evIdSet.has(eid.trim()))throw new Error("Coverage "+row.input_id+" unknown evidence "+eid);
+    for(const eid of row.evidence_ids.split(",")){
+      if(!evIdSet.has(eid.trim()))throw new Error("Coverage "+row.input_id+" unknown evidence "+eid);
+      if(row.verification_state==="SEMANTIC_VERIFIED"&&!["PRIMARY_CHECKED","FULLTEXT_CHECKED"].includes(evAccessMap.get(eid.trim())))throw new Error("Coverage "+row.input_id+": SEMANTIC_VERIFIED cannot rely on non-primary/non-fulltext evidence ("+eid.trim()+")");
+    }
   }
 }
 if (seenStates.size < 3) throw new Error("Coverage matrix must reflect diverse verification states, got: " + [...seenStates].join(", "));

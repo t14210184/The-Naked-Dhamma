@@ -2307,5 +2307,97 @@ export const EVIDENCE_ITEMS = [
       "比較文獻學",
       "S13"
     ]
+  },
+  {
+    "id": "E77",
+    "legacyAnchor": "s-empty-world-parallel",
+    "type": "P1",
+    "author": "巴利《相應部》35.85；漢譯《雜阿含》232",
+    "title": "世間空：六處、我及我所的早期平行經",
+    "year": "早期傳承；電子版2026-12-02讀回",
+    "lang": "巴利文／漢文",
+    "locator": "SN35.85:1.2–1.9（Mahāsaṅgīti blob 0c1864212e49786e86f1c6a52ea6df36be56a72a）；SA232 T02.56b21–c01（CBETA T02n0099 blob 15b4a320aa7090232440b3e9a0802e2b7c0ac8a2）",
+    "url": "https://suttacentral.net/sn35.85",
+    "altUrl": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0056b21",
+    "extraUrls": [
+      "https://github.com/suttacentral/bilara-data/blob/published/root/pli/ms/sutta/sn/sn35/sn35.85_root-pli-ms.json",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T02/T02n0099.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "SN35.85:1.4：suññaṁ attena vā attaniyena vā；SA232：「眼空，常、恒、不變易法空，我所空」。",
+    "summary": "兩本以眼等感官及其所緣、識、觸、受討論世間空；巴利為阿難問，漢譯為三彌離提問，漢譯多列常恒不變易法空及此性自爾。巴利略文不自行補為逐字引文。",
+    "rights": "古典原文短引及自撰摘要；電子原典連結。",
+    "supports": "早期跨傳承經典已用空說明經驗中缺少恆常可執取的我或我所；空不是後期大乘才出現的詞。",
+    "doesNotSupport": "不能由這兩段證明所有早期空觀只此一義、完整中觀已在佛世形成，或等同任何後世宗派的空性哲學。",
+    "topics": [
+      "空",
+      "六處",
+      "無我",
+      "SN35.85",
+      "SA232",
+      "S13"
+    ]
+  },
+  {
+    "id": "E78",
+    "legacyAnchor": "s-kaccana-middle-way",
+    "type": "P1",
+    "author": "巴利《相應部》12.15；漢譯《雜阿含》301",
+    "title": "有無二邊與苦的生滅：迦旃延經的早期平行本",
+    "year": "早期傳承；電子版2026-12-02讀回",
+    "lang": "巴利文／漢文",
+    "locator": "SN12.15:2.1–3.9（Mahāsaṅgīti blob f62b192efa378ad4d2ef11b4d24d6e1a493efaee）；SA301 T02.85c17–86a03（CBETA T02n0099 blob 15b4a320aa7090232440b3e9a0802e2b7c0ac8a2）",
+    "url": "https://suttacentral.net/sn12.15",
+    "altUrl": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085c17",
+    "extraUrls": [
+      "https://github.com/suttacentral/bilara-data/blob/published/root/pli/ms/sutta/sn/sn12/sn12.15_root-pli-ms.json",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T02/T02n0099.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "SA301：「離於二邊說於中道」；巴利§3.3 majjhena tathāgato dhammaṁ deseti。",
+    "summary": "正見問答均反對執取有無二邊，以無明等條件說苦聚集滅。漢譯另有此有故彼有、此起故彼起及迦旃延解脫的結語；巴利此處未見同樣結語。",
+    "rights": "古典原文短引及自撰摘要；電子原典連結。",
+    "supports": "為後世中觀引用的迦旃延經母題提供早期平行傳本對照。",
+    "doesNotSupport": "不能證《中論》作者讀過現存巴利或此漢譯本，不能把兩部經及中觀視為同一套逐字論證。",
+    "topics": [
+      "緣起",
+      "中道",
+      "有無",
+      "SN12.15",
+      "SA301",
+      "S13"
+    ]
+  },
+  {
+    "id": "E79",
+    "legacyAnchor": "s-madhyamaka-citation",
+    "type": "P3",
+    "author": "《中論》T1564（現存漢本署龍樹造、青目釋、鳩摩羅什譯）",
+    "title": "《中論》引迦旃延經及緣起無自性論證",
+    "year": "後出印度論著傳統；現存漢譯題署；電子版2026-12-02讀回",
+    "lang": "漢文",
+    "locator": "T30 no.1564 〈觀有無品〉20b01–06、〈觀四諦品〉33a22–25、33b01–26、33c03–15（CBETA T30n1564 blob abde3888504c0e48d3fba8ee10db0872a8e35265）",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T30n1564_p0020b01",
+    "altUrl": "https://cbetaonline.dila.edu.tw/zh/T30n1564_p0033b11",
+    "extraUrls": [
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T30/T30n1564.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "T30.20b01–02 偈：「佛能滅有無，如化迦旃延」；T30.33b11 偈讀「眾因緣生法，我說即是無」，33b15 釋文則作「我說即是空」。",
+    "summary": "第15品明引迦旃延經離有無，顯示文本層次上的連結；第24品以因緣、無定性、假名、中道反駁空破壞因果四諦的質疑。保留現存漢本偈「無」和釋文「空」的不同讀文，不將慣用引句冒充本版原字。偈頌與青目釋也應分讀。",
+    "rights": "古典原文短引、自撰摘要及電子原典連結。",
+    "supports": "具體支持早期中道緣起母題與後出中觀論證的關聯，並顯示哲學論證的拓展。",
+    "doesNotSupport": "未核梵藏及異版校記，不能裁定偈頌原始讀文、全部中觀起源、成書精確年代、傳承單線系譜或所有大乘空性詮釋。",
+    "topics": [
+      "中論",
+      "空性",
+      "緣起",
+      "龍樹",
+      "T1564",
+      "S13"
+    ]
   }
 ];

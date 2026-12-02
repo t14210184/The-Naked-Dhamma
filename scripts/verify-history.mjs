@@ -1317,7 +1317,7 @@ function verifyBodhisattvaLayer(h,r,ledger,ev) {
   assert.ok(b?.access==="PRIMARY_CHECKED"&&b.locator.includes("13c55a047999949e081742fa770cffb971acf12b")&&b.summary.includes("沒有「菩薩」名相"),"bodhisatta witness distinction");
   assert.ok(c?.access==="PRIMARY_CHECKED"&&c.locator.includes("fc2ab97ec040ca1717faf122d537f9208722e0da"),"T224 witness");
   assert.equal(d?.access,"ABSTRACT_ONLY","scholarship access must remain limited");
-  for(const [id,expected] of [["SRC-HIST-L0361","E73"],["SRC-HIST-L0362","E74,E75,E76"]]){
+  for(const [id,expected] of [["SRC-HIST-L0361","E73"],["SRC-HIST-L0362","E74,E75"]]){
     const row=ledger.split(/\r?\n/).find(x=>x.startsWith(id+"\t"))?.split("\t");
     assert.ok(row&&row[6]==="C13-003"&&row[9]===expected&&row[11]==="SEMANTIC_VERIFIED","bodhisattva ledger mismatch "+id);
   }
@@ -1327,8 +1327,29 @@ function verifyBodhisattvaLayer(h,r,ledger,ev) {
   }
 }
 verifyBodhisattvaLayer(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS);
-assert.throws(()=>verifyBodhisattvaLayer(historyHtml,researchHtml,fullCoverageText.replace(/^(SRC-HIST-L0362[^\n]*?)E74,E75,E76/m,"$1E73"),EVIDENCE_ITEMS),/bodhisattva ledger mismatch/);
+assert.throws(()=>verifyBodhisattvaLayer(historyHtml,researchHtml,fullCoverageText.replace(/^(SRC-HIST-L0362[^\n]*?)E74,E75/m,"$1E73"),EVIDENCE_ITEMS),/bodhisattva ledger mismatch/);
 assert.throws(()=>verifyBodhisattvaLayer(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS.map(e=>e.id==="E76"?{...e,access:"FULLTEXT_CHECKED"}:e)),/scholarship access must remain limited/);
+
+assert.throws(()=>validateCoverageStatic(fullCoverageText.split("\n").map(line=>{
+  if(!line.startsWith("SRC-HIST-L0362\t"))return line;
+  const cols=line.split("\t");cols[9]="E74,E75,E76";return cols.join("\t");
+}).join("\n"),hIds,rIds,claimSet,evAccessMap,244,3,true),/SEMANTIC_VERIFIED cannot rely on non-primary\/non-fulltext evidence \(E76\)/);
+function verifyEmptinessLayer(h,r,ledger,ev){
+  const a=ev.find(e=>e.id==="E77"),b=ev.find(e=>e.id==="E78"),c=ev.find(e=>e.id==="E79");
+  assert.ok(a?.access==="PRIMARY_CHECKED"&&a.locator.includes("0c1864212e49786e86f1c6a52ea6df36be56a72a"),"empty world witness");
+  assert.ok(b?.access==="PRIMARY_CHECKED"&&b.locator.includes("f62b192efa378ad4d2ef11b4d24d6e1a493efaee"),"Kaccana parallel");
+  assert.ok(c?.access==="PRIMARY_CHECKED"&&c.locator.includes("abde3888504c0e48d3fba8ee10db0872a8e35265"),"Madhyamaka source");
+  const row=ledger.split(/\r?\n/).find(l=>l.startsWith("SRC-HIST-L0363\t"))?.split("\t");
+  assert.ok(row&&row[6]==="C13-004"&&row[9]==="E77,E78,E75,E79"&&row[11]==="SEMANTIC_VERIFIED","emptiness ledger mismatch");
+  for(const html of [h,r]){
+    for(const id of ["s13-emptiness-layer","s13-empty-repair","s13-empty-citation","s13-empty-reading"])assert.equal(html.split('id="'+id+'"').length-1,1,"emptiness exhibit "+id);
+    const panel=html.match(/<div class="story-body" id="s13-emptiness-layer"[\s\S]*?<!-- end s13-emptiness-layer -->/)?.[0];
+    assert.ok(panel?.includes("33b11 偈「我說即是無」")&&panel.includes("33b15 釋文「我說即是空」"),"preserve verse/commentary readings");
+  }
+}
+verifyEmptinessLayer(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS);
+assert.throws(()=>verifyEmptinessLayer(historyHtml.replace("33b11 偈「我說即是無」","33b11 偈「我說即是空」"),researchHtml,fullCoverageText,EVIDENCE_ITEMS),/preserve verse\/commentary readings/);
+assert.throws(()=>verifyEmptinessLayer(historyHtml,researchHtml,fullCoverageText.replace(/^(SRC-HIST-L0363[^\n]*?)E77,E78,E75,E79/m,"$1E76"),EVIDENCE_ITEMS),/emptiness ledger mismatch/);
 
 const vismLayerEvidence=EVIDENCE_ITEMS.find(e=>e.id==="E70"),vismLayerScholarship=EVIDENCE_ITEMS.find(e=>e.id==="E71");
 assert.ok(vismLayerEvidence && vismLayerEvidence.access==="PRIMARY_CHECKED" && vismLayerEvidence.locator.includes("4ba3689821e98caf8bce53e4ebdea6fe848c4d26") && vismLayerEvidence.locator.includes("58d4a3c83f5a7053d90f160559bff90bdffbe09f"),"E70 exact source locators");
@@ -2721,6 +2742,13 @@ try {
     await page.locator(".tree-node[data-mahac='sunyata']").click();
     assert((await page.locator("#s13-seed-txt").textContent()).includes("無常") && (await page.locator("#s13-seed-txt").textContent()).includes("無我"));
     assert((await page.locator("#s13-bloom-txt").textContent()).includes("śūnyatā"));
+    assert((await page.locator("#s13-seed-txt").textContent()).includes("SN35.85") && (await page.locator("#s13-bloom-txt").textContent()).includes("T1564"),"S13 source-linked concept feedback");
+    await page.locator("#s13-empty-reading summary").click();
+    assert(await page.locator("#s13-empty-reading").getAttribute("open")!==null,"S13 reading comparison opens");
+    assert((await page.locator("#s13-empty-reading").textContent()).includes("我說即是無"));
+    await page.locator("#s13-empty-reading summary").click();
+    assert(await page.locator("#s13-empty-reading").getAttribute("open")===null,"S13 reading comparison is reversible");
+    assert.equal(await hasClue("s13-pairs"),false,"source reading alone must not complete S13");
     await page.locator("#s13-pair-add").click();
     assert(await page.locator("#s13-pair-compare").isDisabled());
     await page.locator(".tree-node[data-mahac='compassion']").click();

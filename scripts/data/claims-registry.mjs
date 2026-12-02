@@ -1488,19 +1488,43 @@ export const CLAIMS = [
     "proposition": "AN3.65與MA16共同記慈悲喜捨；MN26稱未覺悟的bodhisatta，MA204保留覺前求道但該段未用菩薩名相；T224明載度不可計眾生與不執取的般若論述。",
     "type": "巴漢早期平行經／後出般若經／思想史",
     "assessment": "指定電子文本內容已核；演變的精確年代、普及範圍仍待核",
-    "reason": "2026-12-02 直接核讀兩巴利電子版本、MA16、MA204、T224指定段，另讀Anālayo 2010出版社摘要。",
-    "directSupport": "AN3.65:42.1–42.4（Mahāsaṅgīti blob 23f0f597f2dffc3c0b8362cb8b631e6f8ad4e630）；MA16 T01.439b02–07（CBETA T01n0026 blob 4e71dc255731518b4ad13f24f43bf02631fd543e）；MN26:13.1–14.1（Mahāsaṅgīti blob 13c55a047999949e081742fa770cffb971acf12b）；MA204 T01.776a26–776b08（CBETA T01n0026 blob 4e71dc255731518b4ad13f24f43bf02631fd543e）；T08 no.224, 427c03–13、427c14–27、428a06–13（CBETA T08n0224 blob fc2ab97ec040ca1717faf122d537f9208722e0da）；Hamburg Buddhist Studies 1, Hamburg University Press；DOI 10.15460/hup.223.1645；出版社公開 Synopsis（僅摘要）",
+    "reason": "2026-12-02 直接核讀兩巴利電子版本、MA16、MA204、T224指定段，另讀Anālayo 2010出版社摘要（E76僅作研究脈絡，不列逐單元直接核證依據）。",
+    "directSupport": "AN3.65:42.1–42.4（Mahāsaṅgīti blob 23f0f597f2dffc3c0b8362cb8b631e6f8ad4e630）；MA16 T01.439b02–07（CBETA T01n0026 blob 4e71dc255731518b4ad13f24f43bf02631fd543e）；MN26:13.1–14.1（Mahāsaṅgīti blob 13c55a047999949e081742fa770cffb971acf12b）；MA204 T01.776a26–776b08（CBETA T01n0026 blob 4e71dc255731518b4ad13f24f43bf02631fd543e）；T08 no.224, 427c03–13、427c14–27、428a06–13（CBETA T08n0224 blob fc2ab97ec040ca1717faf122d537f9208722e0da）",
     "counterEvidence": "MA204對應段未用菩薩名相且另有29歲敘事；早期慈悲存在不能單獨推證後世成佛誓願。T224的本無與幻化不能與一切早期無我說直接等同。",
     "limitations": "未核所有巴漢梵藏異本、T224與Split校本逐段對應、Anālayo全書及所有歷史實踐；不宣稱完整思想系譜或宗教價值排序。",
     "alternatives": "把共同倫理、名相、誓願及文本年代分開研究，不以後來概念倒填早期經文。",
     "dependency": "兩對平行經各有共同傳承；T224為另一文獻類型；現代研究為二手分析，不計作獨立古代目擊。",
-    "scope": "hist L361、L362限定核證；L349、L363–369仍待各自核對。",
+    "scope": "hist L361、L362限定核證；L362的直接依據僅E74、E75，E76仍為摘要；不證菩薩道普及程度。",
     "openQuestions": "菩薩概念其他早期傳本、誓願與授記材料、般若空性與早期空教說的具體連續及差別。",
     "evidenceIds": [
       "E73",
       "E74",
       "E75",
       "E76"
+    ]
+  },
+  {
+    "id": "C13-004",
+    "station": 13,
+    "publicAnchor": "#mahayana",
+    "researchAnchor": "#mahayana-origins",
+    "plain": "早期經典已談世間空與緣起中道；後出般若與《中論》另有特定的無著、無自性論證。",
+    "proposition": "SN35.85／SA232共同以六處及其經驗談空；SN12.15／SA301以苦的集滅離有無；T224指定段以幻喻、無著無縛無脫論述菩薩行；T1564明引迦旃延經並以無定性維護因果四諦。",
+    "type": "巴漢平行經／般若經／中觀論著的引文與思想史",
+    "assessment": "指定文本與明示援引已核；不將概念關聯當作全部哲學體系的同一性或單線系譜",
+    "reason": "2026-12-02 直接核讀兩巴利電子本、CBETA SA232、SA301、T224與T1564指定原文。",
+    "directSupport": "SN35.85:1.2–1.9（Mahāsaṅgīti blob 0c1864212e49786e86f1c6a52ea6df36be56a72a）；SA232 T02.56b21–c01（CBETA T02n0099 blob 15b4a320aa7090232440b3e9a0802e2b7c0ac8a2）；SN12.15:2.1–3.9（Mahāsaṅgīti blob f62b192efa378ad4d2ef11b4d24d6e1a493efaee）；SA301 T02.85c17–86a03（CBETA T02n0099 blob 15b4a320aa7090232440b3e9a0802e2b7c0ac8a2）；T224 T08.427c14–27（blob fc2ab97ec040ca1717faf122d537f9208722e0da）；T30 no.1564 〈觀有無品〉20b01–06、〈觀四諦品〉33a22–25、33b01–26、33c03–15（CBETA T30n1564 blob abde3888504c0e48d3fba8ee10db0872a8e35265）",
+    "counterEvidence": "問法者與漢巴用語有異；早期兩經不含《中論》的全部無自性論證。T1564 偈與釋文分別讀無與空，不能依通行引句擅改。",
+    "limitations": "未校全部梵藏、其他異本及引文傳承；不推定整個般若、中觀精確成書日期，不證歷史佛陀親說所有後出論證。",
+    "alternatives": "逐段標出共同母題、明示引文與新增論證；區分無常、無我、緣起與特定哲學詮釋，不以空等於一切不存在。",
+    "dependency": "兩對平行經可能共同傳承；《中論》自述引迦旃延經，這是文本依存線索，不是獨立證明佛世全部中觀。",
+    "scope": "hist L363限定核證：早期與後出空教說的可見關聯及擴充，不宣稱全歷史系譜已證。L364–369另核。",
+    "openQuestions": "梵藏《中論》15.7、24.18–19與漢本異讀、早期其他空經及各般若傳本的比較。",
+    "evidenceIds": [
+      "E77",
+      "E78",
+      "E75",
+      "E79"
     ]
   }
 ];
