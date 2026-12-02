@@ -120,7 +120,7 @@ jobs:
 
   progress-start:
     # Bookkeeping, not a product acceptance job.
-    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 10 && github.repository == 't14210184/The-Naked-Dhamma' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feature/history-v2-evidence-museum' && github.event.pull_request.base.ref == 'main' }}
+    if: ${{ github.event_name == 'pull_request' && github.repository == 't14210184/The-Naked-Dhamma' && github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     continue-on-error: true
@@ -128,8 +128,9 @@ jobs:
       contents: read
       actions: read
       pull-requests: write
+      issues: read
     concurrency:
-      group: dhamma-pr10-progress
+      group: dhamma-active-workstream-progress
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -141,13 +142,14 @@ jobs:
       - name: Refresh exact-head PR progress and verify readback
         env:
           GH_TOKEN: ${{ github.token }}
+          EXPECTED_PR: ${{ github.event.pull_request.number }}
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
           SYNC_PHASE: 'QA-start'
         run: node scripts/sync-history-progress.mjs
 
   progress-finish:
     # Bookkeeping, not a product acceptance job.
-    if: ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.number == 10 && github.repository == 't14210184/The-Naked-Dhamma' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feature/history-v2-evidence-museum' && github.event.pull_request.base.ref == 'main' }}
+    if: ${{ always() && github.event_name == 'pull_request' && github.repository == 't14210184/The-Naked-Dhamma' && github.event.pull_request.head.repo.full_name == github.repository }}
     needs: [progress-start, browser-check, history-browser]
     runs-on: ubuntu-24.04
     timeout-minutes: 3
@@ -156,8 +158,9 @@ jobs:
       contents: read
       actions: read
       pull-requests: write
+      issues: read
     concurrency:
-      group: dhamma-pr10-progress
+      group: dhamma-active-workstream-progress
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -169,6 +172,7 @@ jobs:
       - name: Refresh exact-head PR progress and verify readback
         env:
           GH_TOKEN: ${{ github.token }}
+          EXPECTED_PR: ${{ github.event.pull_request.number }}
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
           SYNC_PHASE: 'QA-finish'
         run: node scripts/sync-history-progress.mjs

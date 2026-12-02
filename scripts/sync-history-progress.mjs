@@ -1,7 +1,8 @@
 // GitHub-derived current state. This script never pushes a commit, merges, or deploys.
-const REPO = "t14210184/The-Naked-Dhamma", PR = 10;
-const BRANCH = "feature/history-v2-evidence-museum";
-const ROOT = "/repos/" + REPO, PR_PATH = ROOT + "/pulls/" + PR;
+const REPO = "t14210184/The-Naked-Dhamma", CONTROL_ISSUE = 11;
+const ROOT = "/repos/" + REPO, CONTROL_PATH = ROOT + "/issues/" + CONTROL_ISSUE;
+const prPath = n => ROOT + "/pulls/" + n;
+const POINTER_BEGIN = "<!-- ACTIVE_WORKSTREAM_BEGIN -->", POINTER_END = "<!-- ACTIVE_WORKSTREAM_END -->";
 const BEGIN = "<!-- WORK_PROGRESS_LIVE_BEGIN -->", END = "<!-- WORK_PROGRESS_LIVE_END -->";
 const SHA = /^[0-9a-f]{40}$/;
 const EXPECTED = ["browser-check", ...["chromium", "webkit"].flatMap(e => [0,1,2,3].map(b => "history-browser (" + e + ", " + b + ")"))];
@@ -9,9 +10,21 @@ const check = (ok, msg) => { if (!ok) throw Error(msg); };
 const md = x => String(x ?? "").replace(/[\r\n]+/g," ").replace(/[&<>]/g,k=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[k])).replace(/[\\[\]|*_~\x60]/g,"\\$&").slice(0,600);
 const link = (label,path) => "["+md(label)+"](https://github.com/"+REPO+path+")";
 
-function eligible(p, head) {
-  return p.number===PR && p.state==="open" && p.head?.repo?.full_name===REPO && p.head?.ref===BRANCH &&
-    p.base?.ref==="main" && SHA.test(p.head?.sha ?? "") && p.head.sha===head;
+function pointer(issue) {
+  check(issue.number===CONTROL_ISSUE&&issue.state==="open"&&!issue.pull_request,"Invalid or closed control issue");
+  const body=issue.body||"";
+  check(body.split(POINTER_BEGIN).length===2&&body.split(POINTER_END).length===2&&body.indexOf(POINTER_BEGIN)<body.indexOf(POINTER_END),"Invalid pointer markers");
+  const section=body.slice(body.indexOf(POINTER_BEGIN)+POINTER_BEGIN.length,body.indexOf(POINTER_END)).trim();
+  const m=section.match(/^```json\s*\n([\s\S]*?)\n```$/);
+  check(m,"Invalid pointer JSON block");
+  const x=JSON.parse(m[1]),a=x.active;
+  check(x.schema===1&&x.repository===REPO&&a&&Number.isSafeInteger(a.pr)&&a.pr>0&&a.pr!==CONTROL_ISSUE&&typeof a.head_ref==="string"&&a.head_ref.length>0&&typeof a.base_ref==="string"&&a.base_ref.length>0&&a.profile==="history-r8","Unsupported or missing active workstream");
+  return {pr:a.pr,head_ref:a.head_ref,base_ref:a.base_ref,profile:a.profile};
+}
+const samePointer=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function eligible(p, head, target) {
+  return p.number===target.pr && p.state==="open" && p.head?.repo?.full_name===REPO && p.head?.ref===target.head_ref &&
+    p.base?.repo?.full_name===REPO && p.base?.ref===target.base_ref && SHA.test(p.head?.sha ?? "") && p.head.sha===head;
 }
 function coverage(tsv) {
   const [header,...rows]=tsv.trimEnd().split(/\r?\n/), cols=header.split("\t");
@@ -47,8 +60,9 @@ function qaState(jobs) {
   for(const j of results) counts[Object.hasOwn(counts,j.state)?j.state:"other"]++;
   return {total:EXPECTED.length,counts,results};
 }
-function currentRun(runs,head) {
-  return runs.filter(r=>r.head_sha===head&&r.event==="pull_request")
+function currentRun(runs,head,pr,runId=null) {
+  return runs.filter(r=>r.head_sha===head&&r.event==="pull_request"&&
+    (runId!==null?Number(r.id)===runId&&(!r.pull_requests?.length||r.pull_requests.some(p=>p.number===pr)):r.pull_requests?.some(p=>p.number===pr)))
     .sort((a,b)=>Number(b.run_number)-Number(a.run_number)||Number(b.run_attempt)-Number(a.run_attempt))[0]||null;
 }
 function render(s) {
@@ -64,11 +78,11 @@ function render(s) {
   return [BEGIN,"# 即時施工續接入口｜"+(batch?"第"+batch+"批":"批次依提交判定"),"",
     "**CANDIDATE / PARTIAL｜自動讀回快照，不是產品接受。**","",
     "更新（UTC）："+s.at+"；來源："+md(s.phase)+"。新階段先讀實際 PR HEAD；SHA 不符即失效，相符也要重讀 CI。","",
-    "固定入口："+link("PR #10","/pull/10")+" · "+link("即時 Checks","/pull/10/checks")+" · "+link("AGENTS.md","/blob/"+h+"/AGENTS.md")+" · "+link("續接契約","/blob/"+h+"/docs/WORK_PROGRESS.md"),"",
+    "永久入口："+link("ACTIVE_WORKSTREAM（Issue #"+CONTROL_ISSUE+"）","/issues/"+CONTROL_ISSUE)+" · "+link("現行 PR #"+s.pr,"/pull/"+s.pr)+" · "+link("即時 Checks","/pull/"+s.pr+"/checks")+" · "+link("AGENTS.md","/blob/"+h+"/AGENTS.md")+" · "+link("續接契約","/blob/"+h+"/docs/WORK_PROGRESS.md"),"",
     "| 項目 | 實際讀回 |","|---|---|",
     "| 候選 HEAD | "+link(h,"/commit/"+h)+" |",
     "| 正式基準（PR base） | "+md(s.base)+" |",
-    "| PR | OPEN；未合併 |",
+    "| PR | #"+s.pr+" OPEN；未合併 |",
     "| 同 SHA 產品 CI | "+(s.run?link(String(s.run.id),"/actions/runs/"+s.run.id)+"／attempt "+s.run.run_attempt:"尚無同 SHA run")+"："+jt+" |",
     "| 研究清冊 | "+ct+(c?.counts.SEMANTIC_VERIFIED!=null?"；"+(100*c.counts.SEMANTIC_VERIFIED/c.total).toFixed(2)+"% 限定核證":"")+" |",
     "| 研究命題／證據登錄 | "+(s.claims??"UNKNOWN")+"／"+(s.evidence??"UNKNOWN")+"；非獨立原典或產品完成 |",
@@ -118,33 +132,49 @@ async function collect(p,phase) {
     read("commits",async()=>{const x=await api(ROOT+"/commits?sha="+h+"&per_page=12");check(x[0]?.sha===h,"Commit history mismatch");return x;}),
     read("CI runs",async()=>(await api(ROOT+"/actions/workflows/merit-qa.yml/runs?event=pull_request&head_sha="+h+"&per_page=20")).workflow_runs)
   ]);
-  const run=currentRun(runs||[],h);
+  const runId=Number(process.env.GITHUB_RUN_ID)||null;
+  const run=currentRun(runs||[],h,p.number,runId);
   const jobs=run?await read("CI jobs",async()=>(await api(ROOT+"/actions/runs/"+run.id+"/jobs?filter=latest&per_page=100")).jobs):null;
-  return {at:new Date().toISOString(),phase,head:h,base:p.base.sha,coverage:c,claims,evidence,corpus,preview,commits:commits||[],run,qa:qaState(jobs||[]),errors};
+  return {at:new Date().toISOString(),phase,pr:p.number,head:h,base:p.base.sha,coverage:c,claims,evidence,corpus,preview,commits:commits||[],run,qa:qaState(jobs||[]),errors};
 }
 // Injection points allow offline tests of actual write logic without a GitHub token.
-async function publish(head,phase,request=api,collectState=collect) {
-  const initial=await request(PR_PATH);
-  if(!eligible(initial,head)) return {status:"STALE"};
+async function publish(prNumber,head,phase,request=api,collectState=collect) {
+  const target=pointer(await request(CONTROL_PATH));
+  if(target.pr!==prNumber) return {status:"INACTIVE"};
+  const path=prPath(target.pr);
+  const initial=await request(path);
+  if(!eligible(initial,head,target)) return {status:"STALE"};
   const s=await collectState(initial,phase);
-  const current=await request(PR_PATH);
-  if(!eligible(current,head)) return {status:"STALE"};
+  const freshTarget=pointer(await request(CONTROL_PATH));
+  if(!samePointer(target,freshTarget)) return {status:"STALE_POINTER"};
+  const current=await request(path);
+  if(!eligible(current,head,target)) return {status:"STALE"};
   const body=mergeBlock(current.body,render(s));
   check(body.length<=65000,"PR body limit; preserve history and refuse write");
-  if(body!==current.body) await request(PR_PATH,{method:"PATCH",body:{body}});
-  const verified=await request(PR_PATH);
-  check(eligible(verified,head)&&verified.body===body,"PR readback changed; re-read live state");
+  if(body!==current.body) await request(path,{method:"PATCH",body:{body}});
+  const verified=await request(path);
+  check(eligible(verified,head,target)&&verified.body===body,"PR readback changed; re-read live state");
+  check(samePointer(target,pointer(await request(CONTROL_PATH))),"Active pointer changed after write; re-read live state");
   return {status:"SYNCED",qa:s.qa.counts,errors:s.errors};
 }
 async function selfTest() {
   const h="a".repeat(40),other="b".repeat(40);
-  const p={number:10,state:"open",head:{sha:h,ref:BRANCH,repo:{full_name:REPO}},base:{ref:"main",sha:other},body:"history"};
-  check(eligible(p,h)&&!eligible(p,other)&&!eligible({...p,state:"closed"},h)&&!eligible({...p,head:{...p.head,repo:{full_name:"fork/repo"}}},h),"PR eligibility");
+
+  const target={pr:42,head_ref:"feature/new-phase",base_ref:"main",profile:"history-r8"};
+  const makeIssue=a=>({number:CONTROL_ISSUE,state:"open",body:POINTER_BEGIN+"\n```json\n"+JSON.stringify({schema:1,repository:REPO,active:a})+"\n```\n"+POINTER_END});
+  let control=makeIssue(target);
+  check(samePointer(pointer(control),target),"Dynamic pointer");
+  const p={number:target.pr,state:"open",head:{sha:h,ref:target.head_ref,repo:{full_name:REPO}},base:{ref:target.base_ref,sha:other,repo:{full_name:REPO}},body:"history"};
+  check(eligible(p,h,target)&&!eligible(p,other,target)&&!eligible({...p,state:"closed"},h,target)&&!eligible({...p,head:{...p.head,repo:{full_name:"fork/repo"}}},h,target)&&!eligible({...p,number:43},h,target)&&!eligible({...p,base:{...p.base,ref:"other"}},h,target),"PR eligibility");
+  for(const invalid of [{...control,state:"closed"},{...control,body:control.body+control.body},makeIssue({...target,profile:"unknown"}),makeIssue({...target,pr:CONTROL_ISSUE})]){
+    let rejected=false;try{pointer(invalid);}catch{rejected=true;}check(rejected,"Invalid pointer must fail closed");
+  }
   const jobs=EXPECTED.map((name,i)=>({name,id:i+1,status:"completed",conclusion:"success"}));
   check(qaState([...jobs,{name:"progress-finish",status:"completed",conclusion:"failure"}]).counts.success===9,"Separate QA accounting");
   const q=qaState([jobs[0],{...jobs[1],status:"in_progress",conclusion:null},{...jobs[2],conclusion:"failure"},{...jobs[3],conclusion:"cancelled"}]).counts;
   check(q.success===1&&q.pending===1&&q.failure===1&&q.other===1&&q.unknown===5,"Job states");
-  check(currentRun([{head_sha:other,event:"pull_request",run_number:9},{head_sha:h,event:"pull_request",run_number:3},{head_sha:h,event:"pull_request",run_number:2}],h).run_number===3,"Exact SHA run");
+  check(currentRun([{head_sha:other,event:"pull_request",run_number:9,pull_requests:[{number:42}]},{head_sha:h,event:"pull_request",run_number:8,pull_requests:[{number:43}]},{id:3,head_sha:h,event:"pull_request",run_number:3,pull_requests:[{number:42}]},{head_sha:h,event:"pull_request",run_number:2,pull_requests:[{number:42}]}],h,42).run_number===3,"Exact SHA and PR run");
+  check(currentRun([{id:5,head_sha:h,event:"pull_request",run_number:5,pull_requests:[]}],h,42,5)?.id===5,"Exact event run with missing association");
   const block=BEGIN+"\nnew\n"+END,inserted=mergeBlock("history",block);
   check(inserted.endsWith("history")&&mergeBlock(inserted,block)===inserted&&mergeBlock(inserted,BEGIN+"\nnext\n"+END).endsWith("history"),"Managed block preservation");
   let bad=false;try{mergeBlock(BEGIN+"history",block);}catch{bad=true;}check(bad,"Malformed marker");
@@ -153,20 +183,28 @@ async function selfTest() {
   bad=false;try{coverage(tsv+"SRC-0\tSEMANTIC_VERIFIED\n");}catch{bad=true;}check(bad,"Duplicate source");
   check(registry('export const CLAIMS = [\n { id: "C01-001", evidenceIds: ["E01"] },\n {"id":"C01-002"}\n];',"claim")===2,"Registry IDs");
   check(registry('export const EVIDENCE_ITEMS = [\n { id:"E01" },\n {"id":"E02B"}\n];',"evidence")===2,"Evidence IDs");
-  const state={head:h,base:other,at:"2026-12-02T00:00:00Z",phase:"test",coverage:c,claims:70,evidence:82,corpus:h,preview:null,commits:[{sha:h,commit:{message:"R8.5 batch 95\n\nNext: test"}}],run:null,qa:qaState([]),errors:[]};
+  const state={pr:target.pr,head:h,base:other,at:"2026-12-02T00:00:00Z",phase:"test",coverage:c,claims:70,evidence:82,corpus:h,preview:null,commits:[{sha:h,commit:{message:"R8.5 batch 95\n\nNext: test"}}],run:null,qa:qaState([]),errors:[]};
   let live={...p},writes=0,reads=0;
-  const req=async(path,o)=>{check(path===PR_PATH,"Unexpected endpoint");if(o?.method==="PATCH"){writes++;live={...live,body:o.body.body};}else reads++;return live;};
-  const result=await publish(h,"test",req,async()=>state);
-  check(result.status==="SYNCED"&&writes===1&&reads===3&&live.body.endsWith("history")&&live.body.includes("第95批")&&live.body.includes("0/9"),"Mocked publish/readback");
+
+  const req=async(path,o)=>{if(path===CONTROL_PATH){check(!o,"Control issue is read-only");return control;}check(path===prPath(target.pr),"Unexpected endpoint");if(o?.method==="PATCH"){writes++;live={...live,body:o.body.body};}else reads++;return live;};
+  const result=await publish(target.pr,h,"test",req,async()=>state);
+  check(result.status==="SYNCED"&&writes===1&&reads===3&&live.body.endsWith("history")&&live.body.includes("第95批")&&live.body.includes("0/9")&&live.body.includes("/pull/42/checks")&&!live.body.includes("/pull/10"),"Mocked dynamic publish/readback");
   live={...p};writes=0;
-  const stale=await publish(h,"test",req,async()=>{live={...p,head:{...p.head,sha:other}};return state;});
+  const stale=await publish(target.pr,h,"test",req,async()=>{live={...p,head:{...p.head,sha:other}};return state;});
   check(stale.status==="STALE"&&writes===0,"New HEAD before write");
+  live={...p};writes=0;
+  const switched=await publish(target.pr,h,"test",req,async()=>{control=makeIssue({...target,pr:43,head_ref:"feature/next"});return state;});
+  check(switched.status==="STALE_POINTER"&&writes===0,"Pointer moved before write");
+  const inactive=await publish(target.pr,h,"test",req,async()=>{throw Error("Inactive PR must not collect");});
+  check(inactive.status==="INACTIVE"&&writes===0,"Non-active PR no write");
   return "PASS";
 }
 if(process.argv.includes("--self-test")) { console.log("Progress sync self-test "+await selfTest()); }
 else {
   check(process.env.GITHUB_REPOSITORY===REPO&&process.env.GH_TOKEN&&SHA.test(process.env.EXPECTED_HEAD||""),"Unexpected repository, token or head");
-  const result=await publish(process.env.EXPECTED_HEAD,process.env.SYNC_PHASE||"manual");
+  const eventPr=Number(process.env.EXPECTED_PR);
+  check(Number.isSafeInteger(eventPr)&&eventPr>0,"Missing event PR");
+  const result=await publish(eventPr,process.env.EXPECTED_HEAD,process.env.SYNC_PHASE||"manual");
   console.log(JSON.stringify(result));
   if(result.errors?.length) console.warn("::warning::Partial readback: "+result.errors.join("; "));
 }

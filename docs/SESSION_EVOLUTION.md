@@ -1,4 +1,4 @@
-> 本檔為歷史對話演進，不是現行施工狀態。第三篇續接先讀 [AGENTS.md](../AGENTS.md) 與 [即時 PR #10](https://github.com/t14210184/The-Naked-Dhamma/pull/10)。
+> 本檔為歷史對話演進，不是現行施工狀態。第三篇續接先讀 [AGENTS.md](../AGENTS.md) 與 [永久施工入口（Issue #11）](https://github.com/t14210184/The-Naked-Dhamma/issues/11)。
 
 # 2026-10-19：從經文報告到大眾互動網站
 

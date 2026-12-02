@@ -4,23 +4,30 @@
 
 | 資料 | 權威位置 | 更新方式 |
 |---|---|---|
-| 工作線、HEAD、base、PR | PR #10 API | 每次即時讀取 |
+| 工作線、HEAD、base、PR | 永久 Issue #11 指標 → 指定 PR API | 每次即時讀取 |
 | CI | 同 SHA merit-qa.yml pull_request run 與 jobs | GitHub 原生狀態 |
 | 研究進度 | exact HEAD 的 HISTORY_COVERAGE.tsv、兩個 registry、corpus | 施工提交保存 |
 | 隔離預覽 | preview repo release-manifest.json 及另行 HTTPS 驗收收據 | 分開讀取 |
 | 完成、阻擋、下一步 | exact SHA commit 交接欄位、PR 歷史收據 | 每批施工者記錄 |
-| 易讀快照 | PR #10 頂端 WORK_PROGRESS_LIVE 區塊 | QA 開始／結束時自動重讀 |
+| 易讀快照 | 現行 PR 頂端 WORK_PROGRESS_LIVE 區塊 | QA 開始／結束時自動重讀 |
 | 長期契約 | HISTORY_REDESIGN、EVIDENCE_STANDARD、HUMAN_DECISIONS | 只在規則真實改變時修訂 |
 
-固定入口：[PR #10](https://github.com/t14210184/The-Naked-Dhamma/pull/10)／[即時 Checks](https://github.com/t14210184/The-Naked-Dhamma/pull/10/checks)。根目錄 AGENTS.md 為跨代理必讀入口。SESSION_EVOLUTION、舊附件及聊天摘要永遠不是即時資料。
+固定入口：[永久施工入口 ACTIVE_WORKSTREAM（Issue #11）](https://github.com/t14210184/The-Naked-Dhamma/issues/11)。由唯一機器可讀指標解析 active.pr、head_ref、base_ref、profile，取得該 PR 即時 HEAD／Checks；不是固定 PR 編號。根目錄 AGENTS.md 為跨代理必讀入口。SESSION_EVOLUTION、舊附件及聊天摘要永遠不是即時資料。
 
 ## 自動同步
 
-既有 merit-qa.yml 新增 progress-start（與原九項產品 QA 平行）及 progress-finish（等待前者與原 QA 結束後，即使 QA 失敗也嘗試更新）。兩者只允許指定同 repo 分支對 main 的 PR #10 pull_request，禁外部 fork，不用 pull_request_target。只有記錄工作具 pull-requests:write、actions:read；原 QA 權限與定義不變。checkout 不保留憑證，無額外 secrets 或第三方依賴；不提交檔案、不推分支、不改 PR state/base/title、不合併、不觸發 Pages。記錄工作非九項產品 QA、非額外發布關卡。
+既有 merit-qa.yml 新增 progress-start（與原九項產品 QA 平行）及 progress-finish（等待前者與原 QA 結束後，即使 QA 失敗也嘗試更新）。兩者只處理同 repo pull_request，禁外部 fork，不用 pull_request_target。同步程式讀 Issue #11，核對事件 PR 與指標、實際 OPEN 狀態及 head/base repo 和分支，非指定 PR 不寫入。只有記錄工作具 pull-requests:write、actions:read、issues:read；Issue #11 僅讀，原 QA 權限與定義不變。checkout 不保留憑證，無額外 secrets 或第三方依賴；不提交檔案、不推分支、不改 PR state/base/title、不合併、不觸發 Pages。記錄工作非九項產品 QA、非額外發布關卡。
 
 scripts/sync-history-progress.mjs 直接讀 exact SHA 清冊、登錄、原稿 blob、提交、同 SHA QA jobs 與公開隔離預覽 manifest。解析宣告而非執行 registry。缺失值 UNKNOWN，缺失 job 不能算成功。885精確單元與歷史對應分開，既有核證標籤不等於全篇／產品完成；不推定真人、真機或 HTTPS 通過。
 
-只替換 PR 頂端 WORK_PROGRESS_LIVE_BEGIN 至 WORK_PROGRESS_LIVE_END 管理區塊；首次遷移保留舊正文並標歷史。共用 concurrency 序列化；PATCH 前重讀 state/head/body，過期 HEAD、錯誤標記拒絕寫入，PATCH 後讀回；正文接近上限則拒絕，不刪歷史。GitHub PR body API 無本程序可保證的原子比較更新，極短人工競爭仍可能發生，避免同時編輯管理區塊；讀回異常即重查 live HEAD。取消、權限失效、API 故障等可能延遲快照；**即時 API 才是權威**，不因快照未刷新停止施工。
+只替換 PR 頂端 WORK_PROGRESS_LIVE_BEGIN 至 WORK_PROGRESS_LIVE_END 管理區塊；首次遷移保留舊正文並標歷史。共用 concurrency 序列化；PATCH 前重讀永久指標及 state/head/body，過期 HEAD、錯誤標記拒絕寫入，PATCH 後讀回；正文接近上限則拒絕，不刪歷史。GitHub PR body API 無本程序可保證的原子比較更新，極短人工競爭仍可能發生，避免同時編輯管理區塊；讀回異常即重查 live HEAD。取消、權限失效、API 故障等可能延遲快照；**即時 API 才是權威**，不因快照未刷新停止施工。
+
+## 工作線遷移（PR 編號不是固定入口）
+
+1. 依既有授權建立下一個接續 PR，確認來源及目標同 repo、OPEN、分支一致、承接原契約與未完成事項，且含 AGENTS.md、續接契約、同步程式與對應 QA 工作流程。維持 history-r8 profile 直到真正更換品質契約；新 profile 需同步實作對應清冊及 QA，不套用舊分母。
+2. 更新永久 Issue #11 的唯一 ACTIVE_WORKSTREAM JSON 區塊：active.pr、head_ref、base_ref、profile 及 previous；讀回確認後在新 PR 留下交接收據。不要以最大編號、最後更新時間或模型記憶自動選 PR。不得自行合併或正式發布。
+3. 指標缺失、格式錯、已關閉、指向不符：如有已授權的接續工作可修復指標；否則揭露阻擋、不猜測。自動同步不修改 Issue 指標；新的候選提交觸發 QA 並更新該 PR。指標遷移過程舊工作同步在 PATCH 前二次比對，偵測變動即拒絕；極短競爭仍以即時指標為準。
+4. 永久 Issue #11 不隨工作 PR 結束而關閉。聊天專案指令只需固定此入口。現行 profile 的自動同步依候選 PR 內工作流程執行，若新階段未繼承工作流程或不符合 QA 觸發路徑，快照不會自動刷新，仍須直接讀 API 並補齊工作流程。
 
 ## 每批施工的結構化交接
 
@@ -37,4 +44,4 @@ Next: 按優先順序可直接執行的下一步
 
 ## 驗證與恢復
 
-node scripts/sync-history-progress.mjs --self-test 不連網：測試錯誤 PR、fork、舊 HEAD 拒絕、九 QA 與記錄分離、missing/pending/failure/cancelled 分開、同 SHA run、管理區塊重入／保留／錯誤標記拒絕、清冊去重、登錄 ID、模擬 PATCH／讀回、施工途中 HEAD 移動不寫入。遠端權限及執行仍須以實際 Actions 日誌、PR 讀回確認；不把模擬測試稱為線上成功。
+node scripts/sync-history-progress.mjs --self-test 不連網：測試錯誤 PR、fork、舊 HEAD 拒絕、九 QA 與記錄分離、missing/pending/failure/cancelled 分開、同 SHA 與指定 PR/run ID、管理區塊重入／保留／錯誤標記拒絕、清冊去重、登錄 ID、模擬 PATCH／讀回、施工途中 HEAD／永久指標移動不寫入、以模擬新 PR #42 證明無固定 PR #10 依賴、非活動 PR 不寫入。遠端權限及執行仍須以實際 Actions 日誌、PR 讀回確認；不把模擬測試稱為線上成功。
