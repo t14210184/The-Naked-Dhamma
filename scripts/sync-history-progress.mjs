@@ -229,7 +229,7 @@ async function selfTest() {
   const state={pr:target.pr,head:h,base:other,at:"2026-12-02T00:00:00Z",phase:"test",coverage:c,claims:70,evidence:82,corpus:h,preview:null,commits:[{sha:h,commit:{message:"R8.5 batch 95\n\nNext: test"}}],run:null,qa:qaState([]),errors:[]};
   check(render(state).includes("/CONSTITUTION.md")&&render(state).includes("/docs/CONSTRUCTION_R9.md")&&render(state).includes("非R9完成率")&&render(state).includes("UNKNOWN（重讀計畫）"),"R9 links and unknown scope");
   const scoped=render({...state,constitution:h,scopePlan:{phase:"SCOPE_TRANSITION",sha:other},scopeStep:"success"});
-  check(scoped.includes("SCOPE_TRANSITION")&&scoped.includes("內容範圍檢查 | success")&&scoped.includes("程式檢查不是學術或產品接受"),"R9 observed phase and scope step");
+  check(scoped.includes("| 最高憲法／R9施工階段 | "+h+"；"+md("SCOPE_TRANSITION")+"；計畫 blob "+other+" |")&&scoped.includes("內容範圍檢查 | success")&&scoped.includes("程式檢查不是學術或產品接受"),"R9 observed phase and scope step");
   const manifest={sourceRepo:REPO,sourceBranch:target.head_ref,channel:"candidate-preview",commitSha:h,fileCount:2,generatedAt:"2026-12-02T00:00:00Z",bundleSha256:"c".repeat(64),files:[{path:".nojekyll",bytes:0,sha256:"d".repeat(64)},{path:"history.html",bytes:123,sha256:"e".repeat(64)}]};
   let rawCalls=0;
   const noRaw=async()=>{rawCalls++;throw Error("Unexpected raw fetch");};
