@@ -2063,5 +2063,34 @@ export const EVIDENCE_ITEMS = [
       "僧自恣",
       "S15"
     ]
+  },
+  {
+    "id": "E69",
+    "legacyAnchor": "s-deeg-abhayagiri",
+    "type": "R",
+    "author": "Max Deeg",
+    "title": "無畏山寺失落史與上座部制度統合：The “Fearless Mountain” That (Almost) Disappeared",
+    "year": "2024",
+    "lang": "English",
+    "locator": "Acta Asiatica Varsoviensia 37 (2024), pp.5–66；本次核讀 pp.6–9 正文；DOI 10.60018/AcAsVa.lrct5018",
+    "url": "https://doi.org/10.60018/AcAsVa.lrct5018",
+    "altUrl": "https://orca.cardiff.ac.uk/id/eprint/177132/",
+    "extraUrls": [
+      "https://artefacts-discovery.researcher.life/full_text/DA-2/cb/cbd7c46c0b8f306bad227f7cb3cfcefa/full_text/ae7fa511e8dfd734a4ba14e998823c4d.pdf"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "FULLTEXT_CHECKED",
+    "excerpt": "研究摘要（非原典）：現代上座部與巴利文獻的統一面貌掩蓋古代島上多元僧團；無畏山寺一度居主導地位，十二世紀王權統合改變制度格局。其自身文獻多藉間接資料認識，具體部派歸屬與經藏內容仍有爭論。",
+    "summary": "本次讀回公開刊本鏡像 pp.6–9 的文字及 Cardiff 大學正式書目；出版社 PDF 原連結與頁面影像未成功取得，未宣稱全篇通讀。作者指出《島史》與《大史》均出於大寺背景，並提出與漢文史料對讀的方法；所引底層材料另需核對。",
+    "rights": "論文 CC BY-NC-SA 4.0；本站僅列書目、連結及自撰研究摘要，不重製論文全文。",
+    "supports": "支持原稿 L333 對 Deeg 2024 研究主張的歸屬，及 L321、L337 的制度主導與史料存留限定論證。",
+    "doesNotSupport": "不證全部無畏山寺典籍皆被銷毀、全部巴利經文由大寺新創、失傳文獻的完整內容、各派教義真偽或任一現行戒脈的佛世原樣。",
+    "topics": [
+      "斯里蘭卡",
+      "無畏山寺",
+      "大寺",
+      "史料立場",
+      "S12"
+    ]
   }
 ];

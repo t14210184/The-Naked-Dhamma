@@ -1287,6 +1287,12 @@ assert.notEqual(auditedRow,researchHtml);
 assert.throws(()=>validateSourceCorpus(sourceCorpus,historyHtml,auditedRow,readFileSync("docs/HISTORY_COVERAGE.tsv","utf8")),/SOURCE_UNIT_AUDIT_MISSING_OR_CHANGED/);
 
 const fullCoverageText=readFileSync("docs/HISTORY_COVERAGE.tsv","utf8");
+const deegEvidence=EVIDENCE_ITEMS.find(e=>e.id==="E69");
+assert.equal(deegEvidence.access,"FULLTEXT_CHECKED");
+assert.match(deegEvidence.summary,/未宣稱全篇通讀/);
+for(const id of ["SRC-HIST-L0321","SRC-HIST-L0333","SRC-HIST-L0337"]){const row=fullCoverageText.split(/\r?\n/).find(l=>l.startsWith(id+"\t"));assert.ok(row,id);assert.ok(row.split("\t")[9].split(",").includes("E69"),id+" must link checked scholarly text");}
+for(const html of [historyHtml,researchHtml]){for(const id of ["srilanka-perspective-lab","srilanka-perspective-a","srilanka-perspective-b","srilanka-perspective-c"])assert.ok(html.includes('id="'+id+'"'),id);}
+
 // Every verified source-unit must link to the exact evidence cards in its own ledger row.
 const sourceUnitRows=fullCoverageText.trim().split(/\r?\n/).slice(1).map(l=>l.split("\t")).filter(c=>c[0].startsWith("SRC-")&&c[11]==="SEMANTIC_VERIFIED");
 assert.equal((researchHtml.match(/data-unit-evidence="/g)||[]).length,sourceUnitRows.reduce((n,c)=>n+c[9].split(",").length,0));

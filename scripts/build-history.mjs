@@ -49,7 +49,7 @@ function buildLibraryArticles() {
     const accessLabel = {
       PRIMARY_CHECKED: "PRIMARY_CHECKED · 原典逐段查核",
       PARTIAL_WITNESS: "PARTIAL_WITNESS · 校本指定段落已讀（寫本未全核）",
-      FULLTEXT_CHECKED: "FULLTEXT_CHECKED · 公開全文已讀",
+      FULLTEXT_CHECKED: "FULLTEXT_CHECKED · 正文指定範圍已讀",
       ABSTRACT_ONLY: "ABSTRACT_ONLY · 僅讀摘要或編目",
       CATALOG_ONLY: "CATALOG_ONLY · 館藏目錄檢索"
     }[item.access] || "已記錄書目資料";
@@ -541,7 +541,7 @@ function buildResearchHtml(rightsRows, legacyRows, covRows) {
     const map = {
       PRIMARY_CHECKED: ["ok", "PRIMARY_CHECKED · 原典逐段查核"],
       PARTIAL_WITNESS: ["warn", "PARTIAL_WITNESS · 校本指定段落已讀（寫本未全核）"],
-      FULLTEXT_CHECKED: ["ok", "FULLTEXT_CHECKED · 公開全文已讀"],
+      FULLTEXT_CHECKED: ["ok", "FULLTEXT_CHECKED · 正文指定範圍已讀"],
       ABSTRACT_ONLY: ["warn", "ABSTRACT_ONLY · 摘要／目錄驗證"],
       CATALOG_ONLY: ["warn", "CATALOG_ONLY · 館藏目錄索引"]
     };
@@ -737,7 +737,7 @@ function buildResearchHtml(rightsRows, legacyRows, covRows) {
           <ul class="small">
             <li><strong>軸一｜材料性質：</strong>P1 跨傳承早期經律共見（同源分化非完全獨立）／ P2 單一部派 ／ P3 律藏論藏 ／ P4 大乘與後期 ／ P5 註釋語錄 ／ A 實物碑銘檔案 ／ R 學術研究 ／ H 歷史制度與傳承史 ／ E 教育心理。</li>
             <li><strong>軸二｜支持程度：</strong>極強 · 強 · 中 · 弱 · 無法證明 · 目前未知（不給予虛構統計百分比）。</li>
-            <li><strong>軸三｜實際查證深度：</strong><code>PRIMARY_CHECKED</code>（原典核對）、<code>FULLTEXT_CHECKED</code>（全文已讀）、<code>PARTIAL_WITNESS</code>（校本指定段已讀、寫本未全核）、<code>ABSTRACT_ONLY</code>（僅讀摘要編目）、<code>CATALOG_ONLY</code>。全清冊 ${covRows.length} 列誠實區分各狀態。</li>
+            <li><strong>軸三｜實際查證深度：</strong><code>PRIMARY_CHECKED</code>（原典核對）、<code>FULLTEXT_CHECKED</code>（正文指定範圍已讀，詳各證據限制）、<code>PARTIAL_WITNESS</code>（校本指定段已讀、寫本未全核）、<code>ABSTRACT_ONLY</code>（僅讀摘要編目）、<code>CATALOG_ONLY</code>。全清冊 ${covRows.length} 列誠實區分各狀態。</li>
           </ul>
         </article>
         <article class="card-box">
