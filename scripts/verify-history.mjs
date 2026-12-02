@@ -1293,6 +1293,24 @@ assert.match(deegEvidence.summary,/未宣稱全篇通讀/);
 for(const id of ["SRC-HIST-L0321","SRC-HIST-L0333","SRC-HIST-L0337"]){const row=fullCoverageText.split(/\r?\n/).find(l=>l.startsWith(id+"\t"));assert.ok(row,id);assert.ok(row.split("\t")[9].split(",").includes("E69"),id+" must link checked scholarly text");}
 for(const html of [historyHtml,researchHtml]){for(const id of ["srilanka-perspective-lab","srilanka-perspective-a","srilanka-perspective-b","srilanka-perspective-c"])assert.ok(html.includes('id="'+id+'"'),id);}
 // R8.5 batch 97: early parallel verses and later exegesis remain distinct.
+
+function verifySplitDating(h,r,ledger,ev) {
+  const e13=ev.find(x=>x.id==="E13"),e72=ev.find(x=>x.id==="E72");
+  assert.ok(e13&&e13.access==="PARTIAL_WITNESS"&&e13.locator.includes("pp.19–61")&&!e13.locator.includes("19–91"),"Split edition scope");
+  assert.ok(e72&&e72.access==="FULLTEXT_CHECKED"&&e72.locator.includes("KIA 26906"),"Split dating report attribution");
+  for(const suffix of ["0351","0353","0355"]){
+    const row=ledger.split(/\r?\n/).find(x=>x.startsWith("SRC-HIST-L"+suffix+"\t"))?.split("\t");
+    assert.ok(row&&row[6]==="C13-002"&&row[9]==="E72"&&row[11]==="SEMANTIC_VERIFIED","Split audit source mismatch "+suffix);
+  }
+  for(const html of [h,r]){
+    for(const id of ["s13-split-dating","s13-split-date","s13-split-copy","s13-split-origin"])assert.equal(html.split('id="'+id+'"').length-1,1,"Split case "+id);
+    assert.ok(html.includes("25–43 CE（14.3%）、47–147 CE（81.1%）")&&html.includes("材料的測年報告，不是精確抄寫日"),"Split calibrated intervals/scope");
+  }
+}
+verifySplitDating(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS);
+assert.throws(()=>verifySplitDating(historyHtml,researchHtml,fullCoverageText.replace(/^(SRC-HIST-L0353[^\n]*?)E72/m,"$1E13"),EVIDENCE_ITEMS),/Split audit source mismatch 0353/);
+assert.throws(()=>verifySplitDating(historyHtml.replace("25–43 CE（14.3%）、47–147 CE（81.1%）","74 CE"),researchHtml,fullCoverageText,EVIDENCE_ITEMS),/Split calibrated intervals\/scope/);
+
 const vismLayerEvidence=EVIDENCE_ITEMS.find(e=>e.id==="E70"),vismLayerScholarship=EVIDENCE_ITEMS.find(e=>e.id==="E71");
 assert.ok(vismLayerEvidence && vismLayerEvidence.access==="PRIMARY_CHECKED" && vismLayerEvidence.locator.includes("4ba3689821e98caf8bce53e4ebdea6fe848c4d26") && vismLayerEvidence.locator.includes("58d4a3c83f5a7053d90f160559bff90bdffbe09f"),"E70 exact source locators");
 assert.equal(vismLayerScholarship.access,"ABSTRACT_ONLY","E71 access limits");

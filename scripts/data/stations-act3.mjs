@@ -9,12 +9,14 @@ export const ANCESTOR_OFFERING_COMPARISON = "<div class=\"story-body\" id=\"s15-
 
 export const MEAT_HISTORY_COMPARISON = "<details class=\"story-deep\" id=\"s15-meat-history\"><summary>打開三份齋堂案卷：同一碗飯，哪一條規則適用？</summary><div class=\"story-body\"><p>以下是現代虛構查證情境，非佛世實錄或今日所有人的飲食建議。先想想三位記錄員各自所處的時代與文獻，再打開對照原典。</p><div class=\"table-wrap\"><table role=\"table\"><caption>受食條文、後世經說、王權文書分開讀</caption><thead><tr><th>案卷與原典</th><th>能支持什麼</th></tr></thead><tbody><tr><th>甲：施主特地為僧人殺生。<a href=\"https://suttacentral.net/mn55\" target=\"_blank\" rel=\"noopener noreferrer\">MN55:4.1、5.1–6、12.1–9</a>；<a href=\"https://suttacentral.net/pli-tv-kd6\" target=\"_blank\" rel=\"noopener noreferrer\">Kd6:31.14.4–6</a>；<a href=\"https://cbetaonline.dila.edu.tw/zh/T22n1428_p0872b05\" target=\"_blank\" rel=\"noopener noreferrer\">四分律 T22.872b05–17、998b14–16</a></th><td>為己殺的見、聞、疑是拒食條件；三淨肉屬限定受食規則。《四分律》另限大祀處肉。不能推出一切肉食皆許。</td></tr><tr><th>乙：有人引用另一部同名涅槃經，說連自死動物都不能吃。<a href=\"https://cbetaonline.dila.edu.tw/zh/T12n0374_p0386a09\" target=\"_blank\" rel=\"noopener noreferrer\">大乘 T374，T12.386a09–20、386a29–b03</a></th><td>經文本身將三淨肉解釋為漸制，後主張全面斷肉，並以大慈為理由。不是 DN16，也不能證明這是歷史佛陀最後親口命令。</td></tr><tr><th>丙：寺官收到帝王要求僧團斷酒肉的文書。<a href=\"https://cbetaonline.dila.edu.tw/zh/T52n2103_p0294b16\" target=\"_blank\" rel=\"noopener noreferrer\">《廣弘明集》所收《斷酒肉文》，T52.294b16–26、294c01–06、295a01–12、295c14–24</a></th><td>梁武帝援引大乘經說並要求僧官約束徒眾，反駁非己殺及買肉無嫌的理由。政策文書不等於全國同時落實。</td></tr></tbody></table></div><p class=\"note\">上表五份電子文本的指定段落已核，原稿 T13 五列原樣保留。表內十世紀全面普及的說法仍需逐地史料佐證，本批未重新取得 Kieschnick 專章或2025論文全文；未核《楞伽》《梵網》底本。不判當代宗派戒律效力，也不把不殺生等同於單一飲食身分。</p><p><a href=\"./history-research.html#c15-002\">研究命題 C15-002</a> · <a href=\"./history-research.html#e23\">早期受食 E23</a> · <a href=\"./history-research.html#e65\">大乘經說 E65</a> · <a href=\"./history-research.html#e66\">王權文書 E66</a></p></div></details>";
 
+export const SPLIT_DATING_COMPARISON = "<div class=\"story-body\" id=\"s13-split-dating\" role=\"region\" aria-label=\"樺皮年代查證桌\"><h3>一張古樺皮，能證明每一句話的出生日期嗎？</h3><p>虛構情境：館員小妤整理一張般若殘卷展牌；阿仁看到測年結果就想寫成「佛陀親說於西元74年」。翻開資料，幫忙修復展牌。</p><div class=\"table-wrap\"><table role=\"table\"><caption>測年與文字層次分開</caption><thead><tr><th>案卷</th><th>證據界線</th></tr></thead><tbody><tr><th>甲：測年原發表</th><td><a href=\"https://www.academia.edu/3561702/split_collection\" target=\"_blank\" rel=\"noopener noreferrer\">Falk 2011 §5 p.20</a>，KIA 26906：74 CE；25–43 CE（14.3%）、47–147 CE（81.1%）。這是樺皮材料的測年報告，不是精確抄寫日。</td></tr><tr><th>乙：校本</th><td><a href=\"https://iriab.soka.ac.jp/content/pdf/karashima/Falk-Karashima2012-Split%201.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">Falk／辛嶋2012 pp.19–61</a>，指定正文pp.19–25：1-50行可能有形近誤讀，1-52有省略重複指令；前本與現卷相隔幾年無法確定。</td></tr><tr><th>丙：出版目錄</th><td><a href=\"https://www.gandhara.indologie.uni-muenchen.de/publications/index.html\" target=\"_blank\" rel=\"noopener noreferrer\">LMU</a>列2012第一章與2013第五章；同一寫本研究不是兩件獨立實物。</td></tr></tbody></table></div><details class=\"story-deep\" id=\"s13-split-date\"><summary>展牌一：「西元74年寫成整部經」可以嗎？</summary><p>修正：材料測年、抄寫和成書不同；須保留兩段區間，不把單一校準值當出生日期。</p></details><details class=\"story-deep\" id=\"s13-split-copy\"><summary>展牌二：形近誤字證明前本一定早100年？</summary><p>修正：抄誤僅支持前本推論，無法確定相隔幾年，原圖未全核。</p></details><details class=\"story-deep\" id=\"s13-split-origin\"><summary>展牌三：早期般若存在，等於全部大乘皆佛世原話？</summary><p>修正：不是。支持早期印度文化圈般若文獻存在；其餘經典、思想、傳承與歸屬要獨立核對。</p></details><p class=\"note\">2011刊本文字及2012指定正文已讀；出版社PDF直取失敗，未取得頁面影像、實驗原件或全卷校勘。此為可重閱的查證練習，不計站點完成。</p><p><a href=\"./history-research.html#c13-002\">研究命題 C13-002</a> · <a href=\"./history-research.html#e72\">測年報告 E72</a> · <a href=\"./history-research.html#e13\">校本 E13</a></p></div><!-- end s13-split-dating -->";
+
 export const ACT3_STATIONS = [
   // S13: Interactive Dark-Contrast SVG Thought Tree + Philosophy Accuracy + Historical vs Devotional Buddhavacana
   `<section id="mahayana" class="chapter theme-atlas" data-station="13" tabindex="-1"><div class="container">
     <div class="kicker">第 13 關｜大乘思想與早期種子 · 九組觀念定年與「空性 ≠ 無常」</div>
     <h2>思想如何長成新的枝葉？</h2>
-    <p class="story-lead">大乘佛教既不是公元後中國人憑空編的，也不是「在家人造反推翻出家人」。碳十四測年西元 1 世紀的大犍陀羅般若手稿顯示，它是在多個古印度僧院傳統裡逐漸發展出來的多脈河流！</p>
+    <p class="story-lead">犍陀羅般若殘卷提供早期印度文化圈的般若文獻證據，但不是所有大乘思想的出生證明。來看看不同思想、抄本與傳承各自留下的線索。</p>
 
     <div class="play">
       <span class="scene-label-tag">原創互動交織河流圖（虛線＝多派平行滲透，非單線演化或誰高級誰落後）</span>
@@ -49,7 +51,7 @@ export const ACT3_STATIONS = [
           </div>
           <div class="drawer-bank" style="margin:6px 0 0">
             <div class="drawer-box is-active" id="s13-seed-box"><strong>🌱 早期與出家背景</strong><p class="small" id="s13-seed-txt">慈悲在跨部派早期經典早就存在；早年大乘寫作者不少正是謹守苦行的印度僧侶，並非單純居士造反或為了收香油錢。</p></div>
-            <div class="drawer-box" id="s13-bloom-box"><strong>🌿 可定年實物與寫本年代界線</strong><p class="small" id="s13-bloom-txt">Split 藏《八千頌般若》樺樹皮碳十四測年約西元 75 年（只代表該殘卷年代，不等於整部般若系統最初起源日）。</p></div>
+            <div class="drawer-box" id="s13-bloom-box"><strong>🌿 可定年實物與寫本年代界線</strong><p class="small" id="s13-bloom-txt">Split 般若樺皮測年報告校準值74 CE（25–43 CE與47–147 CE兩區間）；材料年代不等於精確抄寫日或整部般若系統起源日。</p></div>
           </div>
         </div>
 
@@ -82,7 +84,7 @@ export const ACT3_STATIONS = [
 
     <div class="story-narrative">
       <h3>原報告第 9 章完整對照表｜九大乘思想與早期佛教關係（反對單一原因簡化）</h3>
-      <p>歷史研究（Paul Harrison、David Drewes 等）顯示：大乘早期作者包含重視禪觀苦行的出家僧侶，既不是「在家人造反推翻出家人」，也不是「為了吸引信徒收香油錢」而改造，更不是「從大眾部單一條直線分家」或晚至中國才編造的運動（西元 1 世紀大犍陀羅已出現《八千頌般若》樺樹皮實物寫本）。</p>
+      <p>Harrison、Drewes 等研究提出僧團與多種起源模式；Split 殘卷支持早期印度文化圈已有般若類文獻，但不單獨裁定大乘的社會成因、部派角色或九項思想的年代。</p>
       <div class="table-wrap"><table data-report-table="T10" role="table"><caption>九項重要思想觀念與早期佛教的關聯度評估</caption><thead><tr><th>思想觀念</th><th>與早期佛教之關聯與形成評估</th></tr></thead><tbody>
         <tr data-report-row="T10-R01"><th data-label="1">1. 慈悲</th><td data-label="評估">早期佛教已存在（四無量心與不害倫理為共義）</td></tr>
         <tr data-report-row="T10-R02"><th data-label="2">2. 菩薩概念</th><td data-label="評估">早期文獻已有相關概念（多指佛陀過去生修行者），大乘進一步將其發展成所有人皆可立願的普遍修行道路</td></tr>
@@ -96,8 +98,9 @@ export const ACT3_STATIONS = [
       </tbody></table></div>
     </div>
 
+    ${SPLIT_DATING_COMPARISON}
     <div class="source-door">
-      <p>📖 <strong>主張精確出處：</strong>Falk &amp; Karashima (2012 Split Collection)、Paul Harrison / David Drewes 反在家起源單因研究；報告第 9 章。</p>
+      <p>📖 <strong>主張精確出處：</strong>Falk (2011 測年原發表)；Falk &amp; Karashima (2012 Split Collection)、Paul Harrison / David Drewes 反在家起源單因研究；報告第 9 章。</p>
       <a class="button secondary" href="./history-research.html#mahayana-origins">看大乘起源假說與九項觀念研究 →</a>
     </div>
 

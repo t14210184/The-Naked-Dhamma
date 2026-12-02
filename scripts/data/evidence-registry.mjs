@@ -363,25 +363,39 @@ export const EVIDENCE_ITEMS = [
     topics: ["犍陀羅", "樺樹皮", "手稿", "國會圖書館", "大英圖書館", "S08"]
   },
   {
-    id: "E13",
-    legacyAnchor: "s-baums",
-    type: "A/R",
-    author: "Harry Falk & Seishi Karashima（2012）",
-    title: "Split 藏本《八千頌般若》碳十四測年研究（約 75 CE）",
-    year: "2012–2022",
-    lang: "English / Gāndhārī",
-    locator: "ARIRIAB 15 (2012): 19–91；Oxford Research Encyclopedia of Religion (2022)；LMU Publications",
-    url: "https://iriab.soka.ac.jp/content/pdf/karashima/Falk-Karashima2012-Split%201.pdf",
-    altUrl: "https://www.gandhara.indologie.uni-muenchen.de/publications/index.html",
-    extraUrls: ["https://doi.org/10.1093/acrefore/9780199340378.013.588"],
-    retrieved: "2026-11-28",
-    access: "ABSTRACT_ONLY",
-    excerpt: "Split 藏本《八千頌般若》樺皮殘片 C14 測年約西元 75 年（2σ 47–147 CE），文義接近 179 CE 支婁迦讖漢譯本；公開連結並納慕尼黑大學犍陀羅研究目錄。",
-    summary: "Falk-Karashima 2012 保留原有限核證與 ABSTRACT_ONLY；Baums 2022 為另一著作，已分立 E59，相關入口仍保留。",
-    rights: "IRIAB Soka Univ. / LMU open bibliography / OUP",
-    supports: "證實大乘般若類文獻於公元1世紀已在大犍陀羅／印度文化圈寫成書卷。",
-    doesNotSupport: "不能證明般若經由西元前5世紀歷史佛陀親口宣說，也不等於完整現行大藏經年代。",
-    topics: ["犍陀羅", "Split", "般若", "Falk", "Karashima", "Baums", "LMU", "S08", "S13"]
+    "id": "E13",
+    "legacyAnchor": "s-baums",
+    "type": "A/R",
+    "author": "Harry Falk & Seishi Karashima（2012）",
+    "title": "犍陀羅般若寫本第一章校本：Split Collection 1",
+    "year": "2012",
+    "lang": "English / Gāndhārī",
+    "locator": "ARIRIAB XV (2012), pp.19–61（第一章）；本次核讀 pp.19–25 指定正文及1-50、1-52、1-53行討論；2013 XVI pp.97–169（第五章，未全文核）",
+    "url": "https://iriab.soka.ac.jp/content/pdf/karashima/Falk-Karashima2012-Split%201.pdf",
+    "altUrl": "https://www.gandhara.indologie.uni-muenchen.de/publications/index.html",
+    "extraUrls": [
+      "https://www.academia.edu/3561698/prajnaparamita_1",
+      "https://dlbs.liberal.ntu.edu.tw/search/search_detail.jsp?seq=582361",
+      "https://doi.org/10.1093/acrefore/9780199340378.013.588"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PARTIAL_WITNESS",
+    "excerpt": "研究者校讀第一、第五章平行殘段，辨認形近誤讀與重複省略指令。",
+    "summary": "校正舊書目19–91為19–61。出版社PDF直取502，以公開索引正文、刊本文字鏡像及LMU出版目錄核讀指定範圍；未取頁面影像、全卷或全部校記。測年原發表另見E72；Baums 2022另見E59。",
+    "rights": "IRIAB Soka Univ. / LMU open bibliography / OUP",
+    "supports": "早期犍陀羅般若文字的流傳與抄寫層次；與早期漢譯相近不等於同一卷。",
+    "doesNotSupport": "不證精確成書、抄寫年、佛世親說、現行完整八千頌、全部大乘起源或確切出土地點。",
+    "topics": [
+      "犍陀羅",
+      "Split",
+      "般若",
+      "Falk",
+      "Karashima",
+      "Baums",
+      "LMU",
+      "S08",
+      "S13"
+    ]
   },
   {
     id: "E14",
@@ -2148,6 +2162,37 @@ export const EVIDENCE_ITEMS = [
       "清淨道論",
       "註釋史",
       "S12"
+    ]
+  },
+  {
+    "id": "E72",
+    "legacyAnchor": "s-split-dating-report",
+    "type": "R/A",
+    "author": "Harry Falk（2011）",
+    "title": "Split 般若樺皮測年原發表與2012校本出版索引",
+    "year": "2011；2012校本另見E13",
+    "lang": "English",
+    "locator": "Falk, The ‘Split’ Collection of Kharoṣṭhī Texts, ARIRIAB XIV (2011) pp.13–23，§5 pp.20–23；KIA 26906（2005-08-02）；LMU Publications 2012 XV pp.19–61",
+    "url": "https://www.academia.edu/3561702/split_collection",
+    "altUrl": "https://www.gandhara.indologie.uni-muenchen.de/publications/index.html",
+    "extraUrls": [
+      "https://asvin.dhii.jp/INBUDS/adm.php?a=&m=trdd&usid=219431"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "FULLTEXT_CHECKED",
+    "excerpt": "Falk報告樺皮校準值74 CE；二倍標準差區間25–43 CE（14.3%）、47–147 CE（81.1%）。",
+    "summary": "公開刊本文字pp.13–23已閱讀，重點核對§5及2012出版書目；寫本圖版、實驗室原始報告及出土層位未取得。作者明示確切來源不清楚；般若殘卷有第一、第五章平行文字。",
+    "rights": "刊本文字與學術書目；自撰摘要與來源連結，不複製圖版或全文。",
+    "supports": "早期印度文化圈已有般若類寫本的歷史論證；2011測年公開報告及2012第一章校本出版歸屬。",
+    "doesNotSupport": "材料年代非精確抄寫或成書年；不裁定佛世親說、完整八千頌起源、個別宗派、考古出土地點；未重做測年。",
+    "topics": [
+      "Split",
+      "犍陀羅",
+      "般若",
+      "碳十四",
+      "KIA 26906",
+      "S08",
+      "S13"
     ]
   }
 ];

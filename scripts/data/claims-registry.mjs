@@ -12,7 +12,7 @@ export const RESEARCH_SECTIONS = [
   { id: "direction-tests", station: 6, publicAnchor: "#direction", title: "S06｜教法方向八對判準：AN 8.53、AN 7.83 與律藏線索", evidenceIds: ["E09"] },
   { id: "truth-epistemology", station: 7, publicAnchor: "#truth", title: "S07｜MN 95《商伽經》五種依據與真理三階梯", evidenceIds: ["E10"] },
   { id: "ashoka-inscriptions", station: 8, publicAnchor: "#evidence", title: "S08｜阿育王四項關鍵碑銘實物與證明界線", evidenceIds: ["E11"] },
-  { id: "gandhara-manuscripts", station: 8, publicAnchor: "#evidence", title: "S08｜犍陀羅樺樹皮手稿（BL Or.14915／LOC／Split）與編年區別", evidenceIds: ["E12", "E13", "E59"] },
+  { id: "gandhara-manuscripts", station: 8, publicAnchor: "#evidence", title: "S08｜犍陀羅樺樹皮手稿（BL Or.14915／LOC／Split）與編年區別", evidenceIds: ["E12", "E13", "E59", "E72"] },
   { id: "oral-transmission", station: 9, publicAnchor: "#transmission", title: "S09｜口傳保守性、定型句編輯與十一個影響變因", evidenceIds: ["E14", "E14B"] },
   { id: "historical-buddha", station: 10, publicAnchor: "#history", title: "S10｜歷史上的釋迦牟尼：十項生平說法與佛滅年代爭議", evidenceIds: ["E15", "E15B"] },
   { id: "chronology", station: 10, publicAnchor: "#history", title: "S10｜佛教十二時期歷史時間軸與地域差異", evidenceIds: ["E15", "E26"] },
@@ -21,7 +21,7 @@ export const RESEARCH_SECTIONS = [
   { id: "early-core", station: 11, publicAnchor: "#branches", title: "S11｜早期核心思想、緣起異文及部派論藏的比較", evidenceIds: ["E17", "E17B", "E14", "E32", "E33", "E34", "E38", "E39", "E40", "E41", "E45", "E46", "E47", "E48", "E49", "E50"] },
   { id: "traditions-comparison", station: 11, publicAnchor: "#branches", title: "S11｜南傳、漢傳、藏傳三大傳統十項交叉比較", evidenceIds: ["E17", "E18", "E25"] },
   { id: "theravada-history", station: 12, publicAnchor: "#south", title: "S12｜南傳上座部重整史：三寺、覺音、1753 戒脈與固都陶 729 經碑", evidenceIds: ["E18", "E18B", "E36", "E37", "E42", "E43", "E44", "E69", "E70", "E71"] },
-  { id: "mahayana-origins", station: 13, publicAnchor: "#mahayana", title: "S13｜大乘佛教起源假說演變與九項教義對照", evidenceIds: ["E19", "E13"] },
+  { id: "mahayana-origins", station: 13, publicAnchor: "#mahayana", title: "S13｜大乘佛教起源假說演變與九項教義對照", evidenceIds: ["E19", "E13", "E72"] },
   { id: "text-attribution", station: 14, publicAnchor: "#texts", title: "S14｜十六類佛典來源評估、疑經錄與《格義》考證", evidenceIds: ["E21", "E21B"] },
   { id: "heart-sutra-origin", station: 14, publicAnchor: "#texts", title: "S14｜《心經》來源爭論：T223 vs T250/T251、Nattier／Attwood（含 2020 Pacific World 全文）與福井文雅書誌考辨", evidenceIds: ["E20", "E20B", "E20C", "E20D"] },
   { id: "surangama-origin", station: 14, publicAnchor: "#texts", title: "S14｜《楞嚴經》T945 與《首楞嚴三昧經》T642 及 T1666 考辨", evidenceIds: ["E21", "E21B"] },
@@ -336,7 +336,7 @@ export const CLAIMS = [
     proposition: "現存大英圖書館、國會圖書館、Senior、Bajaur 與 Split 犍陀羅寫本提供公元前1至後4世紀書寫實物，而斯里蘭卡阿盧寺前1世紀貝葉僅見於後世編年史而不復存。",
     type: "考古與寫本史",
     assessment: "極強",
-    reason: "有大英圖書館 Or. 14915 實照、Split 藏本《八千頌般若》C14 測年（約 75 CE，2σ 47–147 CE）及《大史》編年史批判文獻支持。",
+    reason: "有大英圖書館 Or. 14915 實照、Split 般若樺皮測年報告 E72（74 CE校準值；25–43 CE及47–147 CE兩段區間）及《大史》編年史批判文獻支持。",
     directSupport: "BL Or. 14915 (CC0)；LOC 2018305008；Falk & Karashima (2012)；Baums (2022)。",
     counterEvidence: "部分民眾誤以為現存有前1世紀阿盧寺貝葉原件。",
     limitations: "先前 LOC 2018305008 圖檔自動存取 HTTP 403；本輪讀回官方館藏文字，未重驗影像端點。採官方連結及既有 CC0 BL Or. 14915，並區分 RS 22 與 LOC 多佛寫本。",
@@ -928,23 +928,27 @@ export const CLAIMS = [
     ]
   },
   {
-    id: "C13-001",
-    station: 13,
-    publicAnchor: "#mahayana",
-    researchAnchor: "#mahayana-origins",
-    plain: "大乘佛教在西元前後於印度文化圈逐步萌芽，並非中國發明、亦非單純在家居士反抗僧團的產物；「歷史佛陀親口說」與「宗教傳統承認的佛法」是兩種不同定義。",
-    proposition: "Split 藏本西元1世紀般若寫本與 Harrison／Schopen／Drewes 研究推翻居士起源舊說，支持出家僧俗在多部派環境中交織發展的多元河道模型。",
-    type: "大乘起源史",
-    assessment: "強",
-    reason: "結合 Falk/Karashima (2012) C14 測年寫本與 Drewes (2010) 學術史回顧。",
-    directSupport: "Split Aṣṭasāhasrikā C14 ~75 CE；Drewes (2010)；Harrison (1995/2018)；原 T10 九項思想關係表。",
-    counterEvidence: "20世紀中期平川彰等曾主張塔寺居士起源說，近年已遭碑銘與寫本證據強烈修正。",
-    limitations: "目前仍無單一模型能完全解釋大乘經典在古印度為何轉向書寫崇拜與菩薩道。",
-    alternatives: "九項大乘核心思想（慈悲、菩薩、空性、六波羅蜜、多佛佛國、阿彌陀佛、如來藏、唯識、三身）各有不同早晚形成層次。",
-    dependency: "寫本年代證據與經文內部思想層次分析。",
-    scope: "涵蓋原 TXT T10 全部九項思想與 CH09 三個核心論點。",
-    openQuestions: "更早期（西元前1世紀）可能存在但尚未出土的大乘前驅寫本。",
-    evidenceIds: ["E19", "E13"]
+    "id": "C13-001",
+    "station": 13,
+    "publicAnchor": "#mahayana",
+    "researchAnchor": "#mahayana-origins",
+    "plain": "早期犍陀羅般若殘卷支持印度文化圈已有般若類文獻；歷史佛陀親說與宗教傳統承認是不同問題。",
+    "proposition": "Split 藏本與早期漢譯的比較支持般若文獻的印度語文背景；Harrison、Schopen、Drewes 等不同起源假說不能由一件寫本裁決。",
+    "type": "大乘起源史",
+    "assessment": "早期印度般若寫本：強；整體起源與宗派角色：仍有爭論",
+    "reason": "區分測年原發表 E72、2012校本有限核讀 E13 與起源研究 E19。",
+    "directSupport": "Falk 2011 §5 pp.20–23（KIA 26906）；Falk/Karashima 2012 pp.19–25；LMU 出版目錄；E19 保留來源限制。",
+    "counterEvidence": "20世紀中期平川彰等曾主張塔寺居士起源說，近年已遭碑銘與寫本證據強烈修正。",
+    "limitations": "一卷不能確定全部大乘思想形成或各宗派社會角色；未得實驗原件、全卷及完整起源學術史。",
+    "alternatives": "九項大乘核心思想（慈悲、菩薩、空性、六波羅蜜、多佛佛國、阿彌陀佛、如來藏、唯識、三身）各有不同早晚形成層次。",
+    "dependency": "寫本年代證據與經文內部思想層次分析。",
+    "scope": "原稿 CH09 的般若年代與起源界線；T10九項仍待獨立核對。",
+    "openQuestions": "更早期（西元前1世紀）可能存在但尚未出土的大乘前驅寫本。",
+    "evidenceIds": [
+      "E19",
+      "E13",
+      "E72"
+    ]
   },
   {
     id: "C14-001",
@@ -1451,6 +1455,28 @@ export const CLAIMS = [
     "evidenceIds": [
       "E70",
       "E71"
+    ]
+  },
+  {
+    "id": "C13-002",
+    "station": 13,
+    "publicAnchor": "#mahayana",
+    "researchAnchor": "#mahayana-origins",
+    "plain": "樺皮年代不等於文字創作、抄寫日期或歷史佛陀親說。",
+    "proposition": "Falk 2011報告KIA 26906樺皮校準年代；2012 Falk/Karashima第一章校本呈現殘存內容與抄本痕跡。",
+    "type": "寫本測年與文本層次",
+    "assessment": "測年公開報告及書目已核；完整寫本字形、實驗原件及成書年未核",
+    "reason": "直接核讀Falk 2011 pp.13–23文字、2012 pp.19–25指定正文、LMU出版目錄。",
+    "directSupport": "2011 §5 p.20：74 CE；25–43 CE（14.3%）、47–147 CE（81.1%）；2012 pp.19–25，1-50、1-52、1-53。",
+    "counterEvidence": "作者說明具體發現地不清；依抄誤推測前本，無法確定前本與現卷相隔幾年。",
+    "limitations": "未親驗樺皮、實驗室原報告、全卷圖版、梵漢全文或全校記。",
+    "alternatives": "先區分測年、書寫與成書，再評估文獻起源。",
+    "dependency": "2011與2012研究同一殘卷，並非兩件獨立實物。",
+    "scope": "hist L351、L353、L355限定核證；不升格L349及T10九項。",
+    "openQuestions": "測年原件、完整圖版、2013第五章校本逐行對讀。",
+    "evidenceIds": [
+      "E13",
+      "E72"
     ]
   }
 ];
