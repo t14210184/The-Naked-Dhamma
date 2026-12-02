@@ -2075,6 +2075,14 @@ try {
     // S05 Rahula (Three Full Scenes: Basin + Normal Asian Elephant + Mirror Stories + Redo)
     await go(page, "rahula");
     await checkVisibleImgs(page, "S05 rahula scenes");
+    const thirdRahula = page.locator("#s05-vinaya-witness");
+    await thirdRahula.locator(":scope > summary").click();
+    assert((await thirdRahula.textContent()).includes("傾側、覆地"));
+    await thirdRahula.locator("#s05-vinaya-question > summary").click();
+    assert(await thirdRahula.getByText("此是緣起，尚未制戒。", {exact:false}).first().isVisible());
+    assert.equal(await thirdRahula.locator('a[href="./history-research.html#e08b"]').count(),1);
+    assert.equal(await hasClue("s05-mirror"),false,"source exploration alone must not award S05");
+    await thirdRahula.locator(":scope > summary").click();
     assert.equal(await page.locator("[data-basin='little']").textContent(), "1. 倒掉一些水");
     assert.equal(await page.locator("[data-basin='empty']").textContent(), "2. 把水全部倒光");
     assert.equal(await page.locator("[data-basin='flipped']").textContent(), "3. 把盆子倒過來");

@@ -457,6 +457,14 @@ export const ACT1_STATIONS = [
       </div>
     </div>
 
+    <details class="story-more" id="s05-vinaya-witness">
+      <summary>第三份原典｜羅怙羅指錯路，為什麼還沒有制戒？</summary>
+      <p>《根本說一切有部毘奈耶》T1442 的故事有另一個開頭：來訪者詢問佛陀住在哪裡，羅怙羅故意指錯地方，讓人來回奔波。接下來才是水器、王象與明鏡的教誡。</p>
+      <div class="parallel-grid"><div class="parallel-card"><h4>MN 61／MA 14</h4><p>水器比喻、王象與照鏡省察；倒覆後翻仰是這兩本的對照重點。各本偈頌和三業排列仍有差異。</p></div><div class="parallel-card"><h4>T1442</h4><p>留少水、瀉盡、傾側、覆地；王象與偈頌之後進入鏡喻。語業、意業依身業類推。不要把「傾側」當作「翻仰」。</p></div></div>
+      <details id="s05-vinaya-question"><summary>查證練習：羅怙羅的故事結尾是否已正式制定妄語戒？</summary><p><strong>尚未。</strong> T23.761b17 原文明說「此是緣起，尚未制戒。」後文另敘法手苾芻事件，至762b01才列故妄語波逸底迦學處。故事教誡與律條制定是兩層文本，不能混為同一事件。</p><p class="small">這是漢譯傳本的敘事次序，不代表事件年代已經考古證實。此查證練習不計入遊戲通關。</p></details>
+      <p class="small">原典定位：T23.760b16–761b17、761b18–762b01。<a href="https://github.com/cbeta-org/xml-p5/blob/8ebac86d00719479db5777dc6cd77ba111c3067a/T/T23/T23n1442.xml" target="_blank" rel="noopener noreferrer">核讀固定漢譯 XML</a> · <a href="./history-research.html#e08b">查看版本、支持範圍與限制</a></p>
+    </details>
+
     <div class="play" id="s05-scene-a">
       <span class="scene-label-tag">故事場景一｜繪本示意＋立體銅盆（可倒水、全棄、覆盆、翻回）</span>
       <h3>伸手推一下銅盆：刻意說謊卻不知愧疚，就像盆裡的這點水……</h3>

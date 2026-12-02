@@ -249,6 +249,35 @@ export const EVIDENCE_ITEMS = [
     topics: ["羅睺羅", "MN 61", "MA 14", "羅云經", "水盆", "鏡子", "S05"]
   },
   {
+    "id": "E08B",
+    "legacyAnchor": "s-rahula-vinaya",
+    "type": "P1/P3",
+    "author": "義淨譯《根本說一切有部毘奈耶》卷二十四",
+    "title": "羅怙羅教誡與故妄語學處：T1442 第三傳承對讀",
+    "year": "唐代漢譯（義淨）",
+    "lang": "Classical Chinese",
+    "locator": "T23.760b16–761b17（羅怙羅緣起）；761b18–762b01（法手苾芻緣起與制戒）",
+    "url": "https://github.com/cbeta-org/xml-p5/blob/8ebac86d00719479db5777dc6cd77ba111c3067a/T/T23/T23n1442.xml",
+    "altUrl": "https://cbetaonline.dila.edu.tw/zh/T1442",
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "研究摘要：羅怙羅指錯佛陀所在處，使尋訪者疲倦與抱怨；水器依次留少水、瀉盡、傾側、覆地；再述王象、偈頌、明鏡與三業省察。T23.761b17：「此是緣起，尚未制戒。」其後另敘法手苾芻事件，至762b01才列故妄語波逸底迦學處。",
+    "summary": "直接核讀 CBETA 固定 XML blob 2cf07bd3d5cf78ac22c68ac719b747cd3d093818。T23.760b16–29 前因、760c01–21 水器、760c21–761a05 王象及偈、761a06–761b09 鏡喻及三業、761b10–14 結尾偈。761b01–02 將語業意業依身業類推，與 MN 61 逐業完整展開及 MA 14 意業排列不同。",
+    "rights": "CBETA 固定 XML；此卡為研究摘要與短段引文",
+    "supports": "第三傳承同樣保存戒故意妄語與水器、王象、明鏡及三業省察的共同核心；亦可核見羅怙羅故事與後續制戒事件明確分段。",
+    "doesNotSupport": "不將傾側、覆地等同於巴利本的倒覆、翻仰；不把制戒緣起中的故事認定為佛世實錄，也不以傳承數目推定原始措辭或證明三藏整體一致。藏譯、梵文殘片未在本次核讀範圍。",
+    "topics": [
+      "羅怙羅",
+      "根本說一切有部",
+      "T1442",
+      "故妄語",
+      "水器",
+      "王象",
+      "明鏡",
+      "S05"
+    ]
+  },
+  {
     id: "E09",
     legacyAnchor: "s-direction",
     type: "P2/P3",
