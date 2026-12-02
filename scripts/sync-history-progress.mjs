@@ -78,13 +78,16 @@ function render(s) {
   return [BEGIN,"# 即時施工續接入口｜"+(batch?"第"+batch+"批":"批次依提交判定"),"",
     "**CANDIDATE / PARTIAL｜自動讀回快照，不是產品接受。**","",
     "更新（UTC）："+s.at+"；來源："+md(s.phase)+"。新階段先讀實際 PR HEAD；SHA 不符即失效，相符也要重讀 CI。","",
-    "永久入口："+link("ACTIVE_WORKSTREAM（Issue #"+CONTROL_ISSUE+"）","/issues/"+CONTROL_ISSUE)+" · "+link("現行 PR #"+s.pr,"/pull/"+s.pr)+" · "+link("即時 Checks","/pull/"+s.pr+"/checks")+" · "+link("AGENTS.md","/blob/"+h+"/AGENTS.md")+" · "+link("續接契約","/blob/"+h+"/docs/WORK_PROGRESS.md"),"",
+    "永久入口："+link("ACTIVE_WORKSTREAM（Issue #"+CONTROL_ISSUE+"）","/issues/"+CONTROL_ISSUE)+" · "+link("現行 PR #"+s.pr,"/pull/"+s.pr)+" · "+link("即時 Checks","/pull/"+s.pr+"/checks")+" · "+link("最高內容憲法","/blob/"+h+"/CONSTITUTION.md")+" · "+link("R9施工計畫","/blob/"+h+"/docs/CONSTRUCTION_R9.md")+" · "+link("AGENTS.md","/blob/"+h+"/AGENTS.md")+" · "+link("續接契約","/blob/"+h+"/docs/WORK_PROGRESS.md"),"",
+    "**最高憲法優先於舊 Next；885 是歷史保存清冊而非 R9 產品進度。** 以同 SHA 憲法、施工計畫與實際內容資格裁決；未完成遷移不得發布。","",
     "| 項目 | 實際讀回 |","|---|---|",
     "| 候選 HEAD | "+link(h,"/commit/"+h)+" |",
     "| 正式基準（PR base） | "+md(s.base)+" |",
     "| PR | #"+s.pr+" OPEN；未合併 |",
     "| 同 SHA 產品 CI | "+(s.run?link(String(s.run.id),"/actions/runs/"+s.run.id)+"／attempt "+s.run.run_attempt:"尚無同 SHA run")+"："+jt+" |",
-    "| 研究清冊 | "+ct+(c?.counts.SEMANTIC_VERIFIED!=null?"；"+(100*c.counts.SEMANTIC_VERIFIED/c.total).toFixed(2)+"% 限定核證":"")+" |",
+    "| 最高憲法／R9施工階段 | "+(s.constitution?md(s.constitution):"UNKNOWN")+"；"+(s.scopePlan?md(s.scopePlan.phase)+"；計畫 blob "+md(s.scopePlan.sha):"UNKNOWN（重讀計畫）")+" |",
+    "| 內容範圍檢查 | "+md(s.scopeStep??"UNKNOWN")+"；程式檢查不是學術或產品接受 |",
+    "| 歷史底稿清冊（非R9完成率） | "+ct+(c?.counts.SEMANTIC_VERIFIED!=null?"；"+(100*c.counts.SEMANTIC_VERIFIED/c.total).toFixed(2)+"% 舊底稿限定核證":"")+" |",
     "| 研究命題／證據登錄 | "+(s.claims??"UNKNOWN")+"／"+(s.evidence??"UNKNOWN")+"；非獨立原典或產品完成 |",
     "| 正規化 corpus blob | "+md(s.corpus??"UNKNOWN")+" |",
     "| 隔離預覽 manifest | "+(s.preview?md(s.preview.commitSha)+"；"+s.preview.fileCount+"檔；"+md(s.preview.generatedAt)+"；"+md(s.preview.readFrom??"UNKNOWN"):"UNKNOWN")+"；未宣稱 HTTPS 驗收 |",
@@ -159,19 +162,23 @@ async function previewManifest(readContent=content,fetchRaw=fetch) {
 async function collect(p,phase) {
   const h=p.head.sha,errors=[];
   const read=async(label,fn)=>{try{return await fn();}catch(e){errors.push(label+": "+e.message);return null;}};
-  const [c,claims,evidence,corpus,preview,commits,runs]=await Promise.all([
+  const [c,claims,evidence,corpus,preview,commits,runs,constitution,scopePlan]=await Promise.all([
     read("coverage",async()=>coverage((await content("docs/HISTORY_COVERAGE.tsv",h)).text)),
     read("claims",async()=>registry((await content("scripts/data/claims-registry.mjs",h)).text,"claim")),
     read("evidence",async()=>registry((await content("scripts/data/evidence-registry.mjs",h)).text,"evidence")),
     read("corpus",async()=>(await content("inputs/research-corpus.json",h)).sha),
     read("preview",()=>previewManifest()),
     read("commits",async()=>{const x=await api(ROOT+"/commits?sha="+h+"&per_page=12");check(x[0]?.sha===h,"Commit history mismatch");return x;}),
-    read("CI runs",async()=>(await api(ROOT+"/actions/workflows/merit-qa.yml/runs?event=pull_request&head_sha="+h+"&per_page=20")).workflow_runs)
+    read("CI runs",async()=>(await api(ROOT+"/actions/workflows/merit-qa.yml/runs?event=pull_request&head_sha="+h+"&per_page=20")).workflow_runs),
+    read("constitution",async()=>{const x=await content("CONSTITUTION.md",h);check(x.text.includes("最高內容憲法"),"Missing constitution marker");return x.sha;}),
+    read("scope plan",async()=>{const x=await content("docs/CONSTRUCTION_R9.md",h);const m=x.text.match(/^狀態：([A-Z_]+)。/m);check(m,"Missing scope phase");return {sha:x.sha,phase:m[1]};})
   ]);
   const runId=Number(process.env.GITHUB_RUN_ID)||null;
   const run=currentRun(runs||[],h,p.number,runId);
   const jobs=run?await read("CI jobs",async()=>(await api(ROOT+"/actions/runs/"+run.id+"/jobs?filter=latest&per_page=100")).jobs):null;
-  return {at:new Date().toISOString(),phase,pr:p.number,head:h,base:p.base.sha,coverage:c,claims,evidence,corpus,preview,commits:commits||[],run,qa:qaState(jobs||[]),errors};
+  const scope=(jobs||[]).find(j=>j.name==="browser-check")?.steps?.find(x=>x.name.startsWith("Verify R9 content scope"));
+  const scopeStep=scope?(scope.conclusion||scope.status||"UNKNOWN"):"UNKNOWN";
+  return {at:new Date().toISOString(),phase,pr:p.number,head:h,base:p.base.sha,coverage:c,claims,evidence,corpus,preview,commits:commits||[],run,qa:qaState(jobs||[]),errors,constitution,scopePlan,scopeStep};
 }
 // Injection points allow offline tests of actual write logic without a GitHub token.
 async function publish(prNumber,head,phase,request=api,collectState=collect) {
@@ -220,6 +227,9 @@ async function selfTest() {
   check(registry('export const CLAIMS = [\n { id: "C01-001", evidenceIds: ["E01"] },\n {"id":"C01-002"}\n];',"claim")===2,"Registry IDs");
   check(registry('export const EVIDENCE_ITEMS = [\n { id:"E01" },\n {"id":"E02B"}\n];',"evidence")===2,"Evidence IDs");
   const state={pr:target.pr,head:h,base:other,at:"2026-12-02T00:00:00Z",phase:"test",coverage:c,claims:70,evidence:82,corpus:h,preview:null,commits:[{sha:h,commit:{message:"R8.5 batch 95\n\nNext: test"}}],run:null,qa:qaState([]),errors:[]};
+  check(render(state).includes("/CONSTITUTION.md")&&render(state).includes("/docs/CONSTRUCTION_R9.md")&&render(state).includes("非R9完成率")&&render(state).includes("UNKNOWN（重讀計畫）"),"R9 links and unknown scope");
+  const scoped=render({...state,constitution:h,scopePlan:{phase:"SCOPE_TRANSITION",sha:other},scopeStep:"success"});
+  check(scoped.includes("SCOPE_TRANSITION")&&scoped.includes("內容範圍檢查 | success")&&scoped.includes("程式檢查不是學術或產品接受"),"R9 observed phase and scope step");
   const manifest={sourceRepo:REPO,sourceBranch:target.head_ref,channel:"candidate-preview",commitSha:h,fileCount:2,generatedAt:"2026-12-02T00:00:00Z",bundleSha256:"c".repeat(64),files:[{path:".nojekyll",bytes:0,sha256:"d".repeat(64)},{path:"history.html",bytes:123,sha256:"e".repeat(64)}]};
   let rawCalls=0;
   const noRaw=async()=>{rawCalls++;throw Error("Unexpected raw fetch");};

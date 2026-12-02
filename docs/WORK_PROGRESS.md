@@ -49,3 +49,7 @@ Next: 按優先順序可直接執行的下一步
 ## 驗證與恢復
 
 node scripts/sync-history-progress.mjs --self-test 不連網：測試錯誤 PR、fork、舊 HEAD 拒絕、九 QA 與記錄分離、missing/pending/failure/cancelled 分開、同 SHA 與指定 PR/run ID、管理區塊重入／保留／錯誤標記拒絕、清冊去重、登錄 ID、模擬 PATCH／讀回、施工途中 HEAD／永久指標移動不寫入、以模擬新 PR #42 證明無固定 PR #10 依賴、非活動 PR 不寫入。另測公開 API 403 後無憑證 raw fallback、雙路失敗、錯誤 manifest 身分、重複檔名、無效數量、超量回應與已取得無效資料不得 fallback。遠端權限及執行仍須以實際 Actions 日誌、PR 讀回確認；不把模擬測試稱為線上成功。
+
+### R9 即時進度同步補強
+
+沿用原 history-r8 工作線協定（僅為同步解析識別，不代表R8內容契約優先）；PR自動快照新增同SHA憲法與R9計畫直連、實際文件blob與計畫階段、browser-check範圍步驟實際結果及歷史底稿指標標籤。缺文件、階段或步驟不得推定合格，標UNKNOWN並重讀。既有九項產品QA、舊記錄保留及唯一永久入口不變。
