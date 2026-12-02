@@ -65,9 +65,9 @@ export const FOUR_AUTHORITY_WITNESSES = [
     edition: "Waldschmidt Mahāparinirvāṇasūtra (SuttaCentral text)",
     lang: "Sanskrit",
     tradition: "說一切有部系統（吐魯番抄本復原校本）",
-    locator: "Wal 24.1–24.46 (SuttaCentral SF 245)",
+    locator: "Waldschmidt MPS 24（指定段落；非寫本逐字校勘）",
     url: "https://suttacentral.net/sf245/san/waldschmidt",
-    access: "PRIMARY_CHECKED",
+    access: "PARTIAL_WITNESS",
     defaultVisible: false
   }
 ];
@@ -141,11 +141,12 @@ export const FOUR_AUTHORITY_UNITS = [
       }),
       "sf245-sa": makeCell({
         witnessKey: "sf245-sa", witness: W["sf245-sa"], relation: "PARALLEL",
-        sourceKind: "VERBATIM_CANON", locator: "Wal 24.5",
+        sourceKind: "SCHOLARLY_TRANSLITERATION", locator: "Wal 24.5",
+        accessState: "PARTIAL_WITNESS",
         original: "saṁmukhaṁ me bhagavato ’ntikāc chrutaṁ saṁmukham udgṛhītam ayaṁ dharmo ’yaṁ vinaya idaṁ śāstuḥ śāsanam ||",
         researchParaphrase: "我親自於世尊座前聽聞、親自受持：這是法、這是律、這是導師之教。",
         researchSummary: "吐魯番梵本字句與巴利幾乎同詞根平行（bhagavato ’ntikāc chrutaṁ）。",
-        note: "由 Waldschmidt 校勘自吐魯番寫本片段復原；個別斷簡標點依 SuttaCentral 電子版。"
+        note: "由 Waldschmidt 校勘自吐魯番寫本片段復原；個別斷簡標點依 SuttaCentral 電子版。 既有正規化校本節錄，不是寫本逐字轉寫；2026-12-02 參照 GRETIL Waldschmidt 第24章部分段落（含括號復原、略號及互見），尚未核寫本影像、全章逐字轉寫或全部校記。"
       })
     }
   },
@@ -182,11 +183,12 @@ export const FOUR_AUTHORITY_UNITS = [
       }),
       "sf245-sa": makeCell({
         witnessKey: "sf245-sa", witness: W["sf245-sa"], relation: "VARIANT",
-        sourceKind: "VERBATIM_CANON", locator: "Wal 24.10–24.11",
+        sourceKind: "SCHOLARLY_TRANSLITERATION", locator: "Wal 24.10–24.11",
+        accessState: "PARTIAL_WITNESS",
         original: "amuṣminn āvāse mahān bhikṣusaṁghaḥ prativasati sasthaviraḥ sapramokṣaḥ || saṁmukhaṁ me tasya mahato bhikṣusaṁghasyāntikāc chrutaṁ saṁmukham udgṛhītam ayaṁ dharmo ’yaṁ vinaya idaṁ śāstuḥ śāsanaṁ ||",
         researchParaphrase: "某住處住有包含上座與領導者在內的大比丘僧團，我親面從該大比丘僧團座前聽聞受持。",
         researchSummary: "梵本特別加上 mahān（大比丘僧團），強調即使眾多人數的大僧團說法同樣必須接受查驗。",
-        note: "與巴利 saṅgho sathero sapāmokkho 對應明確。"
+        note: "與巴利 saṅgho sathero sapāmokkho 對應明確。 既有正規化校本節錄，不是寫本逐字轉寫；2026-12-02 參照 GRETIL Waldschmidt 第24章部分段落（含括號復原、略號及互見），尚未核寫本影像、全章逐字轉寫或全部校記。"
       })
     }
   },
@@ -223,11 +225,12 @@ export const FOUR_AUTHORITY_UNITS = [
       }),
       "sf245-sa": makeCell({
         witnessKey: "sf245-sa", witness: W["sf245-sa"], relation: "VARIANT",
-        sourceKind: "VERBATIM_CANON", locator: "Wal 24.16–24.17",
+        sourceKind: "SCHOLARLY_TRANSLITERATION", locator: "Wal 24.16–24.17",
+        accessState: "PARTIAL_WITNESS",
         original: "amuṣminn āvāse saṁbahulā bhikṣavaḥ prativasanti sūtradharā vinayadharā mātṛkādharāḥ || saṁmukhaṁ me teṣāṁ saṁbahulānāṁ bhikṣūṇām antikāc chrutaṁ saṁmukham udgṛhītam ayaṁ dharmo ’yaṁ vinaya idaṁ śāstuḥ śāsanaṁ",
         researchParaphrase: "某住處住有多位比丘，持契經（sūtradharā）、持律、持母（mātṛkādharāḥ），我親面從彼等聽聞受持。",
         researchSummary: "有部梵本寫「saṁbahulā bhikṣavaḥ（多位比丘）」且首項作 sūtradharā（持經者）而非巴利 dhammadharā，並保留 mātṛkā。",
-        note: "巴利作 therā dhammadharā，梵本作 bhikṣavaḥ sūtradharā，漢譯 DA 2 作持法持律持律儀者，三語各有實據異文。"
+        note: "巴利作 therā dhammadharā，梵本作 bhikṣavaḥ sūtradharā，漢譯 DA 2 作持法持律持律儀者，三語各有實據異文。 既有正規化校本節錄，不是寫本逐字轉寫；2026-12-02 參照 GRETIL Waldschmidt 第24章部分段落（含括號復原、略號及互見），尚未核寫本影像、全章逐字轉寫或全部校記。"
       })
     }
   },
@@ -269,7 +272,7 @@ export const FOUR_AUTHORITY_UNITS = [
         original: "amuṣminn āvāse bhikṣuḥ prativasati sthaviraḥ … = 24.45 || saṁmukhaṁ me tasya bhikṣor antikāc chrutaṁ saṁmukham udgṛhītam ayaṁ dharmo ’yaṁ vinaya idaṁ śāstuḥ śāsanaṁ ||",
         researchParaphrase: "某住處住有一位上座比丘（以下三項專長在 Waldschmidt 校勘電子版為省略號對照），我親面從該比丘聽聞受持。",
         researchSummary: "Waldschmidt 校本於 24.22 與 24.45 處以省略號略寫該上座資格頭銜，不可擅補 dharmadhara 等未印出的詞。",
-        note: "忠實標記為文獻轉寫含略號（PARTIAL_WITNESS）。"
+        note: "此處保留校本略號與互見段號，不把略寫當成寫本缺字的直接證明。 既有正規化校本節錄，不是寫本逐字轉寫；2026-12-02 參照 GRETIL Waldschmidt 第24章部分段落（含括號復原、略號及互見），尚未核寫本影像、全章逐字轉寫或全部校記。"
       })
     }
   },
@@ -306,11 +309,12 @@ export const FOUR_AUTHORITY_UNITS = [
       }),
       "sf245-sa": makeCell({
         witnessKey: "sf245-sa", witness: W["sf245-sa"], relation: "VARIANT",
-        sourceKind: "VERBATIM_CANON", locator: "Wal 24.2; 24.6",
+        sourceKind: "SCHOLARLY_TRANSLITERATION", locator: "Wal 24.2; 24.6",
+        accessState: "PARTIAL_WITNESS",
         original: "tasmāt tarhi ta ānanda bhikṣubhiḥ sūtrāntapratisaraṇair bhavitavyaṁ na pudgalapratisaraṇaiḥ || tasya bhikṣavas tan notsāhayitavyaṁ nāvasādayitavyam || anutsāhayitvānavasādayitvā śrotram avadhāya tāni padavyaṁjanāny udgṛhya",
         researchParaphrase: "阿難！因此比丘們應「以契經為依止，不以個人為依止」……既不應附和讚許，也不應貶抑斥責；傾耳諦聽、記取彼等字詞句義。",
         researchSummary: "有部梵本在進入四教法前顯明加上「依經不依人」總則，並描寫「傾耳諦聽（śrotram avadhāya）」。",
-        note: "見出說一切有部本已開始吸收「依經莫依人」概括公式。"
+        note: "此校本見「依經莫依人」表述；單憑此處無法確定其形成先後。 既有正規化校本節錄，不是寫本逐字轉寫；2026-12-02 參照 GRETIL Waldschmidt 第24章部分段落（含括號復原、略號及互見），尚未核寫本影像、全章逐字轉寫或全部校記。"
       })
     }
   },
@@ -347,11 +351,12 @@ export const FOUR_AUTHORITY_UNITS = [
       }),
       "sf245-sa": makeCell({
         witnessKey: "sf245-sa", witness: W["sf245-sa"], relation: "VARIANT",
-        sourceKind: "VERBATIM_CANON", locator: "Wal 24.6; 24.29",
+        sourceKind: "SCHOLARLY_TRANSLITERATION", locator: "Wal 24.6; 24.29",
+        accessState: "PARTIAL_WITNESS",
         original: "sūtre ’vatārayitavyaṁ vinaye sandarśayitavyaṁ || yadi sūtre ’vatāryamāṇā vinaye sandarśyamānāḥ sūtre ’vataranti vinaye saṁdṛśyante dharmatāṁ ca na vilomayanti",
         researchParaphrase: "放入契經中比對、在律中顯現檢查；若確能於經會通、於律可見，且「不違背法性（dharmatāṁ ca na vilomayanti）」……",
-        researchSummary: "吐魯番梵本增入「不違法性（dharmatā）」作為第三條理義檢準。",
-        note: "可對讀漢譯「依法」與有部梵本 dharmatā 之間可能的思想呼應。"
+        researchSummary: "此梵文校本並列「不違法性（dharmatā）」條件；不能單憑平行異文判定增補方向。",
+        note: "可對讀漢譯「依法」與有部梵本 dharmatā 之間可能的思想呼應。 既有正規化校本節錄，不是寫本逐字轉寫；2026-12-02 參照 GRETIL Waldschmidt 第24章部分段落（含括號復原、略號及互見），尚未核寫本影像、全章逐字轉寫或全部校記。"
       })
     }
   },
@@ -388,11 +393,12 @@ export const FOUR_AUTHORITY_UNITS = [
       }),
       "sf245-sa": makeCell({
         witnessKey: "sf245-sa", witness: W["sf245-sa"], relation: "PARALLEL",
-        sourceKind: "VERBATIM_CANON", locator: "Wal 24.7–24.8",
+        sourceKind: "SCHOLARLY_TRANSLITERATION", locator: "Wal 24.7–24.8",
+        accessState: "PARTIAL_WITNESS",
         original: "addhāyuṣmann ime dharmā na bhagavatā bhāṣitāḥ || āyuṣmatā vā ime dharmā durgṛhītās… nāyaṁ dharmo nāyaṁ vinayo nedaṁ śāstuḥ śāsanam iti viditvā chorayitavyāḥ ||",
         researchParaphrase: "具壽啊！此等法確非世尊所說，或是尊者誤領受了……知非我法、非律、非導師教，應當捨棄（chorayitavyāḥ）。",
         researchSummary: "梵本對第二至四教法且註明彼長老／眾僧「本懷正法想、正律想，卻誤說了非法與非律（dharmasaṁjñinā... adharmaś ca bhāṣitaḥ）」。",
-        note: "對人性犯錯留有寬容而不輕率指控惡意詐欺。"
+        note: "對人性犯錯留有寬容而不輕率指控惡意詐欺。 既有正規化校本節錄，不是寫本逐字轉寫；2026-12-02 參照 GRETIL Waldschmidt 第24章部分段落（含括號復原、略號及互見），尚未核寫本影像、全章逐字轉寫或全部校記。"
       })
     }
   },
@@ -429,11 +435,12 @@ export const FOUR_AUTHORITY_UNITS = [
       }),
       "sf245-sa": makeCell({
         witnessKey: "sf245-sa", witness: W["sf245-sa"], relation: "PARALLEL",
-        sourceKind: "VERBATIM_CANON", locator: "Wal 24.30–24.31",
+        sourceKind: "SCHOLARLY_TRANSLITERATION", locator: "Wal 24.30–24.31",
+        accessState: "PARTIAL_WITNESS",
         original: "addhāyuṣmann ime dharmā bhagavatā bhāṣitāḥ || āyuṣmatā ceme dharmāḥ sugṛhītās… ayaṁ dharmo ’yaṁ vinaya idaṁ śāstuḥ śāsanam iti viditvā dhārayitavyāḥ ||",
         researchParaphrase: "尊者所言諸法確屬世尊所說、善巧受持……當作如來真法、律與教誡而持誦之。",
         researchSummary: "梵本結語同樣在經律及法性一致後方允以受持。",
-        note: "三語四種傳承在此程序原則上形成交叉支持。"
+        note: "三種語言的四個見證文本可交叉對讀；DN 16 與 AN 4.180 同屬巴利傳承，不是兩個獨立部派。 既有正規化校本節錄，不是寫本逐字轉寫；2026-12-02 參照 GRETIL Waldschmidt 第24章部分段落（含括號復原、略號及互見），尚未核寫本影像、全章逐字轉寫或全部校記。"
       })
     }
   },
@@ -524,11 +531,12 @@ export const FOUR_AUTHORITY_UNITS = [
       }),
       "sf245-sa": makeCell({
         witnessKey: "sf245-sa", witness: W["sf245-sa"], relation: "VARIANT",
-        sourceKind: "VERBATIM_CANON", locator: "Wal 24.2",
+        sourceKind: "SCHOLARLY_TRANSLITERATION", locator: "Wal 24.2",
+        accessState: "PARTIAL_WITNESS",
         original: "tasmāt tarhi ta ānanda bhikṣubhiḥ sūtrāntapratisaraṇair bhavitavyaṁ na pudgalapratisaraṇaiḥ ||",
         researchParaphrase: "應依契經（原則文本），不依個人名聲權威。",
-        researchSummary: "綜合四見證揭示共通倫理原則（不因身分放行），同時呈現「二準則→三準則（法／法性）」的歷史語境微調。",
-        note: "全部出處串聯見 E01, E02, E03, E04, E04B, E04C。",
+        researchSummary: "綜合四見證揭示共通倫理原則（不因身分放行），同時呈現巴利二項與漢、梵三項準則的異文，不據此推定先後演變。",
+        note: "全部出處串聯見 E01, E02, E03, E04, E04B, E04C。 既有正規化校本節錄，不是寫本逐字轉寫；2026-12-02 參照 GRETIL Waldschmidt 第24章部分段落（含括號復原、略號及互見），尚未核寫本影像、全章逐字轉寫或全部校記。",
         conclusion: "可高度確立早期僧團確實擁有反個人盲從之審查規則。"
       })
     }
@@ -1231,6 +1239,9 @@ export function validatePrimarySourceIntegrity(fourUnits = FOUR_AUTHORITY_UNITS,
       if (!cell[req] || typeof cell[req] !== "string") {
         errors.push(`${ctx}: missing required metadata field '${req}'`);
       }
+    }
+    if (cell.witnessKey === "sf245-sa" && (cell.sourceKind !== "SCHOLARLY_TRANSLITERATION" || cell.accessState !== "PARTIAL_WITNESS" || !cell.note?.includes("不是寫本逐字轉寫"))) {
+      errors.push(`SF245_CRITICAL_EDITION_MISLABELED: ${ctx}`);
     }
     const cb = cbetaPins[cell.sutraId];
     if (cb && (cell.original !== cb.original || cell.locator !== cb.locator || cell.sourceKind !== "VERBATIM_DOCUMENT" || cell.accessState !== "PRIMARY_CHECKED")) errors.push(`PINNED_CBETA_MISMATCH: ${ctx}`);

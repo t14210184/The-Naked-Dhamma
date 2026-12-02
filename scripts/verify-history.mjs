@@ -1504,6 +1504,16 @@ for (const mutate of [
   mutate(units.find(u => u.unitId === "A02").cells["an4-180-pi"]);
   assert.throws(() => validatePrimarySourceIntegrity(units), /PINNED_PALI_MISMATCH: A02\.an4-180-pi/);
 }
+// SF245: a critical edition excerpt is not a diplomatic manuscript transcription.
+for (const mutate of [
+  c => { c.sourceKind = "VERBATIM_CANON"; },
+  c => { c.accessState = "PRIMARY_CHECKED"; },
+  c => { c.note = "未交代校本性質"; },
+]) {
+  const units = structuredClone(FOUR_AUTHORITY_UNITS);
+  mutate(units.find(u => u.unitId === "A01").cells["sf245-sa"]);
+  assert.throws(() => validatePrimarySourceIntegrity(units), /SF245_CRITICAL_EDITION_MISLABELED: A01\.sf245-sa/);
+}
 // R8.1 Mandatory 5 Negative Self-Tests
 assert.throws(() => validatePrimarySourceIntegrity([{
   unitId: "A01",
@@ -1520,7 +1530,7 @@ assert.throws(() => assertMapReadableMetric({ renderedSvgLabelPx: 6.4, htmlReado
 assert.throws(() => validateContentRestoration("<html><body><p>僅存摘要與結論</p></body></html>"), /MISSING_REPORT_CONTENT/);
 assert.throws(() => validateS16BooksContract('<button data-chan="tiansheng_dafan"></button>', "const books={tiansheng_dafan:{}};"), /S16_MERGED_BOOKS_FORBIDDEN/);
 
-console.log("PASS static + 22 negative self-tests (incl. R8.1 primary-source, S01 gate, map readability, report restoration & S16 split rejections)", JSON.stringify({
+console.log("PASS static + 25 negative self-tests (incl. R8.1 primary-source, S01 gate, map readability, report restoration & S16 split rejections)", JSON.stringify({
   sources: expectedSources,
   claims: expectedClaims,
   rightsRows: rightsCount,

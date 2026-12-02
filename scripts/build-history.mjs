@@ -483,7 +483,7 @@ function renderS01ParallelWorkbench() {
   <div class="parallel-workbench" id="s01-parallel-workbench">
     <span class="kicker">S01｜P0 跨部派多語逐段平行對讀工作台（A01–A10 · 原文與譯註研究嚴格分欄）</span>
     <h3>四大教法：DN 16 / AN 4.180（巴利）、DA 2（漢譯）與 SF 245（吐魯番梵本）逐節對讀</h3>
-    <p class="small prose-col">預設並讀 <strong>DN 16 巴利原典</strong> 與 <strong>DA 2 法藏部漢譯（經文逐字原文與譯註分離）</strong>；可自由加開 <strong>AN 4.180</strong> 與 <strong>SF 245 梵文</strong>。至於漢譯 <strong>《增壹阿含》EA 28.5</strong>、巴利律藏 <strong>Kd 6</strong> 與後世「四依」已獨立置於 <strong>A09</strong> 專用欄位，絕不寄放於 DN 16／DA 2 欄內。亦參 Anālayo &amp; Travagnin 論文（<a href="https://www.buddhismuskunde.uni-hamburg.de/pdf/5-personen/analayo/assessingyinshun.pdf" target="_blank" rel="noopener noreferrer">Hamburg Open PDF ↗</a>）與印順書目（<a href="#e04c">E04C CATALOG_ONLY</a>）。</p>
+    <p class="small prose-col">預設並讀 <strong>DN 16 巴利原典</strong> 與 <strong>DA 2 法藏部漢譯（經文逐字原文與譯註分離）</strong>；可自由加開 <strong>AN 4.180</strong> 與 <strong>SF 245 梵文校本節錄</strong>（<a href="https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_mahAparinirvANasUtra.htm" target="_blank" rel="noopener noreferrer">GRETIL Waldschmidt 校本第24章 ↗</a>；保留原節錄，尚非寫本逐字轉寫）。至於漢譯 <strong>《增壹阿含》EA 28.5</strong>、巴利律藏 <strong>Kd 6</strong> 與後世「四依」已獨立置於 <strong>A09</strong> 專用欄位，絕不寄放於 DN 16／DA 2 欄內。亦參 Anālayo &amp; Travagnin 論文（<a href="https://www.buddhismuskunde.uni-hamburg.de/pdf/5-personen/analayo/assessingyinshun.pdf" target="_blank" rel="noopener noreferrer">Hamburg Open PDF ↗</a>）與印順書目（<a href="#e04c">E04C CATALOG_ONLY</a>）。</p>
     <div class="controls js-only" role="group" aria-label="選擇對讀版本">
       ${wButtons}
     </div>
