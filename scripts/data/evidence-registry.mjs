@@ -2194,5 +2194,118 @@ export const EVIDENCE_ITEMS = [
       "S08",
       "S13"
     ]
+  },
+  {
+    "id": "E73",
+    "legacyAnchor": "s-compassion-brahmavihara",
+    "type": "P1",
+    "author": "巴利《增支部》AN 3.65；漢譯《中阿含》16《伽藍經》",
+    "title": "慈悲不是後期大乘獨有：巴漢伽藍經的四無量心",
+    "year": "早期傳承；電子版2026-12-02讀回",
+    "lang": "巴利文／漢文",
+    "locator": "AN3.65:42.1–42.4（Mahāsaṅgīti blob 23f0f597f2dffc3c0b8362cb8b631e6f8ad4e630）；MA16 T01.439b02–07（CBETA T01n0026 blob 4e71dc255731518b4ad13f24f43bf02631fd543e）",
+    "url": "https://suttacentral.net/an3.65",
+    "altUrl": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0439b02",
+    "extraUrls": [
+      "https://github.com/suttacentral/bilara-data/blob/published/root/pli/ms/sutta/an/an3/an3.65_root-pli-ms.json",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T01/T01n0026.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "漢譯：「心與慈俱，遍滿一方」及「如是，悲、喜心與捨俱」；巴利§42.1為 mettā，§42.2為 karuṇā（其餘依本版略文讀）。",
+    "summary": "兩傳承皆在聖弟子減少貪瞋癡的脈絡敘述慈悲喜捨遍滿諸方。巴利本有省略符號，不冒稱展開文字為逐字原文。漢譯方位與詞組並非逐字翻譯。",
+    "rights": "古典原文短引及自撰摘要，連結電子版本；未重製全文。",
+    "supports": "原稿 hist L361：慈悲早見於跨傳承經典，非某後世宗派獨有。",
+    "doesNotSupport": "不證所有後世慈悲概念均與早期相同、普遍菩薩誓願已定型、實際歷史說法日期或修行效果。",
+    "topics": [
+      "慈悲",
+      "四無量心",
+      "AN3.65",
+      "MA16",
+      "S13"
+    ]
+  },
+  {
+    "id": "E74",
+    "legacyAnchor": "s-bodhisatta-noble-search",
+    "type": "P1",
+    "author": "巴利《中部》26；漢譯《中阿含》204《羅摩經》",
+    "title": "未覺悟時的求道：MN26 與 MA204 的共同敘事及名相差異",
+    "year": "早期傳承；電子版2026-12-02讀回",
+    "lang": "巴利文／漢文",
+    "locator": "MN26:13.1–14.1（Mahāsaṅgīti blob 13c55a047999949e081742fa770cffb971acf12b）；MA204 T01.776a26–776b08（CBETA T01n0026 blob 4e71dc255731518b4ad13f24f43bf02631fd543e）",
+    "url": "https://suttacentral.net/mn26",
+    "altUrl": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0776a26",
+    "extraUrls": [
+      "https://github.com/suttacentral/bilara-data/blob/published/root/pli/ms/sutta/mn/mn26_root-pli-ms.json",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T01/T01n0026.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "MN26:13.1 稱 pubbeva sambodhā anabhisambuddho bodhisattova samāno；MA204：「我本未覺無上正盡覺時」。",
+    "summary": "巴利稱尚未覺悟的菩薩；漢譯對應段沒有「菩薩」名相，但同樣自述未覺悟時思惟病老死等過患、尋求無上安隱涅槃。漢譯另記29歲，巴利此處只稱年輕，不能互補為共同原話。",
+    "rights": "古典原文短引及自撰摘要，連結電子版本。",
+    "supports": "早期文本中有佛陀覺前求道敘事與巴利 bodhisatta 名相；須分開名相與共同故事。",
+    "doesNotSupport": "不證當年精確年齡、完整歷史生平、兩本逐字相同或普遍成佛誓願已見於所核段落。",
+    "topics": [
+      "菩薩",
+      "聖求",
+      "MN26",
+      "MA204",
+      "S13"
+    ]
+  },
+  {
+    "id": "E75",
+    "legacyAnchor": "s-bodhisattva-daoxing",
+    "type": "P3",
+    "author": "《道行般若經》T224（經首署後漢支婁迦讖譯）",
+    "title": "般若經中的度眾生誓願與不可執取：T224 指定段",
+    "year": "現存漢譯經；譯者題署不等於獨立成書定年",
+    "lang": "漢文",
+    "locator": "T08 no.224, 427c03–13、427c14–27、428a06–13（CBETA T08n0224 blob fc2ab97ec040ca1717faf122d537f9208722e0da）",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T08n0224_p0427c03",
+    "extraUrls": [
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T08/T08n0224.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "T224：「我當度不可計阿僧祇人悉令般泥洹」；又用幻化之喻討論度者與被度者不可執取。",
+    "summary": "所核段落把菩薩度不可計眾生與本無、幻化、無著無縛無脫相結合；後文以摩訶衍與空作比。這不是只有慈善的敘述，也不可將幻喻理解為鼓勵實際傷害。",
+    "rights": "古典原文短引及自撰摘要，連結電子版本。",
+    "supports": "現存般若經已有廣大菩薩行與般若思想的特定結合，可與早期覺前求道敘事對照。",
+    "doesNotSupport": "不證所有大乘經完全同一、普遍菩薩道的精確起始年月、這段即Split殘卷相同段落或歷史佛陀逐字親說；未校梵犍陀羅異本。",
+    "topics": [
+      "菩薩",
+      "道行般若經",
+      "T224",
+      "般若",
+      "S13"
+    ]
+  },
+  {
+    "id": "E76",
+    "legacyAnchor": "s-bodhisattva-genesis-study",
+    "type": "R",
+    "author": "Bhikkhu Anālayo",
+    "title": "菩薩理想形成史：The Genesis of the Bodhisattva Ideal",
+    "year": "2010",
+    "lang": "English",
+    "locator": "Hamburg Buddhist Studies 1, Hamburg University Press；DOI 10.15460/hup.223.1645；出版社公開 Synopsis（僅摘要）",
+    "url": "https://doi.org/10.15460/hup.223.1645",
+    "altUrl": "https://hup.sub.uni-hamburg.de/oa-pub/en/catalog/book/223",
+    "retrieved": "2026-12-02",
+    "access": "ABSTRACT_ONLY",
+    "excerpt": "作者研究早期經文中菩薩概念、求成佛誓願及授記觀念的逐步形成。",
+    "summary": "出版社公開摘要已讀；作者認為早期求覺敘事未把慈悲利他呈為求覺的動機，並追查後續菩薩理想。此為學者的歷史論證方向，不替代各章及其原典核查。",
+    "rights": "出版社公開書目及自撰摘要；未重製全文。",
+    "supports": "比較文獻學研究將菩薩概念、誓願及授記分開追索。",
+    "doesNotSupport": "未讀全書，不能據摘要獨立確定每項發展年代、所有部派情況或無其他早期菩薩材料。",
+    "topics": [
+      "菩薩",
+      "早期佛教",
+      "比較文獻學",
+      "S13"
+    ]
   }
 ];

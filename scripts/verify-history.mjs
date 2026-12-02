@@ -1311,6 +1311,25 @@ verifySplitDating(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS);
 assert.throws(()=>verifySplitDating(historyHtml,researchHtml,fullCoverageText.replace(/^(SRC-HIST-L0353[^\n]*?)E72/m,"$1E13"),EVIDENCE_ITEMS),/Split audit source mismatch 0353/);
 assert.throws(()=>verifySplitDating(historyHtml.replace("25–43 CE（14.3%）、47–147 CE（81.1%）","74 CE"),researchHtml,fullCoverageText,EVIDENCE_ITEMS),/Split calibrated intervals\/scope/);
 
+function verifyBodhisattvaLayer(h,r,ledger,ev) {
+  const a=ev.find(x=>x.id==="E73"),b=ev.find(x=>x.id==="E74"),c=ev.find(x=>x.id==="E75"),d=ev.find(x=>x.id==="E76");
+  assert.ok(a?.access==="PRIMARY_CHECKED"&&a.locator.includes("23f0f597f2dffc3c0b8362cb8b631e6f8ad4e630"),"compassion source");
+  assert.ok(b?.access==="PRIMARY_CHECKED"&&b.locator.includes("13c55a047999949e081742fa770cffb971acf12b")&&b.summary.includes("沒有「菩薩」名相"),"bodhisatta witness distinction");
+  assert.ok(c?.access==="PRIMARY_CHECKED"&&c.locator.includes("fc2ab97ec040ca1717faf122d537f9208722e0da"),"T224 witness");
+  assert.equal(d?.access,"ABSTRACT_ONLY","scholarship access must remain limited");
+  for(const [id,expected] of [["SRC-HIST-L0361","E73"],["SRC-HIST-L0362","E74,E75,E76"]]){
+    const row=ledger.split(/\r?\n/).find(x=>x.startsWith(id+"\t"))?.split("\t");
+    assert.ok(row&&row[6]==="C13-003"&&row[9]===expected&&row[11]==="SEMANTIC_VERIFIED","bodhisattva ledger mismatch "+id);
+  }
+  for(const html of [h,r]){
+    for(const id of ["s13-bodhisattva-layer","s13-compassion-repair","s13-bodhisatta-repair","s13-vow-repair"])assert.equal(html.split('id="'+id+'"').length-1,1,"bodhisattva exercise "+id);
+    assert.ok(html.includes("該段未用菩薩名相")&&html.includes("不計入站點完成"),"bodhisattva scope");
+  }
+}
+verifyBodhisattvaLayer(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS);
+assert.throws(()=>verifyBodhisattvaLayer(historyHtml,researchHtml,fullCoverageText.replace(/^(SRC-HIST-L0362[^\n]*?)E74,E75,E76/m,"$1E73"),EVIDENCE_ITEMS),/bodhisattva ledger mismatch/);
+assert.throws(()=>verifyBodhisattvaLayer(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS.map(e=>e.id==="E76"?{...e,access:"FULLTEXT_CHECKED"}:e)),/scholarship access must remain limited/);
+
 const vismLayerEvidence=EVIDENCE_ITEMS.find(e=>e.id==="E70"),vismLayerScholarship=EVIDENCE_ITEMS.find(e=>e.id==="E71");
 assert.ok(vismLayerEvidence && vismLayerEvidence.access==="PRIMARY_CHECKED" && vismLayerEvidence.locator.includes("4ba3689821e98caf8bce53e4ebdea6fe848c4d26") && vismLayerEvidence.locator.includes("58d4a3c83f5a7053d90f160559bff90bdffbe09f"),"E70 exact source locators");
 assert.equal(vismLayerScholarship.access,"ABSTRACT_ONLY","E71 access limits");

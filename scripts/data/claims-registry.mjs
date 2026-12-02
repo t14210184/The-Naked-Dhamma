@@ -1478,5 +1478,29 @@ export const CLAIMS = [
       "E13",
       "E72"
     ]
+  },
+  {
+    "id": "C13-003",
+    "station": 13,
+    "publicAnchor": "#mahayana",
+    "researchAnchor": "#mahayana-origins",
+    "plain": "早期慈悲修習、佛陀覺前求道、般若經廣度眾生的菩薩行，是相關但不同的命題。",
+    "proposition": "AN3.65與MA16共同記慈悲喜捨；MN26稱未覺悟的bodhisatta，MA204保留覺前求道但該段未用菩薩名相；T224明載度不可計眾生與不執取的般若論述。",
+    "type": "巴漢早期平行經／後出般若經／思想史",
+    "assessment": "指定電子文本內容已核；演變的精確年代、普及範圍仍待核",
+    "reason": "2026-12-02 直接核讀兩巴利電子版本、MA16、MA204、T224指定段，另讀Anālayo 2010出版社摘要。",
+    "directSupport": "AN3.65:42.1–42.4（Mahāsaṅgīti blob 23f0f597f2dffc3c0b8362cb8b631e6f8ad4e630）；MA16 T01.439b02–07（CBETA T01n0026 blob 4e71dc255731518b4ad13f24f43bf02631fd543e）；MN26:13.1–14.1（Mahāsaṅgīti blob 13c55a047999949e081742fa770cffb971acf12b）；MA204 T01.776a26–776b08（CBETA T01n0026 blob 4e71dc255731518b4ad13f24f43bf02631fd543e）；T08 no.224, 427c03–13、427c14–27、428a06–13（CBETA T08n0224 blob fc2ab97ec040ca1717faf122d537f9208722e0da）；Hamburg Buddhist Studies 1, Hamburg University Press；DOI 10.15460/hup.223.1645；出版社公開 Synopsis（僅摘要）",
+    "counterEvidence": "MA204對應段未用菩薩名相且另有29歲敘事；早期慈悲存在不能單獨推證後世成佛誓願。T224的本無與幻化不能與一切早期無我說直接等同。",
+    "limitations": "未核所有巴漢梵藏異本、T224與Split校本逐段對應、Anālayo全書及所有歷史實踐；不宣稱完整思想系譜或宗教價值排序。",
+    "alternatives": "把共同倫理、名相、誓願及文本年代分開研究，不以後來概念倒填早期經文。",
+    "dependency": "兩對平行經各有共同傳承；T224為另一文獻類型；現代研究為二手分析，不計作獨立古代目擊。",
+    "scope": "hist L361、L362限定核證；L349、L363–369仍待各自核對。",
+    "openQuestions": "菩薩概念其他早期傳本、誓願與授記材料、般若空性與早期空教說的具體連續及差別。",
+    "evidenceIds": [
+      "E73",
+      "E74",
+      "E75",
+      "E76"
+    ]
   }
 ];
