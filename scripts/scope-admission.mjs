@@ -634,7 +634,7 @@ function makeFourDeskModel(cases){
 }
 
 function installFourDesk(cases,makeModel){
- const root=document.getElementById("four");if(!root)return;
+ const root=document.getElementById("four");if(!root||!root.querySelector("#s01-desk"))return;
  const $=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)],model=makeModel(cases);
  const label={align:"相應：可收錄有限白話",conflict:"相違：不傳播這張紙條",insufficient:"資料不足：暫存待查",believe:"未核實：直接相信",reject:"未核實：直接斥回","":"尚未裁決"};
  const paper=$("#s01-slip-card"),desk=$("#s01-desk"),out=$("#s01-judge-out");
@@ -1818,7 +1818,7 @@ function installContinuation(){
  }
 
  const kamma=document.getElementById("four");
- if(kamma){
+ if(kamma&&kamma.querySelector("#kamma-record")){
   const q=s=>kamma.querySelector(s),cases={a:["甲","依流程送餐、準時","路線順暢"],b:["乙","依流程送餐、遲到","道路臨時封閉"],c:["丙","未依流程送餐、準時","距離很短"],d:["丁","未依流程送餐、遲到","地址資訊不完整"]};let chosen="",draft="",recorded=new Set();
   function paint(){
    for(const b of kamma.querySelectorAll("[data-kamma-case]")){b.setAttribute("aria-pressed",String(chosen===b.dataset.kammaCase));b.textContent=cases[b.dataset.kammaCase][0]+(recorded.has(b.dataset.kammaCase)?"（已記錄）":"")}

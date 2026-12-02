@@ -324,3 +324,11 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: 同SHA資料與歸檔校驗、生成四頁、JS與測試語法、兩原路由缺失拒絕及同傳承拒絕實測通過；{"core":19,"archiveRefs":115,"outputs":{"index.html":28386,"merit.html":22857,"history.html":31785,"history-research.html":52851,"r9-history.js":61612},"jsSyntax":true,"negativeCases":"pass","oldClaims":86,"oldEvidence":123}。瀏覽器測試待同SHA CI；未做真機與真人驗收。
 - Blockers: 舊清冊與正式頁仍凍結，19項不是產品完成率；未部署。第124批全部CI仍待結束，第125批CI須讀回。第一次候選ref更新回傳not_found，讀回HEAD仍為124後重建提交物件；未強制覆寫。
 - Next: 同SHA CI失敗須查日誌；續核指鬘等未遷移原典與共同律制，逐步完成第一、二、三篇與研究入口原子整合，再依契約辦理候選驗收。
+
+
+### 第126批｜2026-12-02｜跨頁同名錨點真缺陷修復
+- 基準：`04d711735f04de8358de2b02000a7139aeeb3a43`。第125批安全更新ref後已讀回HEAD；先前not_found重試已解決，未強制覆寫。
+- Work-Completed: 第一篇大業分別與第三篇四大教法共用 #four，單靠節點存在判定會使兩模組在錯誤頁面存取null。保留深層連結，以各自專屬 #kamma-record／#s01-desk 判斷初始化；新增兩頁元件歸屬與初載入pageerror斷言，保留所有既有測試。
+- Validation: 在錯頁同名節點的最小DOM替身上實際執行125兩函式，兩者皆拋出TypeError；修正後兩者皆正常略過。實際125資料生成四頁、19限定共同命題、舊清冊與既有准入拒絕測試及JS／測試語法通過；未冒稱替身為真瀏覽器。新增回歸待同SHA CI。
+- Blockers: 正式HTML及舊清冊仍凍結；無候選部署或發布，未做人機驗收。第125批CI尚待讀回，不能把124成功算到126。
+- Next: 讀取126實際HEAD、CI及失敗日誌；續核指鬘等未遷移共同故事及律制，完成原子整合再依契約驗收。

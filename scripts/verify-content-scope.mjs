@@ -290,6 +290,7 @@ async function verifyIntegratedStaging(){
   await page.goto(url);
   const l=s=>page.locator(s),click=async s=>l(s).click();
   await l("#s03-sort-0").waitFor({state:"visible"});
+  assert.equal(await l("#four #s01-desk").count(),1);assert.equal(await l("#four #kamma-record").count(),0);assert.deepEqual(errors,[]);
   assert.equal(await l("#s03-diary-review").isDisabled(),true);
   assert.equal(await l("section[data-station]").count(),5);
 
@@ -352,6 +353,7 @@ async function verifyIntegratedStaging(){
 
   await page.goto(pathToFileURL(resolve(root,"index.html")).href);
   assert.equal(await l("#other-stories").isVisible(),true);assert.equal(await l("#practice").isVisible(),true);
+  assert.equal(await l("#four #kamma-record").count(),1);assert.equal(await l("#four #s01-desk").count(),0);assert.deepEqual(errors,[]);
   assert.equal(await l("#arrow-clock").getAttribute("transform"),"translate(0 0)");
   await click("#arrow-ask");await click("#arrow-ask");
   assert.equal(await l("#arrow-clock").getAttribute("transform"),"translate(62 0)");
