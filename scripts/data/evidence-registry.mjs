@@ -2489,5 +2489,184 @@ export const EVIDENCE_ITEMS = [
       "T224",
       "S13"
     ]
+  },
+  {
+    "id": "E83",
+    "legacyAnchor": "s-buddhas-across-time",
+    "type": "P1",
+    "author": "巴利《長部》14、26；漢譯《長阿含》1、6",
+    "title": "過去六佛與未來彌勒：不同時期的佛陀敘事",
+    "year": "早期傳承；2026-12-02電子版讀回",
+    "lang": "巴利文／漢文",
+    "locator": "DN14:1.4.1–7（Mahāsaṅgīti blob cedafa40199a91d827c61f553a83ce99d5da03cf）；DN26:25.1–6（03f7989f83a4bbe998929772d56eb2e4976d4002）；DA1 T01.1c27–2a03、DA6 T01.41c29–42a06（CBETA T01n0001 blob a108fba6d5cd24ee5fb98f3974b05878b79aef6b）",
+    "url": "https://suttacentral.net/dn14",
+    "altUrl": "https://cbetaonline.dila.edu.tw/zh/T01n0001_p0001c27",
+    "extraUrls": [
+      "https://suttacentral.net/dn26",
+      "https://cbetaonline.dila.edu.tw/zh/T01n0001_p0041c29",
+      "https://github.com/suttacentral/bilara-data/blob/published/root/pli/ms/sutta/dn/dn14_root-pli-ms.json",
+      "https://github.com/suttacentral/bilara-data/blob/published/root/pli/ms/sutta/dn/dn26_root-pli-ms.json",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T01/T01n0001.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "DA1：「過九十一劫，有毘婆尸佛」；DA6：「當於爾時，有佛出世，名為彌勒如來」。",
+    "summary": "兩個巴漢經對均保存多位佛陀跨時間出世的敘事。DN14與DA1列過去六佛及現在釋迦牟尼；DN26與DA6說未來彌勒出世。相近敘事不等於每個段落同一年代，也不等於不同佛國現在同時有佛。",
+    "rights": "古典短引、自撰摘要及電子原典連結。",
+    "supports": "現存早期經典傳承已保存多佛及未來佛觀念。",
+    "doesNotSupport": "不證這些超長年代是實際歷史測年、過去與未來佛已由考古證實、佛國同時並存，或這些特定經段可確切定於佛世。",
+    "topics": [
+      "過去佛",
+      "彌勒",
+      "長阿含",
+      "S13"
+    ]
+  },
+  {
+    "id": "E84",
+    "legacyAnchor": "s-two-buddhas-world",
+    "type": "P1",
+    "author": "巴利《中部》115；漢譯《中阿含》181《多界經》",
+    "title": "兩佛並出不可：世界範圍與平行經用語",
+    "year": "早期傳承；2026-12-02電子版讀回",
+    "lang": "巴利文／漢文",
+    "locator": "MN115:14.1–4（Mahāsaṅgīti blob 5e016fad9530076b7cc22f3ed92cfa7279b8f9a3）；MA181 T01.723c26–724a02（CBETA T01n0026 blob 4e71dc255731518b4ad13f24f43bf02631fd543e）",
+    "url": "https://suttacentral.net/mn115",
+    "altUrl": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0723c26",
+    "extraUrls": [
+      "https://github.com/suttacentral/bilara-data/blob/published/root/pli/ms/sutta/mn/mn115_root-pli-ms.json",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T01/T01n0026.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "MN115:14.1：ekissā lokadhātuyā ... apubbaṁ acarimaṁ；MA181：「世中有二如來者，終無是處」。",
+    "summary": "巴利本明定同一世界界域及不先不後的兩位正等覺佛不可能並出；漢本用「世中」，並先述兩位轉輪王。不可把巴利明示的範圍與時間限定逐字套入漢本，也不由本段推論所有可能世界合計只能有一位佛。",
+    "rights": "古典短引、自撰摘要及電子原典連結。",
+    "supports": "早期傳承存在限制兩佛並出的表述，並可核對巴漢用語差異。",
+    "doesNotSupport": "不證其他世界是否實際存在或有佛，也不證早期已完整具備後出十方佛國體系。",
+    "topics": [
+      "多界經",
+      "世界界域",
+      "兩佛",
+      "S13"
+    ]
+  },
+  {
+    "id": "E85",
+    "legacyAnchor": "s-prajna-other-buddha-fields",
+    "type": "P3",
+    "author": "《道行般若經》T224（現存漢本題署支婁迦讖譯）",
+    "title": "其他佛國及現在諸佛：般若經的不同敘事層次",
+    "year": "後出般若文獻傳承；譯者題署非獨立成書定年",
+    "lang": "漢文",
+    "locator": "T08 no.224, 435b09–20、440a02–10（CBETA T08n0224 blob fc2ab97ec040ca1717faf122d537f9208722e0da）",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T08n0224_p0435b09",
+    "altUrl": "https://cbetaonline.dila.edu.tw/zh/T08n0224_p0440a02",
+    "extraUrls": [
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T08/T08n0224.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "435b15：「但見餘佛國」；440a07：「過去、當來、今現在佛」。",
+    "summary": "前段是善男子善女人夢見其他佛國與佛說法的宗教敘事，後段以大量佛剎及三世諸佛說明勸助功德；可見多佛國與現在諸佛的文獻觀念，不能把夢喻或功德譬量當作天文觀測。",
+    "rights": "古典短引、自撰摘要及電子原典連結。",
+    "supports": "具體顯示般若文獻的佛國世界觀與修行敘事。",
+    "doesNotSupport": "不證佛國物理存在、宇宙距離、教說首次出現的日期或確切地域，不將所有般若經判為同時成書。",
+    "topics": [
+      "佛國",
+      "三世諸佛",
+      "道行般若",
+      "S13"
+    ]
+  },
+  {
+    "id": "E86",
+    "legacyAnchor": "s-amitabha-t362",
+    "type": "P3",
+    "author": "《佛說阿彌陀三耶三佛薩樓佛檀過度人道經》T362",
+    "title": "曇摩迦二十四願與西方須摩題",
+    "year": "大本淨土經漢譯傳承；現存電子本非原始抄卷",
+    "lang": "漢文",
+    "locator": "T12 no.362, 300b04–07、301a11–22、303b17–22（CBETA T12n0362 blob d6043aaeb112d645d09ab52d1b1f96719ad5af64）",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T12n0362_p0301a11",
+    "altUrl": "https://cbetaonline.dila.edu.tw/zh/T12n0362_p0303b17",
+    "extraUrls": [
+      "https://cbetaonline.dila.edu.tw/zh/T12n0362_p0300b04",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T12/T12n0362.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "301a14：「是二十四願經」；303b18：「名須摩題，正在西方」。",
+    "summary": "本經先說過去、當來及他方現在佛，再敘曇摩迦選取佛國所願、二十四願、成阿彌陀佛及西方須摩題。十小劫、千億萬須彌山佛國等是本經敘事，並非實測。",
+    "rights": "古典短引、自撰摘要及電子原典連結。",
+    "supports": "此大本淨土漢譯確有佛國選願、二十四願及西方阿彌陀佛的敘事。",
+    "doesNotSupport": "不證全部二十四願的逐願對勘、確切譯年及譯者歸屬、最早形成地域、宗教敘事的物理真實性。",
+    "topics": [
+      "阿彌陀佛",
+      "二十四願",
+      "須摩題",
+      "S13",
+      "S14"
+    ]
+  },
+  {
+    "id": "E87",
+    "legacyAnchor": "s-amitabha-t360",
+    "type": "P3",
+    "author": "《佛說無量壽經》T360",
+    "title": "法藏願文、安樂國與十念的限定條件",
+    "year": "大本淨土經漢譯傳承；現存電子本非原始抄卷",
+    "lang": "漢文",
+    "locator": "T12 no.360, 268a26–b02、270a03–08、272c04–09（CBETA T12n0360 blob c8ed748c131e7941ccb5be0e68e4e940a88aa927）",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T12n0360_p0268a26",
+    "altUrl": "https://cbetaonline.dila.edu.tw/zh/T12n0360_p0270a03",
+    "extraUrls": [
+      "https://cbetaonline.dila.edu.tw/zh/T12n0360_p0272c04",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T12/T12n0360.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "268a26–28：「至心信樂欲生我國，乃至十念」；「唯除五逆、誹謗正法」。",
+    "summary": "所核願文包括至心信樂、欲生佛國、乃至十念及排除條件；下一願另述發菩提心、修功德及臨終現前。270a03–08說法藏已成佛、西方安樂、十劫；272c04–09另有下輩發菩提心及專念。不能抽去條件或把不同願文合為一句。",
+    "rights": "古典短引、自撰摘要及電子原典連結。",
+    "supports": "T360指定段的願文、佛國名稱與往生相關條件可直接核對。",
+    "doesNotSupport": "未逐條清點全願文，不推斷其他版本的願數、成書先後、譯者、十念與現代口頭稱名完全相同或宗教結果已實證。",
+    "topics": [
+      "無量壽經",
+      "法藏",
+      "安樂國",
+      "十念",
+      "S13",
+      "S14"
+    ]
+  },
+  {
+    "id": "E88",
+    "legacyAnchor": "s-amitabha-t366",
+    "type": "P3",
+    "author": "《佛說阿彌陀經》T366",
+    "title": "西方極樂、執持名號與一至七日",
+    "year": "短本淨土經漢譯傳承；現存電子本非原始抄卷",
+    "lang": "漢文",
+    "locator": "T12 no.366, 346c10–16、347b09–21（CBETA T12n0366 blob 8b983b818d02c649b3b110672b997d695335add0）",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T12n0366_p0346c10",
+    "altUrl": "https://cbetaonline.dila.edu.tw/zh/T12n0366_p0347b09",
+    "extraUrls": [
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T12/T12n0366.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "346c10–12：「從是西方過十萬億佛土」；347b11–13：「執持名號」及「一心不亂」。",
+    "summary": "短本說西方極樂、阿彌陀今現在說法，並述少善根福德因緣不足、執持名號一至七日、一心不亂與臨終往生；另述東方等諸佛稱歎。不把此經的時間、名稱及條件改成T360的乃至十念。",
+    "rights": "古典短引、自撰摘要及電子原典連結。",
+    "supports": "短本淨土經的特定佛國與修持敘事及多佛觀念。",
+    "doesNotSupport": "未校T367、梵藏本及所有傳承，不證精確初創時地、宗教往生效果或早期經藏窮盡性不存在判斷。",
+    "topics": [
+      "阿彌陀經",
+      "極樂",
+      "執持名號",
+      "S13",
+      "S14"
+    ]
   }
 ];

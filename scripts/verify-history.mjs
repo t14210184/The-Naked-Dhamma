@@ -1370,6 +1370,25 @@ assert.throws(()=>verifyParamitaLayer(historyHtml.replace("都盧六波羅蜜皆
 assert.throws(()=>verifyParamitaLayer(historyHtml,researchHtml,fullCoverageText.replace(/^(SRC-HIST-L0364[^\n]*?)E80,E81,E82/m,"$1E76"),EVIDENCE_ITEMS),/paramita ledger mismatch/);
 assert.throws(()=>verifyParamitaLayer(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS.map(e=>e.id==="E82"?{...e,access:"ABSTRACT_ONLY"}:e)),/paramita source E82/);
 
+function verifyBuddhaFieldsLayer(h,r,ledger,ev){
+  const expected={E83:"cedafa40199a91d827c61f553a83ce99d5da03cf",E84:"5e016fad9530076b7cc22f3ed92cfa7279b8f9a3",E85:"fc2ab97ec040ca1717faf122d537f9208722e0da",E86:"d6043aaeb112d645d09ab52d1b1f96719ad5af64",E87:"c8ed748c131e7941ccb5be0e68e4e940a88aa927",E88:"8b983b818d02c649b3b110672b997d695335add0"};
+  for(const [id,sha] of Object.entries(expected)){const e=ev.find(x=>x.id===id);assert.ok(e?.access==="PRIMARY_CHECKED"&&e.locator.includes(sha),"Buddha fields source "+id);}
+  for(const [n,c,ids] of [["0365","C13-006","E83,E84,E85,E86,E88"],["0366","C13-007","E86,E87,E88"]]){
+    const row=ledger.split(/\r?\n/).find(l=>l.startsWith("SRC-HIST-L"+n+"\t"))?.split("\t");
+    assert.ok(row&&row[6]===c&&row[9]===ids&&row[11]==="SEMANTIC_VERIFIED","Buddha fields ledger mismatch "+n);
+  }
+  for(const html of [h,r]){
+    for(const id of ["s13-fields-layer","s13-fields-nojs","s13-pureland-nojs"])assert.equal(html.split('id="'+id+'"').length-1,1,"Buddha fields exhibit "+id);
+    const p=html.match(/<div class="story-body" id="s13-fields-layer"[\s\S]*?<!-- end s13-fields-layer -->/)?.[0];
+    assert.ok(p?.includes("DN14:1.4")&&p.includes("DN26:25")&&p.includes("MN115:14.1–4")&&p.includes("MA181 T01.723c26–724a02")&&p.includes("T224 435b09–20")&&p.includes("二十四願")&&p.includes("唯除五逆、誹謗正法")&&p.includes("執持名號一至七日、一心不亂")&&p.includes("不是天文觀測"),"Buddha fields distinct witness scope");
+  }
+  assert.ok(h.includes('id="s13-fields-start"')&&!r.includes('id="s13-fields-start"'),"Buddha fields interactive controls public only");
+}
+verifyBuddhaFieldsLayer(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS);
+assert.throws(()=>verifyBuddhaFieldsLayer(historyHtml.replace("唯除五逆、誹謗正法","沒有任何限制"),researchHtml,fullCoverageText,EVIDENCE_ITEMS),/distinct witness scope/);
+assert.throws(()=>verifyBuddhaFieldsLayer(historyHtml,researchHtml,fullCoverageText.replace(/^(SRC-HIST-L0366[^\n]*?)E86,E87,E88/m,"$1E85"),EVIDENCE_ITEMS),/ledger mismatch 0366/);
+assert.throws(()=>verifyBuddhaFieldsLayer(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS.map(e=>e.id==="E88"?{...e,access:"ABSTRACT_ONLY"}:e)),/source E88/);
+
 const vismLayerEvidence=EVIDENCE_ITEMS.find(e=>e.id==="E70"),vismLayerScholarship=EVIDENCE_ITEMS.find(e=>e.id==="E71");
 assert.ok(vismLayerEvidence && vismLayerEvidence.access==="PRIMARY_CHECKED" && vismLayerEvidence.locator.includes("4ba3689821e98caf8bce53e4ebdea6fe848c4d26") && vismLayerEvidence.locator.includes("58d4a3c83f5a7053d90f160559bff90bdffbe09f"),"E70 exact source locators");
 assert.equal(vismLayerScholarship.access,"ABSTRACT_ONLY","E71 access limits");
@@ -2768,6 +2787,21 @@ try {
     await page.locator("#s13-empty-reading summary").click();
     assert(await page.locator("#s13-empty-reading").getAttribute("open")===null,"S13 reading comparison is reversible");
     assert.equal(await hasClue("s13-pairs"),false,"source reading alone must not complete S13");
+    await page.locator("#s13-fields-start").click();
+    assert(await page.locator("#s13-fields-repair-submit").isDisabled(),"Buddha fields missing answers cannot submit");
+    for(const [i,k] of ["same","all","measure","merge","ten"].entries()) await page.locator("#s13-fields-repair-"+i).selectOption(k);
+    await page.locator("#s13-fields-repair-submit").click();
+    assert((await page.locator("#s13-fields-repair-feedback").textContent()).includes("0／5"),"Buddha fields rejects conflated evidence");
+    assert.equal(await hasClue("s13-pairs"),false,"Buddha fields wrong answers cannot award S13 clue");
+    for(const [i,k] of ["time","bounded","text","version","separate"].entries()) await page.locator("#s13-fields-repair-"+i).selectOption(k);
+    await page.locator("#s13-fields-repair-submit").click();
+    assert((await page.locator("#s13-fields-repair-feedback").textContent()).includes("5／5"),"Buddha fields repair succeeds");
+    assert.equal(await hasClue("s13-pairs"),false,"Buddha fields independent exercise must not award S13 clue");
+    await page.locator("#s13-fields-reset").click();
+    assert(await page.locator("#s13-fields-repair").isHidden(),"Buddha fields reset hides old answers");
+    await page.locator("#s13-fields-start").click();
+    assert(await page.locator("#s13-fields-repair-submit").isDisabled(),"Buddha fields restart clears answers");
+    await page.locator("#s13-fields-reset").click();
     await page.locator("#s13-pair-add").click();
     assert(await page.locator("#s13-pair-compare").isDisabled());
     await page.locator(".tree-node[data-mahac='compassion']").click();
