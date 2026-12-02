@@ -612,6 +612,10 @@ cite{display:block;font-size:16px;font-style:normal;font-weight:400;color:var(--
   display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
   padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:10px;
 }
+.pw-unit-head>div{min-width:0;flex:1 1 240px}
+.pw-unit-labels{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.pw-unit-labels .claim-tag{min-width:48px;min-height:48px;justify-content:center;scroll-margin-block:96px 24px}
+.pw-unit-card{scroll-margin-block:96px 24px}
 .pw-witness-grid{
   display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;
 }

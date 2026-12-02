@@ -470,7 +470,7 @@ function renderS01ParallelWorkbench() {
     <div class="pw-unit-card" id="four-unit-${esc(u.unitId)}" tabindex="-1">
       <div class="pw-unit-head">
         <div>
-          <span class="badge ok">${esc(u.unitId)} · <a href="#${esc(u.claimId.toLowerCase())}">${esc(u.claimId)}</a></span>
+          <div class="pw-unit-labels"><span class="badge ok">${esc(u.unitId)}</span> <a class="claim-tag" href="#${esc(u.claimId.toLowerCase())}">${esc(u.claimId)}</a></div>
           <h4 style="margin:4px 0 0">${esc(u.heading)}</h4>
         </div>
         <button type="button" class="small js-only" data-copy-unit="#four-unit-${esc(u.unitId)}">複製本節網址</button>

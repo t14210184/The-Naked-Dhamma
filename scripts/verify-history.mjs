@@ -3574,6 +3574,9 @@ try {
     assert.equal(await page.locator("[data-pw-col='sf245-sa']").first().isHidden(), false, "Witness toggle must open optional SF 245 column");
     await page.locator("#four-unit-A06").scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${output}/visual-audit/research-dark-1440.png`, fullPage: false });
+    const unitClaimTargets=await page.locator("#s01-parallel-workbench .pw-unit-labels .claim-tag").evaluateAll(links=>links.map(a=>{const r=a.getBoundingClientRect();return {href:a.getAttribute("href"),width:r.width,height:r.height};}));
+    assert.equal(unitClaimTargets.length,10,"S01 all ten claim targets present");
+    assert(unitClaimTargets.every(t=>t.width>=48 && t.height>=48),"S01 claim target below 48px: "+JSON.stringify(unitClaimTargets));
     await axe(page, "research dark 1440");
 
     await page.setViewportSize({ width: 390, height: 844 });
