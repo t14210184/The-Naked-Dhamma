@@ -1420,6 +1420,24 @@ function verifyAuthorityLayers(h,r,ledger,ev){
   assert.ok(h.includes('id="s13-authority-start"')&&!r.includes('id="s13-authority-start"'),"authority public controls only");
 }
 verifyAuthorityLayers(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS);
+function verifyOriginLayers(h,r,ledger,ev){
+  for(const html of [h,r]){
+    const p=html.match(/<div class="story-body" id="s13-origin-layer"[\s\S]*?<!-- end s13-origin-layer -->/)?.[0];
+    assert.ok(p&&html.split('id="s13-origin-layer"').length===2,"origin exhibit missing or repeated");
+    for(const t of ["未曾有開士在家為得道者","30c03–07","不念我當自得其福","不能把替代假說當成確證","原稿L393–395的廣泛因果仍待研究"])assert.ok(p.includes(t),"origin witness scope "+t);
+    assert.equal((p.match(/<details>/g)||[]).length,3,"origin self checks");
+  }
+  const row=ledger.split(/\r?\n/).find(l=>l.startsWith("SRC-HIST-L0391\t"))?.split("\t");
+  assert.ok(row&&row[6]==="C13-012"&&row[9]==="E99,E100,E101"&&row[11]==="SEMANTIC_VERIFIED","origin ledger mismatch");
+  for(const [id,access,blob] of [["E99","PRIMARY_CHECKED","18e7cc5423f4b26f96c55ef3683be715716098be"],["E100","PRIMARY_CHECKED","7e905d7096ea403401bc6581b229f68ee802b367"],["E101","FULLTEXT_CHECKED","p.75"],["E102","ABSTRACT_ONLY","公開摘要"]]){
+    const e=ev.find(x=>x.id===id);assert.ok(e&&e.access===access&&e.locator.includes(blob),"origin source "+id);
+  }
+}
+verifyOriginLayers(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS);
+assert.throws(()=>verifyOriginLayers(historyHtml.replace("原稿L393–395的廣泛因果仍待研究","全部因果已證實"),researchHtml,fullCoverageText,EVIDENCE_ITEMS),/origin witness scope/);
+assert.throws(()=>verifyOriginLayers(historyHtml,researchHtml,fullCoverageText.replace(/^(SRC-HIST-L0391[^\n]*?)E99,E100,E101/m,"$1E102"),EVIDENCE_ITEMS),/origin ledger mismatch/);
+assert.throws(()=>verifyOriginLayers(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS.map(e=>e.id==="E102"?{...e,access:"FULLTEXT_CHECKED"}:e)),/origin source E102/);
+
 assert.throws(()=>verifyAuthorityLayers(historyHtml.replace("不是外部歷史親說證明","就是外部歷史親說證明"),researchHtml,fullCoverageText,EVIDENCE_ITEMS),/authority witness scope/);
 assert.throws(()=>verifyAuthorityLayers(historyHtml,researchHtml,fullCoverageText.replace(/^(SRC-HIST-L0381[^\n]*?)E97/m,"$1E96"),EVIDENCE_ITEMS),/authority ledger 0381/);
 assert.throws(()=>verifyAuthorityLayers(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS.map(e=>e.id==="E98"?{...e,access:"ABSTRACT_ONLY"}:e)),/authority source E98/);

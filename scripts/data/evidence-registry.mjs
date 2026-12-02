@@ -2945,5 +2945,117 @@ export const EVIDENCE_ITEMS = [
       "T667",
       "S13"
     ]
+  },
+  {
+    "retrieved": "2026-12-02",
+    "rights": "古典短引、自撰摘要、原典連結。",
+    "topics": [
+      "大乘起源",
+      "居家",
+      "出家",
+      "S13"
+    ],
+    "id": "E99",
+    "legacyAnchor": "s-ugra-lay-renunciant",
+    "type": "P3",
+    "author": "《法鏡經》T322／《郁迦羅越問菩薩行經》T323",
+    "title": "居家與出家菩薩：知足、閑居與居家郁迦",
+    "year": "現存漢譯，非佛世原件",
+    "lang": "漢文",
+    "locator": "T12.15c06–19、19a20–24、19c08–14（T12n0322 blob 18e7cc5423f4b26f96c55ef3683be715716098be）；T12.23b14–23、27c14–23、28a18–25、30c03–07（T12n0323 blob 7f45caf14fec315485fba64dca64c6dfceeac2d6）",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T12n0322_p0019a20",
+    "extraUrls": [
+      "https://cbetaonline.dila.edu.tw/zh/T12n0323_p0028a18",
+      "https://cbetaonline.dila.edu.tw/zh/T12n0323_p0030c03",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T12/T12n0322.xml",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T12/T12n0323.xml"
+    ],
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "T322 19a21–22：「未曾有開士在家為得道者，皆去家，入山澤」。",
+    "summary": "兩譯皆談居家與出家修行；T322推重出家知足；T323列樹下塚間、少求及三昧，又在30c03–07肯定居家郁迦教化與智慧勝於眾多出家菩薩。",
+    "supports": "不能概括早期大乘文本一律反僧、輕視出家修行。",
+    "doesNotSupport": "兩譯非獨立人口樣本；未校T310第19會及藏本，不證創始者身分、實際人數或修證效果。"
+  },
+  {
+    "retrieved": "2026-12-02",
+    "rights": "古典短引、自撰摘要、原典連結。",
+    "topics": [
+      "大乘起源",
+      "居家",
+      "出家",
+      "S13"
+    ],
+    "id": "E100",
+    "legacyAnchor": "s-pratyutpanna-lay-monastic",
+    "type": "P3",
+    "author": "《般舟三昧經》T418",
+    "title": "白衣與比丘菩薩修行及布施動機",
+    "year": "現存漢譯見證",
+    "lang": "漢文",
+    "locator": "T13.909b20–29、910b12–21（T13n0418 blob 7e905d7096ea403401bc6581b229f68ee802b367）",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T13n0418_p0910b12",
+    "extraUrls": [
+      "https://cbetaonline.dila.edu.tw/zh/T13n0418_p0909b20",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T13/T13n0418.xml"
+    ],
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "910b19–20：「不念我當自得其福，當用萬民故施」。",
+    "summary": "白衣段要求五戒、八關齋、離欲、學守三昧及敬持戒比丘；比丘段批評為後世欲樂持戒。",
+    "supports": "居家道路不必然降低修行門檻。",
+    "doesNotSupport": "規範不等於實踐，不證寺院沒有經濟利益或全部創始者動機；未校其他傳本。"
+  },
+  {
+    "retrieved": "2026-12-02",
+    "rights": "自撰摘要及論文入口。",
+    "topics": [
+      "大乘起源",
+      "居家",
+      "出家",
+      "S13"
+    ],
+    "id": "E101",
+    "legacyAnchor": "s-harrison-1987-identity",
+    "type": "R",
+    "author": "Paul Harrison",
+    "title": "Who Gets to Ride in the Great Vehicle? Self-Image and Identity Among the Followers of the Early Mahāyāna",
+    "year": "1987",
+    "lang": "英文",
+    "locator": "JIABS 10(1),67–89；pp.74–76、86 指定正文；p.75頁面影像另核，p.76影像取回失敗",
+    "url": "https://doi.org/10.2143/JIABS.10.1.3286156",
+    "extraUrls": [
+      "https://journals.ub.uni-heidelberg.de/index.php/jiabs/article/download/8709/2616/8517#page=11"
+    ],
+    "access": "FULLTEXT_CHECKED",
+    "excerpt": "",
+    "summary": "分析早期漢譯居家參與與出家理想並存，推測其文本觀點可能以大乘比丘為主。",
+    "supports": "在家反僧單一起源說受到文本研究挑戰。",
+    "doesNotSupport": "指定正文不等於全部引據複核；不以規範推算歷史參與比例或證實唯一森林起源。"
+  },
+  {
+    "retrieved": "2026-12-02",
+    "rights": "公開摘要自撰轉述。",
+    "topics": [
+      "大乘起源",
+      "居家",
+      "出家",
+      "S13"
+    ],
+    "id": "E102",
+    "legacyAnchor": "s-drewes-origin-abstract",
+    "type": "R",
+    "author": "David Drewes",
+    "title": "Early Indian Mahāyāna Buddhism I: Recent Scholarship",
+    "year": "2010",
+    "lang": "英文",
+    "locator": "Religion Compass 4(2):55–65 公開摘要；Oxford Bibliographies Early Mahayana (2013, 2021 reviewed) 公開導言",
+    "url": "https://doi.org/10.1111/j.1749-8171.2009.00195.x",
+    "extraUrls": [
+      "https://doi.org/10.1093/obo/9780195393521-0145"
+    ],
+    "access": "ABSTRACT_ONLY",
+    "excerpt": "",
+    "summary": "綜述修正在家反僧及大眾部單線起源舊說，另有森林修行者與經書崇拜假說。",
+    "supports": "研究史導讀，非已核證原稿依據。",
+    "doesNotSupport": "未讀全文，不證替代假說為確證或所有學者一致。"
   }
 ];
