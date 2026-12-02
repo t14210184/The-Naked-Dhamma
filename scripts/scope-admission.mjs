@@ -355,4 +355,132 @@ function buildS05Migration({historyHtml,historyJs,claims,evidence,archive,ledger
  return outputs;
 }
 
-export { validateSourceArchive, projectQualifiedClaim, renderQualifiedClaim, renderArchiveReference, assertNoLegacyRestoration, runScopeMigrationChecks, buildS02Migration, buildS05Migration };
+
+// Reviewed S03 claim/witnesses and shared staged output of qualified stations.
+const teacherClaim = {
+  "id": "C03-001-R9-01",
+  "scopeStatus": "CORE",
+  "statement": "巴利《中部》與漢譯《中阿含》共同記載：不知道他人內心的比丘，應以眼耳可知的言行長期調查如來，再問其理由、聽聞教法並親身理解，而非僅因頭銜相信。",
+  "story": "佛陀向比丘提出問題：如果不能直接知道他人的內心，要怎麼調查如來？比丘請他詳細說明。經文依次檢查眼耳可知的染污、混雜與清淨表現，考察善行是否持久，再進一步考察動機、提出疑問、聽聞教法並親身理解。兩本都以有根據的信心為宗教語境中的終點，而不是永遠懷疑或只憑表面印象。",
+  "differences": "MN 47:8 問比丘獲得名聞聲望後是否出現過患；MA 186 T01.731b21–24 問是否為名譽、利義入禪，其答句仍作「非為災患故入此禪也」，不以巴利補正漢譯。MN 47:9–10 詳述非因恐懼而止息、離欲及對不同人的態度；MA 186 有相近問答但文字不同。MN 47 結尾稱 ākāravatī saddhā；MA 186 稱「信見本不壞智相應」。",
+  "limitations": "共同宗教教誡不等於歷史對話逐字實錄或驗證覺悟、全知、神通的科學方法。外在觀察有取樣與情境限制，無法證明無過失或內在解脫；現代社區海報案例不是古經事件。兩部早期傳承不同，但不推定其共同祖源的細節或所有傳本均一致。",
+  "witnessIds": [
+    "E06-MN47",
+    "E06-MA186"
+  ]
+};
+const teacherWitnesses = [
+  {
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "rights": "古代正文短引、精確定位與自撰白話；不複製現代譯文或註釋",
+    "supportedClaimIds": [
+      "C03-001-R9-01"
+    ],
+    "id": "E06-MN47",
+    "textKey": "MN47",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "巴利上座部傳承",
+    "language": "巴利文",
+    "title": "《中部》MN 47〈思察經〉Vīmaṁsakasutta",
+    "locator": "MN 47:2.1、4.1–13.4、14.1–16.7；PTS MN I 317–320",
+    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/mn/mn47_root-pli-ms.json；Git blob 59554b8bbb2d3f7ae4f34ff0573ef7031530b793；2026-12-02 直接核讀正文",
+    "url": "https://suttacentral.net/mn47/pli/ms",
+    "support": "不能知他心而查驗如來；眼耳所知染污、混雜、清淨、持久、名聲後的過患、非恐懼而離欲；親問、聞法與親身理解，建立有根據的信心。",
+    "independence": "與漢譯《中阿含》屬不同早期傳承，非同一文本的兩個現代譯本；同源傳承史仍有待查。"
+  },
+  {
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "rights": "古代正文短引、精確定位與自撰白話；不複製現代譯文或註釋",
+    "supportedClaimIds": [
+      "C03-001-R9-01"
+    ],
+    "id": "E06-MA186",
+    "textKey": "MA186",
+    "transmissionKey": "sarvastivada-related",
+    "transmissionLabel": "《中阿含》說一切有部系傳承",
+    "language": "漢譯",
+    "title": "《中阿含經》第186經〈求解經〉",
+    "locator": "T01 no.26, 731b03–732a08；眼耳與持久 b09–20、名利禪修 b21–24、動機問答 b24–c06、問法 c06–16、聽法及信根 c16–732a08",
+    "version": "CBETA xml-p5 commit 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0026.xml；Git blob b663ce5abbfe76d84586569652780369f59a85af；2026-12-02 直接核讀指定段",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0731b03",
+    "support": "不知他心，眼知色耳聞聲；穢污、雜、白淨、長夜或暫行；問名譽利義入禪，保留答句異文；問理由、聞法與理解而生靖信。",
+    "independence": "與巴利上座部是不同早期系統的見證；不由漢譯年代推定原句年代。"
+  }
+];
+
+function buildTeacherSection({historyHtml,historyJs,claims,evidence,archive,ledger}){
+ const parents=claims.filter(c=>c.id==="C03-001"),cards=evidence.filter(e=>e.id==="E06");
+ need(parents.length===1&&parents[0].station===3&&parents[0].publicAnchor==="#teacher"&&parents[0].researchAnchor==="#teacher-investigation"&&parents[0].evidenceIds.includes("E06"),"S03_REAL_CLAIM_ROUTE");
+ need(cards.length===1&&cards[0].access==="PRIMARY_CHECKED"&&cards[0].locator.includes("MN 47")&&cards[0].locator.includes("731a29"),"S03_REAL_EVIDENCE_ROUTE");
+ const p=projectQualifiedClaim(teacherClaim,teacherWitnesses);
+ const change=(s,a,b)=>{need(s.split(a).length===2,"S03_EXPECTED_UNIQUE "+a.slice(0,100));return s.replace(a,()=>b)};
+ const station=boundedSlice(historyHtml,'<section id="teacher" class="chapter theme-storybook"','<section id="kalama"');
+ let play=boundedSlice(station,'    <div class="play">','    <div class="story-takeaway">').trimEnd();
+ need(play.includes('id="s03-diary-card"')&&play.includes('id="s03-reset"'),"S03_EXISTING_CONTROLS");
+ play=change(play,"已檢視第 1 頁紀錄：前兩週樣本仍太短。","目前顯示第一頁；是否已歸檔，請看下方筆記簿。");
+ play=change(play,"無法實證對方是否無我或神通；不該用推測內心取代觀察。","可見紀錄不能證明對方已解脫或有神通；不以內心推測取代觀察。");
+ let interaction=boundedSlice(historyJs,"  // S03: Teacher Diary Across 3 Timepoints + Visible vs Hearsay vs Blackbox Separation","  // S04:");
+ for(const [a,b] of [
+ ["已累積 1／3 期日常觀察，目前樣本仍太短。","目前顯示第一期：樣本仍太短；歸檔數另見筆記簿。"],
+ ["已累積 2／3 期：面對名利出現言行落差，必須列入記錄！","目前顯示第二期：面對名利出現言行落差，應列入記錄。"],
+ ["已累積 3／3 期：可見言行出現悔改，但內心黑盒依然不打開猜測。","目前顯示第三期：看見一次認錯修正，不能推定今後永無過失。"],
+ ['        recordTicket("s03-mind", "第 03 關・老師觀察筆記", "看過表面幾次表現，能直接打開黑盒斷言他人內心境界嗎？", "可以，看得出他的內心修證高度", "內在悟境不在外人能直接檢驗的可見事實範圍。", "我們只能觀察看得到的長期言行與倫理表現，不能隨便宣布誰已經開悟。");','        clearCompletion();'],
+ ["紅起來之後出現貪心或發脾氣，正是這則故事最提醒我們留意的時刻。","成名後出現要求高額捐款與責罵的可見行為；其內心動機仍待澄清。"],
+ ['cur = "early"; diary.clear(); choices.clear(); renderDiary();','cur = "early"; diary.clear(); choices.clear(); clearCompletion(); renderDiary();'],
+ ['<p id="s03-diary-status" role="status"></p>','<p id="s03-diary-status" role="status"></p><div class="card-box" id="s03-poster"><h3>社區海報預覽</h3><p id="s03-poster-text" role="status">尚未送出任何背書。先完成三期筆記。</p></div>'],
+ ['      followup.hidden=true;\n      sortCards.replaceChildren','      followup.hidden=true;\n      clearCompletion();\n      sortCards.replaceChildren'],
+ ['if(diary.has(cur)){diary.delete(cur);renderDiary();}','if(diary.has(cur)){diary.delete(cur);renderDiary();sortCards.querySelector("#s03-sort-"+i)?.focus();}else clearCompletion();'],
+ ['        dStatus.textContent="假設後果：海報上的保證超出所知範圍，其他人可能把你的觀察誤認成覺悟認證。仍可修正回覆。";return;','        clearCompletion();$("#s03-poster-text").textContent="模擬未核准草稿：本社區保證老師已完全覺悟。警告：此保證超出資料，可能誤導其他人。請改寫。";dStatus.textContent="假設後果：海報上的保證超出所知範圍，其他人可能把你的觀察誤認成覺悟認證。仍可修正回覆。";return;'],
+ ['      recordSkill("check","s03","s03-observe");','      $("#s03-poster-text").textContent="模擬修正版：曾觀察老師教課溫和，後見責罵與要求高額捐款，也見一次承認引文錯誤。請澄清矛盾並繼續觀察；我們不保證其覺悟程度。";recordSkill("check","s03","s03-observe");']
+ ])interaction=change(interaction,a,b);
+ const script=`(() => {
+ const root=document.getElementById("teacher");
+ const $=s=>root.querySelector(s),allNodes=s=>[...root.querySelectorAll(s)];
+ function clearCompletion(){const x=$("#r9-completion-s03");x.dataset.completed="false";x.textContent="尚未完成有效三期筆記與有限背書。";const poster=$("#s03-poster-text");if(poster)poster.textContent="尚未送出有效背書；請完成或重新比較三期筆記。";}
+ function recordSkill(dim,key,clue){if(dim!=="check"||key!=="s03"||clue!=="s03-observe")throw Error("Unexpected S03 skill");const x=$("#r9-completion-s03");x.dataset.completed="true";x.textContent="已根據三期紀錄修正海報；不是對覺悟程度的認證。";}
+ ${interaction}
+})();\n`;
+ const story='<section id="teacher" class="chapter theme-storybook" data-station="3" tabindex="-1"><div class="container"><div class="kicker">第03站｜沒有讀心術，如何調查導師？</div><h2>老師很有名，真的值得信任嗎？</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><div class="story-subgrid"><div class="story-subbox"><h3>第一幕：連佛陀也可以被調查？</h3><p>經文記載，佛陀向比丘提出問題：一個不能直接知道他人內心的人，要怎麼調查如來是不是正等覺者？比丘請佛陀說明。佛陀回答，先用眼睛與耳朵能知道的事來查，而不是假裝看得到別人的內心。</p><p class="small">白話改寫：MN 47:2.1–4.1；MA 186 T01.731b03–11。</p></div><div class="story-subbox"><h3>第二幕：不要只看一兩次表現</h3><p>先觀察有沒有染污的表現，再檢查混雜的表現、清淨的表現，並問這些良好行為是暫時的，還是長久如此。巴利本接著問成名後是否有過患、是否只因害怕而止息；漢譯本問是否為名譽、利益而入禪。兩本的句子不能硬拼成相同的清單。</p><p class="small">MN 47:4–10；MA 186 T01.731b09–c06。</p></div><div class="story-subbox"><h3>第三幕：別人問你，理由是什麼？</h3><p>經文要求能說明觀察及理由，並向如來詢問，再聽聞由淺入深的教法、親自理解其中的法。經文的結尾不是永遠不信任何人，而是對佛陀、教法與修行僧團建立有根據的信心。這是原典的宗教語境，不是現代科學對他人內心的檢測報告。</p><p class="small">MN 47:10–16；MA 186 T01.731b24–732a08。</p></div></div><p class="note"><strong>共同核心：</strong>'+esc(p.statement)+'</p></div><details class="story-more"><summary>現代虛構觀察日記：不操作也能閱讀完整故事</summary><p>社區請你協助挑老師。第一期：你見到上課語氣柔和、穿著簡樸，朋友卻只轉述老師不收紅包。第二期：你親眼看見老師責罵發問者並要求高額捐款，粉絲的解釋不等於事實。第三期：你親眼見到他承認引文錯誤及修正，另有人說他私下從不認錯，但你未在場。你可以如實列出觀察、請對方澄清矛盾、繼續了解，不因一次道歉而保證其已解脫。這三期日記及海報都是現代虛構，不是古經中的人物或事件。</p></details>'+play+'<p id="r9-completion-s03" data-completed="false" class="small js-only" role="status">尚未完成有效三期筆記與有限背書。</p><div class="story-takeaway"><h3>你能對別人負責任地說什麼？</h3><p>'+esc(p.limitations)+'</p><p>不必把所有疑問都解決才作一般生活決策；如實說明目前所知與不知道的事，允許補充證據或改變選擇。</p></div><div class="source-door" id="s-teacher"><p><strong>原典：</strong>MN 47:2–16；MA 186 T01.731b03–732a08。</p><a class="button secondary" href="./history-research.html#teacher-investigation">查看原典、共同程序與名利問題的異文</a></div></div></section>';
+ const archiveRows=ledger.trimEnd().split(/\r?\n/).slice(1).map(l=>l.split("\t")).filter(a=>a[0].startsWith("SRC-")&&a[7]==="#teacher");
+ need(archiveRows.length===17,"S03_LEGACY_UNIT_COUNT");
+ const references=["src-discern-ch03",...archiveRows.map(a=>a[0].toLowerCase())].map(id=>renderArchiveReference(id,archive)).join("");
+ const research='<section id="teacher-investigation" class="research-sec wide" tabindex="-1"><div class="container"><div class="kicker">第03站｜兩份正文與查驗程序</div><h2>調查導師：原典對讀</h2><p><a class="button secondary" href="./history.html#teacher">返回觀察筆記與海報</a></p><span id="c03-001"></span><span id="e06"></span>'+renderQualifiedClaim(teacherClaim,teacherWitnesses)+'<div class="research-grid-2"><div class="card-box"><h3>巴利正文短引</h3><blockquote lang="pi">parassa cetopariyāyaṁ ajānantena tathāgate samannesanā kātabbā</blockquote><p>MN 47:2.1；4.1 另明眼耳可知的法；8.3–7 為成名後過患；14–16 為聞法、親身理解及信心。這不是外人已實證他人內心。</p></div><div class="card-box"><h3>漢譯正文短引</h3><blockquote>不知他心如真者，當以二事求解如來，一者眼知色，二者耳聞聲。</blockquote><p>MA 186，T01.731b09–11。b21–24 問名譽、利義入禪，答句保留「非為災患故入此禪也」；不改成巴利本的名聲後過患句。T01.731c16–732a08 記聞法理解及信根。</p></div></div><details class="story-more"><summary>歷史資料定位（不重新公開原稿）</summary>'+references+'</details></div></section>';
+ return {story,research,script};
+}
+
+function buildIntegratedMigration(args){
+ const s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args);
+ const body=(html,id)=>{const begin=html.indexOf('<section id="'+id+'"');const end=html.lastIndexOf("</main>");need(begin>=0&&end>begin,"INTEGRATED_SECTION "+id);return html.slice(begin,end)};
+ // Reuse individually audited station fragments; do not load the legacy full-page bundle.
+ const convert=(source,id,key)=>{
+   const lines=source.split("\n"),kept=lines.filter(l=>!l.includes('$("#r9-theme")')&&!l.includes('allNodes("[data-r9-font]")')&&!l.includes('document.documentElement.classList.add("enhanced")'));
+   need(lines.length-kept.length===3,"INTEGRATED_SHARED_CONTROLS "+key);
+   const old='const $=s=>document.querySelector(s),allNodes=s=>[...document.querySelectorAll(s)];';
+   need(kept.join("\n").includes(old),"INTEGRATED_SELECTOR "+key);
+   return kept.join("\n").replace(old,'const root=document.getElementById("'+id+'");const $=s=>root.querySelector(s),allNodes=s=>[...root.querySelectorAll(s)];').replaceAll("r9-completion","r9-completion-"+key);
+ };
+ const scripts={s02:convert(s02["s02.js"],"drum","s02"),s03:s03.script,s05:convert(s05["s05.js"],"rahula","s05")};
+ const controls='<div class="controls js-only" role="group" aria-label="閱讀設定"><button id="r9-theme" type="button" aria-pressed="false">切換深淺色</button><button type="button" data-r9-font="20">20px</button><button type="button" data-r9-font="24">24px</button><button type="button" data-r9-font="28">28px</button></div>';
+ const shell=(title,main,js=false)=>'<!DOCTYPE html>\n<html lang="zh-Hant-TW" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(title)+'</title><link rel="stylesheet" href="assets/history/history.css">'+(js?'<script defer src="r9-history.js"></script>':'')+'</head><body><a class="skip" href="#main">直接跳到主要內容</a><main id="main"><div class="container"><p class="note">R9 內部整合驗收：已遷移三站，非完整產品，不發布。</p><h1>'+esc(title)+'</h1>'+(js?controls+'<nav class="controls" aria-label="已遷移故事"><a href="#drum">02 古鼓</a><a href="#teacher">03 調查導師</a><a href="#rahula">05 羅睺羅</a></nav>':'<nav class="controls" aria-label="原典對讀目錄"><a href="#drum-parallels">02 古鼓</a><a href="#teacher-investigation">03 調查導師</a><a href="#rahula-reflection">05 羅睺羅</a></nav>')+'</div>'+main+'</main></body></html>\n';
+ const mergedScript=`(() => {
+ const d=document.documentElement;d.classList.add("enhanced");
+ const theme=document.getElementById("r9-theme");
+ theme.addEventListener("click",()=>{d.dataset.theme=d.dataset.theme==="dark"?"light":"dark";theme.setAttribute("aria-pressed",String(d.dataset.theme==="light"));});
+ for(const b of document.querySelectorAll("[data-r9-font]"))b.addEventListener("click",()=>{d.style.setProperty("--base",b.dataset.r9Font+"px");d.dataset.fontScale=Number(b.dataset.r9Font)>=22?"large":"normal";});
+})();\n`+Object.values(scripts).join("\n");
+ const story=body(s02["history.html"],"drum").replaceAll("r9-completion","r9-completion-s02")+s03.story+body(s05["history.html"],"rahula").replaceAll("r9-completion","r9-completion-s05");
+ const research=body(s02["history-research.html"],"drum-parallels")+s03.research+body(s05["history-research.html"],"rahula-reflection");
+ const outputs={"history.html":shell("共同早期經律｜三站探索",story,true),"history-research.html":shell("共同早期經律｜三站原典對讀",research),"r9-history.js":mergedScript};
+ for(const [name,html] of Object.entries(outputs).filter(([n])=>n.endsWith(".html"))){
+  assertNoLegacyRestoration(html);const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);need(new Set(ids).size===ids.length,"INTEGRATED_DUPLICATE_IDS "+name);
+  for(const m of html.matchAll(/href="(?:\.\/)?(history(?:-research)?\.html)?#([^"]+)"/g)){const dest=m[1]||name;need(outputs[dest]?.includes('id="'+m[2]+'"'),"INTEGRATED_BROKEN_LINK "+m[0]);}
+ }
+ need(!mergedScript.includes("localStorage")&&!mergedScript.includes("recordTicket(")&&!mergedScript.includes("心經")&&!mergedScript.includes("碑銘"),"INTEGRATED_UNREVIEWED_JS");
+ return outputs;
+}
+
+export { validateSourceArchive, projectQualifiedClaim, renderQualifiedClaim, renderArchiveReference, assertNoLegacyRestoration, runScopeMigrationChecks, buildS02Migration, buildS05Migration, buildIntegratedMigration };

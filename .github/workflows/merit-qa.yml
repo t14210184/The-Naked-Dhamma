@@ -66,7 +66,7 @@ jobs:
           test -x "$CHROME_BIN"
           echo "CHROME_BIN=$CHROME_BIN" >> "$GITHUB_ENV"
       - name: Exercise R9 scoped drum and Rahula migration in staged browser (not deployable)
-        run: node scripts/verify-content-scope.mjs --stage-s02 --stage-s05
+        run: node scripts/verify-content-scope.mjs --stage-s02 --stage-s05 --stage-integrated
       - name: Verify generated history pages match committed source
         run: |
           node scripts/build-history.mjs

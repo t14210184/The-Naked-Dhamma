@@ -253,3 +253,14 @@ README的「優先」不是「僅限」；PROJECT_CHARTER允許後期註疏、EV
 提交前以實際 GitHub exact SHA 的整份原稿、清冊、registry及凍結HTML/JS執行既有准入元件及新生成函式；結果 {"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"s02":{"history.html":6520,"history-research.html":3827,"s02.js":9248},"s05":{"history.html":10056,"history-research.html":5548,"s05.js":14108},"neutralAnchors":20,"scriptParsed":true,"negativeCases":"pass"}。既有S02輸出亦重跑。新增同browser-check中實際三圖、兩版水位與幾何差異、假話分支失敗與修正、不可僅靠選取操作得完成、展牌改答失效、完整重置、第三本不計完成、390px深淺色28px、研究頁往返、無JS及舊資料洩漏反例；遠端Node/瀏覽器以真實同SHA結果判定。沒有移除舊九項QA及freeze/release阻擋。
 
 下一步：讀回第118批實際CI並處理失敗日誌；將S01四大教法、S03觀察導師及第一二篇的合格早期命題接入，逐步共用正向生成而非持續複製獨立樣本，完成原子全頁／registry／來源恢復與驗收遷移。不得研究後期材料，不部署候選或正式站，真人真機仍NOT_RUN。
+
+
+## 附錄 E｜第119批 S03 導師調查及三站共用頁面接入（2026-12-02）
+
+基準 `fe899fac1e5d4ff57081cc52df60e3ce21b259ca`；第118批 S02/S05 staged browser 與內容範圍步驟已SUCCESS，讀回九項產品QA 5/9成功、4未終態、0失敗。直接核讀 MN47 root blob 59554b8bbb2d3f7ae4f34ff0573ef7031530b793（2–16）與 MA186 CBETA固定 XML blob b663ce5abbfe76d84586569652780369f59a85af（T01.731b03–732a08）。從 C03-001/E06 接入窄命題 C03-001-R9-01，限共同的眼耳觀察、染污／混雜／清淨、持久、追問、聞法及親身理解而得有根據信心。MN47:8成名後過患、MA186 b21–24名譽利義入禪及「非為災患故入此禪也」的答句異文保持分開，不擅修。現代可見資料不能實證覺悟或超常能力；未查其他語系殘片，不推定所有傳本一致。
+
+重用S03真實三期日記、九材料及有限背書；將顯示頁次與歸檔數分開，避免倒序翻閱冒稱累積三期；不以行為推定內心動機。社區海報顯示超範圍背書的模擬草稿及修正後的具體紀錄；修改已歸檔資料、錯誤背書、切頁或重置撤回完成，重渲染後恢復改答控制焦點。無JS保留原典脈絡與虛構日記完整閱讀，18個舊定位只留中性索引。
+
+本批將S02、S03、S05生成至同一組history.html／history-research.html與單一限定JS；重用既有正向投影及原本場景，避免擴增獨立站點樣本。共用閱讀設定只綁定一次，局部互動及完成狀態分站；明確檢查全頁ID唯一與雙頁錨點。暫存於原發布排除的qa-screenshots/r9-integrated/，原兩站個別回歸保留、無新公開資料模組。提交前實跑真實exact SHA原稿、清冊、registry、生成及負例 {"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"outputs":{"history.html":20369,"history-research.html":13518,"r9-history.js":31768},"core":3,"archiveRefs":50,"jsSyntax":true,"negativeCases":"pass"}；遠端瀏覽器測試新增倒序翻閱、缺分類、錯誤／有限背書、改答撤回、跨站狀態隔離、重置、390px大字與主題、無JS及雙頁往返。九QA與過渡freeze/release拒絕未變。
+
+下一步：同SHA CI終態與失敗日誌優先；S01四大教法及第一二篇合格內容接入共用生成流程，將既有資格裁決、正向生成、未知拒絕與歷史保存納入全頁原子遷移。禁止無限複製樣本、禁止後期文獻研究、禁止候選與正式發布；真人／真機仍未驗。
