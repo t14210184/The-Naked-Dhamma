@@ -1448,6 +1448,167 @@ const continuationWitnesses=[
     ]
   }
 ];
+continuationClaims.push(...[
+  {
+    "id": "C00-010-R9-01",
+    "scopeStatus": "CORE",
+    "statement": "摸到象耳，能說整頭象就是一把簸箕嗎？",
+    "story": "古代經文用一場令人不安的王室遊戲比喻見解之爭。有人主張世界永恆，有人主張不永恆，各以自己的主張為唯一真實。佛陀說起一位國王，召集生來視障的人，讓每個人接觸大象的不同部位，卻告訴每個人這就是象。國王再問象是什麼模樣。有人摸頭，說像容器；摸耳的人說像簸箕；摸象鼻的人說像彎曲的犁轅；摸其他部位者另有回答。眾人互相否定，最後爭鬥，國王竟很高興。經文以此比喻那些執著局部見解、互相爭執而不理解教法的人。漢譯接著明列不知苦、苦因、苦滅與離苦之道；知道這四項則能和合。",
+    "differences": "Ud 6.4:2–15列十種見解，DA30 T01.128a19–c11另列有常無常等並解釋見解的依據。Ud 6.4:17–30國王無名、使者集人；DA30 T01.128c11–129a04國王名鏡面並先問是否願意認識象。巴利18–29列九個部位：頭如罐、耳如簸箕、牙如樁（本電子校本 khīlo，其他校本異讀）、鼻如犁轅、身如倉、足如柱、大腿如臼、尾如杵、尾端如掃帚；漢譯128c23–28列鼻如曲轅、牙如杵、耳如箕、頭如鼎、背如丘阜、腹如壁、䏶如樹、膊如柱、跡如臼、尾如絙。不能合為同一清單。巴利31–33說不知利益／非利益、法／非法而執見爭鬥；漢譯129a05–24另明列四聖諦與和合，這一結尾不冒稱巴利共有逐字教說。",
+    "limitations": "共同的是局部接觸、錯將局部當全體與執見爭訟的譬喻，不證明古代國王事件確曾發生。視覺障礙與能否理解事物無必然關係；遊戲不是模擬視障者，不鼓勵戲弄或以身體差異羞辱他人。局部資料有待對照，不等於所有主張同樣正確。",
+    "witnessIds": [
+      "E00-UD6.4",
+      "E00-DA30"
+    ]
+  },
+  {
+    "id": "C00-011-R9-01",
+    "scopeStatus": "CORE",
+    "statement": "同一份鹽，為什麼放進少水與大水會不同？",
+    "story": "佛陀向比丘指出，若把行為與受報理解成僵硬的一對一關係，就失去修行止息苦的空間；兩本接著對比不修身、戒、心、慧與修習身、戒、心、慧者的受報情形。佛陀問：把一份鹽投入少量水，會鹹得難以飲用嗎？比丘回答會，因水少。若投入恆河呢？比丘回答不會，因水多。經文還以貧富、欠款及取羊的古代社會情境作譬，呈現不同條件下的後果差異。這些是兩個傳本的宗教性業果說明，不是說人有錢便有德，更不是准許傷害他人。",
+    "differences": "AN3.100:1–7明說相同微小不善行，不修身戒心慧者可能至地獄，已修習者在現世受；MA11 T01.433a14–b12未在此用巴利相同的微小一詞，而列不修及修身戒心慧、壽命短長。漢譯明列一兩鹽，巴利用鹽塊／小份鹽；兩本皆以少水和恆河作對比。AN3.100:8–10、13–15與MA11 T01.433b13–434a09皆有財勢、欠款、取羊譬喻，順序、數額及取羊例對應不同，不強作逐項一致。AN3.100:18及MA11 433a14–17的開場措辭有別，漢譯434a09說現法受報輕微。",
+    "limitations": "古經的鹽水譬喻不是業力的物理模型；不以水量或濃度換算功德，不把捐款說成取消既有傷害或法律責任。不用古代財勢不平等的譬喻合理化特權。圖解的現代濃度僅用來比較相同鹽量在不同水量下的數學結果，不是測量河水、味覺或飲水安全。",
+    "witnessIds": [
+      "E00-AN3.100",
+      "E00-MA11"
+    ]
+  },
+  {
+    "id": "C00-012-R9-01",
+    "scopeStatus": "CORE",
+    "statement": "國王問了兩個不同的問題：願意給誰，與施給誰的宗教果益較大。",
+    "story": "波斯匿王問佛陀，應布施給誰？佛陀答，可施給心中樂意或有信心的對象。國王再問，施給誰有大果？佛陀指出這是另一個問題，隨即用國王熟悉的古代招募戰士作譬：同樣出身於四個階級，若未受訓而膽怯，國王不願用或賞；有能力而受訓者，無論出身，國王都願用或賞。佛陀接著把譬喻用於修行者：捨離貪欲、瞋恚、昏沉睡眠、掉舉追悔、疑五蓋，具足無學戒、定、慧、解脫、解脫知見，經文說施給這樣的人有大果。偈頌再以有戒德、有智慧者不問出身，以及施予衣食、住處、公共設施和雨水滋養大地等形象作結。",
+    "differences": "SN3.24:1.3–7、SA1145 T02.304a03–07共同區分兩問；巴利另明說持戒者果益較大而非犯戒者，漢譯直接轉入反問。SN3.24:1.9–2.10以任用為問，SA1145 304a08–26以賞賜、四方來者為問，細節有別；兩本的斷五蓋、無學五蘊（漢譯五身）完整對應（SN3.24:3.1–8；SA1145 304a26–b04）。兩本偈頌皆涉及不問出身、衣食住處與雨澤，但井橋等設施和其他細節各異（SN3.24:4–10；SA1145 304b06–24）。",
+    "limitations": "兩問分立，不將各種公益目的混成單一功德排行榜。戒德與果益是古代宗教表述，不能以制服、家世、頭銜判定證悟。現代搬運情境是虛構類比，不是古代軍事訓練或教人戰鬥，也不評估受助者價值或捐款報酬。",
+    "witnessIds": [
+      "E00-SN3.24",
+      "E00-SA1145"
+    ]
+  }
+]);
+continuationWitnesses.push(...[
+  {
+    "id": "E00-UD6.4",
+    "textKey": "UD6.4",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "巴利上座部傳承",
+    "language": "巴利文",
+    "title": "《小部・自說經》Ud 6.4〈外道經第一〉",
+    "locator": "Ud 6.4:2–16、17–30、31–33",
+    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/kn/ud/vagga6/ud6.4_root-pli-ms.json，blob f05e77617c3268f8b2d9ce340a3951cfd74addb1，2026-12-02實讀指定段",
+    "url": "https://suttacentral.net/ud6.4/pli/ms",
+    "rights": "古代正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "十見爭論、王集生盲、九部位與爭鬥、執見偈。",
+    "independence": "兩種不同早期傳承，非同一現代譯本；共同祖源與傳播依存未定，非兩份目擊記錄。",
+    "supportedClaimIds": [
+      "C00-010-R9-01"
+    ]
+  },
+  {
+    "id": "E00-DA30",
+    "textKey": "DA30",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "dharmaguptaka-da",
+    "transmissionLabel": "《長阿含》法藏部系傳承（通行文獻歸屬）",
+    "language": "漢譯",
+    "title": "《長阿含》第30經〈世記經・龍鳥品〉",
+    "locator": "T01 no.1, 128a19–129a24；128c11–129a04故事",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0001.xml，blob c58eeb71af9574cb98879b6a0ac5903a79c746f1，2026-12-02實讀指定段",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0001_p0128c11",
+    "rights": "古代正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "異見、鏡面王、十部位及爭鬥、四諦和合。",
+    "independence": "兩種不同早期傳承，非同一現代譯本；共同祖源與傳播依存未定，非兩份目擊記錄。",
+    "supportedClaimIds": [
+      "C00-010-R9-01"
+    ]
+  },
+  {
+    "id": "E00-AN3.100",
+    "textKey": "AN3.100",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "巴利上座部傳承",
+    "language": "巴利文",
+    "title": "《增支部》AN 3.100〈鹽塊經〉",
+    "locator": "AN 3.100:1–7、8–18",
+    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/an/an3/an3.100_root-pli-ms.json，blob 40402d907916869f15db56d5328314158df2ccfb，2026-12-02實讀指定段",
+    "url": "https://suttacentral.net/an3.100/pli/ms",
+    "rights": "古代正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "受報與修習條件、鹽塊與恆河、欠款與取羊。",
+    "independence": "兩種不同早期傳承，非同一現代譯本；共同祖源與傳播依存未定，非兩份目擊記錄。",
+    "supportedClaimIds": [
+      "C00-011-R9-01"
+    ]
+  },
+  {
+    "id": "E00-MA11",
+    "textKey": "MA11",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "sarvastivada-related",
+    "transmissionLabel": "《中阿含》說一切有部系傳承（通行文獻歸屬）",
+    "language": "漢譯",
+    "title": "《中阿含》第11經〈鹽喻經〉",
+    "locator": "T01 no.26, 433a12–434a11；433a14–b12鹽；433b13–434a09取羊欠款",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0026.xml，blob b663ce5abbfe76d84586569652780369f59a85af，2026-12-02實讀指定段",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0433a12",
+    "rights": "古代正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "修身戒心慧、少水恆河、取羊欠款、輕微現報。",
+    "independence": "兩種不同早期傳承，非同一現代譯本；共同祖源與傳播依存未定，非兩份目擊記錄。",
+    "supportedClaimIds": [
+      "C00-011-R9-01"
+    ]
+  },
+  {
+    "id": "E00-SN3.24",
+    "textKey": "SN3.24",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "巴利上座部傳承",
+    "language": "巴利文",
+    "title": "《相應部》SN 3.24〈弓術經〉",
+    "locator": "SN 3.24:1.3–7、1.9–2.10、3.1–8、4–10",
+    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/sn/sn3/sn3.24_root-pli-ms.json，blob 567cf610507554901f987b30d4c1811a92d373ff，2026-12-02實讀指定段",
+    "url": "https://suttacentral.net/sn3.24/pli/ms",
+    "rights": "古代正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "兩問、任用與出身、五蓋及無學五蘊、施予偈。",
+    "independence": "兩種不同早期傳承，非同一現代譯本；共同祖源與傳播依存未定，非兩份目擊記錄。",
+    "supportedClaimIds": [
+      "C00-012-R9-01"
+    ]
+  },
+  {
+    "id": "E00-SA1145",
+    "textKey": "SA1145",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "sarvastivada-related",
+    "transmissionLabel": "《雜阿含》說一切有部系傳承（通行文獻歸屬）",
+    "language": "漢譯",
+    "title": "《雜阿含》第1145經",
+    "locator": "T02 no.99, 304a01–b26；a03–07兩問、a08–26譬、a26–b04五支、b06–24偈",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T02/T02n0099.xml，blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f，2026-12-02實讀指定段",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0304a01",
+    "rights": "古代正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "兩問、四方來者、捨五支成五支、衣食井橋與雨澤。",
+    "independence": "兩種不同早期傳承，非同一現代譯本；共同祖源與傳播依存未定，非兩份目擊記錄。",
+    "supportedClaimIds": [
+      "C00-012-R9-01"
+    ]
+  }
+]);
+
 function installContinuation(){
  const tracks=document.getElementById("footprints");
  if(tracks){
@@ -1482,6 +1643,71 @@ function installContinuation(){
   for(const b of dead.querySelectorAll("[data-dead-case]"))b.addEventListener("click",()=>{choice=b.dataset.deadCase;paint()});
   q("#dead-reset").addEventListener("click",()=>{choice="unknown";mode="pali";paint()});paint();
  }
+ const elephant=document.getElementById("elephant");
+ if(elephant){
+  const q=s=>elephant.querySelector(s),views={head:"125 28 330 217",ear:"275 40 190 125",trunk:"65 350 300 197",body:"425 95 400 263",leg:"220 385 335 220",tail:"790 210 170 112"};
+  const labels={head:"頭",ear:"耳",trunk:"鼻",body:"身／背",leg:"腿",tail:"尾"};
+  const versions={pali:{head:"像罐",ear:"像簸箕",trunk:"像犁轅",body:"像倉",leg:"像柱",tail:"尾如杵、尾端如掃帚"},han:{head:"像鼎",ear:"像箕",trunk:"像曲轅",body:"背如丘阜、腹如壁",leg:"膊如柱、䏶如樹",tail:"像繩"}};
+  let mode="pali",part="",seen=new Set(),full=false;
+  function paint(){
+   q("#r9-ele-art").setAttribute("viewBox",part&&!full?views[part]:"0 0 960 630");
+   q("#r9-ele-art").setAttribute("aria-label",part&&!full?"大象插畫局部："+labels[part]:"完整的大象插畫");
+   for(const b of elephant.querySelectorAll("[data-ele-part]")){const p=b.dataset.elePart;b.setAttribute("aria-pressed",String(!full&&p===part));b.textContent=labels[p]+(seen.has(p)?"（已記錄）":"")}
+   for(const b of elephant.querySelectorAll("[data-ele-version]"))b.setAttribute("aria-pressed",String(mode===b.dataset.eleVersion));
+   q("#ele-window").textContent=full?"目前回到全貌。":part?"目前只看："+labels[part]+"；"+versions[mode][part]:"選擇部位，將視窗縮到局部。";
+   const list=q("#ele-notes");list.replaceChildren();
+   for(const p of seen){const li=document.createElement("li");li.textContent=labels[p]+"："+versions[mode][p];list.append(li)}
+   q("#ele-compare").disabled=seen.size<2;
+  }
+  function clear(){part="";seen.clear();full=false;q("#ele-result").textContent="尚未提出整體判斷。";paint()}
+  for(const b of elephant.querySelectorAll("[data-ele-part]"))b.addEventListener("click",()=>{part=b.dataset.elePart;seen.add(part);full=false;q("#ele-result").textContent="局部記錄已更新，尚不能當全體。";paint()});
+  for(const b of elephant.querySelectorAll("[data-ele-version]"))b.addEventListener("click",()=>{mode=b.dataset.eleVersion;clear()});
+  q("#ele-declare").addEventListener("click",()=>{q("#ele-result").textContent=full?"已看回全貌，但圖解不證明所有其他主張。":"目前沒有完整的整體確認；請保留判斷。"});
+  q("#ele-compare").addEventListener("click",()=>{if(seen.size>=2){full=true;paint();q("#ele-result").textContent="兩份以上描述各有局部依據；回到全貌才能比較它們的範圍。"}});
+  q("#ele-full").addEventListener("click",()=>{full=true;paint();q("#ele-result").textContent="已回到全貌，可再查看任一局部。"});
+  q("#ele-reset").addEventListener("click",clear);clear();
+ }
+ const salt=document.getElementById("salt");
+ if(salt){
+  const q=s=>salt.querySelector(s);let water=1000,added=false;
+  function paint(){
+   const h=25+water/10;
+   q("#salt-large-water").setAttribute("height",String(h));q("#salt-large-water").setAttribute("y",String(165-h));
+   q("#salt-small-water").setAttribute("fill",added?"#6d9caf":"#bedde2");
+   q("#salt-large-water").setAttribute("fill",added?"#6d9caf":"#bedde2");
+   q("#salt-large-water").setAttribute("fill-opacity",added?String(.22+.78*(100/water)):"1");
+   q("#salt-grains").setAttribute("opacity",added?"0":"1");
+   q("#salt-volume").textContent=water+" mL";
+   q("#salt-volume-input").value=String(water);
+   q("#salt-add").disabled=added;
+   q("#salt-result").textContent=added?"相同的 1 g 鹽：100 mL 約 10 g/L；"+water+" mL 約 "+Number((1000/water).toFixed(2))+" g/L。這是理想化濃度，不是業力。":"兩邊各準備 1 g 鹽，尚未投入。";
+  }
+  q("#salt-volume-input").addEventListener("input",()=>{water=Number(q("#salt-volume-input").value);paint()});
+  q("#salt-add").addEventListener("click",()=>{added=true;paint()});
+  q("#salt-reset").addEventListener("click",()=>{water=1000;added=false;paint()});paint();
+ }
+ const king=document.getElementById("king");
+ if(king){
+  const q=s=>king.querySelector(s);let role="a",trained={a:false,b:true},gift="clinic",sent=false,delivery=false;
+  const names={a:"甲志工",b:"乙志工"};
+  function paint(){
+   for(const b of king.querySelectorAll("[data-king-role]"))b.setAttribute("aria-pressed",String(b.dataset.kingRole===role));
+   for(const b of king.querySelectorAll("[data-king-gift]"))b.setAttribute("aria-pressed",String(b.dataset.kingGift===gift));
+   q("#king-crate").setAttribute("transform",sent?(gift==="clinic"?"translate(-89 66)":"translate(89 66)"):"translate(0 0)");
+   q("#king-training-a").textContent=trained.a?"已學搬運流程":"尚未學流程";
+   q("#king-training-b").textContent=trained.b?"已學搬運流程":"尚未學流程";
+   q("#king-delivery-crate").setAttribute("transform",delivery?"translate(112 0)":"translate(0 0)");
+   q("#king-give").disabled=sent;q("#king-deliver").disabled=delivery;q("#king-train").disabled=trained[role];
+   q("#king-gift-result").textContent=sent?"物資已交到"+(gift==="clinic"?"診所":"讀書會")+"。這是用途選擇，不是功德排名。":"先選擇自己想支持的用途，再交付。";
+  }
+  for(const b of king.querySelectorAll("[data-king-role]"))b.addEventListener("click",()=>{role=b.dataset.kingRole;delivery=false;q("#king-delivery-result").textContent="已改派"+names[role]+"，等待操作。";paint()});
+  for(const b of king.querySelectorAll("[data-king-gift]"))b.addEventListener("click",()=>{gift=b.dataset.kingGift;sent=false;paint()});
+  q("#king-give").addEventListener("click",()=>{sent=true;paint()});
+  q("#king-train").addEventListener("click",()=>{trained[role]=true;delivery=false;q("#king-delivery-result").textContent=names[role]+"已學會虛構的搬運流程；可再次交付。";paint()});
+  q("#king-deliver").addEventListener("click",()=>{delivery=trained[role];q("#king-delivery-result").textContent=delivery?names[role]+"完成此處的流程，物資移至另一端。":names[role]+"尚未學會此流程，物資留在原處。可先學習或改派。";paint()});
+  q("#king-reset").addEventListener("click",()=>{role="a";trained={a:false,b:true};gift="clinic";sent=false;delivery=false;q("#king-delivery-result").textContent="尚未搬運物資。";paint()});paint();
+ }
+
 }
 function buildContinuation({indexHtml,meritHtml}){
  const oldTracks=boundedSlice(indexHtml,'id="footprints" data-chapter>','id="other-stories" data-chapter>');
@@ -1489,12 +1715,28 @@ function buildContinuation({indexHtml,meritHtml}){
  const oldGive=boundedSlice(meritHtml,'id="monopoly"','id="worship"');
  need(oldGive.includes("AN 3.57")&&oldGive.includes("雜阿含95")&&meritHtml.includes('id="s-vaccha"'),"MERIT_ACTUAL_GIVE_ROUTE");
  need(meritHtml.includes('id="ancestors"')&&meritHtml.includes("AN 10.177")&&meritHtml.includes("1041")&&meritHtml.includes('id="s-dead"'),"MERIT_ACTUAL_DEAD_ROUTE");
- const route=[["footprints","source-footprints","tracks-research","index"],["monopoly","s-vaccha","giving-research","merit"],["ancestors","s-dead","dead-research","merit"]];
+
+ const oldEle=boundedSlice(indexHtml,'id="elephant" data-chapter>','id="footprints" data-chapter>');
+ need(oldEle.includes("鏡面王")&&oldEle.includes("第六品第4經")&&indexHtml.includes('id="source-elephant"'),"FIRST_ACTUAL_ELEPHANT_ROUTE");
+ const illustrations=oldEle.match(/<svg\b[\s\S]*?<\/svg>/g);
+ need(illustrations?.length===1&&!/<(?:script|foreignObject|image)\b|\bon[a-z]+\s*=/i.test(illustrations[0]),"FIRST_ACTUAL_ELEPHANT_ART");
+ const eleArt=onceReplace(illustrations[0],'<svg class="elephant-svg"','<svg id="r9-ele-art" style="display:block;width:100%;height:auto;aspect-ratio:960 / 630" class="elephant-svg"');
+ const oldSalt=boundedSlice(indexHtml,'id="salt" data-chapter>','id="other-stories" data-chapter>');
+ need(oldSalt.includes("第100經")&&oldSalt.includes("第11經")&&indexHtml.includes('id="source-4"'),"FIRST_ACTUAL_SALT_ROUTE");
+ const oldKing=boundedSlice(meritHtml,'id="king"','id="free-gifts"');
+ need(oldKing.includes("SN 3.24")&&meritHtml.includes('id="s-gift"'),"MERIT_ACTUAL_KING_ROUTE");
+ const route=[["footprints","source-footprints","tracks-research","index"],["monopoly","s-vaccha","giving-research","merit"],["ancestors","s-dead","dead-research","merit"],["elephant","source-elephant","elephant-research","index"],["salt","source-4","salt-research","index"],["king","s-gift","king-research","merit"]];
  const games=[
  '<p>選擇傳本後逐步沿線索前進。任何一步都可記下判斷，再繼續查驗。</p><div class="r83-workbench js-only"><div class="controls"><button type="button" data-track-version="pali">巴利本</button><button type="button" data-track-version="han">漢譯本</button></div><svg viewBox="0 0 320 160" width="100%" role="img" aria-label="虛構路線與最後的大象圖解"><rect x="4" y="4" width="312" height="152" rx="10" fill="#507765" opacity=".26"/><path d="M28 33H284" stroke="currentColor" stroke-dasharray="6 4"/>'+[0,1,2,3,4].map(i=>'<ellipse cx="'+(28+i*64)+'" cy="33" rx="10" ry="7" fill="#9c8456" opacity=".5"/>').join("")+'<circle id="track-mark" cx="28" cy="33" r="11" fill="#d9aa57"/><g id="track-sighting" opacity="0"><ellipse cx="226" cy="99" rx="44" ry="28" fill="#80969b"/><path d="M198 111v32m16-29v29m22-29v29m16-32v32" stroke="#80969b" stroke-width="11" stroke-linecap="round"/><ellipse cx="265" cy="96" rx="23" ry="24" fill="#80969b"/><ellipse cx="250" cy="95" rx="15" ry="21" fill="#657a80"/><path d="M282 96q14 20 7 39q-5 10-15 5" stroke="#80969b" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M280 110q16 7 20-7" stroke="#e7dcca" stroke-width="3" fill="none"/><circle cx="274" cy="89" r="2.8" fill="#263e43"/><path d="M183 95q-14 9-13 30" stroke="#657a80" stroke-width="3" fill="none"/></g></svg><p id="track-count" role="status"></p><div class="controls"><button type="button" id="track-next">繼續觀察</button><button type="button" id="track-declare">記下判斷</button><button type="button" id="track-reset">重新探索</button></div><p id="track-result" class="result" role="status"></p></div><p>無須操作也能理解：大足跡可能由其他母象留下，直到親見才確認。兩本的痕跡細節不同，修道譬喻以漏盡為終點。</p>',
  '<p>虛構社區兩位受助者皆需要物資。選擇對象，交付物資，切換障礙，看看是否能到達。改變條件撤回示意交付。</p><div class="r83-workbench js-only"><svg viewBox="0 0 320 150" width="100%" role="img" aria-label="物資的兩條流向與乙方通道障礙"><path d="M160 62L64 111M160 62L256 111" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/><rect x="14" y="92" width="100" height="48" rx="8" fill="#538775" opacity=".6"/><rect x="206" y="92" width="100" height="48" rx="8" fill="#538775" opacity=".6"/><text x="64" y="133" text-anchor="middle" fill="currentColor">甲</text><text x="256" y="133" text-anchor="middle" fill="currentColor">乙</text><g id="give-gate"><path d="M199 72l28 28m0-28-28 28" stroke="#d17751" stroke-width="7"/></g><g id="give-parcel"><rect x="138" y="25" width="44" height="35" rx="4" fill="#bd9451"/><path d="M160 25v35" stroke="#f5e0a8" stroke-width="5"/></g></svg><div class="controls"><button data-give-target="a" type="button">選甲</button><button data-give-target="b" type="button">選乙</button><button id="give-block" type="button">切換排他障礙</button><button id="give-send" type="button">交付物資</button><button id="give-reset" type="button">重新探索</button></div><p id="give-result" class="result" role="status"></p></div><p>無須操作也能理解：阻礙布施妨害施者與受者，不用宗教招牌決定誰可接受物資。</p>',
  '<p>選擇傳本與假設條件。圖只標記文本比較路徑，不是亡者去處或功德的物流圖。</p><div class="r83-workbench js-only"><div class="controls"><button data-dead-version="pali" type="button">巴利本</button><button data-dead-version="han" type="button">漢譯本</button></div><svg viewBox="0 0 320 125" width="100%" role="img" aria-label="文本四種比較條件"><rect x="8" y="8" width="304" height="32" rx="8" fill="#876e47"/><text x="160" y="29" text-anchor="middle" fill="#fff">為亡者布施的問題</text>'+[["unknown","未知"],["match","符合"],["other","他人"],["none","皆不符"]].map(([k,s],i)=>'<g data-dead-branch="'+k+'"><path d="M160 40L'+(42+i*79)+' 82" stroke="currentColor" stroke-width="3"/><rect x="'+(5+i*79)+'" y="82" width="74" height="35" rx="6" fill="#538775"/><text x="'+(42+i*79)+'" y="105" text-anchor="middle" font-size="13" fill="#fff">'+s+'</text></g>').join("")+'</svg><div class="controls"><button data-dead-case="unknown" type="button">現實未知</button><button data-dead-case="match" type="button">假設指定親人符合</button><button data-dead-case="other" type="button">假設其他人符合</button><button data-dead-case="none" type="button">假設都不符合</button><button id="dead-reset" type="button">回到未知</button></div><p id="dead-result" class="result" role="status"></p></div><p>無須操作也能理解：巴利稱長時無符合親族不可能；漢譯明作這個假設。兩本均不保證指定亡者受益，皆說施者施果不失。實際去處未知。</p>'
  ];
+
+ games.push(
+ '<p>這是現代觀察窗，不是模擬視障者。每次打開一個部位，插畫會放大該區，記錄該本經文的描述；可比較至少兩個局部，再回看全貌。</p><div class="story-stage" style="width:100%;max-width:720px">'+eleArt+'</div><div class="r83-workbench js-only"><div class="controls"><button type="button" data-ele-version="pali">巴利本</button><button type="button" data-ele-version="han">漢譯本</button></div><div class="controls">'+[["head","頭"],["ear","耳"],["trunk","鼻"],["body","身／背"],["leg","腿"],["tail","尾"]].map(([k,l])=>'<button type="button" data-ele-part="'+k+'">'+l+'</button>').join("")+'</div><p id="ele-window" role="status"></p><h4>本次局部記錄</h4><ul id="ele-notes" aria-live="polite"></ul><div class="controls"><button id="ele-declare" type="button">記下整體判斷</button><button id="ele-compare" type="button">比較已記錄的局部</button><button id="ele-full" type="button">回看全貌</button><button id="ele-reset" type="button">清除記錄重新探索</button></div><p class="result" id="ele-result" role="status"></p></div><p>無須操作也能理解：王把每個人接觸到的局部說成整頭象，眾人執著見解爭吵。巴利以不知利益與教法而爭，漢譯另明列四諦與和合。不能因此認為視障者較欠智慧或所有觀點都正確。</p>',
+ '<p>現代理想化濃度示意：兩邊各 1 g 鹽，左邊固定 100 mL，右邊可增加水量。投入後再調水量，觀察濃度如何變化；不把數值換成業果。</p><div class="r83-workbench js-only"><svg viewBox="0 0 320 200" width="100%" role="img" aria-label="同量鹽的兩容器與右側水量調整"><rect x="22" y="32" width="115" height="140" rx="8" stroke="currentColor" stroke-width="2" fill="none"/><rect x="182" y="32" width="115" height="140" rx="8" stroke="currentColor" stroke-width="2" fill="none"/><rect id="salt-small-water" x="27" y="130" width="105" height="35" rx="5" fill="#bedde2"/><rect id="salt-large-water" x="187" y="40" width="105" height="125" rx="5" fill="#bedde2"/><g id="salt-grains" fill="#debe74"><circle cx="65" cy="18" r="6"/><circle cx="82" cy="18" r="6"/><circle cx="99" cy="18" r="6"/><circle cx="225" cy="18" r="6"/><circle cx="242" cy="18" r="6"/><circle cx="259" cy="18" r="6"/></g><text x="79" y="190" fill="currentColor" font-size="13" text-anchor="middle">固定水量</text><text x="239" y="190" fill="currentColor" font-size="13" text-anchor="middle">可調水量</text></svg><label for="salt-volume-input">右側水量：<output id="salt-volume">1000 mL</output></label><input id="salt-volume-input" type="range" min="100" max="1000" step="100" value="1000" style="display:block;width:100%;min-height:48px;accent-color:#b98b44"><div class="controls"><button id="salt-add" type="button">同時投入各 1 g 鹽</button><button id="salt-reset" type="button">重新探索</button></div><p class="result" id="salt-result" role="status"></p></div><p>無須操作也能理解：相同鹽量在少水與多水中的濃度不同。這個數學示意與經文以恆河比喻修習條件不是同一種證據；濃度沒有對應業果的公式。</p>',
+ '<p>現代虛構社區：先把物資送到想支持的地方，再在另一個獨立場景試著派人搬運。甲有醒目的名牌但尚未學流程；乙名牌普通但已學流程。兩位都可以學習；不以外貌或名牌定能力。</p><div class="r83-workbench js-only"><h4>第一個問題：想支持哪個用途？</h4><svg viewBox="0 0 320 155" width="100%" role="img" aria-label="物資送往診所或讀書會"><path d="M160 58L71 113M160 58L249 113" stroke="currentColor" stroke-dasharray="5 4" stroke-width="2"/><rect x="16" y="88" width="110" height="53" rx="9" fill="#538775" opacity=".65"/><rect x="194" y="88" width="110" height="53" rx="9" fill="#9a8254" opacity=".65"/><text x="71" y="134" fill="currentColor" text-anchor="middle" font-size="13">診所</text><text x="249" y="134" fill="currentColor" text-anchor="middle" font-size="13">讀書會</text><g id="king-crate"><rect x="140" y="22" width="40" height="30" rx="4" fill="#d4a257"/><path d="M160 22v30" stroke="#f9e3ab" stroke-width="4"/></g></svg><div class="controls"><button data-king-gift="clinic" type="button">支持診所</button><button data-king-gift="reading" type="button">支持讀書會</button><button id="king-give" type="button">交付物資</button></div><p id="king-gift-result" class="result" role="status"></p><h4>第二個場景：誰能完成搬運流程？</h4><p>醒目名牌的甲：<span id="king-training-a"></span>。普通名牌的乙：<span id="king-training-b"></span>。</p><svg viewBox="0 0 320 105" width="100%" role="img" aria-label="搬運物資是否到達目的地"><rect x="20" y="45" width="280" height="22" rx="8" fill="#7b8c8b" opacity=".35"/><path d="M55 56h224" stroke="currentColor" stroke-dasharray="6 5"/><g id="king-delivery-crate"><rect x="81" y="30" width="46" height="32" rx="5" fill="#d4a257"/><path d="M104 30v32" stroke="#f9e3ab" stroke-width="4"/></g><text x="104" y="91" text-anchor="middle" font-size="13" fill="currentColor">原處</text><text x="216" y="91" text-anchor="middle" font-size="13" fill="currentColor">目的地</text></svg><div class="controls"><button data-king-role="a" type="button">派甲</button><button data-king-role="b" type="button">派乙</button><button id="king-train" type="button">讓所選志工學流程</button><button id="king-deliver" type="button">嘗試搬運</button><button id="king-reset" type="button">兩場景重新探索</button></div><p id="king-delivery-result" class="result" role="status">尚未搬運物資。</p></div><p>無須操作也能理解：布施對象的選擇與經文中的戒德及宗教果益是不同問題。搬運類比只呈現虛構流程能否完成，不證明任何現實人士的戒德或證悟。</p>'
+ );
  const pages={index:"",merit:"",research:""};
  for(let i=0;i<continuationClaims.length;i++){
   const c=continuationClaims[i],p=projectQualifiedClaim(c,continuationWitnesses),[id,source,link,page]=route[i],w=continuationWitnesses.filter(x=>c.witnessIds.includes(x.id));
@@ -1516,7 +1758,7 @@ function buildIntegratedMigration(args){
  };
  const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script,everyday.script,continuation.script];
  const controls='<div class="controls js-only" role="group" aria-label="閱讀設定"><button id="r9-theme" type="button" aria-pressed="false">切換深淺色</button><button type="button" data-r9-font="20">20px</button><button type="button" data-r9-font="24">24px</button><button type="button" data-r9-font="28">28px</button></div>';
- const nav='<nav class="controls" aria-label="目前已遷移的部分內容"><a href="./index.html#other-stories">第一篇・故事</a><a href="./index.html#arrow-story">毒箭</a><a href="./index.html#raft-story">蛇筏</a><a href="./index.html#footprints">象跡</a><a href="./merit.html#metta">慈心</a><a href="./merit.html#robe">贈衣</a><a href="./merit.html#monopoly">不壟斷布施</a><a href="./merit.html#ancestors">亡者布施</a><a href="./merit.html#story">第二篇・隨藍</a><a href="./merit.html#worship">花供養</a><a href="./history.html#four">第三篇・查驗</a><a href="./history.html#drum">古鼓</a><a href="./history.html#teacher">導師</a><a href="./history.html#kalama">伽藍</a><a href="./history.html#rahula">羅睺羅</a><a href="./history-research.html#four-authority">原典研究</a></nav>';
+ const nav='<nav class="controls" aria-label="目前已遷移的部分內容"><a href="./index.html#other-stories">第一篇・故事</a><a href="./index.html#arrow-story">毒箭</a><a href="./index.html#raft-story">蛇筏</a><a href="./index.html#footprints">象跡</a><a href="./index.html#elephant">摸象</a><a href="./index.html#salt">鹽喻</a><a href="./merit.html#metta">慈心</a><a href="./merit.html#robe">贈衣</a><a href="./merit.html#monopoly">不壟斷布施</a><a href="./merit.html#ancestors">亡者布施</a><a href="./merit.html#king">國王兩問</a><a href="./merit.html#story">第二篇・隨藍</a><a href="./merit.html#worship">花供養</a><a href="./history.html#four">第三篇・查驗</a><a href="./history.html#drum">古鼓</a><a href="./history.html#teacher">導師</a><a href="./history.html#kalama">伽藍</a><a href="./history.html#rahula">羅睺羅</a><a href="./history-research.html#four-authority">原典研究</a></nav>';
  const shell=(title,main,js=false)=>'<!DOCTYPE html>\n<html lang="zh-Hant-TW" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(title)+'</title><link rel="stylesheet" href="assets/history/history.css">'+(js?'<script defer src="r9-history.js"></script>':'')+'</head><body><a class="skip" href="#main">直接跳到主要內容</a><main id="main"><div class="container"><p class="note">R9 內部整合驗收：四個頁面均只包含已遷移的部分內容，不是全站成品，不發布。</p><h1>'+esc(title)+'</h1>'+(js?controls:'')+nav+'</div>'+main+'</main></body></html>\n';
  const mergedScript=`(() => {
  const d=document.documentElement;d.classList.add("enhanced");
