@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
-import { runScopeMigrationChecks, validateSourceArchive, buildS02Migration, buildS05Migration, buildIntegratedMigration } from './scope-admission.mjs';
+import { runScopeMigrationChecks, validateSourceArchive, buildS02Migration, buildS05Migration, buildIntegratedMigration, makeFourDeskModel, deskCases } from './scope-admission.mjs';
 import { CLAIMS } from './data/claims-registry.mjs';
 import { EVIDENCE_ITEMS } from './data/evidence-registry.mjs';
 
@@ -255,14 +255,20 @@ async function verifyIntegratedStaging(){
  const {chromium}=await import("playwright");
  const corpus=JSON.parse(readFileSync("inputs/research-corpus.json","utf8")),ledger=readFileSync("docs/HISTORY_COVERAGE.tsv","utf8");
  const archive=validateSourceArchive(corpus,ledger,CLAIMS,EVIDENCE_ITEMS);
- const args={historyHtml:readFileSync("history.html","utf8"),historyJs:readFileSync("assets/history/history.js","utf8"),claims:CLAIMS,evidence:EVIDENCE_ITEMS,archive,ledger};
+ const args={historyHtml:readFileSync("history.html","utf8"),historyJs:readFileSync("assets/history/history.js","utf8"),indexHtml:readFileSync("index.html","utf8"),meritHtml:readFileSync("merit.html","utf8"),claims:CLAIMS,evidence:EVIDENCE_ITEMS,archive,ledger};
  const outputs=buildIntegratedMigration(args);
  assert.deepEqual(buildIntegratedMigration({...args,claims:CLAIMS.map(c=>({...c,plain:"EXCLUDED_LEGACY_BODY"})),evidence:EVIDENCE_ITEMS.map(e=>({...e,title:"EXCLUDED_LEGACY_CARD",summary:"EXCLUDED_LEGACY_BODY"}))}),outputs);
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E06")}),/S03_REAL_EVIDENCE_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,historyHtml:args.historyHtml.replace('id="s03-diary-card"','id="missing"')}),/S03_EXISTING_CONTROLS/);
+
+ const model=makeFourDeskModel(deskCases);assert.equal(model.decide("align"),false);assert.equal(model.inspect("pali"),false);
+ for(const c of deskCases){model.chooseVisitor(c.id);model.capture();model.inspect("pali");assert.equal(model.decide(c.expected),false);model.inspect("han");assert.equal(model.decide(c.expected),true);assert.equal(model.snapshot().current.valid,true)}
+ assert.equal(model.snapshot().complete,true);model.switchContext("modern");assert.equal(model.snapshot().complete,false);model.switchContext("canon");assert.equal(model.snapshot().complete,true);model.chooseVisitor("v1");model.decide("conflict");assert.equal(model.snapshot().complete,false);model.decide("align");assert.equal(model.snapshot().complete,true);model.shortcut("believe");assert.equal(model.snapshot().complete,false);model.reset();assert.equal(model.snapshot().complete,false);
+ assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E02")}),/S01_REAL_EVIDENCE_ROUTE/);
+ assert.throws(()=>buildIntegratedMigration({...args,meritHtml:args.meritHtml.replace('id="s-worship"','id="missing"')}),/MERIT_ACTUAL_WORSHIP_ROUTE/);
  const root=resolve("qa-screenshots/r9-integrated");mkdirSync(root,{recursive:true});
  for(const [name,content] of Object.entries(outputs))writeFileSync(resolve(root,name),content);
- for(const rel of ["assets/history/history.css",...["s02-workshop.webp","s05-rahula-courtyard.webp","s05-elephant-king.webp","s05-mirror-triptych.webp"].map(n=>"assets/history/illustrations/"+n)]){const to=resolve(root,rel);mkdirSync(dirname(to),{recursive:true});copyFileSync(rel,to);}
+ for(const rel of ["assets/history/history.css",...["s01-visitors.webp","s02-workshop.webp","s05-rahula-courtyard.webp","s05-elephant-king.webp","s05-mirror-triptych.webp"].map(n=>"assets/history/illustrations/"+n)]){const to=resolve(root,rel);mkdirSync(dirname(to),{recursive:true});copyFileSync(rel,to);}
  const browser=await chromium.launch({headless:true});
  try{
   const url=pathToFileURL(resolve(root,"history.html")).href;
@@ -271,7 +277,27 @@ async function verifyIntegratedStaging(){
   const l=s=>page.locator(s),click=async s=>l(s).click();
   await l("#s03-sort-0").waitFor({state:"visible"});
   assert.equal(await l("#s03-diary-review").isDisabled(),true);
-  assert.equal(await l("section[data-station]").count(),3);
+  assert.equal(await l("section[data-station]").count(),4);
+
+  await l("#four").scrollIntoViewIfNeeded();
+  assert.equal(await l("#s01-arrival #s01-slip-card").count(),1);
+  assert.equal(await l('[data-s01judge="align"]').isDisabled(),true);
+  await click('[data-vaction="believe"]');assert.equal(await l('#r9-completion-s01').getAttribute("data-completed"),"false");
+  await click('[data-vaction="check"]');assert.equal(await l("#s01-desk #s01-slip-card").count(),1);
+  await click('[data-s01-source="pali"]');assert.equal(await l("#s01-pali-panel").isVisible(),true);assert.equal(await l('[data-s01judge="align"]').isDisabled(),true);
+  await click('[data-s01-source="han"]');assert.equal(await l("#s01-han-panel").isVisible(),true);
+  await click('[data-s01judge="conflict"]');assert.match(await l("#s01-judge-out").textContent(),/仍未核實/);
+  await click('[data-s01judge="align"]');assert.equal(await l('[data-s01-record="v1"]').getAttribute("data-status"),"align");
+  for(const [id,decision] of [["v2","conflict"],["v3","conflict"],["v4","insufficient"]]){
+   await click('[data-visitor="'+id+'"]');await click('[data-vaction="check"]');await click('[data-s01-source="pali"]');await click('[data-s01-source="han"]');await click('[data-s01judge="'+decision+'"]');
+   assert.equal(await l('[data-s01-record="'+id+'"]').getAttribute("data-status"),decision);
+  }
+  assert.equal(await l("#r9-completion-s01").getAttribute("data-completed"),"true");
+  await click('[data-s01ctx="modern"]');assert.equal(await l("#r9-completion-s01").getAttribute("data-completed"),"false");
+  await click('[data-s01ctx="canon"]');assert.equal(await l("#r9-completion-s01").getAttribute("data-completed"),"true");
+  await click('[data-visitor="v1"]');await click('[data-vaction="reject"]');assert.equal(await l("#r9-completion-s01").getAttribute("data-completed"),"false");
+  await click("#s01-reset");assert.match(await l("#s01-progress").textContent(),/0／4/);
+  assert.equal(await l("#four .stage-art").evaluate(img=>img.complete&&img.naturalWidth>0),true);
   await click('[data-tstage="critic"]');assert.match(await l("#s03-vis-log").textContent(),/目前顯示第三期/);assert.match(await l("#s03-diary-status").textContent(),/0／3/);
   await click("#s03-diary-save");assert.match(await l("#s03-diary-status").textContent(),/尚未分對/);
   const sort=async values=>{for(let i=0;i<values.length;i++)await l("#s03-sort-"+i).selectOption(values[i]);await click("#s03-diary-save");};
@@ -293,16 +319,30 @@ async function verifyIntegratedStaging(){
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+2),false);
   await l("#teacher").scrollIntoViewIfNeeded();await l("#teacher").screenshot({path:resolve(root,"s03-mobile-light-large.png")});
   await click("#s-teacher a");assert.match(page.url(),/history-research\.html#teacher-investigation$/);
-  assert.equal(await l('[data-scope="CORE"]').count(),3);assert.equal(await l("[data-archive-reference]").count(),50);assert.equal(await l("[data-input-unit], [data-field-row], [data-evidence-card]").count(),0);
+  assert.equal(await l('[data-scope="CORE"]').count(),5);assert.equal(await l("[data-archive-reference]").count(),89);assert.equal(await l("[data-input-unit], [data-field-row], [data-evidence-card]").count(),0);
   await click('a[href="./history.html#teacher"]');assert.match(page.url(),/history\.html#teacher$/);assert.deepEqual(errors,[]);
+
+  await page.goto(pathToFileURL(resolve(root,"index.html")).href);
+  assert.equal(await l("#other-stories").isVisible(),true);assert.equal(await l("#practice").isVisible(),true);
+  await click('#other-stories a[href="./history.html#four"]');assert.match(page.url(),/history\.html#four$/);
+  await page.goto(pathToFileURL(resolve(root,"merit.html")).href);
+  assert.match(await l("#worship-message").textContent(),/仍未更正/);
+  await click("#worship-flower");await click("#worship-flower");assert.equal(await l("#worship-extra-flowers circle").count(),2);
+  assert.match(await l("#worship-message").textContent(),/仍未更正/);
+  await click("#worship-correct");assert.match(await l("#worship-message").textContent(),/已送出更正/);
+  assert.equal(await l("#worship-correct").isDisabled(),true);await click("#worship-reset");
+  assert.equal(await l("#worship-extra-flowers circle").count(),0);assert.match(await l("#worship-message").textContent(),/仍未更正/);
+  await click("#r9-theme");await click('[data-r9-font="28"]');assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+2),false);
+  await click('#s-worship a[href="./history-research.html#worship-research"]');assert.equal(await l("#worship-research [data-scope='CORE']").isVisible(),true);
+  assert.deepEqual(errors,[]);
   await page.close();
   const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});const reader=await nojs.newPage();await reader.goto(url);
   assert.equal(await reader.locator("#teacher .story-narrative").isVisible(),true);
   assert.equal(await reader.locator('[data-tstage="early"]').isVisible(),false);
   await reader.locator("#teacher .story-more summary").click();assert.match(await reader.locator("#teacher .story-more").textContent(),/不因一次道歉/);
-  await reader.locator("#s-teacher a").click();assert.equal(await reader.locator("#teacher-investigation [data-scope='CORE']").isVisible(),true);await nojs.close();
+  await reader.locator("#s-teacher a").click();assert.equal(await reader.locator("#teacher-investigation [data-scope='CORE']").isVisible(),true);await reader.goto(pathToFileURL(resolve(root,"merit.html")).href);assert.equal(await reader.locator("#worship .story-narrative").isVisible(),true);assert.equal(await reader.locator("#worship-flower").isVisible(),false);assert.match(await reader.locator("#worship .story-narrative").textContent(),/親自送出更正/);await reader.goto(pathToFileURL(resolve(root,"index.html")).href);assert.equal(await reader.locator("#other-stories").isVisible(),true);await nojs.close();
  }finally{await browser.close()}
- console.log("R9_INTEGRATED_STAGING_PASS: three scoped stations in shared two pages; S03 observation/endorsement, isolation, mobile, no-JS; NOT release.");
+ console.log("R9_INTEGRATED_STAGING_PASS: four scoped history stations and first/merit fragments, four-page crosslinks, source desk, worship repair, prior observation/isolation/mobile/no-JS; NOT release.");
 }
 
 if (process.argv.includes('--stage-integrated') && !process.argv.includes('--self-test')) await verifyIntegratedStaging();

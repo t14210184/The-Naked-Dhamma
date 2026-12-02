@@ -264,3 +264,14 @@ README的「優先」不是「僅限」；PROJECT_CHARTER允許後期註疏、EV
 本批將S02、S03、S05生成至同一組history.html／history-research.html與單一限定JS；重用既有正向投影及原本場景，避免擴增獨立站點樣本。共用閱讀設定只綁定一次，局部互動及完成狀態分站；明確檢查全頁ID唯一與雙頁錨點。暫存於原發布排除的qa-screenshots/r9-integrated/，原兩站個別回歸保留、無新公開資料模組。提交前實跑真實exact SHA原稿、清冊、registry、生成及負例 {"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"outputs":{"history.html":20369,"history-research.html":13518,"r9-history.js":31768},"core":3,"archiveRefs":50,"jsSyntax":true,"negativeCases":"pass"}；遠端瀏覽器測試新增倒序翻閱、缺分類、錯誤／有限背書、改答撤回、跨站狀態隔離、重置、390px大字與主題、無JS及雙頁往返。九QA與過渡freeze/release拒絕未變。
 
 下一步：同SHA CI終態與失敗日誌優先；S01四大教法及第一二篇合格內容接入共用生成流程，將既有資格裁決、正向生成、未知拒絕與歷史保存納入全頁原子遷移。禁止無限複製樣本、禁止後期文獻研究、禁止候選與正式發布；真人／真機仍未驗。
+
+
+## 附錄 F｜第120批 四大教法與第一、二篇共用內容接入（2026-12-02）
+
+基準 `f95619db74fa3abf3fd749371ddcab4fe7710b13`；第119批 R9範圍與三站整合瀏覽器步驟皆SUCCESS，九項QA 6成功、3未終態、0確認失敗。實讀 DN16 root blob 639428bc657a1550d612d7f2638b127d291a6a5f（4.7–11、5.1–3）、AN4.180 blob d6dbd39fef628d3aa44cacf5cdc51d46be15907d（1–9）、DA2 CBETA xml-p5固定 ref 8ebac86d00719479db5777dc6cd77ba111c3067a blob c58eeb71af9574cb98879b6a0ac5903a79c746f1（T01.17c01–18a22、21a02–18）。C01-001-R9-01：四類來源、相應與不相應處置共同，漢譯另列法、第三四類持法持律持律儀比丘，不強加巴利長老資格；AN4.180同巴利家族不重計。E04部分梵文校本及其他舊來源保留原裁決，不以本次未重校的材料增加CORE。C00-001-R9-01 為第二篇#worship獨立窄命題，與S01同DN16/DA2兩文本但不同段；保留非時花宗教敘述、四眾及漢譯追問/陰界入無我偈的各本差異，不引入固定功德分數。
+
+S01重用原四來客插畫與查證台概念，替換含未完成雙傳承核定的舊案卷。四張虛構紙條固定於各轉述者，移動紙條到查證桌後才可開啟兩本正文、比較並歸檔；保留相應/相違及明示現代補充的資料不足，分開古代模擬/現代群組狀態；錯誤或改答撤回有效紀錄，可回溯理由及重置。第一篇實際#other-stories及#practice以同一S01/S05合格命題和互動深連結遷移，第二篇#worship保留原雙樹SVG，添花可見但不更正不實訊息；送出更正有獨立可見結果，不聲稱消除傷害或量化功德。現代案例明示虛構，原典與類比不混合。
+
+不新增孤立樣本：既有qa-screenshots/r9-integrated/內同一生成器輸出四個頁面與一個限定JS，跨頁導覽及原典鏈結；S02/S03/S05回歸保留，腳本缺站根節點時不執行。提交前同SHA實際原稿、清冊、登錄與凍結四頁 preflight：{"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"outputs":{"index.html":2610,"merit.html":4661,"history.html":26362,"history-research.html":23062,"r9-history.js":39065},"core":5,"archiveRefs":89,"stateMachine":"pass","jsSyntax":true,"negativeCases":"pass"}。加入真實頁面路由拒絕、狀態模型正反例、四位歸檔／切情境／撤回、第一篇往返、第二篇添花與更正獨立、手機大字、無JS及舊有三站回歸。遠端Node與瀏覽器結果按實際CI判定。四正式凍結頁、原始資料及既有登錄均未修改，歷史保存不等於已公開；未完成全頁原子遷移，不解除freeze/release或部署。
+
+下一步：同SHA CI終態及實際失敗日誌；優先S04共同迦羅摩經與第一篇其他對讀、第二篇隨藍三傳本，接入共用生成器而非另立樣本；逐項將既有登錄與正式四頁原子遷移。真人真機NOT_RUN。
