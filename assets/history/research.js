@@ -136,10 +136,12 @@
     let id;
     try { id = decodeURIComponent(hash.slice(1)); } catch { return; }
     const target = document.getElementById(id);
-    if (!target?.matches("[data-evidence-card]") || !target.hidden) return;
-    clearResFilters();
-    const stat = $("#res-filter-status");
-    if (stat) stat.textContent += " 已清除篩選以顯示指定證據 " + id.toUpperCase() + "。";
+    if (!target?.matches("[data-evidence-card]")) return;
+    if (target.hidden) {
+      clearResFilters();
+      const stat = $("#res-filter-status");
+      if (stat) stat.textContent += " 已清除篩選以顯示指定證據 " + id.toUpperCase() + "。";
+    }
     requestAnimationFrame(() => {
       if (location.hash !== hash || target.hidden) return;
       target.focus({ preventScroll: true });
@@ -154,6 +156,7 @@
     const link = event.target?.closest?.("a[href^='#']");
     if (link && link.hash === location.hash && (!link.target || link.target === "_self")) {
       revealEvidenceHash(link.hash);
+      revealSourceHash(link.hash);
     }
   });
 
@@ -186,8 +189,8 @@
 
   filterRes();
   revealEvidenceHash();
-  function revealSourceHash(){
-    let id;try{id=decodeURIComponent(location.hash.slice(1));}catch{return;}
+  function revealSourceHash(hash = location.hash){
+    let id;try{id=decodeURIComponent(hash.slice(1));}catch{return;}
     if(!id.startsWith("src-"))return;
     const target=document.getElementById(id);if(!target)return;
     const parent=target.closest("details.source-chapter");if(parent)parent.open=true;
@@ -203,7 +206,14 @@
       back.textContent="← 返回剛才的第 "+String(stationIndex+1).padStart(2,"0")+" 站";
       parent.querySelector(".source-chapter-body")?.prepend(back);
     }
-    requestAnimationFrame(()=>target.scrollIntoView({block:"start"}));
+    requestAnimationFrame(()=>{
+      if(location.hash!==hash)return;
+      if(!target.hasAttribute("tabindex"))target.setAttribute("tabindex","-1");
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:"start"});
+    });
   }
-  window.addEventListener("hashchange",revealSourceHash);revealSourceHash();
+  window.addEventListener("hashchange",()=>revealSourceHash());
+  window.addEventListener("pageshow",()=>revealSourceHash());
+  revealSourceHash();
 })();

@@ -3596,8 +3596,19 @@ try {
     await page.waitForFunction(()=>location.hash==="#e08" && document.activeElement?.id==="e08" && !document.getElementById("e08").hidden);
     assert.equal(await page.locator("#res-search").inputValue(),"");
     await page.goBack();
-    await page.waitForFunction(()=>location.hash==="#src-discern-l0400" && document.querySelector("#src-discern-ch10").open);
+    await page.waitForFunction(()=>location.hash==="#src-discern-l0400" && document.querySelector("#src-discern-ch10").open && document.activeElement?.id==="src-discern-l0400");
     assert.equal(await page.locator("#src-discern-l0400").isVisible(),true);
+    // Revisit the same source fragment after closing the chapter; keyboard activation must reopen and focus it.
+    await page.goto(resUrl+"#src-discern-ch10");
+    await page.waitForFunction(()=>document.activeElement?.id==="src-discern-ch10");
+    await page.locator("#src-discern-ch10 > summary").click();
+    assert.equal(await page.locator("#src-discern-ch10").evaluate(e=>e.open),false);
+    const sourceTocLink=page.locator('nav[aria-label="原稿章節目錄"] a[href="#src-discern-ch10"]');
+    const sourceTocDetails=sourceTocLink.locator("xpath=ancestor::details[1]");
+    if(!await sourceTocDetails.evaluate(e=>e.open))await sourceTocDetails.locator("summary").click();
+    await sourceTocLink.focus();
+    await sourceTocLink.press("Enter");
+    await page.waitForFunction(()=>document.querySelector("#src-discern-ch10").open && document.activeElement?.id==="src-discern-ch10");
     // Shared chapter: station 03 must not be silently redirected to station 22.
     await go(page,"teacher");
     const originLink=page.locator("#teacher .source-restoration-door a").filter({hasText:"實際用這套方法檢驗現代常見的佛教說法"});
@@ -3645,10 +3656,16 @@ try {
     assert.equal(await page.locator("[data-evidence-card]:not([hidden])").count(), 1);
     // Matching citation must preserve the reader's filter.
     await page.locator("#c01-001 a.claim-tag[href='#e04']").click();
-    await page.waitForFunction(() => location.hash === "#e04");
+    await page.waitForFunction(() => location.hash === "#e04" && document.activeElement?.id === "e04");
     assert.equal(await page.locator("#res-search").inputValue(), "SF 245");
     assert.equal(await page.locator("#e04").isVisible(), true);
     assert.equal(await page.locator("[data-evidence-card]:not([hidden])").count(), 1);
+    const matchingCitation=page.locator("#c01-001 a.claim-tag[href='#e04']");
+    await matchingCitation.focus();
+    await matchingCitation.press("Enter");
+    await page.waitForFunction(()=>document.activeElement?.id==="e04");
+    assert.equal(await page.locator("#res-search").inputValue(),"SF 245");
+    assert.equal(await page.locator("[data-evidence-card]:not([hidden])").count(),1);
     // A hidden citation must remain reachable even with all filters active.
     await page.locator("#res-type").selectOption("R");
     await page.locator("#res-access").selectOption("CATALOG_ONLY");
