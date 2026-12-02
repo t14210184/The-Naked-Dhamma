@@ -288,3 +288,15 @@ C00-002-R9-01 實讀AN9.20 blob 0997b32034ee2c00ff7211145befc823b05a9ef9（1–9
 提交前 actual SHA 清冊、原稿、registry、四頁與限定JS preflight {"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"outputs":{"index.html":3080,"merit.html":8968,"history.html":31331,"history-research.html":32099,"r9-history.js":44726},"core":7,"archiveRefs":115,"jsSyntax":true,"negativeCases":"pass"}；首輪誤估S04舊單元24，實際25，前置拒絕已修正，不刪原稿。既有測試均保留，加兩導師路徑、伽藍箱數守恆與兩路/撤回、第四異文、隨藍交付/移動/末項/EA待查、無JS；遠端CI以實際結果判定。凍結四頁與registry不變，無候選或正式發布，真人真機NOT_RUN。
 
 Next：同SHA CI及失敗日誌優先；第一篇毒箭MN63/MA221、蛇筏MN22/MA200及第二篇大鍋慈心SN20.4/SA1253、施分別MN142/MA180接續；逐步接入既有登錄與正式四頁原子遷移。
+
+## 附錄 H｜第122批 第一篇毒箭／蛇筏與第二篇慈心／贈衣（2026-12-02）
+
+基準 `7f5a0d0197069c5f494a9d4a0c52a338bf2c67c1`。第121批 browser-check 的R9範圍與整合瀏覽器步驟已SUCCESS，當次九產品QA七成功、兩未終態、無確認失敗；progress-start成功。續接同一四頁生成器，非新增獨立樣本。直接讀回 SuttaCentral bilara-data published 巴利根本文字 MN63 blob 74b638af83385cc90342e7de8f3fe7a0b607ba6b（2–10）、MN22 blob 07e7677d245aa40846239954aaf6acde8dd3e618（2–14.1）、SN20.4 blob 19968dba595a7af44aef916ed3cc623ee44ee8c3（1.2–5）、MN142 blob 33a3e36b4ed468e95fec439edab98dfcf53771dc（2–14）；CBETA固定ref 8ebac86d00719479db5777dc6cd77ba111c3067a MA221 T01.804a21–805c09、MA200 T01.763b01–764c14、MA180 T01.721c21–723a07（T01n0026 blob b663ce5abbfe76d84586569652780369f59a85af）；SA1253 T02.344b25–c05（T02n0099 blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f）。四組兩傳承，窄命題 C00-003/004/005/006-R9-01；不推定全文、所有傳承或歷史逐字真實。
+
+毒箭保留十問、未曾約定、親友求醫、命終與四項教導，非反科學或醫療教學；蛇筏保留阿梨吒衝突、錯解與求問、先渡越才談不執取；巴漢器具、列項及結尾異文分開。慈心保持巴利三時各百鍋、漢譯各三百釜，不換算功德。瞿曇彌贈衣保留三求、乳養恩、法恩、十四私施／七施眾／四種清淨；衣物、排列、施眾細目、偈頌異文，非個別寺院財務背書。具體來源及限制與故事雙向連結。
+
+以原#other-stories、#metta、#robe、#s-metta、#s-robe及既有原典入口驗證來源路由；在同一內部四頁加入可重置的求助順序、草木筏逐步渡越與提前棄置反例、百／三百釜分本三時交付與獨立祝願範圍、贈衣個人／共同用途的可見流向。SVG為自繪現代圖解，步數及位置非原典數值、醫療推算或功德分數。四頁無JS保留敘事、引用與適用限制；增加兩頁往返及動作撤回負例，不減前五站、舊九項QA及freeze/release阻擋。
+
+提交前以實際 exact SHA 的 corpus、清冊、兩registry及既有頁面／程式執行准入與整合生成：{"core":11,"archiveRefs":115,"outputs":{"index.html":8562,"merit.html":14433,"history.html":31481,"history-research.html":39064,"r9-history.js":49650},"jsSyntax":true,"negativeCases":"pass","sourceArchive":{"units":885,"sections":48,"claims":86,"evidence":123}}。實際遠端Node與瀏覽器結果依同SHA CI判定。尚未完成原子全頁遷移，不修改凍結原始頁、原稿、舊研究登錄、最高憲法；不部署候選或正式網站，真人真機NOT_RUN。
+
+下一步：讀取同SHA CI及失敗日誌，續接第一篇其他合格譬喻（小象跡MN27／MA146等）與第二篇 AN3.57／SA95、AN10.177／SA1041限定共同內容；以現有生成器逐項遷移，盡快收斂至全頁原子資格隔離，未核不得公開。不得擴張後期研究。

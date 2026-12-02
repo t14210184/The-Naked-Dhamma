@@ -979,8 +979,315 @@ function buildVelamaSection({meritHtml}){
  return {story,research,script:"("+installVelama.toString()+")("+JSON.stringify(versions)+");\n"};
 }
 
+
+ // First and second page: four bounded common propositions with independent witness pairs.
+ const everydayClaims = [
+  {
+    "id": "C00-003-R9-01",
+    "scopeStatus": "CORE",
+    "statement": "毒箭譬喻：解脫的修學不應以先解答未記說的十種見解為條件；兩本都指出苦、苦的成因、苦的止息與通往止息之道才是這場對話的教導重點。",
+    "story": "鬘童子獨處思考：世界永恆或不永恆、有邊或無邊，生命與身體相同或不同，如來死後存在、不存在、兩者皆是或皆非？他不滿佛陀未作明確回答，打算若得不到答案便離去。佛陀反問：當初我是否承諾回答這些，你又是否以這些答案為修學條件？他兩次承認沒有。佛陀以中毒箭的人作譬：親友找來醫者，他卻堅持先知道射箭者的姓名、階級、外貌、來源，以及弓箭的各種細節。問題未得答案，人已命終。無論接受哪一種見解，生老死與憂苦仍須面對；佛陀指出自己所說的是苦、苦的成因、苦的止息與止息的道路，因為這些通往覺悟與涅槃。",
+    "differences": "MN 63:5.6–35與MA 221 T01.804c24–805a25都寫親友求醫及患者延宕；兩本射手、器物細項、順序不同，漢譯另問弓色和造箭者。MN 63:6–10與MA 221 T01.805a25–c08皆轉向苦與四項教導；漢譯另明列有病、四種有無見而從／不從學的否定。巴利末記鬘童子歡喜，漢譯末記諸比丘奉行。",
+    "limitations": "所譬重點為修道目的，不是拒斥知識、醫學或科學調查；未作答不等於已證實或證偽其答案。故事中的延誤結局是古經敘事，不可當現代病情預測。真實中箭或穿刺傷須立即尋求緊急醫療，不自行拔除嵌入物。互動只演示先後次序，不演算傷亡。",
+    "witnessIds": [
+      "E00-MN63",
+      "E00-MA221"
+    ]
+  },
+  {
+    "id": "C00-004-R9-01",
+    "scopeStatus": "CORE",
+    "statement": "蛇與筏的兩個譬喻：為了解脫而正確理解教法，不為爭辯而曲解；教法用於渡越，不是用來執取。",
+    "story": "阿梨吒比丘堅稱依自己對佛陀教法的理解，所謂有障礙的行為並無障礙。眾比丘勸他放下這種見解，他仍不肯，眾人便去見佛陀。佛陀指出欲樂有過患，並以抓蛇作譬：求蛇者理解方法錯誤，反遭咬傷；另一人懂得方法，結果不同。學法若只求駁倒別人、不理解文義，可能徒受苦惱；善於理解才達到學法目的。遇到不懂的教說，要向佛陀或有能力的同行者請教。接著有人遇到無船無橋的大水，收集草木紮成筏，渡到對岸。他想念筏的幫助，是否該從此頂在頭上或扛在肩上？佛陀指出上岸後可將筏留在岸邊或水中再走，教法為渡越而說，不為執取，連法尚須放下，何況非法。",
+    "differences": "MN 22:2–9以障礙法作開場，MA 200 T01.763b02–764a09明說行欲；兩本欲樂譬喻列項不同。MN 22:10–12為九類教法，MA 200 T01.764a10–b18列十二類；蛇的工具及錯抓部位不同。MN 22:13–14稱此岸危險、彼岸安全並明說以手腳努力，MA 200 T01.764b18–c14稱急流深廣且對岸有事，並不逐字相同。",
+    "limitations": "蛇譬是古經中正確理解教法的比方，絕非接觸或捕捉活蛇的操作教學。筏譬不鼓勵尚未理解、尚未渡越就棄置方法、任意取消倫理或停止適當照護。虛構渡河模型不是水域安全指南。",
+    "witnessIds": [
+      "E00-MN22",
+      "E00-MA200"
+    ]
+  },
+  {
+    "id": "C00-005-R9-01",
+    "scopeStatus": "CORE",
+    "statement": "百鍋／三百釜與慈心：兩傳本共同以一日三次大量食物布施，比較短至擠牛乳片刻的慈心修習，經文將後者說為果益更大。",
+    "story": "想像一位施主在早晨、中午、傍晚都送出非常大量的食物。另一位修習慈心，即使時間短至擠牛乳那樣片刻。經文作出宗教性的比較：慈心修習的果益更大，勸人培養慈心。這不是說餓著的人只需要祝福；兩者所做的事情不同。漢譯明說向一切眾生修慈心，巴利勸多修慈心解脫，使它成為穩固的修習。",
+    "differences": "SN 20.4:1.2–5每個時段百鍋（okkhāsataṁ），慈心亦列早、中、晚；SA 1253 T02.344b25–c05每個時段三百釜、慈心以須臾和擠牛乳為譬，另用算數譬類不能比較的措辭。不可將一百與三百合為固定數字或換算成共同價格。",
+    "limitations": "果益比較屬經文宗教表述，不是量化功德、改善身體健康的實驗或捐款兌換率。不以虛構食物數或祝願次數代表功德。操作呈現各本數字與想像中的練習範圍，不測心念或療效。",
+    "witnessIds": [
+      "E00-SN20.4",
+      "E00-SA1253"
+    ]
+  },
+  {
+    "id": "C00-006-R9-01",
+    "scopeStatus": "CORE",
+    "statement": "大生主瞿曇彌贈衣：兩傳本共同記述她親製新衣求佛陀收下，佛陀三次勸她施僧眾；阿難提起養育恩，佛陀承認彼此有恩並談個人施、施眾及施受雙方的條件。",
+    "story": "大生主瞿曇彌帶著為佛陀親手製作的新衣前來，希望佛陀憐念她而收下。佛陀三次請她施給僧眾，說這樣也供養佛陀。阿難提起佛母亡故後是瞿曇彌乳養佛陀，請佛陀顧念養育之恩。佛陀承認她的恩惠，也指出彼此受益：因教法而歸依、持戒並理解苦的止息，非單以生活物資足以報答。兩本接著談十四種個人施、七種施眾，以及由施者或受者的行為條件辨別四種施的清淨。經文區分供養對象與施受雙方，不是對個別人的證悟作證。",
+    "differences": "MN 142:2.1–18是親自紡織的一對新衣，MA 180 T01.721c23–722a04是親製新金縷黃色衣；MN 142:3–4與MA 180 T01.722a05–19的恩惠表列不同。MN 142:5–8先十四私施後七施眾，MA 180 T01.722a19–b27先施眾後私施，漢譯施眾列項及末段不精進者措辭不能按巴利逐項填補。MN 142:9–14及MA 180 T01.722b27–723a06的四種清淨共同結構，條件及偈頌不同；漢譯另有貧窮者自分施偈。",
+    "limitations": "這是古經中的布施倫理與果報論述，不是任何寺院的財務認證；不把供養僧眾當作必須捐給某特定團體的理由，也不以人之財富、服飾或宗教地位推定證悟。實際捐贈仍可考察透明度與用途。虛構贈衣只顯示指定個人與共同用途兩種流向，不預測果報。",
+    "witnessIds": [
+      "E00-MN142",
+      "E00-MA180"
+    ]
+  }
+];
+ const everydayWitnesses = [
+  {
+    "id": "E00-MN63",
+    "textKey": "MN63",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "巴利上座部傳承",
+    "language": "巴利文",
+    "title": "《中部》第63經〈小摩羅迦經〉",
+    "locator": "MN 63:2–4、5.6–35、6–10",
+    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/mn/mn63_root-pli-ms.json，blob 74b638af83385cc90342e7de8f3fe7a0b607ba6b，2026-12-02實讀指定段",
+    "url": "https://suttacentral.net/mn63/pli/ms",
+    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "鬘童子十問、未曾約定、毒箭延誤、四項教導。",
+    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源與傳播過程未定，非兩份目擊記錄。",
+    "supportedClaimIds": [
+      "C00-003-R9-01"
+    ]
+  },
+  {
+    "id": "E00-MA221",
+    "textKey": "MA221",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "sarvastivada-related",
+    "transmissionLabel": "《中阿含》說一切有部系傳承（通行文獻歸屬）",
+    "language": "漢譯",
+    "title": "《中阿含》第221經〈箭喻經〉",
+    "locator": "T01 no.26, 804a21–805c09；804c24–805a25毒箭；805b15–c08四項教導",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0026.xml，blob b663ce5abbfe76d84586569652780369f59a85af，2026-12-02實讀指定段",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0804a21",
+    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "十問、反問未曾約定、親友求醫及未答而命終、四項教導。",
+    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源與傳播過程未定，非兩份目擊記錄。",
+    "supportedClaimIds": [
+      "C00-003-R9-01"
+    ]
+  },
+  {
+    "id": "E00-MN22",
+    "textKey": "MN22",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "巴利上座部傳承",
+    "language": "巴利文",
+    "title": "《中部》第22經〈蛇喻經〉",
+    "locator": "MN 22:2–12、13.1–26、14.1",
+    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/mn/mn22_root-pli-ms.json，blob 07e7677d245aa40846239954aaf6acde8dd3e618，2026-12-02實讀指定段",
+    "url": "https://suttacentral.net/mn22/pli/ms",
+    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "阿梨吒爭議、錯解與正解、蛇譬、求問、渡筏非執取。",
+    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源與傳播過程未定，非兩份目擊記錄。",
+    "supportedClaimIds": [
+      "C00-004-R9-01"
+    ]
+  },
+  {
+    "id": "E00-MA200",
+    "textKey": "MA200",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "sarvastivada-related",
+    "transmissionLabel": "《中阿含》說一切有部系傳承（通行文獻歸屬）",
+    "language": "漢譯",
+    "title": "《中阿含》第200經〈阿梨吒經〉",
+    "locator": "T01 no.26, 763b01–764c14；764a10–b18蛇譬、764b18–c14筏譬",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0026.xml，blob b663ce5abbfe76d84586569652780369f59a85af，2026-12-02實讀指定段",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0763b01",
+    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "行欲爭議、顛倒與善解、捉蛇譬喻、渡水與棄筏。",
+    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源與傳播過程未定，非兩份目擊記錄。",
+    "supportedClaimIds": [
+      "C00-004-R9-01"
+    ]
+  },
+  {
+    "id": "E00-SN20.4",
+    "textKey": "SN20.4",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "巴利上座部傳承",
+    "language": "巴利文",
+    "title": "《相應部》SN 20.4〈大口鍋經〉",
+    "locator": "SN 20.4:1.2–5",
+    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/sn/sn20/sn20.4_root-pli-ms.json，blob 19968dba595a7af44aef916ed3cc623ee44ee8c3，2026-12-02實讀指定段",
+    "url": "https://suttacentral.net/sn20.4/pli/ms",
+    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "三時各百鍋，短暫慈心果益比較及反覆修習。",
+    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源與傳播過程未定，非兩份目擊記錄。",
+    "supportedClaimIds": [
+      "C00-005-R9-01"
+    ]
+  },
+  {
+    "id": "E00-SA1253",
+    "textKey": "SA1253",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "sarvastivada-related",
+    "transmissionLabel": "《雜阿含》說一切有部系傳承（通行文獻歸屬）",
+    "language": "漢譯",
+    "title": "《雜阿含》第1253經",
+    "locator": "T02 no.99, 344b25–c05",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T02/T02n0099.xml，blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f，2026-12-02實讀指定段",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0344b25",
+    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "三時各三百釜，向一切眾生短暫修慈、比較及勸修。",
+    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源與傳播過程未定，非兩份目擊記錄。",
+    "supportedClaimIds": [
+      "C00-005-R9-01"
+    ]
+  },
+  {
+    "id": "E00-MN142",
+    "textKey": "MN142",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "巴利上座部傳承",
+    "language": "巴利文",
+    "title": "《中部》第142經〈施分別經〉",
+    "locator": "MN 142:2–4、5–8、9–14",
+    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/mn/mn142_root-pli-ms.json，blob 33a3e36b4ed468e95fec439edab98dfcf53771dc，2026-12-02實讀指定段",
+    "url": "https://suttacentral.net/mn142/pli/ms",
+    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "新衣三求、養育與法恩、十四私施、七施眾、施受四種清淨。",
+    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源與傳播過程未定，非兩份目擊記錄。",
+    "supportedClaimIds": [
+      "C00-006-R9-01"
+    ]
+  },
+  {
+    "id": "E00-MA180",
+    "textKey": "MA180",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "sarvastivada-related",
+    "transmissionLabel": "《中阿含》說一切有部系傳承（通行文獻歸屬）",
+    "language": "漢譯",
+    "title": "《中阿含》第180經〈瞿曇彌經〉",
+    "locator": "T01 no.26, 721c21–723a07；721c23–722a19贈衣與恩、722a19–b27施眾與私施、722b27–723a06四種清淨",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0026.xml，blob b663ce5abbfe76d84586569652780369f59a85af，2026-12-02實讀指定段",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0721c21",
+    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "新金縷衣三求、養育與法恩、七施眾、十四私施、施受四種清淨。",
+    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源與傳播過程未定，非兩份目擊記錄。",
+    "supportedClaimIds": [
+      "C00-006-R9-01"
+    ]
+  }
+];
+
+function installEverydayStories(){
+ const arrow=document.getElementById("arrow-story");
+ if(arrow){
+  const q=s=>arrow.querySelector(s);let questions=0,route="waiting";
+  function paint(){
+   q("#arrow-clock").setAttribute("transform","translate("+questions*31+" 0)");
+   q("#arrow-question-count").textContent=questions+" 個額外追問（示意，不是醫療計時）";
+   q("#arrow-doctor").setAttribute("transform",route==="care"?"translate(-116 0)":"translate(0 0)");
+   q("#arrow-state").textContent=route==="care"?"已將求醫放在前面；其餘研究可另外安排。":questions?"仍把未答問題放在求助之前。古經的故事以未及處理便命終作警示。":"親友已找到醫者。你要先安排哪件事？";
+   q("#arrow-ask").disabled=route==="care"||questions>=5;
+   q("#arrow-care").disabled=route==="care";
+  }
+  q("#arrow-ask").addEventListener("click",()=>{if(route==="waiting"&&questions<5){questions++;paint()}});
+  q("#arrow-care").addEventListener("click",()=>{route="care";paint()});
+  q("#arrow-reset").addEventListener("click",()=>{questions=0;route="waiting";paint()});paint();
+ }
+ const raft=document.getElementById("raft-story");
+ if(raft){
+  const q=s=>raft.querySelector(s);let materials=0,crossings=0,after="shore";
+  function paint(){
+   q("#raft-logs").setAttribute("opacity",String(materials/3));
+   q("#raft-moving").setAttribute("transform","translate("+(crossings*66)+" 0)");
+   q("#raft-walker").setAttribute("transform","translate("+(crossings*66+(after==="carry"||after==="leave"?40:0))+" 0)");
+   q("#raft-logs").setAttribute("transform",after==="carry"?"translate(31 -48)":"translate(0 0)");
+   q("#raft-build").disabled=materials>=3||crossings>0||after==="early";
+   q("#raft-cross").disabled=materials!==3||crossings>=3||after==="early";
+   q("#raft-carry").disabled=crossings!==3;
+   q("#raft-leave").disabled=after==="leave"||after==="early";
+   q("#raft-leave").textContent=crossings===3?"留下筏，繼續走":"先丟掉筏";
+   q("#raft-state").textContent=after==="early"?"尚未渡越就丟掉工具，仍不能到達彼岸。請重新探索。":after==="carry"?"已渡越，卻仍扛著筏；可以把它留下。":after==="leave"?"已渡越並留下筏。這是譬喻裡工具與目的的區別。":crossings===3?"已到對岸。如何處置有幫助的筏？":materials===3?"筏已備妥；依靠它逐步渡越。":"草木已收集 "+materials+"／3 組（現代圖解，非原典數量）。";
+  }
+  q("#raft-build").addEventListener("click",()=>{if(materials<3&&crossings===0&&after!=="early"){materials++;paint()}});
+  q("#raft-cross").addEventListener("click",()=>{if(materials===3&&crossings<3&&after!=="early"){crossings++;paint()}});
+  q("#raft-carry").addEventListener("click",()=>{if(crossings===3){after="carry";paint()}});
+  q("#raft-leave").addEventListener("click",()=>{if(crossings===3){after="leave"}else{materials=0;after="early"}paint()});
+  q("#raft-reset").addEventListener("click",()=>{materials=0;crossings=0;after="shore";paint()});paint();
+ }
+ const pot=document.getElementById("metta");
+ if(pot){
+  const q=s=>pot.querySelector(s);let variant="pali",meals=0,scope=0;
+  const scopes=["尚未開始示意","一位熟悉的人","更多人","所有眾生（經文漢譯明示的方向）"];
+  function paint(){
+   const n=variant==="pali"?100:300;
+   for(const b of pot.querySelectorAll("[data-pot-version]"))b.setAttribute("aria-pressed",String(b.dataset.potVersion===variant));
+   for(const g of pot.querySelectorAll("[data-pot-meal]")){
+    const i=Number(g.dataset.potMeal);g.setAttribute("opacity",i<meals?"1":".23");g.querySelector("text").textContent=n;
+   }
+   q("#pot-version-text").textContent=variant==="pali"?"SN 20.4：早、中、晚各百鍋。":"SA 1253：早、中、晚各三百釜。";
+   q("#pot-meal-result").textContent="已送出 "+meals+"／3 個時段，依本版數字共 "+meals*n+" 鍋／釜（示意數量，不是功德）。";
+   q("#pot-give").disabled=meals===3;
+   q("#pot-expand").disabled=scope===3;
+   q("#pot-kindness").setAttribute("r",String(8+scope*18));
+   q("#pot-kind-result").textContent="祝願對象的示意範圍："+scopes[scope]+"；沒有測量你的心理狀態。";
+  }
+  for(const b of pot.querySelectorAll("[data-pot-version]"))b.addEventListener("click",()=>{variant=b.dataset.potVersion;meals=0;paint()});
+  q("#pot-give").addEventListener("click",()=>{if(meals<3){meals++;paint()}});
+  q("#pot-expand").addEventListener("click",()=>{if(scope<3){scope++;paint()}});
+  q("#pot-reset").addEventListener("click",()=>{variant="pali";meals=0;scope=0;paint()});paint();
+ }
+ const robe=document.getElementById("robe");
+ if(robe){
+  const q=s=>robe.querySelector(s);let dest="personal",delivered=false;
+  function paint(){
+   for(const b of robe.querySelectorAll("[data-robe-dest]"))b.setAttribute("aria-pressed",String(b.dataset.robeDest===dest));
+   q("#robe-cloth").setAttribute("transform",delivered?(dest==="personal"?"translate(-82 65)":"translate(82 65)"):"translate(0 0)");
+   q("#robe-send").disabled=delivered;
+   q("#robe-state").textContent=delivered?(dest==="personal"?"新衣已放在指定個人的位置。這是私人贈禮路徑。":"新衣已放在共同用途的位置。古經中的佛陀勸瞿曇彌供養僧眾。"):"新衣還在手中；選定對象後交付。";
+  }
+  for(const b of robe.querySelectorAll("[data-robe-dest]"))b.addEventListener("click",()=>{dest=b.dataset.robeDest;delivered=false;paint()});
+  q("#robe-send").addEventListener("click",()=>{delivered=true;paint()});
+  q("#robe-reset").addEventListener("click",()=>{dest="personal";delivered=false;paint()});paint();
+ }
+}
+function buildEverydaySections({indexHtml,meritHtml}){
+ const oldFirst=boundedSlice(indexHtml,'id="other-stories" data-chapter>','id="practice"');
+ need(oldFirst.includes("第63經")&&oldFirst.includes("第221經")&&oldFirst.includes("第22經")&&oldFirst.includes("第200經"),"FIRST_ACTUAL_ARROW_RAFT_ROUTE");
+ const oldMetta=boundedSlice(meritHtml,'id="metta"','id="robe"');
+ need(oldMetta.includes("1253")&&meritHtml.includes('id="s-metta"')&&meritHtml.includes("SN 20.4"),"MERIT_ACTUAL_METTA_ROUTE");
+ const oldRobe=boundedSlice(meritHtml,'id="robe"','id="monopoly"');
+ need(oldRobe.includes("MN 142")&&oldRobe.includes("中阿含180")&&meritHtml.includes('id="s-robe"'),"MERIT_ACTUAL_ROBE_ROUTE");
+ const [a,r,m,w]=everydayClaims.map(c=>projectQualifiedClaim(c,everydayWitnesses));
+ const frame=(id,kicker,claim,acts,game,sourceId,reference)=>'<section id="'+id+'" class="chapter theme-storybook"><div class="container"><div class="kicker">'+esc(kicker)+'</div><h2>'+esc(claim.statement)+'</h2><div class="story-narrative"><p class="story-lead">'+esc(claim.story)+'</p><div class="story-subgrid">'+acts.map(([h,p,s])=>'<div class="story-subbox"><h3>'+esc(h)+'</h3><p>'+esc(p)+'</p><p class="small">'+esc(s)+'</p></div>').join("")+'</div><p class="note">'+esc(claim.limitations)+'</p></div><div class="play"><h3>動手探索｜現代示意</h3>'+game+'</div><div id="'+sourceId+'" class="source-door"><a class="button secondary" href="./history-research.html#'+reference+'">兩本原典定位、異文與證據界線</a></div></div></section>';
+ const arrowGame='<p>先追問一個與處理無關的細節，或把求助交給專業人員。每次操作移動紙面時間標記；五格上限只是介面規則。</p><div class="r83-workbench js-only"><svg viewBox="0 0 320 125" width="100%" role="img" aria-label="故事流程示意，親友尋找醫者"><rect x="12" y="15" width="296" height="52" rx="12" fill="#758990" opacity=".2"/><circle cx="65" cy="41" r="18" fill="#d1a868"/><text x="65" y="46" fill="#31271a" font-size="12" text-anchor="middle">求助</text><g id="arrow-doctor"><rect x="207" y="25" width="78" height="34" rx="8" fill="#538775"/><text x="246" y="46" fill="#fff" font-size="12" text-anchor="middle">醫者</text></g><path d="M60 96H215" stroke="currentColor" stroke-width="3"/><circle id="arrow-clock" cx="60" cy="96" r="9" fill="#b99142"/><text x="60" y="120" fill="currentColor" font-size="12" text-anchor="middle">先後順序</text></svg><p id="arrow-question-count"></p><div class="controls"><button type="button" id="arrow-ask">先追問細節</button><button type="button" id="arrow-care">先安排專業求助</button><button type="button" id="arrow-reset">重新探索</button></div><p id="arrow-state" role="status" class="result"></p></div><p>不操作也能理解：拖著不處理與先求助的先後不同；經文不是否定調查，也不是醫療指南。</p>';
+ const raftGame='<p>先收集草木，然後逐步渡越。可在不同階段試著放下筏，觀察是否真的到達對岸。</p><div class="r83-workbench js-only"><svg viewBox="0 0 320 160" width="100%" role="img" aria-label="河流、草木筏和旅人位置示意"><rect x="0" y="0" width="65" height="160" fill="#8b8053" opacity=".65"/><rect x="65" y="0" width="195" height="160" fill="#4382a1" opacity=".85"/><rect x="260" y="0" width="60" height="160" fill="#8b8053" opacity=".65"/><path d="M70 30q25 12 45 0t45 0t45 0t45 0M70 130q25 12 45 0t45 0t45 0t45 0" stroke="#d1e6e9" stroke-width="3" fill="none"/><g id="raft-moving"><g id="raft-logs"><rect x="17" y="93" width="70" height="18" rx="5" fill="#805a32"/><path d="M20 99H84M20 105H84" stroke="#e0ba7b" stroke-width="3"/></g></g><g id="raft-walker"><circle cx="48" cy="62" r="10" fill="#e8bc83"/><path d="M48 72v25m-10-14h20m-10 14l-8 12m8-12l8 12" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/></g><text x="31" y="150" font-size="12" fill="currentColor" text-anchor="middle">此岸</text><text x="290" y="150" font-size="12" fill="currentColor" text-anchor="middle">彼岸</text></svg><div class="controls"><button type="button" id="raft-build">收集草木</button><button type="button" id="raft-cross">依筏前進</button><button type="button" id="raft-carry">把筏扛著走</button><button type="button" id="raft-leave">留下筏</button><button type="button" id="raft-reset">重新探索</button></div><p class="result" id="raft-state" role="status"></p></div><p>不操作也能理解：尚未渡越不能靠丟棄工具抵達彼岸；渡越後則無須執取工具。這不是在真實水域自行造筏的建議。</p>';
+ const potGame='<p>切換傳本，逐次交付三個時段的食物；另外逐步擴大想像中祝願的對象。兩種操作沒有共同的計分或換算。</p><div class="r83-workbench js-only"><div class="controls"><button type="button" data-pot-version="pali">巴利百鍋</button><button type="button" data-pot-version="han">漢譯三百釜</button></div><p id="pot-version-text" role="status"></p><svg viewBox="0 0 320 208" width="100%" role="img" aria-label="三個送餐時段和祝願範圍示意">'+["早","中","晚"].map((n,i)=>'<g data-pot-meal="'+i+'" transform="translate('+i*103+' 0)"><rect x="12" y="12" width="90" height="70" rx="10" fill="#a67d41"/><path d="M28 33h58l-6 26H34Z" fill="#e1c693"/><text x="57" y="73" text-anchor="middle" fill="#fff" font-size="13">100</text><title>'+n+'時段</title></g>').join("")+'<circle id="pot-kindness" cx="160" cy="144" r="8" fill="#538775" opacity=".55"/><circle cx="160" cy="144" r="7" fill="#e0bb78"/><text x="160" y="202" text-anchor="middle" fill="currentColor" font-size="12">祝願範圍示意</text></svg><div class="controls"><button type="button" id="pot-give">送出下一時段食物</button><button type="button" id="pot-expand">擴大祝願對象</button><button type="button" id="pot-reset">重新探索</button></div><p class="result" id="pot-meal-result" role="status"></p><p class="result" id="pot-kind-result" role="status"></p></div><p>不操作也能理解：巴利三時各百鍋，漢譯三時各三百釜；經文以慈心修習作宗教性比較，不將慈心和食物互換。</p>';
+ const robeGame='<p>這幅圖是現代虛構的贈禮流向示意。選擇指定個人或共同用途，再實際交付；原典中佛陀勸她施僧眾。切換對象會撤回上一筆示意交付，不會自行重複捐贈。</p><div class="r83-workbench js-only"><svg viewBox="0 0 320 150" width="100%" role="img" aria-label="新衣由贈禮者移至個人或共同用途位置"><rect x="22" y="88" width="113" height="45" rx="9" fill="#98723d" opacity=".6"/><rect x="186" y="88" width="113" height="45" rx="9" fill="#538775" opacity=".7"/><text x="78" y="119" text-anchor="middle" fill="currentColor" font-size="12">指定個人</text><text x="242" y="119" text-anchor="middle" fill="currentColor" font-size="12">共同用途</text><g id="robe-cloth"><path d="M136 21h48l10 37h-68Z" fill="#d9a85a" stroke="#805a32" stroke-width="2"/><path d="M143 28l-6 25m19-25l-3 25m16-25l3 25" stroke="#b77b37" stroke-width="2"/></g></svg><div class="controls"><button type="button" data-robe-dest="personal">指定個人</button><button type="button" data-robe-dest="common">共同用途</button><button type="button" id="robe-send">交付新衣</button><button type="button" id="robe-reset">重新探索</button></div><p class="result" id="robe-state" role="status"></p></div><p>不操作也能理解：親製衣物可表達情感，供養僧眾另有共同用途的概念；不保證某筆捐款的實際去向或果報。</p>';
+ const first=frame("arrow-story","第一篇｜毒箭與未答問題",a,[["鬘童子的十問","世界、生命與身體、如來死後的問題；他希望以回答為繼續修學的條件。","MN 63:2–4；MA 221 T01.804a23–c23"],["兩次反問","佛陀沒有承諾以這些回答作條件，鬘童子也承認沒有這樣約定。","MN 63:4；MA 221 T01.804b24–c12"],["求醫還是繼續追問","親友求醫，傷者執意追問射手身分、外貌、器物等；未得答案便命終。兩本細節不全同。","MN 63:5.6–35；MA 221 T01.804c24–805a25"],["四項切要教導","接受哪種見解都仍有生老死與憂苦；經文回到苦、成因、止息、道路及覺悟的目的。","MN 63:6–10；MA 221 T01.805a25–c08"]],arrowGame,"s-arrow","arrow-research")+frame("raft-story","第一篇｜蛇與筏的譬喻",r,[["阿梨吒的堅持","眾人勸止仍不肯捨見，佛陀指出他曲解有障礙之事及欲樂過患。","MN 22:2–9；MA 200 T01.763b02–764a09"],["不是為了贏辯論","錯解教法像錯誤取蛇反受傷，善解則達到目的；對不懂的教法請教。","MN 22:10–12；MA 200 T01.764a10–b18"],["先紮筏，努力渡越","沒有船或橋，有人收集草木紮筏，到達另一岸。巴利明言此岸危險、彼岸安全。","MN 22:13.5–12；MA 200 T01.764b21–29"],["已渡越，才談不執取","扛筏在頭肩是否適當？兩本皆說把筏留在岸上或水中，教法非為執取。","MN 22:13.13–14.1；MA 200 T01.764b29–c14"]],raftGame,"s-raft","raft-research");
+ const merit=frame("metta","第二篇｜三餐大鍋與慈心",m,[["三個送食時段","巴利早中晚各百鍋；漢譯各三百釜。原典數字分開，不作財富或功德量表。","SN 20.4:1.2；SA 1253 T02.344b25–28"],["短至擠牛乳片刻","兩本比較慈心修習與大量施食的果益，漢譯明說向一切眾生。","SN 20.4:1.2；SA 1253 T02.344b28–c02"],["勸修慈心","巴利勸多修慈心解脫，使之穩固；漢譯勸下至擠牛乳片刻也修慈。","SN 20.4:1.3–5；SA 1253 T02.344c02–05"]],potGame,"s-metta","metta-research")+frame("robe","第二篇｜養母手上的新衣",w,[["三次請求","大生主親製新衣求佛陀收下，佛陀三次請她施僧眾。巴利一對衣，漢譯金縷黃色衣。","MN 142:2；MA 180 T01.721c23–722a04"],["阿難想起乳養之恩","佛陀承認母親亡故後瞿曇彌乳養他，也指出教法方面彼此的恩惠。","MN 142:3–4；MA 180 T01.722a05–19"],["對個人和對眾的施予","兩本均說十四種私施與七種施眾，但順序、列項與用語不同；後來僧人行為不好不等於施眾的語義變成私人供養。","MN 142:5–8；MA 180 T01.722a19–b27"],["四種布施清淨","施者、受者各自有條件：只因施者、只因受者、兩者皆非、兩者皆是。漢譯偈另有貧窮者自分施。","MN 142:9–14；MA 180 T01.722b27–723a06"]],robeGame,"s-robe","robe-research");
+ const research=everydayClaims.map((c,i)=>{const ids=["arrow-research","raft-research","metta-research","robe-research"],pages=["index","index","merit","merit"],anchors=["arrow-story","raft-story","metta","robe"];return '<section id="'+ids[i]+'" class="research-sec wide"><div class="container"><h2>'+esc(c.statement)+'</h2><p><a class="button secondary" href="./'+pages[i]+'.html#'+anchors[i]+'">返回故事與操作</a></p>'+renderQualifiedClaim(c,everydayWitnesses)+'</div></section>'}).join("");
+ return {first,merit,research,script:"("+installEverydayStories.toString()+")();\n"};
+}
+
 function buildIntegratedMigration(args){
- const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args);
+ const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args);
  const body=(html,id)=>{const begin=html.indexOf('<section id="'+id+'"');const end=html.lastIndexOf("</main>");need(begin>=0&&end>begin,"INTEGRATED_SECTION "+id);return html.slice(begin,end)};
  const convert=(source,id,key)=>{
    const lines=source.split("\n"),kept=lines.filter(l=>!l.includes('$("#r9-theme")')&&!l.includes('allNodes("[data-r9-font]")')&&!l.includes('document.documentElement.classList.add("enhanced")'));
@@ -989,9 +1296,9 @@ function buildIntegratedMigration(args){
    need(kept.join("\n").includes(old),"INTEGRATED_SELECTOR "+key);
    return kept.join("\n").replace(old,'const root=document.getElementById("'+id+'");if(!root)return;const $=s=>root.querySelector(s),allNodes=s=>[...root.querySelectorAll(s)];').replaceAll("r9-completion","r9-completion-"+key);
  };
- const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script];
+ const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script,everyday.script];
  const controls='<div class="controls js-only" role="group" aria-label="閱讀設定"><button id="r9-theme" type="button" aria-pressed="false">切換深淺色</button><button type="button" data-r9-font="20">20px</button><button type="button" data-r9-font="24">24px</button><button type="button" data-r9-font="28">28px</button></div>';
- const nav='<nav class="controls" aria-label="目前已遷移的部分內容"><a href="./index.html#other-stories">第一篇・故事</a><a href="./merit.html#story">第二篇・隨藍</a><a href="./merit.html#worship">花供養</a><a href="./history.html#four">第三篇・查驗</a><a href="./history.html#drum">古鼓</a><a href="./history.html#teacher">導師</a><a href="./history.html#kalama">伽藍</a><a href="./history.html#rahula">羅睺羅</a><a href="./history-research.html#four-authority">原典研究</a></nav>';
+ const nav='<nav class="controls" aria-label="目前已遷移的部分內容"><a href="./index.html#other-stories">第一篇・故事</a><a href="./index.html#arrow-story">毒箭</a><a href="./index.html#raft-story">蛇筏</a><a href="./merit.html#metta">慈心</a><a href="./merit.html#robe">贈衣</a><a href="./merit.html#story">第二篇・隨藍</a><a href="./merit.html#worship">花供養</a><a href="./history.html#four">第三篇・查驗</a><a href="./history.html#drum">古鼓</a><a href="./history.html#teacher">導師</a><a href="./history.html#kalama">伽藍</a><a href="./history.html#rahula">羅睺羅</a><a href="./history-research.html#four-authority">原典研究</a></nav>';
  const shell=(title,main,js=false)=>'<!DOCTYPE html>\n<html lang="zh-Hant-TW" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(title)+'</title><link rel="stylesheet" href="assets/history/history.css">'+(js?'<script defer src="r9-history.js"></script>':'')+'</head><body><a class="skip" href="#main">直接跳到主要內容</a><main id="main"><div class="container"><p class="note">R9 內部整合驗收：四個頁面均只包含已遷移的部分內容，不是全站成品，不發布。</p><h1>'+esc(title)+'</h1>'+(js?controls:'')+nav+'</div>'+main+'</main></body></html>\n';
  const mergedScript=`(() => {
  const d=document.documentElement;d.classList.add("enhanced");
@@ -1000,8 +1307,8 @@ function buildIntegratedMigration(args){
  for(const b of document.querySelectorAll("[data-r9-font]"))b.addEventListener("click",()=>{d.style.setProperty("--base",b.dataset.r9Font+"px");d.dataset.fontScale=Number(b.dataset.r9Font)>=22?"large":"normal";});
 })();\n`+scripts.join("\n");
  const story=s01.story+body(s02["history.html"],"drum").replaceAll("r9-completion","r9-completion-s02")+s03.story+s04.story+body(s05["history.html"],"rahula").replaceAll("r9-completion","r9-completion-s05");
- const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+other.research+velama.research;
- const outputs={"index.html":shell("第一篇｜看見的不是全部（合格片段）",other.firstBody+'<section id="kalama-story" class="chapter theme-storybook"><div class="container"><h2>每個老師都說自己是對的？</h2><p>'+esc(projectQualifiedClaim(K,KW).story)+'</p><p><a href="./history.html#kalama">操作社區物資分配</a> · <a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典與異文</a></p></div></section>',true),"merit.html":shell("第二篇｜供養與實際修行（合格片段）",velama.story+other.meritBody,true),"history.html":shell("第三篇｜共同早期經律五站探索",story,true),"history-research.html":shell("共同早期經律｜原典對讀",research),"r9-history.js":mergedScript};
+ const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+other.research+velama.research+everyday.research;
+ const outputs={"index.html":shell("第一篇｜看見的不是全部（合格片段）",other.firstBody+everyday.first+'<section id="kalama-story" class="chapter theme-storybook"><div class="container"><h2>每個老師都說自己是對的？</h2><p>'+esc(projectQualifiedClaim(K,KW).story)+'</p><p><a href="./history.html#kalama">操作社區物資分配</a> · <a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典與異文</a></p></div></section>',true),"merit.html":shell("第二篇｜供養與實際修行（合格片段）",velama.story+everyday.merit+other.meritBody,true),"history.html":shell("第三篇｜共同早期經律五站探索",story,true),"history-research.html":shell("共同早期經律｜原典對讀",research),"r9-history.js":mergedScript};
  for(const [name,html] of Object.entries(outputs).filter(([n])=>n.endsWith(".html"))){
   assertNoLegacyRestoration(html);const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);need(new Set(ids).size===ids.length,"INTEGRATED_DUPLICATE_IDS "+name);
   for(const m of html.matchAll(/href="(?:\.\/)?((?:index|merit|history|history-research)\.html)?#([^"]+)"/g)){const dest=m[1]||name;need(outputs[dest]?.includes('id="'+m[2]+'"'),"INTEGRATED_BROKEN_LINK "+m[0]);}
