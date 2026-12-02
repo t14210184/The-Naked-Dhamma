@@ -3171,8 +3171,35 @@ try {
 
     await go(page, "four");
     assert.equal(await page.locator("#evidence [data-report-table='T07']").count(),1,"T07 must be inside S08");
-    await page.locator("#four details.story-more summary").click();
-    await page.locator("#four a[href='#s-four']").first().click();
+    // The source-library doorway belongs to the outer comparison, not its nested cases.
+    const fourComparison = page.locator("#four details.story-more").filter({has: page.locator("p.small > a[href='#s-four']")});
+    assert.equal(await fourComparison.count(),1,"S01 source-library comparison must be unique");
+    if (!(await fourComparison.evaluate(el=>el.open))) await fourComparison.locator(":scope > summary").click();
+    assert(await fourComparison.evaluate(el=>el.open),"S01 comparison must open");
+    const witnessCases = page.locator("#s01-chinese-witness-check > details.story-more");
+    assert.equal(await witnessCases.count(),2,"S01 must have both independent witness cases");
+    for (const [index, question, evidence] of [
+      [0,"第四位一定是單一上座","T0006 第四類原文為"],
+      [1,"古代查證就是先排斥說錯的人","趣使其人入經承律"]
+    ]) {
+      const dossier = witnessCases.nth(index);
+      const summary = dossier.locator(":scope > summary");
+      assert((await summary.textContent()).includes(question));
+      if (await dossier.evaluate(el=>el.open)) await summary.click();
+      assert.equal(await dossier.evaluate(el=>el.open),false);
+      const answer = dossier.locator(":scope > p");
+      assert.equal(await answer.isVisible(),false,"Closed witness answer must not be visible");
+      await summary.click();
+      assert(await answer.isVisible(),"Witness answer must become visible");
+      assert((await answer.textContent()).includes(evidence));
+      assert.equal(await witnessCases.nth(1-index).evaluate(el=>el.open),false,"Opening one witness must not open the other");
+      await summary.click();
+      assert.equal(await answer.isVisible(),false,"Witness answer must close");
+      assert(await fourComparison.evaluate(el=>el.open),"Nested case must not close its parent");
+    }
+    const fourSourceDoor = fourComparison.locator(":scope > p.small > a[href='#s-four']");
+    assert.equal(await fourSourceDoor.count(),1);
+    await fourSourceDoor.click();
     await page.waitForFunction(() => !document.querySelector("#library").hidden);
     assert.equal(await page.locator("#source-back").getAttribute("href"), "#four");
     await page.locator("#source-back").click();
