@@ -16,6 +16,16 @@ on:
       - "scripts/data/**"
       - "inputs/research-corpus.json"
       - "docs/HISTORY_REDESIGN.md"
+      - "CONSTITUTION.md"
+      - "docs/CONSTRUCTION_R9.md"
+      - "docs/PROJECT_CHARTER.md"
+      - "docs/EVIDENCE_STANDARD.md"
+      - "docs/HUMAN_DECISIONS.md"
+      - "docs/ROADMAP.md"
+      - "docs/SOURCE_INDEX.md"
+      - "README.md"
+      - "CONTRIBUTING.md"
+      - "scripts/verify-content-scope.mjs"
       - "AGENTS.md"
       - "docs/WORK_PROGRESS.md"
       - "scripts/sync-history-progress.mjs"
@@ -38,6 +48,8 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
+      - name: Verify R9 content scope transition and governance
+        run: node scripts/verify-content-scope.mjs
       - name: Install Traditional Chinese font coverage and preview image dependencies
         run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk python3-pil
       - name: Install pinned test-only Chromium (same Playwright version as history-browser)

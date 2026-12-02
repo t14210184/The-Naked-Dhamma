@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
     paths:
+      - "CONSTITUTION.md"
+      - "docs/CONSTRUCTION_R9.md"
+      - "scripts/verify-content-scope.mjs"
       - "index.html"
       - "merit.html"
       - "history.html"
@@ -37,6 +40,8 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
+      - name: Enforce R9 scope release gate
+        run: node scripts/verify-content-scope.mjs --release
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Prepare complete whitelisted public site bundle
