@@ -332,3 +332,11 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: 在錯頁同名節點的最小DOM替身上實際執行125兩函式，兩者皆拋出TypeError；修正後兩者皆正常略過。實際125資料生成四頁、19限定共同命題、舊清冊與既有准入拒絕測試及JS／測試語法通過；未冒稱替身為真瀏覽器。新增回歸待同SHA CI。
 - Blockers: 正式HTML及舊清冊仍凍結；無候選部署或發布，未做人機驗收。第125批CI尚待讀回，不能把124成功算到126。
 - Next: 讀取126實際HEAD、CI及失敗日誌；續核指鬘等未遷移共同故事及律制，完成原子整合再依契約驗收。
+
+
+### 第127批｜2026-12-02｜指鬘止害故事與雙傳承原典
+- 基準：`d7b262385b73912960c6b0f600c6558c464bbc7a`。第125批 CI 46911744016：browser-check 實際日誌為 null.addEventListener，WebKit 1 為 npm ETIMEDOUT；第126批 browser-check 及 R9整合瀏覽器、範圍步驟成功，讀回7/9產品QA成功、2未終態，0確認失敗，progress-start成功。未降低任何測試。
+- Work-Completed: C00-015-R9-01 直接實讀 MN86:2–18（bilara blob 8519ba3784f4dc25d5c3129e43616977e4e0f612）與 SA1077 T02.280c18–281c02（CBETA固定8ebac86d00719479db5777dc6cd77ba111c3067a，blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f）。保留停／不停止害問答、捨惡出家、修行與月喻；巴利國王、難產、受傷敘事不列為SA共有，漢譯僅有已受惡報偈。另取得別譯雜阿含16、T118、T119、EA38.6指定段落，部派歸屬／依存及全本校勘未完成，只限PENDING研究對讀，不增加獨立家族。梵文索引待查。保留第一篇 #angulimala/#source-3，四頁共用既有生成器；新增現代虛構訊息板，實際轉送、停止、更正及重置，停止後不可再轉送，更正不消除舊紀錄，不模擬暴力或保證免責。
+- Validation: exact SHA 實際原稿、清冊、登錄及四頁生成、來源路由缺失與同傳承拒絕、JS語法及最小DOM替身操作檢驗：{"core":20,"outputs":{"index.html":32318,"merit.html":22899,"history.html":31827,"history-research.html":55888,"r9-history.js":63469},"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"claims":86,"evidence":123,"sourceRouteNegative":true,"independenceNegative":true,"jsSyntax":true,"domStub":"pass"}；增加既有整合瀏覽器操作、回鏈、待查層及無JS回歸，真瀏覽器結果待同SHA遠端CI。保持原九項QA與release阻擋。
+- Blockers: 正式四頁、舊清冊及登錄仍凍結；尚未完成完整原子遷移，未部署，真人真機NOT_RUN；此批不將附加傳本或舊底稿數量計為產品完成率。
+- Next: 同SHA CI與失敗日誌；繼續遷移其餘共同經律及既有律藏核心，完成四頁與現有登錄的原子資格隔離。
