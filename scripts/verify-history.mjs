@@ -2082,6 +2082,26 @@ try {
     assert(await thirdRahula.getByText("此是緣起，尚未制戒。", {exact:false}).first().isVisible());
     assert.equal(await thirdRahula.locator('a[href="./history-research.html#e08b"]').count(),1);
     assert.equal(await hasClue("s05-mirror"),false,"source exploration alone must not award S05");
+    await thirdRahula.locator("#s05-witness-start").click();
+    const witnessBench=thirdRahula.locator("#s05-witness-repair");
+    assert(await witnessBench.isVisible());
+    assert(await witnessBench.locator("#s05-witness-repair-submit").isDisabled());
+    for(const [i,answer] of ["same","already","identical"].entries()){
+      await witnessBench.locator("#s05-witness-repair-"+i).selectOption(answer);
+      if(i<2)assert(await witnessBench.locator("#s05-witness-repair-submit").isDisabled());
+    }
+    await witnessBench.locator("#s05-witness-repair-submit").click();
+    assert((await witnessBench.locator("#s05-witness-repair-feedback").textContent()).includes("0／3"));
+    assert.equal(await hasClue("s05-mirror"),false,"third-witness wrong answers must not award S05");
+    for(const [i,answer] of ["variant","separate","bounded"].entries())await witnessBench.locator("#s05-witness-repair-"+i).selectOption(answer);
+    await witnessBench.locator("#s05-witness-repair-submit").click();
+    assert((await witnessBench.locator("#s05-witness-repair-feedback").textContent()).includes("3／3"));
+    assert.equal(await hasClue("s05-mirror"),false,"independent witness exercise must not award S05");
+    await thirdRahula.locator("#s05-witness-start").click();
+    assert(await witnessBench.locator("#s05-witness-repair-submit").isDisabled());
+    assert.equal(await witnessBench.locator("#s05-witness-repair-feedback").textContent(),"");
+    for(let i=0;i<3;i++)assert.equal(await witnessBench.locator("#s05-witness-repair-"+i).inputValue(),"");
+
     await thirdRahula.locator(":scope > summary").click();
     assert.equal(await page.locator("[data-basin='little']").textContent(), "1. 倒掉一些水");
     assert.equal(await page.locator("[data-basin='empty']").textContent(), "2. 把水全部倒光");

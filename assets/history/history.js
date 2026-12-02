@@ -1218,6 +1218,25 @@
     mOut?.after(scenario);
     const storyLog=scenario.querySelector("#s05-story-log"),storyActions=scenario.querySelector("#s05-story-actions"),storyStatus=scenario.querySelector("#s05-story-status");
     let stage=0, path=[], prevention=false, repair=false;
+    // Third witness: independent textual comparison, never awards the station clue.
+    const witnessQuestion=$("#s05-vinaya-question");
+    if(witnessQuestion){
+      const start=document.createElement("button");
+      start.type="button";start.id="s05-witness-start";start.className="small js-only";
+      start.textContent="親手修復第三傳本的三張展牌";
+      witnessQuestion.after(start);
+      const witnessRepair=createEvidenceRepair({
+        id:"s05-witness-repair",anchor:start,title:"三份文獻，三張不能混用的展牌",
+        intro:"閱讀上方三份傳本，核對材料後修復展牌。此獨立查證練習不計第05站完成，可反覆重做。",
+        onSolved:()=>{}
+      });
+      const witnessCases=[
+        {prompt:"展牌一｜展出的水盆第四步應標為哪個版本？",material:"根本說一切有部律 T23.760c：傾側至地，接著覆之于地。MN 61／MA 14 則保留倒覆後翻仰的對照。",options:[["same","三本的最後兩個動作完全相同"],["variant","分開記錄：傾側、覆地與倒覆、翻仰"],["replace","以漢譯廣律覆蓋巴利與中阿含的文字"]],answer:"variant",why:"共同的妄語教誡不代表每個動作相同；應保存各傳本的異文。"},
+        {prompt:"展牌二｜羅怙羅受教的結尾就是正式制戒嗎？",material:"T23.761b17：「此是緣起，尚未制戒。」後文法手苾芻事件，T23.762b01 才列故妄語波逸底迦。",options:[["already","羅怙羅故事結束時已制戒"],["one","把法手與羅怙羅兩個故事當成同一事件"],["separate","分開教誡緣起及其後的制戒敘事"]],answer:"separate",why:"廣律明示尚未制戒；兩段是傳本文學中的敘事層次，不能據此裁定實際年代。"},
+        {prompt:"展牌三｜三份文獻和碑銘能支持多強的結論？",material:"T23.761b01–09 明列三時觀察三業；MN 61／MA 14 保存相近教誡。拜拉特碑銘第5–6行只指涉羅睺羅妄語教誡題旨。",options:[["identical","四份材料證明現存故事逐字出自佛陀"],["none","存在異文就等於沒有共同教誡"],["bounded","共同倫理教誡有文獻佐證；逐字原貌、傳承依存與歷史事件仍須另查"]],answer:"bounded",why:"文本共同核心、文獻間依存及碑銘能證明的範圍必須分開。"}
+      ];
+      start.addEventListener("click",()=>witnessRepair.show(witnessCases));
+    }
     // MN 61 source-specific self-check; summaries, not invented quotations.
     const sourceRepair=createEvidenceRepair({
       id:"s05-source-repair",anchor:scenario,title:"把三面鏡子的展牌修好",
