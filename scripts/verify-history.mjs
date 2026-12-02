@@ -1389,6 +1389,25 @@ assert.throws(()=>verifyBuddhaFieldsLayer(historyHtml.replace("唯除五逆、�
 assert.throws(()=>verifyBuddhaFieldsLayer(historyHtml,researchHtml,fullCoverageText.replace(/^(SRC-HIST-L0366[^\n]*?)E86,E87,E88/m,"$1E85"),EVIDENCE_ITEMS),/ledger mismatch 0366/);
 assert.throws(()=>verifyBuddhaFieldsLayer(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS.map(e=>e.id==="E88"?{...e,access:"ABSTRACT_ONLY"}:e)),/source E88/);
 
+function verifyDoctrineLayers(h,r,ledger,ev){
+  const expected={E89:"67143db96dfde20b41c8df03517c00f958062c90",E90:"4f6c633ac1b6c0108d34d90345e818b03365630e",E91:"b5e034f914f8ab94945b96a861857e6cc2e00be3",E92:"419028e96ef0ecf944e64d778898feb623e32f41",E93:"48b705bea1339f0d17feccbc681958cb3b92a255"};
+  for(const [id,sha] of Object.entries(expected)){const e=ev.find(x=>x.id===id);assert.ok(e?.access==="PRIMARY_CHECKED"&&e.locator.includes(sha),"doctrine source "+id);}
+  for(const id of ["E94","E95"])assert.ok(ev.find(x=>x.id===id)?.access==="FULLTEXT_CHECKED","doctrine scholarship "+id);
+  for(const [n,c,ids] of [["0367","C13-008","E89,E90,E93,E95"],["0368","C13-009","E91,E93,E94"],["0369","C13-010","E92,E93"]]){
+    const row=ledger.split(/\r?\n/).find(l=>l.startsWith("SRC-HIST-L"+n+"\t"))?.split("\t");
+    assert.ok(row&&row[6]===c&&row[9]===ids&&row[11]==="SEMANTIC_VERIFIED","doctrine ledger mismatch "+n);
+  }
+  for(const html of [h,r]){
+    for(const id of ["s13-doctrine-layers","s13-doctrine-garbha","s13-doctrine-consciousness","s13-doctrine-bodies"])assert.equal(html.split('id="'+id+'"').length-1,1,"doctrine exhibit "+id);
+    const p=html.match(/<div class="story-body" id="s13-doctrine-layers"[\s\S]*?<!-- end s13-doctrine-layers -->/)?.[0];
+    assert.ok(p?.includes("T666 457b26–c12")&&p.includes("T353 221c13–19")&&p.includes("T1586 60a27–b19")&&p.includes("T1594 149a18–26")&&p.includes("DN27:9.6")&&p.includes("SN22.59:5.1–5.4")&&p.includes("早期稱謂不能當成完整三身明列"),"doctrine distinct witness scope");
+  }
+}
+verifyDoctrineLayers(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS);
+assert.throws(()=>verifyDoctrineLayers(historyHtml.replace("早期稱謂不能當成完整三身明列","早期稱謂即完整三身"),researchHtml,fullCoverageText,EVIDENCE_ITEMS),/distinct witness scope/);
+assert.throws(()=>verifyDoctrineLayers(historyHtml,researchHtml,fullCoverageText.replace(/^(SRC-HIST-L0368[^\n]*?)E91,E93,E94/m,"$1E89"),EVIDENCE_ITEMS),/ledger mismatch 0368/);
+assert.throws(()=>verifyDoctrineLayers(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS.map(e=>e.id==="E89"?{...e,access:"ABSTRACT_ONLY"}:e)),/source E89/);
+
 const vismLayerEvidence=EVIDENCE_ITEMS.find(e=>e.id==="E70"),vismLayerScholarship=EVIDENCE_ITEMS.find(e=>e.id==="E71");
 assert.ok(vismLayerEvidence && vismLayerEvidence.access==="PRIMARY_CHECKED" && vismLayerEvidence.locator.includes("4ba3689821e98caf8bce53e4ebdea6fe848c4d26") && vismLayerEvidence.locator.includes("58d4a3c83f5a7053d90f160559bff90bdffbe09f"),"E70 exact source locators");
 assert.equal(vismLayerScholarship.access,"ABSTRACT_ONLY","E71 access limits");

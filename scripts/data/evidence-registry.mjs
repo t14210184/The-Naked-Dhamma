@@ -2668,5 +2668,192 @@ export const EVIDENCE_ITEMS = [
       "S13",
       "S14"
     ]
+  },
+  {
+    "id": "E89",
+    "legacyAnchor": "s-tathagatagarbha-t666",
+    "type": "P3",
+    "author": "《大方等如來藏經》T666（題署佛陀跋陀羅譯）",
+    "title": "蓮花中佛身、煩惱覆藏與佛性",
+    "year": "東晉漢譯傳承；現存電子本非原始抄卷",
+    "lang": "漢文",
+    "locator": "T16 no.666, 457b26–c12（CBETA T16n0666 blob 67143db96dfde20b41c8df03517c00f958062c90）",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T16n0666_p0457b26",
+    "extraUrls": [
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T16/T16n0666.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "457c02–03：「煩惱身中有如來藏，常無染污、德相備足」；457c07–08：「一切眾生如來之藏常住不變」。",
+    "summary": "蓮花萎變而其中化佛顯現，是經中用以解釋煩惱覆藏及除障顯現佛性的譬喻。",
+    "rights": "古典短引、自撰摘要及電子原典連結。",
+    "supports": "指定漢譯明確提出如來藏及常住不變的表述。",
+    "doesNotSupport": "不證初創時地、T667與梵藏異文、所有佛性學說一致或譬喻為實物觀測。",
+    "topics": [
+      "如來藏",
+      "佛性",
+      "S13"
+    ]
+  },
+  {
+    "id": "E90",
+    "legacyAnchor": "s-srimala-t353",
+    "type": "P3",
+    "author": "《勝鬘師子吼一乘大方便方廣經》T353",
+    "title": "覆藏、法身與空／不空如來藏",
+    "year": "漢譯傳承；現存電子本非原始抄卷",
+    "lang": "漢文",
+    "locator": "T12 no.353, 221b17–20、221c13–19（CBETA T12n0353 blob 4f6c633ac1b6c0108d34d90345e818b03365630e）",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T12n0353_p0221c13",
+    "extraUrls": [
+      "https://cbetaonline.dila.edu.tw/zh/T12n0353_p0221b17",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T12/T12n0353.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "221c16–18：「空如來藏，若離、若脫、若異一切煩惱藏」；「不空如來藏，過於恒沙不離、不脫、不異、不思議佛法」。",
+    "summary": "法身章區分被煩惱所纏之如來藏與出煩惱藏法身；空義章分別提出空、不空兩面。",
+    "rights": "古典短引、自撰摘要及電子原典連結。",
+    "supports": "支持特定後出大乘文本的兩種空智語境，不把不空佛法混作五蘊常住。",
+    "doesNotSupport": "未遍校其他漢梵藏本或判定哲學真理；不能推出一切佛性思想皆同一常我論。",
+    "topics": [
+      "勝鬘經",
+      "如來藏",
+      "空不空",
+      "S13"
+    ]
+  },
+  {
+    "id": "E91",
+    "legacyAnchor": "s-trimsika-t1586",
+    "type": "P3",
+    "author": "《唯識三十論頌》T1586（題署世親造、玄奘譯）",
+    "title": "三能變、阿賴耶識與三性",
+    "year": "唐漢譯；印度論書的形成年代另依研究估定",
+    "lang": "漢文",
+    "locator": "T31 no.1586, 60a27–b19、61a14–23（CBETA T31n1586 blob b5e034f914f8ab94945b96a861857e6cc2e00be3）",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T31n1586_p0060a27",
+    "extraUrls": [
+      "https://cbetaonline.dila.edu.tw/zh/T31n1586_p0061a14",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T31/T31n1586.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "60a28–29：「此能變唯三：謂異熟、思量，及了別境識」；61a16–17：「依他起自性，分別緣所生。圓成實於彼，常遠離前性」。",
+    "summary": "第1–8頌列三能變、初阿賴耶識、第二思量與第三六種了境識；第20–23頌另析遍計所執、依他起、圓成實及三無性。",
+    "rights": "古典短引、自撰摘要及電子原典連結。",
+    "supports": "現存漢譯有高度系統化的心識與三性分類；不是將早期五蘊之識單純改名。",
+    "doesNotSupport": "不證世親全部作品的作者歸屬、原梵本全文、任何單一唯識解釋排他正確或現代神經科學已證實。",
+    "topics": [
+      "唯識",
+      "三能變",
+      "三性",
+      "S13"
+    ]
+  },
+  {
+    "id": "E92",
+    "legacyAnchor": "s-mahayanasamgraha-t1594",
+    "type": "P3",
+    "author": "《攝大乘論本》T1594（題署無著造、玄奘譯）",
+    "title": "自性身、受用身、變化身",
+    "year": "唐漢譯；印度論書的形成年代另依研究估定",
+    "lang": "漢文",
+    "locator": "T31 no.1594, 133a14–21、149a18–26（CBETA T31n1594 blob 419028e96ef0ecf944e64d778898feb623e32f41）",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T31n1594_p0149a18",
+    "extraUrls": [
+      "https://cbetaonline.dila.edu.tw/zh/T31n1594_p0133a14",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T31/T31n1594.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "149a19–20：「一、由自性身，二、由受用身，三、由變化身」。",
+    "summary": "彼果智分第十一明列自性身為法身、受用身依法身而有清淨佛土眾會及大乘法樂、變化身依法身而示現出生至入涅槃等敘事。",
+    "rights": "古典短引、自撰摘要及電子原典連結。",
+    "supports": "完整三身的特定分類及各身角色可直接在論書定位。",
+    "doesNotSupport": "不證三身理論的第一創作者、所有宗派用詞一致、各佛身的客觀實存或傳統作者逐字原稿。",
+    "topics": [
+      "攝大乘論",
+      "三身",
+      "法身",
+      "S13"
+    ]
+  },
+  {
+    "id": "E93",
+    "legacyAnchor": "s-early-body-mind",
+    "type": "P2",
+    "author": "巴利尼柯耶（Mahāsaṅgīti 電子版）",
+    "title": "無我之識、見法見佛與法身稱謂",
+    "year": "現存巴利經典電子校勘版",
+    "lang": "巴利文",
+    "locator": "SN22.59:5.1–5.4（blob b9fa2679d0ff4b0e4bda9595c9b40787453269be）；SN22.87:3.2–3.3（blob def5d942eaa8c2499c91f91bd3a7696ba4994081）；DN27:9.6（blob 48b705bea1339f0d17feccbc681958cb3b92a255）",
+    "url": "https://suttacentral.net/dn27",
+    "extraUrls": [
+      "https://suttacentral.net/sn22.59",
+      "https://suttacentral.net/sn22.87",
+      "https://github.com/suttacentral/bilara-data/blob/published/root/pli/ms/sutta/dn/dn27_root-pli-ms.json"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "SN22.59:5.1: Viññāṇaṁ anattā.；SN22.87:3.2: Yo kho, vakkali, dhammaṁ passati so maṁ passati;；DN27:9.6: ‘dhammakāyo’ itipi",
+    "summary": "前者論識非我；病中跋迦梨的經文談見法見佛；DN27把法身等作如來的稱謂。各段議題不同。",
+    "rights": "古典短引、自撰摘要及電子原典連結。",
+    "supports": "提供具體早期術語及語境作比較，不能單憑法身一詞將完整三身體系回投到早期經文。",
+    "doesNotSupport": "本卡只核指定巴利段落，未窮盡阿含及其他傳本，不能證明所有早期資料不存在後期術語。",
+    "topics": [
+      "識",
+      "無我",
+      "法身",
+      "S13"
+    ]
+  },
+  {
+    "id": "E94",
+    "legacyAnchor": "s-yogacara-sep-2024",
+    "type": "R",
+    "author": "Stanford Encyclopedia of Philosophy",
+    "title": "Yogācāra",
+    "year": "2024",
+    "lang": "英文",
+    "locator": "導言；§3.2 三性；§3.3 唯心說起源；2026-12-02 讀取指定正文",
+    "url": "https://plato.stanford.edu/entries/yogacara/",
+    "extraUrls": [],
+    "retrieved": "2026-12-02",
+    "access": "FULLTEXT_CHECKED",
+    "excerpt": "",
+    "summary": "導言把無著、世親約置於四至五世紀，視為最早的系統化者；三性分析與唯心詮釋有爭論，最早瑜伽行文獻並非都具有成熟唯心說。",
+    "rights": "自撰摘要；連結公開研究正文，不重製全文。",
+    "supports": "支持原稿約四至五世紀的系統化概述與思想層次之區別。",
+    "doesNotSupport": "非原典成書日或所有作者身分的確證；指定正文不是全面閱讀其全部引據。",
+    "topics": [
+      "唯識",
+      "思想史",
+      "S13"
+    ]
+  },
+  {
+    "id": "E95",
+    "legacyAnchor": "s-buddhanature-gardner-2019",
+    "type": "R",
+    "author": "Alex Gardner",
+    "title": "A History of Buddha-Nature Theory: The Literature and Traditions",
+    "year": "2019-09-10",
+    "lang": "英文",
+    "locator": "Tathāgatagarbha Scripture 段；2026-12-02 讀取指定正文",
+    "url": "https://buddhanature.tsadra.org/index.php/History",
+    "extraUrls": [],
+    "retrieved": "2026-12-02",
+    "access": "FULLTEXT_CHECKED",
+    "excerpt": "",
+    "summary": "指定段比較 Radich 對大乘涅槃經早至二世紀的估計與 Zimmermann 對如來藏經三世紀的估計；早期如來藏經群的出現順序未有充分共識。",
+    "rights": "自撰摘要；連結公開研究正文，不重製全文。",
+    "supports": "支持如來藏屬大乘思想發展而形成先後存在爭議。",
+    "doesNotSupport": "未讀其引用的兩位作者全部著作，不把二、三世紀估計寫成精確起源年份。",
+    "topics": [
+      "如來藏",
+      "佛性史",
+      "S13"
+    ]
   }
 ];
