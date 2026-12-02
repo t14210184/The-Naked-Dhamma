@@ -121,11 +121,40 @@
   qInput?.addEventListener("input", filterRes);
   typeSel?.addEventListener("change", filterRes);
   accSel?.addEventListener("change", filterRes);
-  $("#res-clear")?.addEventListener("click", () => {
+  function clearResFilters() {
     if (qInput) qInput.value = "";
     if (typeSel) typeSel.value = "";
     if (accSel) accSel.value = "";
     filterRes();
+  }
+  $("#res-clear")?.addEventListener("click", clearResFilters);
+
+  // A direct citation is an explicit navigation request, not a search result.
+  // Keep filters when the requested card already matches; otherwise reveal the
+  // real card, announce the reset and move focus to the requested evidence.
+  function revealEvidenceHash(hash = location.hash) {
+    let id;
+    try { id = decodeURIComponent(hash.slice(1)); } catch { return; }
+    const target = document.getElementById(id);
+    if (!target?.matches("[data-evidence-card]") || !target.hidden) return;
+    clearResFilters();
+    const stat = $("#res-filter-status");
+    if (stat) stat.textContent += " 已清除篩選以顯示指定證據 " + id.toUpperCase() + "。";
+    requestAnimationFrame(() => {
+      if (location.hash !== hash || target.hidden) return;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "start" });
+    });
+  }
+  window.addEventListener("hashchange", () => revealEvidenceHash());
+  window.addEventListener("pageshow", () => revealEvidenceHash());
+  // Repeated activation of the current fragment may not fire hashchange.
+  document.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target?.closest?.("a[href^='#']");
+    if (link && link.hash === location.hash && (!link.target || link.target === "_self")) {
+      revealEvidenceHash(link.hash);
+    }
   });
 
   $("#copy-bib")?.addEventListener("click", async () => {
@@ -152,6 +181,7 @@
   });
 
   filterRes();
+  revealEvidenceHash();
   function revealSourceHash(){
     let id;try{id=decodeURIComponent(location.hash.slice(1));}catch{return;}
     if(!id.startsWith("src-"))return;

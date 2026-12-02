@@ -3592,6 +3592,33 @@ try {
     assert.equal(await page.locator("#legacy-urls tbody tr").count(), 95);
     await page.locator("#res-search").fill("SF 245");
     assert.equal(await page.locator("[data-evidence-card]:not([hidden])").count(), 1);
+    // Matching citation must preserve the reader's filter.
+    await page.locator("#c01-001 a.claim-tag[href='#e04']").click();
+    await page.waitForFunction(() => location.hash === "#e04");
+    assert.equal(await page.locator("#res-search").inputValue(), "SF 245");
+    assert.equal(await page.locator("#e04").isVisible(), true);
+    assert.equal(await page.locator("[data-evidence-card]:not([hidden])").count(), 1);
+    // A hidden citation must remain reachable even with all filters active.
+    await page.locator("#res-type").selectOption("R");
+    await page.locator("#res-access").selectOption("CATALOG_ONLY");
+    assert.equal(await page.locator("#e01").isHidden(), true);
+    await page.locator("#c01-001 a.claim-tag[href='#e01']").click();
+    await page.waitForFunction(() => location.hash === "#e01" && document.activeElement?.id === "e01");
+    assert.equal(await page.locator("#e01").isVisible(), true);
+    for (const selector of ["#res-search", "#res-type", "#res-access"]) assert.equal(await page.locator(selector).inputValue(), "");
+    assert.equal(await page.locator("[data-evidence-card]:not([hidden])").count(), expectedSources);
+    assert((await page.locator("#res-filter-status").textContent()).includes("E01"));
+    // Clicking the very same fragment after filtering it out again must work.
+    await page.locator("#res-search").fill("SF 245");
+    assert.equal(await page.locator("#e01").isHidden(), true);
+    await page.locator("#c01-001 a.claim-tag[href='#e01']").click();
+    await page.waitForFunction(() => document.activeElement?.id === "e01" && !document.getElementById("e01").hidden);
+    assert.equal(await page.locator("#res-search").inputValue(), "");
+    // Unrelated hash navigation must not reset a filter.
+    await page.locator("#res-search").fill("SF 245");
+    await page.evaluate(() => { location.hash = "#c01-001"; });
+    await page.waitForFunction(() => location.hash === "#c01-001");
+    assert.equal(await page.locator("#res-search").inputValue(), "SF 245");
     await page.locator("#res-clear").click();
     assert.equal(await page.locator("[data-evidence-card]:not([hidden])").count(), expectedSources);
     await page.locator("#copy-bib").click();
