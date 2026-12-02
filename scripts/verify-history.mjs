@@ -1287,6 +1287,15 @@ assert.notEqual(auditedRow,researchHtml);
 assert.throws(()=>validateSourceCorpus(sourceCorpus,historyHtml,auditedRow,readFileSync("docs/HISTORY_COVERAGE.tsv","utf8")),/SOURCE_UNIT_AUDIT_MISSING_OR_CHANGED/);
 
 const fullCoverageText=readFileSync("docs/HISTORY_COVERAGE.tsv","utf8");
+// Every verified source-unit must link to the exact evidence cards in its own ledger row.
+const sourceUnitRows=fullCoverageText.trim().split(/\r?\n/).slice(1).map(l=>l.split("\t")).filter(c=>c[0].startsWith("SRC-")&&c[11]==="SEMANTIC_VERIFIED");
+assert.equal((researchHtml.match(/data-unit-evidence="/g)||[]).length,sourceUnitRows.reduce((n,c)=>n+c[9].split(",").length,0));
+const brokenAuditEvidence=researchHtml.replace(/(data-unit-evidence="E08" href=")#e08(")/,"$1#e11$2");
+assert.notEqual(brokenAuditEvidence,researchHtml);
+assert.throws(()=>validateSourceCorpus(sourceCorpus,historyHtml,brokenAuditEvidence,fullCoverageText),/SOURCE_UNIT_AUDIT_MISSING_OR_CHANGED/);
+const missingAuditTarget=researchHtml.replace('id="e08" data-evidence-card','id="e08-missing" data-evidence-card');
+assert.notEqual(missingAuditTarget,researchHtml);
+assert.throws(()=>validateSourceCorpus(sourceCorpus,historyHtml,missingAuditTarget,fullCoverageText),/SOURCE_UNIT_EVIDENCE_TARGET_MISSING/);
 const noHistUnit=fullCoverageText.split("\n").filter(l=>!l.startsWith("SRC-HIST-L0002\t")).join("\n");
 assert.throws(()=>validateSourceCorpus(sourceCorpus,historyHtml,researchHtml,noHistUnit),/SOURCE_UNIT_NOT_MAPPED/);
 const wrongHistUnit=fullCoverageText.split("\n").map(l=>l.startsWith("SRC-HIST-L0002\t")?l.replace("\tL2\t","\tL3\t"):l).join("\n");
@@ -3575,6 +3584,20 @@ try {
     await page.goto(resUrl+"#src-discern-l0022");
     await page.waitForFunction(()=>document.querySelector("#src-discern-ch01").open);
     assert.equal(await page.locator("#src-discern-l0022").isVisible(),true);
+    // A verified original-source unit exposes its own sources, even when a prior filter hides them.
+    await page.goto(resUrl+"#src-discern-l0400");
+    await page.waitForFunction(()=>document.querySelector("#src-discern-ch10").open);
+    await page.locator('#src-discern-ch10 details.unit-audit summary').click();
+    const rahulaAudit=page.locator('[data-reviewed-unit="SRC-DISCERN-L0400"]');
+    assert.deepEqual(await rahulaAudit.locator("a[data-unit-evidence]").evaluateAll(as=>as.map(a=>[a.dataset.unitEvidence,a.getAttribute("href")])),[["E08","#e08"],["E11","#e11"]]);
+    await page.locator("#res-search").fill("SF 245");
+    assert.equal(await page.locator("#e08").isHidden(),true);
+    await rahulaAudit.locator('a[data-unit-evidence="E08"]').click();
+    await page.waitForFunction(()=>location.hash==="#e08" && document.activeElement?.id==="e08" && !document.getElementById("e08").hidden);
+    assert.equal(await page.locator("#res-search").inputValue(),"");
+    await page.goBack();
+    await page.waitForFunction(()=>location.hash==="#src-discern-l0400" && document.querySelector("#src-discern-ch10").open);
+    assert.equal(await page.locator("#src-discern-l0400").isVisible(),true);
     // Shared chapter: station 03 must not be silently redirected to station 22.
     await go(page,"teacher");
     const originLink=page.locator("#teacher .source-restoration-door a").filter({hasText:"實際用這套方法檢驗現代常見的佛教說法"});
@@ -3765,6 +3788,16 @@ try {
     assert(noJsLinks.every(a=>a.height>=48), "No-JS extra URL target below 48px");
     await noJsExtra.locator("summary").click();
     assert.equal(await noJsExtra.getAttribute("open"),null);
+    // Native links remain operable without JS at narrow width.
+    await np.locator("#src-discern-ch10 > summary").click();
+    await np.locator("#src-discern-ch10 details.unit-audit summary").click();
+    const auditSources=np.locator('[data-reviewed-unit="SRC-DISCERN-L0400"] a[data-unit-evidence]');
+    const auditRects=await auditSources.evaluateAll(as=>as.map(a=>({id:a.dataset.unitEvidence,width:a.getBoundingClientRect().width,height:a.getBoundingClientRect().height})));
+    assert.deepEqual(auditRects.map(a=>a.id),["E08","E11"]);
+    assert(auditRects.every(a=>a.width>=48&&a.height>=48),"No-JS original-unit source link below 48px");
+    await auditSources.filter({hasText:"E11"}).click();
+    assert.equal(await np.evaluate(()=>location.hash),"#e11");
+    assert.equal(await np.locator("#e11").isVisible(),true);
     await no.close();
   }
 

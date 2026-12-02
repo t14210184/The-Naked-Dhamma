@@ -182,7 +182,7 @@ function renderAudit(ch,ledger){
  const items=ch.units.map(u=>ledger.get(u.id.toUpperCase())).filter(Boolean);
  const reviewed=items.filter(r=>r.verification_state==="SEMANTIC_VERIFIED");
  const count=reviewed.length+"／"+items.length;
- return '<details class="source-index unit-audit" data-unit-audit="'+ch.id+'"><summary>逐單元核證紀錄 '+count+'（其餘不冒稱已核）</summary><p class="small">已核證只限所列來源與命題範圍，不是佛世原話或宗教效果認證。未列出的底稿單元仍依清冊狀態待核；歷史對應紀錄不重複計數。</p>'+ (reviewed.length?'<ol>'+reviewed.map(r=>'<li data-reviewed-unit="'+r.input_id+'"><p><a href="'+esc(r.research_anchor)+'">'+esc(r.locator)+' 原稿</a> · '+esc(r.disposition==="CORRECT"?"保留原稿／勘誤":"限定範圍核對")+' · '+r.claim_ids.split(",").map(c=>'<a href="#'+esc(c.toLowerCase())+'">'+esc(c)+'</a>').join("、")+'</p><p class="small">'+esc(r.reason)+'</p></li>').join("")+'</ol>':'<p class="small">尚無逐單元核證紀錄。</p>')+'</details>';
+ return '<details class="source-index unit-audit" data-unit-audit="'+ch.id+'"><summary>逐單元核證紀錄 '+count+'（其餘不冒稱已核）</summary><p class="small">已核證只限所列來源與命題範圍，不是佛世原話或宗教效果認證。未列出的底稿單元仍依清冊狀態待核；歷史對應紀錄不重複計數。</p>'+ (reviewed.length?'<ol>'+reviewed.map(r=>'<li data-reviewed-unit="'+r.input_id+'"><p><a href="'+esc(r.research_anchor)+'">'+esc(r.locator)+' 原稿</a> · '+esc(r.disposition==="CORRECT"?"保留原稿／勘誤":"限定範圍核對")+' · '+r.claim_ids.split(",").map(c=>'<a href="#'+esc(c.toLowerCase())+'">'+esc(c)+'</a>').join("、")+'</p><p class="src-inline"><span class="small">逐項證據卡：</span>'+r.evidence_ids.split(",").map(id=>'<a class="claim-tag" data-unit-evidence="'+esc(id)+'" href="#'+esc(id.toLowerCase())+'" aria-label="查證 '+esc(id)+'">'+esc(id)+'</a>').join("")+'</p><p class="small">'+esc(r.reason)+'</p></li>').join("")+'</ol>':'<p class="small">尚無逐單元核證紀錄。</p>')+'</details>';
 }
 export function enhanceResearch(html,corpus,coverageCount,covRows){
  const auditLedger=new Map(covRows.map(r=>[r.input_id,r]));
@@ -218,6 +218,11 @@ export function validateSourceCorpus(corpus,history,research,coverageText){
     const loc="L"+u.line+(u.through===u.line?"":"-"+u.through);
     const summary=(u.cells?u.cells.join("｜"):u.text).replace(/[\t\r\n]+/g," ").trim();
     if(mapped.input_file!=="inputs/research-corpus.json ("+d.id+")"||mapped.locator!==loc||mapped.unit_type!==types[u.type]||mapped.source_summary!==summary||mapped.public_anchor!=="#"+ch.station||mapped.research_anchor!=="#"+u.id)throw Error("SOURCE_LEDGER_MAPPING_MISMATCH "+u.id);
+    if(mapped.verification_state==="SEMANTIC_VERIFIED"){
+      const refs=mapped.evidence_ids.split(",");
+      if(refs.some(id=>!/^E\d+[A-Z]?$/.test(id))||new Set(refs).size!==refs.length)throw Error("SOURCE_UNIT_EVIDENCE_INVALID "+u.id);
+      for(const id of refs)if(!research.includes('id="'+id.toLowerCase()+'" data-evidence-card'))throw Error("SOURCE_UNIT_EVIDENCE_TARGET_MISSING "+u.id+" "+id);
+    }
    }
    if(!research.includes(renderAudit(ch,ledger)))throw Error("SOURCE_UNIT_AUDIT_MISSING_OR_CHANGED "+ch.id);
   }
