@@ -3,7 +3,7 @@
 
 export const RESEARCH_SECTIONS = [
   { id: "method", station: 22, publicAnchor: "#lab", title: "研究方法、三軸分級與資料檢索紀錄", evidenceIds: ["E31", "E14"] },
-  { id: "four-authority", station: 1, publicAnchor: "#four", title: "S01｜四大教法跨部派異文（含 EA 28.5 四方來僧對讀）與三種同名規則辨析", evidenceIds: ["E01", "E02", "E03", "E04", "E04B", "E04C"] },
+  { id: "four-authority", station: 1, publicAnchor: "#four", title: "S01｜四大教法跨部派異文（含 EA 28.5 四方來僧對讀）與三種同名規則辨析", evidenceIds: ["E01", "E02", "E03", "E04", "E04B", "E04C", "E04D"] },
   { id: "drum-parallels", station: 2, publicAnchor: "#drum", title: "S02｜古鼓譬喻：巴利 SN 20.7 與漢譯雜阿含 1258 對讀", evidenceIds: ["E05"] },
   { id: "teacher-investigation", station: 3, publicAnchor: "#teacher", title: "S03｜調查導師：MN 47《思察經》與 MA 186《求解經》", evidenceIds: ["E06"] },
   { id: "kalama-context", station: 4, publicAnchor: "#kalama", title: "S04｜《伽藍經》AN 3.65、MA 16 與菩提比丘（1988）三層結構對照", evidenceIds: ["E07", "E07B"] },
@@ -69,16 +69,16 @@ export const CLAIMS = [
     plain: "經藏四大教法、律藏《大品》四大標準與後世「四依」是三套不同規則，不能混用。",
     proposition: "判別傳聞教說（經藏）、判別律制未明文開許（律藏 Kd 6）與後世「依法不依人」等四依在詞彙與功能上分屬不同文本層。",
     type: "文獻區分",
-    assessment: "極強（經律詞境區分）／書目定位（Lamotte 與印順四依脈絡）",
-    reason: "已直接於巴利律藏 Mahāvagga (Kd 6)、經藏 DN 16 及 SF 245 中核對各自語境差異，並保留印順《原始佛教聖典之集成》（Y0033／mahabodhi.org）原著入口；Lamotte（1949）則標明為書目定位（E04C）。",
-    directSupport: "Vinaya Kd 6（淨法／不淨法四大標準）；Sujato (2023)；印順《原始佛教聖典之集成》（Y0033）；SF 245 雖出現 sūtrāntapratisaraṇa（依經不依人）句式，仍不同於後世四依完整四句公式。",
-    counterEvidence: "後世註釋偶將四依與四大教法並舉闡釋。",
-    limitations: "Lamotte (1949) 與印順著作全書尚未於本站進行法文／中文逐頁校勘，故不將 E04C 標為全文已核。",
+    assessment: "極強（指定經律與四依文本功能區分）／書目定位（Lamotte 與印順研究）",
+    reason: "已直接於巴利律藏 Mahāvagga (Kd 6)、經藏 DN 16 及 SF 245 中核對各自語境差異，另讀固定漢譯 T0007 與 T0374 指定段：前者稱四決定說，後者明列四依並賦予特定大乘義理。保留印順原著及 Lamotte（1949）書目定位（E04C），不升級其存取深度。",
+    directSupport: "Vinaya Kd 6（淨法／不淨法四大標準）；Sujato (2023)；印順《原始佛教聖典之集成》（Y0033）；SF 245 雖出現 sūtrāntapratisaraṇa（依經不依人）句式，仍不同於四依完整公式。法顯譯 T0007 T01.195c05–196a14 列四種權威來源與修多羅、毘尼、法相審查；曇無讖譯 T0374 T12.401b25–401c18、402c07–10 明列四依並以如來常住、佛性與大乘經典解釋。T12.407b09–11 另以如來藏與佛性解釋我義。",
+    counterEvidence: "後世註釋偶將四依與四大教法並舉闡釋；T0374 的「依法不依人」在指定段明確具有如來常住等特定義理，不能僅憑字面與 SF 245 或 T0007 相近便視為相同審查程序。",
+    limitations: "Lamotte (1949) 與印順著作全書尚未於本站進行法文／中文逐頁校勘，E04C 維持書目定位。T0007、T0374 僅核指定段與 T0007 入滅敘事，不判兩經全文、原始形成年代、梵藏異文或宗教真偽。",
     alternatives: "部分傳統視四依為四大教法的哲學延續，但歷史文本層次仍須分開。",
     dependency: "不同時代文獻系統。",
     scope: "防止名詞混淆造成的跨時代套用。",
     openQuestions: "SF 245 與後世四依公式之間的中介演變過程。",
-    evidenceIds: ["E04", "E04B", "E04C"]
+    evidenceIds: ["E04", "E04B", "E04C", "E02", "E04D"]
   },
   {
     id: "C01-003",

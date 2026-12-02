@@ -126,6 +126,26 @@ export const EVIDENCE_ITEMS = [
     topics: ["印順", "原始佛教聖典之集成", "Y0033", "Lamotte", "四依", "S01"]
   },
   {
+    id: "E04D",
+    legacyAnchor: "s-four-reliances-t374",
+    type: "P4",
+    author: "北涼曇無讖譯（大乘《大般涅槃經》）",
+    title: "大乘《大般涅槃經》T0374：四依、如來常住與佛性（非 T0007）",
+    year: "北涼漢譯；不以漢譯年代推定原典各段形成時間",
+    lang: "Classical Chinese (lzh)",
+    locator: "T12.401b25–401c18、402c07–10、407b09–11；固定 XML blob d525ff8d816b1aeed6ac812e099016db4eebcd03",
+    url: "https://github.com/cbeta-org/xml-p5/blob/8ebac86d00719479db5777dc6cd77ba111c3067a/T/T12/T12n0374.xml",
+    altUrl: "https://cbetaonline.dila.edu.tw/zh/T0374",
+    retrieved: "2026-12-02",
+    access: "PRIMARY_CHECKED",
+    excerpt: "依法不依人，依義不依語，依智不依識，依了義經不依不了義經。",
+    summary: "T0374 卷六明列四依，且於 T12.402c07–10 將法、義、智、了義分別解釋為法性、如來常住不變、知眾生有佛性與通達大乘經典；卷七 T12.407b09–11 又以如來藏、佛性解釋我義。與法顯譯同名 T0007 的四決定說、修多羅／毘尼／法相檢驗不是同一程序。",
+    rights: "CBETA 大正藏電子校錄；短引古代漢譯原文；指定電子版本",
+    supports: "支持這兩部同名經典的指定段落在查證程序與教義脈絡上有明確差異。",
+    doesNotSupport: "不是四大教法的獨立早期平行經；未核 T0374 全文、梵藏異文或形成年代，不能由四依的相似措辭推斷單線演變、歷史佛陀逐字原說或宗教真偽。",
+    topics: ["大般涅槃經","四依","佛性","如來常住","T0374","S01"]
+  },
+  {
     id: "E05",
     legacyAnchor: "s-drum",
     type: "P1",

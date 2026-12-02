@@ -1424,6 +1424,17 @@ function verifyChineseAuthorityVariants(publicPage,researchPage,ledger) {
 verifyChineseAuthorityVariants(historyHtml,researchHtml,gandharaLedger);
 assert.throws(()=>verifyChineseAuthorityVariants(historyHtml.replace("T0006 第四類原文為","T0007 第四類原文為"),researchHtml,gandharaLedger),/S01 Chinese witness self-check mismatch/);
 assert.throws(()=>verifyChineseAuthorityVariants(historyHtml,researchHtml,gandharaLedger.replace(/^(SRC-DISCERN-L0025[^\n]*?)c8de48f2a3480f1ce90772f3b4514d74e7838773/m,"$1d4b725b20c7e44f33000118ce026d43dc6da868a")),/S01 Chinese witness ledger mismatch/);
+function verifyDistinctNirvanaTexts(publicPage,researchPage,ledger) {
+  const panel=publicPage.match(/<tr id="s01-mahayana-four-reliances">[\s\S]*?<\/tr>/)?.[0] || "";
+  assert(panel.includes("T0374（不是法顯譯 T0007）") && panel.includes("T12.402c07–10") && panel.includes("如來常住不變") && panel.includes("這不是四種權威來源的平行版本") && panel.includes('href="./history-research.html#e04d"'),"S01 distinct Nirvana public comparison mismatch");
+  const card=researchPage.match(/<article class="evidence" id="e04d"[\s\S]*?<\/article>/)?.[0] || "";
+  assert(card.includes("d525ff8d816b1aeed6ac812e099016db4eebcd03") && card.includes("T12.401b25–401c18") && card.includes("T12.407b09–11") && card.includes("不是四大教法的獨立早期平行經") && card.includes("PRIMARY_CHECKED"),"S01 distinct Nirvana research evidence mismatch");
+  const row=ledger.split(/\r?\n/).find(l=>l.startsWith("SRC-DISCERN-L0034\t"))?.split("\t");
+  assert(row && row[6]==="C01-001,C01-002" && row[9]==="E02,E04D" && row[11]==="SEMANTIC_VERIFIED" && row[10].includes("d4b725b20c7e44f33000118ce026d43dc6da868a") && row[10].includes("d525ff8d816b1aeed6ac812e099016db4eebcd03"),"S01 distinct Nirvana ledger pairing mismatch");
+}
+verifyDistinctNirvanaTexts(historyHtml,researchHtml,gandharaLedger);
+assert.throws(()=>verifyDistinctNirvanaTexts(historyHtml.replace("T0374（不是法顯譯 T0007）","T0374（就是法顯譯 T0007）"),researchHtml,gandharaLedger),/S01 distinct Nirvana public comparison mismatch/);
+assert.throws(()=>verifyDistinctNirvanaTexts(historyHtml,researchHtml,gandharaLedger.replace(/^(SRC-DISCERN-L0034[^\n]*?)E02,E04D\t/m,"$1E02,E04C\t")),/S01 distinct Nirvana ledger pairing mismatch/);
 const rightsCount = validateRightsStatic(readFileSync("docs/HISTORY_IMAGES_RIGHTS.tsv", "utf8"), claimSet);
 const illusRightsCount = verifyRightsLedger("docs/HISTORY_ILLUSTRATIONS_RIGHTS.tsv", ".").length;
 assert.equal(illusRightsCount, 15, `expected 15 verified illustration records, got ${illusRightsCount}`);
