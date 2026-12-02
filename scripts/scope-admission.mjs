@@ -2439,8 +2439,198 @@ function buildVinayaSection({historyHtml,claims,evidence}){
  return {story,research:read("c11-006","e34","vinaya-four-defeats",vinayaRules,vinayaRuleWitnesses)+read("c11-009","e40","vinaya-uposatha-comparison",vinayaUposatha,vinayaUpWitnesses),script:"("+installVinaya.toString()+")("+JSON.stringify(vinayaRuleWitnesses)+","+JSON.stringify(vinayaUpWitnesses)+");\n"};
 }
 
+const tenClaim={
+  "id": "C00-016-R9-01",
+  "scopeStatus": "CORE",
+  "statement": "十善業：清淨不靠外在動作取代身、語、意的行為。",
+  "story": "淳陀向佛陀談起他尊敬的清淨方法：早上觸地、取牛糞、拿青草等，作了這些動作就被視為清淨。佛陀的回答並不是教人換一種更有效的儀式，而是指出：如果仍殺害、偷取、作不當性行為，仍故意說謊、挑撥離間、用粗惡語言傷人、說不合時宜及無益之言，仍貪求他人所有、懷抱害意或持經中所說的顛倒見，那麼觸地與否都不能使這些行為變成清淨。反過來，捨棄十種不善、實踐相對的善行，並不依賴是否做了這些清淨動作。《中部》41及《雜阿含》1042另保存婆羅門長者詢問死後不同去向、佛陀以善惡行為回答的平行經；巴利列完整三身、四語、三意，漢譯此經用首末省略，但《雜阿含》1039有完整條目。正見在這些古經中包含布施、善惡業報、此世彼世及修行者證知等宗教世界觀，不只是日常講道理。",
+  "differences": "AN10.176:1–4與SA1039 T02.271b01–19有共同淳陀問答及觸地、牛糞、青草；巴利另列事火、禮日與入水，漢譯另述十五日齋法等細節。AN10.176:5–23、24–44及SA1039 T02.271b20–272a08完整列善惡行；二本對第三項古代保護關係、語言及正見細目有異。MN41:3–14與SA1042 T02.272c18–273a06的問答順序及詳略不同：前者同時問兩種去向並逐條詳釋，後者先問惡趣後問善趣、用首末省略。SA1043 T02.273a28起另有同題重複傳本、以如上修多羅廣說省略，不增加傳承數。此處不以後期大乘經典補早期缺文。",
+  "limitations": "這是古代宗教倫理與業果敘事，不代表來世、禪定或證悟已被科學證明。正見的宗教性內容照錄其意，不將懷疑或要求證據描述為現代道德過錯；現代關係倫理的同意、不傷害等說明為明示改編，不冒稱古經逐字。互動僅觀察虛構物品的歸還與如實紀錄，並不計量人的善惡、清淨或功德。",
+  "witnessIds": [
+    "E00-AN10.176",
+    "E00-SA1039",
+    "E00-MN41",
+    "E00-SA1042"
+  ]
+};
+const tenWitnesses=[
+  {
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "independence": "同一傳承內兩經不重複計作兩個部派；巴利與漢譯雜阿含為不同早期傳承，共同祖源及傳播依存未定，非獨立歷史目擊。",
+    "supportedClaimIds": [
+      "C00-016-R9-01"
+    ],
+    "id": "E00-AN10.176",
+    "textKey": "AN10.176",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "巴利上座部傳承",
+    "language": "巴利文",
+    "title": "《增支部》AN10.176〈淳陀經〉",
+    "locator": "AN10.176:1–45",
+    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/an/an10/an10.176_root-pli-ms.json，blob 5b8f6c3f7dd01952890e2ffcb163eb1dff4ab6bc，2026-12-03實讀指定段",
+    "url": "https://suttacentral.net/an10.176/pli/ms",
+    "support": "淳陀詢問清淨；觸地、牛糞、青草等不能取代身語意行為；列完整十善及十不善業，含宗教性正見。"
+  },
+  {
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "independence": "同一傳承內兩經不重複計作兩個部派；巴利與漢譯雜阿含為不同早期傳承，共同祖源及傳播依存未定，非獨立歷史目擊。",
+    "supportedClaimIds": [
+      "C00-016-R9-01"
+    ],
+    "id": "E00-SA1039",
+    "textKey": "SA1039",
+    "transmissionKey": "sarvastivada-related",
+    "transmissionLabel": "《雜阿含》說一切有部系傳承（通行文獻歸屬）",
+    "language": "漢譯",
+    "title": "《雜阿含經》第1039經",
+    "locator": "T02 no.99, 271b01–272a09；271b20–c16不善，271c22–272a07善",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T02/T02n0099.xml，blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f，2026-12-03實讀指定正文",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0271b01",
+    "support": "淳陀問答，清淨儀式與身語意行為的區分，完整十項及宗教果報。"
+  },
+  {
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "independence": "同一傳承內兩經不重複計作兩個部派；巴利與漢譯雜阿含為不同早期傳承，共同祖源及傳播依存未定，非獨立歷史目擊。",
+    "supportedClaimIds": [
+      "C00-016-R9-01"
+    ],
+    "id": "E00-MN41",
+    "textKey": "MN41",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "巴利上座部傳承",
+    "language": "巴利文",
+    "title": "《中部》第41經〈娑羅村經〉",
+    "locator": "MN41:3–14",
+    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/mn/mn41_root-pli-ms.json，blob 4a60e9e5520004872b352844434049768b8b910e，2026-12-03實讀指定段",
+    "url": "https://suttacentral.net/mn41/pli/ms",
+    "support": "婆羅門居士詢問不同去向；7–10與11–14分別列身三、語四、意三的不善與善。"
+  },
+  {
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "independence": "同一傳承內兩經不重複計作兩個部派；巴利與漢譯雜阿含為不同早期傳承，共同祖源及傳播依存未定，非獨立歷史目擊。",
+    "supportedClaimIds": [
+      "C00-016-R9-01"
+    ],
+    "id": "E00-SA1042",
+    "textKey": "SA1042",
+    "transmissionKey": "sarvastivada-related",
+    "transmissionLabel": "《雜阿含》說一切有部系傳承（通行文獻歸屬）",
+    "language": "漢譯",
+    "title": "《雜阿含經》第1042經",
+    "locator": "T02 no.99, 272c18–273a27；272c25–273a06善惡問答",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T02/T02n0099.xml，blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f，2026-12-03實讀指定正文",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0272c18",
+    "support": "婆羅門長者先問地獄後問生天，十不善與十善以首末省略中間各項；其後另列修道及果證。不得把MN41的完整細釋冒稱此經逐條原文。"
+  }
+];
+const tenRows=[
+  [
+    "身",
+    "不殺生",
+    "離殺生，對眾生存悲憫",
+    "MN41:8.2／12.2；AN10.176:6.2／25.2；SA1039 271b20–23／271c23–24"
+  ],
+  [
+    "身",
+    "不偷盜",
+    "他人未給的財物不取",
+    "MN41:8.3／12.3；AN10.176:7.1／26.1；SA1039 271b23／271c24–25"
+  ],
+  [
+    "身",
+    "不邪淫",
+    "離不當性行為；古代兩本列保護、婚約等關係",
+    "MN41:8.4／12.4；AN10.176:8.1／27.1；SA1039 271b24–26／271c25–26"
+  ],
+  [
+    "語",
+    "不妄語",
+    "知則說知，不知則說不知；不為自他或利益故意說謊",
+    "MN41:9.2／13.2；AN10.176:10.2／29.2；SA1039 271b26–c01／271c26–27"
+  ],
+  [
+    "語",
+    "不兩舌",
+    "不以傳話分裂他人，促成和合",
+    "MN41:9.3／13.3；AN10.176:11.1／30.1；SA1039 271c01–03／271c27–28"
+  ],
+  [
+    "語",
+    "不惡口",
+    "不以粗暴、辱罵言語傷人，採合宜的言語",
+    "MN41:9.4／13.4；AN10.176:12.1／31.1；SA1039 271c03–07／271c28–29"
+  ],
+  [
+    "語",
+    "不綺語",
+    "不說不合時宜、不實、無益之言，說真實合宜有益之話",
+    "MN41:9.5／13.5；AN10.176:13.1／32.1–2；SA1039 271c07–08／271c29–272a01"
+  ],
+  [
+    "意",
+    "不貪欲",
+    "不把他人所有想成自己應有",
+    "MN41:10.2／14.2；AN10.176:14.2／34.2；SA1039 271c08–10／272a01–02"
+  ],
+  [
+    "意",
+    "不瞋恚",
+    "不存願他人受害的意念",
+    "MN41:10.3／14.3；AN10.176:15.1／35.1；SA1039 271c10–11／272a02–03"
+  ],
+  [
+    "意",
+    "正見",
+    "古經此處列布施、善惡業果、此世彼世、父母、眾生及修行證知等宗教性見解",
+    "MN41:10.4–5／14.4–5；AN10.176:16.1–2／36.1–2；SA1039 271c11–16／272a03–07"
+  ]
+];
+
+function installTenDeeds(){
+ const root=document.getElementById("ten");if(!root||!root.querySelector("#ten-return"))return;
+ const q=s=>root.querySelector(s);
+ let receipt=false,returned=false,account="";
+ function paint(){
+  q("#ten-receipt").setAttribute("opacity",receipt?"1":"0");
+  q("#ten-bag").setAttribute("transform",returned?"translate(160 0)":"translate(0 0)");
+  q("#ten-stamp").setAttribute("aria-pressed",String(receipt));
+  q("#ten-return").disabled=returned;q("#ten-retrieve").disabled=!returned;
+  q("#ten-record").textContent=account==="truth"?(returned?"如實紀錄：包包已交回服務台。":"如實紀錄：包包尚未交回服務台。"):account==="claim"?"錯誤紀錄：只拿到流程貼紙就說包包已歸還。":"尚未填寫物品紀錄。";
+  q("#ten-result").textContent=(receipt?"有流程貼紙；":"無流程貼紙；")+(returned?"包包已在服務台。":"包包仍在原處。")+" "+(account==="claim"?"記錄與行為沒有可靠對應。":account==="truth"?"記錄依當時所見更新。":"尚未留下紀錄。")+" 貼紙不移動包包。";
+ }
+ q("#ten-stamp").addEventListener("click",()=>{receipt=!receipt;paint()});
+ q("#ten-return").addEventListener("click",()=>{returned=true;account="";paint()});
+ q("#ten-retrieve").addEventListener("click",()=>{returned=false;account="";paint()});
+ q("#ten-claim").addEventListener("click",()=>{account=returned?"truth":"claim";paint()});
+ q("#ten-truth").addEventListener("click",()=>{account="truth";paint()});
+ q("#ten-reset").addEventListener("click",()=>{receipt=false;returned=false;account="";paint()});
+ paint();
+}
+
+function buildTenDeeds({indexHtml}){
+ need(indexHtml.includes('id="ten"')&&indexHtml.includes('id="source-6"')&&indexHtml.includes("第41經"),"FIRST_ACTUAL_TEN_ROUTE");
+ const p=projectQualifiedClaim(tenClaim,tenWitnesses);
+ const cards=["身","語","意"].map(group=>'<div class="story-subbox"><h3>'+group+'｜'+({"身":"身體的三個方向","語":"說話的四個方向","意":"心念的三個方向"}[group])+'</h3><ol>'+tenRows.filter(x=>x[0]===group).map(x=>'<li><strong>'+esc(x[1])+'</strong><p>'+esc(x[2])+'</p><p class="small">'+esc(x[3])+'</p></li>').join("")+'</ol></div>').join("");
+ const game='<p>現代虛構：活動室找到一個別人的包包。完成例行流程、取得貼紙、歸還物品、填寫紀錄，分別會發生什麼？貼紙只是一個現代流程標記，不代表古代儀式或人的德行。</p><div class="r83-workbench js-only"><svg viewBox="0 0 320 165" width="100%" role="img" aria-label="包包的實際所在及例行流程貼紙"><rect x="16" y="35" width="128" height="100" rx="12" fill="#a78753" opacity=".35" stroke="currentColor"/><rect x="176" y="35" width="128" height="100" rx="12" fill="#5b8879" opacity=".35" stroke="currentColor"/><text x="80" y="26" text-anchor="middle" fill="currentColor" font-size="14">活動室</text><text x="240" y="26" text-anchor="middle" fill="currentColor" font-size="14">失物服務台</text><path d="M144 91h32" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/><g id="ten-bag"><rect x="49" y="71" width="62" height="47" rx="7" stroke="currentColor" fill="#b88848"/><path d="M64 72V61Q80 43 96 61V72" stroke="#7d5532" stroke-width="5" fill="none"/><rect x="73" y="86" width="14" height="10" rx="2" fill="#f4dcad"/></g><g id="ten-receipt" opacity="0"><rect x="23" y="142" width="114" height="21" rx="4" fill="#987b50"/><text x="80" y="157" font-size="11" fill="#fff" text-anchor="middle">流程貼紙已取得</text></g></svg><div class="controls"><button type="button" id="ten-stamp" aria-pressed="false">切換流程貼紙</button><button type="button" id="ten-return">把包包交回服務台</button><button type="button" id="ten-retrieve">撤回歸還（重看情境）</button></div><h4>填寫物品紀錄</h4><div class="controls"><button type="button" id="ten-claim">寫「已歸還」</button><button type="button" id="ten-truth">按現在所見如實寫</button><button type="button" id="ten-reset">重新探索</button></div><p id="ten-record" role="status"></p><p id="ten-result" class="result" role="status"></p></div><p>不操作也能理解：取得貼紙並不會移動包包；包包歸還後也需要如實留下紀錄。這個虛構示意不把外在流程等同於全部行為、功德或心念。</p>';
+ const first='<section id="ten" class="chapter theme-storybook"><div class="container"><h2>只把手洗乾淨，就代表行為清淨了嗎？</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><h3>不同傳本的細節</h3><p>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><div class="story-subgrid">'+cards+'</div><div class="play"><h3>動手探索｜包包與紀錄</h3>'+game+'</div><div id="source-6" class="source-door"><a class="button secondary" href="./history-research.html#ten-deeds-research">共同早期原典、十項定位與異文</a></div></div></section>';
+ const research='<section id="ten-deeds-research" class="research-sec wide"><div class="container"><h2>十善與不善業｜巴利、漢譯原典對讀</h2><p><a class="button secondary" href="./index.html#ten">返回第一篇故事與操作</a></p>'+renderQualifiedClaim(tenClaim,tenWitnesses)+'<h3>十項行為的對讀定位</h3><div class="story-subgrid">'+cards+'</div><p>另見SA1043 T02.273a28–b07，同題傳本以如上修多羅廣說省略。此處只作同傳承比較，不另計家族。<a href="https://suttacentral.net/sa1043">SA1043 原典入口</a>。</p></div></section>';
+ return {first,research,script:"("+installTenDeeds.toString()+")();\n"};
+}
+
 function buildIntegratedMigration(args){
- const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args),continuation=buildContinuation(args),vinaya=buildVinayaSection(args);
+ const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args),continuation=buildContinuation(args),vinaya=buildVinayaSection(args),ten=buildTenDeeds(args);
  const body=(html,id)=>{const begin=html.indexOf('<section id="'+id+'"');const end=html.lastIndexOf("</main>");need(begin>=0&&end>begin,"INTEGRATED_SECTION "+id);return html.slice(begin,end)};
  const convert=(source,id,key)=>{
    const lines=source.split("\n"),kept=lines.filter(l=>!l.includes('$("#r9-theme")')&&!l.includes('allNodes("[data-r9-font]")')&&!l.includes('document.documentElement.classList.add("enhanced")'));
@@ -2449,9 +2639,9 @@ function buildIntegratedMigration(args){
    need(kept.join("\n").includes(old),"INTEGRATED_SELECTOR "+key);
    return kept.join("\n").replace(old,'const root=document.getElementById("'+id+'");if(!root)return;const $=s=>root.querySelector(s),allNodes=s=>[...root.querySelectorAll(s)];').replaceAll("r9-completion","r9-completion-"+key);
  };
- const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script,everyday.script,continuation.script,vinaya.script];
+ const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script,everyday.script,continuation.script,vinaya.script,ten.script];
  const controls='<div class="controls js-only" role="group" aria-label="閱讀設定"><button id="r9-theme" type="button" aria-pressed="false">切換深淺色</button><button type="button" data-r9-font="20">20px</button><button type="button" data-r9-font="24">24px</button><button type="button" data-r9-font="28">28px</button></div>';
- const nav='<nav class="controls" aria-label="目前已遷移的部分內容"><a href="./index.html#other-stories">第一篇・故事</a><a href="./index.html#arrow-story">毒箭</a><a href="./index.html#raft-story">蛇筏</a><a href="./index.html#footprints">象跡</a><a href="./index.html#elephant">摸象</a><a href="./index.html#salt">鹽喻</a><a href="./index.html#four">四類與反例</a><a href="./index.html#seven">人生七問</a><a href="./index.html#angulimala">指鬘停步</a><a href="./merit.html#metta">慈心</a><a href="./merit.html#robe">贈衣</a><a href="./merit.html#monopoly">不壟斷布施</a><a href="./merit.html#ancestors">亡者布施</a><a href="./merit.html#king">國王兩問</a><a href="./merit.html#story">第二篇・隨藍</a><a href="./merit.html#worship">花供養</a><a href="./history.html#four">第三篇・查驗</a><a href="./history.html#drum">古鼓</a><a href="./history.html#teacher">導師</a><a href="./history.html#kalama">伽藍</a><a href="./history.html#rahula">羅睺羅</a><a href="./history.html#branches">共同律制</a><a href="./history-research.html#four-authority">原典研究</a></nav>';
+ const nav='<nav class="controls" aria-label="目前已遷移的部分內容"><a href="./index.html#other-stories">第一篇・故事</a><a href="./index.html#arrow-story">毒箭</a><a href="./index.html#raft-story">蛇筏</a><a href="./index.html#footprints">象跡</a><a href="./index.html#elephant">摸象</a><a href="./index.html#salt">鹽喻</a><a href="./index.html#four">四類與反例</a><a href="./index.html#seven">人生七問</a><a href="./index.html#angulimala">指鬘停步</a><a href="./index.html#ten">十善業</a><a href="./merit.html#metta">慈心</a><a href="./merit.html#robe">贈衣</a><a href="./merit.html#monopoly">不壟斷布施</a><a href="./merit.html#ancestors">亡者布施</a><a href="./merit.html#king">國王兩問</a><a href="./merit.html#story">第二篇・隨藍</a><a href="./merit.html#worship">花供養</a><a href="./history.html#four">第三篇・查驗</a><a href="./history.html#drum">古鼓</a><a href="./history.html#teacher">導師</a><a href="./history.html#kalama">伽藍</a><a href="./history.html#rahula">羅睺羅</a><a href="./history.html#branches">共同律制</a><a href="./history-research.html#four-authority">原典研究</a></nav>';
  const shell=(title,main,js=false)=>'<!DOCTYPE html>\n<html lang="zh-Hant-TW" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(title)+'</title><link rel="stylesheet" href="assets/history/history.css">'+(js?'<script defer src="r9-history.js"></script>':'')+'</head><body><a class="skip" href="#main">直接跳到主要內容</a><main id="main"><div class="container"><p class="note">R9 內部整合驗收：四個頁面均只包含已遷移的部分內容，不是全站成品，不發布。</p><h1>'+esc(title)+'</h1>'+(js?controls:'')+nav+'</div>'+main+'</main></body></html>\n';
  const mergedScript=`(() => {
  const d=document.documentElement;d.classList.add("enhanced");
@@ -2460,8 +2650,8 @@ function buildIntegratedMigration(args){
  for(const b of document.querySelectorAll("[data-r9-font]"))b.addEventListener("click",()=>{d.style.setProperty("--base",b.dataset.r9Font+"px");d.dataset.fontScale=Number(b.dataset.r9Font)>=22?"large":"normal";});
 })();\n`+scripts.join("\n");
  const story=s01.story+body(s02["history.html"],"drum").replaceAll("r9-completion","r9-completion-s02")+s03.story+s04.story+body(s05["history.html"],"rahula").replaceAll("r9-completion","r9-completion-s05")+vinaya.story;
- const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+other.research+velama.research+everyday.research+continuation.research+vinaya.research;
- const outputs={"index.html":shell("第一篇｜看見的不是全部（合格片段）",other.firstBody+everyday.first+continuation.index+'<section id="kalama-story" class="chapter theme-storybook"><div class="container"><h2>每個老師都說自己是對的？</h2><p>'+esc(projectQualifiedClaim(K,KW).story)+'</p><p><a href="./history.html#kalama">操作社區物資分配</a> · <a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典與異文</a></p></div></section>',true),"merit.html":shell("第二篇｜供養與實際修行（合格片段）",velama.story+everyday.merit+continuation.merit+other.meritBody,true),"history.html":shell("第三篇｜共同早期經律六站探索",story,true),"history-research.html":shell("共同早期經律｜原典對讀",research),"r9-history.js":mergedScript};
+ const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+other.research+velama.research+everyday.research+continuation.research+vinaya.research+ten.research;
+ const outputs={"index.html":shell("第一篇｜看見的不是全部（合格片段）",other.firstBody+everyday.first+continuation.index+ten.first+'<section id="kalama-story" class="chapter theme-storybook"><div class="container"><h2>每個老師都說自己是對的？</h2><p>'+esc(projectQualifiedClaim(K,KW).story)+'</p><p><a href="./history.html#kalama">操作社區物資分配</a> · <a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典與異文</a></p></div></section>',true),"merit.html":shell("第二篇｜供養與實際修行（合格片段）",velama.story+everyday.merit+continuation.merit+other.meritBody,true),"history.html":shell("第三篇｜共同早期經律六站探索",story,true),"history-research.html":shell("共同早期經律｜原典對讀",research),"r9-history.js":mergedScript};
  for(const [name,html] of Object.entries(outputs).filter(([n])=>n.endsWith(".html"))){
   assertNoLegacyRestoration(html);const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);need(new Set(ids).size===ids.length,"INTEGRATED_DUPLICATE_IDS "+name);
   for(const m of html.matchAll(/href="(?:\.\/)?((?:index|merit|history|history-research)\.html)?#([^"]+)"/g)){const dest=m[1]||name;need(outputs[dest]?.includes('id="'+m[2]+'"'),"INTEGRATED_BROKEN_LINK "+m[0]);}

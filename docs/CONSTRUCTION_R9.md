@@ -348,3 +348,11 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: exact SHA 原稿、清冊、兩registry及四頁生成；缺原證據、同家族兩本拒絕、舊資料污染隔離、JS與測試語法、最小DOM替身對讀與出席狀態實測：{"core":22,"stations":6,"outputs":{"index.html":32360,"merit.html":22941,"history.html":39442,"history-research.html":63477,"r9-history.js":77809},"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"oldClaims":86,"oldEvidence":123,"ruleWitnesses":7,"ruleFamilies":6,"uposathaFamilies":6,"sourceRouteNegative":true,"sameFamilyNegative":true,"legacyIsolation":true,"jsSyntax":true,"domStub":"pass"}；新增既有四頁瀏覽器與無JS回歸，未降低舊九項QA，實際新SHA CI另判。
 - Blockers: 正式四頁、舊清冊及登錄仍凍結，R9尚未全頁原子遷移；未部署，真人／真機NOT_RUN。指定律文不是六部廣律全文校勘。
 - Next: 讀同SHA CI及失敗日誌；接續第11站金銀、羯磨、結界等共同律制及第一二篇未遷移共同經文，優先收斂既有登錄和全部四頁原子隔離，禁止擴張後期材料或提前部署。
+
+
+### 第129批｜2026-12-03｜第一篇十善業原典資格修正
+- 基準：`08b442e01fb7b33c393f34a794f7b69cc7281e88`。第128批 46986123252 browser-check、R9範圍與四頁實際整合瀏覽器成功；其他八產品工作當時未終態，progress-start成功。未將其結果算至129批。
+- Work-Completed: C00-016-R9-01 直接實讀 AN10.176:1–45（blob 5b8f6c3f7dd01952890e2ffcb163eb1dff4ab6bc）、SA1039 T02.271b01–272a09、MN41:3–14（blob 4a60e9e5520004872b352844434049768b8b910e）、SA1042 T02.272c18–273a27；CBETA固定8ebac86d00719479db5777dc6cd77ba111c3067a，T02n0099 blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f。兩傳承四部核心見證，不把同傳承重複算家族；SA1042首末省略，SA1039與巴利完整十項，SA1043另本同家族省略。保留淳陀對清淨法問答、共同儀式動作、十善不善及正見宗教內容；明列各本異文，不用後期T0600／Toh154補缺。原#ten/#source-6深層連結由合格來源接續；凍結原正式HTML不改。新增身三語四意三完整十項逐條定位與虛構失物情境（流程貼紙不移動包包、歸還／撤回、真實／錯誤紀錄、狀態變更撤回舊紀錄及重置）；不模擬功德、不要求信仰或認證現代個案。
+- Validation: exact SHA 原稿清冊、登錄、四頁整合、缺路由與同家族拒絕、舊原稿污染隔離、JS／測試語法及最小DOM替身操作實測：{"core":23,"outputs":{"index.html":36778,"merit.html":22975,"history.html":39476,"history-research.html":67998,"r9-history.js":79185},"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"oldClaims":86,"oldEvidence":123,"ruleWitnesses":4,"transmissions":2,"sourceRouteNegative":true,"sameFamilyNegative":true,"legacyIsolation":true,"jsSyntax":true,"domStub":"pass"}；新增真瀏覽器正負例、無JS、原典往返及十項定位保護，仍待新SHA遠端CI。
+- Blockers: 仍為SCOPE_TRANSITION；凍結頁和歷史登錄未解凍，未完成原子遷移／部署；真人真機NOT_RUN，無法由此證實宗教世界觀。
+- Next: 查同SHA CI實際日誌；續接其餘共同早期經律及律制，特別第一篇梵網／沙門果及第二篇其餘未遷移內容、S11金銀／結界；按原子隔離契約完成全站資格遷移，禁止提前部署。
