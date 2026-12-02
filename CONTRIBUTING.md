@@ -4,6 +4,8 @@
 
 ## 提交修改前
 
+第三篇候選工程的每次新工作階段先讀 [AGENTS.md](AGENTS.md) 及 [GitHub 續接契約](docs/WORK_PROGRESS.md)，以實際 [PR #10](https://github.com/t14210184/The-Naked-Dhamma/pull/10) HEAD／CI 為準。
+
 1. 先讀 [使命](docs/PROJECT_CHARTER.md)、[證據準則](docs/EVIDENCE_STANDARD.md) 及 [長者友善原則](docs/UX_ACCESSIBILITY.md)。
 2. 將主張拆成「哪部文獻說什麼」「哪些是現代白話解釋」「哪些已經有現代可重複檢驗的證據」。不可因文獻古老就宣稱史實／科學已證明。
 3. 提供完整篇名、段落或章節、譯本連結，以及平行經與異文；沒有查到的項目標「尚待核對」。

@@ -4,11 +4,15 @@
 
 這是一個繁體中文優先、免費閱讀、適合手機與年長讀者的互動探索專案。第一個作品是《你看見的，就是全部嗎？》：以井底之蛙、四種看似矛盾的結果、鹽水比喻與生活練習，呈現「觀察到部分真相，不等於知道全部原因」的問題。
 
+## 新工作階段／施工接續
+
+**[GitHub 即時施工狀態（PR #10）](https://github.com/t14210184/The-Naked-Dhamma/pull/10)** · [代理必讀 AGENTS.md](AGENTS.md) · [續接契約](docs/WORK_PROGRESS.md)。每次先核對實際 PR HEAD、同 SHA CI 與清冊；正文歷史紀錄及聊天附件不代表現況。
+
 ## 立即體驗
 
-第三篇 v2.0 候選重建（[PR #10](https://github.com/t14210184/The-Naked-Dhamma/pull/10)，尚待人類審查與部署批准）：雙頁同鏈架構（大眾互動探索館 `history.html` × 學術證據研究詳頁 `history-research.html`）、四幕目錄、22 站獨立實作互動、39 組證據來源、48 項命題級正反評估與 277 條覆蓋清冊、95 個舊版連結追查清冊，以及暖紙／柔光雙主題與 16–28px 字級。實際驗收以對應 SHA 的 Chromium／WebKit、axe、全矩陣實測為準；模擬 WebKit 不代表 iPhone 或 LINE 真機通過，`AC-17`／`AC-18`（跨年齡真人與實機讀屏）未測前維持 `NOT_RUN`。
+第三篇 v2.0 候選重建（[PR #10](https://github.com/t14210184/The-Naked-Dhamma/pull/10)，尚待人類審查與部署批准）：雙頁同鏈架構（大眾互動探索館 `history.html` × 學術證據研究詳頁 `history-research.html`）、四幕目錄、22 站獨立實作互動、持續擴充的證據登錄、命題級正反評估與逐單元覆蓋清冊（數量依即時施工狀態）、95 個舊版連結追查清冊，以及暖紙／柔光雙主題與 16–28px 字級。實際驗收以對應 SHA 的 Chromium／WebKit、axe、全矩陣實測為準；模擬 WebKit 不代表 iPhone 或 LINE 真機通過，`AC-17`／`AC-18`（跨年齡真人與實機讀屏）未測前維持 `NOT_RUN`。
 
-- **第三篇《這真的是佛陀說的嗎？》**：[線上正式 v1.1 入口](https://t14210184.github.io/The-Naked-Dhamma/history.html)／候選原始碼 [`history.html`](./history.html) 與 [`history-research.html`](./history-research.html)（由 `scripts/data/*` 與 `scripts/build-history.mjs` 建置）。22 個探索站點與 39 組證據來源，涵蓋早期四大教法（含 DN 16／DA 2／EA 28.5 異文區分）、古鼓雙版本、導師查證、伽藍經與菩提比丘評注、阿育王石刻、犍陀羅手稿、口傳與寫本年代切分、《心經》T223／T250／T251 實際字句與福井文雅替代解釋、中國／禪／藏／日／女眾傳戒／現代主義與臺灣四期、七步查證法。來源三軸分層並標示 `PRIMARY_CHECKED`、`FULLTEXT_CHECKED`、`ABSTRACT_ONLY`、`CATALOG_ONLY`、`ACCESS_BLOCKED` 等實際查核狀態。
+- **第三篇《這真的是佛陀說的嗎？》**：[線上正式 v1.1 入口](https://t14210184.github.io/The-Naked-Dhamma/history.html)／候選原始碼 [`history.html`](./history.html) 與 [`history-research.html`](./history-research.html)（由 `scripts/data/*` 與 `scripts/build-history.mjs` 建置）。22 個探索站點與可追溯證據來源，涵蓋早期四大教法（含 DN 16／DA 2／EA 28.5 異文區分）、古鼓雙版本、導師查證、伽藍經與菩提比丘評注、阿育王石刻、犍陀羅手稿、口傳與寫本年代切分、《心經》T223／T250／T251 實際字句與福井文雅替代解釋、中國／禪／藏／日／女眾傳戒／現代主義與臺灣四期、七步查證法。來源三軸分層並標示 `PRIMARY_CHECKED`、`FULLTEXT_CHECKED`、`ABSTRACT_ONLY`、`CATALOG_ONLY`、`ACCESS_BLOCKED` 等實際查核狀態。
 
 - 正式網站原始檔：[`index.html`](./index.html)（已推送，GitHub 可直接讀取）。
 - **第二篇《功德不是價目表》互動故事館（擴充版）**：[開啟網頁](https://t14210184.github.io/The-Naked-Dhamma/merit.html)／[完整單檔原始碼](./merit.html)。改以八組原典故事／譬喻帶領讀者：隨藍財富故事與佛陀前世、清晨大鍋飯、養母親手縫衣、反壟斷布施及牛群毛色、花雨中的最高供養、供養亡者的條件、波斯匿王請教及五種大布施。結合原創 SVG 插畫、點選牛群、巴漢大鍋數量切換、情境問答、字級調整與無 JavaScript 仍完整可讀的正文；部署狀態必須以同 SHA GitHub Pages 工作及公網讀回判定。
