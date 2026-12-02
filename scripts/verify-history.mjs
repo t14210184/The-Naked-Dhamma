@@ -1439,22 +1439,26 @@ function verifyCatalogDossier(h,r,ledger,ev){
   for(const html of [h,r]){
     const p=html.match(/<div class="story-body" id="s14-catalog-desk"[\s\S]*?<!-- end s14-catalog-desk -->/)?.[0];
     assert.ok(p&&html.split('id="s14-catalog-desk"').length===2,"catalog exhibit missing or repeated");
-    for(const t of ["抄法華藥王品一卷","二十六部三十卷","比丘應供法行經","提謂波利經","曇靖撰","L479）仍待取得官方原文"])assert.ok(p.includes(t),"catalog source scope "+t);
-    assert.equal((p.match(/<details>/g)||[]).length,3,"catalog self checks");
+    for(const t of ["抄法華藥王品一卷","二十六部三十卷","比丘應供法行經","提謂波利經","曇靖撰","L479）另依官方正文限定核證","https://cbeta.org/post/30674","https://cbeta.org/faq","未收錄也不是偽經認證"])assert.ok(p.includes(t),"catalog source scope "+t);
+    assert.equal((p.match(/<details>/g)||[]).length,4,"catalog self checks");
   }
   for(const id of ["0473","0475","0477","0481"]){
     const row=ledger.split(/\r?\n/).find(l=>l.startsWith("SRC-HIST-L"+id+"\t"))?.split("\t");
     assert.ok(row&&row[6]==="C14-004"&&row[9]==="E103"&&row[11]==="SEMANTIC_VERIFIED","catalog ledger "+id);
   }
-  const pending=ledger.split(/\r?\n/).find(l=>l.startsWith("SRC-HIST-L0479\t"));
-  assert.ok(pending&&pending.endsWith("INVENTORY_ONLY"),"catalog policy not yet verified");
+  const policy=ledger.split(/\r?\n/).find(l=>l.startsWith("SRC-HIST-L0479\t"))?.split("\t");
+  assert.ok(policy&&policy[6]==="C14-005"&&policy[9]==="E104"&&policy[11]==="SEMANTIC_VERIFIED"&&policy[10].includes("cbeta.org/post/30674"),"catalog modern policy exact evidence");
+  const modern=ev.find(x=>x.id==="E104");
+  assert.ok(modern&&modern.access==="FULLTEXT_CHECKED"&&modern.url==="https://cbeta.org/post/30674"&&modern.extraUrls.includes("https://cbeta.org/faq")&&modern.doesNotSupport.includes("不是所有典籍的歷史鑑定"),"catalog modern source scope");
   const e=ev.find(x=>x.id==="E103");
   assert.ok(e&&e.access==="PRIMARY_CHECKED"&&e.locator.includes("918b18705930757ab6e8080870b73ffee033735f"),"catalog primary source");
 }
 verifyCatalogDossier(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS);
 assert.throws(()=>verifyCatalogDossier(historyHtml.replace("曇靖撰","不詳"),researchHtml,fullCoverageText,EVIDENCE_ITEMS),/catalog source scope/);
-assert.throws(()=>verifyCatalogDossier(historyHtml,researchHtml,fullCoverageText.replace(/^(SRC-HIST-L0479[^\n]*?)INVENTORY_ONLY/m,"$1SEMANTIC_VERIFIED"),EVIDENCE_ITEMS),/catalog policy not yet verified/);
+assert.throws(()=>verifyCatalogDossier(historyHtml,researchHtml,fullCoverageText.replace(/^(SRC-HIST-L0479[^\n]*?)E104/m,"$1E103"),EVIDENCE_ITEMS),/catalog modern policy exact evidence/);
 assert.throws(()=>verifyCatalogDossier(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS.map(e=>e.id==="E103"?{...e,access:"CATALOG_ONLY"}:e)),/catalog primary source/);
+assert.throws(()=>verifyCatalogDossier(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS.map(e=>e.id==="E104"?{...e,access:"ABSTRACT_ONLY"}:e)),/catalog modern source scope/);
+assert.throws(()=>verifyCatalogDossier(historyHtml.replace("https://cbeta.org/post/30674","https://cbeta.org/faq"),researchHtml,fullCoverageText,EVIDENCE_ITEMS),/catalog source scope/);
 
 function verifyOriginDossier(h,r){
   const desk=h.match(/<div class="r83-workbench js-only" id="s13-origin-dossier"[\s\S]*?<p id="s13-origin-status"/)?.[0];
@@ -2952,8 +2956,8 @@ try {
     await go(page, "texts");
     assert.equal(await page.locator("#s14-text-select option").count(), 16);
     const catalogDetails=page.locator("#s14-catalog-desk details");
-    assert.equal(await catalogDetails.count(),3,"S14 catalog three distinct cases");
-    for(let i=0;i<3;i++){
+    assert.equal(await catalogDetails.count(),4,"S14 catalog four distinct cases");
+    for(let i=0;i<4;i++){
       const detail=catalogDetails.nth(i), summary=detail.locator("summary");
       assert.equal(await detail.getAttribute("open"),null,"S14 catalog initially closed");
       await summary.click();
@@ -2962,6 +2966,8 @@ try {
       assert.equal(await detail.getAttribute("open"),null,"S14 catalog keyboard closes answer");
     }
     assert.equal(await page.locator('#s14-catalog-desk a[href="./history-research.html#e103"]').count(),1,"S14 catalog exact primary source");
+    assert.equal(await page.locator('#s14-catalog-desk a[href="./history-research.html#e104"]').count(),1,"S14 modern policy evidence target");
+    assert.equal(await page.locator('#s14-catalog-desk a[href="https://cbeta.org/post/30674"]').count(),1,"S14 official policy link");
 
     await page.locator("#s14-text-select").selectOption("surangama");
     assert((await page.locator("#s14-desk-out").textContent()).includes("T945"));
