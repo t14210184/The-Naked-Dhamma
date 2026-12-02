@@ -2092,5 +2092,62 @@ export const EVIDENCE_ITEMS = [
       "史料立場",
       "S12"
     ]
+  },
+  {
+    "id": "E70",
+    "legacyAnchor": "s-visuddhimagga-layer",
+    "type": "P1/H",
+    "author": "巴利相應部 Mahāsaṅgīti 版；漢譯雜阿含；覺音《清淨道論》",
+    "title": "解開纏結：SN 1.23、SA 599 與《清淨道論》序論",
+    "year": "早期經典傳承／約5世紀論著／現代校本",
+    "lang": "Pāli / Classical Chinese",
+    "locator": "SN 1.23:1.1–4.4（bilara-data published blob 4ba3689821e98caf8bce53e4ebdea6fe848c4d26）；SA 599 T02.160b13–26（CBETA T0099 blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f）；Visuddhimagga Nidānādikathā, PTS Rhys Davids 1920–1921 pp.1–4（GRETIL 2014 電子版）",
+    "url": "https://gretil.sub.uni-goettingen.de/gretil/2_pali/4_comm/buvismpu.htm",
+    "altUrl": "https://suttacentral.net/sn1.23/pli/ms",
+    "extraUrls": [
+      "https://cbetaonline.dila.edu.tw/zh/T0099",
+      "https://github.com/cbeta-org/xml-p5/blob/8ebac86d00719479db5777dc6cd77ba111c3067a/T/T02/T02n0099.xml",
+      "https://github.com/suttacentral/bilara-data/blob/published/root/pli/ms/sutta/sn/sn1/sn1.23_root-pli-ms.json"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "SN 1.23 與 SA 599 的共同答偈：以戒、心慧與精勤解除纏結（自撰摘要）。《清淨道論》序論以該巴利偈為起點，依大寺傳承展開戒定慧詮釋。",
+    "summary": "直接核對固定巴利、漢文電子版及 GRETIL PTS 校本序論指定頁。漢譯首偈「外纏結非纏」與巴利內外纏結問法不同；巴利另述貪瞋癡盡與名色等止息，漢譯此處以天子讚偈結尾。論著 pp.2–4 自述依大寺住者教導，將心與慧解為定與觀。PRIMARY_CHECKED 只指指定段文字，不等於全文校勘。",
+    "rights": "巴利 Mahāsaṅgīti CC0；CBETA 電子版；GRETIL PTS/Dhammakaya Foundation CC BY-SA 4.0（列定位與自撰摘要）",
+    "supports": "早期平行經的共同偈與後出論著引文、特定詮釋分層。",
+    "doesNotSupport": "不能證明論著全部解釋皆首創、全部可追溯佛世或覺音名下所有註釋皆出一手。未校 PTS 紙本、古寫本、SA2 173、SN7.6 或全論；不裁定修行成效。",
+    "topics": [
+      "清淨道論",
+      "覺音",
+      "SN 1.23",
+      "SA 599",
+      "註釋",
+      "S12"
+    ]
+  },
+  {
+    "id": "E71",
+    "legacyAnchor": "s-visuddhimagga-scholarship",
+    "type": "R",
+    "author": "Maria R. Heim；Noa Ronkin",
+    "title": "《清淨道論》年代、註釋與實踐手冊地位：現代研究",
+    "year": "2017起／2026修訂",
+    "lang": "English",
+    "locator": "Heim, Oxford Bibliographies, Visuddhimagga (Buddhaghosa), DOI 10.1093/obo/9780195393521-0245，公開 Introduction；Ronkin, SEP Abhidharma §1（2026-03-31修訂）",
+    "url": "https://doi.org/10.1093/obo/9780195393521-0245",
+    "altUrl": "https://plato.stanford.edu/archives/sum2026/entries/abhidharma/",
+    "retrieved": "2026-12-02",
+    "access": "ABSTRACT_ONLY",
+    "excerpt": "現代研究把《清淨道論》定為約5世紀的後出論著，並討論它作為南傳實踐及義理手冊的地位。",
+    "summary": "Heim 公開導論已讀，付費完整條目未取得；Ronkin 公開 §1 已核。組合書目採保守較低存取分級，不聲稱兩篇全文讀完。",
+    "rights": "OUP / SEP；僅自撰摘要、書目及連結",
+    "supports": "約5世紀的學界年代判斷、註釋文獻層次及後世影響；其他歸名著作作者仍有爭議。",
+    "doesNotSupport": "不等於直接斷代古寫本、逐卷核證全部註釋或證明各時期所有修行者均使用此書。",
+    "topics": [
+      "覺音",
+      "清淨道論",
+      "註釋史",
+      "S12"
+    ]
   }
 ];

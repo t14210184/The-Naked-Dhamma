@@ -20,7 +20,7 @@ export const RESEARCH_SECTIONS = [
   { id: "school-schism", station: 11, publicAnchor: "#branches", title: "S11｜部派根本分裂三種史書敘事與古七部派特色", evidenceIds: ["E16"] },
   { id: "early-core", station: 11, publicAnchor: "#branches", title: "S11｜早期核心思想、緣起異文及部派論藏的比較", evidenceIds: ["E17", "E17B", "E14", "E32", "E33", "E34", "E38", "E39", "E40", "E41", "E45", "E46", "E47", "E48", "E49", "E50"] },
   { id: "traditions-comparison", station: 11, publicAnchor: "#branches", title: "S11｜南傳、漢傳、藏傳三大傳統十項交叉比較", evidenceIds: ["E17", "E18", "E25"] },
-  { id: "theravada-history", station: 12, publicAnchor: "#south", title: "S12｜南傳上座部重整史：三寺、覺音、1753 戒脈與固都陶 729 經碑", evidenceIds: ["E18", "E18B", "E36", "E37", "E42", "E43", "E44", "E69"] },
+  { id: "theravada-history", station: 12, publicAnchor: "#south", title: "S12｜南傳上座部重整史：三寺、覺音、1753 戒脈與固都陶 729 經碑", evidenceIds: ["E18", "E18B", "E36", "E37", "E42", "E43", "E44", "E69", "E70", "E71"] },
   { id: "mahayana-origins", station: 13, publicAnchor: "#mahayana", title: "S13｜大乘佛教起源假說演變與九項教義對照", evidenceIds: ["E19", "E13"] },
   { id: "text-attribution", station: 14, publicAnchor: "#texts", title: "S14｜十六類佛典來源評估、疑經錄與《格義》考證", evidenceIds: ["E21", "E21B"] },
   { id: "heart-sutra-origin", station: 14, publicAnchor: "#texts", title: "S14｜《心經》來源爭論：T223 vs T250/T251、Nattier／Attwood（含 2020 Pacific World 全文）與福井文雅書誌考辨", evidenceIds: ["E20", "E20B", "E20C", "E20D"] },
@@ -1429,6 +1429,28 @@ export const CLAIMS = [
     "evidenceIds": [
       "E67",
       "E68"
+    ]
+  },
+  {
+    "id": "C12-008",
+    "station": 12,
+    "publicAnchor": "#south",
+    "researchAnchor": "#theravada-history",
+    "plain": "《清淨道論》不是早期經藏本身，但它引用早期經偈，並依大寺傳承解釋如何修行。",
+    "proposition": "SN 1.23 與 SA 599 有共同解結答偈；《清淨道論》序論引用巴利經偈、自述依大寺教導，以戒定慧及止觀術語展開。後出論著的年代與其中經偈的年代必須分開。",
+    "type": "跨傳承經偈／後出註釋史",
+    "assessment": "強（指定經偈與論著自述）；約5世紀歸屬為現代學術判斷",
+    "reason": "2026-12-02 直接核對 SN 1.23、SA 599 固定電子版及 GRETIL PTS 序論 pp.1–4；Ronkin 2026 §1、Heim 公開導論補充年代與後世重要性。",
+    "directSupport": "SN 1.23:1.1–4.4（bilara-data published blob 4ba3689821e98caf8bce53e4ebdea6fe848c4d26）；SA 599 T02.160b13–26（CBETA T0099 blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f）；Visuddhimagga Nidānādikathā, PTS Rhys Davids 1920–1921 pp.1–4（GRETIL 2014 電子版）；Heim, Oxford Bibliographies, Visuddhimagga (Buddhaghosa), DOI 10.1093/obo/9780195393521-0245，公開 Introduction；Ronkin, SEP Abhidharma §1（2026-03-31修訂）",
+    "counterEvidence": "漢巴問偈及結尾有異文；經偈不含論著全部解釋細節。論著引經不代表它首創該偈。",
+    "limitations": "不能證明論著全部解釋皆首創、全部可追溯佛世或覺音名下所有註釋皆出一手。未校 PTS 紙本、古寫本、SA2 173、SN7.6 或全論；不裁定修行成效。 不等於直接斷代古寫本、逐卷核證全部註釋或證明各時期所有修行者均使用此書。",
+    "alternatives": "分開早期經偈、後世詮釋和現代研究；既不把註釋當成全部早期教法，也不因後出而全部排斥。",
+    "dependency": "論著引用巴利經偈，並非第三份獨立早期傳本；漢譯為平行見證。現代研究為二手史學。",
+    "scope": "hist L325、L327 指定主張；不提升 L345 整體現代上座部歷史判斷。",
+    "openQuestions": "更早註釋傳承、其他引文異本、覺音歸名著作作者仍待查。",
+    "evidenceIds": [
+      "E70",
+      "E71"
     ]
   }
 ];

@@ -1292,6 +1292,13 @@ assert.equal(deegEvidence.access,"FULLTEXT_CHECKED");
 assert.match(deegEvidence.summary,/未宣稱全篇通讀/);
 for(const id of ["SRC-HIST-L0321","SRC-HIST-L0333","SRC-HIST-L0337"]){const row=fullCoverageText.split(/\r?\n/).find(l=>l.startsWith(id+"\t"));assert.ok(row,id);assert.ok(row.split("\t")[9].split(",").includes("E69"),id+" must link checked scholarly text");}
 for(const html of [historyHtml,researchHtml]){for(const id of ["srilanka-perspective-lab","srilanka-perspective-a","srilanka-perspective-b","srilanka-perspective-c"])assert.ok(html.includes('id="'+id+'"'),id);}
+// R8.5 batch 97: early parallel verses and later exegesis remain distinct.
+const vismLayerEvidence=EVIDENCE_ITEMS.find(e=>e.id==="E70"),vismLayerScholarship=EVIDENCE_ITEMS.find(e=>e.id==="E71");
+assert.ok(vismLayerEvidence && vismLayerEvidence.access==="PRIMARY_CHECKED" && vismLayerEvidence.locator.includes("4ba3689821e98caf8bce53e4ebdea6fe848c4d26") && vismLayerEvidence.locator.includes("58d4a3c83f5a7053d90f160559bff90bdffbe09f"),"E70 exact source locators");
+assert.equal(vismLayerScholarship.access,"ABSTRACT_ONLY","E71 access limits");
+for(const id of ["SRC-HIST-L0325","SRC-HIST-L0327"]){const row=fullCoverageText.split(/\r?\n/).find(l=>l.startsWith(id+"\t"));assert.ok(row,id);const cols=row.split("\t");assert.equal(cols[6],"C12-008");assert.equal(cols[9],"E70");assert.equal(cols[11],"SEMANTIC_VERIFIED");}
+for(const html of [historyHtml,researchHtml]){for(const id of ["visuddhimagga-layer-lab","visuddhimagga-layer-a","visuddhimagga-layer-b","visuddhimagga-layer-c"])assert.equal(html.split('id="'+id+'"').length-1,1,id);assert.ok(html.includes("並非第三份獨立早期傳本"),"distinguish dependency");}
+
 
 // Every verified source-unit must link to the exact evidence cards in its own ledger row.
 const sourceUnitRows=fullCoverageText.trim().split(/\r?\n/).slice(1).map(l=>l.split("\t")).filter(c=>c[0].startsWith("SRC-")&&c[11]==="SEMANTIC_VERIFIED");
