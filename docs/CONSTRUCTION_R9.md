@@ -316,3 +316,11 @@ Next：同SHA CI與失敗日誌；盤點第一、二篇其餘未遷移內容共�
 盲人摸象保留王室故事、各局部的兩本九／十項差異與爭鬥，DA30另列四諦／和合、王名與巴利異文分開；沿用原頁大象SVG（只抽一個無腳本的插畫），局部視窗、分本記錄、比較與回看全貌、清除及鍵盤操作，明示非模擬視障。鹽喻保留修身戒心慧、少水恆河與取羊／欠款異文，1g與100–1000mL為現代可調數學濃度示意，非業力測量。國王兩問保留四階級、斷五蓋、無學五身與偈頌界線；獨立用途選擇與虛構搬運流程，改派或學習後有可見結果，不以名牌判德、不量化功德。保持原#elephant/#source-elephant、#salt/#source-4、#king/#s-gift錨點及雙向原典。前置檢查 {"core":17,"archiveRefs":115,"outputs":{"index.html":22420,"merit.html":22783,"history.html":31711,"history-research.html":49172,"r9-history.js":58695},"jsSyntax":true,"negativeCases":"pass","archiveUnits":885,"oldClaims":86,"oldEvidence":123}。實際原稿、清冊、登錄、四頁及原程式生成PASS；新測試涵蓋三原路由缺失、同傳承、舊原稿污染不外洩、局部判斷及分本、可調濃度、用途與搬運獨立、負例、重置、手機大字、鍵盤、無JS及跨頁。新遠端CI依同SHA實際結果；不減九產品QA，不更動凍結四頁、原稿及最高憲法，不部署、真人真機NOT_RUN。
 
 Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135/MA170人生差異、MN86早期平行、第二篇剩餘P2及第一篇其他未核，依實際正文判定；逐步收斂原子遷移與既有登錄。
+
+
+### 第125批｜2026-12-02｜業分別兩組及圖解修正
+- 基準：`30af46e26e4dafb2f0bbc16069be2fb5cf7bd6d7`；第124批CI延遲後出現，核心 browser-check 與 chromium 2 成功，其餘執行中（非全通過）。
+- Work-Completed: 實讀 MN136／MA171、MN135／MA170，新增 C00-013/014-R9-01 限定共同命題。四部版本、blob、行段、異文及界線已入生成器。漢譯特有白狗情節與四熟果譬喻不充當共同故事；不從疾病、貧窮、容貌、受害倒推過去行為。保留 #four、#case1–4、#seven、#source-1/2；新增可反覆記錄／移除的反例送餐板、詢問意見與移動箱子通道示意，無JS仍保留故事及七組說明。修正象耳、鼻、尾局部裁切與相同截面容器液面正比於水量（100mL=13、1000mL=130 SVG單位）。
+- Validation: 同SHA資料與歸檔校驗、生成四頁、JS與測試語法、兩原路由缺失拒絕及同傳承拒絕實測通過；{"core":19,"archiveRefs":115,"outputs":{"index.html":28386,"merit.html":22857,"history.html":31785,"history-research.html":52851,"r9-history.js":61612},"jsSyntax":true,"negativeCases":"pass","oldClaims":86,"oldEvidence":123}。瀏覽器測試待同SHA CI；未做真機與真人驗收。
+- Blockers: 舊清冊與正式頁仍凍結，19項不是產品完成率；未部署。第124批全部CI仍待結束，第125批CI須讀回。第一次候選ref更新回傳not_found，讀回HEAD仍為124後重建提交物件；未強制覆寫。
+- Next: 同SHA CI失敗須查日誌；續核指鬘等未遷移原典與共同律制，逐步完成第一、二、三篇與研究入口原子整合，再依契約辦理候選驗收。
