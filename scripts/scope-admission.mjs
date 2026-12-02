@@ -1215,9 +1215,10 @@ function installEverydayStories(){
   const q=s=>raft.querySelector(s);let materials=0,crossings=0,after="shore";
   function paint(){
    q("#raft-logs").setAttribute("opacity",String(materials/3));
-   q("#raft-moving").setAttribute("transform","translate("+(crossings*66)+" 0)");
-   q("#raft-walker").setAttribute("transform","translate("+(crossings*66+(after==="carry"||after==="leave"?40:0))+" 0)");
-   q("#raft-logs").setAttribute("transform",after==="carry"?"translate(31 -48)":"translate(0 0)");
+   const travel=crossings===3?222:crossings*66;
+   q("#raft-moving").setAttribute("transform","translate("+travel+" 0)");
+   q("#raft-walker").setAttribute("transform","translate("+(travel+(after==="carry"||after==="leave"?10:0))+" 0)");
+   q("#raft-logs").setAttribute("transform",after==="carry"?"translate(6 -48)":"translate(0 0)");
    q("#raft-build").disabled=materials>=3||crossings>0||after==="early";
    q("#raft-cross").disabled=materials!==3||crossings>=3||after==="early";
    q("#raft-carry").disabled=crossings!==3;
@@ -1245,7 +1246,7 @@ function installEverydayStories(){
    q("#pot-meal-result").textContent="已送出 "+meals+"／3 個時段，依本版數字共 "+meals*n+" 鍋／釜（示意數量，不是功德）。";
    q("#pot-give").disabled=meals===3;
    q("#pot-expand").disabled=scope===3;
-   q("#pot-kindness").setAttribute("r",String(8+scope*18));
+   q("#pot-kindness").setAttribute("r",String(8+scope*14));
    q("#pot-kind-result").textContent="祝願對象的示意範圍："+scopes[scope]+"；沒有測量你的心理狀態。";
   }
   for(const b of pot.querySelectorAll("[data-pot-version]"))b.addEventListener("click",()=>{variant=b.dataset.potVersion;meals=0;paint()});
@@ -1286,8 +1287,225 @@ function buildEverydaySections({indexHtml,meritHtml}){
  return {first,merit,research,script:"("+installEverydayStories.toString()+")();\n"};
 }
 
+
+const continuationClaims=[
+  {
+    "id": "C00-007-R9-01",
+    "scopeStatus": "CORE",
+    "statement": "象跡譬喻：線索不等於最後確認，四禪也不是修行終點。",
+    "story": "卑盧異學遇見生聞婆羅門，用剎利、婆羅門、居士、沙門四類論士遇到佛陀後的表現說明信心。生聞轉述，佛陀說象跡譬喻尚不完整：追象者看見大足跡，其他母象也可能留下這些痕跡；須繼續觀察直到親見大象。佛陀接著詳述聽法、出家、戒行、知足、守護感官、正知、獨處、除去五蓋及四禪，尚非終點。兩本皆以知苦、苦的成因、止息、道路、諸漏及其止息、漏盡解脫、自知解脫為修行結局；生聞最後歸依。",
+    "differences": "MN27:2–9與MA146 T01.656a16–c11的論士反應有別，巴利另述成為弟子與沙門出家。MN27:10.1–23明列高處摩擦、牙痕、折枝與三類母象；MA146 T01.656c12–26反覆以高大母象及大足跡說明，未逐項列巴利諸痕。MN27:23–24另有宿住隨念與眾生死生智且非終點；MA146 T01.658a11直接從第四禪轉漏盡智。",
+    "limitations": "這是修道譬喻，不是追蹤野生動物指南；共同文獻記載不等於科學證實涅槃、再生。互動只呈現虛構線索，不認證現實修行。",
+    "witnessIds": [
+      "E00-MN27",
+      "E00-MA146"
+    ]
+  },
+  {
+    "id": "C00-008-R9-01",
+    "scopeStatus": "CORE",
+    "statement": "布施不能壟斷：兩本否認只能供養佛陀及其弟子；阻礙施予妨礙施者與受者，受者戒行也有意義。",
+    "story": "巴利婆蹉異學、漢譯生聞婆羅門向佛陀求證：聽說只能施給您和弟子，施給其他人沒有同樣果益，真是您說的嗎？佛陀否認，指出阻礙他人布施會妨礙施者與受者。甚至出於讓生物受益之意留下洗器餘食，亦被經文說為有福，何況布施給人。接著佛陀區別持戒與犯戒的受者，並以牛為譬：挑能負重、受調伏、有力量的牛，不是看毛色；人的修行亦不以出身、階級決定。經文談戒德、漏盡解脫及宗教果益，不支持以招牌壟斷施予。",
+    "differences": "AN3.57:1–3來客Vacchagotta，SA95 T02.26a05–26來客生聞；巴利三障（施者福、受者利、妨害者先自受損），漢譯二障（施、受）。巴利4–5詳列五蓋及五無學蘊，漢譯未列相同清單；巴利6–14與漢譯26a27–b15牛譬、階級與戒德主旨共同，偈句及色名不同。",
+    "limitations": "宗教果益不是捐款報酬率。不以外貌、職銜推定證悟，不替機構背書；餘食譬喻不是現代餵野生動物或處理廚餘指示。互動只呈現物資可否交付，不計功德。",
+    "witnessIds": [
+      "E00-AN3.57",
+      "E00-SA95"
+    ]
+  },
+  {
+    "id": "C00-009-R9-01",
+    "scopeStatus": "CORE",
+    "statement": "亡者布施有條件：指定亡者是否受益並非一概而論，其他符合者可能受益，施者施果不失。",
+    "story": "生聞婆羅門問：為去世親族布施，亡者能得到嗎？佛陀回答不是一概能得到。經文的宗教世界觀說地獄、畜生、人等各有維生方式，適合的餓鬼境界才可能受用。婆羅門追問指定親人不符合如何，佛陀說其他符合者可能受益；又問其他人也不符合時如何，兩本皆說施者施果不失，但回答不同。佛陀再舉兼有不善行而曾布施者的畜生果報，以及持戒布施者的人天果報，說明業行與布施的宗教果益，不可合成捐款抵銷傷害的公式。",
+    "differences": "AN10.177:1–9明列地獄、畜生、人、天不適合，稱餓鬼境界；SA1041 T02.272b08–28說餓鬼趣中入處餓鬼，此段未明列天，另提親族知識。巴利9稱長時間無符合親族不可能，仍說施者不無果；漢譯明作無其他符合者的假設，施者自得福。AN10.177:10–17與SA1041 T02.272b29–c16另述行為與布施果報，動物、物資、受者清單有別。",
+    "limitations": "古代宗教世界觀不是科學確認的亡者去處、功德物流或付費保證。不評判喪親者是否做得夠。互動只比較假設的經文條件；現實去處與受益未知。",
+    "witnessIds": [
+      "E00-AN10.177",
+      "E00-SA1041"
+    ]
+  }
+];
+const continuationWitnesses=[
+  {
+    "id": "E00-MN27",
+    "textKey": "MN27",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "巴利上座部傳承",
+    "language": "巴利文",
+    "title": "《中部》第27經〈象跡喻小經〉",
+    "locator": "MN27:2–27",
+    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/mn/mn27_root-pli-ms.json，blob 52d897cd9d393372ea6a0117db645595ac696232，2026-12-02實讀指定段",
+    "url": "https://suttacentral.net/mn27/pli/ms",
+    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "論士、象跡、戒定與漏盡。",
+    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源未定，非兩份目擊記錄。",
+    "supportedClaimIds": [
+      "C00-007-R9-01"
+    ]
+  },
+  {
+    "id": "E00-MA146",
+    "textKey": "MA146",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "sarvastivada-related",
+    "transmissionLabel": "《中阿含》說一切有部系傳承（通行文獻歸屬）",
+    "language": "漢譯",
+    "title": "《中阿含》第146經〈象跡喻經〉",
+    "locator": "T01 no.26, 656a14–658a28",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0026.xml，blob b663ce5abbfe76d84586569652780369f59a85af，2026-12-02實讀指定段",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0656a14",
+    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "論士、三類母象及親見、戒定與漏盡。",
+    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源未定，非兩份目擊記錄。",
+    "supportedClaimIds": [
+      "C00-007-R9-01"
+    ]
+  },
+  {
+    "id": "E00-AN3.57",
+    "textKey": "AN3.57",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "巴利上座部傳承",
+    "language": "巴利文",
+    "title": "《增支部》AN3.57〈婆蹉經〉",
+    "locator": "AN3.57:1–14",
+    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/an/an3/an3.57_root-pli-ms.json，blob bbea80159f0c0f3cc10b16570a5746e2a8c32acf，2026-12-02實讀指定段",
+    "url": "https://suttacentral.net/an3.57/pli/ms",
+    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "否認排他施予、三障、餘食、戒德與牛譬。",
+    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源未定，非兩份目擊記錄。",
+    "supportedClaimIds": [
+      "C00-008-R9-01"
+    ]
+  },
+  {
+    "id": "E00-SA95",
+    "textKey": "SA95",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "sarvastivada-related",
+    "transmissionLabel": "《雜阿含》說一切有部系傳承（通行文獻歸屬）",
+    "language": "漢譯",
+    "title": "《雜阿含》第95經",
+    "locator": "T02 no.99, 26a05–b17",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T02/T02n0099.xml，blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f，2026-12-02實讀指定段",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0026a05",
+    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "否認排他施予、二障、餘食、牛譬。",
+    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源未定，非兩份目擊記錄。",
+    "supportedClaimIds": [
+      "C00-008-R9-01"
+    ]
+  },
+  {
+    "id": "E00-AN10.177",
+    "textKey": "AN10.177",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "巴利上座部傳承",
+    "language": "巴利文",
+    "title": "《增支部》AN10.177〈生聞經〉",
+    "locator": "AN10.177:1–17",
+    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/an/an10/an10.177_root-pli-ms.json，blob fcfffff145bacb7d354bd66a8529abfd35ec39d3，2026-12-02實讀指定段",
+    "url": "https://suttacentral.net/an10.177/pli/ms",
+    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "亡者條件、其他親族、施者施果與業行。",
+    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源未定，非兩份目擊記錄。",
+    "supportedClaimIds": [
+      "C00-009-R9-01"
+    ]
+  },
+  {
+    "id": "E00-SA1041",
+    "textKey": "SA1041",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "transmissionKey": "sarvastivada-related",
+    "transmissionLabel": "《雜阿含》說一切有部系傳承（通行文獻歸屬）",
+    "language": "漢譯",
+    "title": "《雜阿含》第1041經〈生聞經〉",
+    "locator": "T02 no.99, 272b08–c17",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T02/T02n0099.xml，blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f，2026-12-02實讀指定段",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0272b08",
+    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "入處餓鬼、親族知識、施者不失施果。",
+    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源未定，非兩份目擊記錄。",
+    "supportedClaimIds": [
+      "C00-009-R9-01"
+    ]
+  }
+];
+function installContinuation(){
+ const tracks=document.getElementById("footprints");
+ if(tracks){
+  const q=s=>tracks.querySelector(s);let step=0,mode="pali";
+  function paint(){
+   const words=mode==="pali"?["大足跡","高處摩擦","象牙痕","折枝及親見"]:["大足跡","其他母象也可能留下","又見大足跡","深入地面的足跡及親見"];
+   q("#track-mark").setAttribute("transform","translate("+(step*64)+" 0)");
+   q("#track-sighting").setAttribute("opacity",step===4?"1":"0");
+   q("#track-count").textContent=step===0?"尚未觀察；沒有結論。":step===4?"故事模型中已親見大象。":words[step-1]+"；仍未排除其他母象。";
+   q("#track-next").disabled=step===4;
+   for(const b of tracks.querySelectorAll("[data-track-version]"))b.setAttribute("aria-pressed",String(b.dataset.trackVersion===mode));
+  }
+  q("#track-next").addEventListener("click",()=>{if(step<4){step++;q("#track-result").textContent="";paint()}});
+  q("#track-declare").addEventListener("click",()=>{q("#track-result").textContent=step===4?"故事中親見對象；不是現實證悟認證。":"尚未親見；先保留判斷。"});
+  for(const b of tracks.querySelectorAll("[data-track-version]"))b.addEventListener("click",()=>{mode=b.dataset.trackVersion;step=0;q("#track-result").textContent="";paint()});
+  q("#track-reset").addEventListener("click",()=>{step=0;q("#track-result").textContent="";paint()});paint();
+ }
+ const give=document.getElementById("monopoly");
+ if(give){
+  const q=s=>give.querySelector(s);let blocked=false,target="a",sent="";
+  function paint(){q("#give-gate").setAttribute("opacity",blocked?"1":"0");q("#give-parcel").setAttribute("transform",sent==="a"?"translate(-96 65)":sent==="b"?"translate(96 65)":"translate(0 0)");q("#give-send").disabled=Boolean(sent);q("#give-result").textContent=sent?"一份物資已交付給"+(sent==="a"?"甲":"乙")+"。":blocked&&target==="b"?"乙的通道被阻擋，物資仍在手上。":"物資尚未交付。";q("#give-block").setAttribute("aria-pressed",String(blocked));for(const b of give.querySelectorAll("[data-give-target]"))b.setAttribute("aria-pressed",String(b.dataset.giveTarget===target))}
+  for(const b of give.querySelectorAll("[data-give-target]"))b.addEventListener("click",()=>{target=b.dataset.giveTarget;sent="";paint()});
+  q("#give-block").addEventListener("click",()=>{blocked=!blocked;sent="";paint()});
+  q("#give-send").addEventListener("click",()=>{if(!sent&&!(blocked&&target==="b"))sent=target;paint()});
+  q("#give-reset").addEventListener("click",()=>{blocked=false;target="a";sent="";paint()});paint();
+ }
+ const dead=document.getElementById("ancestors");
+ if(dead){
+  const q=s=>dead.querySelector(s);let mode="pali",choice="unknown";
+  function paint(){const result={unknown:"現實中去處與受益未知，不作保證。",match:mode==="pali"?"巴利：假設在所述餓鬼境界，經文說可受益。":"漢譯：假設在入處餓鬼，經文說可受益。",other:mode==="pali"?"巴利：其他符合親族可能受益。":"漢譯：其他符合親族知識可能受益。",none:mode==="pali"?"巴利稱長時間無符合親族不可能；仍說施者不無果。":"漢譯明作無其他符合者的假設，施者自得福。"};for(const b of dead.querySelectorAll("[data-dead-version]"))b.setAttribute("aria-pressed",String(b.dataset.deadVersion===mode));for(const b of dead.querySelectorAll("[data-dead-case]"))b.setAttribute("aria-pressed",String(b.dataset.deadCase===choice));for(const g of dead.querySelectorAll("[data-dead-branch]"))g.setAttribute("opacity",g.dataset.deadBranch===choice?"1":".18");q("#dead-result").textContent=result[choice]}
+  for(const b of dead.querySelectorAll("[data-dead-version]"))b.addEventListener("click",()=>{mode=b.dataset.deadVersion;paint()});
+  for(const b of dead.querySelectorAll("[data-dead-case]"))b.addEventListener("click",()=>{choice=b.dataset.deadCase;paint()});
+  q("#dead-reset").addEventListener("click",()=>{choice="unknown";mode="pali";paint()});paint();
+ }
+}
+function buildContinuation({indexHtml,meritHtml}){
+ const oldTracks=boundedSlice(indexHtml,'id="footprints" data-chapter>','id="other-stories" data-chapter>');
+ need(oldTracks.includes("第27經")&&oldTracks.includes("第146經")&&indexHtml.includes('id="source-footprints"'),"FIRST_ACTUAL_TRACK_ROUTE");
+ const oldGive=boundedSlice(meritHtml,'id="monopoly"','id="worship"');
+ need(oldGive.includes("AN 3.57")&&oldGive.includes("雜阿含95")&&meritHtml.includes('id="s-vaccha"'),"MERIT_ACTUAL_GIVE_ROUTE");
+ need(meritHtml.includes('id="ancestors"')&&meritHtml.includes("AN 10.177")&&meritHtml.includes("1041")&&meritHtml.includes('id="s-dead"'),"MERIT_ACTUAL_DEAD_ROUTE");
+ const route=[["footprints","source-footprints","tracks-research","index"],["monopoly","s-vaccha","giving-research","merit"],["ancestors","s-dead","dead-research","merit"]];
+ const games=[
+ '<p>選擇傳本後逐步沿線索前進。任何一步都可記下判斷，再繼續查驗。</p><div class="r83-workbench js-only"><div class="controls"><button type="button" data-track-version="pali">巴利本</button><button type="button" data-track-version="han">漢譯本</button></div><svg viewBox="0 0 320 160" width="100%" role="img" aria-label="虛構路線與最後的大象圖解"><rect x="4" y="4" width="312" height="152" rx="10" fill="#507765" opacity=".26"/><path d="M28 33H284" stroke="currentColor" stroke-dasharray="6 4"/>'+[0,1,2,3,4].map(i=>'<ellipse cx="'+(28+i*64)+'" cy="33" rx="10" ry="7" fill="#9c8456" opacity=".5"/>').join("")+'<circle id="track-mark" cx="28" cy="33" r="11" fill="#d9aa57"/><g id="track-sighting" opacity="0"><ellipse cx="226" cy="99" rx="44" ry="28" fill="#80969b"/><path d="M198 111v32m16-29v29m22-29v29m16-32v32" stroke="#80969b" stroke-width="11" stroke-linecap="round"/><ellipse cx="265" cy="96" rx="23" ry="24" fill="#80969b"/><ellipse cx="250" cy="95" rx="15" ry="21" fill="#657a80"/><path d="M282 96q14 20 7 39q-5 10-15 5" stroke="#80969b" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M280 110q16 7 20-7" stroke="#e7dcca" stroke-width="3" fill="none"/><circle cx="274" cy="89" r="2.8" fill="#263e43"/><path d="M183 95q-14 9-13 30" stroke="#657a80" stroke-width="3" fill="none"/></g></svg><p id="track-count" role="status"></p><div class="controls"><button type="button" id="track-next">繼續觀察</button><button type="button" id="track-declare">記下判斷</button><button type="button" id="track-reset">重新探索</button></div><p id="track-result" class="result" role="status"></p></div><p>無須操作也能理解：大足跡可能由其他母象留下，直到親見才確認。兩本的痕跡細節不同，修道譬喻以漏盡為終點。</p>',
+ '<p>虛構社區兩位受助者皆需要物資。選擇對象，交付物資，切換障礙，看看是否能到達。改變條件撤回示意交付。</p><div class="r83-workbench js-only"><svg viewBox="0 0 320 150" width="100%" role="img" aria-label="物資的兩條流向與乙方通道障礙"><path d="M160 62L64 111M160 62L256 111" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/><rect x="14" y="92" width="100" height="48" rx="8" fill="#538775" opacity=".6"/><rect x="206" y="92" width="100" height="48" rx="8" fill="#538775" opacity=".6"/><text x="64" y="133" text-anchor="middle" fill="currentColor">甲</text><text x="256" y="133" text-anchor="middle" fill="currentColor">乙</text><g id="give-gate"><path d="M199 72l28 28m0-28-28 28" stroke="#d17751" stroke-width="7"/></g><g id="give-parcel"><rect x="138" y="25" width="44" height="35" rx="4" fill="#bd9451"/><path d="M160 25v35" stroke="#f5e0a8" stroke-width="5"/></g></svg><div class="controls"><button data-give-target="a" type="button">選甲</button><button data-give-target="b" type="button">選乙</button><button id="give-block" type="button">切換排他障礙</button><button id="give-send" type="button">交付物資</button><button id="give-reset" type="button">重新探索</button></div><p id="give-result" class="result" role="status"></p></div><p>無須操作也能理解：阻礙布施妨害施者與受者，不用宗教招牌決定誰可接受物資。</p>',
+ '<p>選擇傳本與假設條件。圖只標記文本比較路徑，不是亡者去處或功德的物流圖。</p><div class="r83-workbench js-only"><div class="controls"><button data-dead-version="pali" type="button">巴利本</button><button data-dead-version="han" type="button">漢譯本</button></div><svg viewBox="0 0 320 125" width="100%" role="img" aria-label="文本四種比較條件"><rect x="8" y="8" width="304" height="32" rx="8" fill="#876e47"/><text x="160" y="29" text-anchor="middle" fill="#fff">為亡者布施的問題</text>'+[["unknown","未知"],["match","符合"],["other","他人"],["none","皆不符"]].map(([k,s],i)=>'<g data-dead-branch="'+k+'"><path d="M160 40L'+(42+i*79)+' 82" stroke="currentColor" stroke-width="3"/><rect x="'+(5+i*79)+'" y="82" width="74" height="35" rx="6" fill="#538775"/><text x="'+(42+i*79)+'" y="105" text-anchor="middle" font-size="13" fill="#fff">'+s+'</text></g>').join("")+'</svg><div class="controls"><button data-dead-case="unknown" type="button">現實未知</button><button data-dead-case="match" type="button">假設指定親人符合</button><button data-dead-case="other" type="button">假設其他人符合</button><button data-dead-case="none" type="button">假設都不符合</button><button id="dead-reset" type="button">回到未知</button></div><p id="dead-result" class="result" role="status"></p></div><p>無須操作也能理解：巴利稱長時無符合親族不可能；漢譯明作這個假設。兩本均不保證指定亡者受益，皆說施者施果不失。實際去處未知。</p>'
+ ];
+ const pages={index:"",merit:"",research:""};
+ for(let i=0;i<continuationClaims.length;i++){
+  const c=continuationClaims[i],p=projectQualifiedClaim(c,continuationWitnesses),[id,source,link,page]=route[i],w=continuationWitnesses.filter(x=>c.witnessIds.includes(x.id));
+  pages[page]+='<section id="'+id+'" class="chapter theme-storybook"><div class="container"><h2>'+esc(p.statement)+'</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><h3>兩本原典有哪些差別？</h3><p>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p><p class="small">'+w.map(x=>esc(x.locator)).join("；")+'</p></div><div class="play"><h3>動手探索｜現代示意</h3>'+games[i]+'</div><div id="'+source+'" class="source-door"><a class="button secondary" href="./history-research.html#'+link+'">原典、異文與證據界線</a></div></div></section>';
+  pages.research+='<section id="'+link+'" class="research-sec wide"><div class="container"><h2>'+esc(c.statement)+'</h2><p><a class="button secondary" href="./'+page+'.html#'+id+'">返回故事與操作</a></p>'+renderQualifiedClaim(c,continuationWitnesses)+'</div></section>';
+ }
+ return {...pages,script:"("+installContinuation.toString()+")();\n"};
+}
+
 function buildIntegratedMigration(args){
- const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args);
+ const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args),continuation=buildContinuation(args);
  const body=(html,id)=>{const begin=html.indexOf('<section id="'+id+'"');const end=html.lastIndexOf("</main>");need(begin>=0&&end>begin,"INTEGRATED_SECTION "+id);return html.slice(begin,end)};
  const convert=(source,id,key)=>{
    const lines=source.split("\n"),kept=lines.filter(l=>!l.includes('$("#r9-theme")')&&!l.includes('allNodes("[data-r9-font]")')&&!l.includes('document.documentElement.classList.add("enhanced")'));
@@ -1296,9 +1514,9 @@ function buildIntegratedMigration(args){
    need(kept.join("\n").includes(old),"INTEGRATED_SELECTOR "+key);
    return kept.join("\n").replace(old,'const root=document.getElementById("'+id+'");if(!root)return;const $=s=>root.querySelector(s),allNodes=s=>[...root.querySelectorAll(s)];').replaceAll("r9-completion","r9-completion-"+key);
  };
- const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script,everyday.script];
+ const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script,everyday.script,continuation.script];
  const controls='<div class="controls js-only" role="group" aria-label="閱讀設定"><button id="r9-theme" type="button" aria-pressed="false">切換深淺色</button><button type="button" data-r9-font="20">20px</button><button type="button" data-r9-font="24">24px</button><button type="button" data-r9-font="28">28px</button></div>';
- const nav='<nav class="controls" aria-label="目前已遷移的部分內容"><a href="./index.html#other-stories">第一篇・故事</a><a href="./index.html#arrow-story">毒箭</a><a href="./index.html#raft-story">蛇筏</a><a href="./merit.html#metta">慈心</a><a href="./merit.html#robe">贈衣</a><a href="./merit.html#story">第二篇・隨藍</a><a href="./merit.html#worship">花供養</a><a href="./history.html#four">第三篇・查驗</a><a href="./history.html#drum">古鼓</a><a href="./history.html#teacher">導師</a><a href="./history.html#kalama">伽藍</a><a href="./history.html#rahula">羅睺羅</a><a href="./history-research.html#four-authority">原典研究</a></nav>';
+ const nav='<nav class="controls" aria-label="目前已遷移的部分內容"><a href="./index.html#other-stories">第一篇・故事</a><a href="./index.html#arrow-story">毒箭</a><a href="./index.html#raft-story">蛇筏</a><a href="./index.html#footprints">象跡</a><a href="./merit.html#metta">慈心</a><a href="./merit.html#robe">贈衣</a><a href="./merit.html#monopoly">不壟斷布施</a><a href="./merit.html#ancestors">亡者布施</a><a href="./merit.html#story">第二篇・隨藍</a><a href="./merit.html#worship">花供養</a><a href="./history.html#four">第三篇・查驗</a><a href="./history.html#drum">古鼓</a><a href="./history.html#teacher">導師</a><a href="./history.html#kalama">伽藍</a><a href="./history.html#rahula">羅睺羅</a><a href="./history-research.html#four-authority">原典研究</a></nav>';
  const shell=(title,main,js=false)=>'<!DOCTYPE html>\n<html lang="zh-Hant-TW" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(title)+'</title><link rel="stylesheet" href="assets/history/history.css">'+(js?'<script defer src="r9-history.js"></script>':'')+'</head><body><a class="skip" href="#main">直接跳到主要內容</a><main id="main"><div class="container"><p class="note">R9 內部整合驗收：四個頁面均只包含已遷移的部分內容，不是全站成品，不發布。</p><h1>'+esc(title)+'</h1>'+(js?controls:'')+nav+'</div>'+main+'</main></body></html>\n';
  const mergedScript=`(() => {
  const d=document.documentElement;d.classList.add("enhanced");
@@ -1307,8 +1525,8 @@ function buildIntegratedMigration(args){
  for(const b of document.querySelectorAll("[data-r9-font]"))b.addEventListener("click",()=>{d.style.setProperty("--base",b.dataset.r9Font+"px");d.dataset.fontScale=Number(b.dataset.r9Font)>=22?"large":"normal";});
 })();\n`+scripts.join("\n");
  const story=s01.story+body(s02["history.html"],"drum").replaceAll("r9-completion","r9-completion-s02")+s03.story+s04.story+body(s05["history.html"],"rahula").replaceAll("r9-completion","r9-completion-s05");
- const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+other.research+velama.research+everyday.research;
- const outputs={"index.html":shell("第一篇｜看見的不是全部（合格片段）",other.firstBody+everyday.first+'<section id="kalama-story" class="chapter theme-storybook"><div class="container"><h2>每個老師都說自己是對的？</h2><p>'+esc(projectQualifiedClaim(K,KW).story)+'</p><p><a href="./history.html#kalama">操作社區物資分配</a> · <a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典與異文</a></p></div></section>',true),"merit.html":shell("第二篇｜供養與實際修行（合格片段）",velama.story+everyday.merit+other.meritBody,true),"history.html":shell("第三篇｜共同早期經律五站探索",story,true),"history-research.html":shell("共同早期經律｜原典對讀",research),"r9-history.js":mergedScript};
+ const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+other.research+velama.research+everyday.research+continuation.research;
+ const outputs={"index.html":shell("第一篇｜看見的不是全部（合格片段）",other.firstBody+everyday.first+continuation.index+'<section id="kalama-story" class="chapter theme-storybook"><div class="container"><h2>每個老師都說自己是對的？</h2><p>'+esc(projectQualifiedClaim(K,KW).story)+'</p><p><a href="./history.html#kalama">操作社區物資分配</a> · <a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典與異文</a></p></div></section>',true),"merit.html":shell("第二篇｜供養與實際修行（合格片段）",velama.story+everyday.merit+continuation.merit+other.meritBody,true),"history.html":shell("第三篇｜共同早期經律五站探索",story,true),"history-research.html":shell("共同早期經律｜原典對讀",research),"r9-history.js":mergedScript};
  for(const [name,html] of Object.entries(outputs).filter(([n])=>n.endsWith(".html"))){
   assertNoLegacyRestoration(html);const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);need(new Set(ids).size===ids.length,"INTEGRATED_DUPLICATE_IDS "+name);
   for(const m of html.matchAll(/href="(?:\.\/)?((?:index|merit|history|history-research)\.html)?#([^"]+)"/g)){const dest=m[1]||name;need(outputs[dest]?.includes('id="'+m[2]+'"'),"INTEGRATED_BROKEN_LINK "+m[0]);}

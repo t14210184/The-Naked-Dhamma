@@ -300,3 +300,10 @@ Next：同SHA CI及失敗日誌優先；第一篇毒箭MN63/MA221、蛇筏MN22/M
 提交前以實際 exact SHA 的 corpus、清冊、兩registry及既有頁面／程式執行准入與整合生成：{"core":11,"archiveRefs":115,"outputs":{"index.html":8562,"merit.html":14433,"history.html":31481,"history-research.html":39064,"r9-history.js":49650},"jsSyntax":true,"negativeCases":"pass","sourceArchive":{"units":885,"sections":48,"claims":86,"evidence":123}}。實際遠端Node與瀏覽器結果依同SHA CI判定。尚未完成原子全頁遷移，不修改凍結原始頁、原稿、舊研究登錄、最高憲法；不部署候選或正式網站，真人真機NOT_RUN。
 
 下一步：讀取同SHA CI及失敗日誌，續接第一篇其他合格譬喻（小象跡MN27／MA146等）與第二篇 AN3.57／SA95、AN10.177／SA1041限定共同內容；以現有生成器逐項遷移，盡快收斂至全頁原子資格隔離，未核不得公開。不得擴張後期研究。
+
+
+## 附錄 I｜第123批 象跡、布施不壟斷、亡者布施（2026-12-02）
+
+基準 4e9a48eee4e6c082625eb0fee75bb0fd161b5121；第122批CI 46882012004 browser-check已成功，PR自動同步第122批已讀回；其餘以即時CI終態為準。六部原典固定版本、段落與blob皆置於同一生成器的 continuationWitnesses；實讀MN27:2–27、AN3.57:1–14、AN10.177:1–17、MA146 T01.656a14–658a28、SA95 T02.26a05–b17、SA1041 T02.272b08–c17。C00-007/008/009-R9-01三組限定共同命題；原#footprints/#source-footprints、#monopoly/#s-vaccha、#ancestors/#s-dead深連結及跨頁原典返回。象跡保留四論士、三母象、四禪非終點與漏盡；巴利與漢譯諸痕及兩類智差別；追跡前進、早下結論及分本重置。布施二障／三障、餘食、牛譬、戒德及非壟斷；虛構物資交付／阻擋／撤回。亡者巴利餓鬼境界與漢譯入處餓鬼、第三問兩本不同回答；預設未知，操作只呈現文獻條件，不模擬功德物流。修正122批靜態發現筏第三步仍未踏上右岸、扛筏越界與慈心圓最大半徑覆蓋文字的風險。生成與前置檢查 {"core":14,"archiveRefs":115,"outputs":{"index.html":11412,"merit.html":19413,"history.html":31603,"history-research.html":43830,"r9-history.js":53207},"jsSyntax":true,"negativeCases":"pass","archiveUnits":885,"oldClaims":86,"oldEvidence":123}。新增來源缺失拒絕、同傳承拒絕、原典往返、分本及操作回歸與無JS，未減原驗收。兩次前置定位拒絕無寫入；以實際唯一定位修正。四正式頁、原稿、舊登錄與最高憲法不變。尚未全頁原子遷移、未部署，遠端瀏覽器待實測，真人真機NOT_RUN。
+
+Next：同SHA CI與失敗日誌；盤點第一、二篇其餘未遷移內容共同資格（盲人摸象及其他修道、布施對讀，不把單傳承冒充共同），收斂正式四頁及登錄原子遷移。
