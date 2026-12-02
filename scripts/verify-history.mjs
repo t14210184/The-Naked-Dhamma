@@ -1351,6 +1351,25 @@ verifyEmptinessLayer(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS);
 assert.throws(()=>verifyEmptinessLayer(historyHtml.replace("33b11 偈「我說即是無」","33b11 偈「我說即是空」"),researchHtml,fullCoverageText,EVIDENCE_ITEMS),/preserve verse\/commentary readings/);
 assert.throws(()=>verifyEmptinessLayer(historyHtml,researchHtml,fullCoverageText.replace(/^(SRC-HIST-L0363[^\n]*?)E77,E78,E75,E79/m,"$1E76"),EVIDENCE_ITEMS),/emptiness ledger mismatch/);
 
+function verifyParamitaLayer(h,r,ledger,ev){
+  const expected={E80:"8c089e6465a79ed31a61f4ac5a8624b2a9e52802",E81:"4e71dc255731518b4ad13f24f43bf02631fd543e",E82:"fc2ab97ec040ca1717faf122d537f9208722e0da"};
+  for(const [id,sha] of Object.entries(expected)){
+    const e=ev.find(x=>x.id===id);
+    assert.ok(e?.access==="PRIMARY_CHECKED"&&e.locator.includes(sha),"paramita source "+id);
+  }
+  const row=ledger.split(/\r?\n/).find(l=>l.startsWith("SRC-HIST-L0364\t"))?.split("\t");
+  assert.ok(row&&row[6]==="C13-005"&&row[9]==="E80,E81,E82"&&row[11]==="SEMANTIC_VERIFIED","paramita ledger mismatch");
+  for(const html of [h,r]){
+    for(const id of ["s13-paramita-layer","s13-paramita-repair","s13-paramita-reading"])assert.equal(html.split('id="'+id+'"').length-1,1,"paramita exhibit "+id);
+    const panel=html.match(/<div class="story-body" id="s13-paramita-layer"[\s\S]*?<!-- end s13-paramita-layer -->/)?.[0];
+    assert.ok(panel?.includes("AN8.54:9、11–13")&&panel.includes("MA193 T01.746a13–24")&&panel.includes("SN45.8:8、10")&&panel.includes("T224 T08.434b03–20")&&panel.includes("都盧六波羅蜜皆行")&&panel.includes("般若於五度中最尊"),"paramita distinct source scope");
+  }
+}
+verifyParamitaLayer(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS);
+assert.throws(()=>verifyParamitaLayer(historyHtml.replace("都盧六波羅蜜皆行","只修般若"),researchHtml,fullCoverageText,EVIDENCE_ITEMS),/paramita distinct source scope/);
+assert.throws(()=>verifyParamitaLayer(historyHtml,researchHtml,fullCoverageText.replace(/^(SRC-HIST-L0364[^\n]*?)E80,E81,E82/m,"$1E76"),EVIDENCE_ITEMS),/paramita ledger mismatch/);
+assert.throws(()=>verifyParamitaLayer(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS.map(e=>e.id==="E82"?{...e,access:"ABSTRACT_ONLY"}:e)),/paramita source E82/);
+
 const vismLayerEvidence=EVIDENCE_ITEMS.find(e=>e.id==="E70"),vismLayerScholarship=EVIDENCE_ITEMS.find(e=>e.id==="E71");
 assert.ok(vismLayerEvidence && vismLayerEvidence.access==="PRIMARY_CHECKED" && vismLayerEvidence.locator.includes("4ba3689821e98caf8bce53e4ebdea6fe848c4d26") && vismLayerEvidence.locator.includes("58d4a3c83f5a7053d90f160559bff90bdffbe09f"),"E70 exact source locators");
 assert.equal(vismLayerScholarship.access,"ABSTRACT_ONLY","E71 access limits");

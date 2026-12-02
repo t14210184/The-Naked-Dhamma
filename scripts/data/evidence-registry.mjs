@@ -2399,5 +2399,95 @@ export const EVIDENCE_ITEMS = [
       "T1564",
       "S13"
     ]
+  },
+  {
+    "id": "E80",
+    "legacyAnchor": "s-early-practice-elements",
+    "type": "P2",
+    "author": "巴利《增支部》8.54、《相應部》45.8",
+    "title": "在家四具足與八正道：早期修行要素的不同組合",
+    "year": "早期經典傳承；電子版2026-12-02讀回",
+    "lang": "巴利文",
+    "locator": "AN8.54:9.1–9.3、11.1–13.3（Mahāsaṅgīti blob 8c089e6465a79ed31a61f4ac5a8624b2a9e52802）；SN45.8:8.1–8.6、10.1–10.6（blob f114637d34c6054d03c83481be56cb03593be8d5）",
+    "url": "https://suttacentral.net/an8.54",
+    "altUrl": "https://suttacentral.net/sn45.8",
+    "extraUrls": [
+      "https://github.com/suttacentral/bilara-data/blob/published/root/pli/ms/sutta/an/an8/an8.54_root-pli-ms.json",
+      "https://github.com/suttacentral/bilara-data/blob/published/root/pli/ms/sutta/sn/sn45/sn45.8_root-pli-ms.json"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "AN8.54:9.3：Saddhāsampadā, sīlasampadā, cāgasampadā, paññāsampadā.",
+    "summary": "AN8.54以在家者信、戒、施捨、慧四具足為一組，12.2具體提及樂於分施；SN45.8的正精進（四種努力）與正定（四禪）是八正道支分。兩經目的及組合不同，並未在所核段自稱六波羅蜜。",
+    "rights": "古典原文短引、自撰摘要與公開電子原典連結。",
+    "supports": "直接支持布施、戒、慧、精進及禪定等修行要素在早期傳承已有具體教說。",
+    "doesNotSupport": "不證六度術語或全部六項已被早期僧團編為一套，不證所有平行經用詞或精確形成年代。",
+    "topics": [
+      "布施",
+      "戒",
+      "八正道",
+      "精進",
+      "禪定",
+      "S13"
+    ]
+  },
+  {
+    "id": "E81",
+    "legacyAnchor": "s-patience-saw-parallel",
+    "type": "P1",
+    "author": "巴利《中部》21；漢譯《中阿含》193《牟犁破群那經》",
+    "title": "鋸喻與不瞋：忍辱相關的跨傳承早期教誡",
+    "year": "早期傳承；電子版2026-12-02讀回",
+    "lang": "巴利文／漢文",
+    "locator": "MN21:19.12–15、20.1–5、21.1–5（Mahāsaṅgīti blob 8388da261c4b895776318e7c9caf64c2ec63f7f5）；MA193 T01.746a13–24（CBETA T01n0026 blob 4e71dc255731518b4ad13f24f43bf02631fd543e）",
+    "url": "https://suttacentral.net/mn21",
+    "altUrl": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0746a13",
+    "extraUrls": [
+      "https://github.com/suttacentral/bilara-data/blob/published/root/pli/ms/sutta/mn/mn21_root-pli-ms.json",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T01/T01n0026.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "MA193：「心不變易，口無惡言」，向傷害者起慈愍心。",
+    "summary": "兩本以極端傷害譬喻訓練不瞋、避免惡言及培養慈心；漢本續列悲、喜、捨，巴利指定段集中慈心。這是忍受逆境、不以怨報怨的早期教誡，不是兩本皆已使用忍辱波羅蜜術語。",
+    "rights": "古典原文短引、自撰摘要與電子原典連結。",
+    "supports": "跨傳承保存忍耐、不瞋與慈心的修行內容。",
+    "doesNotSupport": "不證忍辱波羅蜜名相、六度清單或要求受暴者不尋求安全與救助；不判全部異本相同。",
+    "topics": [
+      "忍辱",
+      "慈心",
+      "鋸喻",
+      "中阿含",
+      "S13"
+    ]
+  },
+  {
+    "id": "E82",
+    "legacyAnchor": "s-six-perfections-daoxing",
+    "type": "P3",
+    "author": "《道行般若經》T224（現存漢本署支婁迦讖譯）",
+    "title": "六波羅蜜在早期般若文獻中的組合與般若地位",
+    "year": "現存漢譯經；譯者題署不等於獨立定年",
+    "lang": "漢文",
+    "locator": "T08 no.224, 434b03–20、436b09–11（CBETA T08n0224 blob fc2ab97ec040ca1717faf122d537f9208722e0da）",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T08n0224_p0434b03",
+    "altUrl": "https://cbetaonline.dila.edu.tw/zh/T08n0224_p0436b09",
+    "extraUrls": [
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T08/T08n0224.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "T08.436b10：「都盧六波羅蜜皆行」；434b07：「般若波羅蜜於五波羅蜜中最尊」。",
+    "summary": "434b03–17先列檀、尸、羼提、惟逮、禪與般若，並逐一連到布施、戒、忍辱、精進、一心、智慧。434b18–20以大地譬喻般若地位；436b09–11明言六度皆行。這是明確整組的修行及其般若詮釋，不可簡化為只修智慧或直接倒填到早期經律。",
+    "rights": "古典原文短引、自撰摘要及電子原典連結。",
+    "supports": "現存早期般若漢本具體保存六波羅蜜及其菩薩修行結構。",
+    "doesNotSupport": "不證六度首次發明、所有大乘相同、不同傳承的十度等同、確切成書日期或歷史佛陀逐字說過；未校梵犍陀羅全文。",
+    "topics": [
+      "六波羅蜜",
+      "六度",
+      "道行般若經",
+      "T224",
+      "S13"
+    ]
   }
 ];
