@@ -145,8 +145,13 @@ export const ACT1_STATIONS = [
         <tr><th data-label="版本">巴利 DN 16 / AN 4.180</th><td data-label="來源">親聞佛説 / 某住處有長老與上首之僧團 / 多位（sambahulā）熟習經律論母（mātikā）長老 / 一位長老</td><td data-label="標準">於經（sutta）會通、於律（vinaya）對照。當時 sutta 可能指早期法義綱要，非今日印刷全本大藏經。</td></tr>
         <tr><th data-label="版本">漢譯《長阿含・遊行經》DA 2 (T01, 17c–18a)</th><td data-label="來源">從佛聞 / 某處和合眾僧上座 / 眾多比丘持法、持律、持律儀者 / 一比丘（實文無「摩夷」一詞）</td><td data-label="標準">「於諸經推其虛實，依律、依法究其本末」——比巴利明確多寫「依法」。</td></tr>
         <tr><th data-label="版本">說一切有部梵本 SF 245 (Waldschmidt 24)</th><td data-label="來源">明揭「比丘當依契經，不依於人」；第三項有 mātṛkādhara，第四項殘本省略僅存 sthaviraḥ</td><td data-label="標準">以契經（sūtra）、律（vinaya）並加「不違法性（dharmatā）」檢驗。</td></tr>
+        <tr><th data-label="版本">《般泥洹經》T0006</th><td data-label="來源">佛／聖眾／耆舊長老／賢才高明者；末項不可直接改作一位上座。</td><td data-label="標準">以法句、經義、律語等解說、勸諫；另有不承經戒者的僧團處置與同道不得互相譏笑。<a href="https://github.com/cbeta-org/xml-p5/blob/8ebac86d00719479db5777dc6cd77ba111c3067a/T/T01/T01n0006.xml" target="_blank" rel="noopener noreferrer">固定 XML：T01.182c02–183a16</a></td></tr>
+        <tr><th data-label="版本">《大般涅槃經》T0007</th><td data-label="來源">佛／比丘僧眾／眾多上座／一上座；名為四決定說。</td><td data-label="標準">請說法者完整陳說，思惟修多羅、毘尼、法相中是否有此法；合則受持稱讚，不合則不受持亦勿稱讚。<a href="https://github.com/cbeta-org/xml-p5/blob/8ebac86d00719479db5777dc6cd77ba111c3067a/T/T01/T01n0007.xml" target="_blank" rel="noopener noreferrer">固定 XML：T01.195c05–196a14</a></td></tr>
         <tr><th data-label="版本">《增壹阿含》EA 28.5 (T02, 652b) &amp; 律藏 Kd 6</th><td data-label="來源">分別敘述「東南西北四方來僧」與「飲食淨物四大標準」</td><td data-label="標準">同名但架構完全不同，不得把 EA 28.5 四方來僧或「阿毘曇」混入 DN 16。</td></tr>
       </tbody></table></div>
+      <div class="story-subbox" id="s01-chinese-witness-check"><h4>兩張傳本標籤被貼錯了，你能找出來嗎？</h4><p>先比較上表，再打開兩個案卷核對。這是文獻查證練習，不另計原站完成，也不把古代規範當成今天的處置命令。</p>
+      <details class="story-more"><summary>案卷甲：「第四位一定是單一上座」——哪個傳本不支持？</summary><p><strong>修正：</strong>T0006 第四類原文為「賢才高明智達福慧眾所宗事」（T01.182c19–20），而 T0007 第四類明列「有一上座比丘」。不能把後者套入前者。<a href="./history-research.html#e02">查證 E02</a>。</p></details>
+      <details class="story-more"><summary>案卷乙：「古代查證就是先排斥說錯的人」——漏掉了什麼？</summary><p><strong>修正：</strong>T0006 先有「當舉佛語以解曉之，趣使其人入經承律」（T01.183a01–02），後文才記不承經戒的處置，且說同道不可互相譏笑；T0007 則要求先請說、思惟、再決定是否受持。不能把拒絕某項教說直接等同排斥個人，也不外推現代規範。</p></details></div>
       <p class="small"><a href="#s-four">在本頁來源庫查看 DN 16 / DA 2 / EA 28.5 / SF 245 書目詳情 →</a></p>
     </details>
 

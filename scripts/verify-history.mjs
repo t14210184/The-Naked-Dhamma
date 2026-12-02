@@ -1411,6 +1411,19 @@ function verifyFourAuthorityWitnessScope(publicPage,researchPage,ledger) {
 verifyFourAuthorityWitnessScope(historyHtml,researchHtml,gandharaLedger);
 assert.throws(()=>verifyFourAuthorityWitnessScope(historyHtml.replace("四部文獻不是四個獨立部派","四部文獻是四個獨立部派"),researchHtml,gandharaLedger),/S01 T0005 public source scope mismatch/);
 assert.throws(()=>verifyFourAuthorityWitnessScope(historyHtml,researchHtml,gandharaLedger.replace(/^(SRC-DISCERN-L0003[^\n]*?)E01,E02\t/m,"$1E01,E04\t")),/S01 T0005 source pairing mismatch/);
+function verifyChineseAuthorityVariants(publicPage,researchPage,ledger) {
+  const panel=publicPage.match(/<div class="story-subbox" id="s01-chinese-witness-check">[\s\S]*?<\/div>/)?.[0] || "";
+  assert(panel.includes("T0006 第四類原文為") && panel.includes("T0007 第四類明列") && panel.includes("趣使其人入經承律") && panel.includes("同道不可互相譏笑"),"S01 Chinese witness self-check mismatch");
+  assert(publicPage.includes("https://github.com/cbeta-org/xml-p5/blob/8ebac86d00719479db5777dc6cd77ba111c3067a/T/T01/T01n0006.xml") && publicPage.includes("T01.182c02–183a16") && publicPage.includes("https://github.com/cbeta-org/xml-p5/blob/8ebac86d00719479db5777dc6cd77ba111c3067a/T/T01/T01n0007.xml"),"S01 Chinese witness public locator mismatch");
+  assert(researchPage.includes("c8de48f2a3480f1ce90772f3b4514d74e7838773") && researchPage.includes("d4b725b20c7e44f33000118ce026d43dc6da868a") && researchPage.includes("T0006 的賢才高明者不能直接改寫為一位上座"),"S01 Chinese witness research mismatch");
+  const rows=new Map(ledger.split(/\r?\n/).map(l=>{const a=l.split("\t");return [a[0],a]}));
+  for(const [id,loc,blob] of [["SRC-DISCERN-L0025","T01.182c02–183a16","c8de48f2a3480f1ce90772f3b4514d74e7838773"],["SRC-DISCERN-L0026","T01.195c05–196a14","d4b725b20c7e44f33000118ce026d43dc6da868a"]]){
+    const r=rows.get(id);assert(r && r[9]==="E02" && r[11]==="SEMANTIC_VERIFIED" && r[10].includes(loc) && r[10].includes(blob),"S01 Chinese witness ledger mismatch "+id);
+  }
+}
+verifyChineseAuthorityVariants(historyHtml,researchHtml,gandharaLedger);
+assert.throws(()=>verifyChineseAuthorityVariants(historyHtml.replace("T0006 第四類原文為","T0007 第四類原文為"),researchHtml,gandharaLedger),/S01 Chinese witness self-check mismatch/);
+assert.throws(()=>verifyChineseAuthorityVariants(historyHtml,researchHtml,gandharaLedger.replace(/^(SRC-DISCERN-L0025[^\n]*?)c8de48f2a3480f1ce90772f3b4514d74e7838773/m,"$1d4b725b20c7e44f33000118ce026d43dc6da868a")),/S01 Chinese witness ledger mismatch/);
 const rightsCount = validateRightsStatic(readFileSync("docs/HISTORY_IMAGES_RIGHTS.tsv", "utf8"), claimSet);
 const illusRightsCount = verifyRightsLedger("docs/HISTORY_ILLUSTRATIONS_RIGHTS.tsv", ".").length;
 assert.equal(illusRightsCount, 15, `expected 15 verified illustration records, got ${illusRightsCount}`);
