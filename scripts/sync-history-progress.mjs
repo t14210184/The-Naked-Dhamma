@@ -87,7 +87,7 @@ function render(s) {
     "| 研究清冊 | "+ct+(c?.counts.SEMANTIC_VERIFIED!=null?"；"+(100*c.counts.SEMANTIC_VERIFIED/c.total).toFixed(2)+"% 限定核證":"")+" |",
     "| 研究命題／證據登錄 | "+(s.claims??"UNKNOWN")+"／"+(s.evidence??"UNKNOWN")+"；非獨立原典或產品完成 |",
     "| 正規化 corpus blob | "+md(s.corpus??"UNKNOWN")+" |",
-    "| 隔離預覽 manifest | "+(s.preview?md(s.preview.commitSha)+"；"+s.preview.fileCount+"檔；"+md(s.preview.generatedAt):"UNKNOWN")+"；未宣稱 HTTPS 驗收 |",
+    "| 隔離預覽 manifest | "+(s.preview?md(s.preview.commitSha)+"；"+s.preview.fileCount+"檔；"+md(s.preview.generatedAt)+"；"+md(s.preview.readFrom??"UNKNOWN"):"UNKNOWN")+"；未宣稱 HTTPS 驗收 |",
     "| 真人／真機／產品接受 | 另讀既有驗收收據；本程序不執行或升格 |","",
     "### 最近提交與交接","",
     ...s.commits.slice(0,8).map(x=>"- "+link(x.sha.slice(0,10),"/commit/"+x.sha)+" "+md(x.commit.message.split("\n")[0])),"",
@@ -120,6 +120,42 @@ async function content(path,head,repo=REPO,publicOnly=false) {
   check(r.encoding==="base64"&&typeof r.content==="string"&&SHA.test(r.sha),"Unusable content "+path);
   return {text:Buffer.from(r.content,"base64").toString("utf8"),sha:r.sha};
 }
+// Public, fixed repository/branch endpoint. Never send the write token to a second host.
+// The raw file is only a repository manifest, not a live-site byte acceptance receipt.
+const PREVIEW_REPO=REPO+"-preview";
+const PREVIEW_RAW="https://raw.githubusercontent.com/"+PREVIEW_REPO+"/main/release-manifest.json";
+const HASH256=/^[0-9a-f]{64}$/;
+function validatePreviewManifest(x) {
+  check(x&&x.sourceRepo===REPO&&typeof x.sourceBranch==="string"&&x.sourceBranch.trim().length>0&&x.channel==="candidate-preview","Invalid preview manifest identity");
+  check(SHA.test(x.commitSha||"")&&Number.isSafeInteger(x.fileCount)&&x.fileCount>0&&Array.isArray(x.files)&&x.files.length===x.fileCount&&HASH256.test(x.bundleSha256||"")&&typeof x.generatedAt==="string"&&Number.isFinite(Date.parse(x.generatedAt)),"Invalid preview manifest structure");
+  const seen=new Set();
+  for(const f of x.files){
+    check(f&&typeof f.path==="string"&&f.path.length>0&&!f.path.startsWith("/")&&!f.path.includes("\\")&&f.path.split("/").every(p=>p&&p!=="."&&p!=="..")&&!seen.has(f.path)&&Number.isSafeInteger(f.bytes)&&f.bytes>=0&&HASH256.test(f.sha256||""),"Invalid or duplicate preview file");
+    seen.add(f.path);
+  }
+  return x;
+}
+async function previewManifest(readContent=content,fetchRaw=fetch) {
+  let payload;
+  try {
+    // The unauthenticated API has a shared rate limit on GitHub-hosted runners.
+    payload=(await readContent("release-manifest.json",null,PREVIEW_REPO,true)).text;
+  } catch(apiError) {
+    try {
+      const r=await fetchRaw(PREVIEW_RAW,{method:"GET",headers:{Accept:"application/json","Cache-Control":"no-cache","User-Agent":"dhamma-progress-sync"},redirect:"error",signal:AbortSignal.timeout(20000)});
+      check(r.ok,"Public raw manifest HTTP "+r.status);
+      const raw=await r.text();
+      check(raw.length<=1024*1024,"Public raw manifest too large");
+      return {...validatePreviewManifest(JSON.parse(raw)),readFrom:"public raw main (API unavailable: "+apiError.message+")"};
+    } catch(rawError) {
+      throw Error("Public API: "+apiError.message+"; public raw main: "+rawError.message);
+    }
+  }
+  // A retrieved but malformed API manifest is invalid, not a transport error:
+  // do not conceal it by preferring another possibly cached copy.
+  return {...validatePreviewManifest(JSON.parse(payload)),readFrom:"public repository API"};
+}
+
 async function collect(p,phase) {
   const h=p.head.sha,errors=[];
   const read=async(label,fn)=>{try{return await fn();}catch(e){errors.push(label+": "+e.message);return null;}};
@@ -128,7 +164,7 @@ async function collect(p,phase) {
     read("claims",async()=>registry((await content("scripts/data/claims-registry.mjs",h)).text,"claim")),
     read("evidence",async()=>registry((await content("scripts/data/evidence-registry.mjs",h)).text,"evidence")),
     read("corpus",async()=>(await content("inputs/research-corpus.json",h)).sha),
-    read("preview",async()=>{const x=JSON.parse((await content("release-manifest.json",null,REPO+"-preview",true)).text);check(SHA.test(x.commitSha)&&Number.isInteger(x.fileCount),"Invalid preview manifest");return x;}),
+    read("preview",()=>previewManifest()),
     read("commits",async()=>{const x=await api(ROOT+"/commits?sha="+h+"&per_page=12");check(x[0]?.sha===h,"Commit history mismatch");return x;}),
     read("CI runs",async()=>(await api(ROOT+"/actions/workflows/merit-qa.yml/runs?event=pull_request&head_sha="+h+"&per_page=20")).workflow_runs)
   ]);
@@ -184,6 +220,23 @@ async function selfTest() {
   check(registry('export const CLAIMS = [\n { id: "C01-001", evidenceIds: ["E01"] },\n {"id":"C01-002"}\n];',"claim")===2,"Registry IDs");
   check(registry('export const EVIDENCE_ITEMS = [\n { id:"E01" },\n {"id":"E02B"}\n];',"evidence")===2,"Evidence IDs");
   const state={pr:target.pr,head:h,base:other,at:"2026-12-02T00:00:00Z",phase:"test",coverage:c,claims:70,evidence:82,corpus:h,preview:null,commits:[{sha:h,commit:{message:"R8.5 batch 95\n\nNext: test"}}],run:null,qa:qaState([]),errors:[]};
+  const manifest={sourceRepo:REPO,sourceBranch:target.head_ref,channel:"candidate-preview",commitSha:h,fileCount:2,generatedAt:"2026-12-02T00:00:00Z",bundleSha256:"c".repeat(64),files:[{path:".nojekyll",bytes:0,sha256:"d".repeat(64)},{path:"history.html",bytes:123,sha256:"e".repeat(64)}]};
+  let rawCalls=0;
+  const noRaw=async()=>{rawCalls++;throw Error("Unexpected raw fetch");};
+  const fromApi=await previewManifest(async(path,head,repo,publicOnly)=>{check(path==="release-manifest.json"&&head===null&&repo===PREVIEW_REPO&&publicOnly===true,"Public-only API");return {text:JSON.stringify(manifest)};},noRaw);
+  check(fromApi.commitSha===h&&fromApi.readFrom==="public repository API"&&rawCalls===0,"Valid API manifest");
+  const api403=async()=>{throw Error("GET preview HTTP 403");};
+  const fromRaw=await previewManifest(api403,async(url,o)=>{rawCalls++;check(url===PREVIEW_RAW&&o.method==="GET"&&o.redirect==="error"&&!Object.keys(o.headers).some(k=>k.toLowerCase()==="authorization")&&o.headers["Cache-Control"]==="no-cache","Fixed unauthenticated raw endpoint");return {ok:true,text:async()=>JSON.stringify(manifest)};});
+  check(fromRaw.commitSha===h&&fromRaw.readFrom.includes("HTTP 403")&&rawCalls===1,"Raw fallback preserves original API failure");
+  const previewState={...state,preview:fromRaw};
+  check(render(previewState).includes("public raw main")&&render(previewState).includes("未宣稱 HTTPS 驗收"),"Manifest read is not deployment acceptance");
+  const rejected=async(fn,pattern)=>{let err;try{await fn();}catch(e){err=e;}check(err&&pattern.test(err.message),"Preview rejection "+pattern);};
+  await rejected(()=>previewManifest(api403,async()=>({ok:false,status:503})),/HTTP 403.*HTTP 503/);
+  await rejected(()=>previewManifest(api403,async()=>({ok:true,text:async()=>JSON.stringify({...manifest,sourceRepo:"other/repo"})})),/Invalid preview manifest identity/);
+  await rejected(()=>previewManifest(api403,async()=>({ok:true,text:async()=>JSON.stringify({...manifest,files:[manifest.files[0],manifest.files[0]]})})),/Invalid or duplicate preview file/);
+  await rejected(()=>previewManifest(async()=>({text:JSON.stringify({...manifest,fileCount:3})}),noRaw),/Invalid preview manifest structure/);
+  check(rawCalls===1,"Malformed retrieved API data does not fallback");
+  await rejected(()=>previewManifest(api403,async()=>({ok:true,text:async()=>"x".repeat(1024*1024+1)})),/too large/);
   let live={...p},writes=0,reads=0;
 
   const req=async(path,o)=>{if(path===CONTROL_PATH){check(!o,"Control issue is read-only");return control;}check(path===prPath(target.pr),"Unexpected endpoint");if(o?.method==="PATCH"){writes++;live={...live,body:o.body.body};}else reads++;return live;};

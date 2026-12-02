@@ -18,7 +18,7 @@
 
 既有 merit-qa.yml 新增 progress-start（與原九項產品 QA 平行）及 progress-finish（等待前者與原 QA 結束後，即使 QA 失敗也嘗試更新）。兩者只處理同 repo pull_request，禁外部 fork，不用 pull_request_target。同步程式讀 Issue #11，核對事件 PR 與指標、實際 OPEN 狀態及 head/base repo 和分支，非指定 PR 不寫入。只有記錄工作具 pull-requests:write、actions:read、issues:read；Issue #11 僅讀，原 QA 權限與定義不變。checkout 不保留憑證，無額外 secrets 或第三方依賴；不提交檔案、不推分支、不改 PR state/base/title、不合併、不觸發 Pages。記錄工作非九項產品 QA、非額外發布關卡。
 
-scripts/sync-history-progress.mjs 直接讀 exact SHA 清冊、登錄、原稿 blob、提交、同 SHA QA jobs 與公開隔離預覽 manifest。解析宣告而非執行 registry。缺失值 UNKNOWN，缺失 job 不能算成功。885精確單元與歷史對應分開，既有核證標籤不等於全篇／產品完成；不推定真人、真機或 HTTPS 通過。
+scripts/sync-history-progress.mjs 直接讀 exact SHA 清冊、登錄、原稿 blob、提交、同 SHA QA jobs 與公開隔離預覽 manifest。解析宣告而非執行 registry。公開預覽 manifest 先讀不帶 token 的 GitHub API；若傳輸失敗，改讀固定公開 preview repo 的 main 分支 raw 檔（不傳 token、不跟隨重新導向、不接受其他 repo／channel、無有效 SHA、檔案數不符、重複或不合法路徑及雜湊格式）。已讀回但內容不合法時不以 raw 遮掩缺陷；兩路均失敗才保留 UNKNOWN 與雙重錯誤。讀取方式顯示於快照，且只代表倉庫 manifest，並非公開 HTTPS 檔案雜湊或部署驗收。缺失值 UNKNOWN，缺失 job 不能算成功。885精確單元與歷史對應分開，既有核證標籤不等於全篇／產品完成；不推定真人、真機或 HTTPS 通過。
 
 只替換 PR 頂端 WORK_PROGRESS_LIVE_BEGIN 至 WORK_PROGRESS_LIVE_END 管理區塊；首次遷移保留舊正文並標歷史。共用 concurrency 序列化；PATCH 前重讀永久指標及 state/head/body，過期 HEAD、錯誤標記拒絕寫入，PATCH 後讀回；正文接近上限則拒絕，不刪歷史。GitHub PR body API 無本程序可保證的原子比較更新，極短人工競爭仍可能發生，避免同時編輯管理區塊；讀回異常即重查 live HEAD。取消、權限失效、API 故障等可能延遲快照；**即時 API 才是權威**，不因快照未刷新停止施工。
 
@@ -44,4 +44,4 @@ Next: 按優先順序可直接執行的下一步
 
 ## 驗證與恢復
 
-node scripts/sync-history-progress.mjs --self-test 不連網：測試錯誤 PR、fork、舊 HEAD 拒絕、九 QA 與記錄分離、missing/pending/failure/cancelled 分開、同 SHA 與指定 PR/run ID、管理區塊重入／保留／錯誤標記拒絕、清冊去重、登錄 ID、模擬 PATCH／讀回、施工途中 HEAD／永久指標移動不寫入、以模擬新 PR #42 證明無固定 PR #10 依賴、非活動 PR 不寫入。遠端權限及執行仍須以實際 Actions 日誌、PR 讀回確認；不把模擬測試稱為線上成功。
+node scripts/sync-history-progress.mjs --self-test 不連網：測試錯誤 PR、fork、舊 HEAD 拒絕、九 QA 與記錄分離、missing/pending/failure/cancelled 分開、同 SHA 與指定 PR/run ID、管理區塊重入／保留／錯誤標記拒絕、清冊去重、登錄 ID、模擬 PATCH／讀回、施工途中 HEAD／永久指標移動不寫入、以模擬新 PR #42 證明無固定 PR #10 依賴、非活動 PR 不寫入。另測公開 API 403 後無憑證 raw fallback、雙路失敗、錯誤 manifest 身分、重複檔名、無效數量、超量回應與已取得無效資料不得 fallback。遠端權限及執行仍須以實際 Actions 日誌、PR 讀回確認；不把模擬測試稱為線上成功。
