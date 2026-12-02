@@ -1460,6 +1460,30 @@ assert.throws(()=>verifyCatalogDossier(historyHtml,researchHtml,fullCoverageText
 assert.throws(()=>verifyCatalogDossier(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS.map(e=>e.id==="E104"?{...e,access:"ABSTRACT_ONLY"}:e)),/catalog modern source scope/);
 assert.throws(()=>verifyCatalogDossier(historyHtml.replace("https://cbeta.org/post/30674","https://cbeta.org/faq"),researchHtml,fullCoverageText,EVIDENCE_ITEMS),/catalog source scope/);
 
+
+function verifySurangamaWitness(h,r,ledger,ev){
+  for(const html of [h,r]){
+    const part=html.match(/<div class="story-body" id="s14-surangama-witness"[\s\S]*?<!-- end s14-surangama-witness -->/)?.[0];
+    assert.ok(part&&html.split('id="s14-surangama-witness"').length===2,"surangama exhibit unique");
+    for(const term of ["T945 106b02–24","T642 629b11–16","T2154 571c14–26","T2152 371c24–372a06","T2157 874a14–27","懷迪筆受並編整文理","房融筆受、懷迪證譯","T945 145c01–10","不依正覺修三摩地","未校房山原石","PDF頁面影像未取回","history-research.html#e105","history-research.html#e106","history-research.html#e107"])assert.ok(part.includes(term),"surangama witness scope "+term);
+    assert.equal((part.match(/<details>/g)||[]).length,3,"surangama distinct checks");
+    assert.equal((part.match(/<tbody>[\s\S]*?<\/tbody>/)?.[0].match(/<tr>/g)||[]).length,5,"surangama five ancient materials");
+  }
+  for(const [id,ids] of [["0462","E106,E107"],["0464","E105,E106,E107"],["0466","E107"]]){
+    const row=ledger.split(/\r?\n/).find(l=>l.startsWith("SRC-HIST-L"+id+"\t"))?.split("\t");
+    assert.ok(row&&row[6]==="C14-006"&&row[9]===ids&&row[11]==="SEMANTIC_VERIFIED","surangama ledger "+id);
+  }
+  for(const [id,access,parts] of [["E105","PRIMARY_CHECKED",["ee052d16bf6b1bb0d8b2dd24e3c5459c0511fd35","adaf4543532d5c357165adf35c19fa0b1aceb3ab"]],["E106","PRIMARY_CHECKED",["e78f7dad7078fc9f31290fc04476a5040593fc66","72659c2ad1cf63a2a7302fb946c0f9cc2eb8684c","96c960748fd96ef48509d464ef47c5421b368c38"]],["E107","FULLTEXT_CHECKED",["pp.4–5、7、10–12"]]]){
+    const item=ev.find(x=>x.id===id);
+    assert.ok(item&&item.access===access&&parts.every(s=>item.locator.includes(s)),"surangama source scope "+id);
+  }
+}
+verifySurangamaWitness(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS);
+assert.throws(()=>verifySurangamaWitness(historyHtml.replace("懷迪筆受並編整文理","房融筆受並編整文理"),researchHtml,fullCoverageText,EVIDENCE_ITEMS),/surangama witness scope/);
+assert.throws(()=>verifySurangamaWitness(historyHtml,researchHtml,fullCoverageText.replace(/^(SRC-HIST-L0462[^\n]*?)E106,E107/m,"$1E105"),EVIDENCE_ITEMS),/surangama ledger/);
+assert.throws(()=>verifySurangamaWitness(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS.map(x=>x.id==="E106"?{...x,locator:x.locator.replace("72659c2ad1cf63a2a7302fb946c0f9cc2eb8684c","unknown")}:x)),/surangama source scope/);
+assert.throws(()=>verifySurangamaWitness(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS.map(x=>x.id==="E107"?{...x,access:"ABSTRACT_ONLY"}:x)),/surangama source scope/);
+
 function verifyOriginDossier(h,r){
   const desk=h.match(/<div class="r83-workbench js-only" id="s13-origin-dossier"[\s\S]*?<p id="s13-origin-status"/)?.[0];
   assert.ok(desk&&!r.includes('id="s13-origin-dossier"'),"origin controls public only");
@@ -2968,6 +2992,16 @@ try {
     assert.equal(await page.locator('#s14-catalog-desk a[href="./history-research.html#e103"]').count(),1,"S14 catalog exact primary source");
     assert.equal(await page.locator('#s14-catalog-desk a[href="./history-research.html#e104"]').count(),1,"S14 modern policy evidence target");
     assert.equal(await page.locator('#s14-catalog-desk a[href="https://cbeta.org/post/30674"]').count(),1,"S14 official policy link");
+    const witnesses=page.locator("#s14-surangama-witness");
+    assert.equal(await witnesses.locator("tbody tr").count(),5,"S14 five separate ancient materials");
+    for(const item of await witnesses.locator("details").all()){
+      assert.equal(await item.getAttribute("open"),null,"S14 witness starts closed");
+      await item.locator("summary").click();
+      assert.equal(await item.getAttribute("open"),"","S14 witness opens");
+      await item.locator("summary").focus(); await page.keyboard.press("Enter");
+      assert.equal(await item.getAttribute("open"),null,"S14 witness closes by keyboard");
+    }
+    for(const id of ["e105","e106","e107"])assert.equal(await witnesses.locator('a[href="./history-research.html#'+id+'"]').count(),1,"S14 source target "+id);
 
     await page.locator("#s14-text-select").selectOption("surangama");
     assert((await page.locator("#s14-desk-out").textContent()).includes("T945"));

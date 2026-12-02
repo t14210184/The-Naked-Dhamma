@@ -3115,5 +3115,101 @@ export const EVIDENCE_ITEMS = [
       "現代收錄政策",
       "疑偽經"
     ]
+  },
+  {
+    "id": "E105",
+    "legacyAnchor": "s-surangama-distinct-texts",
+    "type": "P3",
+    "author": "《大佛頂如來密因修證了義諸菩薩萬行首楞嚴經》T945／《佛說首楞嚴三昧經》T642",
+    "title": "兩部首楞嚴經的獨立題署、說法場景及指定語彙",
+    "year": "現存漢文見證；題署各屬唐、後秦",
+    "lang": "漢文",
+    "locator": "T19.106b02–24、145c01–10（T19n0945 blob ee052d16bf6b1bb0d8b2dd24e3c5459c0511fd35）；T15.629b11–16、629c10–20、630a21–29（T15n0642 blob adaf4543532d5c357165adf35c19fa0b1aceb3ab）",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T19n0945_p0106b06",
+    "extraUrls": [
+      "https://cbetaonline.dila.edu.tw/zh/T19n0945_p0145c01",
+      "https://cbetaonline.dila.edu.tw/zh/T15n0642_p0629b11",
+      "https://cbetaonline.dila.edu.tw/zh/T15n0642_p0630a21",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T19/T19n0945.xml",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T15/T15n0642.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "T945 題署「房融筆授」；T642 題署「三藏鳩摩羅什譯」。T945 145c01–03 先說不依正覺修三摩地，再列十種仙。",
+    "summary": "T945 卷首有般剌蜜帝、房融、彌伽釋迦三種角色，場景為室羅筏城；T642 為王舍城堅意菩薩問三昧。T945 145c03–10 列服餌、草木、金石、津液、呪禁等術語。",
+    "rights": "古典短引、自撰摘要及原典直連。",
+    "supports": "兩經非同一經本；T945 確實包含相關語彙，且該段以不依正覺修三摩地為前提。",
+    "doesNotSupport": "題署不是譯場原始簽名；未取得 T945 梵本、譯稿、房山石經原件或全部 T642 梵藏平行；不能由語彙或相似經名推定唯一成書地、作者動機或修行效果。",
+    "topics": [
+      "S14",
+      "楞嚴經",
+      "首楞嚴三昧經",
+      "經名",
+      "十種仙"
+    ]
+  },
+  {
+    "id": "E106",
+    "legacyAnchor": "s-surangama-catalog-attributions",
+    "type": "P3",
+    "author": "智昇《開元釋教錄》T2154、《續古今譯經圖紀》T2152；圓照《貞元新定釋教目錄》T2157",
+    "title": "唐代經錄中的懷迪筆受、房融筆受與懷迪證譯",
+    "year": "唐代經錄傳本",
+    "lang": "漢文",
+    "locator": "T55.571c14–26、603a21–24（T55n2154 blob e78f7dad7078fc9f31290fc04476a5040593fc66）；371c24–372a06（T55n2152 blob 72659c2ad1cf63a2a7302fb946c0f9cc2eb8684c）；874a14–27、935a01–03（T55n2157 blob 96c960748fd96ef48509d464ef47c5421b368c38）",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T55n2154_p0571c14",
+    "extraUrls": [
+      "https://cbetaonline.dila.edu.tw/zh/T55n2154_p0603a21",
+      "https://cbetaonline.dila.edu.tw/zh/T55n2152_p0371c24",
+      "https://cbetaonline.dila.edu.tw/zh/T55n2157_p0874a14",
+      "https://cbetaonline.dila.edu.tw/zh/T55n2157_p0935a01",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T55/T55n2154.xml",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T55/T55n2152.xml",
+      "https://github.com/cbeta-org/xml-p5/blob/master/T/T55/T55n2157.xml"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "PRIMARY_CHECKED",
+    "excerpt": "T2154 571c24–25：「迪筆受經旨兼緝綴文理」；T2152 372a04–05：「房融筆受……懷迪證譯」。",
+    "summary": "《開元錄》說懷迪遇未具名梵僧並共同譯出十卷；《續圖紀》記般剌蜜帝神龍元年於廣州、彌伽釋迦譯語、房融筆受、懷迪證譯。《貞元錄》保存近似後一敘事，另列般剌蜜帝譯十卷。",
+    "rights": "古典短引、自撰摘要及原典連結。",
+    "supports": "限定證明現存唐代經錄對同名十卷經的譯場角色記載有差異，並存在敘事傳承。",
+    "doesNotSupport": "同作者經錄及後出的續錄不能當作三份獨立目擊；兩套署名的原始傳本和後代改寫尚未全校，不直接證實705年譯場、梵本實存或政治動機。",
+    "topics": [
+      "S14",
+      "楞嚴經",
+      "懷迪",
+      "房融",
+      "經錄"
+    ]
+  },
+  {
+    "id": "E107",
+    "legacyAnchor": "s-jia-2022-surangama-debate",
+    "type": "R",
+    "author": "Jinhua Jia",
+    "title": "Translation and Interaction: A New Examination of the Controversy over the Translation and Authenticity of the Śūraṃgama-sūtra",
+    "year": "2022",
+    "lang": "英文",
+    "locator": "Religions 13(6), 474；pp.4–5、7、10–12 指定正文及結論；房山傳本、譯者歸屬、日本舊錄、道教語彙的討論",
+    "url": "https://doi.org/10.3390/rel13060474",
+    "extraUrls": [
+      "https://www.mdpi.com/2077-1444/13/6/474",
+      "https://www.wisdomlib.org/uploads/journals/mdpi-relig/2022-volume-13-issue-6--2077-1444-13-6-474-.pdf",
+      "https://www.academia.edu/121802246/Translation_and_Interaction_A_New_Examination_of_the_Controversy_over_the_Translation_and_Authenticity_of_the_%C5%9A%C5%ABra%E1%B9%83gama_s%C5%ABtra"
+    ],
+    "retrieved": "2026-12-02",
+    "access": "FULLTEXT_CHECKED",
+    "excerpt": "",
+    "summary": "作者整理望月信亨等對譯者及漢地語彙的質疑，提出房山本與另一流通本可解釋署名差異，並主張政治處境、翻譯替換及潤色能解釋若干中國元素。作者另引玄叡等史料中的日本爭論。",
+    "rights": "開放授權論文 CC BY 4.0；自撰摘要及出版入口。",
+    "supports": "直接確認2022年研究仍在檢驗來源爭議，並有具體的翻譯互動替代解釋；其論證不可省略為單人偽造定論。",
+    "doesNotSupport": "本次讀公開正文指定範圍，PDF頁面影像取回失敗；未取得房山原石、玄叡原本、日本舊寫本或望月等原論全文；作者的政治及印度原本重建是論證，不等同所有學者接受，也不證佛陀親說。",
+    "topics": [
+      "S14",
+      "楞嚴經",
+      "Jia",
+      "房融",
+      "翻譯互動"
+    ]
   }
 ];
