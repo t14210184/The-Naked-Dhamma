@@ -150,9 +150,10 @@ export const ACT1_STATIONS = [
         <tr id="s01-mahayana-four-reliances"><th data-label="版本">曇無讖譯大乘《大般涅槃經》T0374（不是法顯譯 T0007）</th><td data-label="來源">卷六 T12.401b25–401c18：依法不依人，依義不依語，依智不依識，依了義經不依不了義經。</td><td data-label="標準">T12.402c07–10 將四依解為法性、如來常住不變、知眾生有佛性、通達大乘經典；卷七 T12.407b09–11 又以如來藏及佛性解釋我義。這不是四種權威來源的平行版本。<a href="./history-research.html#e04d">查證 E04D</a> · <a href="https://github.com/cbeta-org/xml-p5/blob/8ebac86d00719479db5777dc6cd77ba111c3067a/T/T12/T12n0374.xml" target="_blank" rel="noopener noreferrer">固定 XML</a>。只能比較所引段落，不能憑同名或近似措辭證明兩部經的形成關係。</td></tr>
         <tr><th data-label="版本">《增壹阿含》EA 28.5 (T02, 652b) &amp; 律藏 Kd 6</th><td data-label="來源">分別敘述「東南西北四方來僧」與「飲食淨物四大標準」</td><td data-label="標準">同名但架構完全不同，不得把 EA 28.5 四方來僧或「阿毘曇」混入 DN 16。</td></tr>
       </tbody></table></div>
-      <div class="story-subbox" id="s01-chinese-witness-check"><h4>兩張傳本標籤被貼錯了，你能找出來嗎？</h4><p>先比較上表，再打開兩個案卷核對。這是文獻查證練習，不另計原站完成，也不把古代規範當成今天的處置命令。</p>
+      <div class="story-subbox" id="s01-chinese-witness-check"><h4>三張傳本標籤被貼錯了，你能找出來嗎？</h4><p>先比較上表，再打開三個案卷核對。這是文獻查證練習，不另計原站完成，也不把古代規範當成今天的處置命令。</p>
       <details class="story-more"><summary>案卷甲：「第四位一定是單一上座」——哪個傳本不支持？</summary><p><strong>修正：</strong>T0006 第四類原文為「賢才高明智達福慧眾所宗事」（T01.182c19–20），而 T0007 第四類明列「有一上座比丘」。不能把後者套入前者。<a href="./history-research.html#e02">查證 E02</a>。</p></details>
-      <details class="story-more"><summary>案卷乙：「古代查證就是先排斥說錯的人」——漏掉了什麼？</summary><p><strong>修正：</strong>T0006 先有「當舉佛語以解曉之，趣使其人入經承律」（T01.183a01–02），後文才記不承經戒的處置，且說同道不可互相譏笑；T0007 則要求先請說、思惟、再決定是否受持。不能把拒絕某項教說直接等同排斥個人，也不外推現代規範。</p></details></div>
+      <details class="story-more"><summary>案卷乙：「古代查證就是先排斥說錯的人」——漏掉了什麼？</summary><p><strong>修正：</strong>T0006 先有「當舉佛語以解曉之，趣使其人入經承律」（T01.183a01–02），後文才記不承經戒的處置，且說同道不可互相譏笑；T0007 則要求先請說、思惟、再決定是否受持。不能把拒絕某項教說直接等同排斥個人，也不外推現代規範。</p></details>
+      <details class="story-more" id="s01-same-title-case"><summary>案卷丙：「同名《大般涅槃經》都在講四依」——館員貼錯哪張展牌？</summary><p><strong>修正：</strong>先別讓書名決定答案。法顯譯 T0007 的四決定說（T01.195c05–196a14）是查核佛、僧團、多位上座、一位上座所轉述的教說，審查修多羅、毘尼、法相；曇無讖譯 T0374 的四依（T12.401b25–401c18、402c07–10）另有如來常住、佛性等義理。請將兩張展牌分別放回各自經號：<a href="./history-research.html#e02">T0007 查證 E02</a>、<a href="./history-research.html#e04d">T0374 查證 E04D</a>。相同書名不是相同文本；只憑這些段落也不能判定完整的形成關係或宗教真偽。</p></details></div>
       <p class="small"><a href="#s-four">在本頁來源庫查看 DN 16 / DA 2 / EA 28.5 / SF 245 書目詳情 →</a></p>
     </details>
 
