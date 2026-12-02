@@ -720,8 +720,267 @@ function buildFirstAndMeritSections({indexHtml,meritHtml}){
  return {firstBody,meritBody,research,script:"("+installWorship.toString()+")();\n"};
 }
 
+// S04 and Velama: bounded common propositions, version-specific comparisons.
+const K = {
+  "id": "C04-001-R9-01",
+  "scopeStatus": "CORE",
+  "statement": "伽藍人面對互相貶斥的宗教說法，兩傳本共同以貪瞋癡所引出的傷害、不作惡、慈悲喜捨及四種安穩作教誡。",
+  "story": "羇舍子居民以不同方式問候佛陀，有人敬禮、有人問候、有人默坐。他們問：修行者都稱讚自己、貶低別人，究竟誰說真話？佛陀轉向行為：貪、瞋、癡覆蓋心時，人可能殺害、偷取、行不當性行為或說假話。兩本都談不作惡，修慈、悲、喜、捨遍及各方眾生，最後述四安穩，居民認同並表達歸依。不是自己喜歡的就是真理。",
+  "differences": "AN 3.65:3–4承認疑惑有理由，列十項理由；MA 16 T01.438c12–18說莫生疑惑、未能確知後世及有罪無罪，無此十項。巴利5–41反覆問善不善、智者讚毀、苦樂；漢譯438c18–439a28另述飲酒、身口意清淨業、離非梵行及含此世彼世的正見。兩本第二安穩分別重現生安樂及智者稱譽；第四巴利假如作惡無惡果仍兩面清淨，漢譯承接不作惡、慈愍、不諍、無濁歡悅，沒有明列同一假設。",
+  "limitations": "經文倫理與宗教推理不是一般命題真偽的科學判準，不證實或否定來世，也不保證不作惡者不遇疾病、災害或他人傷害。十項清單此次只見巴利，增省先後與其他見證待查。六箱案例為現代虛構，不是古經歷史或實驗結果。",
+  "witnessIds": [
+    "E07-AN3.65",
+    "E07-MA16"
+  ]
+};
+const V = {
+  "id": "C00-002-R9-01",
+  "scopeStatus": "CORE",
+  "statement": "隨藍故事的巴利《增支部》及漢譯《中阿含》共同記載：粗妙食物都可布施，施予是否用心也重要；巨量財施之外，經文更重視戒行、慈心及深入觀察。",
+  "story": "給孤獨長者拜訪佛陀。佛陀問家中是否仍布施，長者說有，只是粗食。巴利記粗碎米飯配酸漿，漢譯作糠飯麻羹、薑菜一片。佛陀說粗妙都可施，是否恭敬、真誠、親自用心也重要。接著說起富有梵志隨藍，布施大量金銀器物、牲畜、物資與飲食；經文亦把女子列為施物，保留這個古代社會文本細節，但不把人當物品的做法改成贈禮遊戲。兩本都記隨藍即佛陀過去世，又將大施與供養、僧團住處、三歸受戒、慈心、深入觀察作宗教性比較。",
+  "differences": "AN 9.20:4.3列金盤盛銀、銀盤盛金、銅盤貴重物、象、車、牛、女子、床具與衣食；MA155 T01.677b09–21金銀鉢四類、象、馬、牛、女子及飲食等。AN5先揭身分並說當年無堪受施者；MA678a06–20末尾揭身分，另說昔未脫生老病死、今解脫。AN6–9與MA677b21–678a05的供食聖者階序及三歸戒安排不同；末項AN一彈指無常想，MA無常苦空及非神而未定末項時間。EA27.3另讀，末項世間不可樂想，歸屬待確認，不充第三獨立CORE見證。",
+  "limitations": "數量、前世與果報為宗教文本敘事，非財產帳冊、科學實證或功德價格。不推定短時修習保證解脫或任意捐款保證財富。送餐案例僅示意可見交付方式，不測功德，不能用貧富推定德行。",
+  "witnessIds": [
+    "E00-AN9.20",
+    "E00-MA155"
+  ]
+};
+const KW = [
+  {
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "rights": "古代正文短引、定位及自撰白話，不重製現代譯文或註釋",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "巴利上座部傳承",
+    "language": "巴利文",
+    "independence": "與漢譯《中阿含》屬不同早期傳承，非同一現代譯本；共同祖源細節未定，非獨立目擊。",
+    "id": "E07-AN3.65",
+    "textKey": "AN3.65",
+    "title": "《增支部》AN 3.65 Kesamuttisutta",
+    "locator": "AN 3.65:1–53；3–4疑惑與十項、5–41倫理問答、42四無量、43–46四安穩、48–53重述與歸依",
+    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/an/an3/an3.65_root-pli-ms.json blob 23f0f597f2dffc3c0b8362cb8b631e6f8ad4e630，2026-12-02 實讀",
+    "url": "https://suttacentral.net/an3.65/pli/ms",
+    "support": "多師互貶、貪瞋癡與四類傷害、智者讚毀、慈悲喜捨與四安穩。",
+    "supportedClaimIds": [
+      "C04-001-R9-01"
+    ]
+  },
+  {
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "rights": "古代正文短引、定位及自撰白話，不重製現代譯文或註釋",
+    "transmissionKey": "sarvastivada-related",
+    "transmissionLabel": "《中阿含》說一切有部系傳承（通行文獻歸屬）",
+    "language": "漢譯",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0026.xml，blob b663ce5abbfe76d84586569652780369f59a85af，2026-12-02 實讀指定段",
+    "independence": "不同早期傳承見證，非巴利現代譯本；不由漢譯年代推定原句年代。",
+    "id": "E07-MA16",
+    "textKey": "MA16",
+    "title": "《中阿含》第16經〈伽藍經〉",
+    "locator": "T01 no.26, 438b14–439c21；c07–24多師與三根、438c24–439a28清淨業、439a28–b07四無量、439b08–26四安隱、b26–c21重述與歸依",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0438b14",
+    "support": "多師爭論、貪恚癡、不作惡、四無量及四安隱；第二、第四保留異文。",
+    "supportedClaimIds": [
+      "C04-001-R9-01"
+    ]
+  }
+];
+const VW = [
+  {
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "rights": "古代正文短引、定位及自撰白話，不重製現代譯文或註釋",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "巴利上座部傳承",
+    "language": "巴利文",
+    "independence": "與漢譯《中阿含》屬不同早期傳承，非同一現代譯本；共同祖源細節未定，非獨立目擊。",
+    "id": "E00-AN9.20",
+    "textKey": "AN9.20",
+    "title": "《增支部》AN 9.20 Velāmasutta",
+    "locator": "AN 9.20:1–9；2–3粗妙與用心，4–5大施及身分，6–9比較次序",
+    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/an/an9/an9.20_root-pli-ms.json blob 0997b32034ee2c00ff7211145befc823b05a9ef9，2026-12-02 實讀",
+    "url": "https://suttacentral.net/an9.20/pli/ms",
+    "support": "粗妙布施、恭敬與否、隨藍大施及過去世，供養、僧房、三歸五戒慈心與無常想；末項一彈指。",
+    "supportedClaimIds": [
+      "C00-002-R9-01"
+    ]
+  },
+  {
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "rights": "古代正文短引、定位及自撰白話，不重製現代譯文或註釋",
+    "transmissionKey": "sarvastivada-related",
+    "transmissionLabel": "《中阿含》說一切有部系傳承（通行文獻歸屬）",
+    "language": "漢譯",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0026.xml，blob b663ce5abbfe76d84586569652780369f59a85af，2026-12-02 實讀指定段",
+    "independence": "不同早期傳承見證，非巴利現代譯本；不由漢譯年代推定原句年代。",
+    "id": "E00-MA155",
+    "textKey": "MA155",
+    "title": "《中阿含》第155經〈須達哆經〉",
+    "locator": "T01 no.26, 677a10–678a21；677a12–b08粗妙與至心，b09–21大施，b21–678a05比較，678a06–20身分及昔未脫苦",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0677a10",
+    "support": "糠飯麻羹薑菜、至心施、大施及過去世、四方僧房、三歸受戒、慈心及無常苦空非神；昔未脫苦。",
+    "supportedClaimIds": [
+      "C00-002-R9-01"
+    ]
+  }
+];
+const worlds = [
+  [
+    "第一安穩｜有後世與善惡業報",
+    "死後將生善趣天界（AN 3.65:43.3）。",
+    "受持正見相應業，身壞命終至善處生天（T01.439b09–12）。",
+    "宗教性條件敘述，非來世實驗。"
+  ],
+  [
+    "第二安穩｜無後世與善惡業報",
+    "現生無怨、無害、無苦、安樂自處（AN 3.65:44.1）。",
+    "現法不因這些行為被毀，反為正智者稱譽（T01.439b13–17）。",
+    "不保證一定受尊敬或免於疾病。"
+  ],
+  [
+    "第三安穩｜不作惡、不意欲害人",
+    "假如作惡有惡果，我不對人起惡意、不作惡，這種苦從何而來？（AN 3.65:45.1–2）",
+    "若有所作，必不作惡，我不念惡；自不作惡，苦何由生？（T01.439b17–21）",
+    "聚焦自身不作惡，不能指責所有受苦者。"
+  ],
+  [
+    "第四安穩｜兩本收束不同",
+    "假如作惡沒有惡果，我仍見自己兩方面清淨（AN 3.65:46.1）。",
+    "若有所作必不作惡，不犯世怖與不怖，慈愍一切，不與眾生共諍，無濁歡悅（T01.439b21–26）。",
+    "漢譯未明列與巴利相同的反事實前提，不是共同四個統計象限。"
+  ]
+];
+const cases = [
+  [
+    "greed",
+    "貪｜公物挪為私用",
+    "六箱公用食物，三戶各兩箱；有人說你是管理員，可以先拿兩箱回家。",
+    "先搬兩箱回自家",
+    "照原分配交給三戶",
+    "第三戶未收到兩箱，公物被挪用。",
+    "三戶各收兩箱，沒有私自挪用。"
+  ],
+  [
+    "anger",
+    "瞋｜以物資報復",
+    "第三戶曾公開批評你；有人煽動你取消他的份額。",
+    "扣留第三戶兩箱",
+    "照原分配送出",
+    "第三戶沒有收到食物，私人爭議並未解決。",
+    "三戶各收兩箱；意見分歧可另外處理。"
+  ],
+  [
+    "delusion",
+    "癡｜未查明的指控",
+    "群組傳聞第三戶偷走物資，但尚未查明。",
+    "發布指控並扣住兩箱",
+    "查原始紀錄並照原分配",
+    "未核實指控被轉傳，第三戶兩箱被扣住。",
+    "未把傳聞當事實，三戶各收兩箱。"
+  ]
+];
+const versions = [
+  [
+    "pali",
+    "巴利 AN 9.20",
+    "AN 9.20:6–9",
+    [
+      "隨藍大施",
+      "一位具見者；一百具見者與一一來者",
+      "不還者、阿羅漢、獨覺、如來（逐級百位與一位比較）",
+      "供養佛為首的比丘僧團",
+      "四方僧住所",
+      "三歸",
+      "五學處",
+      "短暫慈心",
+      "一彈指無常想"
+    ],
+    "無常想",
+    "末項一彈指；慈心 gandhohanamattampi 不強定秒數。"
+  ],
+  [
+    "ma",
+    "漢譯 MA 155",
+    "T01.677b21–678a05",
+    [
+      "隨藍大施",
+      "供食滿閻浮場凡夫",
+      "一須陀洹；百須陀洹與一斯陀含",
+      "阿那含、阿羅訶、辟支佛、如來",
+      "房舍施四方比丘眾",
+      "歡喜心歸命三尊及受戒（合列）",
+      "為一切眾生行慈心乃至𤛓牛頃",
+      "觀一切諸法無常、苦、空及非神"
+    ],
+    "無常、苦、空及非神",
+    "慈心為𤛓牛頃（擠牛奶之頃），末項未指定一彈指。"
+  ]
+];
+
+function installKalama(cases,worlds){
+ const root=document.getElementById("kalama");if(!root)return;
+ const $=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)];
+ let current=0,world=0,records=new Map();
+ function paint(){
+  const [id,name,setup,bad,good,badText,goodText]=cases[current],r=records.get(id)||{bad:false,good:false,last:""};
+  $("#s04-situation").textContent=setup;$("#s04-bad").textContent=bad;$("#s04-good").textContent=good;
+  for(const b of all("[data-s04case]"))b.setAttribute("aria-pressed",String(b.dataset.s04case===id));
+  const counts=r.last?(r.last==="bad"?[2,2,0,2]:[2,2,2,0]):[0,0,0,6];
+  for(const [i,node] of all("[data-s04-box-slot]").entries()){node.querySelector("p").textContent=(i===3?"留下：":"已交付：")+counts[i]+" 箱";const g=node.querySelector(".s04-box-icons");g.replaceChildren();for(let j=0;j<counts[i];j++){const span=document.createElement("span");span.textContent="▣ ";span.setAttribute("aria-hidden","true");g.append(span);}}
+  $("#s04-outcome").textContent=r.last?(r.last==="bad"?badText:goodText):"六箱尚待分配。";
+  $("#s04-comparison").textContent=r.bad&&r.good?"兩條路都已試過："+badText+" 對照："+goodText:"尚未比較兩條路。";
+  for(const n of all("[data-s04-history]")){const x=records.get(n.dataset.s04History);n.textContent=x?.bad&&x?.good?"已對照兩路":x?.last?"只試過一條路":"尚未操作";}
+  const done=cases.every(x=>{const y=records.get(x[0]);return y?.bad&&y?.good});$("#r9-completion-s04").dataset.completed=String(done);$("#r9-completion-s04").textContent=done?"已比較三個虛構情境；非內心或功德證明。":"尚未比較全部三個情境。";
+ }
+ for(const b of all("[data-s04case]"))b.addEventListener("click",()=>{current=cases.findIndex(c=>c[0]===b.dataset.s04case);paint();});
+ for(const k of ["bad","good"])$("#s04-"+k).addEventListener("click",()=>{const id=cases[current][0],r=records.get(id)||{bad:false,good:false,last:""};r[k]=true;r.last=k;records.set(id,r);paint();});
+ $("#s04-rewind").addEventListener("click",()=>{records.delete(cases[current][0]);paint();});
+ function paintWorld(){const w=worlds[world];["title","pali","han","boundary"].forEach((k,i)=>$("#s04-world-"+k).textContent=w[i]);for(const b of all("[data-s04world]"))b.setAttribute("aria-pressed",String(Number(b.dataset.s04world)===world));}
+ for(const b of all("[data-s04world]"))b.addEventListener("click",()=>{world=Number(b.dataset.s04world);paintWorld();});
+ $("#s04-reset").addEventListener("click",()=>{records.clear();current=0;world=0;paint();paintWorld();});paint();paintWorld();
+}
+
+function buildKalamaSection({historyHtml,claims,evidence,archive,ledger}){
+ const c=claims.find(x=>x.id==="C04-001"),e=evidence.find(x=>x.id==="E07");need(c?.station===4&&c.publicAnchor==="#kalama"&&c.researchAnchor==="#kalama-context"&&c.evidenceIds.includes("E07"),"S04_REAL_CLAIM_ROUTE");need(e?.access==="PRIMARY_CHECKED"&&e.locator.includes("AN 3.65")&&e.locator.includes("438b13"),"S04_REAL_EVIDENCE_ROUTE");
+ const p=projectQualifiedClaim(K,KW);
+ const old=boundedSlice(historyHtml,'<section id="kalama" class="chapter theme-storybook"','<section id="rahula"');const art=old.match(/<img class="stage-art" src="assets\/history\/illustrations\/s04-town-square\.webp"[^>]*>/g);need(art?.length===1,"S04_EXISTING_ART");
+ const worldText=worlds.map(w=>'<div class="card-box"><h4>'+esc(w[0])+'</h4><p><strong>巴利：</strong>'+esc(w[1])+'</p><p><strong>漢譯：</strong>'+esc(w[2])+'</p><p class="small">'+esc(w[3])+'</p></div>').join("");
+ const caseText=cases.map(c=>'<div class="card-box"><h4>'+esc(c[1])+'</h4><p>'+esc(c[2])+'</p><p>'+esc(c[3])+'：'+esc(c[5])+'</p><p>'+esc(c[4])+'：'+esc(c[6])+'</p></div>').join("");
+ const story='<section id="kalama" class="chapter theme-storybook" data-station="4" tabindex="-1"><div class="container"><div class="kicker">第04站｜人人都說自己對的小鎮</div><h2>大家都在吵，先看看做下去會怎樣</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><div class="story-subgrid"><div class="story-subbox"><h3>第一幕：誰說真的？</h3><p>巴利本承認居民有理由疑惑；漢譯本勸莫生疑惑並指出未能確知後世與罪。十項理由只是本次巴利本的表達。</p><p class="small">AN 3.65:1–4；MA 16 T01.438b14–c18。</p></div><div class="story-subbox"><h3>第二幕：貪、瞋、癡做了什麼？</h3><p>巴利問殺害、偷取、邪行、妄言是否不善、智者是否批評、是否帶來苦；又問不被貪瞋癡控制的反面。漢譯另述飲酒和身口意清淨業。不是單憑感覺辨真偽。</p><p class="small">AN 3.65:5–41；MA 16 T01.438c16–439a28。</p></div><div class="story-subbox"><h3>第三幕：對各方眾生無怨</h3><p>慈（願安樂）、悲（憫苦）、喜（隨喜）、捨（不偏執）遍及各方。兩本以四安穩收束，但第二、第四措辭不同。居民認同並歸依。</p><p class="small">AN 3.65:42–53；MA 16 T01.439a28–439c21。</p></div></div></div><div class="play"><span class="scene-label-tag">現代虛構｜社區六箱食物</span><div class="story-stage">'+art[0]+'</div><details class="story-more" id="s04-static"><summary>三個情境及兩條路（完整白話）</summary>'+caseText+'</details><div class="r83-workbench js-only"><div class="controls">'+cases.map((c,i)=>'<button type="button" data-s04case="'+c[0]+'" aria-pressed="'+String(i===0)+'">'+esc(c[1])+'</button>').join("")+'</div><p id="s04-situation" class="speech-bubble"></p><div class="research-grid-2">'+["第一戶","第二戶","第三戶","管理處／留置"].map((s,i)=>'<div class="card-box" data-s04-box-slot="'+i+'"><strong>'+s+'</strong><p></p><div class="s04-box-icons"></div></div>').join("")+'</div><div class="controls"><button type="button" id="s04-bad">試第一條路</button><button type="button" id="s04-good">試另一條路</button><button type="button" id="s04-rewind">取回本案全部紀錄</button></div><p class="result" id="s04-outcome" role="status"></p><p id="s04-comparison" role="status"></p><ul>'+cases.map(c=>'<li>'+esc(c[1])+'：<span data-s04-history="'+c[0]+'">尚未操作</span></li>').join("")+'</ul><p id="r9-completion-s04" data-completed="false" role="status"></p><button type="button" id="s04-reset">全部重設</button></div><p class="note">箱數是虛構分配規則，不是善惡分數。誤信傳聞不等於故意妄語；不報復也不等於放棄正當申訴。</p></div><div class="play"><h3>四安穩：同一順序，兩種說法</h3><div class="controls js-only">'+worlds.map((w,i)=>'<button type="button" data-s04world="'+i+'" aria-pressed="'+String(i===0)+'">'+esc(w[0])+'</button>').join("")+'</div><div class="card-box js-only"><h4 id="s04-world-title"></h4><p id="s04-world-pali"></p><p id="s04-world-han"></p><p id="s04-world-boundary"></p></div><details class="story-more"><summary>四安穩完整對讀</summary>'+worldText+'</details></div><div class="source-door"><p>'+esc(p.limitations)+'</p><a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典對讀及異文</a></div></div></section>';
+ const rows=ledger.trimEnd().split(/\r?\n/).slice(1).map(l=>l.split("\t")).filter(a=>a[0].startsWith("SRC-")&&a[7]==="#kalama");need(rows.length===25,"S04_ARCHIVE_ROUTE_COUNT "+rows.length);
+ const refs=["src-discern-ch04",...rows.map(a=>a[0].toLowerCase())].map(id=>renderArchiveReference(id,archive)).join("");
+ const research='<section id="kalama-context" class="research-sec wide"><div class="container"><h2>伽藍經原典對讀</h2><p><a class="button secondary" href="./history.html#kalama">返回物資分配工作台</a></p><span id="c04-001"></span><span id="e07"></span>'+renderQualifiedClaim(K,KW)+'<div class="card-box"><h3>只在本次巴利本出現的十項</h3><p lang="pi">mā anussavena, mā paramparāya, mā itikirāya, mā piṭakasampadānena, mā takkahetu, mā nayahetu, mā ākāraparivitakkena, mā diṭṭhinijjhānakkhantiyā, mā bhabbarūpatāya, mā samaṇo no garūti.</p><p>AN 3.65:4.1、25.3、26.1、41.3。白話：口傳、傳承、傳聞、典籍、思辨、推論、反覆考察理由、接受所思見解、看似有能力、是自己的老師。後續還有倫理判準；不是廢除推理和經典。MA16未列十項，先後待查，不作共同十項關卡。</p></div><div class="research-grid-2">'+worldText+'</div><details class="story-more"><summary>舊研究定位（保存而不重新公開原稿）</summary>'+refs+'</details></div></section>';
+ return {story,research,script:"("+installKalama.toString()+")("+JSON.stringify(cases)+","+JSON.stringify(worlds)+");\n"};
+}
+
+function installVelama(versions){
+ const root=document.getElementById("story");if(!root)return;
+ const $=s=>root.querySelector(s);let meal="rough",care="care",receipt="";
+ function paint(){for(const b of root.querySelectorAll("[data-vmeal]"))b.setAttribute("aria-pressed",String(b.dataset.vmeal===meal));for(const b of root.querySelectorAll("[data-vcare]"))b.setAttribute("aria-pressed",String(b.dataset.vcare===care));$("#velama-tray").textContent=receipt||"餐盤尚未交付："+(meal==="rough"?"普通餐點":"精緻餐點");$("#velama-receipt").textContent=receipt?"餐點已交付。此為虛構可見行為，非果報。":"先選餐點及方式，再送出。";$("#velama-plate").setAttribute("fill",meal==="rough"?"#d0c3a1":"#f0cd86");$("#velama-art").setAttribute("transform",receipt?"translate(130 0)":"translate(0 0)");}
+ for(const b of root.querySelectorAll("[data-vmeal]"))b.addEventListener("click",()=>{meal=b.dataset.vmeal;receipt="";paint();});
+ for(const b of root.querySelectorAll("[data-vcare]"))b.addEventListener("click",()=>{care=b.dataset.vcare;receipt="";paint();});
+ $("#velama-send").addEventListener("click",()=>{receipt=(meal==="rough"?"普通餐點":"精緻餐點")+(care==="care"?"｜先詢問需要、親自妥善交付。":"｜未詢問需要，匆忙放下就走。");paint();});
+ $("#velama-reset").addEventListener("click",()=>{meal="rough";care="care";receipt="";paint();});paint();
+ const compare=document.getElementById("compare");if(!compare)return;
+ function paintVersion(v){const list=compare.querySelector("#velama-version-steps");list.replaceChildren();for(const s of v[3]){const li=document.createElement("li");li.textContent=s;list.append(li);}compare.querySelector("#velama-version-title").textContent=v[1]+"｜"+v[2];compare.querySelector("#velama-version-end").textContent=v[4];compare.querySelector("#velama-version-note").textContent=v[5];for(const b of compare.querySelectorAll("[data-vversion]"))b.setAttribute("aria-pressed",String(b.dataset.vversion===v[0]));}
+ for(const b of compare.querySelectorAll("[data-vversion]"))b.addEventListener("click",()=>paintVersion(versions.find(v=>v[0]===b.dataset.vversion)));paintVersion(versions[0]);
+}
+
+function buildVelamaSection({meritHtml}){
+ const p=projectQualifiedClaim(V,VW),old=boundedSlice(meritHtml,'id="story">','id="metta"');need(old.includes("給孤獨長者")&&old.includes("隨藍")&&meritHtml.includes('id="s-velama"')&&meritHtml.includes('id="ladder"')&&meritHtml.includes('id="compare"'),"MERIT_ACTUAL_VELAMA_ROUTE");
+ const full=versions.map(v=>'<article class="card-box"><h3>'+esc(v[1])+'</h3><p>'+esc(v[2])+'</p><ol>'+v[3].map(s=>'<li>'+esc(s)+'</li>').join("")+'</ol><p>結尾：'+esc(v[4])+'。'+esc(v[5])+'</p></article>').join("");
+ const story='<section id="story" class="chapter theme-storybook"><div class="container"><div class="kicker">第二篇｜隨藍布施故事</div><h2>長者說：「我家還有布施，只是飯菜很粗糙。」</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><div class="story-subgrid"><div class="story-subbox"><h3>第一幕：普通飯菜也可以送</h3><p>給孤獨長者說家中仍行布施，只能送粗食。佛陀分別比較粗妙及是否至心、恭敬親自施予；原文亦述果報，不是現代財富預測。</p><p class="small">AN 9.20:2–3；MA 155 T01.677a12–b08。</p></div><div class="story-subbox"><h3>第二幕：驚人的八萬四千</h3><div class="research-grid-2"><div class="card-box"><strong>84,000</strong><p>巴利金盤盛銀、銀盤盛金，各八萬四千。</p></div><div class="card-box"><strong>84,000</strong><p>漢譯金銀鉢交錯四類，各八萬四千。</p></div></div><p>另有象、牛、女子、飲食，各本細目不同。女子列為施物是原典古代社會敘述，不作可玩贈禮或倫理辯護。數字不是歷史帳冊。</p><p class="small">AN 9.20:4；MA 155 T01.677b09–21。</p></div><div class="story-subbox"><h3>第三幕：原來施主是佛陀過去世</h3><p>巴利比較前揭身分，說當時無堪受施者；漢譯末段揭身分，說昔雖利益眾人仍未究竟解脫、生老病死苦未離，今已解脫。</p><p class="small">AN 9.20:5；MA 155 T01.678a06–20。</p></div><div class="story-subbox"><h3>第四幕：布施之外的修行</h3><p>從財物到供養、僧房、歸依戒行、慈心與觀察。兩本各有次序、末項與時間異文。不要拼成一張通用功德價目表。</p><p class="small">AN 9.20:6–9；MA 155 T01.677b21–678a05。</p></div></div><p class="note">'+esc(p.limitations)+'</p></div><div class="play"><h3>現代虛構｜你有一份餐點，怎麼交給需要的人？</h3><p>普通或精緻餐點都能妥善交付，也可能被草率放下。不把粗食絕對排名在美食之上；可見交付並非業報。</p><div class="r83-workbench js-only"><div class="controls"><button type="button" data-vmeal="rough" aria-pressed="true">普通餐點</button><button type="button" data-vmeal="fine" aria-pressed="false">精緻餐點</button><button type="button" data-vcare="care" aria-pressed="true">詢問需要、親自交付</button><button type="button" data-vcare="rush" aria-pressed="false">匆忙放下</button></div><svg viewBox="0 0 340 150" width="100%" role="img" aria-label="餐盤移動至收餐桌示意"><rect x="15" y="28" width="145" height="112" rx="12" fill="#46594d"/><rect x="180" y="28" width="145" height="112" rx="12" fill="#735e46"/><text x="84" y="20" text-anchor="middle" font-size="13" fill="currentColor">備餐處</text><text x="251" y="20" text-anchor="middle" font-size="13" fill="currentColor">收餐處</text><g id="velama-art"><ellipse cx="110" cy="85" rx="58" ry="38" fill="#f5edd8"/><ellipse id="velama-plate" cx="110" cy="85" rx="37" ry="24" fill="#d0c3a1"/></g></svg><p id="velama-tray" role="status"></p><div class="controls"><button type="button" id="velama-send">實際交付餐點（模擬）</button><button type="button" id="velama-reset">重設餐盤</button></div><p id="velama-receipt" class="result" role="status"></p></div></div><div id="s-velama" class="source-door"><a href="./history-research.html#velama-research">原典、階序與資格界線</a></div></div></section><section id="ladder" class="chapter theme-storybook"><div class="container"><h2>從財物到自身行為，不是功德價格表</h2><p>'+esc(p.statement)+'</p><a href="#compare">逐本比較</a></div></section><section id="compare" class="chapter theme-storybook"><div class="container"><h2>兩個合格見證的不同結尾</h2><div class="controls js-only">'+versions.map((v,i)=>'<button type="button" data-vversion="'+v[0]+'" aria-pressed="'+String(i===0)+'">'+esc(v[1])+'</button>').join("")+'</div><div class="card-box js-only"><h3 id="velama-version-title"></h3><ol id="velama-version-steps"></ol><p>結尾：<strong id="velama-version-end"></strong></p><p id="velama-version-note"></p></div><details class="story-more"><summary>兩本階序（不操作亦可讀）</summary>'+full+'</details><p>另有EA27.3平行文本，傳承歸屬及獨立性待查，僅在研究層對讀。<a href="./history-research.html#velama-ea27-3">第三文本</a></p></div></section>';
+ const research='<section id="velama-research" class="research-sec wide"><div class="container"><h2>隨藍故事：用心、施物、前世與各本階序</h2><p><a class="button secondary" href="./merit.html#story">返回隨藍故事與送餐</a></p>'+renderQualifiedClaim(V,VW)+'<div class="research-grid-2">'+full+'</div><div class="card-box" id="velama-ea27-3" data-scope="PENDING"><h3>EA 27.3｜傳承歸屬待確認，非第三獨立CORE見證</h3><p><a href="https://cbetaonline.dila.edu.tw/zh/T02n0125_p0644b19">T02 no.125, 644b19–645a15 正文</a>。CBETA xml-p5 固定版本 8ebac86d00719479db5777dc6cd77ba111c3067a T/T02/T02n0125.xml blob 632a11230ebbcf8bb74e803dbdf900c8160f96c2，2026-12-02 實讀。</p><p>644c06–20毘羅摩大施；c20–645a07僧房、三自歸、五戒、彈指慈愍、須臾間世間不可樂想。無AN／MA逐級供食聖者鏈。a07–15揭過去施主為我，囑歡喜惠施、不起想著、親自施、發願求報。</p><blockquote>須臾之間，起於世間不可樂想</blockquote><p>保留異文，不將此句等同另外兩本結尾。歸屬及依存關係仍待查；不把三版本數冒充三獨立部派。</p></div></div></section>';
+ return {story,research,script:"("+installVelama.toString()+")("+JSON.stringify(versions)+");\n"};
+}
+
 function buildIntegratedMigration(args){
- const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args);
+ const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args);
  const body=(html,id)=>{const begin=html.indexOf('<section id="'+id+'"');const end=html.lastIndexOf("</main>");need(begin>=0&&end>begin,"INTEGRATED_SECTION "+id);return html.slice(begin,end)};
  const convert=(source,id,key)=>{
    const lines=source.split("\n"),kept=lines.filter(l=>!l.includes('$("#r9-theme")')&&!l.includes('allNodes("[data-r9-font]")')&&!l.includes('document.documentElement.classList.add("enhanced")'));
@@ -730,9 +989,9 @@ function buildIntegratedMigration(args){
    need(kept.join("\n").includes(old),"INTEGRATED_SELECTOR "+key);
    return kept.join("\n").replace(old,'const root=document.getElementById("'+id+'");if(!root)return;const $=s=>root.querySelector(s),allNodes=s=>[...root.querySelectorAll(s)];').replaceAll("r9-completion","r9-completion-"+key);
  };
- const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),convert(s05["s05.js"],"rahula","s05"),other.script];
+ const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script];
  const controls='<div class="controls js-only" role="group" aria-label="閱讀設定"><button id="r9-theme" type="button" aria-pressed="false">切換深淺色</button><button type="button" data-r9-font="20">20px</button><button type="button" data-r9-font="24">24px</button><button type="button" data-r9-font="28">28px</button></div>';
- const nav='<nav class="controls" aria-label="目前已遷移的部分內容"><a href="./index.html#other-stories">第一篇・故事</a><a href="./merit.html#worship">第二篇・供養</a><a href="./history.html#four">第三篇・查驗</a><a href="./history.html#drum">古鼓</a><a href="./history.html#teacher">導師</a><a href="./history.html#rahula">羅睺羅</a><a href="./history-research.html#four-authority">原典研究</a></nav>';
+ const nav='<nav class="controls" aria-label="目前已遷移的部分內容"><a href="./index.html#other-stories">第一篇・故事</a><a href="./merit.html#story">第二篇・隨藍</a><a href="./merit.html#worship">花供養</a><a href="./history.html#four">第三篇・查驗</a><a href="./history.html#drum">古鼓</a><a href="./history.html#teacher">導師</a><a href="./history.html#kalama">伽藍</a><a href="./history.html#rahula">羅睺羅</a><a href="./history-research.html#four-authority">原典研究</a></nav>';
  const shell=(title,main,js=false)=>'<!DOCTYPE html>\n<html lang="zh-Hant-TW" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(title)+'</title><link rel="stylesheet" href="assets/history/history.css">'+(js?'<script defer src="r9-history.js"></script>':'')+'</head><body><a class="skip" href="#main">直接跳到主要內容</a><main id="main"><div class="container"><p class="note">R9 內部整合驗收：四個頁面均只包含已遷移的部分內容，不是全站成品，不發布。</p><h1>'+esc(title)+'</h1>'+(js?controls:'')+nav+'</div>'+main+'</main></body></html>\n';
  const mergedScript=`(() => {
  const d=document.documentElement;d.classList.add("enhanced");
@@ -740,9 +999,9 @@ function buildIntegratedMigration(args){
  if(theme)theme.addEventListener("click",()=>{d.dataset.theme=d.dataset.theme==="dark"?"light":"dark";theme.setAttribute("aria-pressed",String(d.dataset.theme==="light"));});
  for(const b of document.querySelectorAll("[data-r9-font]"))b.addEventListener("click",()=>{d.style.setProperty("--base",b.dataset.r9Font+"px");d.dataset.fontScale=Number(b.dataset.r9Font)>=22?"large":"normal";});
 })();\n`+scripts.join("\n");
- const story=s01.story+body(s02["history.html"],"drum").replaceAll("r9-completion","r9-completion-s02")+s03.story+body(s05["history.html"],"rahula").replaceAll("r9-completion","r9-completion-s05");
- const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+body(s05["history-research.html"],"rahula-reflection")+other.research;
- const outputs={"index.html":shell("第一篇｜看見的不是全部（合格片段）",other.firstBody,true),"merit.html":shell("第二篇｜供養與實際修行（合格片段）",other.meritBody,true),"history.html":shell("第三篇｜共同早期經律四站探索",story,true),"history-research.html":shell("共同早期經律｜原典對讀",research),"r9-history.js":mergedScript};
+ const story=s01.story+body(s02["history.html"],"drum").replaceAll("r9-completion","r9-completion-s02")+s03.story+s04.story+body(s05["history.html"],"rahula").replaceAll("r9-completion","r9-completion-s05");
+ const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+other.research+velama.research;
+ const outputs={"index.html":shell("第一篇｜看見的不是全部（合格片段）",other.firstBody+'<section id="kalama-story" class="chapter theme-storybook"><div class="container"><h2>每個老師都說自己是對的？</h2><p>'+esc(projectQualifiedClaim(K,KW).story)+'</p><p><a href="./history.html#kalama">操作社區物資分配</a> · <a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典與異文</a></p></div></section>',true),"merit.html":shell("第二篇｜供養與實際修行（合格片段）",velama.story+other.meritBody,true),"history.html":shell("第三篇｜共同早期經律五站探索",story,true),"history-research.html":shell("共同早期經律｜原典對讀",research),"r9-history.js":mergedScript};
  for(const [name,html] of Object.entries(outputs).filter(([n])=>n.endsWith(".html"))){
   assertNoLegacyRestoration(html);const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);need(new Set(ids).size===ids.length,"INTEGRATED_DUPLICATE_IDS "+name);
   for(const m of html.matchAll(/href="(?:\.\/)?((?:index|merit|history|history-research)\.html)?#([^"]+)"/g)){const dest=m[1]||name;need(outputs[dest]?.includes('id="'+m[2]+'"'),"INTEGRATED_BROKEN_LINK "+m[0]);}

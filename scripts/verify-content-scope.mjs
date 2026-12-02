@@ -266,9 +266,12 @@ async function verifyIntegratedStaging(){
  assert.equal(model.snapshot().complete,true);model.switchContext("modern");assert.equal(model.snapshot().complete,false);model.switchContext("canon");assert.equal(model.snapshot().complete,true);model.chooseVisitor("v1");model.decide("conflict");assert.equal(model.snapshot().complete,false);model.decide("align");assert.equal(model.snapshot().complete,true);model.shortcut("believe");assert.equal(model.snapshot().complete,false);model.reset();assert.equal(model.snapshot().complete,false);
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E02")}),/S01_REAL_EVIDENCE_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,meritHtml:args.meritHtml.replace('id="s-worship"','id="missing"')}),/MERIT_ACTUAL_WORSHIP_ROUTE/);
+ assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E07")}),/S04_REAL_EVIDENCE_ROUTE/);
+ assert.throws(()=>buildIntegratedMigration({...args,meritHtml:args.meritHtml.replace('id="s-velama"','id="missing"')}),/MERIT_ACTUAL_VELAMA_ROUTE/);
+ assert.equal(outputs["history.html"].includes("mā anussavena"),false);assert.equal(outputs["merit.html"].includes("起於世間不可樂想"),false);
  const root=resolve("qa-screenshots/r9-integrated");mkdirSync(root,{recursive:true});
  for(const [name,content] of Object.entries(outputs))writeFileSync(resolve(root,name),content);
- for(const rel of ["assets/history/history.css",...["s01-visitors.webp","s02-workshop.webp","s05-rahula-courtyard.webp","s05-elephant-king.webp","s05-mirror-triptych.webp"].map(n=>"assets/history/illustrations/"+n)]){const to=resolve(root,rel);mkdirSync(dirname(to),{recursive:true});copyFileSync(rel,to);}
+ for(const rel of ["assets/history/history.css",...["s01-visitors.webp","s04-town-square.webp","s02-workshop.webp","s05-rahula-courtyard.webp","s05-elephant-king.webp","s05-mirror-triptych.webp"].map(n=>"assets/history/illustrations/"+n)]){const to=resolve(root,rel);mkdirSync(dirname(to),{recursive:true});copyFileSync(rel,to);}
  const browser=await chromium.launch({headless:true});
  try{
   const url=pathToFileURL(resolve(root,"history.html")).href;
@@ -277,7 +280,7 @@ async function verifyIntegratedStaging(){
   const l=s=>page.locator(s),click=async s=>l(s).click();
   await l("#s03-sort-0").waitFor({state:"visible"});
   assert.equal(await l("#s03-diary-review").isDisabled(),true);
-  assert.equal(await l("section[data-station]").count(),4);
+  assert.equal(await l("section[data-station]").count(),5);
 
   await l("#four").scrollIntoViewIfNeeded();
   assert.equal(await l("#s01-arrival #s01-slip-card").count(),1);
@@ -315,17 +318,39 @@ async function verifyIntegratedStaging(){
   await l("#s03-sort-0").selectOption("visible");assert.equal(await complete("s03"),"false");assert.equal(await l("#s03-diary-review").isDisabled(),true);
   assert.equal(await l(".drum-patch.visible").count(),1);assert.equal(await l("#basin-bowl").getAttribute("transform"),"rotate(50 150 108)");
   await click("#s03-reset");assert.match(await l("#s03-diary-status").textContent(),/0／3/);
+  const boxes=()=>l("#kalama [data-s04-box-slot] .s04-box-icons span").count();
+  assert.equal(await boxes(),6);
+  for(const id of ["greed","anger","delusion"]){
+   await click('[data-s04case="'+id+'"]');await click("#s04-bad");
+   assert.equal(await l('[data-s04-box-slot="2"] .s04-box-icons span').count(),0);assert.equal(await l('[data-s04-box-slot="3"] .s04-box-icons span').count(),2);assert.equal(await boxes(),6);
+   await click("#s04-good");assert.equal(await l('[data-s04-box-slot="2"] .s04-box-icons span').count(),2);assert.equal(await l('[data-s04-box-slot="3"] .s04-box-icons span').count(),0);assert.equal(await boxes(),6);
+   assert.match(await l("#s04-comparison").textContent(),/兩條路都已試過/);
+  }
+  assert.equal(await complete("s04"),"true");await click("#s04-rewind");assert.equal(await complete("s04"),"false");
+  await click('[data-s04world="3"]');assert.match(await l("#s04-world-pali").textContent(),/作惡沒有惡果/);assert.match(await l("#s04-world-han").textContent(),/慈愍一切/);assert.match(await l("#s04-world-boundary").textContent(),/未明列/);
+  await click("#s04-reset");assert.equal(await complete("s04"),"false");assert.equal(await l('[data-s04-box-slot="3"] .s04-box-icons span').count(),6);
   await click("#r9-theme");assert.equal(await l("html").getAttribute("data-theme"),"light");await click('[data-r9-font="28"]');assert.equal(await l("html").getAttribute("data-font-scale"),"large");
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+2),false);
   await l("#teacher").scrollIntoViewIfNeeded();await l("#teacher").screenshot({path:resolve(root,"s03-mobile-light-large.png")});
   await click("#s-teacher a");assert.match(page.url(),/history-research\.html#teacher-investigation$/);
-  assert.equal(await l('[data-scope="CORE"]').count(),5);assert.equal(await l("[data-archive-reference]").count(),89);assert.equal(await l("[data-input-unit], [data-field-row], [data-evidence-card]").count(),0);
-  await click('a[href="./history.html#teacher"]');assert.match(page.url(),/history\.html#teacher$/);assert.deepEqual(errors,[]);
+  assert.equal(await l('[data-scope="CORE"]').count(),7);assert.equal(await l("[data-archive-reference]").count(),115);assert.equal(await l('#velama-ea27-3[data-scope="PENDING"]').count(),1);assert.equal(await l("[data-input-unit], [data-field-row], [data-evidence-card]").count(),0);
+  assert.equal(await l('a[href="./history.html#teacher"]').count(),2);
+  await click('#teacher-investigation a[href="./history.html#teacher"]');assert.match(page.url(),/history\.html#teacher$/);
+  await page.goto(pathToFileURL(resolve(root,"history-research.html")).href);
+  await click('nav[aria-label="目前已遷移的部分內容"] a[href="./history.html#teacher"]');assert.match(page.url(),/history\.html#teacher$/);assert.deepEqual(errors,[]);
 
   await page.goto(pathToFileURL(resolve(root,"index.html")).href);
   assert.equal(await l("#other-stories").isVisible(),true);assert.equal(await l("#practice").isVisible(),true);
   await click('#other-stories a[href="./history.html#four"]');assert.match(page.url(),/history\.html#four$/);
   await page.goto(pathToFileURL(resolve(root,"merit.html")).href);
+  assert.match(await l("#velama-tray").textContent(),/尚未交付/);
+  await click('[data-vmeal="fine"]');await click('[data-vcare="rush"]');await click("#velama-send");assert.match(await l("#velama-tray").textContent(),/精緻餐點.*匆忙/);assert.equal(await l("#velama-art").getAttribute("transform"),"translate(130 0)");
+  await click('[data-vmeal="rough"]');assert.match(await l("#velama-tray").textContent(),/尚未交付/);assert.equal(await l("#velama-art").getAttribute("transform"),"translate(0 0)");
+  await click('[data-vcare="care"]');await click("#velama-send");assert.match(await l("#velama-tray").textContent(),/普通餐點.*親自妥善交付/);
+  await click("#velama-reset");assert.match(await l("#velama-tray").textContent(),/尚未交付/);
+  assert.equal(await l("#velama-version-end").textContent(),"無常想");await click('[data-vversion="ma"]');assert.equal(await l("#velama-version-end").textContent(),"無常、苦、空及非神");assert.match(await l("#velama-version-steps").textContent(),/歸命三尊及受戒/);
+  await click('#s-velama a');assert.equal(await l('#velama-research [data-scope="CORE"]').isVisible(),true);assert.equal(await l('#velama-ea27-3[data-scope="PENDING"]').isVisible(),true);
+  await click('#velama-research a[href="./merit.html#story"]');assert.match(page.url(),/merit\.html#story$/);
   assert.match(await l("#worship-message").textContent(),/仍未更正/);
   await click("#worship-flower");await click("#worship-flower");assert.equal(await l("#worship-extra-flowers circle").count(),2);
   assert.match(await l("#worship-message").textContent(),/仍未更正/);
@@ -340,9 +365,9 @@ async function verifyIntegratedStaging(){
   assert.equal(await reader.locator("#teacher .story-narrative").isVisible(),true);
   assert.equal(await reader.locator('[data-tstage="early"]').isVisible(),false);
   await reader.locator("#teacher .story-more summary").click();assert.match(await reader.locator("#teacher .story-more").textContent(),/不因一次道歉/);
-  await reader.locator("#s-teacher a").click();assert.equal(await reader.locator("#teacher-investigation [data-scope='CORE']").isVisible(),true);await reader.goto(pathToFileURL(resolve(root,"merit.html")).href);assert.equal(await reader.locator("#worship .story-narrative").isVisible(),true);assert.equal(await reader.locator("#worship-flower").isVisible(),false);assert.match(await reader.locator("#worship .story-narrative").textContent(),/親自送出更正/);await reader.goto(pathToFileURL(resolve(root,"index.html")).href);assert.equal(await reader.locator("#other-stories").isVisible(),true);await nojs.close();
+  await reader.locator("#s-teacher a").click();assert.equal(await reader.locator("#teacher-investigation [data-scope='CORE']").isVisible(),true);await reader.goto(url);assert.equal(await reader.locator("#kalama .story-narrative").isVisible(),true);assert.equal(await reader.locator("#s04-bad").isVisible(),false);await reader.locator("#s04-static summary").click();assert.match(await reader.locator("#s04-static").textContent(),/第三戶/);await reader.goto(pathToFileURL(resolve(root,"merit.html")).href);assert.equal(await reader.locator("#story .story-narrative").isVisible(),true);assert.equal(await reader.locator("#velama-send").isVisible(),false);await reader.locator("#compare .story-more summary").click();assert.match(await reader.locator("#compare .story-more").textContent(),/無常、苦、空及非神/);assert.equal(await reader.locator("#worship .story-narrative").isVisible(),true);assert.equal(await reader.locator("#worship-flower").isVisible(),false);assert.match(await reader.locator("#worship .story-narrative").textContent(),/親自送出更正/);await reader.goto(pathToFileURL(resolve(root,"index.html")).href);assert.equal(await reader.locator("#other-stories").isVisible(),true);await nojs.close();
  }finally{await browser.close()}
- console.log("R9_INTEGRATED_STAGING_PASS: four scoped history stations and first/merit fragments, four-page crosslinks, source desk, worship repair, prior observation/isolation/mobile/no-JS; NOT release.");
+ console.log("R9_INTEGRATED_STAGING_PASS: five scoped history stations, Velama and first/merit fragments, both teacher links, reversible market and meal, version-specific ladders and prior checks; NOT release.");
 }
 
 if (process.argv.includes('--stage-integrated') && !process.argv.includes('--self-test')) await verifyIntegratedStaging();

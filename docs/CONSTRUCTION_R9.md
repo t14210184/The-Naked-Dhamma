@@ -275,3 +275,16 @@ S01重用原四來客插畫與查證台概念，替換含未完成雙傳承核�
 不新增孤立樣本：既有qa-screenshots/r9-integrated/內同一生成器輸出四個頁面與一個限定JS，跨頁導覽及原典鏈結；S02/S03/S05回歸保留，腳本缺站根節點時不執行。提交前同SHA實際原稿、清冊、登錄與凍結四頁 preflight：{"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"outputs":{"index.html":2610,"merit.html":4661,"history.html":26362,"history-research.html":23062,"r9-history.js":39065},"core":5,"archiveRefs":89,"stateMachine":"pass","jsSyntax":true,"negativeCases":"pass"}。加入真實頁面路由拒絕、狀態模型正反例、四位歸檔／切情境／撤回、第一篇往返、第二篇添花與更正獨立、手機大字、無JS及舊有三站回歸。遠端Node與瀏覽器結果按實際CI判定。四正式凍結頁、原始資料及既有登錄均未修改，歷史保存不等於已公開；未完成全頁原子遷移，不解除freeze/release或部署。
 
 下一步：同SHA CI終態及實際失敗日誌；優先S04共同迦羅摩經與第一篇其他對讀、第二篇隨藍三傳本，接入共用生成器而非另立樣本；逐項將既有登錄與正式四頁原子遷移。真人真機NOT_RUN。
+
+
+## 附錄 G｜第121批 缺陷修復、伽藍及隨藍接入（2026-12-02）
+
+基準 `c3834fcfe47de3dc3ccd534251ae7f5f77dec3ab`。第120批CI 46871675774終態8/9、browser-check失敗，兩同步成功。讀實際job 143427175483日誌：第323行 locator('a[href="./history.html#teacher"]') strict mode 2元素（全站導覽、研究返回）；S02/S05及S01/S03前段已走過，後段未驗。修正研究區限定定位，另實際點全站導覽，不刪連結、不減驗收。
+
+C04-001-R9-01 實讀AN3.65 root blob 23f0f597f2dffc3c0b8362cb8b631e6f8ad4e630（1–53段）、MA16 CBETA固定ref 8ebac86d00719479db5777dc6cd77ba111c3067a XML blob b663ce5abbfe76d84586569652780369f59a85af（T01.438b14–439c21）。共同多師爭論、貪瞋癡與傷害、四無量、四安穩；保留第二與第四異文、漢譯正見等中段措辭。十項只見此次巴利本，完整列舉限研究異文。原廣場插畫及25原稿定位與1章定位保留，虛構六箱分配實際可見轉移、兩路比較、撤回完成及重置，第一篇共用故事。
+
+C00-002-R9-01 實讀AN9.20 blob 0997b32034ee2c00ff7211145befc823b05a9ef9（1–9）、MA155同上XML（T01.677a10–678a21）、EA27.3 blob 632a11230ebbcf8bb74e803dbdf900c8160f96c2（T02.644b19–645a15）。前兩本為不同傳承CORE最低見證；EA歸屬及依存PENDING，限研究對讀、不增獨立家族。粗妙施與至心、大施古代清單（含女子，不作可玩贈禮）、前世身分揭露不同、MA昔未脫苦、分本階序及末項：AN一彈指無常想、MA無常苦空非神未定末項時間、EA世間不可樂想須臾；修正舊EA誤連MA。重用#story/#ladder/#compare/#s-velama位置，虛構送餐選擇、可見餐盤移動、撤回交付及分本階序切換，不量化功德、不保證財富解脫。四頁共用生成且無JS完整閱讀。
+
+提交前 actual SHA 清冊、原稿、registry、四頁與限定JS preflight {"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"outputs":{"index.html":3080,"merit.html":8968,"history.html":31331,"history-research.html":32099,"r9-history.js":44726},"core":7,"archiveRefs":115,"jsSyntax":true,"negativeCases":"pass"}；首輪誤估S04舊單元24，實際25，前置拒絕已修正，不刪原稿。既有測試均保留，加兩導師路徑、伽藍箱數守恆與兩路/撤回、第四異文、隨藍交付/移動/末項/EA待查、無JS；遠端CI以實際結果判定。凍結四頁與registry不變，無候選或正式發布，真人真機NOT_RUN。
+
+Next：同SHA CI及失敗日誌優先；第一篇毒箭MN63/MA221、蛇筏MN22/MA200及第二篇大鍋慈心SN20.4/SA1253、施分別MN142/MA180接續；逐步接入既有登錄與正式四頁原子遷移。
