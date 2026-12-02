@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
-import { runScopeMigrationChecks, validateSourceArchive, buildS02Migration } from './scope-admission.mjs';
+import { runScopeMigrationChecks, validateSourceArchive, buildS02Migration, buildS05Migration } from './scope-admission.mjs';
 import { CLAIMS } from './data/claims-registry.mjs';
 import { EVIDENCE_ITEMS } from './data/evidence-registry.mjs';
 
@@ -169,3 +169,80 @@ async function verifyS02Staging(){
 }
 
 if (process.argv.includes('--stage-s02') && !process.argv.includes('--self-test')) await verifyS02Staging();
+
+
+async function verifyS05Staging(){
+ const {mkdirSync,writeFileSync,copyFileSync}=await import("node:fs");
+ const {resolve,dirname}=await import("node:path");
+ const {pathToFileURL}=await import("node:url");
+ const {chromium}=await import("playwright");
+ const corpus=JSON.parse(readFileSync("inputs/research-corpus.json","utf8")),ledger=readFileSync("docs/HISTORY_COVERAGE.tsv","utf8");
+ const archive=validateSourceArchive(corpus,ledger,CLAIMS,EVIDENCE_ITEMS);
+ const args={historyHtml:readFileSync("history.html","utf8"),historyJs:readFileSync("assets/history/history.js","utf8"),claims:CLAIMS,evidence:EVIDENCE_ITEMS,archive,ledger};
+ const outputs=buildS05Migration(args);
+ assert.deepEqual(buildS05Migration({...args,claims:CLAIMS.map(c=>({...c,plain:"EXCLUDED_LEGACY_BODY"})),evidence:EVIDENCE_ITEMS.map(e=>({...e,title:"EXCLUDED_LEGACY_CARD",summary:"EXCLUDED_LEGACY_BODY"}))}),outputs);
+ assert.throws(()=>buildS05Migration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E08B")}),/S05_REAL_EVIDENCE_ROUTE/);
+ assert.throws(()=>buildS05Migration({...args,historyHtml:args.historyHtml.replace('id="basin-bowl"','id="wrong"')}),/S05_EXISTING_ART_AND_CONTROLS/);
+ const root=resolve("qa-screenshots/r9-s05");mkdirSync(root,{recursive:true});
+ for(const [name,content] of Object.entries(outputs))writeFileSync(resolve(root,name),content);
+ for(const rel of ["assets/history/history.css",...["s05-rahula-courtyard.webp","s05-elephant-king.webp","s05-mirror-triptych.webp"].map(n=>"assets/history/illustrations/"+n)]){const to=resolve(root,rel);mkdirSync(dirname(to),{recursive:true});copyFileSync(rel,to);}
+ const browser=await chromium.launch({headless:true});
+ try{
+  const url=pathToFileURL(resolve(root,"history.html")).href;
+  const page=await browser.newPage({viewport:{width:390,height:844}});
+  const errors=[];page.on("pageerror",e=>errors.push(String(e)));
+  await page.goto(url);
+  const l=s=>page.locator(s),click=async s=>l(s).click();
+  await l("#s05-story-send").waitFor({state:"visible"});
+  const completed=()=>l("#r9-completion").getAttribute("data-completed");
+  assert.equal(await completed(),"false");
+  for(const img of await l("img.stage-art").all()){await img.scrollIntoViewIfNeeded();await img.evaluate(i=>i.decode());}
+  assert.equal(await l("img.stage-art").count(),3);
+  const step=async k=>click('[data-basin="'+k+'"]'), transform=()=>l("#basin-bowl").getAttribute("transform");
+  await step("little");assert.equal(await l("#basin-water").getAttribute("height"),"28");
+  await step("empty");assert.equal(await l("#basin-water").getAttribute("height"),"0");
+  await step("flipped");assert.equal(await transform(),"rotate(180 150 108)");
+  await step("upright");assert.equal(await transform(),"");
+  await click("#s05-basin-vinaya");assert.equal(await l("#basin-water").getAttribute("height"),"86");
+  await step("little");await step("empty");await step("flipped");assert.equal(await transform(),"rotate(50 150 108)");
+  await step("upright");assert.equal(await transform(),"rotate(180 150 108)");assert.match(await l("#s05-basin-out").textContent(),/沒有最後翻仰/);
+  await click("#s05-basin-sutta");assert.equal(await transform(),"");
+  assert.equal(await completed(),"false");
+  await click('[data-elstep="protect"]');assert.match(await l("#s05-el-out").textContent(),/動物行為學/);
+  await click("#s05-story-hold");assert.equal(await l("#s05-source-repair").isVisible(),false);
+  await click("#s05-story-rewind");await click("#s05-story-send");await click("#s05-story-continue");await click("#s05-story-deny");
+  assert.equal(await l("#s05-source-repair").isVisible(),false);assert.equal(await completed(),"false");
+  await click("#s05-story-rewind");await click("#s05-story-send");await click("#s05-story-stop");await click("#s05-story-apologize");
+  assert.equal(await l("#s05-source-repair").isVisible(),true);assert.equal(await l("#s05-source-repair-submit").isDisabled(),true);
+  const choose=async values=>{for(let i=0;i<values.length;i++)await l("#s05-source-repair-"+i).selectOption(values[i]);};
+  await choose(["finish","erase","ignore","guarantee"]);await click("#s05-source-repair-submit");
+  assert.match(await l("#s05-source-repair-feedback").textContent(),/0／4/);assert.equal(await completed(),"false");
+  await choose(["stop","disclose","mind","cultivate"]);await click("#s05-source-repair-submit");assert.equal(await completed(),"true");
+  await l("#s05-source-repair-0").selectOption("finish");assert.equal(await completed(),"false");
+  await choose(["stop","disclose","mind","cultivate"]);await click("#s05-source-repair-submit");assert.equal(await completed(),"true");
+  const overflow=()=>page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+2);
+  assert.equal(await overflow(),false,"390px mobile overflow");
+  await page.screenshot({path:resolve(root,"mobile-dark.png"),fullPage:true});
+  await click("#r9-theme");assert.equal(await l("html").getAttribute("data-theme"),"light");
+  await click('[data-r9-font="28"]');assert.equal(await l("html").getAttribute("data-font-scale"),"large");
+  assert.equal(await overflow(),false,"390px large text overflow");
+  await page.screenshot({path:resolve(root,"mobile-light-large.png"),fullPage:true});
+  await click("#s05-story-reset");assert.equal(await completed(),"false");assert.equal(await l("#s05-source-repair").isVisible(),false);
+  await click("#s05-story-hold");assert.equal(await l("#s05-source-repair").isVisible(),false);
+  await click("#s05-vinaya-witness > summary");await click("#s05-witness-start");
+  assert.equal(await l("#s05-witness-repair").isVisible(),true);
+  for(const [i,v] of ["variant","separate","bounded"].entries())await l("#s05-witness-repair-"+i).selectOption(v);
+  await click("#s05-witness-repair-submit");assert.match(await l("#s05-witness-repair-feedback").textContent(),/3／3/);assert.equal(await completed(),"false");
+  await click("#s-rahula a");assert.match(page.url(),/history-research\.html#rahula-reflection$/);
+  assert.equal(await l('[data-scope="CORE"]').count(),1);assert.equal(await l("[data-archive-reference]").count(),20);assert.equal(await l("[data-input-unit], [data-field-row], [data-evidence-card]").count(),0);
+  await click('a[href="./history.html#rahula"]');assert.match(page.url(),/history\.html#rahula$/);assert.deepEqual(errors,[]);
+  await page.close();
+  const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
+  const reader=await nojs.newPage();await reader.goto(url);
+  assert.equal(await reader.locator('[data-basin="little"]').isVisible(),false);assert.equal(await reader.locator(".story-narrative").isVisible(),true);assert.equal(await reader.locator(".story-takeaway").isVisible(),true);
+  await reader.locator("#s-rahula a").click();assert.equal(await reader.locator('[data-scope="CORE"]').isVisible(),true);await nojs.close();
+ }finally{await browser.close()}
+ console.log("R9_S05_STAGING_PASS: three witnesses, two basin sequences, reversible story and source repair, scoped research, mobile themes and no-JS; NOT full site migration or release.");
+}
+
+if (process.argv.includes('--stage-s05') && !process.argv.includes('--self-test')) await verifyS05Staging();

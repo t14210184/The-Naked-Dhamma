@@ -211,4 +211,148 @@ function buildS02Migration({historyHtml,historyJs,claims,evidence,archive,ledger
  return outputs;
 }
 
-export { validateSourceArchive, projectQualifiedClaim, renderQualifiedClaim, renderArchiveReference, assertNoLegacyRestoration, runScopeMigrationChecks, buildS02Migration };
+
+// Reviewed S05 fixture; not an independently published registry.
+const rahulaClaim = {
+  "id": "C05-001-R9-01",
+  "scopeStatus": "CORE",
+  "statement": "不同早期經律傳本共同保存羅睺羅的水器、王象、明鏡教誡：不故意妄語，反覆省察身、口、意，停止不善行為並培養善行。",
+  "story": "佛陀以洗腳後的水器，提醒羅睺羅故意妄語而不慚愧會使出家修行失去實質；再以王象是否護住長鼻，比喻失去誠實約束的危險；以照鏡子反覆省察身、語、意，事前避免不善、進行中停止、事後檢查及防止再犯，也繼續培養善行。",
+  "differences": "MN 61、MA 14 水器次序為留少水、倒盡、倒覆、翻仰；T1442 則為留少水、倒盡、傾側、覆地，另有指錯佛陀住處的緣起。MA 14、T1442 在王象後及結尾有偈；MN 61 無這兩處偈。三本身語意的展開次序及事後處置並不逐字相同。",
+  "limitations": "共同經律記載不是逐字歷史實錄，不證明業報已由科學證實或所有傳承完全一致。漢譯《中阿含》與根本說一切有部律的系譜關係複雜，保守不計作兩個完全獨立家族；藏譯及梵文殘片尚未校勘。出家規範的發露程序與現代人際道歉須分開。",
+  "witnessIds": [
+    "E08-MN61",
+    "E08-MA14",
+    "E08B-T1442"
+  ]
+};
+const rahulaWitnesses = [
+  {
+    "sourceQualification": "EARLY_TEXT",
+    "access": "PRIMARY_CHECKED",
+    "rights": "古代正文定位、必要短引及自撰白話；不重製現代譯文或註釋",
+    "supportedClaimIds": [
+      "C05-001-R9-01"
+    ],
+    "id": "E08-MN61",
+    "sourceKind": "SUTTA",
+    "textKey": "MN61",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "巴利上座部傳承",
+    "language": "巴利文",
+    "title": "《中部》MN 61〈羅睺羅教誡〉",
+    "locator": "MN 61:2.1–18.5；水器3–6、王象7、明鏡8、身語意9–18",
+    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/mn/mn61_root-pli-ms.json；Git blob dcf6e856d884bfe5e6f1cc10eef423ed3e24a2f3；2026-12-02 直接讀回",
+    "url": "https://suttacentral.net/mn61/pli/ms",
+    "support": "留少水、瀉盡、倒覆、翻仰；王象護鼻／連鼻也用的比喻；即使戲笑也不故意妄語；照鏡、逐業省察三時。",
+    "independence": "與漢譯兩本為不同早期傳承，非同部現代譯本；共同祖源未確定。"
+  },
+  {
+    "sourceQualification": "EARLY_TEXT",
+    "access": "PRIMARY_CHECKED",
+    "rights": "古代正文定位、必要短引及自撰白話；不重製現代譯文或註釋",
+    "supportedClaimIds": [
+      "C05-001-R9-01"
+    ],
+    "id": "E08-MA14",
+    "sourceKind": "SUTTA",
+    "textKey": "MA14",
+    "transmissionKey": "sarvastivada-related",
+    "transmissionLabel": "《中阿含》說一切有部系傳承",
+    "language": "漢譯",
+    "title": "《中阿含經》第14經〈羅云經〉",
+    "locator": "T01 no.26, 436a19–437b22；水器436a19–b12、王象b12–27、偈b27–c07、鏡喻及省察c07–437b10、結偈437b10–20",
+    "version": "CBETA xml-p5 commit 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0026.xml；Git blob b663ce5abbfe76d84586569652780369f59a85af；2026-12-02 直接核讀指定段",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0436a19",
+    "support": "水器、王象、戲笑妄言警告、鏡喻與三業省察；口業依身業類推，意業依過去、未來、現在排列；現生意業善樂果句仍作「不淨」，不自行改字。",
+    "independence": "與巴利上座部為不同早期傳承；與根本說一切有部律可能有系譜關聯，保守同組。"
+  },
+  {
+    "sourceQualification": "EARLY_TEXT",
+    "access": "PRIMARY_CHECKED",
+    "rights": "古代正文定位、必要短引及自撰白話；不重製現代譯文或註釋",
+    "supportedClaimIds": [
+      "C05-001-R9-01"
+    ],
+    "id": "E08B-T1442",
+    "sourceKind": "VINAYA",
+    "textKey": "T1442-v24",
+    "transmissionKey": "sarvastivada-related",
+    "transmissionLabel": "根本說一切有部律傳承（另一文本見證，保守不另計獨立家族）",
+    "language": "漢譯",
+    "title": "《根本說一切有部毘奈耶》卷24",
+    "locator": "T23 no.1442, 760b16–761b17；前因b16–29、水器760c01–21、王象及偈760c21–761a05、鏡喻與三業761a06–b09、結偈b10–14",
+    "version": "CBETA xml-p5 commit 8ebac86d00719479db5777dc6cd77ba111c3067a T/T23/T23n1442.xml；Git blob 2cf07bd3d5cf78ac22c68ac719b747cd3d093818；2026-12-02 直接核讀指定段",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T23n1442_p0760b16",
+    "support": "故意指錯路的個別緣起；留少水、瀉盡、傾側、覆地；王象、明鏡及三時三業；761b17 明言尚未制戒。",
+    "independence": "另一部廣律文本見證，與《中阿含》可能有共同系譜，不以漢譯數量推定完全獨立。"
+  }
+];
+
+function buildS05Migration({historyHtml,historyJs,claims,evidence,archive,ledger}){
+ const parent=claims.filter(c=>c.id==="C05-001"),cards=evidence.filter(e=>["E08","E08B"].includes(e.id));
+ need(parent.length===1&&parent[0].station===5&&parent[0].publicAnchor==="#rahula"&&parent[0].researchAnchor==="#rahula-reflection"&&["E08","E08B"].every(id=>parent[0].evidenceIds.includes(id)),"S05_REAL_CLAIM_ROUTE");
+ need(cards.length===2&&cards.every(c=>c.access==="PRIMARY_CHECKED")&&cards.some(c=>c.id==="E08"&&c.locator.includes("MN 61")&&c.locator.includes("436a19"))&&cards.some(c=>c.id==="E08B"&&c.locator.includes("760b16")&&c.locator.includes("761b17")),"S05_REAL_EVIDENCE_ROUTE");
+ const p=projectQualifiedClaim(rahulaClaim,rahulaWitnesses);
+ function change(s,a,b){need(s.split(a).length===2,"S05_EXPECTED_UNIQUE "+a.slice(0,90));return s.replace(a,()=>b)}
+ const station=boundedSlice(historyHtml,'<section id="rahula" class="chapter theme-storybook"','<section id="direction"');
+ let play=boundedSlice(station,'    <div class="play" id="s05-scene-a">','    <aside class="source-restoration-door">').trimEnd();
+ need(["s05-rahula-courtyard.webp","s05-elephant-king.webp","s05-mirror-triptych.webp"].every(n=>play.includes(n))&&play.includes('id="basin-bowl"')&&play.includes('id="s05-mirror-redo"'),"S05_EXISTING_ART_AND_CONTROLS");
+ for(const [a,b] of [
+ ['<div class="controls js-only" role="group" aria-label="操作羅睺羅的洗腳盆">','<div class="controls js-only" role="group" aria-label="選擇水器傳本"><button type="button" id="s05-basin-sutta" aria-pressed="true">巴利 MN 61／漢譯 MA 14</button><button type="button" id="s05-basin-vinaya" aria-pressed="false">漢譯廣律 T1442</button></div><p id="s05-basin-version" class="small" role="status">經藏兩本：留少水、倒盡、倒覆、翻仰。</p><div class="controls js-only" role="group" aria-label="操作羅睺羅的洗腳盆">'],
+ ["故事場景一｜繪本示意＋立體銅盆（可倒水、全棄、覆盆、翻回）","故事場景一｜繪本示意：切換傳本，親自操作不同的水器動作"],
+ ["伸手推一下銅盆：刻意說謊卻不知愧疚，就像盆裡的這點水……","先留一點水，再看看兩種傳本最後的水盆動作有什麼不同"],
+ ["1. 倒掉一些水","1. 倒到只剩少量水"],
+ ["銅盆裡原本留下一點洗腳水。點點看四步操作，觀察水位與翻覆動作！","現代操作從滿盆開始；古經開始於洗腳後留少水。"],
+ ["2. 把長鼻捲進象牙後面","2. 看懂保護長鼻與投入長鼻的差別"],
+ ["3. 對應講話時的不傷害","3. 對應故意說謊的警示"],
+ ["【做之前想一想】如果這句話發出去會害自己跟別人受損，在心裡照一下鏡子就先收手。","【現代虛構例子】如果明知是假消息，先問轉傳會不會害人，再決定不傳。"]
+ ])play=change(play,a,b);
+ let interaction=boundedSlice(historyJs,"  // S05: Basin + Natural Elephant + Highlighted Mirror Triptych","  // S06:");
+ for(const [a,b] of [
+ ['txt: "銅盆剛洗完腳、裡面還裝滿水。請照故事順序點點看下面的按鈕！"','txt: "現代演示從滿盆開始；經文敘事在洗腳後留少水。依序操作，也可以復原。"'],
+ ['txt: "1. 倒掉一些水：師父指著幾乎倒空的小盆問小羅睺羅：「故意說謊卻不知羞恥的人，修行就只剩這麼一點點水！」"','txt: "白話改寫：佛陀問羅睺羅是否看見剩下的少水，用來比喻故意妄語而無慚愧者的沙門之法所剩無幾。"'],
+ ['txt: "2. 把水全部倒光：連剩下那一點也潑出去了——「故意說謊不認錯，等於把好意全都倒光。」"','txt: "白話改寫：連剩餘的水也倒掉。經文比喻故意妄語而無慚愧者，棄捨了出家修行的實質。"'],
+ ['txt: "3. 把盆子倒過來：空盆倒扣在石地上，什麼都裝不進去。"','txt: "白話改寫：把空水器倒覆於地，譬喻故意妄語而無慚愧者的沙門之法被倒覆。"'],
+ ['txt: "4. 把盆子翻回來：裡面依然空空如也！人若執意欺瞞，表面翻正也裝不進真修養。"','txt: "白話改寫：把水器翻仰，仍空無一物。巴利 MN 61:6、漢譯 MA 14 以此作教誡。"'],
+ ['    allNodes("[data-basin]").forEach(b => b.addEventListener("click", () => {','    let basinVersion="sutta";\n    const vinayaStates={flipped:{...states.flipped,flip:false,tilt:true,lbl:"水器傾側在地",txt:"T23.760c：先將水器傾側至地；以傾側譬喻故意妄語而無慚悔者的沙門之法。"},upright:{...states.flipped,lbl:"水器倒覆在地",txt:"T23.760c：最後把水器覆在地上。這個傳本沒有最後翻仰的動作。"}};\n    function setBasin(b) {'],
+ ['      const st = states[b.dataset.basin] || states.full;','      const st = (basinVersion==="vinaya"&&vinayaStates[b.dataset.basin]) || states[b.dataset.basin] || states.full;'],
+ ['st.flip ? "rotate(180 150 108)" : ""','st.tilt ? "rotate(50 150 108)" : st.flip ? "rotate(180 150 108)" : ""'],
+ ['      if (bOut) bOut.textContent = st.txt;\n    }));','      if (bOut) bOut.textContent = st.txt;\n    }\n    allNodes("[data-basin]").forEach(b=>b.addEventListener("click",()=>setBasin(b)));\n    function selectBasinVersion(k){basinVersion=k;const v=k==="vinaya";$("#s05-basin-sutta").setAttribute("aria-pressed",String(!v));$("#s05-basin-vinaya").setAttribute("aria-pressed",String(v));$(\'[data-basin="flipped"]\').textContent=v?"3. 把水器傾側":"3. 把盆子倒過來";$(\'[data-basin="upright"]\').textContent=v?"4. 把水器覆在地上":"4. 把盆子翻回來";$("#s05-basin-version").textContent=v?"廣律 T1442：留少水、倒盡、傾側、覆地；末步不翻仰。":"經藏兩本：留少水、倒盡、倒覆、翻仰。";setBasin($(\'[data-basin="full"]\'));}\n    $("#s05-basin-sutta").addEventListener("click",()=>selectBasinVersion("sutta"));\n    $("#s05-basin-vinaya").addEventListener("click",()=>selectBasinVersion("vinaya"));'],
+ ["目前聚焦：看清楚這頭真實的亞洲大象","目前聚焦：現代繪本的亞洲象示意"],
+ ["小安差點把同學的糗事發到班群","小安明知是假消息，差點發到班群"],
+ ["如果群組裡正要轉傳同學的糗事","如果正要在群組轉傳明知不實的同學傳聞"],
+ ["下面是現代虛構情境，不是經文原句，也不預測所有人的感受。你的選擇會決定故事走到哪一步。","下面是現代虛構情境：小安明知同學沒有做那件事，卻想轉傳假消息。不是經文原句，也不預測所有人的感受。你的選擇會改變故事後果。"],
+ ['<button type="button" id="s05-story-rewind">重來，比較另一條路</button>','<button type="button" id="s05-story-rewind">重來，比較另一條路</button><button type="button" id="s05-story-reset">全部重置</button>'],
+ ["三份文獻和碑銘能支持多強的結論？","三份經律能支持多強的結論？"],
+ ["T23.761b01–09 明列三時觀察三業；MN 61／MA 14 保存相近教誡。拜拉特碑銘第5–6行只指涉羅睺羅妄語教誡題旨。","T23.761b01–09 明列三時觀察三業；MN 61／MA 14 保存相近教誡。漢譯兩本可能有共同系譜。"],
+ ["四份材料證明現存故事逐字出自佛陀","三份材料證明現存故事逐字出自佛陀"],
+ ["文本共同核心、文獻間依存及碑銘能證明的範圍必須分開。","文本共同核心、文獻間依存及歷史事實必須分開。"],
+ ['scenario.querySelector("#s05-story-rewind").addEventListener("click",()=>{sourceRepair.reset();stage=0;path=[];story();});','scenario.querySelector("#s05-story-rewind").addEventListener("click",()=>{sourceRepair.reset();clearCompletion();stage=0;path=[];story();});\n    scenario.querySelector("#s05-story-reset").addEventListener("click",()=>{prevention=false;repair=false;sourceRepair.reset();clearCompletion();stage=0;path=[];story();});\n    document.addEventListener("change",event=>{if(event.target.closest("#s05-source-repair"))clearCompletion();});']
+ ])interaction=change(interaction,a,b);
+ const repair=boundedSlice(historyJs,'  function createEvidenceRepair(','  // S12: Independent Sri Lankan Monasteries');
+ const script=`(() => {
+ const $=s=>document.querySelector(s),allNodes=s=>[...document.querySelectorAll(s)];
+ document.documentElement.classList.add("enhanced");
+ $("#r9-theme").addEventListener("click",()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==="dark"?"light":"dark";$("#r9-theme").setAttribute("aria-pressed",String(d.dataset.theme==="light"));});
+ allNodes("[data-r9-font]").forEach(b=>b.addEventListener("click",()=>{document.documentElement.style.setProperty("--base",b.dataset.r9Font+"px");document.documentElement.dataset.fontScale=Number(b.dataset.r9Font)>=22?"large":"normal";}));
+ function clearCompletion(){const x=$("#r9-completion");x.dataset.completed="false";x.textContent="尚未完成兩條生活路線與展牌修復。";}
+ function recordSkill(dim,key,clue){if(dim!=="check"||key!=="s05"||clue!=="s05-mirror")throw Error("Unexpected S05 skill");const x=$("#r9-completion");x.dataset.completed="true";x.textContent="已探索事前預防與事後補救，完成四張巴利原典展牌；不代表證果或所有傳本一致。";}
+ ${repair}
+ ${interaction}
+})();\n`;
+ const controls='<div class="controls js-only" role="group" aria-label="閱讀設定"><button id="r9-theme" type="button" aria-pressed="false">切換深淺色</button><button type="button" data-r9-font="20">20px</button><button type="button" data-r9-font="24">24px</button><button type="button" data-r9-font="28">28px</button></div>';
+ const page=(title,body,js=false)=>'<!DOCTYPE html>\n<html lang="zh-Hant-TW" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(title)+'</title><link rel="stylesheet" href="assets/history/history.css">'+(js?'<script defer src="s05.js"></script>':'')+'</head><body><a class="skip" href="#main">直接跳到主要內容</a><main id="main"><div class="container"><p class="note">R9 內部遷移驗收樣本：第05站，未發布、非全館成品。</p>'+(js?controls:'')+'</div>'+body+'</main></body></html>\n';
+ const story='<section id="rahula" class="chapter theme-storybook" data-station="5" tabindex="-1"><div class="container"><div class="kicker">第05站｜羅睺羅的誠實課</div><h1>一盆水、一頭象、一面鏡子：誠實為什麼重要？</h1><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p class="note">以下是不同古代經律的共同骨架及各版差異的白話改寫；不是佛陀逐字錄音，也不是現代心理學實驗。</p><div class="story-subgrid"><div class="story-subbox"><h2>第一幕：佛陀洗腳後問羅睺羅</h2><p>在巴利《中部》，佛陀來到羅睺羅住處，羅睺羅準備座位和洗腳水。佛陀留下少量水，問他看見了嗎？羅睺羅回答看見了。佛陀說，故意說謊而不覺得羞愧的人，出家修行的實質也只剩這麼少。接著倒掉剩水，把水器倒覆，再翻仰，讓他看見它依然空空的。漢譯《中阿含》也保存四個動作與問答，反覆提醒即使戲笑也不得妄言。</p><p class="small">MN 61:2–6；MA 14 T01.436a19–b12。</p></div><div class="story-subbox"><h2>第二幕：一頭護著長鼻的王象</h2><p>佛陀舉例：王象作戰時，其他部位都投入，卻保護鼻子。馴象者因此認為牠仍愛惜性命；等到連長鼻也投入，便認為牠已不惜性命，無所不為。經文拿這個故事警示：故意說謊而不慚愧，會使人失去對其他惡行的約束。這是經文中的比喻，不是動物學定律，也不是說一次無心失言就必然犯盡惡行。</p><p class="small">MN 61:7.1–11；MA 14 T01.436b12–27；T1442 T23.760c21–761a05。</p></div><div class="story-subbox"><h2>第三幕：為什麼照鏡子？</h2><p>佛陀問羅睺羅鏡子有什麼用，羅睺羅回答是用來照看的。佛陀接著教他反覆觀察身、語、意：想做之前先想是否傷害自己或別人，正在做時發現有害就停止，做完後看結果並防止再犯。巴利本對已作不善的身行、語行要求向導師或有智慧的同修發露；對不善意行則要求辨識、厭離與防護。無害善行則應歡喜、繼續培育，而不是一切行為都不做。</p><p class="small">MN 61:8–18；MA 14 T01.436c07–437b22；T1442 T23.761a06–b17。</p></div></div><details class="story-more" id="s05-vinaya-witness"><summary>另一份廣律故事：為什麼來訪者找不到佛陀？</summary><p>T1442 個別敘事：有人來問佛陀住哪裡，羅怙羅故意指錯路，讓他們找不到人、十分疲倦。比丘將此事稟告佛陀，佛陀才來教誡。水器末兩步在這本是傾側、覆地，而非倒覆、翻仰。這本及 MA 14 另有王象後與結尾偈頌，不能補進巴利原文。</p><p class="small">T23.760b16–761b17。</p><details id="s05-vinaya-question"><summary>故事結束時，已制定妄語戒了嗎？</summary><p>這個傳本明說「此是緣起，尚未制戒。」（T23.761b17）其後另敘制戒事件；不把故事的教誡冒稱戒條已於此時制定。</p></details></details></div>'+play+'<p id="r9-completion" data-completed="false" role="status" class="small js-only">尚未完成兩條生活路線與展牌修復。</p><div class="story-takeaway"><h2>帶回日常生活的三面鏡子</h2><p>想做以前：避免傷害。正在做時：發現有害就停止。做完之後：承認並修正已造成的傷害，避免再犯；無害的善行繼續培育。互動的群組故事是現代虛構，不能保證對方立刻原諒或消除所有後果。</p><p>'+esc(p.limitations)+'</p></div><div class="source-door" id="s-rahula"><p><strong>原典：</strong>MN 61:2–18；MA 14 T01.436a19–437b22；T1442 T23.760b16–761b17。</p><a class="button secondary" href="./history-research.html#rahula-reflection">逐本核對原典、故事與不同水器動作</a></div></div></section>';
+ const archiveRows=ledger.trimEnd().split(/\r?\n/).slice(1).map(l=>l.split("\t")).filter(a=>a[0].startsWith("SRC-")&&a[7]==="#rahula");
+ need(archiveRows.length===18,"S05_LEGACY_UNIT_COUNT");
+ const references=["src-discern-ch07","src-early-ch04",...archiveRows.map(a=>a[0].toLowerCase())].map(id=>renderArchiveReference(id,archive)).join("");
+ const research='<section id="rahula-reflection" class="research-sec wide" tabindex="-1"><div class="container"><div class="kicker">第05站｜三份經律的共同教誡與異文</div><h1>羅睺羅原典對讀</h1><p><a class="button secondary" href="./history.html#rahula">返回羅睺羅故事及操作</a></p><span id="c05-001"></span><span id="e08"></span><span id="e08b"></span>'+renderQualifiedClaim(rahulaClaim,rahulaWitnesses)+'<div class="research-grid-2"><div class="card-box"><h2>巴利正文短引</h2><blockquote lang="pi">hassāpi na musā bhaṇissāmī</blockquote><p>MN 61:7.10，自撰白話：即使開玩笑，也不說假話。</p></div><div class="card-box"><h2>《中阿含》正文短引</h2><blockquote>不得戲笑妄言。</blockquote><p>MA 14 T01.436a–b 水器、王象教誡；436c–437b 省察。T01.437a29–b01 善樂果句仍作「不淨」，如實記錄而不擅改。</p></div><div class="card-box"><h2>廣律正文短引</h2><blockquote>此是緣起，尚未制戒。</blockquote><p>T1442 T23.761b17。羅怙羅故事與後續制戒不同，個別緣起不作共同歷史。</p></div></div><p class="small">三份古代正文的短引與白話分開；不把同系漢譯再算一份完全獨立的家族，也不把古經當成業報的實驗證明。</p><details class="story-more"><summary>舊研究定位（保存索引，不公開原稿）</summary>'+references+'</details></div></section>';
+ const outputs={"history.html":page("羅睺羅｜R9共同經律遷移樣本",story,true),"history-research.html":page("羅睺羅原典對讀｜R9遷移樣本",research),"s05.js":script};
+ for(const html of [outputs["history.html"],outputs["history-research.html"]]){assertNoLegacyRestoration(html);const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);need(new Set(ids).size===ids.length,"S05_DUPLICATE_IDS")}
+ for(const [name,html] of Object.entries(outputs).filter(([n])=>n.endsWith(".html")))for(const m of html.matchAll(/href="(?:\.\/)?(history(?:-research)?\.html)?#([^"]+)"/g)){const dest=m[1]||name;need(outputs[dest]?.includes('id="'+m[2]+'"'),"S05_BROKEN_LINK "+m[0]);}
+ need(!script.includes("localStorage")&&!script.includes("S12:")&&!script.includes("S06:")&&!script.includes("碑銘")&&!script.includes("心經"),"S05_UNREVIEWED_JS");
+ return outputs;
+}
+
+export { validateSourceArchive, projectQualifiedClaim, renderQualifiedClaim, renderArchiveReference, assertNoLegacyRestoration, runScopeMigrationChecks, buildS02Migration, buildS05Migration };
