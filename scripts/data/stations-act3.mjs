@@ -119,6 +119,14 @@ export const ACT3_STATIONS = [
     ${DOCTRINE_LAYER_COMPARISON}
     ${AUTHORITY_LAYER_COMPARISON}
     ${ORIGIN_LAYER_COMPARISON}
+    <div class="r83-workbench js-only" id="s13-origin-dossier" role="region" aria-label="大乘起源證據案卷">
+      <h3>編輯桌：從四份材料重做展牌</h3>
+      <p>逐份翻開材料，將它收進案卷；再把展牌貼回證據能支持的位置。取回任一材料就必須重新修復。</p>
+      <div class="r83-controls" role="group" aria-label="選取案卷材料"><button type="button" data-origin-card="ugra" aria-pressed="false">郁迦經兩漢譯</button><button type="button" data-origin-card="praty" aria-pressed="false">般舟三昧經</button><button type="button" data-origin-card="harrison" aria-pressed="false">Harrison 研究正文</button><button type="button" data-origin-card="drewes" aria-pressed="false">Drewes 摘要導讀</button></div>
+      <div id="s13-origin-tray" class="r83-order-list"></div>
+      <p id="s13-origin-status" role="status">尚未收錄材料：0／4。</p>
+      <div class="r83-controls"><button type="button" id="s13-origin-start" disabled>依案卷修復四張展牌</button><button type="button" id="s13-origin-reset">清空案卷</button></div>
+    </div>
     <div class="controls js-only" id="s13-authority-controls" role="group" aria-label="佛語權威查證"><button type="button" id="s13-authority-start">開始修復佛語展牌</button><button type="button" id="s13-authority-reset">清除本案並重做</button></div>
     <div class="controls js-only" id="s13-fields-controls" role="group" aria-label="佛國與淨土展牌修復"><button type="button" id="s13-fields-start">開始修復佛國展牌</button><button type="button" id="s13-fields-reset">清除本案並重做</button></div>
     <div class="source-door">

@@ -1434,6 +1434,16 @@ function verifyOriginLayers(h,r,ledger,ev){
   }
 }
 verifyOriginLayers(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS);
+function verifyOriginDossier(h,r){
+  const desk=h.match(/<div class="r83-workbench js-only" id="s13-origin-dossier"[\s\S]*?<p id="s13-origin-status"/)?.[0];
+  assert.ok(desk&&!r.includes('id="s13-origin-dossier"'),"origin controls public only");
+  assert.deepEqual([...desk.matchAll(/data-origin-card="([^"]+)"/g)].map(m=>m[1]),["ugra","praty","harrison","drewes"],"origin four independent cards");
+  assert.ok(h.includes('id="s13-origin-start" disabled'),"origin start initially blocked");
+}
+verifyOriginDossier(historyHtml,researchHtml);
+assert.throws(()=>verifyOriginDossier(historyHtml.replace('data-origin-card="drewes"','data-origin-card="ugra"'),researchHtml),/origin four independent cards/);
+assert.throws(()=>verifyOriginDossier(historyHtml,historyHtml),/origin controls public only/);
+
 assert.throws(()=>verifyOriginLayers(historyHtml.replace("原稿L393–395的廣泛因果仍待研究","全部因果已證實"),researchHtml,fullCoverageText,EVIDENCE_ITEMS),/origin witness scope/);
 assert.throws(()=>verifyOriginLayers(historyHtml,researchHtml,fullCoverageText.replace(/^(SRC-HIST-L0391[^\n]*?)E99,E100,E101/m,"$1E102"),EVIDENCE_ITEMS),/origin ledger mismatch/);
 assert.throws(()=>verifyOriginLayers(historyHtml,researchHtml,fullCoverageText,EVIDENCE_ITEMS.map(e=>e.id==="E102"?{...e,access:"FULLTEXT_CHECKED"}:e)),/origin source E102/);
@@ -2855,6 +2865,35 @@ try {
     await page.locator("#s13-fields-start").click();
     assert(await page.locator("#s13-fields-repair-submit").isDisabled(),"Buddha fields restart clears answers");
     await page.locator("#s13-fields-reset").click();
+    // S13 origin: obtain each independent material, then repair; no station credit.
+    const originButton=k=>page.locator('[data-origin-card="'+k+'"]');
+    assert(await page.locator("#s13-origin-start").isDisabled(),"origin empty dossier cannot start");
+    for(const k of ["ugra","praty","harrison"]) await originButton(k).click();
+    assert(await page.locator("#s13-origin-start").isDisabled(),"origin incomplete dossier cannot start");
+    await originButton("drewes").focus(); await page.keyboard.press("Enter");
+    assert.equal(await originButton("drewes").getAttribute("aria-pressed"),"true","origin keyboard selection");
+    assert.equal(await page.locator("#s13-origin-tray .r83-snapshot-card").count(),4);
+    assert((await page.locator("#s13-origin-tray").textContent()).includes("僅摘要導讀"),"origin abstract remains limited");
+    await page.locator("#s13-origin-start").click();
+    assert(await page.locator("#s13-origin-repair-submit").isDisabled(),"origin blank answers blocked");
+    for(const [i,k] of ["allforest","profit","independent","verified"].entries()) await page.locator("#s13-origin-repair-"+i).selectOption(k);
+    await page.locator("#s13-origin-repair-submit").click();
+    assert((await page.locator("#s13-origin-repair-feedback").textContent()).includes("0／4"),"origin overclaims rejected");
+    assert.equal(await hasClue("s13-pairs"),false,"origin wrong answer no clue");
+    for(const [i,k] of ["both","bounded","analysis","guide"].entries()) await page.locator("#s13-origin-repair-"+i).selectOption(k);
+    await page.locator("#s13-origin-repair-submit").click();
+    assert((await page.locator("#s13-origin-repair-feedback").textContent()).includes("4／4"),"origin bounded claims succeed");
+    assert.equal(await hasClue("s13-pairs"),false,"origin independent exercise no clue");
+    await originButton("ugra").click();
+    assert(await page.locator("#s13-origin-repair").isHidden(),"origin withdrawal revokes repair");
+    assert(await page.locator("#s13-origin-start").isDisabled(),"origin withdrawal blocks restart");
+    await originButton("ugra").click();
+    await page.locator("#s13-origin-start").click();
+    assert(await page.locator("#s13-origin-repair-submit").isDisabled(),"origin recollection clears old answers");
+    await page.locator("#s13-origin-reset").click();
+    assert.equal(await page.locator("#s13-origin-tray .r83-snapshot-card").count(),0,"origin clear all evidence");
+    assert(await page.locator("#s13-origin-repair").isHidden(),"origin clear hides repair");
+    assert(await page.locator("#s13-origin-start").isDisabled(),"origin clear blocks start");
     await page.locator("#s13-authority-start").click();
     assert(await page.locator("#s13-authority-repair-submit").isDisabled(),"authority missing answers cannot submit");
     for(const [i,k] of ["verbatim","same","external","two","merge"].entries()) await page.locator("#s13-authority-repair-"+i).selectOption(k);

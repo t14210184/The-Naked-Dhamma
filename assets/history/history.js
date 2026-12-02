@@ -2503,6 +2503,45 @@
     };
     // Independent evidence repair, does not award the S13 completion clue.
     // Independent S13 authority dossier; does not award a station clue.
+    // S13 origin dossier: evidence must be collected before independent repair.
+    const originDesk=$("#s13-origin-dossier");
+    if(originDesk){
+      const tray=$("#s13-origin-tray"),status=$("#s13-origin-status"),start=$("#s13-origin-start"),reset=$("#s13-origin-reset");
+      const buttons=allNodes("#s13-origin-dossier [data-origin-card]");
+      const sources={
+        ugra:{title:"E99｜相關經典見證本",source:"T322 T12.19a20–24、19c08–14；T323 T12.28a18–25、30c03–07",body:"出家知足、閑居三昧與居家郁迦的肯定並存。相關漢譯不能當成兩次獨立人口調查。",link:"./history-research.html#e99"},
+        praty:{title:"E100｜指定原典段落",source:"T418 T13.909b20–29、910b12–21",body:"比丘持戒與白衣五戒、八關齋、三昧；不為自己的福報而布施。規範不是實際財務帳簿。",link:"./history-research.html#e100"},
+        harrison:{title:"E101｜研究指定正文",source:"Harrison 1987 pp.74–76、86",body:"文本樣本挑戰在家反僧單一起源說；研究者的解讀不是另一件獨立佛世文物。",link:"./history-research.html#e101"},
+        drewes:{title:"E102｜僅摘要導讀",source:"Drewes 2010 公開摘要",body:"提供研究史及替代假說入口；未讀期刊全文，不可列入已核證清冊的直接依據。",link:"./history-research.html#e102"}
+      };
+      const cases=[
+        {prompt:"展牌一｜出家與居家",material:sources.ugra.body,options:[["allforest","已證所有大乘創始者是森林僧"],["both","保留出家修行要求與居家郁迦的肯定"],["erase","只保留其中一種說法"]],answer:"both",why:"T322、T323有相關傳承；T323 30c03–07 的居家郁迦不可抹去，文本不能給出創始者人口比例。"},
+        {prompt:"展牌二｜修行門檻與財務動機",material:sources.praty.body,options:[["profit","已證所有大乘寺院為營利而成立"],["none","已證所有寺院完全沒有利益動機"],["bounded","指定段可反駁一律降低修行要求的說法；歷史動機另需證據"]],answer:"bounded",why:"T418的修行與布施規範不同於實際社會行為；需要同時代的財物、贊助或制度材料。"},
+        {prompt:"展牌三｜研究與原典的關係",material:sources.harrison.body,options:[["independent","研究引用經文便多了一個獨立古代見證"],["analysis","是對文本樣本的研究解讀，不能另計獨立古代證據"],["proof","已確定唯一大乘起源"]],answer:"analysis",why:"研究正文能支持學術史判斷，但不代替史料本身；仍須追查作者、讀者及制度背景。"},
+        {prompt:"展牌四｜摘要的使用界線",material:sources.drewes.body,options:[["verified","摘要足以把原稿其餘因果全部核證"],["ignore","沒有全文，所以連研究入口也不能保留"],["guide","保留導讀，待取得全文才核查具體論證"]],answer:"guide",why:"E102 是摘要導讀，不是本案原稿 L391 的已核證直接依據；原稿 L393–395 的廣泛因果仍待研究。"}
+      ];
+      const selected=new Set();
+      const repair=createEvidenceRepair({id:"s13-origin-repair",anchor:originDesk,title:"大乘起源展牌修復",intro:"使用已收錄材料的支持範圍，修正四張展牌。此獨立練習不授予第13站完成線索。",onSolved:()=>{}});
+      function renderOrigin(){
+        repair.reset();
+        buttons.forEach(b=>b.setAttribute("aria-pressed",String(selected.has(b.dataset.originCard))));
+        tray.replaceChildren(...Array.from(selected,key=>{
+          const s=sources[key],card=document.createElement("div");card.className="r83-snapshot-card";
+          const heading=document.createElement("strong");heading.textContent=s.title;
+          const loc=document.createElement("p");loc.textContent=s.source;
+          const body=document.createElement("p");body.textContent=s.body;
+          const link=document.createElement("a");link.href=s.link;link.textContent="查看證據版本與限制";
+          card.append(heading,loc,body,link);return card;
+        }));
+        start.disabled=selected.size!==Object.keys(sources).length;
+        status.textContent="已收錄 "+selected.size+"／4 份材料。"+(start.disabled?"仍有材料未取得。":"可以修復展牌；任何材料變更都會撤回本次答案。");
+      }
+      buttons.forEach(b=>b.addEventListener("click",()=>{const key=b.dataset.originCard;if(!Object.hasOwn(sources,key))return;if(selected.has(key))selected.delete(key);else selected.add(key);renderOrigin();}));
+      start.addEventListener("click",()=>{if(selected.size===Object.keys(sources).length)repair.show(cases);});
+      reset.addEventListener("click",()=>{selected.clear();renderOrigin();buttons[0]?.focus();});
+      renderOrigin();
+    }
+
     const authorityStart=$("#s13-authority-start"),authorityReset=$("#s13-authority-reset");
     if(authorityStart&&authorityReset){
       const authorityRepair=createEvidenceRepair({id:"s13-authority-repair",anchor:$("#s13-authority-controls"),title:"佛語展牌修復：說者、認可與歷史證據",intro:"根據前面的原典對照修復五張展牌。每份材料只能支持自己所核範圍；不可把另一種證據移作歷史證明。",onSolved:()=>{}});
