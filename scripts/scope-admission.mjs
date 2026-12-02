@@ -159,4 +159,56 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
  return {archive:{units:a.units,rows:a.rows,verified:a.verified,legacyRecords:a.legacyRecords},reviewedPilot:pilot.id,witnesses:witnesses.map(w=>w.id),publicFragmentCharacters:h.length,productionMigration:false};
 }
 
-export { validateSourceArchive, projectQualifiedClaim, renderQualifiedClaim, renderArchiveReference, assertNoLegacyRestoration, runScopeMigrationChecks };
+function onceReplace(s,oldValue,newValue){need(s.split(oldValue).length===2,"S02_EXPECTED_UNIQUE "+oldValue.slice(0,120));return s.replace(oldValue,()=>newValue)}
+
+function boundedSlice(s,start,end){
+ const a=s.indexOf(start);need(a>=0&&s.indexOf(start,a+start.length)===-1,"S02_START "+start);
+ const b=s.indexOf(end,a+start.length);need(b>a,"S02_END "+end);
+ return s.slice(a,b);
+}
+
+function buildS02Migration({historyHtml,historyJs,claims,evidence,archive,ledger}){
+ const parent=claims.filter(c=>c.id==="C02-001"),cards=evidence.filter(e=>e.id==="E05");
+ need(parent.length===1&&parent[0].station===2&&parent[0].publicAnchor==="#drum"&&parent[0].researchAnchor==="#drum-parallels"&&parent[0].evidenceIds.includes("E05"),"S02_REAL_CLAIM_ROUTE");
+ need(cards.length===1&&cards[0].access==="PRIMARY_CHECKED"&&cards[0].locator.includes("SN 20.7")&&cards[0].locator.includes("345b01–23"),"S02_REAL_EVIDENCE_ROUTE");
+ // Only extract the audited S02 art and interaction, never the entire legacy page or JS bundle.
+ const station=boundedSlice(historyHtml,'<section id="drum" class="chapter theme-workshop"','<section id="teacher"');
+ let play=boundedSlice(station,'    <div class="play">','    <div class="story-takeaway">').trimEnd();
+ need(play.includes('src="assets/history/illustrations/s02-workshop.webp"')&&play.includes('id="patch"')&&play.includes('id="reset-drum"'),"S02_EXISTING_ART_AND_CONTROLS");
+ play=onceReplace(play,"故事 A（巴利 SN 20.7 木楔版）：每次裂縫就楔入一塊新木頭，鼓身原木漸被替代。","故事 A（巴利 SN 20.7 木楔版）：破損後補入木楔，原有鼓面板逐漸不見。");
+ play=onceReplace(play,"還沒有動手修補，原木鼓身有一條裂痕。","現代示意：先看看尚未修補的鼓。");
+ play=onceReplace(play,"每次補進一塊木楔（āṇi），原鼓面不見、僅剩木楔聚。","補入木楔（āṇi），原有鼓面板不見、僅剩木楔的組合。");
+ let repair=boundedSlice(historyJs,'  function createEvidenceRepair(','  // S12: Independent Sri Lankan Monasteries');
+ let interaction=boundedSlice(historyJs,'  // S02: Ancient Drum Workshop','  // S03: Teacher Diary');
+ interaction=onceReplace(interaction,"function resetComparison() { repair?.reset(); compareDrums(); }","function resetComparison() { repair?.reset(); clearCompletion(); compareDrums(); }");
+ interaction=onceReplace(interaction,"共同的警示是傳承內容可能逐步改變。","共同的警示是：忽略甚深、與空相應的教法，偏好華美文辭，可能使原有教法消失。");
+ interaction=onceReplace(interaction,"故事 A（補新木片）：每裂開一次就塞進一塊新木頭，原木越來越少。","故事 A（木楔）：模擬每次破損補入木楔，原有鼓面板逐漸不見。");
+ interaction=onceReplace(interaction,"故事 B（改繃牛皮）：裂開後改用牛皮繃緊纏補，聲音卻再也不像從前響亮。","故事 B（牛皮）：裂開後以牛皮纏補，經文說原來的好聲音消失了。");
+ const script=`(() => {
+ const $=s=>document.querySelector(s),allNodes=s=>[...document.querySelectorAll(s)];
+ document.documentElement.classList.add("enhanced");
+ $("#r9-theme")?.addEventListener("click",()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==="dark"?"light":"dark";$("#r9-theme").setAttribute("aria-pressed",String(d.dataset.theme==="light"));});
+ allNodes("[data-r9-font]").forEach(b=>b.addEventListener("click",()=>{document.documentElement.style.setProperty("--base",b.dataset.r9Font+"px");document.documentElement.dataset.fontScale=Number(b.dataset.r9Font)>=22?"large":"normal";}));
+ function clearCompletion(){const x=$("#r9-completion");if(x){x.dataset.completed="false";x.textContent="還沒完成比較及展牌修復，可以重新操作。";}}
+ function recordSkill(dim,key,clue){if(dim!=="text"||key!=="s02"||clue!=="s02-drum")throw Error("Unexpected S02 skill");const x=$("#r9-completion");x.dataset.completed="true";x.textContent="已完成兩種修鼓及三張展牌；可以重設再探索。";}
+ ${repair}
+ ${interaction}
+})();\n`;
+ const controls='<div class="controls js-only" role="group" aria-label="閱讀設定"><button id="r9-theme" type="button" aria-pressed="false">切換深淺色</button><button type="button" data-r9-font="20">20px</button><button type="button" data-r9-font="24">24px</button><button type="button" data-r9-font="28">28px</button></div>';
+ const page=(title,body,js=false)=>'<!DOCTYPE html>\n<html lang="zh-Hant-TW" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(title)+'</title><link rel="stylesheet" href="assets/history/history.css">'+(js?'<script defer src="s02.js"></script>':'')+'</head><body><a class="skip" href="#main">直接跳到主要內容</a><main id="main"><div class="container"><p class="note">R9 內部遷移驗收樣本：僅第02站，未發布、非全館成品。</p>'+ (js?controls:'')+'</div>'+body+'</main></body></html>\n';
+ const p=projectQualifiedClaim(pilot,witnesses);
+ const story='<section id="drum" class="chapter theme-workshop" data-station="2" tabindex="-1"><div class="container"><div class="kicker">第02站｜兩種古鼓，一個共同警示</div><h1>修到最後，這還是原來那面鼓嗎？</h1><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><div class="story-subgrid"><div class="story-subbox"><h2>故事 A：木楔</h2><p>巴利經文從舍衛城開始。佛陀向比丘說起陀舍羅訶族的古鼓；每逢鼓破損便補入新的木楔，直到原有鼓面板不見，只剩木楔的組合。</p><p>他以此勸告比丘：不要只願意聽習華美文辭，卻不願傾聽、理解及學習如來所說甚深、與空相應的教法。</p><p class="small">白話改寫：<a href="https://suttacentral.net/sn20.7/pli/ms">SN 20.7:1.1–2.5</a>。</p></div><div class="story-subbox"><h2>故事 B：牛皮</h2><p>漢譯經文從鹿野苑開始。陀舍羅訶有一面名為阿能訶的鼓，經文形容它的好聲音可以傳四十里。鼓用久了、處處裂壞，鼓匠裁割牛皮纏縛；修補後好聲音沒有回來。後來牛皮剝落，只剩聚木。</p><p>此版也警告比丘忽略甚深、與空相應的教法，另提到隨順緣起、出離饒益與修身、修戒、修心、修慧。</p><p class="small">白話改寫：<a href="https://cbetaonline.dila.edu.tw/zh/T02n0099_p0345b01">《雜阿含》1258，T02.345b01–23</a>。</p></div></div><p class="note"><strong>共同警示：</strong>'+esc(p.statement)+' 兩本的修補材料及部分教誡不同，不把它們拼成一篇古經。</p></div>'+play+'<p id="r9-completion" data-completed="false" role="status" class="small js-only">還沒完成比較及展牌修復，可以重新操作。</p><div class="story-takeaway"><h2>古經可以告訴我們什麼？</h2><p>'+esc(p.limitations)+'</p><p>動畫修補次數與模擬音色是現代教學設計，不是經典實際改動次數或古鼓聲學測量。</p></div><div class="source-door" id="s-drum"><p><strong>原典：</strong>SN 20.7:1.1–2.5；SA 1258，T02.345b01–23。</p><a class="button secondary" href="./history-research.html#drum-parallels">查看兩份正文、共同點與異文</a></div></div></section>';
+ const archiveRows=ledger.trimEnd().split(/\r?\n/).slice(1).map(l=>l.split("\t")).filter(a=>a[0].startsWith("SRC-")&&a[7]==="#drum");
+ need(archiveRows.length===11,"S02_LEGACY_UNIT_COUNT");
+ const references=renderArchiveReference("src-discern-ch02",archive)+archiveRows.map(a=>renderArchiveReference(a[0].toLowerCase(),archive)).join("");
+ const research='<section id="drum-parallels" class="research-sec wide" tabindex="-1"><div class="container"><div class="kicker">第02站｜共同命題與各傳本異文</div><h1>古鼓原典對讀</h1><p><a class="button secondary" href="./history.html#drum">返回修鼓工作台</a></p><span id="c02-001"></span><span id="e05"></span>'+renderQualifiedClaim(pilot,witnesses)+'<div class="research-grid-2"><div class="card-box"><h2>巴利正文短引</h2><blockquote lang="pi">ānakassa mudiṅgassa porāṇaṁ pokkharaphalakaṁ antaradhāyi. Āṇisaṅghāṭova avasissi.</blockquote><p>SN 20.7:1.4–1.5；教誡另見1.6–2.5。</p></div><div class="card-box"><h2>漢譯正文短引</h2><blockquote>鼓士裁割牛皮，周匝纏縛</blockquote><p>SA 1258，T02.345b05–06；教誡另見b08–23。</p></div></div><p class="small">兩份古代正文短引；各自的現代中文說明為本專案白話，不是逐字合併譯文。</p><details class="story-more"><summary>歷史研究定位（只保留索引，不公開原稿）</summary>'+references+'</details></div></section>';
+ const outputs={"history.html":page("古鼓｜R9共同經律遷移樣本",story,true),"history-research.html":page("古鼓原典對讀｜R9遷移樣本",research),"s02.js":script};
+ for(const html of [outputs["history.html"],outputs["history-research.html"]]){assertNoLegacyRestoration(html);const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);need(new Set(ids).size===ids.length,"S02_DUPLICATE_IDS")}
+ for(const [name,html] of Object.entries(outputs).filter(([n])=>n.endsWith(".html"))){
+  for(const m of html.matchAll(/href="(?:\.\/)?(history(?:-research)?\.html)?#([^"]+)"/g)){const dest=m[1]||name;need(outputs[dest]?.includes('id="'+m[2]+'"'),"S02_BROKEN_LINK "+m[0]);}
+ }
+ need(!script.includes("localStorage")&&!script.includes("S12:")&&!script.includes("S03:")&&!script.includes("心經"),"S02_UNREVIEWED_JS");
+ return outputs;
+}
+
+export { validateSourceArchive, projectQualifiedClaim, renderQualifiedClaim, renderArchiveReference, assertNoLegacyRestoration, runScopeMigrationChecks, buildS02Migration };

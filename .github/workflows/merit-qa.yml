@@ -65,6 +65,8 @@ jobs:
           CHROME_BIN="$(node --input-type=module -e 'import { chromium } from "playwright"; console.log(chromium.executablePath())')"
           test -x "$CHROME_BIN"
           echo "CHROME_BIN=$CHROME_BIN" >> "$GITHUB_ENV"
+      - name: Exercise R9 scoped drum migration in staged browser (not deployable)
+        run: node scripts/verify-content-scope.mjs --stage-s02
       - name: Verify generated history pages match committed source
         run: |
           node scripts/build-history.mjs

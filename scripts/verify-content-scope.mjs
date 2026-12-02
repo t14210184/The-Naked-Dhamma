@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
-import { runScopeMigrationChecks } from './scope-admission.mjs';
+import { runScopeMigrationChecks, validateSourceArchive, buildS02Migration } from './scope-admission.mjs';
 import { CLAIMS } from './data/claims-registry.mjs';
 import { EVIDENCE_ITEMS } from './data/evidence-registry.mjs';
 
@@ -71,3 +71,101 @@ if (!process.argv.includes('--self-test')) {
   console.log('R9 migration component checks: '+JSON.stringify(migration));
   console.log('R9 transition baseline intact; scope migration and semantic acceptance still pending.');
 }
+
+async function verifyS02Staging(){
+  const { mkdirSync, writeFileSync, copyFileSync } = await import("node:fs");
+  const { resolve, dirname } = await import("node:path");
+  const { pathToFileURL } = await import("node:url");
+  const { chromium } = await import("playwright");
+  const corpus=JSON.parse(readFileSync("inputs/research-corpus.json","utf8")),ledger=readFileSync("docs/HISTORY_COVERAGE.tsv","utf8");
+  const archive=validateSourceArchive(corpus,ledger,CLAIMS,EVIDENCE_ITEMS);
+  const args={historyHtml:readFileSync("history.html","utf8"),historyJs:readFileSync("assets/history/history.js","utf8"),claims:CLAIMS,evidence:EVIDENCE_ITEMS,archive,ledger};
+  const outputs=buildS02Migration(args);
+  const poison=buildS02Migration({...args,claims:CLAIMS.map(c=>({...c,plain:"EXCLUDED_LEGACY_BODY"})),evidence:EVIDENCE_ITEMS.map(e=>({...e,title:"EXCLUDED_LEGACY_CARD",summary:"EXCLUDED_LEGACY_BODY"}))});
+  assert.deepEqual(poison,outputs,"unreviewed legacy card text must never be rendered");
+  assert.throws(()=>buildS02Migration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E05")}),/S02_REAL_EVIDENCE_ROUTE/);
+  assert.throws(()=>buildS02Migration({...args,historyHtml:args.historyHtml.replace('id="patch"','id="wrong-patch"')}),/S02_EXISTING_ART_AND_CONTROLS/);
+  const root=resolve("qa-screenshots/r9-s02");
+  mkdirSync(root,{recursive:true});
+  for(const [name,content] of Object.entries(outputs))writeFileSync(resolve(root,name),content);
+  for(const rel of ["assets/history/history.css","assets/history/illustrations/s02-workshop.webp"]){const to=resolve(root,rel);mkdirSync(dirname(to),{recursive:true});copyFileSync(rel,to);}
+  const browser=await chromium.launch({headless:true});
+  try{
+    const url=pathToFileURL(resolve(root,"history.html")).href;
+    const page=await browser.newPage({viewport:{width:390,height:844}});
+    const errors=[];page.on("pageerror",e=>errors.push(String(e)));
+    await page.goto(url);
+    await page.locator("#patch").waitFor({state:"visible"});
+    await page.locator("img.stage-art").evaluate(img=>img.decode());
+    assert.equal(await page.locator("#s02-compare").isDisabled(),true);
+    assert.equal(await page.locator("#r9-completion").getAttribute("data-completed"),"false");
+    for(let i=0;i<5;i++)await page.locator("#patch").click();
+    assert.equal(await page.locator(".drum-patch.visible").count(),5);
+    assert.equal(await page.locator("#patch").isDisabled(),true);
+    await page.locator("#unpatch").click();
+    assert.equal(await page.locator(".drum-patch.visible").count(),4);
+    assert.equal(await page.locator("#patch").isDisabled(),false);
+    await page.locator("#mode-han").click();
+    await page.locator("#patch").click();
+    assert.equal(await page.locator("#leather").getAttribute("opacity"),"1");
+    assert.equal(await page.locator("#s02-compare").isDisabled(),true);
+    await page.locator("#patch").click();
+    assert.equal(await page.locator("#leather-peel").getAttribute("opacity"),"1");
+    await page.locator("#s02-compare").click();
+    assert.equal(await page.locator("#s02-repair").isVisible(),true);
+    assert.equal(await page.locator("#s02-repair-submit").isDisabled(),true);
+    await page.locator("#s02-repair-0").selectOption("han");
+    assert.equal(await page.locator("#s02-repair-submit").isDisabled(),true);
+    await page.locator("#s02-repair-1").selectOption("pali");
+    await page.locator("#s02-repair-2").selectOption("rate");
+    await page.locator("#s02-repair-submit").click();
+    assert.match(await page.locator("#s02-repair-feedback").textContent(),/0／3/);
+    assert.equal(await page.locator("#r9-completion").getAttribute("data-completed"),"false");
+    await page.locator("#unpatch").click();
+    assert.equal(await page.locator("#s02-repair").isVisible(),false);
+    await page.locator("#patch").click();await page.locator("#s02-compare").click();
+    assert.equal(await page.locator("#s02-repair-0").inputValue(),"");
+    await page.locator("#s02-repair-0").selectOption("pali");
+    await page.locator("#s02-repair-1").selectOption("han");
+    await page.locator("#s02-repair-2").selectOption("all");
+    await page.locator("#s02-repair-submit").click();
+    assert.match(await page.locator("#s02-repair-feedback").textContent(),/2／3/);
+    assert.equal(await page.locator("#r9-completion").getAttribute("data-completed"),"false");
+    await page.locator("#s02-repair-2").selectOption("bounded");
+    await page.locator("#s02-repair-submit").click();
+    assert.match(await page.locator("#s02-repair-feedback").textContent(),/3／3/);
+    assert.equal(await page.locator("#r9-completion").getAttribute("data-completed"),"true");
+    const overflow=()=>page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+2);
+    assert.equal(await overflow(),false,"390px mobile horizontal overflow");
+    await page.screenshot({path:resolve(root,"mobile-dark.png"),fullPage:true});
+    await page.locator("#r9-theme").click();assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
+    await page.locator('[data-r9-font="28"]').click();
+    assert.equal(await page.locator("html").getAttribute("data-font-scale"),"large");
+    assert.equal(await overflow(),false,"390px large text horizontal overflow");
+    await page.screenshot({path:resolve(root,"mobile-light-large.png"),fullPage:true});
+    await page.locator("#reset-drum").click();
+    assert.equal(await page.locator("#leather").getAttribute("opacity"),"0");
+    assert.equal(await page.locator("#s02-compare").isDisabled(),true);
+    assert.equal(await page.locator("#r9-completion").getAttribute("data-completed"),"false");
+    await page.locator("#s-drum a").click();
+    assert.match(page.url(),/history-research\.html#drum-parallels$/);
+    assert.equal(await page.locator('[data-scope="CORE"]').count(),1);
+    assert.equal(await page.locator("[data-archive-reference]").count(),12);
+    assert.equal(await page.locator("[data-input-unit], [data-field-row], [data-evidence-card]").count(),0);
+    await page.locator('a[href="./history.html#drum"]').click();
+    assert.match(page.url(),/history\.html#drum$/);
+    assert.deepEqual(errors,[],"runtime errors");
+    await page.close();
+    const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
+    const reader=await nojs.newPage();await reader.goto(url);
+    assert.equal(await reader.locator("#patch").isVisible(),false);
+    assert.equal(await reader.locator(".story-narrative").isVisible(),true);
+    assert.equal(await reader.locator(".story-takeaway").isVisible(),true);
+    await reader.locator("#s-drum a").click();
+    assert.equal(await reader.locator('[data-scope="CORE"]').isVisible(),true);
+    await nojs.close();
+  }finally{await browser.close()}
+  console.log("R9_S02_STAGING_PASS: existing illustration/interaction, scoped story, research route, negative repair, mobile themes and no-JS; NOT full site migration or release.");
+}
+
+if (process.argv.includes('--stage-s02') && !process.argv.includes('--self-test')) await verifyS02Staging();
