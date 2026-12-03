@@ -378,3 +378,11 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: 以exact base 原稿、清冊、兩registry、四頁生成、缺E45或原路由拒絕、同傳承拒絕、舊原稿污染不外洩、JS及測試語法、最小DOM替身操作實測：{"core":25,"outputs":{"index.html":36778,"merit.html":22975,"history.html":47738,"history-research.html":74691,"r9-history.js":90328},"claims":86,"evidence":123,"sourceRouteNegative":true,"sameFamilyNegative":true,"legacyIsolation":true,"jsSyntax":true,"domStub":"pass","witnesses":6,"transmissions":6}；加入既有整合瀏覽器正反、無JS及原典往返斷言。真瀏覽器CI待新SHA。
 - Blockers: 仍為SCOPE_TRANSITION；舊四頁、底稿及registry凍結；不部署，真人真機NOT_RUN。未校六部整卷、各本所有結界例外或古代度量換算；無現代儀式裁決。
 - Next: 讀回131及132同SHA CI與失敗日誌；續遷羯磨、第一篇梵網／沙門果及第二篇待遷移共同經文，完成全站原子資格隔離，維持發布阻擋。
+
+
+### 第133批｜2026-12-03｜四頁載入時序與失敗安全修復
+- 基準：`6201110c3244116c743abe1ef3587c704bf1a764`。131批 run 46993253645 九產品QA及兩同步SUCCESS；132批 run 46993618036 八產品QA成功、browser-check失敗、兩同步SUCCESS。實際job 143866969098 日誌於 verify-content-scope.mjs:440：從指鬘原典返回第一篇後讀 #ten-bag 的 transform 為 null、預期 translate(0 0)，前段結界操作已越過。原始靜態 SVG 未設定 transform，僅 installTenDeeds 初始 paint 設定；故日誌與跨頁讀取早於 defer 初始化相符，尚非真瀏覽器重現確認。舊共享腳本開頭即公開 .enhanced，初始化未完成或拋錯也可能使控制露出。
+- Work-Completed: 共用整合腳本於所有 installer 成功執行後才設定 data-r9-ready 與 .enhanced；失敗則維持無JS閱讀主線，不靠初始SVG屬性補值掩蓋初始化。既有整合瀏覽器 goto 與跨頁來源往返等待實際URL、DOMContentLoaded及互動頁初始化完成，研究頁不得冒標ready；保留第440行原斷言，新增返回後按鈕／紀錄／狀態及無JS反例。未改任何經律資格、原始四頁或舊凍結基準。
+- Validation: 實際 exact-base 原稿、清冊、兩registry、四頁生成；四個HTML逐字相同、舊資料污染隔離、准入元件自查、JS與測試語法通過。最小DOM替身執行舊與新整合腳本，實證舊初始化失敗仍有 enhanced、新失敗不露出控制；新成功後ready、包包歸還及重置正常。此為替身測試，非真瀏覽器。新SHA CI待讀回；不得降低任何既有驗收。
+- Blockers: 本地 git DNS 無法解析 github.com、無 Playwright，未執行本地完整真瀏覽器。SCOPE_TRANSITION、正式四頁與歷史登錄凍結，未部署，真人真機NOT_RUN。
+- Next: 讀回新SHA browser-check及整合瀏覽器實際結果，如仍失敗查日誌；接續S11羯磨與第一篇梵網／沙門果、第二篇待遷移共同經文，依契約原子隔離全站。禁止提前部署。
