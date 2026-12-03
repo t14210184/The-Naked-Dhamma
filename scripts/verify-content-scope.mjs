@@ -288,6 +288,7 @@ async function verifyIntegratedStaging(){
     "c05-001-r9-01",
     "c11-002-r9-01",
     "c11-002-r9-02",
+    "c11-004-r9-01",
     "c11-006-r9-01",
     "c11-008-r9-01",
     "c11-009-r9-01",
@@ -332,6 +333,8 @@ async function verifyIntegratedStaging(){
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E17")}),/S11_REAL_TRUTH_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,historyHtml:args.historyHtml.replace('id="s-core-variants"','id="missing"')}),/S11_REAL_ANATTA_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E17B")}),/S11_REAL_ANATTA_ROUTE/);
+ assert.throws(()=>buildIntegratedMigration({...args,historyHtml:args.historyHtml.replace('data-field-row="src-early-l0259"','data-field-row="missing"')}),/S11_REAL_DEPENDENT_ROUTE/);
+ assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E33")}),/S11_REAL_DEPENDENT_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E39")}),/S11_REAL_MONEY_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E45")}),/S11_REAL_SIMA_ROUTE/);
   assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E41")}),/S11_REAL_QUORUM_ROUTE/);
@@ -382,6 +385,13 @@ async function verifyIntegratedStaging(){
   await l("#anatta-version").selectOption("sa");assert.match(await l("#anatta-version-text").textContent(),/不得/);assert.equal(await l("#anatta-before-0").textContent(),teaSaved);assert.equal(await l("#anatta-cup").getAttribute("transform"),"translate(78 -28)");
   await click("#anatta-release");assert.equal(await l("#anatta-cup").getAttribute("transform"),"translate(0 0)");await click("#anatta-reset");assert.equal(await l("#anatta-steam").getAttribute("opacity"),"1");assert.equal(await l("#anatta-before-0").textContent(),"尚未留存先前記錄");assert.equal(await l("#anatta-version").inputValue(),"pali");
   await click("#s-core-variants a");assert.equal(await l('#anatta-research [data-scope="CORE"] li').count(),5);assert.equal(await l('#e17b[data-scope="PENDING"]').count(),1);await click('#anatta-research a[href="./history.html#five-aggregates"]');
+  assert.equal(await l("#dep-back").isDisabled(),true);await click("#dep-next");await click("#dep-next");assert.equal(await l('#dependent-origination [data-shown="true"]').count(),2);
+  await l("#dep-inspect").selectOption("3");assert.match(await l("#dep-pali").textContent(),/作意/);assert.match(await l("#dep-han").textContent(),/四無色陰/);assert.equal(await l('#dependent-origination [data-shown="true"]').count(),2);
+  await click("#dep-cease");assert.equal(await l('#dependent-origination [data-shown="true"]').count(),0);assert.match(await l("#dep-formula").textContent(),/無明滅/);await click("#dep-next");
+  await click("#dep-arise");assert.equal(await l('#dependent-origination [data-shown="true"]').count(),2);await click("#dep-back");assert.equal(await l('#dependent-origination [data-shown="true"]').count(),1);
+  await click("#dep-cease");assert.equal(await l('#dependent-origination [data-shown="true"]').count(),1);for(let i=1;i<12;i++)await click("#dep-next");assert.equal(await l("#dep-next").isDisabled(),true);assert.match(await l("#dep-count").textContent(),/不表示現實的苦已止息/);
+  await click("#dep-reset");assert.equal(await l('#dependent-origination [data-shown="true"]').count(),0);assert.equal(await l("#dep-arise").getAttribute("aria-pressed"),"true");
+  await click("#dep-source");assert.equal(await l('#dependent-research [data-scope="CORE"] li').count(),4);assert.equal(await l('#dependent-research [data-scope="PENDING"]').count(),1);await click('#dependent-research a[href="./history.html#dependent-origination"]');
 
   await l("#four").scrollIntoViewIfNeeded();
   assert.equal(await l("#s01-arrival #s01-slip-card").count(),1);
@@ -633,6 +643,7 @@ async function verifyIntegratedStaging(){
   assert.equal(await reader.locator("#teacher .story-narrative").isVisible(),true);
   assert.equal(await reader.locator("#truth-static").isVisible(),true);assert.equal(await reader.locator("#truth-static article").count(),3);assert.equal(await reader.locator("#truth-next").isVisible(),false);assert.equal(await reader.locator("#s-core a").isVisible(),true);
   assert.equal(await reader.locator("#anatta-static").isVisible(),true);assert.equal(await reader.locator("#anatta-static article").count(),5);assert.equal(await reader.locator("#anatta-touch").isVisible(),false);assert.equal(await reader.locator("#s-core-variants a").isVisible(),true);
+  assert.equal(await reader.locator("#dep-static").isVisible(),true);assert.equal(await reader.locator("#dep-static article").count(),12);assert.equal(await reader.locator("#dep-next").isVisible(),false);assert.equal(await reader.locator("#dep-source").isVisible(),true);
   assert.equal(await reader.locator("#vinaya-four-defeats .story-narrative").isVisible(),true);assert.equal(await reader.locator("#vinaya-uposatha-comparison .story-narrative").isVisible(),true);assert.equal(await reader.locator("#up-add").isVisible(),false);assert.equal(await reader.locator("#s-six-vinaya a").isVisible(),true);assert.equal(await reader.locator("#s-vinaya-uposatha-comparison a").isVisible(),true);assert.equal(await reader.locator("#vinaya-money-comparison .story-narrative").isVisible(),true);assert.equal(await reader.locator("#money-direct").isVisible(),false);assert.equal(await reader.locator("#s-vinaya-money-comparison a").isVisible(),true);assert.equal(await reader.locator("#vinaya-sima-comparison .story-narrative").isVisible(),true);assert.equal(await reader.locator("#sima-shift").isVisible(),false);assert.equal(await reader.locator("#s-vinaya-sima a").isVisible(),true);assert.equal(await reader.locator("#vinaya-quorum-comparison .story-narrative").isVisible(),true);assert.equal(await reader.locator("#quorum-add").isVisible(),false);assert.equal(await reader.locator("#s-vinaya-quorum a").isVisible(),true);
   assert.equal(await reader.locator('[data-tstage="early"]').isVisible(),false);
   await reader.locator("#teacher .story-more summary").click();assert.match(await reader.locator("#teacher .story-more").textContent(),/不因一次道歉/);

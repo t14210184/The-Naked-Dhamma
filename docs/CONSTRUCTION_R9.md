@@ -443,3 +443,10 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: exact HEAD 舊來源/研究路由及登錄存在；新片段以同等欄位檢查輔助實測、缺路由及同家族拒絕；新installer最小DOM替身留存、拿起、冷卻、光線、版本切換不改狀態、放回、重置、錯頁略過PASS；獨立預期34個CORE ID與新程式明列ID相等，保留141生成與瀏覽器雙重比對。增加真瀏覽器及無JS斷言。未在本地執行完整四頁生成或真瀏覽器；同SHA CI另判。
 - Blockers: SCOPE_TRANSITION；正式四頁、底稿與舊登錄仍凍結。原卷校勘、T102獨立性與其他核心教法待查；真人、真機、HTTPS NOT_RUN；不部署、不合併。
 - Next: 讀142 exact SHA CI及141終態，修復真正缺陷；續接緣起、八道支、四念住及未遷移共同律制，收斂全站原子隔離。
+
+### 第143批｜2026-12-03｜緣起十二支：集起與止息的可逆查讀
+- 基準：`259d464e4aa0dae60603e2a5cadce3162fa5ea32`。141/142 CI 初讀各7/9產品QA成功，兩個batch 0未終態，progress-start成功；隔離預覽仍78d35fa935f188dcb2e67803ec04312470a05e70。
+- Work-Completed: C11-004-R9-01／E17、E33限定遷移。實讀SN12.2:1.1–15.7（bilara published blob 22fcfa11b9b556a038c35a3a5063023ed42921db），SA298 T02.85a11–85b20、SA296 T02.84b12–84c10、SA299 T02.85b21–85c02（CBETA固定8ebac86d00719479db5777dc6cd77ba111c3067a；blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f）。四篇屬兩條傳承家族；限定共同十二支、苦聚集起與止息方向；保留無明範圍、名構成、受／愛分類、順逆解釋與省略差異。梵文校本索引、EA49.5、Toh211待核，不算CORE。復用舊C11-004來源路由；兩方向各自保存展開位置、可逆圖形、任意查讀、無JS逐支對照；非因果實驗或修證。
+- Validation: {"core":35,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"claims":86,"evidence":123,"generated":{"index.html":43238,"merit.html":30960,"history.html":72918,"history-research.html":100219,"r9-history.js":110974},"existingUnchanged":true,"negativeRoute":true,"negativeFamily":true,"legacyIsolation":true,"generatedJSParse":true,"installerDOMStub":true}；exact HEAD完整四頁及共用JS於JS執行環境實際生成，舊輸出除導航／新段外逐字相同，獨立ID清單、缺路由／E33及同家族負例、舊內容污染負例、實際installer最小DOM替身通過；新增真瀏覽器及無JS斷言未降低舊驗收。首次方案隔離檢查拒絕，未寫入；改以明確JS字串重新組合，保留檢查。尚未跑真瀏覽器。
+- Blockers: SCOPE_TRANSITION；本地Git DNS不通；其他原典及傳承獨立性未窮盡；舊四頁、歷史登錄保持凍結；真人／真機／新候選HTTPS NOT_RUN，不部署、不合併。
+- Next: 讀141–143同SHA CI及同步，修實際缺陷；續遷八正道、四念住與其餘共同律制，收斂原子資格遷移。
