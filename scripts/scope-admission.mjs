@@ -5530,15 +5530,16 @@ function installFood(cases,doc=document){
  const root=doc.getElementById("food-table");if(!root)return;const q=id=>root.querySelector("#"+id);let n=0;const state=cases.map(()=>({receipt:false,cook:false,withdraw:false,plant:false}));
  function draw(){const c=cases[n],s=state[n];q("food-case").value=String(n);q("food-scene").textContent=c.initial;
  q("food-receipt-text").textContent=s.receipt?c.receipt:"訂單尚未查閱。";q("food-cook-text").textContent=s.cook?c.cook:"尚未向廚房詢問。";
- q("food-receipt").setAttribute("aria-pressed",String(s.receipt));q("food-cook").setAttribute("aria-pressed",String(s.cook));q("food-withdraw").disabled=c.risk!==1||!s.receipt;q("food-withdraw").setAttribute("aria-pressed",String(s.withdraw));q("food-plant").setAttribute("aria-pressed",String(s.plant));
+ q("food-receipt").setAttribute("aria-pressed",String(s.receipt));q("food-cook").setAttribute("aria-pressed",String(s.cook));q("food-withdraw").disabled=c.risk!==1||(!s.receipt&&!s.withdraw);q("food-withdraw").setAttribute("aria-pressed",String(s.withdraw));q("food-plant").setAttribute("aria-pressed",String(s.plant));
  q("food-order").textContent=c.risk===1?(s.withdraw?"特別訂單已撤回":"特別訂單尚未撤回"):"本案未確認特別訂單";
  q("food-tray").setAttribute("transform",s.plant?"translate(114 0)":"translate(0 0)");q("food-ticket").setAttribute("opacity",s.withdraw?"0":".8");q("food-plant-label").textContent=s.plant?"已安排植物餐":"尚未改供植物餐";
  const checked=s.receipt&&s.cook;
  let result=checked?c.summary:"還沒有查完兩項來源資訊。不能把未知當成沒有為己殺生。";
- if(s.receipt&&c.risk===1)result="已發現特別殺生的訂單："+(s.withdraw?"尚未執行的訂單已撤回；不是對其他供應鏈的證明。":"不應接受這項特別安排，尚可撤回。")+(checked?" "+c.summary:"");
+ if((s.receipt||s.withdraw)&&c.risk===1)result="已發現特別殺生的訂單："+(s.withdraw?"尚未執行的訂單已撤回；不是對其他供應鏈的證明。":"不應接受這項特別安排，尚可撤回。")+(checked?" "+c.summary:"");
+ if(s.cook&&c.risk===2&&!checked)result="廚房回覆已有具體疑因；先暫停這項安排，未取得的來源資訊仍保留待查。";
  if(s.plant)result+=" 已改供本案現成植物餐；原來的肉品疑問仍按所取得資料保留。";
  q("food-result").textContent=result;}
- q("food-case").addEventListener("change",e=>{n=Number(e.target.value);draw()});for(const k of ["receipt","cook","plant"])q("food-"+k).addEventListener("click",()=>{state[n][k]=!state[n][k];if(k==="receipt"&&!state[n].receipt)state[n].withdraw=false;draw()});q("food-withdraw").addEventListener("click",()=>{if(cases[n].risk===1&&state[n].receipt){state[n].withdraw=!state[n].withdraw;draw()}});q("food-reset").addEventListener("click",()=>{for(let i=0;i<state.length;i++)state[i]={receipt:false,cook:false,withdraw:false,plant:false};n=0;draw()});draw();
+ q("food-case").addEventListener("change",e=>{n=Number(e.target.value);draw()});for(const k of ["receipt","cook","plant"])q("food-"+k).addEventListener("click",()=>{state[n][k]=!state[n][k];draw()});q("food-withdraw").addEventListener("click",()=>{if(cases[n].risk===1&&(state[n].receipt||state[n].withdraw)){state[n].withdraw=!state[n].withdraw;draw()}});q("food-reset").addEventListener("click",()=>{for(let i=0;i<state.length;i++)state[i]={receipt:false,cook:false,withdraw:false,plant:false};n=0;draw()});draw();
 }
 function buildFoodSection({historyResearchHtml,claims,evidence}){
  need(historyResearchHtml.includes('id="food-vinaya"')&&claims.some(c=>c.id==="C15-002")&&evidence.some(e=>e.id==="E23"),"S15_REAL_FOOD_ROUTE");

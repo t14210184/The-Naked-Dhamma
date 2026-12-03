@@ -508,11 +508,13 @@ async function verifyIntegratedStaging(){
   assert.equal(await l("#food-withdraw").isDisabled(),true);
   await l("#food-receipt").focus();await l("#food-receipt").press("Enter");assert.match(await l("#food-result").textContent(),/特別殺生/);
   await click("#food-withdraw");assert.equal(await l("#food-ticket").getAttribute("opacity"),"0");assert.match(await l("#food-order").textContent(),/已撤回/);
+  await click("#food-receipt");assert.equal(await l("#food-receipt").getAttribute("aria-pressed"),"false");assert.equal(await l("#food-withdraw").getAttribute("aria-pressed"),"true");assert.equal(await l("#food-ticket").getAttribute("opacity"),"0");assert.equal(await l("#food-withdraw").isDisabled(),false);assert.match(await l("#food-result").textContent(),/已撤回/);
   await click("#food-plant");assert.equal(await l("#food-tray").getAttribute("transform"),"translate(114 0)");
   await l("#food-case").selectOption("1");assert.equal(await l("#food-tray").getAttribute("transform"),"translate(0 0)");assert.equal(await l("#food-withdraw").isDisabled(),true);
   await click("#food-receipt");await click("#food-cook");assert.match(await l("#food-result").textContent(),/不證明整個供應鏈/);
-  await l("#food-case").selectOption("2");await click("#food-receipt");await click("#food-cook");assert.match(await l("#food-result").textContent(),/具體疑因/);
+  await l("#food-case").selectOption("2");await click("#food-cook");assert.match(await l("#food-result").textContent(),/具體疑因/);await click("#food-receipt");assert.match(await l("#food-result").textContent(),/具體疑因/);
   await l("#food-case").selectOption("0");assert.equal(await l("#food-ticket").getAttribute("opacity"),"0");assert.equal(await l("#food-tray").getAttribute("transform"),"translate(114 0)");
+  await click("#food-withdraw");assert.equal(await l("#food-ticket").getAttribute("opacity"),".8");assert.equal(await l("#food-withdraw").isDisabled(),true);
   await click("#food-reset");assert.equal(await l("#food-withdraw").isDisabled(),true);assert.equal(await l("#food-tray").getAttribute("transform"),"translate(0 0)");
   await click("#food-source");assert.equal(await l('#c15-002-r9-01[data-scope="CORE"] li').count(),3);await click('#food-vinaya a[href="./history.html#food-table"]');
   await click("#six-source");assert.equal(await l('#c15-001-r9-01[data-scope="CORE"] li').count(),3);assert.equal(await l('#six-pending[data-scope="PENDING"]').count(),1);await click('#china-adaptation a[href="./history.html#china"]');

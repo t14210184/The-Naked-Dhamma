@@ -549,3 +549,10 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: {"core":45,"previous44Preserved":true,"allPriorAnchors":true,"registeredDeepDoors":169,"legacyIsolation":true,"generatedJSParse":true,"negativeSameFamily":true,"actualInstallerDOMStub":true,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"generated":{"index.html":45316,"merit.html":32509,"history.html":134295,"history-research.html":195869,"r9-history.js":162058}}；exact-base四頁及JS實際生成、舊錨點保留、CORE身份、索引、污染反例、同傳承負例、生成JS解析、實際installer最小DOM替身操作通過。新增真瀏覽器及無JS斷言，未在本機執行真瀏覽器。
 - Blockers: SCOPE_TRANSITION；SHT76未取得正文；五分／僧祇固定本初步字串搜尋未定位食肉相應段，不證明沒有；其他傳承及附加禁忌待查。真人、真機、新HTTPS NOT_RUN；不部署不合併，凍結檔未動。
 - Next: 讀156 exact CI及同步、修實際缺陷；繼續其餘合格共同經律、原子內容資格隔離與產品可用性。
+
+### 第157批｜2026-12-03｜供餐決策與資料收合獨立
+- 基準 `57a307da2dd1104296991a6852870b86887d78f1`；156 run 47057699466 已讀回內容範圍步驟及progress-start成功，九項產品QA未終態。
+- Work-Completed: 修正156實際installer中收起訂單資料會恢復已撤回訂單的缺陷。來源顯示、撤回狀態及植物餐可獨立保存；明確恢復訂單仍可逆；廚房回覆單獨出現具體疑因立即提示暫停安排，不待第二個來源。未更動原典、命題資格或其他互動。
+- Validation: exact-base四頁HTML逐字相同；JS語法與實際installer最小DOM替身驗證收起資料不恢復訂單、跨案保留、明確恢復、單獨疑因與重置通過；新增真瀏覽器回歸斷言，未在本機跑真瀏覽器。保留原45 CORE及所有凍結檔。
+- Blockers: SCOPE_TRANSITION；156/157同SHA CI終態需讀回；額外原典及原子隔離、真人、真機、新HTTPS NOT_RUN，不合併不部署。
+- Next: 讀156/157 exact CI與同步，修真實缺陷；續合格早期經律與全站資格隔離。
