@@ -417,7 +417,39 @@ async function verifyIntegratedStaging(){
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+2),false);
   await l("#teacher").scrollIntoViewIfNeeded();await l("#teacher").screenshot({path:resolve(root,"s03-mobile-light-large.png")});
   await click("#s-teacher a");assert.match(page.url(),/history-research\.html#teacher-investigation$/);
-  assert.equal(await l('[data-scope="CORE"]').count(),25);assert.equal(await l("[data-archive-reference]").count(),115);assert.equal(await l('#velama-ea27-3[data-scope="PENDING"]').count(),1);assert.equal(await l("[data-input-unit], [data-field-row], [data-evidence-card]").count(),0);
+  // Explicit admitted IDs: replacing an earlier CORE, duplicating one, or leaking an unrelated CORE must fail even if the count matches.
+  const expectedCoreIds = [
+    "c00-001-r9-01",
+    "c00-002-r9-01",
+    "c00-003-r9-01",
+    "c00-004-r9-01",
+    "c00-005-r9-01",
+    "c00-006-r9-01",
+    "c00-007-r9-01",
+    "c00-008-r9-01",
+    "c00-009-r9-01",
+    "c00-010-r9-01",
+    "c00-011-r9-01",
+    "c00-012-r9-01",
+    "c00-013-r9-01",
+    "c00-014-r9-01",
+    "c00-015-r9-01",
+    "c00-016-r9-01",
+    "c01-001-r9-01",
+    "c02-001-r9-01",
+    "c03-001-r9-01",
+    "c04-001-r9-01",
+    "c05-001-r9-01",
+    "c11-006-r9-01",
+    "c11-008-r9-01",
+    "c11-009-r9-01",
+    "c11-010-r9-01",
+    "c11-011-r9-01"
+  ].sort();
+  const readCoreIds = await l('[data-scope="CORE"]').evaluateAll(nodes=>nodes.map(node=>node.id).sort());
+  assert.deepEqual(readCoreIds,expectedCoreIds,"R9 integrated admitted claim identities");
+  assert.equal(await l('#e41 > #c11-010-r9-01[data-scope="CORE"]').count(),1);
+  assert.equal(await l('#quorum-sarva-partial[data-scope="PENDING"]').count(),1);assert.equal(await l("[data-archive-reference]").count(),115);assert.equal(await l('#velama-ea27-3[data-scope="PENDING"]').count(),1);assert.equal(await l("[data-input-unit], [data-field-row], [data-evidence-card]").count(),0);
   assert.equal(await l('a[href="./history.html#teacher"]').count(),2);
   await click('#teacher-investigation a[href="./history.html#teacher"]');assert.match(page.url(),/history\.html#teacher$/);
   await goto(pathToFileURL(resolve(root,"history-research.html")).href);
