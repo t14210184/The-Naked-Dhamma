@@ -592,11 +592,15 @@ async function verifyIntegratedStaging(){
     await startPage.goto(pathToFileURL(resolve(root,name)).href);
     const start=startPage.locator("#r9-start-reading");
     assert.equal(await start.count(),1);
+    assert.equal(await startPage.locator("main > .container#top").count(),1,"R9 legacy top bookmark "+name);
+    assert.equal(await startPage.locator("h1#r9-page-start").count(),1,"R9 accessible reading heading "+name);
     assert.equal(await start.getAttribute("href"),"#"+id);
     assert.ok(await start.isVisible());
     const box=await start.boundingBox();
     assert.ok(box&&box.width>=48&&box.height>=48,"R9 entry touch target "+name);
+    assert.ok(box.y>=0&&box.y+box.height<=740,"R9 primary entry must fit first 320px viewport "+name);
     assert.ok(await startPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"R9 entry overflow "+name);
+    await startPage.screenshot({path:resolve(root,"entry-"+name.replace(".html","")+"-320-nojs.png")});
     await start.click();
     assert.equal(new URL(startPage.url()).hash,"#"+id);
     assert.equal(await startPage.locator("#"+id).count(),1);
