@@ -505,17 +505,23 @@ async function verifyIntegratedStaging(){
   await click("#six-action-1");assert.equal(await l("#six-arrow-1").getAttribute("opacity"),".18");assert.equal(await l("#six-arrow-0").getAttribute("opacity"),"1");
   await click("#six-reset");assert.equal(await l("#six-version").inputValue(),"0");assert.equal(await l("#six-arrow-0").getAttribute("opacity"),".18");
 
+  // S15: evidence knowledge persists independently of disclosure visibility and meal/withdraw actions.
   assert.equal(await l("#food-withdraw").isDisabled(),true);
-  await l("#food-receipt").focus();await l("#food-receipt").press("Enter");assert.match(await l("#food-result").textContent(),/特別殺生/);
+  assert.equal(await l("#food-ticket").getAttribute("opacity"),"0");assert.match(await l("#food-order").textContent(),/尚未確認/);
+  await l("#food-receipt").focus();await l("#food-receipt").press("Enter");assert.match(await l("#food-result").textContent(),/特別殺生/);assert.equal(await l("#food-ticket").getAttribute("opacity"),".8");
   await click("#food-withdraw");assert.equal(await l("#food-ticket").getAttribute("opacity"),"0");assert.match(await l("#food-order").textContent(),/已撤回/);
-  await click("#food-receipt");assert.equal(await l("#food-receipt").getAttribute("aria-pressed"),"false");assert.equal(await l("#food-withdraw").getAttribute("aria-pressed"),"true");assert.equal(await l("#food-ticket").getAttribute("opacity"),"0");assert.equal(await l("#food-withdraw").isDisabled(),false);assert.match(await l("#food-result").textContent(),/已撤回/);
+  await click("#food-receipt");assert.equal(await l("#food-receipt").getAttribute("aria-pressed"),"false");assert.match(await l("#food-receipt-text").textContent(),/已查閱/);assert.equal(await l("#food-withdraw").getAttribute("aria-pressed"),"true");assert.equal(await l("#food-ticket").getAttribute("opacity"),"0");assert.equal(await l("#food-withdraw").isDisabled(),false);assert.match(await l("#food-result").textContent(),/已撤回/);
   await click("#food-plant");assert.equal(await l("#food-tray").getAttribute("transform"),"translate(114 0)");
-  await l("#food-case").selectOption("1");assert.equal(await l("#food-tray").getAttribute("transform"),"translate(0 0)");assert.equal(await l("#food-withdraw").isDisabled(),true);
+  await l("#food-case").selectOption("1");assert.equal(await l("#food-tray").getAttribute("transform"),"translate(0 0)");assert.equal(await l("#food-withdraw").isDisabled(),true);assert.equal(await l("#food-ticket").getAttribute("opacity"),"0");
   await click("#food-receipt");await click("#food-cook");assert.match(await l("#food-result").textContent(),/不證明整個供應鏈/);
-  await l("#food-case").selectOption("2");await click("#food-cook");assert.match(await l("#food-result").textContent(),/具體疑因/);await click("#food-receipt");assert.match(await l("#food-result").textContent(),/具體疑因/);
+  await click("#food-receipt");await click("#food-cook");assert.match(await l("#food-result").textContent(),/不證明整個供應鏈/);assert.equal(await l("#food-ticket").getAttribute("opacity"),"0");
+  await l("#food-case").selectOption("2");await click("#food-cook");assert.match(await l("#food-result").textContent(),/具體疑因/);await click("#food-cook");assert.match(await l("#food-result").textContent(),/具體疑因/);await click("#food-receipt");assert.match(await l("#food-result").textContent(),/具體疑因/);assert.equal(await l("#food-ticket").getAttribute("opacity"),"0");
   await l("#food-case").selectOption("0");assert.equal(await l("#food-ticket").getAttribute("opacity"),"0");assert.equal(await l("#food-tray").getAttribute("transform"),"translate(114 0)");
-  await click("#food-withdraw");assert.equal(await l("#food-ticket").getAttribute("opacity"),".8");assert.equal(await l("#food-withdraw").isDisabled(),true);
-  await click("#food-reset");assert.equal(await l("#food-withdraw").isDisabled(),true);assert.equal(await l("#food-tray").getAttribute("transform"),"translate(0 0)");
+  await click("#food-withdraw");assert.equal(await l("#food-ticket").getAttribute("opacity"),".8");assert.equal(await l("#food-withdraw").isDisabled(),false);assert.match(await l("#food-result").textContent(),/改供不等於取消訂單/);
+  await click("#food-withdraw");assert.equal(await l("#food-ticket").getAttribute("opacity"),"0");
+  await click("#food-reset");assert.equal(await l("#food-withdraw").isDisabled(),true);assert.equal(await l("#food-tray").getAttribute("transform"),"translate(0 0)");assert.equal(await l("#food-ticket").getAttribute("opacity"),"0");
+  await click("#food-cook");assert.equal(await l("#food-withdraw").isDisabled(),false);assert.match(await l("#food-result").textContent(),/特別殺生/);await click("#food-cook");assert.equal(await l("#food-withdraw").isDisabled(),false);await click("#food-withdraw");assert.match(await l("#food-order").textContent(),/已撤回/);
+  await click("#food-reset");
   await click("#food-source");assert.equal(await l('#c15-002-r9-01[data-scope="CORE"] li').count(),3);await click('#food-vinaya a[href="./history.html#food-table"]');
   await click("#six-source");assert.equal(await l('#c15-001-r9-01[data-scope="CORE"] li').count(),3);assert.equal(await l('#six-pending[data-scope="PENDING"]').count(),1);await click('#china-adaptation a[href="./history.html#china"]');
   // S22: independent drafts, actual tray moves, wrong-axis rejection and reversible revision.
