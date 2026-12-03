@@ -386,3 +386,11 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: 實際 exact-base 原稿、清冊、兩registry、四頁生成；四個HTML逐字相同、舊資料污染隔離、准入元件自查、JS與測試語法通過。最小DOM替身執行舊與新整合腳本，實證舊初始化失敗仍有 enhanced、新失敗不露出控制；新成功後ready、包包歸還及重置正常。此為替身測試，非真瀏覽器。新SHA CI待讀回；不得降低任何既有驗收。
 - Blockers: 本地 git DNS 無法解析 github.com、無 Playwright，未執行本地完整真瀏覽器。SCOPE_TRANSITION、正式四頁與歷史登錄凍結，未部署，真人真機NOT_RUN。
 - Next: 讀回新SHA browser-check及整合瀏覽器實際結果，如仍失敗查日誌；接續S11羯磨與第一篇梵網／沙門果、第二篇待遷移共同經文，依契約原子隔離全站。禁止提前部署。
+
+
+### 第134批｜2026-12-03｜羯磨定數新增五分總表及十誦卷次勘誤
+- 基準：`e7fc8e2c09b5656a63c3335d63bb1970f4377a52`。133批 CI 46999966910 的 browser-check、R9範圍及四頁整合真瀏覽器SUCCESS，當時6/9產品QA成功、3未終態、progress-start成功。
+- Work-Completed: C11-010-R9-01/E41。實讀巴利 Kd9:4.1.1–10、4.2.1–48；四分卷44 T22.886a22–b08；新增五分卷24 T22.162c13–25完整定數總表，舊E41只核卷21邊地開許，四人條款未單列自恣，不由省略核定程序；僧祇卷24 T22.422b03–14、b20–22；根有T1453 T24.468b12–19。另實讀十誦 T23.405a22–24，XML milestone 為卷55非舊卷56，區別有十人只取五人仍名受具但與受具者得罪；整份總表待查。五本固定電子版、精確定位、異文及限制，舊E41凍結紀錄不變。重用#branches/#vinaya-quorum-comparison/#s-vinaya-quorum、#c11-010/#e41；可逆二十席位、增減、假設一席不計入、分本／作法比較、重置、無JS與原典往返，不把達人數門檻當作現代效力認證。
+- Validation: exact-base 原稿、清冊、兩registry及四頁生成、第一二篇HTML不變、舊污染隔離、缺E41／路由拒絕、同傳承拒絕、JS與測試語法及最小DOM替身操作實測：{"core":26,"outputs":{"index.html":36778,"merit.html":22975,"history.html":56480,"history-research.html":78056,"r9-history.js":96994},"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"claims":86,"evidence":123,"legacyIsolation":true,"sourceRouteNegative":true,"sameFamilyNegative":true,"jsSyntax":true,"domStub":"pass","fullTables":5,"partialSixth":true}。首輪前置定位不匹配已拒絕，無寫入。新增整合瀏覽器正負例，未降低既有驗收。新SHA真瀏覽器另判。
+- Blockers: SCOPE_TRANSITION；十誦總表、各傳承完整作法與地區資格未全核；正式四頁及歷史登錄仍凍結，不部署、不合併、真人真機NOT_RUN。
+- Next: 讀133終態及134實際CI／失敗日誌；優先第一篇梵網／沙門果、第二篇其餘共同內容及未遷移律制，收斂全站原子資格隔離。

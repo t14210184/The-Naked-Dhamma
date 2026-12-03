@@ -2988,8 +2988,237 @@ function buildSimaSection({historyHtml,claims,evidence}){
  return {story,research,script:"("+installSima.toString()+")("+JSON.stringify(simaWitnesses)+");\n"};
 }
 
+
+
+// R9 batch 134: five quorum tables and a separately bounded partial sixth witness.
+const quorumClaim={
+  "id": "C11-010-R9-01",
+  "scopeStatus": "CORE",
+  "statement": "五個早期律藏傳承的指定總表共同保存四、五、十、二十人作法的定數骨架；受具與出罪另有條件，不是點到幾個人就一定依法。",
+  "story": "古代僧團需要共同決議某些事情，律中稱為羯磨。四個人到了，並不表示任何事情都能決議。五部指定總表都分列四、五、十、二十人的僧眾；例如中地受具足戒與解除特定僧殘處分（出罪）的定數不同，邊地受具另有條件。巴利、四分及五分所查段落也不允許用不具該作法資格的人補數；僧祇總表後另列人現前、依法、和合等條件。",
+  "differences": "巴利、四分及根有指定總表把自恣、受具、出罪列為四人作法的排除項。五分律卷24列受戒及出罪，未在該條款單列自恣，不能因此認定所有自恣程序有效。僧祇另列受自恣、輸那邊地受具、一切尼薩耆為五眾作法，不能套用到其他律本。十誦律卷55另核得邊地持律第五及有十人而只取五人的局部問答，不算第六份總表。",
+  "limitations": "限所查共同骨架及各本明列事項，並非六部全律、完整羯磨程序校勘。中地與邊地為古代律文概念，不等於現代中國與其他國家；人數桌不能認定任何人的現代資格、受戒有效性或宗教法效力。不計入席位為明示的虛構假設。",
+  "witnessIds": [
+    "E11-QUORUM-pali",
+    "E11-QUORUM-dharm",
+    "E11-QUORUM-mahi",
+    "E11-QUORUM-maha",
+    "E11-QUORUM-mula"
+  ]
+};
+const quorumWitnesses=[
+  {
+    "id": "E11-QUORUM-pali",
+    "key": "pali",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "Kd9",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "南傳上座部",
+    "language": "巴利文",
+    "title": "《巴利律》瞻波犍度 Kd9",
+    "locator": "Kd9:4.1.1–10、4.2.1–48",
+    "version": "SuttaCentral bilara-data published root-pli-ms；blob 774537dc26f65ebebc6ee14016af2fe870aaf2b2；2026-12-03 實讀指定正文",
+    "url": "https://suttacentral.net/pli-tv-kd9/pli/ms",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "四人排除受具、自恣、出罪；五人排除中地受具、出罪；十人排除出罪；二十及以上。4.2 另列不能充足定數的身分及情形，包括該羯磨所作對象。",
+    "independence": "不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。",
+    "supportedClaimIds": [
+      "C11-010-R9-01"
+    ],
+    "thresholds": {
+      "center": 10,
+      "border": 5,
+      "invite": 5,
+      "restore": 20,
+      "forfeit": null
+    }
+  },
+  {
+    "id": "E11-QUORUM-dharm",
+    "key": "dharm",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "T1428-44",
+    "transmissionKey": "dharmaguptaka",
+    "transmissionLabel": "法藏部",
+    "language": "漢譯",
+    "title": "《四分律》卷44・瞻波揵度",
+    "locator": "T22.886a22–b08",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1428.xml；blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89；2026-12-03 實讀指定正文",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1428_p0886a22",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "四人除自恣、受大戒、出罪；五人在中地除受大戒、出罪；十人除出罪；二十及以上。缺一人或以不符資格者補數，非如法羯磨。",
+    "independence": "不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。",
+    "supportedClaimIds": [
+      "C11-010-R9-01"
+    ],
+    "thresholds": {
+      "center": 10,
+      "border": 5,
+      "invite": 5,
+      "restore": 20,
+      "forfeit": null
+    }
+  },
+  {
+    "id": "E11-QUORUM-mahi",
+    "key": "mahi",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "T1421-24",
+    "transmissionKey": "mahisasaka",
+    "transmissionLabel": "化地部",
+    "language": "漢譯",
+    "title": "《彌沙塞部和醯五分律》卷24",
+    "locator": "T22.162c13–25",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1421.xml；blob 94567fb3f2cc5f6bfb1c4fb5bb052f568859d714；2026-12-03 實讀指定正文",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1421_p0162c13",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "四、五、十、二十、無量比丘僧。四人除受戒、出罪，未單列自恣，不能由省略核定其全部程序。五人於中地除受戒、出罪，於邊國除出罪；十人除出罪；二十人一切羯磨。第四人不合法定資格時不成，另區分異議是否成立。",
+    "independence": "不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。",
+    "supportedClaimIds": [
+      "C11-010-R9-01"
+    ],
+    "thresholds": {
+      "center": 10,
+      "border": 5,
+      "invite": null,
+      "restore": 20,
+      "forfeit": null
+    }
+  },
+  {
+    "id": "E11-QUORUM-maha",
+    "key": "maha",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "T1425-24",
+    "transmissionKey": "mahasamghika",
+    "transmissionLabel": "大眾部",
+    "language": "漢譯",
+    "title": "《摩訶僧祇律》卷24",
+    "locator": "T22.422b03–14、b20–22",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1425.xml；blob 88041d071b2c60e6705815f8dbed9b28a0c6728e；2026-12-03 實讀指定正文",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1425_p0422b03",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "四眾列布薩等；五眾列受自恣、輸那邊地受具足、一切尼薩耆；十眾列比丘及比丘尼受具足，二十眾列阿浮呵那（出罪）。另列人現前、依法、和合等條件，不外推所有尼律程序。",
+    "independence": "不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。",
+    "supportedClaimIds": [
+      "C11-010-R9-01"
+    ],
+    "thresholds": {
+      "center": 10,
+      "border": 5,
+      "invite": 5,
+      "restore": 20,
+      "forfeit": 5
+    }
+  },
+  {
+    "id": "E11-QUORUM-mula",
+    "key": "mula",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "T1453-quorum",
+    "transmissionKey": "mulasarvastivada",
+    "transmissionLabel": "根本說一切有部",
+    "language": "漢譯",
+    "title": "《根本說一切有部百一羯磨》",
+    "locator": "T24.468b12–19",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T24/T24n1453.xml；blob 106cb99cc18d4281bbb3da7a26f4ee4387b3435b；2026-12-03 實讀指定正文",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T24n1453_p0468b12",
+    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
+    "support": "四人除隨意（自恣）、近圓（受具）、二十眾出罪；五人除中地近圓、出罪；十人除出罪；二十及以上可秉一切羯磨。此為該傳承律藏羯磨文本指定總表。",
+    "independence": "不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。",
+    "supportedClaimIds": [
+      "C11-010-R9-01"
+    ],
+    "thresholds": {
+      "center": 10,
+      "border": 5,
+      "invite": 5,
+      "restore": 20,
+      "forfeit": null
+    }
+  }
+];
+const quorumActions=[
+  {
+    "key": "center",
+    "label": "中地受具足戒"
+  },
+  {
+    "key": "border",
+    "label": "邊地受具足戒"
+  },
+  {
+    "key": "invite",
+    "label": "僧眾自恣作法"
+  },
+  {
+    "key": "restore",
+    "label": "出罪（特定僧殘處分）"
+  },
+  {
+    "key": "forfeit",
+    "label": "尼薩耆（捨墮）"
+  }
+];
+const quorumPartial={
+  "title": "《十誦律》卷55・優波離問雜事",
+  "locator": "T23.405a22–24",
+  "url": "https://cbetaonline.dila.edu.tw/zh/T23n1435_p0405a22",
+  "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T23/T23n1435.xml；blob 72c82cf81242c8ced0369d61a7a17786671d4e31；2026-12-03 實讀指定正文",
+  "support": "此段明說邊地以持律者為第五可受具；另問有十人而只取五人，答仍名受具、與受具者得罪。區分受具結果與主持者責任，不與其他本合成共同效力判準。此部完整定數總表待查。"
+};
+function installQuorum(witnesses,actions){
+ const root=document.getElementById("vinaya-quorum-comparison");if(!root||!root.querySelector("#quorum-version"))return;
+ const q=s=>root.querySelector(s),wm=new Map(witnesses.map(w=>[w.key,w])),am=new Map(actions.map(a=>[a.key,a]));
+ let count=4,excluded=0;
+ function paint(){
+  const w=wm.get(q("#quorum-version").value),a=am.get(q("#quorum-act").value),required=w.thresholds[a.key],eligible=count-(excluded?1:0);
+  for(const g of root.querySelectorAll("[data-quorum-seat]")){
+   const n=Number(g.dataset.quorumSeat),state=n>count?"empty":n===excluded?"excluded":"qualified";
+   g.setAttribute("data-state",state);g.setAttribute("opacity",state==="empty"?".35":"1");
+   const dot=g.querySelector("circle");dot.setAttribute("fill",state==="excluded"?"#b77b41":state==="qualified"?"#669c83":"none");dot.setAttribute("fill-opacity",state==="empty"?"0":".42");dot.setAttribute("stroke-dasharray",state==="excluded"?"3 2":"none");
+  }
+  q("#quorum-count").textContent="在場示意 "+count+" 人；其中 "+(excluded?1:0)+" 席假設不計入；可計入定數 "+eligible+" 人。";
+  q("#quorum-exclude").textContent=excluded?"恢復該席計入":"假設最後一席不計入";q("#quorum-exclude").setAttribute("aria-pressed",String(Boolean(excluded)));
+  q("#quorum-add").disabled=count===20;q("#quorum-remove").disabled=count===1;
+  for(const b of root.querySelectorAll("[data-quorum-count]"))b.setAttribute("aria-pressed",String(Number(b.dataset.quorumCount)===count));
+  q("#quorum-result").textContent=a.label+"｜"+(required===null?"此指定總表未單獨列明此項定數；保留待查，不從省略推定作法。":eligible<required?"所列 "+required+" 人定數未達：尚差 "+(required-eligible)+" 人。":"達到該總表所列 "+required+" 人門檻；仍須另查資格、界域、作法與其他條件。不是效力認證。");
+  q("#quorum-note").textContent=w.support;q("#quorum-locator").textContent=w.locator;q("#quorum-link").href=w.url;
+ }
+ function setCount(n){count=n;if(excluded>count)excluded=0;paint()}
+ q("#quorum-version").addEventListener("change",paint);q("#quorum-act").addEventListener("change",paint);
+ for(const b of root.querySelectorAll("[data-quorum-count]"))b.addEventListener("click",()=>setCount(Number(b.dataset.quorumCount)));
+ q("#quorum-add").addEventListener("click",()=>{if(count<20)setCount(count+1)});
+ q("#quorum-remove").addEventListener("click",()=>{if(count>1)setCount(count-1)});
+ q("#quorum-exclude").addEventListener("click",()=>{excluded=excluded?0:count;paint()});
+ q("#quorum-reset").addEventListener("click",()=>{count=4;excluded=0;q("#quorum-version").value="pali";q("#quorum-act").value="center";paint()});paint();
+}
+function buildQuorumSection({historyHtml,claims,evidence}){
+ need(historyHtml.includes('id="vinaya-quorum-comparison"')&&historyHtml.includes('id="s-vinaya-quorum"')&&claims.some(c=>c.id==="C11-010")&&evidence.some(e=>e.id==="E41"),"S11_REAL_QUORUM_ROUTE");
+ const p=projectQualifiedClaim(quorumClaim,quorumWitnesses);
+ const opts=quorumWitnesses.map(w=>'<option value="'+esc(w.key)+'">'+esc(w.transmissionLabel)+'</option>').join("");
+ const acts=quorumActions.map(a=>'<option value="'+esc(a.key)+'">'+esc(a.label)+'</option>').join("");
+ const art='<svg viewBox="0 0 320 160" width="100%" role="img" aria-label="二十個假設會議席位；綠色表示可計入，橙色虛線為假設不計入，淡色為空位">'+Array.from({length:20},(_,i)=>{const x=32+(i%5)*64,y=20+Math.floor(i/5)*40;return '<g data-quorum-seat="'+(i+1)+'" data-state="empty" opacity=".35"><circle cx="'+x+'" cy="'+y+'" r="17" stroke="currentColor" stroke-width="1.5" fill="none"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-size="12" fill="currentColor">'+(i+1)+'</text></g>'}).join("")+'</svg>';
+ const presets=[4,5,10,20].map(n=>'<button type="button" data-quorum-count="'+n+'">'+n+' 人</button>').join("");
+ const partial='<aside id="quorum-sarva-partial" data-scope="PENDING" class="story-subbox"><h4>第六傳承：局部已核，總表待查</h4><p>'+esc(quorumPartial.support)+'</p><p><a href="'+esc(quorumPartial.url)+'">'+esc(quorumPartial.title)+'｜'+esc(quorumPartial.locator)+'</a></p><p class="small">'+esc(quorumPartial.version)+'；古代律文定位與自撰摘要。</p></aside>';
+ const summary='<details class="story-more"><summary>五個總表的各本原典、定數與差異</summary><div class="story-subgrid">'+quorumWitnesses.map(w=>'<article class="story-subbox"><h4>'+esc(w.transmissionLabel)+'</h4><p>'+esc(w.support)+'</p><p><a href="'+esc(w.url)+'">'+esc(w.locator)+'</a></p></article>').join("")+'</div>'+partial+'</details>';
+ const story='<div id="vinaya-quorum-comparison"><h3>'+esc(p.statement)+'</h3><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>傳本差異：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><p>現代虛構的會議席位桌：加入或移除席位，假設其中一席不能計入定數，切換傳本及作法，觀察門檻如何改變。這不是古代法式。</p><div class="r83-workbench js-only"><label for="quorum-version">哪一部律？</label><select id="quorum-version" style="display:block;width:100%;max-width:100%;min-height:48px;font:inherit">'+opts+'</select><label for="quorum-act">哪一項作法？</label><select id="quorum-act" style="display:block;width:100%;max-width:100%;min-height:48px;font:inherit">'+acts+'</select>'+art+'<div class="controls" role="group" aria-label="設定在場人數">'+presets+'<button type="button" id="quorum-add">加入一席</button><button type="button" id="quorum-remove">移除最後一席</button><button type="button" id="quorum-exclude" aria-pressed="false">假設最後一席不計入</button><button type="button" id="quorum-reset">重新探索</button></div><p id="quorum-count" role="status"></p><p id="quorum-result" class="result" role="status"></p><p id="quorum-note"></p><p><a id="quorum-link" href="'+esc(quorumWitnesses[0].url)+'">所選律文</a>：<span id="quorum-locator"></span></p></div>'+summary+'<div id="s-vinaya-quorum" class="source-door"><a class="button secondary" href="./history-research.html#c11-010">羯磨五個總表、原典及局部見證</a></div></div>';
+ const research='<section id="c11-010" class="research-sec wide"><div class="container"><h2>'+esc(p.statement)+'</h2><p><a class="button secondary" href="./history.html#vinaya-quorum-comparison">返回故事與操作</a></p><div id="e41">'+renderQualifiedClaim(quorumClaim,quorumWitnesses)+'</div>'+partial+'</div></section>';
+ return {story,research,script:"("+installQuorum.toString()+")("+JSON.stringify(quorumWitnesses)+","+JSON.stringify(quorumActions)+");\n"};
+}
+
 function buildIntegratedMigration(args){
- const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args),continuation=buildContinuation(args),vinaya=buildVinayaSection(args),ten=buildTenDeeds(args),money=buildMoneySection(args),sima=buildSimaSection(args);
+ const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args),continuation=buildContinuation(args),vinaya=buildVinayaSection(args),ten=buildTenDeeds(args),money=buildMoneySection(args),sima=buildSimaSection(args),quorum=buildQuorumSection(args);
  const body=(html,id)=>{const begin=html.indexOf('<section id="'+id+'"');const end=html.lastIndexOf("</main>");need(begin>=0&&end>begin,"INTEGRATED_SECTION "+id);return html.slice(begin,end)};
  const convert=(source,id,key)=>{
    const lines=source.split("\n"),kept=lines.filter(l=>!l.includes('$("#r9-theme")')&&!l.includes('allNodes("[data-r9-font]")')&&!l.includes('document.documentElement.classList.add("enhanced")'));
@@ -2998,7 +3227,7 @@ function buildIntegratedMigration(args){
    need(kept.join("\n").includes(old),"INTEGRATED_SELECTOR "+key);
    return kept.join("\n").replace(old,'const root=document.getElementById("'+id+'");if(!root)return;const $=s=>root.querySelector(s),allNodes=s=>[...root.querySelectorAll(s)];').replaceAll("r9-completion","r9-completion-"+key);
  };
- const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script,everyday.script,continuation.script,vinaya.script,ten.script,money.script,sima.script];
+ const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script,everyday.script,continuation.script,vinaya.script,ten.script,money.script,sima.script,quorum.script];
  const controls='<div class="controls js-only" role="group" aria-label="閱讀設定"><button id="r9-theme" type="button" aria-pressed="false">切換深淺色</button><button type="button" data-r9-font="20">20px</button><button type="button" data-r9-font="24">24px</button><button type="button" data-r9-font="28">28px</button></div>';
  const nav='<nav class="controls" aria-label="目前已遷移的部分內容"><a href="./index.html#other-stories">第一篇・故事</a><a href="./index.html#arrow-story">毒箭</a><a href="./index.html#raft-story">蛇筏</a><a href="./index.html#footprints">象跡</a><a href="./index.html#elephant">摸象</a><a href="./index.html#salt">鹽喻</a><a href="./index.html#four">四類與反例</a><a href="./index.html#seven">人生七問</a><a href="./index.html#angulimala">指鬘停步</a><a href="./index.html#ten">十善業</a><a href="./merit.html#metta">慈心</a><a href="./merit.html#robe">贈衣</a><a href="./merit.html#monopoly">不壟斷布施</a><a href="./merit.html#ancestors">亡者布施</a><a href="./merit.html#king">國王兩問</a><a href="./merit.html#story">第二篇・隨藍</a><a href="./merit.html#worship">花供養</a><a href="./history.html#four">第三篇・查驗</a><a href="./history.html#drum">古鼓</a><a href="./history.html#teacher">導師</a><a href="./history.html#kalama">伽藍</a><a href="./history.html#rahula">羅睺羅</a><a href="./history.html#branches">共同律制</a><a href="./history-research.html#four-authority">原典研究</a></nav>';
  const shell=(title,main,js=false)=>'<!DOCTYPE html>\n<html lang="zh-Hant-TW" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(title)+'</title><link rel="stylesheet" href="assets/history/history.css">'+(js?'<script defer src="r9-history.js"></script>':'')+'</head><body><a class="skip" href="#main">直接跳到主要內容</a><main id="main"><div class="container"><p class="note">R9 內部整合驗收：四個頁面均只包含已遷移的部分內容，不是全站成品，不發布。</p><h1>'+esc(title)+'</h1>'+(js?controls:'')+nav+'</div>'+main+'</main></body></html>\n';
@@ -3008,8 +3237,8 @@ function buildIntegratedMigration(args){
  if(theme)theme.addEventListener("click",()=>{d.dataset.theme=d.dataset.theme==="dark"?"light":"dark";theme.setAttribute("aria-pressed",String(d.dataset.theme==="light"));});
  for(const b of document.querySelectorAll("[data-r9-font]"))b.addEventListener("click",()=>{d.style.setProperty("--base",b.dataset.r9Font+"px");d.dataset.fontScale=Number(b.dataset.r9Font)>=22?"large":"normal";});
 })();\n`+scripts.join("\n")+`\n// Expose interactive controls only after every installer has completed.\ndocument.documentElement.dataset.r9Ready="true";\ndocument.documentElement.classList.add("enhanced");\n`;
- const story=s01.story+body(s02["history.html"],"drum").replaceAll("r9-completion","r9-completion-s02")+s03.story+s04.story+body(s05["history.html"],"rahula").replaceAll("r9-completion","r9-completion-s05")+vinaya.story.replace(/<\/div><\/section>$/,()=>money.story+sima.story+'</div></section>');
- const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+other.research+velama.research+everyday.research+continuation.research+vinaya.research+ten.research+money.research+sima.research;
+ const story=s01.story+body(s02["history.html"],"drum").replaceAll("r9-completion","r9-completion-s02")+s03.story+s04.story+body(s05["history.html"],"rahula").replaceAll("r9-completion","r9-completion-s05")+vinaya.story.replace(/<\/div><\/section>$/,()=>money.story+sima.story+quorum.story+'</div></section>');
+ const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+other.research+velama.research+everyday.research+continuation.research+vinaya.research+ten.research+money.research+sima.research+quorum.research;
  const outputs={"index.html":shell("第一篇｜看見的不是全部（合格片段）",other.firstBody+everyday.first+continuation.index+ten.first+'<section id="kalama-story" class="chapter theme-storybook"><div class="container"><h2>每個老師都說自己是對的？</h2><p>'+esc(projectQualifiedClaim(K,KW).story)+'</p><p><a href="./history.html#kalama">操作社區物資分配</a> · <a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典與異文</a></p></div></section>',true),"merit.html":shell("第二篇｜供養與實際修行（合格片段）",velama.story+everyday.merit+continuation.merit+other.meritBody,true),"history.html":shell("第三篇｜共同早期經律六站探索",story,true),"history-research.html":shell("共同早期經律｜原典對讀",research),"r9-history.js":mergedScript};
  for(const [name,html] of Object.entries(outputs).filter(([n])=>n.endsWith(".html"))){
   assertNoLegacyRestoration(html);const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);need(new Set(ids).size===ids.length,"INTEGRATED_DUPLICATE_IDS "+name);
