@@ -481,3 +481,11 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: {"core":40,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"generated":{"index.html":43491,"merit.html":31213,"history.html":96367,"history-research.html":118930,"r9-history.js":128273},"previousContentPreserved":true,"negativeRoutes":true,"negativeFamily":true,"legacyIsolation":true,"generatedJSParse":true,"installerDOMStubs":true,"focusRestorationDOMStub":true}；同SHA四頁及JS實際生成；第一二篇僅導航，第三篇新增女性段、標題明示遷移，舊研究不變；真實installer最小DOM替身兩套，包含焦點遺失模擬、來源切換、原本順序、回退及重置。新增真瀏覽器鍵盤及無JS斷言，未在本機跑真瀏覽器。
 - Blockers: SCOPE_TRANSITION；別譯部派依存、更多早期平行見證與其餘尼律待核；舊正式四頁、研究登錄與底稿凍結；隔離預覽、真人、真機、新HTTPS未驗收；不部署、不合併。
 - Next: 讀145–147 exact SHA CI與同步、修真實失敗；續安居、半月教誡、學戒與受具的共同律制及必要內容資格遷移，逐步收斂整站原子隔離。
+
+
+### 第148批｜2026-12-03｜比丘尼安居共同規範及可逆跨河聯繫模型
+- 基準 `449b8adfc87d5ec9053ae40aec57b274d80f1507`；146 run 47022953909、147 run 47023331452 直接讀回各9/9產品QA成功，progress-start/finish成功；隔離manifest仍78d35fa935f188dcb2e67803ec04312470a05e70。
+- Work-Completed: C11-014-R9-01/E49，直接讀巴利Pc56:1.1–1.16.1、2.1.5–8、2.2.1–5（blob 661bf452c2fb0295cf041ef3b92d823b582a992c），固定CBETA 8ebac86d00719479db5777dc6cd77ba111c3067a：四分T22.766b10–c02（35e7b25abd64a1297a720e1cbeb0fedbff51ca89）、五分T22.89a20–b03（94567fb3f2cc5f6bfb1c4fb5bb052f568859d714）、十誦T23.339b07–21（72c82cf81242c8ced0369d61a7a17786671d4e31）、僧祇T22.475c26–476a12（88041d071b2c60e6705815f8dbed9b28a0c6728e）、根有尼律T23.1009a01–14（3619c57ccd71986c5f1e1355d6cf95229df356a4）。共同限定為比丘尼安居須考慮與比丘僧聯繫；分本呈現各故事、距離、例外、罪級及回指。虛構共學點可搬移，路徑可阻斷／修復、聯絡人可離去／返回，圖形與後果同步；切換傳本不改狀態、重置及無JS分本閱讀；不作安居儀式或當代律學裁決。復用舊C11-014/E49路由。
+- Validation: {"core":41,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"generated":{"index.html":43550,"merit.html":31272,"history.html":100948,"history-research.html":123944,"r9-history.js":134344},"previousContentPreserved":true,"negativeRoutes":true,"negativeFamily":true,"legacyIsolation":true,"generatedJSParse":true,"installerDOMStub":true}；同SHA四頁及JS實際生成，前版除新導航及新段外逐字不變，獨立CORE ID、缺E49／路由／同家族拒絕、舊資料隔離、生成JS語法、實際installer最小DOM替身操作通過。新增真瀏覽器鍵盤與無JS斷言，尚未在本機跑真瀏覽器。
+- Blockers: SCOPE_TRANSITION；CBETA初次以錯誤repo讀固定版本404後改由cbeta-org/xml-p5指定檔取得正文及固定blob；僧祇獨立戒條、根有回指釋罪及梵藏見證待查。歷史四頁、登錄與底稿不改；新候選HTTPS、真人、真機NOT_RUN；不部署不合併。
+- Next: 讀148同SHA CI終態及同步、修實際失敗；續遷半月教誡、學戒與授具共同制度並收斂全站原子隔離。

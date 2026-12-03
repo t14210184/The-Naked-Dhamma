@@ -4193,8 +4193,182 @@ function buildWomenSection({historyHtml,claims,evidence}){
  return {story,research,script:"("+installWomenDialogue.toString()+")("+JSON.stringify(womenWitnesses)+","+JSON.stringify(womenGroups)+","+JSON.stringify(womenOrders)+");\n"};
 }
 
+const retreatClaim={
+  "id": "C11-014-R9-01",
+  "scopeStatus": "CORE",
+  "statement": "比丘尼安居：選擇住處時，必須考慮與比丘僧的聯繫。",
+  "story": "雨季集中居住修行時，如果住得太遠，以致無法接受教誡或諮詢，遇到疑問便缺乏處理途徑。巴利律及四分律記載尼眾在無比丘處安居，教誡無法進行；五分律記載受戒、衣物與戒律疑問無人可問。十誦律另有修闍多離開有比丘的住處安居之故事；根本說一切有部尼律記載吐羅難陀接受長者邀請，不顧其他尼眾提醒。摩訶僧祇律則保存如何先安排比丘、維持聯繫及遇道路危難的程序。這些故事與具體程序應分本閱讀，共同規範並非單一制戒因緣。",
+  "differences": "巴利律以能否前往教誡或共住解釋無比丘處，並列安居後比丘離去等不犯。四分律有疑無可諮問的敘事及多種危難例外；五分律明列依比丘眾、無教誡另有罪級。十誦律的修闍多故事及隨離隨得罪、僧祇律三由延內通結界與道路危難應對、根有尼律回指釋罪相，均不得合為一套共同規則。",
+  "limitations": "僅准入比丘尼安居時須考慮比丘僧可及性的共同規範，不將六本故事、距離、罪級、例外或性別制度適用範圍宣稱相同。不判定制定年代、現行律學效力或現代性別權利。尚未完整核對僧祇獨立相應戒條、根有回指釋罪及梵藏異本。下方為虛構社區共學路線模型，不是安居羯磨、教誡或罪責判定。",
+  "witnessIds": [
+    "E49-PALI",
+    "E49-DHARM",
+    "E49-MAHI",
+    "E49-SARVA",
+    "E49-MAHA",
+    "E49-MULA"
+  ]
+};
+const retreatWitnesses=[
+  {
+    "id": "E49-PALI",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "Pc56",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "巴利上座部",
+    "language": "巴利文",
+    "title": "《巴利律》比丘尼波逸提56",
+    "locator": "1.1–1.16.1；2.1.5–8；2.2.1–5",
+    "version": "SuttaCentral bilara-data published；blob 661bf452c2fb0295cf041ef3b92d823b582a992c；2026-12-03 指定正文實讀",
+    "url": "https://suttacentral.net/pli-tv-bi-vb-pc56/pli/ms",
+    "rights": "古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文",
+    "support": "尼眾在村落安居，返舍衛城後被問教誡是否順利；回答當地沒有比丘。1.16.1 禁無比丘處安居；2.1.5–6 解釋為不能前往教誡或共住。備辦住處為突吉羅，天明時為波逸提；2.2 列安居中比丘離去、還俗、死亡、轉方，及危難等不犯。",
+    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
+    "supportedClaimIds": [
+      "C11-014-R9-01"
+    ]
+  },
+  {
+    "id": "E49-DHARM",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "T1428-retreat",
+    "transmissionKey": "dharmaguptaka-vinaya",
+    "transmissionLabel": "法藏部",
+    "language": "漢文",
+    "title": "《四分律》比丘尼戒指定段",
+    "locator": "T22 no.1428 766b10–766c02",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T22/T22n1428.xml；blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89；2026-12-03 指定正文實讀",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1428_p0766b10",
+    "rights": "古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文",
+    "support": "舍衛城的尼眾被指出無受教授處、有疑無可諮問；無比丘處夏安居為波逸提。列依比丘僧安居、比丘命過、遠行、休道、遭賊或獸、水漂等不犯情形。",
+    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
+    "supportedClaimIds": [
+      "C11-014-R9-01"
+    ]
+  },
+  {
+    "id": "E49-MAHI",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "T1421-retreat",
+    "transmissionKey": "mahisasaka-vinaya",
+    "transmissionLabel": "化地部",
+    "language": "漢文",
+    "title": "《五分律》比丘尼戒指定段",
+    "locator": "T22 no.1421 89a20–89b03",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T22/T22n1421.xml；blob 94567fb3f2cc5f6bfb1c4fb5bb052f568859d714；2026-12-03 指定正文實讀",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1421_p0089a20",
+    "rights": "古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文",
+    "support": "尼眾有度人、受戒、作衣與戒律疑問無人可問，另受輕侮。故事回指八敬法；不依比丘眾安居為波逸提，雖依而無教誡為突吉羅。比丘眾移去、死亡、罷道、被強力所制或有病等不犯。",
+    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
+    "supportedClaimIds": [
+      "C11-014-R9-01"
+    ]
+  },
+  {
+    "id": "E49-SARVA",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "T1435-retreat",
+    "transmissionKey": "sarvastivada-vinaya",
+    "transmissionLabel": "說一切有部",
+    "language": "漢文",
+    "title": "《十誦律》比丘尼第149事",
+    "locator": "T23 no.1435 339b07–21",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T23/T23n1435.xml；blob 72c82cf81242c8ced0369d61a7a17786671d4e31；2026-12-03 指定正文實讀",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T23n1435_p0339b07",
+    "rights": "古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文",
+    "support": "比丘尼修闍多因舊識鬱多羅而離有比丘住處安居；佛問是否實作，制離有比丘住處安居為波夜提，並說隨離隨得波夜提。本段未明列巴利完整不犯清單。",
+    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
+    "supportedClaimIds": [
+      "C11-014-R9-01"
+    ]
+  },
+  {
+    "id": "E49-MAHA",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "T1425-retreat",
+    "transmissionKey": "mahasamghika-vinaya",
+    "transmissionLabel": "大眾部",
+    "language": "漢文",
+    "title": "《摩訶僧祇律》第七敬法指定段",
+    "locator": "T22 no.1425 475c26–476a12",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T22/T22n1425.xml；blob 88041d071b2c60e6705815f8dbed9b28a0c6728e；2026-12-03 指定正文實讀",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1425_p0475c26",
+    "rights": "古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文",
+    "support": "親里邀尼安居，先請比丘或自行請比丘並安排供給；安居中比丘死、罷道或離去時，三由延內有僧伽藍可通結界、半月問布薩；道路賊難等則另安排自恣及請比丘來。無比丘而開始安居稱越敬法；本段不是獨立波逸提條。",
+    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
+    "supportedClaimIds": [
+      "C11-014-R9-01"
+    ]
+  },
+  {
+    "id": "E49-MULA",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "VINAYA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "T1443-retreat",
+    "transmissionKey": "mulasarvastivada-vinaya",
+    "transmissionLabel": "根本說一切有部",
+    "language": "漢文",
+    "title": "《根本說一切有部苾芻尼毘奈耶》第128學處",
+    "locator": "T23 no.1443 1009a01–14",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T23/T23n1443.xml；blob 3619c57ccd71986c5f1e1355d6cf95229df356a4；2026-12-03 指定正文實讀",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T23n1443_p1009a01",
+    "rights": "古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文",
+    "support": "長者邀請尼眾安居，其他尼眾提醒不可在無苾芻處安居；吐羅難陀以自己熟悉三藏回應。制無苾芻處安居為波逸底迦，定義為三月夏安居；釋罪相回指前文，本次未完整追讀。",
+    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
+    "supportedClaimIds": [
+      "C11-014-R9-01"
+    ]
+  }
+];
+function installRetreat(versions,doc=document){
+ const root=doc.getElementById("vinaya-retreat-comparison");if(!root)return;
+ const q=s=>root.querySelector(s);
+ let version=0,near=false,blocked=false,present=true;
+ function paint(){
+  const w=versions[version],accessible=present&&(near||!blocked);
+  q("#rt-version").value=String(version);q("#rt-current").textContent=w.support;q("#rt-locator").textContent=w.locator;q("#rt-text").setAttribute("href",w.url);
+  q("#rt-group").setAttribute("transform",near?"translate(65 54)":"translate(252 54)");
+  q("#rt-bridge").setAttribute("stroke-dasharray",blocked?"4 7":"none");
+  q("#rt-barrier").setAttribute("opacity",blocked?"1":"0");
+  q("#rt-mentor").setAttribute("opacity",present?"1":".15");
+  q("#rt-contact").setAttribute("opacity",accessible?"1":".15");
+  q("#rt-contact").setAttribute("d",near?"M65 82 V111":"M252 82 Q160 125 65 111");
+  q("#rt-move").textContent=near?"搬回河對岸":"搬到近端共學點";
+  q("#rt-road").textContent=blocked?"修復道路":"模擬道路中斷";q("#rt-road").setAttribute("aria-pressed",String(blocked));
+  q("#rt-person").textContent=present?"聯絡人離開":"聯絡人返回";q("#rt-person").setAttribute("aria-pressed",String(!present));
+  q("#rt-status").textContent=!present?"聯絡人不在：不論住處或道路是否暢通，仍需另行安排聯繫。":accessible?near?"已搬到近端，可以當面諮詢；遠端原有道路狀態仍保留。":"道路暢通，可以前往諮詢。": "道路中斷，河對岸無法前往諮詢。可移動共學點或修復道路；不據此判定任何律制罪責。";
+ }
+ q("#rt-move").addEventListener("click",()=>{near=!near;paint()});
+ q("#rt-road").addEventListener("click",()=>{blocked=!blocked;paint()});
+ q("#rt-person").addEventListener("click",()=>{present=!present;paint()});
+ q("#rt-version").addEventListener("change",()=>{const n=Number(q("#rt-version").value);if(Number.isInteger(n)&&n>=0&&n<versions.length){version=n;paint()}});
+ q("#rt-reset").addEventListener("click",()=>{version=0;near=false;blocked=false;present=true;paint()});
+ paint();
+}
+function buildRetreatSection({historyHtml,claims,evidence}){
+ need(historyHtml.includes('id="vinaya-retreat-comparison"')&&historyHtml.includes('id="s-vinaya-retreat"')&&claims.some(c=>c.id==="C11-014")&&evidence.some(e=>e.id==="E49"),"S11_REAL_RETREAT_ROUTE");
+ const p=projectQualifiedClaim(retreatClaim,retreatWitnesses);
+ const options=retreatWitnesses.map((w,i)=>'<option value="'+i+'">'+esc(w.title)+'</option>').join("");
+ const art='<svg viewBox="0 0 320 145" width="100%" role="img" aria-label="現代虛構共學點及跨河道路。圓形小組可在河兩側移動，聯絡人可離開；虛線道路與叉號表示中斷。"><path d="M161 0 Q139 39 165 75 T158 145" stroke="#4d9cbd" stroke-width="34" fill="none" opacity=".65"/><path id="rt-bridge" d="M65 68 H252" stroke="currentColor" stroke-width="3" fill="none"/><g id="rt-barrier" opacity="0" stroke="#dc6363" stroke-width="5"><path d="M148 55l24 26 M172 55l-24 26"/></g><path id="rt-contact" d="M252 82 Q160 125 65 111" stroke="#469b7c" stroke-width="4" fill="none"/><g id="rt-group" transform="translate(252 54)"><circle r="17" fill="#c49b50" stroke="currentColor" stroke-width="1"/><text y="4" text-anchor="middle" font-size="11" fill="#1b1b1b">共學</text></g><g id="rt-mentor"><rect x="46" y="98" width="38" height="26" rx="6" fill="#8db6aa" stroke="currentColor"/><text x="65" y="114" text-anchor="middle" font-size="10" fill="#172b26">聯絡人</text></g><g fill="currentColor" font-size="12" text-anchor="middle"><text x="65" y="20">近端</text><text x="252" y="20">河對岸</text></g></svg>';
+ const staticVersions=retreatWitnesses.map(w=>'<article class="story-subbox"><h4>'+esc(w.title)+'</h4><p>'+esc(w.support)+'</p><p><a href="'+esc(w.url)+'">'+esc(w.locator)+'</a></p></article>').join("");
+ const story='<section id="vinaya-retreat-comparison" class="story-subbox"><h3>'+esc(p.statement)+'</h3><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>分本差異：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><h4>河的另一邊：把聯繫困難變成看得見的路線</h4><p>現代虛構社區共學情境：小組在河對岸，聯絡人在近端。改變住處、道路及聯絡人是否在場，看哪個條件使諮詢變得困難。切換古律傳本不改動情境，不能將模型當成古代戒律判決。</p><div class="r83-workbench js-only">'+art+'<div class="controls"><button id="rt-move" type="button">搬到近端共學點</button><button id="rt-road" type="button" aria-pressed="false">模擬道路中斷</button><button id="rt-person" type="button" aria-pressed="false">聯絡人離開</button><button id="rt-reset" type="button">重置情境</button></div><p id="rt-status" role="status"></p><label for="rt-version">分本原典</label><select id="rt-version" style="display:block;width:100%;max-width:100%;min-height:48px;font:inherit">'+options+'</select><p id="rt-current" class="result"></p><p><a id="rt-text" href="'+esc(retreatWitnesses[0].url)+'">原典</a>：<span id="rt-locator"></span></p></div><details id="rt-static" class="story-more"><summary>六律完整分本白話及不操作的情境說明</summary><p>道路中斷時，河對岸小組不能前往聯絡人；移到近端或修復道路可以恢復聯繫，但若聯絡人離開，仍需要其他安排。這是現代虛構模型，不是安居羯磨或罪責判定。</p>'+staticVersions+'</details><p class="source-door" id="s-vinaya-retreat"><a class="button secondary" id="rt-source" href="./history-research.html#c11-014">安居六律：原典、故事及例外</a></p></section>';
+ const research='<section id="retreat-research" class="research-sec wide"><div class="container" id="c11-014"><h2>比丘尼安居｜六律共同規範、異文與適用界線</h2><div id="e49">'+renderQualifiedClaim(retreatClaim,retreatWitnesses)+'</div>'+staticVersions+'<p><a href="./history.html#vinaya-retreat-comparison">返回共學路線操作</a></p></div></section>';
+ return {story,research,script:"("+installRetreat.toString()+")("+JSON.stringify(retreatWitnesses)+");\n"};
+}
+
 function buildIntegratedMigration(args){
- const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args),continuation=buildContinuation(args),vinaya=buildVinayaSection(args),ten=buildTenDeeds(args),money=buildMoneySection(args),sima=buildSimaSection(args),quorum=buildQuorumSection(args),brahma=buildBrahmaSection(args),fruit=buildFruitSection(args),cases=buildMeritCases(args),practice=buildMeritPractice(args),truth=buildTruthSection(args),anatta=buildAnattaSection(args),dependent=buildDependentSection(args),eightfold=buildPathSection(args),mindfulness=buildMindfulnessSection(args),jhana=buildJhanaSection(args),invitation=buildInvitationSection(args),women=buildWomenSection(args);
+ const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args),continuation=buildContinuation(args),vinaya=buildVinayaSection(args),ten=buildTenDeeds(args),money=buildMoneySection(args),sima=buildSimaSection(args),quorum=buildQuorumSection(args),brahma=buildBrahmaSection(args),fruit=buildFruitSection(args),cases=buildMeritCases(args),practice=buildMeritPractice(args),truth=buildTruthSection(args),anatta=buildAnattaSection(args),dependent=buildDependentSection(args),eightfold=buildPathSection(args),mindfulness=buildMindfulnessSection(args),jhana=buildJhanaSection(args),invitation=buildInvitationSection(args),women=buildWomenSection(args),retreat=buildRetreatSection(args);
  const body=(html,id)=>{const begin=html.indexOf('<section id="'+id+'"');const end=html.lastIndexOf("</main>");need(begin>=0&&end>begin,"INTEGRATED_SECTION "+id);return html.slice(begin,end)};
  const convert=(source,id,key)=>{
    const lines=source.split("\n"),kept=lines.filter(l=>!l.includes('$("#r9-theme")')&&!l.includes('allNodes("[data-r9-font]")')&&!l.includes('document.documentElement.classList.add("enhanced")'));
@@ -4203,9 +4377,9 @@ function buildIntegratedMigration(args){
    need(kept.join("\n").includes(old),"INTEGRATED_SELECTOR "+key);
    return kept.join("\n").replace(old,'const root=document.getElementById("'+id+'");if(!root)return;const $=s=>root.querySelector(s),allNodes=s=>[...root.querySelectorAll(s)];').replaceAll("r9-completion","r9-completion-"+key);
  };
- const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script,everyday.script,continuation.script,vinaya.script,ten.script,money.script,sima.script,quorum.script,brahma.script,fruit.script,cases.script,practice.script,truth.script,anatta.script,dependent.script,eightfold.script,mindfulness.script,jhana.script,invitation.script,women.script];
+ const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script,everyday.script,continuation.script,vinaya.script,ten.script,money.script,sima.script,quorum.script,brahma.script,fruit.script,cases.script,practice.script,truth.script,anatta.script,dependent.script,eightfold.script,mindfulness.script,jhana.script,invitation.script,women.script,retreat.script];
  const controls='<div class="controls js-only" role="group" aria-label="閱讀設定"><button id="r9-theme" type="button" aria-pressed="false">切換深淺色</button><button type="button" data-r9-font="20">20px</button><button type="button" data-r9-font="24">24px</button><button type="button" data-r9-font="28">28px</button></div>';
- const nav='<nav class="controls" aria-label="目前已遷移的部分內容"><a href="./index.html#other-stories">第一篇・故事</a><a href="./index.html#arrow-story">毒箭</a><a href="./index.html#raft-story">蛇筏</a><a href="./index.html#footprints">象跡</a><a href="./index.html#elephant">摸象</a><a href="./index.html#salt">鹽喻</a><a href="./index.html#four">四類與反例</a><a href="./index.html#seven">人生七問</a><a href="./index.html#angulimala">指鬘停步</a><a href="./index.html#ten">十善業</a><a href="./index.html#brahma-net">先後與因果</a><a href="./index.html#path">國王的難題</a><a href="./merit.html#metta">慈心</a><a href="./merit.html#robe">贈衣</a><a href="./merit.html#monopoly">不壟斷布施</a><a href="./merit.html#ancestors">亡者布施</a><a href="./merit.html#king">國王兩問</a><a href="./merit.html#myths">病痛、意向與布施</a><a href="./merit.html#practice">日常修福與法施</a><a href="./merit.html#story">第二篇・隨藍</a><a href="./merit.html#worship">花供養</a><a href="./history.html#four">第三篇・查驗</a><a href="./history.html#drum">古鼓</a><a href="./history.html#teacher">導師</a><a href="./history.html#kalama">伽藍</a><a href="./history.html#rahula">羅睺羅</a><a href="./history.html#four-truths">四諦三轉</a><a href="./history.html#five-aggregates">五面觀察窗</a><a href="./history.html#dependent-origination">緣起十二扇窗</a><a href="./history.html#eightfold-path">八正道與群組訊息</a><a href="./history.html#mindfulness-four">四念住觀察窗</a><a href="./history.html#jhana-similes">四禪譬喻</a><a href="./history.html#branches">共同律制</a><a href="./history.html#vinaya-invitation-comparison">安居後自恣</a><a href="./history.html#women">婆蹉六問</a><a href="./history-research.html#four-authority">原典研究</a></nav>';
+ const nav='<nav class="controls" aria-label="目前已遷移的部分內容"><a href="./index.html#other-stories">第一篇・故事</a><a href="./index.html#arrow-story">毒箭</a><a href="./index.html#raft-story">蛇筏</a><a href="./index.html#footprints">象跡</a><a href="./index.html#elephant">摸象</a><a href="./index.html#salt">鹽喻</a><a href="./index.html#four">四類與反例</a><a href="./index.html#seven">人生七問</a><a href="./index.html#angulimala">指鬘停步</a><a href="./index.html#ten">十善業</a><a href="./index.html#brahma-net">先後與因果</a><a href="./index.html#path">國王的難題</a><a href="./merit.html#metta">慈心</a><a href="./merit.html#robe">贈衣</a><a href="./merit.html#monopoly">不壟斷布施</a><a href="./merit.html#ancestors">亡者布施</a><a href="./merit.html#king">國王兩問</a><a href="./merit.html#myths">病痛、意向與布施</a><a href="./merit.html#practice">日常修福與法施</a><a href="./merit.html#story">第二篇・隨藍</a><a href="./merit.html#worship">花供養</a><a href="./history.html#four">第三篇・查驗</a><a href="./history.html#drum">古鼓</a><a href="./history.html#teacher">導師</a><a href="./history.html#kalama">伽藍</a><a href="./history.html#rahula">羅睺羅</a><a href="./history.html#four-truths">四諦三轉</a><a href="./history.html#five-aggregates">五面觀察窗</a><a href="./history.html#dependent-origination">緣起十二扇窗</a><a href="./history.html#eightfold-path">八正道與群組訊息</a><a href="./history.html#mindfulness-four">四念住觀察窗</a><a href="./history.html#jhana-similes">四禪譬喻</a><a href="./history.html#branches">共同律制</a><a href="./history.html#vinaya-retreat-comparison">安居聯繫</a><a href="./history.html#vinaya-invitation-comparison">安居後自恣</a><a href="./history.html#women">婆蹉六問</a><a href="./history-research.html#four-authority">原典研究</a></nav>';
  const shell=(title,main,js=false)=>'<!DOCTYPE html>\n<html lang="zh-Hant-TW" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(title)+'</title><link rel="stylesheet" href="assets/history/history.css">'+(js?'<script defer src="r9-history.js"></script>':'')+'</head><body><a class="skip" href="#main">直接跳到主要內容</a><main id="main"><div class="container"><p class="note">R9 內部整合驗收：四個頁面均只包含已遷移的部分內容，不是全站成品，不發布。</p><h1>'+esc(title)+'</h1>'+(js?controls:'')+nav+'</div>'+main+'</main></body></html>\n';
  const mergedScript=`(() => {
  const d=document.documentElement;
@@ -4213,8 +4387,8 @@ function buildIntegratedMigration(args){
  if(theme)theme.addEventListener("click",()=>{d.dataset.theme=d.dataset.theme==="dark"?"light":"dark";theme.setAttribute("aria-pressed",String(d.dataset.theme==="light"));});
  for(const b of document.querySelectorAll("[data-r9-font]"))b.addEventListener("click",()=>{d.style.setProperty("--base",b.dataset.r9Font+"px");d.dataset.fontScale=Number(b.dataset.r9Font)>=22?"large":"normal";});
 })();\n`+scripts.join("\n")+`\n// Expose interactive controls only after every installer has completed.\ndocument.documentElement.dataset.r9Ready="true";\ndocument.documentElement.classList.add("enhanced");\n`;
- const story=s01.story+body(s02["history.html"],"drum").replaceAll("r9-completion","r9-completion-s02")+s03.story+s04.story+body(s05["history.html"],"rahula").replaceAll("r9-completion","r9-completion-s05")+vinaya.story.replace(/<\/div><\/section>$/,()=>truth.story+anatta.story+dependent.story+eightfold.story+mindfulness.story+jhana.story+money.story+sima.story+quorum.story+invitation.story+'</div></section>')+women.story;
- const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+other.research+velama.research+everyday.research+continuation.research+vinaya.research+ten.research+money.research+sima.research+quorum.research+brahma.research+fruit.research+cases.research+practice.research+truth.research+anatta.research+dependent.research+eightfold.research+mindfulness.research+jhana.research+invitation.research+women.research;
+ const story=s01.story+body(s02["history.html"],"drum").replaceAll("r9-completion","r9-completion-s02")+s03.story+s04.story+body(s05["history.html"],"rahula").replaceAll("r9-completion","r9-completion-s05")+vinaya.story.replace(/<\/div><\/section>$/,()=>truth.story+anatta.story+dependent.story+eightfold.story+mindfulness.story+jhana.story+money.story+sima.story +quorum.story+retreat.story+invitation.story+'</div></section>')+women.story;
+ const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+other.research+velama.research+everyday.research+continuation.research+vinaya.research+ten.research+money.research+sima.research+quorum.research+brahma.research+fruit.research+cases.research+practice.research+truth.research+anatta.research+dependent.research+eightfold.research+mindfulness.research+jhana.research+invitation.research+women.research+retreat.research;
  const outputs={"index.html":shell("第一篇｜看見的不是全部（合格片段）",other.firstBody+everyday.first+continuation.index+ten.first+brahma.first+fruit.first+'<section id="kalama-story" class="chapter theme-storybook"><div class="container"><h2>每個老師都說自己是對的？</h2><p>'+esc(projectQualifiedClaim(K,KW).story)+'</p><p><a href="./history.html#kalama">操作社區物資分配</a> · <a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典與異文</a></p></div></section>',true),"merit.html":shell("第二篇｜供養與實際修行（合格片段）",velama.story+everyday.merit+continuation.merit+other.meritBody+cases.merit+practice.merit,true),"history.html":shell("第三篇｜共同早期經律探索（遷移片段）",story,true),"history-research.html":shell("共同早期經律｜原典對讀",research),"r9-history.js":mergedScript};
  for(const [name,html] of Object.entries(outputs).filter(([n])=>n.endsWith(".html"))){
   assertNoLegacyRestoration(html);const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);need(new Set(ids).size===ids.length,"INTEGRATED_DUPLICATE_IDS "+name);
