@@ -415,3 +415,10 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: {"core":30,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"archiveRefs":115,"claims":86,"evidence":123,"outputs":{"index.html":43043,"merit.html":27393,"history.html":56601,"history-research.html":86783,"r9-history.js":102114},"negativeRoute":true,"negativeFamily":true,"legacyIsolation":true,"generatedJS":true,"testSyntax":true,"domStub":true}；第一、三篇除導航逐字不變，保留115舊原稿定位及全部既有驗收；新增真瀏覽器操作和無JS斷言。最小DOM替身非真瀏覽器，新SHA遠端CI另判。首次前置腳本因重複宣告失敗，無寫入，已修正。
 - Blockers: SCOPE_TRANSITION，別譯SA211傳承歸屬與其餘功德來源仍待核；正式四頁、舊登錄凍結，不部署不合併；真人真機NOT_RUN。
 - Next: 讀137、138同SHA CI與進度同步；優先核第二篇免費布施、法施與三種福業事等既有來源的跨傳承資格，及第三篇未遷移核心教法與律制；完成原子隔離。
+
+### 第139批｜2026-12-03｜三福業事與法施偈頌：第二篇日常練習桌
+- 基準：`46ee6c87d7f6cd39df1c3fcc20793e91013d327c`；第138批 browser-check SUCCESS、當次產品矩陣6/9成功，3未終態。
+- Work-Completed: C00-021-R9-01：AN8.36:1.1–1.3（blob 553ef968cc3766110bb56f9af900f75a4c518dc8）、DN33:1.10.83–84（blob f89d130e88f7be1d12042272005620d4f44722d8，同巴利傳承不重計）及DA9 T01.50a19–20（blob c58eeb71af9574cb98879b6a0ac5903a79c746f1）實讀，限定三類清單，保留平等業、思惟業譯語差異，未將天界細目准入。C00-022-R9-01：Dhp354:1–4（blob a61b06cd30215d01037ded7b8480574be58a5ab4）、Bernhard 1965梵文Uv26.31兩讀（GRETIL 2020-07-31 電子正文1734–1737行）實讀，保留法味／忍力、末句樂苦之異文；另讀T0210 T04.571b08–09（blob 185e32183feea97e53ae24a3452780a0ed8cbe22），傳承獨立性未核PENDING。CBETA固定版8ebac86d00719479db5777dc6cd77ba111c3067a。重用#practice/#takeaway，四個彼此獨立的現代虛構情境操作，物資與工具可見移交、停下觀察及教法卡、重置；不用功德數字或修證分數。來源雙向連結及無JS主線。
+- Validation: {"core":32,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"archiveRefs":115,"claims":86,"evidence":123,"outputs":{"index.html":43086,"merit.html":30808,"history.html":56644,"history-research.html":89863,"r9-history.js":103484},"negativeRoute":true,"negativeFamily":true,"legacyIsolation":true,"generatedJS":true,"testSyntax":true,"domStub":true}；第一及第三篇除共用導航逐字不變，新增真瀏覽器與無JS斷言且不降低原要求。最小DOM替身非真瀏覽器；遠端CI按SHA另判。
+- Blockers: SCOPE_TRANSITION；AN8.39五種大施的獨立平行未確認，不移入共同主線；T0210獨立性與其餘經律待核。正式四頁、舊登錄凍結，禁止部署合併；真人真機NOT_RUN。梵文依電子校本，未核原寫本；學術歸屬依一般分類，Allon論文頁面截圖工具未取得。
+- Next: 讀138/139同SHA CI及同步，優先遷移尚缺共同核心教法、共同律制；逐一完成原子隔離，不將歷史保存清冊作為完成指標。
