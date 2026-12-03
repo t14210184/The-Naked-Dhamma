@@ -542,3 +542,10 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: {"registered":209,"restored":171,"core":44,"unchangedOtherPages":true,"unchangedOriginalResearch":true,"legacyIsolation":true,"unknownNotRendered":true,"splitClaim":true,"excludedEvidenceNoAdmission":true,"generatedJSParse":true,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277}}；以同SHA全部來源實際生成前後四頁、原JS解析、污染負例及未知ID測試通過。僅研究頁加書籤說明與樣式，其他三頁及JS完全相同；新增Chromium無JS真瀏覽器斷言，遠端待讀，尚無本機真瀏覽器結果。提交前攔下170/171計數誤差及以屬性字串誤判CORE連結的測試錯誤，皆已修正、未寫入錯誤版本。
 - Blockers: SCOPE_TRANSITION；其餘舊控件／原稿深層錨點、外部連結及剩餘共同內容、原子隔離待施工；真人、真機、新HTTPS NOT_RUN，不部署不合併，凍結檔未動。
 - Next: 讀155同SHA CI及同步、修實際缺陷；優先將剩餘合格共同經律轉為實質故事與互動，不因書籤已銜接宣稱原內容已遷移。
+
+### 第156批｜2026-12-03｜受食條件、師子將軍及供餐訂單
+- 基準 `349ced364e7c785713dff5f395ee9ef9a36e8f38`；155 exact run 47055909356 九產品QA、兩同步成功；隔離manifest仍78d35fa935f188dcb2e67803ec04312470a05e70。
+- Work-Completed: C15-002-R9-01/E23 拆出早期共有受食規範。實讀固定巴利律Kd6:31.11–14（18832931733c19b76d2af8baecd038b296fcae6b）、MN55:1–5、12（56268c9d428c4a3674d06b68305493891559db15，同傳承補充）、四分律T22.872a17–872b17、998b14–16（35e7b25abd64a1297a720e1cbeb0fedbff51ca89）、十誦律T23.190b07–24、264c27–265a11（72c82cf81242c8ced0369d61a7a17786671d4e31）；兩漢律固定CBETA 8ebac86d00719479db5777dc6cd77ba111c3067a。三條律傳承共同見聞疑；巴四分共享師子供餐傳聞、否認及制戒，十誦分本，祭祀肉限制漢本分述。復用#food-vinaya/#c15-002/#e23；新#food-table 三虛構供餐案查訂單、問廚房、可撤回未執行特別訂單、可改供植物餐、切案保留與重置、具象餐盤移動及無JS完整閱讀。不保證無殺生、功德或現代飲食義務，不恢復E65/E66後期內容。
+- Validation: {"core":45,"previous44Preserved":true,"allPriorAnchors":true,"registeredDeepDoors":169,"legacyIsolation":true,"generatedJSParse":true,"negativeSameFamily":true,"actualInstallerDOMStub":true,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"generated":{"index.html":45316,"merit.html":32509,"history.html":134295,"history-research.html":195869,"r9-history.js":162058}}；exact-base四頁及JS實際生成、舊錨點保留、CORE身份、索引、污染反例、同傳承負例、生成JS解析、實際installer最小DOM替身操作通過。新增真瀏覽器及無JS斷言，未在本機執行真瀏覽器。
+- Blockers: SCOPE_TRANSITION；SHT76未取得正文；五分／僧祇固定本初步字串搜尋未定位食肉相應段，不證明沒有；其他傳承及附加禁忌待查。真人、真機、新HTTPS NOT_RUN；不部署不合併，凍結檔未動。
+- Next: 讀156 exact CI及同步、修實際缺陷；繼續其餘合格共同經律、原子內容資格隔離與產品可用性。
