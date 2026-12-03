@@ -299,6 +299,7 @@ async function verifyIntegratedStaging(){
     "c11-011-r9-01",
     "c11-014-r9-01",
     "c11-015-r9-01",
+    "c11-016-r9-01",
     "c20-003-r9-01"
   ].sort();
   // Verify the same independently maintained allowlist before launching the integrated browser.
@@ -353,6 +354,8 @@ async function verifyIntegratedStaging(){
  assert.throws(()=>buildIntegratedMigration({...args,historyHtml:args.historyHtml.replace('id="vinaya-invitation-comparison"','id="missing"')}),/S11_REAL_INVITATION_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E50")}),/S11_REAL_INVITATION_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E49")}),/S11_REAL_RETREAT_ROUTE/);
+ assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E51")}),/S11_REAL_ADMONITION_ROUTE/);
+ assert.throws(()=>buildIntegratedMigration({...args,historyHtml:args.historyHtml.replace('id="vinaya-admonition-comparison"','id="missing"')}),/S11_REAL_ADMONITION_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,historyHtml:args.historyHtml.replace('id="vinaya-retreat-comparison"','id="missing"')}),/S11_REAL_RETREAT_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,historyHtml:args.historyHtml.replace('id="early-nuns-witness"','id="missing"')}),/S20_REAL_WOMEN_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E64")}),/S20_REAL_WOMEN_ROUTE/);
@@ -437,6 +440,15 @@ async function verifyIntegratedStaging(){
   await click("#rt-person");await click("#rt-move");assert.match(await l("#rt-status").textContent(),/道路中斷/);
   await click("#rt-road");assert.match(await l("#rt-status").textContent(),/道路暢通/);
   await click("#rt-reset");assert.equal(await l("#rt-version").inputValue(),"0");assert.equal(await l("#rt-group").getAttribute("transform"),"translate(252 54)");
+  assert.equal(await l("#ad-answer").isDisabled(),true);assert.equal(await l("#ad-reply").getAttribute("opacity"),"0");
+  await l("#ad-send").focus();await l("#ad-send").press("Enter");assert.equal(await l("#ad-envelope").getAttribute("transform"),"translate(160 75)");assert.match(await l("#ad-status").textContent(),/尚未受教/);
+  await click("#ad-available");await click("#ad-deliver");assert.equal(await l("#ad-envelope").getAttribute("transform"),"translate(160 75)");
+  await l("#ad-version").selectOption("4");assert.match(await l("#ad-current").textContent(),/謹慎莫放逸/);assert.equal(await l("#ad-reply").getAttribute("opacity"),"0");
+  await click("#ad-available");await click("#ad-deliver");assert.equal(await l("#ad-envelope").getAttribute("transform"),"translate(262 75)");assert.match(await l("#ad-status").textContent(),/仍未回覆/);
+  await click("#ad-retract");assert.equal(await l("#ad-envelope").getAttribute("transform"),"translate(58 75)");assert.equal(await l("#ad-answer").isDisabled(),true);
+  await click("#ad-send");await click("#ad-deliver");await click("#ad-available");await click("#ad-answer");assert.equal(await l("#ad-reply").getAttribute("opacity"),"0");await click("#ad-available");await click("#ad-answer");assert.equal(await l("#ad-reply").getAttribute("opacity"),"1");assert.equal(await l("#ad-retract").isDisabled(),true);
+  await click("#ad-reset");assert.equal(await l("#ad-reply").getAttribute("opacity"),"0");assert.equal(await l("#ad-version").inputValue(),"0");
+  await click("#ad-source");assert.equal(await l('#admonition-research [data-scope="CORE"] li').count(),6);await click('#admonition-research a[href="./history.html#vinaya-admonition-comparison"]');
   await l("#inv-next-seen").focus();await l("#inv-next-seen").press("Enter");assert.equal(await l("#inv-next-seen").evaluate(el=>el===el.ownerDocument.activeElement),true);assert.equal(await l("#inv-desk #inv-card-seen").count(),1);assert.equal(await l("#inv-question-seen").isVisible(),true);assert.equal(await l("#inv-reply-seen").isVisible(),false);
   await l("#inv-next-seen").press("Enter");assert.equal(await l("#inv-return-seen").evaluate(el=>el===el.ownerDocument.activeElement),true);assert.equal(await l("#inv-reply-seen").isVisible(),true);assert.match(await l("#inv-status").textContent(),/1／3/);
   await l("#inv-version").selectOption("4");assert.match(await l("#inv-current").textContent(),/越敬法/);assert.equal(await l("#inv-reply-seen").isVisible(),true);assert.equal(await l("#inv-shelf #inv-card-heard").count(),1);
@@ -718,6 +730,7 @@ async function verifyIntegratedStaging(){
   assert.equal(await reader.locator("#path-static article").count(),8);assert.equal(await reader.locator("#path-static").isVisible(),true);assert.equal(await reader.locator("#path-send").isVisible(),false);assert.equal(await reader.locator("#path-source").isVisible(),true);
   assert.equal(await reader.locator("#mind-static").isVisible(),true);assert.equal(await reader.locator("#mind-static article").count(),4);assert.equal(await reader.locator("#mind-record").isVisible(),false);assert.equal(await reader.locator("#mind-source").isVisible(),true);
   assert.equal(await reader.locator("#jh-static").isVisible(),true);assert.equal(await reader.locator("#jh-static article").count(),4);assert.equal(await reader.locator("#jh-add").isVisible(),false);assert.equal(await reader.locator("#jh-source").isVisible(),true);
+  assert.equal(await reader.locator("#ad-send").isVisible(),false);assert.equal(await reader.locator("#ad-source").isVisible(),true);await reader.locator("#ad-static summary").click();assert.equal(await reader.locator("#ad-static article").count(),6);assert.match(await reader.locator("#ad-static").textContent(),/不是古代律制完成紀錄/);
   assert.equal(await reader.locator("#rt-move").isVisible(),false);assert.equal(await reader.locator("#rt-source").isVisible(),true);await reader.locator("#rt-static summary").click();assert.equal(await reader.locator("#rt-static article").count(),6);assert.match(await reader.locator("#rt-static").textContent(),/不是安居羯磨或罪責判定/);
   assert.equal(await reader.locator("#inv-next-seen").isVisible(),false);assert.equal(await reader.locator("#inv-source").isVisible(),true);await reader.locator("#inv-static summary").click();assert.equal(await reader.locator("#inv-static article").count(),3);assert.match(await reader.locator("#inv-static").textContent(),/轉述和書籍缺席不能直接證成違規/);
   assert.equal(await reader.locator("#women-reveal").isVisible(),false);assert.equal(await reader.locator("#women-source").isVisible(),true);await reader.locator("#women-static summary").click();assert.equal(await reader.locator("#women-static article").count(),12);assert.match(await reader.locator("#women-static").textContent(),/不能當作女性能力的上限/);
