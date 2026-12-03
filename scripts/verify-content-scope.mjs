@@ -305,6 +305,7 @@ async function verifyIntegratedStaging(){
     "c11-017-r9-01",
     "c13-004-r9-01",
     "c13-004-r9-02",
+    "c13-005-r9-01",
     "c15-001-r9-01",
     "c15-002-r9-01",
     "c20-003-r9-01"
@@ -333,10 +334,11 @@ async function verifyIntegratedStaging(){
  const registeredResearchIds=[...CLAIMS,...EVIDENCE_ITEMS].map(r=>r.id.toLowerCase()).filter(id=>oldResearchIds.has(id));
  assert.equal(registeredResearchIds.length,209);
  assert.ok(registeredResearchIds.every(id=>newResearchIds.has(id)));
- assert.equal([...outputs["history-research.html"].matchAll(/data-r9-deep-door=/g)].length,164); // C10-003/E56 now resolve to qualified portions.
+ assert.equal([...outputs["history-research.html"].matchAll(/data-r9-deep-door=/g)].length,162); // C13-005/E81 now also resolve to qualified portions.
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E23")}),/S15_REAL_FOOD_ROUTE/);
  for(const id of ["E77","E78"])assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!==id)}),/S13_REAL_EMPTY_MIDDLE_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E56")}),/S10_REAL_COUNCIL_ROUTE/);
+ assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E81")}),/S13_REAL_PATIENCE_ROUTE/);
  assert.ok(!buildIntegratedMigration({...args,historyResearchHtml:args.historyResearchHtml+'<div id="e999999"></div>'})["history-research.html"].includes('id="e999999"'));
  const model=makeFourDeskModel(deskCases);assert.equal(model.decide("align"),false);assert.equal(model.inspect("pali"),false);
  for(const c of deskCases){model.chooseVisitor(c.id);model.capture();model.inspect("pali");assert.equal(model.decide(c.expected),false);model.inspect("han");assert.equal(model.decide(c.expected),true);assert.equal(model.snapshot().current.valid,true)}
@@ -553,6 +555,16 @@ async function verifyIntegratedStaging(){
   await click("#cd-parallel");assert.match(await l("#cd-record-2").textContent(),/七條/);await click("#cd-pick-1");assert.match(await l("#cd-record-1").textContent(),/尚未取閱/);assert.match(await l("#cd-shared").textContent(),/兩本/);await click("#cd-pick-2");assert.match(await l("#cd-shared").textContent(),/尚不能形成/);
   await click("#cd-reset");assert.match(await l("#cd-count").textContent(),/0／3/);await l("#cd-case").selectOption("1");assert.match(await l("#cd-count").textContent(),/0／3/);
   await click("#cd-source");assert.equal(await l('#c10-003-r9-01[data-scope="CORE"] li').count(),3);assert.equal(await l('#c10-003-r9-02[data-scope="CORE"] li').count(),3);await click('#council-research a[href="./history.html#council-desk"]');
+  // Patience workshop: visible draft and send moves, actual evidence gate, independent cases, reversible simulation.
+  assert.equal(await l("#pw-correct").isDisabled(),true);assert.equal(await l("#pw-send").isDisabled(),true);
+  await l("#pw-retort").focus();await l("#pw-retort").press("Enter");assert.equal(await l("#pw-card").getAttribute("transform"),"translate(100 0)");
+  await click("#pw-send");assert.equal(await l("#pw-card").getAttribute("transform"),"translate(200 0)");assert.match(await l("#pw-result").textContent(),/人身指控/);
+  await l("#pw-case").selectOption("1");assert.equal(await l("#pw-card").getAttribute("transform"),"translate(0 0)");assert.equal(await l("#pw-correct").isDisabled(),true);
+  await click("#pw-review");await click("#pw-correct");await click("#pw-send");assert.match(await l("#pw-result").textContent(),/承認已知事實/);
+  await l("#pw-case").selectOption("0");assert.match(await l("#pw-result").textContent(),/人身指控/);await click("#pw-undo");
+  await click("#pw-review");await click("#pw-correct");await click("#pw-send");assert.match(await l("#pw-result").textContent(),/可核對/);
+  await click("#pw-reset");await l("#pw-case").selectOption("1");assert.equal(await l("#pw-correct").isDisabled(),true);assert.equal(await l("#pw-send").isDisabled(),true);
+  await click("#pw-source");assert.equal(await l('#c13-005-r9-01[data-scope="CORE"] li').count(),2);await click('#patience-research a[href="./history.html#patience-workshop"]');
   await click("#sm-source");assert.equal(await l('#c13-004-r9-01[data-scope="CORE"] li').count(),2);assert.equal(await l('#c13-004-r9-02[data-scope="CORE"] li').count(),2);await click('#sense-middle-research a[href="./history.html#sense-middle"]');
   await click("#food-source");assert.equal(await l('#c15-002-r9-01[data-scope="CORE"] li').count(),3);await click('#food-vinaya a[href="./history.html#food-table"]');
   await click("#six-source");assert.equal(await l('#c15-001-r9-01[data-scope="CORE"] li').count(),3);assert.equal(await l('#six-pending[data-scope="PENDING"]').count(),1);await click('#china-adaptation a[href="./history.html#china"]');
@@ -891,6 +903,7 @@ async function verifyIntegratedStaging(){
   await reader.goto(url+"#texts");assert.equal(await reader.locator('#texts[data-r9-legacy-door="true"]').isVisible(),true);assert.match(await reader.locator("#texts").textContent(),/封存/);
   await reader.locator("#texts a").click();assert.match(reader.url(),/#transmission$/);
   await reader.goto(pathToFileURL(resolve(root,"history-research.html")).href+"#heart-sutra-origin");assert.equal(await reader.locator('#heart-sutra-origin[data-r9-legacy-door="true"]').isVisible(),true);await reader.locator("#heart-sutra-origin a").click();assert.match(reader.url(),/#oral-transmission$/);await reader.goto(url);
+  assert.equal(await reader.locator("#patience-workshop .story-narrative").isVisible(),true);assert.equal(await reader.locator("#pw-send").isVisible(),false);await reader.locator("#pw-static summary").click();assert.equal(await reader.locator("#pw-static article").count(),2);assert.equal(await reader.locator("#pw-source").isVisible(),true);
   assert.equal(await reader.locator("#council-desk .story-narrative").isVisible(),true);assert.equal(await reader.locator("#cd-pick-0").isVisible(),false);await reader.locator("#cd-static summary").click();assert.equal(await reader.locator("#cd-static article").count(),2);assert.equal(await reader.locator("#cd-source").isVisible(),true);
   assert.equal(await reader.locator("#sense-middle .story-narrative").isVisible(),true);assert.equal(await reader.locator("#sm-object").isVisible(),false);await reader.locator("#sm-static summary").click();assert.equal(await reader.locator("#sm-static article").count(),6);assert.equal(await reader.locator("#sm-source").isVisible(),true);
   assert.equal(await reader.locator("#food-table .story-narrative").isVisible(),true);assert.equal(await reader.locator("#food-receipt").isVisible(),false);await reader.locator("#food-static summary").click();assert.equal(await reader.locator("#food-static article").count(),3);assert.equal(await reader.locator("#food-source").isVisible(),true);

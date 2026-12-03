@@ -584,3 +584,10 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: {"oldFalsePositive":true,"normalizedDeclarations":47,"aliasKeys":20,"core":49,"allFourPagesByteIdentical":true,"generatedJSOnlyIdentityChanges":true,"generatedJSParse":true,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"legacyIsolation":true,"scopeComponentChecks":"PASS","crossGenreAliasNegatives":"PASS","unknownKeysNegatives":"PASS","ambiguousFamilyOverlapNegatives":"PASS","explicitDistinctAndThirdWitnessPositives":"PASS"}；以exact HEAD來源實際執行舊／新完整四頁生成、原稿保護及範圍檢查；舊錯誤可重現、新規所有正負例通過、49 CORE及四頁逐字不變、共用JS若有變更限於識別鍵、生成JS可解析。新反例直接納入既有 runScopeMigrationChecks，未移除原測試；未在本地跑真瀏覽器，同SHA CI待讀。
 - Blockers: SCOPE_TRANSITION；更多早期經律實讀及全站原子隔離待收斂；鍵表不能代替文獻學獨立性判斷，真人、真機、新HTTPS NOT_RUN。凍結檔及最高憲法未改、不部署不合併。
 - Next: 讀161同SHA CI與同步、修真實缺陷；續遷未公開的合格共同早期經律並完成原子資格隔離，不再擴張後期材料。
+
+### 第162批｜2026-12-03｜鋸喻與回信工作室
+- 基準 `276313dcc91688d348a023da68f66868f74b02ae`；161 run 47063258110 7/9產品QA成功，2未終態；同步 progress-start=success。隔離manifest仍78d35fa935f188dcb2e67803ec04312470a05e70。
+- Work-Completed: C13-005-R9-01／E81限定共同部分，實讀MN21:1.1–21.8（bilara-data published blob 8388da261c4b895776318e7c9caf64c2ec63f7f5）及MA193 T01.744a06–746b10（CBETA master blob 4e71dc255731518b4ad13f24f43bf02631fd543e）。保留破群那、馬車與林、鞞陀提三次晚起及名聲逆轉、易受教、五言道、地空河皮囊與鋸喻；異文及獨有教說分列；古代制度、飲食記載與不瞋教誡不作現代醫療、服從暴力或保證結果。增壹阿含50.8僅索引待核。#patience-workshop/#patience-research、#c13-005/#e81舊書籤承接；兩個現代虛構群組情境，查閱資料、草擬、實際移動訊息卡、模擬送出、可逆與切案保留、重置，無JS完整故事及比較。無真實傳送，不宣稱實驗效果。
+- Validation: {"core":50,"prior49Unchanged":true,"allPriorAnchors":true,"deepDoors":162,"exactCoreIndex":true,"legacyIsolation":true,"negativeSameFamily":true,"negativeUnread":true,"negativeMissingEvidence":true,"generatedJSParse":true,"actualInstallerDOMStub":true,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"generated":{"index.html":45465,"merit.html":32658,"history.html":149207,"history-research.html":207874,"r9-history.js":169856}}；exact-base實際四頁生成及舊49項逐字比對；新增真瀏覽器鍵盤、狀態與無JS驗收，尚未本機執行真瀏覽器。
+- Blockers: SCOPE_TRANSITION；部分相應原文、古寫本及全站原子隔離待查；真人、真機、新HTTPS NOT_RUN。凍結檔、歷史清冊與憲法不動，不部署不合併。
+- Next: 讀161–162同SHA CI及自動同步；修真正缺陷；繼續未遷移合格共同經律與全站資格隔離。
