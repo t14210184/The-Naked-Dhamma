@@ -605,3 +605,10 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: 本批以 exact HEAD 三個檔案blob比對、單一定位替換及保留既有51個CORE ID的獨立准入清單；執行實際新installer之DOM替身，雙箭、單箭、翻閱、跨情境、回退、重置通過。新增同傳承／缺見證／未讀原文負例及真瀏覽器鍵盤、狀態、原典與無JS測試。因本機Git DNS失敗，未實跑完整四頁生成或真瀏覽器；同SHA遠端CI待讀，不冒稱整體通過。
 - Blockers: SCOPE_TRANSITION；其他早期平行與全站原子資格遷移尚待；真人、真機、讀屏、新HTTPS NOT_RUN。未動凍結檔、原稿、舊清冊及憲法，不部署不合併。
 - Next: 讀第164批同SHA CI及同步；修實際缺陷；繼續合格早期經律與全站資格隔離，保留原始資料，不增加歷史核證分母。
+
+### 第165批｜2026-12-03｜研究頁閱讀設定及鍵盤無障礙
+- 基準 `d6229b9c3855665c9b780c0c1b85a5cc360a2c91`；164 run 47075503197 讀回7/9產品QA成功、2未終態，progress-start成功。隔離manifest未變。
+- Work-Completed: 修正整合預覽的原典研究頁原本沒有主題／字級控制：四頁共用同一閱讀installer，研究頁只安裝閱讀設定，不執行故事互動；20／24／28px、深淺主題、字級及主題aria-pressed、鍵盤、無JS保留全文。各頁設定獨立，不新增localStorage、不蒐集資料；既有經律命題、故事及原文資格不變。
+- Validation: exact-base源碼單一定位替換，實際新閱讀installer DOM替身驗證預設、切色、28px、aria-pressed及回復20px成功；新增研究頁真瀏覽器鍵盤、計算字級、橫向溢位及無JS斷言。因本機Git DNS受阻，完整生成及真瀏覽器待同SHA遠端CI，不冒稱通過。
+- Blockers: SCOPE_TRANSITION；全站原子資格遷移及其他共同早期經律未完，真人、真機、讀屏、新HTTPS NOT_RUN；不合併不部署，不動歷史資料與憲法。
+- Next: 讀164–165同SHA CI與自動同步，修實際失敗；繼續共同早期經律及全站隔離。

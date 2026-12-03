@@ -736,6 +736,23 @@ async function verifyIntegratedStaging(){
   assert.equal(await l('a[href="./history.html#teacher"]').count(),2);
   await click('#teacher-investigation a[href="./history.html#teacher"]');assert.match(page.url(),/history\.html#teacher$/);
   await goto(pathToFileURL(resolve(root,"history-research.html")).href);
+  // R9 integrated research page shares accessible reading controls, not game installers.
+  assert.equal(await page.locator("body").getAttribute("data-r9-mode"),"research");
+  await page.locator("#r9-theme").focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
+  assert.equal(await page.locator("#r9-theme").getAttribute("aria-pressed"),"true");
+  await page.locator('[data-r9-font="28"]').focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await page.locator("html").getAttribute("data-font-scale"),"large");
+  assert.equal(await page.locator('[data-r9-font="28"]').getAttribute("aria-pressed"),"true");
+  assert.equal(await page.locator('[data-r9-font="20"]').getAttribute("aria-pressed"),"false");
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue("--base").trim()),"28px");
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"research large text horizontal overflow");
+  await page.locator('[data-r9-font="20"]').click();
+  await page.locator("#r9-theme").click();
+  assert.equal(await page.locator("html").getAttribute("data-theme"),"dark");
+  assert.equal(await page.locator("html").getAttribute("data-font-scale"),"normal");
   assert.equal(await l("#r9-topics").getAttribute("open"),null);
   assert.equal(await l("#r9-quick-nav a").count(),4);
   assert.equal(await l('nav[aria-label="目前已遷移的部分內容"] a[href="./history.html#teacher"]').isVisible(),false);
@@ -904,6 +921,7 @@ async function verifyIntegratedStaging(){
   await reader.locator("#r9-topics summary").click();assert.equal(await reader.locator("#r9-topics").getAttribute("open"),null);
   assert.equal(await reader.locator("#history-library-door").isVisible(),true);
   await reader.locator("#history-library-door").click();assert.equal(await reader.locator("#library [data-core-index]").count(),expectedCoreIds.length);
+  assert.equal(await reader.locator("#r9-theme").isVisible(),false);
   await reader.locator("#library-group-1 summary").click();await reader.locator('#library a[data-core-index="c02-001-r9-01"]').click();assert.match(reader.url(),/#c02-001-r9-01$/);
   await reader.goto(url);
   assert.equal(await reader.locator("#transmission .story-narrative").isVisible(),true);assert.equal(await reader.locator("#copy-compare").isVisible(),false);await reader.locator("#copy-static summary").click();assert.equal(await reader.locator("#copy-static article").count(),2);
