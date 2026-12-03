@@ -577,3 +577,10 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: {"core":49,"prior47Unchanged":true,"allPriorAnchors":true,"deepDoors":164,"exactCoreIndex":true,"legacyIsolation":true,"negativeSameFamily":true,"negativeUnread":true,"negativeMissingEvidence":true,"generatedJSParse":true,"actualInstallerDOMStub":true,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"generated":{"index.html":45410,"merit.html":32603,"history.html":144869,"history-research.html":204893,"r9-history.js":167679}}；exact-base四頁實際生成、既有47 CORE逐字相同、舊錨點及49項索引完整、缺證據／同傳承／未讀正文負例、原稿污染負例、生成JS解析、實際installer DOM替身操作成功。增真瀏覽器回歸與無JS斷言，尚未本機真瀏覽器。
 - Blockers: SCOPE_TRANSITION；其他部派結集原典及古寫本、精確年代與歷史旁證、全站原子隔離仍待；真人、真機、新HTTPS NOT_RUN。原始清冊與凍結檔不改，不部署不合併。
 - Next: 讀158–160同SHA CI與自動同步，修復真實缺陷；繼續共同早期經律及全站資格隔離。
+
+### 第161批｜2026-12-03｜跨文類傳承識別去重與准入修復
+- 基準 `35c3b4d7632adc27c94872e04efe1c73e15f2459`；159 run 47059566585、160 run 47060942213 均逐job讀回九產品QA及兩同步SUCCESS。隔離manifest仍78d35fa935f188dcb2e67803ec04312470a05e70。
+- Work-Completed: 第160批交接所列真實缺陷：projectQualifiedClaim 原以原始 transmissionKey 字串去重，法藏部經／律的不同別名會被當成兩部派。現將20種既有鍵對照同義家族，統一47個宣告；以已識別傳承計算最低兩條不同見證，拒絕未登錄鍵、同族不同經／律／集合、同族別名。sarvastivada-related 保守視為與有部及根有部重疊而不能單獨配任一者通過；已明確辨識的有部及根有部仍可分辨。此為機械准入防護，不證明各文本獨立性或原文學術正確性，不改任一命題、傳承顯示名稱、原典定位或歷史資格。
+- Validation: {"oldFalsePositive":true,"normalizedDeclarations":47,"aliasKeys":20,"core":49,"allFourPagesByteIdentical":true,"generatedJSOnlyIdentityChanges":true,"generatedJSParse":true,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"legacyIsolation":true,"scopeComponentChecks":"PASS","crossGenreAliasNegatives":"PASS","unknownKeysNegatives":"PASS","ambiguousFamilyOverlapNegatives":"PASS","explicitDistinctAndThirdWitnessPositives":"PASS"}；以exact HEAD來源實際執行舊／新完整四頁生成、原稿保護及範圍檢查；舊錯誤可重現、新規所有正負例通過、49 CORE及四頁逐字不變、共用JS若有變更限於識別鍵、生成JS可解析。新反例直接納入既有 runScopeMigrationChecks，未移除原測試；未在本地跑真瀏覽器，同SHA CI待讀。
+- Blockers: SCOPE_TRANSITION；更多早期經律實讀及全站原子隔離待收斂；鍵表不能代替文獻學獨立性判斷，真人、真機、新HTTPS NOT_RUN。凍結檔及最高憲法未改、不部署不合併。
+- Next: 讀161同SHA CI與同步、修真實缺陷；續遷未公開的合格共同早期經律並完成原子資格隔離，不再擴張後期材料。
