@@ -301,6 +301,7 @@ async function verifyIntegratedStaging(){
     "c11-015-r9-01",
     "c11-016-r9-01",
     "c11-017-r9-01",
+    "c15-001-r9-01",
     "c20-003-r9-01"
   ].sort();
   // Verify the same independently maintained allowlist before launching the integrated browser.
@@ -309,6 +310,8 @@ async function verifyIntegratedStaging(){
  assert.deepEqual(buildIntegratedMigration({...args,claims:CLAIMS.map(c=>({...c,plain:"EXCLUDED_LEGACY_BODY"})),evidence:EVIDENCE_ITEMS.map(e=>({...e,title:"EXCLUDED_LEGACY_CARD",summary:"EXCLUDED_LEGACY_BODY"}))}),outputs);
  assert.throws(()=>buildIntegratedMigration({...args,historyHtml:args.historyHtml.replace('id="s22-dossier"','id="missing"')}),/S22_REAL_LAB_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E31")}),/S22_REAL_LAB_ROUTE/);
+ assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E22")}),/S15_REAL_SIX_DIRECTIONS_ROUTE/);
+ assert.throws(()=>buildIntegratedMigration({...args,historyHtml:args.historyHtml.replace('id="china"','id="missing"')}),/S15_REAL_SIX_DIRECTIONS_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E06")}),/S03_REAL_EVIDENCE_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,historyHtml:args.historyHtml.replace('id="s03-diary-card"','id="missing"')}),/S03_EXISTING_CONTROLS/);
 
@@ -464,6 +467,18 @@ async function verifyIntegratedStaging(){
   await click("#tr-learn");assert.equal(await l("#tr-seal").getAttribute("opacity"),"0");await click("#tr-review");await click("#tr-year-back");assert.equal(await l("#tr-seal").getAttribute("opacity"),"0");
   await click("#tr-reset");assert.equal(await l("#tr-version").inputValue(),"0");assert.equal(await l("#tr-time-bar").getAttribute("width"),"0");assert.equal(await l("#tr-practice-bar").getAttribute("width"),"0");
   await click("#tr-source");assert.equal(await l('#training-research [data-scope="CORE"] li').count(),6);assert.equal(await l('#training-research a[href="https://suttacentral.net/pli-tv-bi-vb-pc64/pli/ms"]').count(),1);await click('#training-research a[href="./history.html#vinaya-training-comparison"]');
+  // S15: independent reciprocal actions; version changes must not alter the scenario.
+  assert.equal(await l("#six-arrow-0").getAttribute("opacity"),".18");
+  assert.equal(await l("#six-arrow-1").getAttribute("opacity"),".18");
+  await l("#six-pair").selectOption("3");assert.match(await l("#six-direction").textContent(),/北方/);
+  await l("#six-action-1").focus();await l("#six-action-1").press("Enter");assert.equal(await l("#six-arrow-1").getAttribute("opacity"),"1");assert.equal(await l("#six-arrow-0").getAttribute("opacity"),".18");
+  await l("#six-version").selectOption("2");assert.match(await l("#six-direction").textContent(),/下方/);assert.equal(await l("#six-arrow-1").getAttribute("opacity"),"1");
+  await l("#six-pair").selectOption("4");assert.match(await l("#six-direction").textContent(),/北方/);assert.equal(await l("#six-arrow-1").getAttribute("opacity"),".18");
+  await click("#six-action-0");assert.match(await l("#six-result-0").textContent(),/休息時間/);assert.equal(await l("#six-arrow-0").getAttribute("opacity"),"1");
+  await l("#six-pair").selectOption("3");assert.equal(await l("#six-arrow-1").getAttribute("opacity"),"1");await click("#six-action-0");assert.match(await l("#six-status").textContent(),/兩方/);
+  await click("#six-action-1");assert.equal(await l("#six-arrow-1").getAttribute("opacity"),".18");assert.equal(await l("#six-arrow-0").getAttribute("opacity"),"1");
+  await click("#six-reset");assert.equal(await l("#six-version").inputValue(),"0");assert.equal(await l("#six-arrow-0").getAttribute("opacity"),".18");
+  await click("#six-source");assert.equal(await l('#c15-001-r9-01[data-scope="CORE"] li').count(),3);assert.equal(await l('#six-pending[data-scope="PENDING"]').count(),1);await click('#china-adaptation a[href="./history.html#china"]');
   // S22: independent drafts, actual tray moves, wrong-axis rejection and reversible revision.
   assert.equal(await l("#lab-revise").isDisabled(),true);
   for(let i=0;i<3;i++)await l("#lab-initial-"+i).selectOption("尚未確定");
@@ -779,6 +794,7 @@ async function verifyIntegratedStaging(){
   await reader.locator("#history-library-door").click();assert.equal(await reader.locator("#library [data-core-index]").count(),expectedCoreIds.length);
   await reader.locator("#library-group-1 summary").click();await reader.locator('#library a[data-core-index="c02-001-r9-01"]').click();assert.match(reader.url(),/#c02-001-r9-01$/);
   await reader.goto(url);
+  assert.equal(await reader.locator("#china .story-narrative").isVisible(),true);assert.equal(await reader.locator("#six-action-0").isVisible(),false);await reader.locator("#six-static summary").click();assert.equal(await reader.locator("#six-static article").count(),18);assert.equal(await reader.locator("#six-source").isVisible(),true);
   assert.equal(await reader.locator("#lab .story-narrative").isVisible(),true);assert.equal(await reader.locator("#lab-revise").isVisible(),false);assert.equal(await reader.locator("#lab-static article").count(),2);assert.equal(await reader.locator("#lab-static li").count(),14);assert.match(await reader.locator("#lab-static").textContent(),/不能承諾效果/);assert.equal(await reader.locator("#lab-method").isVisible(),true);
   assert.equal(await reader.locator("#tr-year").isVisible(),false);assert.equal(await reader.locator("#tr-source").isVisible(),true);await reader.locator("#tr-static summary").click();assert.equal(await reader.locator("#tr-static article").count(),6);assert.match(await reader.locator("#tr-static").textContent(),/不是受戒證明/);
   assert.equal(await reader.locator("#ad-send").isVisible(),false);assert.equal(await reader.locator("#ad-source").isVisible(),true);await reader.locator("#ad-static summary").click();assert.equal(await reader.locator("#ad-static article").count(),6);assert.match(await reader.locator("#ad-static").textContent(),/不是古代律制完成紀錄/);
