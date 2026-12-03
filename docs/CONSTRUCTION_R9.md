@@ -429,3 +429,10 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: exact HEAD 舊公開路由及歷史命題／證據存在、兩不同傳承見證、替換位置唯一、實際新 installer 最小DOM替身前進/後退/循環/切換/重置及錯頁跳過 PASS；既有整合測試追加缺原路由及E17拒絕、真瀏覽器和無JS斷言。前置定位空白差異拒絕寫入後已修正。當前 Git DNS 無法解析，未執行完整四頁生成或真瀏覽器；新SHA須以遠端CI判定。
 - Blockers: SCOPE_TRANSITION；舊正式四頁、原稿、registry保持凍結；未核其他獨立轉法輪傳本、四諦定義的其餘平行經與其他舊命題；不部署、不合併；真人、真機、新候選HTTPS NOT_RUN。
 - Next: 讀140 exact SHA CI 與同步，修復實際缺陷；接續 S11 五蘊/非我、緣起、八道支與其餘共同經律之具體限定命題，收斂四頁、清冊與登錄原子遷移。
+
+### 第141批｜2026-12-03｜修正140批精確准入清單與提前檢查
+- 基準：`4590ec72682b122d3f43c534cfc029fcb0adf182`；140 run 47011756122 八矩陣與 progress-start/finish SUCCESS，browser-check FAILURE。實際 job 143931131210 第7步日誌指 verify-content-scope.mjs:468，生成已含 c11-002-r9-01，舊32項清單未新增該ID；範圍檢查、S02/S05及前段新查讀輪互動已越過，整合測試後段未跑完。
+- Work-Completed: 保留逐一明列且獨立維護的精確CORE ID清單，只加入已核准的C11-002-R9-01；提前在四頁生成後、啟動整合瀏覽器前核對生成研究頁的相同清單，保留原真瀏覽器DOM ID深度等值斷言及其他測試。未改內容、原稿或發布門檻。
+- Validation: 從實際失敗日誌擷取33個actual ID，與修正版清單及exact-base scope-admission的明列ID逐項相等；模擬生成article標記，正例與缺失、替換及重複ID三個負例通過。初次前置定位空白差異拒絕寫入，修正後再提交。Git DNS當次實測不能解析 github.com，未在本地重跑四頁生成／真瀏覽器；新SHA遠端CI另判。
+- Blockers: SCOPE_TRANSITION，正式四頁與舊登錄仍凍結；本修復未補其餘內容，未部署、合併，真人真機NOT_RUN。
+- Next: 讀141 exact SHA CI；續接五蘊非我及其他合格經律；每次新增CORE須同步獨立預期ID清單，不用生成值自動作預期。

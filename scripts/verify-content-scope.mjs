@@ -257,6 +257,45 @@ async function verifyIntegratedStaging(){
  const archive=validateSourceArchive(corpus,ledger,CLAIMS,EVIDENCE_ITEMS);
  const args={historyHtml:readFileSync("history.html","utf8"),historyJs:readFileSync("assets/history/history.js","utf8"),indexHtml:readFileSync("index.html","utf8"),meritHtml:readFileSync("merit.html","utf8"),claims:CLAIMS,evidence:EVIDENCE_ITEMS,archive,ledger};
  const outputs=buildIntegratedMigration(args);
+  // Explicit admitted IDs: replacing an earlier CORE, duplicating one, or leaking an unrelated CORE must fail even if the count matches.
+  const expectedCoreIds = [
+    "c00-001-r9-01",
+    "c00-002-r9-01",
+    "c00-003-r9-01",
+    "c00-004-r9-01",
+    "c00-005-r9-01",
+    "c00-006-r9-01",
+    "c00-007-r9-01",
+    "c00-008-r9-01",
+    "c00-009-r9-01",
+    "c00-010-r9-01",
+    "c00-011-r9-01",
+    "c00-012-r9-01",
+    "c00-013-r9-01",
+    "c00-014-r9-01",
+    "c00-015-r9-01",
+    "c00-016-r9-01",
+    "c00-017-r9-01",
+    "c00-018-r9-01",
+    "c00-019-r9-01",
+    "c00-020-r9-01",
+    "c00-021-r9-01",
+    "c00-022-r9-01",
+    "c01-001-r9-01",
+    "c02-001-r9-01",
+    "c03-001-r9-01",
+    "c04-001-r9-01",
+    "c05-001-r9-01",
+    "c11-002-r9-01",
+    "c11-006-r9-01",
+    "c11-008-r9-01",
+    "c11-009-r9-01",
+    "c11-010-r9-01",
+    "c11-011-r9-01"
+  ].sort();
+  // Verify the same independently maintained allowlist before launching the integrated browser.
+  const generatedCoreIds = [...outputs["history-research.html"].matchAll(/<article\b[^>]*\bdata-scope="CORE"[^>]*\bid="([^"]+)"[^>]*>/g)].map(m=>m[1]).sort();
+  assert.deepEqual(generatedCoreIds,expectedCoreIds,"R9 generated admitted claim identities");
  assert.deepEqual(buildIntegratedMigration({...args,claims:CLAIMS.map(c=>({...c,plain:"EXCLUDED_LEGACY_BODY"})),evidence:EVIDENCE_ITEMS.map(e=>({...e,title:"EXCLUDED_LEGACY_CARD",summary:"EXCLUDED_LEGACY_BODY"}))}),outputs);
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E06")}),/S03_REAL_EVIDENCE_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,historyHtml:args.historyHtml.replace('id="s03-diary-card"','id="missing"')}),/S03_EXISTING_CONTROLS/);
@@ -429,41 +468,6 @@ async function verifyIntegratedStaging(){
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+2),false);
   await l("#teacher").scrollIntoViewIfNeeded();await l("#teacher").screenshot({path:resolve(root,"s03-mobile-light-large.png")});
   await click("#s-teacher a");assert.match(page.url(),/history-research\.html#teacher-investigation$/);
-  // Explicit admitted IDs: replacing an earlier CORE, duplicating one, or leaking an unrelated CORE must fail even if the count matches.
-  const expectedCoreIds = [
-    "c00-001-r9-01",
-    "c00-002-r9-01",
-    "c00-003-r9-01",
-    "c00-004-r9-01",
-    "c00-005-r9-01",
-    "c00-006-r9-01",
-    "c00-007-r9-01",
-    "c00-008-r9-01",
-    "c00-009-r9-01",
-    "c00-010-r9-01",
-    "c00-011-r9-01",
-    "c00-012-r9-01",
-    "c00-013-r9-01",
-    "c00-014-r9-01",
-    "c00-015-r9-01",
-    "c00-016-r9-01",
-    "c00-017-r9-01",
-    "c00-018-r9-01",
-    "c00-019-r9-01",
-    "c00-020-r9-01",
-    "c00-021-r9-01",
-    "c00-022-r9-01",
-    "c01-001-r9-01",
-    "c02-001-r9-01",
-    "c03-001-r9-01",
-    "c04-001-r9-01",
-    "c05-001-r9-01",
-    "c11-006-r9-01",
-    "c11-008-r9-01",
-    "c11-009-r9-01",
-    "c11-010-r9-01",
-    "c11-011-r9-01"
-  ].sort();
   const readCoreIds = await l('[data-scope="CORE"]').evaluateAll(nodes=>nodes.map(node=>node.id).sort());
   assert.deepEqual(readCoreIds,expectedCoreIds,"R9 integrated admitted claim identities");
   assert.equal(await l('#e41 > #c11-010-r9-01[data-scope="CORE"]').count(),1);
