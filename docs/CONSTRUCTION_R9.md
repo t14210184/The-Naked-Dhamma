@@ -626,3 +626,10 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: {"core":53,"prior52ByteIdentical":true,"allPriorAnchors":true,"deepDoors":160,"indexExact":true,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"negativeAdmission":"PASS","scopeChecks":"PASS","actualInstallerDOMStub":"PASS","generatedJSParse":true}；以exact HEAD原稿及登錄執行四頁實際生成、前52 CORE逐字比對、舊錨點與新索引、三個准入負例、既有scope檢查、實際installer DOM替身及生成JS解析通過；新增真瀏覽器鍵盤、切案、原典、無JS斷言，未本機執行真瀏覽器。
 - Blockers: SCOPE_TRANSITION；AN8.53等舊方向清單、其他語系早期見證及原子全站隔離未完；本機Git DNS受阻，真人、真機、讀屏、新HTTPS NOT_RUN。歷史清冊、凍結檔及憲法不動，不部署不合併。
 - Next: 讀166–167同SHA CI及同步；修真實失敗，繼續合格早期經律及全站資格隔離。
+
+### 第168批｜2026-12-03｜將舊登錄資格裁決接入實際研究書籤
+- 基準 `cd6b38abcfb70b0a008746d8291521c091ea61c7`；164九產品QA及兩同步成功；165八成功一失敗（已由166修正）、兩同步成功；166與167各7/9成功、2未終態，browser-check及progress-start成功。隔離manifest仍78d35fa935f188dcb2e67803ec04312470a05e70。
+- Work-Completed: 實際生成頁稽核發現E07B、E35、E57、E65、E66、E75、E76、E79、E82九個已排除證據的書籤仍因舊claim/evidence關係自動連向CORE，雖有警語但可能被當作新證據。現在直接讀既有附錄A3/A4的209筆裁決（非新資料庫、非新學術核證），嚴格核對組別、ID與數量；160個封存／待核書籤顯示實際資格與理由，49個已重建直接入口標記舊記錄資格（不升格整舊記錄）。舊證據卡不再以原關係自動連CORE；EXCLUDED不允許直接內容入口；PENDING舊命題仍能連其已核對限定子命題。原典索引可獨立閱讀。未改CORE、原始清冊或發布鎖。
+- Validation: {"counts":{"claims":{"PENDING":43,"EXTERNAL":10,"EXCLUDED":33},"evidence":{"PENDING":49,"EXTERNAL":10,"EXCLUDED":64}},"explicitLegacyRoutes":209,"directQualifiedExtractOrPendingNote":49,"archiveNotices":160,"excludedEvidenceFalseAssociationsRemoved":9,"core":53,"priorCoreByteIdentical":true,"otherThreePagesAndJSByteIdentical":true,"negativePlanChecks":5,"negativeExcludedDirectRoute":true,"legacyBodyPoison":"PASS","archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277}}；實際執行exact HEAD舊／新四頁生成，53個CORE逐字一致，其他三頁與JS逐字一致，209個舊ID皆保留並有明確資格，全部97筆EXCLUDED僅範圍說明；五個計畫缺失／重複／未知／誤升CORE／數量反例、排除內容直接入口反例及污染舊原文測試通過。新增現有真瀏覽器無JS書籤檢查；本地未執行真瀏覽器，依同SHA CI讀回。
+- Blockers: SCOPE_TRANSITION；舊清冊資格欄與正式生成器尚未原子遷移；附錄分類仍為凍結期草案，不將209項當新核證或完成率。真人、真機、讀屏、新HTTPS NOT_RUN。未修改凍結檔、不發布不合併。
+- Next: 讀168同SHA CI與同步；修真實失敗；沿既有範圍准入與全站隔離繼續遷移，不再擴張後期材料。

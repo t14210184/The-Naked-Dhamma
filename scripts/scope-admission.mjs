@@ -5529,24 +5529,67 @@ const legacyDoorRoutes={
 };
 
 /* Preserve registered research bookmarks without restoring legacy source text or implying admission. */
-function buildLegacyResearchDoors(outputs,original,claims,evidence){
+function parseLegacyScopeDecisions(plan,claims,evidence){
+ const read=(start,end,records,pattern,groups)=>{
+  need(typeof plan==="string"&&plan.split(start).length===2&&plan.split(end).length===2,"LEGACY_SCOPE_PLAN_MISSING");
+  const from=plan.indexOf(start),to=plan.indexOf(end);need(from>=0&&to>from,"LEGACY_SCOPE_PLAN_ORDER");
+  const expected=uniqueMap(records,"legacy scope records"),result=new Map(),seenGroups=new Set();
+  for(const line of plan.slice(from,to).split("\n")){
+   if(!line.startsWith("|"))continue;
+   const cells=line.split("|").map(s=>s.trim()),group=cells[1];
+   if(!/^(?:PENDING|EXTERNAL|EXCLUDED|CORE)／/.test(group||""))continue;
+   need(cells.length===6&&Object.hasOwn(groups,group)&&!seenGroups.has(group),"LEGACY_SCOPE_GROUP "+group);
+   seenGroups.add(group);
+   const ids=[...cells[3].matchAll(/`([^`]+)`/g)].map(m=>m[1]);
+   need(/^\d+$/.test(cells[2])&&ids.length===Number(cells[2])&&cells[3]===ids.map(id=>"`"+id+"`").join("、"),"LEGACY_SCOPE_ROW "+group);
+   for(const id of ids){need(pattern.test(id)&&expected.has(id)&&!result.has(id),"LEGACY_SCOPE_ID "+id);result.set(id,{scopeStatus:group.split("／")[0],group,reason:groups[group]});}
+  }
+  need(seenGroups.size===Object.keys(groups).length&&result.size===expected.size&&[...expected.keys()].every(id=>result.has(id)),"LEGACY_SCOPE_INCOMPLETE");
+  return result;
+ };
+ const claimMap=read("### A3.","### A4.",claims,/^C\d{2}-\d+[A-Z]?$/,{
+  "PENDING／共同候選優先":"原命題含早期共同內容候選；只准已另行核對的限定子命題，不自動核准整個舊記錄。",
+  "PENDING／單派或傳承待定":"原命題的獨立早期傳承尚未充分確認，不能作為共同教法。",
+  "PENDING／混合命題拆分":"原命題含不同資格材料，須拆開核對；不恢復混合原文。",
+  "EXTERNAL／考古／方法候選":"原命題僅屬考古、文獻或研究方法輔證候選，未核定者不公開原內容，不作共同教法。",
+  "EXCLUDED／歷史封存":"原命題不符合本專案核心範圍，保留於歷史紀錄，不恢復原正文或教學。"
+ });
+ const evidenceMap=read("### A4.","### A5.",evidence,/^E\d+[A-Z]?$/,{
+  "PENDING／早期正文候選":"原證據卡仍須分離具體傳本、實讀段落與共同命題；不能把舊證據視為已入選。",
+  "PENDING／混合／須分離":"原證據卡含不同資格材料，須分離且逐項核對；不能把舊證據視為已入選。",
+  "EXTERNAL／相關輔證候選":"原證據卡僅為外部研究、考古或方法的候選輔證；不能把舊證據視為已入選或共同經律。",
+  "EXCLUDED／封存原記錄":"原證據卡已從新版教學排除，僅保留歷史紀錄；不能把舊證據視為已入選。"
+ });
+ return {claims:claimMap,evidence:evidenceMap};
+}
+
+function buildLegacyResearchDoors(outputs,original,claims,evidence,scopePlan){
  const readIds=html=>new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]));
- const name="history-research.html",html=outputs[name],old=readIds(original),current=readIds(html);
+ const name="history-research.html",old=readIds(original);let html=outputs[name];const current=readIds(html);
+ const decisions=parseLegacyScopeDecisions(scopePlan,claims,evidence);
  const core=[...html.matchAll(/<article\b[^>]*\bdata-scope="CORE"[^>]*\sid="([^"]+)"/g)].map(m=>m[1]);
  const byClaim=id=>core.filter(x=>x.startsWith(id.toLowerCase()+"-r9-"));
- const registered=[...claims.map(c=>({id:c.id.toLowerCase(),kind:"claim",related:byClaim(c.id)})),...evidence.map(e=>({id:e.id.toLowerCase(),kind:"evidence",related:[...new Set(claims.filter(c=>c.evidenceIds.includes(e.id)).flatMap(c=>byClaim(c.id)))]}))];
+ const registered=[...claims.map(c=>({id:c.id.toLowerCase(),kind:"claim",...decisions.claims.get(c.id),related:byClaim(c.id)})),...evidence.map(e=>({id:e.id.toLowerCase(),kind:"evidence",...decisions.evidence.get(e.id),related:[]}))];
  need(new Set(registered.map(r=>r.id)).size===registered.length&&registered.every(r=>/^(?:c\d{2}-\d+[a-z]?|e\d+[a-z]?)$/.test(r.id)),"LEGACY_RESEARCH_REGISTRY");
- const missing=registered.filter(r=>old.has(r.id)&&!current.has(r.id));
+ need(registered.every(r=>old.has(r.id)),"LEGACY_RESEARCH_ORIGINAL_ID_MISSING");
+ for(const r of registered){
+  need(r.scopeStatus!=="EXCLUDED"||!current.has(r.id),"LEGACY_EXCLUDED_DIRECT_ROUTE "+r.id);
+  need(r.scopeStatus==="PENDING"||r.related.length===0,"LEGACY_NONPENDING_CLAIM_CORE_LINK "+r.id);
+  if(!current.has(r.id))continue;
+  // Archived record eligibility is independent of qualified sub-articles within the new anchor.
+  html=onceReplace(html,'id="'+r.id+'"','id="'+r.id+'" data-legacy-scope="'+r.scopeStatus+'" data-legacy-route="reviewed-extract"');
+ }
+ const missing=registered.filter(r=>!current.has(r.id));
  const paragraphs=missing.map(r=>{
-  const reason=r.kind==="claim"?"這個舊研究命題未原樣遷入新版。":"這個舊證據登錄未原樣遷入新版。不能把舊證據視為已入選。";
-  const relation=r.related.length?(r.kind==="claim"?"以下僅是同一舊命題已通過資格檢查的部分，不代表原命題全部成立。":"以下是原登錄曾連結的命題中已遷移的部分，不代表這份舊證據已通過資格檢查。"):"目前不提供與此舊登錄等價的新版正文；可從共同原典索引另行查閱。";
-  return '<div id="'+esc(r.id)+'" class="story-subbox r9-deep-door" data-r9-deep-door="'+r.kind+'" tabindex="-1"><h3>舊研究書籤 '+esc(r.id.toUpperCase())+'</h3><p>'+esc(reason)+' '+esc(relation)+'</p>'+ (r.related.length?'<ul>'+r.related.map(id=>'<li><a href="#'+esc(id)+'">閱讀已遷移命題 '+esc(id.toUpperCase())+'</a></li>').join("")+'</ul>':"")+'<p><a href="#library">共同原典索引</a></p></div>';
+  const label={PENDING:"待核對",EXTERNAL:"外部輔證候選",EXCLUDED:"已排除"}[r.scopeStatus];
+  const relation=r.kind==="claim"&&r.scopeStatus==="PENDING"&&r.related.length?"以下僅是同一舊命題已重新核對的限定部分，不代表原命題全部成立。":"目前不提供與此舊登錄等價的新版正文；可從共同原典索引獨立查閱。";
+  return '<div id="'+esc(r.id)+'" class="story-subbox r9-deep-door" data-r9-deep-door="'+r.kind+'" data-legacy-scope="'+r.scopeStatus+'" data-legacy-route="archive-notice" tabindex="-1"><h3>舊研究書籤 '+esc(r.id.toUpperCase())+'｜'+label+'</h3><p>'+esc(r.reason)+' '+esc(relation)+'</p>'+ (r.kind==="claim"&&r.scopeStatus==="PENDING"&&r.related.length?'<ul>'+r.related.map(id=>'<li><a href="#'+esc(id)+'">閱讀已遷移命題 '+esc(id.toUpperCase())+'</a></li>').join("")+'</ul>':"")+'<p><a href="#library">共同原典索引</a></p></div>';
  }).join("");
- const section='<aside id="r9-research-bookmarks" class="container" aria-label="舊研究書籤"><p class="note">舊命題或證據網址可能指向範圍說明；歷史保存不等於公開資格。</p>'+paragraphs+'</aside>';
+ const section='<aside id="r9-research-bookmarks" class="container" aria-label="舊研究書籤"><p class="note">舊命題或證據網址可能指向範圍說明或重新核對的限定片段。舊記錄的資格與新版子命題不同；歷史保存不等於公開資格，也不以舊證據卡的連結判定新命題的證據。</p>'+paragraphs+'</aside>';
  const style='<style id="r9-research-bookmark-style">.r9-deep-door:not(:target){display:none}.r9-deep-door:target{display:block;scroll-margin-top:1rem}</style>';
  outputs[name]=onceReplace(onceReplace(html,"</head>",style+"</head>"),"</main>",section+"</main>");
  const after=readIds(outputs[name]);
- need(registered.filter(r=>old.has(r.id)).every(r=>after.has(r.id)),"LEGACY_RESEARCH_ID_LOST");
+ need(registered.every(r=>after.has(r.id)),"LEGACY_RESEARCH_ID_LOST");
 }
 
 function transmissionCases(){
@@ -6317,7 +6360,7 @@ function buildIntegratedMigration(args){
  const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+eightThoughts.research+other.research+velama.research+everyday.research+continuation.research+vinaya.research+ten.research+money.research+sima.research+quorum.research+brahma.research+fruit.research+cases.research+practice.research+truth.research+anatta.research+dependent.research+eightfold.research+mindfulness.research+jhana.research+invitation.research+women.research+retreat.research+admonition.research+training.research+six.research+food.research+senseMiddle.research+copy.research+council.research+patience.research+quest.research+arrows.research+lab.research;
  const outputs={"index.html":shell("第一篇｜看見的不是全部（合格片段）",other.firstBody+everyday.first+continuation.index+ten.first+brahma.first+fruit.first+'<section id="kalama-story" class="chapter theme-storybook"><div class="container"><h2>每個老師都說自己是對的？</h2><p>'+esc(projectQualifiedClaim(K,KW).story)+'</p><p><a href="./history.html#kalama">操作社區物資分配</a> · <a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典與異文</a></p></div></section>',true),"merit.html":shell("第二篇｜供養與實際修行（合格片段）",velama.story+everyday.merit+continuation.merit+other.meritBody+cases.merit+practice.merit,true),"history.html":shell("第三篇｜共同早期經律探索（遷移片段）",story,true),"history-research.html":shell("共同早期經律｜原典對讀",buildScopedLibrary(research)+research),"r9-history.js":mergedScript};
  buildLegacyDoors(outputs,{"index.html":args.indexHtml,"merit.html":args.meritHtml,"history.html":args.historyHtml,"history-research.html":args.historyResearchHtml},legacyDoorRoutes);
- buildLegacyResearchDoors(outputs,args.historyResearchHtml,args.claims,args.evidence);
+ buildLegacyResearchDoors(outputs,args.historyResearchHtml,args.claims,args.evidence,args.scopePlan);
  for(const [name,html] of Object.entries(outputs).filter(([n])=>n.endsWith(".html"))){
   assertNoLegacyRestoration(html);const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);need(new Set(ids).size===ids.length,"INTEGRATED_DUPLICATE_IDS "+name);
   for(const m of html.matchAll(/href="(?:\.\/)?((?:index|merit|history|history-research)\.html)?#([^"]+)"/g)){const dest=m[1]||name;need(outputs[dest]?.includes('id="'+m[2]+'"'),"INTEGRATED_BROKEN_LINK "+m[0]);}
@@ -6326,4 +6369,4 @@ function buildIntegratedMigration(args){
  return outputs;
 }
 
-export { validateSourceArchive, projectQualifiedClaim, renderQualifiedClaim, renderArchiveReference, assertNoLegacyRestoration, runScopeMigrationChecks, buildS02Migration, buildS05Migration, buildIntegratedMigration, makeFourDeskModel, deskCases };
+export { validateSourceArchive, projectQualifiedClaim, renderQualifiedClaim, renderArchiveReference, assertNoLegacyRestoration, runScopeMigrationChecks, buildS02Migration, buildS05Migration, buildIntegratedMigration, parseLegacyScopeDecisions, makeFourDeskModel, deskCases };

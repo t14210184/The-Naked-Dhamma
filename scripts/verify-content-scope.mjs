@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
-import { runScopeMigrationChecks, validateSourceArchive, buildS02Migration, buildS05Migration, buildIntegratedMigration, makeFourDeskModel, deskCases } from './scope-admission.mjs';
+import { runScopeMigrationChecks, validateSourceArchive, buildS02Migration, buildS05Migration, buildIntegratedMigration, parseLegacyScopeDecisions, makeFourDeskModel, deskCases } from './scope-admission.mjs';
 import { CLAIMS } from './data/claims-registry.mjs';
 import { EVIDENCE_ITEMS } from './data/evidence-registry.mjs';
 
@@ -255,7 +255,7 @@ async function verifyIntegratedStaging(){
  const {chromium}=await import("playwright");
  const corpus=JSON.parse(readFileSync("inputs/research-corpus.json","utf8")),ledger=readFileSync("docs/HISTORY_COVERAGE.tsv","utf8");
  const archive=validateSourceArchive(corpus,ledger,CLAIMS,EVIDENCE_ITEMS);
- const args={historyHtml:readFileSync("history.html","utf8"),historyJs:readFileSync("assets/history/history.js","utf8"),indexHtml:readFileSync("index.html","utf8"),meritHtml:readFileSync("merit.html","utf8"),historyResearchHtml:readFileSync("history-research.html","utf8"),claims:CLAIMS,evidence:EVIDENCE_ITEMS,archive,ledger};
+ const args={historyHtml:readFileSync("history.html","utf8"),historyJs:readFileSync("assets/history/history.js","utf8"),indexHtml:readFileSync("index.html","utf8"),meritHtml:readFileSync("merit.html","utf8"),historyResearchHtml:readFileSync("history-research.html","utf8"),claims:CLAIMS,evidence:EVIDENCE_ITEMS,archive,ledger,scopePlan:readFileSync('docs/CONSTRUCTION_R9.md','utf8')};
  const outputs=buildIntegratedMigration(args);
   // Explicit admitted IDs: replacing an earlier CORE, duplicating one, or leaking an unrelated CORE must fail even if the count matches.
   const expectedCoreIds = [
@@ -338,6 +338,27 @@ async function verifyIntegratedStaging(){
  assert.equal(registeredResearchIds.length,209);
  assert.ok(registeredResearchIds.every(id=>newResearchIds.has(id)));
  assert.equal([...outputs["history-research.html"].matchAll(/data-r9-deep-door=/g)].length,160); // C13-003/E74 now also resolve to qualified portions.
+
+ const scopeDecisions=parseLegacyScopeDecisions(args.scopePlan,CLAIMS,EVIDENCE_ITEMS);
+ const tally=m=>Object.fromEntries(["PENDING","EXTERNAL","EXCLUDED"].map(k=>[k,[...m.values()].filter(x=>x.scopeStatus===k).length]));
+ assert.deepEqual(tally(scopeDecisions.claims),{PENDING:43,EXTERNAL:10,EXCLUDED:33});
+ assert.deepEqual(tally(scopeDecisions.evidence),{PENDING:49,EXTERNAL:10,EXCLUDED:64});
+ for(const [id,decision] of [...scopeDecisions.claims,...scopeDecisions.evidence]){
+  const tag=outputs["history-research.html"].match(new RegExp('<[^>]+\\bid="'+id.toLowerCase()+'"[^>]*>'))?.[0]||"";
+  assert.ok(tag.includes('data-legacy-scope="'+decision.scopeStatus+'"'),"missing explicit legacy scope "+id);
+  if(decision.scopeStatus==="EXCLUDED")assert.ok(tag.includes('data-legacy-route="archive-notice"'),"excluded record must not use direct content anchor "+id);
+ }
+ for(const id of ["e07b","e35","e57","e65","e66","e75","e76","e79","e82","e110"]){
+  const tag=outputs["history-research.html"].match(new RegExp('<div id="'+id+'"[^]*?</div>'))?.[0]||"";
+  assert.ok(tag.includes('data-legacy-scope="EXCLUDED"')&&tag.includes('href="#library"'),"excluded scope notice "+id);
+  assert.ok(!tag.includes("閱讀已遷移命題")&&!/href="#c\d/.test(tag),"excluded legacy edge must not become a new evidence link "+id);
+ }
+ assert.throws(()=>parseLegacyScopeDecisions(args.scopePlan.replace("### A3.","### Missing."),CLAIMS,EVIDENCE_ITEMS),/LEGACY_SCOPE_PLAN_MISSING/);
+ assert.throws(()=>parseLegacyScopeDecisions(args.scopePlan.replace("`C01-001`、`C02-001`","`C01-001`、`C01-001`"),CLAIMS,EVIDENCE_ITEMS),/LEGACY_SCOPE_ID/);
+ assert.throws(()=>parseLegacyScopeDecisions(args.scopePlan.replace("`C01-001`、`C02-001`","`C01-001`、`C99-999`"),CLAIMS,EVIDENCE_ITEMS),/LEGACY_SCOPE_ID/);
+ assert.throws(()=>parseLegacyScopeDecisions(args.scopePlan.replace("PENDING／共同候選優先 | 20","CORE／共同候選優先 | 20"),CLAIMS,EVIDENCE_ITEMS),/LEGACY_SCOPE_GROUP/);
+ assert.throws(()=>parseLegacyScopeDecisions(args.scopePlan.replace("PENDING／共同候選優先 | 20","PENDING／共同候選優先 | 19"),CLAIMS,EVIDENCE_ITEMS),/LEGACY_SCOPE_ROW/);
+
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E23")}),/S15_REAL_FOOD_ROUTE/);
  for(const id of ["E77","E78"])assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!==id)}),/S13_REAL_EMPTY_MIDDLE_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E56")}),/S10_REAL_COUNCIL_ROUTE/);
@@ -950,6 +971,9 @@ async function verifyIntegratedStaging(){
   await reader.locator('#c11-003 a[href="#c11-003-r9-01"]').click();
   assert.match(reader.url(),/#c11-003-r9-01$/);
   assert.equal(await reader.locator("#c11-003").isVisible(),false);
+  await reader.goto(deepUrl+"#e07b");assert.equal(await reader.locator('#e07b[data-legacy-scope="EXCLUDED"]').isVisible(),true);assert.equal(await reader.locator("#e07b a").count(),1);assert.match(await reader.locator("#e07b").textContent(),/已排除/);
+  await reader.goto(deepUrl+"#c06-001");assert.equal(await reader.locator('#c06-001[data-legacy-scope="PENDING"]').isVisible(),true);assert.match(await reader.locator("#c06-001").textContent(),/獨立早期傳承尚未充分確認/);
+  await reader.goto(deepUrl+"#e17b");assert.equal(await reader.locator('#e17b[data-legacy-scope="EXTERNAL"][data-scope="PENDING"]').count(),1);
   await reader.goto(deepUrl+"#e110");assert.equal(await reader.locator('#e110[data-r9-deep-door="evidence"]').isVisible(),true);
   assert.equal(await reader.locator('#e110 a[href="#library"]').count(),1);
   assert.match(await reader.locator("#e110").textContent(),/不能把舊證據視為已入選/);
