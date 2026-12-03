@@ -2,10 +2,15 @@
 // Not a semantic verifier or a security boundary. Never rebase the freeze to hide changes.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { Script } from 'node:vm';
 import { projectR9Registries, validateCoreResearchCards, runScopeMigrationChecks, validateSourceArchive, buildS02Migration, buildS05Migration, buildIntegratedMigration, parseLegacyScopeDecisions, auditLegacyUrlIsolation, makeFourDeskModel, deskCases } from './scope-admission.mjs';
-import { CLAIMS } from './data/claims-registry.mjs';
-import { EVIDENCE_ITEMS } from './data/evidence-registry.mjs';
+import { CLAIMS as STORED_CLAIMS } from './data/claims-registry.mjs';
+import { EVIDENCE_ITEMS as STORED_EVIDENCE } from './data/evidence-registry.mjs';
+// Historical fields remain usable for archive mapping and all original negative tests.
+function stripScope(r){const {scopeStatus,scopeReason,scopeReview,publicUse,relatedCoreIds,...original}=r;return original}
+const CLAIMS=STORED_CLAIMS.map(stripScope), EVIDENCE_ITEMS=STORED_EVIDENCE.map(stripScope);
 
 
 const FROZEN = Object.freeze({
@@ -34,6 +39,21 @@ const FROZEN = Object.freeze({
   "scripts/data/stations-act3.mjs": "b8ce05eb6502ba4e8ebdca4e8f683636f8438e43",
   "scripts/data/stations-act4.mjs": "615972bd7c91f09e6a73f115b9da2cafbff09cb8"
 });
+// Keep exact original freeze hashes, not a moving baseline. Migrated files'
+// original bytes are read only from the historical Git objects.
+const MIGRATED=new Set(["index.html","merit.html","history.html","history-research.html","docs/HISTORY_COVERAGE.tsv","scripts/data/claims-registry.mjs","scripts/data/evidence-registry.mjs","scripts/build-history.mjs","scripts/prepare-site.mjs"]);
+const originalCache=new Map();
+function originalBytes(path){
+ assert.ok(Object.hasOwn(FROZEN,path),"unknown archived file "+path);
+ if(!originalCache.has(path)){
+  let bytes;
+  try{bytes=execFileSync("git",["cat-file","blob",FROZEN[path]],{maxBuffer:20*1024*1024})}catch(e){throw Error("R9 exact historical blob unavailable: "+path+"; fetch full Git history", {cause:e})}
+  assert.equal(gitBlob(bytes),FROZEN[path],"R9 original archive integrity "+path);
+  originalCache.set(path,bytes);
+ }
+ return originalCache.get(path);
+}
+const originalText=path=>originalBytes(path).toString("utf8");
 const expectedModules = Object.keys(FROZEN).filter(p=>p.startsWith('scripts/data/')).map(p=>p.slice('scripts/data/'.length)).sort();
 const docs = {
   'CONSTITUTION.md': ['最高內容憲法', '共同早期經律的強制入選門檻', '排除規則', '第七條'],
@@ -69,10 +89,11 @@ function selfTest() {
 }
 selfTest();
 if (!process.argv.includes('--self-test')) {
-  check({hash:p=>gitBlob(readFileSync(p)),read:p=>readFileSync(p,'utf8'),modules:readdirSync('scripts/data'),release:process.argv.includes('--release')});
-  const migration = runScopeMigrationChecks(JSON.parse(readFileSync('inputs/research-corpus.json','utf8')), readFileSync('docs/HISTORY_COVERAGE.tsv','utf8'), CLAIMS, EVIDENCE_ITEMS);
+  check({hash:p=>gitBlob(MIGRATED.has(p)?originalBytes(p):readFileSync(p)),read:p=>readFileSync(p,'utf8'),modules:readdirSync('scripts/data'),release:process.argv.includes('--release')});
+  const migration = runScopeMigrationChecks(JSON.parse(readFileSync('inputs/research-corpus.json','utf8')), originalText('docs/HISTORY_COVERAGE.tsv'), CLAIMS, EVIDENCE_ITEMS);
   console.log('R9 migration component checks: '+JSON.stringify(migration));
-  console.log('R9 transition baseline intact; scope migration and semantic acceptance still pending.');
+  await validatePersistedScopeAndEntries({write:process.argv.includes("--write-r9-entries")});
+  console.log('R9 persisted registry and scoped entry migration verified; release and semantic acceptance still pending.');
 }
 
 async function verifyS02Staging(){
@@ -80,9 +101,9 @@ async function verifyS02Staging(){
   const { resolve, dirname } = await import("node:path");
   const { pathToFileURL } = await import("node:url");
   const { chromium } = await import("playwright");
-  const corpus=JSON.parse(readFileSync("inputs/research-corpus.json","utf8")),ledger=readFileSync("docs/HISTORY_COVERAGE.tsv","utf8");
+  const corpus=JSON.parse(readFileSync("inputs/research-corpus.json","utf8")),ledger=originalText("docs/HISTORY_COVERAGE.tsv");
   const archive=validateSourceArchive(corpus,ledger,CLAIMS,EVIDENCE_ITEMS);
-  const args={historyHtml:readFileSync("history.html","utf8"),historyJs:readFileSync("assets/history/history.js","utf8"),claims:CLAIMS,evidence:EVIDENCE_ITEMS,archive,ledger};
+  const args={historyHtml:originalText("history.html"),historyJs:readFileSync("assets/history/history.js","utf8"),claims:CLAIMS,evidence:EVIDENCE_ITEMS,archive,ledger};
   const outputs=buildS02Migration(args);
   const poison=buildS02Migration({...args,claims:CLAIMS.map(c=>({...c,plain:"EXCLUDED_LEGACY_BODY"})),evidence:EVIDENCE_ITEMS.map(e=>({...e,title:"EXCLUDED_LEGACY_CARD",summary:"EXCLUDED_LEGACY_BODY"}))});
   assert.deepEqual(poison,outputs,"unreviewed legacy card text must never be rendered");
@@ -179,9 +200,9 @@ async function verifyS05Staging(){
  const {resolve,dirname}=await import("node:path");
  const {pathToFileURL}=await import("node:url");
  const {chromium}=await import("playwright");
- const corpus=JSON.parse(readFileSync("inputs/research-corpus.json","utf8")),ledger=readFileSync("docs/HISTORY_COVERAGE.tsv","utf8");
+ const corpus=JSON.parse(readFileSync("inputs/research-corpus.json","utf8")),ledger=originalText("docs/HISTORY_COVERAGE.tsv");
  const archive=validateSourceArchive(corpus,ledger,CLAIMS,EVIDENCE_ITEMS);
- const args={historyHtml:readFileSync("history.html","utf8"),historyJs:readFileSync("assets/history/history.js","utf8"),claims:CLAIMS,evidence:EVIDENCE_ITEMS,archive,ledger};
+ const args={historyHtml:originalText("history.html"),historyJs:readFileSync("assets/history/history.js","utf8"),claims:CLAIMS,evidence:EVIDENCE_ITEMS,archive,ledger};
  const outputs=buildS05Migration(args);
  assert.deepEqual(buildS05Migration({...args,claims:CLAIMS.map(c=>({...c,plain:"EXCLUDED_LEGACY_BODY"})),evidence:EVIDENCE_ITEMS.map(e=>({...e,title:"EXCLUDED_LEGACY_CARD",summary:"EXCLUDED_LEGACY_BODY"}))}),outputs);
  assert.throws(()=>buildS05Migration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E08B")}),/S05_REAL_EVIDENCE_ROUTE/);
@@ -323,10 +344,37 @@ async function stageScopedAssets(root,outputs,{mkdirSync,writeFileSync,copyFileS
 }
 
 function readIntegratedInputs(){
- const corpus=JSON.parse(readFileSync("inputs/research-corpus.json","utf8")),ledger=readFileSync("docs/HISTORY_COVERAGE.tsv","utf8");
+ const corpus=JSON.parse(readFileSync("inputs/research-corpus.json","utf8")),ledger=originalText("docs/HISTORY_COVERAGE.tsv");
  const archive=validateSourceArchive(corpus,ledger,CLAIMS,EVIDENCE_ITEMS);
- const args={historyHtml:readFileSync("history.html","utf8"),historyJs:readFileSync("assets/history/history.js","utf8"),indexHtml:readFileSync("index.html","utf8"),meritHtml:readFileSync("merit.html","utf8"),historyResearchHtml:readFileSync("history-research.html","utf8"),claims:CLAIMS,evidence:EVIDENCE_ITEMS,archive,ledger,scopePlan:readFileSync('docs/CONSTRUCTION_R9.md','utf8'),legacyUrls:readFileSync('docs/HISTORY_LEGACY_URLS.tsv','utf8')};
+ const args={historyHtml:originalText("history.html"),historyJs:readFileSync("assets/history/history.js","utf8"),indexHtml:originalText("index.html"),meritHtml:originalText("merit.html"),historyResearchHtml:originalText("history-research.html"),claims:CLAIMS,evidence:EVIDENCE_ITEMS,archive,ledger,scopePlan:readFileSync('docs/CONSTRUCTION_R9.md','utf8'),legacyUrls:readFileSync('docs/HISTORY_LEGACY_URLS.tsv','utf8')};
  return args;
+}
+
+// Persisted qualification must match the existing reviewed decisions, while
+// new pages exactly match the scoped generator. No legacy HTML is copied.
+async function validatePersistedScopeAndEntries({write=false}={}){
+ const archivedClaims=await import("data:text/javascript;base64,"+originalBytes("scripts/data/claims-registry.mjs").toString("base64"));
+ const archivedEvidence=await import("data:text/javascript;base64,"+originalBytes("scripts/data/evidence-registry.mjs").toString("base64"));
+ assert.deepEqual(CLAIMS,archivedClaims.CLAIMS,"R9 original claim fields preserved");
+ assert.deepEqual(EVIDENCE_ITEMS,archivedEvidence.EVIDENCE_ITEMS,"R9 original evidence fields preserved");
+ const args=readIntegratedInputs(),projected=projectR9Registries(args);
+ assert.deepEqual(STORED_CLAIMS,projected.legacyClaims,"R9 persisted legacy claim qualification");
+ assert.deepEqual(STORED_EVIDENCE,projected.legacyEvidence,"R9 persisted legacy evidence qualification");
+ const [header,...rows]=args.ledger.trimEnd().split(/\r?\n/),byId=new Map(projected.coverage.map(r=>[r.id,r]));
+ assert.equal(rows.length,byId.size,"R9 archive row preservation");
+ const expected=[header+"\tscope_status\tscope_review\tscope_reason\tpublic_use",...rows.map(line=>{
+  const r=byId.get(line.split("\t")[0]);assert.ok(r,"R9 archive row missing");
+  return line+"\t"+[r.scopeStatus,r.scopeReview,r.scopeReason,r.publicUse].join("\t");
+ })].join("\n")+"\n";
+ assert.equal(readFileSync("docs/HISTORY_COVERAGE.tsv","utf8"),expected,"R9 persisted archive scope and historical fields");
+ const outputs=buildIntegratedMigration(args);
+ new Script(outputs["r9-history.js"],{filename:"r9-history.js"});
+ for(const [path,body] of Object.entries(outputs)){
+  if(write)writeFileSync(path,body,"utf8");
+  assert.equal(readFileSync(path,"utf8"),body,"R9 checked-in generated entry mismatch "+path);
+ }
+ validateCoreResearchCards(outputs["history-research.html"],projected.core);
+ console.log("R9_ATOMIC_DATA_AND_ENTRY_PASS: "+JSON.stringify({entries:Object.keys(outputs),coreClaims:projected.core.claims.length,coreWitnesses:projected.core.evidence.length,oldClaims:CLAIMS.length,oldEvidence:EVIDENCE_ITEMS.length,archiveRows:projected.coverage.length}));
 }
 
 // Reuse the admitted four-page generator and existing rights/staging checks.
@@ -348,6 +396,8 @@ async function verifyIntegratedStaging(){
  const outputs=buildIntegratedMigration(args);
  const scoped=projectR9Registries(args);
  assert.equal(scoped.core.claims.length,54);
+ assert.ok(scoped.core.claims.every(c=>c.publicUse==='CORE_STORY_AND_RESEARCH'&&c.scopeStatus==='CORE'));
+ assert.ok(scoped.core.evidence.every(w=>w.publicUse==='CORE_WITNESS_ONLY'&&w.scopeStatus==='CORE'));
  assert.equal(scoped.core.evidence.length,162);
  assert.equal(scoped.legacyClaims.length,CLAIMS.length);
  assert.equal(scoped.legacyEvidence.length,EVIDENCE_ITEMS.length);
@@ -1243,3 +1293,69 @@ if (process.argv.includes("--build-integrated") && !process.argv.includes("--sel
 }
 if(process.argv.includes("--use-prebuilt"))assert.ok(process.argv.includes("--stage-integrated"),"R9 --use-prebuilt requires --stage-integrated");
 if (process.argv.includes('--stage-integrated') && !process.argv.includes('--self-test')) await verifyIntegratedStaging();
+
+async function verifyScopedNativeMatrix(){
+ const {resolve,extname}=await import("node:path");
+ const {createServer}=await import("node:http");
+ const {chromium,webkit}=await import("playwright");
+ const {default:AxeBuilder}=await import("@axe-core/playwright");
+ const engine=process.env.ENGINE,batch=Number(process.env.MATRIX_BATCH);
+ const pages=["index.html","merit.html","history.html","history-research.html"];
+ assert.ok(["chromium","webkit"].includes(engine)&&Number.isInteger(batch)&&batch>=0&&batch<pages.length,"R9 native matrix parameters");
+ const root=resolve("qa-screenshots/r9-integrated"),args=readIntegratedInputs(),outputs=buildIntegratedMigration(args);
+ const planned=planScopedAssets(outputs,readFileSync(scopedCss,"utf8"),readFileSync("docs/HISTORY_ILLUSTRATIONS_RIGHTS.tsv","utf8"));
+ const files=new Set([...Object.keys(outputs),...planned.assets,...planned.social]);
+ for(const [name,body] of Object.entries(outputs))assert.equal(readFileSync(resolve(root,name),"utf8"),body,"R9 native bundle byte mismatch "+name);
+ const types={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".webp":"image/webp",".png":"image/png"};
+ const server=createServer((req,res)=>{
+  const path=(req.url||"").split("?")[0].replace(/^\//,"");
+  if(!files.has(path)){res.writeHead(404);res.end();return}
+  res.writeHead(200,{"Content-Type":types[extname(path)]||"application/octet-stream","Cache-Control":"no-store"});res.end(readFileSync(resolve(root,path)));
+ });
+ await new Promise((ok,fail)=>{server.once("error",fail);server.listen(0,"127.0.0.1",ok)});
+ let browser;
+ try{
+  browser=await (engine==="chromium"?chromium:webkit).launch({headless:true});
+  const name=pages[batch],url="http://127.0.0.1:"+server.address().port+"/"+name;
+  const context=await browser.newContext({viewport:{width:390,height:844}});
+  const page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(String(e)));
+  await page.goto(url);
+  await page.locator('html[data-r9-reading-ready="true"].enhanced').waitFor({state:"attached"});
+  if(name!=="history-research.html")await page.locator('html[data-r9-ready="true"].enhanced').waitFor({state:"attached"});
+  await page.locator("#r9-start-reading").click();
+  assert.ok(new URL(page.url()).hash,"R9 native start route");
+  await page.locator("#r9-back-to-start").click();
+  assert.equal(new URL(page.url()).hash,"#r9-page-start");
+  let cells=0;
+  for(const width of [320,375,390,430,768,1024,1440]){
+   await page.setViewportSize({width,height:844});
+   for(const theme of ["dark","light"]){
+    if(await page.locator("html").getAttribute("data-theme")!==theme)await page.locator("#r9-theme").click();
+    for(const font of ["20","28"]){
+     await page.locator('[data-r9-font="'+font+'"]').click();
+     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),true,"R9 native overflow "+name+" "+engine+" "+width+" "+theme+" "+font);
+     cells++;
+    }
+   }
+  }
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('[data-r9-font="20"]').click();
+  if(await page.locator("html").getAttribute("data-theme")!=="dark")await page.locator("#r9-theme").click();
+  await page.evaluate(()=>scrollTo(0,0));
+  const ax=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]).analyze();
+  if(ax.violations.length)console.error("R9 native axe",JSON.stringify(ax.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))));
+  assert.equal(ax.violations.length,0,"R9 native axe violations "+name+" "+engine);
+  assert.deepEqual(errors,[],"R9 native runtime errors");
+  await page.screenshot({path:resolve(root,"native-"+engine+"-"+name.replace(".html","")+".png")});
+  await context.close();
+  const nojs=await browser.newContext({viewport:{width:320,height:740},javaScriptEnabled:false});
+  const reader=await nojs.newPage();await reader.goto(url);
+  await reader.locator("#r9-start-reading").click();
+  assert.ok(new URL(reader.url()).hash,"R9 no-JS start "+name);
+  await reader.locator("#r9-back-to-start").click();
+  assert.equal(new URL(reader.url()).hash,"#r9-page-start");
+  await nojs.close();
+  console.log("R9_NATIVE_MATRIX_PASS: "+JSON.stringify({engine,name,cells,axeViolations:0,nojs:true}));
+ }finally{if(browser)await browser.close();await new Promise(ok=>server.close(ok))}
+}
+if(process.argv.includes("--native-matrix")&&!process.argv.includes("--self-test"))await verifyScopedNativeMatrix();

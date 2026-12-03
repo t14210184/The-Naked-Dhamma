@@ -51,6 +51,14 @@ function registry(text,kind) {
   check(ids.length>0&&new Set(ids).size===ids.length,"Invalid registry IDs");
   return ids.length;
 }
+function coreRegistry(text,kind){
+  const marker=kind==="claim"?"export const R9_CORE_CLAIMS = ":"export const R9_CORE_EVIDENCE = ";
+  const from=text.indexOf(marker);if(from<0)return null;
+  const end=text.indexOf("\n];",from);check(end>from,"R9 core registry declaration malformed");
+  const rows=JSON.parse(text.slice(from+marker.length,end+2)),ids=new Set();
+  for(const r of rows){check(typeof r.id==="string"&&!ids.has(r.id)&&r.scopeStatus==="CORE"&&r.scopeReview==="R9_ADMITTED","R9 core row invalid");ids.add(r.id)}
+  return rows.length;
+}
 function qaState(jobs) {
   const results=EXPECTED.map(name=>{
     const j=jobs.filter(x=>x.name===name).sort((a,b)=>Number(b.id)-Number(a.id))[0];
@@ -88,7 +96,8 @@ function render(s) {
     "| 最高憲法／R9施工階段 | "+(s.constitution?md(s.constitution):"UNKNOWN")+"；"+(s.scopePlan?md(s.scopePlan.phase)+"；計畫 blob "+md(s.scopePlan.sha):"UNKNOWN（重讀計畫）")+" |",
     "| 內容範圍檢查 | "+md(s.scopeStep??"UNKNOWN")+"；程式檢查不是學術或產品接受 |",
     "| 歷史底稿清冊（非R9完成率） | "+ct+(c?.counts.SEMANTIC_VERIFIED!=null?"；"+(100*c.counts.SEMANTIC_VERIFIED/c.total).toFixed(2)+"% 舊底稿限定核證":"")+" |",
-    "| 研究命題／證據登錄 | "+(s.claims??"UNKNOWN")+"／"+(s.evidence??"UNKNOWN")+"；非獨立原典或產品完成 |",
+    "| 歷史研究命題／證據登錄 | "+(s.claims?.legacy??s.claims??"UNKNOWN")+"／"+(s.evidence?.legacy??s.evidence??"UNKNOWN")+"；非獨立原典或產品完成 |",
+    "| R9 共同命題／命題特定見證 | "+(s.claims?.core??"UNKNOWN")+"／"+(s.evidence?.core??"UNKNOWN")+"；登錄非產品完成率 |",
     "| 正規化 corpus blob | "+md(s.corpus??"UNKNOWN")+" |",
     "| 隔離預覽 manifest | "+(s.preview?md(s.preview.commitSha)+"；"+s.preview.fileCount+"檔；"+md(s.preview.generatedAt)+"；"+md(s.preview.readFrom??"UNKNOWN"):"UNKNOWN")+"；未宣稱 HTTPS 驗收 |",
     "| 真人／真機／產品接受 | 另讀既有驗收收據；本程序不執行或升格 |","",
@@ -164,8 +173,8 @@ async function collect(p,phase) {
   const read=async(label,fn)=>{try{return await fn();}catch(e){errors.push(label+": "+e.message);return null;}};
   const [c,claims,evidence,corpus,preview,commits,runs,constitution,scopePlan]=await Promise.all([
     read("coverage",async()=>coverage((await content("docs/HISTORY_COVERAGE.tsv",h)).text)),
-    read("claims",async()=>registry((await content("scripts/data/claims-registry.mjs",h)).text,"claim")),
-    read("evidence",async()=>registry((await content("scripts/data/evidence-registry.mjs",h)).text,"evidence")),
+    read("claims",async()=>{const t=(await content("scripts/data/claims-registry.mjs",h)).text;return {legacy:registry(t,"claim"),core:coreRegistry(t,"claim")}}),
+    read("evidence",async()=>{const t=(await content("scripts/data/evidence-registry.mjs",h)).text;return {legacy:registry(t,"evidence"),core:coreRegistry(t,"evidence")}}),
     read("corpus",async()=>(await content("inputs/research-corpus.json",h)).sha),
     read("preview",()=>previewManifest()),
     read("commits",async()=>{const x=await api(ROOT+"/commits?sha="+h+"&per_page=12");check(x[0]?.sha===h,"Commit history mismatch");return x;}),
@@ -226,6 +235,7 @@ async function selfTest() {
   bad=false;try{coverage(tsv+"SRC-0\tSEMANTIC_VERIFIED\n");}catch{bad=true;}check(bad,"Duplicate source");
   check(registry('export const CLAIMS = [\n { id: "C01-001", evidenceIds: ["E01"] },\n {"id":"C01-002"}\n];',"claim")===2,"Registry IDs");
   check(registry('export const EVIDENCE_ITEMS = [\n { id:"E01" },\n {"id":"E02B"}\n];',"evidence")===2,"Evidence IDs");
+  check(coreRegistry('export const R9_CORE_CLAIMS = [\n {"id":"C00-001-R9-01","scopeStatus":"CORE","scopeReview":"R9_ADMITTED"}\n];',"claim")===1,"R9 core registry count");
   const state={pr:target.pr,head:h,base:other,at:"2026-12-02T00:00:00Z",phase:"test",coverage:c,claims:70,evidence:82,corpus:h,preview:null,commits:[{sha:h,commit:{message:"R8.5 batch 95\n\nNext: test"}}],run:null,qa:qaState([]),errors:[]};
   check(render(state).includes("/CONSTITUTION.md")&&render(state).includes("/docs/CONSTRUCTION_R9.md")&&render(state).includes("非R9完成率")&&render(state).includes("UNKNOWN（重讀計畫）"),"R9 links and unknown scope");
   const scoped=render({...state,constitution:h,scopePlan:{phase:"SCOPE_TRANSITION",sha:other},scopeStep:"success"});

@@ -6,6 +6,7 @@ on:
       - "history.html"
       - "history-research.html"
       - "index.html"
+      - "r9-history.js"
       - "assets/history/**"
       - "docs/HISTORY_COVERAGE.tsv"
       - "docs/HISTORY_IMAGES_RIGHTS.tsv"
@@ -45,6 +46,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
@@ -67,22 +70,30 @@ jobs:
           echo "CHROME_BIN=$CHROME_BIN" >> "$GITHUB_ENV"
       - name: Exercise R9 scoped four-page migration in staged browser (not deployable)
         run: |
-          node scripts/verify-content-scope.mjs --build-integrated
+          node scripts/prepare-site.mjs --r9-internal
           node scripts/verify-content-scope.mjs --stage-s02 --stage-s05 --stage-integrated --use-prebuilt
-      - name: Verify generated history pages match committed source
+      - name: Verify R9 generated entries match committed source
         run: |
           node scripts/build-history.mjs
-          git diff --exit-code -- history.html history-research.html
-      - name: Assemble staged _site bundle for release-faithful QA
-        run: |
-          node scripts/prepare-site.mjs _site
-          /usr/bin/python3 scripts/render-social.py _site
-          node scripts/prepare-site.mjs --finalize _site
-      - name: Check stories, links, interactions and mobile layouts in staged bundle
+          git diff --exit-code -- index.html merit.html history.html history-research.html r9-history.js
+          if node scripts/prepare-site.mjs _site; then echo 'R9 release lock failed'; exit 1; fi
+      - name: Preserve exact R8 archived regression (not current product acceptance)
+        if: always()
         env:
           QA_PRINT_PREVIEW: '1'
           SITE_DIR: '_site'
-        run: node scripts/verify-merit.mjs
+        run: |
+          legacy="$RUNNER_TEMP/r9-archived-regression"
+          git worktree add --detach "$legacy" fa4aa1b2ac39a86bc4e78ea8a6513b35a49a1cbe
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$legacy/node_modules"
+          trap 'mkdir -p "$GITHUB_WORKSPACE/qa-screenshots/r8-archive"; if test -d "$legacy/qa-screenshots"; then cp -a "$legacy/qa-screenshots/." "$GITHUB_WORKSPACE/qa-screenshots/r8-archive/"; fi' EXIT
+          cd "$legacy"
+          node scripts/build-history.mjs
+          git diff --exit-code -- history.html history-research.html
+          node scripts/prepare-site.mjs _site
+          /usr/bin/python3 scripts/render-social.py _site
+          node scripts/prepare-site.mjs --finalize _site
+          node scripts/verify-merit.mjs
       - name: Upload responsive screenshots
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -100,6 +111,8 @@ jobs:
         batch: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
@@ -116,17 +129,31 @@ jobs:
             sleep 15
             npx playwright install --with-deps ${{ matrix.engine }}
           fi
-      - name: Assemble and verify staged _site release bundle
+      - name: Verify R9 scoped package in native engine and viewport matrix
+        env:
+          ENGINE: ${{ matrix.engine }}
+          MATRIX_BATCH: ${{ matrix.batch }}
         run: |
-          node scripts/prepare-site.mjs _site
-          /usr/bin/python3 scripts/render-social.py _site
-          node scripts/prepare-site.mjs --finalize _site
-      - name: Verify history in native test browser against _site bundle
+          node scripts/prepare-site.mjs --r9-internal
+          node scripts/verify-content-scope.mjs --native-matrix
+      - name: Preserve exact R8 archived native regression (not current product acceptance)
+        if: always()
         env:
           ENGINE: ${{ matrix.engine }}
           MATRIX_BATCH: ${{ matrix.batch }}
           SITE_DIR: '_site'
-        run: node scripts/verify-history.mjs
+        run: |
+          legacy="$RUNNER_TEMP/r9-archived-regression"
+          git worktree add --detach "$legacy" fa4aa1b2ac39a86bc4e78ea8a6513b35a49a1cbe
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$legacy/node_modules"
+          trap 'mkdir -p "$GITHUB_WORKSPACE/qa-screenshots/r8-archive"; if test -d "$legacy/qa-screenshots"; then cp -a "$legacy/qa-screenshots/." "$GITHUB_WORKSPACE/qa-screenshots/r8-archive/"; fi' EXIT
+          cd "$legacy"
+          node scripts/build-history.mjs
+          git diff --exit-code -- history.html history-research.html
+          node scripts/prepare-site.mjs _site
+          /usr/bin/python3 scripts/render-social.py _site
+          node scripts/prepare-site.mjs --finalize _site
+          node scripts/verify-history.mjs
       - name: Upload screenshots and trace
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

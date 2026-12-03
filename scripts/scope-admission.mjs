@@ -1,3 +1,5 @@
+import { R9_CORE_CLAIMS } from "./data/claims-registry.mjs";
+import { R9_CORE_EVIDENCE } from "./data/evidence-registry.mjs";
 // R9 migration: archive integrity independent of publication; explicit public claim projection.
 // Structural checks cannot prove historical or semantic truth. The real-source pilot is a regression fixture, not a second registry.
 // Transition freeze and release block remain until integrated migration.
@@ -8,6 +10,16 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",
 function nonblank(s){return typeof s==="string"&&s.trim().length>0}
 
 function uniqueMap(items,label){const m=new Map();for(const x of items){need(nonblank(x.id)&&!m.has(x.id),"DUPLICATE_OR_EMPTY "+label+" "+x.id);m.set(x.id,x)}return m}
+
+// All story builders resolve the same admitted records from the existing registries.
+// Keep administrative fields on the data side; client-facing projections preserve
+// the exact reviewed content shape and do not serialize internal scope metadata.
+const coreClaimMap=uniqueMap(R9_CORE_CLAIMS,"R9 CORE");
+const coreEvidenceMap=uniqueMap(R9_CORE_EVIDENCE,"R9 evidence");
+function checkCoreRecord(c){need(c?.scopeStatus==="CORE"&&c.scopeReview==="R9_ADMITTED"&&c.publicUse==="CORE_STORY_AND_RESEARCH"&&nonblank(c.scopeReason),"R9_CORE_PUBLIC_USE "+c?.id)}
+function checkWitnessRecord(w){need(w?.scopeStatus==="CORE"&&w.scopeReview==="R9_ADMITTED"&&w.publicUse==="CORE_WITNESS_ONLY"&&nonblank(w.scopeReason),"R9_WITNESS_PUBLIC_USE "+w?.id)}
+function r9Claim(id){const c=coreClaimMap.get(id);need(c,"R9_CORE_RECORD_MISSING "+id);checkCoreRecord(c);const {scopeReview,scopeReason,publicUse,...publicRecord}=c;return publicRecord}
+function r9Evidence(id){const w=coreEvidenceMap.get(id);need(w,"R9_EVIDENCE_RECORD_MISSING "+id);checkWitnessRecord(w);const {scopeStatus,scopeReview,scopeReason,publicUse,...publicRecord}=w;return publicRecord}
 
 function parseArchiveLedger(text){
  const lines=text.trimEnd().split(/\r?\n/),headers=lines.shift().split("\t");
@@ -119,60 +131,8 @@ function assertNoLegacyRestoration(html){
 
 function expectReject(fn,code){let caught=false;try{fn()}catch(e){need(String(e.message).includes(code),"WRONG_REJECTION "+e.message+" expected "+code);caught=true}need(caught,"EXPECTED_REJECTION "+code)}
 
-const pilot = {
-  "id": "C02-001-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "兩個早期傳承都用古鼓損壞的故事提醒：不能因文辭華美而忽略深義教法。",
-  "story": "古時有人有一面鼓。鼓用久了，破裂後一再修補，最後失去了原有的樣子或聲音。經文拿這件事提醒修行者：如果不願聽聞、理解及學習深義教法，卻一味重視別的華美說法，原來的教法就可能消失。因此應認真學習與空相應的深義教說。",
-  "differences": "巴利《相應部》以木楔修補，最後只剩木楔的組合，故事在舍衛城說出。漢譯《雜阿含》以牛皮包鼓，原有美聲不再，後來皮剝落而只剩聚木；開場在鹿野苑，另強調緣起與修身、戒、心、慧。這些版本特有細節不能合併為共有。",
-  "limitations": "共同母題與警告在不同早期傳承可實讀；不證明哪一版最早、不證明故事是可考的真實事件，也不表示任何當代宗派必然篡改。現有平行索引只確認這兩本；其他語系殘片仍可查。",
-  "witnessIds": [
-    "E05-SN20.7",
-    "E05-SA1258"
-  ]
-};
-const witnesses = [
-  {
-    "id": "E05-SN20.7",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "SN20.7",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "title": "《相應部》SN 20.7 Āṇisutta（古鼓／木楔）",
-    "locator": "SN 20.7:1.1–2.5；PTS SN II 266–267",
-    "version": "SuttaCentral bilara-data published root-pli-ms；Git blob 313e23340244666cd1d5ebfc7d25053a9c60332a，2026-12-02 實讀",
-    "url": "https://suttacentral.net/sn20.7/pli/ms",
-    "rights": "古代正文定位及自撰中文摘要；不重製現代譯文",
-    "support": "1.2–1.5 敘述鼓與木楔；1.6–2.5 敘述忽略甚深、與空相應的教法而重視華美辭句，並勸認真聽習。",
-    "independence": "與漢譯《雜阿含》為不同早期傳承見證；共同祖源或交流路徑未確定，不是兩份獨立目擊。",
-    "supportedClaimIds": [
-      "C02-001-R9-01"
-    ]
-  },
-  {
-    "id": "E05-SA1258",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "SA1258",
-    "transmissionKey": "sarvastivada",
-    "transmissionLabel": "《雜阿含》說一切有部系傳承（依現行通行文獻歸屬）",
-    "language": "漢譯",
-    "title": "《雜阿含經》第1258經〈鼓〉",
-    "locator": "T02 no. 99, 345b01–23；故事 b01–08，教誡 b08–23",
-    "version": "CBETA xml-p5 T/T02/T02n0099.xml；Git blob 15b4a320aa7090232440b3e9a0802e2b7c0ac8a2，2026-12-02 實讀指定段",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0345b01",
-    "rights": "古代漢譯正文定位及自撰摘要；不重製現代譯文／校記",
-    "support": "古鼓裂壞、牛皮修補、聚木；忽略與空相應隨順緣起的深義經說而頂受綺飾文辭，教法消失，勸修身戒心慧、受持崇習。",
-    "independence": "不同部派系傳承的漢譯見證；不能以語言差異單獨證明獨立性，不能確定細節先後。",
-    "supportedClaimIds": [
-      "C02-001-R9-01"
-    ]
-  }
-];
+const pilot = r9Claim("C02-001-R9-01");
+const witnesses = [r9Evidence("E05-SN20.7"),r9Evidence("E05-SA1258")];
 
 function runScopeMigrationChecks(corpus,ledger,claims,evidence){
  const a=validateSourceArchive(corpus,ledger,claims,evidence),h=renderQualifiedClaim(pilot,witnesses);
@@ -273,81 +233,8 @@ function buildS02Migration({historyHtml,historyJs,claims,evidence,archive,ledger
 
 
 // Reviewed S05 fixture; not an independently published registry.
-const rahulaClaim = {
-  "id": "C05-001-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "不同早期經律傳本共同保存羅睺羅的水器、王象、明鏡教誡：不故意妄語，反覆省察身、口、意，停止不善行為並培養善行。",
-  "story": "佛陀以洗腳後的水器，提醒羅睺羅故意妄語而不慚愧會使出家修行失去實質；再以王象是否護住長鼻，比喻失去誠實約束的危險；以照鏡子反覆省察身、語、意，事前避免不善、進行中停止、事後檢查及防止再犯，也繼續培養善行。",
-  "differences": "MN 61、MA 14 水器次序為留少水、倒盡、倒覆、翻仰；T1442 則為留少水、倒盡、傾側、覆地，另有指錯佛陀住處的緣起。MA 14、T1442 在王象後及結尾有偈；MN 61 無這兩處偈。三本身語意的展開次序及事後處置並不逐字相同。",
-  "limitations": "共同經律記載不是逐字歷史實錄，不證明業報已由科學證實或所有傳承完全一致。漢譯《中阿含》與根本說一切有部律的系譜關係複雜，保守不計作兩個完全獨立家族；藏譯及梵文殘片尚未校勘。出家規範的發露程序與現代人際道歉須分開。",
-  "witnessIds": [
-    "E08-MN61",
-    "E08-MA14",
-    "E08B-T1442"
-  ]
-};
-const rahulaWitnesses = [
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代正文定位、必要短引及自撰白話；不重製現代譯文或註釋",
-    "supportedClaimIds": [
-      "C05-001-R9-01"
-    ],
-    "id": "E08-MN61",
-    "sourceKind": "SUTTA",
-    "textKey": "MN61",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "title": "《中部》MN 61〈羅睺羅教誡〉",
-    "locator": "MN 61:2.1–18.5；水器3–6、王象7、明鏡8、身語意9–18",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/mn/mn61_root-pli-ms.json；Git blob dcf6e856d884bfe5e6f1cc10eef423ed3e24a2f3；2026-12-02 直接讀回",
-    "url": "https://suttacentral.net/mn61/pli/ms",
-    "support": "留少水、瀉盡、倒覆、翻仰；王象護鼻／連鼻也用的比喻；即使戲笑也不故意妄語；照鏡、逐業省察三時。",
-    "independence": "與漢譯兩本為不同早期傳承，非同部現代譯本；共同祖源未確定。"
-  },
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代正文定位、必要短引及自撰白話；不重製現代譯文或註釋",
-    "supportedClaimIds": [
-      "C05-001-R9-01"
-    ],
-    "id": "E08-MA14",
-    "sourceKind": "SUTTA",
-    "textKey": "MA14",
-    "transmissionKey": "sarvastivada-related",
-    "transmissionLabel": "《中阿含》說一切有部系傳承",
-    "language": "漢譯",
-    "title": "《中阿含經》第14經〈羅云經〉",
-    "locator": "T01 no.26, 436a19–437b22；水器436a19–b12、王象b12–27、偈b27–c07、鏡喻及省察c07–437b10、結偈437b10–20",
-    "version": "CBETA xml-p5 commit 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0026.xml；Git blob b663ce5abbfe76d84586569652780369f59a85af；2026-12-02 直接核讀指定段",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0436a19",
-    "support": "水器、王象、戲笑妄言警告、鏡喻與三業省察；口業依身業類推，意業依過去、未來、現在排列；現生意業善樂果句仍作「不淨」，不自行改字。",
-    "independence": "與巴利上座部為不同早期傳承；與根本說一切有部律可能有系譜關聯，保守同組。"
-  },
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代正文定位、必要短引及自撰白話；不重製現代譯文或註釋",
-    "supportedClaimIds": [
-      "C05-001-R9-01"
-    ],
-    "id": "E08B-T1442",
-    "sourceKind": "VINAYA",
-    "textKey": "T1442-v24",
-    "transmissionKey": "sarvastivada-related",
-    "transmissionLabel": "根本說一切有部律傳承（另一文本見證，保守不另計獨立家族）",
-    "language": "漢譯",
-    "title": "《根本說一切有部毘奈耶》卷24",
-    "locator": "T23 no.1442, 760b16–761b17；前因b16–29、水器760c01–21、王象及偈760c21–761a05、鏡喻與三業761a06–b09、結偈b10–14",
-    "version": "CBETA xml-p5 commit 8ebac86d00719479db5777dc6cd77ba111c3067a T/T23/T23n1442.xml；Git blob 2cf07bd3d5cf78ac22c68ac719b747cd3d093818；2026-12-02 直接核讀指定段",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T23n1442_p0760b16",
-    "support": "故意指錯路的個別緣起；留少水、瀉盡、傾側、覆地；王象、明鏡及三時三業；761b17 明言尚未制戒。",
-    "independence": "另一部廣律文本見證，與《中阿含》可能有共同系譜，不以漢譯數量推定完全獨立。"
-  }
-];
+const rahulaClaim = r9Claim("C05-001-R9-01");
+const rahulaWitnesses = [r9Evidence("E08-MN61"),r9Evidence("E08-MA14"),r9Evidence("E08B-T1442")];
 
 function buildS05Migration({historyHtml,historyJs,claims,evidence,archive,ledger}){
  const parent=claims.filter(c=>c.id==="C05-001"),cards=evidence.filter(e=>["E08","E08B"].includes(e.id));
@@ -417,60 +304,8 @@ function buildS05Migration({historyHtml,historyJs,claims,evidence,archive,ledger
 
 
 // Reviewed S03 claim/witnesses and shared staged output of qualified stations.
-const teacherClaim = {
-  "id": "C03-001-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "巴利《中部》與漢譯《中阿含》共同記載：不知道他人內心的比丘，應以眼耳可知的言行長期調查如來，再問其理由、聽聞教法並親身理解，而非僅因頭銜相信。",
-  "story": "佛陀向比丘提出問題：如果不能直接知道他人的內心，要怎麼調查如來？比丘請他詳細說明。經文依次檢查眼耳可知的染污、混雜與清淨表現，考察善行是否持久，再進一步考察動機、提出疑問、聽聞教法並親身理解。兩本都以有根據的信心為宗教語境中的終點，而不是永遠懷疑或只憑表面印象。",
-  "differences": "MN 47:8 問比丘獲得名聞聲望後是否出現過患；MA 186 T01.731b21–24 問是否為名譽、利義入禪，其答句仍作「非為災患故入此禪也」，不以巴利補正漢譯。MN 47:9–10 詳述非因恐懼而止息、離欲及對不同人的態度；MA 186 有相近問答但文字不同。MN 47 結尾稱 ākāravatī saddhā；MA 186 稱「信見本不壞智相應」。",
-  "limitations": "共同宗教教誡不等於歷史對話逐字實錄或驗證覺悟、全知、神通的科學方法。外在觀察有取樣與情境限制，無法證明無過失或內在解脫；現代社區海報案例不是古經事件。兩部早期傳承不同，但不推定其共同祖源的細節或所有傳本均一致。",
-  "witnessIds": [
-    "E06-MN47",
-    "E06-MA186"
-  ]
-};
-const teacherWitnesses = [
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代正文短引、精確定位與自撰白話；不複製現代譯文或註釋",
-    "supportedClaimIds": [
-      "C03-001-R9-01"
-    ],
-    "id": "E06-MN47",
-    "textKey": "MN47",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "title": "《中部》MN 47〈思察經〉Vīmaṁsakasutta",
-    "locator": "MN 47:2.1、4.1–13.4、14.1–16.7；PTS MN I 317–320",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/mn/mn47_root-pli-ms.json；Git blob 59554b8bbb2d3f7ae4f34ff0573ef7031530b793；2026-12-02 直接核讀正文",
-    "url": "https://suttacentral.net/mn47/pli/ms",
-    "support": "不能知他心而查驗如來；眼耳所知染污、混雜、清淨、持久、名聲後的過患、非恐懼而離欲；親問、聞法與親身理解，建立有根據的信心。",
-    "independence": "與漢譯《中阿含》屬不同早期傳承，非同一文本的兩個現代譯本；同源傳承史仍有待查。"
-  },
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代正文短引、精確定位與自撰白話；不複製現代譯文或註釋",
-    "supportedClaimIds": [
-      "C03-001-R9-01"
-    ],
-    "id": "E06-MA186",
-    "textKey": "MA186",
-    "transmissionKey": "sarvastivada-related",
-    "transmissionLabel": "《中阿含》說一切有部系傳承",
-    "language": "漢譯",
-    "title": "《中阿含經》第186經〈求解經〉",
-    "locator": "T01 no.26, 731b03–732a08；眼耳與持久 b09–20、名利禪修 b21–24、動機問答 b24–c06、問法 c06–16、聽法及信根 c16–732a08",
-    "version": "CBETA xml-p5 commit 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0026.xml；Git blob b663ce5abbfe76d84586569652780369f59a85af；2026-12-02 直接核讀指定段",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0731b03",
-    "support": "不知他心，眼知色耳聞聲；穢污、雜、白淨、長夜或暫行；問名譽利義入禪，保留答句異文；問理由、聞法與理解而生靖信。",
-    "independence": "與巴利上座部是不同早期系統的見證；不由漢譯年代推定原句年代。"
-  }
-];
+const teacherClaim = r9Claim("C03-001-R9-01");
+const teacherWitnesses = [r9Evidence("E06-MN47"),r9Evidence("E06-MA186")];
 
 function buildTeacherSection({historyHtml,historyJs,claims,evidence,archive,ledger}){
  const parents=claims.filter(c=>c.id==="C03-001"),cards=evidence.filter(e=>e.id==="E06");
@@ -513,135 +348,10 @@ function buildTeacherSection({historyHtml,historyJs,claims,evidence,archive,ledg
 }
 
 // Scoped four-teachings and worship fragments: shared source texts, distinct propositions.
-const fourClaim = {
-  "id": "C01-001-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "不同早期經藏傳承都保存四類受法來源的查驗規則：親聞佛說、僧團、多位持法持律者、一位持法持律者；聽到轉述時不先讚同或斥責，而須以經律核對，相應則受持，不相應則捨棄。",
-  "story": "佛陀在最後遊行期間對比丘講述四大教法。若有比丘說親聞佛陀、親聞某處僧團、親聞多位通達經律者，或親聞一位通達經律者，接收者都不應只憑來源先表示贊成或反對。巴利經文說仔細記取文句，以經與律查驗；漢譯說於諸經推究虛實，依法、依律究其本末。兩本皆分別說明不相應與相應時的處理。身分不能代替查驗。",
-  "differences": "DN 16:4.8–11 及同傳承 AN 4.180:2–9 列經、律，第三與第四類明稱長老、持法、持律、持本母等；DA 2 T01.17c27–18a22 則稱眾多／一比丘持法、持律、持律儀者，並列經、律、法。不能把漢譯「法」抹去，也不把巴利資格強加給漢譯。既有 E04 梵文校本屬部分見證，本次未重校寫本或其校記；不增加獨立傳承計數。",
-  "limitations": "經文中的古代教內裁決把相應的說法認作佛說；它不等於現代文獻學證明每句為歷史人物逐字原話，也不表示當時已有今日全部定型大藏經。證據不足暫存、不發布冒稱原話的現代教學第三路是本作品設計，不是兩經另列的第三種處置。",
-  "witnessIds": [
-    "E01-DN16-F",
-    "E01-AN4.180-F",
-    "E02-DA2-F"
-  ]
-};
-const worshipClaim = {
-  "id": "C00-001-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "巴利《長部》與漢譯《長阿含》都在佛陀臨入滅的雙樹場景記載：花供養不是最深的禮敬，實際受持並依教法修行才是所強調的供養。",
-  "story": "佛陀到拘尸城附近的雙樹間，請阿難敷座，右脇臥下。兩本經文都記述非時之花的供養。巴利本還描寫天花、檀香粉、天樂及歌詠，佛陀對阿難說，這些尚不足以稱為最高供養；比丘、比丘尼、在家男眾與女眾依教法而行，是最高的供養。漢譯本記樹神散花，阿難問怎樣才算供養，佛陀回答能受法、能行法才叫供養，隨後有偈頌。",
-  "differences": "DN 16:5.2–3 有天界的花、檀香與音樂及四眾的明列；DA 2 T01.21a07–18 記樹神非時花、阿難追問，末偈稱「陰、界、入無我，乃名第一供」。漢譯個別偈語不能直接算作巴利共有。兩經另記塔廟及敬禮；此次僅就指定雙樹段作共同命題，不把所有儀式判成無價值。",
-  "limitations": "超常花雨、神祇及天界音樂是原典宗教敘述，非史實照片或科學實證；原典不提供可計算的功德分數、金錢換算或保證。現代道歉更正故事另依已核羅睺羅教誡設計，並非雙樹事件；更正不保證已造成的傷害消失。",
-  "witnessIds": [
-    "E01-DN16-W",
-    "E02-DA2-W"
-  ]
-};
-const fourWitnesses = [
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代正文短引、精確定位與自撰白話；不複製現代譯文、校記或註釋",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "independence": "DN 16 與 AN 4.180 同一早期傳承，不得互算獨立部派；與法藏部系漢譯為不同傳承見證。不是獨立目擊或歷史原音。",
-    "textKey": "DN16",
-    "title": "《長部》DN 16〈大般涅槃經〉Mahāparinibbānasutta",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/dn/dn16_root-pli-ms.json；Git blob 639428bc657a1550d612d7f2638b127d291a6a5f；2026-12-02 指定正文直接核讀",
-    "id": "E01-DN16-F",
-    "locator": "DN 16:4.7–4.11；4.8.4–12 為聽取及兩種判斷",
-    "url": "https://suttacentral.net/dn16/pli/ms#4.7.1",
-    "support": "四類轉述來源；不先讚同／斥責，記清文句，核對經律；相應或不相應的處理。",
-    "supportedClaimIds": [
-      "C01-001-R9-01"
-    ]
-  },
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代正文短引、精確定位與自撰白話；不複製現代譯文、校記或註釋",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "independence": "DN 16 與 AN 4.180 同一早期傳承，不得互算獨立部派；與法藏部系漢譯為不同傳承見證。不是獨立目擊或歷史原音。",
-    "id": "E01-AN4.180-F",
-    "textKey": "AN4.180",
-    "title": "《增支部》AN 4.180〈四大教法經〉Mahāpadesasutta",
-    "locator": "AN 4.180:1–9；2.5–10、3.4–9 為第一種來源的反面及正面處置",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/an/an4/an4.180_root-pli-ms.json；Git blob d6dbd39fef628d3aa44cacf5cdc51d46be15907d；2026-12-02 直接核讀",
-    "url": "https://suttacentral.net/an4.180/pli/ms#1.1",
-    "support": "分別敘述四類的相應與不相應處置；otāretabbāni 與 DN16 osāretabbāni 有讀文差異，同屬巴利傳承。",
-    "supportedClaimIds": [
-      "C01-001-R9-01"
-    ]
-  },
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代正文短引、精確定位與自撰白話；不複製現代譯文、校記或註釋",
-    "transmissionKey": "dharmaguptaka",
-    "transmissionLabel": "《長阿含》法藏部系傳承（通行文獻歸屬）",
-    "language": "漢譯",
-    "textKey": "DA2",
-    "title": "《長阿含經》第2經〈遊行經〉",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a，T/T01/T01n0001.xml；Git blob c58eeb71af9574cb98879b6a0ac5903a79c746f1；2026-12-02 指定正文直接核讀",
-    "independence": "與巴利系統屬不同早期傳承；不是同一現代譯本或兩個獨立目擊者，形成順序仍有待查。",
-    "id": "E02-DA2-F",
-    "locator": "T01 no.1, 17c01–18a22；17c03–14、14–26、26–18a09、18a09–22 四類",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0001_p0017c01",
-    "support": "四種受法來源均不應不信、亦不應毀；諸經推究虛實，依法依律；相應則受持廣說，不相應則捐捨。",
-    "supportedClaimIds": [
-      "C01-001-R9-01"
-    ]
-  }
-];
-const worshipWitnesses = [
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代正文短引、精確定位與自撰白話；不複製現代譯文、校記或註釋",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "independence": "DN 16 與 AN 4.180 同一早期傳承，不得互算獨立部派；與法藏部系漢譯為不同傳承見證。不是獨立目擊或歷史原音。",
-    "textKey": "DN16",
-    "title": "《長部》DN 16〈大般涅槃經〉Mahāparinibbānasutta",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/dn/dn16_root-pli-ms.json；Git blob 639428bc657a1550d612d7f2638b127d291a6a5f；2026-12-02 指定正文直接核讀",
-    "id": "E01-DN16-W",
-    "locator": "DN 16:5.1–5.3，尤其 5.3.8–11",
-    "url": "https://suttacentral.net/dn16/pli/ms#5.3.8",
-    "support": "雙樹、非時花、天花檀香與樂聲；四眾如法修行乃最高供養。",
-    "supportedClaimIds": [
-      "C00-001-R9-01"
-    ]
-  },
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代正文短引、精確定位與自撰白話；不複製現代譯文、校記或註釋",
-    "transmissionKey": "dharmaguptaka",
-    "transmissionLabel": "《長阿含》法藏部系傳承（通行文獻歸屬）",
-    "language": "漢譯",
-    "textKey": "DA2",
-    "title": "《長阿含經》第2經〈遊行經〉",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a，T/T01/T01n0001.xml；Git blob c58eeb71af9574cb98879b6a0ac5903a79c746f1；2026-12-02 指定正文直接核讀",
-    "independence": "與巴利系統屬不同早期傳承；不是同一現代譯本或兩個獨立目擊者，形成順序仍有待查。",
-    "id": "E02-DA2-W",
-    "locator": "T01 no.1, 21a02–18；a09–12 為問答，a13–18 為偈",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0001_p0021a02",
-    "support": "雙樹神非時花，阿難問供養；受法能行；另偈以陰界入無我稱第一供。",
-    "supportedClaimIds": [
-      "C00-001-R9-01"
-    ]
-  }
-];
+const fourClaim = r9Claim("C01-001-R9-01");
+const worshipClaim = r9Claim("C00-001-R9-01");
+const fourWitnesses = [r9Evidence("E01-DN16-F"),r9Evidence("E01-AN4.180-F"),r9Evidence("E02-DA2-F")];
+const worshipWitnesses = [r9Evidence("E01-DN16-W"),r9Evidence("E02-DA2-W")];
 const deskCases = [
   {
     "id": "v1",
@@ -781,114 +491,10 @@ function buildFirstAndMeritSections({indexHtml,meritHtml}){
 }
 
 // S04 and Velama: bounded common propositions, version-specific comparisons.
-const K = {
-  "id": "C04-001-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "伽藍人面對互相貶斥的宗教說法，兩傳本共同以貪瞋癡所引出的傷害、不作惡、慈悲喜捨及四種安穩作教誡。",
-  "story": "羇舍子居民以不同方式問候佛陀，有人敬禮、有人問候、有人默坐。他們問：修行者都稱讚自己、貶低別人，究竟誰說真話？佛陀轉向行為：貪、瞋、癡覆蓋心時，人可能殺害、偷取、行不當性行為或說假話。兩本都談不作惡，修慈、悲、喜、捨遍及各方眾生，最後述四安穩，居民認同並表達歸依。不是自己喜歡的就是真理。",
-  "differences": "AN 3.65:3–4承認疑惑有理由，列十項理由；MA 16 T01.438c12–18說莫生疑惑、未能確知後世及有罪無罪，無此十項。巴利5–41反覆問善不善、智者讚毀、苦樂；漢譯438c18–439a28另述飲酒、身口意清淨業、離非梵行及含此世彼世的正見。兩本第二安穩分別重現生安樂及智者稱譽；第四巴利假如作惡無惡果仍兩面清淨，漢譯承接不作惡、慈愍、不諍、無濁歡悅，沒有明列同一假設。",
-  "limitations": "經文倫理與宗教推理不是一般命題真偽的科學判準，不證實或否定來世，也不保證不作惡者不遇疾病、災害或他人傷害。十項清單此次只見巴利，增省先後與其他見證待查。六箱案例為現代虛構，不是古經歷史或實驗結果。",
-  "witnessIds": [
-    "E07-AN3.65",
-    "E07-MA16"
-  ]
-};
-const V = {
-  "id": "C00-002-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "隨藍故事的巴利《增支部》及漢譯《中阿含》共同記載：粗妙食物都可布施，施予是否用心也重要；巨量財施之外，經文更重視戒行、慈心及深入觀察。",
-  "story": "給孤獨長者拜訪佛陀。佛陀問家中是否仍布施，長者說有，只是粗食。巴利記粗碎米飯配酸漿，漢譯作糠飯麻羹、薑菜一片。佛陀說粗妙都可施，是否恭敬、真誠、親自用心也重要。接著說起富有梵志隨藍，布施大量金銀器物、牲畜、物資與飲食；經文亦把女子列為施物，保留這個古代社會文本細節，但不把人當物品的做法改成贈禮遊戲。兩本都記隨藍即佛陀過去世，又將大施與供養、僧團住處、三歸受戒、慈心、深入觀察作宗教性比較。",
-  "differences": "AN 9.20:4.3列金盤盛銀、銀盤盛金、銅盤貴重物、象、車、牛、女子、床具與衣食；MA155 T01.677b09–21金銀鉢四類、象、馬、牛、女子及飲食等。AN5先揭身分並說當年無堪受施者；MA678a06–20末尾揭身分，另說昔未脫生老病死、今解脫。AN6–9與MA677b21–678a05的供食聖者階序及三歸戒安排不同；末項AN一彈指無常想，MA無常苦空及非神而未定末項時間。EA27.3另讀，末項世間不可樂想，歸屬待確認，不充第三獨立CORE見證。",
-  "limitations": "數量、前世與果報為宗教文本敘事，非財產帳冊、科學實證或功德價格。不推定短時修習保證解脫或任意捐款保證財富。送餐案例僅示意可見交付方式，不測功德，不能用貧富推定德行。",
-  "witnessIds": [
-    "E00-AN9.20",
-    "E00-MA155"
-  ]
-};
-const KW = [
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代正文短引、定位及自撰白話，不重製現代譯文或註釋",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "independence": "與漢譯《中阿含》屬不同早期傳承，非同一現代譯本；共同祖源細節未定，非獨立目擊。",
-    "id": "E07-AN3.65",
-    "textKey": "AN3.65",
-    "title": "《增支部》AN 3.65 Kesamuttisutta",
-    "locator": "AN 3.65:1–53；3–4疑惑與十項、5–41倫理問答、42四無量、43–46四安穩、48–53重述與歸依",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/an/an3/an3.65_root-pli-ms.json blob 23f0f597f2dffc3c0b8362cb8b631e6f8ad4e630，2026-12-02 實讀",
-    "url": "https://suttacentral.net/an3.65/pli/ms",
-    "support": "多師互貶、貪瞋癡與四類傷害、智者讚毀、慈悲喜捨與四安穩。",
-    "supportedClaimIds": [
-      "C04-001-R9-01"
-    ]
-  },
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代正文短引、定位及自撰白話，不重製現代譯文或註釋",
-    "transmissionKey": "sarvastivada-related",
-    "transmissionLabel": "《中阿含》說一切有部系傳承（通行文獻歸屬）",
-    "language": "漢譯",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0026.xml，blob b663ce5abbfe76d84586569652780369f59a85af，2026-12-02 實讀指定段",
-    "independence": "不同早期傳承見證，非巴利現代譯本；不由漢譯年代推定原句年代。",
-    "id": "E07-MA16",
-    "textKey": "MA16",
-    "title": "《中阿含》第16經〈伽藍經〉",
-    "locator": "T01 no.26, 438b14–439c21；c07–24多師與三根、438c24–439a28清淨業、439a28–b07四無量、439b08–26四安隱、b26–c21重述與歸依",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0438b14",
-    "support": "多師爭論、貪恚癡、不作惡、四無量及四安隱；第二、第四保留異文。",
-    "supportedClaimIds": [
-      "C04-001-R9-01"
-    ]
-  }
-];
-const VW = [
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代正文短引、定位及自撰白話，不重製現代譯文或註釋",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "independence": "與漢譯《中阿含》屬不同早期傳承，非同一現代譯本；共同祖源細節未定，非獨立目擊。",
-    "id": "E00-AN9.20",
-    "textKey": "AN9.20",
-    "title": "《增支部》AN 9.20 Velāmasutta",
-    "locator": "AN 9.20:1–9；2–3粗妙與用心，4–5大施及身分，6–9比較次序",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/an/an9/an9.20_root-pli-ms.json blob 0997b32034ee2c00ff7211145befc823b05a9ef9，2026-12-02 實讀",
-    "url": "https://suttacentral.net/an9.20/pli/ms",
-    "support": "粗妙布施、恭敬與否、隨藍大施及過去世，供養、僧房、三歸五戒慈心與無常想；末項一彈指。",
-    "supportedClaimIds": [
-      "C00-002-R9-01"
-    ]
-  },
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代正文短引、定位及自撰白話，不重製現代譯文或註釋",
-    "transmissionKey": "sarvastivada-related",
-    "transmissionLabel": "《中阿含》說一切有部系傳承（通行文獻歸屬）",
-    "language": "漢譯",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0026.xml，blob b663ce5abbfe76d84586569652780369f59a85af，2026-12-02 實讀指定段",
-    "independence": "不同早期傳承見證，非巴利現代譯本；不由漢譯年代推定原句年代。",
-    "id": "E00-MA155",
-    "textKey": "MA155",
-    "title": "《中阿含》第155經〈須達哆經〉",
-    "locator": "T01 no.26, 677a10–678a21；677a12–b08粗妙與至心，b09–21大施，b21–678a05比較，678a06–20身分及昔未脫苦",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0677a10",
-    "support": "糠飯麻羹薑菜、至心施、大施及過去世、四方僧房、三歸受戒、慈心及無常苦空非神；昔未脫苦。",
-    "supportedClaimIds": [
-      "C00-002-R9-01"
-    ]
-  }
-];
+const K = r9Claim("C04-001-R9-01");
+const V = r9Claim("C00-002-R9-01");
+const KW = [r9Evidence("E07-AN3.65"),r9Evidence("E07-MA16")];
+const VW = [r9Evidence("E00-AN9.20"),r9Evidence("E00-MA155")];
 const worlds = [
   [
     "第一安穩｜有後世與善惡業報",
@@ -1041,218 +647,8 @@ function buildVelamaSection({meritHtml}){
 
 
  // First and second page: four bounded common propositions with independent witness pairs.
- const everydayClaims = [
-  {
-    "id": "C00-003-R9-01",
-    "scopeStatus": "CORE",
-    "statement": "毒箭譬喻：解脫的修學不應以先解答未記說的十種見解為條件；兩本都指出苦、苦的成因、苦的止息與通往止息之道才是這場對話的教導重點。",
-    "story": "鬘童子獨處思考：世界永恆或不永恆、有邊或無邊，生命與身體相同或不同，如來死後存在、不存在、兩者皆是或皆非？他不滿佛陀未作明確回答，打算若得不到答案便離去。佛陀反問：當初我是否承諾回答這些，你又是否以這些答案為修學條件？他兩次承認沒有。佛陀以中毒箭的人作譬：親友找來醫者，他卻堅持先知道射箭者的姓名、階級、外貌、來源，以及弓箭的各種細節。問題未得答案，人已命終。無論接受哪一種見解，生老死與憂苦仍須面對；佛陀指出自己所說的是苦、苦的成因、苦的止息與止息的道路，因為這些通往覺悟與涅槃。",
-    "differences": "MN 63:5.6–35與MA 221 T01.804c24–805a25都寫親友求醫及患者延宕；兩本射手、器物細項、順序不同，漢譯另問弓色和造箭者。MN 63:6–10與MA 221 T01.805a25–c08皆轉向苦與四項教導；漢譯另明列有病、四種有無見而從／不從學的否定。巴利末記鬘童子歡喜，漢譯末記諸比丘奉行。",
-    "limitations": "所譬重點為修道目的，不是拒斥知識、醫學或科學調查；未作答不等於已證實或證偽其答案。故事中的延誤結局是古經敘事，不可當現代病情預測。真實中箭或穿刺傷須立即尋求緊急醫療，不自行拔除嵌入物。互動只演示先後次序，不演算傷亡。",
-    "witnessIds": [
-      "E00-MN63",
-      "E00-MA221"
-    ]
-  },
-  {
-    "id": "C00-004-R9-01",
-    "scopeStatus": "CORE",
-    "statement": "蛇與筏的兩個譬喻：為了解脫而正確理解教法，不為爭辯而曲解；教法用於渡越，不是用來執取。",
-    "story": "阿梨吒比丘堅稱依自己對佛陀教法的理解，所謂有障礙的行為並無障礙。眾比丘勸他放下這種見解，他仍不肯，眾人便去見佛陀。佛陀指出欲樂有過患，並以抓蛇作譬：求蛇者理解方法錯誤，反遭咬傷；另一人懂得方法，結果不同。學法若只求駁倒別人、不理解文義，可能徒受苦惱；善於理解才達到學法目的。遇到不懂的教說，要向佛陀或有能力的同行者請教。接著有人遇到無船無橋的大水，收集草木紮成筏，渡到對岸。他想念筏的幫助，是否該從此頂在頭上或扛在肩上？佛陀指出上岸後可將筏留在岸邊或水中再走，教法為渡越而說，不為執取，連法尚須放下，何況非法。",
-    "differences": "MN 22:2–9以障礙法作開場，MA 200 T01.763b02–764a09明說行欲；兩本欲樂譬喻列項不同。MN 22:10–12為九類教法，MA 200 T01.764a10–b18列十二類；蛇的工具及錯抓部位不同。MN 22:13–14稱此岸危險、彼岸安全並明說以手腳努力，MA 200 T01.764b18–c14稱急流深廣且對岸有事，並不逐字相同。",
-    "limitations": "蛇譬是古經中正確理解教法的比方，絕非接觸或捕捉活蛇的操作教學。筏譬不鼓勵尚未理解、尚未渡越就棄置方法、任意取消倫理或停止適當照護。虛構渡河模型不是水域安全指南。",
-    "witnessIds": [
-      "E00-MN22",
-      "E00-MA200"
-    ]
-  },
-  {
-    "id": "C00-005-R9-01",
-    "scopeStatus": "CORE",
-    "statement": "百鍋／三百釜與慈心：兩傳本共同以一日三次大量食物布施，比較短至擠牛乳片刻的慈心修習，經文將後者說為果益更大。",
-    "story": "想像一位施主在早晨、中午、傍晚都送出非常大量的食物。另一位修習慈心，即使時間短至擠牛乳那樣片刻。經文作出宗教性的比較：慈心修習的果益更大，勸人培養慈心。這不是說餓著的人只需要祝福；兩者所做的事情不同。漢譯明說向一切眾生修慈心，巴利勸多修慈心解脫，使它成為穩固的修習。",
-    "differences": "SN 20.4:1.2–5每個時段百鍋（okkhāsataṁ），慈心亦列早、中、晚；SA 1253 T02.344b25–c05每個時段三百釜、慈心以須臾和擠牛乳為譬，另用算數譬類不能比較的措辭。不可將一百與三百合為固定數字或換算成共同價格。",
-    "limitations": "果益比較屬經文宗教表述，不是量化功德、改善身體健康的實驗或捐款兌換率。不以虛構食物數或祝願次數代表功德。操作呈現各本數字與想像中的練習範圍，不測心念或療效。",
-    "witnessIds": [
-      "E00-SN20.4",
-      "E00-SA1253"
-    ]
-  },
-  {
-    "id": "C00-006-R9-01",
-    "scopeStatus": "CORE",
-    "statement": "大生主瞿曇彌贈衣：兩傳本共同記述她親製新衣求佛陀收下，佛陀三次勸她施僧眾；阿難提起養育恩，佛陀承認彼此有恩並談個人施、施眾及施受雙方的條件。",
-    "story": "大生主瞿曇彌帶著為佛陀親手製作的新衣前來，希望佛陀憐念她而收下。佛陀三次請她施給僧眾，說這樣也供養佛陀。阿難提起佛母亡故後是瞿曇彌乳養佛陀，請佛陀顧念養育之恩。佛陀承認她的恩惠，也指出彼此受益：因教法而歸依、持戒並理解苦的止息，非單以生活物資足以報答。兩本接著談十四種個人施、七種施眾，以及由施者或受者的行為條件辨別四種施的清淨。經文區分供養對象與施受雙方，不是對個別人的證悟作證。",
-    "differences": "MN 142:2.1–18是親自紡織的一對新衣，MA 180 T01.721c23–722a04是親製新金縷黃色衣；MN 142:3–4與MA 180 T01.722a05–19的恩惠表列不同。MN 142:5–8先十四私施後七施眾，MA 180 T01.722a19–b27先施眾後私施，漢譯施眾列項及末段不精進者措辭不能按巴利逐項填補。MN 142:9–14及MA 180 T01.722b27–723a06的四種清淨共同結構，條件及偈頌不同；漢譯另有貧窮者自分施偈。",
-    "limitations": "這是古經中的布施倫理與果報論述，不是任何寺院的財務認證；不把供養僧眾當作必須捐給某特定團體的理由，也不以人之財富、服飾或宗教地位推定證悟。實際捐贈仍可考察透明度與用途。虛構贈衣只顯示指定個人與共同用途兩種流向，不預測果報。",
-    "witnessIds": [
-      "E00-MN142",
-      "E00-MA180"
-    ]
-  }
-];
- const everydayWitnesses = [
-  {
-    "id": "E00-MN63",
-    "textKey": "MN63",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "title": "《中部》第63經〈小摩羅迦經〉",
-    "locator": "MN 63:2–4、5.6–35、6–10",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/mn/mn63_root-pli-ms.json，blob 74b638af83385cc90342e7de8f3fe7a0b607ba6b，2026-12-02實讀指定段",
-    "url": "https://suttacentral.net/mn63/pli/ms",
-    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "鬘童子十問、未曾約定、毒箭延誤、四項教導。",
-    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源與傳播過程未定，非兩份目擊記錄。",
-    "supportedClaimIds": [
-      "C00-003-R9-01"
-    ]
-  },
-  {
-    "id": "E00-MA221",
-    "textKey": "MA221",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "sarvastivada-related",
-    "transmissionLabel": "《中阿含》說一切有部系傳承（通行文獻歸屬）",
-    "language": "漢譯",
-    "title": "《中阿含》第221經〈箭喻經〉",
-    "locator": "T01 no.26, 804a21–805c09；804c24–805a25毒箭；805b15–c08四項教導",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0026.xml，blob b663ce5abbfe76d84586569652780369f59a85af，2026-12-02實讀指定段",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0804a21",
-    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "十問、反問未曾約定、親友求醫及未答而命終、四項教導。",
-    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源與傳播過程未定，非兩份目擊記錄。",
-    "supportedClaimIds": [
-      "C00-003-R9-01"
-    ]
-  },
-  {
-    "id": "E00-MN22",
-    "textKey": "MN22",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "title": "《中部》第22經〈蛇喻經〉",
-    "locator": "MN 22:2–12、13.1–26、14.1",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/mn/mn22_root-pli-ms.json，blob 07e7677d245aa40846239954aaf6acde8dd3e618，2026-12-02實讀指定段",
-    "url": "https://suttacentral.net/mn22/pli/ms",
-    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "阿梨吒爭議、錯解與正解、蛇譬、求問、渡筏非執取。",
-    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源與傳播過程未定，非兩份目擊記錄。",
-    "supportedClaimIds": [
-      "C00-004-R9-01"
-    ]
-  },
-  {
-    "id": "E00-MA200",
-    "textKey": "MA200",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "sarvastivada-related",
-    "transmissionLabel": "《中阿含》說一切有部系傳承（通行文獻歸屬）",
-    "language": "漢譯",
-    "title": "《中阿含》第200經〈阿梨吒經〉",
-    "locator": "T01 no.26, 763b01–764c14；764a10–b18蛇譬、764b18–c14筏譬",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0026.xml，blob b663ce5abbfe76d84586569652780369f59a85af，2026-12-02實讀指定段",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0763b01",
-    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "行欲爭議、顛倒與善解、捉蛇譬喻、渡水與棄筏。",
-    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源與傳播過程未定，非兩份目擊記錄。",
-    "supportedClaimIds": [
-      "C00-004-R9-01"
-    ]
-  },
-  {
-    "id": "E00-SN20.4",
-    "textKey": "SN20.4",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "title": "《相應部》SN 20.4〈大口鍋經〉",
-    "locator": "SN 20.4:1.2–5",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/sn/sn20/sn20.4_root-pli-ms.json，blob 19968dba595a7af44aef916ed3cc623ee44ee8c3，2026-12-02實讀指定段",
-    "url": "https://suttacentral.net/sn20.4/pli/ms",
-    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "三時各百鍋，短暫慈心果益比較及反覆修習。",
-    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源與傳播過程未定，非兩份目擊記錄。",
-    "supportedClaimIds": [
-      "C00-005-R9-01"
-    ]
-  },
-  {
-    "id": "E00-SA1253",
-    "textKey": "SA1253",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "sarvastivada-related",
-    "transmissionLabel": "《雜阿含》說一切有部系傳承（通行文獻歸屬）",
-    "language": "漢譯",
-    "title": "《雜阿含》第1253經",
-    "locator": "T02 no.99, 344b25–c05",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T02/T02n0099.xml，blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f，2026-12-02實讀指定段",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0344b25",
-    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "三時各三百釜，向一切眾生短暫修慈、比較及勸修。",
-    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源與傳播過程未定，非兩份目擊記錄。",
-    "supportedClaimIds": [
-      "C00-005-R9-01"
-    ]
-  },
-  {
-    "id": "E00-MN142",
-    "textKey": "MN142",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "title": "《中部》第142經〈施分別經〉",
-    "locator": "MN 142:2–4、5–8、9–14",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/mn/mn142_root-pli-ms.json，blob 33a3e36b4ed468e95fec439edab98dfcf53771dc，2026-12-02實讀指定段",
-    "url": "https://suttacentral.net/mn142/pli/ms",
-    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "新衣三求、養育與法恩、十四私施、七施眾、施受四種清淨。",
-    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源與傳播過程未定，非兩份目擊記錄。",
-    "supportedClaimIds": [
-      "C00-006-R9-01"
-    ]
-  },
-  {
-    "id": "E00-MA180",
-    "textKey": "MA180",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "sarvastivada-related",
-    "transmissionLabel": "《中阿含》說一切有部系傳承（通行文獻歸屬）",
-    "language": "漢譯",
-    "title": "《中阿含》第180經〈瞿曇彌經〉",
-    "locator": "T01 no.26, 721c21–723a07；721c23–722a19贈衣與恩、722a19–b27施眾與私施、722b27–723a06四種清淨",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0026.xml，blob b663ce5abbfe76d84586569652780369f59a85af，2026-12-02實讀指定段",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0721c21",
-    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "新金縷衣三求、養育與法恩、七施眾、十四私施、施受四種清淨。",
-    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源與傳播過程未定，非兩份目擊記錄。",
-    "supportedClaimIds": [
-      "C00-006-R9-01"
-    ]
-  }
-];
+ const everydayClaims = [r9Claim("C00-003-R9-01"),r9Claim("C00-004-R9-01"),r9Claim("C00-005-R9-01"),r9Claim("C00-006-R9-01")];
+ const everydayWitnesses = [r9Evidence("E00-MN63"),r9Evidence("E00-MA221"),r9Evidence("E00-MN22"),r9Evidence("E00-MA200"),r9Evidence("E00-SN20.4"),r9Evidence("E00-SA1253"),r9Evidence("E00-MN142"),r9Evidence("E00-MA180")];
 
 function installEverydayStories(){
  const arrow=document.getElementById("arrow-story");
@@ -1348,490 +744,16 @@ function buildEverydaySections({indexHtml,meritHtml}){
 }
 
 
-const continuationClaims=[
-  {
-    "id": "C00-007-R9-01",
-    "scopeStatus": "CORE",
-    "statement": "象跡譬喻：線索不等於最後確認，四禪也不是修行終點。",
-    "story": "卑盧異學遇見生聞婆羅門，用剎利、婆羅門、居士、沙門四類論士遇到佛陀後的表現說明信心。生聞轉述，佛陀說象跡譬喻尚不完整：追象者看見大足跡，其他母象也可能留下這些痕跡；須繼續觀察直到親見大象。佛陀接著詳述聽法、出家、戒行、知足、守護感官、正知、獨處、除去五蓋及四禪，尚非終點。兩本皆以知苦、苦的成因、止息、道路、諸漏及其止息、漏盡解脫、自知解脫為修行結局；生聞最後歸依。",
-    "differences": "MN27:2–9與MA146 T01.656a16–c11的論士反應有別，巴利另述成為弟子與沙門出家。MN27:10.1–23明列高處摩擦、牙痕、折枝與三類母象；MA146 T01.656c12–26反覆以高大母象及大足跡說明，未逐項列巴利諸痕。MN27:23–24另有宿住隨念與眾生死生智且非終點；MA146 T01.658a11直接從第四禪轉漏盡智。",
-    "limitations": "這是修道譬喻，不是追蹤野生動物指南；共同文獻記載不等於科學證實涅槃、再生。互動只呈現虛構線索，不認證現實修行。",
-    "witnessIds": [
-      "E00-MN27",
-      "E00-MA146"
-    ]
-  },
-  {
-    "id": "C00-008-R9-01",
-    "scopeStatus": "CORE",
-    "statement": "布施不能壟斷：兩本否認只能供養佛陀及其弟子；阻礙施予妨礙施者與受者，受者戒行也有意義。",
-    "story": "巴利婆蹉異學、漢譯生聞婆羅門向佛陀求證：聽說只能施給您和弟子，施給其他人沒有同樣果益，真是您說的嗎？佛陀否認，指出阻礙他人布施會妨礙施者與受者。甚至出於讓生物受益之意留下洗器餘食，亦被經文說為有福，何況布施給人。接著佛陀區別持戒與犯戒的受者，並以牛為譬：挑能負重、受調伏、有力量的牛，不是看毛色；人的修行亦不以出身、階級決定。經文談戒德、漏盡解脫及宗教果益，不支持以招牌壟斷施予。",
-    "differences": "AN3.57:1–3來客Vacchagotta，SA95 T02.26a05–26來客生聞；巴利三障（施者福、受者利、妨害者先自受損），漢譯二障（施、受）。巴利4–5詳列五蓋及五無學蘊，漢譯未列相同清單；巴利6–14與漢譯26a27–b15牛譬、階級與戒德主旨共同，偈句及色名不同。",
-    "limitations": "宗教果益不是捐款報酬率。不以外貌、職銜推定證悟，不替機構背書；餘食譬喻不是現代餵野生動物或處理廚餘指示。互動只呈現物資可否交付，不計功德。",
-    "witnessIds": [
-      "E00-AN3.57",
-      "E00-SA95"
-    ]
-  },
-  {
-    "id": "C00-009-R9-01",
-    "scopeStatus": "CORE",
-    "statement": "亡者布施有條件：指定亡者是否受益並非一概而論，其他符合者可能受益，施者施果不失。",
-    "story": "生聞婆羅門問：為去世親族布施，亡者能得到嗎？佛陀回答不是一概能得到。經文的宗教世界觀說地獄、畜生、人等各有維生方式，適合的餓鬼境界才可能受用。婆羅門追問指定親人不符合如何，佛陀說其他符合者可能受益；又問其他人也不符合時如何，兩本皆說施者施果不失，但回答不同。佛陀再舉兼有不善行而曾布施者的畜生果報，以及持戒布施者的人天果報，說明業行與布施的宗教果益，不可合成捐款抵銷傷害的公式。",
-    "differences": "AN10.177:1–9明列地獄、畜生、人、天不適合，稱餓鬼境界；SA1041 T02.272b08–28說餓鬼趣中入處餓鬼，此段未明列天，另提親族知識。巴利9稱長時間無符合親族不可能，仍說施者不無果；漢譯明作無其他符合者的假設，施者自得福。AN10.177:10–17與SA1041 T02.272b29–c16另述行為與布施果報，動物、物資、受者清單有別。",
-    "limitations": "古代宗教世界觀不是科學確認的亡者去處、功德物流或付費保證。不評判喪親者是否做得夠。互動只比較假設的經文條件；現實去處與受益未知。",
-    "witnessIds": [
-      "E00-AN10.177",
-      "E00-SA1041"
-    ]
-  }
-];
-const continuationWitnesses=[
-  {
-    "id": "E00-MN27",
-    "textKey": "MN27",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "title": "《中部》第27經〈象跡喻小經〉",
-    "locator": "MN27:2–27",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/mn/mn27_root-pli-ms.json，blob 52d897cd9d393372ea6a0117db645595ac696232，2026-12-02實讀指定段",
-    "url": "https://suttacentral.net/mn27/pli/ms",
-    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "論士、象跡、戒定與漏盡。",
-    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源未定，非兩份目擊記錄。",
-    "supportedClaimIds": [
-      "C00-007-R9-01"
-    ]
-  },
-  {
-    "id": "E00-MA146",
-    "textKey": "MA146",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "sarvastivada-related",
-    "transmissionLabel": "《中阿含》說一切有部系傳承（通行文獻歸屬）",
-    "language": "漢譯",
-    "title": "《中阿含》第146經〈象跡喻經〉",
-    "locator": "T01 no.26, 656a14–658a28",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0026.xml，blob b663ce5abbfe76d84586569652780369f59a85af，2026-12-02實讀指定段",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0656a14",
-    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "論士、三類母象及親見、戒定與漏盡。",
-    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源未定，非兩份目擊記錄。",
-    "supportedClaimIds": [
-      "C00-007-R9-01"
-    ]
-  },
-  {
-    "id": "E00-AN3.57",
-    "textKey": "AN3.57",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "title": "《增支部》AN3.57〈婆蹉經〉",
-    "locator": "AN3.57:1–14",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/an/an3/an3.57_root-pli-ms.json，blob bbea80159f0c0f3cc10b16570a5746e2a8c32acf，2026-12-02實讀指定段",
-    "url": "https://suttacentral.net/an3.57/pli/ms",
-    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "否認排他施予、三障、餘食、戒德與牛譬。",
-    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源未定，非兩份目擊記錄。",
-    "supportedClaimIds": [
-      "C00-008-R9-01"
-    ]
-  },
-  {
-    "id": "E00-SA95",
-    "textKey": "SA95",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "sarvastivada-related",
-    "transmissionLabel": "《雜阿含》說一切有部系傳承（通行文獻歸屬）",
-    "language": "漢譯",
-    "title": "《雜阿含》第95經",
-    "locator": "T02 no.99, 26a05–b17",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T02/T02n0099.xml，blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f，2026-12-02實讀指定段",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0026a05",
-    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "否認排他施予、二障、餘食、牛譬。",
-    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源未定，非兩份目擊記錄。",
-    "supportedClaimIds": [
-      "C00-008-R9-01"
-    ]
-  },
-  {
-    "id": "E00-AN10.177",
-    "textKey": "AN10.177",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "title": "《增支部》AN10.177〈生聞經〉",
-    "locator": "AN10.177:1–17",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/an/an10/an10.177_root-pli-ms.json，blob fcfffff145bacb7d354bd66a8529abfd35ec39d3，2026-12-02實讀指定段",
-    "url": "https://suttacentral.net/an10.177/pli/ms",
-    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "亡者條件、其他親族、施者施果與業行。",
-    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源未定，非兩份目擊記錄。",
-    "supportedClaimIds": [
-      "C00-009-R9-01"
-    ]
-  },
-  {
-    "id": "E00-SA1041",
-    "textKey": "SA1041",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "sarvastivada-related",
-    "transmissionLabel": "《雜阿含》說一切有部系傳承（通行文獻歸屬）",
-    "language": "漢譯",
-    "title": "《雜阿含》第1041經〈生聞經〉",
-    "locator": "T02 no.99, 272b08–c17",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T02/T02n0099.xml，blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f，2026-12-02實讀指定段",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0272b08",
-    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "入處餓鬼、親族知識、施者不失施果。",
-    "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源未定，非兩份目擊記錄。",
-    "supportedClaimIds": [
-      "C00-009-R9-01"
-    ]
-  }
-];
-continuationClaims.push(...[
-  {
-    "id": "C00-010-R9-01",
-    "scopeStatus": "CORE",
-    "statement": "摸到象耳，能說整頭象就是一把簸箕嗎？",
-    "story": "古代經文用一場令人不安的王室遊戲比喻見解之爭。有人主張世界永恆，有人主張不永恆，各以自己的主張為唯一真實。佛陀說起一位國王，召集生來視障的人，讓每個人接觸大象的不同部位，卻告訴每個人這就是象。國王再問象是什麼模樣。有人摸頭，說像容器；摸耳的人說像簸箕；摸象鼻的人說像彎曲的犁轅；摸其他部位者另有回答。眾人互相否定，最後爭鬥，國王竟很高興。經文以此比喻那些執著局部見解、互相爭執而不理解教法的人。漢譯接著明列不知苦、苦因、苦滅與離苦之道；知道這四項則能和合。",
-    "differences": "Ud 6.4:2–15列十種見解，DA30 T01.128a19–c11另列有常無常等並解釋見解的依據。Ud 6.4:17–30國王無名、使者集人；DA30 T01.128c11–129a04國王名鏡面並先問是否願意認識象。巴利18–29列九個部位：頭如罐、耳如簸箕、牙如樁（本電子校本 khīlo，其他校本異讀）、鼻如犁轅、身如倉、足如柱、大腿如臼、尾如杵、尾端如掃帚；漢譯128c23–28列鼻如曲轅、牙如杵、耳如箕、頭如鼎、背如丘阜、腹如壁、䏶如樹、膊如柱、跡如臼、尾如絙。不能合為同一清單。巴利31–33說不知利益／非利益、法／非法而執見爭鬥；漢譯129a05–24另明列四聖諦與和合，這一結尾不冒稱巴利共有逐字教說。",
-    "limitations": "共同的是局部接觸、錯將局部當全體與執見爭訟的譬喻，不證明古代國王事件確曾發生。視覺障礙與能否理解事物無必然關係；遊戲不是模擬視障者，不鼓勵戲弄或以身體差異羞辱他人。局部資料有待對照，不等於所有主張同樣正確。",
-    "witnessIds": [
-      "E00-UD6.4",
-      "E00-DA30"
-    ]
-  },
-  {
-    "id": "C00-011-R9-01",
-    "scopeStatus": "CORE",
-    "statement": "同一份鹽，為什麼放進少水與大水會不同？",
-    "story": "佛陀向比丘指出，若把行為與受報理解成僵硬的一對一關係，就失去修行止息苦的空間；兩本接著對比不修身、戒、心、慧與修習身、戒、心、慧者的受報情形。佛陀問：把一份鹽投入少量水，會鹹得難以飲用嗎？比丘回答會，因水少。若投入恆河呢？比丘回答不會，因水多。經文還以貧富、欠款及取羊的古代社會情境作譬，呈現不同條件下的後果差異。這些是兩個傳本的宗教性業果說明，不是說人有錢便有德，更不是准許傷害他人。",
-    "differences": "AN3.100:1–7明說相同微小不善行，不修身戒心慧者可能至地獄，已修習者在現世受；MA11 T01.433a14–b12未在此用巴利相同的微小一詞，而列不修及修身戒心慧、壽命短長。漢譯明列一兩鹽，巴利用鹽塊／小份鹽；兩本皆以少水和恆河作對比。AN3.100:8–10、13–15與MA11 T01.433b13–434a09皆有財勢、欠款、取羊譬喻，順序、數額及取羊例對應不同，不強作逐項一致。AN3.100:18及MA11 433a14–17的開場措辭有別，漢譯434a09說現法受報輕微。",
-    "limitations": "古經的鹽水譬喻不是業力的物理模型；不以水量或濃度換算功德，不把捐款說成取消既有傷害或法律責任。不用古代財勢不平等的譬喻合理化特權。圖解的現代濃度僅用來比較相同鹽量在不同水量下的數學結果，不是測量河水、味覺或飲水安全。",
-    "witnessIds": [
-      "E00-AN3.100",
-      "E00-MA11"
-    ]
-  },
-  {
-    "id": "C00-012-R9-01",
-    "scopeStatus": "CORE",
-    "statement": "國王問了兩個不同的問題：願意給誰，與施給誰的宗教果益較大。",
-    "story": "波斯匿王問佛陀，應布施給誰？佛陀答，可施給心中樂意或有信心的對象。國王再問，施給誰有大果？佛陀指出這是另一個問題，隨即用國王熟悉的古代招募戰士作譬：同樣出身於四個階級，若未受訓而膽怯，國王不願用或賞；有能力而受訓者，無論出身，國王都願用或賞。佛陀接著把譬喻用於修行者：捨離貪欲、瞋恚、昏沉睡眠、掉舉追悔、疑五蓋，具足無學戒、定、慧、解脫、解脫知見，經文說施給這樣的人有大果。偈頌再以有戒德、有智慧者不問出身，以及施予衣食、住處、公共設施和雨水滋養大地等形象作結。",
-    "differences": "SN3.24:1.3–7、SA1145 T02.304a03–07共同區分兩問；巴利另明說持戒者果益較大而非犯戒者，漢譯直接轉入反問。SN3.24:1.9–2.10以任用為問，SA1145 304a08–26以賞賜、四方來者為問，細節有別；兩本的斷五蓋、無學五蘊（漢譯五身）完整對應（SN3.24:3.1–8；SA1145 304a26–b04）。兩本偈頌皆涉及不問出身、衣食住處與雨澤，但井橋等設施和其他細節各異（SN3.24:4–10；SA1145 304b06–24）。",
-    "limitations": "兩問分立，不將各種公益目的混成單一功德排行榜。戒德與果益是古代宗教表述，不能以制服、家世、頭銜判定證悟。現代搬運情境是虛構類比，不是古代軍事訓練或教人戰鬥，也不評估受助者價值或捐款報酬。",
-    "witnessIds": [
-      "E00-SN3.24",
-      "E00-SA1145"
-    ]
-  }
-]);
-continuationWitnesses.push(...[
-  {
-    "id": "E00-UD6.4",
-    "textKey": "UD6.4",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "title": "《小部・自說經》Ud 6.4〈外道經第一〉",
-    "locator": "Ud 6.4:2–16、17–30、31–33",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/kn/ud/vagga6/ud6.4_root-pli-ms.json，blob f05e77617c3268f8b2d9ce340a3951cfd74addb1，2026-12-02實讀指定段",
-    "url": "https://suttacentral.net/ud6.4/pli/ms",
-    "rights": "古代正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "十見爭論、王集生盲、九部位與爭鬥、執見偈。",
-    "independence": "兩種不同早期傳承，非同一現代譯本；共同祖源與傳播依存未定，非兩份目擊記錄。",
-    "supportedClaimIds": [
-      "C00-010-R9-01"
-    ]
-  },
-  {
-    "id": "E00-DA30",
-    "textKey": "DA30",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "dharmaguptaka",
-    "transmissionLabel": "《長阿含》法藏部系傳承（通行文獻歸屬）",
-    "language": "漢譯",
-    "title": "《長阿含》第30經〈世記經・龍鳥品〉",
-    "locator": "T01 no.1, 128a19–129a24；128c11–129a04故事",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0001.xml，blob c58eeb71af9574cb98879b6a0ac5903a79c746f1，2026-12-02實讀指定段",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0001_p0128c11",
-    "rights": "古代正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "異見、鏡面王、十部位及爭鬥、四諦和合。",
-    "independence": "兩種不同早期傳承，非同一現代譯本；共同祖源與傳播依存未定，非兩份目擊記錄。",
-    "supportedClaimIds": [
-      "C00-010-R9-01"
-    ]
-  },
-  {
-    "id": "E00-AN3.100",
-    "textKey": "AN3.100",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "title": "《增支部》AN 3.100〈鹽塊經〉",
-    "locator": "AN 3.100:1–7、8–18",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/an/an3/an3.100_root-pli-ms.json，blob 40402d907916869f15db56d5328314158df2ccfb，2026-12-02實讀指定段",
-    "url": "https://suttacentral.net/an3.100/pli/ms",
-    "rights": "古代正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "受報與修習條件、鹽塊與恆河、欠款與取羊。",
-    "independence": "兩種不同早期傳承，非同一現代譯本；共同祖源與傳播依存未定，非兩份目擊記錄。",
-    "supportedClaimIds": [
-      "C00-011-R9-01"
-    ]
-  },
-  {
-    "id": "E00-MA11",
-    "textKey": "MA11",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "sarvastivada-related",
-    "transmissionLabel": "《中阿含》說一切有部系傳承（通行文獻歸屬）",
-    "language": "漢譯",
-    "title": "《中阿含》第11經〈鹽喻經〉",
-    "locator": "T01 no.26, 433a12–434a11；433a14–b12鹽；433b13–434a09取羊欠款",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0026.xml，blob b663ce5abbfe76d84586569652780369f59a85af，2026-12-02實讀指定段",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0433a12",
-    "rights": "古代正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "修身戒心慧、少水恆河、取羊欠款、輕微現報。",
-    "independence": "兩種不同早期傳承，非同一現代譯本；共同祖源與傳播依存未定，非兩份目擊記錄。",
-    "supportedClaimIds": [
-      "C00-011-R9-01"
-    ]
-  },
-  {
-    "id": "E00-SN3.24",
-    "textKey": "SN3.24",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "title": "《相應部》SN 3.24〈弓術經〉",
-    "locator": "SN 3.24:1.3–7、1.9–2.10、3.1–8、4–10",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/sn/sn3/sn3.24_root-pli-ms.json，blob 567cf610507554901f987b30d4c1811a92d373ff，2026-12-02實讀指定段",
-    "url": "https://suttacentral.net/sn3.24/pli/ms",
-    "rights": "古代正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "兩問、任用與出身、五蓋及無學五蘊、施予偈。",
-    "independence": "兩種不同早期傳承，非同一現代譯本；共同祖源與傳播依存未定，非兩份目擊記錄。",
-    "supportedClaimIds": [
-      "C00-012-R9-01"
-    ]
-  },
-  {
-    "id": "E00-SA1145",
-    "textKey": "SA1145",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "sarvastivada-related",
-    "transmissionLabel": "《雜阿含》說一切有部系傳承（通行文獻歸屬）",
-    "language": "漢譯",
-    "title": "《雜阿含》第1145經",
-    "locator": "T02 no.99, 304a01–b26；a03–07兩問、a08–26譬、a26–b04五支、b06–24偈",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T02/T02n0099.xml，blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f，2026-12-02實讀指定段",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0304a01",
-    "rights": "古代正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "兩問、四方來者、捨五支成五支、衣食井橋與雨澤。",
-    "independence": "兩種不同早期傳承，非同一現代譯本；共同祖源與傳播依存未定，非兩份目擊記錄。",
-    "supportedClaimIds": [
-      "C00-012-R9-01"
-    ]
-  }
-]);
+const continuationClaims=[r9Claim("C00-007-R9-01"),r9Claim("C00-008-R9-01"),r9Claim("C00-009-R9-01")];
+const continuationWitnesses=[r9Evidence("E00-MN27"),r9Evidence("E00-MA146"),r9Evidence("E00-AN3.57"),r9Evidence("E00-SA95"),r9Evidence("E00-AN10.177"),r9Evidence("E00-SA1041")];
+continuationClaims.push(...[r9Claim("C00-010-R9-01"),r9Claim("C00-011-R9-01"),r9Claim("C00-012-R9-01")]);
+continuationWitnesses.push(...[r9Evidence("E00-UD6.4"),r9Evidence("E00-DA30"),r9Evidence("E00-AN3.100"),r9Evidence("E00-MA11"),r9Evidence("E00-SN3.24"),r9Evidence("E00-SA1145")]);
 
-continuationClaims.push(...[
-  {
-    "id": "C00-013-R9-01",
-    "scopeStatus": "CORE",
-    "statement": "只見到一個結果，就能斷定所有人的行為與果報嗎？",
-    "story": "遊行者問年輕比丘三彌提身、口、意的行為與感受。三彌提一概回答故意所作都感受痛苦。事情傳到佛陀耳中，佛陀指出應分別能受樂、苦及不苦不樂的行為。兩本再列四類人：行不善而至惡趣、行不善而至善趣、行善而至善趣、行善而至惡趣。經中修行者自述以天眼觀察到其中一例，進而斷言所有人必然如此，甚至否定其他教說。佛陀區分認可個別所見與拒絕普遍斷言，並談其他先前或後來的行為、臨終見解及受報時間。經中這些屬宗教性敘事與教說，不是對現代個案的診斷。",
-    "differences": "MN136:2–7、MA171 T01.706b14–707a25共同有問答、傳報與三種感受。巴利三彌提告阿難、優陀夷提出一切感受是苦的說法；漢譯大周那聽聞後告阿難，由阿難提出相關說法。漢譯開場另辨故作與不故作。MN136:8四例順序為不善惡趣、不善善趣、善善趣、善惡趣；MA171 707a26–b05順序不同。MN136:9–16、MA171 707b05–708b13共同區分所見個案與過度概括；MN136:17–20、MA171 708b13–c20各依其敘述說明行為、見解及受報條件，不混寫時間細節。MA171 708c21–26另有四種果實熟／不熟與外觀的比喻，本次不列為共同故事。",
-    "limitations": "不能從疾病、貧窮、受害或人生際遇反推某人做過惡事，不能據此宣稱天眼、再生、業報已獲科學驗證，也不能否定法律、醫療、社會及環境因素。經文沒有業力計分公式。現代送餐案例是虛構推理練習，只比較觀察與反例，不測量業報。",
-    "witnessIds": [
-      "E00-MN136",
-      "E00-MA171"
-    ]
-  },
-  {
-    "id": "C00-014-R9-01",
-    "scopeStatus": "CORE",
-    "statement": "青年追問人生差異：七組行為與結果，不能倒過來責怪受苦者。",
-    "story": "都提之子須婆（漢譯鸚鵡摩納）問佛陀：為何人有壽命長短、疾病多少、容貌好壞、威勢大小、財物多少、家世高低及智慧差異？佛陀先以眾生是自己行為的承受者作簡答，青年請求詳說。兩本接著敘述七組行為及宗教性果報：殺害與不殺害、傷害與不傷害、易怒與不易怒、嫉妒與不嫉妒、慳惜不施與布施、傲慢不敬與謙敬、不請益與向修行者請問善惡及利益。巴利敘述若生在人間的條件；漢譯也在業報語境下列舉差異。青年最後表示歸依。今天可以思考減少傷害、布施、謙敬與請益，但不能把古代果報說當成現代因果統計。",
-    "differences": "MN135:2–4與MA170 T01.704c20–705a03共同有提問、簡答及請求詳說。MA170 703c23–704c18另有白狗、前生及藏物情節，MN135無此情節，不准入共同故事。七組次序：MN135:5–12、13–14布施、15–16謙敬、17–18請益；MA170 705a03–b26、705b26–c14先謙敬、705c15–29後布施、705c29–706a20請益。漢譯布施對象另列貧窮、孤獨、遠來乞者；請益另列黑白、現報後報等問法及奉行。MN135:19–21與MA170 706a20–b10有總結與歸依，措辭有別。",
-    "limitations": "不以外貌、健康、身分、財富判定人格與道德，不保證行善可取得任何現世財富、容貌或健康結果。疾病及生活困境有多重可研究的因素；照顧、支持、無障礙與專業協助不應受業報推測阻礙。與MN136／MA171並讀，拒絕從結果倒推唯一原因。收納示意只呈現當下通行條件，不計算果報。",
-    "witnessIds": [
-      "E00-MN135",
-      "E00-MA170"
-    ]
-  }
-]);
-continuationWitnesses.push(...[
-  {
-    "id": "E00-MN136",
-    "textKey": "MN136",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "title": "《中部》MN 136〈大業分別經〉",
-    "locator": "MN136:2–7、8–16、17–21",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/mn/mn136_root-pli-ms.json，blob aea0996730c254cadb34eca7038a64115dde0312，2026-12-02實讀正文",
-    "url": "https://suttacentral.net/mn136/pli/ms",
-    "rights": "古代正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "三感受、四類、所見與普遍斷言區分、其他業與見解。",
-    "independence": "不同早期傳承，非同一現代譯本；共同祖源與傳播依存未定，非獨立目擊資料。",
-    "supportedClaimIds": [
-      "C00-013-R9-01"
-    ]
-  },
-  {
-    "id": "E00-MA171",
-    "textKey": "MA171",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "sarvastivada-related",
-    "transmissionLabel": "《中阿含》說一切有部系傳承（通行文獻歸屬）",
-    "language": "漢譯",
-    "title": "《中阿含》第171經〈分別大業經〉",
-    "locator": "T01 no.26, 706b12–708c29；706b14–707a25問答、707a26–708b13四例與推論、708b13–c26受報與果實譬喻",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0026.xml，blob b663ce5abbfe76d84586569652780369f59a85af，2026-12-02實讀指定段",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0706b12",
-    "rights": "古代正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "三感受、四例、個案與普遍斷言；漢譯特有果實譬喻另記。",
-    "independence": "不同早期傳承，非同一現代譯本；共同祖源與傳播依存未定，非獨立目擊資料。",
-    "supportedClaimIds": [
-      "C00-013-R9-01"
-    ]
-  },
-  {
-    "id": "E00-MN135",
-    "textKey": "MN135",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "title": "《中部》MN 135〈小業分別經〉",
-    "locator": "MN135:2–4、5–18、19–21",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/mn/mn135_root-pli-ms.json，blob 12bc0f2b7776c35d35e3dae240153291f4e3e803，2026-12-02實讀正文",
-    "url": "https://suttacentral.net/mn135/pli/ms",
-    "rights": "古代正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "提問與簡答、七組差異及行為、歸依。",
-    "independence": "不同早期傳承，非同一現代譯本；共同祖源與傳播依存未定，非獨立目擊資料。",
-    "supportedClaimIds": [
-      "C00-014-R9-01"
-    ]
-  },
-  {
-    "id": "E00-MA170",
-    "textKey": "MA170",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "sarvastivada-related",
-    "transmissionLabel": "《中阿含》說一切有部系傳承（通行文獻歸屬）",
-    "language": "漢譯",
-    "title": "《中阿含》第170經〈鸚鵡經〉",
-    "locator": "T01 no.26, 703c21–706b11；704c20–705a03問答、705a03–706a20七組、706a20–b10結尾",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0026.xml，blob b663ce5abbfe76d84586569652780369f59a85af，2026-12-02實讀指定段",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0703c21",
-    "rights": "古代正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "七組、謙敬布施次序不同、漢譯白狗情節不列共同。",
-    "independence": "不同早期傳承，非同一現代譯本；共同祖源與傳播依存未定，非獨立目擊資料。",
-    "supportedClaimIds": [
-      "C00-014-R9-01"
-    ]
-  }
-]);
+continuationClaims.push(...[r9Claim("C00-013-R9-01"),r9Claim("C00-014-R9-01")]);
+continuationWitnesses.push(...[r9Evidence("E00-MN136"),r9Evidence("E00-MA171"),r9Evidence("E00-MN135"),r9Evidence("E00-MA170")]);
 
-continuationClaims.push({
-  "id": "C00-015-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "指鬘的轉變：真正的停下，是停止傷害眾生，而不只是停住腳步。",
-  "story": "人們再三勸佛陀不要走向危險之處。兩本都記述一位曾經殺害他人的指鬘遇到佛陀，經中以神力敘事呈現他無法追上佛陀。指鬘喊住，佛陀卻回答自己已經停住，是指鬘沒有停住。指鬘不解：明明是自己站住，佛陀還在走，怎麼反過來說？佛陀解釋，自己已對眾生止息傷害，而指鬘仍在傷害他們。指鬘聽後願意捨棄舊日惡行，放下傷害人的器物、請求出家；佛陀接納他。兩本都敘述他獨處精勤修行、成為阿羅漢。結尾的共同偈頌用雲散月現比喻從放逸走向自制，又回顧曾作惡業與所受果報，並希望怨者聽聞正法。這是經典關於停止傷害、修行與宗教解脫的敘事，而不是只要宣稱改過便能取消過去的責任。",
-  "differences": "MN86:2–6與SA1077 T02.280c18–281a21保存警告、住／不住問答、出家；漢譯偈頌另列眾生、蟲、神及四諦。MN86:8–15另詳述國王見到出家的指鬘及難產婦人故事，SA1077沒有這兩段；MN86:17敘述他其後受傷並以業果解釋，漢譯281b23–24只在偈中說已受惡報，沒有那段具體事件。兩本皆有月出雲翳、自我調御、曾作惡業及願怨者聞法等偈意（MN86:18；SA1077 T02.281a28–b29），排列與措詞不盡相同。",
-  "limitations": "神力、解脫及業報為早期經文敘事，不是歷史目擊紀錄或科學證明。不鼓勵一般人接近危險者，不以宗教故事推論刑事免責、被害者應原諒或難產可以不就醫。現代訊息板只呈現可觀察的停止傳播與更正，並非模擬傷害事件、業果或法律結論。",
-  "witnessIds": [
-    "E00-MN86",
-    "E00-SA1077"
-  ]
-});
-continuationWitnesses.push(...[
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "independence": "不同早期傳承，非同一現代譯本；共同祖源與傳播依存未定，非獨立目擊資料。",
-    "supportedClaimIds": [
-      "C00-015-R9-01"
-    ],
-    "id": "E00-MN86",
-    "textKey": "MN86",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "title": "《中部》第86經〈指鬘經〉",
-    "locator": "MN86:2–6、8–18",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/mn/mn86_root-pli-ms.json，blob 8519ba3784f4dc25d5c3129e43616977e4e0f612，2026-12-02實讀正文",
-    "url": "https://suttacentral.net/mn86/pli/ms",
-    "support": "止害問答、出家與精勤修行、結尾偈；另有國王、難產、受傷敘事。"
-  },
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "independence": "不同早期傳承，非同一現代譯本；共同祖源與傳播依存未定，非獨立目擊資料。",
-    "supportedClaimIds": [
-      "C00-015-R9-01"
-    ],
-    "id": "E00-SA1077",
-    "textKey": "SA1077",
-    "transmissionKey": "sarvastivada-related",
-    "transmissionLabel": "《雜阿含》說一切有部系傳承（通行文獻歸屬）",
-    "language": "漢譯",
-    "title": "《雜阿含經》第1077經",
-    "locator": "T02 no.99, 280c18–281c02；281a03–21問答與出家，281a22–b29修行與偈",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T02/T02n0099.xml，blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f，2026-12-02實讀指定段",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0280c18",
-    "support": "止息刀杖、捨惡出家、自知解脫、月出雲翳及已受惡報偈；沒有巴利具體受傷事件。"
-  }
-]);
+continuationClaims.push(r9Claim("C00-015-R9-01"));
+continuationWitnesses.push(...[r9Evidence("E00-MN86"),r9Evidence("E00-SA1077")]);
 
 function installContinuation(){
  const tracks=document.getElementById("footprints");
@@ -2036,394 +958,10 @@ function buildContinuation({indexHtml,meritHtml}){
  return {...pages,script:"("+installContinuation.toString()+")();\n"};
 }
 
-const vinayaRules={
-  "id": "C11-006-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "六個古代律藏傳承共有四類比丘重戒，不以身分、聲望或自稱證悟豁免。",
-  "story": "想像你在展館翻開七本古代比丘戒本。它們並非同一版本：巴利、法藏、化地（兩本）、說一切、大眾、根本說一切有部。共同規範包括：一、未捨戒而行性交；二、符合重戒條件的盜取未給物；三、故意奪取人命或導致死亡的行為；四、未具殊勝證悟卻虛稱自己具備。第四條七本皆排除增上慢，即誤以為自己已證得；不能把有意欺誑與真誠誤判混為一談。四條結語皆為波羅夷及不共住或不應共事等相當表述。這是古代比丘律制的共同骨架，不是普通在家人的四條戒，也不是用於判定今日個案的法律。",
-  "differences": "七本前兩條均有適用條件，盜取的王法處置列項不同（例如T1422b、T1436列輸金罪）；第三條若人、似人或人胎的措詞及因果要件並非逐字一致；第四條增上慢例外共同，詳釋仍須回到各部廣律。T1426另保存前三戒的制戒時地與人物敘事，不能由其他戒本推出同一歷史細節。化地部兩戒本是同傳承的不同見證，不算兩個獨立部派。",
-  "limitations": "這是古代文本的規則比較，不對現實宗教師證悟、犯罪、懲罰或受戒資格作裁決；法律及人身安全依適用規範。研究只核指定戒本條文，不聲稱已對讀各部廣律的全部釋罪、例外或現行效力。",
-  "witnessIds": [
-    "E11-PM-pali",
-    "E11-PM-dharm",
-    "E11-PM-mahi-a",
-    "E11-PM-mahi-b",
-    "E11-PM-sarva",
-    "E11-PM-maha",
-    "E11-PM-mula"
-  ]
-};
-const vinayaRuleWitnesses=[
-  {
-    "id": "E11-PM-pali",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "南傳上座部",
-    "language": "巴利文",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "independence": "古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。",
-    "supportedClaimIds": [
-      "C11-006-R9-01"
-    ],
-    "textKey": "pali-bu-pm",
-    "title": "《巴利比丘波羅提木叉》",
-    "locator": "pli-tv-bu-pm:9.1、10.1–3、11.1–4、12.1–4",
-    "version": "SuttaCentral bilara-data published root/pli/ms/vinaya/pli-tv-bu-pm_root-pli-ms.json，blob 727da35672597c9668f3cfac5c545d9f37aaf694，2026-12-03實讀指定正文",
-    "url": "https://suttacentral.net/pli-tv-bu-pm",
-    "support": "未捨學處而行性交，乃至畜生。；盜取未給物；以王依法處置盜賊的程度描述。；故意奪人命或促使死亡；原文有明確心意條件。；未證而自稱上人法；除增上慢。結語為 pārājiko hoti asaṁvāso（波羅夷、不共住）。",
-    "ruleNotes": [
-      "未捨學處而行性交，乃至畜生。",
-      "盜取未給物；以王依法處置盜賊的程度描述。",
-      "故意奪人命或促使死亡；原文有明確心意條件。",
-      "未證而自稱上人法；除增上慢。結語為 pārājiko hoti asaṁvāso（波羅夷、不共住）。"
-    ],
-    "key": "pali"
-  },
-  {
-    "id": "E11-PM-dharm",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "dharmaguptaka",
-    "transmissionLabel": "法藏部",
-    "language": "漢譯",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "independence": "古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。",
-    "supportedClaimIds": [
-      "C11-006-R9-01"
-    ],
-    "textKey": "dharm-bu-pm",
-    "title": "《四分律比丘戒本》",
-    "locator": "T22 no.1429, 1015c06–21",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1429.xml，blob a5cad2c962d545465e18e0c4b2e61bc9b1349631，2026-12-03實讀指定正文",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1429_p1015c06",
-    "support": "不還戒而犯不淨行。；村落或閑靜處不與、盜心取；以王及大臣處置的程度描述。；故意斷人命、授與致死器物或勸死；本戒本條文著重故意及勸誘。；實無所知自稱得上人法；除增上慢；波羅夷、不共住。",
-    "ruleNotes": [
-      "不還戒而犯不淨行。",
-      "村落或閑靜處不與、盜心取；以王及大臣處置的程度描述。",
-      "故意斷人命、授與致死器物或勸死；本戒本條文著重故意及勸誘。",
-      "實無所知自稱得上人法；除增上慢；波羅夷、不共住。"
-    ],
-    "key": "dharm"
-  },
-  {
-    "id": "E11-PM-mahi-a",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "mahisasaka",
-    "transmissionLabel": "化地部",
-    "language": "漢譯",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "independence": "古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。",
-    "supportedClaimIds": [
-      "C11-006-R9-01"
-    ],
-    "textKey": "mahi-a-bu-pm",
-    "title": "《彌沙塞五分戒本》",
-    "locator": "T22 no.1422a, 195a08–20",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1422a.xml，blob 2087a0d94b2713fc4334b4eeddcb68e8ae97c76c，2026-12-03實讀指定正文",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1422a_p0195a08",
-    "support": "同學戒法，戒羸不捨而行婬法。；聚落或空地，盜心不與取；以王或大臣處置描述。；人或似人；列多種致死方式，並明說因是死。；不知不見過人法而自稱知見；除增上慢；波羅夷、不共住。",
-    "ruleNotes": [
-      "同學戒法，戒羸不捨而行婬法。",
-      "聚落或空地，盜心不與取；以王或大臣處置描述。",
-      "人或似人；列多種致死方式，並明說因是死。",
-      "不知不見過人法而自稱知見；除增上慢；波羅夷、不共住。"
-    ],
-    "key": "mahi-a"
-  },
-  {
-    "id": "E11-PM-mahi-b",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "mahisasaka",
-    "transmissionLabel": "化地部",
-    "language": "漢譯",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "independence": "古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。",
-    "supportedClaimIds": [
-      "C11-006-R9-01"
-    ],
-    "textKey": "mahi-b-bu-pm",
-    "title": "《五分戒本》",
-    "locator": "T22 no.1422b, 200c20–201a06",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1422b.xml，blob 1222df1f65d4b7ebeab79d5bc3632088967a3884，2026-12-03實讀指定正文",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1422b_p0200c20",
-    "support": "受具足戒、不還戒而行婬法。；不與取名盜物；另列輸金罪等王法後果。；人或似人；列致死行為並明說因是事死。；不知不見而自稱過人法；除增上慢；波羅夷、不應共事。",
-    "ruleNotes": [
-      "受具足戒、不還戒而行婬法。",
-      "不與取名盜物；另列輸金罪等王法後果。",
-      "人或似人；列致死行為並明說因是事死。",
-      "不知不見而自稱過人法；除增上慢；波羅夷、不應共事。"
-    ],
-    "key": "mahi-b"
-  },
-  {
-    "id": "E11-PM-sarva",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "sarvastivada",
-    "transmissionLabel": "說一切有部",
-    "language": "漢譯",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "independence": "古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。",
-    "supportedClaimIds": [
-      "C11-006-R9-01"
-    ],
-    "textKey": "sarva-bu-pm",
-    "title": "《十誦比丘波羅提木叉戒本》",
-    "locator": "T23 no.1436, 471a04–21",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T23/T23n1436.xml，blob 8363125203f73a7f64e4fd28ff622371677134aa，2026-12-03實讀指定正文",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T23n1436_p0471a04",
-    "support": "入戒法中、不還戒而行婬法。；聚落或空地，不與取名盜物；另列輸金罪。；人或似人，故意奪命或致死；明說因是事死。；空無所有而自稱過人法；不應共事；除增上慢。",
-    "ruleNotes": [
-      "入戒法中、不還戒而行婬法。",
-      "聚落或空地，不與取名盜物；另列輸金罪。",
-      "人或似人，故意奪命或致死；明說因是事死。",
-      "空無所有而自稱過人法；不應共事；除增上慢。"
-    ],
-    "key": "sarva"
-  },
-  {
-    "id": "E11-PM-maha",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "mahasamghika",
-    "transmissionLabel": "大眾部",
-    "language": "漢譯",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "independence": "古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。",
-    "supportedClaimIds": [
-      "C11-006-R9-01"
-    ],
-    "textKey": "maha-bu-pm",
-    "title": "《摩訶僧祇律大比丘戒本》",
-    "locator": "T22 no.1426, 549b27–549c24",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1426.xml，blob c10d164947c990fa5c9319f06d2eaaffab65b4e6，2026-12-03實讀指定正文",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1426_p0549b27",
-    "support": "於和合僧中受具足戒、不還戒而行婬法；條間另有制戒敘事。；聚落或空地不與取隨盜物；王法描述後另附制戒敘事。；奪人命或促使死亡；明說因是死非餘者；另附制戒敘事。；未知未見自稱過人聖法；除增上慢；不共住。",
-    "ruleNotes": [
-      "於和合僧中受具足戒、不還戒而行婬法；條間另有制戒敘事。",
-      "聚落或空地不與取隨盜物；王法描述後另附制戒敘事。",
-      "奪人命或促使死亡；明說因是死非餘者；另附制戒敘事。",
-      "未知未見自稱過人聖法；除增上慢；不共住。"
-    ],
-    "key": "maha"
-  },
-  {
-    "id": "E11-PM-mula",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "mulasarvastivada",
-    "transmissionLabel": "根本說一切有部",
-    "language": "漢譯",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "independence": "古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。",
-    "supportedClaimIds": [
-      "C11-006-R9-01"
-    ],
-    "textKey": "mula-bu-pm",
-    "title": "《根本說一切有部戒經》",
-    "locator": "T24 no.1454, 501a08–25",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T24/T24n1454.xml，blob 48d3484b60ec9915346706a5b539fbd63d32cf49，2026-12-03實讀指定正文",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T24n1454_p0501a08",
-    "support": "同得學處、不捨學處而作不淨行。；聚落或空閑處他不與物以盜心取；王法描述。；此本明列人或人胎，故意斷命或勸死，彼因死者。；實不得殊勝證悟而自稱知見；除增上慢；波羅市迦、不應共住。",
-    "ruleNotes": [
-      "同得學處、不捨學處而作不淨行。",
-      "聚落或空閑處他不與物以盜心取；王法描述。",
-      "此本明列人或人胎，故意斷命或勸死，彼因死者。",
-      "實不得殊勝證悟而自稱知見；除增上慢；波羅市迦、不應共住。"
-    ],
-    "key": "mula"
-  }
-];
-const vinayaUposatha={
-  "id": "C11-009-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "布薩不是湊人頭：一人、二三人、四人有不同的共同作法骨架。",
-  "story": "到了僧團定期誦戒或表明清淨的日子，某住處可能只有一位比丘。六本律文都有一人自行作法、二人或三人互相表明清淨等相向作法、四人進行誦戒或集體長淨的共同結構。巴利律依次記載四人、三人、二人與一人向佛陀提出如何作布薩的問題：人數不同，程序也不同。一人整備場地與座位，等待其他比丘；無人到來則自行決意。多部漢譯也記載整備或等待。巴利律及四分律另明說：若實有四位比丘，三人不能只靠第四人傳達清淨來補足誦戒的人數；不能因為一個傳話就當成一個到場者。",
-  "differences": "巴利三人另有先告知眾人的程序，二人沒有該告知段；漢譯各本的文句、日期、整備物品、悔罪等不盡相同。十誦律對二至四人取與清淨另有規定；根有百一羯磨區別布薩欲淨與其他羯磨的與欲，四人不取欲淨、五人以上有因緣另有開許；五分另段比較集會人數與持清淨欲者。不能把這些開許拼成六律一致的全套程序。",
-  "limitations": "本節只比較各本所列比丘布薩人數結構及指定缺席條文，不是對某地僧團實際儀式的效力認證。界域、參與者資格、清淨及悔過、時日、程序、缺席條件及其他羯磨另有規則。畫面只調整虛構的人數和到場狀態，不模擬宗教效力。",
-  "witnessIds": [
-    "E11-UP-pali",
-    "E11-UP-dharm",
-    "E11-UP-mahi-a",
-    "E11-UP-sarva",
-    "E11-UP-maha",
-    "E11-UP-mula"
-  ]
-};
-const vinayaUpWitnesses=[
-  {
-    "id": "E11-UP-pali",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "南傳上座部",
-    "language": "巴利文",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "independence": "古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。",
-    "supportedClaimIds": [
-      "C11-009-R9-01"
-    ],
-    "key": "pali",
-    "textKey": "pali-uposatha",
-    "title": "《巴利律》布薩犍度",
-    "locator": "Kd2:26.1–26.10",
-    "version": "SuttaCentral bilara-data published root/pli/ms/vinaya/pli-tv-kd/pli-tv-kd2_root-pli-ms.json，blob 82dc229964497c1fa32a14434f13b2d8b1ccac02，2026-12-03實讀指定正文",
-    "url": "https://suttacentral.net/pli-tv-kd2",
-    "support": "整備場地、等待，未有人來則自行決意。；兩人互相表明清淨。；三人先告知後相向表明清淨。；四人可誦波羅提木叉。26.10 不許以缺席者傳達清淨把三人補成四人。",
-    "ruleNotes": [
-      "整備場地、等待，未有人來則自行決意。",
-      "兩人互相表明清淨。",
-      "三人先告知後相向表明清淨。",
-      "四人可誦波羅提木叉。26.10 不許以缺席者傳達清淨把三人補成四人。"
-    ]
-  },
-  {
-    "id": "E11-UP-dharm",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "dharmaguptaka",
-    "transmissionLabel": "法藏部",
-    "language": "漢譯",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "independence": "古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。",
-    "supportedClaimIds": [
-      "C11-009-R9-01"
-    ],
-    "key": "dharm",
-    "textKey": "dharm-uposatha",
-    "title": "《四分律》卷36說戒揵度",
-    "locator": "T22 no.1428, 821b14–25",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1428.xml，blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89，2026-12-03實讀指定正文",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1428_p0821b14",
-    "support": "掃灑、準備座具燈水；一人心念口言三說。；兩人相向三說。；三人各各相向三說。；四人或以上先白後說戒；三人不得受第四人欲清淨而白說戒。",
-    "ruleNotes": [
-      "掃灑、準備座具燈水；一人心念口言三說。",
-      "兩人相向三說。",
-      "三人各各相向三說。",
-      "四人或以上先白後說戒；三人不得受第四人欲清淨而白說戒。"
-    ]
-  },
-  {
-    "id": "E11-UP-mahi-a",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "mahisasaka",
-    "transmissionLabel": "化地部",
-    "language": "漢譯",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "independence": "古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。",
-    "supportedClaimIds": [
-      "C11-009-R9-01"
-    ],
-    "key": "mahi-a",
-    "textKey": "mahi-a-uposatha",
-    "title": "《五分律》卷18布薩法",
-    "locator": "T22 no.1421, 123b17–24；128a04–09",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1421.xml，blob 94567fb3f2cc5f6bfb1c4fb5bb052f568859d714，2026-12-03實讀指定正文",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1421_p0123b17",
-    "support": "等待他人，無人來則心念口言受布薩。；相向說淨，三說。；相向說淨，三說。；四人或以上廣布薩；另段限制集會者與持清淨欲人數。",
-    "ruleNotes": [
-      "等待他人，無人來則心念口言受布薩。",
-      "相向說淨，三說。",
-      "相向說淨，三說。",
-      "四人或以上廣布薩；另段限制集會者與持清淨欲人數。"
-    ]
-  },
-  {
-    "id": "E11-UP-sarva",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "sarvastivada",
-    "transmissionLabel": "說一切有部",
-    "language": "漢譯",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "independence": "古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。",
-    "supportedClaimIds": [
-      "C11-009-R9-01"
-    ],
-    "key": "sarva",
-    "textKey": "sarva-uposatha",
-    "title": "《十誦律》卷22布薩法",
-    "locator": "T23 no.1435, 159c12–160a15；160a27–160b08",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T23/T23n1435.xml，blob 72c82cf81242c8ced0369d61a7a17786671d4e31，2026-12-03實讀指定正文",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T23n1435_p0159c12",
-    "support": "掃塔、整備，等待；未有人來則自行心念口言。；一處集三語作布薩，不誦戒本。；一處集三語作布薩，不誦戒本。；四人同處廣誦；二至四人不取與清淨，過四人另有病者條件。",
-    "ruleNotes": [
-      "掃塔、整備，等待；未有人來則自行心念口言。",
-      "一處集三語作布薩，不誦戒本。",
-      "一處集三語作布薩，不誦戒本。",
-      "四人同處廣誦；二至四人不取與清淨，過四人另有病者條件。"
-    ]
-  },
-  {
-    "id": "E11-UP-maha",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "mahasamghika",
-    "transmissionLabel": "大眾部",
-    "language": "漢譯",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "independence": "古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。",
-    "supportedClaimIds": [
-      "C11-009-R9-01"
-    ],
-    "key": "maha",
-    "textKey": "maha-uposatha",
-    "title": "《摩訶僧祇律》卷27四布薩",
-    "locator": "T22 no.1425, 450b08–22",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1425.xml，blob 88041d071b2c60e6705815f8dbed9b28a0c6728e，2026-12-03實讀指定正文",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1425_p0450b08",
-    "support": "整備並待客；無人來自行受布薩，有罪另待如法除。；相向說淨；有罪先如法悔。；三人亦如是。；四人廣誦波羅提木叉。",
-    "ruleNotes": [
-      "整備並待客；無人來自行受布薩，有罪另待如法除。",
-      "相向說淨；有罪先如法悔。",
-      "三人亦如是。",
-      "四人廣誦波羅提木叉。"
-    ]
-  },
-  {
-    "id": "E11-UP-mula",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "transmissionKey": "mulasarvastivada",
-    "transmissionLabel": "根本說一切有部",
-    "language": "漢譯",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "independence": "古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。",
-    "supportedClaimIds": [
-      "C11-009-R9-01"
-    ],
-    "key": "mula",
-    "textKey": "mula-uposatha",
-    "title": "《根本說一切有部百一羯磨》卷3",
-    "locator": "T24 no.1453, 469a17–469b09",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T24/T24n1453.xml，blob 106cb99cc18d4281bbb3da7a26f4ee4387b3435b，2026-12-03實讀指定正文",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T24n1453_p0469a17",
-    "support": "整備、觀望；無人來心念口言守持長淨。；對首更互作法。；更互作法。；滿四人如法長淨、不取欲淨；五人以上有因緣另有開許。",
-    "ruleNotes": [
-      "整備、觀望；無人來心念口言守持長淨。",
-      "對首更互作法。",
-      "更互作法。",
-      "滿四人如法長淨、不取欲淨；五人以上有因緣另有開許。"
-    ]
-  }
-];
+const vinayaRules=r9Claim("C11-006-R9-01");
+const vinayaRuleWitnesses=[r9Evidence("E11-PM-pali"),r9Evidence("E11-PM-dharm"),r9Evidence("E11-PM-mahi-a"),r9Evidence("E11-PM-mahi-b"),r9Evidence("E11-PM-sarva"),r9Evidence("E11-PM-maha"),r9Evidence("E11-PM-mula")];
+const vinayaUposatha=r9Claim("C11-009-R9-01");
+const vinayaUpWitnesses=[r9Evidence("E11-UP-pali"),r9Evidence("E11-UP-dharm"),r9Evidence("E11-UP-mahi-a"),r9Evidence("E11-UP-sarva"),r9Evidence("E11-UP-maha"),r9Evidence("E11-UP-mula")];
 
 function installVinaya(ruleWitnesses,upWitnesses){
  const root=document.getElementById("branches");if(!root||!root.querySelector("#vinaya-left"))return;
@@ -2499,102 +1037,8 @@ function buildVinayaSection({historyHtml,claims,evidence}){
  return {story,research:read("c11-006","e34","vinaya-four-defeats",vinayaRules,vinayaRuleWitnesses)+read("c11-009","e40","vinaya-uposatha-comparison",vinayaUposatha,vinayaUpWitnesses),script:"("+installVinaya.toString()+")("+JSON.stringify(vinayaRuleWitnesses)+","+JSON.stringify(vinayaUpWitnesses)+");\n"};
 }
 
-const tenClaim={
-  "id": "C00-016-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "十善業：清淨不靠外在動作取代身、語、意的行為。",
-  "story": "淳陀向佛陀談起他尊敬的清淨方法：早上觸地、取牛糞、拿青草等，作了這些動作就被視為清淨。佛陀的回答並不是教人換一種更有效的儀式，而是指出：如果仍殺害、偷取、作不當性行為，仍故意說謊、挑撥離間、用粗惡語言傷人、說不合時宜及無益之言，仍貪求他人所有、懷抱害意或持經中所說的顛倒見，那麼觸地與否都不能使這些行為變成清淨。反過來，捨棄十種不善、實踐相對的善行，並不依賴是否做了這些清淨動作。《中部》41及《雜阿含》1042另保存婆羅門長者詢問死後不同去向、佛陀以善惡行為回答的平行經；巴利列完整三身、四語、三意，漢譯此經用首末省略，但《雜阿含》1039有完整條目。正見在這些古經中包含布施、善惡業報、此世彼世及修行者證知等宗教世界觀，不只是日常講道理。",
-  "differences": "AN10.176:1–4與SA1039 T02.271b01–19有共同淳陀問答及觸地、牛糞、青草；巴利另列事火、禮日與入水，漢譯另述十五日齋法等細節。AN10.176:5–23、24–44及SA1039 T02.271b20–272a08完整列善惡行；二本對第三項古代保護關係、語言及正見細目有異。MN41:3–14與SA1042 T02.272c18–273a06的問答順序及詳略不同：前者同時問兩種去向並逐條詳釋，後者先問惡趣後問善趣、用首末省略。SA1043 T02.273a28起另有同題重複傳本、以如上修多羅廣說省略，不增加傳承數。此處不以後期大乘經典補早期缺文。",
-  "limitations": "這是古代宗教倫理與業果敘事，不代表來世、禪定或證悟已被科學證明。正見的宗教性內容照錄其意，不將懷疑或要求證據描述為現代道德過錯；現代關係倫理的同意、不傷害等說明為明示改編，不冒稱古經逐字。互動僅觀察虛構物品的歸還與如實紀錄，並不計量人的善惡、清淨或功德。",
-  "witnessIds": [
-    "E00-AN10.176",
-    "E00-SA1039",
-    "E00-MN41",
-    "E00-SA1042"
-  ]
-};
-const tenWitnesses=[
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "independence": "同一傳承內兩經不重複計作兩個部派；巴利與漢譯雜阿含為不同早期傳承，共同祖源及傳播依存未定，非獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C00-016-R9-01"
-    ],
-    "id": "E00-AN10.176",
-    "textKey": "AN10.176",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "title": "《增支部》AN10.176〈淳陀經〉",
-    "locator": "AN10.176:1–45",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/an/an10/an10.176_root-pli-ms.json，blob 5b8f6c3f7dd01952890e2ffcb163eb1dff4ab6bc，2026-12-03實讀指定段",
-    "url": "https://suttacentral.net/an10.176/pli/ms",
-    "support": "淳陀詢問清淨；觸地、牛糞、青草等不能取代身語意行為；列完整十善及十不善業，含宗教性正見。"
-  },
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "independence": "同一傳承內兩經不重複計作兩個部派；巴利與漢譯雜阿含為不同早期傳承，共同祖源及傳播依存未定，非獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C00-016-R9-01"
-    ],
-    "id": "E00-SA1039",
-    "textKey": "SA1039",
-    "transmissionKey": "sarvastivada-related",
-    "transmissionLabel": "《雜阿含》說一切有部系傳承（通行文獻歸屬）",
-    "language": "漢譯",
-    "title": "《雜阿含經》第1039經",
-    "locator": "T02 no.99, 271b01–272a09；271b20–c16不善，271c22–272a07善",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T02/T02n0099.xml，blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f，2026-12-03實讀指定正文",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0271b01",
-    "support": "淳陀問答，清淨儀式與身語意行為的區分，完整十項及宗教果報。"
-  },
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "independence": "同一傳承內兩經不重複計作兩個部派；巴利與漢譯雜阿含為不同早期傳承，共同祖源及傳播依存未定，非獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C00-016-R9-01"
-    ],
-    "id": "E00-MN41",
-    "textKey": "MN41",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "title": "《中部》第41經〈娑羅村經〉",
-    "locator": "MN41:3–14",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/mn/mn41_root-pli-ms.json，blob 4a60e9e5520004872b352844434049768b8b910e，2026-12-03實讀指定段",
-    "url": "https://suttacentral.net/mn41/pli/ms",
-    "support": "婆羅門居士詢問不同去向；7–10與11–14分別列身三、語四、意三的不善與善。"
-  },
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "independence": "同一傳承內兩經不重複計作兩個部派；巴利與漢譯雜阿含為不同早期傳承，共同祖源及傳播依存未定，非獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C00-016-R9-01"
-    ],
-    "id": "E00-SA1042",
-    "textKey": "SA1042",
-    "transmissionKey": "sarvastivada-related",
-    "transmissionLabel": "《雜阿含》說一切有部系傳承（通行文獻歸屬）",
-    "language": "漢譯",
-    "title": "《雜阿含經》第1042經",
-    "locator": "T02 no.99, 272c18–273a27；272c25–273a06善惡問答",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T02/T02n0099.xml，blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f，2026-12-03實讀指定正文",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0272c18",
-    "support": "婆羅門長者先問地獄後問生天，十不善與十善以首末省略中間各項；其後另列修道及果證。不得把MN41的完整細釋冒稱此經逐條原文。"
-  }
-];
+const tenClaim=r9Claim("C00-016-R9-01");
+const tenWitnesses=[r9Evidence("E00-AN10.176"),r9Evidence("E00-SA1039"),r9Evidence("E00-MN41"),r9Evidence("E00-SA1042")];
 const tenRows=[
   [
     "身",
@@ -2691,150 +1135,8 @@ function buildTenDeeds({indexHtml}){
 
 
 // R9 batch 131: bounded shared money rule; no modern case adjudication.
-const moneyClaim={
-  "id": "C11-008-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "古代六傳承比丘律共同限制自己收取金銀及叫別人代取；代手不等於解除規範。",
-  "story": "一位施主想把錢給比丘。自己拿錢、叫別人替自己拿錢、接受已為自己放置的錢，是不同的動作。六傳承的指定戒語都限制自己收取金銀類財物與使人收取，並列捨墮的相應條件。巴利律另敘述跋難陀的供餐因緣：孩子想吃原本為比丘預留的肉，家人給孩子吃了，隔天問比丘要用錢購買什麼，他卻索取那枚錢，引起施主批評。這段制戒故事是巴利版本，不是六本共有故事。古代律文中，交給他人處置與比丘指使他人為自己收取不能直接視作同一件事。",
-  "differences": "巴利及四分、五分戒語也明列接受為自己存放、置地受或發心受。十誦戒本列自手取、使人取、教他取；根有律列自手捉或教他捉，並詳分指示與捉舉的犯相。僧祇廣律明文涉及貪著，另有病人使淨人畜而不貪著的條件。巴利指定段明列僧中捨與悔過、由在家人處理合宜物品且犯者不分享；四分列守園人或優婆塞及淨物處置，細節不可拼成一套共同程序。",
-  "limitations": "只核比丘律所列金銀戒指定段，並非六部廣律全部釋罪、所有淨人規定、現代僧團財務或宗教裁決；古代貨幣不能直接等同所有電子支付、法人帳戶或公用財物。畫面為現代虛構示意，不判實際個案、不認證宗教儀式或捐款合法性。",
-  "witnessIds": [
-    "E11-MONEY-pali",
-    "E11-MONEY-dharm",
-    "E11-MONEY-mahi",
-    "E11-MONEY-sarva",
-    "E11-MONEY-maha",
-    "E11-MONEY-mula"
-  ]
-};
-const moneyWitnesses=[
-  {
-    "id": "E11-MONEY-pali",
-    "key": "pali",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "money-pali",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "南傳上座部",
-    "language": "巴利文",
-    "title": "比丘廣律第18捨墮戒 Rūpiyasikkhāpada",
-    "locator": "pli-tv-bu-vb-np18:1.1–1.28.1、2.5–2.52、2.59.1–2.63",
-    "version": "SuttaCentral Mahāsaṅgīti bilara-data；blob ee44cd469ef05a1572f56a96820fdd725fcc5997；2026-12-03 實讀指定正文",
-    "url": "https://suttacentral.net/pli-tv-bu-vb-np18",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "自己取、使別人取、接受他人為自己放置的金銀貨幣；列僧中捨、悔過及指定處置。遺落物暫存以待物主另有不犯條件。",
-    "independence": "不同古代部派律本的通行歸屬；不能當作獨立歷史目擊記錄，亦未由此確定共同祖源的精確年代。",
-    "supportedClaimIds": [
-      "C11-008-R9-01"
-    ]
-  },
-  {
-    "id": "E11-MONEY-dharm",
-    "key": "dharm",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "money-dharm",
-    "transmissionKey": "dharmaguptaka",
-    "transmissionLabel": "法藏部",
-    "language": "漢譯",
-    "title": "《四分律》卷8",
-    "locator": "T22 no.1428, 619b23–619c10",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1428.xml；blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89；2026-12-03 實讀指定正文",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1428_p0619b23",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "自手捉錢、金銀、教人捉、置地受，列捨墮；另有守園人或信樂優婆塞、淨物及施物不返還的處置。",
-    "independence": "不同古代部派律本的通行歸屬；不能當作獨立歷史目擊記錄，亦未由此確定共同祖源的精確年代。",
-    "supportedClaimIds": [
-      "C11-008-R9-01"
-    ]
-  },
-  {
-    "id": "E11-MONEY-mahi",
-    "key": "mahi",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "money-mahi",
-    "transmissionKey": "mahisasaka",
-    "transmissionLabel": "化地部",
-    "language": "漢譯",
-    "title": "《彌沙塞部和醯五分律》卷5 第30事",
-    "locator": "T22 no.1421, 37a27–37b06（第30事回指前事）",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1421.xml；blob 94567fb3f2cc5f6bfb1c4fb5bb052f568859d714；2026-12-03 實讀指定正文",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1421_p0037a27",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "難陀、跋難陀自捉金銀及錢、教人捉、人施亦受；戒語列自捉、使人捉、發心受，餘回指前一事。",
-    "independence": "不同古代部派律本的通行歸屬；不能當作獨立歷史目擊記錄，亦未由此確定共同祖源的精確年代。",
-    "supportedClaimIds": [
-      "C11-008-R9-01"
-    ]
-  },
-  {
-    "id": "E11-MONEY-sarva",
-    "key": "sarva",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "money-sarva",
-    "transmissionKey": "sarvastivada",
-    "transmissionLabel": "說一切有部",
-    "language": "漢譯",
-    "title": "《十誦比丘波羅提木叉戒本》",
-    "locator": "T23 no.1436, 473b29–473c03",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T23/T23n1436.xml；blob 8363125203f73a7f64e4fd28ff622371677134aa；2026-12-03 實讀指定正文",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T23n1436_p0473b29",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "自手取金銀、使人取、教他取，列捨墮；相鄰條文另列以金銀買物及販賣。此次限定戒本，不以之代替廣律全部釋罪。",
-    "independence": "不同古代部派律本的通行歸屬；不能當作獨立歷史目擊記錄，亦未由此確定共同祖源的精確年代。",
-    "supportedClaimIds": [
-      "C11-008-R9-01"
-    ]
-  },
-  {
-    "id": "E11-MONEY-maha",
-    "key": "maha",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "money-maha",
-    "transmissionKey": "mahasamghika",
-    "transmissionLabel": "大眾部",
-    "language": "漢譯",
-    "title": "《摩訶僧祇律》卷10",
-    "locator": "T22 no.1425, 311a07–09、311b10–25",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1425.xml；blob 88041d071b2c60e6705815f8dbed9b28a0c6728e；2026-12-03 實讀指定正文",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1425_p0311b10",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "自手捉生色、似色或使人捉舉，貪著者列捨墮；生色為金、似色為銀，並說市用物。病人得使淨人畜，莫貪著；不可略去條件。",
-    "independence": "不同古代部派律本的通行歸屬；不能當作獨立歷史目擊記錄，亦未由此確定共同祖源的精確年代。",
-    "supportedClaimIds": [
-      "C11-008-R9-01"
-    ]
-  },
-  {
-    "id": "E11-MONEY-mula",
-    "key": "mula",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "money-mula",
-    "transmissionKey": "mulasarvastivada",
-    "transmissionLabel": "根本說一切有部",
-    "language": "漢譯",
-    "title": "《根本說一切有部毘奈耶》卷21 第18學處",
-    "locator": "T23 no.1442, 740c05–740c22",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T23/T23n1442.xml；blob 2cf07bd3d5cf78ac22c68ac719b747cd3d093818；2026-12-03 實讀指定正文",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T23n1442_p0740c05",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "自手捉金銀錢等、教人捉列捨墮；另列十八類指示並區別教取與實際捉舉。完整捨悔流程回指前文，本次不宣稱已逐段校勘。",
-    "independence": "不同古代部派律本的通行歸屬；不能當作獨立歷史目擊記錄，亦未由此確定共同祖源的精確年代。",
-    "supportedClaimIds": [
-      "C11-008-R9-01"
-    ]
-  }
-];
+const moneyClaim=r9Claim("C11-008-R9-01");
+const moneyWitnesses=[r9Evidence("E11-MONEY-pali"),r9Evidence("E11-MONEY-dharm"),r9Evidence("E11-MONEY-mahi"),r9Evidence("E11-MONEY-sarva"),r9Evidence("E11-MONEY-maha"),r9Evidence("E11-MONEY-mula")];
 
 function installMoney(witnesses){
  const root=document.getElementById("vinaya-money-comparison");
@@ -2870,150 +1172,8 @@ function buildMoneySection({historyHtml,claims,evidence}){
 
 
 // R9 batch 132: shared jurisdiction of communal acts, separate version-specific rules.
-const simaClaim={
-  "id": "C11-011-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "六個古代律藏傳承以界域組織僧團共同作法；改界、相涉與交通有各本規定。",
-  "story": "兩個住處想共同誦戒，必須知道在哪個範圍內集會。古代律文有界相、共同誦戒、作法或解除界域的規範，不只是畫一條地理線。巴利、四分、五分、十誦與根有指定段均處理舊界解除、改界或新舊界相涉；大眾部指定段則明記避難而轉移時先捨先界，再另作共同布薩界。巴利版本另敘述界域太大，部分比丘直到誦戒時或誦完才到，有人途中住宿；跨河時又有人及衣鉢遭水漂流。這是巴利本的制訂背景，不冒稱每本都有同樣故事。",
-  "differences": "巴利與五分列三由旬；十誦已作法界列一至十拘盧舍，而未作法的空處另列方一拘盧舍；根有百一羯磨列兩瑜膳那半。四分所核段未列共同的三由旬上限，另有不失衣界的常橋條件。巴利跨河界列常船或常橋；五分禁止把河湖海結作界並列水中自然界；大眾部記河水、河洲三處或五處作法及避難界；根有另列不得相涉、重結及圍界例外。這些不能合併為一套統一作法。",
-  "limitations": "限各本指定律文及根有羯磨文獻，不是全部律制、法律地籍、產權、現代受戒或羯磨效力認證。古代長度不作固定現代換算；交通例外不作實際涉水安全建議。地圖為現代虛構平面示意，只展示圖層、相涉及比較證據，不施作宗教儀式。",
-  "witnessIds": [
-    "E11-SIMA-pali",
-    "E11-SIMA-dharm",
-    "E11-SIMA-mahi",
-    "E11-SIMA-sarva",
-    "E11-SIMA-maha",
-    "E11-SIMA-mula"
-  ]
-};
-const simaWitnesses=[
-  {
-    "id": "E11-SIMA-pali",
-    "key": "pali",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "sima-pali",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "南傳上座部",
-    "language": "巴利文",
-    "title": "巴利律 布薩犍度 Kd2",
-    "locator": "pli-tv-kd2:6.1–2、7.1–2、12.5–6、13.1–2",
-    "version": "SuttaCentral Mahāsaṅgīti bilara-data；blob 82dc229964497c1fa32a14434f13b2d8b1ccac02；2026-12-03 實讀指定正文",
-    "url": "https://suttacentral.net/pli-tv-kd2",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "共同住處、共同布薩，以界相及僧團作法界定；界量至三由旬；跨河須有常船或常橋；解除程序與禁止後界相涉、覆蓋明列。",
-    "independence": "不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。",
-    "supportedClaimIds": [
-      "C11-011-R9-01"
-    ]
-  },
-  {
-    "id": "E11-SIMA-dharm",
-    "key": "dharm",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "sima-dharm",
-    "transmissionKey": "dharmaguptaka",
-    "transmissionLabel": "法藏部",
-    "language": "漢譯",
-    "title": "《四分律》卷35",
-    "locator": "T22 no.1428, 819b03–29、819c14–23、820a18–29、820b01–12",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1428.xml；blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89；2026-12-03 實讀指定正文",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1428_p0819b03",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "四方界相、一住處一說戒；欲改廣狹先解前界，合二住處亦各先解。820a22–25 是不失衣界的隔急流河常橋條件，不等於巴利共同住處跨河條件。",
-    "independence": "不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。",
-    "supportedClaimIds": [
-      "C11-011-R9-01"
-    ]
-  },
-  {
-    "id": "E11-SIMA-mahi",
-    "key": "mahi",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "sima-mahi",
-    "transmissionKey": "mahisasaka",
-    "transmissionLabel": "化地部",
-    "language": "漢譯",
-    "title": "《彌沙塞部和醯五分律》卷18",
-    "locator": "T22 no.1421, 124a01–19",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1421.xml；blob 94567fb3f2cc5f6bfb1c4fb5bb052f568859d714；2026-12-03 實讀指定正文",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1421_p0124a01",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "界量至三由旬；不唱四方界相、兩界相入等不成。二住處欲共同布薩等先各解本界，再共結。河湖海不得結作界，水中另列自然界條件。",
-    "independence": "不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。",
-    "supportedClaimIds": [
-      "C11-011-R9-01"
-    ]
-  },
-  {
-    "id": "E11-SIMA-sarva",
-    "key": "sarva",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "sima-sarva",
-    "transmissionKey": "sarvastivada",
-    "transmissionLabel": "說一切有部",
-    "language": "漢譯",
-    "title": "《十誦律》卷22",
-    "locator": "T23 no.1435, 158b07–17、159a08–22",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T23/T23n1435.xml；blob 72c82cf81242c8ced0369d61a7a17786671d4e31；2026-12-03 實讀指定正文",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T23n1435_p0158b07",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "一至十拘盧舍，唱四方界相，作共住一布薩界；欲縮廣先捨本界。未結界的聚落及空處另有規定；空處方一拘盧舍。",
-    "independence": "不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。",
-    "supportedClaimIds": [
-      "C11-011-R9-01"
-    ]
-  },
-  {
-    "id": "E11-SIMA-maha",
-    "key": "maha",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "sima-maha",
-    "transmissionKey": "mahasamghika",
-    "transmissionLabel": "大眾部",
-    "language": "漢譯",
-    "title": "《摩訶僧祇律》大正藏卷8",
-    "locator": "T22 no.1425, 295b12–27、296a16–296b07",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1425.xml；blob 88041d071b2c60e6705815f8dbed9b28a0c6728e；2026-12-03 實讀指定正文",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1425_p0295b12",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "河水三處、河中有洲五處作羯磨。避難可在指定三由旬內另設共同布薩界，繼續移動先捨先界；突發危難有另條。此非一般新舊界相涉規則的完整核證。",
-    "independence": "不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。",
-    "supportedClaimIds": [
-      "C11-011-R9-01"
-    ]
-  },
-  {
-    "id": "E11-SIMA-mula",
-    "key": "mula",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "sima-mula",
-    "transmissionKey": "mulasarvastivada",
-    "transmissionLabel": "根本說一切有部",
-    "language": "漢譯",
-    "title": "《根本說一切有部百一羯磨》",
-    "locator": "T24 no.1453, 467a17–467b28、467c01–28、468a01–13",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T24/T24n1453.xml；blob 106cb99cc18d4281bbb3da7a26f4ee4387b3435b；2026-12-03 實讀指定正文",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T24n1453_p0467a17",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "以界標作同住長淨界，另列解大界及小界場程序；兩瑜膳那半；未解前界不得重結、不得相涉入，圍界有指定例外。",
-    "independence": "不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。",
-    "supportedClaimIds": [
-      "C11-011-R9-01"
-    ]
-  }
-];
+const simaClaim=r9Claim("C11-011-R9-01");
+const simaWitnesses=[r9Evidence("E11-SIMA-pali"),r9Evidence("E11-SIMA-dharm"),r9Evidence("E11-SIMA-mahi"),r9Evidence("E11-SIMA-sarva"),r9Evidence("E11-SIMA-maha"),r9Evidence("E11-SIMA-mula")];
 
 function installSima(witnesses){
  const root=document.getElementById("vinaya-sima-comparison");if(!root||!root.querySelector("#sima-version"))return;
@@ -3051,163 +1211,8 @@ function buildSimaSection({historyHtml,claims,evidence}){
 
 
 // R9 batch 134: five quorum tables and a separately bounded partial sixth witness.
-const quorumClaim={
-  "id": "C11-010-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "五個早期律藏傳承的指定總表共同保存四、五、十、二十人作法的定數骨架；受具與出罪另有條件，不是點到幾個人就一定依法。",
-  "story": "古代僧團需要共同決議某些事情，律中稱為羯磨。四個人到了，並不表示任何事情都能決議。五部指定總表都分列四、五、十、二十人的僧眾；例如中地受具足戒與解除特定僧殘處分（出罪）的定數不同，邊地受具另有條件。巴利、四分及五分所查段落也不允許用不具該作法資格的人補數；僧祇總表後另列人現前、依法、和合等條件。",
-  "differences": "巴利、四分及根有指定總表把自恣、受具、出罪列為四人作法的排除項。五分律卷24列受戒及出罪，未在該條款單列自恣，不能因此認定所有自恣程序有效。僧祇另列受自恣、輸那邊地受具、一切尼薩耆為五眾作法，不能套用到其他律本。十誦律卷55另核得邊地持律第五及有十人而只取五人的局部問答，不算第六份總表。",
-  "limitations": "限所查共同骨架及各本明列事項，並非六部全律、完整羯磨程序校勘。中地與邊地為古代律文概念，不等於現代中國與其他國家；人數桌不能認定任何人的現代資格、受戒有效性或宗教法效力。不計入席位為明示的虛構假設。",
-  "witnessIds": [
-    "E11-QUORUM-pali",
-    "E11-QUORUM-dharm",
-    "E11-QUORUM-mahi",
-    "E11-QUORUM-maha",
-    "E11-QUORUM-mula"
-  ]
-};
-const quorumWitnesses=[
-  {
-    "id": "E11-QUORUM-pali",
-    "key": "pali",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "Kd9",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "南傳上座部",
-    "language": "巴利文",
-    "title": "《巴利律》瞻波犍度 Kd9",
-    "locator": "Kd9:4.1.1–10、4.2.1–48",
-    "version": "SuttaCentral bilara-data published root-pli-ms；blob 774537dc26f65ebebc6ee14016af2fe870aaf2b2；2026-12-03 實讀指定正文",
-    "url": "https://suttacentral.net/pli-tv-kd9/pli/ms",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "四人排除受具、自恣、出罪；五人排除中地受具、出罪；十人排除出罪；二十及以上。4.2 另列不能充足定數的身分及情形，包括該羯磨所作對象。",
-    "independence": "不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。",
-    "supportedClaimIds": [
-      "C11-010-R9-01"
-    ],
-    "thresholds": {
-      "center": 10,
-      "border": 5,
-      "invite": 5,
-      "restore": 20,
-      "forfeit": null
-    }
-  },
-  {
-    "id": "E11-QUORUM-dharm",
-    "key": "dharm",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "T1428-44",
-    "transmissionKey": "dharmaguptaka",
-    "transmissionLabel": "法藏部",
-    "language": "漢譯",
-    "title": "《四分律》卷44・瞻波揵度",
-    "locator": "T22.886a22–b08",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1428.xml；blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89；2026-12-03 實讀指定正文",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1428_p0886a22",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "四人除自恣、受大戒、出罪；五人在中地除受大戒、出罪；十人除出罪；二十及以上。缺一人或以不符資格者補數，非如法羯磨。",
-    "independence": "不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。",
-    "supportedClaimIds": [
-      "C11-010-R9-01"
-    ],
-    "thresholds": {
-      "center": 10,
-      "border": 5,
-      "invite": 5,
-      "restore": 20,
-      "forfeit": null
-    }
-  },
-  {
-    "id": "E11-QUORUM-mahi",
-    "key": "mahi",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "T1421-24",
-    "transmissionKey": "mahisasaka",
-    "transmissionLabel": "化地部",
-    "language": "漢譯",
-    "title": "《彌沙塞部和醯五分律》卷24",
-    "locator": "T22.162c13–25",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1421.xml；blob 94567fb3f2cc5f6bfb1c4fb5bb052f568859d714；2026-12-03 實讀指定正文",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1421_p0162c13",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "四、五、十、二十、無量比丘僧。四人除受戒、出罪，未單列自恣，不能由省略核定其全部程序。五人於中地除受戒、出罪，於邊國除出罪；十人除出罪；二十人一切羯磨。第四人不合法定資格時不成，另區分異議是否成立。",
-    "independence": "不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。",
-    "supportedClaimIds": [
-      "C11-010-R9-01"
-    ],
-    "thresholds": {
-      "center": 10,
-      "border": 5,
-      "invite": null,
-      "restore": 20,
-      "forfeit": null
-    }
-  },
-  {
-    "id": "E11-QUORUM-maha",
-    "key": "maha",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "T1425-24",
-    "transmissionKey": "mahasamghika",
-    "transmissionLabel": "大眾部",
-    "language": "漢譯",
-    "title": "《摩訶僧祇律》卷24",
-    "locator": "T22.422b03–14、b20–22",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1425.xml；blob 88041d071b2c60e6705815f8dbed9b28a0c6728e；2026-12-03 實讀指定正文",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1425_p0422b03",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "四眾列布薩等；五眾列受自恣、輸那邊地受具足、一切尼薩耆；十眾列比丘及比丘尼受具足，二十眾列阿浮呵那（出罪）。另列人現前、依法、和合等條件，不外推所有尼律程序。",
-    "independence": "不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。",
-    "supportedClaimIds": [
-      "C11-010-R9-01"
-    ],
-    "thresholds": {
-      "center": 10,
-      "border": 5,
-      "invite": 5,
-      "restore": 20,
-      "forfeit": 5
-    }
-  },
-  {
-    "id": "E11-QUORUM-mula",
-    "key": "mula",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "T1453-quorum",
-    "transmissionKey": "mulasarvastivada",
-    "transmissionLabel": "根本說一切有部",
-    "language": "漢譯",
-    "title": "《根本說一切有部百一羯磨》",
-    "locator": "T24.468b12–19",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T24/T24n1453.xml；blob 106cb99cc18d4281bbb3da7a26f4ee4387b3435b；2026-12-03 實讀指定正文",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T24n1453_p0468b12",
-    "rights": "古代律藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "四人除隨意（自恣）、近圓（受具）、二十眾出罪；五人除中地近圓、出罪；十人除出罪；二十及以上可秉一切羯磨。此為該傳承律藏羯磨文本指定總表。",
-    "independence": "不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。",
-    "supportedClaimIds": [
-      "C11-010-R9-01"
-    ],
-    "thresholds": {
-      "center": 10,
-      "border": 5,
-      "invite": 5,
-      "restore": 20,
-      "forfeit": null
-    }
-  }
-];
+const quorumClaim=r9Claim("C11-010-R9-01");
+const quorumWitnesses=[r9Evidence("E11-QUORUM-pali"),r9Evidence("E11-QUORUM-dharm"),r9Evidence("E11-QUORUM-mahi"),r9Evidence("E11-QUORUM-maha"),r9Evidence("E11-QUORUM-mula")];
 const quorumActions=[
   {
     "key": "center",
@@ -3279,60 +1284,8 @@ function buildQuorumSection({historyHtml,claims,evidence}){
 
 
 // R9 batch 136: bounded DN1 / DA21 early parallel; T0021 checked but family unresolved.
-const brahmaClaim={
-  "id": "C00-017-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "先到、先想到，不等於創造了後來者：兩個早期傳承以梵天故事呈現受限經驗如何形成一分常見。",
-  "story": "兩個早期經典以古代宗教宇宙觀敘述：世界重新形成時，一個眾生因壽命或福報等條件終了，先到空的梵天住處。他獨自生活，希望其他眾生也來。後來其他眾生也因自身條件終了而來。他說：「我先在這裡，後來的人是我創造的。」後來者也因為看到他先在，認定自己由他所造。再有眾生死後生於人間，出家修定，憶起先前在梵天的生活，於是認定大梵永恆不變、自己等眾生則無常。經中將此列為半常半無常的見解之一，而非最後的解脫知見。經末再以細網捕魚比喻執在各類見解，指出應如實知六觸的生起、消失、滋味、過患及出離。",
-  "differences": "DN 1 明說先來者久居而不樂、焦慮，並明說後來修行者只憶得那段前生、不能憶及更早；《梵動經》說先來者生愛著及願望，修行者憶起本生，但該段沒有逐字明說不能憶及更早，不把巴利細節套入漢譯。巴利說壽命或福報耗盡，漢譯列福、命、行盡。兩本皆保存先後到達、造物推論、半常半無常見及細網譬喻。",
-  "limitations": "此為古代經典宗教敘事的共同內容，不是證明梵天、宿命記憶、世界成壞或宇宙起源已經科學驗證，也不是對其他宗教的真偽裁決。現代因果判斷示意為自撰虛構情境；不以此代替經中離著與出離的修行目標。本批僅核這一見解及相關結語，未將全部六十二見逐一准入。",
-  "witnessIds": [
-    "E00-BRAHMA-DN1",
-    "E00-BRAHMA-DA21"
-  ]
-};
-const brahmaWitnesses=[
-  {
-    "id": "E00-BRAHMA-DN1",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "DN1",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "title": "《長部》第1經 Brahmajālasutta（梵網經）",
-    "locator": "DN 1:2.2.1–2.6.9；3.71.12–3.72.4",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/dn/dn1_root-pli-ms.json；Git blob 024817255924dfd96c5ddc149054f9952baa117f，2026-12-03 指定正文實讀",
-    "url": "https://suttacentral.net/dn1/pli/ms",
-    "rights": "古代正文定位及自撰中文改編；不重製現代譯文",
-    "support": "2.3.2–3 空梵天宮及先到者；2.4.1–4 願望、其他眾生到達；2.5.1–12 兩方由先後形成造物者之見；2.6.5–9 憶及一段前生而不及更早、半常見；3.71.12–3.72.4 觸受愛、六觸如實知及細網譬喻。",
-    "independence": "與法藏部長阿含傳本分列；文本共同性不等於獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C00-017-R9-01"
-    ]
-  },
-  {
-    "id": "E00-BRAHMA-DA21",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "DA21",
-    "transmissionKey": "dharmaguptaka",
-    "transmissionLabel": "漢譯長阿含（一般歸屬法藏部）",
-    "language": "漢文",
-    "title": "《長阿含經》第21經《梵動經》卷14",
-    "locator": "T01 no.1 90b16–90c15；93c16–94a08",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a，T/T01/T01n0001.xml；Git blob c58eeb71af9574cb98879b6a0ac5903a79c746f1，2026-12-03 指定正文實讀",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0001_p0090b16",
-    "rights": "古代正文定位及自撰中文改編；保留原電子版本入口，不重製XML",
-    "support": "90b21–90c05 空梵天、愛著願望、先後與化造推論；90c05–15 憶本生、半常半無常；93c16–94a08 受緣生愛、觸緣立論、捕魚細網及六觸集滅味過出要。",
-    "independence": "長阿含通常歸屬法藏部，與巴利傳承不同；不是把漢譯語言本身當作傳承證明。",
-    "supportedClaimIds": [
-      "C00-017-R9-01"
-    ]
-  }
-];
+const brahmaClaim=r9Claim("C00-017-R9-01");
+const brahmaWitnesses=[r9Evidence("E00-BRAHMA-DN1"),r9Evidence("E00-BRAHMA-DA21")];
 const brahmaPartial={
   "title": "《佛說梵網六十二見經》（T0021）",
   "locator": "T01 no.21 266b14–266b29；270b26–270c14",
@@ -3374,60 +1327,8 @@ function buildBrahmaSection({indexHtml}){
 }
 
 
-const fruitClaim={
-  "id": "C00-018-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "阿闍世王問現世修道有何成果：經中以僕役與另一受王權支配者出家後獲禮敬的問答，進而指向漏盡；王承認殺父，悔過並非抹除既有後果。",
-  "story": "月圓之夜，摩竭陀國王阿闍世想知道，既然各種技藝能讓人在現世獲得生活所需，修道又能帶來什麼？眾臣推薦各自熟悉的老師；醫者耆婆（漢譯亦作壽命童子）引王前往芒果園。近園時，王因大眾異常安靜而害怕；醫者請他放心前行。見到安靜的僧眾後，王希望自己的兒子也能如此安定。王回述詢問六位老師卻未得到自己所問的答案，接著向佛提出同一問題。佛反問：王家僕役看見國王享樂，後來出家修道。王還會把他叫回去服役嗎？王答不會，反而會起身、禮敬、請坐。另一個與王有經濟從屬關係的人出家，王也如此相待。王同意這是現世可見的成果。經文進一步指向漏盡智證。最後王承認自己殺害依法治國的父王，請求接受悔過。佛接受其悔過；王離開後，佛說若未殺父，本可當場得法眼淨。承認過錯與改變今後的行為很重要，但不等於已造成的傷害及障礙從未發生。",
-  "differences": "第二個人物在 DN 2 是納稅務農的居士，在長阿含27是寄居、領受王廩賜的客民；不是同一職業。巴利明列身語意節制、知足與遠離，並列供衣食住藥與合法保護；漢譯簡述出家修平等法及迎禮請坐。巴利詳述戒行、根門守護、正念、五蓋、四禪及諸智至漏盡；漢譯在此段以「乃至三明」及漏盡智證濃縮其間過程，不能把巴利全部細目稱為這兩本逐項相同的正文。漢譯說悔過使罪咎損減，巴利強調承認過失、依法改正及未來防護；兩本均保留殺父造成的得法眼障礙。",
-  "limitations": "這是古代經典中的國王與修行敘事，不是現代奴役、工作、租稅或出家待遇的法律承諾，不保證任何出家者受人禮敬；三明、漏盡、法眼淨是經中宗教修行概念，不是科學驗證或遊戲成就。本批只准入已核的共同故事與修行指向，不將兩本外的全文、禪定細目或六師異文合併。操作是經中假設問答的視覺改編。",
-  "witnessIds": [
-    "E00-FRUIT-DN2",
-    "E00-FRUIT-DA27"
-  ]
-};
-const fruitWitnesses=[
-  {
-    "id": "E00-FRUIT-DN2",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "DN2",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "title": "《長部》第2經 Sāmaññaphalasutta（沙門果經）",
-    "locator": "DN 2:1.1–14.5；34.1–39.5；64.1–83.4；97.1–102.7",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/dn/dn2_root-pli-ms.json；Git blob eb373b3ecc8109896b27a424e3c00e623ad349c7；2026-12-03 指定正文實讀",
-    "url": "https://suttacentral.net/dn2/pli/ms",
-    "rights": "古代正文定位及自撰中文改編；不重製現代譯文",
-    "support": "1–14 月夜、耆婆、王恐懼與提問；34–38 僕役、納稅務農居士出家與王禮敬；64–83 守護根門至四禪及觀智起點；97–98 漏盡；99–102 殺父認過、未來防護、未殺父則得法眼淨。",
-    "independence": "與一般歸屬法藏部的長阿含傳本分列；不等於兩份獨立史實目擊。",
-    "supportedClaimIds": [
-      "C00-018-R9-01"
-    ]
-  },
-  {
-    "id": "E00-FRUIT-DA27",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "DA27",
-    "transmissionKey": "dharmaguptaka",
-    "transmissionLabel": "漢譯長阿含（一般歸屬法藏部）",
-    "language": "漢文",
-    "title": "《長阿含經》第27經《沙門果經》",
-    "locator": "T01 no.1 107a20–108a23；109a12–109b29",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a，T/T01/T01n0001.xml；Git blob c58eeb71af9574cb98879b6a0ac5903a79c746f1；2026-12-03 指定正文實讀",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0001_p0107a20",
-    "rights": "古代正文定位及自撰中文改編；保留原電子版本入口，不重製XML",
-    "support": "107a20–108a23 月圓夜、壽命童子引王見佛、問現得果報；109a12–109b07 僮使、寄居客民出家與王迎禮請坐；109b07–12 乃至三明、漏盡、精勤不放逸；109b13–29 悔過、受悔過及未害父則得法眼淨。",
-    "independence": "長阿含通常歸屬法藏部，與巴利傳承不同；不把漢譯語言本身當作部派證明。",
-    "supportedClaimIds": [
-      "C00-018-R9-01"
-    ]
-  }
-];
+const fruitClaim=r9Claim("C00-018-R9-01");
+const fruitWitnesses=[r9Evidence("E00-FRUIT-DN2"),r9Evidence("E00-FRUIT-DA27")];
 const fruitPending={
   "title": "《佛說寂志果經》T0022",
   "locator": "T01 no.22 272b10–29；274b01–275a08",
@@ -3446,114 +1347,10 @@ function buildFruitSection({indexHtml}){
 }
 
 
-const sufferingClaim={
-  "id": "C00-019-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "尸婆問答：不能把一切感受武斷地歸為過去所作；兩個早期傳承均以其他可知條件反駁這種一概而論。",
-  "story": "王舍城竹園，一位名叫尸婆（Sīvaka）的遊行修道者問佛陀：有人認為人所經歷的一切都是過去所作造成，這種說法正確嗎？佛陀指出，依當時的醫學與日常經驗，身體狀態、季節變化以及受到傷害等都可能使人產生感受。人可以從自己的經驗以及世間所知辨別這些條件；把所有感受硬說成單一過去原因，就超出了所知。漢譯還詳述自加苦行及他人造成的傷害，並談去除心苦與八正道。",
-  "differences": "巴利 SN 36.21 明列膽汁、痰、風、混合、季節、不當調護、外力及業果八類（古代語彙）；漢譯雜阿含977列風、痰、唌唾、等分、自害、他害及節氣，詳述苦行、自他傷害和心法憂苦、八正道。巴利結尾記尸婆成為在家弟子，漢譯則記出家與解脫；不可合成同一結局。漢譯不逐項重現巴利八類，巴利也沒有該段五因五緣及八正道的展開。",
-  "limitations": "此為古代反對單一宿因解釋的經文，不把膽汁、風、痰等古代分類當成現代病理學，也不推論業完全無作用。不可用宗教歸因責怪受苦者、替代醫療或承諾療效；虛構案卷只練習證據與推論的界線，不供診斷。",
-  "witnessIds": [
-    "E00-SIVAKA-SN3621",
-    "E00-SIVAKA-SA977"
-  ]
-};
-const sufferingWitnesses=[
-  {
-    "id": "E00-SIVAKA-SN3621",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "SN36.21",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "title": "《相應部》36.21 Sīvakasutta（尸婆經）",
-    "locator": "SN 36.21:1.1–5.5",
-    "version": "SuttaCentral bilara-data published；root/pli/ms/sutta/sn/sn36/sn36.21_root-pli-ms.json；Git blob 1bdd992dcdce5be6e86cc209ec9f2c982de4fc4f；2026-12-03 指定正文實讀",
-    "url": "https://suttacentral.net/sn36.21/pli/ms",
-    "rights": "古代正文定位及自撰白話；不重製現代譯文或XML",
-    "support": "1.4–6 一切樂苦等由過去所作的主張；2.1–7 膽汁等、親知與世間所知；3.1–15 其他條件與反對超越已知；4.1–3 在家弟子；5.1–4 八類偈。",
-    "independence": "與另一早期傳承分列；共同正文不等於獨立歷史目擊，不以譯語本身為傳承證明。",
-    "supportedClaimIds": [
-      "C00-019-R9-01"
-    ]
-  },
-  {
-    "id": "E00-SIVAKA-SA977",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "SA977",
-    "transmissionKey": "sarvastivada",
-    "transmissionLabel": "漢譯雜阿含（說一切有部系）",
-    "language": "漢文",
-    "title": "《雜阿含經》第977經（尸婆）",
-    "locator": "T02 no.99 252c12–253a25",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T02/T02n0099.xml；Git blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f；2026-12-03 指定正文實讀",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0252c12",
-    "rights": "古代正文定位及自撰白話；不重製現代譯文或XML",
-    "support": "252c15–19 宿因與苦行盡業主張；252c20–253a08 自害他害、節氣等與駁一切宿因；253a08–18 心法憂苦與八正道；253a19–25 出家解脫。",
-    "independence": "與另一早期傳承分列；共同正文不等於獨立歷史目擊，不以譯語本身為傳承證明。",
-    "supportedClaimIds": [
-      "C00-019-R9-01"
-    ]
-  }
-];
-const intentionClaim={
-  "id": "C00-020-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "達梵行的共同業論：意向與有意行為是重要內容；兩傳承都要求理解業的生起、差異、果報、止息及通向止息之道。",
-  "story": "經中佛陀教比丘，不只要知道什麼是業，還要知道它如何生起、有何差異與果報、怎樣止息以及走向止息的道路。巴利說意向為業，有意而以身、語、意行動；漢譯分為思與已思業。兩本都以接觸（漢譯更樂）為業生起的條件，說明不同趣向的業，指出觸的止息與業的止息，並指向八支聖道。",
-  "differences": "AN 6.63:33.3–5 明說意向為業並列身語意，果報分三時；中阿含111說「思、已思業」，果報分黑、白、黑白與不黑不白而盡業等類。共同的起因、差異、止息和八正道骨架可以並讀；不把三時與黑白等果報混成兩本共同分類，不把漢譯思／已思業當逐字巴利翻譯。",
-  "limitations": "業果及不同趣向是宗教性文本主張，不是科學測得的分數，不能由一個捐款或一種意向推算全部果報。現代虛構案例只分開已作行為、意向與未來修正；完成更正不表示既有影響消失，更不表示遊戲證得漏盡。",
-  "witnessIds": [
-    "E00-INTENT-AN663",
-    "E00-INTENT-MA111"
-  ]
-};
-const intentionWitnesses=[
-  {
-    "id": "E00-INTENT-AN663",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "AN6.63",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "title": "《增支部》6.63 Nibbedhikasutta",
-    "locator": "AN 6.63:33.1–38.3",
-    "version": "SuttaCentral bilara-data published；root/pli/ms/sutta/an/an6/an6.63_root-pli-ms.json；Git blob d7fedefb5232885c34d12b34e6465f8141f0bc75；2026-12-03 指定正文實讀",
-    "url": "https://suttacentral.net/an6.63/pli/ms",
-    "rights": "古代正文定位及自撰白話；不重製現代譯文或XML",
-    "support": "33.3–5 意向與身語意；34.1–2 觸為生起；35.1–36.4 趣向與三時果報；37.1–38.3 觸滅、業滅、八支聖道。",
-    "independence": "與另一早期傳承分列；共同正文不等於獨立歷史目擊，不以譯語本身為傳承證明。",
-    "supportedClaimIds": [
-      "C00-020-R9-01"
-    ]
-  },
-  {
-    "id": "E00-INTENT-MA111",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "MA111",
-    "transmissionKey": "sarvastivada",
-    "transmissionLabel": "漢譯中阿含（通常歸說一切有部）",
-    "language": "漢文",
-    "title": "《中阿含經》第111經《達梵行經》",
-    "locator": "T01 no.26 599b15–24；600a23–600b08",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T01/T01n0026.xml；Git blob b663ce5abbfe76d84586569652780369f59a85af；2026-12-03 指定正文實讀",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0600a23",
-    "rights": "古代正文定位及自撰白話；不重製現代譯文或XML",
-    "support": "599b15–24 六項認識架構；600a23–26 思、已思業、更樂；600a26–600b03 黑白等果報與五趣；600b03–08 更樂滅、業滅、八支聖道。",
-    "independence": "與另一早期傳承分列；共同正文不等於獨立歷史目擊，不以譯語本身為傳承證明。",
-    "supportedClaimIds": [
-      "C00-020-R9-01"
-    ]
-  }
-];
+const sufferingClaim=r9Claim("C00-019-R9-01");
+const sufferingWitnesses=[r9Evidence("E00-SIVAKA-SN3621"),r9Evidence("E00-SIVAKA-SA977")];
+const intentionClaim=r9Claim("C00-020-R9-01");
+const intentionWitnesses=[r9Evidence("E00-INTENT-AN663"),r9Evidence("E00-INTENT-MA111")];
 const sivakaPending={
   "title": "《別譯雜阿含經》第211經（尸蔔）",
   "locator": "T02 no.100 452b04–452c16",
@@ -3588,10 +1385,10 @@ function buildMeritCases({meritHtml}){
 }
 
 
-const threeMeritClaim={"id":"C00-021-R9-01","scopeStatus":"CORE","statement":"修福不只有布施：早期經文並列三類修福之事。","story":"巴利經文列出由布施、持戒與修習所成的三種福業事。漢譯《長阿含・眾集經》也有依次列出的三福業：施業、平等業、思惟業。這提醒我們不要只看送出多少物資，也要看自己的行為與修習。","differences":"巴利 AN 8.36 與 DN 33 屬同一傳承，不能算兩個獨立見證。漢譯列名「平等業」「思惟業」，與巴利 sīlamaya、bhāvanāmaya 的對應是平行清單的語境比較，不是假定逐字同譯。AN 8.36 後文的諸天等級不由此三項清單取得共同資格。","limitations":"准入僅限三類修福的共同列舉。經文談宗教修行與福業，不提供可觀測功德單位；不把修福等同科學量化的效應，也不主張三者必須按固定順序。","witnessIds":["E00-THREE-AN836","E00-THREE-DA9"]};
-const threeMeritWitnesses=[{"id":"E00-THREE-AN836","sourceQualification":"EARLY_TEXT","sourceKind":"SUTTA","access":"PRIMARY_CHECKED","textKey":"AN8.36","transmissionKey":"theravada-pali","transmissionLabel":"巴利上座部傳承","language":"巴利文","title":"《增支部》8.36 福業事經","locator":"AN 8.36:1.1–1.3","version":"SuttaCentral bilara-data published；root/pli/ms/sutta/an/an8/an8.36_root-pli-ms.json；blob 553ef968cc3766110bb56f9af900f75a4c518dc8；2026-12-03指定正文實讀","url":"https://suttacentral.net/an8.36/pli/ms","rights":"古代正文定位及自撰白話；不重製現代譯本或XML","support":"三種福業事，布施所成、戒所成、修習所成。","independence":"同系 DN 33:1.10.83–84（blob f89d130e88f7be1d12042272005620d4f44722d8）亦實讀，只作同傳承佐證，未另算獨立見證。","supportedClaimIds":["C00-021-R9-01"]},{"id":"E00-THREE-DA9","sourceQualification":"EARLY_TEXT","sourceKind":"SUTTA","access":"PRIMARY_CHECKED","textKey":"DA9","transmissionKey":"dharmaguptaka","transmissionLabel":"漢譯長阿含（一般歸法藏部）","language":"漢文","title":"《長阿含》第9經《眾集經》","locator":"T01 no.1 50a19–20","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T01/T01n0001.xml；blob c58eeb71af9574cb98879b6a0ac5903a79c746f1；2026-12-03指定正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T01n0001_p0050a19","rights":"古代正文定位及自撰白話；不重製現代譯本或XML","support":"三福業：施業、平等業、思惟業；並列位置與巴利眾集經清單相應。","independence":"一般歸法藏部的長阿含與巴利上座部不同傳承；保留譯語差異。","supportedClaimIds":["C00-021-R9-01"]}];
-const dhammaGiftClaim={"id":"C00-022-R9-01","scopeStatus":"CORE","statement":"法施、喜法與止息渴愛，在兩種早期偈頌傳承均受重視。","story":"巴利《法句經》第354偈說，法施勝過諸施，法味勝過諸味，法喜勝過諸喜，渴愛的止息勝過一切苦。梵文 Udānavarga 涅槃品第31偈也稱法施及喜法超越其他布施與喜好，並以忍耐之力、渴愛止息作結。","differences":"梵文兩種讀法的第三項談忍耐之力；巴利第三句談喜法，另有法味一句。梵文末句比較諸樂，巴利末句比較諸苦，不能混成一個版本。漢譯 T0210 的平行偈已實讀，但其傳承獨立性本批尚未核定。","limitations":"只准入指定偈頌的共同內容，不將古偈的比較語言換算成捐款金額，不將後代法句故事或偈頌集全部內容一併准入；分享教法不等於使聽者自動解脫，亦非現代實驗證明。","witnessIds":["E00-DHAMMA-DHP354","E00-DHAMMA-UV2631"]};
-const dhammaGiftWitnesses=[{"id":"E00-DHAMMA-DHP354","sourceQualification":"EARLY_TEXT","sourceKind":"SUTTA","access":"PRIMARY_CHECKED","textKey":"DHP354","transmissionKey":"theravada-pali","transmissionLabel":"巴利上座部傳承","language":"巴利文","title":"《法句經》第354偈","locator":"Dhp 354:1–4","version":"SuttaCentral bilara-data published；root/pli/ms/sutta/kn/dhp/dhp334-359_root-pli-ms.json；blob a61b06cd30215d01037ded7b8480574be58a5ab4；2026-12-03指定正文實讀","url":"https://suttacentral.net/dhp334-359/pli/ms","rights":"古代正文定位及自撰白話；不重製現代譯本或XML","support":"法施、法味、法喜與渴愛止息四句；只取偈頌正文。","independence":"與梵文說一切有部系偈頌分列；不以附帶的故事標題作原典。","supportedClaimIds":["C00-022-R9-01"]},{"id":"E00-DHAMMA-UV2631","sourceQualification":"EARLY_TEXT","sourceKind":"SUTTA","access":"PRIMARY_CHECKED","textKey":"UV26.31","transmissionKey":"sarvastivada","transmissionLabel":"梵文 Udānavarga（一般歸說一切有部系）","language":"梵文","title":"Udānavarga 涅槃品第31偈","locator":"Uv 26.31（兩種讀法；GRETIL 正文第1734–1737行）","version":"Franz Bernhard 1965 校本；GRETIL 電子版（2020-07-31）；2026-12-03指定正文實讀","url":"https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_udAnavarga.htm","rights":"GRETIL電子版 CC BY-NC-SA 4.0；只給定位及自撰白話，不重製校本文字。","support":"兩讀均比較法施與喜法、忍耐之力、渴愛止息；末句比較諸樂。","independence":"依學界通常分類為說一切有部系（參 Mark Allon 2021, The Composition and Transmission of Early Buddhist Texts, 第5章）；使用梵文校本而非第二語言翻譯，兩讀不另算兩部派；未直接檢視寫本。","supportedClaimIds":["C00-022-R9-01"]}];
+const threeMeritClaim=r9Claim("C00-021-R9-01");
+const threeMeritWitnesses=[r9Evidence("E00-THREE-AN836"),r9Evidence("E00-THREE-DA9")];
+const dhammaGiftClaim=r9Claim("C00-022-R9-01");
+const dhammaGiftWitnesses=[r9Evidence("E00-DHAMMA-DHP354"),r9Evidence("E00-DHAMMA-UV2631")];
 function buildMeritPractice({meritHtml}){
  need(meritHtml.includes('id="practice"')&&meritHtml.includes('id="takeaway"')&&meritHtml.includes('AN 8.36')&&meritHtml.includes('Dhp 354'),"MERIT_ACTUAL_PRACTICE_ROUTE");
  projectQualifiedClaim(threeMeritClaim,threeMeritWitnesses);projectQualifiedClaim(dhammaGiftClaim,dhammaGiftWitnesses);
@@ -3602,8 +1399,8 @@ function buildMeritPractice({meritHtml}){
 
 
 // R9 batch 140: four truths and three rounds.
-const truthClaim={"id":"C11-002-R9-01","scopeStatus":"CORE","statement":"四聖諦不只是四個名詞：兩種早期傳承共同保存四項各自的實踐任務。","story":"經文把場景放在波羅奈鹿野苑：佛陀對五位比丘說明苦、苦的集起、苦的止息與走向止息的道路。接著分別說明：苦應充分認識，苦的集起應斷除，苦的止息應親自證知，走向止息的道路應修習；最後敘述這些任務已完成。兩本都把三轉十二行的如實知見與覺悟的宣稱連在一起，並記載憍陳如得法眼及諸天傳唱。這是早期經文的敘事，不是當代實驗報告。","differences":"巴利 SN 56.11 前段明列欲樂與自我折磨兩邊、中道八支及四諦定義、三種渴愛；漢譯 SA 379 未明列這些細目，直接進入四諦三轉。巴利記憍陳如領悟一切有集起者皆有止息，漢譯另記佛陀兩次詢問是否知法、八萬諸天得法眼；兩本共有諸天傳唱，巴利另記世界震動與光明。各本獨有細節不合併為共有。","limitations":"准入限指定兩本共同的四諦、三轉十二行與敘事；不以本次對讀證明八正道完整定義、所有苦因、超自然事件、歷史逐字實錄或玩家已經解脫。轉輪只是查讀經文的操作，不是修證測驗。","witnessIds":["E17-SN5611","E17-SA379"]};
-const truthWitnesses=[{"sourceQualification":"EARLY_TEXT","sourceKind":"SUTTA","access":"PRIMARY_CHECKED","rights":"古代正文定位及自撰白話；未重製現代譯文","supportedClaimIds":["C11-002-R9-01"],"id":"E17-SN5611","textKey":"SN56.11","transmissionKey":"theravada-pali","transmissionLabel":"巴利上座部傳承","language":"巴利文","title":"《相應部》SN 56.11 轉法輪經","locator":"SN 56.11:1.1–14.4；4.1–8.3 四諦與三轉；9.1–14.4 結尾","version":"SuttaCentral bilara-data published；root/pli/ms/sutta/sn/sn56/sn56.11_root-pli-ms.json；blob 08be6e7ef45f2ade92cf1a74383b89d7f7b8500b；2026-12-03 正文實讀","url":"https://suttacentral.net/sn56.11/pli/ms","support":"1.1–1.2 地點五比丘；2.1–4.10 二邊、中道及四諦定義；5.1–8.3 知、應知／斷／證／修與已完成；9.1–10.3 三轉十二行與覺悟；11.1–14.4 憍陳如、諸天及結尾。","independence":"與漢譯雜阿含所保存的說一切有部系不同早期傳承，並非獨立歷史目擊。"},{"sourceQualification":"EARLY_TEXT","sourceKind":"SUTTA","access":"PRIMARY_CHECKED","rights":"古代正文定位及自撰白話；未重製現代譯文","supportedClaimIds":["C11-002-R9-01"],"id":"E17-SA379","textKey":"SA379","transmissionKey":"sarvastivada","transmissionLabel":"漢譯雜阿含（一般歸說一切有部系）","language":"漢文","title":"《雜阿含經》第379經 轉法輪經","locator":"T02 no.99 103c13–104a29；103c14–104a02 四諦三轉；104a02–29 結尾","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T02/T02n0099.xml；blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f；2026-12-03 指定正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0103c13","support":"103c14–17 四項；103c18–24 應知、斷、作證、修；103c24–104a02 已知、斷、作證、修；104a02–08 三轉十二行與覺悟；104a09–29 憍陳如與諸天傳唱。","independence":"與巴利上座部為不同早期經藏傳承；部派歸屬依一般學術分類，非兩次獨立事件之證明。"}];
+const truthClaim=r9Claim("C11-002-R9-01");
+const truthWitnesses=[r9Evidence("E17-SN5611"),r9Evidence("E17-SA379")];
 const truthStages=[{"label":"第一轉｜認識四項","angle":0,"pali":["這是苦聖諦","這是苦集聖諦","這是苦滅聖諦","這是走向苦滅之道的聖諦"],"han":["此苦聖諦","此苦集聖諦","此苦滅聖諦","此苦滅道跡聖諦"],"paliLoc":"SN 56.11:5.1、6.1、7.1、8.1","hanLoc":"T02.103c14–17"},{"label":"第二轉｜應做的事","angle":120,"pali":["充分認識苦","斷除苦的集起","親自證知苦的止息","修習走向苦滅的道路"],"han":["苦聖諦知當復知","苦集聖諦已知當斷","苦滅聖諦已知當作證","苦滅道跡聖諦已知當修"],"paliLoc":"SN 56.11:5.2、6.2、7.2、8.2","hanLoc":"T02.103c18–24"},{"label":"第三轉｜經文所述的完成","angle":240,"pali":["苦已充分認識","苦的集起已斷","苦的止息已證知","道路已修習"],"han":["苦聖諦已知","苦集聖諦已知已斷","苦滅聖諦已知已作證","苦滅道跡聖諦已知已修"],"paliLoc":"SN 56.11:5.3、6.3、7.3、8.3","hanLoc":"T02.103c24–104a02"}];
 function installTruth(stages,doc=document){
  const root=doc.getElementById("four-truths");if(!root)return;
@@ -3637,8 +1434,8 @@ function buildTruthSection({historyHtml,claims,evidence}){
 
 
 // R9 batch 142: qualified five aggregates across sutra and Vinaya; keep conflicting wording.
-const anattaClaim={"id":"C11-002-R9-02","scopeStatus":"CORE","statement":"色、受、想、行、識五類身心經驗，經文共同教導以無常、苦、變易與非我來觀察。","story":"在鹿野苑的教導敘事中，佛陀問比丘：色是恆常的，還是會改變？比丘答無常。無常的事物會令人受苦；對這樣會變易的事物，是否適合認作固定的我？比丘答不適合。受、想、行、識也依同一方式觀察。經文進而要求如實觀察過去、未來與現在、內與外的五類經驗，不執為我；並敘述弟子因不執著而得解脫。這是古經的修行與解脫敘事，不是現代科學對自我或來世的證明。","differences":"巴利SN22.59、四分律及根有破僧事在開首描述無我且不能隨欲控制；現行SA34卻在假設有我時作「不得」，無我時作「得」，與巴利等本表面相反，保留原字，不擅改。五分律所查段直接從無常、苦、非我問答開始，沒有該控制論證，時空分類較短。巴利、雜阿含、四分、五分敘述五位比丘；根有破僧事此段向四人說法，結尾仍計六阿羅漢。巴利以非我、非我所、我非此三重語句作觀；漢譯各本有異我、相在或四重關係等表述，不能當成逐字一致。","limitations":"准入限五本共同的五類、無常、苦、非我之問答、如實觀察及解脫敘事。控制論證及詳細分類留作分本對讀，不宣稱現存SA34已校正。非我不等於身體不存在、放棄自我照護或否認個人責任；虛構茶杯案只是觀察條件和記錄的示意，不驗證非我、不判定修證，也不把五蘊當成五個固定器官。","witnessIds":["E17-SN2259","E17-SA34","E17-DG-VIN","E17-MAHI-VIN","E17-MSV-VIN"]};
-const anattaWitnesses=[{"sourceQualification":"EARLY_TEXT","access":"PRIMARY_CHECKED","rights":"古代正文定位及自撰白話；未重製現代譯文或電子校本文字","supportedClaimIds":["C11-002-R9-02"],"id":"E17-SN2259","sourceKind":"SUTTA","textKey":"SN22.59","transmissionKey":"theravada-pali","transmissionLabel":"巴利上座部","language":"巴利文","title":"《相應部》SN 22.59 無我相經","locator":"SN 22.59:1.1–12.4；2.1–5.5 控制論證，6.1–10.1 問答與觀察，11.1–12.3 解脫","version":"SuttaCentral bilara-data published；root/pli/ms/sutta/sn/sn22/sn22.59_root-pli-ms.json；blob b9fa2679d0ff4b0e4bda9595c9b40787453269be；2026-12-03 正文實讀","url":"https://suttacentral.net/sn22.59/pli/ms","support":"色等非我、若是我則不致病苦且可隨意控制；無常苦變易之問答；各類如實觀與厭離、離欲、解脫。部分重複用省略號表示。","independence":"與各漢譯阿含及不同部派廣律分列，不把同巴利律的平行另算傳承。"},{"sourceQualification":"EARLY_TEXT","access":"PRIMARY_CHECKED","rights":"古代正文定位及自撰白話；未重製現代譯文或電子校本文字","supportedClaimIds":["C11-002-R9-02"],"id":"E17-SA34","sourceKind":"SUTTA","textKey":"SA34","transmissionKey":"sarvastivada","transmissionLabel":"漢譯雜阿含（一般歸說一切有部系）","language":"漢文","title":"《雜阿含經》第34經","locator":"T02 no.99 7c13–8a04；7c15–18 得／不得；7c19–27 問答及觀察；7c28–8a04 結尾","version":"CBETA xml-p5 固定 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T02/T02n0099.xml；blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f；2026-12-03 指定正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0007c13","support":"現存開首「不得／得」與巴利等本反向；但後段明列無常、苦、變易、不見我及我所，五受陰如實觀察與解脫。","independence":"一般歸說一切有部系的漢譯阿含見證，不以漢文語言本身證明獨立性。"},{"sourceQualification":"EARLY_TEXT","access":"PRIMARY_CHECKED","rights":"古代正文定位及自撰白話；未重製現代譯文或電子校本文字","supportedClaimIds":["C11-002-R9-02"],"id":"E17-DG-VIN","sourceKind":"VINAYA","textKey":"T1428-789","transmissionKey":"dharmaguptaka","transmissionLabel":"法藏部四分律","language":"漢文","title":"《四分律》鹿野苑教導段","locator":"T22 no.1428 789a12–789b04","version":"CBETA xml-p5 固定 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T22/T22n1428.xml；blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89；2026-12-03 指定正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T22n1428_p0789a12","support":"五比丘；色無我、不能隨意令色如此，受想行識同；無常苦變易問答及非我等關係、內外時空觀、厭患不著而解脫；結尾六羅漢。","independence":"法藏部廣律；與同題其他經律的祖源及交流不定，不當作獨立目擊。"},{"sourceQualification":"EARLY_TEXT","access":"PRIMARY_CHECKED","rights":"古代正文定位及自撰白話；未重製現代譯文或電子校本文字","supportedClaimIds":["C11-002-R9-02"],"id":"E17-MAHI-VIN","sourceKind":"VINAYA","textKey":"T1421-105","transmissionKey":"mahisasaka","transmissionLabel":"化地部五分律","language":"漢文","title":"《彌沙塞部和醯五分律》鹿野苑教導段","locator":"T22 no.1421 105a15–105a25","version":"CBETA xml-p5 固定 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T22/T22n1421.xml；blob 94567fb3f2cc5f6bfb1c4fb5bb052f568859d714；2026-12-03 指定正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T22n1421_p0105a15","support":"五比丘、無常苦非我三問，受想行識亦如是；內外與過未現皆如實見非我，厭離無染而解脫；沒有其他傳本開首控制論證。","independence":"化地部廣律的較短見證，不能用其他本補成原文。"},{"sourceQualification":"EARLY_TEXT","access":"PRIMARY_CHECKED","rights":"古代正文定位及自撰白話；未重製現代譯文或電子校本文字","supportedClaimIds":["C11-002-R9-02"],"id":"E17-MSV-VIN","sourceKind":"VINAYA","textKey":"T1450-128","transmissionKey":"mulasarvastivada","transmissionLabel":"根本說一切有部破僧事","language":"漢文","title":"《根本說一切有部毘奈耶破僧事》","locator":"T24 no.1450 128b16–128c12","version":"CBETA xml-p5 固定 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T24/T24n1450.xml；blob fa5281cab0dd58357320fd7bd4ff7ad671677c5f；2026-12-03 指定正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T24n1450_p0128b16","support":"向四人說法；五蘊無我與疾苦、不能隨意作色，無常苦變壞、四重我關係及時空分類；無可取、無怖畏而證圓寂，四人解脫、世間六阿羅漢。","independence":"根有律傳本，與說一切有部系相關，兩者祖源並非已證獨立；不將五傳本當成五個獨立起源。"}];
+const anattaClaim=r9Claim("C11-002-R9-02");
+const anattaWitnesses=[r9Evidence("E17-SN2259"),r9Evidence("E17-SA34"),r9Evidence("E17-DG-VIN"),r9Evidence("E17-MAHI-VIN"),r9Evidence("E17-MSV-VIN")];
 const anattaLabels=["色：身體與物質面向","受：苦樂等感受","想：辨識與表象","行：意向等造作","識：識知"];
 const anattaVersions=[{"key":"pali","label":"巴利 SN 22.59","loc":"SN 22.59:2.1–10.1","description":"若是我則可隨意令如此；非我故會有病苦且不能任意控制。無常、苦、變易的五類不宜執為我或我所。"},{"key":"sa","label":"雜阿含 34","loc":"T02.7c15–27","description":"原文有我時作「不得」，無我時作「得」，與其他本表面反向。本經後段仍以無常、苦、變易問答，觀察非我非我所；不得擅改前段。"},{"key":"dg","label":"四分律","loc":"T22.789a12–789b04","description":"說色無我與不能隨意控制，受想行識亦如是；列非我、非彼、非彼所、非我所，並敘述厭患而不著。"},{"key":"mahi","label":"五分律","loc":"T22.105a15–25","description":"所查段直接問無常、苦、非我，未列開首控制論證；內外及過未現較短的觀察公式。"},{"key":"msv","label":"根有破僧事","loc":"T24.128b16–128c12","description":"向四人說明無我與疾苦、不能隨欲作色；四重我關係、無可取無怖畏，結尾四人解脫。"}];
 function makeAnattaModel(){
@@ -3687,8 +1484,8 @@ function buildAnattaSection({historyHtml,claims,evidence}){
  return {story,research,script:"("+installAnatta.toString()+")("+JSON.stringify(anattaVersions)+","+makeAnattaModel.toString()+");\n"};
 }
 
-const dependentClaim={"id":"C11-004-R9-01","scopeStatus":"CORE","statement":"緣起十二支：苦聚的集起和止息有條件關係。","story":"經文記載佛陀向比丘解說：無明緣行，行緣識，依次是名色、六入、觸、受、愛、取、有、生、老死，說明整體苦聚的集起。巴利分析經逐支解說後，說無明無餘離貪而止息時，行止息，乃至苦聚止息；漢譯雜阿含另有相應的止息公式。這是古經的教說敘事。","differences":"SN12.2 在舍衛城，從老死逆序解釋支分；SA298 在拘留搜調牛聚落，從無明順序解釋，開首明列此有故彼有、此起故彼起。無明的知識範圍、名的組成、受及愛的分類不同：巴利受與愛各分六類，漢譯分三類；巴利名包含受、想、思、觸、作意，漢譯名為四無色陰，含識。SA296 完整列支並有老病死等；SA299 有止息簡式，並單獨記載比丘問緣起是否佛或他人所造，如來答非二者所造而是覺知演說；此問答只屬該本，不作共有故事。不可拼接成各本逐字相同。","limitations":"只准入兩早期傳承共同十二支及苦聚集起止息方向。四篇見證只屬兩條傳承家族，不代表四個獨立起源；其他短長公式的年代先後尚未判定。不可由此證明輪迴、任一疾病由無明造成，或把每個環節理解成必然按時間依序發生。以下查讀圖只是抽象文本模型，非心理學實驗、修證分數或現實苦痛的療效保證。","witnessIds":["E17-SN122","E17-SA298","E33-SA296","E33-SA299"]};
-const dependentWitnesses=[{"sourceQualification":"EARLY_TEXT","sourceKind":"SUTTA","access":"PRIMARY_CHECKED","rights":"古代正文定位與自撰白話；不重製現代譯文或校本文字","supportedClaimIds":["C11-004-R9-01"],"id":"E17-SN122","textKey":"SN12.2","transmissionKey":"theravada-pali","transmissionLabel":"巴利上座部","language":"巴利文","title":"《相應部》SN 12.2 分別經","locator":"SN12.2:1.1–15.7；2.2–13集起，3.1–14.3支分，15.1–6集起止息","version":"SuttaCentral bilara-data published；root/pli/ms/sutta/sn/sn12/sn12.2_root-pli-ms.json；blob 22fcfa11b9b556a038c35a3a5063023ed42921db；2026-12-03 正文實讀","url":"https://suttacentral.net/sn12.2/pli/ms","support":"完整列十二支、苦聚集起，逆序逐支定義；末尾無明無餘離貪止息至苦聚止息，部分中間連鎖節略。","independence":"不同於漢譯雜阿含的傳承見證；不以同一巴利其他經增加家族數。"},{"sourceQualification":"EARLY_TEXT","sourceKind":"SUTTA","access":"PRIMARY_CHECKED","rights":"古代正文定位與自撰白話；不重製現代譯文或校本文字","supportedClaimIds":["C11-004-R9-01"],"transmissionKey":"sarvastivada","transmissionLabel":"漢譯雜阿含（一般歸說一切有部系）","language":"漢文","version":"CBETA xml-p5 固定8ebac86d00719479db5777dc6cd77ba111c3067a；T/T02/T02n0099.xml；blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f；2026-12-03 指定正文實讀","independence":"同一漢譯雜阿含三經只算一傳承；與巴利有共同祖源及交流的可能，非獨立目擊。","id":"E17-SA298","textKey":"SA298","title":"《雜阿含經》第298經","locator":"T02 no.99 85a11–85b20；85a14–16法說，85a17–85b19義說","url":"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085a11","support":"此有故彼有、此起故彼起，緣無明行乃至苦聚集；依無明至老死順序逐支義說，名、受、愛的分類有異。本經未另列止息式。"},{"sourceQualification":"EARLY_TEXT","sourceKind":"SUTTA","access":"PRIMARY_CHECKED","rights":"古代正文定位與自撰白話；不重製現代譯文或校本文字","supportedClaimIds":["C11-004-R9-01"],"transmissionKey":"sarvastivada","transmissionLabel":"漢譯雜阿含（一般歸說一切有部系）","language":"漢文","version":"CBETA xml-p5 固定8ebac86d00719479db5777dc6cd77ba111c3067a；T/T02/T02n0099.xml；blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f；2026-12-03 指定正文實讀","independence":"同一漢譯雜阿含三經只算一傳承；與巴利有共同祖源及交流的可能，非獨立目擊。","id":"E33-SA296","textKey":"SA296","title":"《雜阿含經》第296經","locator":"T02 no.99 84b12–84c10；84b14–26因緣法及緣生法","url":"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0084b12","support":"列完整十二支及老病死憂悲惱苦；如來覺知、演說，非由如來是否出世決定。"},{"sourceQualification":"EARLY_TEXT","sourceKind":"SUTTA","access":"PRIMARY_CHECKED","rights":"古代正文定位與自撰白話；不重製現代譯文或校本文字","supportedClaimIds":["C11-004-R9-01"],"transmissionKey":"sarvastivada","transmissionLabel":"漢譯雜阿含（一般歸說一切有部系）","language":"漢文","version":"CBETA xml-p5 固定8ebac86d00719479db5777dc6cd77ba111c3067a；T/T02/T02n0099.xml；blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f；2026-12-03 指定正文實讀","independence":"同一漢譯雜阿含三經只算一傳承；與巴利有共同祖源及交流的可能，非獨立目擊。","id":"E33-SA299","textKey":"SA299","title":"《雜阿含經》第299經","locator":"T02 no.99 85b21–85c02；85b23–29問答及集起止息","url":"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085b21","support":"比丘問緣起是否佛或他人所作，答非二者所作；無明行乃至苦聚集、無明滅故行滅乃至苦聚滅。"}];
+const dependentClaim=r9Claim("C11-004-R9-01");
+const dependentWitnesses=[r9Evidence("E17-SN122"),r9Evidence("E17-SA298"),r9Evidence("E33-SA296"),r9Evidence("E33-SA299")];
 const dependentRows=[["無明","不如實知道","SN12.2:14.1–3：不知苦、集、滅、導向苦止息之道。","T02.85a17–25：另列不知前後際、內外、業報、佛法僧、善惡、緣起及六觸入處等。"],["行","身口意造作","SN12.2:13.1–4：身行、語行、心行。","T02.85a25–26：身行、口行、意行。"],["識","識知","SN12.2:12.1–4：眼耳鼻舌身意六識。","T02.85a26–28：六識身。"],["名色","身心範疇","SN12.2:11.1–7：名為受、想、思、觸、作意；色為四大及依四大之色。","T02.85a28–85b02：名為受、想、行、識四無色陰；色為四大及四大所造色。"],["六入","六個感官及意的領域","SN12.2:10.1–3：眼耳鼻舌身意六處。","T02.85b02–04：六內入處。"],["觸","接觸","SN12.2:9.1–4：六類觸。","T02.85b04–06：六觸身。"],["受","感受","SN12.2:8.1–4：六種由眼等觸而生的受。","T02.85b06–07：苦、樂、不苦不樂三受。"],["愛","渴求","SN12.2:7.1–4：色聲香味觸法六類愛。","T02.85b07–08：欲愛、色愛、無色愛。"],["取","執取","SN12.2:6.1–4：欲、見、戒禁、自我論等四取。","T02.85b08–09：欲取、見取、戒取、我取。"],["有","存在或生存領域","SN12.2:5.1–4：欲有、色有、無色有。","T02.85b09–10：欲有、色有、無色有。"],["生","出生或生成","SN12.2:4.1–3：眾生出生、諸蘊顯現、取得諸處。","T02.85b10–13：出生，得陰、界、入處與命根。"],["老死","衰老與死亡","SN12.2:3.1–7：衰老、諸根衰退、死亡及諸蘊破壞等。","T02.85b13–19：衰老形貌、行動困難、身壞、壽盡、命滅、捨陰等。"]];
 
 function makeDependentModel(){
@@ -3735,8 +1532,8 @@ function buildDependentSection({historyHtml,claims,evidence}){
  return {story,research,script:"("+installDependent.toString()+")("+JSON.stringify(dependentRows)+","+makeDependentModel.toString()+");\n"};
 }
 
-const pathClaim={"id":"C11-002-R9-03","scopeStatus":"CORE","statement":"八正道的八支是兩早期傳承共同保留的修行框架，並非八種得分。","story":"早期經文將正見、正志（正思惟）、正語、正業、正命、正方便（正精進）、正念、正定列為修行的八個面向。其共同方向包含遠離貪欲、瞋恚與傷害，避免不善的言語、行為和生活方式，努力止息不善、發展善法，培養念與定。各經對這些面向有不同的具體說明；不能把一種現代練習當作全套八正道。","differences":"SN45.8 的正見是四諦之知；SA784、MA189 的正見段另列施、善惡業報、此世彼世等。SA783 僅列八支，並將目的表達為斷貪瞋癡。SN45.8 正業原文 abrahmacariyā 指非梵行；SA784 作婬，MA189 作邪婬，不把出家與一般在家規範混同。SN45.8 完整列四禪，SA784 以心不亂等表達定，MA189 略說至第四禪；精進四項在 MA189 與 SN45.8 次序不同。MA189 另說學人八支、無學十支。","limitations":"只准入共同八支框架與逐項可定位的交集；漢譯阿含三經保守合計一條傳承家族。不將各本定義拼成逐字相同；不由經典的業報或解脫敘事主張科學證實。下面的群組訊息情境是現代虛構演練，僅操作查證、言語與改正，不代表證得正念、禪定或其他修證。","witnessIds":["E17-SN458","E17-SA783","E17-SA784","E17-MA189"]};
-const pathWitnesses=[{"sourceQualification":"EARLY_TEXT","sourceKind":"SUTTA","access":"PRIMARY_CHECKED","rights":"古代正文定位與自撰摘要，不重製現代譯文","supportedClaimIds":["C11-002-R9-03"],"id":"E17-SN458","textKey":"SN45.8","transmissionKey":"theravada-pali","transmissionLabel":"巴利上座部","language":"巴利文","title":"《相應部》SN 45.8 分別經","locator":"SN45.8:1.1–10.7；3–10 八支分別","version":"SuttaCentral bilara-data published；root/pli/ms/sutta/sn/sn45/sn45.8_root-pli-ms.json；blob f114637d34c6054d03c83481be56cb03593be8d5；2026-12-03 正文實讀","url":"https://suttacentral.net/sn45.8/pli/ms","support":"正見四諦之知；正志離欲、不瞋、不害；四語、三業、正命、四精進、四念住、四禪。","independence":"與漢譯阿含不同傳承；同一巴利其他經不增加家族數。"},{"sourceQualification":"EARLY_TEXT","sourceKind":"SUTTA","access":"PRIMARY_CHECKED","rights":"古代正文定位與自撰摘要，不重製現代譯文","supportedClaimIds":["C11-002-R9-03"],"transmissionKey":"sarvastivada-related","transmissionLabel":"漢譯阿含（保守合計有部系）","language":"漢文","independence":"漢譯阿含間保守合計一個傳承家族；與巴利有共同祖源及交流可能，不當成獨立目擊。","version":"CBETA xml-p5 固定 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T02/T02n0099.xml；blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f；2026-12-03 正文實讀","id":"E17-SA783","textKey":"SA783","title":"《雜阿含經》第783經","locator":"T02 no.99 202c12–29","url":"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0202c12","support":"阿難回答梵志出家的目的在斷貪瞋癡，列出八支，未逐項定義。"},{"sourceQualification":"EARLY_TEXT","sourceKind":"SUTTA","access":"PRIMARY_CHECKED","rights":"古代正文定位與自撰摘要，不重製現代譯文","supportedClaimIds":["C11-002-R9-03"],"transmissionKey":"sarvastivada-related","transmissionLabel":"漢譯阿含（保守合計有部系）","language":"漢文","independence":"漢譯阿含間保守合計一個傳承家族；與巴利有共同祖源及交流可能，不當成獨立目擊。","version":"CBETA xml-p5 固定 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T02/T02n0099.xml；blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f；2026-12-03 正文實讀","id":"E17-SA784","textKey":"SA784","title":"《雜阿含經》第784經","locator":"T02 no.99 203a01–18","url":"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0203a01","support":"正邪八支對照，正見另含施與業報；正志、四語、三業及合法資具、精勤、念與心定。"},{"sourceQualification":"EARLY_TEXT","sourceKind":"SUTTA","access":"PRIMARY_CHECKED","rights":"古代正文定位與自撰摘要，不重製現代譯文","supportedClaimIds":["C11-002-R9-03"],"transmissionKey":"sarvastivada-related","transmissionLabel":"漢譯阿含（保守合計有部系）","language":"漢文","independence":"漢譯阿含間保守合計一個傳承家族；與巴利有共同祖源及交流可能，不當成獨立目擊。","id":"E17-MA189","textKey":"MA189","title":"《中阿含經》第189經 聖道經","locator":"T01 no.26 735c01–736b24；735c15–29 正見，736a01–b17 支分，736b18–24 八／十支","version":"CBETA xml-p5 固定 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T01/T01n0026.xml；blob b663ce5abbfe76d84586569652780369f59a85af；2026-12-03 正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0735c01","support":"七支資助正定，正邪支分與方便、念的配合；四精進、身受心法觀、第四禪；學人八支、無學十支。"}];
+const pathClaim=r9Claim("C11-002-R9-03");
+const pathWitnesses=[r9Evidence("E17-SN458"),r9Evidence("E17-SA783"),r9Evidence("E17-SA784"),r9Evidence("E17-MA189")];
 const pathRows=[["正見","認識修行方向","四諦之知（3.1–3.3）","SA784、MA189 正見段列施、業報、此世彼世等；不宣稱實證。"],["正志／正思惟","放下傷害與瞋恚","離欲、不瞋、不害（4.1–4.3）","SA784、MA189 亦列三類。"],["正語","避免傷人的言語","不妄語、離間、粗惡、無益言語（5.1–5.3）","SA784、MA189 同列四類。"],["正業","約束行為","遠離殺生、不與取、非梵行（6.1–6.3；比丘修行語境）","SA784 作婬，MA189 作邪婬；保留戒行語境差異。"],["正命","以正當方式生活","捨邪命、以正命生活（7.1–7.3）","SA784、MA189 著重如法取得出家生活資具。"],["正方便／正精進","培養善、止息不善","四項精進（8.1–8.6）","MA189 亦列四項，先斷已生惡再防未生惡；SA784 概括精勤。"],["正念","以念觀察身心","身、受、心、法觀（9.1–9.6）","MA189 略列內身至覺、心、法；SA784 著重憶念不失。"],["正定","培養心的安定","四禪各別說明（10.1–10.7）","SA784 心不亂等；MA189 略至第四禪，不補寫未見細節。"]];
 
 function makePathModel(){
@@ -3775,11 +1572,11 @@ function buildPathSection({historyHtml,claims,evidence}){
  return {story,research,script:"("+installPath.toString()+")("+JSON.stringify(pathRows)+","+makePathModel.toString()+");\n"};
 }
 
-const mindfulnessClaim={"id":"C11-003-R9-01","scopeStatus":"CORE","statement":"四念住共同教導觀察身、受、心、法，辨識經驗和修行條件，不只是追求放鬆。","story":"兩本經把場景放在拘樓地區。佛陀向比丘解說以身、感受、心、法四方面安立念，目的是淨化、越過憂苦並走向解脫。身的觀察包括行住坐臥、日常活動、呼吸、身體構成、諸界及身體死後會敗壞。像有視力的人辨認容器裡的種子，經文以此比喻辨認身體各部分，而不是把外表當成全部。感受方面，知道樂、苦、不苦不樂；心方面，知道有欲、瞋、癡或沒有這些狀態；法方面，觀察五蓋、六處與繫縛、七覺支等是否生起以及止息或培育。經文以修習四念住通往解脫作結，不能把它縮減成短暫放鬆或自我感覺良好。","differences":"MN10 明列身、受、心、法內外及生滅等重複公式，呼吸先於姿勢；MA98 先列姿勢，身觀另有善念對治、心治心、四禪譬喻、光明想、受觀相，四界與空、識共列六界；巴利身體構成用雙口袋與多種穀物，漢譯用容器與種子。巴利法觀順序是五蓋、五取蘊、六處、七覺支、四諦；MA98 是六處、五蓋、七覺支，未在該節列五取蘊及四諦。MA98 感受另明列身、心、食、無食、欲、無欲。兩本都敘述修習可望證究竟智或不還，但期限表述不同（MA98另有朝暮昇進）；不把它寫為當代療效或期限承諾。","limitations":"本節只准入MN10／MA98具體交集；增壹阿含12.1正文已讀但部派歸屬不確定，不額外計家族。死屍與不淨觀保留為古代經文內容，非厭惡身體或停止照護的建議；不要求讀者實地觀屍。四界、六界屬古代觀察框架，不是現代物理學。虛構自修室只是辨識與留存記錄的示意；不測量讀者的心、不判定五蓋已永斷、不承諾修證。","witnessIds":["E17-MN10","E17-MA98"]};
-const mindfulnessWitnesses=[{"sourceQualification":"EARLY_TEXT","sourceKind":"SUTTA","access":"PRIMARY_CHECKED","rights":"古代正文定位與自撰白話；未重製現代譯文或校本文字","transmissionKey":"theravada-pali","transmissionLabel":"巴利上座部","language":"巴利文","independence":"與漢譯阿含系見證對讀；同一巴利經藏各經不另計傳承家族，並非獨立目擊者。","id":"E17-MN10","textKey":"MN10","title":"《中部》MN 10 念住經","locator":"MN10:1.1–47.5；3.2–5 四念住；4–31 身；32–33 受；34–35 心；36–45 法；46–47 結語","version":"SuttaCentral bilara-data published；root/pli/ms/sutta/mn/mn10_root-pli-ms.json；blob 3bade84539810d63dc717174134340d780e818fe；2026-12-03 正文實讀","url":"https://suttacentral.net/mn10/pli/ms","support":"四念住、身體活動及構成、受與心狀態、法觀五蓋、六處、七覺支等；譬喻穀物袋與解脫結語。","supportedClaimIds":["C11-003-R9-01"]},{"sourceQualification":"EARLY_TEXT","sourceKind":"SUTTA","access":"PRIMARY_CHECKED","rights":"古代正文定位與自撰白話；未重製現代譯文或校本文字","transmissionKey":"sarvastivada","transmissionLabel":"漢譯中阿含（一般歸說一切有部系）","language":"漢文","version":"CBETA xml-p5 固定8ebac86d00719479db5777dc6cd77ba111c3067a；T/T01/T01n0026.xml；blob b663ce5abbfe76d84586569652780369f59a85af；2026-12-03 實讀指定正文","independence":"不同於巴利的早期中阿含系傳本；祖源與交流路徑不定，不以語言或現存譯本數證明歷史事件。","id":"E17-MA98","textKey":"MA98","title":"《中阿含經》第98經〈念處經〉","locator":"T01 no.26 582b07–584b28；582b18–583c23 身；583c24–584a05 覺；584a06–14 心；584a14–584b15 法；584b16–28 結尾","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0582b07","support":"四念處、身觀多個練習與種子容器譬喻，苦樂等覺、心狀態、六處、五蓋及七覺支、修習結果。","supportedClaimIds":["C11-003-R9-01"]}];
+const mindfulnessClaim=r9Claim("C11-003-R9-01");
+const mindfulnessWitnesses=[r9Evidence("E17-MN10"),r9Evidence("E17-MA98")];
 const mindfulnessRows=[["身｜身體活動與構成","MN10:4–31；MA98 T01.582b20–583c23","行住坐臥及日常活動能被認識；呼吸長短、身體各部分、諸界與死後敗壞。種子譬喻是辨認內容，不是貶低身體。"],["受（覺）｜感受","MN10:32–33；MA98 T01.583c24–584a05","知道苦、樂、不苦不樂；各本再細分的用語不同。不是要求把所有苦感變成樂感。"],["心｜心的狀態","MN10:34–35；MA98 T01.584a06–14","知道有欲或無欲、有瞋或無瞋、有癡或無癡，另有定與不定、解脫與不解脫等。認出狀態不等於永久斷除。"],["法｜修行中的條件","MN10:36–37、40–43；MA98 T01.584a14–584b15","五蓋（欲貪、瞋恚、昏沉睡眠、掉舉悔、疑）、六處與繫縛、七覺支（念、擇法、精進、喜、輕安、定、捨）。觀察有無、生起及止息或修習，不是把任何外界物品叫作法念住。"]];
-const jhanaClaim={"id":"C11-003-R9-02","scopeStatus":"CORE","statement":"四禪的共同經文框架與四個譬喻呈現離欲、喜樂、捨及念的不同狀態。","story":"經典描述修行者遠離欲與不善法，初禪有尋伺（漢譯有覺有觀）與離生喜樂；第二禪尋伺止息、心統一，有定生喜樂；第三禪離喜、住捨與念，身受樂；第四禪離苦樂、先前憂喜已止息，不苦不樂、捨與念清淨。經文用四個生活中的譬喻讓抽象狀態更容易理解：浴師把水拌入澡豆使內外濕潤；泉水從水池底部湧出，遍滿全池；蓮花生長在水中，根莖花葉皆浸潤；白衣覆蓋從頭到身體。這些譬喻說明遍滿，不是用來證明禪定的生理機制。","differences":"MN39:15–18 把四譬喻逐一與初至四禪的公式相連，第一譬喻還說浴粉團不滴水；第二特別說無外來水與降雨；第四為白布連頭覆身。MA98 T01.582c20–583a21 把相應四個譬喻放在身念處內，用離生喜樂、定生喜樂、無喜生樂、清淨心遍滿的描述，第四為七肘或八肘衣從頭至足。DN33／DA9 直接明列四禪，SN45.8另把四禪列作正定；漢譯DA9第三禪作捨、念、進，與巴利 sati/sampajañña 等譯語不完全一致。","limitations":"只准入巴利與漢譯早期經藏共同四禪及四譬喻的實質對應；同一巴利的MN39、DN33、SN45.8不重算家族；中阿含與長阿含是兩種傳承系的保守見證，不表示各自全然獨立。譬喻是古代教學文學，不是操作指令或腦科學模型；圖形覆蓋程度只代表圖中物件，不測量禪定，不以點擊、時間、感受給修證評級。","witnessIds":["E17-MN39-JHANA","E17-MA98-JHANA","E17-DN33-JHANA","E17-DA9-JHANA","E17-SN458-JHANA"]};
-const jhanaWitnesses=[{"sourceQualification":"EARLY_TEXT","sourceKind":"SUTTA","access":"PRIMARY_CHECKED","rights":"古代正文定位與自撰白話；未重製現代譯文或校本文字","transmissionKey":"theravada-pali","transmissionLabel":"巴利上座部","language":"巴利文","independence":"與漢譯阿含系見證對讀；同一巴利經藏各經不另計傳承家族，並非獨立目擊者。","id":"E17-MN39-JHANA","textKey":"MN39","title":"《中部》MN 39 大馬邑經","locator":"MN39:15.1–18.4","version":"SuttaCentral bilara-data published；root/pli/ms/sutta/mn/mn39_root-pli-ms.json；blob 94eb63725f8f73f2d2fdcbf09e80edfbc93bac2d；2026-12-03 實讀指定段落","url":"https://suttacentral.net/mn39/pli/ms","support":"四禪公式與澡豆、池泉、蓮花、白布譬喻逐一並列。","supportedClaimIds":["C11-003-R9-02"]},{"sourceQualification":"EARLY_TEXT","sourceKind":"SUTTA","access":"PRIMARY_CHECKED","rights":"古代正文定位與自撰白話；未重製現代譯文或校本文字","transmissionKey":"sarvastivada","transmissionLabel":"漢譯中阿含（一般歸說一切有部系）","language":"漢文","version":"CBETA xml-p5 固定8ebac86d00719479db5777dc6cd77ba111c3067a；T/T01/T01n0026.xml；blob b663ce5abbfe76d84586569652780369f59a85af；2026-12-03 實讀指定正文","independence":"不同於巴利的早期中阿含系傳本；祖源與交流路徑不定，不以語言或現存譯本數證明歷史事件。","id":"E17-MA98-JHANA","textKey":"MA98","title":"《中阿含經》第98經〈念處經〉四譬喻","locator":"T01 no.26 582c20–583a21","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0582c20","support":"身觀中的離生喜樂、定生喜樂、無喜生樂與清淨心；四譬喻皆描述遍滿。","supportedClaimIds":["C11-003-R9-02"]},{"sourceQualification":"EARLY_TEXT","sourceKind":"SUTTA","access":"PRIMARY_CHECKED","rights":"古代正文定位與自撰白話；未重製現代譯文或校本文字","transmissionKey":"theravada-pali","transmissionLabel":"巴利上座部","language":"巴利文","independence":"與漢譯阿含系見證對讀；同一巴利經藏各經不另計傳承家族，並非獨立目擊者。","id":"E17-DN33-JHANA","textKey":"DN33","title":"《長部》DN 33 眾集經","locator":"DN33:1.11.19–23","version":"SuttaCentral bilara-data published；root/pli/ms/sutta/dn/dn33_root-pli-ms.json；blob f89d130e88f7be1d12042272005620d4f44722d8；2026-12-03 指定段落實讀","url":"https://suttacentral.net/dn33/pli/ms","support":"直接列舉四禪及四個公式，不含四譬喻。","supportedClaimIds":["C11-003-R9-02"]},{"sourceQualification":"EARLY_TEXT","sourceKind":"SUTTA","access":"PRIMARY_CHECKED","rights":"古代正文定位與自撰白話；未重製現代譯文或校本文字","id":"E17-DA9-JHANA","textKey":"DA9","transmissionKey":"dharmaguptaka","transmissionLabel":"漢譯長阿含（一般歸法藏部系）","language":"漢文","title":"《長阿含經》第9經〈眾集經〉","locator":"T01 no.1 50c18–23","version":"CBETA xml-p5 固定8ebac86d00719479db5777dc6cd77ba111c3067a；T/T01/T01n0001.xml；blob c58eeb71af9574cb98879b6a0ac5903a79c746f1；2026-12-03 指定正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T01n0001_p0050c18","support":"直接列四禪：覺觀、離生喜樂，定生喜樂，離喜捨念進，離苦樂與捨念清淨。","independence":"長阿含系不同於巴利和漢譯中阿含系；部派歸屬依通行研究，祖源及交流不定。","supportedClaimIds":["C11-003-R9-02"]},{"sourceQualification":"EARLY_TEXT","sourceKind":"SUTTA","access":"PRIMARY_CHECKED","rights":"古代正文定位與自撰白話；未重製現代譯文或校本文字","transmissionKey":"theravada-pali","transmissionLabel":"巴利上座部","language":"巴利文","independence":"與漢譯阿含系見證對讀；同一巴利經藏各經不另計傳承家族，並非獨立目擊者。","id":"E17-SN458-JHANA","textKey":"SN45.8","title":"《相應部》SN 45.8 分別經","locator":"SN45.8:10.1–6","version":"SuttaCentral bilara-data published；root/pli/ms/sutta/sn/sn45/sn45.8_root-pli-ms.json；blob f114637d34c6054d03c83481be56cb03593be8d5；2026-12-03 指定正文實讀","url":"https://suttacentral.net/sn45.8/pli/ms","support":"正定定義明列四禪，與DN33公式相應。","supportedClaimIds":["C11-003-R9-02"]}];
+const jhanaClaim=r9Claim("C11-003-R9-02");
+const jhanaWitnesses=[r9Evidence("E17-MN39-JHANA"),r9Evidence("E17-MA98-JHANA"),r9Evidence("E17-DN33-JHANA"),r9Evidence("E17-DA9-JHANA"),r9Evidence("E17-SN458-JHANA")];
 const jhanaRows=[["澡豆拌水","初禪：離欲與不善，有尋伺、離生喜樂。","浴師把水與澡豆拌勻，內外濕潤；MN39另說不滴水。","MN39:15.1–5；MA98 T01.582c20–26"],["池底山泉","第二禪：尋伺止息，心統一，定生喜樂。","清水由池底湧出而遍滿全池，不必由四方流入。","MN39:16.1–4；MA98 T01.582c27–583a06"],["水中蓮花","第三禪：離喜、住捨與念，身受樂。","蓮花在水中生長，從根到花葉都受水浸潤。","MN39:17.1–4；MA98 T01.583a07–14"],["白衣覆身","第四禪：離苦樂，不苦不樂，捨念清淨。","白衣覆身；MA98另描述七肘或八肘、從頭至足。","MN39:18.1–4；MA98 T01.583a15–21"]];
 
 function makeMindfulnessModel(){
@@ -3865,144 +1662,8 @@ function buildJhanaSection({historyHtml,claims,evidence}){
 
 
 // R9 batch 146: six directly checked early Vinaya invitation passages; bounded shared rule.
-const invitationClaim={
-  "id": "C11-015-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "安居後的自恣：主動請僧團指出所見、所聞或所疑的問題。",
-  "story": "雨季安居結束後，早期六個律藏傳承都保存比丘尼應向僧團請求見、聞、疑三事的相關規範。這不是宣告自己一定沒有過錯，而是向共同修行者開放檢視。所查四分律及摩訶僧祇律更保存請對方出於憐愍指出問題、若知見過失則依法處理的作法；這些具體說法分列於各本。五分律及根本說一切有部尼律的制戒故事回指已存在的規範；所查其他傳本有各自不同的故事。",
-  "differences": "巴利、十誦及根本說一切有部指定戒條明列二部僧；四分、五分指定戒條著重向比丘僧請求三事；摩訶僧祇律指定第八敬法段明列二眾及代表作法，不是相同的獨立波逸提條。四分律的代表、同行、十四／十五日、遣信與危難例外，摩訶僧祇律的翌日、十六／十七日及越敬法，不能合成一套共同日期與罪責。",
-  "limitations": "只准入安居後邀請見聞疑的共同制度；不宣稱創立故事、規範日期、罪級或全部例外皆共有。見聞疑是原典所列的請舉事項，不等於現代事實認定或每一項都已證明過失；下方圖書室是明示虛構的查證練習，不是自恣儀式或當代律學裁決。未讀完根有回指釋罪、僧祇獨立相應戒條及梵藏平行本。",
-  "witnessIds": [
-    "E50-PALI",
-    "E50-DHARM",
-    "E50-MAHI",
-    "E50-SARVA",
-    "E50-MAHA",
-    "E50-MULA"
-  ]
-};
-const invitationWitnesses=[
-  {
-    "id": "E50-PALI",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "Pc57",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部",
-    "language": "巴利文",
-    "title": "《巴利律》比丘尼波逸提57（Apavāraṇāsikkhāpada）",
-    "locator": "1.1–1.15.1；2.1.5–7；2.2.1–7",
-    "version": "SuttaCentral bilara-data published root/pli/ms/vinaya/pli-tv-bi-vb/pli-tv-bi-vb-pc/pli-tv-bi-vb-pc57_root-pli-ms.json；blob 2682ae8655317e4ffafded320e883fe1784d1202；2026-12-03 指定正文實讀",
-    "url": "https://suttacentral.net/pli-tv-bi-vb-pc57/pli/ms",
-    "rights": "古代律文定位及自撰中文摘要，不重製現代譯文或XML全文",
-    "support": "1.15.1 明列安居後向二部僧，以所見、所聞、所疑三種情形自恣；2.1.7 放棄責任為波逸提；2.2 列危難、尋求未得、有病等不犯。",
-    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C11-015-R9-01"
-    ]
-  },
-  {
-    "id": "E50-DHARM",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "T1428-invitation",
-    "transmissionKey": "dharmaguptaka",
-    "transmissionLabel": "法藏部",
-    "language": "漢文",
-    "title": "《四分律》比丘尼戒指定段",
-    "locator": "T22 no.1428 765c14–766b09",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a，T/T22/T22n1428.xml；blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89；2026-12-03 指定正文實讀",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1428_p0765c14",
-    "rights": "古代律文定位及自撰中文摘要，不重製現代譯文或XML全文",
-    "support": "安居後向比丘僧說三事自恣；因全員到場鬧亂而差代表白二羯磨、差二三尼同行，代表請出於憐愍指出過失；若見罪依法懺悔。另列十四／十五日、遣信、交通或危難例外。",
-    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C11-015-R9-01"
-    ]
-  },
-  {
-    "id": "E50-MAHI",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "T1421-invitation",
-    "transmissionKey": "mahisasaka",
-    "transmissionLabel": "化地部",
-    "language": "漢文",
-    "title": "《五分律》比丘尼戒指定段",
-    "locator": "T22 no.1421 89b10–19",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a，T/T22/T22n1421.xml；blob 94567fb3f2cc5f6bfb1c4fb5bb052f568859d714；2026-12-03 指定正文實讀",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1421_p0089b10",
-    "rights": "古代律文定位及自撰中文摘要，不重製現代譯文或XML全文",
-    "support": "敘事回指八敬法；安居竟不從比丘僧請見聞疑罪為波逸提；僧不和集或八難時不犯。本段未列四分律的代表及遣信程序。",
-    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C11-015-R9-01"
-    ]
-  },
-  {
-    "id": "E50-SARVA",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "T1435-invitation",
-    "transmissionKey": "sarvastivada",
-    "transmissionLabel": "說一切有部",
-    "language": "漢文",
-    "title": "《十誦律》比丘尼第150事",
-    "locator": "T23 no.1435 339b22–339c08",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a，T/T23/T23n1435.xml；blob 72c82cf81242c8ced0369d61a7a17786671d4e31；2026-12-03 指定正文實讀",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T23n1435_p0339b22",
-    "rights": "古代律文定位及自撰中文摘要，不重製現代譯文或XML全文",
-    "support": "助調達比丘尼未在二部僧中求三事自恣；戒條及罪相明列二部僧、見聞疑與波夜提。本段沒有列出巴利的完整不犯清單。",
-    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C11-015-R9-01"
-    ]
-  },
-  {
-    "id": "E50-MAHA",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "T1425-invitation",
-    "transmissionKey": "mahasamghika",
-    "transmissionLabel": "大眾部",
-    "language": "漢文",
-    "title": "《摩訶僧祇律》第八敬法指定段",
-    "locator": "T22 no.1425 476a12–476b11",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a，T/T22/T22n1425.xml；blob 88041d071b2c60e6705815f8dbed9b28a0c6728e；2026-12-03 指定正文實讀",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1425_p0476a12",
-    "rights": "古代律文定位及自撰中文摘要，不重製現代譯文或XML全文",
-    "support": "安居竟二眾中受自恣；尼眾差一尼代表、依在場眾數分列作法，三說請告見聞疑、依法除過；指定段說十六日不往而十七日往為越敬法，不是獨立波逸提戒全文。",
-    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C11-015-R9-01"
-    ]
-  },
-  {
-    "id": "E50-MULA",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "T1443-invitation",
-    "transmissionKey": "mulasarvastivada",
-    "transmissionLabel": "根本說一切有部",
-    "language": "漢文",
-    "title": "《根本說一切有部苾芻尼毘奈耶》第129學處",
-    "locator": "T23 no.1443 1009a15–29",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a，T/T23/T23n1443.xml；blob 3619c57ccd71986c5f1e1355d6cf95229df356a4；2026-12-03 指定正文實讀",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T23n1443_p1009a15",
-    "rights": "古代律文定位及自撰中文摘要，不重製現代譯文或XML全文",
-    "support": "吐羅難陀以在原處作法及自稱熟悉三藏作答，其他尼眾援引既有規範；學處明列安居後二部眾見聞疑三事作隨意（自恣）、不作為波逸底迦；釋罪相餘說如前，未完整追核。",
-    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C11-015-R9-01"
-    ]
-  }
-];
+const invitationClaim=r9Claim("C11-015-R9-01");
+const invitationWitnesses=[r9Evidence("E50-PALI"),r9Evidence("E50-DHARM"),r9Evidence("E50-MAHI"),r9Evidence("E50-SARVA"),r9Evidence("E50-MAHA"),r9Evidence("E50-MULA")];
 const invitationRecords=[
   {
     "key": "seen",
@@ -4061,60 +1722,8 @@ function buildInvitationSection({historyHtml,claims,evidence}){
 
 
 // R9 batch 147: complete bounded Vacchagotta dialogue, two early families and one pending text.
-const womenClaim={
-  "id": "C20-003-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "婆蹉的六次追問：出家與在家男女都有朝向解脫的修行道路。",
-  "story": "在王舍城，遊行者婆蹉問佛陀什麼是善與不善。佛陀先說貪、瞋、癡及其對治，再列十種善、不善行為，並說煩惱與有漏的止息。婆蹉沒有停在老師的名聲，而問有沒有實際達成教法的弟子：比丘呢？比丘尼呢？在家而修梵行的男女呢？仍生活在家庭及欲樂中的男女呢？經中佛陀逐一肯定各群體中有許多成就者：出家的男女都有人漏盡解脫；在家修梵行的男女有人斷五下分結而不還；享有家庭欲樂的男女也有人越過疑惑。婆蹉認為教法不只要導師自己成就，這些不同弟子也能成就才算具足。他用水流匯向同一方向作譬喻，說在家、出家眾趣向涅槃。接著他自己請求出家。經中一般規範是其他教派出家者須經四個月，但保留因人而異；婆蹉獲准出家，半個月後再向佛陀求法，受教修習止與觀。最後經文記述他獨處精進、證得解脫，請前往見佛的比丘代為轉達。這是古代共同經典的敘事。",
-  "differences": "巴利先問出家男女，再依性別分問在家修梵行及享欲樂者；雜阿含先問修梵行的在家男女，後問享欲樂的男女。巴利在兩類在家享欲者的答覆均說越疑、不再依賴他人，未指定該段男女各自的果位；雜阿含在男性答覆寫一來（斯陀含），女性寫入流（須陀洹），不能把這當作性別能力的最高限制。巴利是恆河向海，漢譯是大雨水流而下；兩本開場細節、數量措辭、婆蹉表示願等待的時長不同，修行所列神通等細節亦有差別。",
-  "limitations": "限定共同對話、貪瞋癡的善不善、不同弟子成就、譬喻及婆蹉自身求道脈絡。出家男女漏盡及不還等是經典的解脫教說與敘事，不是現代人口統計、臨床實驗或證明來世與神通；不由此推論僧團所有制度完全平等，不把不同在家果位當成性別門檻。另一本《別譯雜阿含》198正文已讀，部派歸屬和獨立性未確認，單列PENDING；AN8.51同巴利家族且屬另一創立敘事，不作本對話第三見證。",
-  "witnessIds": [
-    "E64-MN73",
-    "E64-SA964"
-  ]
-};
-const womenWitnesses=[
-  {
-    "id": "E64-MN73",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "MN73",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部傳承",
-    "language": "巴利文",
-    "title": "《中部》第73經 Mahāvacchasutta（大婆蹉經）",
-    "locator": "MN73:1.1–18.2；19.1–28.10",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/mn/mn73_root-pli-ms.json；Git blob fba000ab7c1aa7942321c7e3da64034603b3c3ec，2026-12-03 全篇正文實讀",
-    "url": "https://suttacentral.net/mn73/pli/ms",
-    "rights": "古代經文定位及自撰中文摘要；不重製現代譯文",
-    "support": "3–6：善不善、貪瞋癡、十業與漏盡。7–12：六次問答；8.2–3 明說眾多比丘尼於現法漏盡心解脫慧解脫。13–14：各群體成就使梵行具足，恆河趨海喻。15–18：求出家、四個月及因人而異、半月後求法與止觀。19–28：神通等教說、婆蹉證得阿羅漢及轉達，屬經典敘事。",
-    "independence": "與一般歸屬說一切有部的漢譯雜阿含分列；兩本共同性不是獨立目擊證明。",
-    "supportedClaimIds": [
-      "C20-003-R9-01"
-    ]
-  },
-  {
-    "id": "E64-SA964",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "SA964",
-    "transmissionKey": "sarvastivada",
-    "transmissionLabel": "漢譯雜阿含（一般歸屬說一切有部）",
-    "language": "漢文",
-    "title": "《雜阿含經》第964經（婆蹉出家）",
-    "locator": "T02 no.99 246b12–247c13",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a，T/T02/T02n0099.xml；Git blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f，2026-12-03 全篇正文實讀",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0246b12",
-    "rights": "古代經文定位及自撰中文摘要；不重製 XML 或現代譯文",
-    "support": "246b12–c08：婆蹉求法、調伏貪恚癡、十善不善與漏盡。246c08–247a08：六群體；246c12–16 比丘尼眾多漏盡。247a09–19：各群體成就與雨水譬喻。247a19–247b17：出家、四月通則、半月後求法、止觀。247b18–c13：禪修與神通等教說、婆蹉獨處精進及轉達。",
-    "independence": "按一般部派歸屬與巴利上座部區分，不以翻譯語言本身當作獨立性證明。",
-    "supportedClaimIds": [
-      "C20-003-R9-01"
-    ]
-  }
-];
+const womenClaim=r9Claim("C20-003-R9-01");
+const womenWitnesses=[r9Evidence("E64-MN73"),r9Evidence("E64-SA964")];
 const womenPending={
   "title": "《別譯雜阿含經》第198經",
   "locator": "T02 no.100 446a11–447b08",
@@ -4253,144 +1862,8 @@ function buildWomenSection({historyHtml,claims,evidence}){
  return {story,research,script:"("+installWomenDialogue.toString()+")("+JSON.stringify(womenWitnesses)+","+JSON.stringify(womenGroups)+","+JSON.stringify(womenOrders)+");\n"};
 }
 
-const retreatClaim={
-  "id": "C11-014-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "比丘尼安居：選擇住處時，必須考慮與比丘僧的聯繫。",
-  "story": "雨季集中居住修行時，如果住得太遠，以致無法接受教誡或諮詢，遇到疑問便缺乏處理途徑。巴利律及四分律記載尼眾在無比丘處安居，教誡無法進行；五分律記載受戒、衣物與戒律疑問無人可問。十誦律另有修闍多離開有比丘的住處安居之故事；根本說一切有部尼律記載吐羅難陀接受長者邀請，不顧其他尼眾提醒。摩訶僧祇律則保存如何先安排比丘、維持聯繫及遇道路危難的程序。這些故事與具體程序應分本閱讀，共同規範並非單一制戒因緣。",
-  "differences": "巴利律以能否前往教誡或共住解釋無比丘處，並列安居後比丘離去等不犯。四分律有疑無可諮問的敘事及多種危難例外；五分律明列依比丘眾、無教誡另有罪級。十誦律的修闍多故事及隨離隨得罪、僧祇律三由延內通結界與道路危難應對、根有尼律回指釋罪相，均不得合為一套共同規則。",
-  "limitations": "僅准入比丘尼安居時須考慮比丘僧可及性的共同規範，不將六本故事、距離、罪級、例外或性別制度適用範圍宣稱相同。不判定制定年代、現行律學效力或現代性別權利。尚未完整核對僧祇獨立相應戒條、根有回指釋罪及梵藏異本。下方為虛構社區共學路線模型，不是安居羯磨、教誡或罪責判定。",
-  "witnessIds": [
-    "E49-PALI",
-    "E49-DHARM",
-    "E49-MAHI",
-    "E49-SARVA",
-    "E49-MAHA",
-    "E49-MULA"
-  ]
-};
-const retreatWitnesses=[
-  {
-    "id": "E49-PALI",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "Pc56",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部",
-    "language": "巴利文",
-    "title": "《巴利律》比丘尼波逸提56",
-    "locator": "1.1–1.16.1；2.1.5–8；2.2.1–5",
-    "version": "SuttaCentral bilara-data published；blob 661bf452c2fb0295cf041ef3b92d823b582a992c；2026-12-03 指定正文實讀",
-    "url": "https://suttacentral.net/pli-tv-bi-vb-pc56/pli/ms",
-    "rights": "古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文",
-    "support": "尼眾在村落安居，返舍衛城後被問教誡是否順利；回答當地沒有比丘。1.16.1 禁無比丘處安居；2.1.5–6 解釋為不能前往教誡或共住。備辦住處為突吉羅，天明時為波逸提；2.2 列安居中比丘離去、還俗、死亡、轉方，及危難等不犯。",
-    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C11-014-R9-01"
-    ]
-  },
-  {
-    "id": "E49-DHARM",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "T1428-retreat",
-    "transmissionKey": "dharmaguptaka",
-    "transmissionLabel": "法藏部",
-    "language": "漢文",
-    "title": "《四分律》比丘尼戒指定段",
-    "locator": "T22 no.1428 766b10–766c02",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T22/T22n1428.xml；blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89；2026-12-03 指定正文實讀",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1428_p0766b10",
-    "rights": "古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文",
-    "support": "舍衛城的尼眾被指出無受教授處、有疑無可諮問；無比丘處夏安居為波逸提。列依比丘僧安居、比丘命過、遠行、休道、遭賊或獸、水漂等不犯情形。",
-    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C11-014-R9-01"
-    ]
-  },
-  {
-    "id": "E49-MAHI",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "T1421-retreat",
-    "transmissionKey": "mahisasaka",
-    "transmissionLabel": "化地部",
-    "language": "漢文",
-    "title": "《五分律》比丘尼戒指定段",
-    "locator": "T22 no.1421 89a20–89b03",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T22/T22n1421.xml；blob 94567fb3f2cc5f6bfb1c4fb5bb052f568859d714；2026-12-03 指定正文實讀",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1421_p0089a20",
-    "rights": "古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文",
-    "support": "尼眾有度人、受戒、作衣與戒律疑問無人可問，另受輕侮。故事回指八敬法；不依比丘眾安居為波逸提，雖依而無教誡為突吉羅。比丘眾移去、死亡、罷道、被強力所制或有病等不犯。",
-    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C11-014-R9-01"
-    ]
-  },
-  {
-    "id": "E49-SARVA",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "T1435-retreat",
-    "transmissionKey": "sarvastivada",
-    "transmissionLabel": "說一切有部",
-    "language": "漢文",
-    "title": "《十誦律》比丘尼第149事",
-    "locator": "T23 no.1435 339b07–21",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T23/T23n1435.xml；blob 72c82cf81242c8ced0369d61a7a17786671d4e31；2026-12-03 指定正文實讀",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T23n1435_p0339b07",
-    "rights": "古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文",
-    "support": "比丘尼修闍多因舊識鬱多羅而離有比丘住處安居；佛問是否實作，制離有比丘住處安居為波夜提，並說隨離隨得波夜提。本段未明列巴利完整不犯清單。",
-    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C11-014-R9-01"
-    ]
-  },
-  {
-    "id": "E49-MAHA",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "T1425-retreat",
-    "transmissionKey": "mahasamghika",
-    "transmissionLabel": "大眾部",
-    "language": "漢文",
-    "title": "《摩訶僧祇律》第七敬法指定段",
-    "locator": "T22 no.1425 475c26–476a12",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T22/T22n1425.xml；blob 88041d071b2c60e6705815f8dbed9b28a0c6728e；2026-12-03 指定正文實讀",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1425_p0475c26",
-    "rights": "古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文",
-    "support": "親里邀尼安居，先請比丘或自行請比丘並安排供給；安居中比丘死、罷道或離去時，三由延內有僧伽藍可通結界、半月問布薩；道路賊難等則另安排自恣及請比丘來。無比丘而開始安居稱越敬法；本段不是獨立波逸提條。",
-    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C11-014-R9-01"
-    ]
-  },
-  {
-    "id": "E49-MULA",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "T1443-retreat",
-    "transmissionKey": "mulasarvastivada",
-    "transmissionLabel": "根本說一切有部",
-    "language": "漢文",
-    "title": "《根本說一切有部苾芻尼毘奈耶》第128學處",
-    "locator": "T23 no.1443 1009a01–14",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T23/T23n1443.xml；blob 3619c57ccd71986c5f1e1355d6cf95229df356a4；2026-12-03 指定正文實讀",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T23n1443_p1009a01",
-    "rights": "古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文",
-    "support": "長者邀請尼眾安居，其他尼眾提醒不可在無苾芻處安居；吐羅難陀以自己熟悉三藏回應。制無苾芻處安居為波逸底迦，定義為三月夏安居；釋罪相回指前文，本次未完整追讀。",
-    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C11-014-R9-01"
-    ]
-  }
-];
+const retreatClaim=r9Claim("C11-014-R9-01");
+const retreatWitnesses=[r9Evidence("E49-PALI"),r9Evidence("E49-DHARM"),r9Evidence("E49-MAHI"),r9Evidence("E49-SARVA"),r9Evidence("E49-MAHA"),r9Evidence("E49-MULA")];
 function installRetreat(versions,doc=document){
  const root=doc.getElementById("vinaya-retreat-comparison");if(!root)return;
  const q=s=>root.querySelector(s);
@@ -4427,144 +1900,8 @@ function buildRetreatSection({historyHtml,claims,evidence}){
  return {story,research,script:"("+installRetreat.toString()+")("+JSON.stringify(retreatWitnesses)+");\n"};
 }
 
-const admonitionClaim={
-  "id": "C11-016-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "半月教誡：定期提出請求，與實際接受教誡不是同一件事。",
-  "story": "古代尼眾與比丘僧有定期聯繫與求教誡的規範。巴利律記尼眾沒有詢問布薩、也沒有求教誡；五分律記尼眾因無人教誡而不能學戒。四分律記所有尼眾一起求教造成紛亂，因而另設代表；根本說一切有部尼律記吐羅難陀自認通曉三藏、不必再求人教授。十誦律分開記述不求教誡與無病不往受教誡，摩訶僧祇律則另記若無教誡師時如何傳達勸勉。這些不是六本完全相同的制戒故事。",
-  "differences": "共同的是半月向比丘僧求教誡相關制度；巴利及僧祇所讀段把布薩詢問與教誡聯繫在一起，四分及十誦另分求與受的戒條，五分所讀段著重乞教誡師，根有第126學處求教授、第127學處作長淨分開。代表、日期、無師、病與危難等規定應分本；不得把所有例外移入每一部律。",
-  "limitations": "只准入可核的定期求教誡共同規範，個別程序與故事作異文。尚未讀完僧祇獨立相應罪條、根有回指釋罪、其他梵藏見證。此處的現代虛構共學聯絡模型不執行古代教誡、羯磨，不判斷罪責、現代性別權利或律學效力。",
-  "witnessIds": [
-    "E51-PALI",
-    "E51-DHARM",
-    "E51-MAHI",
-    "E51-SARVA",
-    "E51-MAHA",
-    "E51-MULA"
-  ]
-};
-const admonitionWitnesses=[
-  {
-    "id": "E51-PALI",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "Pc59",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部",
-    "language": "巴利文",
-    "title": "《巴利律》比丘尼波逸提59",
-    "locator": "1.1–1.11.1；2.1–2.14",
-    "version": "SuttaCentral bilara-data published；blob 54d70538771dfaa933a3c72dd73128661f894b35；2026-12-03 指定正文實讀",
-    "url": "https://suttacentral.net/pli-tv-bi-vb-pc59/pli/ms",
-    "rights": "古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文",
-    "support": "1.2 尼眾不問布薩、不求教誡；1.11.1 每半月須向比丘僧詢問布薩及前往教誡。2.4 十四或十五日；2.7 放棄義務時為波逸提，2.9–14 列危難、尋不到同行尼、病等不犯。",
-    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C11-016-R9-01"
-    ]
-  },
-  {
-    "id": "E51-DHARM",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "T1428-admonition",
-    "transmissionKey": "dharmaguptaka",
-    "transmissionLabel": "法藏部",
-    "language": "漢文",
-    "title": "《四分律》比丘尼戒指定段",
-    "locator": "T22 no.1428 765a01–10、765a11–c13",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T22/T22n1428.xml；blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89；2026-12-03 指定正文實讀",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1428_p0765a01",
-    "rights": "古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文",
-    "support": "先述不往受教授，另列半月不求教授；一切尼眾同往造成鬧亂，改差一位代表，白二羯磨，護行可另差二三人。另記託付、次日問、期往迎接、遣信，以及水陸道斷等例外；受教授條與求教授條的例外不可混用。",
-    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C11-016-R9-01"
-    ]
-  },
-  {
-    "id": "E51-MAHI",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "T1421-admonition",
-    "transmissionKey": "mahisasaka",
-    "transmissionLabel": "化地部",
-    "language": "漢文",
-    "title": "《五分律》比丘尼戒指定段",
-    "locator": "T22 no.1421 90a21–90b01",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T22/T22n1421.xml；blob 94567fb3f2cc5f6bfb1c4fb5bb052f568859d714；2026-12-03 指定正文實讀",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1421_p0090a21",
-    "rights": "古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文",
-    "support": "半月布薩不乞教誡師，無人教誡而不能學戒。制半月不乞教誡師為波逸提；式叉摩那、沙彌尼另有突吉羅規定；請不得或病不犯。",
-    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C11-016-R9-01"
-    ]
-  },
-  {
-    "id": "E51-SARVA",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "T1435-admonition",
-    "transmissionKey": "sarvastivada",
-    "transmissionLabel": "說一切有部",
-    "language": "漢文",
-    "title": "《十誦律》比丘尼第151、152事",
-    "locator": "T23 no.1435 339c09–22、339c23–340a07",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T23/T23n1435.xml；blob 72c82cf81242c8ced0369d61a7a17786671d4e31；2026-12-03 指定正文實讀",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T23n1435_p0339c09",
-    "rights": "古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文",
-    "support": "助調達尼眾不往求教誡，第151事制半月不求教誡為波夜提；第152事另制無病不往受教誡為波夜提，若病不犯。不可把第152事病例外直接移入第151事。",
-    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C11-016-R9-01"
-    ]
-  },
-  {
-    "id": "E51-MAHA",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "T1425-admonition",
-    "transmissionKey": "mahasamghika",
-    "transmissionLabel": "大眾部",
-    "language": "漢文",
-    "title": "《摩訶僧祇律》第六敬法指定段",
-    "locator": "T22 no.1425 475a13–475b11、475c13–26",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T22/T22n1425.xml；blob 88041d071b2c60e6705815f8dbed9b28a0c6728e；2026-12-03 指定正文實讀",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1425_p0475a13",
-    "rights": "古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文",
-    "support": "半月布薩日可由一切尼僧或遣使問布薩、請教誡；若無教誡人則告謹慎莫放逸。另列教誡人十二資格及羯磨；教誡內容在此段釋為九部修多羅與波羅提木叉，不引入後世論書。所讀為敬法程序，未核獨立罪條。",
-    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C11-016-R9-01"
-    ]
-  },
-  {
-    "id": "E51-MULA",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "T1443-admonition",
-    "transmissionKey": "mulasarvastivada",
-    "transmissionLabel": "根本說一切有部",
-    "language": "漢文",
-    "title": "《根本說一切有部苾芻尼毘奈耶》第126、127學處",
-    "locator": "T23 no.1443 1008c04–16、1008c17–29",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T23/T23n1443.xml；blob 3619c57ccd71986c5f1e1355d6cf95229df356a4；2026-12-03 指定正文實讀",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T23n1443_p1008c04",
-    "rights": "古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文",
-    "support": "吐羅難陀自認閑三藏，拒絕求教授。第126學處制半月求教授，解為每月黑白十五日；第127學處另制無苾芻處作長淨，解為說戒經。兩條釋罪回指前文，未核全部上下文。",
-    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C11-016-R9-01"
-    ]
-  }
-];
+const admonitionClaim=r9Claim("C11-016-R9-01");
+const admonitionWitnesses=[r9Evidence("E51-PALI"),r9Evidence("E51-DHARM"),r9Evidence("E51-MAHI"),r9Evidence("E51-SARVA"),r9Evidence("E51-MAHA"),r9Evidence("E51-MULA")];
 function installAdmonition(versions,doc=document){
  const root=doc.getElementById("vinaya-admonition-comparison");if(!root)return;const q=s=>root.querySelector(s);
  let version=0,phase=0,available=true;
@@ -4597,144 +1934,8 @@ function buildAdmonitionSection({historyHtml,claims,evidence}){
  return {story,research,script:"("+installAdmonition.toString()+")("+JSON.stringify(admonitionWitnesses)+");\n"};
 }
 
-const trainingClaim={
-  "id": "C11-017-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "學戒與授具：時間經過不等於完成學習，完成學習也不等於已授具。",
-  "story": "古代律典記載，準備成為比丘尼的人需先學習規範。巴利律說，有人尚未學滿二年就被授具，以致不知何者允許、何者不允許；另一條記學滿但未獲僧團許可便被授具，其他尼眾仍把她們當作學戒者，她們卻說自己已是比丘尼。五分律也記未實學或未學滿者受具而不能學戒；根本說一切有部尼律記吐羅難陀告訴尚未學完的人先受近圓、之後自然學滿，又另有學滿而被延拒的故事。不同律本共有先學後授的規範，故事細節並不完全相同。",
-  "differences": "六傳承指定段皆見二年學戒相關規定，但巴利六法、四分六法的違犯處理、十誦六法、大眾部十八事及根有六法六隨法並非同一清單。巴利、五分、十誦、僧祇等另記許可或羯磨的不同條件；根有與五分另制延拒學滿者的規範。不得把某本的學法、年齡、罪責或程序套給其他本。",
-  "limitations": "只准入指定律文共同的先學戒再授具制度。二年、實際學法、程序及罪責分本呈現；不裁定最初形成日期、當代受戒效力或女性修證能力。根有釋罪回指、其他傳本仍待查。下方志工培訓模型純屬現代虛構，不是僧團儀式或授具資格判定。",
-  "witnessIds": [
-    "E52-PALI",
-    "E52-DHARM",
-    "E52-MAHI",
-    "E52-SARVA",
-    "E52-MAHA",
-    "E52-MULA"
-  ]
-};
-const trainingWitnesses=[
-  {
-    "id": "E52-PALI",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "Pc63+Pc64",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部",
-    "language": "巴利文",
-    "title": "《巴利律》比丘尼波逸提63、64",
-    "locator": "Pc63:1.1–1.41.1、2.1.5–2.3.4；Pc64:1.1–1.36.1、2.5–2.27",
-    "version": "SuttaCentral bilara-data published；Pc63 blob dd610d9548f098b6467e183751e19df300066dba；Pc64 blob caf5358c85acb8b007f474320062adf67ed43883；2026-12-03 指定正文實讀",
-    "url": "https://suttacentral.net/pli-tv-bi-vb-pc63/pli/ms",
-    "rights": "古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文",
-    "support": "先請二年六法學戒；不殺、不與取、非梵行、不妄語、不飲酒、不非時食。Pc63制未學滿授具；Pc64制學滿未得僧團另行許可而授具。兩條均區分準備作法、羯磨完畢與授戒者罪責，不由罪責直接推定授具效力。",
-    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C11-017-R9-01"
-    ]
-  },
-  {
-    "id": "E52-DHARM",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "T1428-training",
-    "transmissionKey": "dharmaguptaka",
-    "transmissionLabel": "法藏部",
-    "language": "漢文",
-    "title": "《四分律》比丘尼學戒指定段",
-    "locator": "T22 no.1428 756b23–756c24",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T22/T22n1428.xml；blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89；2026-12-03 指定正文實讀",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1428_p0756b23",
-    "rights": "古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文",
-    "support": "十八歲童女二年學戒、六法後滿二十授具；未與六法便授具，尼和尚波逸提。釋相分重大違犯滅擯與缺戒更受，並按作法階段區分罪相；不能移植巴利用詞。",
-    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C11-017-R9-01"
-    ]
-  },
-  {
-    "id": "E52-MAHI",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "T1421-training",
-    "transmissionKey": "mahisasaka",
-    "transmissionLabel": "化地部",
-    "language": "漢文",
-    "title": "《五分律》學戒及受具指定段",
-    "locator": "T22 no.1421 91b13–23、91c19–27、92a06–23",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T22/T22n1421.xml；blob 94567fb3f2cc5f6bfb1c4fb5bb052f568859d714；2026-12-03 指定正文實讀",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1421_p0091b13",
-    "rights": "古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文",
-    "support": "滿十八童女請二年學戒，僧團應籌量可否並作羯磨。未滿二年、已滿二年卻無僧羯磨、已滿年數但未學戒而授具，各列波逸提；另有無難而延拒學滿者的戒條。本批未重讀釋罪回指。",
-    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C11-017-R9-01"
-    ]
-  },
-  {
-    "id": "E52-SARVA",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "T1435-training",
-    "transmissionKey": "sarvastivada",
-    "transmissionLabel": "說一切有部",
-    "language": "漢文",
-    "title": "《十誦律》比丘尼第111、112、121、122事",
-    "locator": "T23 no.1435 327c16–328a09、329b25–329c22",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T23/T23n1435.xml；blob 72c82cf81242c8ced0369d61a7a17786671d4e31；2026-12-03 指定正文實讀",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T23n1435_p0327c16",
-    "rights": "古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文",
-    "support": "二歲學六法與作屬和尚尼羯磨分列；第121事六法涉及共四波羅夷、身觸及八事示貪著相，並非巴利的六項清單。",
-    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C11-017-R9-01"
-    ]
-  },
-  {
-    "id": "E52-MAHA",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "T1425-training",
-    "transmissionKey": "mahasamghika",
-    "transmissionLabel": "大眾部",
-    "language": "漢文",
-    "title": "《摩訶僧祇律》學戒及求聽指定段",
-    "locator": "T22 no.1425 535a07–535b24",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T22/T22n1425.xml；blob 88041d071b2c60e6705815f8dbed9b28a0c6728e；2026-12-03 指定正文實讀",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T22n1425_p0535a07",
-    "rights": "古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文",
-    "support": "未授學戒與未滿學而授具分列波夜提；十法、眾、白、羯磨須成就，二歲隨順學十八事。另述違犯重受、破五戒從犯日重新學起及學滿求聽羯磨。",
-    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C11-017-R9-01"
-    ]
-  },
-  {
-    "id": "E52-MULA",
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "VINAYA",
-    "access": "PRIMARY_CHECKED",
-    "textKey": "T1443-training",
-    "transmissionKey": "mulasarvastivada",
-    "transmissionLabel": "根本說一切有部",
-    "language": "漢文",
-    "title": "《根本說一切有部苾芻尼毘奈耶》學處指定段",
-    "locator": "T23 no.1443 1005a03–21、1006c12–20、1007b01–25",
-    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T23/T23n1443.xml；blob 3619c57ccd71986c5f1e1355d6cf95229df356a4；2026-12-03 指定正文實讀",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T23n1443_p1005a03",
-    "rights": "古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文",
-    "support": "六法包括獨行、渡河、身觸、同宿、媒嫁、覆尼重罪的限制；六隨法另列金銀、剃毛、掘地、草木、未受食及曾觸食。未二年學滿授近圓、學滿不授近圓另立學處；釋罪回指待查。",
-    "independence": "按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。",
-    "supportedClaimIds": [
-      "C11-017-R9-01"
-    ]
-  }
-];
+const trainingClaim=r9Claim("C11-017-R9-01");
+const trainingWitnesses=[r9Evidence("E52-PALI"),r9Evidence("E52-DHARM"),r9Evidence("E52-MAHI"),r9Evidence("E52-SARVA"),r9Evidence("E52-MAHA"),r9Evidence("E52-MULA")];
 function installTraining(versions,doc=document){
  const root=doc.getElementById("vinaya-training-comparison");if(!root)return;const q=s=>root.querySelector(s);
  let version=0,time=0,practice=0,review=false;
@@ -4902,81 +2103,8 @@ function buildScopedLibrary(research,registry){
  return '<section id="library" class="research-sec wide"><div class="container"><h2>共同早期經律原典索引</h2><p>目前已遷移的'+entries.length+'項限定共同命題，並非完整經律總數或產品完成率。每個入口直達原典傳承、段落、版本及異文，不含未合格原稿全文。</p><div class="story-subbox js-only"><label for="core-search"><strong>搜尋共同原典</strong></label><input id="core-search" type="search" autocomplete="off" placeholder="例如：八念、AN 8.30、T01.540c" aria-describedby="core-search-help"><p id="core-search-help" class="small">只查已入選的命題名稱、編號及其原典經名／定位。輸入即篩選，Esc 或清除可還原原本展開狀態。</p><button id="core-search-clear" type="button" disabled>清除搜尋</button><p id="core-search-status" role="status" aria-live="polite"></p></div>'+groups.map(([name,pattern],i)=>{const items=entries.filter(e=>pattern.test(e.id));return '<details id="library-group-'+i+'" data-core-index-group="'+esc(name)+'" class="story-more"><summary>'+esc(name)+'（'+items.length+'項）</summary><ul>'+items.map(e=>'<li><a data-core-index="'+esc(e.id)+'" href="#'+esc(e.id)+'">'+e.title+'</a></li>').join("")+'</ul></details>'}).join("")+'<p><a href="./history.html#library">返回探索館的原典入口</a></p></div></section>';
 }
 
-const sixClaim={
-  "id": "C15-001-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "善生禮六方：三條早期傳承把禮敬方向轉成親子、師生、夫妻、親友、主僕及在家與修行者的雙向責任。",
-  "story": "清晨，善生依父親臨終囑咐，沐浴後向六方合掌。佛陀在入城乞食時見到他，詢問為何如此行禮。善生說不願違背父親遺言，佛陀便解說另一種禮六方的方式：先遠離傷害人的行為，辨別有害與有益的交往，再把六方看成身邊實際的人際關係。兒女照顧父母，父母也有照顧與教導兒女的責任；學生尊重並學習，老師也應教導；夫妻、朋友、主僕、施主與修行者各有相對責任。三本所列責任和方向不完全一樣。",
-  "differences": "巴利DN31與法藏部長阿含16將親友列北方、主僕列下方；中阿含135對調北方與下方。妻子對丈夫的條目分別五項、五項、十三項；主僕雙方分別五／五、五／五、五／九；修行者回應施主分別六、六、五項。父母養育、繼承、婚娶、技藝、勸善等細節各本有增省，不能合併成一張聲稱三本逐條一致的清單。別譯T16與T17本次亦實讀六方指定段，傳承獨立性尚未確定，另列待查。",
-  "limitations": "CORE只限三傳承共有的六類關係、雙向責任、善生依父遺教禮方及佛陀重新解說的敘事。各本方向、責任細目與果報語句分本呈現；古代家父長制、婚娶安排、奴婢制度不等於現代應奉行的社會制度或勞動法。互動是現代虛構情境，不要求服從不當命令、不以照護換取回報、不判定福報，也不保證家庭安全、財富或生天。梵文殘片未取得，不宣稱窮盡。",
-  "witnessIds": [
-    "E22-DN31",
-    "E22-DA16",
-    "E22-MA135"
-  ]
-};
-const sixWitnesses=[
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代正文定位及自撰中文摘要；不重製現代譯文或電子校本文字",
-    "supportedClaimIds": [
-      "C15-001-R9-01"
-    ],
-    "id": "E22-DN31",
-    "textKey": "DN31",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部",
-    "language": "巴利文",
-    "title": "《長部》DN 31 Siṅgālasutta",
-    "locator": "DN 31:1.1–35.6（全篇；27.1–34.34 六方及偈）",
-    "version": "SuttaCentral bilara-data published，root/pli/ms/sutta/dn/dn31_root-pli-ms.json；blob e3d6db7e3cc6279394cbd4a058b997019b636278；2026-12-03 指定正文實讀",
-    "url": "https://suttacentral.net/dn31/pli/ms",
-    "support": "父臨終囑咐、清晨禮六方與佛陀問答；東父母、南師長、西妻兒、北親友、下奴僕及工作者、上沙門婆羅門；六對關係的雙向條目。",
-    "independence": "與法藏部長阿含及說一切有部系中阿含分列，不將巴利同傳承平行重算。"
-  },
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代正文定位及自撰中文摘要；不重製現代譯文或電子校本文字",
-    "supportedClaimIds": [
-      "C15-001-R9-01"
-    ],
-    "id": "E22-DA16",
-    "textKey": "DA16",
-    "transmissionKey": "dharmaguptaka",
-    "transmissionLabel": "法藏部系漢譯長阿含",
-    "language": "漢文",
-    "title": "《長阿含》16 善生經",
-    "locator": "T01.70a19–72c06（全經；71c05–72a27 六方）",
-    "version": "CBETA xml-p5 固定 8ebac86d00719479db5777dc6cd77ba111c3067a；T01n0001.xml blob c58eeb71af9574cb98879b6a0ac5903a79c746f1；2026-12-03 實讀指定段",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T0001_011",
-    "support": "善生沐浴後禮方、父親遺命、佛陀解說；六方位置同巴利主要排列，親子、師徒、夫妻、親族、僮使、施主與沙門婆羅門雙向條目。",
-    "independence": "法藏部系長阿含，與巴利及中阿含分列；共同祖源不明，非獨立歷史目擊。"
-  },
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代正文定位及自撰中文摘要；不重製現代譯文或電子校本文字",
-    "supportedClaimIds": [
-      "C15-001-R9-01"
-    ],
-    "id": "E22-MA135",
-    "textKey": "MA135",
-    "transmissionKey": "sarvastivada",
-    "transmissionLabel": "說一切有部系漢譯中阿含",
-    "language": "漢文",
-    "title": "《中阿含》135 善生經",
-    "locator": "T01.638c06–642a13（實讀至末偈前段；640c28–641c13 六方）",
-    "version": "CBETA xml-p5 固定 8ebac86d00719479db5777dc6cd77ba111c3067a；T01n0026.xml blob b663ce5abbfe76d84586569652780369f59a85af；2026-12-03 實讀指定段",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T0026_033",
-    "support": "父親遺教、沐浴著新衣持草葉向六方行禮；雙向親子師生夫妻主僕親友及施主修行者規範；主僕為北、親友為下，妻十三事、奴婢九事、沙門五事。",
-    "independence": "說一切有部系中阿含，與巴利及法藏部系長阿含分列；不以漢譯語言相同視為同傳承，亦非獨立目擊。"
-  }
-];
+const sixClaim=r9Claim("C15-001-R9-01");
+const sixWitnesses=[r9Evidence("E22-DN31"),r9Evidence("E22-DA16"),r9Evidence("E22-MA135")];
 const sixPairs=[
   {
     "key": "parent",
@@ -5845,8 +2973,8 @@ function buildTransmissionSection({historyHtml,claims,evidence}){
  return {story,research,script:"("+installTransmission.toString()+")("+JSON.stringify(cases)+");\n"};
 }
 
-const foodClaim={"id":"C15-002-R9-01","scopeStatus":"CORE","statement":"受食的三個判準：不是只看碗裡有什麼，而要查明是否為受食者特意殺生。","story":"私呵（師子）將軍邀請佛陀及比丘僧用餐。有人在街上指稱他為沙門瞿曇殺了牲畜，說佛陀明知如此仍吃下去。消息傳到將軍耳中，他否認故意殺生，供餐後佛陀向比丘制定受食規範。巴利律和《四分律》都保存這個邀請、傳聞、否認與制戒的故事骨架；《十誦律》另保存師子供肉引起議論的制戒敘事。共同規範是：見到、聽聞或有理由懷疑肉是特為自己而殺，不應食用；未見、未聞、未疑才符合這三項受食條件。","differences":"巴利律 Kd6 另記將軍令人尋找現成肉，明知故食為突吉羅；《四分律》列可信轉述、供食者習性與家中跡象等疑因，並另禁大祀處肉；《十誦律》也列可信人、當地來源與主人行為等疑因，另禁某些祭祀肉。巴利 MN55 是耆婆詢問的另一敘事（同一巴利傳承），並列為如來或弟子殺生的五項不善因緣，不當作第二個部派或將其逐句套入師子故事。","limitations":"CORE限三早期律傳承共有的受食條件與巴利律／四分律共有的師子將軍故事骨架。未見、未聞、未疑不等於證明供應鏈無殺生；其他禁食種類、戒律與例外須分別核對。這是古代出家受食規範，不是現代消費倫理、營養建議、對全部佛教徒的飲食命令，也不保證福報。個人選擇素食可與此並存；不以此裁判宗派。未確認其他部派完整相應段落，不宣稱窮盡。","witnessIds":["E23-KD6","E23-T1428","E23-T1435"]};
-const foodWitnesses=[{"sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","rights":"古代正文定位與自撰白話；不重製現代譯文或電子校本長文","supportedClaimIds":["C15-002-R9-01"],"id":"E23-KD6","textKey":"PLI-TV-KD6","transmissionKey":"theravada-pali","transmissionLabel":"巴利上座部","language":"巴利文","title":"巴利律《大品・藥犍度》Kd 6","locator":"Kd6:31.11.1–31.14.6（尤其31.12.7–8、31.13.1–8、31.14.4–6）","version":"SuttaCentral bilara-data 固定原文 blob 18832931733c19b76d2af8baecd038b296fcae6b；2026-12-03實讀","url":"https://suttacentral.net/pli-tv-kd6/pli/ms","support":"將軍邀餐，令人找現成肉，否認故意殺生；佛陀禁止明知為己殺的肉，列見聞疑三項；故食另列突吉羅。","independence":"巴利律傳承；MN55同屬此傳承，不增加獨立傳承數。"},{"sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","rights":"古代正文定位與自撰白話；不重製現代譯文或電子校本長文","supportedClaimIds":["C15-002-R9-01"],"id":"E23-T1428","textKey":"T1428","transmissionKey":"dharmaguptaka","transmissionLabel":"法藏部","language":"漢文","title":"《四分律》卷42及卷末三法","locator":"T22.872a17–872b17；998b14–16","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T1428 blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89；2026-12-03實讀","url":"https://cbetaonline.dila.edu.tw/zh/T22n1428_p0872a18","support":"私呵邀餐，街上傳為佛僧殺牛的指稱；將軍否認，佛制見聞疑與大祀處肉限制；三法彙列另保存相應規定。","independence":"法藏部漢譯廣律，與巴利上座部不同古代傳承；共同來源不等於獨立目擊。"},{"sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","rights":"古代正文定位與自撰白話；不重製現代譯文或電子校本長文","supportedClaimIds":["C15-002-R9-01"],"id":"E23-T1435","textKey":"T1435","transmissionKey":"sarvastivada","transmissionLabel":"說一切有部","language":"漢文","title":"《十誦律》藥法及調達相關段","locator":"T23.190b07–24；264c27–265a11","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T1435 blob 72c82cf81242c8ced0369d61a7a17786671d4e31；2026-12-03實讀","url":"https://cbetaonline.dila.edu.tw/zh/T23n1435_p0190b09","support":"兩處均明列見、聞、疑及相反條件，可信人轉述、無屠賣或自死且主人可能殺生等疑因；另禁某些為客準備的祭祀用肉。","independence":"說一切有部漢譯廣律；兩處同一部律，不重複計為兩部派。"}];
+const foodClaim=r9Claim("C15-002-R9-01");
+const foodWitnesses=[r9Evidence("E23-KD6"),r9Evidence("E23-T1428"),r9Evidence("E23-T1435")];
 const foodScenarios=[{"title":"熱心廚房：臨時加菜","initial":"原本只有米飯與蔬菜，贊助人提議為來賓另外訂一份肉菜。","receipt":"訂單寫明：為這次來訪的受食者另行宰殺。","cook":"廚房確認是特別訂單，尚未執行。","risk":1,"summary":"為來賓特意殺生的計畫已明確；不能把尚未看到宰殺當成符合條件。撤回尚未執行的訂單，才取消這筆特別要求；改供植物餐不會自動取消原訂單。"},{"title":"家中請客：現有菜餚","initial":"主人準備現成菜餚，來賓不知道來源。","receipt":"供餐記錄顯示：菜餚已備妥，沒有為來賓額外下訂。","cook":"可信的廚房工作者說：沒有為來賓另行殺生，現場亦無其他疑因。","risk":0,"summary":"依本虛構案所取得的資料，未見、未聞、未疑特為自己殺生，只表示通過這三項條件，不證明整個供應鏈無殺生。"},{"title":"宴席傳聞：來源仍待查","initial":"有人傳言宴席另有特別準備的肉，但沒有直接證據。","receipt":"沒有可查的來源或訂單；不能據此判定沒有為客殺生。","cook":"廚房無法確認來源，另有令人合理懷疑的線索未釐清。","risk":2,"summary":"有具體疑因，暫不符合三項受食條件；也不能因此指控任何人已殺生。可以先停下供餐安排，改供已備妥的植物餐。"}];
 function installFood(cases,doc=document){
  const root=doc.getElementById("food-table");if(!root)return;const q=id=>root.querySelector("#"+id);let n=0;
@@ -5882,10 +3010,10 @@ function buildFoodSection({historyResearchHtml,claims,evidence}){
 }
 
 
-const emptyClaim={"id":"C13-004-R9-01","scopeStatus":"CORE","statement":"「世間空」不是什麼都不存在：兩個早期經藏傳承以六種感官及其經驗說明其中不應執取我與我所。","story":"有人問佛陀：「大家說世間空，到底什麼叫空？」佛陀沒有叫他否定眼前世界，而是引導他看眼、所見的色、眼識、眼觸與依接觸而起的感受。其他感官乃至意識活動也依相應方式觀察。苦、樂、不苦不樂的感受仍是經文正在討論的經驗；兩本共同指向其中沒有可執為我所有的恆常主宰，不是說這些經驗從未出現。","differences":"SN35.85:1.1–9 為阿難問，以我或我所空表述；電子巴利本於眼觸後保留 …pe… 略文，末明列依意觸生的三類受。SA232 為三彌離提問，明列眼、色、眼識、眼觸及三類受，另有常、恒、不變易法空及此性自爾；耳鼻舌身意以亦復如是總括。不把任何一方的字句補成另一方的逐字正文。","limitations":"共同命題只限指定經文的六處及經驗之空、我所空語境，不將空解成物質不存在、無須照顧自己或他人，亦不證成全部後世空論。下面的感官條件桌是明示虛構的簡化觀察模型，不是神經科學、哲學證明、實際禪修成就或醫療建議。","witnessIds":["E77-SN35.85","E77-SA232"]};
-const middleClaim={"id":"C13-004-R9-02","scopeStatus":"CORE","statement":"迦旃延問正見：不固守一切有或一切無，觀察苦如何依條件生起與止息。","story":"迦旃延向佛陀請教，怎樣才算正見？佛陀指出人往往依附於有、無兩端，又受執取與固著所束縛。不再取著，不立為我的自體，對苦的生起與苦的止息如實理解，不依他人斷言。看見世間生起，就不執世間無；看見世間止息，就不執世間有。經文把離開兩邊的說法接到以無明為條件的苦聚生起、以及無明止息的苦聚止息；並非把兩個絕對主張各取一半。","differences":"SN12.15:1.1–3.9 記地點舍衛城，先談世間集滅，再談執取與正見，明列一切有、一切無兩端；緣起鏈中有 …pe… 略文。SA301 地點那梨聚落待賓舍，先談取著與正見，後談集滅，明列此有故彼有、此起故彼起，亦用乃至略述緣起，末記迦旃延漏盡解脫成阿羅漢，巴利此經無該結語。梵文 NidSa 19.1–10 的順序、處所與解脫結尾近漢本，另列校本見證但不推定第三個獨立部派。","limitations":"共同內容是兩傳承明載的正見、離有無二邊、苦的緣起與止息；不聲稱全部形上學問題已被回答、古代對話逐字可證或修行效果已經科學實驗證實。簡化模型只演示條件改變、出現與消失的區別，不把開關直接等同十二支緣起，也不宣稱能控制所有感受。","witnessIds":["E78-SN12.15","E78-SA301"]};
-const emptyWitnesses=[{"sourceQualification":"EARLY_TEXT","sourceKind":"SUTTA","access":"PRIMARY_CHECKED","rights":"古代經文定位與自撰白話；不重製現代譯文或電子校本長文","supportedClaimIds":["C13-004-R9-01"],"id":"E77-SN35.85","textKey":"SN35.85","transmissionKey":"theravada-pali","transmissionLabel":"巴利上座部","language":"巴利文","title":"《相應部》SN 35.85 Suññatalokasutta","locator":"SN35.85:1.1–1.9","version":"SuttaCentral bilara-data published Mahāsaṅgīti 原文 blob 0c1864212e49786e86f1c6a52ea6df36be56a72a；2026-12-03 實讀","url":"https://suttacentral.net/sn35.85/pli/ms","support":"阿難問世間空；眼、色、眼識、眼觸及意觸因緣三受空於我、我所；保留略文。","independence":"巴利上座部經藏；同一傳承內相似經不另計部派。"},{"sourceQualification":"EARLY_TEXT","sourceKind":"SUTTA","access":"PRIMARY_CHECKED","rights":"古代經文定位與自撰白話；不重製現代譯文或電子校本長文","supportedClaimIds":["C13-004-R9-01"],"id":"E77-SA232","textKey":"SA232","transmissionKey":"sarvastivada","transmissionLabel":"說一切有部系","language":"漢文","title":"《雜阿含經》第232經","locator":"T02.56b21–56c01","version":"CBETA xml-p5 master T/T02/T02n0099.xml，實讀 blob e1696cfedb4a60109965403c6cbe0ef8b7eafbdd；2026-12-03；先前指定 commit 回404，改由實際讀回版本記錄，不聲稱舊版逐字一致。","url":"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0056b21","support":"三彌離提問；眼、色、眼識、眼觸及三受空、常恒不變易法空、我所空；其餘五處亦復如是。","independence":"說一切有部系《雜阿含》傳承；與巴利上座部不同經藏傳承，古代共有來源不等於獨立目擊。"}];
-const middleWitnesses=[{"sourceQualification":"EARLY_TEXT","sourceKind":"SUTTA","access":"PRIMARY_CHECKED","rights":"古代經文定位與自撰白話；不重製現代譯文或電子校本長文","supportedClaimIds":["C13-004-R9-02"],"id":"E78-SN12.15","textKey":"SN12.15","transmissionKey":"theravada-pali","transmissionLabel":"巴利上座部","language":"巴利文","title":"《相應部》SN 12.15 Kaccānagottasutta","locator":"SN12.15:1.1–3.9","version":"SuttaCentral bilara-data published Mahāsaṅgīti 原文 blob f62b192efa378ad4d2ef11b4d24d6e1a493efaee；2026-12-03 實讀","url":"https://suttacentral.net/sn12.15/pli/ms","support":"迦旃延問正見，世間集滅、執取、苦的生滅、有無二邊與無明條件；保留略文。","independence":"巴利上座部經藏；同一傳承內相似經不另計部派。"},{"sourceQualification":"EARLY_TEXT","sourceKind":"SUTTA","access":"PRIMARY_CHECKED","rights":"古代經文定位與自撰白話；不重製現代譯文或電子校本長文","supportedClaimIds":["C13-004-R9-02"],"id":"E78-SA301","textKey":"SA301","transmissionKey":"sarvastivada","transmissionLabel":"說一切有部系","language":"漢文","title":"《雜阿含經》第301經〈迦旃延〉","locator":"T02.85c17–86a03","version":"CBETA xml-p5 master T/T02/T02n0099.xml，實讀 blob e1696cfedb4a60109965403c6cbe0ef8b7eafbdd；2026-12-03；先前指定 commit 回404，改由實際讀回版本記錄，不聲稱舊版逐字一致。","url":"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085c17","support":"正見、不計我、苦生苦滅、世間集滅、離二邊、此有故彼有及無明集滅；末有漏盡解脫敘事。","independence":"說一切有部系《雜阿含》傳承；與巴利上座部不同經藏傳承，古代共有來源不等於獨立目擊。"}];
+const emptyClaim=r9Claim("C13-004-R9-01");
+const middleClaim=r9Claim("C13-004-R9-02");
+const emptyWitnesses=[r9Evidence("E77-SN35.85"),r9Evidence("E77-SA232")];
+const middleWitnesses=[r9Evidence("E78-SN12.15"),r9Evidence("E78-SA301")];
 const senseMiddleCases=[{"sense":"眼","object":"窗外的紅花","condition":"窗戶打開且視線可及","active":"畫面中的紅花可見","inactive":"這一刻模型未顯示所見紅花"},{"sense":"耳","object":"門鈴聲","condition":"聲音可傳到耳邊","active":"模型中的鈴聲可聞","inactive":"這一刻模型未顯示鈴聲經驗"},{"sense":"鼻","object":"柑橘香氣","condition":"香氣可到鼻端","active":"模型中的香氣可聞","inactive":"這一刻模型未顯示香氣經驗"},{"sense":"舌","object":"一口茶","condition":"茶可接觸舌頭","active":"模型中的茶味可感","inactive":"這一刻模型未顯示茶味經驗"},{"sense":"身","object":"柔軟布料","condition":"布料可接觸手指","active":"模型中的布料觸感出現","inactive":"這一刻模型未顯示布料觸感"},{"sense":"意","object":"一段記憶","condition":"假設當下具備注意該記憶的條件","active":"模型中的記憶被注意到","inactive":"這一刻模型未顯示該記憶；不代表它永遠不存在"}];
 function installSenseMiddle(cases,doc=document){
  const root=doc.getElementById("sense-middle");if(!root)return;const q=id=>root.querySelector("#"+id);
@@ -5916,10 +3044,10 @@ function buildSenseMiddleSection({historyHtml,historyResearchHtml,claims,evidenc
 }
 
 
-const councilFirst={"id":"C10-003-R9-01","scopeStatus":"CORE","statement":"五百結集的早期律藏記載：共同誦出經律，不等於所有異議消失或現存藏經當時已全部定稿。","story":"佛陀去世後，眾人哀慟。有人反而慶幸：從前老師常說這樣能做、那樣不能做，現在可以隨自己心意行事。大迦葉憂慮教法與戒律失去傳承，提議召集熟悉經律的比丘。眾人推薦常隨佛陀、多聞的阿難；律藏敘事又記阿難在會前精勤修行，身體欲躺下而頭未至枕時漏盡。眾人在王舍城聚集，迦葉問優波離戒條何處制定、因何人何事制定，再問阿難諸經在何處說等。阿難轉述佛陀曾允許僧眾廢除小小戒，但未問哪些戒屬小小戒，眾中有不同理解；迦葉主張保留已制定的戒，不另制定。富樓那在南方，後來到場，並未完全接受共同誦集的結果。巴利本記他仍保存親自從佛聽受的內容；兩部漢律另記他要求重述，並對食物相關規定提出異議。","differences":"Kd21:1.1.22–34 稱放言者為晚年出家的Subhadda；兩部漢律稱跋難陀。巴利本在會前選入阿難，四分律亦經勸請選入，五分律至其漏盡後才允入。巴利本以五部經、兩分別作總述；四分律列四阿含、雜藏、律藏及另列一藏，五分律記四阿含及雜藏合為修多羅藏、兩部律合為律藏。後者是各傳本記載的編排，不將被排除文類納為本館教法。富樓那：巴利Kd21:1.11.1–7未列異議條目或數量；四分律T22.968c04–16記八事，五分律T22.191c19–192a05原文稱七條，二漢本的列舉與說法並不全同。阿難受責、細節次序與人物亦有增省。","limitations":"CORE只限三條古代律傳承共同記載的誦集、問答分工、小小戒未明、保留戒律的決議，以及富樓那保留意見。這是現存早期律藏的敘事，不是三份同時代會議錄或獨立目擊，不能證明人數、發言逐字、神異／證果記載為歷史事實，亦不能據此倒推後世全部藏經在同一會議已定稿。其餘律傳承與梵藏異本尚待逐段核對；不從異文判定某宗派全真或全假。","witnessIds":["E56-KD21","E56-T1428-FIRST","E56-T1421-FIRST"]};
-const councilSecond={"id":"C10-003-R9-02","scopeStatus":"CORE","statement":"七百結集的早期律藏記載：面對十項有爭議的做法，包括受取金銀，逐項回到戒律核查。","story":"律藏記載，佛陀入滅後約百年，毘舍離一群比丘宣稱十種做法可以接受，其中有收受金銀。布薩等時機，供養者給出金錢，僧眾分配。耶舍不肯接受自己的那份，說受取金銀不合釋子規範，遂引起爭論。他並向在家供養者解釋。不同地區的比丘和長老聚集，爭議繁多，推舉兩方人員核查。離婆多向一切去長老提問，把有爭議的做法、戒律依據、是否許可逐項檢視；三本均記十事判為不合規範，並以七百人結集作結。這不是以供養金額、誰人多或何人聲望決定戒律內容。","differences":"Kd22:1.1.2及2.8.7–16以角器存鹽為第一項；四分律T22.968c20–23、971b22–29以兩指抄食先列，存鹽排在後面；五分律T22.192a27–b03、193c29–194a05先列鹽薑合共宿，非巴利本完全相同措辭。五分律還有復坐食等不同列項，並記習俗有可習、不可習的區別，不將三本強拼為十個逐字對應的現代規則。巴利與五分記兩方各四人的程序；四分同樣記兩方提出四位平當人，另提堪任勸化者。三本均有逐事放籌的記載，場所、逐項問答詳略和程序細節不同。","limitations":"CORE限三本共同的毘舍離十事爭議、耶舍拒收金銀、依律逐項核查及七百結集敘事骨架。佛滅百年與七百人為傳本文字，不等於獨立斷代、精確人口記錄或根本分裂原因已證實。互動是今日整理不同古代記載的虛構編輯桌，不作現代財務、寺院制度或個案律學裁決；金錢規範的適用範圍仍須讀具體戒條。其餘律傳承、古寫本與歷史旁證仍待核。","witnessIds":["E56-KD22","E56-T1428-SECOND","E56-T1421-SECOND"]};
-const councilFirstW=[{"id":"E56-KD21","textKey":"PLI-TV-KD21","transmissionKey":"theravada-pali","transmissionLabel":"巴利上座部","language":"巴利文","title":"巴利律《小品・五百結集》Kd 21","locator":"Kd21:1.1.1–34、1.2.2–7、1.4.3–14、1.6.1–6、1.7.7–37、1.8.8–19、1.9.1–43、1.10.1–23、1.11.1–7","version":"SuttaCentral bilara-data published Mahāsaṅgīti 巴利原文 blob 78bd33f3f2df96babaded6cc29b909054a55c91f；2026-12-03 指定正文實讀","url":"https://suttacentral.net/pli-tv-kd21/pli/ms","support":"聞佛滅、Subhadda放言、集經律，阿難入選與漏盡、迦葉問優波離及阿難、未問小小戒及不增不減決議、富樓那保留親聞。","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","rights":"古代正文定位及自撰白話；不重製現代譯文或電子校本長文","supportedClaimIds":["C10-003-R9-01"],"independence":"分列此古代律藏傳承；共享早期母材與傳承交流可能存在，不等於獨立目擊。"},{"id":"E56-T1428-FIRST","textKey":"T1428","transmissionKey":"dharmaguptaka","transmissionLabel":"法藏部","language":"漢文","title":"《四分律》卷54〈五百集法毘尼〉","locator":"T22.966b15–967a05、967a06–967c29、968a02–968a12、968b12–968c17","version":"CBETA xml-p5 master；2026-12-03 實讀 T/T22/T22n1428.xml；blob 865c13852d4a4201d8835499a9a852f83ce29ed7","url":"https://cbetaonline.dila.edu.tw/zh/T22n1428_p0966b15","support":"跋難陀放言；王舍城集會、阿難受責、問優波離戒起因與阿難諸經；富羅那提出八事異議及迦葉以飢饉開許後復制回應。","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","rights":"古代正文定位及自撰白話；不重製現代譯文或電子校本長文","supportedClaimIds":["C10-003-R9-01"],"independence":"分列此古代律藏傳承；共享早期母材與傳承交流可能存在，不等於獨立目擊。"},{"id":"E56-T1421-FIRST","textKey":"T1421","transmissionKey":"mahisasaka","transmissionLabel":"化地部（彌沙塞部）","language":"漢文","title":"《五分律》卷30〈五百集法〉","locator":"T22.190b17–191a29、191b01–192a05、192a20–25","version":"CBETA xml-p5 master；2026-12-03 實讀 T/T22/T22n1421.xml；blob a3b63250bd3399d9825bca571259baf96dbecbe0","url":"https://cbetaonline.dila.edu.tw/zh/T22n1421_p0190b17","support":"跋難陀放言、阿難漏盡後獲准、王舍城問經律、四阿含與雜藏編排、小小戒與富蘭那不接受七條的敘事。","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","rights":"古代正文定位及自撰白話；不重製現代譯文或電子校本長文","supportedClaimIds":["C10-003-R9-01"],"independence":"分列此古代律藏傳承；共享早期母材與傳承交流可能存在，不等於獨立目擊。"}];
-const councilSecondW=[{"id":"E56-KD22","textKey":"PLI-TV-KD22","transmissionKey":"theravada-pali","transmissionLabel":"巴利上座部","language":"巴利文","title":"巴利律《小品・七百結集》Kd 22","locator":"Kd22:1.1.1–18、2.7.1–7、2.8.1–17、2.8.105–126、2.9.1","version":"SuttaCentral bilara-data published Mahāsaṅgīti 巴利原文 blob 06fba165e8f3be3a4e953d7c06c9430041842e94；2026-12-03 指定正文實讀","url":"https://suttacentral.net/pli-tv-kd22/pli/ms","support":"毘舍離十事、布薩集金錢、耶舍拒領、兩方各四人、離婆多問一切去、存鹽首項、金銀末項、十事判決、七百結集。","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","rights":"古代正文定位及自撰白話；不重製現代譯文或電子校本長文","supportedClaimIds":["C10-003-R9-02"],"independence":"分列此古代律藏傳承；共享早期母材與傳承交流可能存在，不等於獨立目擊。"},{"id":"E56-T1428-SECOND","textKey":"T1428","transmissionKey":"dharmaguptaka","transmissionLabel":"法藏部","language":"漢文","title":"《四分律》卷54〈七百集法毘尼〉","locator":"T22.968c18–969a26、970c28–971b29、971c01–02","version":"CBETA xml-p5 master；2026-12-03 實讀 T/T22/T22n1428.xml；blob 865c13852d4a4201d8835499a9a852f83ce29ed7","url":"https://cbetaonline.dila.edu.tw/zh/T22n1428_p0968c18","support":"十事次序、布薩日供養及分金銀、耶舍拒受與說明、兩方平當人、別處及大眾中核查、兩指抄食先問、十事皆不合律、七百結集。","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","rights":"古代正文定位及自撰白話；不重製現代譯文或電子校本長文","supportedClaimIds":["C10-003-R9-02"],"independence":"分列此古代律藏傳承；共享早期母材與傳承交流可能存在，不等於獨立目擊。"},{"id":"E56-T1421-SECOND","textKey":"T1421","transmissionKey":"mahisasaka","transmissionLabel":"化地部（彌沙塞部）","language":"漢文","title":"《五分律》卷30〈七百集法〉","locator":"T22.192a26–192c28、193b03–25、193c15–194b20","version":"CBETA xml-p5 master；2026-12-03 實讀 T/T22/T22n1421.xml；blob a3b63250bd3399d9825bca571259baf96dbecbe0","url":"https://cbetaonline.dila.edu.tw/zh/T22n1421_p0192a26","support":"十事及盛鉢水求施、耶舍拒受且不轉施、試圖爭取長老支持、兩方各四人、鹽薑共宿首問、逐項下籌、金銀不淨、七百結集。","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","rights":"古代正文定位及自撰白話；不重製現代譯文或電子校本長文","supportedClaimIds":["C10-003-R9-02"],"independence":"分列此古代律藏傳承；共享早期母材與傳承交流可能存在，不等於獨立目擊。"}];
+const councilFirst=r9Claim("C10-003-R9-01");
+const councilSecond=r9Claim("C10-003-R9-02");
+const councilFirstW=[r9Evidence("E56-KD21"),r9Evidence("E56-T1428-FIRST"),r9Evidence("E56-T1421-FIRST")];
+const councilSecondW=[r9Evidence("E56-KD22"),r9Evidence("E56-T1428-SECOND"),r9Evidence("E56-T1421-SECOND")];
 const councilDeskCases=[{"title":"五百結集：一位沒參加的長老","question":"編一份會議紀錄：富樓那究竟對共同誦集保留了什麼？","shared":"所取傳本均記王舍城共同誦集經律，迦葉問優波離、阿難；富樓那後來到場，保留自己的意見。","different":"富樓那的異議有無具體條目及數量，三本不同；不能從漢本數字補進巴利本。","limit":"這些是律藏記載，不是同時代的逐字會議錄。","sources":[{"label":"巴利律","locator":"Kd21:1.11.1–7","detail":"長老們已善誦經律，但富樓那仍照親聞、親受的內容保持；此段未列條目或數量。","short":"不列數量"},{"label":"四分律","locator":"T22.968b28–968c16","detail":"重問經律後，富羅那接受其餘，保留八事。迦葉解釋這些是缺糧時暫許、後來復制的規範。","short":"八事"},{"label":"五分律","locator":"T22.191c19–192a05","detail":"富蘭那要求重論，對食物相關規範提出異議；本段後文明稱七條，仍不願遵行。迦葉說是飢饉時開許、其後重制。","short":"七條"}]},{"title":"七百結集：十事如何核對","question":"同樣有十項爭議，第一項和審查過程一定相同嗎？","shared":"所取傳本均記毘舍離十事、耶舍拒收金銀，離婆多問一切去長老，逐事檢查並結為七百集法。","different":"三本的首項及部分用語不同。共同爭議不代表每個項目、次序或制戒緣由逐字一致。","limit":"這些文字不能獨立證明精確年代、參與人數或根本分裂的歷史原因。","sources":[{"label":"巴利律","locator":"Kd22:1.1.1–18、2.8.7–17、2.8.114–126","detail":"角器儲鹽列首。核問可否儲鹽、在哪裡禁止、犯何戒；金銀為末項，結論十事不合律。","short":"角器存鹽"},{"label":"四分律","locator":"T22.968c19–29、971b22–971c02","detail":"先核兩指抄食：足食後不作餘食法再取食，不應如此；在舍衛國制。其餘逐事檢查，末記七百集。","short":"兩指抄食"},{"label":"五分律","locator":"T22.192a27–b03、193c29–194b20","detail":"先核鹽薑合共宿；另記習先所習有可習與不可習。金銀末問，不淨；逐事下籌，並再向大眾核問。","short":"鹽薑共宿"}]}];
 function installCouncilDesk(cases,doc=document){
  const root=doc.getElementById("council-desk");if(!root)return;const q=id=>root.querySelector("#"+id);
@@ -5956,60 +3084,8 @@ function buildCouncilDesk({historyHtml,historyResearchHtml,claims,evidence}){
 }
 
 
-const patienceClaim={
-  "id": "C13-005-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "鋸喻與鞞陀提的故事：兩條早期經藏傳承以受批評時的反應、五種言語情境及譬喻，教導不以瞋恨和惡語回報。",
-  "story": "佛陀住在舍衛城時，牟犁破群那比丘與比丘尼過度親近；有人批評其中一方，另一方便發怒爭執。佛陀問破群那情形是否屬實，又問他是否因信心出家，勸他離開在家式的執著。兩本接著回顧僧眾曾接受一坐食教導，以善駕馬車和照料娑羅樹林比喻容易受教、去除不善和培養善法。又說富有的鞞陀提素以溫和聞名；勤勞的婢女黑（巴利名 Kāḷī）想知道主人是真的不生氣，還是因為自己總把工作做好。她三次故意晚起，主人的不滿逐次加劇，第三次竟打傷她的頭。她向鄰人揭露此事，主人原先的好名聲便逆轉。經文用此例指出，沒有逆境時的平靜，未必代表遇到不合意的言語仍能不瞋；接受勸告也不應只為衣食等供養。佛陀再列他人言語的五種面向：適時或不適時、真或不真、柔和或粗暴、有益或無益、慈心或瞋心。用挖大地、在空中作畫、以草炬加熱恆河、擾動柔軟皮囊而不能令其發出原先聲響等譬喻，教導心不被惡意牽動；最後以遭盜賊用鋸傷害的極端假設，教導不讓心生瞋、不出惡語，對他人修慈。這不是叫人重演傷害。",
-  "differences": "MN21 第6節特別展開受到批評或傷害時的訓練，MA193 T01.744b01–09 著重捨離依家之念；巴利描寫鞞陀提先皺眉、後責罵、第三次用門閂傷人，漢譯第三次晚至日晡並記閉門以杖打頭。巴利五言道的末兩項先利益後慈瞋，漢譯先慈瞋後有義無義；四個譬喻巴利順序為地、空、河、皮囊，漢本為地、河、空、皮囊。巴利勸敬重法而易受教，漢本強調遠離。鋸喻巴利著重慈心遍及世界；漢本另明列悲喜捨，末段又記修習所得果證與安樂，不能把漢本獨有表述稱為共同逐字教法。",
-  "limitations": "CORE只限此二經共同敘事及教導方向，不宣稱故事為獨立可證的史實。古代奴婢制度與現代平等人權、勞動關係不同；一坐食的經中經驗不是普遍醫療或飲食處方；鋸喻是出家者不瞋的極端修習譬喻，絕非要求受害者忍受暴力、放棄逃離、求援、依法處理或辨別事實。現代互動只演示訊息處理的選擇與已設定後果，非預測人心、測量忍辱、保證和解或證果。增壹阿含50.8僅取得部分平行索引，未實讀，不計見證。",
-  "witnessIds": [
-    "E81-MN21",
-    "E81-MA193"
-  ]
-};
-const patienceWitnesses=[
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代正文定位及自撰中文摘要；不重製現代譯文／校記",
-    "supportedClaimIds": [
-      "C13-005-R9-01"
-    ],
-    "id": "E81-MN21",
-    "textKey": "MN21",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部",
-    "language": "巴利文",
-    "title": "《中部》21 Kakacūpamasutta（鋸喻經）",
-    "locator": "MN 21:1.1–21.8；破群那1–6、馬車與林7–8、主人婢女9、易受教10、五言道11、地空河皮囊12–19、鋸20–21",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/mn/mn21_root-pli-ms.json；blob 8388da261c4b895776318e7c9caf64c2ec63f7f5",
-    "url": "https://suttacentral.net/mn21/pli/ms",
-    "support": "經首互相護短而爭執；三次晚起令平日溫和名聲破滅。五言道含時機、真實、柔和、利益及慈瞋；地、空、河、柔皮囊與鋸喻依次教導不瞋和慈心。",
-    "independence": "巴利中部見證；與漢譯中阿含不是同經的現代轉譯。共同前史、傳誦依存及年代仍須文獻學查證。"
-  },
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代正文定位及自撰中文摘要；不重製現代譯文／校記",
-    "supportedClaimIds": [
-      "C13-005-R9-01"
-    ],
-    "id": "E81-MA193",
-    "textKey": "MA193",
-    "transmissionKey": "sarvastivada",
-    "transmissionLabel": "漢譯中阿含・通常歸於說一切有部傳承",
-    "language": "古漢語",
-    "title": "《中阿含經》193〈牟犁破群那經〉",
-    "locator": "T01.744a06–746b10；破群那744a06–744b09、馬車與林744b09–28、易受教744b28–744c04、鞞陀提744c12–745a21、五言道745a29–745b11、地河空皮囊745b11–746a12、鋸746a12–746b10",
-    "version": "CBETA xml-p5 master T/T01/T01n0026.xml；blob 4e71dc255731518b4ad13f24f43bf02631fd543e；直接讀經文指定欄行，非古寫本",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0744a06",
-    "support": "與巴利共同保存破群那、馬車樹林、三次晚起及名聲逆轉、五言道與五喻；部分敘事、譬喻順序及結尾有異，不將漢本新增細目混入共同核心。",
-    "independence": "漢譯中阿含的另一早期傳承見證；部派歸屬為通常學術歸屬，非確證所有編輯層獨立。"
-  }
-];
+const patienceClaim=r9Claim("C13-005-R9-01");
+const patienceWitnesses=[r9Evidence("E81-MN21"),r9Evidence("E81-MA193")];
 const patienceCases=[
   {
     "name": "物資失蹤的傳言",
@@ -6082,60 +3158,8 @@ function buildPatienceWorkshop({historyHtml,claims,evidence}){
 
 
 // R9 batch 163: directly checked two early texts; related EA excerpts are not counted as a third school.
-const questClaim={
-  "id": "C13-003-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "兩條早期經藏共同保存佛陀覺前求道的敘事：學得高深禪定、獲得領眾機會，仍按是否通向究竟解脫來判斷；感官享受也不應等同於自由。",
-  "story": "舍衛城，阿難請佛陀前往羅摩梵志的住處。比丘們正在談法，佛陀站在門外等他們談完，才清嗓敲門。入內後，他肯定出家人聚會應說法或默然，接著說明兩種追求：自己受到病、老、死、憂傷與染污的限制，卻執著同樣受限制的人事物；或者看見這些限制，追求經文所稱無上的安隱涅槃。此為對出家求道者的教導，不是說照顧家人、工作或治病沒有價值。 佛陀回憶自己尚未覺悟、年輕時，父母哭泣，他仍剃髮著袈裟離家學道。他來到阿羅羅伽羅摩（Āḷāra Kālāma）處，請求在其法中修學，詢問老師親自體證的是什麼。兩本都記載他修習達到無所有處，老師把他放在與自己相等的位置，邀請共同帶領弟子。他沒有否認已學到的成果，卻判斷它不能達成自己尋求的覺悟、涅槃，於是離開。 他又到欝陀羅羅摩子（Udaka Rāmaputta）處修學，詢問羅摩已證的法。經文記載他證得非想非非想處，受到高度敬重，又獲得領眾的機會。但他仍認為這種成就不通向自己所求的究竟安隱，選擇繼續。兩經皆敘述這一抉擇，不宜把兩位老師貶成完全沒有成就，也不能把經中禪定敘述當作科學已驗證的狀態。 他到了優樓頻螺（欝鞞羅）附近，見林地宜人、河水可親近，認為適合精勤修行，便留下。經文隨後敘述他達成原先尋求的涅槃，宣稱解脫、不再受生。他想到曾教導他的兩位修行者，希望先與他們分享，卻得知兩人已去世，於是想到過去曾幫助自己的五比丘，往波羅奈鹿野園去。兩傳本都有天神報訊及天眼觀察的敘事；這些是經文的記述，不是現代歷史或科學已證的事件。 路上一位異學修行者見他神色清淨，詢問他的老師是誰。他以偈答覆已斷貪愛、自覺而將去轉法輪；對方並未因此留下拜師，而是離去。五比丘遠見他來，彼此約定不迎接，認為他已放棄先前苦行；但當他走近，有人起身接衣鉢，有人備座，有人取水。他請他們聽法，五人仍質疑：過去艱苦修行尚未達成，今日怎會得到更高成就？經文記述他說服五人聽法，二人受教時三人乞食，三人受教時二人乞食，所得食物供六人共用。兩本都以五比丘後來解脫作結於此段；這是經文自身的宗教敘事。 經文列舉眼見色、耳聞聲、鼻聞香、舌嚐味、身觸等令人喜愛的感官對象。若貪著其中而看不見危險與出離，就像被獵人的網套困住的鹿；若不貪著、看見危險與出離，便如能離開捕捉處的鹿。兩本又以不在獵人掌控中的野鹿自在行、住、坐或臥比喻修行者的解脫。這不是動物捕獵教學，而是經中的自由譬喻；經文分別交代禪定及解脫的內容，不把感官經驗本身當罪過。",
-  "differences": "巴利MN26:5–13有生、老、病、死、憂、染污六項，MA204 T01.776a03–26在相應段列病、老、死、愁憂慼、穢污，未另列生。巴利稱未覺悟時為bodhisatta並稱年輕，漢譯未用菩薩名相且明記29歲。第一師同等領眾；第二師邀請領眾，巴利明記讓求道者領眾，漢譯記共同領眾；都以羅摩為所證之法的前人，不把欝陀羅必然等同於已證者。MN26明列信、精進、念、定、慧，MA204列信、精進、慧。漢本於林中另記草席、誓不離坐至漏盡；巴利在覺後有梵天勸請及蓮花譬喻（19–21），MA204無此段而直接轉入選擇聽法者。兩本都記第一師已亡七日；第二師巴利記前一夜去世，漢譯為二七日。五人疑問後，MN26問是否曾這樣宣稱，MA204問過去是否見其清淨光明，漢本另明說二邊與八正道；MN26此處未逐列八支。鹿喻後，MN26明列四禪、四無色定、想受滅及慧見漏盡，MA204簡述至四禪再詳說漏盡。不可把這些差異揉成同一版本。",
-  "limitations": "共同核心限定為兩部早期經典確實共有的敘事、目標與教誡；並非佛陀生平每一細節均由獨立史料證實，不證年齡、兩師實際成就、神通、涅槃或再生已獲科學驗證。經文記載捨家求道，不能據此要求現代人離家、停止醫療或強迫禪修。兩部增壹阿含的部分相應原文另外實讀，因傳承歸屬未確定，不作第三獨立部派計數。下方互動是教學假設路線，非真正禪定練習、證悟或歷史再演。",
-  "witnessIds": [
-    "E74-MN26",
-    "E74-MA204"
-  ]
-};
-const questWitnesses=[
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代正文定位與自撰繁體中文摘要；不重製現代譯文／校記",
-    "supportedClaimIds": [
-      "C13-003-R9-01"
-    ],
-    "id": "E74-MN26",
-    "textKey": "MN26",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部",
-    "language": "巴利文",
-    "title": "《中部》26 Pāsarāsisutta（Ariyapariyesanā，聖求／網套喻經）",
-    "locator": "MN26:1.1–42.8；5–13兩種求、14出家、15–16二師、17–18覺悟敘事、19–21梵天勸請、22–30首次教導、31–42五欲與鹿喻",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/mn/mn26_root-pli-ms.json；blob 13c55a047999949e081742fa770cffb971acf12b；直接讀全經現行電子正文",
-    "url": "https://suttacentral.net/mn26/pli/ms",
-    "support": "兩次學習與離開、所求涅槃、鹿野園教導及五欲鹿喻皆可定位；省略符號依本版明示，不補作逐字全文。",
-    "independence": "巴利上座部傳本；與漢譯中阿含非同一現代翻譯；共同祖本、編輯層及口傳依存待文獻學考察。"
-  },
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代正文定位與自撰繁體中文摘要；不重製現代譯文／校記",
-    "supportedClaimIds": [
-      "C13-003-R9-01"
-    ],
-    "id": "E74-MA204",
-    "textKey": "MA204",
-    "transmissionKey": "sarvastivada",
-    "transmissionLabel": "漢譯中阿含（通常歸說一切有部系）",
-    "language": "古漢語",
-    "title": "《中阿含經》204〈羅摩經〉",
-    "locator": "T01.775c08–778c07；775c08–776a29兩種求、776b01–776c05出家與第一師、776c06–777a05第二師、777a06–777b11覺悟與選聽者、777b11–778a10教五比丘、778a11–778c07五欲與鹿喻",
-    "version": "CBETA xml-p5 master T/T01/T01n0026.xml；blob 4e71dc255731518b4ad13f24f43bf02631fd543e；直接讀正文指定欄行",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0775c08",
-    "support": "共享兩師、兩次離開、五比丘教導與鹿喻；保留29歲、二七日、二邊八道及結尾所列內容的異文。",
-    "independence": "通常歸說一切有部系的中阿含傳本；歸屬及敘事層次仍具學術限制；不是獨立目擊報告。"
-  }
-];
+const questClaim=r9Claim("C13-003-R9-01");
+const questWitnesses=[r9Evidence("E74-MN26"),r9Evidence("E74-MA204")];
 const questParagraphs=[
   [
     "說法者在門外等候",
@@ -6220,60 +3244,8 @@ function buildQuestTrail({historyHtml,historyResearchHtml,claims,evidence}){
  return {story,research,script:"("+installQuestTrail.toString()+")("+JSON.stringify(questStops)+");\n"};
 }
 
-const twoArrowsClaim={
-  "id": "C00-023-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "兩箭譬喻：苦受本身與其後增加的心苦是可以區分的，聖弟子仍有身體感受。",
-  "story": "佛陀問比丘：未曾聽聞教法的人與多聞聖弟子，都有樂受、苦受、不苦不樂受，差別在哪裡？兩本經都以中箭比喻：受到身體苦受時，若再有憂悲、怨歎等心的苦受，猶如又中一箭；多聞聖弟子也有身體苦受，但經文描述他不再增加那一層心苦。經文還將苦受引起的瞋恚、對感官樂受的貪著及對不苦不樂受的無知，與受的集起、消逝、滋味、過患與出離連起來，說明如何不被三種受束縛。最後以不隨順、不違逆及如實知受指向經中所說的解脫。",
-  "differences": "巴利本用先中箭再中第二箭的連續譬喻，苦受後先說瞋恚，再說因不知道其他出離而轉向欲樂；漢譯有王舍城竹園的開場，明稱雙毒箭及一毒箭，另有大苦逼迫乃至奪命的敘述，先說欲樂貪使再說苦受恚使，偈文末及病、死等用語與巴利不同。巴利末偈有看見此世與彼世的文字；漢譯偈首明言多聞者並非沒有感覺，並說知受、盡漏與般涅槃。不能拼成一個逐字共同版本。",
-  "limitations": "這是對修行者的古代教誡與解脫敘述，不是臨床疼痛實驗或保證痛覺能減輕，也不是指有悲傷、疼痛、創傷或需要治療的人做錯了。經文不要求以忍痛取代醫療、不把第一箭歸咎受苦者，亦不等於所有心苦皆能立刻控制。現代示範只是讓讀者比較經文兩種描述；不是心理健康評量、診斷或果位判定。現查平行索引列SN36.6及SA470，其他語系見證未確認。",
-  "witnessIds": [
-    "E00-ARROWS-SN366",
-    "E00-ARROWS-SA470"
-  ]
-};
-const twoArrowsWitnesses=[
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代正文定位及自撰白話；不重製現代譯文或電子校本長文",
-    "supportedClaimIds": [
-      "C00-023-R9-01"
-    ],
-    "id": "E00-ARROWS-SN366",
-    "textKey": "SN36.6",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部",
-    "language": "巴利文",
-    "title": "《相應部》SN 36.6 Sallasutta（箭經）",
-    "locator": "SN36.6:1.1–6.5；1.1–4三受與問答，1.5–13雙箭，1.14–25三受與束縛，2.1–3.19單箭及離繫，4.1–6.5偈",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/sn/sn36/sn36.6_root-pli-ms.json；blob ef50974de894a35e7ffd542f128da6ba0deed79b；2026-12-03 實讀全篇",
-    "url": "https://suttacentral.net/sn36.6/pli/ms",
-    "support": "明分身受及心受；苦受後瞋恚、欲樂貪著、對不苦不樂受的無明；對照聖弟子如實知道受的生滅、味、患、出離與不被三受繫縛。末偈不能脫離開首及正文而解成完全不感受疼痛。",
-    "independence": "不同於漢譯雜阿含所保存的早期傳承；不能單憑語言差異確定兩本祖源、先後或歷史逐字原說。"
-  },
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代正文定位及自撰白話；不重製現代譯文或電子校本長文",
-    "supportedClaimIds": [
-      "C00-023-R9-01"
-    ],
-    "id": "E00-ARROWS-SA470",
-    "textKey": "SA470",
-    "transmissionKey": "sarvastivada",
-    "transmissionLabel": "漢譯雜阿含（通常歸說一切有部系）",
-    "language": "古漢語",
-    "title": "《雜阿含經》第470經〈箭〉",
-    "locator": "T02 no.99, 119c28–120b14；119c28–120a05問答，120a05–14雙毒箭，120a14–22三受與繫縛，120a22–120b05單毒箭與離繫，120b06–14偈及結尾",
-    "version": "CBETA xml-p5 master T/T02/T02n0099.xml；blob 15b4a320aa7090232440b3e9a0802e2b7c0ac8a2；2026-12-03實讀第470經全段",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0119c28",
-    "support": "正文以雙毒箭、一毒箭比較身受與心受，明列貪使、恚使、癡使及受的集滅味患離；偈首明示多聞者不是沒有感受，並強調苦觸不增加憂惱。",
-    "independence": "通常歸說一切有部系的漢譯見證；文獻歸屬及傳承關係有學術限制，不是事件的第二份獨立目擊。"
-  }
-];
+const twoArrowsClaim=r9Claim("C00-023-R9-01");
+const twoArrowsWitnesses=[r9Evidence("E00-ARROWS-SN366"),r9Evidence("E00-ARROWS-SA470")];
 const twoArrowsParagraphs=[
   [
     "兩種人都會感到痛、樂或平常",
@@ -6369,60 +3341,8 @@ function installReadingSettings(doc=document){
  for(const b of fonts)b.addEventListener("click",()=>setFont(b.dataset.r9Font));
 }
 
-const eightThoughtsClaim={
-  "id": "C06-002-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "阿那律的大人八念：以少欲、知足、遠離、精勤、念、定、慧與不戲論作為出家修習的方向。",
-  "story": "阿那律在安靜處獨自思惟七種方向：少欲而非多欲，知足而非無厭，遠離而非耽著聚會，精勤而非懈怠，建立念而非失念，定而非散亂，智慧而非愚昧。兩本記載佛陀知道他的思惟，來到面前稱許，再補充第八念：心樂於離開戲論（巴利 nippapañca，漢譯不戲），而非耽著戲論。經文接著把八念與四禪連起來，以知足者對衣、食、樹下住處與草席的安適，對照富家或王室的精美用品；不是說兩種物品的客觀品質完全相同。佛陀囑他在當地安居，又返回眾比丘處解說八念，包括不求別人知道自己的修行德目、斷不善而修善、觀生滅的智慧。兩本結尾皆記阿那律獨住精勤並自證解脫、作偈回顧老師補充第八念。",
-  "differences": "巴利首項 appiccha 是少欲，漢譯中阿含用無欲；解釋念時巴利說能憶念久遠所作所說，漢譯說觀身受心法；遠離的詳細解釋也不同。巴利另列簡陋藥物與富家藥品譬喻，中阿含沒有該譬喻，另載四方安樂、善法增長及二果預期。巴利末偈記三明，中阿含末偈另有不樂死不願生與竹林般涅槃。其他兩漢譯傳本的八項順序與內容有異，不能湊成一套跨部派逐字相同的規條。",
-  "limitations": "CORE限AN8.30與MA74實讀共有的七念加不戲論、四禪連結、四種資具譬喻、說法及安居解脫敘事。早期經文的神通敘事、禪定與證果並非現代實驗證明；不能把少欲知足解為拒絕必要醫療、食物、安全住所、社交支持或一般人的生活改善。離戲論不等於反對查證、討論、藝術或遊戲。這是對出家修行者的經文，不是以貧困評定修行的測驗。原S06 AN8.53、AN7.83及巴利律方向清單仍待獨立平行證據，不能用本經偷換證成。",
-  "witnessIds": [
-    "E06-THOUGHTS-AN830",
-    "E06-THOUGHTS-MA74"
-  ]
-};
-const eightThoughtsWitnesses=[
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代正文定位與自撰白話；不重製現代譯文或電子校本長文",
-    "supportedClaimIds": [
-      "C06-002-R9-01"
-    ],
-    "id": "E06-THOUGHTS-AN830",
-    "textKey": "AN8.30",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部",
-    "language": "巴利文",
-    "title": "《增支部》AN 8.30 Anuruddhamahāvitakkasutta",
-    "locator": "AN8.30:1.1–25.5；1–3七念與第八念；4–12四禪、資具與安居；13–21眾比丘問答；22–25結尾及偈",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/an/an8/an8.30_root-pli-ms.json；blob 5428e75045509742e49a226a6a4279c7aa2b2ef8；2026-12-03實讀正文",
-    "url": "https://suttacentral.net/an8.30/pli/ms",
-    "support": "七念及不戲論、四禪、五類資具譬喻、八念逐項解釋、安居與解脫偈；其藥物例、念的解釋及三明保留為版本異文。",
-    "independence": "與通常歸說一切有部的中阿含為兩個不同早期傳承；共同祖源及語句歷史先後未確定。"
-  },
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代正文定位與自撰白話；不重製現代譯文或電子校本長文",
-    "supportedClaimIds": [
-      "C06-002-R9-01"
-    ],
-    "id": "E06-THOUGHTS-MA74",
-    "textKey": "MA74",
-    "transmissionKey": "sarvastivada",
-    "transmissionLabel": "漢譯中阿含（通常歸說一切有部系）",
-    "language": "古漢語",
-    "title": "《中阿含經》第74經〈八念經〉",
-    "locator": "T01 no.26, 540c18–542b01；540c20–541a12七念與第八念；541a12–541b18四禪、四資具及安居；541b19–542a09說法及逐項解釋；542a09–542b01結尾",
-    "version": "CBETA xml-p5 master T/T01/T01n0026.xml；blob 4e71dc255731518b4ad13f24f43bf02631fd543e；2026-12-03實讀全經",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0540c18",
-    "support": "同樣保留阿那律初七念、佛陀補不戲、四禪、衣食住座四譬喻、八念解說、夏坐及解脫；念、遠離與末偈異文另列。",
-    "independence": "通常歸說一切有部系的漢譯正文；不能由語言差異直接確定文本獨立形成，更非神通的獨立目擊證明。"
-  }
-];
+const eightThoughtsClaim=r9Claim("C06-002-R9-01");
+const eightThoughtsWitnesses=[r9Evidence("E06-THOUGHTS-AN830"),r9Evidence("E06-THOUGHTS-MA74")];
 const eightThoughtsParts=[
   [
     "七個方向，少了一個什麼？",
@@ -6561,60 +3481,8 @@ function buildEightThoughts(){
 }
 
 
-const leaksClaim={
-  "id": "C00-024-R9-01",
-  "scopeStatus": "CORE",
-  "statement": "一切漏經與漏盡經：七種處理煩惱的不同方法，不以一種方法應付所有情境。",
-  "story": "佛陀對比丘說，漏的止息在於知與見；不如理的作意可能使未生的欲漏、有漏、無明漏生起，已生者增長。兩本經都說，有些漏應由見而斷，有些須防護六根，有些須適當使用衣食住藥，有些須忍耐，有些須遠離危險，有些須除去已生的不善念，有些須培養七覺支。以四諦如實知取代陷於自我見解的糾纏；用藥與避開危險的教誡與忍耐並存，並非要忍受一切危害。最後說明七類各以適當方法處理，斷結而至苦的終點。",
-  "differences": "巴利MN2排列見、護、用、忍、離、除、修習；中阿含10排列見、護、離、用、忍、除、思惟。漢譯護根明列不淨觀，巴利此段未明列；漢譯另有皮肉乾竭精進及初果七有敘事，巴利相應段未列這些細節。安世高譯T31與增壹阿含40.6亦已實讀，傳承或依存未確定，另列待查，不算第三、第四個獨立見證。",
-  "limitations": "共同核心限兩條早期傳承直接核對的七類方法、基本知見、四諦與三結、六根防護、四資具、耐受、避險、不善念與七覺支；不把各本個別語句或排列當唯一順序。原經對出家人而說，並不要求一般人拒醫、挨餓或容忍虐待、危險。七類不是現代臨床療法、心理診斷或已證實療效，也不是遊戲分數或解脫認證。",
-  "witnessIds": [
-    "E00-LEAKS-MN2",
-    "E00-LEAKS-MA10"
-  ]
-};
-const leaksWitnesses=[
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代正文定位及自撰白話；不重製現代譯文或電子校本長文",
-    "supportedClaimIds": [
-      "C00-024-R9-01"
-    ],
-    "id": "E00-LEAKS-MN2",
-    "textKey": "MN2",
-    "transmissionKey": "theravada-pali",
-    "transmissionLabel": "巴利上座部",
-    "language": "巴利文",
-    "title": "《中部》MN 2 Sabbāsavasutta（一切漏經）",
-    "locator": "MN2:1.1–22.5；3.1–4.1知見與七法；5.1–11.4見；12.1–11護；13.1–17.2用；18.1–4忍；19.1–5離；20.1–4除；21.1–10修；22.1–5結尾",
-    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/mn/mn2_root-pli-ms.json；blob 86d4c2a4384e0c7b933d2a047856c2784eabb7c9；2026-12-03實讀全篇",
-    "url": "https://suttacentral.net/mn2/pli/ms",
-    "support": "七類斷漏逐類分說；適切作意辨別三漏與四諦、斷三結，六根防護、衣食住藥、忍、避險、除欲恚害念、修七覺支；結尾七類各以其法處理。",
-    "independence": "不同於漢譯中阿含保存的早期傳承；兩本非同一現代翻譯，祖源及歷史逐字原說仍不確定。"
-  },
-  {
-    "sourceQualification": "EARLY_TEXT",
-    "sourceKind": "SUTTA",
-    "access": "PRIMARY_CHECKED",
-    "rights": "古代正文定位及自撰白話；不重製現代譯文或電子校本長文",
-    "supportedClaimIds": [
-      "C00-024-R9-01"
-    ],
-    "id": "E00-LEAKS-MA10",
-    "textKey": "MA10",
-    "transmissionKey": "sarvastivada-madhyama",
-    "transmissionLabel": "漢譯中阿含（通常歸說一切有部系）",
-    "language": "古漢語",
-    "title": "《中阿含經》第10經〈漏盡經〉",
-    "locator": "T01 no.26, 431c13–432c28；431c14–432a13知見與七法；432a13–b06見；432b06–13護；432b13–21離；432b21–c05用；432c05–13忍；432c13–16除；432c16–21思惟；432c21–28結尾",
-    "version": "CBETA xml-p5 master T/T01/T01n0026.xml；blob 4e71dc255731518b4ad13f24f43bf02631fd543e；2026-12-03實讀第10經全段",
-    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0431c13",
-    "support": "明列七斷漏法；同有如理思惟、四諦、三結、護六根、避險、衣食住藥、忍耐、除欲恚害念與七覺支；順序及個別細節不同。",
-    "independence": "中阿含漢譯通常歸說一切有部系；是與巴利不同的早期傳承見證，不等於事件目擊。"
-  }
-];
+const leaksClaim=r9Claim("C00-024-R9-01");
+const leaksWitnesses=[r9Evidence("E00-LEAKS-MN2"),r9Evidence("E00-LEAKS-MA10")];
 const leaksRows=[
   {
     "label": "見｜看清問題",
@@ -6722,8 +3590,9 @@ function buildLeaksWorkbench(){
 }
 
 function buildR9CoreRegistry(){
- const claims=[pilot,rahulaClaim,teacherClaim,fourClaim,worshipClaim,K,V,...everydayClaims,...continuationClaims,vinayaRules,vinayaUposatha,tenClaim,moneyClaim,simaClaim,quorumClaim,brahmaClaim,fruitClaim,sufferingClaim,intentionClaim,threeMeritClaim,dhammaGiftClaim,truthClaim,anattaClaim,dependentClaim,pathClaim,mindfulnessClaim,jhanaClaim,invitationClaim,womenClaim,retreatClaim,admonitionClaim,trainingClaim,sixClaim,foodClaim,emptyClaim,middleClaim,councilFirst,councilSecond,patienceClaim,questClaim,twoArrowsClaim,eightThoughtsClaim,leaksClaim];
- const evidence=[...witnesses,...rahulaWitnesses,...teacherWitnesses,...fourWitnesses,...worshipWitnesses,...KW,...VW,...everydayWitnesses,...continuationWitnesses,...vinayaRuleWitnesses,...vinayaUpWitnesses,...tenWitnesses,...moneyWitnesses,...simaWitnesses,...quorumWitnesses,...brahmaWitnesses,...fruitWitnesses,...sufferingWitnesses,...intentionWitnesses,...threeMeritWitnesses,...dhammaGiftWitnesses,...truthWitnesses,...anattaWitnesses,...dependentWitnesses,...pathWitnesses,...mindfulnessWitnesses,...jhanaWitnesses,...invitationWitnesses,...womenWitnesses,...retreatWitnesses,...admonitionWitnesses,...trainingWitnesses,...sixWitnesses,...foodWitnesses,...emptyWitnesses,...middleWitnesses,...councilFirstW,...councilSecondW,...patienceWitnesses,...questWitnesses,...twoArrowsWitnesses,...eightThoughtsWitnesses,...leaksWitnesses];
+ const claims=R9_CORE_CLAIMS,evidence=R9_CORE_EVIDENCE;
+ for(const c of claims)checkCoreRecord(c);
+ for(const w of evidence)checkWitnessRecord(w);
  const cm=uniqueMap(claims,"R9 CORE"),em=uniqueMap(evidence,"R9 evidence");
  for(const c of claims)projectQualifiedClaim(c,evidence);
  for(const w of evidence){
@@ -6734,7 +3603,7 @@ function buildR9CoreRegistry(){
 }
 
 // Registry projection used by the existing generator, not a new registry file.
-// The historical records remain byte-frozen until the full atomic cutover.
+// Original historical records are preserved in Git and checked against persisted qualification fields.
 // Unknown archive rows get a non-public default, NOT a substantive review.
 function projectR9Registries({claims,evidence,ledger,archive,scopePlan}){
  const core=buildR9CoreRegistry(),decisions=parseLegacyScopeDecisions(scopePlan,claims,evidence);

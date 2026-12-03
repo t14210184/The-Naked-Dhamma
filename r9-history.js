@@ -1,0 +1,1570 @@
+(function installReadingSettings(doc=document){
+ const d=doc.documentElement,theme=doc.getElementById("r9-theme"),fonts=[...doc.querySelectorAll("[data-r9-font]")];
+ const setTheme=value=>{d.dataset.theme=value;if(theme)theme.setAttribute("aria-pressed",String(value==="light"))};
+ const setFont=value=>{if(!["20","24","28"].includes(value))return;d.style.setProperty("--base",value+"px");d.dataset.fontScale=Number(value)>=22?"large":"normal";for(const b of fonts)b.setAttribute("aria-pressed",String(b.dataset.r9Font===value))};
+ setTheme(d.dataset.theme==="light"?"light":"dark");setFont("20");
+ if(theme)theme.addEventListener("click",()=>setTheme(d.dataset.theme==="dark"?"light":"dark"));
+ for(const b of fonts)b.addEventListener("click",()=>setFont(b.dataset.r9Font));
+})();
+document.documentElement.dataset.r9ReadingReady="true";
+if(document.body.dataset.r9Mode==="stories"){
+(function installFourDesk(cases,makeModel){
+ const root=document.getElementById("four");if(!root||!root.querySelector("#s01-desk"))return;
+ const $=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)],model=makeModel(cases);
+ const label={align:"相應：可收錄有限白話",conflict:"相違：不傳播這張紙條",insufficient:"資料不足：暫存待查",believe:"未核實：直接相信",reject:"未核實：直接斥回","":"尚未裁決"};
+ const paper=$("#s01-slip-card"),desk=$("#s01-desk"),out=$("#s01-judge-out");
+ function render(message){
+  const {context,visitor,records,current,complete}=model.snapshot(),c=cases.find(x=>x.id===visitor);
+  for(const b of all("[data-s01ctx]"))b.setAttribute("aria-pressed",String(b.dataset.s01ctx===context));
+  for(const b of all("[data-visitor]")){b.setAttribute("aria-pressed",String(b.dataset.visitor===visitor));const item=cases.find(x=>x.id===b.dataset.visitor);b.querySelector("strong").textContent=item[context];b.querySelector("small").textContent=records[context][item.id].valid?"已完成有效查驗":"尚未完成";}
+  $("#s01-scene-kind").textContent=context==="canon"?"古代轉述情境的現代操作模擬（不是四位來客的歷史實錄）":"現代群組傳聞（虛構）";
+  $("#s01-stage-badge").textContent="目前來客："+c[context];
+  $("#s01-slip-text").textContent="待查紙條："+c.claim;
+  // The same paper moves between the arrival slot and the check desk; buttons remain keyboard/touch alternatives.
+  const dest=current.captured?desk:$("#s01-arrival");if(paper.parentNode!==dest)dest.append(paper);
+  $("#s01-desk-stamp").textContent=current.captured?"已收進查證桌":"尚未把紙條送進查證桌";
+  for(const b of all("[data-s01-source]")){b.disabled=!current.captured;b.setAttribute("aria-pressed",String(current[b.dataset.s01Source]));}
+  $("#s01-pali-panel").hidden=!current.pali;$("#s01-han-panel").hidden=!current.han;
+  for(const b of all("[data-s01judge]")){b.disabled=!(current.captured&&current.pali&&current.han);b.setAttribute("aria-pressed",String(b.dataset.s01judge===current.outcome));}
+  for(const b of all("[data-vaction]"))b.setAttribute("aria-pressed",String(b.dataset.vaction===current.outcome||b.dataset.vaction==="check"&&current.captured));
+  $("#s01-progress").textContent="有效查驗："+Object.values(records[context]).filter(s=>s.valid).length+"／4；古代模擬與現代案例分開，不跨情境計算。";
+  for(const slot of all("[data-s01-record]")){const item=cases.find(x=>x.id===slot.dataset.s01Record),r=records[context][item.id];slot.querySelector("strong").textContent=item[context];slot.querySelector("p").textContent=r.outcome?(r.valid?label[r.outcome]+"。"+item.reason:"未核實草稿，需重查："+label[r.outcome]):"尚未歸檔。";slot.dataset.status=r.valid?r.outcome:"pending";}
+  const done=$("#r9-completion-s01");done.dataset.completed=String(complete);done.textContent=complete?"已完成本情境四類來源的查驗紀錄；可改答或切換情境。":"尚未完成本情境四類來源的有效查驗。";
+  out.textContent=message|| (current.outcome?(current.valid?"已歸檔："+c.reason:"未核實，可重新查驗。"):"先送紙條到桌上，再打開兩份不同傳承的正文。");
+ }
+ const capture=()=>{model.capture();render("紙條已移入查證桌；請分別開啟巴利與漢譯正文。");};
+ for(const b of all("[data-s01ctx]"))b.addEventListener("click",()=>{model.switchContext(b.dataset.s01ctx);render();});
+ for(const b of all("[data-visitor]"))b.addEventListener("click",()=>{model.chooseVisitor(b.dataset.visitor);render();});
+ for(const b of all("[data-vaction]"))b.addEventListener("click",()=>{if(b.dataset.vaction==="check")capture();else {model.shortcut(b.dataset.vaction);render("只憑身分就下判斷，紙條仍未核實；可移回查證桌修正。");}});
+ for(const b of all("[data-s01-source]"))b.addEventListener("click",()=>{if(model.inspect(b.dataset.s01Source))render("已開啟正文資料；請比較實際文字，兩份都開啟後才能歸檔。");});
+ for(const b of all("[data-s01judge]"))b.addEventListener("click",()=>{if(model.decide(b.dataset.s01judge)){const {current,visitor}=model.snapshot();render((current.valid?"已歸檔：":"仍未核實，對照理由後可改答：")+cases.find(c=>c.id===visitor).reason);}});
+ let dragging=false;paper.addEventListener("dragstart",ev=>{dragging=true;ev.dataTransfer?.setData("text/plain","s01-local-paper");});paper.addEventListener("dragend",()=>{dragging=false;});
+ desk.addEventListener("dragover",ev=>{if(dragging)ev.preventDefault();});desk.addEventListener("drop",ev=>{if(dragging){ev.preventDefault();dragging=false;capture();}});
+ $("#s01-reset").addEventListener("click",()=>{model.reset();render("兩個情境已重設。");});
+ render();
+})([{"id":"v1","canon":"聲稱親聞佛說","modern":"自稱到場聽見講座","claim":"聽到受法轉述，不應先讚同或斥責，應查驗經律。","expected":"align","reason":"兩本正文共同保存不先褒貶、核對經律的程序；漢譯另列法。可以收錄這個有限白話重點，不標成逐字佛說。"},{"id":"v2","canon":"來自有長老的僧團","modern":"整個讀書會背書","claim":"只要整個僧團一致背書，便不用再查經律。","expected":"conflict","reason":"DN 16:4.9 與 DA 2 T01.17c14–26 對僧團轉述仍要求查驗，與紙條明確相反。不能據身分就採信。"},{"id":"v3","canon":"多位通達法與律者","modern":"多位資深版主推薦","claim":"所有傳本都逐字只列經、律兩個判準，第三類也都明稱長老。","expected":"conflict","reason":"巴利明列經、律及多位長老；DA 2 T01.17c26–18a09 另列法，並稱眾多持法、持律、持律儀比丘。不可抹去異文。"},{"id":"v4","canon":"一位通達法與律者","modern":"單一知名講者","claim":"有一張沒有經名、段落或完整句子的截圖，據說是佛陀逐字原話。","expected":"insufficient","reason":"這兩份正文支持查驗程序，但這張假想截圖缺全文與出處，不能判定具體語句是否相符或是否逐字佛說。暫存是現代史料查證補充。"}],function makeFourDeskModel(cases){
+ const fresh=()=>Object.fromEntries(cases.map(c=>[c.id,{captured:false,pali:false,han:false,outcome:"",valid:false}]));
+ let context="canon",visitor=cases[0].id,records={canon:fresh(),modern:fresh()};
+ const current=()=>records[context][visitor];
+ const model={
+  switchContext(k){if(!Object.hasOwn(records,k))return false;context=k;return true;},
+  chooseVisitor(k){if(!Object.hasOwn(records[context],k))return false;visitor=k;return true;},
+  capture(){const s=current();s.captured=true;s.outcome="";s.valid=false;return true;},
+  inspect(k){const s=current();if(!s.captured||!["pali","han"].includes(k))return false;s[k]=true;return true;},
+  shortcut(k){if(!["believe","reject"].includes(k))return false;Object.assign(current(),{captured:false,pali:false,han:false,outcome:k,valid:false});return true;},
+  decide(k){const s=current();if(!["align","conflict","insufficient"].includes(k)||!s.captured||!s.pali||!s.han)return false;s.outcome=k;s.valid=k===cases.find(c=>c.id===visitor).expected;return true;},
+  reset(){records={canon:fresh(),modern:fresh()};context="canon";visitor=cases[0].id;},
+  snapshot(){return {context,visitor,records:JSON.parse(JSON.stringify(records)),current:{...current()},complete:Object.values(records[context]).every(s=>s.valid)};}
+ };return model;
+});
+
+(() => {
+ const root=document.getElementById("drum");if(!root)return;const $=s=>root.querySelector(s),allNodes=s=>[...root.querySelectorAll(s)];
+ function clearCompletion(){const x=$("#r9-completion-s02");if(x){x.dataset.completed="false";x.textContent="還沒完成比較及展牌修復，可以重新操作。";}}
+ function recordSkill(dim,key,clue){if(dim!=="text"||key!=="s02"||clue!=="s02-drum")throw Error("Unexpected S02 skill");const x=$("#r9-completion-s02");x.dataset.completed="true";x.textContent="已完成兩種修鼓及三張展牌；可以重設再探索。";}
+   function createEvidenceRepair({ id, anchor, title, intro, onSolved }) {
+    const panel=document.createElement("section");
+    panel.className="r83-workbench js-only"; panel.id=id; panel.hidden=true;
+    const heading=document.createElement("h3"); heading.id=id+"-title"; heading.textContent=title;
+    panel.setAttribute("aria-labelledby",heading.id);
+    const description=document.createElement("p");description.textContent=intro;
+    const cards=document.createElement("div");cards.className="r83-order-list";
+    const submit=document.createElement("button");submit.type="button";submit.id=id+"-submit";submit.textContent="修復展牌並檢查";
+    const feedback=document.createElement("p");feedback.id=id+"-feedback";feedback.setAttribute("role","status");
+    let active=[],ready=false;
+    function reset(){active=[];ready=false;panel.hidden=true;cards.replaceChildren();feedback.textContent="";submit.disabled=true;}
+    function show(cases){
+      reset();active=cases.map((c,i)=>{
+        const card=document.createElement("div");card.className="r83-snapshot-card";
+        const h=document.createElement("label");h.htmlFor=id+"-"+i;h.textContent=c.prompt;
+        const material=document.createElement("p");material.textContent=c.material;
+        const select=document.createElement("select");select.id=id+"-"+i;select.style.maxWidth="100%";
+        const blank=document.createElement("option");blank.value="";blank.textContent="選擇可支持的解讀";select.append(blank);
+        for(const [value,label] of c.options){const option=document.createElement("option");option.value=value;option.textContent=label;select.append(option);}
+        const result=document.createElement("p");result.className="small";result.id=id+"-"+i+"-result";
+        select.addEventListener("change",()=>{result.textContent="";feedback.textContent="";submit.disabled=active.some(a=>!a.select.value);});
+        card.append(h,material,select,result);cards.append(card);
+        return {c,select,result};
+      });ready=true;panel.hidden=false;submit.disabled=true;
+    }
+    submit.addEventListener("click",()=>{
+      if(!ready||panel.hidden||!active.length||active.some(a=>!a.select.value))return;
+      let correct=0;
+      for(const {c,select,result} of active){const ok=select.value===c.answer;if(ok)correct++;result.textContent=(ok?"已修復：":"仍待修正：")+c.why;}
+      if(correct!==active.length){feedback.textContent="已修復 "+correct+"／"+active.length+" 塊展牌；請依證據界線重新配對。";return;}
+      feedback.textContent="展牌修復完成："+correct+"／"+active.length+"，保留各份史料的支持範圍。";onSolved();
+    });
+    panel.append(heading,description,cards,submit,feedback);anchor?.after(panel);reset();return {show,reset};
+  }
+
+
+   // S02: Ancient Drum Workshop (+ Undo #unpatch)
+  (() => {
+    let mode = "pali", step = 0, soundOn = false;
+    const completed = new Set();
+    let compareButton = null, compareNote = null, repair = null;
+    function compareDrums() {
+      if (!compareButton || !compareNote) return;
+      compareButton.disabled = completed.size !== 2;
+      compareNote.textContent = "已操作至終點：" + completed.size + "／2 種修補方式。";
+    }
+    const patches = allNodes(".drum-patch"), status = $("#drum-status"), patch = $("#patch"), unpatch = $("#unpatch"), soundBtn = $("#drum-sound");
+    function beep(pitch, damp) {
+      if (!soundOn) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC(), osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(pitch, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(45, pitch * 0.45), ctx.currentTime + (damp ? 0.14 : 0.34));
+        g.gain.setValueAtTime(0.18, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (damp ? 0.15 : 0.35));
+        osc.connect(g); g.connect(ctx.destination);
+        osc.onended = () => { ctx.close().catch(() => {}); };
+        ctx.resume().catch(() => {});
+        osc.start(); osc.stop(ctx.currentTime + 0.36);
+      } catch {}
+    }
+    function drum() {
+      if (!patch || !status) return;
+      const pali = mode === "pali", max = pali ? patches.length : 2;
+      patches.forEach((p, i) => p.classList.toggle("visible", pali && i < step));
+      const body = $("#drum-body"), leather = $("#leather"), peel = $("#leather-peel");
+      if (body) body.setAttribute("fill-opacity", pali ? String(Math.max(0.15, 1 - step * 0.17)) : (step >= 2 ? "0.2" : "1"));
+      if (leather) leather.setAttribute("opacity", String(!pali && step >= 1 ? 1 : 0));
+      if (peel) peel.setAttribute("opacity", String(!pali && step >= 2 ? 1 : 0));
+      patch.disabled = step >= max;
+      if (unpatch) unpatch.disabled = step <= 0;
+      $("#mode-pali")?.setAttribute("aria-pressed", String(pali));
+      $("#mode-han")?.setAttribute("aria-pressed", String(!pali));
+      const dm = $("#drum-mode");
+      if (dm) dm.textContent = pali
+        ? "故事 A（木楔）：模擬每次破損補入木楔，原有鼓面板逐漸不見。"
+        : "故事 B（牛皮）：裂開後以牛皮纏補，經文說原來的好聲音消失了。";
+      if (pali) {
+        status.textContent = step ? ("已經塞入第 " + step + "／5 塊新木片。" + (step === 5 ? "整面鼓幾乎找不回原本那塊木頭，只剩一排木片補丁了！" : "看得出原鼓木色正一塊塊消失。")) : "還沒有動手修補，原木鼓身看得到一條裂痕。";
+      } else {
+        status.textContent = step === 0 ? "剛拿到鼓（這版說本來敲一聲可以傳幾十里遠！）。"
+          : (step === 1 ? "步驟 1／2：用牛皮把鼓面緊緊纏補一圈，雖然補起來了，美妙響聲卻再也回不來。" : "步驟 2／2：日子一久牛皮整片脫落爛掉，地上只剩下碎掉的木堆！");
+      }
+    }
+    function resetComparison() { repair?.reset(); clearCompletion(); compareDrums(); }
+    $("#mode-pali")?.addEventListener("click", () => { mode = "pali"; step = 0; drum(); resetComparison(); });
+    $("#mode-han")?.addEventListener("click", () => { mode = "han"; step = 0; drum(); resetComparison(); });
+    patch?.addEventListener("click", () => {
+      step = Math.min(mode === "pali" ? 5 : 2, step + 1);
+      drum();
+      beep(mode === "pali" ? 160 - step * 12 : 95, step > 0);
+      if (step === (mode === "pali" ? 5 : 2)) completed.add(mode);
+      resetComparison();
+    });
+    unpatch?.addEventListener("click", () => {
+      if (step > 0) { step--; drum(); resetComparison(); }
+    });
+    $("#reset-drum")?.addEventListener("click", () => { step = 0; completed.clear(); drum(); resetComparison(); });
+    if (status) {
+      const panel = document.createElement("div");
+      panel.className = "r83-workbench js-only";
+      panel.innerHTML = '<strong>兩面鼓的修補紀錄</strong><p id="s02-compare-note" role="status"></p><button type="button" id="s02-compare" disabled>把兩面鼓並排比較</button><p class="small"><a href="./history-research.html#drum-parallels">先查看 SN 20.7 與雜阿含1258 原典對讀</a></p>';
+      status.after(panel);
+      compareButton = panel.querySelector("#s02-compare");
+      compareNote = panel.querySelector("#s02-compare-note");
+      repair = createEvidenceRepair({
+        id:"s02-repair",anchor:panel,title:"博物館收到三張混淆的展牌，請你修復",
+        intro:"你已親手走過兩種修鼓過程。現在回到古經：將木楔、牛皮與共同警示分開歸檔，避免把教學動畫當成歷史證據。每張展牌都能重選。",
+        onSolved:()=>recordSkill("text","s02","s02-drum")
+      });
+      const sourceOptions=[["pali","巴利《相應部》SN 20.7"],["han","漢譯《雜阿含經》1258"],["both","兩版逐字相同"]];
+      const repairCases=[
+        {prompt:"展牌甲｜木楔與原鼓木",material:"SN 20.7 §§1.2–1.5：原鼓木消失，只剩木楔拼組（現代意譯）。請將這段敘事放回正確的見證本。",options:sourceOptions,answer:"pali",why:"巴利版本的材料是逐次加入的木楔；不能把漢譯的牛皮、聲徹四十里拼進這段巴利原文。"},
+        {prompt:"展牌乙｜聲音與牛皮",material:"《雜阿含經》1258（T02.345b03–08）：「好聲、美聲、深聲，徹四十里」；後有牛皮纏縛、剝落及聚木敘事。",options:sourceOptions,answer:"han",why:"所列鼓聲與牛皮敘事出自漢譯見證本。文獻記載不是古鼓音量的獨立實測。"},
+        {prompt:"展牌丙｜我們究竟證明了什麼？",material:"兩版都以鼓的變化提醒後人可能不再重視甚深教法，修補材料及敘事卻不同。遊戲的五塊木楔、兩步牛皮與模擬鼓聲是現代教學設計。",options:[["all","證明某一宗派所有經典都被竄改"],["rate","動畫五次修補就是歷史上的變造次數"],["bounded","保存共同警示與異文；最早版本及實際改動史仍待證"]],answer:"bounded",why:"共同母題與異文可比較，但不能由譬喻或遊戲數量確定何者最早、真實竄改次數或整體宗派正誤。"}
+      ];
+      compareButton.addEventListener("click", () => {
+        if (completed.size !== 2) return;
+        compareNote.textContent = "一面慢慢換掉木片，另一面用牛皮修補後又脫落。兩個譬喻的敘事細節不同，不能把它們拼成一段原文；共同的警示是：忽略甚深、與空相應的教法，偏好華美文辭，可能使原有教法消失。";
+        repair.show(repairCases);
+      });
+      compareDrums();
+    }
+    soundBtn?.addEventListener("click", () => {
+      soundOn = !soundOn;
+      soundBtn.setAttribute("aria-pressed", String(soundOn));
+      soundBtn.textContent = soundOn ? "鼓聲示範：已開啟（只是模擬音色）" : "鼓聲示範：目前靜音";
+    });
+    drum();
+  })();
+
+
+})();
+
+(() => {
+ const root=document.getElementById("teacher");if(!root)return;
+ const $=s=>root.querySelector(s),allNodes=s=>[...root.querySelectorAll(s)];
+ function clearCompletion(){const x=$("#r9-completion-s03");x.dataset.completed="false";x.textContent="尚未完成有效三期筆記與有限背書。";const poster=$("#s03-poster-text");if(poster)poster.textContent="尚未送出有效背書；請完成或重新比較三期筆記。";}
+ function recordSkill(dim,key,clue){if(dim!=="check"||key!=="s03"||clue!=="s03-observe")throw Error("Unexpected S03 skill");const x=$("#r9-completion-s03");x.dataset.completed="true";x.textContent="已根據三期紀錄修正海報；不是對覺悟程度的認證。";}
+   // S03: Teacher Diary Across 3 Timepoints + Visible vs Hearsay vs Blackbox Separation
+  (() => {
+    const pages = {
+      early: {
+        badge: "📅 第一頁｜剛認識前兩週",
+        title: "看起來簡單樸素、講課也很清楚",
+        metrics: "👀 看得到的：每天穿很樸素、說話輕聲細語。<br>❓ 還看不到的：沒看過他生氣、遇到錢或被人批評會怎麼樣。",
+        visLog: "目前顯示第一期：樣本仍太短；歸檔數另見筆記簿。",
+        hearsayLog: "群眾聽聞：「大家都稱讚新來的法師很有學問。」",
+        quote: "「才相處兩個禮拜，課講得很順，可是他平常真的都這樣嗎？」"
+      },
+      famous: {
+        badge: "📅 第二頁｜紅起來捐款變多之後",
+        title: "人前很溫和，私下對問問題的人發火",
+        metrics: "👀 看得到的：舞台上還是笑咪咪，但私下被看到責罵發問的學生、開口要求高額捐款。<br>⚖️ 線索改變了：前面好印象不代表後面不用看！",
+        visLog: "目前顯示第二期：面對名利出現言行落差，應列入記錄。",
+        hearsayLog: "名氣傳聞：「粉絲說那些被罵的人都是福報不夠。」（不可當成事實！）",
+        quote: "「奇怪，有錢跟名氣進來之後，怎麼跟兩個禮拜前不太一樣？」"
+      },
+      critic: {
+        badge: "📅 第三頁｜被人公開抓出引用錯誤時",
+        title: "坦白承認講錯了並向對方說謝謝",
+        metrics: "👀 看得到的：沒生氣、沒叫粉絲去罵人，當場認錯修正。<br>🔍 還是記得分寸：這只能證明他願意改錯，依然不能猜測他心裡有沒有完全開悟。",
+        visLog: "目前顯示第三期：看見一次認錯修正，不能推定今後永無過失。",
+        hearsayLog: "外頭傳聞仍兩極，此時應以長期直接言行記錄為準、不憑單方流言判生死。",
+        quote: "「他被挑毛病的時候能這麼平靜道歉，這部分滿值得敬佩，不過還是繼續觀察最穩妥。」"
+      }
+    };
+    let cur = "early";
+    const diary = new Map();
+    const observations={
+      early:[["visible","親眼看見：這兩週的課堂上，老師語氣柔和、衣著簡樸。"],["hearsay","朋友說老師從不收紅包，但我尚未見到相關情況。"],["mind","既然他如此樸素，他必然已完全解脫。"]],
+      famous:[["hearsay","粉絲說被責罵的學生福報不足。"],["mind","他一定只為名利而來，內心絕無善意。"],["visible","我在教室看見他責罵發問者，並開口要求高額捐款。"]],
+      critic:[["mind","這次他道歉，所以我能確定他此後永遠不生氣。"],["visible","我看見他被指出引文錯誤後當場道歉並修正。"],["hearsay","其他人轉述他私下從來不認錯，但我不在現場。"]]
+    };
+    const choices=new Map();
+    const sOut = $("#s03-stage-text"), jOut = $("#s03-judge-result");
+    const bEl = $("#s03-time-badge"), tEl = $("#s03-scene-title"), mEl = $("#s03-scene-metrics"), visEl = $("#s03-vis-log"), hearEl = $("#s03-hearsay-log");
+    const renderS = () => {
+      const p = pages[cur];
+      allNodes("[data-tstage]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tstage === cur)));
+      if (bEl) bEl.textContent = p.badge;
+      if (tEl) tEl.textContent = p.title;
+      if (mEl) mEl.innerHTML = p.metrics;
+      if (visEl) visEl.textContent = p.visLog;
+      if (hearEl) hearEl.textContent = p.hearsayLog;
+      if (sOut) sOut.textContent = p.quote;
+    };
+    allNodes("[data-tstage]").forEach(b => b.addEventListener("click", () => {
+      cur = b.dataset.tstage;
+      allNodes("[data-tjudge]").forEach(x => x.setAttribute("aria-pressed", "false"));
+      if (jOut) jOut.textContent = "翻到這一頁了，點下面按鈕記錄你現在對「可見行為」的判斷！";
+      renderS();renderDiary();
+    }));
+    allNodes("[data-tjudge]").forEach(b => b.addEventListener("click", () => {
+      allNodes("[data-tjudge]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      const j = b.dataset.tjudge;
+      $("#s03-box-visible")?.classList.toggle("is-active", j !== "mind");
+      $("#s03-box-blackbox")?.classList.toggle("is-active", j === "mind");
+      if (!jOut) return;
+      if (j === "mind") {
+        jOut.dataset.tone = "rethink";
+        jOut.textContent = "再看看另一個可能｜超過我們能看得到的範圍囉！人的內心境界不是看表面幾件事就能打開黑盒斷言的。";
+        clearCompletion();
+      } else if (j === "insufficient") {
+        jOut.dataset.tone = "good";
+        jOut.textContent = cur === "early"
+          ? "✨ 找到重要線索｜很準！相處才兩週資料太少，故事裡本來就說要長時間慢慢觀察才算數。"
+          : "✨ 找到重要線索｜很公道！當線索還不夠時，留下觀察記錄而不亂下定論最誠實。";
+        // A single judgment is not a completed multi-period observation.
+      } else {
+        jOut.dataset.tone = "good";
+        jOut.textContent = cur === "famous"
+          ? "✨ 找到重要線索｜記下這些實際看得到的行為：成名後出現要求高額捐款與責罵的可見行為；其內心動機仍待澄清。"
+          : "✨ 找到重要線索｜你看得很仔細！記下看得到的言行、又不斷言人家的心靈境界，就是最踏實的態度。";
+        // A single judgment is not a completed multi-period observation.
+      }
+    }));
+    $("#s03-reset")?.addEventListener("click", () => {
+      cur = "early"; diary.clear(); choices.clear(); clearCompletion(); renderDiary();
+      allNodes("[data-tjudge]").forEach(x => x.setAttribute("aria-pressed", "false"));
+      $("#s03-box-visible")?.classList.add("is-active");
+      $("#s03-box-blackbox")?.classList.remove("is-active");
+      if (jOut) jOut.textContent = "筆記本重設完成，從第一頁重新翻起。";
+      renderS();
+    });
+    const diaryPanel = document.createElement("div");
+    diaryPanel.className = "r83-workbench js-only";
+    diaryPanel.innerHTML = '<strong>三期觀察筆記簿</strong><p>你是受邀協助社區挑選老師的讀者。三頁是虛構日記，不是佛世紀錄。先將每張材料分入正確抽屜，再決定是否推薦。</p><div id="s03-sort-cards"></div><div class="r83-controls"><button type="button" id="s03-diary-save">歸檔這頁材料</button></div><div id="s03-diary-list" class="r83-order-list"></div><button type="button" id="s03-diary-review" disabled>比較三期觀察</button><div id="s03-followup" hidden><p><strong>社區要你立刻在海報上替老師背書，你如何回覆？</strong></p><div class="controls" role="group" aria-label="後續決策"><button type="button" data-s03-followup="certify">最後一次道歉了，替他保證已完全覺悟</button><button type="button" data-s03-followup="bounded">列出已見言行，要求澄清矛盾並持續觀察</button></div></div><p id="s03-diary-status" role="status"></p><div class="card-box" id="s03-poster"><h3>社區海報預覽</h3><p id="s03-poster-text" role="status">尚未送出任何背書。先完成三期筆記。</p></div>';
+    jOut?.after(diaryPanel);
+    const dList=diaryPanel.querySelector("#s03-diary-list"),dStatus=diaryPanel.querySelector("#s03-diary-status"),dReview=diaryPanel.querySelector("#s03-diary-review"),sortCards=diaryPanel.querySelector("#s03-sort-cards"),followup=diaryPanel.querySelector("#s03-followup");
+    const categories={visible:"直接觀察",hearsay:"他人轉述",mind:"超出證據的內心推論"};
+    function renderDiary(){
+      followup.hidden=true;
+      clearCompletion();
+      sortCards.replaceChildren(...observations[cur].map(([kind,statement],i)=>{
+        const row=document.createElement("div");row.className="r83-snapshot-card";
+        const label=document.createElement("label"),sel=document.createElement("select");
+        const p=document.createElement("p");p.textContent=statement;
+        label.htmlFor="s03-sort-"+i;label.textContent="材料 "+(i+1)+" 的類別";
+        sel.id=label.htmlFor;sel.dataset.s03Sort=String(i);
+        sel.append(new Option("尚未分類",""),...Object.entries(categories).map(([key,value])=>new Option(value,key)));
+        const saved=choices.get(cur)||[];sel.value=saved[i]||"";
+        sel.addEventListener("change",()=>{const values=choices.get(cur)||["","",""];values[i]=sel.value;choices.set(cur,values);if(diary.has(cur)){diary.delete(cur);renderDiary();sortCards.querySelector("#s03-sort-"+i)?.focus();}else clearCompletion();});
+        row.append(p,label,sel);return row;
+      }));
+      dList.replaceChildren(...Object.keys(pages).map(k=>{
+        const entry=document.createElement("div");entry.className="r83-snapshot-card";
+        const heading=document.createElement("strong");heading.textContent=pages[k].badge;entry.append(heading);
+        const detail=document.createElement("p");detail.textContent=diary.get(k)||"尚未歸檔";entry.append(detail);return entry;
+      }));
+      dReview.disabled=diary.size!==3;dStatus.textContent="已收錄 "+diary.size+"／3 期；傳聞不計為直接觀察。";
+    }
+    diaryPanel.querySelector("#s03-diary-save").addEventListener("click",()=>{
+      const expected=observations[cur],actual=choices.get(cur)||[];
+      const errors=expected.flatMap(([kind],i)=>actual[i]===kind?[]:[i+1]);
+      if(errors.length){dStatus.textContent="材料 "+errors.join("、")+" 尚未分對。直接看到的行為、他人說法、對內心的推論，是三種不同的資料。";return;}
+      diary.set(cur,expected.find(x=>x[0]==="visible")[1]);renderDiary();
+    });
+    dReview.addEventListener("click",()=>{
+      if(diary.size!==3)return;
+      followup.hidden=false;
+      dStatus.textContent="已比對三期：良好初印象、後來可見的失當言行、以及認錯修正都應保留。社區正在等你的後續決策。";
+    });
+    for(const b of followup.querySelectorAll("[data-s03-followup]"))b.addEventListener("click",()=>{
+      if(diary.size!==3||followup.hidden)return;
+      if(b.dataset.s03Followup!=="bounded"){
+        clearCompletion();$("#s03-poster-text").textContent="模擬未核准草稿：本社區保證老師已完全覺悟。警告：此保證超出資料，可能誤導其他人。請改寫。";dStatus.textContent="假設後果：海報上的保證超出所知範圍，其他人可能把你的觀察誤認成覺悟認證。仍可修正回覆。";return;
+      }
+      dStatus.textContent="已比對三期並修正回覆：社區能看見名利前後的矛盾、認錯事實及尚待觀察處。這不保證老師已覺悟。依 MN 47:2.1、7.3–10.8 的觀察方向改編（另見 MA 186）。";
+      $("#s03-poster-text").textContent="模擬修正版：曾觀察老師教課溫和，後見責罵與要求高額捐款，也見一次承認引文錯誤。請澄清矛盾並繼續觀察；我們不保證其覺悟程度。";recordSkill("check","s03","s03-observe");
+    });
+    renderDiary();
+    renderS();
+  })();
+
+
+})();
+
+(function installKalama(cases,worlds){
+ const root=document.getElementById("kalama");if(!root)return;
+ const $=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)];
+ let current=0,world=0,records=new Map();
+ function paint(){
+  const [id,name,setup,bad,good,badText,goodText]=cases[current],r=records.get(id)||{bad:false,good:false,last:""};
+  $("#s04-situation").textContent=setup;$("#s04-bad").textContent=bad;$("#s04-good").textContent=good;
+  for(const b of all("[data-s04case]"))b.setAttribute("aria-pressed",String(b.dataset.s04case===id));
+  const counts=r.last?(r.last==="bad"?[2,2,0,2]:[2,2,2,0]):[0,0,0,6];
+  for(const [i,node] of all("[data-s04-box-slot]").entries()){node.querySelector("p").textContent=(i===3?"留下：":"已交付：")+counts[i]+" 箱";const g=node.querySelector(".s04-box-icons");g.replaceChildren();for(let j=0;j<counts[i];j++){const span=document.createElement("span");span.textContent="▣ ";span.setAttribute("aria-hidden","true");g.append(span);}}
+  $("#s04-outcome").textContent=r.last?(r.last==="bad"?badText:goodText):"六箱尚待分配。";
+  $("#s04-comparison").textContent=r.bad&&r.good?"兩條路都已試過："+badText+" 對照："+goodText:"尚未比較兩條路。";
+  for(const n of all("[data-s04-history]")){const x=records.get(n.dataset.s04History);n.textContent=x?.bad&&x?.good?"已對照兩路":x?.last?"只試過一條路":"尚未操作";}
+  const done=cases.every(x=>{const y=records.get(x[0]);return y?.bad&&y?.good});$("#r9-completion-s04").dataset.completed=String(done);$("#r9-completion-s04").textContent=done?"已比較三個虛構情境；非內心或功德證明。":"尚未比較全部三個情境。";
+ }
+ for(const b of all("[data-s04case]"))b.addEventListener("click",()=>{current=cases.findIndex(c=>c[0]===b.dataset.s04case);paint();});
+ for(const k of ["bad","good"])$("#s04-"+k).addEventListener("click",()=>{const id=cases[current][0],r=records.get(id)||{bad:false,good:false,last:""};r[k]=true;r.last=k;records.set(id,r);paint();});
+ $("#s04-rewind").addEventListener("click",()=>{records.delete(cases[current][0]);paint();});
+ function paintWorld(){const w=worlds[world];["title","pali","han","boundary"].forEach((k,i)=>$("#s04-world-"+k).textContent=w[i]);for(const b of all("[data-s04world]"))b.setAttribute("aria-pressed",String(Number(b.dataset.s04world)===world));}
+ for(const b of all("[data-s04world]"))b.addEventListener("click",()=>{world=Number(b.dataset.s04world);paintWorld();});
+ $("#s04-reset").addEventListener("click",()=>{records.clear();current=0;world=0;paint();paintWorld();});paint();paintWorld();
+})([["greed","貪｜公物挪為私用","六箱公用食物，三戶各兩箱；有人說你是管理員，可以先拿兩箱回家。","先搬兩箱回自家","照原分配交給三戶","第三戶未收到兩箱，公物被挪用。","三戶各收兩箱，沒有私自挪用。"],["anger","瞋｜以物資報復","第三戶曾公開批評你；有人煽動你取消他的份額。","扣留第三戶兩箱","照原分配送出","第三戶沒有收到食物，私人爭議並未解決。","三戶各收兩箱；意見分歧可另外處理。"],["delusion","癡｜未查明的指控","群組傳聞第三戶偷走物資，但尚未查明。","發布指控並扣住兩箱","查原始紀錄並照原分配","未核實指控被轉傳，第三戶兩箱被扣住。","未把傳聞當事實，三戶各收兩箱。"]],[["第一安穩｜有後世與善惡業報","死後將生善趣天界（AN 3.65:43.3）。","受持正見相應業，身壞命終至善處生天（T01.439b09–12）。","宗教性條件敘述，非來世實驗。"],["第二安穩｜無後世與善惡業報","現生無怨、無害、無苦、安樂自處（AN 3.65:44.1）。","現法不因這些行為被毀，反為正智者稱譽（T01.439b13–17）。","不保證一定受尊敬或免於疾病。"],["第三安穩｜不作惡、不意欲害人","假如作惡有惡果，我不對人起惡意、不作惡，這種苦從何而來？（AN 3.65:45.1–2）","若有所作，必不作惡，我不念惡；自不作惡，苦何由生？（T01.439b17–21）","聚焦自身不作惡，不能指責所有受苦者。"],["第四安穩｜兩本收束不同","假如作惡沒有惡果，我仍見自己兩方面清淨（AN 3.65:46.1）。","若有所作必不作惡，不犯世怖與不怖，慈愍一切，不與眾生共諍，無濁歡悅（T01.439b21–26）。","漢譯未明列與巴利相同的反事實前提，不是共同四個統計象限。"]]);
+
+(() => {
+ const root=document.getElementById("rahula");if(!root)return;const $=s=>root.querySelector(s),allNodes=s=>[...root.querySelectorAll(s)];
+ function clearCompletion(){const x=$("#r9-completion-s05");x.dataset.completed="false";x.textContent="尚未完成兩條生活路線與展牌修復。";}
+ function recordSkill(dim,key,clue){if(dim!=="check"||key!=="s05"||clue!=="s05-mirror")throw Error("Unexpected S05 skill");const x=$("#r9-completion-s05");x.dataset.completed="true";x.textContent="已探索事前預防與事後補救，完成四張巴利原典展牌；不代表證果或所有傳本一致。";}
+   function createEvidenceRepair({ id, anchor, title, intro, onSolved }) {
+    const panel=document.createElement("section");
+    panel.className="r83-workbench js-only"; panel.id=id; panel.hidden=true;
+    const heading=document.createElement("h3"); heading.id=id+"-title"; heading.textContent=title;
+    panel.setAttribute("aria-labelledby",heading.id);
+    const description=document.createElement("p");description.textContent=intro;
+    const cards=document.createElement("div");cards.className="r83-order-list";
+    const submit=document.createElement("button");submit.type="button";submit.id=id+"-submit";submit.textContent="修復展牌並檢查";
+    const feedback=document.createElement("p");feedback.id=id+"-feedback";feedback.setAttribute("role","status");
+    let active=[],ready=false;
+    function reset(){active=[];ready=false;panel.hidden=true;cards.replaceChildren();feedback.textContent="";submit.disabled=true;}
+    function show(cases){
+      reset();active=cases.map((c,i)=>{
+        const card=document.createElement("div");card.className="r83-snapshot-card";
+        const h=document.createElement("label");h.htmlFor=id+"-"+i;h.textContent=c.prompt;
+        const material=document.createElement("p");material.textContent=c.material;
+        const select=document.createElement("select");select.id=id+"-"+i;select.style.maxWidth="100%";
+        const blank=document.createElement("option");blank.value="";blank.textContent="選擇可支持的解讀";select.append(blank);
+        for(const [value,label] of c.options){const option=document.createElement("option");option.value=value;option.textContent=label;select.append(option);}
+        const result=document.createElement("p");result.className="small";result.id=id+"-"+i+"-result";
+        select.addEventListener("change",()=>{result.textContent="";feedback.textContent="";submit.disabled=active.some(a=>!a.select.value);});
+        card.append(h,material,select,result);cards.append(card);
+        return {c,select,result};
+      });ready=true;panel.hidden=false;submit.disabled=true;
+    }
+    submit.addEventListener("click",()=>{
+      if(!ready||panel.hidden||!active.length||active.some(a=>!a.select.value))return;
+      let correct=0;
+      for(const {c,select,result} of active){const ok=select.value===c.answer;if(ok)correct++;result.textContent=(ok?"已修復：":"仍待修正：")+c.why;}
+      if(correct!==active.length){feedback.textContent="已修復 "+correct+"／"+active.length+" 塊展牌；請依證據界線重新配對。";return;}
+      feedback.textContent="展牌修復完成："+correct+"／"+active.length+"，保留各份史料的支持範圍。";onSolved();
+    });
+    panel.append(heading,description,cards,submit,feedback);anchor?.after(panel);reset();return {show,reset};
+  }
+
+
+   // S05: Basin + Natural Elephant + Highlighted Mirror Triptych
+  (() => {
+    const bOut = $("#s05-basin-out"), water = $("#basin-water"), surface = $("#basin-surface"), bowl = $("#basin-bowl"), drops = $("#basin-drops"), puddle = $("#basin-puddle"), lbl = $("#basin-svg-label");
+    const states = {
+      full: { y: 66, h: 86, surfY: 66, surfOp: 0.88, flip: false, drop: 0, pud: 0, lbl: "盆裡原本裝滿乾淨的水", txt: "現代演示從滿盆開始；經文敘事在洗腳後留少水。依序操作，也可以復原。" },
+      little: { y: 124, h: 28, surfY: 124, surfOp: 0.8, flip: false, drop: 1, pud: 0.45, lbl: "只剩下淺淺一點水", txt: "白話改寫：佛陀問羅睺羅是否看見剩下的少水，用來比喻故意妄語而無慚愧者的沙門之法所剩無幾。" },
+      empty: { y: 152, h: 0, surfY: 152, surfOp: 0, flip: false, drop: 0.7, pud: 0.85, lbl: "裡頭水全倒乾了", txt: "白話改寫：連剩餘的水也倒掉。經文比喻故意妄語而無慚愧者，棄捨了出家修行的實質。" },
+      flipped: { y: 152, h: 0, surfY: 152, surfOp: 0, flip: true, drop: 0, pud: 0.9, lbl: "盆口朝下蓋在石地上", txt: "白話改寫：把空水器倒覆於地，譬喻故意妄語而無慚愧者的沙門之法被倒覆。" },
+      upright: { y: 152, h: 0, surfY: 152, surfOp: 0, flip: false, drop: 0, pud: 0.9, lbl: "翻回來還是空空的盆", txt: "白話改寫：把水器翻仰，仍空無一物。巴利 MN 61:6、漢譯 MA 14 以此作教誡。" }
+    };
+    let basinVersion="sutta";
+    const vinayaStates={flipped:{...states.flipped,flip:false,tilt:true,lbl:"水器傾側在地",txt:"T23.760c：先將水器傾側至地；以傾側譬喻故意妄語而無慚悔者的沙門之法。"},upright:{...states.flipped,lbl:"水器倒覆在地",txt:"T23.760c：最後把水器覆在地上。這個傳本沒有最後翻仰的動作。"}};
+    function setBasin(b) {
+      allNodes("[data-basin]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      const st = (basinVersion==="vinaya"&&vinayaStates[b.dataset.basin]) || states[b.dataset.basin] || states.full;
+      if (water) { water.setAttribute("y", String(st.y)); water.setAttribute("height", String(st.h)); }
+      if (surface) { surface.setAttribute("cy", String(st.surfY)); surface.setAttribute("opacity", String(st.surfOp)); }
+      if (bowl) bowl.setAttribute("transform", st.tilt ? "rotate(50 150 108)" : st.flip ? "rotate(180 150 108)" : "");
+      if (drops) drops.setAttribute("opacity", String(st.drop));
+      if (puddle) puddle.setAttribute("opacity", String(st.pud));
+      if (lbl) lbl.textContent = st.lbl;
+      if (bOut) bOut.textContent = st.txt;
+    }
+    allNodes("[data-basin]").forEach(b=>b.addEventListener("click",()=>setBasin(b)));
+    function selectBasinVersion(k){basinVersion=k;const v=k==="vinaya";$("#s05-basin-sutta").setAttribute("aria-pressed",String(!v));$("#s05-basin-vinaya").setAttribute("aria-pressed",String(v));$('[data-basin="flipped"]').textContent=v?"3. 把水器傾側":"3. 把盆子倒過來";$('[data-basin="upright"]').textContent=v?"4. 把水器覆在地上":"4. 把盆子翻回來";$("#s05-basin-version").textContent=v?"廣律 T1442：留少水、倒盡、傾側、覆地；末步不翻仰。":"經藏兩本：留少水、倒盡、倒覆、翻仰。";setBasin($('[data-basin="full"]'));}
+    $("#s05-basin-sutta").addEventListener("click",()=>selectBasinVersion("sutta"));
+    $("#s05-basin-vinaya").addEventListener("click",()=>selectBasinVersion("vinaya"));
+
+    const elBadge = $("#s05-el-badge"), elOut = $("#s05-el-out");
+    const elSteps = {
+      look: { badge: "目前聚焦：現代繪本的亞洲象示意", txt: "MN 61:7.1 以王象前後足、身體、頭、耳、牙與尾投入戰鬥，卻保護長鼻的情境作比喻；圖中的大象只是現代插畫。" },
+      protect: { badge: "目前聚焦：插畫示意捲進象牙後面；原典只說護著長鼻", txt: "MN 61:7.1–8 的敘事中，馴象者先認為牠還未捨命；當牠連長鼻也投入，馴象者認為牠已捨命而無所不為。原文並未指定鼻子捲在哪裡，也不是動物行為學定律。" },
+      meaning: { badge: "目前聚焦：這跟說話誠實有什麼關係？", txt: "MN 61:7.9–11 用此比喻警示故意說謊而不知羞愧的危險，並教導即使開玩笑也不故意說假話；不是說每次失言都必然造成所有惡行。" }
+    };
+    allNodes("[data-elstep]").forEach(b => b.addEventListener("click", () => {
+      allNodes("[data-elstep]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      const e = elSteps[b.dataset.elstep] || elSteps.look;
+      if (elBadge) elBadge.textContent = e.badge;
+      if (elOut) elOut.textContent = e.txt;
+    }));
+
+    const mTag = $("#s05-mirror-tag"), mOut = $("#s05-mirror-out");
+    const mZones = { before: $("#s05-mz-before"), during: $("#s05-mz-during"), after: $("#s05-mz-after") };
+    const mTexts = {
+      before: { tag: "故事定格：左邊畫面｜準備講出口前先照一下", txt: "【做之前先想一想】小安明知是假消息，差點發到班群，拿起鏡子停一秒：「會害別人受傷嗎？」決定先不說，省下傷害。" },
+      during: { tag: "故事定格：中間畫面｜話講到一半看見朋友臉色不對", txt: "【正在做時察覺到不對】講到一半看到朋友神情慌了，立刻像中間畫面這樣急剎車停下，不硬把傷害講完！" },
+      after: { tag: "故事定格：右邊畫面｜做錯之後主動跟朋友道歉修補", txt: "【做錯了之後怎麼辦】若話已經傷到別人，就像右邊畫面這樣坦白向受影響的人認錯更正、不再重犯。" }
+    };
+    const setMirror = (k) => {
+      allNodes("[data-mirror]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.mirror === k)));
+      Object.entries(mZones).forEach(([zk, el]) => el?.classList.toggle("is-focus", zk === k));
+      const m = mTexts[k] || mTexts.before;
+      if (mTag) mTag.textContent = m.tag;
+      if (mOut) mOut.textContent = m.txt;
+    };
+    allNodes("[data-mirror]").forEach(b => b.addEventListener("click", () => setMirror(b.dataset.mirror)));
+    const scenario=document.createElement("div");scenario.className="r83-workbench js-only";
+    scenario.innerHTML='<strong>如果正要在群組轉傳明知不實的同學傳聞</strong><p>下面是現代虛構情境：小安明知同學沒有做那件事，卻想轉傳假消息。不是經文原句，也不預測所有人的感受。你的選擇會改變故事後果。</p><div id="s05-story-log" class="r83-order-list"></div><div id="s05-story-actions" class="r83-controls"></div><button type="button" id="s05-story-rewind">重來，比較另一條路</button><button type="button" id="s05-story-reset">全部重置</button><p id="s05-story-status" role="status"></p>';
+    mOut?.after(scenario);
+    const storyLog=scenario.querySelector("#s05-story-log"),storyActions=scenario.querySelector("#s05-story-actions"),storyStatus=scenario.querySelector("#s05-story-status");
+    let stage=0, path=[], prevention=false, repair=false;
+    // Third witness: independent textual comparison, never awards the station clue.
+    const witnessQuestion=$("#s05-vinaya-question");
+    if(witnessQuestion){
+      const start=document.createElement("button");
+      start.type="button";start.id="s05-witness-start";start.className="small js-only";
+      start.textContent="親手修復第三傳本的三張展牌";
+      witnessQuestion.after(start);
+      const witnessRepair=createEvidenceRepair({
+        id:"s05-witness-repair",anchor:start,title:"三份文獻，三張不能混用的展牌",
+        intro:"閱讀上方三份傳本，核對材料後修復展牌。此獨立查證練習不計第05站完成，可反覆重做。",
+        onSolved:()=>{}
+      });
+      const witnessCases=[
+        {prompt:"展牌一｜展出的水盆第四步應標為哪個版本？",material:"根本說一切有部律 T23.760c：傾側至地，接著覆之于地。MN 61／MA 14 則保留倒覆後翻仰的對照。",options:[["same","三本的最後兩個動作完全相同"],["variant","分開記錄：傾側、覆地與倒覆、翻仰"],["replace","以漢譯廣律覆蓋巴利與中阿含的文字"]],answer:"variant",why:"共同的妄語教誡不代表每個動作相同；應保存各傳本的異文。"},
+        {prompt:"展牌二｜羅怙羅受教的結尾就是正式制戒嗎？",material:"T23.761b17：「此是緣起，尚未制戒。」後文法手苾芻事件，T23.762b01 才列故妄語波逸底迦。",options:[["already","羅怙羅故事結束時已制戒"],["one","把法手與羅怙羅兩個故事當成同一事件"],["separate","分開教誡緣起及其後的制戒敘事"]],answer:"separate",why:"廣律明示尚未制戒；兩段是傳本文學中的敘事層次，不能據此裁定實際年代。"},
+        {prompt:"展牌三｜三份經律能支持多強的結論？",material:"T23.761b01–09 明列三時觀察三業；MN 61／MA 14 保存相近教誡。漢譯兩本可能有共同系譜。",options:[["identical","三份材料證明現存故事逐字出自佛陀"],["none","存在異文就等於沒有共同教誡"],["bounded","共同倫理教誡有文獻佐證；逐字原貌、傳承依存與歷史事件仍須另查"]],answer:"bounded",why:"文本共同核心、文獻間依存及歷史事實必須分開。"}
+      ];
+      start.addEventListener("click",()=>witnessRepair.show(witnessCases));
+    }
+    // MN 61 source-specific self-check; summaries, not invented quotations.
+    const sourceRepair=createEvidenceRepair({
+      id:"s05-source-repair",anchor:scenario,title:"把三面鏡子的展牌修好",
+      intro:"比較兩條生活路線後，依巴利《中部》MN 61 的指定段落判斷原典要求；生活故事並不等於經文中的僧團程序。",
+      onSolved:()=>{if(stage===3&&prevention&&repair){recordSkill("check","s05","s05-mirror");storyStatus.textContent="兩條路與四張原典展牌都已完成：事前預防、做中停止、事後修正，以及身口意的不同處置。";}}
+    });
+    const sourceCases=[
+      {prompt:"展牌一｜話說到一半，發現正在傷害別人",material:"MN 61:12.1–6、13.1–6：事前反省欲作的語行；進行中若發現有害，應停止該語行。",options:[["finish","既然已經開始，必須說完"],["stop","事前避免；進行中發現有害就停止"],["wait","只需要等事後再反省"]],answer:"stop",why:"事前不作與做中停止是不同時點的處置；不是只靠事後道歉。"},
+      {prompt:"展牌二｜傷人的行為已經做完",material:"MN 61:11.6–7、14.6–7：有害身行或語行，向導師或有智慧的同修發露、說明並在未來防護。",options:[["disclose","如實發露、說明，防止再犯"],["erase","只要道歉就能抹去已發生的所有後果"],["conceal","不必承認，當作沒發生"]],answer:"disclose",why:"經文要求身、語行的發露與未來防護；現代道歉是應用，不保證後果消失。"},
+      {prompt:"展牌三｜只有內心生起有害的念頭",material:"MN 61:17.6–7：有害意行應知其不善、厭離並防護；此段未重複身語行向師長或同修發露的措辭。",options:[["same","三種事後程序逐字一樣"],["ignore","沒有說出口就完全不須省察"],["mind","辨識不善的意行，厭離並防止再犯"]],answer:"mind",why:"身、口、意都要省察，但巴利本在事後處置上有具體區別。"},
+      {prompt:"展牌四｜檢查之後，確定這次行為善且無害",material:"MN 61:11.8–10、14.8–10、17.8–10：已做的身口意善行，應歡喜並持續學習善法。",options:[["quit","所有行為都應停止，不論善惡"],["cultivate","繼續培育無害善行，並保持反省"],["guarantee","這證明好人永遠不會遭遇任何傷害"]],answer:"cultivate",why:"省察不是一律停止；正向培育也不保證免除所有外在傷害。"}
+    ];
+    function story(){
+      storyLog.replaceChildren(...path.map(t=>{const p=document.createElement("p");p.className="r83-snapshot-card";p.textContent=t;return p;}));
+      storyActions.replaceChildren();
+      function choose(id,text,action){const b=document.createElement("button");b.type="button";b.id="s05-story-"+id;b.textContent=text;b.addEventListener("click",action);storyActions.append(b);}
+      if(stage===0){
+        setMirror("before");storyStatus.textContent="第一面鏡：動手前。還能選擇不轉傳。";
+        choose("hold","先停住，不轉傳",()=>{path.push("先問這則訊息會不會傷害別人，決定不轉傳。");prevention=true;stage=3;story();});
+        choose("send","先按下轉傳",()=>{path.push("訊息已轉傳；在這個情境中，朋友看到後表示不舒服。");stage=1;story();});
+      }else if(stage===1){
+        setMirror("during");storyStatus.textContent="第二面鏡：看見朋友的反應，仍可停止擴大傷害。";
+        choose("stop","停止轉傳並嘗試撤回",()=>{path.push("停止後續轉傳；已被看到的訊息不一定能收回。");stage=2;story();});
+        choose("continue","繼續把話說完",()=>{path.push("更多人看到訊息；朋友在此情境中仍感到受傷。");stage=2;story();});
+      }else if(stage===2){
+        setMirror("after");storyStatus.textContent="第三面鏡：已發生的事情不能靠假裝沒發生抹除。";
+        choose("apologize","承認錯誤、道歉與更正",()=>{path.push("向受影響的人道歉、澄清並承諾避免再犯；不能要求對方立即原諒。");repair=true;stage=3;story();});
+        choose("deny","不處理這件事",()=>{path.push("沒有採取補救；後果可能繼續存在。");stage=3;story();});
+      }else{
+        storyStatus.textContent=prevention&&repair?"兩條路都已經歷：預防與事後修正各有作用，不能互相替代。":"這條故事結束了。重來走另一條路，看看事前與事後能做的事情有何不同。";
+        if(prevention&&repair){storyStatus.textContent+=" 接著依原典修復四張展牌。";sourceRepair.show(sourceCases);}
+      }
+    }
+    scenario.querySelector("#s05-story-rewind").addEventListener("click",()=>{sourceRepair.reset();clearCompletion();stage=0;path=[];story();});
+    scenario.querySelector("#s05-story-reset").addEventListener("click",()=>{prevention=false;repair=false;sourceRepair.reset();clearCompletion();stage=0;path=[];story();});
+    document.addEventListener("change",event=>{if(event.target.closest("#s05-source-repair"))clearCompletion();});
+    story();
+    $("#s05-mirror-redo")?.addEventListener("click", () => {
+      setMirror("before");
+      if (mOut) mOut.textContent = "🔄 重新模擬「換作還沒開口前」：下一次類似的話要講出口前，先照鏡子問一次「會不會傷到自己或朋友？」就能從源頭少一次傷口！";
+    });
+  })();
+
+
+})();
+
+(function installWorship(){
+ const root=document.getElementById("worship");if(!root)return;
+ const $=s=>root.querySelector(s);
+ let flowers=0,corrected=false;
+ function paint(){
+  $("#worship-flower-count").textContent="本次示意花瓣："+flowers+" 組（非功德分數）";
+  const g=$("#worship-extra-flowers");g.replaceChildren();for(let i=0;i<Math.min(flowers,12);i++){const dot=document.createElementNS("http://www.w3.org/2000/svg","circle");dot.setAttribute("cx",String(150+(i*47)%270));dot.setAttribute("cy",String(80+(i*37)%190));dot.setAttribute("r","5");dot.setAttribute("fill","#f2ccaa");g.append(dot);}
+  $("#worship-message").textContent=corrected?"已送出更正：剛才的轉傳不實，請勿再轉傳。已造成的影響不保證消失。":"仍未更正：明知消息不實，仍在社區群組流傳。";
+  $("#worship-status").textContent=corrected?"已實際送出更正。這只是現代情境中的可見行為，不計算功德。":"花可以表示敬意，但這則不實消息仍未處理。";
+  $("#worship-correct").disabled=corrected;
+ }
+ $("#worship-flower").addEventListener("click",()=>{flowers++;paint();});
+ $("#worship-correct").addEventListener("click",()=>{corrected=true;paint();});
+ $("#worship-reset").addEventListener("click",()=>{flowers=0;corrected=false;paint();});paint();
+})();
+
+(function installVelama(versions){
+ const root=document.getElementById("story");if(!root)return;
+ const $=s=>root.querySelector(s);let meal="rough",care="care",receipt="";
+ function paint(){for(const b of root.querySelectorAll("[data-vmeal]"))b.setAttribute("aria-pressed",String(b.dataset.vmeal===meal));for(const b of root.querySelectorAll("[data-vcare]"))b.setAttribute("aria-pressed",String(b.dataset.vcare===care));$("#velama-tray").textContent=receipt||"餐盤尚未交付："+(meal==="rough"?"普通餐點":"精緻餐點");$("#velama-receipt").textContent=receipt?"餐點已交付。此為虛構可見行為，非果報。":"先選餐點及方式，再送出。";$("#velama-plate").setAttribute("fill",meal==="rough"?"#d0c3a1":"#f0cd86");$("#velama-art").setAttribute("transform",receipt?"translate(130 0)":"translate(0 0)");}
+ for(const b of root.querySelectorAll("[data-vmeal]"))b.addEventListener("click",()=>{meal=b.dataset.vmeal;receipt="";paint();});
+ for(const b of root.querySelectorAll("[data-vcare]"))b.addEventListener("click",()=>{care=b.dataset.vcare;receipt="";paint();});
+ $("#velama-send").addEventListener("click",()=>{receipt=(meal==="rough"?"普通餐點":"精緻餐點")+(care==="care"?"｜先詢問需要、親自妥善交付。":"｜未詢問需要，匆忙放下就走。");paint();});
+ $("#velama-reset").addEventListener("click",()=>{meal="rough";care="care";receipt="";paint();});paint();
+ const compare=document.getElementById("compare");if(!compare)return;
+ function paintVersion(v){const list=compare.querySelector("#velama-version-steps");list.replaceChildren();for(const s of v[3]){const li=document.createElement("li");li.textContent=s;list.append(li);}compare.querySelector("#velama-version-title").textContent=v[1]+"｜"+v[2];compare.querySelector("#velama-version-end").textContent=v[4];compare.querySelector("#velama-version-note").textContent=v[5];for(const b of compare.querySelectorAll("[data-vversion]"))b.setAttribute("aria-pressed",String(b.dataset.vversion===v[0]));}
+ for(const b of compare.querySelectorAll("[data-vversion]"))b.addEventListener("click",()=>paintVersion(versions.find(v=>v[0]===b.dataset.vversion)));paintVersion(versions[0]);
+})([["pali","巴利 AN 9.20","AN 9.20:6–9",["隨藍大施","一位具見者；一百具見者與一一來者","不還者、阿羅漢、獨覺、如來（逐級百位與一位比較）","供養佛為首的比丘僧團","四方僧住所","三歸","五學處","短暫慈心","一彈指無常想"],"無常想","末項一彈指；慈心 gandhohanamattampi 不強定秒數。"],["ma","漢譯 MA 155","T01.677b21–678a05",["隨藍大施","供食滿閻浮場凡夫","一須陀洹；百須陀洹與一斯陀含","阿那含、阿羅訶、辟支佛、如來","房舍施四方比丘眾","歡喜心歸命三尊及受戒（合列）","為一切眾生行慈心乃至𤛓牛頃","觀一切諸法無常、苦、空及非神"],"無常、苦、空及非神","慈心為𤛓牛頃（擠牛奶之頃），末項未指定一彈指。"]]);
+
+(function installEverydayStories(){
+ const arrow=document.getElementById("arrow-story");
+ if(arrow){
+  const q=s=>arrow.querySelector(s);let questions=0,route="waiting";
+  function paint(){
+   q("#arrow-clock").setAttribute("transform","translate("+questions*31+" 0)");
+   q("#arrow-question-count").textContent=questions+" 個額外追問（示意，不是醫療計時）";
+   q("#arrow-doctor").setAttribute("transform",route==="care"?"translate(-116 0)":"translate(0 0)");
+   q("#arrow-state").textContent=route==="care"?"已將求醫放在前面；其餘研究可另外安排。":questions?"仍把未答問題放在求助之前。古經的故事以未及處理便命終作警示。":"親友已找到醫者。你要先安排哪件事？";
+   q("#arrow-ask").disabled=route==="care"||questions>=5;
+   q("#arrow-care").disabled=route==="care";
+  }
+  q("#arrow-ask").addEventListener("click",()=>{if(route==="waiting"&&questions<5){questions++;paint()}});
+  q("#arrow-care").addEventListener("click",()=>{route="care";paint()});
+  q("#arrow-reset").addEventListener("click",()=>{questions=0;route="waiting";paint()});paint();
+ }
+ const raft=document.getElementById("raft-story");
+ if(raft){
+  const q=s=>raft.querySelector(s);let materials=0,crossings=0,after="shore";
+  function paint(){
+   q("#raft-logs").setAttribute("opacity",String(materials/3));
+   const travel=crossings===3?222:crossings*66;
+   q("#raft-moving").setAttribute("transform","translate("+travel+" 0)");
+   q("#raft-walker").setAttribute("transform","translate("+(travel+(after==="carry"||after==="leave"?10:0))+" 0)");
+   q("#raft-logs").setAttribute("transform",after==="carry"?"translate(6 -48)":"translate(0 0)");
+   q("#raft-build").disabled=materials>=3||crossings>0||after==="early";
+   q("#raft-cross").disabled=materials!==3||crossings>=3||after==="early";
+   q("#raft-carry").disabled=crossings!==3;
+   q("#raft-leave").disabled=after==="leave"||after==="early";
+   q("#raft-leave").textContent=crossings===3?"留下筏，繼續走":"先丟掉筏";
+   q("#raft-state").textContent=after==="early"?"尚未渡越就丟掉工具，仍不能到達彼岸。請重新探索。":after==="carry"?"已渡越，卻仍扛著筏；可以把它留下。":after==="leave"?"已渡越並留下筏。這是譬喻裡工具與目的的區別。":crossings===3?"已到對岸。如何處置有幫助的筏？":materials===3?"筏已備妥；依靠它逐步渡越。":"草木已收集 "+materials+"／3 組（現代圖解，非原典數量）。";
+  }
+  q("#raft-build").addEventListener("click",()=>{if(materials<3&&crossings===0&&after!=="early"){materials++;paint()}});
+  q("#raft-cross").addEventListener("click",()=>{if(materials===3&&crossings<3&&after!=="early"){crossings++;paint()}});
+  q("#raft-carry").addEventListener("click",()=>{if(crossings===3){after="carry";paint()}});
+  q("#raft-leave").addEventListener("click",()=>{if(crossings===3){after="leave"}else{materials=0;after="early"}paint()});
+  q("#raft-reset").addEventListener("click",()=>{materials=0;crossings=0;after="shore";paint()});paint();
+ }
+ const pot=document.getElementById("metta");
+ if(pot){
+  const q=s=>pot.querySelector(s);let variant="pali",meals=0,scope=0;
+  const scopes=["尚未開始示意","一位熟悉的人","更多人","所有眾生（經文漢譯明示的方向）"];
+  function paint(){
+   const n=variant==="pali"?100:300;
+   for(const b of pot.querySelectorAll("[data-pot-version]"))b.setAttribute("aria-pressed",String(b.dataset.potVersion===variant));
+   for(const g of pot.querySelectorAll("[data-pot-meal]")){
+    const i=Number(g.dataset.potMeal);g.setAttribute("opacity",i<meals?"1":".23");g.querySelector("text").textContent=n;
+   }
+   q("#pot-version-text").textContent=variant==="pali"?"SN 20.4：早、中、晚各百鍋。":"SA 1253：早、中、晚各三百釜。";
+   q("#pot-meal-result").textContent="已送出 "+meals+"／3 個時段，依本版數字共 "+meals*n+" 鍋／釜（示意數量，不是功德）。";
+   q("#pot-give").disabled=meals===3;
+   q("#pot-expand").disabled=scope===3;
+   q("#pot-kindness").setAttribute("r",String(8+scope*14));
+   q("#pot-kind-result").textContent="祝願對象的示意範圍："+scopes[scope]+"；沒有測量你的心理狀態。";
+  }
+  for(const b of pot.querySelectorAll("[data-pot-version]"))b.addEventListener("click",()=>{variant=b.dataset.potVersion;meals=0;paint()});
+  q("#pot-give").addEventListener("click",()=>{if(meals<3){meals++;paint()}});
+  q("#pot-expand").addEventListener("click",()=>{if(scope<3){scope++;paint()}});
+  q("#pot-reset").addEventListener("click",()=>{variant="pali";meals=0;scope=0;paint()});paint();
+ }
+ const robe=document.getElementById("robe");
+ if(robe){
+  const q=s=>robe.querySelector(s);let dest="personal",delivered=false;
+  function paint(){
+   for(const b of robe.querySelectorAll("[data-robe-dest]"))b.setAttribute("aria-pressed",String(b.dataset.robeDest===dest));
+   q("#robe-cloth").setAttribute("transform",delivered?(dest==="personal"?"translate(-82 65)":"translate(82 65)"):"translate(0 0)");
+   q("#robe-send").disabled=delivered;
+   q("#robe-state").textContent=delivered?(dest==="personal"?"新衣已放在指定個人的位置。這是私人贈禮路徑。":"新衣已放在共同用途的位置。古經中的佛陀勸瞿曇彌供養僧眾。"):"新衣還在手中；選定對象後交付。";
+  }
+  for(const b of robe.querySelectorAll("[data-robe-dest]"))b.addEventListener("click",()=>{dest=b.dataset.robeDest;delivered=false;paint()});
+  q("#robe-send").addEventListener("click",()=>{delivered=true;paint()});
+  q("#robe-reset").addEventListener("click",()=>{dest="personal";delivered=false;paint()});paint();
+ }
+})();
+
+(function installContinuation(){
+ const tracks=document.getElementById("footprints");
+ if(tracks){
+  const q=s=>tracks.querySelector(s);let step=0,mode="pali";
+  function paint(){
+   const words=mode==="pali"?["大足跡","高處摩擦","象牙痕","折枝及親見"]:["大足跡","其他母象也可能留下","又見大足跡","深入地面的足跡及親見"];
+   q("#track-mark").setAttribute("transform","translate("+(step*64)+" 0)");
+   q("#track-sighting").setAttribute("opacity",step===4?"1":"0");
+   q("#track-count").textContent=step===0?"尚未觀察；沒有結論。":step===4?"故事模型中已親見大象。":words[step-1]+"；仍未排除其他母象。";
+   q("#track-next").disabled=step===4;
+   for(const b of tracks.querySelectorAll("[data-track-version]"))b.setAttribute("aria-pressed",String(b.dataset.trackVersion===mode));
+  }
+  q("#track-next").addEventListener("click",()=>{if(step<4){step++;q("#track-result").textContent="";paint()}});
+  q("#track-declare").addEventListener("click",()=>{q("#track-result").textContent=step===4?"故事中親見對象；不是現實證悟認證。":"尚未親見；先保留判斷。"});
+  for(const b of tracks.querySelectorAll("[data-track-version]"))b.addEventListener("click",()=>{mode=b.dataset.trackVersion;step=0;q("#track-result").textContent="";paint()});
+  q("#track-reset").addEventListener("click",()=>{step=0;q("#track-result").textContent="";paint()});paint();
+ }
+ const give=document.getElementById("monopoly");
+ if(give){
+  const q=s=>give.querySelector(s);let blocked=false,target="a",sent="";
+  function paint(){q("#give-gate").setAttribute("opacity",blocked?"1":"0");q("#give-parcel").setAttribute("transform",sent==="a"?"translate(-96 65)":sent==="b"?"translate(96 65)":"translate(0 0)");q("#give-send").disabled=Boolean(sent);q("#give-result").textContent=sent?"一份物資已交付給"+(sent==="a"?"甲":"乙")+"。":blocked&&target==="b"?"乙的通道被阻擋，物資仍在手上。":"物資尚未交付。";q("#give-block").setAttribute("aria-pressed",String(blocked));for(const b of give.querySelectorAll("[data-give-target]"))b.setAttribute("aria-pressed",String(b.dataset.giveTarget===target))}
+  for(const b of give.querySelectorAll("[data-give-target]"))b.addEventListener("click",()=>{target=b.dataset.giveTarget;sent="";paint()});
+  q("#give-block").addEventListener("click",()=>{blocked=!blocked;sent="";paint()});
+  q("#give-send").addEventListener("click",()=>{if(!sent&&!(blocked&&target==="b"))sent=target;paint()});
+  q("#give-reset").addEventListener("click",()=>{blocked=false;target="a";sent="";paint()});paint();
+ }
+ const dead=document.getElementById("ancestors");
+ if(dead){
+  const q=s=>dead.querySelector(s);let mode="pali",choice="unknown";
+  function paint(){const result={unknown:"現實中去處與受益未知，不作保證。",match:mode==="pali"?"巴利：假設在所述餓鬼境界，經文說可受益。":"漢譯：假設在入處餓鬼，經文說可受益。",other:mode==="pali"?"巴利：其他符合親族可能受益。":"漢譯：其他符合親族知識可能受益。",none:mode==="pali"?"巴利稱長時間無符合親族不可能；仍說施者不無果。":"漢譯明作無其他符合者的假設，施者自得福。"};for(const b of dead.querySelectorAll("[data-dead-version]"))b.setAttribute("aria-pressed",String(b.dataset.deadVersion===mode));for(const b of dead.querySelectorAll("[data-dead-case]"))b.setAttribute("aria-pressed",String(b.dataset.deadCase===choice));for(const g of dead.querySelectorAll("[data-dead-branch]"))g.setAttribute("opacity",g.dataset.deadBranch===choice?"1":".18");q("#dead-result").textContent=result[choice]}
+  for(const b of dead.querySelectorAll("[data-dead-version]"))b.addEventListener("click",()=>{mode=b.dataset.deadVersion;paint()});
+  for(const b of dead.querySelectorAll("[data-dead-case]"))b.addEventListener("click",()=>{choice=b.dataset.deadCase;paint()});
+  q("#dead-reset").addEventListener("click",()=>{choice="unknown";mode="pali";paint()});paint();
+ }
+ const elephant=document.getElementById("elephant");
+ if(elephant){
+  const q=s=>elephant.querySelector(s),views={head:"125 28 330 217",ear:"255 43 360 236",trunk:"25 280 465 305",body:"425 95 400 263",leg:"220 385 335 220",tail:"570 193 390 256"};
+  const labels={head:"頭",ear:"耳",trunk:"鼻",body:"身／背",leg:"腿",tail:"尾"};
+  const versions={pali:{head:"像罐",ear:"像簸箕",trunk:"像犁轅",body:"像倉",leg:"像柱",tail:"尾如杵、尾端如掃帚"},han:{head:"像鼎",ear:"像箕",trunk:"像曲轅",body:"背如丘阜、腹如壁",leg:"膊如柱、䏶如樹",tail:"像繩"}};
+  let mode="pali",part="",seen=new Set(),full=false;
+  function paint(){
+   q("#r9-ele-art").setAttribute("viewBox",part&&!full?views[part]:"0 0 960 630");
+   q("#r9-ele-art").setAttribute("aria-label",part&&!full?"大象插畫局部："+labels[part]:"完整的大象插畫");
+   for(const b of elephant.querySelectorAll("[data-ele-part]")){const p=b.dataset.elePart;b.setAttribute("aria-pressed",String(!full&&p===part));b.textContent=labels[p]+(seen.has(p)?"（已記錄）":"")}
+   for(const b of elephant.querySelectorAll("[data-ele-version]"))b.setAttribute("aria-pressed",String(mode===b.dataset.eleVersion));
+   q("#ele-window").textContent=full?"目前回到全貌。":part?"目前只看："+labels[part]+"；"+versions[mode][part]:"選擇部位，將視窗縮到局部。";
+   const list=q("#ele-notes");list.replaceChildren();
+   for(const p of seen){const li=document.createElement("li");li.textContent=labels[p]+"："+versions[mode][p];list.append(li)}
+   q("#ele-compare").disabled=seen.size<2;
+  }
+  function clear(){part="";seen.clear();full=false;q("#ele-result").textContent="尚未提出整體判斷。";paint()}
+  for(const b of elephant.querySelectorAll("[data-ele-part]"))b.addEventListener("click",()=>{part=b.dataset.elePart;seen.add(part);full=false;q("#ele-result").textContent="局部記錄已更新，尚不能當全體。";paint()});
+  for(const b of elephant.querySelectorAll("[data-ele-version]"))b.addEventListener("click",()=>{mode=b.dataset.eleVersion;clear()});
+  q("#ele-declare").addEventListener("click",()=>{q("#ele-result").textContent=full?"已看回全貌，但圖解不證明所有其他主張。":"目前沒有完整的整體確認；請保留判斷。"});
+  q("#ele-compare").addEventListener("click",()=>{if(seen.size>=2){full=true;paint();q("#ele-result").textContent="兩份以上描述各有局部依據；回到全貌才能比較它們的範圍。"}});
+  q("#ele-full").addEventListener("click",()=>{full=true;paint();q("#ele-result").textContent="已回到全貌，可再查看任一局部。"});
+  q("#ele-reset").addEventListener("click",clear);clear();
+ }
+ const salt=document.getElementById("salt");
+ if(salt){
+  const q=s=>salt.querySelector(s);let water=1000,added=false;
+  function paint(){
+   const h=water*13/100;
+   q("#salt-large-water").setAttribute("height",String(h));q("#salt-large-water").setAttribute("y",String(165-h));
+   q("#salt-small-water").setAttribute("fill",added?"#6d9caf":"#bedde2");
+   q("#salt-large-water").setAttribute("fill",added?"#6d9caf":"#bedde2");
+   q("#salt-large-water").setAttribute("fill-opacity",added?String(.22+.78*(100/water)):"1");
+   q("#salt-grains").setAttribute("opacity",added?"0":"1");
+   q("#salt-volume").textContent=water+" mL";
+   q("#salt-volume-input").value=String(water);
+   q("#salt-add").disabled=added;
+   q("#salt-result").textContent=added?"相同的 1 g 鹽：100 mL 約 10 g/L；"+water+" mL 約 "+Number((1000/water).toFixed(2))+" g/L。這是理想化濃度，不是業力。":"兩邊各準備 1 g 鹽，尚未投入。";
+  }
+  q("#salt-volume-input").addEventListener("input",()=>{water=Number(q("#salt-volume-input").value);paint()});
+  q("#salt-add").addEventListener("click",()=>{added=true;paint()});
+  q("#salt-reset").addEventListener("click",()=>{water=1000;added=false;paint()});paint();
+ }
+ const king=document.getElementById("king");
+ if(king){
+  const q=s=>king.querySelector(s);let role="a",trained={a:false,b:true},gift="clinic",sent=false,delivery=false;
+  const names={a:"甲志工",b:"乙志工"};
+  function paint(){
+   for(const b of king.querySelectorAll("[data-king-role]"))b.setAttribute("aria-pressed",String(b.dataset.kingRole===role));
+   for(const b of king.querySelectorAll("[data-king-gift]"))b.setAttribute("aria-pressed",String(b.dataset.kingGift===gift));
+   q("#king-crate").setAttribute("transform",sent?(gift==="clinic"?"translate(-89 66)":"translate(89 66)"):"translate(0 0)");
+   q("#king-training-a").textContent=trained.a?"已學搬運流程":"尚未學流程";
+   q("#king-training-b").textContent=trained.b?"已學搬運流程":"尚未學流程";
+   q("#king-delivery-crate").setAttribute("transform",delivery?"translate(112 0)":"translate(0 0)");
+   q("#king-give").disabled=sent;q("#king-deliver").disabled=delivery;q("#king-train").disabled=trained[role];
+   q("#king-gift-result").textContent=sent?"物資已交到"+(gift==="clinic"?"診所":"讀書會")+"。這是用途選擇，不是功德排名。":"先選擇自己想支持的用途，再交付。";
+  }
+  for(const b of king.querySelectorAll("[data-king-role]"))b.addEventListener("click",()=>{role=b.dataset.kingRole;delivery=false;q("#king-delivery-result").textContent="已改派"+names[role]+"，等待操作。";paint()});
+  for(const b of king.querySelectorAll("[data-king-gift]"))b.addEventListener("click",()=>{gift=b.dataset.kingGift;sent=false;paint()});
+  q("#king-give").addEventListener("click",()=>{sent=true;paint()});
+  q("#king-train").addEventListener("click",()=>{trained[role]=true;delivery=false;q("#king-delivery-result").textContent=names[role]+"已學會虛構的搬運流程；可再次交付。";paint()});
+  q("#king-deliver").addEventListener("click",()=>{delivery=trained[role];q("#king-delivery-result").textContent=delivery?names[role]+"完成此處的流程，物資移至另一端。":names[role]+"尚未學會此流程，物資留在原處。可先學習或改派。";paint()});
+  q("#king-reset").addEventListener("click",()=>{role="a";trained={a:false,b:true};gift="clinic";sent=false;delivery=false;q("#king-delivery-result").textContent="尚未搬運物資。";paint()});paint();
+ }
+
+ const kamma=document.getElementById("four");
+ if(kamma&&kamma.querySelector("#kamma-record")){
+  const q=s=>kamma.querySelector(s),cases={a:["甲","依流程送餐、準時","路線順暢"],b:["乙","依流程送餐、遲到","道路臨時封閉"],c:["丙","未依流程送餐、準時","距離很短"],d:["丁","未依流程送餐、遲到","地址資訊不完整"]};let chosen="",draft="",recorded=new Set();
+  function paint(){
+   for(const b of kamma.querySelectorAll("[data-kamma-case]")){b.setAttribute("aria-pressed",String(chosen===b.dataset.kammaCase));b.textContent=cases[b.dataset.kammaCase][0]+(recorded.has(b.dataset.kammaCase)?"（已記錄）":"")}
+   for(const b of kamma.querySelectorAll("[data-kamma-draft]"))b.setAttribute("aria-pressed",String(draft===b.dataset.kammaDraft));
+   q("#kamma-observation").textContent=chosen?cases[chosen][0]+"："+cases[chosen][1]+"；背景："+cases[chosen][2]:"選一份虛構送餐紀錄，查看行動、結果與背景。";
+   q("#kamma-record").disabled=!chosen||recorded.has(chosen);q("#kamma-remove").disabled=!recorded.has(chosen);
+   q("#kamma-notes").replaceChildren();
+   for(const id of recorded){const li=document.createElement("li");li.textContent=cases[id].join("｜");q("#kamma-notes").append(li)}
+   const against=draft==="all-on"?"b":draft==="all-late"?"c":"";
+   q("#kamma-result").textContent=!draft?"尚未提出假設。":recorded.has(against)?"發現反例："+cases[against][1]+"。撤回全稱斷言，調查條件。":"目前記錄尚未呈現這個假設的反例，不代表已證明。";
+  }
+  for(const b of kamma.querySelectorAll("[data-kamma-case]"))b.addEventListener("click",()=>{chosen=b.dataset.kammaCase;paint()});
+  for(const b of kamma.querySelectorAll("[data-kamma-draft]"))b.addEventListener("click",()=>{draft=b.dataset.kammaDraft;paint()});
+  q("#kamma-record").addEventListener("click",()=>{if(chosen)recorded.add(chosen);paint()});
+  q("#kamma-remove").addEventListener("click",()=>{recorded.delete(chosen);paint()});
+  q("#kamma-reset").addEventListener("click",()=>{chosen="";draft="";recorded.clear();paint()});paint();
+ }
+ const life=document.getElementById("seven");
+ if(life){
+  const q=s=>life.querySelector(s),advice={visitor:"使用助行器的來客：希望通道保持暢通。",manager:"場地管理員：右側有指定收納區，可把箱子移過去。"};let asked=new Set(),stored=false;
+  function paint(){
+   q("#life-box").setAttribute("transform",stored?"translate(114 0)":"translate(0 0)");
+   for(const b of life.querySelectorAll("[data-life-ask]"))b.setAttribute("aria-pressed",String(asked.has(b.dataset.lifeAsk)));
+   q("#life-advice").replaceChildren();for(const k of asked){const li=document.createElement("li");li.textContent=advice[k];q("#life-advice").append(li)}
+   q("#life-move").disabled=stored;q("#life-return").disabled=!stored;q("#life-result").textContent=stored?"箱子移至收納區，示意通道恢復暢通。":"箱子仍占據示意通道。";
+  }
+  for(const b of life.querySelectorAll("[data-life-ask]"))b.addEventListener("click",()=>{asked.add(b.dataset.lifeAsk);paint()});
+  q("#life-move").addEventListener("click",()=>{stored=true;paint()});
+  q("#life-return").addEventListener("click",()=>{stored=false;paint()});
+  q("#life-reset").addEventListener("click",()=>{asked.clear();stored=false;paint()});paint();
+ }
+
+ const ang=document.getElementById("angulimala");
+ if(ang&&ang.querySelector("#ang-forward")){
+  const q=s=>ang.querySelector(s),all=s=>[...ang.querySelectorAll(s)],names={a:"甲",b:"乙",c:"丙"};
+  let target="a",stopped=false,sent=new Set(["a"]),corrected=new Set();
+  function paint(){
+   for(const b of all("[data-ang-target]"))b.setAttribute("aria-pressed",String(b.dataset.angTarget===target));
+   for(const b of all("[data-ang-line]"))b.setAttribute("opacity",sent.has(b.dataset.angLine)?"1":".16");
+   for(const b of all("[data-ang-label]"))b.textContent=corrected.has(b.dataset.angLabel)?"收到更正":sent.has(b.dataset.angLabel)?"已收到":"未收到";
+   for(const b of all("[data-ang-fix]"))b.setAttribute("opacity",corrected.has(b.dataset.angFix)?"1":"0");
+   q("#ang-gate").setAttribute("opacity",stopped?"1":"0");
+   q("#ang-forward").disabled=stopped||sent.has(target);
+   q("#ang-stop").disabled=stopped;
+   q("#ang-correct").disabled=!stopped||!sent.has(target)||corrected.has(target);
+   q("#ang-result").textContent=(stopped?"已停止新增轉送。":"尚未停止轉送。")+" 已收到原訊息："+sent.size+" 人；已收到更正："+corrected.size+" 人。更正不會刪除舊紀錄。";
+   q("#ang-log").innerHTML=[...sent].map(k=>"<li>"+names[k]+"：已收到原訊息"+(corrected.has(k)?"；也已收到更正":"；尚未收到更正")+"</li>").join("");
+  }
+  for(const b of all("[data-ang-target]"))b.addEventListener("click",()=>{target=b.dataset.angTarget;paint()});
+  q("#ang-forward").addEventListener("click",()=>{if(!stopped&&!sent.has(target))sent.add(target);paint()});
+  q("#ang-stop").addEventListener("click",()=>{stopped=true;paint()});
+  q("#ang-correct").addEventListener("click",()=>{if(stopped&&sent.has(target))corrected.add(target);paint()});
+  q("#ang-reset").addEventListener("click",()=>{target="a";stopped=false;sent=new Set(["a"]);corrected=new Set();paint()});
+  paint();
+ }
+
+})();
+
+(function installVinaya(ruleWitnesses,upWitnesses){
+ const root=document.getElementById("branches");if(!root||!root.querySelector("#vinaya-left"))return;
+ const q=s=>root.querySelector(s), all=s=>[...root.querySelectorAll(s)];
+ const labels=["未捨戒而行性交","達重戒條件的盜取","故意奪人命或致死","虛稱殊勝證悟"];
+ const texts=new Map(ruleWitnesses.map(w=>[w.key,w]));
+ let aligned=new Set();
+ const selected=()=>[texts.get(q("#vinaya-left").value),texts.get(q("#vinaya-right").value)];
+ function drawRules(){
+  const [a,b]=selected(),distinct=a.transmissionKey!==b.transmissionKey;
+  q("#vinaya-left-title").textContent=a.title;q("#vinaya-right-title").textContent=b.title;
+  q("#vinaya-left-link").href=a.url;q("#vinaya-right-link").href=b.url;
+  for(const x of all("[data-vin-rule]")){
+   const i=Number(x.dataset.vinRule);
+   x.disabled=aligned.has(i);
+   x.textContent=(aligned.has(i)?"已放上桌：":"放上桌：")+labels[i];
+  }
+  for(const row of all("[data-vin-row]")){
+   const i=Number(row.dataset.vinRow);row.hidden=!aligned.has(i);
+   q("#vinaya-l-"+i).textContent=a.ruleNotes[i];q("#vinaya-r-"+i).textContent=b.ruleNotes[i];
+  }
+  q("#vinaya-undo").disabled=aligned.size===0;
+  q("#vinaya-rule-result").textContent=(distinct?"目前選的是兩個不同古代傳承。":"目前是同一古代傳承，不能算兩份不同部派的見證。")+" 已放上桌 "+aligned.size+"／4 條；"+(aligned.size===4&&distinct?"可對照四類共同骨架及異文，不是個案裁決。":"繼續查看或更換傳本。");
+ }
+ for(const b of all("[data-vin-rule]"))b.addEventListener("click",()=>{aligned.add(Number(b.dataset.vinRule));drawRules()});
+ for(const k of ["#vinaya-left","#vinaya-right"])q(k).addEventListener("change",()=>{aligned.clear();drawRules()});
+ q("#vinaya-undo").addEventListener("click",()=>{const last=[...aligned].pop();aligned.delete(last);drawRules()});
+ q("#vinaya-reset").addEventListener("click",()=>{q("#vinaya-left").value="pali";q("#vinaya-right").value="dharm";aligned.clear();drawRules()});
+ drawRules();
+ const ups=new Map(upWitnesses.map(w=>[w.key,w]));
+ let total=1,absent=false,notice=false;
+ function drawUp(){
+  const present=total-Number(absent),w=ups.get(q("#uposatha-version").value);
+  for(const el of all("[data-up-seat]")){
+   const i=Number(el.dataset.upSeat);
+   el.setAttribute("opacity",i<=present?"1":".2");
+   q("#up-seat-text-"+i).textContent=i<=present?"到場":absent&&i===4?"缺席":"空席";
+  }
+  q("#up-note-icon").setAttribute("opacity",notice?"1":"0");
+  q("#up-add").disabled=total>=4||absent;
+  q("#up-remove").disabled=total<=1||absent;
+  q("#up-away").disabled=total!==4||absent;
+  q("#up-return").disabled=!absent;
+  q("#up-notice").disabled=!absent||notice;
+  q("#up-source").href=w.url;q("#up-locator").textContent=w.locator;
+  q("#up-actual").textContent="本情境共有 "+total+" 人，實際到場 "+present+" 人。"+(notice?"收到缺席者清淨訊息，實到仍為三人。":"");
+  q("#up-text").textContent=absent
+   ?"四人中一人缺席：不得將通知算成到場。巴利Kd2:26.10及四分律821b22–25明文排除以傳達清淨補成四人誦戒；這不是自動批准另一種作法。所選傳本的四人條件："+w.ruleNotes[3]
+   :w.ruleNotes[present-1]+" 此處僅比對文本所列人數條件，尚未檢驗其他要件。";
+ }
+ q("#uposatha-version").addEventListener("change",drawUp);
+ q("#up-add").addEventListener("click",()=>{if(total<4&&!absent)total++;drawUp()});
+ q("#up-remove").addEventListener("click",()=>{if(total>1&&!absent)total--;drawUp()});
+ q("#up-away").addEventListener("click",()=>{if(total===4){absent=true;notice=false}drawUp()});
+ q("#up-notice").addEventListener("click",()=>{if(absent)notice=true;drawUp()});
+ q("#up-return").addEventListener("click",()=>{absent=false;notice=false;drawUp()});
+ q("#up-reset").addEventListener("click",()=>{total=1;absent=false;notice=false;q("#uposatha-version").value="pali";drawUp()});
+ drawUp();
+})([{"id":"E11-PM-pali","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","transmissionKey":"theravada-pali","transmissionLabel":"南傳上座部","language":"巴利文","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","independence":"古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。","supportedClaimIds":["C11-006-R9-01"],"textKey":"pali-bu-pm","title":"《巴利比丘波羅提木叉》","locator":"pli-tv-bu-pm:9.1、10.1–3、11.1–4、12.1–4","version":"SuttaCentral bilara-data published root/pli/ms/vinaya/pli-tv-bu-pm_root-pli-ms.json，blob 727da35672597c9668f3cfac5c545d9f37aaf694，2026-12-03實讀指定正文","url":"https://suttacentral.net/pli-tv-bu-pm","support":"未捨學處而行性交，乃至畜生。；盜取未給物；以王依法處置盜賊的程度描述。；故意奪人命或促使死亡；原文有明確心意條件。；未證而自稱上人法；除增上慢。結語為 pārājiko hoti asaṁvāso（波羅夷、不共住）。","ruleNotes":["未捨學處而行性交，乃至畜生。","盜取未給物；以王依法處置盜賊的程度描述。","故意奪人命或促使死亡；原文有明確心意條件。","未證而自稱上人法；除增上慢。結語為 pārājiko hoti asaṁvāso（波羅夷、不共住）。"],"key":"pali"},{"id":"E11-PM-dharm","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","transmissionKey":"dharmaguptaka","transmissionLabel":"法藏部","language":"漢譯","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","independence":"古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。","supportedClaimIds":["C11-006-R9-01"],"textKey":"dharm-bu-pm","title":"《四分律比丘戒本》","locator":"T22 no.1429, 1015c06–21","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1429.xml，blob a5cad2c962d545465e18e0c4b2e61bc9b1349631，2026-12-03實讀指定正文","url":"https://cbetaonline.dila.edu.tw/zh/T22n1429_p1015c06","support":"不還戒而犯不淨行。；村落或閑靜處不與、盜心取；以王及大臣處置的程度描述。；故意斷人命、授與致死器物或勸死；本戒本條文著重故意及勸誘。；實無所知自稱得上人法；除增上慢；波羅夷、不共住。","ruleNotes":["不還戒而犯不淨行。","村落或閑靜處不與、盜心取；以王及大臣處置的程度描述。","故意斷人命、授與致死器物或勸死；本戒本條文著重故意及勸誘。","實無所知自稱得上人法；除增上慢；波羅夷、不共住。"],"key":"dharm"},{"id":"E11-PM-mahi-a","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","transmissionKey":"mahisasaka","transmissionLabel":"化地部","language":"漢譯","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","independence":"古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。","supportedClaimIds":["C11-006-R9-01"],"textKey":"mahi-a-bu-pm","title":"《彌沙塞五分戒本》","locator":"T22 no.1422a, 195a08–20","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1422a.xml，blob 2087a0d94b2713fc4334b4eeddcb68e8ae97c76c，2026-12-03實讀指定正文","url":"https://cbetaonline.dila.edu.tw/zh/T22n1422a_p0195a08","support":"同學戒法，戒羸不捨而行婬法。；聚落或空地，盜心不與取；以王或大臣處置描述。；人或似人；列多種致死方式，並明說因是死。；不知不見過人法而自稱知見；除增上慢；波羅夷、不共住。","ruleNotes":["同學戒法，戒羸不捨而行婬法。","聚落或空地，盜心不與取；以王或大臣處置描述。","人或似人；列多種致死方式，並明說因是死。","不知不見過人法而自稱知見；除增上慢；波羅夷、不共住。"],"key":"mahi-a"},{"id":"E11-PM-mahi-b","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","transmissionKey":"mahisasaka","transmissionLabel":"化地部","language":"漢譯","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","independence":"古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。","supportedClaimIds":["C11-006-R9-01"],"textKey":"mahi-b-bu-pm","title":"《五分戒本》","locator":"T22 no.1422b, 200c20–201a06","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1422b.xml，blob 1222df1f65d4b7ebeab79d5bc3632088967a3884，2026-12-03實讀指定正文","url":"https://cbetaonline.dila.edu.tw/zh/T22n1422b_p0200c20","support":"受具足戒、不還戒而行婬法。；不與取名盜物；另列輸金罪等王法後果。；人或似人；列致死行為並明說因是事死。；不知不見而自稱過人法；除增上慢；波羅夷、不應共事。","ruleNotes":["受具足戒、不還戒而行婬法。","不與取名盜物；另列輸金罪等王法後果。","人或似人；列致死行為並明說因是事死。","不知不見而自稱過人法；除增上慢；波羅夷、不應共事。"],"key":"mahi-b"},{"id":"E11-PM-sarva","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","transmissionKey":"sarvastivada","transmissionLabel":"說一切有部","language":"漢譯","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","independence":"古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。","supportedClaimIds":["C11-006-R9-01"],"textKey":"sarva-bu-pm","title":"《十誦比丘波羅提木叉戒本》","locator":"T23 no.1436, 471a04–21","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T23/T23n1436.xml，blob 8363125203f73a7f64e4fd28ff622371677134aa，2026-12-03實讀指定正文","url":"https://cbetaonline.dila.edu.tw/zh/T23n1436_p0471a04","support":"入戒法中、不還戒而行婬法。；聚落或空地，不與取名盜物；另列輸金罪。；人或似人，故意奪命或致死；明說因是事死。；空無所有而自稱過人法；不應共事；除增上慢。","ruleNotes":["入戒法中、不還戒而行婬法。","聚落或空地，不與取名盜物；另列輸金罪。","人或似人，故意奪命或致死；明說因是事死。","空無所有而自稱過人法；不應共事；除增上慢。"],"key":"sarva"},{"id":"E11-PM-maha","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","transmissionKey":"mahasamghika","transmissionLabel":"大眾部","language":"漢譯","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","independence":"古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。","supportedClaimIds":["C11-006-R9-01"],"textKey":"maha-bu-pm","title":"《摩訶僧祇律大比丘戒本》","locator":"T22 no.1426, 549b27–549c24","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1426.xml，blob c10d164947c990fa5c9319f06d2eaaffab65b4e6，2026-12-03實讀指定正文","url":"https://cbetaonline.dila.edu.tw/zh/T22n1426_p0549b27","support":"於和合僧中受具足戒、不還戒而行婬法；條間另有制戒敘事。；聚落或空地不與取隨盜物；王法描述後另附制戒敘事。；奪人命或促使死亡；明說因是死非餘者；另附制戒敘事。；未知未見自稱過人聖法；除增上慢；不共住。","ruleNotes":["於和合僧中受具足戒、不還戒而行婬法；條間另有制戒敘事。","聚落或空地不與取隨盜物；王法描述後另附制戒敘事。","奪人命或促使死亡；明說因是死非餘者；另附制戒敘事。","未知未見自稱過人聖法；除增上慢；不共住。"],"key":"maha"},{"id":"E11-PM-mula","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","transmissionKey":"mulasarvastivada","transmissionLabel":"根本說一切有部","language":"漢譯","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","independence":"古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。","supportedClaimIds":["C11-006-R9-01"],"textKey":"mula-bu-pm","title":"《根本說一切有部戒經》","locator":"T24 no.1454, 501a08–25","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T24/T24n1454.xml，blob 48d3484b60ec9915346706a5b539fbd63d32cf49，2026-12-03實讀指定正文","url":"https://cbetaonline.dila.edu.tw/zh/T24n1454_p0501a08","support":"同得學處、不捨學處而作不淨行。；聚落或空閑處他不與物以盜心取；王法描述。；此本明列人或人胎，故意斷命或勸死，彼因死者。；實不得殊勝證悟而自稱知見；除增上慢；波羅市迦、不應共住。","ruleNotes":["同得學處、不捨學處而作不淨行。","聚落或空閑處他不與物以盜心取；王法描述。","此本明列人或人胎，故意斷命或勸死，彼因死者。","實不得殊勝證悟而自稱知見；除增上慢；波羅市迦、不應共住。"],"key":"mula"}],[{"id":"E11-UP-pali","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","transmissionKey":"theravada-pali","transmissionLabel":"南傳上座部","language":"巴利文","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","independence":"古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。","supportedClaimIds":["C11-009-R9-01"],"key":"pali","textKey":"pali-uposatha","title":"《巴利律》布薩犍度","locator":"Kd2:26.1–26.10","version":"SuttaCentral bilara-data published root/pli/ms/vinaya/pli-tv-kd/pli-tv-kd2_root-pli-ms.json，blob 82dc229964497c1fa32a14434f13b2d8b1ccac02，2026-12-03實讀指定正文","url":"https://suttacentral.net/pli-tv-kd2","support":"整備場地、等待，未有人來則自行決意。；兩人互相表明清淨。；三人先告知後相向表明清淨。；四人可誦波羅提木叉。26.10 不許以缺席者傳達清淨把三人補成四人。","ruleNotes":["整備場地、等待，未有人來則自行決意。","兩人互相表明清淨。","三人先告知後相向表明清淨。","四人可誦波羅提木叉。26.10 不許以缺席者傳達清淨把三人補成四人。"]},{"id":"E11-UP-dharm","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","transmissionKey":"dharmaguptaka","transmissionLabel":"法藏部","language":"漢譯","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","independence":"古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。","supportedClaimIds":["C11-009-R9-01"],"key":"dharm","textKey":"dharm-uposatha","title":"《四分律》卷36說戒揵度","locator":"T22 no.1428, 821b14–25","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1428.xml，blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89，2026-12-03實讀指定正文","url":"https://cbetaonline.dila.edu.tw/zh/T22n1428_p0821b14","support":"掃灑、準備座具燈水；一人心念口言三說。；兩人相向三說。；三人各各相向三說。；四人或以上先白後說戒；三人不得受第四人欲清淨而白說戒。","ruleNotes":["掃灑、準備座具燈水；一人心念口言三說。","兩人相向三說。","三人各各相向三說。","四人或以上先白後說戒；三人不得受第四人欲清淨而白說戒。"]},{"id":"E11-UP-mahi-a","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","transmissionKey":"mahisasaka","transmissionLabel":"化地部","language":"漢譯","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","independence":"古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。","supportedClaimIds":["C11-009-R9-01"],"key":"mahi-a","textKey":"mahi-a-uposatha","title":"《五分律》卷18布薩法","locator":"T22 no.1421, 123b17–24；128a04–09","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1421.xml，blob 94567fb3f2cc5f6bfb1c4fb5bb052f568859d714，2026-12-03實讀指定正文","url":"https://cbetaonline.dila.edu.tw/zh/T22n1421_p0123b17","support":"等待他人，無人來則心念口言受布薩。；相向說淨，三說。；相向說淨，三說。；四人或以上廣布薩；另段限制集會者與持清淨欲人數。","ruleNotes":["等待他人，無人來則心念口言受布薩。","相向說淨，三說。","相向說淨，三說。","四人或以上廣布薩；另段限制集會者與持清淨欲人數。"]},{"id":"E11-UP-sarva","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","transmissionKey":"sarvastivada","transmissionLabel":"說一切有部","language":"漢譯","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","independence":"古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。","supportedClaimIds":["C11-009-R9-01"],"key":"sarva","textKey":"sarva-uposatha","title":"《十誦律》卷22布薩法","locator":"T23 no.1435, 159c12–160a15；160a27–160b08","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T23/T23n1435.xml，blob 72c82cf81242c8ced0369d61a7a17786671d4e31，2026-12-03實讀指定正文","url":"https://cbetaonline.dila.edu.tw/zh/T23n1435_p0159c12","support":"掃塔、整備，等待；未有人來則自行心念口言。；一處集三語作布薩，不誦戒本。；一處集三語作布薩，不誦戒本。；四人同處廣誦；二至四人不取與清淨，過四人另有病者條件。","ruleNotes":["掃塔、整備，等待；未有人來則自行心念口言。","一處集三語作布薩，不誦戒本。","一處集三語作布薩，不誦戒本。","四人同處廣誦；二至四人不取與清淨，過四人另有病者條件。"]},{"id":"E11-UP-maha","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","transmissionKey":"mahasamghika","transmissionLabel":"大眾部","language":"漢譯","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","independence":"古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。","supportedClaimIds":["C11-009-R9-01"],"key":"maha","textKey":"maha-uposatha","title":"《摩訶僧祇律》卷27四布薩","locator":"T22 no.1425, 450b08–22","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1425.xml，blob 88041d071b2c60e6705815f8dbed9b28a0c6728e，2026-12-03實讀指定正文","url":"https://cbetaonline.dila.edu.tw/zh/T22n1425_p0450b08","support":"整備並待客；無人來自行受布薩，有罪另待如法除。；相向說淨；有罪先如法悔。；三人亦如是。；四人廣誦波羅提木叉。","ruleNotes":["整備並待客；無人來自行受布薩，有罪另待如法除。","相向說淨；有罪先如法悔。","三人亦如是。","四人廣誦波羅提木叉。"]},{"id":"E11-UP-mula","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","transmissionKey":"mulasarvastivada","transmissionLabel":"根本說一切有部","language":"漢譯","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","independence":"古代部派律本的通行歸屬；共同祖源及彼此傳承依存未定，非相互獨立的歷史目擊記錄。化地部兩戒本不重複算作獨立傳承。","supportedClaimIds":["C11-009-R9-01"],"key":"mula","textKey":"mula-uposatha","title":"《根本說一切有部百一羯磨》卷3","locator":"T24 no.1453, 469a17–469b09","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T24/T24n1453.xml，blob 106cb99cc18d4281bbb3da7a26f4ee4387b3435b，2026-12-03實讀指定正文","url":"https://cbetaonline.dila.edu.tw/zh/T24n1453_p0469a17","support":"整備、觀望；無人來心念口言守持長淨。；對首更互作法。；更互作法。；滿四人如法長淨、不取欲淨；五人以上有因緣另有開許。","ruleNotes":["整備、觀望；無人來心念口言守持長淨。","對首更互作法。","更互作法。","滿四人如法長淨、不取欲淨；五人以上有因緣另有開許。"]}]);
+
+(function installTenDeeds(){
+ const root=document.getElementById("ten");if(!root||!root.querySelector("#ten-return"))return;
+ const q=s=>root.querySelector(s);
+ let receipt=false,returned=false,account="";
+ function paint(){
+  q("#ten-receipt").setAttribute("opacity",receipt?"1":"0");
+  q("#ten-bag").setAttribute("transform",returned?"translate(160 0)":"translate(0 0)");
+  q("#ten-stamp").setAttribute("aria-pressed",String(receipt));
+  q("#ten-return").disabled=returned;q("#ten-retrieve").disabled=!returned;
+  q("#ten-record").textContent=account==="truth"?(returned?"如實紀錄：包包已交回服務台。":"如實紀錄：包包尚未交回服務台。"):account==="claim"?"錯誤紀錄：包包仍在活動室，卻寫成已歸還。":"尚未填寫物品紀錄。";
+  q("#ten-result").textContent=(receipt?"有流程貼紙；":"無流程貼紙；")+(returned?"包包已在服務台。":"包包仍在原處。")+" "+(account==="claim"?"記錄與行為沒有可靠對應。":account==="truth"?"記錄依當時所見更新。":"尚未留下紀錄。")+" 貼紙不移動包包。";
+ }
+ q("#ten-stamp").addEventListener("click",()=>{receipt=!receipt;paint()});
+ q("#ten-return").addEventListener("click",()=>{returned=true;account="";paint()});
+ q("#ten-retrieve").addEventListener("click",()=>{returned=false;account="";paint()});
+ q("#ten-claim").addEventListener("click",()=>{account=returned?"truth":"claim";paint()});
+ q("#ten-truth").addEventListener("click",()=>{account="truth";paint()});
+ q("#ten-reset").addEventListener("click",()=>{receipt=false;returned=false;account="";paint()});
+ paint();
+})();
+
+(function installMoney(witnesses){
+ const root=document.getElementById("vinaya-money-comparison");
+ if(!root||!root.querySelector("#money-version"))return;
+ const q=s=>root.querySelector(s);
+ let place="donor";
+ const notes=new Map(witnesses.map(w=>[w.key,w]));
+ function paint(){
+  const w=notes.get(q("#money-version").value);
+  q("#money-coin").setAttribute("transform",place==="direct"?"translate(100 0)":place==="proxy"?"translate(200 0)":"translate(0 0)");
+  q("#money-place").textContent=place==="direct"?"錢已交到比丘手中。":place==="proxy"?"錢已由他人代比丘收取。":"錢仍由施主保管，尚未交付。";
+  q("#money-interpretation").textContent=place==="donor"?"尚未發生收受或代收。這不是對其他行為的戒律裁決。":place==="direct"?"本情境已發生直接收取；請比對所選律本的條件。":"改由他人代取，並沒有把所選律本中的代收條款消除。請比對適用條件。";
+  q("#money-note").textContent=w.support;q("#money-locator").textContent=w.locator;q("#money-link").href=w.url;
+  q("#money-direct").disabled=place!=="donor";q("#money-proxy").disabled=place!=="donor";q("#money-undo").disabled=place==="donor";
+ }
+ q("#money-version").addEventListener("change",paint);
+ q("#money-direct").addEventListener("click",()=>{if(place==="donor")place="direct";paint()});
+ q("#money-proxy").addEventListener("click",()=>{if(place==="donor")place="proxy";paint()});
+ q("#money-undo").addEventListener("click",()=>{place="donor";paint()});
+ q("#money-reset").addEventListener("click",()=>{place="donor";q("#money-version").value="pali";paint()});
+ paint();
+})([{"id":"E11-MONEY-pali","key":"pali","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"money-pali","transmissionKey":"theravada-pali","transmissionLabel":"南傳上座部","language":"巴利文","title":"比丘廣律第18捨墮戒 Rūpiyasikkhāpada","locator":"pli-tv-bu-vb-np18:1.1–1.28.1、2.5–2.52、2.59.1–2.63","version":"SuttaCentral Mahāsaṅgīti bilara-data；blob ee44cd469ef05a1572f56a96820fdd725fcc5997；2026-12-03 實讀指定正文","url":"https://suttacentral.net/pli-tv-bu-vb-np18","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","support":"自己取、使別人取、接受他人為自己放置的金銀貨幣；列僧中捨、悔過及指定處置。遺落物暫存以待物主另有不犯條件。","independence":"不同古代部派律本的通行歸屬；不能當作獨立歷史目擊記錄，亦未由此確定共同祖源的精確年代。","supportedClaimIds":["C11-008-R9-01"]},{"id":"E11-MONEY-dharm","key":"dharm","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"money-dharm","transmissionKey":"dharmaguptaka","transmissionLabel":"法藏部","language":"漢譯","title":"《四分律》卷8","locator":"T22 no.1428, 619b23–619c10","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1428.xml；blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89；2026-12-03 實讀指定正文","url":"https://cbetaonline.dila.edu.tw/zh/T22n1428_p0619b23","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","support":"自手捉錢、金銀、教人捉、置地受，列捨墮；另有守園人或信樂優婆塞、淨物及施物不返還的處置。","independence":"不同古代部派律本的通行歸屬；不能當作獨立歷史目擊記錄，亦未由此確定共同祖源的精確年代。","supportedClaimIds":["C11-008-R9-01"]},{"id":"E11-MONEY-mahi","key":"mahi","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"money-mahi","transmissionKey":"mahisasaka","transmissionLabel":"化地部","language":"漢譯","title":"《彌沙塞部和醯五分律》卷5 第30事","locator":"T22 no.1421, 37a27–37b06（第30事回指前事）","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1421.xml；blob 94567fb3f2cc5f6bfb1c4fb5bb052f568859d714；2026-12-03 實讀指定正文","url":"https://cbetaonline.dila.edu.tw/zh/T22n1421_p0037a27","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","support":"難陀、跋難陀自捉金銀及錢、教人捉、人施亦受；戒語列自捉、使人捉、發心受，餘回指前一事。","independence":"不同古代部派律本的通行歸屬；不能當作獨立歷史目擊記錄，亦未由此確定共同祖源的精確年代。","supportedClaimIds":["C11-008-R9-01"]},{"id":"E11-MONEY-sarva","key":"sarva","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"money-sarva","transmissionKey":"sarvastivada","transmissionLabel":"說一切有部","language":"漢譯","title":"《十誦比丘波羅提木叉戒本》","locator":"T23 no.1436, 473b29–473c03","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T23/T23n1436.xml；blob 8363125203f73a7f64e4fd28ff622371677134aa；2026-12-03 實讀指定正文","url":"https://cbetaonline.dila.edu.tw/zh/T23n1436_p0473b29","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","support":"自手取金銀、使人取、教他取，列捨墮；相鄰條文另列以金銀買物及販賣。此次限定戒本，不以之代替廣律全部釋罪。","independence":"不同古代部派律本的通行歸屬；不能當作獨立歷史目擊記錄，亦未由此確定共同祖源的精確年代。","supportedClaimIds":["C11-008-R9-01"]},{"id":"E11-MONEY-maha","key":"maha","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"money-maha","transmissionKey":"mahasamghika","transmissionLabel":"大眾部","language":"漢譯","title":"《摩訶僧祇律》卷10","locator":"T22 no.1425, 311a07–09、311b10–25","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1425.xml；blob 88041d071b2c60e6705815f8dbed9b28a0c6728e；2026-12-03 實讀指定正文","url":"https://cbetaonline.dila.edu.tw/zh/T22n1425_p0311b10","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","support":"自手捉生色、似色或使人捉舉，貪著者列捨墮；生色為金、似色為銀，並說市用物。病人得使淨人畜，莫貪著；不可略去條件。","independence":"不同古代部派律本的通行歸屬；不能當作獨立歷史目擊記錄，亦未由此確定共同祖源的精確年代。","supportedClaimIds":["C11-008-R9-01"]},{"id":"E11-MONEY-mula","key":"mula","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"money-mula","transmissionKey":"mulasarvastivada","transmissionLabel":"根本說一切有部","language":"漢譯","title":"《根本說一切有部毘奈耶》卷21 第18學處","locator":"T23 no.1442, 740c05–740c22","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T23/T23n1442.xml；blob 2cf07bd3d5cf78ac22c68ac719b747cd3d093818；2026-12-03 實讀指定正文","url":"https://cbetaonline.dila.edu.tw/zh/T23n1442_p0740c05","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","support":"自手捉金銀錢等、教人捉列捨墮；另列十八類指示並區別教取與實際捉舉。完整捨悔流程回指前文，本次不宣稱已逐段校勘。","independence":"不同古代部派律本的通行歸屬；不能當作獨立歷史目擊記錄，亦未由此確定共同祖源的精確年代。","supportedClaimIds":["C11-008-R9-01"]}]);
+
+(function installSima(witnesses){
+ const root=document.getElementById("vinaya-sima-comparison");if(!root||!root.querySelector("#sima-version"))return;
+ const q=s=>root.querySelector(s),wm=new Map(witnesses.map(w=>[w.key,w]));
+ let old=true,overlap=false;
+ function paint(){
+  const w=wm.get(q("#sima-version").value);
+  q("#sima-old").setAttribute("opacity",old?"1":"0");
+  q("#sima-new").setAttribute("transform",overlap?"translate(-88 0)":"translate(0 0)");
+  q("#sima-overlap").setAttribute("opacity",old&&overlap?"1":"0");
+  q("#sima-result").textContent=!old?"舊界圖層已收起；畫面不是實際解界或結界作法。":overlap?"兩個圖層現在相涉。請核對所選律文；不同傳承的具體規則與適用情境不可混同。":"兩個圖層現在分離；這不表示作法的其他條件都已符合。";
+  q("#sima-note").textContent=w.support;q("#sima-locator").textContent=w.locator;q("#sima-link").href=w.url;
+  q("#sima-shift").disabled=overlap;q("#sima-separate").disabled=!overlap;
+  q("#sima-remove").disabled=!old;q("#sima-restore").disabled=old;
+ }
+ q("#sima-version").addEventListener("change",paint);
+ q("#sima-shift").addEventListener("click",()=>{overlap=true;paint()});
+ q("#sima-separate").addEventListener("click",()=>{overlap=false;paint()});
+ q("#sima-remove").addEventListener("click",()=>{old=false;paint()});
+ q("#sima-restore").addEventListener("click",()=>{old=true;paint()});
+ q("#sima-reset").addEventListener("click",()=>{old=true;overlap=false;q("#sima-version").value="pali";paint()});
+ paint();
+})([{"id":"E11-SIMA-pali","key":"pali","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"sima-pali","transmissionKey":"theravada-pali","transmissionLabel":"南傳上座部","language":"巴利文","title":"巴利律 布薩犍度 Kd2","locator":"pli-tv-kd2:6.1–2、7.1–2、12.5–6、13.1–2","version":"SuttaCentral Mahāsaṅgīti bilara-data；blob 82dc229964497c1fa32a14434f13b2d8b1ccac02；2026-12-03 實讀指定正文","url":"https://suttacentral.net/pli-tv-kd2","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","support":"共同住處、共同布薩，以界相及僧團作法界定；界量至三由旬；跨河須有常船或常橋；解除程序與禁止後界相涉、覆蓋明列。","independence":"不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。","supportedClaimIds":["C11-011-R9-01"]},{"id":"E11-SIMA-dharm","key":"dharm","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"sima-dharm","transmissionKey":"dharmaguptaka","transmissionLabel":"法藏部","language":"漢譯","title":"《四分律》卷35","locator":"T22 no.1428, 819b03–29、819c14–23、820a18–29、820b01–12","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1428.xml；blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89；2026-12-03 實讀指定正文","url":"https://cbetaonline.dila.edu.tw/zh/T22n1428_p0819b03","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","support":"四方界相、一住處一說戒；欲改廣狹先解前界，合二住處亦各先解。820a22–25 是不失衣界的隔急流河常橋條件，不等於巴利共同住處跨河條件。","independence":"不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。","supportedClaimIds":["C11-011-R9-01"]},{"id":"E11-SIMA-mahi","key":"mahi","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"sima-mahi","transmissionKey":"mahisasaka","transmissionLabel":"化地部","language":"漢譯","title":"《彌沙塞部和醯五分律》卷18","locator":"T22 no.1421, 124a01–19","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1421.xml；blob 94567fb3f2cc5f6bfb1c4fb5bb052f568859d714；2026-12-03 實讀指定正文","url":"https://cbetaonline.dila.edu.tw/zh/T22n1421_p0124a01","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","support":"界量至三由旬；不唱四方界相、兩界相入等不成。二住處欲共同布薩等先各解本界，再共結。河湖海不得結作界，水中另列自然界條件。","independence":"不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。","supportedClaimIds":["C11-011-R9-01"]},{"id":"E11-SIMA-sarva","key":"sarva","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"sima-sarva","transmissionKey":"sarvastivada","transmissionLabel":"說一切有部","language":"漢譯","title":"《十誦律》卷22","locator":"T23 no.1435, 158b07–17、159a08–22","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T23/T23n1435.xml；blob 72c82cf81242c8ced0369d61a7a17786671d4e31；2026-12-03 實讀指定正文","url":"https://cbetaonline.dila.edu.tw/zh/T23n1435_p0158b07","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","support":"一至十拘盧舍，唱四方界相，作共住一布薩界；欲縮廣先捨本界。未結界的聚落及空處另有規定；空處方一拘盧舍。","independence":"不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。","supportedClaimIds":["C11-011-R9-01"]},{"id":"E11-SIMA-maha","key":"maha","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"sima-maha","transmissionKey":"mahasamghika","transmissionLabel":"大眾部","language":"漢譯","title":"《摩訶僧祇律》大正藏卷8","locator":"T22 no.1425, 295b12–27、296a16–296b07","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1425.xml；blob 88041d071b2c60e6705815f8dbed9b28a0c6728e；2026-12-03 實讀指定正文","url":"https://cbetaonline.dila.edu.tw/zh/T22n1425_p0295b12","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","support":"河水三處、河中有洲五處作羯磨。避難可在指定三由旬內另設共同布薩界，繼續移動先捨先界；突發危難有另條。此非一般新舊界相涉規則的完整核證。","independence":"不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。","supportedClaimIds":["C11-011-R9-01"]},{"id":"E11-SIMA-mula","key":"mula","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"sima-mula","transmissionKey":"mulasarvastivada","transmissionLabel":"根本說一切有部","language":"漢譯","title":"《根本說一切有部百一羯磨》","locator":"T24 no.1453, 467a17–467b28、467c01–28、468a01–13","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T24/T24n1453.xml；blob 106cb99cc18d4281bbb3da7a26f4ee4387b3435b；2026-12-03 實讀指定正文","url":"https://cbetaonline.dila.edu.tw/zh/T24n1453_p0467a17","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","support":"以界標作同住長淨界，另列解大界及小界場程序；兩瑜膳那半；未解前界不得重結、不得相涉入，圍界有指定例外。","independence":"不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。","supportedClaimIds":["C11-011-R9-01"]}]);
+
+(function installQuorum(witnesses,actions){
+ const root=document.getElementById("vinaya-quorum-comparison");if(!root||!root.querySelector("#quorum-version"))return;
+ const q=s=>root.querySelector(s),wm=new Map(witnesses.map(w=>[w.key,w])),am=new Map(actions.map(a=>[a.key,a]));
+ let count=4,excluded=0;
+ function paint(){
+  const w=wm.get(q("#quorum-version").value),a=am.get(q("#quorum-act").value),required=w.thresholds[a.key],eligible=count-(excluded?1:0);
+  for(const g of root.querySelectorAll("[data-quorum-seat]")){
+   const n=Number(g.dataset.quorumSeat),state=n>count?"empty":n===excluded?"excluded":"qualified";
+   g.setAttribute("data-state",state);g.setAttribute("opacity",state==="empty"?".35":"1");
+   const dot=g.querySelector("circle");dot.setAttribute("fill",state==="excluded"?"#b77b41":state==="qualified"?"#669c83":"none");dot.setAttribute("fill-opacity",state==="empty"?"0":".42");dot.setAttribute("stroke-dasharray",state==="excluded"?"3 2":"none");
+  }
+  q("#quorum-count").textContent="在場示意 "+count+" 人；其中 "+(excluded?1:0)+" 席假設不計入；可計入定數 "+eligible+" 人。";
+  q("#quorum-exclude").textContent=excluded?"恢復該席計入":"假設最後一席不計入";q("#quorum-exclude").setAttribute("aria-pressed",String(Boolean(excluded)));
+  q("#quorum-add").disabled=count===20;q("#quorum-remove").disabled=count===1;
+  for(const b of root.querySelectorAll("[data-quorum-count]"))b.setAttribute("aria-pressed",String(Number(b.dataset.quorumCount)===count));
+  q("#quorum-result").textContent=a.label+"｜"+(required===null?"此指定總表未單獨列明此項定數；保留待查，不從省略推定作法。":eligible<required?"所列 "+required+" 人定數未達：尚差 "+(required-eligible)+" 人。":"達到該總表所列 "+required+" 人門檻；仍須另查資格、界域、作法與其他條件。不是效力認證。");
+  q("#quorum-note").textContent=w.support;q("#quorum-locator").textContent=w.locator;q("#quorum-link").href=w.url;
+ }
+ function setCount(n){count=n;if(excluded>count)excluded=0;paint()}
+ q("#quorum-version").addEventListener("change",paint);q("#quorum-act").addEventListener("change",paint);
+ for(const b of root.querySelectorAll("[data-quorum-count]"))b.addEventListener("click",()=>setCount(Number(b.dataset.quorumCount)));
+ q("#quorum-add").addEventListener("click",()=>{if(count<20)setCount(count+1)});
+ q("#quorum-remove").addEventListener("click",()=>{if(count>1)setCount(count-1)});
+ q("#quorum-exclude").addEventListener("click",()=>{excluded=excluded?0:count;paint()});
+ q("#quorum-reset").addEventListener("click",()=>{count=4;excluded=0;q("#quorum-version").value="pali";q("#quorum-act").value="center";paint()});paint();
+})([{"id":"E11-QUORUM-pali","key":"pali","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"Kd9","transmissionKey":"theravada-pali","transmissionLabel":"南傳上座部","language":"巴利文","title":"《巴利律》瞻波犍度 Kd9","locator":"Kd9:4.1.1–10、4.2.1–48","version":"SuttaCentral bilara-data published root-pli-ms；blob 774537dc26f65ebebc6ee14016af2fe870aaf2b2；2026-12-03 實讀指定正文","url":"https://suttacentral.net/pli-tv-kd9/pli/ms","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","support":"四人排除受具、自恣、出罪；五人排除中地受具、出罪；十人排除出罪；二十及以上。4.2 另列不能充足定數的身分及情形，包括該羯磨所作對象。","independence":"不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。","supportedClaimIds":["C11-010-R9-01"],"thresholds":{"center":10,"border":5,"invite":5,"restore":20,"forfeit":null}},{"id":"E11-QUORUM-dharm","key":"dharm","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"T1428-44","transmissionKey":"dharmaguptaka","transmissionLabel":"法藏部","language":"漢譯","title":"《四分律》卷44・瞻波揵度","locator":"T22.886a22–b08","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1428.xml；blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89；2026-12-03 實讀指定正文","url":"https://cbetaonline.dila.edu.tw/zh/T22n1428_p0886a22","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","support":"四人除自恣、受大戒、出罪；五人在中地除受大戒、出罪；十人除出罪；二十及以上。缺一人或以不符資格者補數，非如法羯磨。","independence":"不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。","supportedClaimIds":["C11-010-R9-01"],"thresholds":{"center":10,"border":5,"invite":5,"restore":20,"forfeit":null}},{"id":"E11-QUORUM-mahi","key":"mahi","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"T1421-24","transmissionKey":"mahisasaka","transmissionLabel":"化地部","language":"漢譯","title":"《彌沙塞部和醯五分律》卷24","locator":"T22.162c13–25","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1421.xml；blob 94567fb3f2cc5f6bfb1c4fb5bb052f568859d714；2026-12-03 實讀指定正文","url":"https://cbetaonline.dila.edu.tw/zh/T22n1421_p0162c13","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","support":"四、五、十、二十、無量比丘僧。四人除受戒、出罪，未單列自恣，不能由省略核定其全部程序。五人於中地除受戒、出罪，於邊國除出罪；十人除出罪；二十人一切羯磨。第四人不合法定資格時不成，另區分異議是否成立。","independence":"不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。","supportedClaimIds":["C11-010-R9-01"],"thresholds":{"center":10,"border":5,"invite":null,"restore":20,"forfeit":null}},{"id":"E11-QUORUM-maha","key":"maha","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"T1425-24","transmissionKey":"mahasamghika","transmissionLabel":"大眾部","language":"漢譯","title":"《摩訶僧祇律》卷24","locator":"T22.422b03–14、b20–22","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T22/T22n1425.xml；blob 88041d071b2c60e6705815f8dbed9b28a0c6728e；2026-12-03 實讀指定正文","url":"https://cbetaonline.dila.edu.tw/zh/T22n1425_p0422b03","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","support":"四眾列布薩等；五眾列受自恣、輸那邊地受具足、一切尼薩耆；十眾列比丘及比丘尼受具足，二十眾列阿浮呵那（出罪）。另列人現前、依法、和合等條件，不外推所有尼律程序。","independence":"不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。","supportedClaimIds":["C11-010-R9-01"],"thresholds":{"center":10,"border":5,"invite":5,"restore":20,"forfeit":5}},{"id":"E11-QUORUM-mula","key":"mula","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"T1453-quorum","transmissionKey":"mulasarvastivada","transmissionLabel":"根本說一切有部","language":"漢譯","title":"《根本說一切有部百一羯磨》","locator":"T24.468b12–19","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T24/T24n1453.xml；blob 106cb99cc18d4281bbb3da7a26f4ee4387b3435b；2026-12-03 實讀指定正文","url":"https://cbetaonline.dila.edu.tw/zh/T24n1453_p0468b12","rights":"古代律藏正文定位及自撰白話；不重製現代譯文或註疏","support":"四人除隨意（自恣）、近圓（受具）、二十眾出罪；五人除中地近圓、出罪；十人除出罪；二十及以上可秉一切羯磨。此為該傳承律藏羯磨文本指定總表。","independence":"不同古代部派律本的通行歸屬；共同祖源及文本依存未定，不是獨立目擊記錄。","supportedClaimIds":["C11-010-R9-01"],"thresholds":{"center":10,"border":5,"invite":5,"restore":20,"forfeit":null}}],[{"key":"center","label":"中地受具足戒"},{"key":"border","label":"邊地受具足戒"},{"key":"invite","label":"僧眾自恣作法"},{"key":"restore","label":"出罪（特定僧殘處分）"},{"key":"forfeit","label":"尼薩耆（捨墮）"}]);
+
+(function installBrahma(){
+ const root=document.getElementById("brahma-net");if(!root||!root.querySelector("#brahma-next"))return;
+ const q=s=>root.querySelector(s);let step=0,record=false,assumed=false;
+ function paint(){
+  q("#brahma-first").setAttribute("opacity","1");
+  q("#brahma-wish").setAttribute("opacity",step>=1?"1":"0");
+  q("#brahma-later").setAttribute("opacity",step>=2?"1":"0");
+  q("#brahma-claim-arrow").setAttribute("opacity",assumed?"1":"0");
+  q("#brahma-log").setAttribute("opacity",record?"1":"0");
+  q("#brahma-prev").disabled=step===0;q("#brahma-next").disabled=step===2;
+  q("#brahma-inspect").disabled=step!==2||record;q("#brahma-assume").disabled=step!==2||assumed;
+  q("#brahma-retract").disabled=!assumed;
+  q("#brahma-state").textContent=["第一幕：第一位社團成員先到活動室。","第二幕：他心想，希望其他人來。","第三幕：另外兩位成員到達。這是先後次序，並未證明原因。"][step];
+  q("#brahma-record").textContent=record?"你查到更早的紀錄：另兩人早已收到主辦人的行程通知，依通知到場。這是現代虛構案卷中原先沒看見的條件。":"較早的到場通知尚未查閱。";
+  q("#brahma-result").textContent=assumed?(record?"紅色虛線仍只是待撤回的因果假設；新紀錄提供其他原因，不能用先後證成創造或控制。":"紅色虛線是你提出的因果假設，尚無證據支持；可查閱更早紀錄。"):(record?"已把先後觀察與因果推論分開；保留通知的證據，不把願望冒充原因。":"先記錄實際可見的事件，保留原因的判斷。");
+ }
+ q("#brahma-next").addEventListener("click",()=>{if(step<2){step++;paint()}});
+ q("#brahma-prev").addEventListener("click",()=>{if(step>0){step--;record=false;assumed=false;paint()}});
+ q("#brahma-inspect").addEventListener("click",()=>{if(step===2){record=true;paint()}});
+ q("#brahma-assume").addEventListener("click",()=>{if(step===2){assumed=true;paint()}});
+ q("#brahma-retract").addEventListener("click",()=>{assumed=false;paint()});
+ q("#brahma-reset").addEventListener("click",()=>{step=0;record=false;assumed=false;paint()});paint();
+})();
+
+(function installFruit(){const root=document.getElementById("path");if(!root)return;const q=s=>root.querySelector(s);let role=0,stage=0;const roles=["王家僕役","另一受王權支配者"];function draw(){q("#fruit-role").textContent=roles[role];q("#fruit-role-note").textContent=role===0?"兩本共同：王家僕役。":"巴利：納稅務農居士。漢譯：寄居、領王廩賜客民。";q("#fruit-person").setAttribute("transform",stage?"translate(88 0)":"translate(0 0)");q("#fruit-work").setAttribute("opacity",stage?"0":"1");q("#fruit-robe").setAttribute("opacity",stage?"1":"0");q("#fruit-seat").setAttribute("opacity",stage===2?"1":"0");q("#fruit-king").setAttribute("transform",stage===2?"translate(0 -18)":"translate(0 0)");q("#fruit-outcome").textContent=stage===0?"他原本在王權支配下生活。":stage===1?"他出家修道。佛問：王還會叫他回去服役嗎？":"經中的王說不會，反而迎接、禮敬、請坐。這是王在經中承認的現世成果，不是保證人人出家都獲相同待遇。";q("#fruit-next").disabled=stage===2;q("#fruit-prev").disabled=stage===0;q("#fruit-next").textContent=stage===0?"看他出家修道":"看國王如何回應";q("#fruit-servant").setAttribute("aria-pressed",String(role===0));q("#fruit-dependent").setAttribute("aria-pressed",String(role===1));}q("#fruit-servant").addEventListener("click",()=>{role=0;stage=0;draw()});q("#fruit-dependent").addEventListener("click",()=>{role=1;stage=0;draw()});q("#fruit-next").addEventListener("click",()=>{if(stage<2)stage++;draw()});q("#fruit-prev").addEventListener("click",()=>{if(stage>0)stage--;draw()});q("#fruit-reset").addEventListener("click",()=>{role=0;stage=0;draw()});draw();})();
+
+(function installMeritCases(){
+ const root=document.getElementById("myths");if(!root||!root.querySelector("#myth-inspect"))return;
+ const q=s=>root.querySelector(s);let inspected=false,unsupported=false,donated=false,sent=false,corrected=false;
+ function paint(){
+ q("#myth-incident").setAttribute("opacity",inspected?"1":"0");q("#myth-arrow").setAttribute("opacity",unsupported?"1":"0");
+ q("#myth-inspect").disabled=inspected;q("#myth-attribute").disabled=unsupported;q("#myth-withdraw").disabled=!unsupported;
+ q("#myth-observation").textContent=inspected?"案卷：搬箱時碰到桌角，之後說膝部疼痛。這是虛構紀錄中的可知線索，仍不是完整醫療診斷。":"目前只知道當事人說膝部疼痛；尚未查看事件紀錄。";
+ q("#myth-verdict").textContent=unsupported?"虛線是「必然因宿業」的推論；現有紀錄不足以證明，不能用它責怪當事人。":inspected?"已保留觀察與原因線索；未知部分仍未知。先提供適當協助，不以宗教說法替代醫療。":"暫不判定原因，可先查事件紀錄。";
+ q("#myth-box").setAttribute("transform",donated?"translate(94 0)":"translate(0 0)");q("#myth-message").setAttribute("opacity",sent?"1":"0");q("#myth-correction").setAttribute("opacity",corrected?"1":"0");
+ q("#myth-donate").disabled=donated;q("#myth-send").disabled=sent;q("#myth-repair").disabled=!sent||corrected;
+ q("#myth-ledger").textContent="物資："+(donated?"已交付":"尚未交付")+"；虛假訊息："+(sent?"已送出":"尚未送出")+"；更正："+(corrected?"已另行送出":"尚未送出")+"。";
+ q("#myth-action-result").textContent=corrected?"更正已送出，但原訊息仍留在紀錄中；布施也沒有刪除原訊息。":sent?"不論是否已捐出物資，明知不實的訊息仍已送出；可以另送更正。":donated?"物資交付了；這是獨立的行為，不替你決定下一次發言。":"可分別操作物資交付、發送和更正。";
+ }
+ q("#myth-inspect").addEventListener("click",()=>{inspected=true;paint()});q("#myth-attribute").addEventListener("click",()=>{unsupported=true;paint()});q("#myth-withdraw").addEventListener("click",()=>{unsupported=false;paint()});
+ q("#myth-donate").addEventListener("click",()=>{donated=true;paint()});q("#myth-send").addEventListener("click",()=>{sent=true;paint()});q("#myth-repair").addEventListener("click",()=>{if(sent)corrected=true;paint()});q("#myth-reset").addEventListener("click",()=>{inspected=unsupported=donated=sent=corrected=false;paint()});paint();
+})();
+
+(function(){const root=document.getElementById("practice");if(!root||!root.querySelector("#practice-kit"))return;const q=s=>root.querySelector(s);let gift=false,conduct=false,cultivate=false,share=false;function paint(){q("#practice-parcel").setAttribute("transform",gift?"translate(112 0)":"translate(0 0)");q("#practice-tool").setAttribute("transform",conduct?"translate(112 0)":"translate(0 0)");q("#practice-space").setAttribute("opacity",cultivate?"1":"0");q("#practice-card").setAttribute("opacity",share?"1":"0");q("#practice-gift-state").textContent=gift?"物資已交到鄰居手中":"物資仍在自己手上";q("#practice-conduct-state").textContent=conduct?"借來的工具已還給主人":"工具仍未歸還";q("#practice-cultivate-state").textContent=cultivate?"已模擬停一下，觀察怒意再回應":"尚未模擬停下觀察";q("#practice-share-state").textContent=share?"已把經文要點交給鄰居；理解與實踐仍是另一件事":"尚未分享教法卡";q("#practice-gift").disabled=gift;q("#practice-return").disabled=conduct;q("#practice-pause").disabled=cultivate;q("#practice-share").disabled=share;}q("#practice-gift").addEventListener("click",()=>{gift=true;paint()});q("#practice-return").addEventListener("click",()=>{conduct=true;paint()});q("#practice-pause").addEventListener("click",()=>{cultivate=true;paint()});q("#practice-share").addEventListener("click",()=>{share=true;paint()});q("#practice-reset").addEventListener("click",()=>{gift=conduct=cultivate=share=false;paint()});paint()})();
+(function installTruth(stages,doc=document){
+ const root=doc.getElementById("four-truths");if(!root)return;
+ const q=s=>root.querySelector(s);let stage=0,version="pali";
+ function paint(){
+  const row=stages[stage];
+  q("#truth-wheel").setAttribute("transform","rotate("+row.angle+" 160 76)");
+  q("#truth-stage").textContent=row.label;
+  for(let i=0;i<4;i++)q("#truth-task-"+i).textContent=row[version][i];
+  q("#truth-locator").textContent=row[version==="pali"?"paliLoc":"hanLoc"];
+  q("#truth-pali").setAttribute("aria-pressed",String(version==="pali"));
+  q("#truth-han").setAttribute("aria-pressed",String(version==="han"));
+  q("#truth-status").textContent=(version==="pali"?"巴利傳本（白話意譯）":"漢譯傳本（節錄語意）")+"；目前只是閱讀第"+(stage+1)+"轉，不代表已完成任何修證。";
+ }
+ q("#truth-next").addEventListener("click",()=>{stage=(stage+1)%stages.length;paint()});
+ q("#truth-prev").addEventListener("click",()=>{stage=(stage+stages.length-1)%stages.length;paint()});
+ q("#truth-pali").addEventListener("click",()=>{version="pali";paint()});
+ q("#truth-han").addEventListener("click",()=>{version="han";paint()});
+ q("#truth-reset").addEventListener("click",()=>{stage=0;version="pali";paint()});
+ paint();
+})([{"label":"第一轉｜認識四項","angle":0,"pali":["這是苦聖諦","這是苦集聖諦","這是苦滅聖諦","這是走向苦滅之道的聖諦"],"han":["此苦聖諦","此苦集聖諦","此苦滅聖諦","此苦滅道跡聖諦"],"paliLoc":"SN 56.11:5.1、6.1、7.1、8.1","hanLoc":"T02.103c14–17"},{"label":"第二轉｜應做的事","angle":120,"pali":["充分認識苦","斷除苦的集起","親自證知苦的止息","修習走向苦滅的道路"],"han":["苦聖諦知當復知","苦集聖諦已知當斷","苦滅聖諦已知當作證","苦滅道跡聖諦已知當修"],"paliLoc":"SN 56.11:5.2、6.2、7.2、8.2","hanLoc":"T02.103c18–24"},{"label":"第三轉｜經文所述的完成","angle":240,"pali":["苦已充分認識","苦的集起已斷","苦的止息已證知","道路已修習"],"han":["苦聖諦已知","苦集聖諦已知已斷","苦滅聖諦已知已作證","苦滅道跡聖諦已知已修"],"paliLoc":"SN 56.11:5.3、6.3、7.3、8.3","hanLoc":"T02.103c24–104a02"}]);
+
+(function installAnatta(versions,createModel,doc=document){
+ const root=doc.getElementById("five-aggregates");if(!root)return;
+ const q=x=>root.querySelector(x),model=createModel();let version=0;
+ function paint(){
+  const {current,earlier}=model.state();
+  q("#anatta-cup").setAttribute("transform",current.held?"translate(78 -28)":"translate(0 0)");
+  q("#anatta-cup-body").setAttribute("fill",current.light?"#4e80b1":"#858b92");
+  q("#anatta-steam").setAttribute("opacity",current.cool?"0":"1");
+  q("#anatta-hand").setAttribute("opacity",current.held?"1":"0");
+  for(let i=0;i<5;i++){q("#anatta-now-"+i).textContent=current.lines[i];q("#anatta-before-"+i).textContent=earlier?earlier.lines[i]:"尚未留存先前記錄"}
+  q("#anatta-touch").disabled=current.held;q("#anatta-release").disabled=!current.held;q("#anatta-cool").disabled=current.cool;
+  q("#anatta-light").setAttribute("aria-pressed",String(current.light));
+  q("#anatta-status").textContent=(earlier?"先前記錄保持不變，可與當下比較。":"尚未留存先前記錄；可以先存再改變情境。")+" 內心部分是虛構人物自述，不是儀器量測。";
+  const v=versions[version];q("#anatta-version").value=v.key;q("#anatta-version-text").textContent=v.description;q("#anatta-version-loc").textContent=v.loc;
+ }
+ for(const k of ["touch","release","cool","light","record","reset"])q("#anatta-"+k).addEventListener("click",()=>{model.act(k);if(k==="reset")version=0;paint()});
+ q("#anatta-version").addEventListener("change",()=>{const index=versions.findIndex(v=>v.key===q("#anatta-version").value);if(index>=0)version=index;paint()});paint();
+})([{"key":"pali","label":"巴利 SN 22.59","loc":"SN 22.59:2.1–10.1","description":"若是我則可隨意令如此；非我故會有病苦且不能任意控制。無常、苦、變易的五類不宜執為我或我所。"},{"key":"sa","label":"雜阿含 34","loc":"T02.7c15–27","description":"原文有我時作「不得」，無我時作「得」，與其他本表面反向。本經後段仍以無常、苦、變易問答，觀察非我非我所；不得擅改前段。"},{"key":"dg","label":"四分律","loc":"T22.789a12–789b04","description":"說色無我與不能隨意控制，受想行識亦如是；列非我、非彼、非彼所、非我所，並敘述厭患而不著。"},{"key":"mahi","label":"五分律","loc":"T22.105a15–25","description":"所查段直接問無常、苦、非我，未列開首控制論證；內外及過未現較短的觀察公式。"},{"key":"msv","label":"根有破僧事","loc":"T24.128b16–128c12","description":"向四人說明無我與疾苦、不能隨欲作色；四重我關係、無可取無怖畏，結尾四人解脫。"}],function makeAnattaModel(){
+ let cool=false,held=false,light=false,earlier=null;
+ function snapshot(){
+  return {cool,held,light,lines:[held?(cool?"手握已冷卻的杯子":"手握仍燙的杯子"):"手離開杯子，身體未接觸杯面",held?(cool?"虛構人物報告：接觸時舒適":"虛構人物報告：觸熱而不舒服"):"虛構人物報告：沒有剛才的觸熱感",light?"虛構人物辨識：藍色杯身":"虛構人物在暗處辨成灰色",held?(cool?"虛構人物打算繼續拿著":"虛構人物打算先放下"):"虛構人物打算等一會",held?"虛構人物報告：當下注意到手與杯的接觸":"虛構人物報告：當下看見眼前杯子"]};
+ }
+ function act(key){
+  if(key==="touch")held=true;
+  if(key==="release")held=false;
+  if(key==="cool")cool=true;
+  if(key==="light")light=!light;
+  if(key==="record")earlier=snapshot();
+  if(key==="reset"){cool=held=light=false;earlier=null}
+  return state();
+ }
+ function state(){return {current:snapshot(),earlier:earlier?{...earlier,lines:[...earlier.lines]}:null}}
+ return {act,state};
+});
+
+(function installDependent(rows,createModel,doc=document){
+ const root=doc.getElementById("dependent-origination");if(!root)return;
+ const q=s=>root.querySelector(s),model=createModel();
+ function paint(){
+  const s=model.state(),r=rows[s.cursor],a=s.mode==="arise";
+  for(let i=0;i<rows.length;i++){
+   const t=q("#dep-tile-"+i);t.setAttribute("data-shown",String(i<s.count));t.setAttribute("fill",a?"#bb8a42":"#328369");t.setAttribute("fill-opacity",i<s.count?".32":"0");t.setAttribute("stroke-width",i===s.cursor?"3":"1");
+  }
+  q("#dep-arise").setAttribute("aria-pressed",String(a));q("#dep-cease").setAttribute("aria-pressed",String(!a));
+  q("#dep-next").disabled=s.count===12;q("#dep-back").disabled=s.count===0;
+  q("#dep-inspect").value=String(s.cursor);q("#dep-label").textContent=r[0]+"｜"+r[1];q("#dep-pali").textContent=r[2];q("#dep-han").textContent=r[3];
+  q("#dep-count").textContent=(a?"集起":"止息")+"：已展開 "+s.count+" / 12 個環節。"+(s.count===12?" 已讀完示意鏈，不表示現實的苦已止息。":"")+" 另一方向的查讀位置獨立保留。";
+  q("#dep-formula").textContent=a?"集起方向：無明緣行，乃至苦聚集。":"止息方向：無明滅則行滅，乃至苦聚滅。經文部分環節使用省略語。";
+ }
+ for(const k of ["arise","cease","next","back","reset"])q("#dep-"+k).addEventListener("click",()=>{model.act(k);paint()});
+ q("#dep-inspect").addEventListener("change",()=>{model.act("inspect",Number(q("#dep-inspect").value));paint()});paint();
+})([["無明","不如實知道","SN12.2:14.1–3：不知苦、集、滅、導向苦止息之道。","T02.85a17–25：另列不知前後際、內外、業報、佛法僧、善惡、緣起及六觸入處等。"],["行","身口意造作","SN12.2:13.1–4：身行、語行、心行。","T02.85a25–26：身行、口行、意行。"],["識","識知","SN12.2:12.1–4：眼耳鼻舌身意六識。","T02.85a26–28：六識身。"],["名色","身心範疇","SN12.2:11.1–7：名為受、想、思、觸、作意；色為四大及依四大之色。","T02.85a28–85b02：名為受、想、行、識四無色陰；色為四大及四大所造色。"],["六入","六個感官及意的領域","SN12.2:10.1–3：眼耳鼻舌身意六處。","T02.85b02–04：六內入處。"],["觸","接觸","SN12.2:9.1–4：六類觸。","T02.85b04–06：六觸身。"],["受","感受","SN12.2:8.1–4：六種由眼等觸而生的受。","T02.85b06–07：苦、樂、不苦不樂三受。"],["愛","渴求","SN12.2:7.1–4：色聲香味觸法六類愛。","T02.85b07–08：欲愛、色愛、無色愛。"],["取","執取","SN12.2:6.1–4：欲、見、戒禁、自我論等四取。","T02.85b08–09：欲取、見取、戒取、我取。"],["有","存在或生存領域","SN12.2:5.1–4：欲有、色有、無色有。","T02.85b09–10：欲有、色有、無色有。"],["生","出生或生成","SN12.2:4.1–3：眾生出生、諸蘊顯現、取得諸處。","T02.85b10–13：出生，得陰、界、入處與命根。"],["老死","衰老與死亡","SN12.2:3.1–7：衰老、諸根衰退、死亡及諸蘊破壞等。","T02.85b13–19：衰老形貌、行動困難、身壞、壽盡、命滅、捨陰等。"]],function makeDependentModel(){
+ let mode="arise",cursor=0,counts={arise:0,cease:0};
+ function state(){return {mode,cursor,count:counts[mode],arise:counts.arise,cease:counts.cease}}
+ function act(k,v){
+  if(k==="arise"||k==="cease"){mode=k;cursor=Math.max(0,counts[mode]-1)}
+  else if(k==="next"){counts[mode]=Math.min(12,counts[mode]+1);cursor=Math.max(0,counts[mode]-1)}
+  else if(k==="back"){counts[mode]=Math.max(0,counts[mode]-1);cursor=Math.max(0,counts[mode]-1)}
+  else if(k==="inspect"&&Number.isInteger(v)&&v>=0&&v<12)cursor=v;
+  else if(k==="reset"){mode="arise";counts={arise:0,cease:0};cursor=0}
+  return state();
+ }
+ return {state,act}
+});
+
+(function installPath(rows,makeModel,doc=document){
+ const root=doc.getElementById("eightfold-path");if(!root)return;
+ const q=s=>root.querySelector(s),model=makeModel();
+ const paint=()=>{const s=model.state();
+ q("#path-draft").textContent=s.draft;
+ q("#path-receipt").textContent=s.checked?"虛構收據：應找回 20 元，實際 10 元；可查明差額，但不能證明故意偷竊。":"尚未檢視收據。";
+ q("#path-inbox").textContent=s.sent||"群組目前未收到訊息。";
+ q("#path-correction").textContent=s.correction||"尚無補充更正。";
+ q("#path-send").disabled=Boolean(s.sent);
+ q("#path-correct").disabled=!s.sent||s.draft===s.sent;
+ q("#path-status").textContent=s.correction?"原訊息與更正都保留；更正不等於原本的傳播已消失。":s.sent?"原訊息已送出。你仍可以查證並修改草稿，再補充更正。":"訊息仍是草稿。可以先查證、修改或選擇不傳。";
+ };
+ for(const key of ["inspect","revise","send","correct","reset"])q("#path-"+key).addEventListener("click",()=>{model.act(key);paint();});
+ paint();
+})([["正見","認識修行方向","四諦之知（3.1–3.3）","SA784、MA189 正見段列施、業報、此世彼世等；不宣稱實證。"],["正志／正思惟","放下傷害與瞋恚","離欲、不瞋、不害（4.1–4.3）","SA784、MA189 亦列三類。"],["正語","避免傷人的言語","不妄語、離間、粗惡、無益言語（5.1–5.3）","SA784、MA189 同列四類。"],["正業","約束行為","遠離殺生、不與取、非梵行（6.1–6.3；比丘修行語境）","SA784 作婬，MA189 作邪婬；保留戒行語境差異。"],["正命","以正當方式生活","捨邪命、以正命生活（7.1–7.3）","SA784、MA189 著重如法取得出家生活資具。"],["正方便／正精進","培養善、止息不善","四項精進（8.1–8.6）","MA189 亦列四項，先斷已生惡再防未生惡；SA784 概括精勤。"],["正念","以念觀察身心","身、受、心、法觀（9.1–9.6）","MA189 略列內身至覺、心、法；SA784 著重憶念不失。"],["正定","培養心的安定","四禪各別說明（10.1–10.7）","SA784 心不亂等；MA189 略至第四禪，不補寫未見細節。"]],function makePathModel(){
+ let checked=false,draft="未經查證：店員偷了零錢，大家別再去！",sent="",correction="";
+ const state=()=>({checked,draft,sent,correction});
+ return {state,act(action){
+  if(action==="inspect")checked=true;
+  if(action==="revise")draft=checked?"收據顯示找零有誤，不能據此說有人偷竊。先請店員核對。":"目前不知道發生什麼事，先不要傳未證實的指控。";
+  if(action==="send"&&!sent)sent=draft;
+  if(action==="correct"&&sent&&draft!==sent)correction=draft;
+  if(action==="reset"){checked=false;draft="未經查證：店員偷了零錢，大家別再去！";sent="";correction="";}
+  return state();
+ }};
+});
+
+(function installMindfulness(createModel,doc=document){
+ const root=doc.getElementById("mindfulness-four");if(!root)return;
+ const q=s=>root.querySelector(s),model=createModel();
+ function paint(){
+ const {now,saved}=model.state();
+ q("#mind-person").setAttribute("transform",now.posture==="行走"?"translate(62 -8)":"translate(0 0)");
+ q("#mind-legs").setAttribute("d",now.posture==="行走"?"M100 108l-23 34m23-34 23 34":"M100 108l26 0 0 32");
+ q("#mind-phone").setAttribute("opacity",now.phone?"1":".2");
+ q("#mind-notice").disabled=now.phone;q("#mind-putaway").disabled=!now.phone;
+ for(let i=0;i<4;i++){q("#mind-now-"+i).textContent=now.lines[i];q("#mind-before-"+i).textContent=saved?saved.lines[i]:"尚未留存";}
+ q("#mind-status").textContent=(saved?"先前記錄已保留，可與目前比較。":"可留存一份先前記錄。")+" 內心是虛構人物自述；此例不表示移開手機必能消除欲貪。";
+ }
+ for(const k of ["posture","notice","putaway","record","reset"])q("#mind-"+k).addEventListener("click",()=>{model.act(k);paint()});paint();
+})(function makeMindfulnessModel(){
+ let posture="坐著",phone=false,greed=false,feeling="不苦不樂",saved=null;
+ const current=()=>({posture,phone,greed,feeling,lines:[posture+"，"+(phone?"桌上手機亮著":"手機已收起"),"虛構人物自述："+feeling,"虛構人物自述："+(greed?"心有欲貪":"此刻未察覺欲貪"),"虛構人物自述："+(greed?"察覺有欲貪蓋":"此刻未察覺欲貪蓋；不等於永久斷除")]});
+ const state=()=>({now:current(),saved:saved?{...saved,lines:[...saved.lines]}:null});
+ return {state,act(k){
+ if(k==="posture")posture=posture==="坐著"?"行走":"坐著";
+ if(k==="notice"){phone=true;greed=true;feeling="樂受（看到想買的物品）"}
+ if(k==="putaway"){phone=false;greed=false;feeling="不苦不樂"}
+ if(k==="record")saved=current();
+ if(k==="reset"){posture="坐著";phone=greed=false;feeling="不苦不樂";saved=null}
+ return state();
+ }};
+});
+
+(function installJhana(rows,createModel,doc=document){
+ const root=doc.getElementById("jhana-similes");if(!root)return;
+ const q=s=>root.querySelector(s),model=createModel();
+ function paint(){
+ const s=model.state(),n=s.scene,k=s.steps[n];
+ for(let i=0;i<4;i++){
+ q("#jh-choice-"+i).setAttribute("aria-pressed",String(i===n));
+ q("#jh-scene-"+i).hidden=i!==n;
+ for(let z=0;z<3;z++)q("#jh-fill-"+i+"-"+z).setAttribute("opacity",z<s.steps[i]?"1":"0");
+ }
+ q("#jh-caption").textContent=rows[n][1]+" "+rows[n][2];q("#jh-loc").textContent=rows[n][3];
+ q("#jh-add").textContent=["拌入一部分水","讓泉水再湧出","展開浸水範圍","展開一部分白衣"][n];
+ q("#jh-add").disabled=k===3;q("#jh-undo").disabled=k===0;
+ q("#jh-status").textContent="圖中覆蓋 "+k+"／3 部分。"+(k===3?" 物件示意已完整，不表示達到任何禪定。":" 可退回或切換譬喻。")+" 各圖保留各自狀態。";
+ }
+ for(let i=0;i<4;i++)q("#jh-choice-"+i).addEventListener("click",()=>{model.act("scene",i);paint()});
+ for(const k of ["add","undo","reset"])q("#jh-"+k).addEventListener("click",()=>{model.act(k);paint()});paint();
+})([["澡豆拌水","初禪：離欲與不善，有尋伺、離生喜樂。","浴師把水與澡豆拌勻，內外濕潤；MN39另說不滴水。","MN39:15.1–5；MA98 T01.582c20–26"],["池底山泉","第二禪：尋伺止息，心統一，定生喜樂。","清水由池底湧出而遍滿全池，不必由四方流入。","MN39:16.1–4；MA98 T01.582c27–583a06"],["水中蓮花","第三禪：離喜、住捨與念，身受樂。","蓮花在水中生長，從根到花葉都受水浸潤。","MN39:17.1–4；MA98 T01.583a07–14"],["白衣覆身","第四禪：離苦樂，不苦不樂，捨念清淨。","白衣覆身；MA98另描述七肘或八肘、從頭至足。","MN39:18.1–4；MA98 T01.583a15–21"]],function makeJhanaModel(){
+ let scene=0,steps=[0,0,0,0];
+ return {state:()=>({scene,steps:[...steps]}),act(k,n){
+ if(k==="scene"&&Number.isInteger(n)&&n>=0&&n<4)scene=n;
+ if(k==="add")steps[scene]=Math.min(3,steps[scene]+1);
+ if(k==="undo")steps[scene]=Math.max(0,steps[scene]-1);
+ if(k==="reset")steps=[0,0,0,0];
+ return {scene,steps:[...steps]};
+ }};
+});
+
+(function installInvitation(versions,records,doc=document){
+ const root=doc.getElementById("vinaya-invitation-comparison");if(!root)return;
+ const q=s=>root.querySelector(s), states=Object.fromEntries(records.map(r=>[r.key,0]));
+ let version=0;
+ function paint(){
+  const selected=versions[version];q("#inv-version").value=String(version);q("#inv-current").textContent=selected.support;q("#inv-source-link").setAttribute("href",selected.url);q("#inv-locator").textContent=selected.locator;
+  for(const r of records){
+   const n=states[r.key],card=q("#inv-card-"+r.key),dest=q(n===0?"#inv-shelf":"#inv-desk");if(card.parentNode!==dest)dest.appendChild(card);
+   card.setAttribute("data-state",String(n));q("#inv-state-"+r.key).textContent=["待釐清","已提出詢問・尚未確認","取得回應・保留原始資訊"][n];
+   q("#inv-question-"+r.key).hidden=n===0;q("#inv-reply-"+r.key).hidden=n!==2;
+   const advance=q("#inv-next-"+r.key);advance.disabled=n===2;advance.textContent=n===0?"送上討論桌":"查看回應";q("#inv-return-"+r.key).disabled=n===0;
+  }
+  const n=Object.values(states).filter(s=>s===2).length;q("#inv-status").textContent="已查看 "+n+"／3 筆回應。回應不等於儀式完成、認定有罪或修證。";
+ }
+ for(const r of records){
+  q("#inv-next-"+r.key).addEventListener("click",()=>{if(states[r.key]<2){const focused=doc.activeElement===q("#inv-next-"+r.key);states[r.key]++;paint();if(focused)(states[r.key]===2?q("#inv-return-"+r.key):q("#inv-next-"+r.key)).focus()}});
+  q("#inv-return-"+r.key).addEventListener("click",()=>{if(states[r.key]>0){const focused=doc.activeElement===q("#inv-return-"+r.key);states[r.key]--;paint();if(focused)(states[r.key]===0?q("#inv-next-"+r.key):q("#inv-return-"+r.key)).focus()}});
+ }
+ q("#inv-version").addEventListener("change",()=>{const n=Number(q("#inv-version").value);if(Number.isInteger(n)&&n>=0&&n<versions.length){version=n;paint()}});
+ q("#inv-reset").addEventListener("click",()=>{for(const r of records)states[r.key]=0;version=0;paint()});paint();
+})([{"id":"E50-PALI","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"Pc57","transmissionKey":"theravada-pali","transmissionLabel":"巴利上座部","language":"巴利文","title":"《巴利律》比丘尼波逸提57（Apavāraṇāsikkhāpada）","locator":"1.1–1.15.1；2.1.5–7；2.2.1–7","version":"SuttaCentral bilara-data published root/pli/ms/vinaya/pli-tv-bi-vb/pli-tv-bi-vb-pc/pli-tv-bi-vb-pc57_root-pli-ms.json；blob 2682ae8655317e4ffafded320e883fe1784d1202；2026-12-03 指定正文實讀","url":"https://suttacentral.net/pli-tv-bi-vb-pc57/pli/ms","rights":"古代律文定位及自撰中文摘要，不重製現代譯文或XML全文","support":"1.15.1 明列安居後向二部僧，以所見、所聞、所疑三種情形自恣；2.1.7 放棄責任為波逸提；2.2 列危難、尋求未得、有病等不犯。","independence":"按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。","supportedClaimIds":["C11-015-R9-01"]},{"id":"E50-DHARM","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"T1428-invitation","transmissionKey":"dharmaguptaka","transmissionLabel":"法藏部","language":"漢文","title":"《四分律》比丘尼戒指定段","locator":"T22 no.1428 765c14–766b09","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a，T/T22/T22n1428.xml；blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89；2026-12-03 指定正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T22n1428_p0765c14","rights":"古代律文定位及自撰中文摘要，不重製現代譯文或XML全文","support":"安居後向比丘僧說三事自恣；因全員到場鬧亂而差代表白二羯磨、差二三尼同行，代表請出於憐愍指出過失；若見罪依法懺悔。另列十四／十五日、遣信、交通或危難例外。","independence":"按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。","supportedClaimIds":["C11-015-R9-01"]},{"id":"E50-MAHI","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"T1421-invitation","transmissionKey":"mahisasaka","transmissionLabel":"化地部","language":"漢文","title":"《五分律》比丘尼戒指定段","locator":"T22 no.1421 89b10–19","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a，T/T22/T22n1421.xml；blob 94567fb3f2cc5f6bfb1c4fb5bb052f568859d714；2026-12-03 指定正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T22n1421_p0089b10","rights":"古代律文定位及自撰中文摘要，不重製現代譯文或XML全文","support":"敘事回指八敬法；安居竟不從比丘僧請見聞疑罪為波逸提；僧不和集或八難時不犯。本段未列四分律的代表及遣信程序。","independence":"按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。","supportedClaimIds":["C11-015-R9-01"]},{"id":"E50-SARVA","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"T1435-invitation","transmissionKey":"sarvastivada","transmissionLabel":"說一切有部","language":"漢文","title":"《十誦律》比丘尼第150事","locator":"T23 no.1435 339b22–339c08","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a，T/T23/T23n1435.xml；blob 72c82cf81242c8ced0369d61a7a17786671d4e31；2026-12-03 指定正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T23n1435_p0339b22","rights":"古代律文定位及自撰中文摘要，不重製現代譯文或XML全文","support":"助調達比丘尼未在二部僧中求三事自恣；戒條及罪相明列二部僧、見聞疑與波夜提。本段沒有列出巴利的完整不犯清單。","independence":"按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。","supportedClaimIds":["C11-015-R9-01"]},{"id":"E50-MAHA","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"T1425-invitation","transmissionKey":"mahasamghika","transmissionLabel":"大眾部","language":"漢文","title":"《摩訶僧祇律》第八敬法指定段","locator":"T22 no.1425 476a12–476b11","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a，T/T22/T22n1425.xml；blob 88041d071b2c60e6705815f8dbed9b28a0c6728e；2026-12-03 指定正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T22n1425_p0476a12","rights":"古代律文定位及自撰中文摘要，不重製現代譯文或XML全文","support":"安居竟二眾中受自恣；尼眾差一尼代表、依在場眾數分列作法，三說請告見聞疑、依法除過；指定段說十六日不往而十七日往為越敬法，不是獨立波逸提戒全文。","independence":"按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。","supportedClaimIds":["C11-015-R9-01"]},{"id":"E50-MULA","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"T1443-invitation","transmissionKey":"mulasarvastivada","transmissionLabel":"根本說一切有部","language":"漢文","title":"《根本說一切有部苾芻尼毘奈耶》第129學處","locator":"T23 no.1443 1009a15–29","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a，T/T23/T23n1443.xml；blob 3619c57ccd71986c5f1e1355d6cf95229df356a4；2026-12-03 指定正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T23n1443_p1009a15","rights":"古代律文定位及自撰中文摘要，不重製現代譯文或XML全文","support":"吐羅難陀以在原處作法及自稱熟悉三藏作答，其他尼眾援引既有規範；學處明列安居後二部眾見聞疑三事作隨意（自恣）、不作為波逸底迦；釋罪相餘說如前，未完整追核。","independence":"按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。","supportedClaimIds":["C11-015-R9-01"]}],[{"key":"seen","label":"所見","summary":"甲親眼看到圖書室關門後，窗戶仍然開著；沒有看到誰開窗。","question":"窗戶最後由誰檢查？當時是否有人仍在室內？","reply":"管理員找到值班表：甲看到的時間仍在通風時段，之後才應關窗。所見是真實觀察，但不支持指認特定人。"},{"key":"heard","label":"所聞","summary":"乙聽鄰居說有人借走一本書；未親眼看見借閱情況。","question":"這位鄰居親眼所見，還是另外聽來的？有借閱紀錄嗎？","reply":"鄰居只是轉述同學的話；借閱冊另記合法借出。轉述和書籍缺席不能直接證成違規。"},{"key":"suspect","label":"所疑","summary":"丙看到鑰匙在桌上，猜有人未歸還；不知道那把鑰匙是否屬於圖書室。","question":"先比對鑰匙標籤及保管紀錄，還有哪些合理可能？","reply":"標籤顯示是另一個櫃子的備用鑰匙。疑問可以提出查清，但不能當作已有過失。"}]);
+
+(function installWomenDialogue(versions,groups,orders,doc=document){
+ const root=doc.getElementById("women");if(!root)return;
+ const q=s=>root.querySelector(s),byKey=Object.fromEntries(groups.map(g=>[g.key,g]));
+ const states=versions.map(()=>({step:0,revealed:false}));let version=0;
+ function paint(){
+  const state=states[version],order=orders[version],g=byKey[order[state.step]];
+  q("#women-version").value=String(version);q("#women-question").textContent="第 "+(state.step+1)+" 問｜"+g.label+"："+g.question;
+  q("#women-answer").textContent=state.revealed?g.answers[version]:"尚未揭開此問的原典白話回答。";
+  q("#women-loc").textContent=g.loc[version];q("#women-text").setAttribute("href",versions[version].url);
+  const revealed=new Set(order.slice(0,state.step+(state.revealed?1:0)));
+  for(const item of groups){const open=revealed.has(item.key);q("#women-stream-"+item.key).setAttribute("opacity",open?"1":".12");q("#women-name-"+item.key).setAttribute("font-weight",item.key===g.key?"bold":"normal")}
+  q("#women-reveal").disabled=state.revealed;q("#women-next").disabled=!state.revealed||state.step===order.length-1;q("#women-back").disabled=!state.revealed&&state.step===0;
+  q("#women-river").setAttribute("opacity",revealed.size===groups.length?"1":".25");
+  q("#women-status").textContent=revealed.size===groups.length?"六類問答已展開：經典以水流同向譬喻各群體朝向涅槃，並非人人已達同一果位。":"已展開 "+revealed.size+" 段問答；可退回、切換傳本，並非測驗或修證。";
+ }
+ q("#women-version").addEventListener("change",()=>{const n=Number(q("#women-version").value);if(Number.isInteger(n)&&n>=0&&n<versions.length){version=n;paint()}});
+ q("#women-reveal").addEventListener("click",()=>{const focused=doc.activeElement===q("#women-reveal");states[version].revealed=true;paint();if(focused)(q("#women-next").disabled?q("#women-back"):q("#women-next")).focus()});
+ q("#women-next").addEventListener("click",()=>{const s=states[version],focused=doc.activeElement===q("#women-next");if(s.revealed&&s.step<orders[version].length-1){s.step++;s.revealed=false;paint();if(focused)q("#women-reveal").focus()}});
+ q("#women-back").addEventListener("click",()=>{const s=states[version],focused=doc.activeElement===q("#women-back");if(s.revealed)s.revealed=false;else if(s.step>0){s.step--;s.revealed=true}paint();if(focused&&q("#women-back").disabled)q("#women-reveal").focus()});
+ q("#women-reset").addEventListener("click",()=>{for(const s of states){s.step=0;s.revealed=false}version=0;paint()});paint();
+})([{"id":"E64-MN73","sourceQualification":"EARLY_TEXT","sourceKind":"SUTTA","access":"PRIMARY_CHECKED","textKey":"MN73","transmissionKey":"theravada-pali","transmissionLabel":"巴利上座部傳承","language":"巴利文","title":"《中部》第73經 Mahāvacchasutta（大婆蹉經）","locator":"MN73:1.1–18.2；19.1–28.10","version":"SuttaCentral bilara-data published root/pli/ms/sutta/mn/mn73_root-pli-ms.json；Git blob fba000ab7c1aa7942321c7e3da64034603b3c3ec，2026-12-03 全篇正文實讀","url":"https://suttacentral.net/mn73/pli/ms","rights":"古代經文定位及自撰中文摘要；不重製現代譯文","support":"3–6：善不善、貪瞋癡、十業與漏盡。7–12：六次問答；8.2–3 明說眾多比丘尼於現法漏盡心解脫慧解脫。13–14：各群體成就使梵行具足，恆河趨海喻。15–18：求出家、四個月及因人而異、半月後求法與止觀。19–28：神通等教說、婆蹉證得阿羅漢及轉達，屬經典敘事。","independence":"與一般歸屬說一切有部的漢譯雜阿含分列；兩本共同性不是獨立目擊證明。","supportedClaimIds":["C20-003-R9-01"]},{"id":"E64-SA964","sourceQualification":"EARLY_TEXT","sourceKind":"SUTTA","access":"PRIMARY_CHECKED","textKey":"SA964","transmissionKey":"sarvastivada","transmissionLabel":"漢譯雜阿含（一般歸屬說一切有部）","language":"漢文","title":"《雜阿含經》第964經（婆蹉出家）","locator":"T02 no.99 246b12–247c13","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a，T/T02/T02n0099.xml；Git blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f，2026-12-03 全篇正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0246b12","rights":"古代經文定位及自撰中文摘要；不重製 XML 或現代譯文","support":"246b12–c08：婆蹉求法、調伏貪恚癡、十善不善與漏盡。246c08–247a08：六群體；246c12–16 比丘尼眾多漏盡。247a09–19：各群體成就與雨水譬喻。247a19–247b17：出家、四月通則、半月後求法、止觀。247b18–c13：禪修與神通等教說、婆蹉獨處精進及轉達。","independence":"按一般部派歸屬與巴利上座部區分，不以翻譯語言本身當作獨立性證明。","supportedClaimIds":["C20-003-R9-01"]}],[{"key":"monks","label":"比丘","question":"有沒有一位比丘已漏盡解脫？","answers":["不是只有一百至五百人，而有更多比丘於現法漏盡、心解脫與慧解脫。","不只一、二、三，乃至五百；有眾多比丘漏盡、不受後有。"],"loc":["MN73:7.2–7.3","SA964 T02.246c08–12"]},{"key":"nuns","label":"比丘尼","question":"比丘先放一旁；有沒有一位比丘尼也達到解脫？","answers":["不只一百至五百，而有更多比丘尼在現法自證無漏心解脫、慧解脫。","不只一、二、三，乃至五百；有眾多比丘尼於此法、律漏盡，不受後有。"],"loc":["MN73:8.2–8.3","SA964 T02.246c12–16"]},{"key":"laymen-celibate","label":"在家修梵行的男性","question":"有沒有在家但修梵行的男性弟子也有所成就？","answers":["眾多白衣修梵行的男弟子斷五下分結，於所生處般涅槃、不再返回。","眾多修梵行的優婆塞斷五下分結，成阿那含，不復還生此。"],"loc":["MN73:9.2–9.3","SA964 T02.246c16–20"]},{"key":"laywomen-celibate","label":"在家修梵行的女性","question":"那麼在家修梵行的女性弟子呢？","answers":["眾多白衣修梵行的女弟子斷五下分結，於所生處般涅槃、不再返回。","眾多修梵行的優婆夷斷五下分結，成阿那含，不復還生此。"],"loc":["MN73:11.2–11.3","SA964 T02.246c21–25"]},{"key":"laymen-house","label":"有家庭欲樂的男性","question":"仍在家庭生活、享有欲樂的男弟子，也有人越過疑惑嗎？","answers":["有眾多遵從教誡的在家男弟子越疑、無所猶豫，於導師教法不依賴他人；此段未指定某一果位。","眾多有妻子及生活享受的優婆塞斷三結、貪瞋癡薄，得斯陀含（一來）；不能當作全部男性的上限。"],"loc":["MN73:10.2–10.3","SA964 T02.246c26–247a02"]},{"key":"laywomen-house","label":"有家庭欲樂的女性","question":"仍在家庭生活、享有欲樂的女弟子呢？","answers":["有眾多遵從教誡的在家女弟子越疑、無所猶豫，於導師教法不依賴他人；此段未指定某一果位。","眾多有家庭生活及欲樂的優婆夷斷三結，得須陀洹（入流）；不能當作女性能力的上限。"],"loc":["MN73:12.2–12.3","SA964 T02.247a02–08"]}],[["monks","nuns","laymen-celibate","laymen-house","laywomen-celibate","laywomen-house"],["monks","nuns","laymen-celibate","laywomen-celibate","laymen-house","laywomen-house"]]);
+
+(function installRetreat(versions,doc=document){
+ const root=doc.getElementById("vinaya-retreat-comparison");if(!root)return;
+ const q=s=>root.querySelector(s);
+ let version=0,near=false,blocked=false,present=true;
+ function paint(){
+  const w=versions[version],accessible=present&&(near||!blocked);
+  q("#rt-version").value=String(version);q("#rt-current").textContent=w.support;q("#rt-locator").textContent=w.locator;q("#rt-text").setAttribute("href",w.url);
+  q("#rt-group").setAttribute("transform",near?"translate(65 54)":"translate(252 54)");
+  q("#rt-bridge").setAttribute("stroke-dasharray",blocked?"4 7":"none");
+  q("#rt-barrier").setAttribute("opacity",blocked?"1":"0");
+  q("#rt-mentor").setAttribute("opacity",present?"1":".15");
+  q("#rt-contact").setAttribute("opacity",accessible?"1":".15");
+  q("#rt-contact").setAttribute("d",near?"M65 82 V111":"M252 82 Q160 125 65 111");
+  q("#rt-move").textContent=near?"搬回河對岸":"搬到近端共學點";
+  q("#rt-road").textContent=blocked?"修復道路":"模擬道路中斷";q("#rt-road").setAttribute("aria-pressed",String(blocked));
+  q("#rt-person").textContent=present?"聯絡人離開":"聯絡人返回";q("#rt-person").setAttribute("aria-pressed",String(!present));
+  q("#rt-status").textContent=!present?"聯絡人不在：不論住處或道路是否暢通，仍需另行安排聯繫。":accessible?near?"已搬到近端，可以當面諮詢；遠端原有道路狀態仍保留。":"道路暢通，可以前往諮詢。": "道路中斷，河對岸無法前往諮詢。可移動共學點或修復道路；不據此判定任何律制罪責。";
+ }
+ q("#rt-move").addEventListener("click",()=>{near=!near;paint()});
+ q("#rt-road").addEventListener("click",()=>{blocked=!blocked;paint()});
+ q("#rt-person").addEventListener("click",()=>{present=!present;paint()});
+ q("#rt-version").addEventListener("change",()=>{const n=Number(q("#rt-version").value);if(Number.isInteger(n)&&n>=0&&n<versions.length){version=n;paint()}});
+ q("#rt-reset").addEventListener("click",()=>{version=0;near=false;blocked=false;present=true;paint()});
+ paint();
+})([{"id":"E49-PALI","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"Pc56","transmissionKey":"theravada-pali","transmissionLabel":"巴利上座部","language":"巴利文","title":"《巴利律》比丘尼波逸提56","locator":"1.1–1.16.1；2.1.5–8；2.2.1–5","version":"SuttaCentral bilara-data published；blob 661bf452c2fb0295cf041ef3b92d823b582a992c；2026-12-03 指定正文實讀","url":"https://suttacentral.net/pli-tv-bi-vb-pc56/pli/ms","rights":"古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文","support":"尼眾在村落安居，返舍衛城後被問教誡是否順利；回答當地沒有比丘。1.16.1 禁無比丘處安居；2.1.5–6 解釋為不能前往教誡或共住。備辦住處為突吉羅，天明時為波逸提；2.2 列安居中比丘離去、還俗、死亡、轉方，及危難等不犯。","independence":"按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。","supportedClaimIds":["C11-014-R9-01"]},{"id":"E49-DHARM","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"T1428-retreat","transmissionKey":"dharmaguptaka","transmissionLabel":"法藏部","language":"漢文","title":"《四分律》比丘尼戒指定段","locator":"T22 no.1428 766b10–766c02","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T22/T22n1428.xml；blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89；2026-12-03 指定正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T22n1428_p0766b10","rights":"古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文","support":"舍衛城的尼眾被指出無受教授處、有疑無可諮問；無比丘處夏安居為波逸提。列依比丘僧安居、比丘命過、遠行、休道、遭賊或獸、水漂等不犯情形。","independence":"按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。","supportedClaimIds":["C11-014-R9-01"]},{"id":"E49-MAHI","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"T1421-retreat","transmissionKey":"mahisasaka","transmissionLabel":"化地部","language":"漢文","title":"《五分律》比丘尼戒指定段","locator":"T22 no.1421 89a20–89b03","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T22/T22n1421.xml；blob 94567fb3f2cc5f6bfb1c4fb5bb052f568859d714；2026-12-03 指定正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T22n1421_p0089a20","rights":"古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文","support":"尼眾有度人、受戒、作衣與戒律疑問無人可問，另受輕侮。故事回指八敬法；不依比丘眾安居為波逸提，雖依而無教誡為突吉羅。比丘眾移去、死亡、罷道、被強力所制或有病等不犯。","independence":"按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。","supportedClaimIds":["C11-014-R9-01"]},{"id":"E49-SARVA","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"T1435-retreat","transmissionKey":"sarvastivada","transmissionLabel":"說一切有部","language":"漢文","title":"《十誦律》比丘尼第149事","locator":"T23 no.1435 339b07–21","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T23/T23n1435.xml；blob 72c82cf81242c8ced0369d61a7a17786671d4e31；2026-12-03 指定正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T23n1435_p0339b07","rights":"古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文","support":"比丘尼修闍多因舊識鬱多羅而離有比丘住處安居；佛問是否實作，制離有比丘住處安居為波夜提，並說隨離隨得波夜提。本段未明列巴利完整不犯清單。","independence":"按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。","supportedClaimIds":["C11-014-R9-01"]},{"id":"E49-MAHA","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"T1425-retreat","transmissionKey":"mahasamghika","transmissionLabel":"大眾部","language":"漢文","title":"《摩訶僧祇律》第七敬法指定段","locator":"T22 no.1425 475c26–476a12","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T22/T22n1425.xml；blob 88041d071b2c60e6705815f8dbed9b28a0c6728e；2026-12-03 指定正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T22n1425_p0475c26","rights":"古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文","support":"親里邀尼安居，先請比丘或自行請比丘並安排供給；安居中比丘死、罷道或離去時，三由延內有僧伽藍可通結界、半月問布薩；道路賊難等則另安排自恣及請比丘來。無比丘而開始安居稱越敬法；本段不是獨立波逸提條。","independence":"按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。","supportedClaimIds":["C11-014-R9-01"]},{"id":"E49-MULA","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"T1443-retreat","transmissionKey":"mulasarvastivada","transmissionLabel":"根本說一切有部","language":"漢文","title":"《根本說一切有部苾芻尼毘奈耶》第128學處","locator":"T23 no.1443 1009a01–14","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T23/T23n1443.xml；blob 3619c57ccd71986c5f1e1355d6cf95229df356a4；2026-12-03 指定正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T23n1443_p1009a01","rights":"古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文","support":"長者邀請尼眾安居，其他尼眾提醒不可在無苾芻處安居；吐羅難陀以自己熟悉三藏回應。制無苾芻處安居為波逸底迦，定義為三月夏安居；釋罪相回指前文，本次未完整追讀。","independence":"按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。","supportedClaimIds":["C11-014-R9-01"]}]);
+
+(function installAdmonition(versions,doc=document){
+ const root=doc.getElementById("vinaya-admonition-comparison");if(!root)return;const q=s=>root.querySelector(s);
+ let version=0,phase=0,available=true;
+ function paint(){
+  const w=versions[version];
+  q("#ad-version").value=String(version);q("#ad-current").textContent=w.support;q("#ad-locator").textContent=w.locator;q("#ad-text").setAttribute("href",w.url);
+  q("#ad-envelope").setAttribute("transform",phase===0?"translate(58 75)":phase===1?"translate(160 75)":"translate(262 75)");
+  q("#ad-reply").setAttribute("opacity",phase===3?"1":"0");
+  q("#ad-mentor").setAttribute("opacity",available?"1":".2");
+  q("#ad-available").textContent=available?"聯絡人暫時不在":"聯絡人返回";q("#ad-available").setAttribute("aria-pressed",String(!available));
+  q("#ad-send").disabled=phase!==0;q("#ad-deliver").disabled=phase!==1;q("#ad-answer").disabled=phase!==2;q("#ad-retract").disabled=phase===0||phase===3;
+  q("#ad-status").textContent=phase===0?"請求尚未送出。":phase===1?available?"已送出請求，但仍在路上，尚未受教。":"聯絡人不在，請求仍在路上；不是已接受教誡。":phase===2?available?"對方已收件，仍未回覆。":"已收件，但聯絡人暫時不在；等待回覆。":"已取得回覆，與提出請求是兩個不同的事件。這是虛構共學情境，不是律制完成紀錄。";
+ }
+ q("#ad-send").addEventListener("click",()=>{if(phase===0){phase=1;paint()}});
+ q("#ad-deliver").addEventListener("click",()=>{if(phase===1&&available){phase=2;paint()}});
+ q("#ad-answer").addEventListener("click",()=>{if(phase===2&&available){phase=3;paint()}});
+ q("#ad-retract").addEventListener("click",()=>{if(phase===1||phase===2){phase=0;paint()}});
+ q("#ad-available").addEventListener("click",()=>{available=!available;paint()});
+ q("#ad-version").addEventListener("change",()=>{const n=Number(q("#ad-version").value);if(Number.isInteger(n)&&n>=0&&n<versions.length){version=n;paint()}});
+ q("#ad-reset").addEventListener("click",()=>{version=0;phase=0;available=true;paint()});paint();
+})([{"id":"E51-PALI","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"Pc59","transmissionKey":"theravada-pali","transmissionLabel":"巴利上座部","language":"巴利文","title":"《巴利律》比丘尼波逸提59","locator":"1.1–1.11.1；2.1–2.14","version":"SuttaCentral bilara-data published；blob 54d70538771dfaa933a3c72dd73128661f894b35；2026-12-03 指定正文實讀","url":"https://suttacentral.net/pli-tv-bi-vb-pc59/pli/ms","rights":"古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文","support":"1.2 尼眾不問布薩、不求教誡；1.11.1 每半月須向比丘僧詢問布薩及前往教誡。2.4 十四或十五日；2.7 放棄義務時為波逸提，2.9–14 列危難、尋不到同行尼、病等不犯。","independence":"按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。","supportedClaimIds":["C11-016-R9-01"]},{"id":"E51-DHARM","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"T1428-admonition","transmissionKey":"dharmaguptaka","transmissionLabel":"法藏部","language":"漢文","title":"《四分律》比丘尼戒指定段","locator":"T22 no.1428 765a01–10、765a11–c13","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T22/T22n1428.xml；blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89；2026-12-03 指定正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T22n1428_p0765a01","rights":"古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文","support":"先述不往受教授，另列半月不求教授；一切尼眾同往造成鬧亂，改差一位代表，白二羯磨，護行可另差二三人。另記託付、次日問、期往迎接、遣信，以及水陸道斷等例外；受教授條與求教授條的例外不可混用。","independence":"按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。","supportedClaimIds":["C11-016-R9-01"]},{"id":"E51-MAHI","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"T1421-admonition","transmissionKey":"mahisasaka","transmissionLabel":"化地部","language":"漢文","title":"《五分律》比丘尼戒指定段","locator":"T22 no.1421 90a21–90b01","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T22/T22n1421.xml；blob 94567fb3f2cc5f6bfb1c4fb5bb052f568859d714；2026-12-03 指定正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T22n1421_p0090a21","rights":"古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文","support":"半月布薩不乞教誡師，無人教誡而不能學戒。制半月不乞教誡師為波逸提；式叉摩那、沙彌尼另有突吉羅規定；請不得或病不犯。","independence":"按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。","supportedClaimIds":["C11-016-R9-01"]},{"id":"E51-SARVA","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"T1435-admonition","transmissionKey":"sarvastivada","transmissionLabel":"說一切有部","language":"漢文","title":"《十誦律》比丘尼第151、152事","locator":"T23 no.1435 339c09–22、339c23–340a07","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T23/T23n1435.xml；blob 72c82cf81242c8ced0369d61a7a17786671d4e31；2026-12-03 指定正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T23n1435_p0339c09","rights":"古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文","support":"助調達尼眾不往求教誡，第151事制半月不求教誡為波夜提；第152事另制無病不往受教誡為波夜提，若病不犯。不可把第152事病例外直接移入第151事。","independence":"按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。","supportedClaimIds":["C11-016-R9-01"]},{"id":"E51-MAHA","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"T1425-admonition","transmissionKey":"mahasamghika","transmissionLabel":"大眾部","language":"漢文","title":"《摩訶僧祇律》第六敬法指定段","locator":"T22 no.1425 475a13–475b11、475c13–26","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T22/T22n1425.xml；blob 88041d071b2c60e6705815f8dbed9b28a0c6728e；2026-12-03 指定正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T22n1425_p0475a13","rights":"古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文","support":"半月布薩日可由一切尼僧或遣使問布薩、請教誡；若無教誡人則告謹慎莫放逸。另列教誡人十二資格及羯磨；教誡內容在此段釋為九部修多羅與波羅提木叉，不引入後世論書。所讀為敬法程序，未核獨立罪條。","independence":"按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。","supportedClaimIds":["C11-016-R9-01"]},{"id":"E51-MULA","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"T1443-admonition","transmissionKey":"mulasarvastivada","transmissionLabel":"根本說一切有部","language":"漢文","title":"《根本說一切有部苾芻尼毘奈耶》第126、127學處","locator":"T23 no.1443 1008c04–16、1008c17–29","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T23/T23n1443.xml；blob 3619c57ccd71986c5f1e1355d6cf95229df356a4；2026-12-03 指定正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T23n1443_p1008c04","rights":"古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文","support":"吐羅難陀自認閑三藏，拒絕求教授。第126學處制半月求教授，解為每月黑白十五日；第127學處另制無苾芻處作長淨，解為說戒經。兩條釋罪回指前文，未核全部上下文。","independence":"按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。","supportedClaimIds":["C11-016-R9-01"]}]);
+
+(function installTraining(versions,doc=document){
+ const root=doc.getElementById("vinaya-training-comparison");if(!root)return;const q=s=>root.querySelector(s);
+ let version=0,time=0,practice=0,review=false;
+ function paint(){
+  const w=versions[version],ready=time===2&&practice===2;if(!ready)review=false;
+  q("#tr-version").value=String(version);q("#tr-current").textContent=w.support;q("#tr-locator").textContent=w.locator;q("#tr-text").setAttribute("href",w.url);
+  q("#tr-time-bar").setAttribute("width",String(time*91));q("#tr-practice-bar").setAttribute("width",String(practice*91));q("#tr-seal").setAttribute("opacity",review?"1":"0");
+  q("#tr-time").textContent=time+"／2 年（模擬）";q("#tr-practice").textContent=practice+"／2 份實作紀錄";
+  q("#tr-year").disabled=time===2;q("#tr-year-back").disabled=time===0;q("#tr-learn").disabled=practice===2;q("#tr-learn-back").disabled=practice===0;q("#tr-review").disabled=!ready;
+  q("#tr-review").textContent=review?"撤回複核紀錄":"登錄複核紀錄";q("#tr-review").setAttribute("aria-pressed",String(review));
+  q("#tr-status").textContent=time<2?"時間尚未走完；實作紀錄可以獨立累積。":practice<2?"年數已滿，實作紀錄不足；不能將時間當成學習。":!review?"年數及實作紀錄都齊了，但尚未複核。":"三類紀錄已分別登錄；這不是受戒證明或羯磨效力判定。";
+ }
+ q("#tr-year").addEventListener("click",()=>{if(time<2){time++;paint()}});
+ q("#tr-year-back").addEventListener("click",()=>{if(time>0){time--;paint()}});
+ q("#tr-learn").addEventListener("click",()=>{if(practice<2){practice++;paint()}});
+ q("#tr-learn-back").addEventListener("click",()=>{if(practice>0){practice--;paint()}});
+ q("#tr-review").addEventListener("click",()=>{if(time===2&&practice===2){review=!review;paint()}});
+ q("#tr-version").addEventListener("change",()=>{const n=Number(q("#tr-version").value);if(Number.isInteger(n)&&n>=0&&n<versions.length){version=n;paint()}});
+ q("#tr-reset").addEventListener("click",()=>{version=0;time=0;practice=0;review=false;paint()});paint();
+})([{"id":"E52-PALI","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"Pc63+Pc64","transmissionKey":"theravada-pali","transmissionLabel":"巴利上座部","language":"巴利文","title":"《巴利律》比丘尼波逸提63、64","locator":"Pc63:1.1–1.41.1、2.1.5–2.3.4；Pc64:1.1–1.36.1、2.5–2.27","version":"SuttaCentral bilara-data published；Pc63 blob dd610d9548f098b6467e183751e19df300066dba；Pc64 blob caf5358c85acb8b007f474320062adf67ed43883；2026-12-03 指定正文實讀","url":"https://suttacentral.net/pli-tv-bi-vb-pc63/pli/ms","rights":"古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文","support":"先請二年六法學戒；不殺、不與取、非梵行、不妄語、不飲酒、不非時食。Pc63制未學滿授具；Pc64制學滿未得僧團另行許可而授具。兩條均區分準備作法、羯磨完畢與授戒者罪責，不由罪責直接推定授具效力。","independence":"按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。","supportedClaimIds":["C11-017-R9-01"]},{"id":"E52-DHARM","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"T1428-training","transmissionKey":"dharmaguptaka","transmissionLabel":"法藏部","language":"漢文","title":"《四分律》比丘尼學戒指定段","locator":"T22 no.1428 756b23–756c24","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T22/T22n1428.xml；blob 35e7b25abd64a1297a720e1cbeb0fedbff51ca89；2026-12-03 指定正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T22n1428_p0756b23","rights":"古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文","support":"十八歲童女二年學戒、六法後滿二十授具；未與六法便授具，尼和尚波逸提。釋相分重大違犯滅擯與缺戒更受，並按作法階段區分罪相；不能移植巴利用詞。","independence":"按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。","supportedClaimIds":["C11-017-R9-01"]},{"id":"E52-MAHI","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"T1421-training","transmissionKey":"mahisasaka","transmissionLabel":"化地部","language":"漢文","title":"《五分律》學戒及受具指定段","locator":"T22 no.1421 91b13–23、91c19–27、92a06–23","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T22/T22n1421.xml；blob 94567fb3f2cc5f6bfb1c4fb5bb052f568859d714；2026-12-03 指定正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T22n1421_p0091b13","rights":"古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文","support":"滿十八童女請二年學戒，僧團應籌量可否並作羯磨。未滿二年、已滿二年卻無僧羯磨、已滿年數但未學戒而授具，各列波逸提；另有無難而延拒學滿者的戒條。本批未重讀釋罪回指。","independence":"按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。","supportedClaimIds":["C11-017-R9-01"]},{"id":"E52-SARVA","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"T1435-training","transmissionKey":"sarvastivada","transmissionLabel":"說一切有部","language":"漢文","title":"《十誦律》比丘尼第111、112、121、122事","locator":"T23 no.1435 327c16–328a09、329b25–329c22","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T23/T23n1435.xml；blob 72c82cf81242c8ced0369d61a7a17786671d4e31；2026-12-03 指定正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T23n1435_p0327c16","rights":"古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文","support":"二歲學六法與作屬和尚尼羯磨分列；第121事六法涉及共四波羅夷、身觸及八事示貪著相，並非巴利的六項清單。","independence":"按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。","supportedClaimIds":["C11-017-R9-01"]},{"id":"E52-MAHA","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"T1425-training","transmissionKey":"mahasamghika","transmissionLabel":"大眾部","language":"漢文","title":"《摩訶僧祇律》學戒及求聽指定段","locator":"T22 no.1425 535a07–535b24","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T22/T22n1425.xml；blob 88041d071b2c60e6705815f8dbed9b28a0c6728e；2026-12-03 指定正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T22n1425_p0535a07","rights":"古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文","support":"未授學戒與未滿學而授具分列波夜提；十法、眾、白、羯磨須成就，二歲隨順學十八事。另述違犯重受、破五戒從犯日重新學起及學滿求聽羯磨。","independence":"按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。","supportedClaimIds":["C11-017-R9-01"]},{"id":"E52-MULA","sourceQualification":"EARLY_TEXT","sourceKind":"VINAYA","access":"PRIMARY_CHECKED","textKey":"T1443-training","transmissionKey":"mulasarvastivada","transmissionLabel":"根本說一切有部","language":"漢文","title":"《根本說一切有部苾芻尼毘奈耶》學處指定段","locator":"T23 no.1443 1005a03–21、1006c12–20、1007b01–25","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T23/T23n1443.xml；blob 3619c57ccd71986c5f1e1355d6cf95229df356a4；2026-12-03 指定正文實讀","url":"https://cbetaonline.dila.edu.tw/zh/T23n1443_p1005a03","rights":"古代律文定位與自撰中文摘要；不重製現代譯文或 XML 全文","support":"六法包括獨行、渡河、身觸、同宿、媒嫁、覆尼重罪的限制；六隨法另列金銀、剃毛、掘地、草木、未受食及曾觸食。未二年學滿授近圓、學滿不授近圓另立學處；釋罪回指待查。","independence":"按不同古代律藏傳承分列；共同祖源及相互依存仍待研究，不視為獨立歷史目擊。","supportedClaimIds":["C11-017-R9-01"]}]);
+
+(function installLab(cases,axes,makeModel,doc=document){
+ const root=doc.getElementById("lab");if(!root)return;
+ const q=id=>root.querySelector("#"+id),m=makeModel(cases);
+ function draw(){
+  const s=m.snapshot(),c=cases[s.active],card=c.cards[s.card],placed=s.placements[s.card];
+  q("lab-case").value=String(s.active);q("lab-card").value=String(s.card);q("lab-original").textContent=c.rumor;
+  q("lab-card-title").textContent=card.label;q("lab-card-body").textContent=card.body;
+  q("lab-card-source").hidden=!card.url;if(card.url)q("lab-card-source").setAttribute("href",card.url);else q("lab-card-source").removeAttribute("href");
+  q("lab-card-placement").textContent=!placed?"尚未歸檔":placed===card.axis?"歸檔適切："+card.why:"需重查：這張卡不能直接支撐所選欄位。"+card.why;
+  axes.forEach(([id,label])=>{
+   const list=c.cards.filter((_,i)=>s.placements[i]===id).map(x=>x.label);
+   q("lab-tray-"+id).textContent=list.length?list.join("、"):"尚無卡片";
+   q("lab-move-"+id).setAttribute("aria-pressed",String(placed===id));
+  });
+  q("lab-remove").disabled=!placed;
+  for(let i=0;i<3;i++){q("lab-initial-"+i).value=s.initial[i];q("lab-verdict-"+i).textContent=s.revised?"初判："+s.initial[i]+"；修訂："+c.verdicts[i]:"尚未整理修訂結論。"}
+  const n=s.placements.filter(Boolean).length;
+  q("lab-status").textContent="已歸檔 "+n+"／7 張。"+(s.ready?"可整理修訂海報。":"先保留三軸初判，再檢查每張卡的用途。");
+  q("lab-revise").disabled=!s.ready;q("lab-revision").textContent=s.revised?c.revision:"修訂版尚未產生；原海報會保留。";
+  q("lab-source").setAttribute("href",c.source);
+ }
+ q("lab-case").addEventListener("change",e=>{m.selectCase(Number(e.target.value));draw()});
+ q("lab-card").addEventListener("change",e=>{m.selectCard(Number(e.target.value));draw()});
+ for(let i=0;i<3;i++)q("lab-initial-"+i).addEventListener("change",e=>{m.initial(i,e.target.value);draw()});
+ axes.forEach(([id])=>q("lab-move-"+id).addEventListener("click",()=>{m.move(id);draw()}));
+ q("lab-remove").addEventListener("click",()=>{m.move("");draw()});
+ q("lab-revise").addEventListener("click",()=>{m.revise();draw()});
+ q("lab-reset").addEventListener("click",()=>{m.reset();draw()});
+ draw();
+})([{"title":"古鼓海報","rumor":"兩本古經都講修鼓，所以所有現代改編必定破壞佛法；聽這面鼓就一定減壓。","cards":[{"label":"1｜追溯來源","axis":"history","body":"《相應部》SN 20.7 Āṇisutta（古鼓／木楔）；SN 20.7:1.1–2.5；PTS SN II 266–267。1.2–1.5 敘述鼓與木楔；1.6–2.5 敘述忽略甚深、與空相應的教法而重視華美辭句，並勸認真聽習。","url":"https://suttacentral.net/sn20.7/pli/ms","why":"是第一份早期正文，不足以單獨證成所有傳承。"},{"label":"2｜跨傳承比對","axis":"history","body":"《雜阿含經》第1258經〈鼓〉；T02 no. 99, 345b01–23；故事 b01–08，教誡 b08–23。古鼓裂壞、牛皮修補、聚木；忽略與空相應隨順緣起的深義經說而頂受綺飾文辭，教法消失，勸修身戒心慧、受持崇習。","url":"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0345b01","why":"另一傳承的正文可比較共有內容與異文，不是古代事件的獨立目擊。"},{"label":"3｜實物與年代","axis":"history","body":"本虛構案未提供可獨立定年的古代實物，不能用海報的仿古圖案補上證據缺口。","why":"紀錄歷史證據缺口，不將缺證據當作反證。"},{"label":"4｜教義及異文","axis":"doctrine","body":"兩傳承共同保留古鼓及忽略深義的警告；修補材料與敘事不同。不能推定一切現代改編有害。","url":"./history-research.html#c02-001-r9-01","why":"只支持經文內容相容與否，不能證明宣傳效果。"},{"label":"5｜利益與動機","axis":"context","body":"現代虛構案：販售者希望提高報名或購買意願；即使存在利益，也不能直接推出原典或說法必假。","why":"提醒追查利益，不是三軸任一項的充分證據。"},{"label":"6｜實際效果","axis":"effect","body":"未取得此鼓減壓的對照研究，效果尚不能判定。 若研究效果，須界定對象、比較條件、結果與限制。","why":"缺少實證不等於已證無效，古經也不能替代研究。"},{"label":"7｜保留修正","axis":"context","body":"保留原海報、比對異文與尚待資料；如果日後找到新見證或可靠研究，重新審查相應的一軸。","why":"保留修正程序，不以一次結論封閉後續查證。"}],"verdicts":["可核定兩條早期傳承共有古鼓譬喻，不是古鼓事件本身的歷史證明。","珍視深義、不單憑文辭取捨，不等於禁止所有改編。","未取得此鼓減壓的對照研究，效果尚不能判定。"],"revision":"古鼓譬喻提醒人重視深義，而非單憑華美文辭；兩本故事細節不同。現代改編須另審內容，聽鼓減壓的效果尚待實證。","source":"./history-research.html#c02-001-r9-01"},{"title":"伽藍課程廣告","rumor":"每一部早期傳本都列同樣十條理由；只要上完這堂課，從此不會遇到疾病或災害。","cards":[{"label":"1｜追溯來源","axis":"history","body":"《增支部》AN 3.65 Kesamuttisutta；AN 3.65:1–53；3–4疑惑與十項、5–41倫理問答、42四無量、43–46四安穩、48–53重述與歸依。多師互貶、貪瞋癡與四類傷害、智者讚毀、慈悲喜捨與四安穩。","url":"https://suttacentral.net/an3.65/pli/ms","why":"是第一份早期正文，不足以單獨證成所有傳承。"},{"label":"2｜跨傳承比對","axis":"history","body":"《中阿含》第16經〈伽藍經〉；T01 no.26, 438b14–439c21；c07–24多師與三根、438c24–439a28清淨業、439a28–b07四無量、439b08–26四安隱、b26–c21重述與歸依。多師爭論、貪恚癡、不作惡、四無量及四安隱；第二、第四保留異文。","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0438b14","why":"另一傳承的正文可比較共有內容與異文，不是古代事件的獨立目擊。"},{"label":"3｜實物與年代","axis":"history","body":"本虛構案未提供可獨立定年的古代實物，不能用海報的仿古圖案補上證據缺口。","why":"紀錄歷史證據缺口，不將缺證據當作反證。"},{"label":"4｜教義及異文","axis":"doctrine","body":"兩傳承共同談貪瞋癡、傷害及不作惡；完整十項理由僅本次所核巴利本有。","url":"./history-research.html#c04-001-r9-01","why":"只支持經文內容相容與否，不能證明宣傳效果。"},{"label":"5｜利益與動機","axis":"context","body":"現代虛構案：販售者希望提高報名或購買意願；即使存在利益，也不能直接推出原典或說法必假。","why":"提醒追查利益，不是三軸任一項的充分證據。"},{"label":"6｜實際效果","axis":"effect","body":"未取得此課程能免除疾病或災害的可靠研究，不能承諾效果。 若研究效果，須界定對象、比較條件、結果與限制。","why":"缺少實證不等於已證無效，古經也不能替代研究。"},{"label":"7｜保留修正","axis":"context","body":"保留原海報、比對異文與尚待資料；如果日後找到新見證或可靠研究，重新審查相應的一軸。","why":"保留修正程序，不以一次結論封閉後續查證。"}],"verdicts":["可核定兩條早期傳承有伽藍教誡，不能說所有本都列十項。","避免貪瞋癡及傷害，不等於以課程保證免除疾病或災害。","未取得此課程能免除疾病或災害的可靠研究，不能承諾效果。"],"revision":"伽藍教誡提醒人觀察貪瞋癡與行為傷害；兩本異文須分開，完整十項理由非本次兩本共同內容。課程不能保證免除疾病或災害。","source":"./history-research.html#c04-001-r9-01"}],[["history","文本與歷史"],["doctrine","教法一致性"],["effect","實際效果"],["context","查證背景（不單獨證成）"]],function makeLabModel(cases){
+ let active=0,card=0,states=cases.map(()=>({placements:Array(7).fill(""),initial:Array(3).fill(""),revised:false}));
+ const s=()=>states[active],valid=()=>s().placements.every((x,i)=>x===cases[active].cards[i].axis);
+ return {
+  selectCase(i){if(!Number.isInteger(i)||!cases[i])return false;active=i;card=0;return true},
+  selectCard(i){if(!Number.isInteger(i)||!cases[active].cards[i])return false;card=i;return true},
+  initial(i,v){if(![0,1,2].includes(i)||!["","支持","不支持","尚未確定"].includes(v))return false;s().initial[i]=v;s().revised=false;return true},
+  move(axis){if(!["","history","doctrine","effect","context"].includes(axis))return false;s().placements[card]=axis;s().revised=false;return true},
+  revise(){if(!valid()||!s().initial.every(Boolean))return false;s().revised=true;return true},
+  reset(){states[active]={placements:Array(7).fill(""),initial:Array(3).fill(""),revised:false};card=0},
+  snapshot(){return {active,card,placements:[...s().placements],initial:[...s().initial],revised:s().revised,ready:valid()&&s().initial.every(Boolean)}}
+ };
+});
+
+(function installSixDirections(pairs,dirs,doc=document){
+ const root=doc.getElementById("china");if(!root)return;
+ const q=id=>root.querySelector("#"+id);
+ let version=0,selected=0;
+ const states=pairs.map(()=>[false,false]);
+ function draw(){
+  const p=pairs[selected],state=states[selected];q("six-version").value=String(version);q("six-pair").value=String(selected);
+  pairs.forEach((v,i)=>{q("six-opt-"+i).textContent=dirs[version][i]+"｜"+v.label;});
+  q("six-direction").textContent=dirs[version][selected]+"｜"+p.label;
+  q("six-out-role").textContent=p.roles[0];q("six-in-role").textContent=p.roles[1];
+  q("six-ancient-out").textContent=p.texts[version][0];q("six-ancient-in").textContent=p.texts[version][1];q("six-locator").textContent=p.loc[version];
+  for(let i=0;i<2;i++){
+   q("six-action-"+i).textContent=(state[i]?"撤回：":"")+p.moves[i];q("six-action-"+i).setAttribute("aria-pressed",String(state[i]));
+   q("six-arrow-"+i).setAttribute("opacity",state[i]?"1":".18");
+   q("six-result-"+i).textContent=state[i]?p.results[i]:"尚未安排這一方的行動。";
+  }
+  q("six-status").textContent=state[0]&&state[1]?"兩方的行動都已安排，仍不代表保證回報。":state.some(Boolean)?"一方的行動已安排；另一方仍可獨立決定。":"兩方的行動尚未安排。";
+ }
+ q("six-version").addEventListener("change",e=>{version=Number(e.target.value);draw()});
+ q("six-pair").addEventListener("change",e=>{selected=Number(e.target.value);draw()});
+ for(let i=0;i<2;i++)q("six-action-"+i).addEventListener("click",()=>{states[selected][i]=!states[selected][i];draw()});
+ q("six-reset").addEventListener("click",()=>{for(const st of states){st[0]=false;st[1]=false}selected=0;version=0;draw()});
+ draw();
+})([{"key":"parent","label":"親子","roles":["兒女","父母"],"moves":["安排生活照護","與孩子討論需要"],"results":["你安排了送餐與就醫交通。生活照護有了具體計畫，不等於子女須順從不當要求。","父母聆聽孩子並討論能給的支持；孩子不必以服從交換照護。"],"loc":["DN31:28.1–6","T01.71c08–17","T01.640c29–641a11"],"texts":[["養育過我的父母，我也養育他們；為他們辦事、維持家族、承接家業、亡後施予。","阻止惡行、導向善行、教授技藝、安排適當婚姻、適時交付財產。"],["生活供給、辦事先告知、恭順、遵從正當命令、延續正業。","防止作惡、指示善處、深切慈愛、為子求婚配、適時供給需要。"],["增益財物、備辦事情、供給所需、不違所許、自有私物奉上。","愛念、供給無缺、避免負債、婚娶稱可、將認可的財物交付。"]]},{"key":"teacher","label":"師生","roles":["學生","老師"],"moves":["帶著問題準時到課","示範並解答"],"results":["學生帶著實際問題來學習。","老師示範做法並回答疑問，知識不再只停在口號。"],"loc":["DN31:29.1–6","T01.71c17–26","T01.641a11–21"],"texts":[["起身、侍候、願聞教導、服務、認真接受技藝。","良好訓練、使其掌握所學、教授全部技藝、引介親友、各方保護。"],["供給所需、禮敬供養、尊重、依教令、善記所學。","依法調教、教授未知、解答疑問、引介善友、不吝所知。"],["恭順、承事、迅速起身、做好事情、敬奉老師。","教技術、迅速教、盡教所知、安置善方、託付善知識。"]]},{"key":"spouse","label":"伴侶","roles":["經文中的丈夫","經文中的妻子"],"moves":["共同決定家用預算","討論家務與生活安排"],"results":["家用預算放到兩人都能看見的位置。","伴侶提出自己的需要並參與協調；任何一方都不應被強迫。"],"loc":["DN31:30.1–6","T01.71c26–72a04","T01.641a21–641b06"],"texts":[["尊重、不輕慢、不背叛、交付家務權限、給予飾物。","妥善安排工作、善待家人僕役、忠貞、保護財物、勤於事務。"],["以禮相待、維持威儀、適時衣食、適時裝飾、委付家務。","先起後坐、言語和順、敬順、預先承接意思。"],["憐愛妻兒、不輕慢、供給飾物、家中自在、顧念妻方親屬。","十三項：敬愛、供養、善念丈夫，料理工作、照顧家人，前侍後愛、誠實、門不禁制、迎來讚善、備床、備飲食、供養修行者。"]]},{"key":"friend","label":"親友","roles":["我","親友"],"moves":["提供實際援助","在困難時回應"],"results":["你把能提供的物資與時間說清楚。","朋友在困難時協助尋找資源；互助不表示必須等價回報。"],"loc":["DN31:31.1–6","T01.72a04–11","T01.641b20–641c02"],"texts":[["布施、友善言語、做有益的事、平等相待、不欺騙。","護放逸者及其財物、為恐懼者依靠、患難不離、尊重其後代。"],["給施、善言、利益、同利、不欺。","護放逸、護其財物、救護恐懼者、私下規勸、相互稱讚。"],["愛敬、不輕慢、不欺、給予珍寶、救助。","察覺資源用盡而給予、規勸放逸、愛念、急時可依靠。"]]},{"key":"worker","label":"工作關係","roles":["現代雇主（古經主人）","現代工作者（古經僕役）"],"moves":["調整工作量並安排休息","回報工作與安全問題"],"results":["工作安排依能力調整，休息時間有了明確位置。","工作者提出真實進度及安全疑慮。這不是對不當工時的服從。"],"loc":["DN31:32.1–6","T01.72a11–18","T01.641b06–19"],"texts":[["按能力安排工作、供食與報酬、照顧患病者、分享美食、適時休息。","早起晚睡、只取所給、做好工作、傳揚主人名聲。"],["依能力使役、適時飲食、適時酬勞、患病給醫藥、允許休假。","早起、辦事周密、不與不取、按次序工作、稱揚主名。"],["按力量工作、適時食飲、給予日間休息、患病給湯藥。","九項：適時、專心、周全工作，前侍後愛、誠實、急時不離、外出讚歎、稱頌主人。"]]},{"key":"practitioner","label":"施主與修行者","roles":["施主","修行者"],"moves":["提供自願且可負擔的物資","分享教導並回答疑問"],"results":["物資放入自願供給區，沒有附加求神通或保證果報的契約。","修行者提供教導；本模型不評定身分、證悟或功德。"],"loc":["DN31:33.1–6","T01.72a18–27","T01.641c02–13"],"texts":[["以慈善身口意相待、開門接待、給予物資。","阻止惡行、導向善行、善心憐念、教未聞、釐清已聞、指示生天之道。"],["身口意行慈、適時布施、開門接待。","防惡、指善、教善心、教未聞、使已聞得理解、開示天路。"],["開門接待、迎來稱善、備座、備飲食、依法保護。","教信、禁戒、多聞、布施、智慧。"]]}],[["東方","南方","西方","北方","下方","上方"],["東方","南方","西方","北方","下方","上方"],["東方","南方","西方","下方","北方","上方"]]);
+
+(function installTransmission(cases,doc=document){
+ const root=doc.getElementById("transmission");if(!root)return;const q=id=>root.querySelector("#"+id);
+ let n=0;const states=cases.map(()=>({a:false,b:false,overwrite:false,compare:false}));
+ function draw(){const c=cases[n],s=states[n];q("copy-case").value=String(n);
+  for(const k of ["a","b"]){q("copy-source-"+k).textContent=c[k].label+"｜"+c[k].loc;q("copy-text-"+k).textContent=c[k].text;q("copy-link-"+k).setAttribute("href",c[k].url);q("copy-save-"+k).setAttribute("aria-pressed",String(s[k]));q("copy-save-"+k).textContent=(s[k]?"撤回":"保存")+(k==="a"?"甲":"乙")+"本摘記";}
+  q("copy-file-a").textContent=s.a?c.a.text:"尚空白";
+  q("copy-file-b").textContent=s.b?(s.overwrite?"錯置：乙本被甲本覆寫。"+c.a.text:c.b.text):"尚空白";
+  q("copy-overwrite").disabled=!s.a||!s.b||s.overwrite;q("copy-undo").disabled=!s.overwrite;q("copy-compare").disabled=!s.a||!s.b||s.overwrite;
+  q("copy-result").textContent=s.compare?c.result:s.overwrite?"相同的摘記來自模擬覆寫，不是歷史上兩本相同。先撤回。":"分別保存兩本後才可對讀。";
+  q("copy-research").setAttribute("href",c.href);
+ }
+ q("copy-case").addEventListener("change",e=>{n=Number(e.target.value);draw()});
+ for(const k of ["a","b"])q("copy-save-"+k).addEventListener("click",()=>{const s=states[n];s[k]=!s[k];s.overwrite=false;s.compare=false;draw()});
+ q("copy-overwrite").addEventListener("click",()=>{const s=states[n];if(s.a&&s.b){s.overwrite=true;s.compare=false}draw()});
+ q("copy-undo").addEventListener("click",()=>{states[n].overwrite=false;states[n].compare=false;draw()});
+ q("copy-compare").addEventListener("click",()=>{const s=states[n];if(s.a&&s.b&&!s.overwrite)s.compare=true;draw()});
+ q("copy-reset").addEventListener("click",()=>{states[n]={a:false,b:false,overwrite:false,compare:false};draw()});draw();
+})([{"title":"善生經：北方與下方","a":{"label":"《長部》DN 31 Siṅgālasutta","loc":"DN31:27.3、31.1–32.6","url":"https://suttacentral.net/dn31/pli/ms","text":"北方是親友，下方是奴僕及工作者。"},"b":{"label":"《中阿含》135 善生經","loc":"T01.641b07–641c02","url":"https://cbetaonline.dila.edu.tw/zh/T0026_033","text":"北方是奴婢使人，下方是親友。"},"result":"兩本都有親友與主僕雙向責任，但北、下位置不同；不能用甲本位置取代乙本。","href":"./history-research.html#c15-001-r9-01"},{"title":"無我相經：可否控制身體","a":{"label":"《相應部》SN 22.59 無我相經","loc":"SN22.59:2.1–5.5","url":"https://suttacentral.net/sn22.59/pli/ms","text":"若色是我，便可任意令色如此；色非我，不能任意控制。"},"b":{"label":"《雜阿含經》第34經","loc":"T02.7c15–18","url":"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0007c13","text":"現行漢譯假設色是我時作「不得」，色非我時作「得」。"},"result":"開首讀文表面反向；後段仍共同討論無常、苦、變易與非我。保留讀文，不擅改原文，不推定何人何時改動。","href":"./history-research.html#c11-002-r9-02"}]);
+
+(function installFood(cases,doc=document){
+ const root=doc.getElementById("food-table");if(!root)return;const q=id=>root.querySelector("#"+id);let n=0;
+ const empty=()=>({receipt:false,cook:false,receiptSeen:false,cookSeen:false,withdraw:false,plant:false});
+ const state=cases.map(empty);
+ function draw(){const c=cases[n],s=state[n],checked=s.receiptSeen&&s.cookSeen,specialKnown=c.risk===1&&(s.receiptSeen||s.cookSeen);
+ q("food-case").value=String(n);q("food-scene").textContent=c.initial;
+ q("food-receipt-text").textContent=s.receipt?c.receipt:s.receiptSeen?"訂單已查閱，資料已收起。":"訂單尚未查閱。";
+ q("food-cook-text").textContent=s.cook?c.cook:s.cookSeen?"廚房回覆已取得，資料已收起。":"尚未向廚房詢問。";
+ q("food-receipt").setAttribute("aria-pressed",String(s.receipt));q("food-cook").setAttribute("aria-pressed",String(s.cook));q("food-withdraw").disabled=!specialKnown;q("food-withdraw").setAttribute("aria-pressed",String(s.withdraw));q("food-plant").setAttribute("aria-pressed",String(s.plant));
+ q("food-order").textContent=specialKnown?(s.withdraw?"特別訂單已撤回":"特別訂單尚未撤回"):checked&&c.risk===0?"兩項資料均未指出特別訂單":"尚未確認有無特別訂單";
+ q("food-tray").setAttribute("transform",s.plant?"translate(114 0)":"translate(0 0)");q("food-ticket").setAttribute("opacity",specialKnown&&!s.withdraw?".8":"0");q("food-plant-label").textContent=s.plant?"已安排植物餐":"尚未改供植物餐";
+ let result=checked?c.summary:"還沒有查完兩項來源資訊。不能把未知當成沒有為己殺生。";
+ if(specialKnown)result="已發現特別殺生的訂單："+(s.withdraw?"尚未執行的訂單已撤回；不是對其他供應鏈的證明。":"不應接受這項特別安排，尚可撤回。")+(checked?" "+c.summary:"");
+ if(s.cookSeen&&c.risk===2&&!checked)result="廚房回覆已有具體疑因；先暫停這項安排，未取得的來源資訊仍保留待查。";
+ if(s.plant){result+=" 已改供本案現成植物餐；原來的肉品疑問仍按所取得資料保留。";if(specialKnown&&!s.withdraw)result+=" 原特別訂單仍未撤回；改供不等於取消訂單。";}
+ q("food-result").textContent=result;}
+ q("food-case").addEventListener("change",e=>{n=Number(e.target.value);draw()});
+ for(const k of ["receipt","cook"])q("food-"+k).addEventListener("click",()=>{const s=state[n];s[k]=!s[k];if(s[k])s[k+"Seen"]=true;draw()});
+ q("food-plant").addEventListener("click",()=>{state[n].plant=!state[n].plant;draw()});
+ q("food-withdraw").addEventListener("click",()=>{const s=state[n];if(cases[n].risk===1&&(s.receiptSeen||s.cookSeen)){s.withdraw=!s.withdraw;draw()}});
+ q("food-reset").addEventListener("click",()=>{for(let i=0;i<state.length;i++)state[i]=empty();n=0;draw()});draw();
+})([{"title":"熱心廚房：臨時加菜","initial":"原本只有米飯與蔬菜，贊助人提議為來賓另外訂一份肉菜。","receipt":"訂單寫明：為這次來訪的受食者另行宰殺。","cook":"廚房確認是特別訂單，尚未執行。","risk":1,"summary":"為來賓特意殺生的計畫已明確；不能把尚未看到宰殺當成符合條件。撤回尚未執行的訂單，才取消這筆特別要求；改供植物餐不會自動取消原訂單。"},{"title":"家中請客：現有菜餚","initial":"主人準備現成菜餚，來賓不知道來源。","receipt":"供餐記錄顯示：菜餚已備妥，沒有為來賓額外下訂。","cook":"可信的廚房工作者說：沒有為來賓另行殺生，現場亦無其他疑因。","risk":0,"summary":"依本虛構案所取得的資料，未見、未聞、未疑特為自己殺生，只表示通過這三項條件，不證明整個供應鏈無殺生。"},{"title":"宴席傳聞：來源仍待查","initial":"有人傳言宴席另有特別準備的肉，但沒有直接證據。","receipt":"沒有可查的來源或訂單；不能據此判定沒有為客殺生。","cook":"廚房無法確認來源，另有令人合理懷疑的線索未釐清。","risk":2,"summary":"有具體疑因，暫不符合三項受食條件；也不能因此指控任何人已殺生。可以先停下供餐安排，改供已備妥的植物餐。"}]);
+
+(function installSenseMiddle(cases,doc=document){
+ const root=doc.getElementById("sense-middle");if(!root)return;const q=id=>root.querySelector("#"+id);
+ const empty=()=>({object:false,contact:false,label:false,seenOn:false,seenOff:false});const states=cases.map(empty);let n=0;
+ function draw(){const c=cases[n],s=states[n],active=s.object&&s.contact;q("sm-case").value=String(n);q("sm-scene").textContent=c.sense+"｜"+c.object+"；條件："+c.condition;
+ for(const k of ["object","contact","label"]){q("sm-"+k).setAttribute("aria-pressed",String(s[k]));}
+ q("sm-art-object").setAttribute("opacity",s.object?"1":".15");q("sm-art-gate").setAttribute("transform",s.contact?"translate(0 -28)":"translate(0 0)");q("sm-art-signal").setAttribute("opacity",active?"1":".12");q("sm-art-label").setAttribute("opacity",s.label?"1":"0");
+ q("sm-observation").textContent=active?c.active:c.inactive;
+ q("sm-tag").textContent=s.label?"已貼上「我的」標籤；模型的接觸條件並未因此改變。":"未貼「我的」標籤；不表示現實中的所有權、責任或個人經驗消失。";
+ q("sm-log").textContent="本案模型紀錄："+(s.seenOn?"出現 ✓":"出現未記錄")+"；"+(s.seenOff?"未出現 ✓":"未出現未記錄");
+ q("sm-result").textContent=s.seenOn&&s.seenOff?"你已比較同一情境的出現和未出現：不能因一次出現就斷言永遠存在，也不能因暫未出現就斷言從來沒有。經文進一步談苦的條件生滅；模型不證明無我或全部緣起。":"改變條件後按記錄，保留兩種狀態再比較。貼標籤不是取得另一條感官證據。";
+ }
+ q("sm-case").addEventListener("change",e=>{n=Number(e.target.value);draw()});
+ for(const k of ["object","contact","label"])q("sm-"+k).addEventListener("click",()=>{states[n][k]=!states[n][k];draw()});
+ q("sm-record").addEventListener("click",()=>{const s=states[n];if(s.object&&s.contact)s.seenOn=true;else s.seenOff=true;draw()});
+ q("sm-reset").addEventListener("click",()=>{for(let i=0;i<states.length;i++)states[i]=empty();n=0;draw()});draw();
+})([{"sense":"眼","object":"窗外的紅花","condition":"窗戶打開且視線可及","active":"畫面中的紅花可見","inactive":"這一刻模型未顯示所見紅花"},{"sense":"耳","object":"門鈴聲","condition":"聲音可傳到耳邊","active":"模型中的鈴聲可聞","inactive":"這一刻模型未顯示鈴聲經驗"},{"sense":"鼻","object":"柑橘香氣","condition":"香氣可到鼻端","active":"模型中的香氣可聞","inactive":"這一刻模型未顯示香氣經驗"},{"sense":"舌","object":"一口茶","condition":"茶可接觸舌頭","active":"模型中的茶味可感","inactive":"這一刻模型未顯示茶味經驗"},{"sense":"身","object":"柔軟布料","condition":"布料可接觸手指","active":"模型中的布料觸感出現","inactive":"這一刻模型未顯示布料觸感"},{"sense":"意","object":"一段記憶","condition":"假設當下具備注意該記憶的條件","active":"模型中的記憶被注意到","inactive":"這一刻模型未顯示該記憶；不代表它永遠不存在"}]);
+
+(function installCouncilDesk(cases,doc=document){
+ const root=doc.getElementById("council-desk");if(!root)return;const q=id=>root.querySelector("#"+id);
+ const empty=()=>({selected:[false,false,false],mode:"parallel"});const states=cases.map(empty);let n=0;
+ function draw(){const c=cases[n],s=states[n],count=s.selected.filter(Boolean).length;
+ q("cd-case").value=String(n);q("cd-question").textContent=c.question;
+ q("cd-count").textContent="案卷桌上："+count+"／3 份傳本（不是獨立目擊證詞數）";
+ for(let i=0;i<3;i++){const v=c.sources[i],on=s.selected[i];
+ q("cd-pick-"+i).setAttribute("aria-pressed",String(on));q("cd-pick-"+i).textContent=(on?"放回":"取出")+v.label;
+ q("cd-scroll-"+i).setAttribute("transform",on?"translate(0 46)":"translate(0 0)");
+ q("cd-mark-"+i).textContent=on?v.short:"未取閱";
+ q("cd-record-"+i).textContent=on?v.label+"｜"+v.locator+"："+v.detail:v.label+"：尚未取閱。";}
+ q("cd-parallel").setAttribute("aria-pressed",String(s.mode==="parallel"));q("cd-summary").setAttribute("aria-pressed",String(s.mode==="summary"));q("cd-variants").hidden=s.mode!=="parallel";
+ q("cd-shared").textContent=count<2?(count===0?"先取出案卷。":"只有一個傳本，尚不能形成跨傳承共同摘要。"):c.shared+(count===2?" 此處僅比較已取閱的兩本。":" 三個指定傳本皆已取閱。");
+ q("cd-variance").textContent=count<2?"尚不能從取閱的案卷比較異文。":s.mode==="summary"?"共同摘要不顯示版本細節，但不會刪除已取閱案卷；切換並排校讀即可復原。":c.different;
+ q("cd-limit").textContent=c.limit;
+ }
+ q("cd-case").addEventListener("change",e=>{n=Number(e.target.value);draw()});
+ for(let i=0;i<3;i++)q("cd-pick-"+i).addEventListener("click",()=>{const s=states[n];s.selected[i]=!s.selected[i];draw()});
+ for(const mode of ["parallel","summary"])q("cd-"+mode).addEventListener("click",()=>{states[n].mode=mode;draw()});
+ q("cd-reset").addEventListener("click",()=>{for(let i=0;i<states.length;i++)states[i]=empty();n=0;draw()});draw();
+})([{"title":"五百結集：一位沒參加的長老","question":"編一份會議紀錄：富樓那究竟對共同誦集保留了什麼？","shared":"所取傳本均記王舍城共同誦集經律，迦葉問優波離、阿難；富樓那後來到場，保留自己的意見。","different":"富樓那的異議有無具體條目及數量，三本不同；不能從漢本數字補進巴利本。","limit":"這些是律藏記載，不是同時代的逐字會議錄。","sources":[{"label":"巴利律","locator":"Kd21:1.11.1–7","detail":"長老們已善誦經律，但富樓那仍照親聞、親受的內容保持；此段未列條目或數量。","short":"不列數量"},{"label":"四分律","locator":"T22.968b28–968c16","detail":"重問經律後，富羅那接受其餘，保留八事。迦葉解釋這些是缺糧時暫許、後來復制的規範。","short":"八事"},{"label":"五分律","locator":"T22.191c19–192a05","detail":"富蘭那要求重論，對食物相關規範提出異議；本段後文明稱七條，仍不願遵行。迦葉說是飢饉時開許、其後重制。","short":"七條"}]},{"title":"七百結集：十事如何核對","question":"同樣有十項爭議，第一項和審查過程一定相同嗎？","shared":"所取傳本均記毘舍離十事、耶舍拒收金銀，離婆多問一切去長老，逐事檢查並結為七百集法。","different":"三本的首項及部分用語不同。共同爭議不代表每個項目、次序或制戒緣由逐字一致。","limit":"這些文字不能獨立證明精確年代、參與人數或根本分裂的歷史原因。","sources":[{"label":"巴利律","locator":"Kd22:1.1.1–18、2.8.7–17、2.8.114–126","detail":"角器儲鹽列首。核問可否儲鹽、在哪裡禁止、犯何戒；金銀為末項，結論十事不合律。","short":"角器存鹽"},{"label":"四分律","locator":"T22.968c19–29、971b22–971c02","detail":"先核兩指抄食：足食後不作餘食法再取食，不應如此；在舍衛國制。其餘逐事檢查，末記七百集。","short":"兩指抄食"},{"label":"五分律","locator":"T22.192a27–b03、193c29–194b20","detail":"先核鹽薑合共宿；另記習先所習有可習與不可習。金銀末問，不淨；逐事下籌，並再向大眾核問。","short":"鹽薑共宿"}]}]);
+
+(function installPatienceWorkshop(cases,doc=document){
+ const root=doc.getElementById("patience-workshop");if(!root)return;const q=id=>root.querySelector("#"+id);
+ const empty=()=>({reviewed:false,draft:"",sent:false});const states=cases.map(empty);let n=0;
+ function draw(){const c=cases[n],s=states[n];q("pw-case").value=String(n);q("pw-message").textContent=c.message;q("pw-facts").textContent=s.reviewed?c.evidence:"尚未查閱本案資料。";q("pw-review").setAttribute("aria-pressed",String(s.reviewed));q("pw-correct").disabled=!s.reviewed||s.sent;q("pw-retort").disabled=s.sent;q("pw-send").disabled=!s.draft||s.sent;q("pw-undo").disabled=!s.draft;q("pw-review").disabled=s.sent;
+ q("pw-card").setAttribute("transform",s.sent?"translate(200 0)":s.draft?"translate(100 0)":"translate(0 0)");q("pw-stage").textContent=s.sent?"已模擬送出":s.draft?"草稿尚未送出":"收到訊息，尚未回覆";
+ q("pw-draft").textContent=s.draft?c[s.draft==="correct"?"correction":"retaliate"]:"尚未草擬。";q("pw-result").textContent=s.sent?(s.draft==="correct"?c.effect:"模擬紀錄加入另一項人身指控，原本事實仍未獲澄清；不預測對方反應。"):s.draft?"現在仍可撤回草稿、改查資料或更換回覆。":"你也可以不回覆；先查證與確保安全，不必與敵意對抗。";}
+ q("pw-case").addEventListener("change",e=>{const i=Number(e.target.value);if(Number.isInteger(i)&&i>=0&&i<states.length){n=i;draw()}});
+ q("pw-review").addEventListener("click",()=>{if(!states[n].sent){states[n].reviewed=true;draw()}});
+ q("pw-retort").addEventListener("click",()=>{if(!states[n].sent){states[n].draft="retort";draw()}});
+ q("pw-correct").addEventListener("click",()=>{const s=states[n];if(s.reviewed&&!s.sent){s.draft="correct";draw()}});
+ q("pw-send").addEventListener("click",()=>{const s=states[n];if(s.draft&&!s.sent){s.sent=true;draw()}});
+ q("pw-undo").addEventListener("click",()=>{const s=states[n];s.draft="";s.sent=false;draw()});
+ q("pw-reset").addEventListener("click",()=>{for(let i=0;i<states.length;i++)states[i]=empty();n=0;draw()});draw();
+})([{"name":"物資失蹤的傳言","message":"群組有人說：一定是你把兩箱物資藏起來！","evidence":"本案設定：清點單顯示兩箱移到隔壁倉庫；尚無證據顯示有人偷竊。","retaliate":"你才是小偷，根本不懂就閉嘴！","correction":"清點單顯示兩箱已移到隔壁倉庫，可以一起核對。請不要在沒有證據時指控任何人。","effect":"模擬紀錄留下可核對的位置和停止指控的界線；並未設定對方一定接受。"},{"name":"報表真的晚交","message":"同事說：你報表又晚交，拖累整組人！","evidence":"本案設定：報表確實比約定晚一天，沒有資料能證明同事的內心動機。","retaliate":"你自己也好不到哪裡去，少管我！","correction":"這次報表晚了一天，我會補上並重訂交件時間。也請我們針對工作本身討論。","effect":"模擬紀錄承認已知事實、提出補救和討論界線；不保證責備或矛盾消失。"}]);
+
+(function installQuestTrail(stops,doc=document){
+ const root=doc.getElementById("quest-trail");if(!root)return;const q=id=>root.querySelector("#"+id);
+ let place=0,read=[false,false],stay=false;
+ const has=()=>place<stops.length;
+ function draw(){
+  const active=has(),v=stops[place],seen=active&&read[place];
+  q("qt-marker").setAttribute("transform","translate("+place*104+" 0)");
+  q("qt-position").textContent=active?v.name:"林地：繼續尋求";
+  q("qt-learn").disabled=!active||seen||stay;
+  q("qt-stay").disabled=!active||!seen||stay;
+  q("qt-go").disabled=!active||!seen||stay;
+  q("qt-back").disabled=place===0&&!stay;
+  q("qt-notes").textContent=active?(seen?v.learn+" "+v.offer+" "+v.limit+"（"+v.loc+"）":"先取閱本站的經文記錄，分開學習成果、邀請和原來的求道目的。"):"兩本記述他到林地繼續努力，後來自述覺悟；走完這個模型不等於證悟。";
+  for(let i=0;i<stops.length;i++){
+   q("qt-record-"+i).textContent=read[i]?stops[i].learn+" "+stops[i].offer:stops[i].name+"：尚未取閱。";
+   q("qt-seal-"+i).setAttribute("opacity",read[i]?"1":".15");
+  }
+  q("qt-result").textContent=stay?"反事實分支（現代教學假設）：接受領眾，路線暫停；已取得的學習記錄還在，是否達到原先的解脫目的尚不能據此認定。按回退可重新決定。":active?(seen?"已取得經中成果與邀請的記錄。現在可試走反事實的留任分支，或沿原典繼續求道。":"尚未取閱此站資料；不能跳過就判斷已達目的。"):"走到兩部經所記繼續求道的路線。這只顯示文本中的兩次決定，沒有替讀者測量修行成果。";
+ }
+ q("qt-learn").addEventListener("click",()=>{if(has()&&!stay&&!read[place]){read[place]=true;draw()}});
+ q("qt-stay").addEventListener("click",()=>{if(has()&&read[place]&&!stay){stay=true;draw()}});
+ q("qt-go").addEventListener("click",()=>{if(has()&&read[place]&&!stay){place++;draw()}});
+ q("qt-back").addEventListener("click",()=>{if(stay)stay=false;else if(place>0)place--;draw()});
+ q("qt-reset").addEventListener("click",()=>{place=0;read=[false,false];stay=false;draw()});draw();
+})([{"name":"第一位老師","learn":"經文記載求道者達到無所有處（不是本頁引導禪定）。","offer":"阿羅羅認為兩人證得同樣的法，邀請共同領眾。","limit":"兩本都記載他認為這還不能達到覺悟及涅槃，於是離開。","loc":"MN26:15.1–36；MA204 T01.776b08–776c05"},{"name":"第二位老師","learn":"經文記載求道者達到非想非非想處（不是本頁判定你的證悟）。","offer":"欝陀羅提供領眾機會；巴利記讓他領眾，漢譯記共同領眾。","limit":"兩本都記載他仍判斷此法不通向究竟涅槃，再度離開。","loc":"MN26:16.1–36；MA204 T01.776c06–777a05"}]);
+
+(function installTwoArrows(scenes,observations,doc=document){
+ const root=doc.getElementById("two-arrows");if(!root)return;const q=id=>root.querySelector("#"+id);
+ let current=0;let states=scenes.map(()=>({track:0,seen:[false,false,false]}));
+ function draw(){
+  const scene=scenes[current],state=states[current];
+  q("ta-body").textContent=scene.body;
+  q("ta-first").setAttribute("opacity","1");
+  q("ta-second").setAttribute("opacity",state.track===1?"1":"0");
+  q("ta-notes").textContent=state.track===1?scene.reaction:state.track===2?scene.alternate:"先保留身體感受，再比較兩種經文描述。";
+  q("ta-double").setAttribute("aria-pressed",String(state.track===1));
+  q("ta-single").setAttribute("aria-pressed",String(state.track===2));
+  q("ta-result").textContent=state.track===1?"經文雙箭路線：身苦與增加的心苦並列。這只是虛構情境，不是說有情緒就錯了。":state.track===2?"經文單箭路線：圖上只移去額外心苦標記，第一箭仍在。這不是實際疼痛測量，也不保證心苦可以立即停止。":"尚未選擇比較路線；第一箭仍在。";
+  for(let i=0;i<observations.length;i++){
+   q("ta-observe-"+i).setAttribute("aria-expanded",String(state.seen[i]));
+   q("ta-observation-"+i).hidden=!state.seen[i];
+   q("ta-token-"+i).setAttribute("opacity",state.seen[i]?"1":".2");
+  }
+ }
+ q("ta-scene").addEventListener("change",e=>{current=Number(e.target.value);draw()});
+ q("ta-double").addEventListener("click",()=>{states[current].track=1;draw()});
+ q("ta-single").addEventListener("click",()=>{states[current].track=2;draw()});
+ q("ta-back").addEventListener("click",()=>{states[current].track=0;draw()});
+ for(let i=0;i<observations.length;i++)q("ta-observe-"+i).addEventListener("click",()=>{states[current].seen[i]=!states[current].seen[i];draw()});
+ q("ta-reset").addEventListener("click",()=>{states=scenes.map(()=>({track:0,seen:[false,false,false]}));current=0;q("ta-scene").value="0";draw()});draw();
+})([{"title":"走路時踢到桌腳","body":"腳趾痛（第一箭：身體苦受）","reaction":"一直想著怎麼又是我、對桌腳發火（假設中的額外心苦）。","alternate":"先辨識身體不適，與此刻心的反應分開記；是否受傷、如何照護仍要處理。"},{"title":"久坐後肩頸不舒服","body":"肩頸有不適（第一箭：身體苦受）","reaction":"陷入怨歎，又急著靠舒服的刺激逃開（假設中的額外心苦）。","alternate":"把身體不適、心的反應以及可能需要的休息或求助分開記，不宣稱不適會消失。"}],[["苦受","經文描述瞋恚可能伴隨苦受；比較不再生起瞋恚的描述。"],["樂受","經文描述對感官欲樂的貪著；比較不再被欲樂繫縛的描述。"],["不苦不樂受","經文將不如實理解受與無明相連；比較如實知道生滅、味、患、離的描述。"]]);
+
+(function installEightThoughts(rows,supplies,doc=document){
+ const root=doc.getElementById("eight-thoughts");if(!root)return;const q=id=>root.querySelector("#"+id);
+ let finalThought=false,index=0,version=0,states=supplies.map(()=>0);
+ function draw(){
+  q("et-eighth").hidden=!finalThought;q("et-reveal").setAttribute("aria-expanded",String(finalThought));q("et-reveal").textContent=finalThought?"收起第八念":"看看佛陀補充的第八念";
+  for(let i=0;i<8;i++)q("et-dot-"+i).setAttribute("opacity",i===7&&!finalThought?".2":"1");
+  const c=supplies[index],v=states[index];q("et-title").textContent=c.label+"｜"+(version===0?"巴利傳本":"漢譯傳本");
+  q("et-token").setAttribute("transform","translate("+(v===1?0:v===2?192:96)+" 0)");
+  q("et-token-label").textContent=v===1?"簡單":v===2?"華美":"尚未比較";
+  q("et-simple").setAttribute("aria-pressed",String(v===1));q("et-rich").setAttribute("aria-pressed",String(v===2));
+  q("et-caption").textContent=v===1?c.simple:v===2?c.rich+"；"+(version===0?c.pali:c.han):"選擇要比較的經文物件，圖中標記會移動。";
+  q("et-result").textContent=(v?"經文譬喻的重點在具八念及四禪者的知足安適，不是簡單用品能保證解脫。":"尚未放入比較物件。")+" 原典："+c.loc;
+ }
+ q("et-reveal").addEventListener("click",()=>{finalThought=!finalThought;draw()});
+ q("et-case").addEventListener("change",e=>{index=Number(e.target.value);draw()});
+ q("et-version").addEventListener("change",e=>{version=Number(e.target.value);draw()});
+ q("et-simple").addEventListener("click",()=>{states[index]=1;draw()});q("et-rich").addEventListener("click",()=>{states[index]=2;draw()});q("et-back").addEventListener("click",()=>{states[index]=0;draw()});
+ q("et-reset").addEventListener("click",()=>{finalThought=false;index=0;version=0;states=supplies.map(()=>0);q("et-case").value="0";q("et-version").value="0";draw()});draw();
+})([["少欲／無欲","不以讓別人知道自己有德行為目的。","不欲令他人知我有修習德行。","AN8.30:14；T01.541c13–17"],["知足","衣、食、住處及所需醫藥等資具知足。","衣服可覆身、食物可充身。","AN8.30:15；T01.541c17–20"],["遠離","來訪者出現時，仍傾向遠離及出離的談話。","身與心二者俱遠離。","AN8.30:16；T01.541c20–23"],["精勤","努力斷不善及成就善法，不放棄。","斷惡不善、修善，堅固不捨方便。","AN8.30:17；T01.541c23–26"],["念／正念","能記得很久以前所做、所說。","觀身、受（覺）、心、法。","AN8.30:18；T01.541c26–28"],["定／定意","由離欲離不善至第四禪。","離欲離惡不善，至第四禪成就。","AN8.30:19；T01.541c28–542a02"],["智慧","觀生滅、朝向苦的止息。","觀興衰，智慧明達，正盡苦。","AN8.30:20；T01.542a02–05"],["不戲論／不戲","心傾向止息戲論、安定及解脫。","心滅戲，樂住涅槃。","AN8.30:21；T01.542a05–09"]],[{"label":"衣物","simple":"糞掃衣（以廢棄布料等製成的衣）","rich":"裝滿精美衣物的箱子","pali":"富家或家主之子","han":"王或王臣可隨時取用衣箱","loc":"AN8.30:8；T01.541a16–20"},{"label":"食物","simple":"乞食所得的食物","rich":"精美餐點","pali":"精米飯與多種菜餚","han":"王室廚宰調理甘美餚饌","loc":"AN8.30:9；T01.541a20–24"},{"label":"住處","simple":"樹下住處","rich":"有門窗或樓閣的房舍","pali":"有門窗的閣樓","han":"屋舍、樓閣宮殿","loc":"AN8.30:10；T01.541a24–28"},{"label":"座臥","simple":"草席、草葉座","rich":"華美床座與寢具","pali":"精美床榻與床具","han":"華美床座、被覆及枕頭","loc":"AN8.30:11；T01.541a28–541b05"}]);
+
+(function installLeaksWorkbench(rows,doc=document){
+ const root=doc.getElementById("leaks-workbench");if(!root)return;
+ const q=id=>root.querySelector("#"+id);
+ let selectedCase=0,version=0,states=rows.map(()=>-1);
+ const orders=[[0,1,2,3,4,5,6],[0,1,4,2,3,5,6]];
+ function draw(){
+  const chosen=states[selectedCase],row=rows[selectedCase],order=orders[version];
+  q("leaks-case-text").textContent=row.case;
+  q("leaks-order").textContent=(version===0?"巴利 MN2":"中阿含10")+"： "+order.map(i=>rows[i].label.split("｜")[0]).join(" → ");
+  q("leaks-token").setAttribute("transform","translate("+(chosen<0?0:36+order.indexOf(chosen)*38)+" 0)");
+  q("leaks-tool").textContent=chosen<0?"尚未放入方法":rows[chosen].label;
+  for(let i=0;i<rows.length;i++){
+   q("leaks-method-"+i).setAttribute("aria-pressed",String(chosen===i));
+   q("leaks-status-"+i).textContent=states[i]<0?"未比較":"已放入："+rows[states[i]].label;
+  }
+  q("leaks-result").textContent=chosen<0?"先選擇一種要比較的方法。這是現代情境，不是經文事件。":chosen===selectedCase?row.move+" "+row.effect:"此方法在經中的用途是："+rows[chosen].body+"。本情境仍需要："+row.move+"。可取回並改放其他方法。";
+  q("leaks-locator").textContent=chosen<0?"原典索引在下方；可切換傳本。":"所選方法："+(version===0?rows[chosen].pali:rows[chosen].han)+"；本情境所示方法："+(version===0?row.pali:row.han);
+ }
+ q("leaks-case").addEventListener("change",e=>{selectedCase=Number(e.target.value);draw()});
+ q("leaks-version").addEventListener("change",e=>{version=Number(e.target.value);draw()});
+ rows.forEach((r,i)=>q("leaks-method-"+i).addEventListener("click",()=>{states[selectedCase]=i;draw()}));
+ q("leaks-back").addEventListener("click",()=>{states[selectedCase]=-1;draw()});
+ q("leaks-reset").addEventListener("click",()=>{states=rows.map(()=>-1);selectedCase=0;version=0;q("leaks-case").value="0";q("leaks-version").value="0";draw()});draw();
+})([{"label":"見｜看清問題","pali":"MN2:5.1–11.4","han":"T01.432a13–432b06","body":"兩本由過去、未來與自我見解的困局轉向如實知苦、起因、止息及道路，並說三結斷除。","diff":"漢譯另說初果、不墮惡法及最多七有；巴利此段未列。","case":"同事未回訊息，你反覆猜測自己是否被所有人討厭。","move":"把臆測與已知事實分開，先查明當下困擾、原因及可處理之處。","effect":"卡片移到可查證的問題；沒有判定對方心意。"},{"label":"護｜守住六根","pali":"MN2:12.1–11","han":"T01.432b06–13","body":"兩本均談眼、耳、鼻、舌、身、意防護，避免接觸後增長煩惱。","diff":"中阿含明說不淨觀，巴利此段只列如理反省及防護。","case":"一直滑購物推薦，越看越想買原本不需要的東西。","move":"暫停推薦頁，辨識眼見與後續貪著是不同過程。","effect":"接觸來源暫停；不代表欲望已消失。"},{"label":"用｜妥善使用","pali":"MN2:13.1–17.2","han":"T01.432b21–432c05","body":"衣服遮身防寒熱；飲食支持身體與修行；住處休息、遮蔽；醫藥處理病苦。經文不是拒絕資具。","diff":"資具功能細目各有增省。","case":"出門忘了帶必要的藥，卻有人說吃藥代表修行不夠。","move":"按醫療專業指示使用必要藥物，妥善照顧身體。","effect":"用品送到所需之處；不把治療與修行程度綁定。"},{"label":"忍｜承受暫時不便","pali":"MN2:18.1–4","han":"T01.432c05–13","body":"兩本談寒熱、飢渴、蟲擾、不善言語及身體苦受等情形的忍耐；是古代出家教誡。","diff":"漢譯另有強烈精進及身體乾竭表述；不得當成要求傷身。","case":"安全的公車站因車班延誤，要多等五分鐘。","move":"在安全、可承受的情況下耐心等待，仍可選其他交通方式。","effect":"暫時不便與危險分開；可離開，無須以忍耐換取分數。"},{"label":"離｜避開危險","pali":"MN2:19.1–5","han":"T01.432b13–21","body":"兩本均列危險動物、道路或地形與不良交往，教導避開，而非硬闖。","diff":"兩本地形、場所及交往項目與細節不完全相同。","case":"路上有警示封鎖的崩塌邊坡，捷徑看似較快。","move":"停止前進，改走安全且開放的道路。","effect":"危險路線被繞開；不以忍耐或禪定取代安全措施。"},{"label":"除｜不再餵養害念","pali":"MN2:20.1–4","han":"T01.432c13–16","body":"兩本都說已生的欲念、恚念、害念應除去，不繼續放任。","diff":"巴利另總括反覆生起的不善法；漢譯此段較簡。","case":"生氣時寫了一封刻意羞辱對方的訊息，還沒送出。","move":"先停止發送，刪去傷害性的語句，必要時稍後再處理。","effect":"攻擊訊息未送出；仍可陳述事實、設定界線或求助。"},{"label":"修｜培養七覺支","pali":"MN2:21.1–10","han":"T01.432c16–21","body":"兩本均列念、擇法、精進、喜、輕安、定、捨七覺支，依遠離、離欲、止息而向出離。","diff":"漢譯用思惟及念、法、精進、喜、息、定、捨等詞；巴利用修習。","case":"你想了解經典所說的修習方向，而不想只背七個名稱。","move":"展開七覺支的經文順序，逐項查讀；不把點擊視為修行完成。","effect":"閱讀順序與原典定位顯示；未測量禪定或解脫。"}]);
+
+document.documentElement.dataset.r9Ready="true";
+}else if(document.body.dataset.r9Mode==="research"){
+(function installScopedLibrarySearch(doc=document){
+ const root=doc.getElementById("library");if(!root)return;
+ const input=root.querySelector("#core-search"),clear=root.querySelector("#core-search-clear"),status=root.querySelector("#core-search-status");
+ if(!input||!clear||!status)throw Error("R9 library search controls missing");
+ const compact=s=>String(s).normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}\p{M}]/gu,"");
+ const groups=[...root.querySelectorAll("details[data-core-index-group]")].map(node=>({node,summary:node.querySelector("summary"),label:node.dataset.coreIndexGroup,entries:[...node.querySelectorAll("a[data-core-index]")].map(link=>{
+  const id=link.dataset.coreIndex,article=doc.getElementById(id);
+  if(!article||article.dataset.scope!=="CORE")throw Error("R9 library search requires admitted article "+id);
+  const sources=[...article.querySelectorAll(":scope > ul > li")].map(li=>{const a=li.querySelector(":scope > a");return (a?.textContent||"")+" "+[...li.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(" ")});
+  return {node:link.closest("li"),key:compact([id,link.textContent,...sources].join(" "))};
+ })}));
+ const total=groups.reduce((n,g)=>n+g.entries.length,0);let saved=null;
+ function draw(){
+  const raw=input.value.trim(),query=compact(raw),terms=raw.split(/\s+/).map(compact).filter(Boolean),active=!!query;
+  if(active&&!saved)saved=groups.map(g=>g.node.open);
+  let found=0;
+  for(let i=0;i<groups.length;i++){
+   const g=groups[i];let count=0;
+   for(const e of g.entries){const show=!active||e.key.includes(query)||terms.every(t=>e.key.includes(t));e.node.hidden=!show;if(show)count++}
+   found+=count;g.node.hidden=active&&count===0;
+   g.summary.textContent=g.label+"（"+(active?count+" / ":"")+g.entries.length+"項）";
+   if(active)g.node.open=count>0;else if(saved)g.node.open=saved[i];
+  }
+  if(!active)saved=null;
+  clear.disabled=input.value.length===0;
+  status.textContent=active?(found?"找到 "+found+" 項共同命題（共 "+total+" 項）。":"找不到相符的共同命題。請試較短的經名、經號或主題。這不代表該經文不存在。"):"目前顯示全部 "+total+" 項共同命題。";
+ }
+ function reset(){input.value="";draw();input.focus()}
+ input.addEventListener("input",draw);input.addEventListener("keydown",e=>{if(e.key==="Escape"&&input.value){e.preventDefault();reset()}});
+ clear.addEventListener("click",reset);draw();
+})();
+}
+document.documentElement.classList.add("enhanced");
