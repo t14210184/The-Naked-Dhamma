@@ -255,7 +255,7 @@ async function verifyIntegratedStaging(){
  const {chromium}=await import("playwright");
  const corpus=JSON.parse(readFileSync("inputs/research-corpus.json","utf8")),ledger=readFileSync("docs/HISTORY_COVERAGE.tsv","utf8");
  const archive=validateSourceArchive(corpus,ledger,CLAIMS,EVIDENCE_ITEMS);
- const args={historyHtml:readFileSync("history.html","utf8"),historyJs:readFileSync("assets/history/history.js","utf8"),indexHtml:readFileSync("index.html","utf8"),meritHtml:readFileSync("merit.html","utf8"),claims:CLAIMS,evidence:EVIDENCE_ITEMS,archive,ledger};
+ const args={historyHtml:readFileSync("history.html","utf8"),historyJs:readFileSync("assets/history/history.js","utf8"),indexHtml:readFileSync("index.html","utf8"),meritHtml:readFileSync("merit.html","utf8"),historyResearchHtml:readFileSync("history-research.html","utf8"),claims:CLAIMS,evidence:EVIDENCE_ITEMS,archive,ledger};
  const outputs=buildIntegratedMigration(args);
   // Explicit admitted IDs: replacing an earlier CORE, duplicating one, or leaking an unrelated CORE must fail even if the count matches.
   const expectedCoreIds = [
@@ -311,6 +311,12 @@ async function verifyIntegratedStaging(){
  assert.throws(()=>buildIntegratedMigration({...args,historyHtml:args.historyHtml.replace('id="s22-dossier"','id="missing"')}),/S22_REAL_LAB_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E31")}),/S22_REAL_LAB_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E22")}),/S15_REAL_SIX_DIRECTIONS_ROUTE/);
+ assert.throws(()=>buildIntegratedMigration({...args,historyResearchHtml:args.historyResearchHtml+'<section id="not-reviewed"></section>'}),/LEGACY_UNREVIEWED_SECTION/);
+ for(const [name,source] of Object.entries({"index.html":args.indexHtml,"merit.html":args.meritHtml,"history.html":args.historyHtml,"history-research.html":args.historyResearchHtml})){
+  const ids=new Set([...outputs[name].matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
+  for(const m of source.matchAll(/<section\b[^>]*\bid="([^"]+)"/g))assert.ok(ids.has(m[1]),"legacy section missing "+name+"#"+m[1]);
+ }
+ assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E14")}),/S09_REAL_TRANSMISSION_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,historyHtml:args.historyHtml.replace('id="china"','id="missing"')}),/S15_REAL_SIX_DIRECTIONS_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E06")}),/S03_REAL_EVIDENCE_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,historyHtml:args.historyHtml.replace('id="s03-diary-card"','id="missing"')}),/S03_EXISTING_CONTROLS/);
@@ -467,6 +473,15 @@ async function verifyIntegratedStaging(){
   await click("#tr-learn");assert.equal(await l("#tr-seal").getAttribute("opacity"),"0");await click("#tr-review");await click("#tr-year-back");assert.equal(await l("#tr-seal").getAttribute("opacity"),"0");
   await click("#tr-reset");assert.equal(await l("#tr-version").inputValue(),"0");assert.equal(await l("#tr-time-bar").getAttribute("width"),"0");assert.equal(await l("#tr-practice-bar").getAttribute("width"),"0");
   await click("#tr-source");assert.equal(await l('#training-research [data-scope="CORE"] li').count(),6);assert.equal(await l('#training-research a[href="https://suttacentral.net/pli-tv-bi-vb-pc64/pli/ms"]').count(),1);await click('#training-research a[href="./history.html#vinaya-training-comparison"]');
+  // S09: save distinct witnesses, overwrite, undo, compare, independently reset.
+  assert.equal(await l("#copy-compare").isDisabled(),true);
+  await l("#copy-save-a").focus();await l("#copy-save-a").press("Enter");assert.match(await l("#copy-file-a").textContent(),/北方是親友/);
+  assert.equal(await l("#copy-compare").isDisabled(),true);await click("#copy-save-b");assert.match(await l("#copy-file-b").textContent(),/北方是奴婢/);
+  await click("#copy-overwrite");assert.match(await l("#copy-file-b").textContent(),/錯置/);assert.equal(await l("#copy-compare").isDisabled(),true);
+  await click("#copy-undo");await click("#copy-compare");assert.match(await l("#copy-result").textContent(),/位置不同/);
+  await l("#copy-case").selectOption("1");assert.equal(await l("#copy-compare").isDisabled(),true);await click("#copy-save-a");await click("#copy-save-b");await click("#copy-compare");assert.match(await l("#copy-result").textContent(),/表面反向/);
+  await l("#copy-case").selectOption("0");assert.match(await l("#copy-result").textContent(),/位置不同/);await click("#copy-reset");assert.equal(await l("#copy-compare").isDisabled(),true);
+  await click("#copy-method");assert.equal(await l("#oral-transmission").isVisible(),true);await click('#oral-transmission a[href="./history.html#transmission"]');
   // S15: independent reciprocal actions; version changes must not alter the scenario.
   assert.equal(await l("#six-arrow-0").getAttribute("opacity"),".18");
   assert.equal(await l("#six-arrow-1").getAttribute("opacity"),".18");
@@ -794,6 +809,10 @@ async function verifyIntegratedStaging(){
   await reader.locator("#history-library-door").click();assert.equal(await reader.locator("#library [data-core-index]").count(),expectedCoreIds.length);
   await reader.locator("#library-group-1 summary").click();await reader.locator('#library a[data-core-index="c02-001-r9-01"]').click();assert.match(reader.url(),/#c02-001-r9-01$/);
   await reader.goto(url);
+  assert.equal(await reader.locator("#transmission .story-narrative").isVisible(),true);assert.equal(await reader.locator("#copy-compare").isVisible(),false);await reader.locator("#copy-static summary").click();assert.equal(await reader.locator("#copy-static article").count(),2);
+  await reader.goto(url+"#texts");assert.equal(await reader.locator('#texts[data-r9-legacy-door="true"]').isVisible(),true);assert.match(await reader.locator("#texts").textContent(),/封存/);
+  await reader.locator("#texts a").click();assert.match(reader.url(),/#transmission$/);
+  await reader.goto(pathToFileURL(resolve(root,"history-research.html")).href+"#heart-sutra-origin");assert.equal(await reader.locator('#heart-sutra-origin[data-r9-legacy-door="true"]').isVisible(),true);await reader.locator("#heart-sutra-origin a").click();assert.match(reader.url(),/#oral-transmission$/);await reader.goto(url);
   assert.equal(await reader.locator("#china .story-narrative").isVisible(),true);assert.equal(await reader.locator("#six-action-0").isVisible(),false);await reader.locator("#six-static summary").click();assert.equal(await reader.locator("#six-static article").count(),18);assert.equal(await reader.locator("#six-source").isVisible(),true);
   assert.equal(await reader.locator("#lab .story-narrative").isVisible(),true);assert.equal(await reader.locator("#lab-revise").isVisible(),false);assert.equal(await reader.locator("#lab-static article").count(),2);assert.equal(await reader.locator("#lab-static li").count(),14);assert.match(await reader.locator("#lab-static").textContent(),/不能承諾效果/);assert.equal(await reader.locator("#lab-method").isVisible(),true);
   assert.equal(await reader.locator("#tr-year").isVisible(),false);assert.equal(await reader.locator("#tr-source").isVisible(),true);await reader.locator("#tr-static summary").click();assert.equal(await reader.locator("#tr-static article").count(),6);assert.match(await reader.locator("#tr-static").textContent(),/不是受戒證明/);

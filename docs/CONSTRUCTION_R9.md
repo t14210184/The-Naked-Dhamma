@@ -527,3 +527,11 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: {"core":44,"priorCore":43,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"generated":{"index.html":44160,"merit.html":31874,"history.html":125593,"history-research.html":147751,"r9-history.js":156924},"existingContentPreserved":true,"indexIdentity":true,"negativeRoutes":true,"negativeSameFamily":true,"legacyIsolation":true,"generatedJSParse":true,"actualInstallerDOMStub":true}；同基準四頁及JS實際生成，前版除導航／新段／索引外逐字不變；原稿保護、CORE索引逐ID、缺E22及路由／同家族拒絕、舊資料污染負例、JS語法及實際installer最小DOM替身操作通過。加入真瀏覽器鍵盤、雙向獨立、版本切換與無JS驗收；未在本機跑真瀏覽器。
 - Blockers: SCOPE_TRANSITION；梵文殘片、兩別譯傳承獨立性及更多原典待查；舊四頁凍結、真人／真機／新候選HTTPS NOT_RUN，不部署不合併。
 - Next: 讀153同SHA CI與自動同步；修實際缺陷，繼續合格早期經律和原站錨點替換、收斂全站原子資格遷移。
+
+
+### 第154批｜2026-12-03｜異文分存工作台及舊書籤銜接
+- 基準 `ee820da1ad3ba2dab55c38f986d095678ec91511`；153 run 47045481492 讀回7/9產品QA成功、2執行中，progress-start成功；151/152全9成功。隔離預覽仍R8.4。
+- Work-Completed: 102個舊section之精確ID比對，原缺59個，新暫存四頁全102可到達。恢復舊導航與S09 #transmission/#oral-transmission；52個舊入口以明確短說明及合格閱讀去處承接，不重刊未合格正文、不等價宣稱。兩現代虛構案重用C15-001-R9-01及C11-002-R9-02實讀異文（DN31:27.3、31–32／MA135 T01.641b07–641c02；SN22.59:2.1–5.5／SA34 T02.7c15–18），分存、模擬覆寫、復原、對讀、獨立狀態、重置及無JS閱讀，不指認歷史篡改。補實讀DN31至35.6、DA16 T01.70a19–72c06、MA135 T01.638c06–642a13，固定blob不變，更新153定位。CORE不增，仍44。
+- Validation: {"core":44,"oldTopLevelSections":102,"missingBefore":59,"missingAfter":0,"explanationDoors":52,"priorContentPreserved":true,"priorJSUnchanged":true,"negativeUnknownRoute":true,"legacyIsolation":true,"generatedJSParse":true,"installerDOMStub":true,"generated":{"index.html":45272,"merit.html":32465,"history.html":130590,"history-research.html":155547,"r9-history.js":159501}}；提交前兩次整合防護攔截（重複程式標記、舊錨點includes計數誤差），均未寫入；改限定整合函式及精確ID集合比對。舊正文除新段／導航／索引與來源定位外逐字一致。新增真瀏覽器鍵盤、錯誤覆寫復原、無JS、舊路由與未知ID拒絕斷言；本機未跑真瀏覽器。
+- Blockers: SCOPE_TRANSITION；舊深層ID、外部連結、剩餘共同內容及原子隔離仍待施工；真人、真機、新HTTPS NOT_RUN；不合併不部署，舊四頁與原始清冊凍結。
+- Next: 讀153/154 exact CI及同步，修真實缺陷；續遷共同經律及剩餘網站範圍裁決，不以書籤銜接冒充全部遷移。
