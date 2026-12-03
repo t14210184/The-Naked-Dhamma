@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
-import { runScopeMigrationChecks, validateSourceArchive, buildS02Migration, buildS05Migration, buildIntegratedMigration, parseLegacyScopeDecisions, auditLegacyUrlIsolation, makeFourDeskModel, deskCases } from './scope-admission.mjs';
+import { projectR9Registries, validateCoreResearchCards, runScopeMigrationChecks, validateSourceArchive, buildS02Migration, buildS05Migration, buildIntegratedMigration, parseLegacyScopeDecisions, auditLegacyUrlIsolation, makeFourDeskModel, deskCases } from './scope-admission.mjs';
 import { CLAIMS } from './data/claims-registry.mjs';
 import { EVIDENCE_ITEMS } from './data/evidence-registry.mjs';
 
@@ -346,6 +346,26 @@ async function verifyIntegratedStaging(){
  const {chromium}=await import("playwright");
  const args=readIntegratedInputs(),{archive}=args;
  const outputs=buildIntegratedMigration(args);
+ const scoped=projectR9Registries(args);
+ assert.equal(scoped.core.claims.length,54);
+ assert.equal(scoped.core.evidence.length,162);
+ assert.equal(scoped.legacyClaims.length,CLAIMS.length);
+ assert.equal(scoped.legacyEvidence.length,EVIDENCE_ITEMS.length);
+ assert.equal(scoped.coverage.length,1162);
+ assert.equal(scoped.coverage.filter(r=>r.scopeReview==="R9_A5"&&r.scopeStatus==="EXCLUDED").length,31);
+ assert.equal(scoped.coverage.filter(r=>r.scopeReview==="R9_A5"&&r.scopeStatus==="PENDING").length,7);
+ assert.equal(scoped.coverage.filter(r=>r.scopeReview==="UNREVIEWED"&&r.scopeStatus==="PENDING").length,1124);
+ assert.ok([...scoped.legacyClaims,...scoped.legacyEvidence,...scoped.coverage].every(r=>r.publicUse==="ARCHIVE_BOOKMARK_ONLY"&&r.scopeStatus!=="CORE"));
+ for(const [old,projected] of [[CLAIMS,scoped.legacyClaims],[EVIDENCE_ITEMS,scoped.legacyEvidence]]){
+  assert.deepEqual(projected.map(r=>{const {scopeStatus,scopeReason,scopeReview,publicUse,relatedCoreIds,...original}=r;return original}),old,"R9 historical registry fields preserved");
+ }
+ const researchHtml=outputs["history-research.html"];
+ assert.equal(validateCoreResearchCards(researchHtml,scoped.core).length,54);
+ assert.throws(()=>validateCoreResearchCards(researchHtml.replace('data-scope="CORE" id="c02-001-r9-01"','data-scope="PENDING" id="c02-001-r9-01"'),scoped.core),/R9_CORE_CARD_COVERAGE/);
+ const card=researchHtml.match(/<article class="card-box" data-scope="CORE" id="c02-001-r9-01">[\s\S]*?<\/article>/)?.[0];
+ assert.ok(card);
+ assert.throws(()=>validateCoreResearchCards(researchHtml.replace(card,card.replace(/<a href="[^"]+"/,'<a href="https://example.invalid/wrong-source"')),scoped.core),/R9_CORE_CARD_CONTENT/);
+ console.log("R9_REGISTRY_PROJECTION_PASS: "+JSON.stringify({coreClaims:scoped.core.claims.length,qualifiedWitnessRecords:scoped.core.evidence.length,legacyClaims:scoped.legacyClaims.length,legacyEvidence:scoped.legacyEvidence.length,archiveRows:scoped.coverage.length,archiveUnreviewed:1124}));
   // Explicit admitted IDs: replacing an earlier CORE, duplicating one, or leaking an unrelated CORE must fail even if the count matches.
   const expectedCoreIds = [
     "c00-001-r9-01",
@@ -599,6 +619,9 @@ async function verifyIntegratedStaging(){
     const box=await start.boundingBox();
     assert.ok(box&&box.width>=48&&box.height>=48,"R9 entry touch target "+name);
     assert.ok(box.y>=0&&box.y+box.height<=740,"R9 primary entry must fit first 320px viewport "+name);
+    assert.match(await startPage.locator("#r9-preview-note").textContent(),/尚未完整，未發布/);
+    for(const link of await startPage.locator("#r9-quick-nav a").all()){const b=await link.boundingBox();assert.ok(b&&b.width>=48&&b.height>=48,"R9 quick navigation touch target "+name);}
+    assert.ok(box.y<400,"R9 start should appear earlier than batch 176 "+name);
     assert.ok(await startPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"R9 entry overflow "+name);
     await startPage.screenshot({path:resolve(root,"entry-"+name.replace(".html","")+"-320-nojs.png")});
     await start.click();

@@ -4892,8 +4892,9 @@ function installScopedLibrarySearch(doc=document){
  clear.addEventListener("click",reset);draw();
 }
 
-function buildScopedLibrary(research){
- const entries=[...research.matchAll(/<article class="card-box" data-scope="CORE" id="([^"]+)"><h3>([^<]+)<\/h3>/g)].map(m=>({id:m[1],title:m[2]}));
+function buildScopedLibrary(research,registry){
+ const canonical=new Map(registry.claims.map(c=>[c.id.toLowerCase(),c]));
+ const entries=validateCoreResearchCards(research,registry).map(id=>({id,title:esc(canonical.get(id).statement)}));
  const all=[...research.matchAll(/<article\b[^>]*\bdata-scope="CORE"[^>]*\bid="([^"]+)"[^>]*>/g)].map(m=>m[1]);
  need(entries.length>0&&entries.length===all.length&&new Set(entries.map(x=>x.id)).size===all.length&&all.every(id=>entries.some(e=>e.id===id)),"LIBRARY_CORE_INDEX_INCOMPLETE");
  const groups=[["生活、因果與布施",/^c(?:00|15)-/],["辨別教法與查證",/^c0[1-6]-/],["共同經律、修行及僧團",/^c(?:10|11|13|20)-/]];
@@ -5233,7 +5234,7 @@ function buildLegacyDoors(outputs,oldPages,routes){
   let html=outputs[name];need(typeof oldPages[name]==="string","LEGACY_ORIGINAL_PAGE "+name);
   if(!exactIds(html).has("top"))html=onceReplace(html,'<main id="main"><div class="container">','<main id="main"><div class="container" id="top">');
   if(name==="history.html"){
-   html=onceReplace(html,'<nav id="r9-quick-nav"','<p id="quick" class="note">先分辨共同原典、版本差異及實際效果，再挑選故事或查證練習。</p><nav id="r9-quick-nav"');
+   html=onceReplace(html,'<nav id="r9-quick-nav"','<p id="quick" class="small">先讀故事，再分辨原典、異文與實際效果。</p><nav id="r9-quick-nav"');
    html=onceReplace(html,'<details id="r9-topics"','<div id="menu"><div id="all"><details id="r9-topics"');
    html=onceReplace(html,'</nav></details>','</nav></details></div></div>');
   }
@@ -5595,13 +5596,12 @@ function parseLegacyScopeDecisions(plan,claims,evidence){
  return {claims:claimMap,evidence:evidenceMap};
 }
 
-function buildLegacyResearchDoors(outputs,original,claims,evidence,scopePlan){
+function buildLegacyResearchDoors(outputs,original,registry){
  const readIds=html=>new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]));
  const name="history-research.html",old=readIds(original);let html=outputs[name];const current=readIds(html);
- const decisions=parseLegacyScopeDecisions(scopePlan,claims,evidence);
  const core=[...html.matchAll(/<article\b[^>]*\bdata-scope="CORE"[^>]*\sid="([^"]+)"/g)].map(m=>m[1]);
- const byClaim=id=>core.filter(x=>x.startsWith(id.toLowerCase()+"-r9-"));
- const registered=[...claims.map(c=>({id:c.id.toLowerCase(),kind:"claim",...decisions.claims.get(c.id),related:byClaim(c.id)})),...evidence.map(e=>{const decision=decisions.evidence.get(e.id);return {id:e.id.toLowerCase(),kind:"evidence",...decision,related:decision.scopeStatus==="PENDING"?[...new Set(claims.filter(c=>c.evidenceIds.includes(e.id)).flatMap(c=>byClaim(c.id)))]:[]}})];
+ const row=(r,kind)=>({id:r.id.toLowerCase(),kind,scopeStatus:r.scopeStatus,reason:r.scopeReason,related:core.filter(id=>r.relatedCoreIds.some(c=>c.toLowerCase()===id))});
+ const registered=[...registry.legacyClaims.map(r=>row(r,"claim")),...registry.legacyEvidence.map(r=>row(r,"evidence"))];
  need(new Set(registered.map(r=>r.id)).size===registered.length&&registered.every(r=>/^(?:c\d{2}-\d+[a-z]?|e\d+[a-z]?)$/.test(r.id)),"LEGACY_RESEARCH_REGISTRY");
  need(registered.every(r=>old.has(r.id)),"LEGACY_RESEARCH_ORIGINAL_ID_MISSING");
  for(const r of registered){
@@ -5654,10 +5654,10 @@ function parseArchiveScopeDecisions(scopePlan,ledgerText,archive){
  need(excluded===31&&expected.length===38&&decisions.size===expected.length&&expected.every(r=>decisions.has(r.id.toLowerCase())),"ARCHIVE_SCOPE_INCOMPLETE");
  return decisions;
 }
-function buildArchiveBookmarkDoors(outputs,original,ledgerText,archive,scopePlan){
+function buildArchiveBookmarkDoors(outputs,original,archive,registry){
  const name="history-research.html";
  let html=outputs[name];
- const decisions=parseArchiveScopeDecisions(scopePlan,ledgerText,archive);
+ const decisions=new Map(registry.coverage.filter(r=>archive.unitIds.has(r.id.toLowerCase())).map(r=>[r.id.toLowerCase(),{scopeStatus:r.scopeStatus,review:r.scopeReview}]));
  const known=new Set([...archive.unitIds,...archive.sectionIds]),oldIds=exactIds(original),present=exactIds(html);
  const isArchiveId=id=>/^src-(?:hist|discern|early)-(?:l\d+|ch\d+)$/.test(id);
  need([...known].every(id=>oldIds.has(id))&&[...oldIds].filter(isArchiveId).every(id=>known.has(id)),"ARCHIVE_ORIGINAL_ANCHORS");
@@ -6721,6 +6721,52 @@ function buildLeaksWorkbench(){
  return {story,research,script:"("+installLeaksWorkbench.toString()+")("+JSON.stringify(leaksRows)+");\n"};
 }
 
+function buildR9CoreRegistry(){
+ const claims=[pilot,rahulaClaim,teacherClaim,fourClaim,worshipClaim,K,V,...everydayClaims,...continuationClaims,vinayaRules,vinayaUposatha,tenClaim,moneyClaim,simaClaim,quorumClaim,brahmaClaim,fruitClaim,sufferingClaim,intentionClaim,threeMeritClaim,dhammaGiftClaim,truthClaim,anattaClaim,dependentClaim,pathClaim,mindfulnessClaim,jhanaClaim,invitationClaim,womenClaim,retreatClaim,admonitionClaim,trainingClaim,sixClaim,foodClaim,emptyClaim,middleClaim,councilFirst,councilSecond,patienceClaim,questClaim,twoArrowsClaim,eightThoughtsClaim,leaksClaim];
+ const evidence=[...witnesses,...rahulaWitnesses,...teacherWitnesses,...fourWitnesses,...worshipWitnesses,...KW,...VW,...everydayWitnesses,...continuationWitnesses,...vinayaRuleWitnesses,...vinayaUpWitnesses,...tenWitnesses,...moneyWitnesses,...simaWitnesses,...quorumWitnesses,...brahmaWitnesses,...fruitWitnesses,...sufferingWitnesses,...intentionWitnesses,...threeMeritWitnesses,...dhammaGiftWitnesses,...truthWitnesses,...anattaWitnesses,...dependentWitnesses,...pathWitnesses,...mindfulnessWitnesses,...jhanaWitnesses,...invitationWitnesses,...womenWitnesses,...retreatWitnesses,...admonitionWitnesses,...trainingWitnesses,...sixWitnesses,...foodWitnesses,...emptyWitnesses,...middleWitnesses,...councilFirstW,...councilSecondW,...patienceWitnesses,...questWitnesses,...twoArrowsWitnesses,...eightThoughtsWitnesses,...leaksWitnesses];
+ const cm=uniqueMap(claims,"R9 CORE"),em=uniqueMap(evidence,"R9 evidence");
+ for(const c of claims)projectQualifiedClaim(c,evidence);
+ for(const w of evidence){
+  need(w.supportedClaimIds.length>0&&new Set(w.supportedClaimIds).size===w.supportedClaimIds.length,"R9_SCOPE_WITNESS_CLAIMS "+w.id);
+  for(const id of w.supportedClaimIds)need(cm.get(id)?.witnessIds.includes(w.id),"R9_SCOPE_ORPHAN_WITNESS "+w.id+" "+id);
+ }
+ return {claims,evidence};
+}
+
+// Registry projection used by the existing generator, not a new registry file.
+// The historical records remain byte-frozen until the full atomic cutover.
+// Unknown archive rows get a non-public default, NOT a substantive review.
+function projectR9Registries({claims,evidence,ledger,archive,scopePlan}){
+ const core=buildR9CoreRegistry(),decisions=parseLegacyScopeDecisions(scopePlan,claims,evidence);
+ const reviewed=parseArchiveScopeDecisions(scopePlan,ledger,archive);
+ const related=id=>core.claims.filter(c=>c.id.startsWith(id+"-R9-")).map(c=>c.id);
+ const legacyClaims=claims.map(c=>{
+  const d=decisions.claims.get(c.id),ids=related(c.id);
+  need(d.scopeStatus==="PENDING"||!ids.length,"LEGACY_NONPENDING_CLAIM_CORE_LINK "+c.id);
+  return {...c,scopeStatus:d.scopeStatus,scopeReason:d.reason,scopeReview:d.group,publicUse:"ARCHIVE_BOOKMARK_ONLY",relatedCoreIds:ids};
+ });
+ const legacyEvidence=evidence.map(e=>{
+  const d=decisions.evidence.get(e.id);
+  const ids=d.scopeStatus==="PENDING"?[...new Set(legacyClaims.filter(c=>c.evidenceIds.includes(e.id)).flatMap(c=>c.relatedCoreIds))]:[];
+  return {...e,scopeStatus:d.scopeStatus,scopeReason:d.reason,scopeReview:d.group,publicUse:"ARCHIVE_BOOKMARK_ONLY",relatedCoreIds:ids};
+ });
+ const coverage=[...parseArchiveLedger(ledger).values()].map(r=>{
+  const d=reviewed.get(r.id.toLowerCase());
+  return {...r,scopeStatus:d?.scopeStatus??"PENDING",scopeReview:d?.review??"UNREVIEWED",scopeReason:d?.scopeStatus==="EXCLUDED"?"不符合共同早期經律核心範圍，歷史保存。":d?"已列待核對；尚非合格共同命題。":"未逐項裁決，預設不公開。",publicUse:"ARCHIVE_BOOKMARK_ONLY"};
+ });
+ return {core,legacyClaims,legacyEvidence,coverage};
+}
+
+// Validate the whole rendered CORE card, not merely its ID or headline.
+// Rendered source lists must be the exact source records linked to that claim.
+function validateCoreResearchCards(research,registry){
+ const expected=new Map(registry.claims.map(c=>[c.id.toLowerCase(),renderQualifiedClaim(c,registry.evidence)]));
+ const found=[...research.matchAll(/<article class="card-box" data-scope="CORE" id="([^"]+)">[\s\S]*?<\/article>/g)];
+ need(found.length===expected.size&&new Set(found.map(m=>m[1])).size===expected.size,"R9_CORE_CARD_COVERAGE");
+ for(const m of found)need(expected.get(m[1])===m[0],"R9_CORE_CARD_CONTENT "+m[1]);
+ return found.map(m=>m[1]);
+}
+
 function buildIntegratedMigration(args){
  const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args),continuation=buildContinuation(args),vinaya=buildVinayaSection(args),ten=buildTenDeeds(args),money=buildMoneySection(args),sima=buildSimaSection(args),quorum=buildQuorumSection(args),brahma=buildBrahmaSection(args),fruit=buildFruitSection(args),cases=buildMeritCases(args),practice=buildMeritPractice(args),truth=buildTruthSection(args),anatta=buildAnattaSection(args),dependent=buildDependentSection(args),eightfold=buildPathSection(args),mindfulness=buildMindfulnessSection(args),jhana=buildJhanaSection(args),invitation=buildInvitationSection(args),women=buildWomenSection(args),retreat=buildRetreatSection(args),admonition=buildAdmonitionSection(args),training=buildTrainingSection(args),lab=buildLabSection(args),six=buildSixDirections(args),copy=buildTransmissionSection(args),food=buildFoodSection(args),senseMiddle=buildSenseMiddleSection(args),council=buildCouncilDesk(args),patience=buildPatienceWorkshop(args),quest=buildQuestTrail(args),arrows=buildTwoArrowsSection(),eightThoughts=buildEightThoughts(),leaks=buildLeaksWorkbench();
  const body=(html,id)=>{const begin=html.indexOf('<section id="'+id+'"');const end=html.lastIndexOf("</main>");need(begin>=0&&end>begin,"INTEGRATED_SECTION "+id);return html.slice(begin,end)};
@@ -6739,14 +6785,15 @@ function buildIntegratedMigration(args){
   "social-merit.png":["story","同樣是送出食物，為什麼經文還談到用心與修行？先跟著隨藍的故事探索。","開始隨藍故事"],
   "social-history.png":["four","有人帶來一段自稱佛說的話。你能從哪裡查起？先試第一個查證案，再自行選主題。","開始第一個查證案"],
   "social-history-research.png":["library","想知道一段教法出自哪部經？從原典索引找經號、共同內容與各本差異。","開始查原典"]
- }[social];need(entry&&firstId===entry[0],"NAV_ENTRY_ROUTE "+firstId);return '<!DOCTYPE html>\n<html lang="zh-Hant-TW" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta property="og:image" content="'+social+'"><title>'+esc(title)+'</title><link rel="stylesheet" href="assets/history/history.css">'+'<script defer src="r9-history.js"></script></head><body data-r9-mode="'+(js?'stories':'research')+'"><a class="skip" href="#'+esc(firstId)+'">直接跳到第一段內容</a><main id="main"><div class="container"><p class="note">R9 內部整合驗收：四個頁面均只包含已遷移的部分內容，不是全站成品，不發布。</p><h1 id="r9-page-start" tabindex="-1">'+esc(title)+'</h1><p class="story-lead" id="r9-page-intro">'+esc(entry[1])+'</p><p><a class="button" id="r9-start-reading" href="#'+esc(firstId)+'">'+esc(entry[2])+'</a></p>'+controls+nav+'</div>'+main+'<footer class="container"><p><a class="button secondary" id="r9-back-to-start" href="#r9-page-start">回到篇章入口與閱讀設定</a></p></footer></main></body></html>\n';};
+ }[social];need(entry&&firstId===entry[0],"NAV_ENTRY_ROUTE "+firstId);return '<!DOCTYPE html>\n<html lang="zh-Hant-TW" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta property="og:image" content="'+social+'"><title>'+esc(title)+'</title><link rel="stylesheet" href="assets/history/history.css"><style id="r9-entrance-style">#r9-preview-note{padding:.35em .65em;margin:.4em 0 .6em}#r9-quick-nav a,#r9-topics nav a{display:inline-flex;align-items:center;min-height:48px;min-width:48px;overflow-wrap:anywhere}#r9-quick-nav{row-gap:4px}</style>'+'<script defer src="r9-history.js"></script></head><body data-r9-mode="'+(js?'stories':'research')+'"><a class="skip" href="#'+esc(firstId)+'">直接跳到第一段內容</a><main id="main"><div class="container"><p class="note" id="r9-preview-note">R9 內部驗收｜內容尚未完整，未發布。</p><h1 id="r9-page-start" tabindex="-1">'+esc(title)+'</h1><p class="story-lead" id="r9-page-intro">'+esc(entry[1])+'</p><p><a class="button" id="r9-start-reading" href="#'+esc(firstId)+'">'+esc(entry[2])+'</a></p>'+controls+nav+'</div>'+main+'<footer class="container"><p><a class="button secondary" id="r9-back-to-start" href="#r9-page-start">回到篇章入口與閱讀設定</a></p></footer></main></body></html>\n';};
  const mergedScript="("+installReadingSettings.toString()+")();\ndocument.documentElement.dataset.r9ReadingReady=\"true\";\nif(document.body.dataset.r9Mode===\"stories\"){\n"+scripts.join("\n")+"\ndocument.documentElement.dataset.r9Ready=\"true\";\n}else if(document.body.dataset.r9Mode===\"research\"){\n("+installScopedLibrarySearch.toString()+")();\n}\ndocument.documentElement.classList.add(\"enhanced\");\n";
  const story=s01.story+body(s02["history.html"],"drum").replaceAll("r9-completion","r9-completion-s02")+s03.story+s04.story+body(s05["history.html"],"rahula").replaceAll("r9-completion","r9-completion-s05")+eightThoughts.story+copy.story+council.story+vinaya.story.replace(/<\/div><\/section>$/,()=>truth.story+anatta.story+dependent.story+eightfold.story+mindfulness.story+jhana.story+money.story+sima.story +quorum.story +retreat.story+admonition.story+training.story+invitation.story+'</div></section>')  +six.story+food.story+senseMiddle.story+patience.story+quest.story+arrows.story+leaks.story+women.story+lab.story+'<section id="library" class="chapter theme-archive"><div class="container"><h2>回到原典</h2><p>從完整的共同命題索引查閱每項實際傳承、原典段落、版本異文與限制。</p><p><a id="history-library-door" class="button secondary" href="./history-research.html#library">開啟已遷移共同經律原典索引</a></p></div></section>';
  const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+eightThoughts.research+other.research+velama.research+everyday.research+continuation.research+vinaya.research+ten.research+money.research+sima.research+quorum.research+brahma.research+fruit.research+cases.research+practice.research+truth.research+anatta.research+dependent.research+eightfold.research+mindfulness.research+jhana.research+invitation.research+women.research+retreat.research+admonition.research+training.research+six.research+food.research+senseMiddle.research+copy.research+council.research+patience.research+quest.research+arrows.research+leaks.research+lab.research;
- const outputs={"index.html":shell("第一篇｜看見的不是全部（合格片段）",other.firstBody+everyday.first+continuation.index+ten.first+brahma.first+fruit.first+'<section id="kalama-story" class="chapter theme-storybook"><div class="container"><h2>每個老師都說自己是對的？</h2><p>'+esc(projectQualifiedClaim(K,KW).story)+'</p><p><a href="./history.html#kalama">操作社區物資分配</a> · <a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典與異文</a></p></div></section>',true),"merit.html":shell("第二篇｜供養與實際修行（合格片段）",velama.story+everyday.merit+continuation.merit+other.meritBody+cases.merit+practice.merit,true),"history.html":shell("第三篇｜共同早期經律探索（遷移片段）",story,true),"history-research.html":shell("共同早期經律｜原典對讀",buildScopedLibrary(research)+research),"r9-history.js":mergedScript};
+ const registry=projectR9Registries(args);
+ const outputs={"index.html":shell("第一篇｜看見的不是全部",other.firstBody+everyday.first+continuation.index+ten.first+brahma.first+fruit.first+'<section id="kalama-story" class="chapter theme-storybook"><div class="container"><h2>每個老師都說自己是對的？</h2><p>'+esc(projectQualifiedClaim(K,KW).story)+'</p><p><a href="./history.html#kalama">操作社區物資分配</a> · <a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典與異文</a></p></div></section>',true),"merit.html":shell("第二篇｜供養與實際修行",velama.story+everyday.merit+continuation.merit+other.meritBody+cases.merit+practice.merit,true),"history.html":shell("第三篇｜共同早期經律探索",story,true),"history-research.html":shell("共同早期經律｜原典對讀",buildScopedLibrary(research,registry.core)+research),"r9-history.js":mergedScript};
  buildLegacyDoors(outputs,{"index.html":args.indexHtml,"merit.html":args.meritHtml,"history.html":args.historyHtml,"history-research.html":args.historyResearchHtml},legacyDoorRoutes);
- buildLegacyResearchDoors(outputs,args.historyResearchHtml,args.claims,args.evidence,args.scopePlan);
- buildArchiveBookmarkDoors(outputs,args.historyResearchHtml,args.ledger,args.archive,args.scopePlan);
+ buildLegacyResearchDoors(outputs,args.historyResearchHtml,registry);
+ buildArchiveBookmarkDoors(outputs,args.historyResearchHtml,args.archive,registry);
  const urlReview=auditLegacyUrlIsolation(args.legacyUrls,outputs,args.scopePlan,args.claims,args.evidence);
  const relocated=urlReview.filter(r=>r.route==="RELATED_CORE_READING").length,archived=urlReview.filter(r=>r.route==="ARCHIVE_ONLY").length;
  outputs["history-research.html"]=onceReplace(outputs["history-research.html"],"舊連結清冊保存，不自動准入舊文獻。","舊網址清冊保留於版本紀錄。"+relocated+"筆有重新核對的精確早期原典閱讀入口（不等同舊翻譯、鏡像或整份證據卡）；"+archived+"筆舊網址僅保存，不自動恢復舊網址或原文；另有網站入口及分享圖定位，分享圖待新版驗收。請從共同原典索引查閱各命題及其獨立見證。");
@@ -6758,4 +6805,4 @@ function buildIntegratedMigration(args){
  return outputs;
 }
 
-export { validateSourceArchive, projectQualifiedClaim, renderQualifiedClaim, renderArchiveReference, assertNoLegacyRestoration, runScopeMigrationChecks, buildS02Migration, buildS05Migration, buildIntegratedMigration, parseLegacyScopeDecisions, auditLegacyUrlIsolation, makeFourDeskModel, deskCases };
+export { projectR9Registries, validateCoreResearchCards, validateSourceArchive, projectQualifiedClaim, renderQualifiedClaim, renderArchiveReference, assertNoLegacyRestoration, runScopeMigrationChecks, buildS02Migration, buildS05Migration, buildIntegratedMigration, parseLegacyScopeDecisions, auditLegacyUrlIsolation, makeFourDeskModel, deskCases };
