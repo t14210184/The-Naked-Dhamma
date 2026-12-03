@@ -633,3 +633,10 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: {"counts":{"claims":{"PENDING":43,"EXTERNAL":10,"EXCLUDED":33},"evidence":{"PENDING":49,"EXTERNAL":10,"EXCLUDED":64}},"explicitLegacyRoutes":209,"directQualifiedExtractOrPendingNote":49,"archiveNotices":160,"excludedEvidenceFalseAssociationsRemoved":9,"core":53,"priorCoreByteIdentical":true,"otherThreePagesAndJSByteIdentical":true,"negativePlanChecks":5,"negativeExcludedDirectRoute":true,"legacyBodyPoison":"PASS","archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277}}；實際執行exact HEAD舊／新四頁生成，53個CORE逐字一致，其他三頁與JS逐字一致，209個舊ID皆保留並有明確資格，全部97筆EXCLUDED僅範圍說明；五個計畫缺失／重複／未知／誤升CORE／數量反例、排除內容直接入口反例及污染舊原文測試通過。新增現有真瀏覽器無JS書籤檢查；本地未執行真瀏覽器，依同SHA CI讀回。
 - Blockers: SCOPE_TRANSITION；舊清冊資格欄與正式生成器尚未原子遷移；附錄分類仍為凍結期草案，不將209項當新核證或完成率。真人、真機、讀屏、新HTTPS NOT_RUN。未修改凍結檔、不發布不合併。
 - Next: 讀168同SHA CI與同步；修真實失敗；沿既有範圍准入與全站隔離繼續遷移，不再擴張後期材料。
+
+### 第169批｜2026-12-03｜共同原典索引即時查找
+- 基準 `cf117865a5a1691ff582b85e3f7a69a1682b49cd`；166九產品QA及兩同步成功；167七個產品QA成功、browser-check通過，仍兩未終態；168 run 47078318871 已確認scope步驟成功、progress-start成功，真瀏覽器尚未終態。
+- Work-Completed: 原典索引已有53個限定命題，原需逐組展開；新增可用鍵盤操作的即時搜尋，僅由已入選CORE article實際標題、ID、直接原典清單中的經名／傳承／語言／定位取得搜尋鍵；不查待查、排除、舊原稿、未核說明或全文。支援全半形及經號空格差異；分組結果數及空結果有狀態提示，Esc與清除還原原來的展開狀態，無JS仍有完整原索引。無網路查詢、無資料保存、無遊戲安裝於研究頁。
+- Validation: {"core":53,"priorCoreByteIdentical":true,"threeStoryPagesByteIdentical":true,"legacyScopes":209,"allPriorResearchAnchors":true,"scopeChecks":"PASS","generatedJSParse":true,"actualGeneratedResearchScript":"PASS","actualCoreMetadataSearch":"PASS","excludedSearchNegatives":"PASS","keyboardClearAndGroupRestore":"PASS","archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277}}；以exact-base四頁完整生成、53 CORE逐字不變、三故事頁逐字不變、209舊資格與全部錨點完整。由實際生成HTML的53篇CORE抽取來源首行建DOM替身，執行實際生成JS驗證 AN 8.30、SN36.6、中文八念、E110及完整後期經名無結果、Esc及清除還原群組；短字串「心經」實際命中合格命題c11-002-r9-02標題中的「身心經驗」，不以禁詞遮蔽合格內容。新增同SHA真瀏覽器搜尋、鍵盤、無JS斷言；尚未本地跑真瀏覽器。
+- Blockers: SCOPE_TRANSITION；正式資料／生成器原子遷移、真人、真機、讀屏、新HTTPS未完成；搜尋不代表所有早期佛典全文搜尋或新的學術核證。未改凍結檔、憲法、原稿及歷史清冊，未部署未合併。
+- Next: 讀168–169各同SHA CI及同步，修實際缺陷；續遷共同早期經律及全站資格隔離。

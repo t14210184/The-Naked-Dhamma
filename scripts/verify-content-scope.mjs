@@ -796,6 +796,18 @@ async function verifyIntegratedStaging(){
   await l("#r9-topics summary").press("Enter");assert.equal(await l("#r9-topics").getAttribute("open"),null);
   const libraryIds=await l("#library [data-core-index]").evaluateAll(nodes=>nodes.map(n=>n.dataset.coreIndex).sort());
   assert.deepEqual(libraryIds,expectedCoreIds,"all admitted CORE articles are directly indexed");
+
+  assert.equal(await l("#core-search").isVisible(),true);
+  assert.equal(await l("#core-search-clear").isDisabled(),true);
+  assert.match(await l("#core-search-status").textContent(),new RegExp(String(expectedCoreIds.length)));
+  const priorGroups=await l("#library details[data-core-index-group]").evaluateAll(nodes=>nodes.map(n=>n.open));
+  await l("#core-search").fill("AN 8.30");assert.equal(await l('#library a[data-core-index="c06-002-r9-01"]').isVisible(),true);
+  assert.equal(await l('#library a[data-core-index="c02-001-r9-01"]').isVisible(),false);assert.match(await l("#core-search-status").textContent(),/找到/);
+  await l("#core-search").fill("SN36.6");assert.equal(await l('#library a[data-core-index="c00-023-r9-01"]').isVisible(),true);assert.equal(await l('#library a[data-core-index="c06-002-r9-01"]').isVisible(),false);
+  await l("#core-search").fill("E110");assert.match(await l("#core-search-status").textContent(),/找不到/);assert.equal(await l("#library details[data-core-index-group]:visible").count(),0);
+  await l("#core-search").fill("般若波羅蜜多心經");assert.match(await l("#core-search-status").textContent(),/找不到/);
+  await l("#core-search").press("Escape");assert.equal(await l("#core-search").inputValue(),"");assert.deepEqual(await l("#library details[data-core-index-group]").evaluateAll(nodes=>nodes.map(n=>n.open)),priorGroups);assert.equal(await l("#core-search-clear").isDisabled(),true);
+  await l("#core-search").fill("大人八念");await click("#core-search-clear");assert.equal(await l("#core-search").inputValue(),"");assert.equal(await l("#core-search").evaluate(e=>e===document.activeElement),true);
   await click("#library-group-1 summary");await click('#library a[data-core-index="c02-001-r9-01"]');assert.match(page.url(),/#c02-001-r9-01$/);
   assert.equal(await l('#c02-001-r9-01[data-scope="CORE"]').isVisible(),true);
   await click("#r9-topics summary");
@@ -956,6 +968,7 @@ async function verifyIntegratedStaging(){
   await reader.locator("#r9-topics summary").click();assert.equal(await reader.locator("#r9-topics").getAttribute("open"),null);
   assert.equal(await reader.locator("#history-library-door").isVisible(),true);
   await reader.locator("#history-library-door").click();assert.equal(await reader.locator("#library [data-core-index]").count(),expectedCoreIds.length);
+  assert.equal(await reader.locator("#core-search").isVisible(),false);assert.equal(await reader.locator("#library details[data-core-index-group]").count(),3);
   assert.equal(await reader.locator("#r9-theme").isVisible(),false);
   assert.equal(await reader.locator('html[data-r9-reading-ready], html[data-r9-ready]').count(),0,"no-JS must not report initialization");
   await reader.locator("#library-group-1 summary").click();await reader.locator('#library a[data-core-index="c02-001-r9-01"]').click();assert.match(reader.url(),/#c02-001-r9-01$/);
