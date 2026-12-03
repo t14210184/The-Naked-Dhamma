@@ -4707,8 +4707,91 @@ function buildTrainingSection({historyHtml,claims,evidence}){
  return {story,research,script:"("+installTraining.toString()+")("+JSON.stringify(trainingWitnesses)+");\n"};
 }
 
+
+/* S22: external teaching exercise reuses two admitted propositions, not a new CORE. */
+const labAxes=[["history","文本與歷史"],["doctrine","教法一致性"],["effect","實際效果"],["context","查證背景（不單獨證成）"]];
+function makeLabCases(){
+ const sources=[projectQualifiedClaim(pilot,witnesses),projectQualifiedClaim(K,KW)];
+ const titles=["古鼓海報","伽藍課程廣告"];
+ const rumors=["兩本古經都講修鼓，所以所有現代改編必定破壞佛法；聽這面鼓就一定減壓。","每一部早期傳本都列同樣十條理由；只要上完這堂課，從此不會遇到疾病或災害。"];
+ const boundaries=["兩傳承共同保留古鼓及忽略深義的警告；修補材料與敘事不同。不能推定一切現代改編有害。","兩傳承共同談貪瞋癡、傷害及不作惡；完整十項理由僅本次所核巴利本有。"];
+ const historical=["可核定兩條早期傳承共有古鼓譬喻，不是古鼓事件本身的歷史證明。","可核定兩條早期傳承有伽藍教誡，不能說所有本都列十項。"];
+ const doctrinal=["珍視深義、不單憑文辭取捨，不等於禁止所有改編。","避免貪瞋癡及傷害，不等於以課程保證免除疾病或災害。"];
+ const effects=["未取得此鼓減壓的對照研究，效果尚不能判定。","未取得此課程能免除疾病或災害的可靠研究，不能承諾效果。"];
+ const revisions=["古鼓譬喻提醒人重視深義，而非單憑華美文辭；兩本故事細節不同。現代改編須另審內容，聽鼓減壓的效果尚待實證。","伽藍教誡提醒人觀察貪瞋癡與行為傷害；兩本異文須分開，完整十項理由非本次兩本共同內容。課程不能保證免除疾病或災害。"];
+ return sources.map((p,i)=>{
+  const cards=[
+   {label:"1｜追溯來源",axis:"history",body:p.sources[0].title+"；"+p.sources[0].locator+"。"+p.sources[0].support,url:p.sources[0].url,why:"是第一份早期正文，不足以單獨證成所有傳承。"},
+   {label:"2｜跨傳承比對",axis:"history",body:p.sources[1].title+"；"+p.sources[1].locator+"。"+p.sources[1].support,url:p.sources[1].url,why:"另一傳承的正文可比較共有內容與異文，不是古代事件的獨立目擊。"},
+   {label:"3｜實物與年代",axis:"history",body:"本虛構案未提供可獨立定年的古代實物，不能用海報的仿古圖案補上證據缺口。",why:"紀錄歷史證據缺口，不將缺證據當作反證。"},
+   {label:"4｜教義及異文",axis:"doctrine",body:boundaries[i],url:"./history-research.html#"+p.id.toLowerCase(),why:"只支持經文內容相容與否，不能證明宣傳效果。"},
+   {label:"5｜利益與動機",axis:"context",body:"現代虛構案：販售者希望提高報名或購買意願；即使存在利益，也不能直接推出原典或說法必假。",why:"提醒追查利益，不是三軸任一項的充分證據。"},
+   {label:"6｜實際效果",axis:"effect",body:effects[i]+" 若研究效果，須界定對象、比較條件、結果與限制。",why:"缺少實證不等於已證無效，古經也不能替代研究。"},
+   {label:"7｜保留修正",axis:"context",body:"保留原海報、比對異文與尚待資料；如果日後找到新見證或可靠研究，重新審查相應的一軸。",why:"保留修正程序，不以一次結論封閉後續查證。"}
+  ];
+  return {title:titles[i],rumor:rumors[i],cards,verdicts:[historical[i],doctrinal[i],effects[i]],revision:revisions[i],source:"./history-research.html#"+p.id.toLowerCase()};
+ });
+}
+function makeLabModel(cases){
+ let active=0,card=0,states=cases.map(()=>({placements:Array(7).fill(""),initial:Array(3).fill(""),revised:false}));
+ const s=()=>states[active],valid=()=>s().placements.every((x,i)=>x===cases[active].cards[i].axis);
+ return {
+  selectCase(i){if(!Number.isInteger(i)||!cases[i])return false;active=i;card=0;return true},
+  selectCard(i){if(!Number.isInteger(i)||!cases[active].cards[i])return false;card=i;return true},
+  initial(i,v){if(![0,1,2].includes(i)||!["","支持","不支持","尚未確定"].includes(v))return false;s().initial[i]=v;s().revised=false;return true},
+  move(axis){if(!["","history","doctrine","effect","context"].includes(axis))return false;s().placements[card]=axis;s().revised=false;return true},
+  revise(){if(!valid()||!s().initial.every(Boolean))return false;s().revised=true;return true},
+  reset(){states[active]={placements:Array(7).fill(""),initial:Array(3).fill(""),revised:false};card=0},
+  snapshot(){return {active,card,placements:[...s().placements],initial:[...s().initial],revised:s().revised,ready:valid()&&s().initial.every(Boolean)}}
+ };
+}
+function installLab(cases,axes,makeModel,doc=document){
+ const root=doc.getElementById("lab");if(!root)return;
+ const q=id=>root.querySelector("#"+id),m=makeModel(cases);
+ function draw(){
+  const s=m.snapshot(),c=cases[s.active],card=c.cards[s.card],placed=s.placements[s.card];
+  q("lab-case").value=String(s.active);q("lab-card").value=String(s.card);q("lab-original").textContent=c.rumor;
+  q("lab-card-title").textContent=card.label;q("lab-card-body").textContent=card.body;
+  q("lab-card-source").hidden=!card.url;if(card.url)q("lab-card-source").setAttribute("href",card.url);else q("lab-card-source").removeAttribute("href");
+  q("lab-card-placement").textContent=!placed?"尚未歸檔":placed===card.axis?"歸檔適切："+card.why:"需重查：這張卡不能直接支撐所選欄位。"+card.why;
+  axes.forEach(([id,label])=>{
+   const list=c.cards.filter((_,i)=>s.placements[i]===id).map(x=>x.label);
+   q("lab-tray-"+id).textContent=list.length?list.join("、"):"尚無卡片";
+   q("lab-move-"+id).setAttribute("aria-pressed",String(placed===id));
+  });
+  q("lab-remove").disabled=!placed;
+  for(let i=0;i<3;i++){q("lab-initial-"+i).value=s.initial[i];q("lab-verdict-"+i).textContent=s.revised?"初判："+s.initial[i]+"；修訂："+c.verdicts[i]:"尚未整理修訂結論。"}
+  const n=s.placements.filter(Boolean).length;
+  q("lab-status").textContent="已歸檔 "+n+"／7 張。"+(s.ready?"可整理修訂海報。":"先保留三軸初判，再檢查每張卡的用途。");
+  q("lab-revise").disabled=!s.ready;q("lab-revision").textContent=s.revised?c.revision:"修訂版尚未產生；原海報會保留。";
+  q("lab-source").setAttribute("href",c.source);
+ }
+ q("lab-case").addEventListener("change",e=>{m.selectCase(Number(e.target.value));draw()});
+ q("lab-card").addEventListener("change",e=>{m.selectCard(Number(e.target.value));draw()});
+ for(let i=0;i<3;i++)q("lab-initial-"+i).addEventListener("change",e=>{m.initial(i,e.target.value);draw()});
+ axes.forEach(([id])=>q("lab-move-"+id).addEventListener("click",()=>{m.move(id);draw()}));
+ q("lab-remove").addEventListener("click",()=>{m.move("");draw()});
+ q("lab-revise").addEventListener("click",()=>{m.revise();draw()});
+ q("lab-reset").addEventListener("click",()=>{m.reset();draw()});
+ draw();
+}
+function buildLabSection({historyHtml,claims,evidence}){
+ need(historyHtml.includes('id="lab"')&&historyHtml.includes('id="s22-dossier"')&&claims.some(c=>c.id==="C22-001")&&evidence.some(e=>e.id==="E31"),"S22_REAL_LAB_ROUTE");
+ const cases=makeLabCases();
+ const caseOptions=cases.map((c,i)=>'<option value="'+i+'">'+esc(c.title)+'</option>').join("");
+ const cardOptions=cases[0].cards.map((c,i)=>'<option value="'+i+'">'+esc(c.label)+'</option>').join("");
+ const selectStyle=' style="display:block;width:100%;max-width:100%;min-height:48px;font:inherit"';
+ const initial=labAxes.slice(0,3).map(([id,label],i)=>'<label for="lab-initial-'+i+'">'+esc(label)+'初判</label><select id="lab-initial-'+i+'"'+selectStyle+'><option value="">先保留判斷</option><option>支持</option><option>不支持</option><option>尚未確定</option></select>').join("");
+ const trays=labAxes.map(([id,label])=>'<article class="story-subbox"><h4>'+esc(label)+'</h4><p id="lab-tray-'+id+'">尚無卡片</p><button type="button" id="lab-move-'+id+'" aria-pressed="false">移入'+esc(label)+'</button></article>').join("");
+ const verdicts=labAxes.slice(0,3).map(([id,label],i)=>'<h4>'+esc(label)+'</h4><p id="lab-verdict-'+i+'"></p>').join("");
+ const staticCases=cases.map(c=>'<article class="story-subbox"><h4>'+esc(c.title)+'</h4><p><strong>虛構原海報：</strong>'+esc(c.rumor)+'</p><ol>'+c.cards.map(x=>'<li><strong>'+esc(x.label)+'</strong>：'+esc(x.body)+' <em>'+esc(labAxes.find(a=>a[0]===x.axis)[1])+'</em>。'+esc(x.why)+(x.url?' <a href="'+esc(x.url)+'">查閱來源</a>':'')+'</li>').join("")+'</ol>'+c.verdicts.map((v,i)=>'<p><strong>'+esc(labAxes[i][1])+'：</strong>'+esc(v)+'</p>').join("")+'<p><strong>修訂海報：</strong>'+esc(c.revision)+'</p><p><a href="'+esc(c.source)+'">回到已核原典及異文</a></p></article>').join("");
+ const story='<section id="lab" class="chapter theme-archive"><div class="container"><h2>把查證方法帶回生活</h2><div class="story-narrative"><p class="story-lead">你收到兩張宣稱有古經依據的現代海報。不要急著相信或否定；先拆成文本與歷史、教法一致性、實際效果三個不同的問題。</p><p>這是現代虛構的編輯室練習（外部教學改編），只重用本館已遷移的古鼓和伽藍原典。七步整理是現代研究方法，不是古經逐字所列，也不是療效實驗。</p></div><div id="s22-dossier" class="r83-workbench js-only"><label for="lab-case">選擇海報</label><select id="lab-case"'+selectStyle+'>'+caseOptions+'</select><h3>收到的原海報（虛構）</h3><p id="lab-original"></p>'+initial+'<h3>把七張材料移入適當的查證欄位</h3><label for="lab-card">選擇材料</label><select id="lab-card"'+selectStyle+'>'+cardOptions+'</select><h4 id="lab-card-title"></h4><p id="lab-card-body"></p><p><a id="lab-card-source" href="'+esc(cases[0].cards[0].url)+'">閱讀原典或對讀</a></p><p id="lab-card-placement" role="status"></p>'+trays+'<div class="controls"><button id="lab-remove" type="button">退回選中材料</button><button id="lab-reset" type="button">重置本案</button></div><p id="lab-status" role="status"></p><button id="lab-revise" type="button">整理修訂海報</button><h3>三個問題的修訂結果</h3>'+verdicts+'<h3>修訂海報（原海報仍保留）</h3><p id="lab-revision" role="status"></p><p><a id="lab-source" href="'+esc(cases[0].source)+'">查閱本案共同原典及異文</a></p></div><details id="lab-static" class="story-more" open><summary>不用操作也能完整閱讀兩個案卷</summary>'+staticCases+'</details><p><a id="lab-method" href="./history-research.html#method">三軸證據與七步方法的限制</a></p></div></section>';
+ const research='<section id="method" class="research-sec wide"><div class="container"><h2>查證工作台｜現代方法，不是佛說清單</h2><p>外部教學改編。文本共同性、教義一致性、實際效果是三個不同問題；可定年實物只能支持其具體命題，利益也不直接證明真偽。本練習不新增古代命題，也不提供科學實驗結果。</p><p>兩案均重用已核的早期共同命題，未重印任何未合格歷史底稿；版本異文與證據界線依原登錄。</p><div id="library">'+cases.map(c=>'<p><a href="'+esc(c.source)+'">'+esc(c.title)+'：對讀原典、版本與限制</a></p>').join("")+'</div><p><a href="./history.html#lab">返回查證工作台</a></p></div></section>';
+ return {story,research,script:"("+installLab.toString()+")("+JSON.stringify(cases)+","+JSON.stringify(labAxes)+","+makeLabModel.toString()+");\n"};
+}
+
 function buildIntegratedMigration(args){
- const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args),continuation=buildContinuation(args),vinaya=buildVinayaSection(args),ten=buildTenDeeds(args),money=buildMoneySection(args),sima=buildSimaSection(args),quorum=buildQuorumSection(args),brahma=buildBrahmaSection(args),fruit=buildFruitSection(args),cases=buildMeritCases(args),practice=buildMeritPractice(args),truth=buildTruthSection(args),anatta=buildAnattaSection(args),dependent=buildDependentSection(args),eightfold=buildPathSection(args),mindfulness=buildMindfulnessSection(args),jhana=buildJhanaSection(args),invitation=buildInvitationSection(args),women=buildWomenSection(args),retreat=buildRetreatSection(args),admonition=buildAdmonitionSection(args),training=buildTrainingSection(args);
+ const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args),continuation=buildContinuation(args),vinaya=buildVinayaSection(args),ten=buildTenDeeds(args),money=buildMoneySection(args),sima=buildSimaSection(args),quorum=buildQuorumSection(args),brahma=buildBrahmaSection(args),fruit=buildFruitSection(args),cases=buildMeritCases(args),practice=buildMeritPractice(args),truth=buildTruthSection(args),anatta=buildAnattaSection(args),dependent=buildDependentSection(args),eightfold=buildPathSection(args),mindfulness=buildMindfulnessSection(args),jhana=buildJhanaSection(args),invitation=buildInvitationSection(args),women=buildWomenSection(args),retreat=buildRetreatSection(args),admonition=buildAdmonitionSection(args),training=buildTrainingSection(args),lab=buildLabSection(args);
  const body=(html,id)=>{const begin=html.indexOf('<section id="'+id+'"');const end=html.lastIndexOf("</main>");need(begin>=0&&end>begin,"INTEGRATED_SECTION "+id);return html.slice(begin,end)};
  const convert=(source,id,key)=>{
    const lines=source.split("\n"),kept=lines.filter(l=>!l.includes('$("#r9-theme")')&&!l.includes('allNodes("[data-r9-font]")')&&!l.includes('document.documentElement.classList.add("enhanced")'));
@@ -4717,9 +4800,9 @@ function buildIntegratedMigration(args){
    need(kept.join("\n").includes(old),"INTEGRATED_SELECTOR "+key);
    return kept.join("\n").replace(old,'const root=document.getElementById("'+id+'");if(!root)return;const $=s=>root.querySelector(s),allNodes=s=>[...root.querySelectorAll(s)];').replaceAll("r9-completion","r9-completion-"+key);
  };
- const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script,everyday.script,continuation.script,vinaya.script,ten.script,money.script,sima.script,quorum.script,brahma.script,fruit.script,cases.script,practice.script,truth.script,anatta.script,dependent.script,eightfold.script,mindfulness.script,jhana.script,invitation.script,women.script,retreat.script,admonition.script,training.script];
+ const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script,everyday.script,continuation.script,vinaya.script,ten.script,money.script,sima.script,quorum.script,brahma.script,fruit.script,cases.script,practice.script,truth.script,anatta.script,dependent.script,eightfold.script,mindfulness.script,jhana.script,invitation.script,women.script,retreat.script,admonition.script,training.script,lab.script];
  const controls='<div class="controls js-only" role="group" aria-label="閱讀設定"><button id="r9-theme" type="button" aria-pressed="false">切換深淺色</button><button type="button" data-r9-font="20">20px</button><button type="button" data-r9-font="24">24px</button><button type="button" data-r9-font="28">28px</button></div>';
- const nav='<nav class="controls" aria-label="目前已遷移的部分內容"><a href="./index.html#other-stories">第一篇・故事</a><a href="./index.html#arrow-story">毒箭</a><a href="./index.html#raft-story">蛇筏</a><a href="./index.html#footprints">象跡</a><a href="./index.html#elephant">摸象</a><a href="./index.html#salt">鹽喻</a><a href="./index.html#four">四類與反例</a><a href="./index.html#seven">人生七問</a><a href="./index.html#angulimala">指鬘停步</a><a href="./index.html#ten">十善業</a><a href="./index.html#brahma-net">先後與因果</a><a href="./index.html#path">國王的難題</a><a href="./merit.html#metta">慈心</a><a href="./merit.html#robe">贈衣</a><a href="./merit.html#monopoly">不壟斷布施</a><a href="./merit.html#ancestors">亡者布施</a><a href="./merit.html#king">國王兩問</a><a href="./merit.html#myths">病痛、意向與布施</a><a href="./merit.html#practice">日常修福與法施</a><a href="./merit.html#story">第二篇・隨藍</a><a href="./merit.html#worship">花供養</a><a href="./history.html#four">第三篇・查驗</a><a href="./history.html#drum">古鼓</a><a href="./history.html#teacher">導師</a><a href="./history.html#kalama">伽藍</a><a href="./history.html#rahula">羅睺羅</a><a href="./history.html#four-truths">四諦三轉</a><a href="./history.html#five-aggregates">五面觀察窗</a><a href="./history.html#dependent-origination">緣起十二扇窗</a><a href="./history.html#eightfold-path">八正道與群組訊息</a><a href="./history.html#mindfulness-four">四念住觀察窗</a><a href="./history.html#jhana-similes">四禪譬喻</a><a href="./history.html#branches">共同律制</a><a href="./history.html#vinaya-retreat-comparison">安居聯繫</a><a href="./history.html#vinaya-admonition-comparison">半月教誡</a><a href="./history.html#vinaya-training-comparison">學戒與授具</a><a href="./history.html#vinaya-invitation-comparison">安居後自恣</a><a href="./history.html#women">婆蹉六問</a><a href="./history-research.html#four-authority">原典研究</a></nav>';
+ const nav='<nav class="controls" aria-label="目前已遷移的部分內容"><a href="./index.html#other-stories">第一篇・故事</a><a href="./index.html#arrow-story">毒箭</a><a href="./index.html#raft-story">蛇筏</a><a href="./index.html#footprints">象跡</a><a href="./index.html#elephant">摸象</a><a href="./index.html#salt">鹽喻</a><a href="./index.html#four">四類與反例</a><a href="./index.html#seven">人生七問</a><a href="./index.html#angulimala">指鬘停步</a><a href="./index.html#ten">十善業</a><a href="./index.html#brahma-net">先後與因果</a><a href="./index.html#path">國王的難題</a><a href="./merit.html#metta">慈心</a><a href="./merit.html#robe">贈衣</a><a href="./merit.html#monopoly">不壟斷布施</a><a href="./merit.html#ancestors">亡者布施</a><a href="./merit.html#king">國王兩問</a><a href="./merit.html#myths">病痛、意向與布施</a><a href="./merit.html#practice">日常修福與法施</a><a href="./merit.html#story">第二篇・隨藍</a><a href="./merit.html#worship">花供養</a><a href="./history.html#four">第三篇・查驗</a><a href="./history.html#drum">古鼓</a><a href="./history.html#teacher">導師</a><a href="./history.html#kalama">伽藍</a><a href="./history.html#rahula">羅睺羅</a><a href="./history.html#four-truths">四諦三轉</a><a href="./history.html#five-aggregates">五面觀察窗</a><a href="./history.html#dependent-origination">緣起十二扇窗</a><a href="./history.html#eightfold-path">八正道與群組訊息</a><a href="./history.html#mindfulness-four">四念住觀察窗</a><a href="./history.html#jhana-similes">四禪譬喻</a><a href="./history.html#branches">共同律制</a><a href="./history.html#vinaya-retreat-comparison">安居聯繫</a><a href="./history.html#vinaya-admonition-comparison">半月教誡</a><a href="./history.html#vinaya-training-comparison">學戒與授具</a><a href="./history.html#vinaya-invitation-comparison">安居後自恣</a><a href="./history.html#women">婆蹉六問</a><a href="./history.html#lab">查證工作台</a><a href="./history-research.html#four-authority">原典研究</a></nav>';
  const shell=(title,main,js=false)=>'<!DOCTYPE html>\n<html lang="zh-Hant-TW" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(title)+'</title><link rel="stylesheet" href="assets/history/history.css">'+(js?'<script defer src="r9-history.js"></script>':'')+'</head><body><a class="skip" href="#main">直接跳到主要內容</a><main id="main"><div class="container"><p class="note">R9 內部整合驗收：四個頁面均只包含已遷移的部分內容，不是全站成品，不發布。</p><h1>'+esc(title)+'</h1>'+(js?controls:'')+nav+'</div>'+main+'</main></body></html>\n';
  const mergedScript=`(() => {
  const d=document.documentElement;
@@ -4727,8 +4810,8 @@ function buildIntegratedMigration(args){
  if(theme)theme.addEventListener("click",()=>{d.dataset.theme=d.dataset.theme==="dark"?"light":"dark";theme.setAttribute("aria-pressed",String(d.dataset.theme==="light"));});
  for(const b of document.querySelectorAll("[data-r9-font]"))b.addEventListener("click",()=>{d.style.setProperty("--base",b.dataset.r9Font+"px");d.dataset.fontScale=Number(b.dataset.r9Font)>=22?"large":"normal";});
 })();\n`+scripts.join("\n")+`\n// Expose interactive controls only after every installer has completed.\ndocument.documentElement.dataset.r9Ready="true";\ndocument.documentElement.classList.add("enhanced");\n`;
- const story=s01.story+body(s02["history.html"],"drum").replaceAll("r9-completion","r9-completion-s02")+s03.story+s04.story+body(s05["history.html"],"rahula").replaceAll("r9-completion","r9-completion-s05")+vinaya.story.replace(/<\/div><\/section>$/,()=>truth.story+anatta.story+dependent.story+eightfold.story+mindfulness.story+jhana.story+money.story+sima.story +quorum.story +retreat.story+admonition.story+training.story+invitation.story+'</div></section>')+women.story;
- const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+other.research+velama.research+everyday.research+continuation.research+vinaya.research+ten.research+money.research+sima.research+quorum.research+brahma.research+fruit.research+cases.research+practice.research+truth.research+anatta.research+dependent.research+eightfold.research+mindfulness.research+jhana.research+invitation.research+women.research+retreat.research+admonition.research+training.research;
+ const story=s01.story+body(s02["history.html"],"drum").replaceAll("r9-completion","r9-completion-s02")+s03.story+s04.story+body(s05["history.html"],"rahula").replaceAll("r9-completion","r9-completion-s05")+vinaya.story.replace(/<\/div><\/section>$/,()=>truth.story+anatta.story+dependent.story+eightfold.story+mindfulness.story+jhana.story+money.story+sima.story +quorum.story +retreat.story+admonition.story+training.story+invitation.story+'</div></section>')+women.story+lab.story;
+ const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+other.research+velama.research+everyday.research+continuation.research+vinaya.research+ten.research+money.research+sima.research+quorum.research+brahma.research+fruit.research+cases.research+practice.research+truth.research+anatta.research+dependent.research+eightfold.research+mindfulness.research+jhana.research+invitation.research+women.research+retreat.research+admonition.research+training.research+lab.research;
  const outputs={"index.html":shell("第一篇｜看見的不是全部（合格片段）",other.firstBody+everyday.first+continuation.index+ten.first+brahma.first+fruit.first+'<section id="kalama-story" class="chapter theme-storybook"><div class="container"><h2>每個老師都說自己是對的？</h2><p>'+esc(projectQualifiedClaim(K,KW).story)+'</p><p><a href="./history.html#kalama">操作社區物資分配</a> · <a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典與異文</a></p></div></section>',true),"merit.html":shell("第二篇｜供養與實際修行（合格片段）",velama.story+everyday.merit+continuation.merit+other.meritBody+cases.merit+practice.merit,true),"history.html":shell("第三篇｜共同早期經律探索（遷移片段）",story,true),"history-research.html":shell("共同早期經律｜原典對讀",research),"r9-history.js":mergedScript};
  for(const [name,html] of Object.entries(outputs).filter(([n])=>n.endsWith(".html"))){
   assertNoLegacyRestoration(html);const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);need(new Set(ids).size===ids.length,"INTEGRATED_DUPLICATE_IDS "+name);

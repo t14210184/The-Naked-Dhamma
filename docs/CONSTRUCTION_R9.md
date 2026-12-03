@@ -503,3 +503,11 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: {"core":43,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"generated":{"index.html":43673,"merit.html":31395,"history.html":110403,"history-research.html":134147,"r9-history.js":146697},"previousContentPreserved":true,"negativeRoutes":true,"negativeFamily":true,"legacyIsolation":true,"generatedJSParse":true,"installerDOMStub":true}；exact-base資料與四頁實際生成，前版內容除新導航及新段原樣保留；生成JS語法、實際installer最小DOM替身、缺E52/路由/同家族/舊資料隔離檢查通過。新增真瀏覽器與無JS斷言；本地Git DNS失敗，未在本機跑真瀏覽器，CI待讀。
 - Blockers: SCOPE_TRANSITION；五分釋罪回指本批未重讀、根有回指與其他早期傳本待查；舊四頁與歷史登錄不改，真人、真機、新候選HTTPS NOT_RUN，不部署不合併。
 - Next: 讀150同SHA CI及同步、修實際缺陷；收斂剩餘共同律制與全站原子資格遷移，避免為遷移數量擴張管理層。
+
+
+### 第151批｜2026-12-03｜第22站三軸證據編輯室
+- 基準 `8e054c8f2f3c37db014497876423bef9457736fd`；本次讀回150 run 47038862807 七產品QA成功、兩未終態，R9範圍檢查、staged browser及progress-start成功；隔離manifest仍78d35fa935f188dcb2e67803ec04312470a05e70。
+- Work-Completed: 遷移 #lab/#s22-dossier 與研究 #method；兩個現代虛構海報案（古鼓及伽藍）重用已准入 C02-001-R9-01/E05、C04-001-R9-01/E07 的指定實讀原典、異文與限制。三軸初判、七張證據/缺口卡、背景欄、實際歸檔移動、錯置回饋、撤回、重置、獨立案卷與原/修訂海報並存；無JS完整兩案與來源。EXTERNAL教學改編，不新增CORE、不提供療效或歷史實證、不使用排除文獻。原稿與既有登錄不改。
+- Validation: {"core":43,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277,"unitIds":{},"sectionIds":{}},"generated":{"index.html":43711,"merit.html":31433,"history.html":116898,"history-research.html":134653,"r9-history.js":152835},"previousContentPreserved":true,"legacyIsolation":true,"negativeRoutes":true,"generatedJSParse":true,"labModel":true,"labInstallerDOMStub":true}；真實四頁與共用JS生成、43個CORE身份不變、前版輸出扣除新導覽/案卷及installer後逐字一致、缺路由及E31拒絕、舊內容污染負例、生成JS語法、實際model與installer最小DOM替身操作通過。新增真瀏覽器鍵盤、錯置、撤回、切案及無JS斷言，未在本機跑真瀏覽器。
+- Blockers: SCOPE_TRANSITION；不是完整S22全部歷史案卷的恢復，後期內容不恢復；兩案無外部效果實驗；舊正式頁凍結，真人、真機、新候選HTTPS NOT_RUN，不部署不合併。
+- Next: 讀151 exact SHA CI及同步，修實際失敗；收斂剩餘共同經律、原網址替換與全站原子資格隔離，保持release拒絕直到符合R9。

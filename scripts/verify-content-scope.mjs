@@ -307,6 +307,8 @@ async function verifyIntegratedStaging(){
   const generatedCoreIds = [...outputs["history-research.html"].matchAll(/<article\b[^>]*\bdata-scope="CORE"[^>]*\bid="([^"]+)"[^>]*>/g)].map(m=>m[1]).sort();
   assert.deepEqual(generatedCoreIds,expectedCoreIds,"R9 generated admitted claim identities");
  assert.deepEqual(buildIntegratedMigration({...args,claims:CLAIMS.map(c=>({...c,plain:"EXCLUDED_LEGACY_BODY"})),evidence:EVIDENCE_ITEMS.map(e=>({...e,title:"EXCLUDED_LEGACY_CARD",summary:"EXCLUDED_LEGACY_BODY"}))}),outputs);
+ assert.throws(()=>buildIntegratedMigration({...args,historyHtml:args.historyHtml.replace('id="s22-dossier"','id="missing"')}),/S22_REAL_LAB_ROUTE/);
+ assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E31")}),/S22_REAL_LAB_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E06")}),/S03_REAL_EVIDENCE_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,historyHtml:args.historyHtml.replace('id="s03-diary-card"','id="missing"')}),/S03_EXISTING_CONTROLS/);
 
@@ -462,6 +464,22 @@ async function verifyIntegratedStaging(){
   await click("#tr-learn");assert.equal(await l("#tr-seal").getAttribute("opacity"),"0");await click("#tr-review");await click("#tr-year-back");assert.equal(await l("#tr-seal").getAttribute("opacity"),"0");
   await click("#tr-reset");assert.equal(await l("#tr-version").inputValue(),"0");assert.equal(await l("#tr-time-bar").getAttribute("width"),"0");assert.equal(await l("#tr-practice-bar").getAttribute("width"),"0");
   await click("#tr-source");assert.equal(await l('#training-research [data-scope="CORE"] li').count(),6);assert.equal(await l('#training-research a[href="https://suttacentral.net/pli-tv-bi-vb-pc64/pli/ms"]').count(),1);await click('#training-research a[href="./history.html#vinaya-training-comparison"]');
+  // S22: independent drafts, actual tray moves, wrong-axis rejection and reversible revision.
+  assert.equal(await l("#lab-revise").isDisabled(),true);
+  for(let i=0;i<3;i++)await l("#lab-initial-"+i).selectOption("尚未確定");
+  await l("#lab-move-effect").focus();await l("#lab-move-effect").press("Enter");
+  assert.match(await l("#lab-tray-effect").textContent(),/追溯來源/);assert.match(await l("#lab-card-placement").textContent(),/需重查/);
+  assert.equal(await l("#lab-revise").isDisabled(),true);
+  const labOrder=["history","history","history","doctrine","context","effect","context"];
+  for(let i=0;i<7;i++){await l("#lab-card").selectOption(String(i));await click("#lab-move-"+labOrder[i]);}
+  assert.equal(await l("#lab-revise").isDisabled(),false);await click("#lab-revise");
+  assert.match(await l("#lab-original").textContent(),/一定減壓/);assert.match(await l("#lab-revision").textContent(),/尚待實證/);
+  assert.match(await l("#lab-verdict-2").textContent(),/未取得/);
+  await l("#lab-case").selectOption("1");assert.equal(await l("#lab-revise").isDisabled(),true);assert.match(await l("#lab-status").textContent(),/0／7/);
+  await l("#lab-case").selectOption("0");assert.match(await l("#lab-revision").textContent(),/尚待實證/);
+  await click("#lab-remove");assert.equal(await l("#lab-revise").isDisabled(),true);assert.match(await l("#lab-revision").textContent(),/尚未產生/);
+  await click("#lab-reset");assert.match(await l("#lab-status").textContent(),/0／7/);
+  await click("#lab-method");assert.equal(await l("#method").isVisible(),true);await click('#method a[href="./history.html#lab"]');
   await l("#inv-next-seen").focus();await l("#inv-next-seen").press("Enter");assert.equal(await l("#inv-next-seen").evaluate(el=>el===el.ownerDocument.activeElement),true);assert.equal(await l("#inv-desk #inv-card-seen").count(),1);assert.equal(await l("#inv-question-seen").isVisible(),true);assert.equal(await l("#inv-reply-seen").isVisible(),false);
   await l("#inv-next-seen").press("Enter");assert.equal(await l("#inv-return-seen").evaluate(el=>el===el.ownerDocument.activeElement),true);assert.equal(await l("#inv-reply-seen").isVisible(),true);assert.match(await l("#inv-status").textContent(),/1／3/);
   await l("#inv-version").selectOption("4");assert.match(await l("#inv-current").textContent(),/越敬法/);assert.equal(await l("#inv-reply-seen").isVisible(),true);assert.equal(await l("#inv-shelf #inv-card-heard").count(),1);
@@ -743,6 +761,7 @@ async function verifyIntegratedStaging(){
   assert.equal(await reader.locator("#path-static article").count(),8);assert.equal(await reader.locator("#path-static").isVisible(),true);assert.equal(await reader.locator("#path-send").isVisible(),false);assert.equal(await reader.locator("#path-source").isVisible(),true);
   assert.equal(await reader.locator("#mind-static").isVisible(),true);assert.equal(await reader.locator("#mind-static article").count(),4);assert.equal(await reader.locator("#mind-record").isVisible(),false);assert.equal(await reader.locator("#mind-source").isVisible(),true);
   assert.equal(await reader.locator("#jh-static").isVisible(),true);assert.equal(await reader.locator("#jh-static article").count(),4);assert.equal(await reader.locator("#jh-add").isVisible(),false);assert.equal(await reader.locator("#jh-source").isVisible(),true);
+  assert.equal(await reader.locator("#lab .story-narrative").isVisible(),true);assert.equal(await reader.locator("#lab-revise").isVisible(),false);assert.equal(await reader.locator("#lab-static article").count(),2);assert.equal(await reader.locator("#lab-static li").count(),14);assert.match(await reader.locator("#lab-static").textContent(),/不能承諾效果/);assert.equal(await reader.locator("#lab-method").isVisible(),true);
   assert.equal(await reader.locator("#tr-year").isVisible(),false);assert.equal(await reader.locator("#tr-source").isVisible(),true);await reader.locator("#tr-static summary").click();assert.equal(await reader.locator("#tr-static article").count(),6);assert.match(await reader.locator("#tr-static").textContent(),/不是受戒證明/);
   assert.equal(await reader.locator("#ad-send").isVisible(),false);assert.equal(await reader.locator("#ad-source").isVisible(),true);await reader.locator("#ad-static summary").click();assert.equal(await reader.locator("#ad-static article").count(),6);assert.match(await reader.locator("#ad-static").textContent(),/不是古代律制完成紀錄/);
   assert.equal(await reader.locator("#rt-move").isVisible(),false);assert.equal(await reader.locator("#rt-source").isVisible(),true);await reader.locator("#rt-static summary").click();assert.equal(await reader.locator("#rt-static article").count(),6);assert.match(await reader.locator("#rt-static").textContent(),/不是安居羯磨或罪責判定/);
