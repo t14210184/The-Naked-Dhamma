@@ -66,7 +66,9 @@ jobs:
           test -x "$CHROME_BIN"
           echo "CHROME_BIN=$CHROME_BIN" >> "$GITHUB_ENV"
       - name: Exercise R9 scoped four-page migration in staged browser (not deployable)
-        run: node scripts/verify-content-scope.mjs --stage-s02 --stage-s05 --stage-integrated
+        run: |
+          node scripts/verify-content-scope.mjs --build-integrated
+          node scripts/verify-content-scope.mjs --stage-s02 --stage-s05 --stage-integrated --use-prebuilt
       - name: Verify generated history pages match committed source
         run: |
           node scripts/build-history.mjs
