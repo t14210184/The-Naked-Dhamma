@@ -563,3 +563,10 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: exact-base原始資料與四頁實際生成，前三頁（第一、二篇及研究頁）逐字相同，第三篇除供餐段落外逐字相同；生成JS語法、原45 CORE、885/366/252/277保存、實際installer DOM替身正負例（舊版本提前顯示訂單拒絕，修正版通過收起、疑因、跨案、恢復、重置、廚房先查等）通過。擴充既有瀏覽器斷言，未在本地執行真瀏覽器；遠端以同SHA結果為準。
 - Blockers: SCOPE_TRANSITION；完整原子資格隔離、更多共同經律、真人、真機、新候選HTTPS NOT_RUN。不改最高憲法及凍結資料，不部署不合併。
 - Next: 讀156–158 exact SHA CI、同步與失敗日誌，修實際缺陷；優先收斂共同經律及全站原子資格隔離，不繼續後期研究。
+
+### 第159批｜2026-12-03｜世間空、離有無二邊及六扇窗
+- 基準 `cefbc94135146f6b6305f57854d1bac00aadf8fc`；156 run 47057699466 九產品QA及兩同步SUCCESS；157 run 47057864080 8/9產品QA成功、1未終態；158 run 47058715289 7/9產品QA成功、2未終態，兩批progress-start成功。隔離manifest仍78d35fa935f188dcb2e67803ec04312470a05e70。
+- Work-Completed: 拆出C13-004-R9-01/E77與C13-004-R9-02/E78。實讀SN35.85:1.1–9（bilara published blob 0c1864212e49786e86f1c6a52ea6df36be56a72a）、SN12.15:1.1–3.9（f62b192efa378ad4d2ef11b4d24d6e1a493efaee）、SA232 T02.56b21–56c01及SA301 T02.85c17–86a03（CBETA master T02n0099 blob e1696cfedb4a60109965403c6cbe0ef8b7eafbdd；舊固定commit回404，據實記新讀本）。另實讀GRETIL Tripathi 1962 NidSa 19.1–10，與SC SF168同一校本，梵漢接近不另計獨立部派。保留問法者、地點、順序、略文、解脫結尾差異。#sense-middle、#sense-middle-research、#c13-004/#e77/#e78及舊書籤承接；六種現代虛構觀察窗各自開關對象與接觸條件、貼我所標籤、記錄出現／未出現、切案與重置；有無二邊不等於折衷，簡化模型非科學證明或證悟。無JS六情境完整白話，後期史與論書不恢復。
+- Validation: {"core":47,"prior45Unchanged":true,"allPriorAnchors":true,"deepDoors":166,"exactCoreIndex":true,"legacyIsolation":true,"negativeSameFamily":true,"negativeUnread":true,"negativeMissingEvidence":true,"generatedJSParse":true,"actualInstallerDOMStub":true,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"generated":{"index.html":45364,"merit.html":32557,"history.html":138953,"history-research.html":199571,"r9-history.js":164735}}；exact-base四頁生成、既有45 CORE逐字、舊錨點及新47項索引完整、同傳承與未讀正文負例、缺E77/E78拒絕、舊資料污染負例、生成JS語法、實際installer DOM替身操作通過。新增鍵盤、跨案、觀察與無JS真瀏覽器斷言，尚未在本機執行真瀏覽器。
+- Blockers: SCOPE_TRANSITION；梵本原卷及校勘記未讀，梵漢依存未定，SA262/SN22.90部分相應未逐段核對；其他共同經律及全站原子隔離待收斂。真人、真機、新HTTPS NOT_RUN，不部署不合併，原始清冊及凍結檔不動。
+- Next: 讀156–159同SHA CI與自動同步，修真實缺陷，繼續未遷移共同經律與全站資格隔離。

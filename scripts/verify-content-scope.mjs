@@ -301,6 +301,8 @@ async function verifyIntegratedStaging(){
     "c11-015-r9-01",
     "c11-016-r9-01",
     "c11-017-r9-01",
+    "c13-004-r9-01",
+    "c13-004-r9-02",
     "c15-001-r9-01",
     "c15-002-r9-01",
     "c20-003-r9-01"
@@ -329,8 +331,9 @@ async function verifyIntegratedStaging(){
  const registeredResearchIds=[...CLAIMS,...EVIDENCE_ITEMS].map(r=>r.id.toLowerCase()).filter(id=>oldResearchIds.has(id));
  assert.equal(registeredResearchIds.length,209);
  assert.ok(registeredResearchIds.every(id=>newResearchIds.has(id)));
- assert.equal([...outputs["history-research.html"].matchAll(/data-r9-deep-door=/g)].length,169); // Two old registered bookmarks now resolve to actual qualified content.
+ assert.equal([...outputs["history-research.html"].matchAll(/data-r9-deep-door=/g)].length,166); // C13-004, E77 and E78 now resolve to qualified parts.
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E23")}),/S15_REAL_FOOD_ROUTE/);
+ for(const id of ["E77","E78"])assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!==id)}),/S13_REAL_EMPTY_MIDDLE_ROUTE/);
  assert.ok(!buildIntegratedMigration({...args,historyResearchHtml:args.historyResearchHtml+'<div id="e999999"></div>'})["history-research.html"].includes('id="e999999"'));
  const model=makeFourDeskModel(deskCases);assert.equal(model.decide("align"),false);assert.equal(model.inspect("pali"),false);
  for(const c of deskCases){model.chooseVisitor(c.id);model.capture();model.inspect("pali");assert.equal(model.decide(c.expected),false);model.inspect("han");assert.equal(model.decide(c.expected),true);assert.equal(model.snapshot().current.valid,true)}
@@ -522,6 +525,19 @@ async function verifyIntegratedStaging(){
   await click("#food-reset");assert.equal(await l("#food-withdraw").isDisabled(),true);assert.equal(await l("#food-tray").getAttribute("transform"),"translate(0 0)");assert.equal(await l("#food-ticket").getAttribute("opacity"),"0");
   await click("#food-cook");assert.equal(await l("#food-withdraw").isDisabled(),false);assert.match(await l("#food-result").textContent(),/特別殺生/);await click("#food-cook");assert.equal(await l("#food-withdraw").isDisabled(),false);await click("#food-withdraw");assert.match(await l("#food-order").textContent(),/已撤回/);
   await click("#food-reset");
+  // S13: independently vary two conditions and a label, compare saved observations without conflating cases.
+  assert.equal(await l("#sm-art-signal").getAttribute("opacity"),".12");
+  await click("#sm-record");assert.match(await l("#sm-log").textContent(),/未出現 ✓/);
+  await l("#sm-object").focus();await l("#sm-object").press("Enter");assert.equal(await l("#sm-art-object").getAttribute("opacity"),"1");assert.equal(await l("#sm-art-signal").getAttribute("opacity"),".12");
+  await click("#sm-contact");assert.equal(await l("#sm-art-signal").getAttribute("opacity"),"1");
+  await click("#sm-label");assert.equal(await l("#sm-art-label").getAttribute("opacity"),"1");assert.equal(await l("#sm-art-signal").getAttribute("opacity"),"1");
+  await click("#sm-record");assert.match(await l("#sm-result").textContent(),/不證明無我/);
+  await l("#sm-case").selectOption("5");assert.equal(await l("#sm-art-signal").getAttribute("opacity"),".12");assert.match(await l("#sm-log").textContent(),/出現未記錄/);
+  await click("#sm-object");await click("#sm-contact");assert.match(await l("#sm-observation").textContent(),/記憶被注意到/);await click("#sm-record");await click("#sm-contact");assert.equal(await l("#sm-art-signal").getAttribute("opacity"),".12");await click("#sm-record");
+  await l("#sm-case").selectOption("0");assert.equal(await l("#sm-art-signal").getAttribute("opacity"),"1");assert.equal(await l("#sm-art-label").getAttribute("opacity"),"1");assert.match(await l("#sm-result").textContent(),/不證明無我/);
+  await click("#sm-object");assert.equal(await l("#sm-art-signal").getAttribute("opacity"),".12");await click("#sm-label");assert.equal(await l("#sm-art-signal").getAttribute("opacity"),".12");
+  await click("#sm-reset");assert.match(await l("#sm-log").textContent(),/出現未記錄/);assert.equal(await l("#sm-art-label").getAttribute("opacity"),"0");
+  await click("#sm-source");assert.equal(await l('#c13-004-r9-01[data-scope="CORE"] li').count(),2);assert.equal(await l('#c13-004-r9-02[data-scope="CORE"] li').count(),2);await click('#sense-middle-research a[href="./history.html#sense-middle"]');
   await click("#food-source");assert.equal(await l('#c15-002-r9-01[data-scope="CORE"] li').count(),3);await click('#food-vinaya a[href="./history.html#food-table"]');
   await click("#six-source");assert.equal(await l('#c15-001-r9-01[data-scope="CORE"] li').count(),3);assert.equal(await l('#six-pending[data-scope="PENDING"]').count(),1);await click('#china-adaptation a[href="./history.html#china"]');
   // S22: independent drafts, actual tray moves, wrong-axis rejection and reversible revision.
@@ -859,6 +875,7 @@ async function verifyIntegratedStaging(){
   await reader.goto(url+"#texts");assert.equal(await reader.locator('#texts[data-r9-legacy-door="true"]').isVisible(),true);assert.match(await reader.locator("#texts").textContent(),/封存/);
   await reader.locator("#texts a").click();assert.match(reader.url(),/#transmission$/);
   await reader.goto(pathToFileURL(resolve(root,"history-research.html")).href+"#heart-sutra-origin");assert.equal(await reader.locator('#heart-sutra-origin[data-r9-legacy-door="true"]').isVisible(),true);await reader.locator("#heart-sutra-origin a").click();assert.match(reader.url(),/#oral-transmission$/);await reader.goto(url);
+  assert.equal(await reader.locator("#sense-middle .story-narrative").isVisible(),true);assert.equal(await reader.locator("#sm-object").isVisible(),false);await reader.locator("#sm-static summary").click();assert.equal(await reader.locator("#sm-static article").count(),6);assert.equal(await reader.locator("#sm-source").isVisible(),true);
   assert.equal(await reader.locator("#food-table .story-narrative").isVisible(),true);assert.equal(await reader.locator("#food-receipt").isVisible(),false);await reader.locator("#food-static summary").click();assert.equal(await reader.locator("#food-static article").count(),3);assert.equal(await reader.locator("#food-source").isVisible(),true);
   assert.equal(await reader.locator("#china .story-narrative").isVisible(),true);assert.equal(await reader.locator("#six-action-0").isVisible(),false);await reader.locator("#six-static summary").click();assert.equal(await reader.locator("#six-static article").count(),18);assert.equal(await reader.locator("#six-source").isVisible(),true);
   assert.equal(await reader.locator("#lab .story-narrative").isVisible(),true);assert.equal(await reader.locator("#lab-revise").isVisible(),false);assert.equal(await reader.locator("#lab-static article").count(),2);assert.equal(await reader.locator("#lab-static li").count(),14);assert.match(await reader.locator("#lab-static").textContent(),/不能承諾效果/);assert.equal(await reader.locator("#lab-method").isVisible(),true);
