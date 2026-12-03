@@ -511,3 +511,11 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: {"core":43,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277,"unitIds":{},"sectionIds":{}},"generated":{"index.html":43711,"merit.html":31433,"history.html":116898,"history-research.html":134653,"r9-history.js":152835},"previousContentPreserved":true,"legacyIsolation":true,"negativeRoutes":true,"generatedJSParse":true,"labModel":true,"labInstallerDOMStub":true}；真實四頁與共用JS生成、43個CORE身份不變、前版輸出扣除新導覽/案卷及installer後逐字一致、缺路由及E31拒絕、舊內容污染負例、生成JS語法、實際model與installer最小DOM替身操作通過。新增真瀏覽器鍵盤、錯置、撤回、切案及無JS斷言，未在本機跑真瀏覽器。
 - Blockers: SCOPE_TRANSITION；不是完整S22全部歷史案卷的恢復，後期內容不恢復；兩案無外部效果實驗；舊正式頁凍結，真人、真機、新候選HTTPS NOT_RUN，不部署不合併。
 - Next: 讀151 exact SHA CI及同步，修實際失敗；收斂剩餘共同經律、原網址替換與全站原子資格隔離，保持release拒絕直到符合R9。
+
+
+### 第152批｜2026-12-03｜四頁手機首屏導覽及共同原典索引
+- 基準 `8b3d18d3b3f1af53d515dd9b5144129f9be2e23f`；第150批 run 47038862807 讀回九產品QA成功、progress-start成功、progress-finish尚執行；151 run 47039749388 範圍檢查與progress-start成功，其餘未終態。隔離預覽仍舊R8.4，未部署。
+- Work-Completed: R9四頁原有40個導覽連結均直接展開，改為四個篇章／原典入口與原生details可展開分類索引，所有原導覽連結保留且不重複。鍵盤跳過導覽直達第一段真實內容。復用原探索館#library及研究#library，從已生成且資格驗證的CORE文章直接產出全43項原典索引（不是另建登錄或新增命題），按主題分組，精確連往命題、各本原典及異文。不把PENDING、EXCLUDED或歷史底稿列入。S22研究兩案原入口保留。無JS仍可展開導航及索引。
+- Validation: {"core":43,"index":43,"oldNavLinks":40,"visiblePrimaryLinks":4,"existingContentPreserved":true,"unchangedInteractiveJS":true,"legacyIsolation":true,"negativeIncompleteIndex":true,"skipTargets":true,"generated":{"index.html":44120,"merit.html":31834,"history.html":117558,"history-research.html":140268,"r9-history.js":152835}}；實際exact-base四頁生成，所有舊導覽路由逐一保留、全CORE索引ID與實際CORE文章完全一致、不完整索引負例拒絕、舊資料隔離；除導覽、跳過入口、索引與必要錨點更名外逐字不變，JS完全相同。首次方案因多個舊skip標記拒絕寫入，改限定整合函式；新增真瀏覽器及無JS原生details、鍵盤、索引直達斷言；本地未跑真瀏覽器，不宣稱實際首屏高度或真人易用性已驗收。
+- Blockers: SCOPE_TRANSITION；其餘舊錨點仍須按內容資格精確遷移，暫存頁非全站成品；真人、真機、新候選HTTPS NOT_RUN。不改最高憲法、舊清冊、命題、證據及正式頁，不部署不合併。
+- Next: 讀151、152 exact SHA CI與實際失敗日誌，修真實缺陷；收斂必要共同經律與剩餘原網址遷移、原子資格隔離，保留正式發布門檻。

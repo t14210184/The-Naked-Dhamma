@@ -609,6 +609,17 @@ async function verifyIntegratedStaging(){
   assert.equal(await l('a[href="./history.html#teacher"]').count(),2);
   await click('#teacher-investigation a[href="./history.html#teacher"]');assert.match(page.url(),/history\.html#teacher$/);
   await goto(pathToFileURL(resolve(root,"history-research.html")).href);
+  assert.equal(await l("#r9-topics").getAttribute("open"),null);
+  assert.equal(await l("#r9-quick-nav a").count(),4);
+  assert.equal(await l('nav[aria-label="目前已遷移的部分內容"] a[href="./history.html#teacher"]').isVisible(),false);
+  await l("#r9-topics summary").focus();await l("#r9-topics summary").press("Enter");
+  assert.equal(await l('nav[aria-label="目前已遷移的部分內容"] a[href="./history.html#teacher"]').isVisible(),true);
+  await l("#r9-topics summary").press("Enter");assert.equal(await l("#r9-topics").getAttribute("open"),null);
+  const libraryIds=await l("#library [data-core-index]").evaluateAll(nodes=>nodes.map(n=>n.dataset.coreIndex).sort());
+  assert.deepEqual(libraryIds,expectedCoreIds,"all admitted CORE articles are directly indexed");
+  await click("#library-group-1 summary");await click('#library a[data-core-index="c02-001-r9-01"]');assert.match(page.url(),/#c02-001-r9-01$/);
+  assert.equal(await l('#c02-001-r9-01[data-scope="CORE"]').isVisible(),true);
+  await click("#r9-topics summary");
   await click('nav[aria-label="目前已遷移的部分內容"] a[href="./history.html#teacher"]');assert.match(page.url(),/history\.html#teacher$/);assert.deepEqual(errors,[]);
 
   await goto(pathToFileURL(resolve(root,"index.html")).href);
@@ -761,6 +772,13 @@ async function verifyIntegratedStaging(){
   assert.equal(await reader.locator("#path-static article").count(),8);assert.equal(await reader.locator("#path-static").isVisible(),true);assert.equal(await reader.locator("#path-send").isVisible(),false);assert.equal(await reader.locator("#path-source").isVisible(),true);
   assert.equal(await reader.locator("#mind-static").isVisible(),true);assert.equal(await reader.locator("#mind-static article").count(),4);assert.equal(await reader.locator("#mind-record").isVisible(),false);assert.equal(await reader.locator("#mind-source").isVisible(),true);
   assert.equal(await reader.locator("#jh-static").isVisible(),true);assert.equal(await reader.locator("#jh-static article").count(),4);assert.equal(await reader.locator("#jh-add").isVisible(),false);assert.equal(await reader.locator("#jh-source").isVisible(),true);
+  assert.equal(await reader.locator("#r9-quick-nav a").count(),4);assert.equal(await reader.locator("#r9-topics").getAttribute("open"),null);
+  await reader.locator("#r9-topics summary").click();assert.equal(await reader.locator('nav[aria-label="目前已遷移的部分內容"] a[href="./history.html#teacher"]').isVisible(),true);
+  await reader.locator("#r9-topics summary").click();assert.equal(await reader.locator("#r9-topics").getAttribute("open"),null);
+  assert.equal(await reader.locator("#history-library-door").isVisible(),true);
+  await reader.locator("#history-library-door").click();assert.equal(await reader.locator("#library [data-core-index]").count(),expectedCoreIds.length);
+  await reader.locator("#library-group-1 summary").click();await reader.locator('#library a[data-core-index="c02-001-r9-01"]').click();assert.match(reader.url(),/#c02-001-r9-01$/);
+  await reader.goto(url);
   assert.equal(await reader.locator("#lab .story-narrative").isVisible(),true);assert.equal(await reader.locator("#lab-revise").isVisible(),false);assert.equal(await reader.locator("#lab-static article").count(),2);assert.equal(await reader.locator("#lab-static li").count(),14);assert.match(await reader.locator("#lab-static").textContent(),/不能承諾效果/);assert.equal(await reader.locator("#lab-method").isVisible(),true);
   assert.equal(await reader.locator("#tr-year").isVisible(),false);assert.equal(await reader.locator("#tr-source").isVisible(),true);await reader.locator("#tr-static summary").click();assert.equal(await reader.locator("#tr-static article").count(),6);assert.match(await reader.locator("#tr-static").textContent(),/不是受戒證明/);
   assert.equal(await reader.locator("#ad-send").isVisible(),false);assert.equal(await reader.locator("#ad-source").isVisible(),true);await reader.locator("#ad-static summary").click();assert.equal(await reader.locator("#ad-static article").count(),6);assert.match(await reader.locator("#ad-static").textContent(),/不是古代律制完成紀錄/);
