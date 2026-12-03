@@ -1326,6 +1326,19 @@ async function verifyScopedNativeMatrix(){
   assert.ok(new URL(page.url()).hash,"R9 native start route");
   await page.locator("#r9-back-to-start").click();
   assert.equal(new URL(page.url()).hash,"#r9-page-start");
+  // The long scoped pages previously offered a return link only at their footer.
+  // Navigate deep into the page before checking the sticky link, not by auto-scrolling it.
+  async function checkReturnBar(p){
+   await p.goto(url+"#r9-legacy-doors");
+   await p.waitForFunction(()=>{
+    const a=document.querySelector("#r9-return-bar a");
+    if(!a)return false;
+    const b=a.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
+    return scrollY>0&&b.top>=-1&&b.top<=32&&b.width>=48&&b.height>=48&&b.right<=innerWidth+1&&b.bottom<=innerHeight&&a.contains(document.elementFromPoint(x,y));
+   });
+   await p.locator("#r9-return-bar a").click();
+   assert.equal(new URL(p.url()).hash,"#r9-page-start","R9 deep return route "+name);
+  }
   let cells=0;
   for(const width of [320,375,390,430,768,1024,1440]){
    await page.setViewportSize({width,height:844});
@@ -1356,6 +1369,11 @@ async function verifyScopedNativeMatrix(){
   await page.setViewportSize({width:390,height:844});
   await page.locator('[data-r9-font="20"]').click();
   if(await page.locator("html").getAttribute("data-theme")!=="dark")await page.locator("#r9-theme").click();
+  await page.setViewportSize({width:320,height:740});
+  await page.locator('[data-r9-font="28"]').click();
+  await checkReturnBar(page);
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('[data-r9-font="20"]').click();
   await page.evaluate(()=>scrollTo(0,0));
   const ax=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]).analyze();
   if(ax.violations.length)console.error("R9 native axe",JSON.stringify(ax.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))));
@@ -1369,6 +1387,7 @@ async function verifyScopedNativeMatrix(){
   assert.ok(new URL(reader.url()).hash,"R9 no-JS start "+name);
   await reader.locator("#r9-back-to-start").click();
   assert.equal(new URL(reader.url()).hash,"#r9-page-start");
+  await checkReturnBar(reader);
   await nojs.close();
   console.log("R9_NATIVE_MATRIX_PASS: "+JSON.stringify({engine,name,cells,axeViolations:0,nojs:true}));
  }finally{if(browser)await browser.close();await new Promise(ok=>server.close(ok))}
