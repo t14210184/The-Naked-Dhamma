@@ -436,3 +436,10 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: 從實際失敗日誌擷取33個actual ID，與修正版清單及exact-base scope-admission的明列ID逐項相等；模擬生成article標記，正例與缺失、替換及重複ID三個負例通過。初次前置定位空白差異拒絕寫入，修正後再提交。Git DNS當次實測不能解析 github.com，未在本地重跑四頁生成／真瀏覽器；新SHA遠端CI另判。
 - Blockers: SCOPE_TRANSITION，正式四頁與舊登錄仍凍結；本修復未補其餘內容，未部署、合併，真人真機NOT_RUN。
 - Next: 讀141 exact SHA CI；續接五蘊非我及其他合格經律；每次新增CORE須同步獨立預期ID清單，不用生成值自動作預期。
+
+### 第142批｜2026-12-03｜五蘊非我：五個經律傳本與可逆觀察窗
+- 基準：`7cc583eceffec41c07f7b04c558b7113bdadaa17`；第141批已安全提交，完整CI當時未取得終態，不能視為通過。
+- Work-Completed: C11-002-R9-02，實讀 SN22.59:1.1–12.4（bilara blob b9fa2679d0ff4b0e4bda9595c9b40787453269be）、SA34 T02.7c13–8a04（blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f）、四分 T22.789a12–b04（35e7b25abd64a1297a720e1cbeb0fedbff51ca89）、五分 T22.105a15–25（94567fb3f2cc5f6bfb1c4fb5bb052f568859d714）、根有破僧事 T24.128b16–c12（fa5281cab0dd58357320fd7bd4ff7ad671677c5f）；漢譯CBETA固定8ebac86d00719479db5777dc6cd77ba111c3067a。限五類無常苦非我問答、如實觀與解脫敘事。保留SA34得／不得反向、五分短段、根有四人與其他五人、關係句差異。另實讀T102 T02.499c05–27（63bc5be67b33ccce7ff72a18bba2e6341c51b17b），傳承獨立性PENDING；核對雪梨大學RS22.02正式校勘出版索引，原卷逐字未重核，不升格。復用#s-core-variants/#s-core-senior22/#e17b，新增#five-aggregates及#anatta-research；虛構茶杯位置、熱氣、光線可變，先前快照獨立保留，切換傳本不改情境，重置與無JS完整五本對讀。
+- Validation: exact HEAD 舊來源/研究路由及登錄存在；新片段以同等欄位檢查輔助實測、缺路由及同家族拒絕；新installer最小DOM替身留存、拿起、冷卻、光線、版本切換不改狀態、放回、重置、錯頁略過PASS；獨立預期34個CORE ID與新程式明列ID相等，保留141生成與瀏覽器雙重比對。增加真瀏覽器及無JS斷言。未在本地執行完整四頁生成或真瀏覽器；同SHA CI另判。
+- Blockers: SCOPE_TRANSITION；正式四頁、底稿與舊登錄仍凍結。原卷校勘、T102獨立性與其他核心教法待查；真人、真機、HTTPS NOT_RUN；不部署、不合併。
+- Next: 讀142 exact SHA CI及141終態，修復真正缺陷；續接緣起、八道支、四念住及未遷移共同律制，收斂全站原子隔離。
