@@ -401,3 +401,10 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: exact-base 清冊、registry、原稿與四頁生成實跑，{"core":27,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"claims":86,"evidence":123,"outputs":{"index.html":40180,"merit.html":23018,"history.html":56523,"history-research.html":80389,"r9-history.js":98694},"negativeRoute":true,"negativeFamily":true,"legacyIsolation":true,"generatedJS":true,"testSyntax":true,"domStub":true}；舊歷史／第二篇內容除共用導航不變；新增真瀏覽器與無JS斷言、保留所有舊驗收。最小DOM替身非實際瀏覽器；同SHA遠端CI另判。
 - Blockers: SCOPE_TRANSITION；T0021獨立性與其餘六十二見未全核，DN2與其餘共同內容待遷；正式四頁、歷史登錄仍凍結，不部署、不合併，真人真機NOT_RUN。本地Git DNS不通、無Playwright。
 - Next: 讀135及136同SHA CI／失敗日誌；遷移第一篇DN2與第二篇其餘合格共同故事、未遷移律制，收斂原子資格隔離。
+
+### 第137批｜2026-12-03｜第一篇沙門果經：兩個現世成果與悔過
+- 基準：`7930aaaca53997a4d9726f65f8f79d08cded6156`。136批 browser-check SUCCESS，產品全套尚未終態。
+- Work-Completed: C00-018-R9-01。指定實讀 DN2:1.1–14.5、34.1–39.5、64.1–83.4、97.1–102.7（blob eb373b3ecc8109896b27a424e3c00e623ad349c7）；DA27 T01.107a20–108a23、109a12–109b29（blob c58eeb71af9574cb98879b6a0ac5903a79c746f1）；T0022 272b10–29、274b01–275a08（blob f122830ca5fea52d1849cd9c0c09869754c2cc5f）指定正文另讀，獨立性未定 PENDING。保留月夜、醫者、恐懼與寂靜、六師提問、兩個出家待遇問答、漏盡與殺父悔過障礙；辨明第二人身分、漢譯「乃至三明」濃縮及悔過措辭異文，不把巴利五蓋四禪逐項當成DA27正文。重用#path/#source-path，兩人物可逆對照、出家與迎接請坐可見狀態、無JS及原典返回。
+- Validation: exact-base四頁生成與28個精確CORE ID一致；{"core":28,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277,"unitIds":{},"sectionIds":{}},"claims":86,"evidence":123,"outputs":{"index.html":43002,"merit.html":23055,"history.html":56560,"history-research.html":82964,"r9-history.js":100137},"negativeRoute":true,"negativeFamily":true,"generatedJS":true,"testSyntax":true,"domStub":true}；其他兩頁僅共用導航新增；新增路由負例、瀏覽器互動及no-JS斷言。DOM替身並非真瀏覽器，本SHA CI另判。
+- Blockers: 其餘禪定細目與T0022傳承歸屬待核；SCOPE_TRANSITION，凍結舊頁與研究登錄，禁止部署合併，真人真機NOT_RUN。
+- Next: 讀135–137同SHA CI及進度同步；優先其餘第一二篇合格共同教法（例如心材喻的獨立平行與尚未遷移內容）和共同律制，完成原子隔離。

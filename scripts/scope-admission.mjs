@@ -3313,8 +3313,80 @@ function buildBrahmaSection({indexHtml}){
  return {first,research,script:"("+installBrahma.toString()+")();\n"};
 }
 
+
+const fruitClaim={
+  "id": "C00-018-R9-01",
+  "scopeStatus": "CORE",
+  "statement": "阿闍世王問現世修道有何成果：經中以僕役與另一受王權支配者出家後獲禮敬的問答，進而指向漏盡；王承認殺父，悔過並非抹除既有後果。",
+  "story": "月圓之夜，摩竭陀國王阿闍世想知道，既然各種技藝能讓人在現世獲得生活所需，修道又能帶來什麼？眾臣推薦各自熟悉的老師；醫者耆婆（漢譯亦作壽命童子）引王前往芒果園。近園時，王因大眾異常安靜而害怕；醫者請他放心前行。見到安靜的僧眾後，王希望自己的兒子也能如此安定。王回述詢問六位老師卻未得到自己所問的答案，接著向佛提出同一問題。佛反問：王家僕役看見國王享樂，後來出家修道。王還會把他叫回去服役嗎？王答不會，反而會起身、禮敬、請坐。另一個與王有經濟從屬關係的人出家，王也如此相待。王同意這是現世可見的成果。經文進一步指向漏盡智證。最後王承認自己殺害依法治國的父王，請求接受悔過。佛接受其悔過；王離開後，佛說若未殺父，本可當場得法眼淨。承認過錯與改變今後的行為很重要，但不等於已造成的傷害及障礙從未發生。",
+  "differences": "第二個人物在 DN 2 是納稅務農的居士，在長阿含27是寄居、領受王廩賜的客民；不是同一職業。巴利明列身語意節制、知足與遠離，並列供衣食住藥與合法保護；漢譯簡述出家修平等法及迎禮請坐。巴利詳述戒行、根門守護、正念、五蓋、四禪及諸智至漏盡；漢譯在此段以「乃至三明」及漏盡智證濃縮其間過程，不能把巴利全部細目稱為這兩本逐項相同的正文。漢譯說悔過使罪咎損減，巴利強調承認過失、依法改正及未來防護；兩本均保留殺父造成的得法眼障礙。",
+  "limitations": "這是古代經典中的國王與修行敘事，不是現代奴役、工作、租稅或出家待遇的法律承諾，不保證任何出家者受人禮敬；三明、漏盡、法眼淨是經中宗教修行概念，不是科學驗證或遊戲成就。本批只准入已核的共同故事與修行指向，不將兩本外的全文、禪定細目或六師異文合併。操作是經中假設問答的視覺改編。",
+  "witnessIds": [
+    "E00-FRUIT-DN2",
+    "E00-FRUIT-DA27"
+  ]
+};
+const fruitWitnesses=[
+  {
+    "id": "E00-FRUIT-DN2",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "DN2",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "巴利上座部傳承",
+    "language": "巴利文",
+    "title": "《長部》第2經 Sāmaññaphalasutta（沙門果經）",
+    "locator": "DN 2:1.1–14.5；34.1–39.5；64.1–83.4；97.1–102.7",
+    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/dn/dn2_root-pli-ms.json；Git blob eb373b3ecc8109896b27a424e3c00e623ad349c7；2026-12-03 指定正文實讀",
+    "url": "https://suttacentral.net/dn2/pli/ms",
+    "rights": "古代正文定位及自撰中文改編；不重製現代譯文",
+    "support": "1–14 月夜、耆婆、王恐懼與提問；34–38 僕役、納稅務農居士出家與王禮敬；64–83 守護根門至四禪及觀智起點；97–98 漏盡；99–102 殺父認過、未來防護、未殺父則得法眼淨。",
+    "independence": "與一般歸屬法藏部的長阿含傳本分列；不等於兩份獨立史實目擊。",
+    "supportedClaimIds": [
+      "C00-018-R9-01"
+    ]
+  },
+  {
+    "id": "E00-FRUIT-DA27",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "DA27",
+    "transmissionKey": "dharmaguptaka-dirgha",
+    "transmissionLabel": "漢譯長阿含（一般歸屬法藏部）",
+    "language": "漢文",
+    "title": "《長阿含經》第27經《沙門果經》",
+    "locator": "T01 no.1 107a20–108a23；109a12–109b29",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a，T/T01/T01n0001.xml；Git blob c58eeb71af9574cb98879b6a0ac5903a79c746f1；2026-12-03 指定正文實讀",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0001_p0107a20",
+    "rights": "古代正文定位及自撰中文改編；保留原電子版本入口，不重製XML",
+    "support": "107a20–108a23 月圓夜、壽命童子引王見佛、問現得果報；109a12–109b07 僮使、寄居客民出家與王迎禮請坐；109b07–12 乃至三明、漏盡、精勤不放逸；109b13–29 悔過、受悔過及未害父則得法眼淨。",
+    "independence": "長阿含通常歸屬法藏部，與巴利傳承不同；不把漢譯語言本身當作部派證明。",
+    "supportedClaimIds": [
+      "C00-018-R9-01"
+    ]
+  }
+];
+const fruitPending={
+  "title": "《佛說寂志果經》T0022",
+  "locator": "T01 no.22 272b10–29；274b01–275a08",
+  "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；Git blob f122830ca5fea52d1849cd9c0c09869754c2cc5f",
+  "url": "https://cbetaonline.dila.edu.tw/zh/T01n0022_p0272b10",
+  "support": "已讀供侍王者出家後獲禮敬與供養，以及戒、知足、守根、五蓋及四禪。譬喻有異：例如巴利初禪以澡粉濕潤遍滿比喻，單行漢譯用洗浴清潔；不能互換全部細節。部派歸屬及與其他傳本獨立性仍待核，暫不作第三獨立見證，亦不以此宣稱巴利所有禪修細目已准入。"
+};
+function installFruit(){const root=document.getElementById("path");if(!root)return;const q=s=>root.querySelector(s);let role=0,stage=0;const roles=["王家僕役","另一受王權支配者"];function draw(){q("#fruit-role").textContent=roles[role];q("#fruit-role-note").textContent=role===0?"兩本共同：王家僕役。":"巴利：納稅務農居士。漢譯：寄居、領王廩賜客民。";q("#fruit-person").setAttribute("transform",stage?"translate(88 0)":"translate(0 0)");q("#fruit-work").setAttribute("opacity",stage?"0":"1");q("#fruit-robe").setAttribute("opacity",stage?"1":"0");q("#fruit-seat").setAttribute("opacity",stage===2?"1":"0");q("#fruit-king").setAttribute("transform",stage===2?"translate(0 -18)":"translate(0 0)");q("#fruit-outcome").textContent=stage===0?"他原本在王權支配下生活。":stage===1?"他出家修道。佛問：王還會叫他回去服役嗎？":"經中的王說不會，反而迎接、禮敬、請坐。這是王在經中承認的現世成果，不是保證人人出家都獲相同待遇。";q("#fruit-next").disabled=stage===2;q("#fruit-prev").disabled=stage===0;q("#fruit-next").textContent=stage===0?"看他出家修道":"看國王如何回應";q("#fruit-servant").setAttribute("aria-pressed",String(role===0));q("#fruit-dependent").setAttribute("aria-pressed",String(role===1));}q("#fruit-servant").addEventListener("click",()=>{role=0;stage=0;draw()});q("#fruit-dependent").addEventListener("click",()=>{role=1;stage=0;draw()});q("#fruit-next").addEventListener("click",()=>{if(stage<2)stage++;draw()});q("#fruit-prev").addEventListener("click",()=>{if(stage>0)stage--;draw()});q("#fruit-reset").addEventListener("click",()=>{role=0;stage=0;draw()});draw();}
+function buildFruitSection({indexHtml}){
+ need(indexHtml.includes('id="path"')&&indexHtml.includes('id="source-path"'),"FIRST_ACTUAL_FRUIT_ROUTE");
+ const p=projectQualifiedClaim(fruitClaim,fruitWitnesses);
+ const art='<svg viewBox="0 0 320 155" width="100%" role="img" aria-label="經文假設問答示意：受王權支配者出家後，國王起身迎接並請坐"><path d="M10 139h300" stroke="currentColor" stroke-opacity=".5"/><rect x="230" y="40" width="66" height="91" rx="6" fill="#c58d52" fill-opacity=".3" stroke="#c58d52"/><g id="fruit-king"><circle cx="265" cy="56" r="13" fill="#c58d52"/><path d="M251 44l2-12 12 8 12-8 2 12" fill="#c58d52"/><rect x="249" y="72" width="32" height="43" rx="7" fill="#c58d52"/></g><g id="fruit-person" transform="translate(0 0)"><circle cx="62" cy="64" r="13" fill="#4f9a91"/><rect x="48" y="79" width="28" height="39" rx="7" fill="#4f9a91"/><path d="M54 115v22m16-22v22" stroke="#4f9a91" stroke-width="6"/><g id="fruit-work" opacity="1"><path d="M25 93h20v26H25z" fill="#998467"/><path d="M30 93v-8h10v8" stroke="#998467" fill="none" stroke-width="3"/></g><path id="fruit-robe" d="M48 82l28 28v13H48z" fill="#ba8050" opacity="0"/></g><g id="fruit-seat" opacity="0"><rect x="180" y="121" width="40" height="12" rx="4" fill="#d7b57c"/><path d="M187 132v8m26-8v8" stroke="#d7b57c" stroke-width="3"/></g></svg>';
+ const first='<section id="path" class="chapter theme-storybook"><div class="container"><div class="kicker">第一篇｜現世修行成果與悔過</div><h2>國王的難題：修行今天能帶來什麼？</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>不同版本：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><h3>走進經中的兩個假設問答</h3><p>比較兩個人物原先的處境、出家修道與國王在問答中的回應。可反向重播，不以選項或分數認證修行。</p><div class="r83-workbench js-only">'+art+'<div class="controls" role="group" aria-label="選擇經中的人物"><button id="fruit-servant" type="button" aria-pressed="true">王家僕役</button><button id="fruit-dependent" type="button" aria-pressed="false">另一從屬者</button></div><p id="fruit-role"></p><p id="fruit-role-note"></p><p id="fruit-outcome" role="status"></p><div class="controls"><button id="fruit-prev" type="button">回前一幕</button><button id="fruit-next" type="button">看他出家修道</button><button id="fruit-reset" type="button">重新比較</button></div></div><div id="source-path" class="source-door"><a class="button secondary" href="./history-research.html#fruit-research">DN 2／長阿含27：原典、版本異文與界限</a></div></div></section>';
+ const research='<section id="fruit-research" class="research-sec wide"><div class="container"><h2>沙門果經：現世可見成果及悔過結局</h2><p><a class="button secondary" href="./index.html#path">返回故事與操作</a></p>'+renderQualifiedClaim(fruitClaim,fruitWitnesses)+'<aside id="fruit-third-witness" data-scope="PENDING" class="story-subbox"><h3>單行古譯正文已讀，獨立性及細目待查</h3><p>'+esc(fruitPending.support)+'</p><p><a href="'+esc(fruitPending.url)+'">'+esc(fruitPending.title)+'｜'+esc(fruitPending.locator)+'</a></p><p class="small">'+esc(fruitPending.version)+'</p></aside></div></section>';
+ return {first,research,script:"("+installFruit.toString()+")();\n"};
+}
+
 function buildIntegratedMigration(args){
- const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args),continuation=buildContinuation(args),vinaya=buildVinayaSection(args),ten=buildTenDeeds(args),money=buildMoneySection(args),sima=buildSimaSection(args),quorum=buildQuorumSection(args),brahma=buildBrahmaSection(args);
+ const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args),continuation=buildContinuation(args),vinaya=buildVinayaSection(args),ten=buildTenDeeds(args),money=buildMoneySection(args),sima=buildSimaSection(args),quorum=buildQuorumSection(args),brahma=buildBrahmaSection(args),fruit=buildFruitSection(args);
  const body=(html,id)=>{const begin=html.indexOf('<section id="'+id+'"');const end=html.lastIndexOf("</main>");need(begin>=0&&end>begin,"INTEGRATED_SECTION "+id);return html.slice(begin,end)};
  const convert=(source,id,key)=>{
    const lines=source.split("\n"),kept=lines.filter(l=>!l.includes('$("#r9-theme")')&&!l.includes('allNodes("[data-r9-font]")')&&!l.includes('document.documentElement.classList.add("enhanced")'));
@@ -3323,9 +3395,9 @@ function buildIntegratedMigration(args){
    need(kept.join("\n").includes(old),"INTEGRATED_SELECTOR "+key);
    return kept.join("\n").replace(old,'const root=document.getElementById("'+id+'");if(!root)return;const $=s=>root.querySelector(s),allNodes=s=>[...root.querySelectorAll(s)];').replaceAll("r9-completion","r9-completion-"+key);
  };
- const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script,everyday.script,continuation.script,vinaya.script,ten.script,money.script,sima.script,quorum.script,brahma.script];
+ const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script,everyday.script,continuation.script,vinaya.script,ten.script,money.script,sima.script,quorum.script,brahma.script,fruit.script];
  const controls='<div class="controls js-only" role="group" aria-label="閱讀設定"><button id="r9-theme" type="button" aria-pressed="false">切換深淺色</button><button type="button" data-r9-font="20">20px</button><button type="button" data-r9-font="24">24px</button><button type="button" data-r9-font="28">28px</button></div>';
- const nav='<nav class="controls" aria-label="目前已遷移的部分內容"><a href="./index.html#other-stories">第一篇・故事</a><a href="./index.html#arrow-story">毒箭</a><a href="./index.html#raft-story">蛇筏</a><a href="./index.html#footprints">象跡</a><a href="./index.html#elephant">摸象</a><a href="./index.html#salt">鹽喻</a><a href="./index.html#four">四類與反例</a><a href="./index.html#seven">人生七問</a><a href="./index.html#angulimala">指鬘停步</a><a href="./index.html#ten">十善業</a><a href="./index.html#brahma-net">先後與因果</a><a href="./merit.html#metta">慈心</a><a href="./merit.html#robe">贈衣</a><a href="./merit.html#monopoly">不壟斷布施</a><a href="./merit.html#ancestors">亡者布施</a><a href="./merit.html#king">國王兩問</a><a href="./merit.html#story">第二篇・隨藍</a><a href="./merit.html#worship">花供養</a><a href="./history.html#four">第三篇・查驗</a><a href="./history.html#drum">古鼓</a><a href="./history.html#teacher">導師</a><a href="./history.html#kalama">伽藍</a><a href="./history.html#rahula">羅睺羅</a><a href="./history.html#branches">共同律制</a><a href="./history-research.html#four-authority">原典研究</a></nav>';
+ const nav='<nav class="controls" aria-label="目前已遷移的部分內容"><a href="./index.html#other-stories">第一篇・故事</a><a href="./index.html#arrow-story">毒箭</a><a href="./index.html#raft-story">蛇筏</a><a href="./index.html#footprints">象跡</a><a href="./index.html#elephant">摸象</a><a href="./index.html#salt">鹽喻</a><a href="./index.html#four">四類與反例</a><a href="./index.html#seven">人生七問</a><a href="./index.html#angulimala">指鬘停步</a><a href="./index.html#ten">十善業</a><a href="./index.html#brahma-net">先後與因果</a><a href="./index.html#path">國王的難題</a><a href="./merit.html#metta">慈心</a><a href="./merit.html#robe">贈衣</a><a href="./merit.html#monopoly">不壟斷布施</a><a href="./merit.html#ancestors">亡者布施</a><a href="./merit.html#king">國王兩問</a><a href="./merit.html#story">第二篇・隨藍</a><a href="./merit.html#worship">花供養</a><a href="./history.html#four">第三篇・查驗</a><a href="./history.html#drum">古鼓</a><a href="./history.html#teacher">導師</a><a href="./history.html#kalama">伽藍</a><a href="./history.html#rahula">羅睺羅</a><a href="./history.html#branches">共同律制</a><a href="./history-research.html#four-authority">原典研究</a></nav>';
  const shell=(title,main,js=false)=>'<!DOCTYPE html>\n<html lang="zh-Hant-TW" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(title)+'</title><link rel="stylesheet" href="assets/history/history.css">'+(js?'<script defer src="r9-history.js"></script>':'')+'</head><body><a class="skip" href="#main">直接跳到主要內容</a><main id="main"><div class="container"><p class="note">R9 內部整合驗收：四個頁面均只包含已遷移的部分內容，不是全站成品，不發布。</p><h1>'+esc(title)+'</h1>'+(js?controls:'')+nav+'</div>'+main+'</main></body></html>\n';
  const mergedScript=`(() => {
  const d=document.documentElement;
@@ -3334,8 +3406,8 @@ function buildIntegratedMigration(args){
  for(const b of document.querySelectorAll("[data-r9-font]"))b.addEventListener("click",()=>{d.style.setProperty("--base",b.dataset.r9Font+"px");d.dataset.fontScale=Number(b.dataset.r9Font)>=22?"large":"normal";});
 })();\n`+scripts.join("\n")+`\n// Expose interactive controls only after every installer has completed.\ndocument.documentElement.dataset.r9Ready="true";\ndocument.documentElement.classList.add("enhanced");\n`;
  const story=s01.story+body(s02["history.html"],"drum").replaceAll("r9-completion","r9-completion-s02")+s03.story+s04.story+body(s05["history.html"],"rahula").replaceAll("r9-completion","r9-completion-s05")+vinaya.story.replace(/<\/div><\/section>$/,()=>money.story+sima.story+quorum.story+'</div></section>');
- const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+other.research+velama.research+everyday.research+continuation.research+vinaya.research+ten.research+money.research+sima.research+quorum.research+brahma.research;
- const outputs={"index.html":shell("第一篇｜看見的不是全部（合格片段）",other.firstBody+everyday.first+continuation.index+ten.first+brahma.first+'<section id="kalama-story" class="chapter theme-storybook"><div class="container"><h2>每個老師都說自己是對的？</h2><p>'+esc(projectQualifiedClaim(K,KW).story)+'</p><p><a href="./history.html#kalama">操作社區物資分配</a> · <a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典與異文</a></p></div></section>',true),"merit.html":shell("第二篇｜供養與實際修行（合格片段）",velama.story+everyday.merit+continuation.merit+other.meritBody,true),"history.html":shell("第三篇｜共同早期經律六站探索",story,true),"history-research.html":shell("共同早期經律｜原典對讀",research),"r9-history.js":mergedScript};
+ const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+other.research+velama.research+everyday.research+continuation.research+vinaya.research+ten.research+money.research+sima.research+quorum.research+brahma.research+fruit.research;
+ const outputs={"index.html":shell("第一篇｜看見的不是全部（合格片段）",other.firstBody+everyday.first+continuation.index+ten.first+brahma.first+fruit.first+'<section id="kalama-story" class="chapter theme-storybook"><div class="container"><h2>每個老師都說自己是對的？</h2><p>'+esc(projectQualifiedClaim(K,KW).story)+'</p><p><a href="./history.html#kalama">操作社區物資分配</a> · <a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典與異文</a></p></div></section>',true),"merit.html":shell("第二篇｜供養與實際修行（合格片段）",velama.story+everyday.merit+continuation.merit+other.meritBody,true),"history.html":shell("第三篇｜共同早期經律六站探索",story,true),"history-research.html":shell("共同早期經律｜原典對讀",research),"r9-history.js":mergedScript};
  for(const [name,html] of Object.entries(outputs).filter(([n])=>n.endsWith(".html"))){
   assertNoLegacyRestoration(html);const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);need(new Set(ids).size===ids.length,"INTEGRATED_DUPLICATE_IDS "+name);
   for(const m of html.matchAll(/href="(?:\.\/)?((?:index|merit|history|history-research)\.html)?#([^"]+)"/g)){const dest=m[1]||name;need(outputs[dest]?.includes('id="'+m[2]+'"'),"INTEGRATED_BROKEN_LINK "+m[0]);}
