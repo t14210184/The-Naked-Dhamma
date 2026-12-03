@@ -640,3 +640,10 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: {"core":53,"priorCoreByteIdentical":true,"threeStoryPagesByteIdentical":true,"legacyScopes":209,"allPriorResearchAnchors":true,"scopeChecks":"PASS","generatedJSParse":true,"actualGeneratedResearchScript":"PASS","actualCoreMetadataSearch":"PASS","excludedSearchNegatives":"PASS","keyboardClearAndGroupRestore":"PASS","archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277}}；以exact-base四頁完整生成、53 CORE逐字不變、三故事頁逐字不變、209舊資格與全部錨點完整。由實際生成HTML的53篇CORE抽取來源首行建DOM替身，執行實際生成JS驗證 AN 8.30、SN36.6、中文八念、E110及完整後期經名無結果、Esc及清除還原群組；短字串「心經」實際命中合格命題c11-002-r9-02標題中的「身心經驗」，不以禁詞遮蔽合格內容。新增同SHA真瀏覽器搜尋、鍵盤、無JS斷言；尚未本地跑真瀏覽器。
 - Blockers: SCOPE_TRANSITION；正式資料／生成器原子遷移、真人、真機、讀屏、新HTTPS未完成；搜尋不代表所有早期佛典全文搜尋或新的學術核證。未改凍結檔、憲法、原稿及歷史清冊，未部署未合併。
 - Next: 讀168–169各同SHA CI及同步，修實際缺陷；續遷共同早期經律及全站資格隔離。
+
+### 第170批｜2026-12-03｜修復待查證據書籤回歸
+- 基準 `1406ee5d5473202a6603c9036945028545ce375b`；168 run 47078318871 的 browser-check job 144155311043 真實失敗日誌（verify-content-scope.mjs:981:44）指出 E04 到 C01-001-R9-01 舊既有相關閱讀入口遺失；第168批禁止全部舊證據關係範圍過廣。167九產品QA及兩同步SUCCESS；169 run 47078838210 尚未終態。
+- Work-Completed: 保留PENDING證據的原相關閱讀入口，逐一標明非該卡佐證、原記錄尚未入選、新命題依自身實讀原典；EXCLUDED／EXTERNAL封存說明仍不產生CORE關聯。九個已排除證據的舊關聯仍完全隔離。保留原E04真瀏覽器正例不改、不降級。53個CORE及第169批搜尋功能不變。
+- Validation: {"oldE04RegressionReproduced":true,"pendingEvidenceRelationsRestored":7,"nonpendingArchiveNoticesWithoutCoreLinks":116,"core":53,"priorCoreByteIdentical":true,"threeStoryPagesAndSearchJSByteIdentical":true,"legacyScopes":209,"scopeChecks":"PASS","legacyBodyPoison":"PASS","archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277}}；實際以exact-base生成舊／新四頁重現E04缺連結，修復後既有原文警語、E04正例、非PENDING封存無CORE連結、原稿污染負例通過，三故事頁與共享JS逐字一致；既有真瀏覽器斷言保留，另增生成前靜態正反例；遠端真瀏覽器待讀。
+- Blockers: SCOPE_TRANSITION；正式資料與生成器原子遷移及真人、真機、讀屏、新HTTPS NOT_RUN。未改凍結檔、原稿、清冊及憲法，不部署不合併。
+- Next: 讀168–170同SHA CI、失敗日誌及同步；修實際缺陷，繼續合格共同經律與全站隔離。

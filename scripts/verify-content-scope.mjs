@@ -353,6 +353,13 @@ async function verifyIntegratedStaging(){
   assert.ok(tag.includes('data-legacy-scope="EXCLUDED"')&&tag.includes('href="#library"'),"excluded scope notice "+id);
   assert.ok(!tag.includes("閱讀已遷移命題")&&!/href="#c\d/.test(tag),"excluded legacy edge must not become a new evidence link "+id);
  }
+ const pendingE04=outputs["history-research.html"].match(/<div id="e04"[^]*?<\/div>/)?.[0]||"";
+ assert.ok(pendingE04.includes('data-legacy-scope="PENDING"')&&pendingE04.includes('href="#c01-001-r9-01"')&&pendingE04.includes("不代表這份舊證據已通過資格檢查")&&pendingE04.includes("相關閱讀（非此卡證據）"),"keep the pending evidence route with a non-endorsement notice");
+ for(const [id,d] of [...scopeDecisions.claims,...scopeDecisions.evidence]){
+  if(d.scopeStatus==="PENDING")continue;
+  const notice=outputs["history-research.html"].match(new RegExp('<div id="'+id.toLowerCase()+'"[^]*?</div>'))?.[0]||"";
+  if(notice.includes('data-legacy-route="archive-notice"'))assert.ok(!/href="#c\d/.test(notice),"nonpending archive notice must not link CORE "+id);
+ }
  assert.throws(()=>parseLegacyScopeDecisions(args.scopePlan.replace("### A3.","### Missing."),CLAIMS,EVIDENCE_ITEMS),/LEGACY_SCOPE_PLAN_MISSING/);
  assert.throws(()=>parseLegacyScopeDecisions(args.scopePlan.replace("`C01-001`、`C02-001`","`C01-001`、`C01-001`"),CLAIMS,EVIDENCE_ITEMS),/LEGACY_SCOPE_ID/);
  assert.throws(()=>parseLegacyScopeDecisions(args.scopePlan.replace("`C01-001`、`C02-001`","`C01-001`、`C99-999`"),CLAIMS,EVIDENCE_ITEMS),/LEGACY_SCOPE_ID/);

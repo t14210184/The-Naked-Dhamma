@@ -5601,7 +5601,7 @@ function buildLegacyResearchDoors(outputs,original,claims,evidence,scopePlan){
  const decisions=parseLegacyScopeDecisions(scopePlan,claims,evidence);
  const core=[...html.matchAll(/<article\b[^>]*\bdata-scope="CORE"[^>]*\sid="([^"]+)"/g)].map(m=>m[1]);
  const byClaim=id=>core.filter(x=>x.startsWith(id.toLowerCase()+"-r9-"));
- const registered=[...claims.map(c=>({id:c.id.toLowerCase(),kind:"claim",...decisions.claims.get(c.id),related:byClaim(c.id)})),...evidence.map(e=>({id:e.id.toLowerCase(),kind:"evidence",...decisions.evidence.get(e.id),related:[]}))];
+ const registered=[...claims.map(c=>({id:c.id.toLowerCase(),kind:"claim",...decisions.claims.get(c.id),related:byClaim(c.id)})),...evidence.map(e=>{const decision=decisions.evidence.get(e.id);return {id:e.id.toLowerCase(),kind:"evidence",...decision,related:decision.scopeStatus==="PENDING"?[...new Set(claims.filter(c=>c.evidenceIds.includes(e.id)).flatMap(c=>byClaim(c.id)))]:[]}})];
  need(new Set(registered.map(r=>r.id)).size===registered.length&&registered.every(r=>/^(?:c\d{2}-\d+[a-z]?|e\d+[a-z]?)$/.test(r.id)),"LEGACY_RESEARCH_REGISTRY");
  need(registered.every(r=>old.has(r.id)),"LEGACY_RESEARCH_ORIGINAL_ID_MISSING");
  for(const r of registered){
@@ -5614,8 +5614,8 @@ function buildLegacyResearchDoors(outputs,original,claims,evidence,scopePlan){
  const missing=registered.filter(r=>!current.has(r.id));
  const paragraphs=missing.map(r=>{
   const label={PENDING:"待核對",EXTERNAL:"外部輔證候選",EXCLUDED:"已排除"}[r.scopeStatus];
-  const relation=r.kind==="claim"&&r.scopeStatus==="PENDING"&&r.related.length?"以下僅是同一舊命題已重新核對的限定部分，不代表原命題全部成立。":"目前不提供與此舊登錄等價的新版正文；可從共同原典索引獨立查閱。";
-  return '<div id="'+esc(r.id)+'" class="story-subbox r9-deep-door" data-r9-deep-door="'+r.kind+'" data-legacy-scope="'+r.scopeStatus+'" data-legacy-route="archive-notice" tabindex="-1"><h3>舊研究書籤 '+esc(r.id.toUpperCase())+'｜'+label+'</h3><p>'+esc(r.reason)+' '+esc(relation)+'</p>'+ (r.kind==="claim"&&r.scopeStatus==="PENDING"&&r.related.length?'<ul>'+r.related.map(id=>'<li><a href="#'+esc(id)+'">閱讀已遷移命題 '+esc(id.toUpperCase())+'</a></li>').join("")+'</ul>':"")+'<p><a href="#library">共同原典索引</a></p></div>';
+  const relation=r.scopeStatus==="PENDING"&&r.related.length?(r.kind==="claim"?"以下僅是同一舊命題已重新核對的限定部分，不代表原命題全部成立。":"以下是舊登錄曾連結的命題中已另行核對的部分，不代表這份舊證據已通過資格檢查；新版命題依其自身實讀的原典見證，這裡只是相關閱讀入口。"):"目前不提供與此舊登錄等價的新版正文；可從共同原典索引獨立查閱。";
+  return '<div id="'+esc(r.id)+'" class="story-subbox r9-deep-door" data-r9-deep-door="'+r.kind+'" data-legacy-scope="'+r.scopeStatus+'" data-legacy-route="archive-notice" tabindex="-1"><h3>舊研究書籤 '+esc(r.id.toUpperCase())+'｜'+label+'</h3><p>'+esc(r.reason)+' '+esc(relation)+'</p>'+ (r.scopeStatus==="PENDING"&&r.related.length?'<ul>'+r.related.map(id=>'<li><a href="#'+esc(id)+'">'+(r.kind==="evidence"?"相關閱讀（非此卡證據）：":"閱讀已遷移命題 ")+esc(id.toUpperCase())+'</a></li>').join("")+'</ul>':"")+'<p><a href="#library">共同原典索引</a></p></div>';
  }).join("");
  const section='<aside id="r9-research-bookmarks" class="container" aria-label="舊研究書籤"><p class="note">舊命題或證據網址可能指向範圍說明或重新核對的限定片段。舊記錄的資格與新版子命題不同；歷史保存不等於公開資格，也不以舊證據卡的連結判定新命題的證據。</p>'+paragraphs+'</aside>';
  const style='<style id="r9-research-bookmark-style">.r9-deep-door:not(:target){display:none}.r9-deep-door:target{display:block;scroll-margin-top:1rem}#library [hidden]{display:none!important}</style>';
