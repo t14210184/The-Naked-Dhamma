@@ -598,3 +598,10 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: {"core":51,"prior50Unchanged":true,"allPriorAnchors":true,"deepDoors":160,"exactCoreIndex":true,"legacyIsolation":true,"negativeSameFamily":true,"negativeUnread":true,"negativeMissingEvidence":true,"partialEAPending":true,"generatedJSParse":true,"actualInstallerDOMStub":true,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277}}；exact-base四頁實際生成及前50 CORE逐字比對，既有範圍負例及新反例、DOM替身實際installer測試、生成JS解析通過；新增真瀏覽器鍵盤、狀態、來源及無JS斷言，真瀏覽器以遠端同SHA讀回為準。
 - Blockers: SCOPE_TRANSITION；增壹阿含歸屬及其他平行未定，歷史事件及修行效果非本批驗證；全站原子隔離、真人、真機、新HTTPS NOT_RUN；最高憲法及凍結檔、歷史清冊不動，未部署未合併。
 - Next: 讀161–163同SHA CI及自動同步、修實際缺陷；繼續合格早期共同經律內容與全站原子資格隔離，不用核證數字當產品完成。
+
+### 第164批｜2026-12-03｜兩箭譬喻與三種受比較桌
+- 基準 `e421e6aa4440ad8c38ee5bb4632bb9b1ccec79bf`；163 run 47065437634 逐job讀回9/9產品QA成功，progress-start與progress-finish成功。隔離預覽manifest仍78d35fa935f188dcb2e67803ec04312470a05e70，未驗新版HTTPS。
+- Work-Completed: 新共同命題 C00-023-R9-01，直接讀 SN36.6:1.1–6.5（bilara-data published blob ef50974de894a35e7ffd542f128da6ba0deed79b）與 SA470 T02.119c28–120b14（CBETA master T/T02/T02n0099.xml blob 15b4a320aa7090232440b3e9a0802e2b7c0ac8a2）全文，兩早期傳承共同保留身受、心受、雙／單箭、三受的貪恚癡與如實知受；分述漢本竹園、毒箭、重苦、次序及末偈異文。平行索引僅列兩本，其他獨立見證未確認。#two-arrows／#two-arrows-research與共同原典索引新增內容；兩個明示虛構的情境，第一箭固定、第二箭可見變化、可回退、三種受資料卡、各情境獨立狀態及重置，無JS完整故事／比較；非實驗、診斷、忍痛要求、責怪受苦者或果位判定。
+- Validation: 本批以 exact HEAD 三個檔案blob比對、單一定位替換及保留既有51個CORE ID的獨立准入清單；執行實際新installer之DOM替身，雙箭、單箭、翻閱、跨情境、回退、重置通過。新增同傳承／缺見證／未讀原文負例及真瀏覽器鍵盤、狀態、原典與無JS測試。因本機Git DNS失敗，未實跑完整四頁生成或真瀏覽器；同SHA遠端CI待讀，不冒稱整體通過。
+- Blockers: SCOPE_TRANSITION；其他早期平行與全站原子資格遷移尚待；真人、真機、讀屏、新HTTPS NOT_RUN。未動凍結檔、原稿、舊清冊及憲法，不部署不合併。
+- Next: 讀第164批同SHA CI及同步；修實際缺陷；繼續合格早期經律與全站資格隔離，保留原始資料，不增加歷史核證分母。
