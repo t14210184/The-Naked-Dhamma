@@ -5675,17 +5675,140 @@ function buildArchiveBookmarkDoors(outputs,original,ledgerText,archive,scopePlan
  }
  const message=id=>{
   const d=status(id);
-  if(d.scopeStatus==="EXCLUDED")return "已排除：舊材料不符合本專案公開教法範圍，保留於版本紀錄，不再公開原正文。";
-  if(d.review==="R9_A5")return "待核對：原資料含方法或早期文獻分類候選，尚非合格共同命題。";
-  if(archive.sectionIds.has(id))return "此為舊底稿的章節定位；全章未取得共同經律資格，不恢復原文。";
-  return "原單元尚未逐項裁決，預設不公開。舊核證或相關閱讀不代表整筆資料已入選。";
+  if(d.scopeStatus==="EXCLUDED")return "已排除；不公開原文。";
+  if(d.review==="R9_A5")return "待核對；尚非合格共同命題。";
+  if(archive.sectionIds.has(id))return "章節定位；全章未取得共同經律資格。";
+  return "未逐項裁決，預設不公開。";
  };
- const doors=missing.map(id=>'<div id="'+esc(id)+'" class="r9-source-door" tabindex="-1" data-r9-source-door'+attrs(id)+'><p><strong>舊底稿定位 '+esc(id)+'</strong></p><p>'+esc(message(id))+'</p><p><a href="#library">查閱共同原典索引</a></p></div>').join("");
- const panel='<aside id="r9-source-bookmarks" class="container" aria-label="原底稿定位"><p class="note">原底稿網址保留定位，但原文與核證歷史只保留於版本紀錄。未逐項裁決者預設不公開；不是新的研究待辦或完成率。</p>'+doors+'</aside>';
- const style='<style id="r9-source-bookmark-style">.r9-source-door:not(:target){display:none}.r9-source-door:target{display:block;scroll-margin-top:1rem;overflow-wrap:anywhere}</style>';
+ const doors=missing.map(id=>'<p id="'+esc(id)+'" tabindex="-1" data-r9-source-door'+attrs(id)+'>'+esc(id)+'｜'+esc(message(id))+' <a href="#library">共同原典索引</a></p>').join("");
+ const panel='<aside id="r9-source-bookmarks" class="container" aria-label="原底稿定位"><p class="note">舊底稿定位：原文及核證歷史只保留於版本紀錄。已排除者不恢復原文；待核對者尚非合格共同命題；未逐項裁決者預設不公開。舊核證或相關閱讀不等於入選，不是新的研究待辦或完成率。</p>'+doors+'</aside>';
+ const style='<style id="r9-source-bookmark-style">[data-r9-source-door]:not(:target){display:none}[data-r9-source-door]:target{display:block;scroll-margin-top:1rem;overflow-wrap:anywhere}</style>';
  outputs[name]=onceReplace(onceReplace(html,"</head>",style+"</head>"),"</main>",panel+"</main>");
  const after=exactIds(outputs[name]);
  need([...known].every(id=>after.has(id)),"ARCHIVE_BOOKMARK_LOST");
+}
+
+
+/* Historical URL table is archival. Related reading does not endorse the old
+ * edition, translation, mirror, index or evidence card. */
+const legacyPreciseReadingRoutes={
+ "https://agama.buddhason.org/DA/DA02.htm": [
+  "c01-001-r9-01",
+  "https://cbetaonline.dila.edu.tw/zh/T01n0001_p0017c01"
+ ],
+ "https://suttacentral.net/dn16": [
+  "c01-001-r9-01",
+  "https://suttacentral.net/dn16/pli/ms#4.7.1"
+ ],
+ "https://suttacentral.net/an4.180": [
+  "c01-001-r9-01",
+  "https://suttacentral.net/an4.180/pli/ms#1.1"
+ ],
+ "https://suttacentral.net/pli-tv-kd6": [
+  "c15-002-r9-01",
+  "https://suttacentral.net/pli-tv-kd6/pli/ms"
+ ],
+ "https://suttacentral.net/sn20.7": [
+  "c02-001-r9-01",
+  "https://suttacentral.net/sn20.7/pli/ms"
+ ],
+ "https://buddhaspace.org/agama/sub/1258.html": [
+  "c02-001-r9-01",
+  "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0345b01"
+ ],
+ "https://suttacentral.net/mn47": [
+  "c03-001-r9-01",
+  "https://suttacentral.net/mn47/pli/ms"
+ ],
+ "https://agama.buddhason.org/MA/MA186.htm": [
+  "c03-001-r9-01",
+  "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0731b03"
+ ],
+ "https://suttacentral.net/MN47/en/bodhi": [
+  "c03-001-r9-01",
+  "https://suttacentral.net/mn47/pli/ms"
+ ],
+ "https://suttacentral.net/an3.65": [
+  "c04-001-r9-01",
+  "https://suttacentral.net/an3.65/pli/ms"
+ ],
+ "https://agama.buddhason.org/MA/MA016.htm": [
+  "c04-001-r9-01",
+  "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0438b14"
+ ],
+ "https://accesstoinsight.org/tipitaka/an/an03/an03.065.than.html": [
+  "c04-001-r9-01",
+  "https://suttacentral.net/an3.65/pli/ms"
+ ],
+ "https://suttacentral.net/mn61": [
+  "c05-001-r9-01",
+  "https://suttacentral.net/mn61/pli/ms"
+ ],
+ "https://agama.buddhason.org/MA/MA014.htm": [
+  "c05-001-r9-01",
+  "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0436a19"
+ ],
+ "https://suttacentral.net/sn56.11": [
+  "c11-002-r9-01",
+  "https://suttacentral.net/sn56.11/pli/ms"
+ ],
+ "https://suttacentral.net/sa379": [
+  "c11-002-r9-01",
+  "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0103c13"
+ ],
+ "https://suttacentral.net/sn22.59": [
+  "c11-002-r9-02",
+  "https://suttacentral.net/sn22.59/pli/ms"
+ ],
+ "https://suttacentral.net/sa34": [
+  "c11-002-r9-02",
+  "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0007c13"
+ ],
+ "https://suttacentral.net/dn31": [
+  "c15-001-r9-01",
+  "https://suttacentral.net/dn31/pli/ms"
+ ],
+ "https://suttacentral.net/da16": [
+  "c15-001-r9-01",
+  "https://cbetaonline.dila.edu.tw/zh/T0001_011"
+ ]
+};
+function auditLegacyUrlIsolation(legacyText,outputs,scopePlan,claims,evidence){
+ need(typeof legacyText==="string","LEGACY_URL_ARCHIVE_MISSING");
+ const lines=legacyText.trim().split(/\r?\n/);
+ need(lines.shift()==="legacy_url\tdisposition\tevidence_id\tv2_target_url\thttp_check_20261128\trationale"&&lines.length===95,"LEGACY_URL_ARCHIVE_SHAPE");
+ const decisions=parseLegacyScopeDecisions(scopePlan,claims,evidence).evidence;
+ const seen=new Set(),relocated=new Set(),out=[];
+ const current=outputs["history-research.html"];
+ need(typeof current==="string","LEGACY_URL_PUBLIC_PAGE");
+ const core=new Map([...current.matchAll(/<article class="card-box" data-scope="CORE" id="([^"]+)">([\s\S]*?)<\/article>/g)].map(m=>[m[1],new Set([...m[2].matchAll(/<li><a href="([^"]+)">/g)].map(x=>x[1].replace(/&amp;/g,"&")))]));
+ // Exact literal public URI tokens across four HTML files and shared JS.
+ // Not a general semantic or obfuscated-URI audit.
+ const publicUris=new Set(Object.values(outputs).flatMap(s=>[...s.replace(/&amp;/g,"&").matchAll(/https?:\/\/[^\s"'<>\\\x60]+/g)].map(m=>m[0].replace(/[),;]+$/,""))));
+ for(const line of lines){
+  const cells=line.split("\t"),[url,oldDisposition,id,target,check,reason]=cells;
+  need(cells.length===6&&/^https:\/\/[^\s<>"']+$/.test(url)&&/^https:\/\/[^\s<>"']+$/.test(target)&&nonblank(check)&&nonblank(reason)&&!seen.has(url),"LEGACY_URL_ARCHIVE_ROW "+url);
+  need(["KEPT","RESTORED","REPLACED_EQUIVALENT","EXCLUDED_MIRROR_OR_REDUNDANT"].includes(oldDisposition),"LEGACY_URL_ARCHIVE_DISPOSITION "+url);
+  seen.add(url);
+  if(id==="SITE"){
+   const sitePage="https://t14210184.github.io/The-Naked-Dhamma/history.html",social="https://t14210184.github.io/The-Naked-Dhamma/social-history.png";
+   need(url===target&&(url===sitePage||url===social),"LEGACY_URL_SITE_ID "+url);
+   if(url===sitePage)need(typeof outputs["history.html"]==="string"&&outputs["history.html"].includes('id="main"'),"LEGACY_URL_SITE_ROUTE");
+   out.push({url,oldDisposition,id,route:url===sitePage?"SITE_PAGE":"ASSET_PENDING"});
+   continue;
+  }
+  const d=decisions.get(id);need(d,"LEGACY_URL_EVIDENCE_ID "+id);
+  const mapped=legacyPreciseReadingRoutes[url];
+  // Old R8 KEPT status never grants new publication authority.
+  need(!publicUris.has(url)&&!publicUris.has(target),"LEGACY_URL_UNREVIEWED_PUBLIC "+url);
+  if(mapped){
+   const [claim,source]=mapped;
+   need(d.scopeStatus==="PENDING"&&core.get(claim)?.has(source)&&publicUris.has(source),"LEGACY_URL_PRECISE_ROUTE "+url);
+   relocated.add(url);out.push({url,oldDisposition,id,oldRecordScope:d.scopeStatus,route:"RELATED_CORE_READING",claim,source});
+  }else out.push({url,oldDisposition,id,oldRecordScope:d.scopeStatus,route:"ARCHIVE_ONLY"});
+ }
+ need(relocated.size===Object.keys(legacyPreciseReadingRoutes).length&&out.filter(r=>r.id==="SITE").length===2,"LEGACY_URL_REVIEW_COVERAGE");
+ return out;
 }
 
 function transmissionCases(){
@@ -6619,6 +6742,9 @@ function buildIntegratedMigration(args){
  buildLegacyDoors(outputs,{"index.html":args.indexHtml,"merit.html":args.meritHtml,"history.html":args.historyHtml,"history-research.html":args.historyResearchHtml},legacyDoorRoutes);
  buildLegacyResearchDoors(outputs,args.historyResearchHtml,args.claims,args.evidence,args.scopePlan);
  buildArchiveBookmarkDoors(outputs,args.historyResearchHtml,args.ledger,args.archive,args.scopePlan);
+ const urlReview=auditLegacyUrlIsolation(args.legacyUrls,outputs,args.scopePlan,args.claims,args.evidence);
+ const relocated=urlReview.filter(r=>r.route==="RELATED_CORE_READING").length,archived=urlReview.filter(r=>r.route==="ARCHIVE_ONLY").length;
+ outputs["history-research.html"]=onceReplace(outputs["history-research.html"],"舊連結清冊保存，不自動准入舊文獻。","舊網址清冊保留於版本紀錄。"+relocated+"筆有重新核對的精確早期原典閱讀入口（不等同舊翻譯、鏡像或整份證據卡）；"+archived+"筆舊網址僅保存，不自動恢復舊網址或原文；另有網站入口及分享圖定位，分享圖待新版驗收。請從共同原典索引查閱各命題及其獨立見證。");
  for(const [name,html] of Object.entries(outputs).filter(([n])=>n.endsWith(".html"))){
   assertNoLegacyRestoration(html);const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);need(new Set(ids).size===ids.length,"INTEGRATED_DUPLICATE_IDS "+name);
   for(const m of html.matchAll(/href="(?:\.\/)?((?:index|merit|history|history-research)\.html)?#([^"]+)"/g)){const dest=m[1]||name;need(outputs[dest]?.includes('id="'+m[2]+'"'),"INTEGRATED_BROKEN_LINK "+m[0]);}
@@ -6627,4 +6753,4 @@ function buildIntegratedMigration(args){
  return outputs;
 }
 
-export { validateSourceArchive, projectQualifiedClaim, renderQualifiedClaim, renderArchiveReference, assertNoLegacyRestoration, runScopeMigrationChecks, buildS02Migration, buildS05Migration, buildIntegratedMigration, parseLegacyScopeDecisions, makeFourDeskModel, deskCases };
+export { validateSourceArchive, projectQualifiedClaim, renderQualifiedClaim, renderArchiveReference, assertNoLegacyRestoration, runScopeMigrationChecks, buildS02Migration, buildS05Migration, buildIntegratedMigration, parseLegacyScopeDecisions, auditLegacyUrlIsolation, makeFourDeskModel, deskCases };

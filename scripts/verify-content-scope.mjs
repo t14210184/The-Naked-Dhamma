@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
-import { runScopeMigrationChecks, validateSourceArchive, buildS02Migration, buildS05Migration, buildIntegratedMigration, parseLegacyScopeDecisions, makeFourDeskModel, deskCases } from './scope-admission.mjs';
+import { runScopeMigrationChecks, validateSourceArchive, buildS02Migration, buildS05Migration, buildIntegratedMigration, parseLegacyScopeDecisions, auditLegacyUrlIsolation, makeFourDeskModel, deskCases } from './scope-admission.mjs';
 import { CLAIMS } from './data/claims-registry.mjs';
 import { EVIDENCE_ITEMS } from './data/evidence-registry.mjs';
 
@@ -15,6 +15,7 @@ const FROZEN = Object.freeze({
   "history-research.html": "f7ab41720130974975d699d925bbd561d7b36ec8",
   "inputs/research-corpus.json": "4785372a1a636e2ec4e95013b03c81599d57e084",
   "docs/HISTORY_COVERAGE.tsv": "5ae68c8035a170a5db4b38f061b9e88aa87b956f",
+  "docs/HISTORY_LEGACY_URLS.tsv": "c5d9f99194deacd3c498d113325567b08b311fb1",
   "docs/SOURCE_INDEX.md": "7f22b7d03816b192ca1dfdd6a96444fe433aaca9",
   "scripts/build-history.mjs": "210b91d7f43e747f9b8087b94974ac9145487c2f",
   "scripts/prepare-site.mjs": "9a1ecac5d7b1430572b5937bc8036416a7c0d4f1",
@@ -255,7 +256,7 @@ async function verifyIntegratedStaging(){
  const {chromium}=await import("playwright");
  const corpus=JSON.parse(readFileSync("inputs/research-corpus.json","utf8")),ledger=readFileSync("docs/HISTORY_COVERAGE.tsv","utf8");
  const archive=validateSourceArchive(corpus,ledger,CLAIMS,EVIDENCE_ITEMS);
- const args={historyHtml:readFileSync("history.html","utf8"),historyJs:readFileSync("assets/history/history.js","utf8"),indexHtml:readFileSync("index.html","utf8"),meritHtml:readFileSync("merit.html","utf8"),historyResearchHtml:readFileSync("history-research.html","utf8"),claims:CLAIMS,evidence:EVIDENCE_ITEMS,archive,ledger,scopePlan:readFileSync('docs/CONSTRUCTION_R9.md','utf8')};
+ const args={historyHtml:readFileSync("history.html","utf8"),historyJs:readFileSync("assets/history/history.js","utf8"),indexHtml:readFileSync("index.html","utf8"),meritHtml:readFileSync("merit.html","utf8"),historyResearchHtml:readFileSync("history-research.html","utf8"),claims:CLAIMS,evidence:EVIDENCE_ITEMS,archive,ledger,scopePlan:readFileSync('docs/CONSTRUCTION_R9.md','utf8'),legacyUrls:readFileSync('docs/HISTORY_LEGACY_URLS.tsv','utf8')};
  const outputs=buildIntegratedMigration(args);
   // Explicit admitted IDs: replacing an earlier CORE, duplicating one, or leaking an unrelated CORE must fail even if the count matches.
   const expectedCoreIds = [
@@ -360,6 +361,25 @@ async function verifyIntegratedStaging(){
  assert.throws(()=>buildIntegratedMigration({...args,scopePlan:args.scopePlan.replace("| SRC-HIST-L0408 | INVENTORY_ONLY |","| SRC-HIST-L0407 | INVENTORY_ONLY |")}),/ARCHIVE_SCOPE_UNIT/);
  assert.throws(()=>buildIntegratedMigration({...args,scopePlan:args.scopePlan.replace("| SRC-HIST-L0407 | INVENTORY_ONLY |\n","")}),/ARCHIVE_SCOPE_INCOMPLETE/);
  assert.throws(()=>buildIntegratedMigration({...args,historyResearchHtml:args.historyResearchHtml.replace('id="src-hist-l0426"','id="missing-source-unit"')}),/ARCHIVE_ORIGINAL_ANCHORS/);
+ // Preserve 95 historical rows without requiring public restoration of unqualified URLs.
+ const legacyAudit=auditLegacyUrlIsolation(args.legacyUrls,outputs,args.scopePlan,CLAIMS,EVIDENCE_ITEMS);
+ assert.equal(legacyAudit.length,95);
+ assert.equal(legacyAudit.filter(r=>r.route==="RELATED_CORE_READING").length,20);
+ assert.equal(legacyAudit.filter(r=>r.route==="ARCHIVE_ONLY").length,73);
+ assert.equal(legacyAudit.filter(r=>r.route==="SITE_PAGE").length,1);
+ assert.equal(legacyAudit.filter(r=>r.route==="ASSET_PENDING").length,1);
+ assert.ok(legacyAudit.filter(r=>r.route==="RELATED_CORE_READING").every(r=>r.oldRecordScope==="PENDING"&&r.source!==r.url));
+ const oldExcluded=legacyAudit.find(r=>r.oldRecordScope==="EXCLUDED");
+ const oldPending=legacyAudit.find(r=>r.route==="ARCHIVE_ONLY"&&r.oldRecordScope==="PENDING");
+ for(const item of [oldExcluded,oldPending]){
+  assert.throws(()=>auditLegacyUrlIsolation(args.legacyUrls,{...outputs,"history.html":outputs["history.html"]+'<a href="'+item.url+'">old link</a>'},args.scopePlan,CLAIMS,EVIDENCE_ITEMS),/LEGACY_URL_UNREVIEWED_PUBLIC/);
+  assert.throws(()=>auditLegacyUrlIsolation(args.legacyUrls,{...outputs,"r9-history.js":outputs["r9-history.js"]+'\nconst poison='+JSON.stringify(item.url)+';'},args.scopePlan,CLAIMS,EVIDENCE_ITEMS),/LEGACY_URL_UNREVIEWED_PUBLIC/);
+ }
+ const relocatedExample=legacyAudit.find(r=>r.route==="RELATED_CORE_READING");
+ assert.throws(()=>auditLegacyUrlIsolation(args.legacyUrls,{...outputs,"history-research.html":outputs["history-research.html"].replaceAll('href="'+relocatedExample.source+'"','href="https://example.invalid/unreviewed"')},args.scopePlan,CLAIMS,EVIDENCE_ITEMS),/LEGACY_URL_PRECISE_ROUTE/);
+ assert.throws(()=>auditLegacyUrlIsolation(args.legacyUrls.trim().split("\n").slice(0,-1).join("\n"),outputs,args.scopePlan,CLAIMS,EVIDENCE_ITEMS),/LEGACY_URL_ARCHIVE_SHAPE/);
+ assert.ok(archived.length<200000,"archive bookmark markup should not grow back to the verbose 172 representation");
+
 
 
  const scopeDecisions=parseLegacyScopeDecisions(args.scopePlan,CLAIMS,EVIDENCE_ITEMS);
