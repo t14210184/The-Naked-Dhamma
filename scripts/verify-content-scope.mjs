@@ -296,7 +296,8 @@ async function verifyIntegratedStaging(){
     "c11-008-r9-01",
     "c11-009-r9-01",
     "c11-010-r9-01",
-    "c11-011-r9-01"
+    "c11-011-r9-01",
+    "c11-015-r9-01"
   ].sort();
   // Verify the same independently maintained allowlist before launching the integrated browser.
   const generatedCoreIds = [...outputs["history-research.html"].matchAll(/<article\b[^>]*\bdata-scope="CORE"[^>]*\bid="([^"]+)"[^>]*>/g)].map(m=>m[1]).sort();
@@ -347,6 +348,8 @@ async function verifyIntegratedStaging(){
   assert.throws(()=>buildIntegratedMigration({...args,historyHtml:args.historyHtml.replace('id="vinaya-quorum-comparison"','id="missing"')}),/S11_REAL_QUORUM_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,historyHtml:args.historyHtml.replace('id="vinaya-sima-comparison"','id="missing"')}),/S11_REAL_SIMA_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,historyHtml:args.historyHtml.replace('id="vinaya-money-comparison"','id="missing"')}),/S11_REAL_MONEY_ROUTE/);
+ assert.throws(()=>buildIntegratedMigration({...args,historyHtml:args.historyHtml.replace('id="vinaya-invitation-comparison"','id="missing"')}),/S11_REAL_INVITATION_ROUTE/);
+ assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E50")}),/S11_REAL_INVITATION_ROUTE/);
  assert.equal(outputs["history.html"].includes("mā anussavena"),false);assert.equal(outputs["merit.html"].includes("起於世間不可樂想"),false);
  const root=resolve("qa-screenshots/r9-integrated");mkdirSync(root,{recursive:true});
  for(const [name,content] of Object.entries(outputs))writeFileSync(resolve(root,name),content);
@@ -418,6 +421,18 @@ async function verifyIntegratedStaging(){
   await click("#jh-choice-2");await click("#jh-add");assert.equal(await l("#jh-fill-2-0").getAttribute("opacity"),"1");
   await click("#jh-choice-3");for(let i=0;i<3;i++)await click("#jh-add");assert.equal(await l("#jh-add").isDisabled(),true);assert.match(await l("#jh-status").textContent(),/不表示達到任何禪定/);await click("#jh-reset");assert.equal(await l("#jh-fill-3-0").getAttribute("opacity"),"0");await click("#jh-choice-1");assert.equal(await l("#jh-fill-1-0").getAttribute("opacity"),"0");
   await click("#jh-source");assert.equal(await l('#jhana-research [data-scope="CORE"] li').count(),5);await click('#jhana-research a[href="./history.html#jhana-similes"]');
+
+  assert.equal(await l("#inv-return-seen").isDisabled(),true);
+  await click("#inv-next-seen");assert.equal(await l("#inv-desk #inv-card-seen").count(),1);assert.equal(await l("#inv-question-seen").isVisible(),true);assert.equal(await l("#inv-reply-seen").isVisible(),false);
+  await click("#inv-next-seen");assert.equal(await l("#inv-reply-seen").isVisible(),true);assert.match(await l("#inv-status").textContent(),/1／3/);
+  await l("#inv-version").selectOption("4");assert.match(await l("#inv-current").textContent(),/越敬法/);assert.equal(await l("#inv-reply-seen").isVisible(),true);assert.equal(await l("#inv-shelf #inv-card-heard").count(),1);
+  await click("#inv-next-heard");await click("#inv-next-heard");assert.match(await l("#inv-status").textContent(),/2／3/);
+  await click("#inv-return-seen");assert.equal(await l("#inv-reply-seen").isVisible(),false);assert.equal(await l("#inv-desk #inv-card-seen").count(),1);
+  await click("#inv-return-seen");assert.equal(await l("#inv-shelf #inv-card-seen").count(),1);assert.equal(await l("#inv-reply-heard").isVisible(),true);
+  await click("#inv-next-suspect");await click("#inv-next-suspect");assert.match(await l("#inv-reply-suspect").textContent(),/不能當作已有過失/);
+  await click("#inv-reset");assert.equal(await l("#inv-shelf article").count(),3);assert.equal(await l("#inv-desk article").count(),0);assert.match(await l("#inv-status").textContent(),/0／3/);
+  await click("#inv-source");assert.equal(await l('#c11-015 [data-scope="CORE"] li').count(),6);await click('#c11-015 a[href="./history.html#vinaya-invitation-comparison"]');
+
 
 
 
@@ -675,6 +690,7 @@ async function verifyIntegratedStaging(){
   assert.equal(await reader.locator("#path-static article").count(),8);assert.equal(await reader.locator("#path-static").isVisible(),true);assert.equal(await reader.locator("#path-send").isVisible(),false);assert.equal(await reader.locator("#path-source").isVisible(),true);
   assert.equal(await reader.locator("#mind-static").isVisible(),true);assert.equal(await reader.locator("#mind-static article").count(),4);assert.equal(await reader.locator("#mind-record").isVisible(),false);assert.equal(await reader.locator("#mind-source").isVisible(),true);
   assert.equal(await reader.locator("#jh-static").isVisible(),true);assert.equal(await reader.locator("#jh-static article").count(),4);assert.equal(await reader.locator("#jh-add").isVisible(),false);assert.equal(await reader.locator("#jh-source").isVisible(),true);
+  assert.equal(await reader.locator("#inv-next-seen").isVisible(),false);assert.equal(await reader.locator("#inv-source").isVisible(),true);await reader.locator("#inv-static summary").click();assert.equal(await reader.locator("#inv-static article").count(),3);assert.match(await reader.locator("#inv-static").textContent(),/轉述和書籍缺席不能直接證成違規/);
   assert.equal(await reader.locator("#vinaya-four-defeats .story-narrative").isVisible(),true);assert.equal(await reader.locator("#vinaya-uposatha-comparison .story-narrative").isVisible(),true);assert.equal(await reader.locator("#up-add").isVisible(),false);assert.equal(await reader.locator("#s-six-vinaya a").isVisible(),true);assert.equal(await reader.locator("#s-vinaya-uposatha-comparison a").isVisible(),true);assert.equal(await reader.locator("#vinaya-money-comparison .story-narrative").isVisible(),true);assert.equal(await reader.locator("#money-direct").isVisible(),false);assert.equal(await reader.locator("#s-vinaya-money-comparison a").isVisible(),true);assert.equal(await reader.locator("#vinaya-sima-comparison .story-narrative").isVisible(),true);assert.equal(await reader.locator("#sima-shift").isVisible(),false);assert.equal(await reader.locator("#s-vinaya-sima a").isVisible(),true);assert.equal(await reader.locator("#vinaya-quorum-comparison .story-narrative").isVisible(),true);assert.equal(await reader.locator("#quorum-add").isVisible(),false);assert.equal(await reader.locator("#s-vinaya-quorum a").isVisible(),true);
   assert.equal(await reader.locator('[data-tstage="early"]').isVisible(),false);
   await reader.locator("#teacher .story-more summary").click();assert.match(await reader.locator("#teacher .story-more").textContent(),/不因一次道歉/);
