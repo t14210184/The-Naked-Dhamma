@@ -612,3 +612,10 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: exact-base源碼單一定位替換，實際新閱讀installer DOM替身驗證預設、切色、28px、aria-pressed及回復20px成功；新增研究頁真瀏覽器鍵盤、計算字級、橫向溢位及無JS斷言。因本機Git DNS受阻，完整生成及真瀏覽器待同SHA遠端CI，不冒稱通過。
 - Blockers: SCOPE_TRANSITION；全站原子資格遷移及其他共同早期經律未完，真人、真機、讀屏、新HTTPS NOT_RUN；不合併不部署，不動歷史資料與憲法。
 - Next: 讀164–165同SHA CI與自動同步，修實際失敗；繼續共同早期經律及全站隔離。
+
+### 第166批｜2026-12-03｜研究頁與故事互動就緒狀態分離
+- 基準 `e5bab7afac85bad6a3d53ad8d2f7b999076634aa`；164 run 47075503197 7/9成功、2未終態；165 run 47076052024 3/9成功、browser-check失敗、5未終態，progress-start成功。第165批失敗日誌 job 144147453742：waitForIntegratedPage 第413行 1 !== 0，研究頁新增閱讀控制後錯用故事互動就緒標記；並非原典或範圍檢查失敗。
+- Work-Completed: 將共同閱讀初始化標記 data-r9-reading-ready 與原故事專用 data-r9-ready 分離；後者僅在三故事頁全部installer完成後寫入，研究頁不執行遊戲且不宣告其就緒。保留原負例（研究頁不得有故事就緒標記），另要求四頁閱讀就緒、模式相符、無JS兩標記皆不存在。保留165閱讀控制及所有共同經律。
+- Validation: {"oldFailureReproduced":true,"allFourHtmlByteIdentical":true,"core":52,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"scopeChecks":{"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"reviewedPilot":"C02-001-R9-01","witnesses":["E05-SN20.7","E05-SA1258"],"publicFragmentCharacters":1266,"productionMigration":false},"generatedJSParse":true,"researchRealGeneratedScript":"PASS","researchGameSelectorGuard":"PASS"}；從 exact HEAD 實讀四舊頁、清冊、原稿、兩registry及生成器，在JS隔離環境實際執行舊／新四頁生成與原範圍正負例。生成四頁字元完全一致，實跑新生成JS的研究模式，拒絕任何遊戲查詢的DOM替身；可重現舊錯誤並確認新修復。未本地執行真瀏覽器；同SHA CI待讀。
+- Blockers: SCOPE_TRANSITION；本機Git DNS仍無法解析github.com，其他共同早期材料及全站資格原子隔離、真人／真機／讀屏／新版HTTPS未驗；未改凍結檔、歷史清冊、原稿及憲法，不合併不發布。
+- Next: 讀164–166各同SHA CI、失敗日誌與同步；修實質缺陷；繼續合格共同經律及全站範圍隔離。

@@ -407,10 +407,13 @@ async function verifyIntegratedStaging(){
   async function waitForIntegratedPage(){
    await page.waitForLoadState("domcontentloaded");
    const interactive=/(?:^|\/)(?:index|merit|history)\.html$/.test(new URL(page.url()).pathname);
+   await l('html[data-r9-reading-ready="true"].enhanced').waitFor({state:"attached"});
    if(interactive){
+    assert.equal(await l("body").getAttribute("data-r9-mode"),"stories");
     await l('html[data-r9-ready="true"].enhanced').waitFor({state:"attached"});
    }else{
-    assert.equal(await l('html[data-r9-ready]').count(),0);
+    assert.equal(await l("body").getAttribute("data-r9-mode"),"research");
+    assert.equal(await l('html[data-r9-ready]').count(),0,"research page must never report story initialization");
    }
    assert.deepEqual(errors,[]);
   }
@@ -922,6 +925,7 @@ async function verifyIntegratedStaging(){
   assert.equal(await reader.locator("#history-library-door").isVisible(),true);
   await reader.locator("#history-library-door").click();assert.equal(await reader.locator("#library [data-core-index]").count(),expectedCoreIds.length);
   assert.equal(await reader.locator("#r9-theme").isVisible(),false);
+  assert.equal(await reader.locator('html[data-r9-reading-ready], html[data-r9-ready]').count(),0,"no-JS must not report initialization");
   await reader.locator("#library-group-1 summary").click();await reader.locator('#library a[data-core-index="c02-001-r9-01"]').click();assert.match(reader.url(),/#c02-001-r9-01$/);
   await reader.goto(url);
   assert.equal(await reader.locator("#transmission .story-narrative").isVisible(),true);assert.equal(await reader.locator("#copy-compare").isVisible(),false);await reader.locator("#copy-static summary").click();assert.equal(await reader.locator("#copy-static article").count(),2);
