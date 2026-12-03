@@ -394,3 +394,10 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: exact-base 原稿、清冊、兩registry及四頁生成、第一二篇HTML不變、舊污染隔離、缺E41／路由拒絕、同傳承拒絕、JS與測試語法及最小DOM替身操作實測：{"core":26,"outputs":{"index.html":36778,"merit.html":22975,"history.html":56480,"history-research.html":78056,"r9-history.js":96994},"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"claims":86,"evidence":123,"legacyIsolation":true,"sourceRouteNegative":true,"sameFamilyNegative":true,"jsSyntax":true,"domStub":"pass","fullTables":5,"partialSixth":true}。首輪前置定位不匹配已拒絕，無寫入。新增整合瀏覽器正負例，未降低既有驗收。新SHA真瀏覽器另判。
 - Blockers: SCOPE_TRANSITION；十誦總表、各傳承完整作法與地區資格未全核；正式四頁及歷史登錄仍凍結，不部署、不合併、真人真機NOT_RUN。
 - Next: 讀133終態及134實際CI／失敗日誌；優先第一篇梵網／沙門果、第二篇其餘共同內容及未遷移律制，收斂全站原子資格隔離。
+
+### 第136批｜2026-12-03｜第一篇梵網經因果見解的共同故事遷移
+- 基準：`706badda7b4b379b56654e4033e73fa81d79ae61`；135批修正134批真實CI舊25總數斷言，改明確命題ID集合；135批CI 47007253098已啟動，未將其視為成功。
+- Work-Completed: C00-017-R9-01，實讀 DN1:2.2.1–2.6.9、3.71.12–3.72.4（blob 024817255924dfd96c5ddc149054f9952baa117f）；DA21 T01.90b16–90c15、93c16–94a08（blob c58eeb71af9574cb98879b6a0ac5903a79c746f1）；CBETA固定8ebac86d00719479db5777dc6cd77ba111c3067a；另核T0021 266b14–29、270b26–270c14（blob 4211b2b9b8e9c05f2770d41471f53e1cf9b20daf）但傳承獨立性未確認，PENDING。保留先來、願望、他者自身條件、雙方造物見、修行者憶本生與半常見、細網及六觸出離；明示巴利記憶範圍及漢譯愛著差異、古代宗教敘事非實證。重用#brahma-net/#source-brahma，現代虛構活動室可逆事件、可見因果假設、查更早通知、撤回假設及重置，無JS完整故事與精確原典往返。
+- Validation: exact-base 清冊、registry、原稿與四頁生成實跑，{"core":27,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"claims":86,"evidence":123,"outputs":{"index.html":40180,"merit.html":23018,"history.html":56523,"history-research.html":80389,"r9-history.js":98694},"negativeRoute":true,"negativeFamily":true,"legacyIsolation":true,"generatedJS":true,"testSyntax":true,"domStub":true}；舊歷史／第二篇內容除共用導航不變；新增真瀏覽器與無JS斷言、保留所有舊驗收。最小DOM替身非實際瀏覽器；同SHA遠端CI另判。
+- Blockers: SCOPE_TRANSITION；T0021獨立性與其餘六十二見未全核，DN2與其餘共同內容待遷；正式四頁、歷史登錄仍凍結，不部署、不合併，真人真機NOT_RUN。本地Git DNS不通、無Playwright。
+- Next: 讀135及136同SHA CI／失敗日誌；遷移第一篇DN2與第二篇其餘合格共同故事、未遷移律制，收斂原子資格隔離。

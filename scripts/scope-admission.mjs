@@ -3217,8 +3217,104 @@ function buildQuorumSection({historyHtml,claims,evidence}){
  return {story,research,script:"("+installQuorum.toString()+")("+JSON.stringify(quorumWitnesses)+","+JSON.stringify(quorumActions)+");\n"};
 }
 
+
+// R9 batch 136: bounded DN1 / DA21 early parallel; T0021 checked but family unresolved.
+const brahmaClaim={
+  "id": "C00-017-R9-01",
+  "scopeStatus": "CORE",
+  "statement": "先到、先想到，不等於創造了後來者：兩個早期傳承以梵天故事呈現受限經驗如何形成一分常見。",
+  "story": "兩個早期經典以古代宗教宇宙觀敘述：世界重新形成時，一個眾生因壽命或福報等條件終了，先到空的梵天住處。他獨自生活，希望其他眾生也來。後來其他眾生也因自身條件終了而來。他說：「我先在這裡，後來的人是我創造的。」後來者也因為看到他先在，認定自己由他所造。再有眾生死後生於人間，出家修定，憶起先前在梵天的生活，於是認定大梵永恆不變、自己等眾生則無常。經中將此列為半常半無常的見解之一，而非最後的解脫知見。經末再以細網捕魚比喻執在各類見解，指出應如實知六觸的生起、消失、滋味、過患及出離。",
+  "differences": "DN 1 明說先來者久居而不樂、焦慮，並明說後來修行者只憶得那段前生、不能憶及更早；《梵動經》說先來者生愛著及願望，修行者憶起本生，但該段沒有逐字明說不能憶及更早，不把巴利細節套入漢譯。巴利說壽命或福報耗盡，漢譯列福、命、行盡。兩本皆保存先後到達、造物推論、半常半無常見及細網譬喻。",
+  "limitations": "此為古代經典宗教敘事的共同內容，不是證明梵天、宿命記憶、世界成壞或宇宙起源已經科學驗證，也不是對其他宗教的真偽裁決。現代因果判斷示意為自撰虛構情境；不以此代替經中離著與出離的修行目標。本批僅核這一見解及相關結語，未將全部六十二見逐一准入。",
+  "witnessIds": [
+    "E00-BRAHMA-DN1",
+    "E00-BRAHMA-DA21"
+  ]
+};
+const brahmaWitnesses=[
+  {
+    "id": "E00-BRAHMA-DN1",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "DN1",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "巴利上座部傳承",
+    "language": "巴利文",
+    "title": "《長部》第1經 Brahmajālasutta（梵網經）",
+    "locator": "DN 1:2.2.1–2.6.9；3.71.12–3.72.4",
+    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/dn/dn1_root-pli-ms.json；Git blob 024817255924dfd96c5ddc149054f9952baa117f，2026-12-03 指定正文實讀",
+    "url": "https://suttacentral.net/dn1/pli/ms",
+    "rights": "古代正文定位及自撰中文改編；不重製現代譯文",
+    "support": "2.3.2–3 空梵天宮及先到者；2.4.1–4 願望、其他眾生到達；2.5.1–12 兩方由先後形成造物者之見；2.6.5–9 憶及一段前生而不及更早、半常見；3.71.12–3.72.4 觸受愛、六觸如實知及細網譬喻。",
+    "independence": "與法藏部長阿含傳本分列；文本共同性不等於獨立歷史目擊。",
+    "supportedClaimIds": [
+      "C00-017-R9-01"
+    ]
+  },
+  {
+    "id": "E00-BRAHMA-DA21",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "DA21",
+    "transmissionKey": "dharmaguptaka-dirgha",
+    "transmissionLabel": "漢譯長阿含（一般歸屬法藏部）",
+    "language": "漢文",
+    "title": "《長阿含經》第21經《梵動經》卷14",
+    "locator": "T01 no.1 90b16–90c15；93c16–94a08",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a，T/T01/T01n0001.xml；Git blob c58eeb71af9574cb98879b6a0ac5903a79c746f1，2026-12-03 指定正文實讀",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0001_p0090b16",
+    "rights": "古代正文定位及自撰中文改編；保留原電子版本入口，不重製XML",
+    "support": "90b21–90c05 空梵天、愛著願望、先後與化造推論；90c05–15 憶本生、半常半無常；93c16–94a08 受緣生愛、觸緣立論、捕魚細網及六觸集滅味過出要。",
+    "independence": "長阿含通常歸屬法藏部，與巴利傳承不同；不是把漢譯語言本身當作傳承證明。",
+    "supportedClaimIds": [
+      "C00-017-R9-01"
+    ]
+  }
+];
+const brahmaPartial={
+  "title": "《佛說梵網六十二見經》（T0021）",
+  "locator": "T01 no.21 266b14–266b29；270b26–270c14",
+  "url": "https://cbetaonline.dila.edu.tw/zh/T01n0021_p0266b14",
+  "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；Git blob 4211b2b9b8e9c05f2770d41471f53e1cf9b20daf",
+  "support": "實讀先來梵天自謂眾生父、發願、後來者由先後認為由其化作，及禪定念昔處而作常與無常見；末段另有細網譬喻。單行譯本的部派歸屬及與其他傳本的獨立性本批未確認，列 PENDING，不計為第三個獨立傳承。"
+};
+function installBrahma(){
+ const root=document.getElementById("brahma-net");if(!root||!root.querySelector("#brahma-next"))return;
+ const q=s=>root.querySelector(s);let step=0,record=false,assumed=false;
+ function paint(){
+  q("#brahma-first").setAttribute("opacity","1");
+  q("#brahma-wish").setAttribute("opacity",step>=1?"1":"0");
+  q("#brahma-later").setAttribute("opacity",step>=2?"1":"0");
+  q("#brahma-claim-arrow").setAttribute("opacity",assumed?"1":"0");
+  q("#brahma-log").setAttribute("opacity",record?"1":"0");
+  q("#brahma-prev").disabled=step===0;q("#brahma-next").disabled=step===2;
+  q("#brahma-inspect").disabled=step!==2||record;q("#brahma-assume").disabled=step!==2||assumed;
+  q("#brahma-retract").disabled=!assumed;
+  q("#brahma-state").textContent=["第一幕：第一位社團成員先到活動室。","第二幕：他心想，希望其他人來。","第三幕：另外兩位成員到達。這是先後次序，並未證明原因。"][step];
+  q("#brahma-record").textContent=record?"你查到更早的紀錄：另兩人早已收到主辦人的行程通知，依通知到場。這是現代虛構案卷中原先沒看見的條件。":"較早的到場通知尚未查閱。";
+  q("#brahma-result").textContent=assumed?(record?"紅色虛線仍只是待撤回的因果假設；新紀錄提供其他原因，不能用先後證成創造或控制。":"紅色虛線是你提出的因果假設，尚無證據支持；可查閱更早紀錄。"):(record?"已把先後觀察與因果推論分開；保留通知的證據，不把願望冒充原因。":"先記錄實際可見的事件，保留原因的判斷。");
+ }
+ q("#brahma-next").addEventListener("click",()=>{if(step<2){step++;paint()}});
+ q("#brahma-prev").addEventListener("click",()=>{if(step>0){step--;record=false;assumed=false;paint()}});
+ q("#brahma-inspect").addEventListener("click",()=>{if(step===2){record=true;paint()}});
+ q("#brahma-assume").addEventListener("click",()=>{if(step===2){assumed=true;paint()}});
+ q("#brahma-retract").addEventListener("click",()=>{assumed=false;paint()});
+ q("#brahma-reset").addEventListener("click",()=>{step=0;record=false;assumed=false;paint()});paint();
+}
+function buildBrahmaSection({indexHtml}){
+ need(indexHtml.includes('id="brahma-net"')&&indexHtml.includes('id="source-brahma"'),"FIRST_ACTUAL_BRAHMA_ROUTE");
+ const p=projectQualifiedClaim(brahmaClaim,brahmaWitnesses);
+ const partial='<aside id="brahma-third-witness" data-scope="PENDING" class="story-subbox"><h3>另一本古譯：正文已讀、傳承獨立性待確認</h3><p>'+esc(brahmaPartial.support)+'</p><p><a href="'+esc(brahmaPartial.url)+'">'+esc(brahmaPartial.title)+'｜'+esc(brahmaPartial.locator)+'</a></p><p class="small">'+esc(brahmaPartial.version)+'</p></aside>';
+ const art='<svg viewBox="0 0 320 170" width="100%" role="img" aria-label="虛構活動室，依操作顯示第一位到場者、願望、後來者、因果假設虛線及先前通知"><rect x="8" y="10" width="304" height="150" rx="12" fill="none" stroke="currentColor" stroke-width="2"/><path d="M242 13v144" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="4 4"/><g id="brahma-first" opacity="1"><circle cx="61" cy="60" r="13" fill="#c58d52"/><rect x="46" y="77" width="30" height="39" rx="8" fill="#c58d52"/><path d="M53 116v19m16-19v19" stroke="#c58d52" stroke-width="7" stroke-linecap="round"/></g><g id="brahma-wish" opacity="0"><rect x="80" y="20" width="64" height="28" rx="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M83 43l-9 11 16-7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="96" cy="34" r="3" fill="currentColor"/><circle cx="112" cy="34" r="3" fill="currentColor"/><circle cx="128" cy="34" r="3" fill="currentColor"/></g><g id="brahma-later" opacity="0"><circle cx="172" cy="66" r="11" fill="#4f9a91"/><rect x="159" y="81" width="26" height="36" rx="7" fill="#4f9a91"/><path d="M164 116v18m15-18v18" stroke="#4f9a91" stroke-width="6"/><circle cx="211" cy="66" r="11" fill="#4f9a91"/><rect x="198" y="81" width="26" height="36" rx="7" fill="#4f9a91"/><path d="M203 116v18m15-18v18" stroke="#4f9a91" stroke-width="6"/></g><g id="brahma-claim-arrow" opacity="0"><path d="M80 96h72m-9-6 9 6-9 6" fill="none" stroke="#d06562" stroke-width="3" stroke-dasharray="5 4"/></g><g id="brahma-log" opacity="0"><rect x="257" y="53" width="42" height="57" rx="4" fill="#e4d3a4" stroke="#8e713c"/><path d="M266 67h24m-24 9h24m-24 9h18m-18 9h20" stroke="#53421f" stroke-width="3"/><path d="M254 107l-25-5 8-7m-8 7 9 7" stroke="#4f9a91" fill="none" stroke-width="2"/></g></svg>';
+ const first='<section id="brahma-net" class="chapter theme-storybook"><div class="container"><div class="kicker">第一篇｜先後與因果</div><h2>先到活動室，就能說後來的人都是你召來的？</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>不同版本：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><h3>現代虛構案卷：活動室的巧合</h3><p>第一位社團成員先到，心想希望有人來，其他兩人隨後到場。若只看這三件事，就畫出「想了所以他們來了」的因果箭頭，可能遺漏了更早的通知。完整案卷中，他們早已收到主辦人的行程通知，依通知而到；因此不能把願望當成已證實的原因。這個示意不是經文中的梵天場景，也不是科學實驗。</p><div class="r83-workbench js-only">'+art+'<p id="brahma-state" role="status"></p><div class="controls" role="group" aria-label="探索到場先後"><button type="button" id="brahma-prev">退回前一幕</button><button type="button" id="brahma-next">前進一幕</button><button type="button" id="brahma-assume">畫出因果假設</button><button type="button" id="brahma-inspect">查較早的通知</button><button type="button" id="brahma-retract">撤回因果假設</button><button type="button" id="brahma-reset">重新探索</button></div><p id="brahma-record"></p><p id="brahma-result" role="status"></p></div><div id="source-brahma" class="source-door"><a class="button secondary" href="./history-research.html#brahma-research">DN 1／長阿含21：梵天故事、網喻與各本限制</a></div></div></section>';
+ const research='<section id="brahma-research" class="research-sec wide"><div class="container"><h2>梵網故事的實質共同內容及異文</h2><p><a class="button secondary" href="./index.html#brahma-net">返回故事與操作</a></p>'+renderQualifiedClaim(brahmaClaim,brahmaWitnesses)+partial+'</div></section>';
+ return {first,research,script:"("+installBrahma.toString()+")();\n"};
+}
+
 function buildIntegratedMigration(args){
- const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args),continuation=buildContinuation(args),vinaya=buildVinayaSection(args),ten=buildTenDeeds(args),money=buildMoneySection(args),sima=buildSimaSection(args),quorum=buildQuorumSection(args);
+ const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args),continuation=buildContinuation(args),vinaya=buildVinayaSection(args),ten=buildTenDeeds(args),money=buildMoneySection(args),sima=buildSimaSection(args),quorum=buildQuorumSection(args),brahma=buildBrahmaSection(args);
  const body=(html,id)=>{const begin=html.indexOf('<section id="'+id+'"');const end=html.lastIndexOf("</main>");need(begin>=0&&end>begin,"INTEGRATED_SECTION "+id);return html.slice(begin,end)};
  const convert=(source,id,key)=>{
    const lines=source.split("\n"),kept=lines.filter(l=>!l.includes('$("#r9-theme")')&&!l.includes('allNodes("[data-r9-font]")')&&!l.includes('document.documentElement.classList.add("enhanced")'));
@@ -3227,9 +3323,9 @@ function buildIntegratedMigration(args){
    need(kept.join("\n").includes(old),"INTEGRATED_SELECTOR "+key);
    return kept.join("\n").replace(old,'const root=document.getElementById("'+id+'");if(!root)return;const $=s=>root.querySelector(s),allNodes=s=>[...root.querySelectorAll(s)];').replaceAll("r9-completion","r9-completion-"+key);
  };
- const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script,everyday.script,continuation.script,vinaya.script,ten.script,money.script,sima.script,quorum.script];
+ const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script,everyday.script,continuation.script,vinaya.script,ten.script,money.script,sima.script,quorum.script,brahma.script];
  const controls='<div class="controls js-only" role="group" aria-label="閱讀設定"><button id="r9-theme" type="button" aria-pressed="false">切換深淺色</button><button type="button" data-r9-font="20">20px</button><button type="button" data-r9-font="24">24px</button><button type="button" data-r9-font="28">28px</button></div>';
- const nav='<nav class="controls" aria-label="目前已遷移的部分內容"><a href="./index.html#other-stories">第一篇・故事</a><a href="./index.html#arrow-story">毒箭</a><a href="./index.html#raft-story">蛇筏</a><a href="./index.html#footprints">象跡</a><a href="./index.html#elephant">摸象</a><a href="./index.html#salt">鹽喻</a><a href="./index.html#four">四類與反例</a><a href="./index.html#seven">人生七問</a><a href="./index.html#angulimala">指鬘停步</a><a href="./index.html#ten">十善業</a><a href="./merit.html#metta">慈心</a><a href="./merit.html#robe">贈衣</a><a href="./merit.html#monopoly">不壟斷布施</a><a href="./merit.html#ancestors">亡者布施</a><a href="./merit.html#king">國王兩問</a><a href="./merit.html#story">第二篇・隨藍</a><a href="./merit.html#worship">花供養</a><a href="./history.html#four">第三篇・查驗</a><a href="./history.html#drum">古鼓</a><a href="./history.html#teacher">導師</a><a href="./history.html#kalama">伽藍</a><a href="./history.html#rahula">羅睺羅</a><a href="./history.html#branches">共同律制</a><a href="./history-research.html#four-authority">原典研究</a></nav>';
+ const nav='<nav class="controls" aria-label="目前已遷移的部分內容"><a href="./index.html#other-stories">第一篇・故事</a><a href="./index.html#arrow-story">毒箭</a><a href="./index.html#raft-story">蛇筏</a><a href="./index.html#footprints">象跡</a><a href="./index.html#elephant">摸象</a><a href="./index.html#salt">鹽喻</a><a href="./index.html#four">四類與反例</a><a href="./index.html#seven">人生七問</a><a href="./index.html#angulimala">指鬘停步</a><a href="./index.html#ten">十善業</a><a href="./index.html#brahma-net">先後與因果</a><a href="./merit.html#metta">慈心</a><a href="./merit.html#robe">贈衣</a><a href="./merit.html#monopoly">不壟斷布施</a><a href="./merit.html#ancestors">亡者布施</a><a href="./merit.html#king">國王兩問</a><a href="./merit.html#story">第二篇・隨藍</a><a href="./merit.html#worship">花供養</a><a href="./history.html#four">第三篇・查驗</a><a href="./history.html#drum">古鼓</a><a href="./history.html#teacher">導師</a><a href="./history.html#kalama">伽藍</a><a href="./history.html#rahula">羅睺羅</a><a href="./history.html#branches">共同律制</a><a href="./history-research.html#four-authority">原典研究</a></nav>';
  const shell=(title,main,js=false)=>'<!DOCTYPE html>\n<html lang="zh-Hant-TW" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(title)+'</title><link rel="stylesheet" href="assets/history/history.css">'+(js?'<script defer src="r9-history.js"></script>':'')+'</head><body><a class="skip" href="#main">直接跳到主要內容</a><main id="main"><div class="container"><p class="note">R9 內部整合驗收：四個頁面均只包含已遷移的部分內容，不是全站成品，不發布。</p><h1>'+esc(title)+'</h1>'+(js?controls:'')+nav+'</div>'+main+'</main></body></html>\n';
  const mergedScript=`(() => {
  const d=document.documentElement;
@@ -3238,8 +3334,8 @@ function buildIntegratedMigration(args){
  for(const b of document.querySelectorAll("[data-r9-font]"))b.addEventListener("click",()=>{d.style.setProperty("--base",b.dataset.r9Font+"px");d.dataset.fontScale=Number(b.dataset.r9Font)>=22?"large":"normal";});
 })();\n`+scripts.join("\n")+`\n// Expose interactive controls only after every installer has completed.\ndocument.documentElement.dataset.r9Ready="true";\ndocument.documentElement.classList.add("enhanced");\n`;
  const story=s01.story+body(s02["history.html"],"drum").replaceAll("r9-completion","r9-completion-s02")+s03.story+s04.story+body(s05["history.html"],"rahula").replaceAll("r9-completion","r9-completion-s05")+vinaya.story.replace(/<\/div><\/section>$/,()=>money.story+sima.story+quorum.story+'</div></section>');
- const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+other.research+velama.research+everyday.research+continuation.research+vinaya.research+ten.research+money.research+sima.research+quorum.research;
- const outputs={"index.html":shell("第一篇｜看見的不是全部（合格片段）",other.firstBody+everyday.first+continuation.index+ten.first+'<section id="kalama-story" class="chapter theme-storybook"><div class="container"><h2>每個老師都說自己是對的？</h2><p>'+esc(projectQualifiedClaim(K,KW).story)+'</p><p><a href="./history.html#kalama">操作社區物資分配</a> · <a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典與異文</a></p></div></section>',true),"merit.html":shell("第二篇｜供養與實際修行（合格片段）",velama.story+everyday.merit+continuation.merit+other.meritBody,true),"history.html":shell("第三篇｜共同早期經律六站探索",story,true),"history-research.html":shell("共同早期經律｜原典對讀",research),"r9-history.js":mergedScript};
+ const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+other.research+velama.research+everyday.research+continuation.research+vinaya.research+ten.research+money.research+sima.research+quorum.research+brahma.research;
+ const outputs={"index.html":shell("第一篇｜看見的不是全部（合格片段）",other.firstBody+everyday.first+continuation.index+ten.first+brahma.first+'<section id="kalama-story" class="chapter theme-storybook"><div class="container"><h2>每個老師都說自己是對的？</h2><p>'+esc(projectQualifiedClaim(K,KW).story)+'</p><p><a href="./history.html#kalama">操作社區物資分配</a> · <a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典與異文</a></p></div></section>',true),"merit.html":shell("第二篇｜供養與實際修行（合格片段）",velama.story+everyday.merit+continuation.merit+other.meritBody,true),"history.html":shell("第三篇｜共同早期經律六站探索",story,true),"history-research.html":shell("共同早期經律｜原典對讀",research),"r9-history.js":mergedScript};
  for(const [name,html] of Object.entries(outputs).filter(([n])=>n.endsWith(".html"))){
   assertNoLegacyRestoration(html);const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);need(new Set(ids).size===ids.length,"INTEGRATED_DUPLICATE_IDS "+name);
   for(const m of html.matchAll(/href="(?:\.\/)?((?:index|merit|history|history-research)\.html)?#([^"]+)"/g)){const dest=m[1]||name;need(outputs[dest]?.includes('id="'+m[2]+'"'),"INTEGRATED_BROKEN_LINK "+m[0]);}
