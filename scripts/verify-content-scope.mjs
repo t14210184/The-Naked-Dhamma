@@ -287,6 +287,7 @@ async function verifyIntegratedStaging(){
     "c03-001-r9-01",
     "c04-001-r9-01",
     "c05-001-r9-01",
+    "c06-002-r9-01",
     "c10-003-r9-01",
     "c10-003-r9-02",
     "c11-002-r9-01",
@@ -594,6 +595,16 @@ async function verifyIntegratedStaging(){
   await click("#ta-back");assert.equal(await l("#ta-first").getAttribute("opacity"),"1");assert.equal(await l("#ta-second").getAttribute("opacity"),"0");assert.equal(await l("#ta-observation-0").isVisible(),true);
   await click("#ta-reset");assert.equal(await l("#ta-observation-0").isVisible(),false);await l("#ta-scene").selectOption("1");assert.equal(await l("#ta-observation-1").isVisible(),false);assert.equal(await l("#ta-single").getAttribute("aria-pressed"),"false");
   await click("#ta-source");assert.equal(await l('#c00-023-r9-01[data-scope="CORE"] li').count(),2);await click('#two-arrows-research a[href="./history.html#two-arrows"]');
+
+  // Anuruddha: seven thoughts plus the eighth, reversible four-requisite comparison.
+  assert.equal(await l("#et-eighth").isVisible(),false);assert.equal(await l("#et-dot-7").getAttribute("opacity"),".2");
+  await l("#et-reveal").focus();await l("#et-reveal").press("Enter");assert.equal(await l("#et-eighth").isVisible(),true);assert.equal(await l("#et-dot-7").getAttribute("opacity"),"1");
+  await click("#et-simple");assert.equal(await l("#et-token").getAttribute("transform"),"translate(0 0)");assert.match(await l("#et-caption").textContent(),/糞掃衣/);
+  await l("#et-case").selectOption("1");assert.equal(await l("#et-token").getAttribute("transform"),"translate(96 0)");await click("#et-rich");assert.equal(await l("#et-token").getAttribute("transform"),"translate(192 0)");
+  await l("#et-version").selectOption("1");assert.match(await l("#et-caption").textContent(),/王室/);
+  await l("#et-case").selectOption("0");assert.equal(await l("#et-token").getAttribute("transform"),"translate(0 0)");await click("#et-back");assert.equal(await l("#et-token").getAttribute("transform"),"translate(96 0)");
+  await click("#et-reset");assert.equal(await l("#et-dot-7").getAttribute("opacity"),".2");await l("#et-case").selectOption("1");assert.equal(await l("#et-token").getAttribute("transform"),"translate(96 0)");assert.equal(await l("#et-version").inputValue(),"0");
+  await click("#et-source");assert.equal(await l('#c06-002-r9-01[data-scope="CORE"] li').count(),2);assert.equal(await l('#et-ea-pending[data-scope="PENDING"], #et-t46-pending[data-scope="PENDING"]').count(),2);await click('#eight-thoughts-research a[href="./history.html#eight-thoughts"]');
   // S22: independent drafts, actual tray moves, wrong-axis rejection and reversible revision.
   assert.equal(await l("#lab-revise").isDisabled(),true);
   for(let i=0;i<3;i++)await l("#lab-initial-"+i).selectOption("尚未確定");
@@ -948,6 +959,7 @@ async function verifyIntegratedStaging(){
   await reader.goto(url+"#texts");assert.equal(await reader.locator('#texts[data-r9-legacy-door="true"]').isVisible(),true);assert.match(await reader.locator("#texts").textContent(),/封存/);
   await reader.locator("#texts a").click();assert.match(reader.url(),/#transmission$/);
   await reader.goto(pathToFileURL(resolve(root,"history-research.html")).href+"#heart-sutra-origin");assert.equal(await reader.locator('#heart-sutra-origin[data-r9-legacy-door="true"]').isVisible(),true);await reader.locator("#heart-sutra-origin a").click();assert.match(reader.url(),/#oral-transmission$/);await reader.goto(url);
+  assert.equal(await reader.locator("#eight-thoughts .story-narrative article").count(),4);assert.equal(await reader.locator("#et-reveal").isVisible(),false);await reader.locator("#et-static summary").click();assert.equal(await reader.locator("#et-static article").count(),12);assert.equal(await reader.locator("#et-source").isVisible(),true);
   assert.equal(await reader.locator("#two-arrows .story-narrative").isVisible(),true);assert.equal(await reader.locator("#two-arrows .story-narrative article").count(),4);assert.equal(await reader.locator("#ta-double").isVisible(),false);await reader.locator("#ta-static summary").click();assert.equal(await reader.locator("#ta-static article").count(),2);assert.equal(await reader.locator("#ta-source").isVisible(),true);
   assert.equal(await reader.locator("#quest-trail .story-narrative").isVisible(),true);assert.equal(await reader.locator("#quest-trail .story-narrative article").count(),6);assert.equal(await reader.locator("#qt-go").isVisible(),false);await reader.locator("#qt-static summary").click();assert.equal(await reader.locator("#qt-static article").count(),2);assert.equal(await reader.locator("#qt-source").isVisible(),true);
   assert.equal(await reader.locator("#patience-workshop .story-narrative").isVisible(),true);assert.equal(await reader.locator("#pw-send").isVisible(),false);await reader.locator("#pw-static summary").click();assert.equal(await reader.locator("#pw-static article").count(),2);assert.equal(await reader.locator("#pw-source").isVisible(),true);
