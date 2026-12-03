@@ -460,3 +460,10 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: exact-base 四頁及JS實際生成，36個獨立維護CORE身份與輸出相符；其他內容僅新增導航及新節、前批SA299異文修正；原稿驗證、路由與單傳承拒絕、JS語法、實際安裝器DOM替身兩條路徑及重置通過；加入真瀏覽器及無JS驗收但未在本機執行。
 - Blockers: 真瀏覽器待同SHA CI；T112與其他平行見證待校勘；全站遷移尚未完成，隔離預覽舊版、真人與真機均未驗收，不發布。
 - Next: 讀回同SHA CI及自動同步、處理實際失敗；續共同四念住及四禪之原典限定遷移，保留差異與修證／科學界線。
+
+### 第145批｜2026-12-03｜四念住與四禪共同譬喻、正業勘誤
+- 基準 `9196fe2a64f0de44b1776c935ccd853035258d62`；實讀143 run 47017944625、144 run 47018346345 九產品QA各9/9成功，progress-start/finish成功；隔離manifest仍78d35fa935f188dcb2e67803ec04312470a05e70。
+- Work-Completed: 第144批正業歧義改成「遠離殺生、不與取、非梵行（比丘修行語境）」。C11-003-R9-01 MN10:1.1–47.5（bilara blob 3bade84539810d63dc717174134340d780e818fe）、MA98 T01.582b07–584b28（CBETA blob b663ce5abbfe76d84586569652780369f59a85af），共同身受心法、身觀種子譬喻、五蓋六處七覺支及解脫脈絡；保留具體清單、順序、期限差異。EA12.1 T02.568a01–569b12（blob 632a11230ebbcf8bb74e803dbdf900c8160f96c2）實讀，歸屬不確定PENDING；SHT11等未讀。C11-003-R9-02 MN39:15.1–18.4（blob 94eb63725f8f73f2d2fdcbf09e80edfbc93bac2d）、MA98 T01.582c20–583a21、DN33:1.11.19–23（f89d130e88f7be1d12042272005620d4f44722d8）、DA9 T01.50c18–23（c58eeb71af9574cb98879b6a0ac5903a79c746f1）、SN45.8:10.1–6（f114637d34c6054d03c83481be56cb03593be8d5），限定共同四禪及澡豆、泉水、蓮花、白衣譬喻；保留MA98身觀編排及具體物件、公式差異。漢譯固定CBETA 8ebac86d00719479db5777dc6cd77ba111c3067a。實作四面自修室留存記錄（虛構內心自述）與四幅獨立可逆SVG譬喻，無JS完整摘要與原典雙向入口，不評分修證。
+- Validation: {"core":38,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"generated":{"index.html":43389,"merit.html":31111,"history.html":84910,"history-research.html":110708,"r9-history.js":116275},"previousContentPreserved":true,"negativeRoutes":true,"negativeFamily":true,"legacyIsolation":true,"generatedJSParse":true,"installerDOMStubs":true}；同SHA全檔實際生成，第一二篇除共用導航、第三篇除新段與勘誤外不變；兩新增命題獨立預期ID；原稿保存、錯路由及單家族負例、舊資料污染負例，實際installer最小DOM替身兩套操作、狀態保留及錯頁略過通過；新增真瀏覽器與無JS斷言，未在本機跑真瀏覽器。
+- Blockers: SCOPE_TRANSITION；其他平行原典、版本依存與真機/真人/新候選HTTPS未驗收；舊四頁與歷史登錄仍凍結，不部署不合併。
+- Next: 讀145同SHA CI終態與實際失敗日誌，修缺陷；續遷未完成共同律制、貪瞋癡及戒定慧等具體交集，按R9收斂原子資格遷移，不以底稿或測試數冒充產品完成。
