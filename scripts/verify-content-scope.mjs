@@ -1334,6 +1334,21 @@ async function verifyScopedNativeMatrix(){
     for(const font of ["20","28"]){
      await page.locator('[data-r9-font="'+font+'"]').click();
      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),true,"R9 native overflow "+name+" "+engine+" "+width+" "+theme+" "+font);
+     if(name==="history.html"&&width===390&&font==="20"){
+      // S03 evidence drawers failed WebKit axe at 3.28 / 3.41:1 on batch 178.
+      // Verify the actual opaque text backgrounds in both themes; keep full-page axe below.
+      const contrast=await page.evaluate(()=>{
+       const luminance=rgb=>{const c=rgb.slice(0,3).map(x=>{const v=x/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return c[0]*.2126+c[1]*.7152+c[2]*.0722};
+       return ["s03-vis-log","s03-hearsay-log","s03-mind-lock"].map(id=>{
+        const el=document.getElementById(id),s=getComputedStyle(el);
+        const fg=(s.color.match(/[\d.]+/g)||[]).map(Number),bg=(s.backgroundColor.match(/[\d.]+/g)||[]).map(Number);
+        const a=luminance(fg),b=luminance(bg);
+        return {id,foreground:s.color,background:s.backgroundColor,opaque:fg.length>=3&&bg.length>=3&&(fg[3]??1)===1&&(bg[3]??1)===1,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+       });
+      });
+      for(const row of contrast)assert.ok(row.opaque&&row.ratio>=4.5,"R9 S03 drawer contrast "+engine+" "+theme+" "+JSON.stringify(row));
+      console.log("R9_S03_DRAWER_CONTRAST "+theme+" "+JSON.stringify(contrast));
+     }
      cells++;
     }
    }
