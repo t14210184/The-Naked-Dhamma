@@ -9,6 +9,8 @@ import { EVIDENCE_ITEMS } from './data/evidence-registry.mjs';
 
 
 const FROZEN = Object.freeze({
+  "docs/HISTORY_ILLUSTRATIONS_RIGHTS.tsv": "036dd6e761f626a84b04867e93ccc5366ec04d2e",
+  "docs/HISTORY_IMAGES_RIGHTS.tsv": "54d191df60f988a518e546a32c9907aefadf40d8",
   "index.html": "871604a66844bfa54a6d67225e3d3db005895ac1",
   "merit.html": "db31d6d93746736f778ece7f43662a73bc086303",
   "history.html": "99b3d239dff70fc9e999ceae24bb6c3e7566c1fb",
@@ -249,8 +251,73 @@ async function verifyS05Staging(){
 if (process.argv.includes('--stage-s05') && !process.argv.includes('--self-test')) await verifyS05Staging();
 
 
+
+const scopedSocial={"index.html":"social-index.png","merit.html":"social-merit.png","history.html":"social-history.png","history-research.html":"social-history-research.png"};
+const scopedCss="assets/history/history.css";
+const scopedArt=["s01-visitors.webp","s02-workshop.webp","s04-town-square.webp","s05-rahula-courtyard.webp","s05-elephant-king.webp","s05-mirror-triptych.webp"].map(n=>"assets/history/illustrations/"+n);
+function planScopedAssets(outputs,css,ledger){
+ const expectedEntries=[...Object.keys(scopedSocial),"r9-history.js"].sort();
+ assert.deepEqual(Object.keys(outputs).sort(),expectedEntries,"R9 unexpected generated entries");
+ const refs=new Set();
+ for(const [name,body] of Object.entries(outputs)){
+  for(const m of body.matchAll(/(?:^|[^a-zA-Z0-9_./-])(assets\/[a-zA-Z0-9_./-]+)/g))refs.add(m[1]);
+  if(!name.endsWith(".html"))continue;
+  const og=[...body.matchAll(/<meta property="og:image" content="([^"]+)">/g)].map(m=>m[1]);
+  assert.deepEqual(og,[scopedSocial[name]],"R9 wrong social preview "+name);
+  for(const m of body.matchAll(/<(?:img|script|source|video|audio|iframe|embed)\b[^>]*>/gi)){
+   assert.ok(!/\b(?:srcset|poster|srcdoc)\s*=/i.test(m[0]),"R9 unreviewed resource form "+name);
+   const src=m[0].match(/\bsrc="([^"]+)"/i);
+   assert.ok(src&&(src[1]==="r9-history.js"||scopedArt.includes(src[1])),"R9 unreviewed resource "+m[0].slice(0,160));
+  }
+ }
+ for(const m of css.matchAll(/url\(\s*(?:"([^"]+)"|'([^']+)'|([^)\s]+))\s*\)/gi)){
+  const value=m[1]??m[2]??m[3];
+  assert.match(value,/^illustrations\/[a-z0-9-]+\.webp$/,"R9 unreviewed stylesheet resource");
+  refs.add("assets/history/"+value);
+ }
+ assert.ok(!/@import\b/i.test(css),"R9 unreviewed stylesheet import");
+ const expected=[scopedCss,...scopedArt].sort();
+ assert.deepEqual([...refs].sort(),expected,"R9 missing or unreviewed local asset");
+ const rows=ledger.trim().split(/\r?\n/),cols=rows.shift().split("\t"),data=rows.map(r=>r.split("\t"));
+ for(const c of ["local_file","license_status","attribution","file_SHA256"])assert.ok(cols.includes(c),"R9 rights ledger shape");
+ const records=new Map();
+ for(const path of scopedArt){
+  const matching=data.filter(row=>row[cols.indexOf("local_file")]===path);
+  assert.equal(matching.length,1,"R9 rights row count "+path);
+  const row=matching[0],hash=row[cols.indexOf("file_SHA256")];
+  assert.ok(row[cols.indexOf("license_status")]==="PROJECT_ORIGINAL_PUBLIC_RELEASE"&&row[cols.indexOf("attribution")]?.trim()&&/^[0-9a-f]{64}$/.test(hash),"R9 rights or digest "+path);
+  records.set(path,hash);
+ }
+ return {assets:expected,records,social:Object.values(scopedSocial).sort()};
+}
+async function stageScopedAssets(root,outputs,{mkdirSync,writeFileSync,copyFileSync,rmSync,statSync,resolve,dirname}){
+ const {execFileSync}=await import("node:child_process");
+ const css=readFileSync(scopedCss,"utf8"),ledger=readFileSync("docs/HISTORY_ILLUSTRATIONS_RIGHTS.tsv","utf8");
+ const planned=planScopedAssets(outputs,css,ledger);
+ for(const [path,hash] of planned.records)assert.equal(createHash("sha256").update(readFileSync(path)).digest("hex"),hash,"R9 illustration bytes "+path);
+ assert.throws(()=>planScopedAssets({...outputs,"history.html":outputs["history.html"]+'<img src="assets/history/evidence/img05-platform-sutra-1310.jpg">'},css,ledger),/unreviewed resource/);
+ assert.throws(()=>planScopedAssets(outputs,css+'\n.x{background:url("illustrations/s16-song-library.webp")}',ledger),/unreviewed local asset/);
+ assert.throws(()=>planScopedAssets(outputs,css,ledger.replace(/(S01\t[^\n]*?)PROJECT_ORIGINAL_PUBLIC_RELEASE/,"$1INVALID")),/rights or digest/);
+ assert.throws(()=>planScopedAssets({...outputs,"history.html":outputs["history.html"].replace('content="social-history.png"','content="social-merit.png"')},css,ledger),/wrong social preview/);
+ assert.throws(()=>planScopedAssets({...outputs,"history.html":outputs["history.html"].replace(/<img[^>]*s05-mirror-triptych\.webp[^>]*>/,"")},css,ledger),/missing or unreviewed local asset/);
+ assert.equal(root,resolve("qa-screenshots/r9-integrated"));
+ rmSync(root,{recursive:true,force:true});mkdirSync(root,{recursive:true});
+ for(const [name,body] of Object.entries(outputs))writeFileSync(resolve(root,name),body);
+ for(const rel of planned.assets){const to=resolve(root,rel);mkdirSync(dirname(to),{recursive:true});copyFileSync(rel,to);}
+ execFileSync("/usr/bin/python3",["scripts/render-social.py",root,"--r9-stage"],{stdio:"inherit"});
+ for(const name of planned.social){
+  const bytes=readFileSync(resolve(root,name));
+  assert.ok(bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])),"PNG signature "+name);
+  assert.equal(bytes.readUInt32BE(16),1200,"PNG width "+name);assert.equal(bytes.readUInt32BE(20),630,"PNG height "+name);
+ }
+ const walk=(dir,prefix="")=>readdirSync(dir).flatMap(n=>statSync(resolve(dir,n)).isDirectory()?walk(resolve(dir,n),prefix+n+"/"):[prefix+n]);
+ const expected=[...Object.keys(outputs),...planned.assets,...planned.social].sort();
+ assert.deepEqual(walk(root).sort(),expected,"R9 staging must contain exactly reviewed entries, assets and social previews");
+ console.log("R9_SCOPED_ASSETS_PASS: "+JSON.stringify({files:expected.length,illustrations:planned.records.size,stagedSocial:planned.social,bytes:expected.reduce((sum,p)=>sum+statSync(resolve(root,p)).size,0)}));
+}
+
 async function verifyIntegratedStaging(){
- const {mkdirSync,writeFileSync,copyFileSync}=await import("node:fs");
+ const {mkdirSync,writeFileSync,copyFileSync,rmSync,statSync}=await import("node:fs");
  const {resolve,dirname}=await import("node:path");
  const {pathToFileURL}=await import("node:url");
  const {chromium}=await import("playwright");
@@ -468,9 +535,7 @@ async function verifyIntegratedStaging(){
  assert.throws(()=>buildIntegratedMigration({...args,historyHtml:args.historyHtml.replace('id="early-nuns-witness"','id="missing"')}),/S20_REAL_WOMEN_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E64")}),/S20_REAL_WOMEN_ROUTE/);
  assert.equal(outputs["history.html"].includes("mā anussavena"),false);assert.equal(outputs["merit.html"].includes("起於世間不可樂想"),false);
- const root=resolve("qa-screenshots/r9-integrated");mkdirSync(root,{recursive:true});
- for(const [name,content] of Object.entries(outputs))writeFileSync(resolve(root,name),content);
- for(const rel of ["assets/history/history.css",...["s01-visitors.webp","s04-town-square.webp","s02-workshop.webp","s05-rahula-courtyard.webp","s05-elephant-king.webp","s05-mirror-triptych.webp"].map(n=>"assets/history/illustrations/"+n)]){const to=resolve(root,rel);mkdirSync(dirname(to),{recursive:true});copyFileSync(rel,to);}
+ const root=resolve("qa-screenshots/r9-integrated");await stageScopedAssets(root,outputs,{mkdirSync,writeFileSync,copyFileSync,rmSync,statSync,resolve,dirname});
  const browser=await chromium.launch({headless:true});
  try{
   const url=pathToFileURL(resolve(root,"history.html")).href;
@@ -497,6 +562,8 @@ async function verifyIntegratedStaging(){
    if(target){await page.waitForURL(target);await waitForIntegratedPage()}
   };
   await goto(url);
+  for(const img of await l("img.stage-art").all()){await img.scrollIntoViewIfNeeded();await img.evaluate(i=>i.decode());assert.equal(await img.evaluate(i=>i.naturalWidth),1200);}
+  assert.equal(await l("img.stage-art").count(),6);
   await l("#s03-sort-0").waitFor({state:"visible"});
   assert.equal(await l("#four #s01-desk").count(),1);assert.equal(await l("#four #kamma-record").count(),0);assert.deepEqual(errors,[]);
   assert.equal(await l("#s03-diary-review").isDisabled(),true);

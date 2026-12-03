@@ -668,3 +668,10 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: {"core":54,"allPriorIds":1309,"coreByteIdentical":true,"otherOutputsByteIdentical":true,"legacyUrlAudit":{"SITE_PAGE":1,"ASSET_PENDING":1,"RELATED_CORE_READING":20,"ARCHIVE_ONLY":73},"archiveOnlyByOldEvidenceScope":{"PENDING":27,"EXCLUDED":30,"EXTERNAL":16},"negativeUrlTests":6,"archivePanelCharsBefore":245397,"archivePanelCharsAfter":168933,"researchCharsBefore":495482,"researchCharsAfter":419127,"sourceArchive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"scopeChecks":"PASS","legacyPoison":"PASS","generatedJSParse":true}；exact-base四頁生成，54 CORE、三故事頁及共享JS逐字不變，全部既有ID及來源錨點不變。新增6項URL反例含EXCLUDED/PENDING舊網址注入HTML/JS、精確見證被替換、原始95列缺失；既有舊正文污染、scope及生成JS解析通過。保留第172批實際無JS導航斷言，未本地跑真瀏覽器或量測實體手機／壓縮傳輸。
 - Blockers: SCOPE_TRANSITION；73網址保存不等於完成學術核證，資產及分享圖、正式生成器／清冊原子遷移未完成；真人、真機、讀屏、新HTTPS NOT_RUN。凍結檔、原稿、清冊及憲法不動，不部署不合併。
 - Next: 讀173同SHA CI及同步；修實際缺陷，優先收束公開資產與正式生成器、資格欄位原子遷移，保留原負例與發布鎖。
+
+### 第174批｜2026-12-03｜範圍隔離資產與候選分享圖
+- 基準 `af3225ada029cf881491ed602259389c2ef751b0`；173 run 47123399120 九產品QA及兩同步SUCCESS；範圍與整合 staged browser 均成功；隔離manifest仍78d35fa935f188dcb2e67803ec04312470a05e70。
+- Work-Completed: 對既有R9四頁整合生成器加入各頁獨立本地分享圖定位；沿用既有分享圖繪製器，新增明示未發布的R9內部預覽模式，取消舊版22站／過期命題及書目數量。生成資產計畫對四頁及JS字面路徑、CSS url、圖片及腳本引用核對六張已用的原創示意插圖及現有CSS；逐張核對原有權利清冊與SHA256，既有兩份權利清冊自第111批未變更並加入凍結；只在可重建的內部QA目錄從乾淨目錄寫入四頁、一JS、一CSS、六插圖、四PNG，拒絕多餘檔案。舊後期／非核心影像只保存原始歷史，不自動加入新版；其他原創插畫及考古實照尚未准入新版資產包，不裁定其學術價值。舊R8分享圖生成模式與正式凍結、發布拒絕保留。
+- Validation: 讀回固定CSS與原始頁中六圖引用、原權利清冊及同第111批blob；在獨立參照計畫上測試五種負例（後期圖、CSS額外圖、權利狀態、錯配分享圖、缺圖），均拒絕。新增實際四頁整合生成的同類反例、精確清單、六圖SHA256、六圖瀏覽器解碼及四PNG格式與尺寸驗收；同SHA CI待實際執行。因容器GitHub DNS不通，未本地執行完整生成／瀏覽器，也未宣稱實際新版分享圖已完成渲染驗收。
+- Blockers: SCOPE_TRANSITION；本批是內部可重建的資產遷移，不是正式生成器／清冊原子遷移或公開HTTPS；分享圖實際渲染、遠端CI、真人／真機／讀屏仍需各自驗收。原稿、憲法、舊輸出與發布鎖不動，不部署、不合併。
+- Next: 讀174同SHA CI及同步、修實際缺陷；檢查候選分享圖實際渲染，續作正式生成器及資格欄位原子遷移，不擴張後期材料。
