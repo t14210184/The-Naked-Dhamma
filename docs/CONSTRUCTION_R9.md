@@ -450,3 +450,13 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: {"core":35,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"claims":86,"evidence":123,"generated":{"index.html":43238,"merit.html":30960,"history.html":72918,"history-research.html":100219,"r9-history.js":110974},"existingUnchanged":true,"negativeRoute":true,"negativeFamily":true,"legacyIsolation":true,"generatedJSParse":true,"installerDOMStub":true}；exact HEAD完整四頁及共用JS於JS執行環境實際生成，舊輸出除導航／新段外逐字相同，獨立ID清單、缺路由／E33及同家族負例、舊內容污染負例、實際installer最小DOM替身通過；新增真瀏覽器及無JS斷言未降低舊驗收。首次方案隔離檢查拒絕，未寫入；改以明確JS字串重新組合，保留檢查。尚未跑真瀏覽器。
 - Blockers: SCOPE_TRANSITION；本地Git DNS不通；其他原典及傳承獨立性未窮盡；舊四頁、歷史登錄保持凍結；真人／真機／新候選HTTPS NOT_RUN，不部署、不合併。
 - Next: 讀141–143同SHA CI及同步，修實際缺陷；續遷八正道、四念住與其餘共同律制，收斂原子資格遷移。
+
+
+### 第144批｜八正道共同框架與可改正的群組訊息
+
+基準 `2ca264c879232051f0610e81a360194fb6560420`。實讀巴利 SN45.8（bilara published blob `f114637d34c6054d03c83481be56cb03593be8d5`）、SA783 T02.202c12–29、SA784 T02.203a01–18（CBETA 固定 `8ebac86d00719479db5777dc6cd77ba111c3067a`，blob `58d4a3c83f5a7053d90f160559bff90bdffbe09f`）、MA189 T01.735c01–736b24（blob `b663ce5abbfe76d84586569652780369f59a85af`），保守合計二家族；只准入共同八支及可定位交集，保留正見、正業、精進順序、念定及八／十支差異。T112 已讀而獨立性未確認，仍待查。另修正第143批 SA299 單本問答移入異文，不列共有故事。
+
+- Work-Completed: `C11-002-R9-03`；八支對讀、虛構查證桌、原訊息及補充更正可見且不互相覆寫；無JS完整主線；舊 route 與登錄保留。
+- Validation: exact-base 四頁及JS實際生成，36個獨立維護CORE身份與輸出相符；其他內容僅新增導航及新節、前批SA299異文修正；原稿驗證、路由與單傳承拒絕、JS語法、實際安裝器DOM替身兩條路徑及重置通過；加入真瀏覽器及無JS驗收但未在本機執行。
+- Blockers: 真瀏覽器待同SHA CI；T112與其他平行見證待校勘；全站遷移尚未完成，隔離預覽舊版、真人與真機均未驗收，不發布。
+- Next: 讀回同SHA CI及自動同步、處理實際失敗；續共同四念住及四禪之原典限定遷移，保留差異與修證／科學界線。
