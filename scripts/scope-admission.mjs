@@ -6373,8 +6373,169 @@ function buildEightThoughts(){
  return {story,research,script:"("+installEightThoughts.toString()+")("+JSON.stringify(eightThoughtsRows)+","+JSON.stringify(eightThoughtsSupplies)+");\n"};
 }
 
+
+const leaksClaim={
+  "id": "C00-024-R9-01",
+  "scopeStatus": "CORE",
+  "statement": "一切漏經與漏盡經：七種處理煩惱的不同方法，不以一種方法應付所有情境。",
+  "story": "佛陀對比丘說，漏的止息在於知與見；不如理的作意可能使未生的欲漏、有漏、無明漏生起，已生者增長。兩本經都說，有些漏應由見而斷，有些須防護六根，有些須適當使用衣食住藥，有些須忍耐，有些須遠離危險，有些須除去已生的不善念，有些須培養七覺支。以四諦如實知取代陷於自我見解的糾纏；用藥與避開危險的教誡與忍耐並存，並非要忍受一切危害。最後說明七類各以適當方法處理，斷結而至苦的終點。",
+  "differences": "巴利MN2排列見、護、用、忍、離、除、修習；中阿含10排列見、護、離、用、忍、除、思惟。漢譯護根明列不淨觀，巴利此段未明列；漢譯另有皮肉乾竭精進及初果七有敘事，巴利相應段未列這些細節。安世高譯T31與增壹阿含40.6亦已實讀，傳承或依存未確定，另列待查，不算第三、第四個獨立見證。",
+  "limitations": "共同核心限兩條早期傳承直接核對的七類方法、基本知見、四諦與三結、六根防護、四資具、耐受、避險、不善念與七覺支；不把各本個別語句或排列當唯一順序。原經對出家人而說，並不要求一般人拒醫、挨餓或容忍虐待、危險。七類不是現代臨床療法、心理診斷或已證實療效，也不是遊戲分數或解脫認證。",
+  "witnessIds": [
+    "E00-LEAKS-MN2",
+    "E00-LEAKS-MA10"
+  ]
+};
+const leaksWitnesses=[
+  {
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "rights": "古代正文定位及自撰白話；不重製現代譯文或電子校本長文",
+    "supportedClaimIds": [
+      "C00-024-R9-01"
+    ],
+    "id": "E00-LEAKS-MN2",
+    "textKey": "MN2",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "巴利上座部",
+    "language": "巴利文",
+    "title": "《中部》MN 2 Sabbāsavasutta（一切漏經）",
+    "locator": "MN2:1.1–22.5；3.1–4.1知見與七法；5.1–11.4見；12.1–11護；13.1–17.2用；18.1–4忍；19.1–5離；20.1–4除；21.1–10修；22.1–5結尾",
+    "version": "SuttaCentral bilara-data published root/pli/ms/sutta/mn/mn2_root-pli-ms.json；blob 86d4c2a4384e0c7b933d2a047856c2784eabb7c9；2026-12-03實讀全篇",
+    "url": "https://suttacentral.net/mn2/pli/ms",
+    "support": "七類斷漏逐類分說；適切作意辨別三漏與四諦、斷三結，六根防護、衣食住藥、忍、避險、除欲恚害念、修七覺支；結尾七類各以其法處理。",
+    "independence": "不同於漢譯中阿含保存的早期傳承；兩本非同一現代翻譯，祖源及歷史逐字原說仍不確定。"
+  },
+  {
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "rights": "古代正文定位及自撰白話；不重製現代譯文或電子校本長文",
+    "supportedClaimIds": [
+      "C00-024-R9-01"
+    ],
+    "id": "E00-LEAKS-MA10",
+    "textKey": "MA10",
+    "transmissionKey": "sarvastivada-madhyama",
+    "transmissionLabel": "漢譯中阿含（通常歸說一切有部系）",
+    "language": "古漢語",
+    "title": "《中阿含經》第10經〈漏盡經〉",
+    "locator": "T01 no.26, 431c13–432c28；431c14–432a13知見與七法；432a13–b06見；432b06–13護；432b13–21離；432b21–c05用；432c05–13忍；432c13–16除；432c16–21思惟；432c21–28結尾",
+    "version": "CBETA xml-p5 master T/T01/T01n0026.xml；blob 4e71dc255731518b4ad13f24f43bf02631fd543e；2026-12-03實讀第10經全段",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0431c13",
+    "support": "明列七斷漏法；同有如理思惟、四諦、三結、護六根、避險、衣食住藥、忍耐、除欲恚害念與七覺支；順序及個別細節不同。",
+    "independence": "中阿含漢譯通常歸說一切有部系；是與巴利不同的早期傳承見證，不等於事件目擊。"
+  }
+];
+const leaksRows=[
+  {
+    "label": "見｜看清問題",
+    "pali": "MN2:5.1–11.4",
+    "han": "T01.432a13–432b06",
+    "body": "兩本由過去、未來與自我見解的困局轉向如實知苦、起因、止息及道路，並說三結斷除。",
+    "diff": "漢譯另說初果、不墮惡法及最多七有；巴利此段未列。",
+    "case": "同事未回訊息，你反覆猜測自己是否被所有人討厭。",
+    "move": "把臆測與已知事實分開，先查明當下困擾、原因及可處理之處。",
+    "effect": "卡片移到可查證的問題；沒有判定對方心意。"
+  },
+  {
+    "label": "護｜守住六根",
+    "pali": "MN2:12.1–11",
+    "han": "T01.432b06–13",
+    "body": "兩本均談眼、耳、鼻、舌、身、意防護，避免接觸後增長煩惱。",
+    "diff": "中阿含明說不淨觀，巴利此段只列如理反省及防護。",
+    "case": "一直滑購物推薦，越看越想買原本不需要的東西。",
+    "move": "暫停推薦頁，辨識眼見與後續貪著是不同過程。",
+    "effect": "接觸來源暫停；不代表欲望已消失。"
+  },
+  {
+    "label": "用｜妥善使用",
+    "pali": "MN2:13.1–17.2",
+    "han": "T01.432b21–432c05",
+    "body": "衣服遮身防寒熱；飲食支持身體與修行；住處休息、遮蔽；醫藥處理病苦。經文不是拒絕資具。",
+    "diff": "資具功能細目各有增省。",
+    "case": "出門忘了帶必要的藥，卻有人說吃藥代表修行不夠。",
+    "move": "按醫療專業指示使用必要藥物，妥善照顧身體。",
+    "effect": "用品送到所需之處；不把治療與修行程度綁定。"
+  },
+  {
+    "label": "忍｜承受暫時不便",
+    "pali": "MN2:18.1–4",
+    "han": "T01.432c05–13",
+    "body": "兩本談寒熱、飢渴、蟲擾、不善言語及身體苦受等情形的忍耐；是古代出家教誡。",
+    "diff": "漢譯另有強烈精進及身體乾竭表述；不得當成要求傷身。",
+    "case": "安全的公車站因車班延誤，要多等五分鐘。",
+    "move": "在安全、可承受的情況下耐心等待，仍可選其他交通方式。",
+    "effect": "暫時不便與危險分開；可離開，無須以忍耐換取分數。"
+  },
+  {
+    "label": "離｜避開危險",
+    "pali": "MN2:19.1–5",
+    "han": "T01.432b13–21",
+    "body": "兩本均列危險動物、道路或地形與不良交往，教導避開，而非硬闖。",
+    "diff": "兩本地形、場所及交往項目與細節不完全相同。",
+    "case": "路上有警示封鎖的崩塌邊坡，捷徑看似較快。",
+    "move": "停止前進，改走安全且開放的道路。",
+    "effect": "危險路線被繞開；不以忍耐或禪定取代安全措施。"
+  },
+  {
+    "label": "除｜不再餵養害念",
+    "pali": "MN2:20.1–4",
+    "han": "T01.432c13–16",
+    "body": "兩本都說已生的欲念、恚念、害念應除去，不繼續放任。",
+    "diff": "巴利另總括反覆生起的不善法；漢譯此段較簡。",
+    "case": "生氣時寫了一封刻意羞辱對方的訊息，還沒送出。",
+    "move": "先停止發送，刪去傷害性的語句，必要時稍後再處理。",
+    "effect": "攻擊訊息未送出；仍可陳述事實、設定界線或求助。"
+  },
+  {
+    "label": "修｜培養七覺支",
+    "pali": "MN2:21.1–10",
+    "han": "T01.432c16–21",
+    "body": "兩本均列念、擇法、精進、喜、輕安、定、捨七覺支，依遠離、離欲、止息而向出離。",
+    "diff": "漢譯用思惟及念、法、精進、喜、息、定、捨等詞；巴利用修習。",
+    "case": "你想了解經典所說的修習方向，而不想只背七個名稱。",
+    "move": "展開七覺支的經文順序，逐項查讀；不把點擊視為修行完成。",
+    "effect": "閱讀順序與原典定位顯示；未測量禪定或解脫。"
+  }
+];
+function installLeaksWorkbench(rows,doc=document){
+ const root=doc.getElementById("leaks-workbench");if(!root)return;
+ const q=id=>root.querySelector("#"+id);
+ let selectedCase=0,version=0,states=rows.map(()=>-1);
+ const orders=[[0,1,2,3,4,5,6],[0,1,4,2,3,5,6]];
+ function draw(){
+  const chosen=states[selectedCase],row=rows[selectedCase],order=orders[version];
+  q("leaks-case-text").textContent=row.case;
+  q("leaks-order").textContent=(version===0?"巴利 MN2":"中阿含10")+"： "+order.map(i=>rows[i].label.split("｜")[0]).join(" → ");
+  q("leaks-token").setAttribute("transform","translate("+(chosen<0?0:36+order.indexOf(chosen)*38)+" 0)");
+  q("leaks-tool").textContent=chosen<0?"尚未放入方法":rows[chosen].label;
+  for(let i=0;i<rows.length;i++){
+   q("leaks-method-"+i).setAttribute("aria-pressed",String(chosen===i));
+   q("leaks-status-"+i).textContent=states[i]<0?"未比較":"已放入："+rows[states[i]].label;
+  }
+  q("leaks-result").textContent=chosen<0?"先選擇一種要比較的方法。這是現代情境，不是經文事件。":chosen===selectedCase?row.move+" "+row.effect:"此方法在經中的用途是："+rows[chosen].body+"。本情境仍需要："+row.move+"。可取回並改放其他方法。";
+  q("leaks-locator").textContent=chosen<0?"原典索引在下方；可切換傳本。":"所選方法："+(version===0?rows[chosen].pali:rows[chosen].han)+"；本情境所示方法："+(version===0?row.pali:row.han);
+ }
+ q("leaks-case").addEventListener("change",e=>{selectedCase=Number(e.target.value);draw()});
+ q("leaks-version").addEventListener("change",e=>{version=Number(e.target.value);draw()});
+ rows.forEach((r,i)=>q("leaks-method-"+i).addEventListener("click",()=>{states[selectedCase]=i;draw()}));
+ q("leaks-back").addEventListener("click",()=>{states[selectedCase]=-1;draw()});
+ q("leaks-reset").addEventListener("click",()=>{states=rows.map(()=>-1);selectedCase=0;version=0;q("leaks-case").value="0";q("leaks-version").value="0";draw()});draw();
+}
+function buildLeaksWorkbench(){
+ const c=projectQualifiedClaim(leaksClaim,leaksWitnesses);
+ const methods=leaksRows.map(r=>'<article class="story-subbox"><h4>'+esc(r.label)+'</h4><p>'+esc(r.body)+'</p><p>異文：'+esc(r.diff)+'</p><p class="small">'+esc(r.pali+'；'+r.han)+'</p></article>').join("");
+ const cases=leaksRows.map(r=>'<article class="story-subbox"><h4>'+esc(r.case)+'</h4><p>'+esc(r.move)+'</p><p>'+esc(r.effect)+'</p><p class="small">'+esc(r.pali+'；'+r.han)+'</p></article>').join("");
+ const art='<svg viewBox="0 0 320 100" width="100%" role="img" aria-label="方法工具標記依兩傳本七種方法的順序移動；文字列出方法和情境結果。"><rect x="2" y="2" width="316" height="96" rx="10" fill="#8db6aa" fill-opacity=".12" stroke="currentColor"/><path d="M20 45h290" stroke="currentColor" stroke-dasharray="4 4"/>'+Array.from({length:7},(_,i)=>'<rect x="'+(42+i*38)+'" y="28" width="30" height="34" rx="5" fill="#9c8858" fill-opacity=".15" stroke="currentColor"/><text x="'+(57+i*38)+'" y="82" text-anchor="middle" fill="currentColor" font-size="12">'+(i+1)+'</text>').join("")+'<g id="leaks-token"><circle cx="20" cy="45" r="12" fill="#d8aa62" stroke="currentColor"/><path d="M14 45h12m-6-6v12" stroke="#493a1d" stroke-width="2"/></g></svg>';
+ const story='<section id="leaks-workbench" class="chapter theme-storybook"><div class="container"><div class="kicker">共同早期經律｜七種斷漏方法</div><h2>不是每個問題都能用同一把工具處理</h2><div class="story-narrative"><article class="story-subbox"><h3>漏是什麼？</h3><p>兩部經談到欲漏、有漏、無明漏。佛陀說知與見很重要；不適切的作意會讓未生的漏生起、已生的漏增長，適切的作意則朝相反方向。這是經文的解脫教導，不是疾病名稱。</p><p class="small">MN2:3.1–4.1；T01.431c14–432a13</p></article><article class="story-subbox"><h3>不同情況需要不同方法</h3><p>'+esc(c.story)+'</p><p class="small">MN2:5.1–22.5；T01.432a13–432c28</p></article><p class="note">'+esc(c.limitations)+'</p></div><h3>把方法放到情境桌上</h3><p>下列是現代虛構情境；選一個情境，再把一項方法放入比較。工具位置、文字回饋與各情境記錄會改變。可換方法、取回、改看兩本經的順序；不計修行分數。</p><div class="r83-workbench js-only"><label for="leaks-case">情境</label><select id="leaks-case">'+leaksRows.map((r,i)=>'<option value="'+i+'">'+esc(r.case)+'</option>').join("")+'</select><p id="leaks-case-text" class="story-subbox"></p><label for="leaks-version">傳本順序</label><select id="leaks-version"><option value="0">巴利 MN2</option><option value="1">中阿含10</option></select><p id="leaks-order"></p>'+art+'<p id="leaks-tool"></p><div class="controls">'+leaksRows.map((r,i)=>'<button id="leaks-method-'+i+'" type="button" aria-pressed="false">'+esc(r.label)+'</button>').join("")+'</div><p id="leaks-result" class="result" role="status"></p><p id="leaks-locator" class="small"></p><div class="controls"><button id="leaks-back" type="button">取回方法</button><button id="leaks-reset" type="button">重置所有情境</button></div><details class="story-more"><summary>各情境的比較記錄</summary><ul>'+leaksRows.map((r,i)=>'<li>'+esc(r.case)+' <span id="leaks-status-'+i+'"></span></li>').join("")+'</ul></details></div><details id="leaks-static" class="story-more"><summary>七種方法、異文及七個生活情境（不需要操作）</summary>'+methods+cases+'</details><p><a id="leaks-source" class="button secondary" href="./history-research.html#leaks-research">兩部經原典、異文及其他平行本</a></p></div></section>';
+ const research='<section id="leaks-research" class="research-sec wide"><div class="container"><h2>MN2 與中阿含10：七種斷漏方法</h2>'+renderQualifiedClaim(leaksClaim,leaksWitnesses)+'<h3>七類逐段比較</h3>'+methods+'<h3>另讀見證，尚不升格獨立傳承</h3><article id="leaks-t31-pending" class="story-subbox" data-scope="PENDING"><h4>安世高譯《一切流攝守因經》T31</h4><p><a href="https://cbetaonline.dila.edu.tw/zh/T01n0031_p0813a05">T01.813a05–814b05</a>；CBETA xml-p5 blob 77d681ee43cb367bddb9052b8c761b193f6c98c3。已讀全篇；七類順序近中阿含，忍耐段亦有強烈精進語句；除念段有殺欺盜等不同用詞。部派及依存未定，不算第三獨立見證。</p></article><article id="leaks-ea-pending" class="story-subbox" data-scope="PENDING"><h4>增壹阿含40.6</h4><p><a href="https://cbetaonline.dila.edu.tw/zh/T02n0125_p0740a25">T02.740a25–741b16</a>；CBETA xml-p5 blob 9c3a47e4baf35b2f54023ec25b096b012a4bbe74。已讀全段；開首列六類、正文含恭敬（耐受）及威儀（護根）共七段，結尾又省娛樂一類；不能簡化為與MN2逐項列表完全相同。部派歸屬未定，不另計獨立傳承。</p></article><p class="small">平行索引：<a href="https://www.dhammatalks.net/suttacentral/sc2016/sc/mn2.html">SuttaCentral 2016 MN2 條目</a>另列AN6.58與藏譯Up2.069；本批未讀其原文，不納入CORE，不把同一巴利傳承重算。</p><p><a href="./history.html#leaks-workbench">返回情境工具桌</a> · <a href="./history.html#two-arrows">兩箭與三種受</a> · <a href="./history.html#eight-thoughts">大人八念</a></p></div></section>';
+ return {story,research,script:"("+installLeaksWorkbench.toString()+")("+JSON.stringify(leaksRows)+");\n"};
+}
+
 function buildIntegratedMigration(args){
- const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args),continuation=buildContinuation(args),vinaya=buildVinayaSection(args),ten=buildTenDeeds(args),money=buildMoneySection(args),sima=buildSimaSection(args),quorum=buildQuorumSection(args),brahma=buildBrahmaSection(args),fruit=buildFruitSection(args),cases=buildMeritCases(args),practice=buildMeritPractice(args),truth=buildTruthSection(args),anatta=buildAnattaSection(args),dependent=buildDependentSection(args),eightfold=buildPathSection(args),mindfulness=buildMindfulnessSection(args),jhana=buildJhanaSection(args),invitation=buildInvitationSection(args),women=buildWomenSection(args),retreat=buildRetreatSection(args),admonition=buildAdmonitionSection(args),training=buildTrainingSection(args),lab=buildLabSection(args),six=buildSixDirections(args),copy=buildTransmissionSection(args),food=buildFoodSection(args),senseMiddle=buildSenseMiddleSection(args),council=buildCouncilDesk(args),patience=buildPatienceWorkshop(args),quest=buildQuestTrail(args),arrows=buildTwoArrowsSection(),eightThoughts=buildEightThoughts();
+ const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args),continuation=buildContinuation(args),vinaya=buildVinayaSection(args),ten=buildTenDeeds(args),money=buildMoneySection(args),sima=buildSimaSection(args),quorum=buildQuorumSection(args),brahma=buildBrahmaSection(args),fruit=buildFruitSection(args),cases=buildMeritCases(args),practice=buildMeritPractice(args),truth=buildTruthSection(args),anatta=buildAnattaSection(args),dependent=buildDependentSection(args),eightfold=buildPathSection(args),mindfulness=buildMindfulnessSection(args),jhana=buildJhanaSection(args),invitation=buildInvitationSection(args),women=buildWomenSection(args),retreat=buildRetreatSection(args),admonition=buildAdmonitionSection(args),training=buildTrainingSection(args),lab=buildLabSection(args),six=buildSixDirections(args),copy=buildTransmissionSection(args),food=buildFoodSection(args),senseMiddle=buildSenseMiddleSection(args),council=buildCouncilDesk(args),patience=buildPatienceWorkshop(args),quest=buildQuestTrail(args),arrows=buildTwoArrowsSection(),eightThoughts=buildEightThoughts(),leaks=buildLeaksWorkbench();
  const body=(html,id)=>{const begin=html.indexOf('<section id="'+id+'"');const end=html.lastIndexOf("</main>");need(begin>=0&&end>begin,"INTEGRATED_SECTION "+id);return html.slice(begin,end)};
  const convert=(source,id,key)=>{
    const lines=source.split("\n"),kept=lines.filter(l=>!l.includes('$("#r9-theme")')&&!l.includes('allNodes("[data-r9-font]")')&&!l.includes('document.documentElement.classList.add("enhanced")'));
@@ -6383,13 +6544,13 @@ function buildIntegratedMigration(args){
    need(kept.join("\n").includes(old),"INTEGRATED_SELECTOR "+key);
    return kept.join("\n").replace(old,'const root=document.getElementById("'+id+'");if(!root)return;const $=s=>root.querySelector(s),allNodes=s=>[...root.querySelectorAll(s)];').replaceAll("r9-completion","r9-completion-"+key);
  };
- const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script,everyday.script,continuation.script,vinaya.script,ten.script,money.script,sima.script,quorum.script,brahma.script,fruit.script,cases.script,practice.script,truth.script,anatta.script,dependent.script,eightfold.script,mindfulness.script,jhana.script,invitation.script,women.script,retreat.script,admonition.script,training.script,lab.script,six.script,copy.script,food.script,senseMiddle.script,council.script,patience.script,quest.script,arrows.script,eightThoughts.script];
+ const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script,everyday.script,continuation.script,vinaya.script,ten.script,money.script,sima.script,quorum.script,brahma.script,fruit.script,cases.script,practice.script,truth.script,anatta.script,dependent.script,eightfold.script,mindfulness.script,jhana.script,invitation.script,women.script,retreat.script,admonition.script,training.script,lab.script,six.script,copy.script,food.script,senseMiddle.script,council.script,patience.script,quest.script,arrows.script,eightThoughts.script,leaks.script];
  const controls='<div class="controls js-only" role="group" aria-label="閱讀設定"><button id="r9-theme" type="button" aria-pressed="false">淺色主題</button><button type="button" data-r9-font="20" aria-label="字級 20 像素" aria-pressed="true">20px</button><button type="button" data-r9-font="24" aria-label="字級 24 像素" aria-pressed="false">24px</button><button type="button" data-r9-font="28" aria-label="字級 28 像素" aria-pressed="false">28px</button></div>';
- const nav=buildScopedNavigation([{"href":"./index.html#other-stories","label":"第一篇・故事"},{"href":"./index.html#arrow-story","label":"毒箭"},{"href":"./index.html#raft-story","label":"蛇筏"},{"href":"./index.html#footprints","label":"象跡"},{"href":"./index.html#elephant","label":"摸象"},{"href":"./index.html#salt","label":"鹽喻"},{"href":"./index.html#four","label":"四類與反例"},{"href":"./index.html#seven","label":"人生七問"},{"href":"./index.html#angulimala","label":"指鬘停步"},{"href":"./index.html#ten","label":"十善業"},{"href":"./index.html#brahma-net","label":"先後與因果"},{"href":"./index.html#path","label":"國王的難題"},{"href":"./merit.html#metta","label":"慈心"},{"href":"./merit.html#robe","label":"贈衣"},{"href":"./merit.html#monopoly","label":"不壟斷布施"},{"href":"./merit.html#ancestors","label":"亡者布施"},{"href":"./merit.html#king","label":"國王兩問"},{"href":"./merit.html#myths","label":"病痛、意向與布施"},{"href":"./merit.html#practice","label":"日常修福與法施"},{"href":"./merit.html#story","label":"第二篇・隨藍"},{"href":"./merit.html#worship","label":"花供養"},{"href":"./history.html#four","label":"第三篇・查驗"},{"href":"./history.html#drum","label":"古鼓"},{"href":"./history.html#teacher","label":"導師"},{"href":"./history.html#kalama","label":"伽藍"},{"href":"./history.html#rahula","label":"羅睺羅"},{"href":"./history.html#eight-thoughts","label":"大人八念"},{"href":"./history.html#transmission","label":"異文保存"},{"href":"./history.html#council-desk","label":"結集案卷"},{"href":"./history.html#four-truths","label":"四諦三轉"},{"href":"./history.html#five-aggregates","label":"五面觀察窗"},{"href":"./history.html#dependent-origination","label":"緣起十二扇窗"},{"href":"./history.html#eightfold-path","label":"八正道與群組訊息"},{"href":"./history.html#mindfulness-four","label":"四念住觀察窗"},{"href":"./history.html#jhana-similes","label":"四禪譬喻"},{"href":"./history.html#branches","label":"共同律制"},{"href":"./history.html#vinaya-retreat-comparison","label":"安居聯繫"},{"href":"./history.html#vinaya-admonition-comparison","label":"半月教誡"},{"href":"./history.html#vinaya-training-comparison","label":"學戒與授具"},{"href":"./history.html#vinaya-invitation-comparison","label":"安居後自恣"},{"href":"./history.html#women","label":"婆蹉六問"},{"href":"./history.html#china","label":"善生六方禮"},{"href":"./history.html#food-table","label":"供餐查證"},{"href":"./history.html#sense-middle","label":"六扇窗與正見"},{"href":"./history.html#patience-workshop","label":"鋸喻與回信工作室"},{"href":"./history.html#quest-trail","label":"聖求與兩位老師"},{"href":"./history.html#two-arrows","label":"兩箭與三種感受"},{"href":"./history.html#lab","label":"查證工作台"},{"href":"./history-research.html#four-authority","label":"原典研究"}]);
+ const nav=buildScopedNavigation([{"href":"./index.html#other-stories","label":"第一篇・故事"},{"href":"./index.html#arrow-story","label":"毒箭"},{"href":"./index.html#raft-story","label":"蛇筏"},{"href":"./index.html#footprints","label":"象跡"},{"href":"./index.html#elephant","label":"摸象"},{"href":"./index.html#salt","label":"鹽喻"},{"href":"./index.html#four","label":"四類與反例"},{"href":"./index.html#seven","label":"人生七問"},{"href":"./index.html#angulimala","label":"指鬘停步"},{"href":"./index.html#ten","label":"十善業"},{"href":"./index.html#brahma-net","label":"先後與因果"},{"href":"./index.html#path","label":"國王的難題"},{"href":"./merit.html#metta","label":"慈心"},{"href":"./merit.html#robe","label":"贈衣"},{"href":"./merit.html#monopoly","label":"不壟斷布施"},{"href":"./merit.html#ancestors","label":"亡者布施"},{"href":"./merit.html#king","label":"國王兩問"},{"href":"./merit.html#myths","label":"病痛、意向與布施"},{"href":"./merit.html#practice","label":"日常修福與法施"},{"href":"./merit.html#story","label":"第二篇・隨藍"},{"href":"./merit.html#worship","label":"花供養"},{"href":"./history.html#four","label":"第三篇・查驗"},{"href":"./history.html#drum","label":"古鼓"},{"href":"./history.html#teacher","label":"導師"},{"href":"./history.html#kalama","label":"伽藍"},{"href":"./history.html#rahula","label":"羅睺羅"},{"href":"./history.html#eight-thoughts","label":"大人八念"},{"href":"./history.html#transmission","label":"異文保存"},{"href":"./history.html#council-desk","label":"結集案卷"},{"href":"./history.html#four-truths","label":"四諦三轉"},{"href":"./history.html#five-aggregates","label":"五面觀察窗"},{"href":"./history.html#dependent-origination","label":"緣起十二扇窗"},{"href":"./history.html#eightfold-path","label":"八正道與群組訊息"},{"href":"./history.html#mindfulness-four","label":"四念住觀察窗"},{"href":"./history.html#jhana-similes","label":"四禪譬喻"},{"href":"./history.html#branches","label":"共同律制"},{"href":"./history.html#vinaya-retreat-comparison","label":"安居聯繫"},{"href":"./history.html#vinaya-admonition-comparison","label":"半月教誡"},{"href":"./history.html#vinaya-training-comparison","label":"學戒與授具"},{"href":"./history.html#vinaya-invitation-comparison","label":"安居後自恣"},{"href":"./history.html#women","label":"婆蹉六問"},{"href":"./history.html#china","label":"善生六方禮"},{"href":"./history.html#food-table","label":"供餐查證"},{"href":"./history.html#sense-middle","label":"六扇窗與正見"},{"href":"./history.html#patience-workshop","label":"鋸喻與回信工作室"},{"href":"./history.html#quest-trail","label":"聖求與兩位老師"},{"href":"./history.html#two-arrows","label":"兩箭與三種感受"},{"href":"./history.html#leaks-workbench","label":"七種斷漏方法"},{"href":"./history.html#lab","label":"查證工作台"},{"href":"./history-research.html#four-authority","label":"原典研究"}]);
  const shell=(title,main,js=false)=>{const firstId=main.match(/<section id="([^"]+)"/)?.[1];need(firstId,"NAV_READING_START");return '<!DOCTYPE html>\n<html lang="zh-Hant-TW" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(title)+'</title><link rel="stylesheet" href="assets/history/history.css">'+'<script defer src="r9-history.js"></script></head><body data-r9-mode="'+(js?'stories':'research')+'"><a class="skip" href="#'+esc(firstId)+'">直接跳到第一段內容</a><main id="main"><div class="container"><p class="note">R9 內部整合驗收：四個頁面均只包含已遷移的部分內容，不是全站成品，不發布。</p><h1>'+esc(title)+'</h1>'+controls+nav+'</div>'+main+'</main></body></html>\n';};
  const mergedScript="("+installReadingSettings.toString()+")();\ndocument.documentElement.dataset.r9ReadingReady=\"true\";\nif(document.body.dataset.r9Mode===\"stories\"){\n"+scripts.join("\n")+"\ndocument.documentElement.dataset.r9Ready=\"true\";\n}else if(document.body.dataset.r9Mode===\"research\"){\n("+installScopedLibrarySearch.toString()+")();\n}\ndocument.documentElement.classList.add(\"enhanced\");\n";
- const story=s01.story+body(s02["history.html"],"drum").replaceAll("r9-completion","r9-completion-s02")+s03.story+s04.story+body(s05["history.html"],"rahula").replaceAll("r9-completion","r9-completion-s05")+eightThoughts.story+copy.story+council.story+vinaya.story.replace(/<\/div><\/section>$/,()=>truth.story+anatta.story+dependent.story+eightfold.story+mindfulness.story+jhana.story+money.story+sima.story +quorum.story +retreat.story+admonition.story+training.story+invitation.story+'</div></section>')  +six.story+food.story+senseMiddle.story+patience.story+quest.story+arrows.story+women.story+lab.story+'<section id="library" class="chapter theme-archive"><div class="container"><h2>回到原典</h2><p>從完整的共同命題索引查閱每項實際傳承、原典段落、版本異文與限制。</p><p><a id="history-library-door" class="button secondary" href="./history-research.html#library">開啟已遷移共同經律原典索引</a></p></div></section>';
- const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+eightThoughts.research+other.research+velama.research+everyday.research+continuation.research+vinaya.research+ten.research+money.research+sima.research+quorum.research+brahma.research+fruit.research+cases.research+practice.research+truth.research+anatta.research+dependent.research+eightfold.research+mindfulness.research+jhana.research+invitation.research+women.research+retreat.research+admonition.research+training.research+six.research+food.research+senseMiddle.research+copy.research+council.research+patience.research+quest.research+arrows.research+lab.research;
+ const story=s01.story+body(s02["history.html"],"drum").replaceAll("r9-completion","r9-completion-s02")+s03.story+s04.story+body(s05["history.html"],"rahula").replaceAll("r9-completion","r9-completion-s05")+eightThoughts.story+copy.story+council.story+vinaya.story.replace(/<\/div><\/section>$/,()=>truth.story+anatta.story+dependent.story+eightfold.story+mindfulness.story+jhana.story+money.story+sima.story +quorum.story +retreat.story+admonition.story+training.story+invitation.story+'</div></section>')  +six.story+food.story+senseMiddle.story+patience.story+quest.story+arrows.story+leaks.story+women.story+lab.story+'<section id="library" class="chapter theme-archive"><div class="container"><h2>回到原典</h2><p>從完整的共同命題索引查閱每項實際傳承、原典段落、版本異文與限制。</p><p><a id="history-library-door" class="button secondary" href="./history-research.html#library">開啟已遷移共同經律原典索引</a></p></div></section>';
+ const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+eightThoughts.research+other.research+velama.research+everyday.research+continuation.research+vinaya.research+ten.research+money.research+sima.research+quorum.research+brahma.research+fruit.research+cases.research+practice.research+truth.research+anatta.research+dependent.research+eightfold.research+mindfulness.research+jhana.research+invitation.research+women.research+retreat.research+admonition.research+training.research+six.research+food.research+senseMiddle.research+copy.research+council.research+patience.research+quest.research+arrows.research+leaks.research+lab.research;
  const outputs={"index.html":shell("第一篇｜看見的不是全部（合格片段）",other.firstBody+everyday.first+continuation.index+ten.first+brahma.first+fruit.first+'<section id="kalama-story" class="chapter theme-storybook"><div class="container"><h2>每個老師都說自己是對的？</h2><p>'+esc(projectQualifiedClaim(K,KW).story)+'</p><p><a href="./history.html#kalama">操作社區物資分配</a> · <a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典與異文</a></p></div></section>',true),"merit.html":shell("第二篇｜供養與實際修行（合格片段）",velama.story+everyday.merit+continuation.merit+other.meritBody+cases.merit+practice.merit,true),"history.html":shell("第三篇｜共同早期經律探索（遷移片段）",story,true),"history-research.html":shell("共同早期經律｜原典對讀",buildScopedLibrary(research)+research),"r9-history.js":mergedScript};
  buildLegacyDoors(outputs,{"index.html":args.indexHtml,"merit.html":args.meritHtml,"history.html":args.historyHtml,"history-research.html":args.historyResearchHtml},legacyDoorRoutes);
  buildLegacyResearchDoors(outputs,args.historyResearchHtml,args.claims,args.evidence,args.scopePlan);

@@ -647,3 +647,10 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: {"oldE04RegressionReproduced":true,"pendingEvidenceRelationsRestored":7,"nonpendingArchiveNoticesWithoutCoreLinks":116,"core":53,"priorCoreByteIdentical":true,"threeStoryPagesAndSearchJSByteIdentical":true,"legacyScopes":209,"scopeChecks":"PASS","legacyBodyPoison":"PASS","archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277}}；實際以exact-base生成舊／新四頁重現E04缺連結，修復後既有原文警語、E04正例、非PENDING封存無CORE連結、原稿污染負例通過，三故事頁與共享JS逐字一致；既有真瀏覽器斷言保留，另增生成前靜態正反例；遠端真瀏覽器待讀。
 - Blockers: SCOPE_TRANSITION；正式資料與生成器原子遷移及真人、真機、讀屏、新HTTPS NOT_RUN。未改凍結檔、原稿、清冊及憲法，不部署不合併。
 - Next: 讀168–170同SHA CI、失敗日誌及同步；修實際缺陷，繼續合格共同經律與全站隔離。
+
+### 第171批｜2026-12-03｜七種斷漏方法與可逆情境工具桌
+- 基準 `e1d6ab9a5310d2107f66878a3ad59933945f8ca4`；168及169各8/9成功、browser-check失敗（169 job 144157097872），170 run 47079089426 九產品QA及兩同步全部SUCCESS。隔離manifest仍78d35fa935f188dcb2e67803ec04312470a05e70。
+- Work-Completed: 新C00-024-R9-01限定共同經藏；實讀MN2:1.1–22.5（bilara-data published blob 86d4c2a4384e0c7b933d2a047856c2784eabb7c9）與MA10 T01.431c13–432c28（CBETA blob 4e71dc255731518b4ad13f24f43bf02631fd543e）。共同七類斷漏、如理作意、四諦三結、六根、四資具、耐受、避險、除欲恚害念與七覺支；明示順序差異、漢譯不淨觀及精進／初果增文，不能以忍耐取代醫療或避險。另實讀T31（77d681ee43cb367bddb9052b8c761b193f6c98c3）及EA40.6（9c3a47e4baf35b2f54023ec25b096b012a4bbe74），傳承及依存未定，EA列舉與正文/結尾不一致，均PENDING；AN6.58及Up2.069僅索引。7現代情境與7方法可逆比較、傳本次序實際改變標記位置、獨立狀態、錯配回饋、重置、無JS完整文字及就地原典定位，接入同一四頁導航與原典搜尋。
+- Validation: {"core":54,"prior53ByteIdentical":true,"allPriorAnchors":true,"legacyPoison":"PASS","archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"scopeChecks":"PASS","negativeAdmission":"PASS","generatedJSParse":true,"actualInstallerDOMStub":"PASS"}；exact-base四頁生成、新54 CORE及舊53逐字不變、既有錨點、三類負向准入、舊原文污染、原稿保護與實際生成JS解析、installer DOM替身狀態及復原均通過。新增同SHA真瀏覽器及無JS斷言；未在本機跑真瀏覽器。
+- Blockers: SCOPE_TRANSITION；正式資料與生成器原子遷移、其他早期傳承查證、真人／真機／讀屏／新HTTPS NOT_RUN。未修改凍結檔、歷史清冊及憲法，不部署不合併。
+- Next: 讀171同SHA產品CI及同步，修實際缺陷；優先完成整體公開內容資格原子遷移，續核合格早期經律，不擴張後期材料。
