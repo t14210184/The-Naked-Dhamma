@@ -306,6 +306,7 @@ async function verifyIntegratedStaging(){
     "c13-004-r9-01",
     "c13-004-r9-02",
     "c13-005-r9-01",
+    "c13-003-r9-01",
     "c15-001-r9-01",
     "c15-002-r9-01",
     "c20-003-r9-01"
@@ -334,11 +335,12 @@ async function verifyIntegratedStaging(){
  const registeredResearchIds=[...CLAIMS,...EVIDENCE_ITEMS].map(r=>r.id.toLowerCase()).filter(id=>oldResearchIds.has(id));
  assert.equal(registeredResearchIds.length,209);
  assert.ok(registeredResearchIds.every(id=>newResearchIds.has(id)));
- assert.equal([...outputs["history-research.html"].matchAll(/data-r9-deep-door=/g)].length,162); // C13-005/E81 now also resolve to qualified portions.
+ assert.equal([...outputs["history-research.html"].matchAll(/data-r9-deep-door=/g)].length,160); // C13-003/E74 now also resolve to qualified portions.
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E23")}),/S15_REAL_FOOD_ROUTE/);
  for(const id of ["E77","E78"])assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!==id)}),/S13_REAL_EMPTY_MIDDLE_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E56")}),/S10_REAL_COUNCIL_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E81")}),/S13_REAL_PATIENCE_ROUTE/);
+ assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E74")}),/S13_REAL_QUEST_ROUTE/);
  assert.ok(!buildIntegratedMigration({...args,historyResearchHtml:args.historyResearchHtml+'<div id="e999999"></div>'})["history-research.html"].includes('id="e999999"'));
  const model=makeFourDeskModel(deskCases);assert.equal(model.decide("align"),false);assert.equal(model.inspect("pali"),false);
  for(const c of deskCases){model.chooseVisitor(c.id);model.capture();model.inspect("pali");assert.equal(model.decide(c.expected),false);model.inspect("han");assert.equal(model.decide(c.expected),true);assert.equal(model.snapshot().current.valid,true)}
@@ -565,6 +567,15 @@ async function verifyIntegratedStaging(){
   await click("#pw-review");await click("#pw-correct");await click("#pw-send");assert.match(await l("#pw-result").textContent(),/可核對/);
   await click("#pw-reset");await l("#pw-case").selectOption("1");assert.equal(await l("#pw-correct").isDisabled(),true);assert.equal(await l("#pw-send").isDisabled(),true);
   await click("#pw-source");assert.equal(await l('#c13-005-r9-01[data-scope="CORE"] li').count(),2);await click('#patience-research a[href="./history.html#patience-workshop"]');
+  // Quest trail: evidence gate, independent acquired records, hypothetical stay, exact route and reversible decisions.
+  assert.equal(await l("#qt-go").isDisabled(),true);assert.equal(await l("#qt-stay").isDisabled(),true);
+  await l("#qt-learn").focus();await l("#qt-learn").press("Enter");assert.equal(await l("#qt-seal-0").getAttribute("opacity"),"1");
+  await click("#qt-stay");assert.match(await l("#qt-result").textContent(),/反事實分支/);assert.equal(await l("#qt-go").isDisabled(),true);assert.equal(await l("#qt-marker").getAttribute("transform"),"translate(0 0)");
+  await click("#qt-back");assert.equal(await l("#qt-go").isDisabled(),false);await click("#qt-go");assert.equal(await l("#qt-marker").getAttribute("transform"),"translate(104 0)");assert.equal(await l("#qt-go").isDisabled(),true);assert.equal(await l("#qt-seal-0").getAttribute("opacity"),"1");
+  await click("#qt-learn");await click("#qt-stay");assert.match(await l("#qt-result").textContent(),/尚不能據此認定/);await click("#qt-back");await click("#qt-go");assert.equal(await l("#qt-marker").getAttribute("transform"),"translate(208 0)");assert.match(await l("#qt-result").textContent(),/沒有替讀者測量/);
+  await click("#qt-back");assert.equal(await l("#qt-marker").getAttribute("transform"),"translate(104 0)");assert.equal(await l("#qt-seal-1").getAttribute("opacity"),"1");assert.equal(await l("#qt-go").isDisabled(),false);
+  await click("#qt-reset");assert.equal(await l("#qt-seal-0").getAttribute("opacity"),".15");assert.equal(await l("#qt-seal-1").getAttribute("opacity"),".15");assert.equal(await l("#qt-go").isDisabled(),true);
+  await click("#qt-source");assert.equal(await l('#c13-003-r9-01[data-scope="CORE"] li').count(),2);assert.equal(await l('#quest-ea-partial[data-scope="PENDING"]').count(),1);await click('#quest-research a[href="./history.html#quest-trail"]');
   await click("#sm-source");assert.equal(await l('#c13-004-r9-01[data-scope="CORE"] li').count(),2);assert.equal(await l('#c13-004-r9-02[data-scope="CORE"] li').count(),2);await click('#sense-middle-research a[href="./history.html#sense-middle"]');
   await click("#food-source");assert.equal(await l('#c15-002-r9-01[data-scope="CORE"] li').count(),3);await click('#food-vinaya a[href="./history.html#food-table"]');
   await click("#six-source");assert.equal(await l('#c15-001-r9-01[data-scope="CORE"] li').count(),3);assert.equal(await l('#six-pending[data-scope="PENDING"]').count(),1);await click('#china-adaptation a[href="./history.html#china"]');
@@ -903,6 +914,7 @@ async function verifyIntegratedStaging(){
   await reader.goto(url+"#texts");assert.equal(await reader.locator('#texts[data-r9-legacy-door="true"]').isVisible(),true);assert.match(await reader.locator("#texts").textContent(),/封存/);
   await reader.locator("#texts a").click();assert.match(reader.url(),/#transmission$/);
   await reader.goto(pathToFileURL(resolve(root,"history-research.html")).href+"#heart-sutra-origin");assert.equal(await reader.locator('#heart-sutra-origin[data-r9-legacy-door="true"]').isVisible(),true);await reader.locator("#heart-sutra-origin a").click();assert.match(reader.url(),/#oral-transmission$/);await reader.goto(url);
+  assert.equal(await reader.locator("#quest-trail .story-narrative").isVisible(),true);assert.equal(await reader.locator("#quest-trail .story-narrative article").count(),6);assert.equal(await reader.locator("#qt-go").isVisible(),false);await reader.locator("#qt-static summary").click();assert.equal(await reader.locator("#qt-static article").count(),2);assert.equal(await reader.locator("#qt-source").isVisible(),true);
   assert.equal(await reader.locator("#patience-workshop .story-narrative").isVisible(),true);assert.equal(await reader.locator("#pw-send").isVisible(),false);await reader.locator("#pw-static summary").click();assert.equal(await reader.locator("#pw-static article").count(),2);assert.equal(await reader.locator("#pw-source").isVisible(),true);
   assert.equal(await reader.locator("#council-desk .story-narrative").isVisible(),true);assert.equal(await reader.locator("#cd-pick-0").isVisible(),false);await reader.locator("#cd-static summary").click();assert.equal(await reader.locator("#cd-static article").count(),2);assert.equal(await reader.locator("#cd-source").isVisible(),true);
   assert.equal(await reader.locator("#sense-middle .story-narrative").isVisible(),true);assert.equal(await reader.locator("#sm-object").isVisible(),false);await reader.locator("#sm-static summary").click();assert.equal(await reader.locator("#sm-static article").count(),6);assert.equal(await reader.locator("#sm-source").isVisible(),true);
