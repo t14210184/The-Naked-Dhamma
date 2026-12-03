@@ -408,3 +408,10 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: exact-base四頁生成與28個精確CORE ID一致；{"core":28,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277,"unitIds":{},"sectionIds":{}},"claims":86,"evidence":123,"outputs":{"index.html":43002,"merit.html":23055,"history.html":56560,"history-research.html":82964,"r9-history.js":100137},"negativeRoute":true,"negativeFamily":true,"generatedJS":true,"testSyntax":true,"domStub":true}；其他兩頁僅共用導航新增；新增路由負例、瀏覽器互動及no-JS斷言。DOM替身並非真瀏覽器，本SHA CI另判。
 - Blockers: 其餘禪定細目與T0022傳承歸屬待核；SCOPE_TRANSITION，凍結舊頁與研究登錄，禁止部署合併，真人真機NOT_RUN。
 - Next: 讀135–137同SHA CI及進度同步；優先其餘第一二篇合格共同教法（例如心材喻的獨立平行與尚未遷移內容）和共同律制，完成原子隔離。
+
+### 第138批｜2026-12-03｜第二篇尸婆問答與達梵行：病痛、意向與實際行為
+- 基準：`4c7bf9f71bb6fa0f7621369dca2d191cc274a87f`；137批八矩陣SUCCESS，browser-check當次尚未終態，progress-start SUCCESS。
+- Work-Completed: C00-019-R9-01 實讀 SN36.21:1.1–5.5（blob 1bdd992dcdce5be6e86cc209ec9f2c982de4fc4f）及 SA977 T02.252c12–253a25（blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f），別譯SA211 T02.452b04–452c16（blob f15b55f502b2f7ffe6495e49552349a0e2c6eb85）已讀但部派與獨立性待核 PENDING；各本病因清單、苦行與結尾異文分離，不用古代醫學替代現代診斷。C00-020-R9-01 實讀 AN6.63:33.1–38.3（blob d7fedefb5232885c34d12b34e6465f8141f0bc75）、MA111 T01.599b15–24、600a23–600b08（blob b663ce5abbfe76d84586569652780369f59a85af）；共同意向、行為、觸緣與八支聖道，巴利三時與漢譯黑白等果報異文分開。CBETA固定8ebac86d00719479db5777dc6cd77ba111c3067a。重用#myths/#checks，現代虛構搬箱案查事件紀錄、畫假設及撤回；第二案物資交付、模擬不實訊息與另送更正獨立可見，不將布施抹除既有行為，無JS主線與原典往返。
+- Validation: {"core":30,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"archiveRefs":115,"claims":86,"evidence":123,"outputs":{"index.html":43043,"merit.html":27393,"history.html":56601,"history-research.html":86783,"r9-history.js":102114},"negativeRoute":true,"negativeFamily":true,"legacyIsolation":true,"generatedJS":true,"testSyntax":true,"domStub":true}；第一、三篇除導航逐字不變，保留115舊原稿定位及全部既有驗收；新增真瀏覽器操作和無JS斷言。最小DOM替身非真瀏覽器，新SHA遠端CI另判。首次前置腳本因重複宣告失敗，無寫入，已修正。
+- Blockers: SCOPE_TRANSITION，別譯SA211傳承歸屬與其餘功德來源仍待核；正式四頁、舊登錄凍結，不部署不合併；真人真機NOT_RUN。
+- Next: 讀137、138同SHA CI與進度同步；優先核第二篇免費布施、法施與三種福業事等既有來源的跨傳承資格，及第三篇未遷移核心教法與律制；完成原子隔離。

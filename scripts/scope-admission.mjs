@@ -3385,8 +3385,150 @@ function buildFruitSection({indexHtml}){
  return {first,research,script:"("+installFruit.toString()+")();\n"};
 }
 
+
+const sufferingClaim={
+  "id": "C00-019-R9-01",
+  "scopeStatus": "CORE",
+  "statement": "尸婆問答：不能把一切感受武斷地歸為過去所作；兩個早期傳承均以其他可知條件反駁這種一概而論。",
+  "story": "王舍城竹園，一位名叫尸婆（Sīvaka）的遊行修道者問佛陀：有人認為人所經歷的一切都是過去所作造成，這種說法正確嗎？佛陀指出，依當時的醫學與日常經驗，身體狀態、季節變化以及受到傷害等都可能使人產生感受。人可以從自己的經驗以及世間所知辨別這些條件；把所有感受硬說成單一過去原因，就超出了所知。漢譯還詳述自加苦行及他人造成的傷害，並談去除心苦與八正道。",
+  "differences": "巴利 SN 36.21 明列膽汁、痰、風、混合、季節、不當調護、外力及業果八類（古代語彙）；漢譯雜阿含977列風、痰、唌唾、等分、自害、他害及節氣，詳述苦行、自他傷害和心法憂苦、八正道。巴利結尾記尸婆成為在家弟子，漢譯則記出家與解脫；不可合成同一結局。漢譯不逐項重現巴利八類，巴利也沒有該段五因五緣及八正道的展開。",
+  "limitations": "此為古代反對單一宿因解釋的經文，不把膽汁、風、痰等古代分類當成現代病理學，也不推論業完全無作用。不可用宗教歸因責怪受苦者、替代醫療或承諾療效；虛構案卷只練習證據與推論的界線，不供診斷。",
+  "witnessIds": [
+    "E00-SIVAKA-SN3621",
+    "E00-SIVAKA-SA977"
+  ]
+};
+const sufferingWitnesses=[
+  {
+    "id": "E00-SIVAKA-SN3621",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "SN36.21",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "巴利上座部傳承",
+    "language": "巴利文",
+    "title": "《相應部》36.21 Sīvakasutta（尸婆經）",
+    "locator": "SN 36.21:1.1–5.5",
+    "version": "SuttaCentral bilara-data published；root/pli/ms/sutta/sn/sn36/sn36.21_root-pli-ms.json；Git blob 1bdd992dcdce5be6e86cc209ec9f2c982de4fc4f；2026-12-03 指定正文實讀",
+    "url": "https://suttacentral.net/sn36.21/pli/ms",
+    "rights": "古代正文定位及自撰白話；不重製現代譯文或XML",
+    "support": "1.4–6 一切樂苦等由過去所作的主張；2.1–7 膽汁等、親知與世間所知；3.1–15 其他條件與反對超越已知；4.1–3 在家弟子；5.1–4 八類偈。",
+    "independence": "與另一早期傳承分列；共同正文不等於獨立歷史目擊，不以譯語本身為傳承證明。",
+    "supportedClaimIds": [
+      "C00-019-R9-01"
+    ]
+  },
+  {
+    "id": "E00-SIVAKA-SA977",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "SA977",
+    "transmissionKey": "sarvastivada-samyukta",
+    "transmissionLabel": "漢譯雜阿含（說一切有部系）",
+    "language": "漢文",
+    "title": "《雜阿含經》第977經（尸婆）",
+    "locator": "T02 no.99 252c12–253a25",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T02/T02n0099.xml；Git blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f；2026-12-03 指定正文實讀",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0252c12",
+    "rights": "古代正文定位及自撰白話；不重製現代譯文或XML",
+    "support": "252c15–19 宿因與苦行盡業主張；252c20–253a08 自害他害、節氣等與駁一切宿因；253a08–18 心法憂苦與八正道；253a19–25 出家解脫。",
+    "independence": "與另一早期傳承分列；共同正文不等於獨立歷史目擊，不以譯語本身為傳承證明。",
+    "supportedClaimIds": [
+      "C00-019-R9-01"
+    ]
+  }
+];
+const intentionClaim={
+  "id": "C00-020-R9-01",
+  "scopeStatus": "CORE",
+  "statement": "達梵行的共同業論：意向與有意行為是重要內容；兩傳承都要求理解業的生起、差異、果報、止息及通向止息之道。",
+  "story": "經中佛陀教比丘，不只要知道什麼是業，還要知道它如何生起、有何差異與果報、怎樣止息以及走向止息的道路。巴利說意向為業，有意而以身、語、意行動；漢譯分為思與已思業。兩本都以接觸（漢譯更樂）為業生起的條件，說明不同趣向的業，指出觸的止息與業的止息，並指向八支聖道。",
+  "differences": "AN 6.63:33.3–5 明說意向為業並列身語意，果報分三時；中阿含111說「思、已思業」，果報分黑、白、黑白與不黑不白而盡業等類。共同的起因、差異、止息和八正道骨架可以並讀；不把三時與黑白等果報混成兩本共同分類，不把漢譯思／已思業當逐字巴利翻譯。",
+  "limitations": "業果及不同趣向是宗教性文本主張，不是科學測得的分數，不能由一個捐款或一種意向推算全部果報。現代虛構案例只分開已作行為、意向與未來修正；完成更正不表示既有影響消失，更不表示遊戲證得漏盡。",
+  "witnessIds": [
+    "E00-INTENT-AN663",
+    "E00-INTENT-MA111"
+  ]
+};
+const intentionWitnesses=[
+  {
+    "id": "E00-INTENT-AN663",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "AN6.63",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "巴利上座部傳承",
+    "language": "巴利文",
+    "title": "《增支部》6.63 Nibbedhikasutta",
+    "locator": "AN 6.63:33.1–38.3",
+    "version": "SuttaCentral bilara-data published；root/pli/ms/sutta/an/an6/an6.63_root-pli-ms.json；Git blob d7fedefb5232885c34d12b34e6465f8141f0bc75；2026-12-03 指定正文實讀",
+    "url": "https://suttacentral.net/an6.63/pli/ms",
+    "rights": "古代正文定位及自撰白話；不重製現代譯文或XML",
+    "support": "33.3–5 意向與身語意；34.1–2 觸為生起；35.1–36.4 趣向與三時果報；37.1–38.3 觸滅、業滅、八支聖道。",
+    "independence": "與另一早期傳承分列；共同正文不等於獨立歷史目擊，不以譯語本身為傳承證明。",
+    "supportedClaimIds": [
+      "C00-020-R9-01"
+    ]
+  },
+  {
+    "id": "E00-INTENT-MA111",
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "textKey": "MA111",
+    "transmissionKey": "sarvastivada-madhyama",
+    "transmissionLabel": "漢譯中阿含（通常歸說一切有部）",
+    "language": "漢文",
+    "title": "《中阿含經》第111經《達梵行經》",
+    "locator": "T01 no.26 599b15–24；600a23–600b08",
+    "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T01/T01n0026.xml；Git blob b663ce5abbfe76d84586569652780369f59a85af；2026-12-03 指定正文實讀",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0600a23",
+    "rights": "古代正文定位及自撰白話；不重製現代譯文或XML",
+    "support": "599b15–24 六項認識架構；600a23–26 思、已思業、更樂；600a26–600b03 黑白等果報與五趣；600b03–08 更樂滅、業滅、八支聖道。",
+    "independence": "與另一早期傳承分列；共同正文不等於獨立歷史目擊，不以譯語本身為傳承證明。",
+    "supportedClaimIds": [
+      "C00-020-R9-01"
+    ]
+  }
+];
+const sivakaPending={
+  "title": "《別譯雜阿含經》第211經（尸蔔）",
+  "locator": "T02 no.100 452b04–452c16",
+  "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T02/T02n0100.xml；Git blob f15b55f502b2f7ffe6495e49552349a0e2c6eb85；2026-12-03 指定正文實讀",
+  "url": "https://cbetaonline.dila.edu.tw/zh/T02n0100_p0452b04",
+  "support": "正文已讀：宿因之問、當下身體變化、自害他害、心苦與正道、出家解脫。與SA977近似，但部派歸屬及相互獨立性本批未確認，不增加第三獨立傳承。"
+};
+function installMeritCases(){
+ const root=document.getElementById("myths");if(!root||!root.querySelector("#myth-inspect"))return;
+ const q=s=>root.querySelector(s);let inspected=false,unsupported=false,donated=false,sent=false,corrected=false;
+ function paint(){
+ q("#myth-incident").setAttribute("opacity",inspected?"1":"0");q("#myth-arrow").setAttribute("opacity",unsupported?"1":"0");
+ q("#myth-inspect").disabled=inspected;q("#myth-attribute").disabled=unsupported;q("#myth-withdraw").disabled=!unsupported;
+ q("#myth-observation").textContent=inspected?"案卷：搬箱時碰到桌角，之後說膝部疼痛。這是虛構紀錄中的可知線索，仍不是完整醫療診斷。":"目前只知道當事人說膝部疼痛；尚未查看事件紀錄。";
+ q("#myth-verdict").textContent=unsupported?"虛線是「必然因宿業」的推論；現有紀錄不足以證明，不能用它責怪當事人。":inspected?"已保留觀察與原因線索；未知部分仍未知。先提供適當協助，不以宗教說法替代醫療。":"暫不判定原因，可先查事件紀錄。";
+ q("#myth-box").setAttribute("transform",donated?"translate(94 0)":"translate(0 0)");q("#myth-message").setAttribute("opacity",sent?"1":"0");q("#myth-correction").setAttribute("opacity",corrected?"1":"0");
+ q("#myth-donate").disabled=donated;q("#myth-send").disabled=sent;q("#myth-repair").disabled=!sent||corrected;
+ q("#myth-ledger").textContent="物資："+(donated?"已交付":"尚未交付")+"；虛假訊息："+(sent?"已送出":"尚未送出")+"；更正："+(corrected?"已另行送出":"尚未送出")+"。";
+ q("#myth-action-result").textContent=corrected?"更正已送出，但原訊息仍留在紀錄中；布施也沒有刪除原訊息。":sent?"不論是否已捐出物資，明知不實的訊息仍已送出；可以另送更正。":donated?"物資交付了；這是獨立的行為，不替你決定下一次發言。":"可分別操作物資交付、發送和更正。";
+ }
+ q("#myth-inspect").addEventListener("click",()=>{inspected=true;paint()});q("#myth-attribute").addEventListener("click",()=>{unsupported=true;paint()});q("#myth-withdraw").addEventListener("click",()=>{unsupported=false;paint()});
+ q("#myth-donate").addEventListener("click",()=>{donated=true;paint()});q("#myth-send").addEventListener("click",()=>{sent=true;paint()});q("#myth-repair").addEventListener("click",()=>{if(sent)corrected=true;paint()});q("#myth-reset").addEventListener("click",()=>{inspected=unsupported=donated=sent=corrected=false;paint()});paint();
+}
+function buildMeritCases({meritHtml}){
+ need(meritHtml.includes('id="myths"')&&meritHtml.includes('id="checks"')&&meritHtml.includes("SN 36.21")&&meritHtml.includes("AN 6.63"),"MERIT_ACTUAL_CAUSAL_ROUTE");
+ const a=projectQualifiedClaim(sufferingClaim,sufferingWitnesses),b=projectQualifiedClaim(intentionClaim,intentionWitnesses);
+ const scene='<svg viewBox="0 0 320 142" width="100%" role="img" aria-label="虛構搬箱事件：查閱後顯示桌角接觸紀錄；虛線代表未證實的宿業推論"><rect x="9" y="10" width="302" height="121" rx="9" fill="none" stroke="currentColor" stroke-opacity=".45"/><circle cx="70" cy="43" r="12" fill="#558c82"/><path d="M70 58v33m0-21 23 14m-23 7-15 27m15-27 22 26" stroke="#558c82" stroke-width="8" stroke-linecap="round" fill="none"/><rect x="104" y="80" width="70" height="9" rx="3" fill="#b19061"/><path d="M113 89v32m53-32v32" stroke="#b19061" stroke-width="7"/><g id="myth-incident" opacity="0"><circle cx="96" cy="90" r="11" fill="none" stroke="#c56b55" stroke-width="3"/><path d="M187 61h90v57h-90z" fill="#d2bb83"/><path d="M198 72h63m-63 12h51m-51 12h60" stroke="#59462d" stroke-width="3"/></g><g id="myth-arrow" opacity="0"><path d="M270 23Q172 12 89 82" fill="none" stroke="#c56b55" stroke-width="3" stroke-dasharray="5 4"/><text x="240" y="36" font-size="12" fill="currentColor">假設？</text></g></svg>';
+ const board='<svg viewBox="0 0 320 156" width="100%" role="img" aria-label="物資與訊息分開的紀錄板：箱子可送到另一端，原訊息與更正可同時存在"><path d="M10 79h300" stroke="currentColor" stroke-opacity=".4"/><rect x="139" y="12" width="165" height="58" rx="7" fill="none" stroke="currentColor" stroke-opacity=".5"/><g id="myth-box" transform="translate(0 0)"><rect x="48" y="27" width="46" height="37" rx="4" fill="#b99057"/><path d="M48 42h46m-23-15v15" stroke="#f2e4c9" stroke-width="3"/></g><rect x="13" y="87" width="141" height="59" rx="7" fill="none" stroke="currentColor" stroke-opacity=".5"/><rect x="166" y="87" width="141" height="59" rx="7" fill="none" stroke="currentColor" stroke-opacity=".5"/><g id="myth-message" opacity="0"><rect x="25" y="99" width="117" height="35" rx="6" fill="#b96259"/><text x="83" y="121" font-size="13" text-anchor="middle" fill="#fff">原訊息已送出</text></g><g id="myth-correction" opacity="0"><rect x="178" y="99" width="117" height="35" rx="6" fill="#397e72"/><text x="236" y="121" font-size="13" text-anchor="middle" fill="#fff">更正另行送出</text></g></svg>';
+ const merit='<section id="myths" class="chapter theme-storybook"><div class="container"><div class="kicker">第二篇｜功德不是抵銷帳戶</div><h2>別把別人的痛苦，變成一張付款通知</h2><div class="story-narrative"><h3>尸婆的疑問：都是以前做的事造成的嗎？</h3><p class="story-lead">'+esc(a.story)+'</p><p><strong>版本差異：</strong>'+esc(a.differences)+'</p><p class="note">'+esc(a.limitations)+'</p><h3>業與意向：不只看送了什麼</h3><p>'+esc(b.story)+'</p><p><strong>版本差異：</strong>'+esc(b.differences)+'</p><p class="note">'+esc(b.limitations)+'</p></div><div id="checks"><h3>虛構案卷一：搬箱後膝部疼痛</h3><p>當事人說膝部疼痛；旁人卻斷定是宿業。查閱事件紀錄才知道搬箱時碰到桌角。這個線索不足以診斷，卻提醒我們不可忽略可知條件或責怪受苦者。</p><div class="r83-workbench js-only">'+scene+'<div class="controls"><button id="myth-attribute" type="button">畫出宿業假設</button><button id="myth-inspect" type="button">調出事件紀錄</button><button id="myth-withdraw" type="button">撤回武斷推論</button></div><p id="myth-observation"></p><p id="myth-verdict" role="status"></p></div><h3>虛構案卷二：物資與訊息是兩件事</h3><p>某人送物資給社區，同時明知不實卻傳訊息說「只有我們這裡的捐款才有價值」。物資送到不會刪除訊息；另行更正可以修正當下行動，但不會抹去先前的紀錄。這是現代情境，不是經文逐字記載或業果計算。</p><div class="r83-workbench js-only">'+board+'<div class="controls"><button id="myth-donate" type="button">交付物資</button><button id="myth-send" type="button">模擬送出不實訊息</button><button id="myth-repair" type="button">另行送出更正</button><button id="myth-reset" type="button">重置兩個案卷</button></div><p id="myth-ledger" role="status"></p><p id="myth-action-result"></p></div><div class="source-door"><a id="sivaka-door" class="button secondary" href="./history-research.html#sivaka-research">SN 36.21／雜阿含977 原典對讀</a> <a id="intention-door" class="button secondary" href="./history-research.html#intention-research">AN 6.63／中阿含111 原典對讀</a></div></div></div></section>';
+ const research='<section id="sivaka-research" class="research-sec wide"><div class="container"><h2>尸婆問答｜非一切由宿因</h2><p><a class="button secondary" href="./merit.html#myths">返回第二篇案卷</a></p>'+renderQualifiedClaim(sufferingClaim,sufferingWitnesses)+'<aside id="sivaka-third-witness" data-scope="PENDING" class="story-subbox"><h3>另一本古譯：傳承獨立性待確認</h3><p>'+esc(sivakaPending.support)+'</p><p><a href="'+esc(sivakaPending.url)+'">'+esc(sivakaPending.title)+'｜'+esc(sivakaPending.locator)+'</a></p><p class="small">'+esc(sivakaPending.version)+'</p></aside></div></section><section id="intention-research" class="research-sec wide"><div class="container"><h2>達梵行｜業的意向、條件與止息</h2><p><a class="button secondary" href="./merit.html#myths">返回第二篇案卷</a></p>'+renderQualifiedClaim(intentionClaim,intentionWitnesses)+'</div></section>';
+ return {merit,research,script:"("+installMeritCases.toString()+")();\n"};
+}
+
 function buildIntegratedMigration(args){
- const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args),continuation=buildContinuation(args),vinaya=buildVinayaSection(args),ten=buildTenDeeds(args),money=buildMoneySection(args),sima=buildSimaSection(args),quorum=buildQuorumSection(args),brahma=buildBrahmaSection(args),fruit=buildFruitSection(args);
+ const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args),continuation=buildContinuation(args),vinaya=buildVinayaSection(args),ten=buildTenDeeds(args),money=buildMoneySection(args),sima=buildSimaSection(args),quorum=buildQuorumSection(args),brahma=buildBrahmaSection(args),fruit=buildFruitSection(args),cases=buildMeritCases(args);
  const body=(html,id)=>{const begin=html.indexOf('<section id="'+id+'"');const end=html.lastIndexOf("</main>");need(begin>=0&&end>begin,"INTEGRATED_SECTION "+id);return html.slice(begin,end)};
  const convert=(source,id,key)=>{
    const lines=source.split("\n"),kept=lines.filter(l=>!l.includes('$("#r9-theme")')&&!l.includes('allNodes("[data-r9-font]")')&&!l.includes('document.documentElement.classList.add("enhanced")'));
@@ -3395,9 +3537,9 @@ function buildIntegratedMigration(args){
    need(kept.join("\n").includes(old),"INTEGRATED_SELECTOR "+key);
    return kept.join("\n").replace(old,'const root=document.getElementById("'+id+'");if(!root)return;const $=s=>root.querySelector(s),allNodes=s=>[...root.querySelectorAll(s)];').replaceAll("r9-completion","r9-completion-"+key);
  };
- const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script,everyday.script,continuation.script,vinaya.script,ten.script,money.script,sima.script,quorum.script,brahma.script,fruit.script];
+ const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script,everyday.script,continuation.script,vinaya.script,ten.script,money.script,sima.script,quorum.script,brahma.script,fruit.script,cases.script];
  const controls='<div class="controls js-only" role="group" aria-label="閱讀設定"><button id="r9-theme" type="button" aria-pressed="false">切換深淺色</button><button type="button" data-r9-font="20">20px</button><button type="button" data-r9-font="24">24px</button><button type="button" data-r9-font="28">28px</button></div>';
- const nav='<nav class="controls" aria-label="目前已遷移的部分內容"><a href="./index.html#other-stories">第一篇・故事</a><a href="./index.html#arrow-story">毒箭</a><a href="./index.html#raft-story">蛇筏</a><a href="./index.html#footprints">象跡</a><a href="./index.html#elephant">摸象</a><a href="./index.html#salt">鹽喻</a><a href="./index.html#four">四類與反例</a><a href="./index.html#seven">人生七問</a><a href="./index.html#angulimala">指鬘停步</a><a href="./index.html#ten">十善業</a><a href="./index.html#brahma-net">先後與因果</a><a href="./index.html#path">國王的難題</a><a href="./merit.html#metta">慈心</a><a href="./merit.html#robe">贈衣</a><a href="./merit.html#monopoly">不壟斷布施</a><a href="./merit.html#ancestors">亡者布施</a><a href="./merit.html#king">國王兩問</a><a href="./merit.html#story">第二篇・隨藍</a><a href="./merit.html#worship">花供養</a><a href="./history.html#four">第三篇・查驗</a><a href="./history.html#drum">古鼓</a><a href="./history.html#teacher">導師</a><a href="./history.html#kalama">伽藍</a><a href="./history.html#rahula">羅睺羅</a><a href="./history.html#branches">共同律制</a><a href="./history-research.html#four-authority">原典研究</a></nav>';
+ const nav='<nav class="controls" aria-label="目前已遷移的部分內容"><a href="./index.html#other-stories">第一篇・故事</a><a href="./index.html#arrow-story">毒箭</a><a href="./index.html#raft-story">蛇筏</a><a href="./index.html#footprints">象跡</a><a href="./index.html#elephant">摸象</a><a href="./index.html#salt">鹽喻</a><a href="./index.html#four">四類與反例</a><a href="./index.html#seven">人生七問</a><a href="./index.html#angulimala">指鬘停步</a><a href="./index.html#ten">十善業</a><a href="./index.html#brahma-net">先後與因果</a><a href="./index.html#path">國王的難題</a><a href="./merit.html#metta">慈心</a><a href="./merit.html#robe">贈衣</a><a href="./merit.html#monopoly">不壟斷布施</a><a href="./merit.html#ancestors">亡者布施</a><a href="./merit.html#king">國王兩問</a><a href="./merit.html#myths">病痛、意向與布施</a><a href="./merit.html#story">第二篇・隨藍</a><a href="./merit.html#worship">花供養</a><a href="./history.html#four">第三篇・查驗</a><a href="./history.html#drum">古鼓</a><a href="./history.html#teacher">導師</a><a href="./history.html#kalama">伽藍</a><a href="./history.html#rahula">羅睺羅</a><a href="./history.html#branches">共同律制</a><a href="./history-research.html#four-authority">原典研究</a></nav>';
  const shell=(title,main,js=false)=>'<!DOCTYPE html>\n<html lang="zh-Hant-TW" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(title)+'</title><link rel="stylesheet" href="assets/history/history.css">'+(js?'<script defer src="r9-history.js"></script>':'')+'</head><body><a class="skip" href="#main">直接跳到主要內容</a><main id="main"><div class="container"><p class="note">R9 內部整合驗收：四個頁面均只包含已遷移的部分內容，不是全站成品，不發布。</p><h1>'+esc(title)+'</h1>'+(js?controls:'')+nav+'</div>'+main+'</main></body></html>\n';
  const mergedScript=`(() => {
  const d=document.documentElement;
@@ -3406,8 +3548,8 @@ function buildIntegratedMigration(args){
  for(const b of document.querySelectorAll("[data-r9-font]"))b.addEventListener("click",()=>{d.style.setProperty("--base",b.dataset.r9Font+"px");d.dataset.fontScale=Number(b.dataset.r9Font)>=22?"large":"normal";});
 })();\n`+scripts.join("\n")+`\n// Expose interactive controls only after every installer has completed.\ndocument.documentElement.dataset.r9Ready="true";\ndocument.documentElement.classList.add("enhanced");\n`;
  const story=s01.story+body(s02["history.html"],"drum").replaceAll("r9-completion","r9-completion-s02")+s03.story+s04.story+body(s05["history.html"],"rahula").replaceAll("r9-completion","r9-completion-s05")+vinaya.story.replace(/<\/div><\/section>$/,()=>money.story+sima.story+quorum.story+'</div></section>');
- const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+other.research+velama.research+everyday.research+continuation.research+vinaya.research+ten.research+money.research+sima.research+quorum.research+brahma.research+fruit.research;
- const outputs={"index.html":shell("第一篇｜看見的不是全部（合格片段）",other.firstBody+everyday.first+continuation.index+ten.first+brahma.first+fruit.first+'<section id="kalama-story" class="chapter theme-storybook"><div class="container"><h2>每個老師都說自己是對的？</h2><p>'+esc(projectQualifiedClaim(K,KW).story)+'</p><p><a href="./history.html#kalama">操作社區物資分配</a> · <a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典與異文</a></p></div></section>',true),"merit.html":shell("第二篇｜供養與實際修行（合格片段）",velama.story+everyday.merit+continuation.merit+other.meritBody,true),"history.html":shell("第三篇｜共同早期經律六站探索",story,true),"history-research.html":shell("共同早期經律｜原典對讀",research),"r9-history.js":mergedScript};
+ const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+other.research+velama.research+everyday.research+continuation.research+vinaya.research+ten.research+money.research+sima.research+quorum.research+brahma.research+fruit.research+cases.research;
+ const outputs={"index.html":shell("第一篇｜看見的不是全部（合格片段）",other.firstBody+everyday.first+continuation.index+ten.first+brahma.first+fruit.first+'<section id="kalama-story" class="chapter theme-storybook"><div class="container"><h2>每個老師都說自己是對的？</h2><p>'+esc(projectQualifiedClaim(K,KW).story)+'</p><p><a href="./history.html#kalama">操作社區物資分配</a> · <a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典與異文</a></p></div></section>',true),"merit.html":shell("第二篇｜供養與實際修行（合格片段）",velama.story+everyday.merit+continuation.merit+other.meritBody+cases.merit,true),"history.html":shell("第三篇｜共同早期經律六站探索",story,true),"history-research.html":shell("共同早期經律｜原典對讀",research),"r9-history.js":mergedScript};
  for(const [name,html] of Object.entries(outputs).filter(([n])=>n.endsWith(".html"))){
   assertNoLegacyRestoration(html);const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);need(new Set(ids).size===ids.length,"INTEGRATED_DUPLICATE_IDS "+name);
   for(const m of html.matchAll(/href="(?:\.\/)?((?:index|merit|history|history-research)\.html)?#([^"]+)"/g)){const dest=m[1]||name;need(outputs[dest]?.includes('id="'+m[2]+'"'),"INTEGRATED_BROKEN_LINK "+m[0]);}
