@@ -5624,6 +5624,70 @@ function buildLegacyResearchDoors(outputs,original,claims,evidence,scopePlan){
  need(registered.every(r=>after.has(r.id)),"LEGACY_RESEARCH_ID_LOST");
 }
 
+
+/* Archive bookmarks preserve addresses, not the archived text or its old endorsement.
+ * The only adjudicated unit set here is the existing A5 receipt; every other
+ * unit and whole chapter remains unpublished and unadjudicated at this level. */
+function parseArchiveScopeDecisions(scopePlan,ledgerText,archive){
+ const start="### A5.",end="### A6.";
+ need(typeof scopePlan==="string"&&scopePlan.split(start).length===2&&scopePlan.split(end).length===2&&scopePlan.indexOf(start)<scopePlan.indexOf(end),"ARCHIVE_SCOPE_PLAN_MISSING");
+ const section=scopePlan.slice(scopePlan.indexOf(start),scopePlan.indexOf(end));
+ const ledger=parseArchiveLedger(ledgerText);
+ const expected=[...ledger.values()].filter(r=>r.id.startsWith("SRC-")&&r.public_anchor==="#texts");
+ const decisions=new Map();
+ const add=(id,status,verification)=>{
+  const row=ledger.get(id);
+  need(row&&archive.unitIds.has(id.toLowerCase())&&row.public_anchor==="#texts"&&!decisions.has(id.toLowerCase()),"ARCHIVE_SCOPE_UNIT "+id);
+  if(verification!==undefined)need(row.verification_state===verification,"ARCHIVE_SCOPE_HISTORICAL_STATE "+id);
+  decisions.set(id.toLowerCase(),{scopeStatus:status,review:"R9_A5"});
+ };
+ const pending=section.match(/7個通用方法／早期文獻分類項暫列PENDING（([^）]+)）/);
+ need(pending&&/^SRC-HIST-L\d+(?:、SRC-HIST-L\d+)*$/.test(pending[1]),"ARCHIVE_SCOPE_PENDING_ROW");
+ const pendingIds=pending[1].split("、");need(pendingIds.length===7,"ARCHIVE_SCOPE_PENDING_COUNT");
+ pendingIds.forEach(id=>add(id,"PENDING"));
+ let excluded=0;
+ for(const line of section.split("\n")){
+  if(!/^\|\s*SRC-/.test(line))continue;
+  const m=line.match(/^\|\s*(SRC-HIST-L\d+)\s*\|\s*(INVENTORY_ONLY|SEMANTIC_VERIFIED)\s*\|\s*$/);
+  need(m,"ARCHIVE_SCOPE_EXCLUDED_ROW");add(m[1],"EXCLUDED",m[2]);excluded++;
+ }
+ need(excluded===31&&expected.length===38&&decisions.size===expected.length&&expected.every(r=>decisions.has(r.id.toLowerCase())),"ARCHIVE_SCOPE_INCOMPLETE");
+ return decisions;
+}
+function buildArchiveBookmarkDoors(outputs,original,ledgerText,archive,scopePlan){
+ const name="history-research.html";
+ let html=outputs[name];
+ const decisions=parseArchiveScopeDecisions(scopePlan,ledgerText,archive);
+ const known=new Set([...archive.unitIds,...archive.sectionIds]),oldIds=exactIds(original),present=exactIds(html);
+ const isArchiveId=id=>/^src-(?:hist|discern|early)-(?:l\d+|ch\d+)$/.test(id);
+ need([...known].every(id=>oldIds.has(id))&&[...oldIds].filter(isArchiveId).every(id=>known.has(id)),"ARCHIVE_ORIGINAL_ANCHORS");
+ need([...present].filter(isArchiveId).every(id=>known.has(id)),"ARCHIVE_UNKNOWN_PUBLIC_ANCHOR");
+ const status=id=>decisions.get(id)||{scopeStatus:"PENDING",review:"UNREVIEWED"};
+ const attrs=id=>{const d=status(id);return ' data-archive-scope="'+d.scopeStatus+'" data-archive-review="'+d.review+'" data-archive-kind="'+(archive.unitIds.has(id)?"unit":"chapter")+'"';};
+ const missing=[];
+ for(const id of known){
+  if(!present.has(id)){missing.push(id);continue;}
+  // Existing localized archive references are only neutral notices. An old ID
+  // may not silently identify a CORE article or become an excluded text route.
+  need(status(id).scopeStatus!=="EXCLUDED","ARCHIVE_EXCLUDED_DIRECT_ROUTE "+id);
+  const notice=renderArchiveReference(id,archive);
+  html=onceReplace(html,notice,notice.replace(" data-archive-reference>",' data-archive-reference'+attrs(id)+'>'));
+ }
+ const message=id=>{
+  const d=status(id);
+  if(d.scopeStatus==="EXCLUDED")return "已排除：舊材料不符合本專案公開教法範圍，保留於版本紀錄，不再公開原正文。";
+  if(d.review==="R9_A5")return "待核對：原資料含方法或早期文獻分類候選，尚非合格共同命題。";
+  if(archive.sectionIds.has(id))return "此為舊底稿的章節定位；全章未取得共同經律資格，不恢復原文。";
+  return "原單元尚未逐項裁決，預設不公開。舊核證或相關閱讀不代表整筆資料已入選。";
+ };
+ const doors=missing.map(id=>'<div id="'+esc(id)+'" class="r9-source-door" tabindex="-1" data-r9-source-door'+attrs(id)+'><p><strong>舊底稿定位 '+esc(id)+'</strong></p><p>'+esc(message(id))+'</p><p><a href="#library">查閱共同原典索引</a></p></div>').join("");
+ const panel='<aside id="r9-source-bookmarks" class="container" aria-label="原底稿定位"><p class="note">原底稿網址保留定位，但原文與核證歷史只保留於版本紀錄。未逐項裁決者預設不公開；不是新的研究待辦或完成率。</p>'+doors+'</aside>';
+ const style='<style id="r9-source-bookmark-style">.r9-source-door:not(:target){display:none}.r9-source-door:target{display:block;scroll-margin-top:1rem;overflow-wrap:anywhere}</style>';
+ outputs[name]=onceReplace(onceReplace(html,"</head>",style+"</head>"),"</main>",panel+"</main>");
+ const after=exactIds(outputs[name]);
+ need([...known].every(id=>after.has(id)),"ARCHIVE_BOOKMARK_LOST");
+}
+
 function transmissionCases(){
  const s=projectQualifiedClaim(sixClaim,sixWitnesses),a=projectQualifiedClaim(anattaClaim,anattaWitnesses);
  return [
@@ -6554,6 +6618,7 @@ function buildIntegratedMigration(args){
  const outputs={"index.html":shell("第一篇｜看見的不是全部（合格片段）",other.firstBody+everyday.first+continuation.index+ten.first+brahma.first+fruit.first+'<section id="kalama-story" class="chapter theme-storybook"><div class="container"><h2>每個老師都說自己是對的？</h2><p>'+esc(projectQualifiedClaim(K,KW).story)+'</p><p><a href="./history.html#kalama">操作社區物資分配</a> · <a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典與異文</a></p></div></section>',true),"merit.html":shell("第二篇｜供養與實際修行（合格片段）",velama.story+everyday.merit+continuation.merit+other.meritBody+cases.merit+practice.merit,true),"history.html":shell("第三篇｜共同早期經律探索（遷移片段）",story,true),"history-research.html":shell("共同早期經律｜原典對讀",buildScopedLibrary(research)+research),"r9-history.js":mergedScript};
  buildLegacyDoors(outputs,{"index.html":args.indexHtml,"merit.html":args.meritHtml,"history.html":args.historyHtml,"history-research.html":args.historyResearchHtml},legacyDoorRoutes);
  buildLegacyResearchDoors(outputs,args.historyResearchHtml,args.claims,args.evidence,args.scopePlan);
+ buildArchiveBookmarkDoors(outputs,args.historyResearchHtml,args.ledger,args.archive,args.scopePlan);
  for(const [name,html] of Object.entries(outputs).filter(([n])=>n.endsWith(".html"))){
   assertNoLegacyRestoration(html);const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);need(new Set(ids).size===ids.length,"INTEGRATED_DUPLICATE_IDS "+name);
   for(const m of html.matchAll(/href="(?:\.\/)?((?:index|merit|history|history-research)\.html)?#([^"]+)"/g)){const dest=m[1]||name;need(outputs[dest]?.includes('id="'+m[2]+'"'),"INTEGRATED_BROKEN_LINK "+m[0]);}

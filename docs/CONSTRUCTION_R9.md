@@ -654,3 +654,10 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: {"core":54,"prior53ByteIdentical":true,"allPriorAnchors":true,"legacyPoison":"PASS","archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"scopeChecks":"PASS","negativeAdmission":"PASS","generatedJSParse":true,"actualInstallerDOMStub":"PASS"}；exact-base四頁生成、新54 CORE及舊53逐字不變、既有錨點、三類負向准入、舊原文污染、原稿保護與實際生成JS解析、installer DOM替身狀態及復原均通過。新增同SHA真瀏覽器及無JS斷言；未在本機跑真瀏覽器。
 - Blockers: SCOPE_TRANSITION；正式資料與生成器原子遷移、其他早期傳承查證、真人／真機／讀屏／新HTTPS NOT_RUN。未修改凍結檔、歷史清冊及憲法，不部署不合併。
 - Next: 讀171同SHA產品CI及同步，修實際缺陷；優先完成整體公開內容資格原子遷移，續核合格早期經律，不擴張後期材料。
+
+### 第172批｜2026-12-03｜原底稿舊網址安全續接
+- 基準 `ec3f8a2913c310f334bf59478e277150c4e8d115`；171 run 47091556928 九產品QA及兩同步全SUCCESS，範圍檢查成功。隔離manifest仍78d35fa935f188dcb2e67803ec04312470a05e70。
+- Work-Completed: 實際比較凍結研究頁與R9四頁生成輸出，885個精確原稿錨點中778缺失、48章節錨點中40缺失。新增818個僅在網址錨點被指向時顯示的中性範圍說明，保留既有115個原地說明、全數933個原始定位；不依舊證據關係自動連到CORE。直接解析既有附錄A5的38項實際裁決，核對ID與舊核證狀態；31 EXCLUDED只給排除說明、7 PENDING標明尚非合格共同命題；其他847單元及48章均以未逐項裁決／預設不公開處置，不視為新的核證或研究待辦。無JS網址直達及回原典索引、不恢復原正文、表列、書目或原稿摘錄；不新增清冊或其他資料庫。不改54 CORE與209舊命題／證據處置。
+- Validation: {"core":54,"priorCoreByteIdentical":true,"threeStoryPagesAndJSByteIdentical":true,"restoredUnitAnchors":778,"restoredChapterAnchors":40,"all885Units":885,"all48Chapters":48,"existingNotices":115,"excludedA5":31,"pendingA5":7,"unadjudicatedUnits":847,"unadjudicatedChapters":48,"scopeChecks":"PASS","archiveBodyPoison":"PASS","legacyBodyPoison":"PASS","negativeArchiveCases":5,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"generatedJSParse":true,"researchHtmlCharactersBefore":239886,"researchHtmlCharactersAfter":495482}；exact-base四頁實際生成、54 CORE逐字相同、三故事頁及共享JS逐字相同、所有既有錨點保留；實測舊正文污染不進書籤、A5遺失／重複／核證狀態矛盾／缺列／原始錨點缺失等反例；新增同SHA無JS真瀏覽器定位、目標可見、清除與回原典測試，本地未跑真瀏覽器。新增HTML字元開銷如上，未測壓縮傳輸／實體手機效能。
+- Blockers: SCOPE_TRANSITION；此為舊網址安全投影，不是全量原稿內容核證或正式清冊欄位原子遷移；其他舊深層控制與95外部網址的範圍處置仍待審查，資產／正式生成器及發布鎖未移轉；真人、真機、讀屏、新HTTPS NOT_RUN。凍結檔、原稿、清冊及憲法不動，不部署不合併。
+- Next: 讀172同SHA CI及同步，修實際缺陷；優先將既有資格裁決與合格公開生成、資產及正式清冊欄位原子遷移，保留發布鎖直至完整驗收。

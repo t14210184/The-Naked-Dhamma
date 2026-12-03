@@ -340,6 +340,28 @@ async function verifyIntegratedStaging(){
  assert.ok(registeredResearchIds.every(id=>newResearchIds.has(id)));
  assert.equal([...outputs["history-research.html"].matchAll(/data-r9-deep-door=/g)].length,160); // C13-003/E74 now also resolve to qualified portions.
 
+ // Original precise locations and chapter links are preserved without reviving the source-restoration DOM.
+ const exactArchiveIds=[...archive.unitIds,...archive.sectionIds];
+ const sourceTags=new Map([...outputs["history-research.html"].matchAll(/<[^>]+\bid="(src-(?:hist|discern|early)-(?:l\d+|ch\d+))"[^>]*>/g)].map(m=>[m[1],m[0]]));
+ assert.equal(sourceTags.size,exactArchiveIds.length);
+ assert.ok(exactArchiveIds.every(id=>oldResearchIds.has(id)&&newResearchIds.has(id)&&sourceTags.has(id)));
+ assert.equal([...sourceTags.values()].filter(t=>t.includes('data-archive-kind="unit"')).length,885);
+ assert.equal([...sourceTags.values()].filter(t=>t.includes('data-archive-kind="chapter"')).length,48);
+ assert.equal([...sourceTags.values()].filter(t=>t.includes('data-archive-review="R9_A5"')&&t.includes('data-archive-scope="EXCLUDED"')).length,31);
+ assert.equal([...sourceTags.values()].filter(t=>t.includes('data-archive-review="R9_A5"')&&t.includes('data-archive-scope="PENDING"')).length,7);
+ assert.equal([...sourceTags.values()].filter(t=>t.includes('data-archive-review="UNREVIEWED"')&&t.includes('data-archive-scope="PENDING"')).length,895);
+ assert.equal([...sourceTags.values()].filter(t=>t.includes("data-r9-source-door")).length,818);
+ assert.ok([...sourceTags.values()].every(t=>!t.includes('data-scope="CORE"')&&!t.includes('data-archive-scope="CORE"')));
+ assert.ok([...sourceTags.values()].filter(t=>t.includes('data-archive-scope="EXCLUDED"')).every(t=>t.includes("data-r9-source-door")));
+ const archived=outputs["history-research.html"].match(/<aside id="r9-source-bookmarks"[\s\S]*?<\/aside>/)?.[0]||"";
+ assert.ok(archived.includes('href="#library"')&&!archived.includes("Nattier")&&!archived.includes("心經")&&!archived.includes("楞嚴經"));
+ assert.throws(()=>buildIntegratedMigration({...args,scopePlan:args.scopePlan.replace("### A6.","### Missing A6.")}),/ARCHIVE_SCOPE_PLAN_MISSING/);
+ assert.throws(()=>buildIntegratedMigration({...args,scopePlan:args.scopePlan.replace("| SRC-HIST-L0407 | INVENTORY_ONLY |","| SRC-HIST-L0407 | SEMANTIC_VERIFIED |")}),/ARCHIVE_SCOPE_HISTORICAL_STATE/);
+ assert.throws(()=>buildIntegratedMigration({...args,scopePlan:args.scopePlan.replace("| SRC-HIST-L0408 | INVENTORY_ONLY |","| SRC-HIST-L0407 | INVENTORY_ONLY |")}),/ARCHIVE_SCOPE_UNIT/);
+ assert.throws(()=>buildIntegratedMigration({...args,scopePlan:args.scopePlan.replace("| SRC-HIST-L0407 | INVENTORY_ONLY |\n","")}),/ARCHIVE_SCOPE_INCOMPLETE/);
+ assert.throws(()=>buildIntegratedMigration({...args,historyResearchHtml:args.historyResearchHtml.replace('id="src-hist-l0426"','id="missing-source-unit"')}),/ARCHIVE_ORIGINAL_ANCHORS/);
+
+
  const scopeDecisions=parseLegacyScopeDecisions(args.scopePlan,CLAIMS,EVIDENCE_ITEMS);
  const tally=m=>Object.fromEntries(["PENDING","EXTERNAL","EXCLUDED"].map(k=>[k,[...m.values()].filter(x=>x.scopeStatus===k).length]));
  assert.deepEqual(tally(scopeDecisions.claims),{PENDING:43,EXTERNAL:10,EXCLUDED:33});
@@ -1013,6 +1035,24 @@ async function verifyIntegratedStaging(){
   await reader.locator('#e110 a[href="#library"]').click();assert.match(reader.url(),/#library$/);
   await reader.goto(deepUrl+"#e04");assert.equal(await reader.locator('#e04 a[href="#c01-001-r9-01"]').isVisible(),true);
   assert.match(await reader.locator("#e04").textContent(),/不代表這份舊證據已通過資格檢查/);
+  // Real no-JS bookmark navigation, including explicit exclusions and unknown old material.
+  await reader.goto(deepUrl+"#src-hist-l0426");
+  assert.equal(await reader.locator('#src-hist-l0426[data-archive-scope="EXCLUDED"][data-archive-review="R9_A5"]').isVisible(),true);
+  assert.match(await reader.locator("#src-hist-l0426").textContent(),/已排除/);
+  assert.equal(await reader.locator('#r9-source-bookmarks [data-r9-source-door]:visible').count(),1);
+  await reader.locator('#src-hist-l0426 a[href="#library"]').click();assert.match(reader.url(),/#library$/);
+  assert.equal(await reader.locator('#r9-source-bookmarks [data-r9-source-door]:visible').count(),0);
+  await reader.goto(deepUrl+"#src-hist-l0399");
+  assert.equal(await reader.locator('#src-hist-l0399[data-archive-scope="PENDING"][data-archive-review="R9_A5"]').isVisible(),true);
+  await reader.goto(deepUrl+"#src-hist-l0002");
+  assert.equal(await reader.locator('#src-hist-l0002[data-archive-scope="PENDING"][data-archive-review="UNREVIEWED"]').isVisible(),true);
+  assert.match(await reader.locator("#src-hist-l0002").textContent(),/預設不公開/);
+  await reader.goto(deepUrl+"#src-hist-ch00");
+  assert.equal(await reader.locator('#src-hist-ch00[data-archive-kind="chapter"]').isVisible(),true);
+  assert.match(await reader.locator("#src-hist-ch00").textContent(),/全章未取得/);
+  await reader.goto(deepUrl+"#src-discern-l0003");
+  assert.equal(await reader.locator('#src-discern-l0003[data-archive-reference][data-archive-review="UNREVIEWED"]').count(),1);
+
   await reader.goto(url+"#texts");assert.equal(await reader.locator('#texts[data-r9-legacy-door="true"]').isVisible(),true);assert.match(await reader.locator("#texts").textContent(),/封存/);
   await reader.locator("#texts a").click();assert.match(reader.url(),/#transmission$/);
   await reader.goto(pathToFileURL(resolve(root,"history-research.html")).href+"#heart-sutra-origin");assert.equal(await reader.locator('#heart-sutra-origin[data-r9-legacy-door="true"]').isVisible(),true);await reader.locator("#heart-sutra-origin a").click();assert.match(reader.url(),/#oral-transmission$/);await reader.goto(url);
