@@ -535,3 +535,10 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: {"core":44,"oldTopLevelSections":102,"missingBefore":59,"missingAfter":0,"explanationDoors":52,"priorContentPreserved":true,"priorJSUnchanged":true,"negativeUnknownRoute":true,"legacyIsolation":true,"generatedJSParse":true,"installerDOMStub":true,"generated":{"index.html":45272,"merit.html":32465,"history.html":130590,"history-research.html":155547,"r9-history.js":159501}}；提交前兩次整合防護攔截（重複程式標記、舊錨點includes計數誤差），均未寫入；改限定整合函式及精確ID集合比對。舊正文除新段／導航／索引與來源定位外逐字一致。新增真瀏覽器鍵盤、錯誤覆寫復原、無JS、舊路由與未知ID拒絕斷言；本機未跑真瀏覽器。
 - Blockers: SCOPE_TRANSITION；舊深層ID、外部連結、剩餘共同內容及原子隔離仍待施工；真人、真機、新HTTPS NOT_RUN；不合併不部署，舊四頁與原始清冊凍結。
 - Next: 讀153/154 exact CI及同步，修真實缺陷；續遷共同經律及剩餘網站範圍裁決，不以書籤銜接冒充全部遷移。
+
+### 第155批｜2026-12-03｜研究命題與證據深層書籤
+- 基準 `5d4d6b38ce227598576001e1a68e0443289f6c73`；153、154 exact CI 各9/9產品QA及progress-start/finish成功；隔離manifest仍78d35fa935f188dcb2e67803ec04312470a05e70。
+- Work-Completed: 209個原研究命題及證據ID的實際原頁核對；原38個已存在、171個新增精確舊入口。已遷移同命題子項可直接讀（例C11-003兩個CORE）；舊證據關聯只提示原登錄所連結命題的已遷移部分，不暗示證據准入；E110不指向CORE正文。原生hash及CSS :target僅顯示所選舊書籤，不需JS；未登錄ID不生成。不重刊舊原文、標題、摘要及排除材料，不新增CORE或歷史核證。
+- Validation: {"registered":209,"restored":171,"core":44,"unchangedOtherPages":true,"unchangedOriginalResearch":true,"legacyIsolation":true,"unknownNotRendered":true,"splitClaim":true,"excludedEvidenceNoAdmission":true,"generatedJSParse":true,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277}}；以同SHA全部來源實際生成前後四頁、原JS解析、污染負例及未知ID測試通過。僅研究頁加書籤說明與樣式，其他三頁及JS完全相同；新增Chromium無JS真瀏覽器斷言，遠端待讀，尚無本機真瀏覽器結果。提交前攔下170/171計數誤差及以屬性字串誤判CORE連結的測試錯誤，皆已修正、未寫入錯誤版本。
+- Blockers: SCOPE_TRANSITION；其餘舊控件／原稿深層錨點、外部連結及剩餘共同內容、原子隔離待施工；真人、真機、新HTTPS NOT_RUN，不部署不合併，凍結檔未動。
+- Next: 讀155同SHA CI及同步、修實際缺陷；優先將剩餘合格共同經律轉為實質故事與互動，不因書籤已銜接宣稱原內容已遷移。

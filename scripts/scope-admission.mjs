@@ -5473,6 +5473,28 @@ const legacyDoorRoutes={
     ]
   ]
 };
+
+/* Preserve registered research bookmarks without restoring legacy source text or implying admission. */
+function buildLegacyResearchDoors(outputs,original,claims,evidence){
+ const readIds=html=>new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]));
+ const name="history-research.html",html=outputs[name],old=readIds(original),current=readIds(html);
+ const core=[...html.matchAll(/<article\b[^>]*\bdata-scope="CORE"[^>]*\sid="([^"]+)"/g)].map(m=>m[1]);
+ const byClaim=id=>core.filter(x=>x.startsWith(id.toLowerCase()+"-r9-"));
+ const registered=[...claims.map(c=>({id:c.id.toLowerCase(),kind:"claim",related:byClaim(c.id)})),...evidence.map(e=>({id:e.id.toLowerCase(),kind:"evidence",related:[...new Set(claims.filter(c=>c.evidenceIds.includes(e.id)).flatMap(c=>byClaim(c.id)))]}))];
+ need(new Set(registered.map(r=>r.id)).size===registered.length&&registered.every(r=>/^(?:c\d{2}-\d+[a-z]?|e\d+[a-z]?)$/.test(r.id)),"LEGACY_RESEARCH_REGISTRY");
+ const missing=registered.filter(r=>old.has(r.id)&&!current.has(r.id));
+ const paragraphs=missing.map(r=>{
+  const reason=r.kind==="claim"?"這個舊研究命題未原樣遷入新版。":"這個舊證據登錄未原樣遷入新版。不能把舊證據視為已入選。";
+  const relation=r.related.length?(r.kind==="claim"?"以下僅是同一舊命題已通過資格檢查的部分，不代表原命題全部成立。":"以下是原登錄曾連結的命題中已遷移的部分，不代表這份舊證據已通過資格檢查。"):"目前不提供與此舊登錄等價的新版正文；可從共同原典索引另行查閱。";
+  return '<div id="'+esc(r.id)+'" class="story-subbox r9-deep-door" data-r9-deep-door="'+r.kind+'" tabindex="-1"><h3>舊研究書籤 '+esc(r.id.toUpperCase())+'</h3><p>'+esc(reason)+' '+esc(relation)+'</p>'+ (r.related.length?'<ul>'+r.related.map(id=>'<li><a href="#'+esc(id)+'">閱讀已遷移命題 '+esc(id.toUpperCase())+'</a></li>').join("")+'</ul>':"")+'<p><a href="#library">共同原典索引</a></p></div>';
+ }).join("");
+ const section='<aside id="r9-research-bookmarks" class="container" aria-label="舊研究書籤"><p class="note">舊命題或證據網址可能指向範圍說明；歷史保存不等於公開資格。</p>'+paragraphs+'</aside>';
+ const style='<style id="r9-research-bookmark-style">.r9-deep-door:not(:target){display:none}.r9-deep-door:target{display:block;scroll-margin-top:1rem}</style>';
+ outputs[name]=onceReplace(onceReplace(html,"</head>",style+"</head>"),"</main>",section+"</main>");
+ const after=readIds(outputs[name]);
+ need(registered.filter(r=>old.has(r.id)).every(r=>after.has(r.id)),"LEGACY_RESEARCH_ID_LOST");
+}
+
 function transmissionCases(){
  const s=projectQualifiedClaim(sixClaim,sixWitnesses),a=projectQualifiedClaim(anattaClaim,anattaWitnesses);
  return [
@@ -5530,6 +5552,7 @@ function buildIntegratedMigration(args){
  const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+other.research+velama.research+everyday.research+continuation.research+vinaya.research+ten.research+money.research+sima.research+quorum.research+brahma.research+fruit.research+cases.research+practice.research+truth.research+anatta.research+dependent.research+eightfold.research+mindfulness.research+jhana.research+invitation.research+women.research+retreat.research+admonition.research+training.research+six.research+copy.research+lab.research;
  const outputs={"index.html":shell("第一篇｜看見的不是全部（合格片段）",other.firstBody+everyday.first+continuation.index+ten.first+brahma.first+fruit.first+'<section id="kalama-story" class="chapter theme-storybook"><div class="container"><h2>每個老師都說自己是對的？</h2><p>'+esc(projectQualifiedClaim(K,KW).story)+'</p><p><a href="./history.html#kalama">操作社區物資分配</a> · <a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典與異文</a></p></div></section>',true),"merit.html":shell("第二篇｜供養與實際修行（合格片段）",velama.story+everyday.merit+continuation.merit+other.meritBody+cases.merit+practice.merit,true),"history.html":shell("第三篇｜共同早期經律探索（遷移片段）",story,true),"history-research.html":shell("共同早期經律｜原典對讀",buildScopedLibrary(research)+research),"r9-history.js":mergedScript};
  buildLegacyDoors(outputs,{"index.html":args.indexHtml,"merit.html":args.meritHtml,"history.html":args.historyHtml,"history-research.html":args.historyResearchHtml},legacyDoorRoutes);
+ buildLegacyResearchDoors(outputs,args.historyResearchHtml,args.claims,args.evidence);
  for(const [name,html] of Object.entries(outputs).filter(([n])=>n.endsWith(".html"))){
   assertNoLegacyRestoration(html);const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);need(new Set(ids).size===ids.length,"INTEGRATED_DUPLICATE_IDS "+name);
   for(const m of html.matchAll(/href="(?:\.\/)?((?:index|merit|history|history-research)\.html)?#([^"]+)"/g)){const dest=m[1]||name;need(outputs[dest]?.includes('id="'+m[2]+'"'),"INTEGRATED_BROKEN_LINK "+m[0]);}

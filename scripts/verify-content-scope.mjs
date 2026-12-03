@@ -321,6 +321,15 @@ async function verifyIntegratedStaging(){
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E06")}),/S03_REAL_EVIDENCE_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,historyHtml:args.historyHtml.replace('id="s03-diary-card"','id="missing"')}),/S03_EXISTING_CONTROLS/);
 
+
+ // Deep bookmarks refer only to actual registered legacy claims/evidence, never their raw text.
+ const oldResearchIds=new Set([...args.historyResearchHtml.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]));
+ const newResearchIds=new Set([...outputs["history-research.html"].matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]));
+ const registeredResearchIds=[...CLAIMS,...EVIDENCE_ITEMS].map(r=>r.id.toLowerCase()).filter(id=>oldResearchIds.has(id));
+ assert.equal(registeredResearchIds.length,209);
+ assert.ok(registeredResearchIds.every(id=>newResearchIds.has(id)));
+ assert.equal([...outputs["history-research.html"].matchAll(/data-r9-deep-door=/g)].length,171);
+ assert.ok(!buildIntegratedMigration({...args,historyResearchHtml:args.historyResearchHtml+'<div id="e999999"></div>'})["history-research.html"].includes('id="e999999"'));
  const model=makeFourDeskModel(deskCases);assert.equal(model.decide("align"),false);assert.equal(model.inspect("pali"),false);
  for(const c of deskCases){model.chooseVisitor(c.id);model.capture();model.inspect("pali");assert.equal(model.decide(c.expected),false);model.inspect("han");assert.equal(model.decide(c.expected),true);assert.equal(model.snapshot().current.valid,true)}
  assert.equal(model.snapshot().complete,true);model.switchContext("modern");assert.equal(model.snapshot().complete,false);model.switchContext("canon");assert.equal(model.snapshot().complete,true);model.chooseVisitor("v1");model.decide("conflict");assert.equal(model.snapshot().complete,false);model.decide("align");assert.equal(model.snapshot().complete,true);model.shortcut("believe");assert.equal(model.snapshot().complete,false);model.reset();assert.equal(model.snapshot().complete,false);
@@ -810,6 +819,22 @@ async function verifyIntegratedStaging(){
   await reader.locator("#library-group-1 summary").click();await reader.locator('#library a[data-core-index="c02-001-r9-01"]').click();assert.match(reader.url(),/#c02-001-r9-01$/);
   await reader.goto(url);
   assert.equal(await reader.locator("#transmission .story-narrative").isVisible(),true);assert.equal(await reader.locator("#copy-compare").isVisible(),false);await reader.locator("#copy-static summary").click();assert.equal(await reader.locator("#copy-static article").count(),2);
+
+  const deepUrl=pathToFileURL(resolve(root,"history-research.html")).href;
+  await reader.goto(deepUrl+"#c11-003");
+  assert.equal(await reader.locator('#c11-003[data-r9-deep-door="claim"]').isVisible(),true);
+  assert.equal(await reader.locator('#c11-003 a[href="#c11-003-r9-01"]').count(),1);
+  assert.equal(await reader.locator('#c11-003 a[href="#c11-003-r9-02"]').count(),1);
+  assert.equal(await reader.locator("#e110").isVisible(),false);
+  await reader.locator('#c11-003 a[href="#c11-003-r9-01"]').click();
+  assert.match(reader.url(),/#c11-003-r9-01$/);
+  assert.equal(await reader.locator("#c11-003").isVisible(),false);
+  await reader.goto(deepUrl+"#e110");assert.equal(await reader.locator('#e110[data-r9-deep-door="evidence"]').isVisible(),true);
+  assert.equal(await reader.locator('#e110 a[href="#library"]').count(),1);
+  assert.match(await reader.locator("#e110").textContent(),/不能把舊證據視為已入選/);
+  await reader.locator('#e110 a[href="#library"]').click();assert.match(reader.url(),/#library$/);
+  await reader.goto(deepUrl+"#e04");assert.equal(await reader.locator('#e04 a[href="#c01-001-r9-01"]').isVisible(),true);
+  assert.match(await reader.locator("#e04").textContent(),/不代表這份舊證據已通過資格檢查/);
   await reader.goto(url+"#texts");assert.equal(await reader.locator('#texts[data-r9-legacy-door="true"]').isVisible(),true);assert.match(await reader.locator("#texts").textContent(),/封存/);
   await reader.locator("#texts a").click();assert.match(reader.url(),/#transmission$/);
   await reader.goto(pathToFileURL(resolve(root,"history-research.html")).href+"#heart-sutra-origin");assert.equal(await reader.locator('#heart-sutra-origin[data-r9-legacy-door="true"]').isVisible(),true);await reader.locator("#heart-sutra-origin a").click();assert.match(reader.url(),/#oral-transmission$/);await reader.goto(url);
