@@ -422,3 +422,10 @@ Next：同SHA CI及失敗日誌；優先第一篇MN136/MA171多因業報、MN135
 - Validation: {"core":32,"archive":{"units":885,"rows":366,"verified":252,"legacyRecords":277},"archiveRefs":115,"claims":86,"evidence":123,"outputs":{"index.html":43086,"merit.html":30808,"history.html":56644,"history-research.html":89863,"r9-history.js":103484},"negativeRoute":true,"negativeFamily":true,"legacyIsolation":true,"generatedJS":true,"testSyntax":true,"domStub":true}；第一及第三篇除共用導航逐字不變，新增真瀏覽器與無JS斷言且不降低原要求。最小DOM替身非真瀏覽器；遠端CI按SHA另判。
 - Blockers: SCOPE_TRANSITION；AN8.39五種大施的獨立平行未確認，不移入共同主線；T0210獨立性與其餘經律待核。正式四頁、舊登錄凍結，禁止部署合併；真人真機NOT_RUN。梵文依電子校本，未核原寫本；學術歸屬依一般分類，Allon論文頁面截圖工具未取得。
 - Next: 讀138/139同SHA CI及同步，優先遷移尚缺共同核心教法、共同律制；逐一完成原子隔離，不將歷史保存清冊作為完成指標。
+
+### 第140批｜2026-12-03｜轉法輪：四諦三轉與可逆查讀輪
+- 基準：`d483b09aee70bbabf0ecd817afad546584b1b499`；138批CI 47010137027 已讀回 SUCCESS；139批CI 47010789132 當次7/9成功、2未終態，progress-start成功。
+- Work-Completed: C11-002-R9-01／E17 限定轉法輪段落。實讀 SN56.11:1.1–14.4（bilara published blob 08be6e7ef45f2ade92cf1a74383b89d7f7b8500b）及 SA379 T02.103c13–104a29（CBETA固定8ebac86d00719479db5777dc6cd77ba111c3067a；blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f）。共有鹿野苑五比丘、四諦三轉十二行、憍陳如與諸天傳唱；巴利二邊、中道八支、苦及渴愛細目與世界震動、漢譯兩次詢問及八萬諸天等異文分列。恢復 #s-core/#early-core/#c11-002/#e17 限定舊路由，輪可雙向循環、同層切換傳本、顯示精確行段、重置；無JS完整三轉，非修證測驗。舊E17其他教義不自動准入。
+- Validation: exact HEAD 舊公開路由及歷史命題／證據存在、兩不同傳承見證、替換位置唯一、實際新 installer 最小DOM替身前進/後退/循環/切換/重置及錯頁跳過 PASS；既有整合測試追加缺原路由及E17拒絕、真瀏覽器和無JS斷言。前置定位空白差異拒絕寫入後已修正。當前 Git DNS 無法解析，未執行完整四頁生成或真瀏覽器；新SHA須以遠端CI判定。
+- Blockers: SCOPE_TRANSITION；舊正式四頁、原稿、registry保持凍結；未核其他獨立轉法輪傳本、四諦定義的其餘平行經與其他舊命題；不部署、不合併；真人、真機、新候選HTTPS NOT_RUN。
+- Next: 讀140 exact SHA CI 與同步，修復實際缺陷；接續 S11 五蘊/非我、緣起、八道支與其餘共同經律之具體限定命題，收斂四頁、清冊與登錄原子遷移。
