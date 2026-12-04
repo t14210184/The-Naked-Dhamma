@@ -2147,7 +2147,7 @@ const sixPairs=[
     ],
     "texts": [
       [
-        "養育過我的父母，我也養育他們；為他們辦事、維持家族、承接家業、亡後施予。",
+        "養育過我的父母，我也養育他們；為他們辦事、維持家族、承接家業、父母亡故後為其布施。",
         "阻止惡行、導向善行、教授技藝、安排適當婚姻、適時交付財產。"
       ],
       [
@@ -2221,12 +2221,12 @@ const sixPairs=[
         "妥善安排工作、善待家人僕役、忠貞、保護財物、勤於事務。"
       ],
       [
-        "以禮相待、維持威儀、適時衣食、適時裝飾、委付家務。",
-        "先起後坐、言語和順、敬順、預先承接意思。"
+        "以禮相待、保持威儀（原文「威嚴不𡤏」，不強行釋讀異體字）、適時供給衣食、適時供給裝飾、委付家務。",
+        "先起、後坐、言語和順、敬順、預先承接對方意思。"
       ],
       [
         "憐愛妻兒、不輕慢、供給飾物、家中自在、顧念妻方親屬。",
-        "十三項：敬愛、供養、善念丈夫，料理工作、照顧家人，前侍後愛、誠實、門不禁制、迎來讚善、備床、備飲食、供養修行者。"
+        "十三項：敬愛丈夫、供養丈夫、善念丈夫、料理工作、照顧家人、在前瞻侍、在後以愛相待、言語誠實、不禁制門、迎來讚善、備床、備飲食、供養修行者。"
       ]
     ]
   },
@@ -2257,11 +2257,11 @@ const sixPairs=[
       ],
       [
         "給施、善言、利益、同利、不欺。",
-        "護放逸、護其財物、救護恐懼者、私下規勸、相互稱讚。"
+        "照護放逸者、保護其可能因放逸而失去的財物、救護恐懼者、私下相互規勸、相互稱讚。"
       ],
       [
         "愛敬、不輕慢、不欺、給予珍寶、救助。",
-        "察覺資源用盡而給予、規勸放逸、愛念、急時可依靠。"
+        "知道對方財物用盡、知道後供給財物、見其放逸便規勸、愛念對方、急難時可依靠。"
       ]
     ]
   },
@@ -2295,8 +2295,8 @@ const sixPairs=[
         "早起、辦事周密、不與不取、按次序工作、稱揚主名。"
       ],
       [
-        "按力量工作、適時食飲、給予日間休息、患病給湯藥。",
-        "九項：適時、專心、周全工作，前侍後愛、誠實、急時不離、外出讚歎、稱頌主人。"
+        "依能力安排工作、適時給食、適時給飲、給予日間休息、患病給湯藥。",
+        "九項：適時工作、專心工作、周全工作、在前瞻侍、在後以愛相待、言語誠實、急時不離、到別處時讚歎、稱頌主人。"
       ]
     ]
   },
@@ -2322,11 +2322,11 @@ const sixPairs=[
     ],
     "texts": [
       [
-        "以慈善身口意相待、開門接待、給予物資。",
+        "以慈心行身業、語業、意業；開門接待、給予物資。",
         "阻止惡行、導向善行、善心憐念、教未聞、釐清已聞、指示生天之道。"
       ],
       [
-        "身口意行慈、適時布施、開門接待。",
+        "身行慈、口行慈、意行慈、適時布施、開門接待。",
         "防惡、指善、教善心、教未聞、使已聞得理解、開示天路。"
       ],
       [
@@ -2337,7 +2337,22 @@ const sixPairs=[
   }
 ];
 const sixDirs=[["東方","南方","西方","北方","下方","上方"],["東方","南方","西方","北方","下方","上方"],["東方","南方","西方","下方","北方","上方"]];
-function installSixDirections(pairs,dirs,doc=document){
+// Bounded common meaning, separated from the version-specific lists.
+const sixCommon=[
+ "子女供給父母所需，父母也照顧子女；不把各本的婚娶、家業或財物安排合併為共同命令。",
+ "學生敬事學習，老師也有教導的責任；各本對技藝、所聞與師友介紹的細目不同。",
+ "丈夫愛敬妻子，妻子也有相對責任；三本保存的古代角色分工不同，不是現代婚姻義務清單。",
+ "親友互相愛護、不欺騙、提供物資，遇到困難時給予協助；具體援助條目各本有增省。",
+ "古代主人依僕役能力安排工作、供食、照顧患病者，僕役相對承擔工作；三本均談休息，未共同明列完全相同的報酬條款。",
+ "在家施主接待並供給物資，沙門婆羅門以教導回應；各本教導條目及天路敘述並不完全相同。"
+];
+const sixPassages=sixPairs.map(pair=>pair.loc.map((loc,version)=>{
+ if(version===0)return "https://suttacentral.net/dn31/pli/ms#"+loc.match(/^DN31:(\d+\.\d+)/)[1];
+ const m=loc.match(/^T01\.(\d+)([abc])(\d{2})/);
+ need(m,"SIX_PASSAGE_LOCATOR "+loc);
+ return "https://cbetaonline.dila.edu.tw/zh/T01n"+(version===1?"0001":"0026")+"_p"+m[1].padStart(4,"0")+m[2]+m[3];
+}));
+function installSixDirections(pairs,dirs,passages,common,doc=document){
  const root=doc.getElementById("china");if(!root)return;
  const q=id=>root.querySelector("#"+id);
  let version=0,selected=0;
@@ -2347,7 +2362,7 @@ function installSixDirections(pairs,dirs,doc=document){
   pairs.forEach((v,i)=>{q("six-opt-"+i).textContent=dirs[version][i]+"｜"+v.label;});
   q("six-direction").textContent=dirs[version][selected]+"｜"+p.label;
   q("six-out-role").textContent=p.roles[0];q("six-in-role").textContent=p.roles[1];
-  q("six-ancient-out").textContent=p.texts[version][0];q("six-ancient-in").textContent=p.texts[version][1];q("six-locator").textContent=p.loc[version];
+  q("six-ancient-out").textContent=p.texts[version][0];q("six-ancient-in").textContent=p.texts[version][1];q("six-common").textContent=common[selected];q("six-passage-link").textContent=p.loc[version];q("six-passage-link").setAttribute("href",passages[selected][version]);
   for(let i=0;i<2;i++){
    q("six-action-"+i).textContent=(state[i]?"撤回：":"")+p.moves[i];q("six-action-"+i).setAttribute("aria-pressed",String(state[i]));
    q("six-arrow-"+i).setAttribute("opacity",state[i]?"1":".18");
@@ -2367,11 +2382,12 @@ function buildSixDirections({historyHtml,claims,evidence}){
  const list=sixPairs.map((v,i)=>'<option id="six-opt-'+i+'" value="'+i+'">'+esc(sixDirs[0][i]+"｜"+v.label)+'</option>').join("");
  const options=sixWitnesses.map((w,i)=>'<option value="'+i+'">'+esc(w.title)+'</option>').join("");
  const select=' style="display:block;width:100%;max-width:100%;min-height:48px;font:inherit"';
- const staticCases=sixWitnesses.map((w,j)=>'<section class="story-subbox"><h4>'+esc(w.title)+'</h4>'+sixPairs.map((v,i)=>'<article class="story-subbox"><h5>'+esc(sixDirs[j][i]+"｜"+v.label)+'</h5><p><strong>'+esc(v.roles[0])+'：</strong>'+esc(v.texts[j][0])+'</p><p><strong>'+esc(v.roles[1])+'：</strong>'+esc(v.texts[j][1])+'</p><p><a href="'+esc(w.url)+'">'+esc(v.loc[j])+'</a></p></article>').join("")+'</section>').join("");
+ const commonList='<h4>三本共有的六組關係（限定白話）</h4><ul>'+sixPairs.map((p,i)=>'<li><strong>'+esc(p.label)+'：</strong>'+esc(sixCommon[i])+'</li>').join("")+'</ul>';
+ const staticCases=sixWitnesses.map((w,j)=>'<section class="story-subbox"><h4>'+esc(w.title)+'</h4>'+sixPairs.map((v,i)=>'<article class="story-subbox"><h5>'+esc(sixDirs[j][i]+"｜"+v.label)+'</h5><p><strong>'+esc(v.roles[0])+'：</strong>'+esc(v.texts[j][0])+'</p><p><strong>'+esc(v.roles[1])+'：</strong>'+esc(v.texts[j][1])+'</p><p><a href="'+esc(sixPassages[i][j])+'">'+esc(v.loc[j])+'</a></p></article>').join("")+'</section>').join("");
  const art='<svg viewBox="0 0 320 126" width="100%" role="img" aria-label="兩端之間的雙向行動示意，兩條箭頭可以獨立開啟及撤回"><rect x="8" y="18" width="78" height="90" rx="12" fill="#8db6aa" fill-opacity=".22" stroke="currentColor"/><rect x="234" y="18" width="78" height="90" rx="12" fill="#e0b95c" fill-opacity=".22" stroke="currentColor"/><circle cx="47" cy="44" r="12" fill="none" stroke="currentColor" stroke-width="2"/><path d="M24 86Q47 52 70 86" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="273" cy="44" r="12" fill="none" stroke="currentColor" stroke-width="2"/><path d="M250 86Q273 52 296 86" fill="none" stroke="currentColor" stroke-width="3"/><g id="six-arrow-0" opacity=".18"><path d="M91 45H224m-14 -9 14 9-14 9" fill="none" stroke="#79b9a5" stroke-width="6" stroke-linejoin="round"/></g><g id="six-arrow-1" opacity=".18"><path d="M229 82H96m14 -9-14 9 14 9" fill="none" stroke="#e0b95c" stroke-width="6" stroke-linejoin="round"/></g><text x="160" y="19" font-size="13" text-anchor="middle" fill="currentColor">兩方各自能採取行動</text></svg>';
- const story='<section id="china" class="chapter theme-storybook"><div class="container"><div class="kicker">共同早期經律｜在家生活</div><h2>善生的六方禮：不是只向天空合掌</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>分本異文：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><h3>把雙方的行動放進生活</h3><p>現代虛構情境。選一組關係，兩端各自安排或撤回行動。沒有分數，也不要求先付出才配得到幫助。切換古經傳本只改變參照的原典及方位，不改變生活中的安排。</p><div class="r83-workbench js-only"><label for="six-version">參照傳本</label><select id="six-version"'+select+'>'+options+'</select><label for="six-pair">人際關係</label><select id="six-pair"'+select+'>'+list+'</select><h4 id="six-direction"></h4>'+art+'<div class="story-subbox"><h4 id="six-out-role"></h4><button id="six-action-0" type="button" aria-pressed="false">安排第一方行動</button><p id="six-result-0"></p><p><strong>原典白話：</strong><span id="six-ancient-out"></span></p></div><div class="story-subbox"><h4 id="six-in-role"></h4><button id="six-action-1" type="button" aria-pressed="false">安排第二方行動</button><p id="six-result-1"></p><p><strong>原典白話：</strong><span id="six-ancient-in"></span></p></div><p id="six-status" role="status"></p><p id="six-locator" class="small"></p><button id="six-reset" type="button">重置六組情境</button></div><details id="six-static" class="story-more"><summary>三傳本完整六方白話對照（不用操作也能閱讀）</summary>'+staticCases+'</details><p class="source-door"><a id="six-source" class="button secondary" href="./history-research.html#china-adaptation">查閱善生經三傳本與異文</a></p></div></section>';
- const research='<section id="china-adaptation" class="research-sec wide"><div class="container" id="c15-001"><h2>善生經｜三傳承六方倫理與版本差異</h2><div id="e22">'+renderQualifiedClaim(sixClaim,sixWitnesses)+'</div>'+staticCases.replaceAll('id="six-static"','')+'<div class="story-subbox" id="six-pending" data-scope="PENDING"><h3>其他見證：已核指定段，不計獨立傳承</h3><p>《尸迦羅越六方禮經》T16 T01.251b01–251c17（固定 CBETA 同版 T01n0016.xml blob 7f79a24365b00ee151149fd1648bf040a8512cf4）亦列六方，北方親友的五條相助，僕役段有不妄撾捶、不奪私財，末方修行者教導者亦須自修；《善生子經》T17 T01.254a09–254c06（同版 T01n0017.xml blob c8cab798d7d89c43f30d03df919d0557c403a29f）六對關係，妻十四事、僕役十事、修行者五事。兩別譯的部派獨立性尚未確認，不納本次CORE見證。</p><p><a href="https://cbetaonline.dila.edu.tw/zh/T0016">T16 原典</a> · <a href="https://cbetaonline.dila.edu.tw/zh/T0017">T17 原典</a></p><p><a href="https://www.dhammatalks.net/suttacentral/sc2016/sc/dn31.html">平行經索引</a>另列 SF100、SHT Sutta 43；本次未取得梵文殘片正文，待查。</p></div><p><a href="./history.html#china">返回六方互動場景</a></p></div></section>';
- return {story,research,script:"("+installSixDirections.toString()+")("+JSON.stringify(sixPairs)+","+JSON.stringify(sixDirs)+");\n"};
+ const story='<section id="china" class="chapter theme-storybook"><div class="container"><div class="kicker">共同早期經律｜在家生活</div><h2>善生的六方禮：不是只向天空合掌</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>分本異文：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><h3>把雙方的行動放進生活</h3><p>現代虛構情境。選一組關係，兩端各自安排或撤回行動。沒有分數，也不要求先付出才配得到幫助。切換古經傳本只改變參照的原典及方位，不改變生活中的安排。</p><div class="r83-workbench js-only"><label for="six-version">參照傳本</label><select id="six-version"'+select+'>'+options+'</select><label for="six-pair">人際關係</label><select id="six-pair"'+select+'>'+list+'</select><h4 id="six-direction"></h4><p class="story-subbox"><strong>三本共同內容：</strong><span id="six-common"></span></p>'+art+'<div class="story-subbox"><h4 id="six-out-role"></h4><button id="six-action-0" type="button" aria-pressed="false">安排第一方行動</button><p id="six-result-0"></p><p><strong>所選傳本白話（非逐字引文）：</strong><span id="six-ancient-out"></span></p></div><div class="story-subbox"><h4 id="six-in-role"></h4><button id="six-action-1" type="button" aria-pressed="false">安排第二方行動</button><p id="six-result-1"></p><p><strong>所選傳本白話（非逐字引文）：</strong><span id="six-ancient-in"></span></p></div><p id="six-status" role="status"></p><p id="six-locator" class="small"><a id="six-passage-link"></a></p><button id="six-reset" type="button">重置六組情境</button></div><details id="six-static" class="story-more"><summary>三本共同內容與各傳本六方條目（不用操作也能閱讀）</summary>'+commonList+staticCases+'</details><p class="source-door"><a id="six-source" class="button secondary" href="./history-research.html#china-adaptation">查閱善生經三傳本與異文</a></p></div></section>';
+ const research='<section id="china-adaptation" class="research-sec wide"><div class="container" id="c15-001"><h2>善生經｜三傳承六方倫理與版本差異</h2><div id="e22">'+renderQualifiedClaim(sixClaim,sixWitnesses)+'</div>'+commonList+staticCases.replaceAll('id="six-static"','')+'<div class="story-subbox" id="six-pending" data-scope="PENDING"><h3>其他見證：已核指定段，不計獨立傳承</h3><p>《尸迦羅越六方禮經》T16 T01.251b01–251c17（固定 CBETA 同版 T01n0016.xml blob 7f79a24365b00ee151149fd1648bf040a8512cf4）亦列六方，北方親友的五條相助，僕役段有不妄撾捶、不奪私財，末方修行者教導者亦須自修；《善生子經》T17 T01.254a09–254c06（同版 T01n0017.xml blob c8cab798d7d89c43f30d03df919d0557c403a29f）六對關係，妻十四事、僕役十事、修行者五事。兩別譯的部派獨立性尚未確認，不納本次CORE見證。</p><p><a href="https://cbetaonline.dila.edu.tw/zh/T0016">T16 原典</a> · <a href="https://cbetaonline.dila.edu.tw/zh/T0017">T17 原典</a></p><p><a href="https://www.dhammatalks.net/suttacentral/sc2016/sc/dn31.html">平行經索引</a>另列 SF100、SHT Sutta 43；本次未取得梵文殘片正文，待查。</p></div><p><a href="./history.html#china">返回六方互動場景</a></p></div></section>';
+ return {story,research,script:"("+installSixDirections.toString()+")("+JSON.stringify(sixPairs)+","+JSON.stringify(sixDirs)+","+JSON.stringify(sixPassages)+","+JSON.stringify(sixCommon)+");\n"};
 }
 
 
