@@ -561,21 +561,32 @@ if(document.body.dataset.r9Mode==="stories"){
  for(const b of compare.querySelectorAll("[data-vversion]"))b.addEventListener("click",()=>paintVersion(versions.find(v=>v[0]===b.dataset.vversion)));paintVersion(versions[0]);
 })([["pali","巴利 AN 9.20","AN 9.20:6.1–9.9",["比較起點：隨藍的大布施（6.1）。","供食一位具見者：經文明說果益勝過隨藍的大布施（6.1）。","供食一位一來者：勝過供食百位具見者（7.1）。","百位一來者與一位不還者的比較（8.1）。","百位不還者與一位阿羅漢的比較（8.2）。","百位阿羅漢與一位獨覺的比較（8.3）。","百位獨覺與一位如來的比較（8.4）。","續列供食佛為首的比丘僧團（8.5）。","為四方僧團建造住所（8.6）。","以信心歸依佛、法、僧（三歸；8.7）。","以信心受持五學處：不殺、不盜、不邪淫、不妄語、不飲酒等致放逸物（8.8–9）。","至少短暫修習慈心（8.9）。","最後重新列舉前述各項，指出即使一彈指修無常想也有更大果益（9.1–9.9）。"],"無常想","8.1–8.8 的電子正文有省略記號；9.1–9.9 又回列前項再比較無常想，不把省略語段補寫成逐字原文。慈心 gandhohanamattampi 不強定秒數；末項一彈指。"],["ma","漢譯 MA 155","T01.677b21–678a05",["比較起點：隨藍的大布施（677b21–22）。","供食滿閻浮場的凡夫：經文明說勝過隨藍的大布施（677b22–23）。","供食一位須陀洹（初果）：比較對象為前列大施及滿閻浮場凡夫食（677b23–25）。","供食一位斯陀含（一來）：比較對象為大施、凡夫食、百位須陀洹（677b25–28）。","供食一位阿那含（不還）：比較對象為大施、凡夫食、百位須陀洹及百位斯陀含（677b28–677c02）。","供食一位阿羅漢：前列再加百位阿那含（677c03–06）。","供食一位辟支佛：前列再加百位阿羅漢（677c06–09）。","供食一位如來：前列再加百位辟支佛（677c09–13）。","造房舍施四方比丘眾：比較對象列到百位辟支佛，沒有明列供食如來或佛為首僧團（677c13–17）。","歡喜心歸命三尊及受戒：比較對象再列四方比丘眾房舍（677c17–22）。","為一切眾生行慈心乃至𤛓牛頃：比較對象再列歸依及受戒（677c22–28）。","觀一切諸法無常、苦、空及非神：比較對象再列慈心（677c28–678a05）。"],"無常、苦、空及非神","漢譯在多段重列前項而作累加比較，不能只理解成相鄰兩階比較。慈心為𤛓牛頃（擠牛奶之頃），末項未指定一彈指。"]]);
 
-(function installEverydayStories(){
+(function installEverydayStories(questionsData){
  const arrow=document.getElementById("arrow-story");
  if(arrow){
-  const q=s=>arrow.querySelector(s);let questions=0,route="waiting";
+  const q=s=>arrow.querySelector(s);let queued=[],route="waiting";
+  const select=q("#arrow-question-select");
+  function paintList(node,items){node.replaceChildren();for(const i of items){const li=node.ownerDocument.createElement("li");li.textContent=questionsData[i][0];node.append(li)}}
   function paint(){
-   q("#arrow-clock").setAttribute("transform","translate("+questions*31+" 0)");
-   q("#arrow-question-count").textContent=questions+" 個額外追問（示意，不是醫療計時）";
+   const i=Number(select.value),data=questionsData[i];
+   q("#arrow-clock").setAttribute("transform","translate("+queued.length*31+" 0)");
+   q("#arrow-question-count").textContent=queued.length+" 組曾排在求助之前（示意，不是醫療計時）";
    q("#arrow-doctor").setAttribute("transform",route==="care"?"translate(-116 0)":"translate(0 0)");
-   q("#arrow-state").textContent=route==="care"?"已將求醫放在前面；其餘研究可另外安排。":questions?"仍把未答問題放在求助之前。古經的故事以未及處理便命終作警示。":"親友已找到醫者。你要先安排哪件事？";
-   q("#arrow-ask").disabled=route==="care"||questions>=5;
+   q("#arrow-state").textContent=route==="care"?"已將求醫放在前面；所有未答問題仍可另行查證。這不預測病情。":queued.length?"仍把未答問題放在求助之前。古經的故事以未及處理便命終作警示；你可撤回最後一組，或改為先求助。":"親友已找到醫者。你要先安排哪件事？";
+   const before=route==="care"?[]:queued,later=route==="care"?[...queued,...questionsData.map((_,i)=>i).filter(i=>!queued.includes(i))]:[];
+   paintList(q("#arrow-queue"),before);paintList(q("#arrow-later"),later);
+   q("#arrow-queue-empty").hidden=before.length>0;q("#arrow-later-box").hidden=route!=="care";
+   q("#arrow-ask").disabled=route==="care"||queued.includes(i)||queued.length===questionsData.length;
+   q("#arrow-undo").disabled=route==="care"||!queued.length;
    q("#arrow-care").disabled=route==="care";
+   q("#arrow-pali-link").textContent=data[1];q("#arrow-pali-link").setAttribute("href",data[2]);
+   q("#arrow-ma-link").textContent=data[3];q("#arrow-ma-link").setAttribute("href",data[4]);
   }
-  q("#arrow-ask").addEventListener("click",()=>{if(route==="waiting"&&questions<5){questions++;paint()}});
+  select.addEventListener("change",paint);
+  q("#arrow-ask").addEventListener("click",()=>{const i=Number(select.value);if(route!=="waiting"||queued.includes(i)||queued.length===questionsData.length)return;queued.push(i);const next=questionsData.findIndex((_,k)=>!queued.includes(k));if(next!==-1)select.value=String(next);paint()});
+  q("#arrow-undo").addEventListener("click",()=>{if(route==="waiting"&&queued.length){select.value=String(queued.pop());paint()}});
   q("#arrow-care").addEventListener("click",()=>{route="care";paint()});
-  q("#arrow-reset").addEventListener("click",()=>{questions=0;route="waiting";paint()});paint();
+  q("#arrow-reset").addEventListener("click",()=>{queued=[];route="waiting";select.value="0";paint()});paint();
  }
  const raft=document.getElementById("raft-story");
  if(raft){
@@ -634,7 +645,7 @@ if(document.body.dataset.r9Mode==="stories"){
   q("#robe-send").addEventListener("click",()=>{delivered=true;paint()});
   q("#robe-reset").addEventListener("click",()=>{dest="personal";delivered=false;paint()});paint();
  }
-})();
+})([["射箭者姓名與身分","MN 63:5.9、5.11","https://suttacentral.net/mn63/pli/ms#5.9","T01.804c27–29","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0804c27"],["射箭者外貌與來處","MN 63:5.13–17","https://suttacentral.net/mn63/pli/ms#5.13","T01.804c28–805a01","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0804c28"],["弓與弓弦的細節","MN 63:5.19–21","https://suttacentral.net/mn63/pli/ms#5.19","T01.805a01–06","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a01"],["箭桿與箭頭的細節","MN 63:5.23、5.29","https://suttacentral.net/mn63/pli/ms#5.23","T01.805a07、a11–15","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a07"],["箭羽與箭的纏束","MN 63:5.25–27","https://suttacentral.net/mn63/pli/ms#5.25","T01.805a08–11","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a08"]]);
 
 (function installContinuation(){
  const tracks=document.getElementById("footprints");
