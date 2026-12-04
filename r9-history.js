@@ -561,7 +561,7 @@ if(document.body.dataset.r9Mode==="stories"){
  for(const b of compare.querySelectorAll("[data-vversion]"))b.addEventListener("click",()=>paintVersion(versions.find(v=>v[0]===b.dataset.vversion)));paintVersion(versions[0]);
 })([["pali","巴利 AN 9.20","AN 9.20:6.1–9.9",["比較起點：隨藍的大布施（6.1）。","供食一位具見者：經文明說果益勝過隨藍的大布施（6.1）。","供食一位一來者：勝過供食百位具見者（7.1）。","百位一來者與一位不還者的比較（8.1）。","百位不還者與一位阿羅漢的比較（8.2）。","百位阿羅漢與一位獨覺的比較（8.3）。","百位獨覺與一位如來的比較（8.4）。","續列供食佛為首的比丘僧團（8.5）。","為四方僧團建造住所（8.6）。","以信心歸依佛、法、僧（三歸；8.7）。","以信心受持五學處：不殺、不盜、不邪淫、不妄語、不飲酒等致放逸物（8.8–9）。","至少短暫修習慈心（8.9）。","最後重新列舉前述各項，指出即使一彈指修無常想也有更大果益（9.1–9.9）。"],"無常想","8.1–8.8 的電子正文有省略記號；9.1–9.9 又回列前項再比較無常想，不把省略語段補寫成逐字原文。慈心 gandhohanamattampi 不強定秒數；末項一彈指。"],["ma","漢譯 MA 155","T01.677b21–678a05",["比較起點：隨藍的大布施（677b21–22）。","供食滿閻浮場的凡夫：經文明說勝過隨藍的大布施（677b22–23）。","供食一位須陀洹（初果）：比較對象為前列大施及滿閻浮場凡夫食（677b23–25）。","供食一位斯陀含（一來）：比較對象為大施、凡夫食、百位須陀洹（677b25–28）。","供食一位阿那含（不還）：比較對象為大施、凡夫食、百位須陀洹及百位斯陀含（677b28–677c02）。","供食一位阿羅漢：前列再加百位阿那含（677c03–06）。","供食一位辟支佛：前列再加百位阿羅漢（677c06–09）。","供食一位如來：前列再加百位辟支佛（677c09–13）。","造房舍施四方比丘眾：比較對象列到百位辟支佛，沒有明列供食如來或佛為首僧團（677c13–17）。","歡喜心歸命三尊及受戒：比較對象再列四方比丘眾房舍（677c17–22）。","為一切眾生行慈心乃至𤛓牛頃：比較對象再列歸依及受戒（677c22–28）。","觀一切諸法無常、苦、空及非神：比較對象再列慈心（677c28–678a05）。"],"無常、苦、空及非神","漢譯在多段重列前項而作累加比較，不能只理解成相鄰兩階比較。慈心為𤛓牛頃（擠牛奶之頃），末項未指定一彈指。"]]);
 
-(function installEverydayStories(questionsData){
+(function installEverydayStories(questionsData,robeRows){
  const arrow=document.getElementById("arrow-story");
  if(arrow){
   const q=s=>arrow.querySelector(s);let queued=[],route="waiting";
@@ -637,18 +637,27 @@ if(document.body.dataset.r9Mode==="stories"){
  }
  const robe=document.getElementById("robe");
  if(robe){
-  const q=s=>robe.querySelector(s);let dest="personal",delivered=false;
+  const q=s=>robe.querySelector(s);let dest="personal",delivered=false,donor="",recipient="";
   function paint(){
    for(const b of robe.querySelectorAll("[data-robe-dest]"))b.setAttribute("aria-pressed",String(b.dataset.robeDest===dest));
    q("#robe-cloth").setAttribute("transform",delivered?(dest==="personal"?"translate(-82 65)":"translate(82 65)"):"translate(0 0)");
    q("#robe-send").disabled=delivered;
+   q("#robe-donor-condition").value=donor;q("#robe-recipient-condition").value=recipient;
+   const row=robeRows.find(r=>r.key===donor+recipient);
+   for(const [id,value] of [["#robe-donor-dot",donor],["#robe-recipient-dot",recipient]]){q(id).setAttribute("opacity",value?".95":".25");q(id).setAttribute("fill",value==="y"?"#538775":value==="n"?"#ad8250":"#87959b")}
+   q("#robe-condition-result").textContent=row?row.label+"。"+row.body:"兩方面尚未設定完整；保留判斷，不把未知當成不符合。";
+   q("#robe-condition-links").hidden=!row;
+   if(row){q("#robe-pali-condition").href=row.purl;q("#robe-pali-condition").textContent=row.pali;q("#robe-han-condition").href=row.hurl;q("#robe-han-condition").textContent=row.han}
    q("#robe-state").textContent=delivered?(dest==="personal"?"新衣已放在指定個人的位置。這是私人贈禮路徑。":"新衣已放在共同用途的位置。古經中的佛陀勸瞿曇彌供養僧眾。"):"新衣還在手中；選定對象後交付。";
   }
   for(const b of robe.querySelectorAll("[data-robe-dest]"))b.addEventListener("click",()=>{dest=b.dataset.robeDest;delivered=false;paint()});
   q("#robe-send").addEventListener("click",()=>{delivered=true;paint()});
-  q("#robe-reset").addEventListener("click",()=>{dest="personal";delivered=false;paint()});paint();
+  q("#robe-donor-condition").addEventListener("change",e=>{donor=e.target.value;paint()});
+  q("#robe-recipient-condition").addEventListener("change",e=>{recipient=e.target.value;paint()});
+  q("#robe-condition-clear").addEventListener("click",()=>{donor="";recipient="";paint()});
+  q("#robe-reset").addEventListener("click",()=>{dest="personal";delivered=false;donor="";recipient="";paint()});paint();
  }
-})([["射箭者姓名與身分","MN 63:5.9、5.11","https://suttacentral.net/mn63/pli/ms#5.9","T01.804c27–29","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0804c27"],["射箭者外貌與來處","MN 63:5.13–17","https://suttacentral.net/mn63/pli/ms#5.13","T01.804c28–805a01","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0804c28"],["弓與弓弦的細節","MN 63:5.19–21","https://suttacentral.net/mn63/pli/ms#5.19","T01.805a01–06","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a01"],["箭桿與箭頭的細節","MN 63:5.23、5.29","https://suttacentral.net/mn63/pli/ms#5.23","T01.805a07、a11–15","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a07"],["箭羽與箭的纏束","MN 63:5.25–27","https://suttacentral.net/mn63/pli/ms#5.25","T01.805a08–11","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a08"]]);
+})([["射箭者姓名與身分","MN 63:5.9、5.11","https://suttacentral.net/mn63/pli/ms#5.9","T01.804c27–29","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0804c27"],["射箭者外貌與來處","MN 63:5.13–17","https://suttacentral.net/mn63/pli/ms#5.13","T01.804c28–805a01","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0804c28"],["弓與弓弦的細節","MN 63:5.19–21","https://suttacentral.net/mn63/pli/ms#5.19","T01.805a01–06","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a01"],["箭桿與箭頭的細節","MN 63:5.23、5.29","https://suttacentral.net/mn63/pli/ms#5.23","T01.805a07、a11–15","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a07"],["箭羽與箭的纏束","MN 63:5.25–27","https://suttacentral.net/mn63/pli/ms#5.25","T01.805a08–11","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a08"]],[{"key":"yn","label":"只由施者方面清淨","body":"施者符合本經所述條件，受者不符合。不能從施者的行為反推受者也符合。","pali":"MN 142:10.1–3","purl":"https://suttacentral.net/mn142/pli/ms#10.1","han":"MA 180 T01.722c03–07","hurl":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c03"},{"key":"ny","label":"只由受者方面清淨","body":"受者符合本經所述條件，施者不符合。受者的行為不能代替施者自己的條件。","pali":"MN 142:11.1–3","purl":"https://suttacentral.net/mn142/pli/ms#11.1","han":"MA 180 T01.722c07–12","hurl":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c07"},{"key":"nn","label":"兩方面均未清淨","body":"依經文設定，施者與受者都不符合條件。不能因有交付行為就宣稱雙方都符合。","pali":"MN 142:12.1–3","purl":"https://suttacentral.net/mn142/pli/ms#12.1","han":"MA 180 T01.722c12–17","hurl":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c12"},{"key":"yy","label":"由施者與受者兩方面清淨","body":"兩方均符合本經所述條件。這是經文中的第四種情形，不是實測功德、收據真偽或證悟程度。","pali":"MN 142:13.1–4","purl":"https://suttacentral.net/mn142/pli/ms#13.1","han":"MA 180 T01.722c17–21","hurl":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c17"}]);
 
 (function installContinuation(){
  const tracks=document.getElementById("footprints");
