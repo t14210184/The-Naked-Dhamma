@@ -684,25 +684,31 @@ if(document.body.dataset.r9Mode==="stories"){
  }
  const robe=document.getElementById("robe");
  if(robe){
-  const q=s=>robe.querySelector(s);let dest="personal",delivered=false,donor="",recipient="";
+  const q=s=>robe.querySelector(s);let dest="personal",delivered=false,donor="",recipient="",assignment=false;
   function paint(){
    for(const b of robe.querySelectorAll("[data-robe-dest]"))b.setAttribute("aria-pressed",String(b.dataset.robeDest===dest));
-   q("#robe-cloth").setAttribute("transform",delivered?(dest==="personal"?"translate(-82 65)":"translate(82 65)"):"translate(0 0)");
-   q("#robe-send").disabled=delivered;
+   q("#robe-cloth").setAttribute("transform",delivered?(dest==="common"?"translate(82 65)":"translate(-82 65)"):"translate(0 0)");
+   q("#robe-left-label").textContent=dest==="representative"?"甲（代收）":"甲（個人）";
+   q("#robe-assignment").hidden=dest!=="representative";
+   q("#robe-check-assignment").disabled=assignment||delivered;
+   q("#robe-assignment-text").textContent=assignment?"虛構指派紀錄：團體指定甲代收這份衣物。":"尚未查閱團體指派紀錄；不能從甲的身分或外表推定他有代收授權。";
+   q("#robe-send").disabled=delivered||(dest==="representative"&&!assignment);
+   q("#robe-receipt").textContent=delivered?(dest==="personal"?"收衣者：甲；約定受贈對象：甲個人。":dest==="common"?"收衣位置：共同收件處；約定受贈對象：團體。":"收衣者：甲；約定受贈對象：團體（依本案指派紀錄代收）。"):"尚無交付紀錄。";
    q("#robe-donor-condition").value=donor;q("#robe-recipient-condition").value=recipient;
    const row=robeRows.find(r=>r.key===donor+recipient);
    for(const [id,value] of [["#robe-donor-dot",donor],["#robe-recipient-dot",recipient]]){q(id).setAttribute("opacity",value?".95":".25");q(id).setAttribute("fill",value==="y"?"#538775":value==="n"?"#ad8250":"#87959b")}
    q("#robe-condition-result").textContent=row?row.label+"。"+row.body:"兩方面尚未設定完整；保留判斷，不把未知當成不符合。";
    q("#robe-condition-links").hidden=!row;
    if(row){q("#robe-pali-condition").href=row.purl;q("#robe-pali-condition").textContent=row.pali;q("#robe-han-condition").href=row.hurl;q("#robe-han-condition").textContent=row.han}
-   q("#robe-state").textContent=delivered?(dest==="personal"?"新衣已放在指定個人的位置。這是私人贈禮路徑。":"新衣已放在共同用途的位置。古經中的佛陀勸瞿曇彌供養僧眾。"):"新衣還在手中；選定對象後交付。";
+   q("#robe-state").textContent=delivered?(dest==="personal"?"新衣已交給甲個人。這是私人贈禮路徑。":dest==="common"?"新衣已交至共同收件處。這是現代團體受贈示意。":"新衣同樣交到甲手中，但這一次他依虛構指派紀錄替團體收件；不是贈給甲個人。"):(dest==="representative"&&!assignment?"新衣還在手中；本案須先確認團體指派才能代收。":"新衣還在手中；選定對象後交付。");
   }
-  for(const b of robe.querySelectorAll("[data-robe-dest]"))b.addEventListener("click",()=>{dest=b.dataset.robeDest;delivered=false;paint()});
-  q("#robe-send").addEventListener("click",()=>{delivered=true;paint()});
+  for(const b of robe.querySelectorAll("[data-robe-dest]"))b.addEventListener("click",()=>{dest=b.dataset.robeDest;delivered=false;assignment=false;paint()});
+  q("#robe-check-assignment").addEventListener("click",()=>{if(dest==="representative"&&!delivered){assignment=true;paint()}});
+  q("#robe-send").addEventListener("click",()=>{if(!delivered&&(dest!=="representative"||assignment)){delivered=true;paint()}});
   q("#robe-donor-condition").addEventListener("change",e=>{donor=e.target.value;paint()});
   q("#robe-recipient-condition").addEventListener("change",e=>{recipient=e.target.value;paint()});
   q("#robe-condition-clear").addEventListener("click",()=>{donor="";recipient="";paint()});
-  q("#robe-reset").addEventListener("click",()=>{dest="personal";delivered=false;donor="";recipient="";paint()});paint();
+  q("#robe-reset").addEventListener("click",()=>{dest="personal";delivered=false;donor="";recipient="";assignment=false;paint()});paint();
  }
 })([["射箭者姓名與身分","MN 63:5.9、5.11","https://suttacentral.net/mn63/pli/ms#5.9","T01.804c27–29","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0804c27"],["射箭者外貌與來處","MN 63:5.13–17","https://suttacentral.net/mn63/pli/ms#5.13","T01.804c28–805a01","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0804c28"],["弓與弓弦的細節","MN 63:5.19–21","https://suttacentral.net/mn63/pli/ms#5.19","T01.805a01–06","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a01"],["箭桿與箭頭的細節","MN 63:5.23、5.29","https://suttacentral.net/mn63/pli/ms#5.23","T01.805a07、a11–15","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a07"],["箭羽與箭的纏束","MN 63:5.25–27","https://suttacentral.net/mn63/pli/ms#5.25","T01.805a08–11","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a08"]],[{"key":"yn","label":"只由施者方面清淨","body":"施者符合本經所述條件，受者不符合。不能從施者的行為反推受者也符合。","pali":"MN 142:10.1–3","purl":"https://suttacentral.net/mn142/pli/ms#10.1","han":"MA 180 T01.722c03–07","hurl":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c03"},{"key":"ny","label":"只由受者方面清淨","body":"受者符合本經所述條件，施者不符合。受者的行為不能代替施者自己的條件。","pali":"MN 142:11.1–3","purl":"https://suttacentral.net/mn142/pli/ms#11.1","han":"MA 180 T01.722c07–12","hurl":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c07"},{"key":"nn","label":"兩方面均未清淨","body":"依經文設定，施者與受者都不符合條件。不能因有交付行為就宣稱雙方都符合。","pali":"MN 142:12.1–3","purl":"https://suttacentral.net/mn142/pli/ms#12.1","han":"MA 180 T01.722c12–17","hurl":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c12"},{"key":"yy","label":"由施者與受者兩方面清淨","body":"兩方均符合本經所述條件。這是經文中的第四種情形，不是實測功德、收據真偽或證悟程度。","pali":"MN 142:13.1–4","purl":"https://suttacentral.net/mn142/pli/ms#13.1","han":"MA 180 T01.722c17–21","hurl":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c17"}]);
 
