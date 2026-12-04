@@ -3495,12 +3495,12 @@ const twoArrowsParagraphs=[
   ],
   [
     "三種受，三種容易卡住的地方",
-    "經文接著說：對苦受起瞋恚；對感官欲樂起貪著；不如實了解受的生起、消逝、滋味、過患與出離，與不苦不樂受中的無知相連。巴利另明說有人在痛苦時只知道轉向感官欲樂尋求出離。三種感受都可能成為被貪瞋癡繫縛的條件，不只是疼痛這一種。",
+    "經文接著說：對苦受起瞋恚；對感官欲樂起貪著；不如實了解集起、消逝、滋味、過患與出離，與不苦不樂受中的無知相連。巴利另明說有人在痛苦時只知道轉向感官欲樂尋求出離；漢譯前後分別說二受與二使，並非逐字相同。三種感受都可能成為被貪瞋癡繫縛的條件，不只是疼痛這一種。",
     "SN36.6:1.14–25；T02.120a14–22"
   ],
   [
     "不再被受拉著走，不是把感受刪除",
-    "兩本經接著描寫聖弟子不因苦受起瞋恚、不因樂受染著，如實知受的生起、消逝、滋味、過患與出離，不被三受繫縛。末偈的共同方向是對可意與不可意不再貪隨或抗拒，通向經文所說的解脫。這是古代教法自身的主張，不能由本頁操作證明修行效果。",
+    "兩本經接著描寫聖弟子不因苦受起瞋恚、不因樂受染著，如實知相關條件，不被三受繫縛。巴利末偈首句有不感受的字面表述，不能脫離正文所說身受仍在；漢譯明說並非不覺知苦樂。末偈的共同方向是對可意與不可意不再貪隨或抗拒，通向經文所說的解脫。這是古代教法自身的主張，不能由本頁操作證明修行效果。",
     "SN36.6:3.7–6.5；T02.120a27–120b14"
   ]
 ];
@@ -3534,7 +3534,7 @@ const twoArrowsObservations=[
 ];
 function installTwoArrows(scenes,observations,doc=document){
  const root=doc.getElementById("two-arrows");if(!root)return;const q=id=>root.querySelector("#"+id);
- let current=0;let states=scenes.map(()=>({track:0,seen:[false,false,false]}));
+ let current=0;let states=scenes.map(()=>({track:0,seen:[false,false,false],care:false}));
  function draw(){
   const scene=scenes[current],state=states[current];
   q("ta-body").textContent=scene.body;
@@ -3543,6 +3543,8 @@ function installTwoArrows(scenes,observations,doc=document){
   q("ta-notes").textContent=state.track===1?scene.reaction:state.track===2?scene.alternate:"先保留身體感受，再比較兩種經文描述。";
   q("ta-double").setAttribute("aria-pressed",String(state.track===1));
   q("ta-single").setAttribute("aria-pressed",String(state.track===2));
+  q("ta-care").setAttribute("aria-pressed",String(state.care));
+  q("ta-care-log").textContent=state.care?"照護安排已記入本情境；沒有測量實際疼痛，也沒有把第一箭移除。":"尚未記入照護安排；選擇單箭或雙箭比較不會替你安排照護。";
   q("ta-result").textContent=state.track===1?"經文雙箭路線：身苦與增加的心苦並列。這只是虛構情境，不是說有情緒就錯了。":state.track===2?"經文單箭路線：圖上只移去額外心苦標記，第一箭仍在。這不是實際疼痛測量，也不保證心苦可以立即停止。":"尚未選擇比較路線；第一箭仍在。";
   for(let i=0;i<observations.length;i++){
    q("ta-observe-"+i).setAttribute("aria-expanded",String(state.seen[i]));
@@ -3554,17 +3556,101 @@ function installTwoArrows(scenes,observations,doc=document){
  q("ta-double").addEventListener("click",()=>{states[current].track=1;draw()});
  q("ta-single").addEventListener("click",()=>{states[current].track=2;draw()});
  q("ta-back").addEventListener("click",()=>{states[current].track=0;draw()});
+ q("ta-care").addEventListener("click",()=>{states[current].care=!states[current].care;draw()});
  for(let i=0;i<observations.length;i++)q("ta-observe-"+i).addEventListener("click",()=>{states[current].seen[i]=!states[current].seen[i];draw()});
- q("ta-reset").addEventListener("click",()=>{states=scenes.map(()=>({track:0,seen:[false,false,false]}));current=0;q("ta-scene").value="0";draw()});draw();
+ q("ta-reset").addEventListener("click",()=>{states=scenes.map(()=>({track:0,seen:[false,false,false],care:false}));current=0;q("ta-scene").value="0";draw()});draw();
 }
 function buildTwoArrowsSection(){
  const p=projectQualifiedClaim(twoArrowsClaim,twoArrowsWitnesses);
  const narrative=twoArrowsParagraphs.map(([title,body,loc])=>'<article class="story-subbox"><h3>'+esc(title)+'</h3><p>'+esc(body)+'</p><p class="small"><a href="./history-research.html#two-arrows-research">'+esc(loc)+'</a></p></article>').join("");
+ const pairedRows=[
+  [
+    "開場：兩種人都有三種受",
+    "未多聞者與多聞聖弟子同有樂、苦及不苦不樂受；佛陀問兩者差別，隨後依比丘請求說明。",
+    "1.1–4",
+    "1.1",
+    "王舍城竹園開場，佛陀問凡夫與聖人差別，比丘稱佛為法根、法眼、法依，請求廣說。",
+    "119c28–120a05",
+    "0119c28",
+    "巴利請法段用省略記號；漢譯在此保留較完整的請法語。"
+  ],
+  [
+    "雙箭：先有苦受，再有心苦",
+    "苦受觸及身心時，憂愁、疲惱、怨歎、哭泣及迷亂；如先中一箭，又中第二箭，經文分身受和心受。",
+    "1.5–13",
+    "1.5",
+    "苦痛逼迫可至奪命，伴隨憂悲、怨歎及心亂；譬如身中雙毒箭，二受增長。",
+    "120a05–14",
+    "0120a05",
+    "漢譯明稱毒箭，並有極重苦痛的敘述；不是把身體疼痛歸罪於患者。"
+  ],
+  [
+    "單箭：身受仍然存在",
+    "聖弟子遭苦受觸，不再憂悲及迷亂；比喻只中第一箭，明說有身受而無新增心受。",
+    "2.1–3.6",
+    "2.1",
+    "同樣可遇大苦乃至奪命；經文以一毒箭而不中第二毒箭，比較只有身受的描述。",
+    "120a22–27",
+    "0120a22",
+    "兩本都沒有說身體免於受傷，亦未提供現代臨床疼痛測量。"
+  ],
+  [
+    "苦受與瞋恚",
+    "對苦受抗拒時，瞋恚的潛在傾向隨之而起；聖弟子的對照段說不生抗拒，該傾向不隨起。",
+    "1.14–15、3.7–8",
+    "1.14",
+    "苦受觸可生瞋恚而受恚使支配；聖弟子段說苦受觸而不生瞋恚、恚使不使。",
+    "120a16–17、120a29–b01",
+    "0120a16",
+    "巴利先說苦受，漢譯在相應段先說樂受。這不是以情緒反應評定人的價值。"
+  ],
+  [
+    "欲樂與貪著",
+    "苦受時尋求欲樂，經文追問原因：不知欲樂之外的出離；對照段說知道另有出離，不再以欲樂為唯一方向。",
+    "1.16–19、3.9–12",
+    "1.16",
+    "不知而受五欲樂，受貪使所制；對照段樂受觸而不染欲樂，貪使不使。",
+    "120a14–16、120a27–29",
+    "0120a14",
+    "漢譯沒有照巴利相同問答句式明列「欲樂之外的出離」；不可補成逐字共同句。"
+  ],
+  [
+    "不苦不樂受與如實知",
+    "不了知諸受的集起、消逝、滋味、過患、出離，與不苦不樂受中的無明傾向相連；對照段說如實知則不隨起。",
+    "1.20–21、3.13–14",
+    "1.20",
+    "前段說對二受不如實知集滅味患離，為癡使所使；後段改說於彼二使如實知，癡使不使。",
+    "120a17–20、120b01–02",
+    "0120a17",
+    "漢譯兩處的語法對象分別為二受與二使，巴利為諸受，不擅自改寫漢譯來求一致。"
+  ],
+  [
+    "三種受與離繫",
+    "逐項說仍感受三種受，但可以有繫或離繫；結語將兩者與生老死及諸苦相連。",
+    "1.22–25、3.15–19",
+    "1.22",
+    "三受的繫與不繫明列貪恚癡、生老病死、憂悲惱苦；仍然分辨樂、苦、不苦不樂。",
+    "120a20–22、120b02–05",
+    "0120a20",
+    "漢譯明列病與三毒。此為經文的解脫敘述，不是遊戲通關效果。"
+  ],
+  [
+    "末偈：不要把不執取讀成沒有感覺",
+    "偈首有智者不感受樂苦的字面表述，後文談可意法不擾心、不可意法不引生抗拒，並指向超越生存之苦。",
+    "4.1–6.4",
+    "4.1",
+    "偈首明說多聞者對苦樂並非沒有覺知；後述苦觸不增憂、不順不違、了知諸受及盡漏般涅槃。",
+    "120b06–14",
+    "0120b06",
+    "巴利偈首不能孤立於2.1–3.6的身受仍在；漢譯偈首明確保留感受。兩本偈末措辭不同。"
+  ]
+];
+ const paired=pairedRows.map(([title,pali,pLoc,pId,han,hLoc,hId,limit])=>'<article class="story-subbox"><h4>'+esc(title)+'</h4><p><strong>巴利本：</strong>'+esc(pali)+' <a href="https://suttacentral.net/sn36.6/pli/ms#'+esc(pId)+'">SN 36.6:'+esc(pLoc)+'</a></p><p><strong>漢譯本：</strong>'+esc(han)+' <a href="https://cbetaonline.dila.edu.tw/zh/T02n0099_p'+esc(hId)+'">SA 470 T02.'+esc(hLoc)+'</a></p><p class="small">對讀界線：'+esc(limit)+'</p></article>').join("");
  const art='<svg viewBox="0 0 320 132" width="100%" role="img" aria-label="兩張獨立標記，左邊為身體苦受，右邊為額外心苦。第一張固定保留，第二張依比較路線顯示。"><rect x="3" y="3" width="314" height="126" rx="10" fill="#88aa9e" fill-opacity=".12" stroke="currentColor"/><rect x="18" y="15" width="132" height="72" rx="10" fill="#9c8858" fill-opacity=".12" stroke="currentColor"/><rect x="170" y="15" width="132" height="72" rx="10" fill="#9c8858" fill-opacity=".12" stroke="currentColor"/><g id="ta-first"><circle cx="84" cy="50" r="20" fill="#d8aa62" stroke="currentColor"/><path d="M73 50h22m-8-8 8 8-8 8" fill="none" stroke="#493a1d" stroke-width="3"/></g><g id="ta-second" opacity="0"><circle cx="236" cy="50" r="20" fill="#d98b80" stroke="currentColor"/><path d="M225 50h22m-8-8 8 8-8 8" fill="none" stroke="#572c29" stroke-width="3"/></g><text x="84" y="105" font-size="13" text-anchor="middle" fill="currentColor">身體苦受</text><text x="236" y="105" font-size="13" text-anchor="middle" fill="currentColor">增加的心苦</text>'+[0,1,2].map(i=>'<circle id="ta-token-'+i+'" cx="'+(143+i*17)+'" cy="119" r="5" fill="#d8aa62" stroke="currentColor" opacity=".2"/>').join("")+'</svg>';
  const rows=twoArrowsObservations.map(([name,body],i)=>'<div class="story-subbox"><button id="ta-observe-'+i+'" type="button" aria-expanded="false" aria-controls="ta-observation-'+i+'">翻開：'+esc(name)+'</button><p id="ta-observation-'+i+'" hidden>'+esc(body)+'</p></div>').join("");
  const statics=twoArrowsScenes.map(s=>'<article class="story-subbox"><h4>'+esc(s.title)+'</h4><p>'+esc(s.body)+'</p><p><strong>雙箭假設：</strong>'+esc(s.reaction)+'</p><p><strong>單箭比較：</strong>'+esc(s.alternate)+'</p></article>').join("");
- const story='<section id="two-arrows" class="chapter theme-storybook"><div class="container"><div class="kicker">共同早期經律｜兩箭譬喻</div><h2>踢到桌腳，為什麼經文說中了兩箭？</h2><div class="story-narrative">'+narrative+'<p class="note">'+esc(p.limitations)+'</p></div><details class="story-more"><summary>兩本經的異文</summary><p>'+esc(p.differences)+'</p></details><h3>兩箭比較桌：保留第一張，分開第二張</h3><p>這是現代虛構的觀察模型。先選一個情境，再重播經文的兩種描述。第一箭不會因選擇消失；可任意比較、回退、翻開三種受的資料卡，切換情境會保留各自記錄。不是要求你忍痛、隱藏情緒或在現實中重現疼痛。</p><div class="r83-workbench js-only"><label for="ta-scene">選擇比較情境</label><select id="ta-scene">'+twoArrowsScenes.map((s,i)=>'<option value="'+i+'">'+esc(s.title)+'</option>').join("")+'</select>'+art+'<p id="ta-body" class="story-subbox"></p><div class="controls"><button id="ta-double" type="button" aria-pressed="false">重播雙箭描述</button><button id="ta-single" type="button" aria-pressed="false">比較單箭描述</button><button id="ta-back" type="button">回到未比較</button></div><p id="ta-notes"></p><p id="ta-result" role="status" class="result"></p><h4>翻閱三種受的經文記錄</h4>'+rows+'<button id="ta-reset" type="button">重置兩個情境</button></div><details id="ta-static" class="story-more"><summary>兩個情境與三種受的完整文字（不需要操作）</summary>'+statics+'<ul>'+twoArrowsObservations.map(([name,body])=>'<li><strong>'+esc(name)+'：</strong>'+esc(body)+'</li>').join("")+'</ul></details><p><a id="ta-source" class="button secondary" href="./history-research.html#two-arrows-research">兩部經的原典、異文及證據限制</a></p></div></section>';
- const research='<section id="two-arrows-research" class="research-sec wide"><div class="container"><h2>箭經與雜阿含470：身受、心受及三種受</h2><p>新收共同早期經藏內容，並非把舊底稿整章升格。直接實讀兩傳本全文，分別保留正文與偈頌的異同。</p>'+renderQualifiedClaim(twoArrowsClaim,twoArrowsWitnesses)+'<h3>逐段比對</h3>'+narrative.replaceAll('href="./history-research.html#two-arrows-research"','href="#c00-023-r9-01"')+'<p class="small">平行文獻索引：<a href="https://www.dhammatalks.net/suttacentral/sc2016/sc/sn36.6.html">SuttaCentral 2016 SN36.6 條目</a>、<a href="https://dhammarain.github.io/canon/sutta/Sn-vs-Sa-dhammarain.htm">相應部／雜阿含對照表</a>均列SA470；索引不是原典或第三見證。未找到確定的其他獨立早期平行本，不能聲稱各部派全有。</p><p><a href="./history.html#two-arrows">返回兩箭比較桌</a> · <a href="./merit.html#myths">區分病痛、意向與因果主張</a></p></div></section>';
+ const story='<section id="two-arrows" class="chapter theme-storybook"><div class="container"><div class="kicker">共同早期經律｜兩箭譬喻</div><h2>踢到桌腳，為什麼經文說中了兩箭？</h2><div class="story-narrative">'+narrative+'<p class="note">'+esc(p.limitations)+'</p></div><details id="ta-paired" class="story-more"><summary>八組原典對讀與版本差異</summary><p>'+esc(p.differences)+'</p><p class="small">下列為指定正文的自撰白話；各本個別細節不冒稱共同原句。</p>'+paired+'</details><h3>兩箭比較桌：保留第一張，分開第二張</h3><p>這是現代虛構的觀察模型。先選一個情境，再重播經文的兩種描述。第一箭不會因選擇消失；可任意比較、回退、翻開三種受的資料卡，切換情境會保留各自記錄。不是要求你忍痛、隱藏情緒或在現實中重現疼痛。</p><div class="r83-workbench js-only"><label for="ta-scene">選擇比較情境</label><select id="ta-scene">'+twoArrowsScenes.map((s,i)=>'<option value="'+i+'">'+esc(s.title)+'</option>').join("")+'</select>'+art+'<p id="ta-body" class="story-subbox"></p><div class="controls"><button id="ta-double" type="button" aria-pressed="false">重播雙箭描述</button><button id="ta-single" type="button" aria-pressed="false">比較單箭描述</button><button id="ta-back" type="button">回到未比較</button></div><p id="ta-notes"></p><p id="ta-result" role="status" class="result"></p><div class="story-subbox"><h4>照護安排｜另一件事</h4><p>現代虛構紀錄：無論採用哪條比較路線，都可以另行記下休息或必要的求助與評估安排。</p><button id="ta-care" type="button" aria-pressed="false">切換照護安排紀錄</button><p id="ta-care-log" role="status"></p></div><h4>翻閱三種受的經文記錄</h4>'+rows+'<button id="ta-reset" type="button">重置兩個情境</button></div><details id="ta-static" class="story-more"><summary>兩個情境與三種受的完整文字（不需要操作）</summary>'+statics+'<ul>'+twoArrowsObservations.map(([name,body])=>'<li><strong>'+esc(name)+'：</strong>'+esc(body)+'</li>').join("")+'</ul></details><p id="ta-care-static" class="note">不操作也能理解：安排照護是現代情境中的獨立事件，不是經中第二箭的開關。單箭比較不表示不必就醫，安排照護亦不代表疼痛已消失。</p><p><a id="ta-source" class="button secondary" href="./history-research.html#two-arrows-research">兩部經的原典、異文及證據限制</a></p></div></section>';
+ const research='<section id="two-arrows-research" class="research-sec wide"><div class="container"><h2>箭經與雜阿含470：身受、心受及三種受</h2><p>新收共同早期經藏內容，並非把舊底稿整章升格。直接實讀兩傳本全文，分別保留正文與偈頌的異同。</p>'+renderQualifiedClaim(twoArrowsClaim,twoArrowsWitnesses)+'<h3>逐段比對</h3>'+narrative.replaceAll('href="./history-research.html#two-arrows-research"','href="#c00-023-r9-01"')+'<div id="ta-research-paired"><h3>八組指定正文對讀</h3><p class="small">巴利固定電子正文與 CBETA XML 第470經；以下為自撰白話，保留措辭與語法差異。</p>'+paired+'</div><p class="small">平行文獻索引：<a href="https://www.dhammatalks.net/suttacentral/sc2016/sc/sn36.6.html">SuttaCentral 2016 SN36.6 條目</a>、<a href="https://dhammarain.github.io/canon/sutta/Sn-vs-Sa-dhammarain.htm">相應部／雜阿含對照表</a>均列SA470；索引不是原典或第三見證。未找到確定的其他獨立早期平行本，不能聲稱各部派全有。</p><p><a href="./history.html#two-arrows">返回兩箭比較桌</a> · <a href="./merit.html#myths">區分病痛、意向與因果主張</a></p></div></section>';
  return {story,research,script:"("+installTwoArrows.toString()+")("+JSON.stringify(twoArrowsScenes)+","+JSON.stringify(twoArrowsObservations)+");\n"};
 }
 
