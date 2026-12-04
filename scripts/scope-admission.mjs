@@ -3840,8 +3840,8 @@ const leaksRows=[
     "label": "忍｜承受暫時不便",
     "pali": "MN2:18.1–4",
     "han": "T01.432c05–13",
-    "body": "兩本談寒熱、飢渴、蟲擾、不善言語及身體苦受等情形的忍耐；是古代出家教誡。",
-    "diff": "漢譯另有強烈精進及身體乾竭表述；不得當成要求傷身。",
+    "body": "兩本談寒熱、飢渴、蟲擾、不善言語及身體苦受等情形的忍耐，甚至述及危及生命的劇痛；是古代出家教誡。",
+    "diff": "巴利列難忍乃至危及生命的身體苦受；漢譯另有皮肉乾竭的強烈精進語句及惡聲捶杖。兩本亦另設避險和用藥的方法，不得把忍耐段改成一般人應忍受虐待或不就醫的指令。",
     "case": "安全的公車站因車班延誤，要多等五分鐘。",
     "move": "在安全、可承受的情況下耐心等待，仍可選其他交通方式。",
     "effect": "暫時不便與危險分開；可離開，無須以忍耐換取分數。"
@@ -3850,8 +3850,8 @@ const leaksRows=[
     "label": "離｜避開危險",
     "pali": "MN2:19.1–5",
     "han": "T01.432b13–21",
-    "body": "兩本均列危險動物、道路或地形與不良交往，教導避開，而非硬闖。",
-    "diff": "兩本地形、場所及交往項目與細節不完全相同。",
+    "body": "兩本均列惡象、馬、牛、狗、蛇與危險地形、不良交往等，教導避開，而非硬闖。",
+    "diff": "巴利另列木樁、荊棘、坑洞、懸崖及不宜的坐處與行處等；漢譯另列惡道、江河、深泉、山巖等。不把兩本細目合併成一份逐字相同清單。",
     "case": "路上有警示封鎖的崩塌邊坡，捷徑看似較快。",
     "move": "停止前進，改走安全且開放的道路。",
     "effect": "危險路線被繞開；不以忍耐或禪定取代安全措施。"
@@ -3861,7 +3861,7 @@ const leaksRows=[
     "pali": "MN2:20.1–4",
     "han": "T01.432c13–16",
     "body": "兩本都說已生的欲念、恚念、害念應除去，不繼續放任。",
-    "diff": "巴利另總括反覆生起的不善法；漢譯此段較簡。",
+    "diff": "巴利明說不容留已生的欲念、瞋念、害念，除去、止息，並總括反覆生起的不善法；漢譯以除斷捨離與不除則生煩惱憂慼表達。刪去訊息只是現代例子，不表示心念必然已止息。",
     "case": "生氣時寫了一封刻意羞辱對方的訊息，還沒送出。",
     "move": "先停止發送，刪去傷害性的語句，必要時稍後再處理。",
     "effect": "攻擊訊息未送出；仍可陳述事實、設定界線或求助。"
@@ -3880,34 +3880,49 @@ const leaksRows=[
 function installLeaksWorkbench(rows,doc=document){
  const root=doc.getElementById("leaks-workbench");if(!root)return;
  const q=id=>root.querySelector("#"+id);
- let selectedCase=0,version=0,states=rows.map(()=>-1);
+ let selectedCase=0,version=0,states=rows.map(()=>-1),applied=rows.map(()=>false),waitDanger=false;
+ const changedWait={case:"候車時發現站牌旁的危險邊坡已拉起封鎖線，站務人員要求離開。",move:"離開封鎖區，到安全開放的候車位置。",effect:"人物已移至安全位置；公車仍未抵達，不以忍耐代替避險。"};
+ const context=()=>selectedCase===3&&waitDanger?{...rows[3],...changedWait,needed:4}:{...rows[selectedCase],needed:selectedCase};
  const orders=[[0,1,2,3,4,5,6],[0,1,4,2,3,5,6]];
  function draw(){
-  const chosen=states[selectedCase],row=rows[selectedCase],order=orders[version];
+  const chosen=states[selectedCase],row=context(),order=orders[version],done=applied[selectedCase],needed=row.needed;
   q("leaks-case-text").textContent=row.case;
+  q("leaks-wait-controls").hidden=selectedCase!==3;
+  q("leaks-condition").setAttribute("aria-pressed",String(waitDanger));
+  q("leaks-condition").textContent=waitDanger?"恢復安全候車條件":"模擬出現封鎖警示";
+  q("leaks-wait-alert").setAttribute("opacity",waitDanger?"1":".14");
+  q("leaks-wait-person").setAttribute("transform",waitDanger&&done?"translate(146 0)":"translate(0 0)");
+  q("leaks-wait-label").textContent=waitDanger?(done?"已移至開放候車處，車尚未到":"封鎖警示出現，尚未移開"):(done?"安全候車，等待安排已記下":"安全候車，尚未採取行動");
+  q("leaks-apply").disabled=chosen<0||done;
+  q("leaks-action").textContent=done?"本情境已模擬執行："+row.effect:chosen<0?"尚未選用方法，也未改變情境。":chosen!==needed?"目前只有試放工具，情境尚未改變；按下執行可查看限制。":"目前只有方法預覽；按下執行才會改變此虛構情境。";
   q("leaks-order").textContent=(version===0?"巴利 MN2":"中阿含10")+"： "+order.map(i=>rows[i].label.split("｜")[0]).join(" → ");
   q("leaks-token").setAttribute("transform","translate("+(chosen<0?0:36+order.indexOf(chosen)*38)+" 0)");
   q("leaks-tool").textContent=chosen<0?"尚未放入方法":rows[chosen].label;
   for(let i=0;i<rows.length;i++){
    q("leaks-method-"+i).setAttribute("aria-pressed",String(chosen===i));
-   q("leaks-status-"+i).textContent=states[i]<0?"未比較":"已放入："+rows[states[i]].label;
+   q("leaks-status-"+i).textContent=states[i]<0?"未比較":(applied[i]?"已模擬執行：":"已放入（未執行）：")+rows[states[i]].label+(i===3&&waitDanger?"｜封鎖警示":"");
   }
-  q("leaks-result").textContent=chosen<0?"先選擇一種要比較的方法。這是現代情境，不是經文事件。":chosen===selectedCase?row.move+" "+row.effect:"此方法在經中的用途是："+rows[chosen].body+"。本情境仍需要："+row.move+"。可取回並改放其他方法。";
-  q("leaks-locator").textContent=chosen<0?"原典索引在下方；可切換傳本。":"所選方法："+(version===0?rows[chosen].pali:rows[chosen].han)+"；本情境所示方法："+(version===0?row.pali:row.han);
+  q("leaks-result").textContent=chosen<0?"先選擇一種要比較的方法。這是現代情境，不是經文事件。":chosen===needed?"方法預覽："+row.move+" 預期情境結果："+row.effect:"此方法在經中的用途是："+rows[chosen].body+"。本情境仍需要："+row.move+"。可取回並改放其他方法。";
+  q("leaks-locator").textContent=chosen<0?"原典索引在下方；可切換傳本。":"所選方法："+(version===0?rows[chosen].pali:rows[chosen].han)+"；本情境所示方法："+(version===0?rows[needed].pali:rows[needed].han);
  }
  q("leaks-case").addEventListener("change",e=>{selectedCase=Number(e.target.value);draw()});
  q("leaks-version").addEventListener("change",e=>{version=Number(e.target.value);draw()});
- rows.forEach((r,i)=>q("leaks-method-"+i).addEventListener("click",()=>{states[selectedCase]=i;draw()}));
- q("leaks-back").addEventListener("click",()=>{states[selectedCase]=-1;draw()});
- q("leaks-reset").addEventListener("click",()=>{states=rows.map(()=>-1);selectedCase=0;version=0;q("leaks-case").value="0";q("leaks-version").value="0";draw()});draw();
+ rows.forEach((r,i)=>q("leaks-method-"+i).addEventListener("click",()=>{if(states[selectedCase]!==i)applied[selectedCase]=false;states[selectedCase]=i;draw()}));
+ q("leaks-apply").addEventListener("click",()=>{const row=context();if(states[selectedCase]<0)return;if(states[selectedCase]!==row.needed){applied[selectedCase]=false;draw();q("leaks-action").textContent="這項方法不能單獨完成目前的情境；人物與物件仍在原位。請重新查看條件。";return}applied[selectedCase]=true;draw()});
+ q("leaks-condition").addEventListener("click",()=>{if(selectedCase!==3)return;waitDanger=!waitDanger;applied[3]=false;draw()});
+ q("leaks-back").addEventListener("click",()=>{states[selectedCase]=-1;applied[selectedCase]=false;draw()});
+ q("leaks-reset").addEventListener("click",()=>{states=rows.map(()=>-1);applied=rows.map(()=>false);waitDanger=false;selectedCase=0;version=0;q("leaks-case").value="0";q("leaks-version").value="0";draw()});draw();
 }
 function buildLeaksWorkbench(){
  const c=projectQualifiedClaim(leaksClaim,leaksWitnesses);
- const methods=leaksRows.map(r=>'<article class="story-subbox"><h4>'+esc(r.label)+'</h4><p>'+esc(r.body)+'</p><p>異文：'+esc(r.diff)+'</p><p class="small">'+esc(r.pali+'；'+r.han)+'</p></article>').join("");
- const cases=leaksRows.map(r=>'<article class="story-subbox"><h4>'+esc(r.case)+'</h4><p>'+esc(r.move)+'</p><p>'+esc(r.effect)+'</p><p class="small">'+esc(r.pali+'；'+r.han)+'</p></article>').join("");
+ const hanStarts=["0432a13","0432b06","0432b21","0432c05","0432b13","0432c13","0432c16"],paliStarts=["5.1","12.1","13.1","18.1","19.1","20.1","21.1"];
+ const links=i=>'<a href="https://suttacentral.net/mn2/pli/ms#'+paliStarts[i]+'">'+esc(leaksRows[i].pali)+'</a>；<a href="https://cbetaonline.dila.edu.tw/zh/T01n0026_p'+hanStarts[i]+'">'+esc(leaksRows[i].han)+'</a>';
+ const methods=leaksRows.map((r,i)=>'<article class="story-subbox"><h4>'+esc(r.label)+'</h4><p>'+esc(r.body)+'</p><p>異文：'+esc(r.diff)+'</p><p class="small">'+links(i)+'</p></article>').join("");
+ const cases=leaksRows.map((r,i)=>'<article class="story-subbox"><h4>'+esc(r.case)+'</h4><p>'+esc(r.move)+'</p><p>'+esc(r.effect)+'</p><p class="small">'+links(i)+'</p></article>').join("");
+ const waitStatic='<p id="leaks-wait-static" class="note"><strong>候車條件的反例（現代虛構）：</strong>安全候車時可以耐心等待；若邊坡出現封鎖警示，原先的等待安排不再適用，應依警示離開，到安全開放位置。等待或避險並不會讓公車到站。兩種古經方法的定位：'+links(3)+'；'+links(4)+'。</p>';
  const art='<svg viewBox="0 0 320 100" width="100%" role="img" aria-label="方法工具標記依兩傳本七種方法的順序移動；文字列出方法和情境結果。"><rect x="2" y="2" width="316" height="96" rx="10" fill="#8db6aa" fill-opacity=".12" stroke="currentColor"/><path d="M20 45h290" stroke="currentColor" stroke-dasharray="4 4"/>'+Array.from({length:7},(_,i)=>'<rect x="'+(42+i*38)+'" y="28" width="30" height="34" rx="5" fill="#9c8858" fill-opacity=".15" stroke="currentColor"/><text x="'+(57+i*38)+'" y="82" text-anchor="middle" fill="currentColor" font-size="12">'+(i+1)+'</text>').join("")+'<g id="leaks-token"><circle cx="20" cy="45" r="12" fill="#d8aa62" stroke="currentColor"/><path d="M14 45h12m-6-6v12" stroke="#493a1d" stroke-width="2"/></g></svg>';
- const story='<section id="leaks-workbench" class="chapter theme-storybook"><div class="container"><div class="kicker">共同早期經律｜七種斷漏方法</div><h2>不是每個問題都能用同一把工具處理</h2><div class="story-narrative"><article class="story-subbox"><h3>漏是什麼？</h3><p>兩部經談到欲漏、有漏、無明漏。佛陀說知與見很重要；不適切的作意會讓未生的漏生起、已生的漏增長，適切的作意則朝相反方向。這是經文的解脫教導，不是疾病名稱。</p><p class="small">MN2:3.1–4.1；T01.431c14–432a13</p></article><article class="story-subbox"><h3>不同情況需要不同方法</h3><p>'+esc(c.story)+'</p><p class="small">MN2:5.1–22.5；T01.432a13–432c28</p></article><p class="note">'+esc(c.limitations)+'</p></div><h3>把方法放到情境桌上</h3><p>下列是現代虛構情境；選一個情境，再把一項方法放入比較。工具位置、文字回饋與各情境記錄會改變。可換方法、取回、改看兩本經的順序；不計修行分數。</p><div class="r83-workbench js-only"><label for="leaks-case">情境</label><select id="leaks-case">'+leaksRows.map((r,i)=>'<option value="'+i+'">'+esc(r.case)+'</option>').join("")+'</select><p id="leaks-case-text" class="story-subbox"></p><label for="leaks-version">傳本順序</label><select id="leaks-version"><option value="0">巴利 MN2</option><option value="1">中阿含10</option></select><p id="leaks-order"></p>'+art+'<p id="leaks-tool"></p><div class="controls">'+leaksRows.map((r,i)=>'<button id="leaks-method-'+i+'" type="button" aria-pressed="false">'+esc(r.label)+'</button>').join("")+'</div><p id="leaks-result" class="result" role="status"></p><p id="leaks-locator" class="small"></p><div class="controls"><button id="leaks-back" type="button">取回方法</button><button id="leaks-reset" type="button">重置所有情境</button></div><details class="story-more"><summary>各情境的比較記錄</summary><ul>'+leaksRows.map((r,i)=>'<li>'+esc(r.case)+' <span id="leaks-status-'+i+'"></span></li>').join("")+'</ul></details></div><details id="leaks-static" class="story-more"><summary>七種方法、異文及七個生活情境（不需要操作）</summary>'+methods+cases+'</details><p><a id="leaks-source" class="button secondary" href="./history-research.html#leaks-research">兩部經原典、異文及其他平行本</a></p></div></section>';
- const research='<section id="leaks-research" class="research-sec wide"><div class="container"><h2>MN2 與中阿含10：七種斷漏方法</h2>'+renderQualifiedClaim(leaksClaim,leaksWitnesses)+'<h3>七類逐段比較</h3>'+methods+'<h3>另讀見證，尚不升格獨立傳承</h3><article id="leaks-t31-pending" class="story-subbox" data-scope="PENDING"><h4>安世高譯《一切流攝守因經》T31</h4><p><a href="https://cbetaonline.dila.edu.tw/zh/T01n0031_p0813a05">T01.813a05–814b05</a>；CBETA xml-p5 blob 77d681ee43cb367bddb9052b8c761b193f6c98c3。已讀全篇；七類順序近中阿含，忍耐段亦有強烈精進語句；除念段有殺欺盜等不同用詞。部派及依存未定，不算第三獨立見證。</p></article><article id="leaks-ea-pending" class="story-subbox" data-scope="PENDING"><h4>增壹阿含40.6</h4><p><a href="https://cbetaonline.dila.edu.tw/zh/T02n0125_p0740a25">T02.740a25–741b16</a>；CBETA xml-p5 blob 9c3a47e4baf35b2f54023ec25b096b012a4bbe74。已讀全段；開首列六類、正文含恭敬（耐受）及威儀（護根）共七段，結尾又省娛樂一類；不能簡化為與MN2逐項列表完全相同。部派歸屬未定，不另計獨立傳承。</p></article><p class="small">平行索引：<a href="https://www.dhammatalks.net/suttacentral/sc2016/sc/mn2.html">SuttaCentral 2016 MN2 條目</a>另列AN6.58與藏譯Up2.069；本批未讀其原文，不納入CORE，不把同一巴利傳承重算。</p><p><a href="./history.html#leaks-workbench">返回情境工具桌</a> · <a href="./history.html#two-arrows">兩箭與三種受</a> · <a href="./history.html#eight-thoughts">大人八念</a></p></div></section>';
+ const story='<section id="leaks-workbench" class="chapter theme-storybook"><div class="container"><div class="kicker">共同早期經律｜七種斷漏方法</div><h2>不是每個問題都能用同一把工具處理</h2><div class="story-narrative"><article class="story-subbox"><h3>漏是什麼？</h3><p>兩部經談到欲漏、有漏、無明漏。佛陀說知與見很重要；不適切的作意會讓未生的漏生起、已生的漏增長，適切的作意則朝相反方向。這是經文的解脫教導，不是疾病名稱。</p><p class="small"><a href="https://suttacentral.net/mn2/pli/ms#3.1">MN2:3.1–4.1</a>、<a href="https://suttacentral.net/mn2/pli/ms#6.2">6.2–9</a>；<a href="https://cbetaonline.dila.edu.tw/zh/T01n0026_p0431c14">T01.431c14–432a13</a></p></article><article class="story-subbox"><h3>不同情況需要不同方法</h3><p>'+esc(c.story)+'</p><p class="small">MN2:5.1–22.5；T01.432a13–432c28</p></article><p class="note">'+esc(c.limitations)+'</p></div><h3>把方法放到情境桌上</h3><p>下列是現代虛構情境；選一個情境，再把一項方法放入比較。試放工具只是預覽，按下執行才記下模型中的行動。候車情境可以改變安全條件，原先合適的方法不一定仍適用。可換方法、取回、改看兩本經的順序；不計修行分數。</p><div class="r83-workbench js-only"><label for="leaks-case">情境</label><select id="leaks-case">'+leaksRows.map((r,i)=>'<option value="'+i+'">'+esc(r.case)+'</option>').join("")+'</select><p id="leaks-case-text" class="story-subbox"></p><div id="leaks-wait-controls" class="story-subbox" hidden><h4>候車位置｜條件會變</h4><svg viewBox="0 0 320 114" width="100%" role="img" aria-label="左側原候車位置，右側安全開放位置；封鎖警示與人物移動依模型狀態變化"><rect x="14" y="13" width="138" height="78" rx="10" fill="currentColor" fill-opacity=".05" stroke="currentColor"/><rect x="168" y="13" width="138" height="78" rx="10" fill="currentColor" fill-opacity=".05" stroke="currentColor"/><g id="leaks-wait-alert" opacity=".14"><path d="M35 27l30 0m-30 7 30 0m-30 7 30 0" stroke="#c18249" stroke-width="5" stroke-linecap="round"/><path d="M105 23l12 21H93z" fill="#d8aa62" stroke="currentColor"/><path d="M105 29v7m0 3v1" stroke="#493a1d" stroke-width="2"/></g><path d="M137 61H178m-8-7 8 7-8 7" fill="none" stroke="currentColor" stroke-width="2"/><g id="leaks-wait-person"><circle cx="88" cy="54" r="8" fill="#d8aa62" stroke="currentColor"/><path d="M88 62v13m-10-9h20m-10 9-7 9m7-9 7 9" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></g><g fill="currentColor" text-anchor="middle" font-size="13"><text x="83" y="106">原候車處</text><text x="237" y="106">開放候車處</text></g></svg><button id="leaks-condition" type="button" aria-pressed="false">模擬出現封鎖警示</button><p id="leaks-wait-label" role="status"></p></div><label for="leaks-version">傳本順序</label><select id="leaks-version"><option value="0">巴利 MN2</option><option value="1">中阿含10</option></select><p id="leaks-order"></p>'+art+'<p id="leaks-tool"></p><div class="controls">'+leaksRows.map((r,i)=>'<button id="leaks-method-'+i+'" type="button" aria-pressed="false">'+esc(r.label)+'</button>').join("")+'</div><p id="leaks-result" class="result" role="status"></p><p id="leaks-locator" class="small"></p><button id="leaks-apply" type="button" disabled>模擬執行所選方法</button><p id="leaks-action" role="status" class="story-subbox"></p><div class="controls"><button id="leaks-back" type="button">取回方法</button><button id="leaks-reset" type="button">重置所有情境</button></div><details class="story-more"><summary>各情境的比較記錄</summary><ul>'+leaksRows.map((r,i)=>'<li>'+esc(r.case)+' <span id="leaks-status-'+i+'"></span></li>').join("")+'</ul></details></div><details id="leaks-static" class="story-more"><summary>七種方法、異文及七個生活情境（不需要操作）</summary>'+methods+cases+waitStatic+'</details><p><a id="leaks-source" class="button secondary" href="./history-research.html#leaks-research">兩部經原典、異文及其他平行本</a></p></div></section>';
+ const research='<section id="leaks-research" class="research-sec wide"><div class="container"><h2>MN2 與中阿含10：七種斷漏方法</h2>'+renderQualifiedClaim(leaksClaim,leaksWitnesses)+'<h3>七類逐段比較</h3><p class="small">自撰白話；每項分別連向兩個已核正文。順序依巴利排列，漢譯把離列第三，不宜將任一本順序當作所有情境的必經階段。</p><div id="leaks-paired">'+methods+'</div><h3>另讀見證，尚不升格獨立傳承</h3><article id="leaks-t31-pending" class="story-subbox" data-scope="PENDING"><h4>安世高譯《一切流攝守因經》T31</h4><p><a href="https://cbetaonline.dila.edu.tw/zh/T01n0031_p0813a05">T01.813a05–814b05</a>；CBETA xml-p5 blob 77d681ee43cb367bddb9052b8c761b193f6c98c3。已讀全篇；七類順序近中阿含，忍耐段亦有強烈精進語句；除念段有殺欺盜等不同用詞。部派及依存未定，不算第三獨立見證。</p></article><article id="leaks-ea-pending" class="story-subbox" data-scope="PENDING"><h4>增壹阿含40.6</h4><p><a href="https://cbetaonline.dila.edu.tw/zh/T02n0125_p0740a25">T02.740a25–741b16</a>；CBETA xml-p5 blob 9c3a47e4baf35b2f54023ec25b096b012a4bbe74。已讀全段；開首列六類、正文含恭敬（耐受）及威儀（護根）共七段，結尾又省娛樂一類；不能簡化為與MN2逐項列表完全相同。部派歸屬未定，不另計獨立傳承。</p></article><p class="small">平行索引：<a href="https://www.dhammatalks.net/suttacentral/sc2016/sc/mn2.html">SuttaCentral 2016 MN2 條目</a>另列AN6.58與藏譯Up2.069；本批未讀其原文，不納入CORE，不把同一巴利傳承重算。</p><p><a href="./history.html#leaks-workbench">返回情境工具桌</a> · <a href="./history.html#two-arrows">兩箭與三種受</a> · <a href="./history.html#eight-thoughts">大人八念</a></p></div></section>';
  return {story,research,script:"("+installLeaksWorkbench.toString()+")("+JSON.stringify(leaksRows)+");\n"};
 }
 
