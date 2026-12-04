@@ -677,23 +677,8 @@ if(document.body.dataset.r9Mode==="stories"){
  }
 })([["射箭者姓名與身分","MN 63:5.9、5.11","https://suttacentral.net/mn63/pli/ms#5.9","T01.804c27–29","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0804c27"],["射箭者外貌與來處","MN 63:5.13–17","https://suttacentral.net/mn63/pli/ms#5.13","T01.804c28–805a01","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0804c28"],["弓與弓弦的細節","MN 63:5.19–21","https://suttacentral.net/mn63/pli/ms#5.19","T01.805a01–06","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a01"],["箭桿與箭頭的細節","MN 63:5.23、5.29","https://suttacentral.net/mn63/pli/ms#5.23","T01.805a07、a11–15","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a07"],["箭羽與箭的纏束","MN 63:5.25–27","https://suttacentral.net/mn63/pli/ms#5.25","T01.805a08–11","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a08"]],[{"key":"yn","label":"只由施者方面清淨","body":"施者符合本經所述條件，受者不符合。不能從施者的行為反推受者也符合。","pali":"MN 142:10.1–3","purl":"https://suttacentral.net/mn142/pli/ms#10.1","han":"MA 180 T01.722c03–07","hurl":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c03"},{"key":"ny","label":"只由受者方面清淨","body":"受者符合本經所述條件，施者不符合。受者的行為不能代替施者自己的條件。","pali":"MN 142:11.1–3","purl":"https://suttacentral.net/mn142/pli/ms#11.1","han":"MA 180 T01.722c07–12","hurl":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c07"},{"key":"nn","label":"兩方面均未清淨","body":"依經文設定，施者與受者都不符合條件。不能因有交付行為就宣稱雙方都符合。","pali":"MN 142:12.1–3","purl":"https://suttacentral.net/mn142/pli/ms#12.1","han":"MA 180 T01.722c12–17","hurl":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c12"},{"key":"yy","label":"由施者與受者兩方面清淨","body":"兩方均符合本經所述條件。這是經文中的第四種情形，不是實測功德、收據真偽或證悟程度。","pali":"MN 142:13.1–4","purl":"https://suttacentral.net/mn142/pli/ms#13.1","han":"MA 180 T01.722c17–21","hurl":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c17"}]);
 
-(function installContinuation(){
- const tracks=document.getElementById("footprints");
- if(tracks){
-  const q=s=>tracks.querySelector(s);let step=0,mode="pali";
-  function paint(){
-   const words=mode==="pali"?["大足跡","高處摩擦","象牙痕","折枝及親見"]:["大足跡","其他母象也可能留下","又見大足跡","深入地面的足跡及親見"];
-   q("#track-mark").setAttribute("transform","translate("+(step*64)+" 0)");
-   q("#track-sighting").setAttribute("opacity",step===4?"1":"0");
-   q("#track-count").textContent=step===0?"尚未觀察；沒有結論。":step===4?"故事模型中已親見大象。":words[step-1]+"；仍未排除其他母象。";
-   q("#track-next").disabled=step===4;
-   for(const b of tracks.querySelectorAll("[data-track-version]"))b.setAttribute("aria-pressed",String(b.dataset.trackVersion===mode));
-  }
-  q("#track-next").addEventListener("click",()=>{if(step<4){step++;q("#track-result").textContent="";paint()}});
-  q("#track-declare").addEventListener("click",()=>{q("#track-result").textContent=step===4?"故事中親見對象；不是現實證悟認證。":"尚未親見；先保留判斷。"});
-  for(const b of tracks.querySelectorAll("[data-track-version]"))b.addEventListener("click",()=>{mode=b.dataset.trackVersion;step=0;q("#track-result").textContent="";paint()});
-  q("#track-reset").addEventListener("click",()=>{step=0;q("#track-result").textContent="";paint()});paint();
- }
+(function installContinuation(routes,installTracks){
+ const tracks=document.getElementById("footprints");if(tracks)installTracks(routes,tracks);
  const give=document.getElementById("monopoly");
  if(give){
   const q=s=>give.querySelector(s);let blocked=false,target="a",sent="";
@@ -834,7 +819,28 @@ if(document.body.dataset.r9Mode==="stories"){
   paint();
  }
 
-})();
+})({"pali":[{"label":"又長又寬的大足跡","alt":"大腳的矮小母象也可能留下它；還不能斷定。","trace":"foot","url":"https://suttacentral.net/mn27/pli/ms#10.2","loc":"MN 27:10.2–6"},{"label":"大足跡與高處摩擦痕","alt":"大腳的高大母象也可能留下痕跡；還不能斷定。","trace":"rub","url":"https://suttacentral.net/mn27/pli/ms#10.8","loc":"MN 27:10.8–12"},{"label":"再加上高處象牙痕","alt":"另一類高大的母象也可能留下痕跡；仍不是最後確認。","trace":"tusk","url":"https://suttacentral.net/mn27/pli/ms#10.14","loc":"MN 27:10.14–18"},{"label":"再見高處折枝，並親眼看見大象","alt":"經中的追象者此時才確認那頭大象；不是只見折枝便確認。","trace":"branch","url":"https://suttacentral.net/mn27/pli/ms#10.20","loc":"MN 27:10.20–23"}],"han":[{"label":"林中的第一個大象跡","alt":"名叫加梨㝹的高大母象也可能留下它；保留判斷。","trace":"foot","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0656c12","loc":"T01.656c12–16"},{"label":"繼續尋找，又見大象跡","alt":"還有名叫加羅梨的高大母象；其他母象也可能留下足跡。","trace":"foot","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0656c16","loc":"T01.656c16–19"},{"label":"第三次看見大象跡","alt":"另一種名叫婆惒㝹的高大母象也可能留下足跡；仍不能確認。","trace":"foot","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0656c19","loc":"T01.656c19–23"},{"label":"又長又廣、深入地面的足跡，並親見大象","alt":"經中的象師此時才確認；漢譯沒有逐項加入巴利的摩擦、牙痕及折枝。","trace":"deep","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0656c23","loc":"T01.656c23–26"}]},(function installTrackComparison(routes,tracks){
+ const q=s=>tracks.querySelector(s);let mode="pali";const state={pali:{step:0,note:null},han:{step:0,note:null}};
+ function paint(){
+  const current=state[mode],step=current.step,row=routes[mode][step-1],seen=routes[mode].slice(0,step);
+  q("#track-mark").setAttribute("transform","translate("+(step*64)+" 0)");
+  q("#track-sighting").setAttribute("opacity",step===4?"1":"0");
+  q("#track-count").textContent=step===0?"尚未觀察；沒有結論。":row.label+"。"+row.alt;
+  q("#track-next").disabled=step===4;q("#track-back").disabled=step===0;
+  q("#track-evidence-link").href=row?row.url:routes[mode][0].url;
+  q("#track-evidence-link").textContent=row?row.loc:"從這一版本的第一個足跡讀起";
+  q("#track-log").innerHTML=seen.map(x=>'<li>'+x.label+'。<a href="'+x.url+'">'+x.loc+'</a></li>').join("");
+  q("#track-result").textContent=current.note===null?"尚未留下判斷。":current.note===4?(step===4?"故事中親見對象；不是現實證悟認證。":"先前到過最後一幕；目前已退回，應依當前線索重新判斷。"):(step===4?"先前尚未親見；現在才親見對象，可重新記下判斷。":"尚未親見；先保留判斷。");
+  for(const el of tracks.querySelectorAll("[data-track-trace]"))el.setAttribute("opacity",row&&row.trace===el.dataset.trackTrace?"1":"0");
+  for(const b of tracks.querySelectorAll("[data-track-version]"))b.setAttribute("aria-pressed",String(b.dataset.trackVersion===mode));
+ }
+ q("#track-next").addEventListener("click",()=>{if(state[mode].step<4)state[mode].step++;paint()});
+ q("#track-back").addEventListener("click",()=>{if(state[mode].step>0)state[mode].step--;paint()});
+ q("#track-declare").addEventListener("click",()=>{state[mode].note=state[mode].step;paint()});
+ for(const b of tracks.querySelectorAll("[data-track-version]"))b.addEventListener("click",()=>{mode=b.dataset.trackVersion;paint()});
+ q("#track-reset").addEventListener("click",()=>{state[mode]={step:0,note:null};paint()});
+ paint();
+}));
 
 (function installVinaya(ruleWitnesses,upWitnesses){
  const root=document.getElementById("branches");if(!root||!root.querySelector("#vinaya-left"))return;
