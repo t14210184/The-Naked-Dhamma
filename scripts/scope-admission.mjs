@@ -129,6 +129,17 @@ function assertNoLegacyRestoration(html){
  need(!/\b(?:data-input-unit|data-field-row|data-field-guide|data-reviewed-unit|data-unit-audit)\s*=/i.test(html)&&!/\bclass\s*=\s*["'][^"']*\bsource-chapter-body\b/i.test(html),"SCOPE_LEGACY_RAW_RENDER");
 }
 
+// Research-only evidence may be navigated to from a story, not rendered there.
+// This is a structural guard for explicit scope tags, not semantic verification.
+function assertStoryScopeIsolation(html,name){
+ for(const tag of html.matchAll(/<[^<>]+>/g)){
+  const m=tag[0].match(/\sdata-scope\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+  if(m)need(["CORE","EXTERNAL"].includes(m[1]??m[2]??m[3]),"R9_RESEARCH_ONLY_SCOPE_IN_STORY "+name+" "+(m[1]??m[2]??m[3]));
+ }
+ // The preserved bookmark is a route, never the former single-lineage text.
+ need(!html.includes(quorumPartial.url)&&!html.includes(esc(quorumPartial.support)),"R9_QUORUM_PENDING_BODY_IN_STORY "+name);
+}
+
 function expectReject(fn,code){let caught=false;try{fn()}catch(e){need(String(e.message).includes(code),"WRONG_REJECTION "+e.message+" expected "+code);caught=true}need(caught,"EXPECTED_REJECTION "+code)}
 
 const pilot = r9Claim("C02-001-R9-01");
@@ -1276,7 +1287,7 @@ function buildQuorumSection({historyHtml,claims,evidence}){
  const art='<svg viewBox="0 0 320 160" width="100%" role="img" aria-label="二十個假設會議席位；綠色表示可計入，橙色虛線為假設不計入，淡色為空位">'+Array.from({length:20},(_,i)=>{const x=32+(i%5)*64,y=20+Math.floor(i/5)*40;return '<g data-quorum-seat="'+(i+1)+'" data-state="empty" opacity=".35"><circle cx="'+x+'" cy="'+y+'" r="17" stroke="currentColor" stroke-width="1.5" fill="none"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-size="12" fill="currentColor">'+(i+1)+'</text></g>'}).join("")+'</svg>';
  const presets=[4,5,10,20].map(n=>'<button type="button" data-quorum-count="'+n+'">'+n+' 人</button>').join("");
  const partial='<aside id="quorum-sarva-partial" data-scope="PENDING" class="story-subbox"><h4>第六傳承：局部已核，總表待查</h4><p>'+esc(quorumPartial.support)+'</p><p><a href="'+esc(quorumPartial.url)+'">'+esc(quorumPartial.title)+'｜'+esc(quorumPartial.locator)+'</a></p><p class="small">'+esc(quorumPartial.version)+'；古代律文定位與自撰摘要。</p></aside>';
- const summary='<details class="story-more"><summary>五個總表的各本原典、定數與差異</summary><div class="story-subgrid">'+quorumWitnesses.map(w=>'<article class="story-subbox"><h4>'+esc(w.transmissionLabel)+'</h4><p>'+esc(w.support)+'</p><p><a href="'+esc(w.url)+'">'+esc(w.locator)+'</a></p></article>').join("")+'</div>'+partial+'</details>';
+ const summary='<details class="story-more"><summary>五個總表的各本原典、定數與差異</summary><div class="story-subgrid">'+quorumWitnesses.map(w=>'<article class="story-subbox"><h4>'+esc(w.transmissionLabel)+'</h4><p>'+esc(w.support)+'</p><p><a href="'+esc(w.url)+'">'+esc(w.locator)+'</a></p></article>').join("")+'</div></details><aside id="quorum-sarva-partial" class="story-subbox" data-r9-research-route="PENDING"><h4>第六傳承：總表仍待查</h4><p>尚未取得可比較的完整定數總表，不列入這裡的五本共同判準或操作選項。<a href="./history-research.html#quorum-sarva-partial">到研究頁查看局部原典與待查界線</a>。</p></aside>';
  const story='<div id="vinaya-quorum-comparison"><h3>'+esc(p.statement)+'</h3><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>傳本差異：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><p>現代虛構的會議席位桌：加入或移除席位，假設其中一席不能計入定數，切換傳本及作法，觀察門檻如何改變。這不是古代法式。</p><div class="r83-workbench js-only"><label for="quorum-version">哪一部律？</label><select id="quorum-version" style="display:block;width:100%;max-width:100%;min-height:48px;font:inherit">'+opts+'</select><label for="quorum-act">哪一項作法？</label><select id="quorum-act" style="display:block;width:100%;max-width:100%;min-height:48px;font:inherit">'+acts+'</select>'+art+'<div class="controls" role="group" aria-label="設定在場人數">'+presets+'<button type="button" id="quorum-add">加入一席</button><button type="button" id="quorum-remove">移除最後一席</button><button type="button" id="quorum-exclude" aria-pressed="false">假設最後一席不計入</button><button type="button" id="quorum-reset">重新探索</button></div><p id="quorum-count" role="status"></p><p id="quorum-result" class="result" role="status"></p><p id="quorum-note"></p><p><a id="quorum-link" href="'+esc(quorumWitnesses[0].url)+'">所選律文</a>：<span id="quorum-locator"></span></p></div>'+summary+'<div id="s-vinaya-quorum" class="source-door"><a class="button secondary" href="./history-research.html#c11-010">羯磨五個總表、原典及局部見證</a></div></div>';
  const research='<section id="c11-010" class="research-sec wide"><div class="container"><h2>'+esc(p.statement)+'</h2><p><a class="button secondary" href="./history.html#vinaya-quorum-comparison">返回故事與操作</a></p><div id="e41">'+renderQualifiedClaim(quorumClaim,quorumWitnesses)+'</div>'+partial+'</div></section>';
  return {story,research,script:"("+installQuorum.toString()+")("+JSON.stringify(quorumWitnesses)+","+JSON.stringify(quorumActions)+");\n"};
@@ -3667,11 +3678,11 @@ function buildIntegratedMigration(args){
  const relocated=urlReview.filter(r=>r.route==="RELATED_CORE_READING").length,archived=urlReview.filter(r=>r.route==="ARCHIVE_ONLY").length;
  outputs["history-research.html"]=onceReplace(outputs["history-research.html"],"舊連結清冊保存，不自動准入舊文獻。","舊網址清冊保留於版本紀錄。"+relocated+"筆有重新核對的精確早期原典閱讀入口（不等同舊翻譯、鏡像或整份證據卡）；"+archived+"筆舊網址僅保存，不自動恢復舊網址或原文；另有網站入口及分享圖定位，分享圖待新版驗收。請從共同原典索引查閱各命題及其獨立見證。");
  for(const [name,html] of Object.entries(outputs).filter(([n])=>n.endsWith(".html"))){
-  assertNoLegacyRestoration(html);const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);need(new Set(ids).size===ids.length,"INTEGRATED_DUPLICATE_IDS "+name);
+  assertNoLegacyRestoration(html);if(name!=="history-research.html")assertStoryScopeIsolation(html,name);const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);need(new Set(ids).size===ids.length,"INTEGRATED_DUPLICATE_IDS "+name);
   for(const m of html.matchAll(/href="(?:\.\/)?((?:index|merit|history|history-research)\.html)?#([^"]+)"/g)){const dest=m[1]||name;need(outputs[dest]?.includes('id="'+m[2]+'"'),"INTEGRATED_BROKEN_LINK "+m[0]);}
  }
  need(!mergedScript.includes("localStorage")&&!mergedScript.includes("recordTicket(")&&!mergedScript.includes("心經")&&!mergedScript.includes("碑銘"),"INTEGRATED_UNREVIEWED_JS");
  return outputs;
 }
 
-export { projectR9Registries, validateCoreResearchCards, validateSourceArchive, projectQualifiedClaim, renderQualifiedClaim, renderArchiveReference, assertNoLegacyRestoration, runScopeMigrationChecks, buildS02Migration, buildS05Migration, buildIntegratedMigration, parseLegacyScopeDecisions, auditLegacyUrlIsolation, makeFourDeskModel, deskCases };
+export { assertStoryScopeIsolation, projectR9Registries, validateCoreResearchCards, validateSourceArchive, projectQualifiedClaim, renderQualifiedClaim, renderArchiveReference, assertNoLegacyRestoration, runScopeMigrationChecks, buildS02Migration, buildS05Migration, buildIntegratedMigration, parseLegacyScopeDecisions, auditLegacyUrlIsolation, makeFourDeskModel, deskCases };

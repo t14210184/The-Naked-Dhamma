@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { Script } from 'node:vm';
-import { projectR9Registries, validateCoreResearchCards, runScopeMigrationChecks, validateSourceArchive, buildS02Migration, buildS05Migration, buildIntegratedMigration, parseLegacyScopeDecisions, auditLegacyUrlIsolation, makeFourDeskModel, deskCases } from './scope-admission.mjs';
+import { assertStoryScopeIsolation, projectR9Registries, validateCoreResearchCards, runScopeMigrationChecks, validateSourceArchive, buildS02Migration, buildS05Migration, buildIntegratedMigration, parseLegacyScopeDecisions, auditLegacyUrlIsolation, makeFourDeskModel, deskCases } from './scope-admission.mjs';
 import { CLAIMS as STORED_CLAIMS } from './data/claims-registry.mjs';
 import { EVIDENCE_ITEMS as STORED_EVIDENCE } from './data/evidence-registry.mjs';
 // Historical fields remain usable for archive mapping and all original negative tests.
@@ -411,6 +411,15 @@ async function verifyIntegratedStaging(){
  }
  const researchHtml=outputs["history-research.html"];
  assert.equal(validateCoreResearchCards(researchHtml,scoped.core).length,54);
+ for(const name of ["index.html","merit.html","history.html"])assertStoryScopeIsolation(outputs[name],name);
+ const pendingQuorum=researchHtml.match(/<aside id="quorum-sarva-partial" data-scope="PENDING"[^>]*>[\s\S]*?<\/aside>/)?.[0];
+ assert.ok(pendingQuorum,"R9 research-only quorum original");
+ assert.ok(outputs["history.html"].includes('id="quorum-sarva-partial" class="story-subbox" data-r9-research-route="PENDING"'));
+ assert.ok(outputs["history.html"].includes('href="./history-research.html#quorum-sarva-partial"'));
+ assert.throws(()=>assertStoryScopeIsolation(outputs["history.html"]+pendingQuorum,"history.html"),/R9_RESEARCH_ONLY_SCOPE_IN_STORY/);
+ assert.throws(()=>assertStoryScopeIsolation(outputs["history.html"]+pendingQuorum.replace(' data-scope="PENDING"',''),"history.html"),/R9_QUORUM_PENDING_BODY_IN_STORY/);
+ assert.throws(()=>assertStoryScopeIsolation(outputs["index.html"]+'<aside data-scope="EXCLUDED">archive only</aside>',"index.html"),/R9_RESEARCH_ONLY_SCOPE_IN_STORY/);
+
  assert.throws(()=>validateCoreResearchCards(researchHtml.replace('data-scope="CORE" id="c02-001-r9-01"','data-scope="PENDING" id="c02-001-r9-01"'),scoped.core),/R9_CORE_CARD_COVERAGE/);
  const card=researchHtml.match(/<article class="card-box" data-scope="CORE" id="c02-001-r9-01">[\s\S]*?<\/article>/)?.[0];
  assert.ok(card);
@@ -1008,6 +1017,10 @@ async function verifyIntegratedStaging(){
   await l("#quorum-version").selectOption("maha");await l("#quorum-act").selectOption("forfeit");assert.match(await l("#quorum-result").textContent(),/所列 5 人門檻/);await l("#quorum-version").selectOption("pali");assert.match(await l("#quorum-result").textContent(),/保留待查/);
   await l("#quorum-act").selectOption("restore");await click('[data-quorum-count="20"]');assert.equal(await l("#quorum-add").isDisabled(),true);assert.match(await l("#quorum-result").textContent(),/所列 20 人門檻/);
   await click("#quorum-reset");assert.equal(await l("#quorum-version").inputValue(),"pali");assert.equal(await l("#quorum-act").inputValue(),"center");assert.equal(await l('[data-quorum-seat][data-state="qualified"]').count(),4);
+  assert.equal(await l("#quorum-version option").count(),5);
+  assert.equal(await l('[data-scope="PENDING"], [data-scope="EXCLUDED"]').count(),0);
+  await click('#quorum-sarva-partial a');assert.equal(await l('#quorum-sarva-partial[data-scope="PENDING"]').isVisible(),true);
+  await click('#c11-010 a[href="./history.html#vinaya-quorum-comparison"]');
   await click("#s-vinaya-quorum a");assert.equal(await l('#c11-010 [data-scope="CORE"] li').count(),5);assert.match(await l('#quorum-sarva-partial[data-scope="PENDING"]').textContent(),/卷55/);assert.match(await l('#quorum-sarva-partial').textContent(),/與受具者得罪/);await click('#c11-010 a[href="./history.html#vinaya-quorum-comparison"]');
 
   await click("#r9-theme");assert.equal(await l("html").getAttribute("data-theme"),"light");await click('[data-r9-font="28"]');assert.equal(await l("html").getAttribute("data-font-scale"),"large");
@@ -1261,6 +1274,8 @@ async function verifyIntegratedStaging(){
   await reader.goto(deepUrl+"#src-discern-l0003");
   assert.equal(await reader.locator('#src-discern-l0003[data-archive-reference][data-archive-review="UNREVIEWED"]').count(),1);
 
+  await reader.goto(url+"#quorum-sarva-partial");assert.equal(await reader.locator('#quorum-sarva-partial[data-r9-research-route="PENDING"]').isVisible(),true);assert.equal(await reader.locator('[data-scope="PENDING"], [data-scope="EXCLUDED"]').count(),0);
+  await reader.locator("#quorum-sarva-partial a").click();assert.equal(await reader.locator('#quorum-sarva-partial[data-scope="PENDING"]').isVisible(),true);assert.match(await reader.locator("#quorum-sarva-partial").textContent(),/與受具者得罪/);
   await reader.goto(url+"#texts");assert.equal(await reader.locator('#texts[data-r9-legacy-door="true"]').isVisible(),true);assert.match(await reader.locator("#texts").textContent(),/封存/);
   await reader.locator("#texts a").click();assert.match(reader.url(),/#transmission$/);
   await reader.goto(pathToFileURL(resolve(root,"history-research.html")).href+"#heart-sutra-origin");assert.equal(await reader.locator('#heart-sutra-origin[data-r9-legacy-door="true"]').isVisible(),true);await reader.locator("#heart-sutra-origin a").click();assert.match(reader.url(),/#oral-transmission$/);await reader.goto(url);
