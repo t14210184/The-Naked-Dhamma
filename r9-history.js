@@ -590,7 +590,7 @@ if(document.body.dataset.r9Mode==="stories"){
  }
  const raft=document.getElementById("raft-story");
  if(raft){
-  const q=s=>raft.querySelector(s);let materials=0,crossings=0,after="shore";
+  const q=s=>raft.querySelector(s);let materials=0,crossings=0,after="shore",discardedMaterials=0;
   function paint(){
    q("#raft-logs").setAttribute("opacity",String(materials/3));
    const travel=crossings===3?222:crossings*66;
@@ -601,14 +601,17 @@ if(document.body.dataset.r9Mode==="stories"){
    q("#raft-cross").disabled=materials!==3||crossings>=3||after==="early";
    q("#raft-carry").disabled=crossings!==3;
    q("#raft-leave").disabled=after==="leave"||after==="early";
+   q("#raft-revise").disabled=after!=="early";
+   q("#raft-stage").textContent=crossings===3?"已到彼岸":crossings===0?"尚在此岸":"渡越中：已前進 "+crossings+"／3 段（現代示意）";
    q("#raft-leave").textContent=crossings===3?"留下筏，繼續走":"先丟掉筏";
-   q("#raft-state").textContent=after==="early"?"尚未渡越就丟掉工具，仍不能到達彼岸。請重新探索。":after==="carry"?"已渡越，卻仍扛著筏；可以把它留下。":after==="leave"?"已渡越並留下筏。這是譬喻裡工具與目的的區別。":crossings===3?"已到對岸。如何處置有幫助的筏？":materials===3?"筏已備妥；依靠它逐步渡越。":"草木已收集 "+materials+"／3 組（現代圖解，非原典數量）。";
+   q("#raft-state").textContent=after==="early"?"尚未渡越就丟掉工具，仍不能到達彼岸。可撤回這次決定，或重新探索。":after==="carry"?"已渡越，卻仍扛著筏；可以把它留下。":after==="leave"?"已渡越並留下筏。這是譬喻裡工具與目的的區別。":crossings===3?"已到對岸。如何處置有幫助的筏？":crossings>0?"已依筏前進，還沒有到岸；可繼續，也可以試著放下工具。":materials===3?"筏已備妥；依靠它逐步渡越。":"草木已收集 "+materials+"／3 組（現代圖解，非原典數量）。";
   }
   q("#raft-build").addEventListener("click",()=>{if(materials<3&&crossings===0&&after!=="early"){materials++;paint()}});
   q("#raft-cross").addEventListener("click",()=>{if(materials===3&&crossings<3&&after!=="early"){crossings++;paint()}});
   q("#raft-carry").addEventListener("click",()=>{if(crossings===3){after="carry";paint()}});
-  q("#raft-leave").addEventListener("click",()=>{if(crossings===3){after="leave"}else{materials=0;after="early"}paint()});
-  q("#raft-reset").addEventListener("click",()=>{materials=0;crossings=0;after="shore";paint()});paint();
+  q("#raft-leave").addEventListener("click",()=>{if(crossings===3){after="leave"}else{discardedMaterials=materials;materials=0;after="early"}paint()});
+  q("#raft-revise").addEventListener("click",()=>{if(after==="early"){materials=discardedMaterials;discardedMaterials=0;after="shore";paint()}});
+  q("#raft-reset").addEventListener("click",()=>{materials=0;crossings=0;discardedMaterials=0;after="shore";paint()});paint();
  }
  const pot=document.getElementById("metta");
  if(pot){
