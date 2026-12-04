@@ -712,7 +712,7 @@ if(document.body.dataset.r9Mode==="stories"){
  }
 })([["射箭者姓名與身分","MN 63:5.9、5.11","https://suttacentral.net/mn63/pli/ms#5.9","T01.804c27–29","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0804c27"],["射箭者外貌與來處","MN 63:5.13–17","https://suttacentral.net/mn63/pli/ms#5.13","T01.804c28–805a01","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0804c28"],["弓與弓弦的細節","MN 63:5.19–21","https://suttacentral.net/mn63/pli/ms#5.19","T01.805a01–06","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a01"],["箭桿與箭頭的細節","MN 63:5.23、5.29","https://suttacentral.net/mn63/pli/ms#5.23","T01.805a07、a11–15","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a07"],["箭羽與箭的纏束","MN 63:5.25–27","https://suttacentral.net/mn63/pli/ms#5.25","T01.805a08–11","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a08"]],[{"key":"yn","label":"只由施者方面清淨","body":"施者符合本經所述條件，受者不符合。不能從施者的行為反推受者也符合。","pali":"MN 142:10.1–3","purl":"https://suttacentral.net/mn142/pli/ms#10.1","han":"MA 180 T01.722c03–07","hurl":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c03"},{"key":"ny","label":"只由受者方面清淨","body":"受者符合本經所述條件，施者不符合。受者的行為不能代替施者自己的條件。","pali":"MN 142:11.1–3","purl":"https://suttacentral.net/mn142/pli/ms#11.1","han":"MA 180 T01.722c07–12","hurl":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c07"},{"key":"nn","label":"兩方面均未清淨","body":"依經文設定，施者與受者都不符合條件。不能因有交付行為就宣稱雙方都符合。","pali":"MN 142:12.1–3","purl":"https://suttacentral.net/mn142/pli/ms#12.1","han":"MA 180 T01.722c12–17","hurl":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c12"},{"key":"yy","label":"由施者與受者兩方面清淨","body":"兩方均符合本經所述條件。這是經文中的第四種情形，不是實測功德、收據真偽或證悟程度。","pali":"MN 142:13.1–4","purl":"https://suttacentral.net/mn142/pli/ms#13.1","han":"MA 180 T01.722c17–21","hurl":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c17"}]);
 
-(function installContinuation(routes,installTracks){
+(function installContinuation(routes,installTracks,eleRows,eleViews){
  const tracks=document.getElementById("footprints");if(tracks)installTracks(routes,tracks);
  const give=document.getElementById("monopoly");
  if(give){
@@ -733,25 +733,30 @@ if(document.body.dataset.r9Mode==="stories"){
  }
  const elephant=document.getElementById("elephant");
  if(elephant){
-  const q=s=>elephant.querySelector(s),views={head:"125 28 330 217",ear:"255 43 360 236",trunk:"25 280 465 305",body:"425 95 400 263",leg:"220 385 335 220",tail:"570 193 390 256"};
-  const labels={head:"頭",ear:"耳",trunk:"鼻",body:"身／背",leg:"腿",tail:"尾"};
-  const versions={pali:{head:"像罐",ear:"像簸箕",trunk:"像犁轅",body:"像倉",leg:"像柱",tail:"尾如杵、尾端如掃帚"},han:{head:"像鼎",ear:"像箕",trunk:"像曲轅",body:"背如丘阜、腹如壁",leg:"膊如柱、䏶如樹",tail:"像繩"}};
-  let mode="pali",part="",seen=new Set(),full=false;
+  const q=s=>elephant.querySelector(s), names={pali:"巴利本",han:"漢譯本"};
+  const seen={pali:new Set(),han:new Set()};
+  let mode="pali",part="",full=false;
+  const other=()=>mode==="pali"?"han":"pali";
+  const find=(version,key)=>eleRows[version].find(r=>r.key===key);
+  function notes(version,list){list.replaceChildren();for(const key of seen[version]){const r=find(version,key),li=document.createElement("li");li.textContent=r.label+"："+r.desc+"（"+r.loc+"）";list.append(li)}}
   function paint(){
-   q("#r9-ele-art").setAttribute("viewBox",part&&!full?views[part]:"0 0 960 630");
-   q("#r9-ele-art").setAttribute("aria-label",part&&!full?"大象插畫局部："+labels[part]:"完整的大象插畫");
-   for(const b of elephant.querySelectorAll("[data-ele-part]")){const p=b.dataset.elePart;b.setAttribute("aria-pressed",String(!full&&p===part));b.textContent=labels[p]+(seen.has(p)?"（已記錄）":"")}
+   const current=find(mode,part),view=current&&!full?eleViews[part]:null;
+   q("#r9-ele-art").setAttribute("viewBox",view||"0 0 960 630");
+   q("#r9-ele-art").setAttribute("aria-label",view?"大象插畫局部示意："+current.label:current&&!full?"完整大象插畫；原文的跡未單獨繪製":"完整的大象插畫");
+   for(const b of elephant.querySelectorAll("[data-ele-part]")){const key=b.dataset.elePart,r=find(mode,key);b.hidden=!r;b.style.display=r?"":"none";b.disabled=!r;if(r){b.setAttribute("aria-pressed",String(!full&&key===part));b.textContent=r.label+(seen[mode].has(key)?"（已記錄）":"")}else b.setAttribute("aria-pressed","false")}
    for(const b of elephant.querySelectorAll("[data-ele-version]"))b.setAttribute("aria-pressed",String(mode===b.dataset.eleVersion));
-   q("#ele-window").textContent=full?"目前回到全貌。":part?"目前只看："+labels[part]+"；"+versions[mode][part]:"選擇部位，將視窗縮到局部。";
-   const list=q("#ele-notes");list.replaceChildren();
-   for(const p of seen){const li=document.createElement("li");li.textContent=labels[p]+"："+versions[mode][p];list.append(li)}
-   q("#ele-compare").disabled=seen.size<2;
+   q("#ele-window").textContent=full?"目前回到全貌。":current?"目前記錄："+current.label+"；"+current.desc+"（"+current.loc+"）"+(!view?"。原文的跡未在此插畫單獨畫出，不以足代跡。":"。取景只是現代示意，不是古經的解剖圖。"):"選擇部位，將視窗縮到局部。";
+   q("#ele-active-heading").textContent=names[mode]+"局部記錄（"+seen[mode].size+"／"+eleRows[mode].length+"）";
+   q("#ele-other-heading").textContent=names[other()]+"已保留的記錄（"+seen[other()].size+"／"+eleRows[other()].length+"）";
+   notes(mode,q("#ele-notes"));notes(other(),q("#ele-other-notes"));
+   q("#ele-other-empty").hidden=seen[other()].size>0;
+   q("#ele-compare").disabled=seen[mode].size<2;
   }
-  function clear(){part="";seen.clear();full=false;q("#ele-result").textContent="尚未提出整體判斷。";paint()}
-  for(const b of elephant.querySelectorAll("[data-ele-part]"))b.addEventListener("click",()=>{part=b.dataset.elePart;seen.add(part);full=false;q("#ele-result").textContent="局部記錄已更新，尚不能當全體。";paint()});
-  for(const b of elephant.querySelectorAll("[data-ele-version]"))b.addEventListener("click",()=>{mode=b.dataset.eleVersion;clear()});
+  function clear(){part="";seen.pali.clear();seen.han.clear();full=false;q("#ele-result").textContent="尚未提出整體判斷。";paint()}
+  for(const b of elephant.querySelectorAll("[data-ele-part]"))b.addEventListener("click",()=>{const key=b.dataset.elePart;if(!find(mode,key))return;part=key;seen[mode].add(part);full=false;const paired=find(other(),key);q("#ele-result").textContent=paired&&seen[other()].has(key)?"兩個傳本的這項記錄都已保留，請比較各自的比喻與來源，不把它們合成同一清單。":"局部記錄已更新，尚不能當全體。";paint()});
+  for(const b of elephant.querySelectorAll("[data-ele-version]"))b.addEventListener("click",()=>{mode=b.dataset.eleVersion;part="";full=false;q("#ele-result").textContent="已切換傳本；兩本觀察記錄各自保留，不把其他版本的部位算入本版。";paint()});
   q("#ele-declare").addEventListener("click",()=>{q("#ele-result").textContent=full?"已看回全貌，但圖解不證明所有其他主張。":"目前沒有完整的整體確認；請保留判斷。"});
-  q("#ele-compare").addEventListener("click",()=>{if(seen.size>=2){full=true;paint();q("#ele-result").textContent="兩份以上描述各有局部依據；回到全貌才能比較它們的範圍。"}});
+  q("#ele-compare").addEventListener("click",()=>{if(seen[mode].size>=2){full=true;paint();q("#ele-result").textContent="兩份以上描述各有局部依據；回到全貌才能比較它們的範圍。版本異文仍各自保留。"}});
   q("#ele-full").addEventListener("click",()=>{full=true;paint();q("#ele-result").textContent="已回到全貌，可再查看任一局部。"});
   q("#ele-reset").addEventListener("click",clear);clear();
  }
@@ -875,7 +880,7 @@ if(document.body.dataset.r9Mode==="stories"){
  for(const b of tracks.querySelectorAll("[data-track-version]"))b.addEventListener("click",()=>{mode=b.dataset.trackVersion;paint()});
  q("#track-reset").addEventListener("click",()=>{state[mode]={step:0,note:null};paint()});
  paint();
-}));
+}),{"pali":[{"key":"head","label":"頭","desc":"像罐","loc":"Ud 6.4:21.2","url":"https://suttacentral.net/ud6.4/pli/ms#21.2"},{"key":"ear","label":"耳","desc":"像簸箕","loc":"Ud 6.4:22.2","url":"https://suttacentral.net/ud6.4/pli/ms#22.2"},{"key":"tusk","label":"牙","desc":"像樁","loc":"Ud 6.4:23.2","url":"https://suttacentral.net/ud6.4/pli/ms#23.2"},{"key":"trunk","label":"鼻","desc":"像犁轅","loc":"Ud 6.4:24.2","url":"https://suttacentral.net/ud6.4/pli/ms#24.2"},{"key":"body","label":"身","desc":"像倉","loc":"Ud 6.4:25.2","url":"https://suttacentral.net/ud6.4/pli/ms#25.2"},{"key":"leg","label":"足","desc":"像柱","loc":"Ud 6.4:26.2","url":"https://suttacentral.net/ud6.4/pli/ms#26.2"},{"key":"thigh","label":"大腿","desc":"像臼","loc":"Ud 6.4:27.2","url":"https://suttacentral.net/ud6.4/pli/ms#27.2"},{"key":"tail","label":"尾","desc":"像杵","loc":"Ud 6.4:28.2","url":"https://suttacentral.net/ud6.4/pli/ms#28.2"},{"key":"tailtip","label":"尾端","desc":"像掃帚","loc":"Ud 6.4:29.2","url":"https://suttacentral.net/ud6.4/pli/ms#29.2"}],"han":[{"key":"trunk","label":"鼻","desc":"像曲轅","loc":"T01.128c23–24","url":"https://cbetaonline.dila.edu.tw/zh/T01n0001_p0128c23"},{"key":"tusk","label":"牙","desc":"像杵","loc":"T01.128c24","url":"https://cbetaonline.dila.edu.tw/zh/T01n0001_p0128c24"},{"key":"ear","label":"耳","desc":"像箕","loc":"T01.128c24–25","url":"https://cbetaonline.dila.edu.tw/zh/T01n0001_p0128c24"},{"key":"head","label":"頭","desc":"像鼎","loc":"T01.128c25","url":"https://cbetaonline.dila.edu.tw/zh/T01n0001_p0128c25"},{"key":"back","label":"背","desc":"像丘阜","loc":"T01.128c25–26","url":"https://cbetaonline.dila.edu.tw/zh/T01n0001_p0128c25"},{"key":"belly","label":"腹","desc":"像壁","loc":"T01.128c26","url":"https://cbetaonline.dila.edu.tw/zh/T01n0001_p0128c26"},{"key":"hanThigh","label":"䏶（原字）","desc":"像樹","loc":"T01.128c27","url":"https://cbetaonline.dila.edu.tw/zh/T01n0001_p0128c27"},{"key":"shoulder","label":"膊（原字）","desc":"像柱","loc":"T01.128c27","url":"https://cbetaonline.dila.edu.tw/zh/T01n0001_p0128c27"},{"key":"track","label":"跡（原字）","desc":"像臼","loc":"T01.128c28","url":"https://cbetaonline.dila.edu.tw/zh/T01n0001_p0128c28"},{"key":"tail","label":"尾","desc":"像繩（絙）","loc":"T01.128c28","url":"https://cbetaonline.dila.edu.tw/zh/T01n0001_p0128c28"}]},{"head":"125 28 330 217","ear":"255 43 360 236","trunk":"25 280 465 305","tusk":"15 218 345 230","body":"425 95 400 263","leg":"220 385 335 220","thigh":"590 260 285 245","tail":"570 193 390 256","tailtip":"810 345 150 130","back":"420 30 450 220","belly":"475 245 345 230","hanThigh":"590 260 285 245","shoulder":"275 220 320 260","track":null});
 
 (function installVinaya(ruleWitnesses,upWitnesses){
  const root=document.getElementById("branches");if(!root||!root.querySelector("#vinaya-left"))return;
