@@ -1045,7 +1045,8 @@ if(document.body.dataset.r9Mode==="stories"){
 
 (function installMeritCases(caseData){
  const root=document.getElementById("myths");if(!root||!root.querySelector("#myth-inspect"))return;
- const q=s=>root.querySelector(s),fresh=()=>({stage:0,unsupported:false,supported:false});let active="box",states={box:fresh(),weather:fresh(),unknown:fresh()},donated=false,sent=false,corrected=false;
+ const q=s=>root.querySelector(s),fresh=()=>({stage:0,unsupported:false,supported:false});let active="box",states={box:fresh(),weather:fresh(),unknown:fresh()},donated=false;
+ let message="draft";
  function paint(){
  const cur=states[active],info=caseData[active],inspected=cur.stage>0;
  for(const el of root.querySelectorAll("[data-myth-case-art]"))el.setAttribute("opacity",el.dataset.mythCaseArt===active?"1":"0");
@@ -1061,10 +1062,24 @@ if(document.body.dataset.r9Mode==="stories"){
  q("#myth-verdict").textContent=cur.unsupported?"虛線是「必然因宿業」的推論；現有紀錄不足以證明，不能用它責怪當事人。":inspected?info.boundary+" 未知部分仍未知；不以宗教說法替代醫療。":"暫不判定原因，可先查事件紀錄。";
  q("#myth-help-result").textContent=cur.supported?info.help+" 這是協助紀錄，不是療效。":"即使原因未知，也可以先詢問當事人的需要。";
  q("#myth-case-log").textContent="本案：已讀 "+cur.stage+"／2 段紀錄；"+(cur.unsupported?"尚未撤回武斷推論":"未保留武斷推論")+"；"+(cur.supported?"已詢問協助需要":"尚未詢問協助需要")+"。";
- q("#myth-box").setAttribute("transform",donated?"translate(94 0)":"translate(0 0)");q("#myth-message").setAttribute("opacity",sent?"1":"0");q("#myth-correction").setAttribute("opacity",corrected?"1":"0");
- q("#myth-donate").disabled=donated;q("#myth-send").disabled=sent;q("#myth-repair").disabled=!sent||corrected;
- q("#myth-ledger").textContent="物資："+(donated?"已交付":"尚未交付")+"；虛假訊息："+(sent?"已送出":"尚未送出")+"；更正："+(corrected?"已另行送出":"尚未送出")+"。";
- q("#myth-action-result").textContent=corrected?"更正已送出，但原訊息仍留在紀錄中；布施也沒有刪除原訊息。":sent?"不論是否已捐出物資，明知不實的訊息仍已送出；可以另送更正。":donated?"物資交付了；這是獨立的行為，不替你決定下一次發言。":"可分別操作物資交付、發送和更正。";
+ const sent=message==="sent"||message==="corrected";
+ const corrected=message==="corrected";
+ const messageLabel={draft:"待處理草稿",discarded:"草稿已放棄",sent:"已送出",corrected:"已送出"}[message];
+ const outcome={
+   draft:"你看到隔壁據點的簽收紀錄，知道草稿內容不實。現在可以放棄草稿，或模擬照樣送出。",
+   discarded:"草稿已放棄。群組沒有收到這則訊息，物資的交付狀態照舊。",
+   sent:"原訊息已出現在群組，現在還可以另外送出更正。",
+   corrected:"群組已收到更正，也保留原訊息。有人是否已轉傳，這份紀錄沒有資料。"
+ };
+ q("#myth-box").setAttribute("transform",donated?"translate(94 0)":"translate(0 0)");
+ q("#myth-message").setAttribute("opacity",sent?"1":"0");
+ q("#myth-correction").setAttribute("opacity",corrected?"1":"0");
+ q("#myth-donate").disabled=donated;
+ q("#myth-send").disabled=message!=="draft";
+ q("#myth-discard").disabled=message!=="draft";
+ q("#myth-repair").disabled=message!=="sent";
+ q("#myth-ledger").textContent="物資："+(donated?"已交付":"尚未交付")+"；虛假訊息："+messageLabel+"；更正："+(corrected?"已另行送出":"尚未送出")+"。";
+ q("#myth-action-result").textContent=outcome[message];
  }
  for(const b of root.querySelectorAll("[data-myth-case]"))b.addEventListener("click",()=>{active=b.dataset.mythCase;paint()});
  q("#myth-inspect").addEventListener("click",()=>{if(states[active].stage===0)states[active].stage=1;paint()});
@@ -1073,7 +1088,15 @@ if(document.body.dataset.r9Mode==="stories"){
  q("#myth-withdraw").addEventListener("click",()=>{states[active].unsupported=false;paint()});
  q("#myth-help").addEventListener("click",()=>{states[active].supported=true;paint()});
  q("#myth-case-reset").addEventListener("click",()=>{states[active]=fresh();paint()});
- q("#myth-donate").addEventListener("click",()=>{donated=true;paint()});q("#myth-send").addEventListener("click",()=>{sent=true;paint()});q("#myth-repair").addEventListener("click",()=>{if(sent)corrected=true;paint()});q("#myth-reset").addEventListener("click",()=>{active="box";states={box:fresh(),weather:fresh(),unknown:fresh()};donated=sent=corrected=false;paint()});paint();
+ q("#myth-donate").addEventListener("click",()=>{donated=true;paint()});
+ q("#myth-send").addEventListener("click",()=>{if(message==="draft")message="sent";paint()});
+ q("#myth-discard").addEventListener("click",()=>{if(message==="draft")message="discarded";paint()});
+ q("#myth-repair").addEventListener("click",()=>{if(message==="sent")message="corrected";paint()});
+ q("#myth-reset").addEventListener("click",()=>{
+   active="box";states={box:fresh(),weather:fresh(),unknown:fresh()};
+   donated=false;message="draft";paint();
+ });
+ paint();
 })({"box":{"label":"搬箱後膝部疼痛","report":"當事人說搬箱後膝部疼痛；目前不知道完整原因。","clue":"搬箱時碰到桌角，之後說膝部疼痛。","more":"紀錄沒有醫療評估，也沒有完整身體狀況資料。","boundary":"可以保留碰撞這項線索，不能由它診斷所有疼痛來源。","help":"已詢問當事人需要什麼協助，並表示可協助尋求適當專業評估。"},"weather":{"label":"戶外活動時感到不舒服","report":"當事人說戶外活動時覺得不舒服；原因仍未知。","clue":"活動紀錄顯示當時有冷風，當事人說感覺很冷。","more":"只記到環境與當事人描述，未取得完整身體狀況或其他可能條件。","boundary":"冷風是這份案卷的可知環境線索，不是確定的病因。","help":"已詢問是否需要休息、移到較舒適處或其他協助，不保證症狀消失。"},"unknown":{"label":"沒有完整事件紀錄的不適","report":"當事人說今天感到不舒服；還沒有可用的事件線索。","clue":"現有紀錄只有當事人的描述，未記錄原因。","more":"再次查閱仍找不到足夠資料；不把缺漏當作某種原因的證據。","boundary":"不知道原因就是不知道；不能用一個宗教假設填補缺少的資料。","help":"已詢問是否需要協助，並尊重當事人的說法；沒有自稱找到原因。"}});
 
 (function(){const root=document.getElementById("practice");if(!root||!root.querySelector("#practice-kit"))return;const q=s=>root.querySelector(s);let gift=false,conduct=false,cultivate=false,share=false;function paint(){q("#practice-parcel").setAttribute("transform",gift?"translate(112 0)":"translate(0 0)");q("#practice-tool").setAttribute("transform",conduct?"translate(112 0)":"translate(0 0)");q("#practice-space").setAttribute("opacity",cultivate?"1":"0");q("#practice-card").setAttribute("opacity",share?"1":"0");q("#practice-gift-state").textContent=gift?"物資已交到鄰居手中":"物資仍在自己手上";q("#practice-conduct-state").textContent=conduct?"借來的工具已還給主人":"工具仍未歸還";q("#practice-cultivate-state").textContent=cultivate?"已模擬停一下，觀察怒意再回應":"尚未模擬停下觀察";q("#practice-share-state").textContent=share?"已把經文要點交給鄰居；理解與實踐仍是另一件事":"尚未分享教法卡";q("#practice-gift").disabled=gift;q("#practice-return").disabled=conduct;q("#practice-pause").disabled=cultivate;q("#practice-share").disabled=share;}q("#practice-gift").addEventListener("click",()=>{gift=true;paint()});q("#practice-return").addEventListener("click",()=>{conduct=true;paint()});q("#practice-pause").addEventListener("click",()=>{cultivate=true;paint()});q("#practice-share").addEventListener("click",()=>{share=true;paint()});q("#practice-reset").addEventListener("click",()=>{gift=conduct=cultivate=share=false;paint()});paint()})();

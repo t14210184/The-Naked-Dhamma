@@ -1488,7 +1488,8 @@ const sivakaPending={
 };
 function installMeritCases(caseData){
  const root=document.getElementById("myths");if(!root||!root.querySelector("#myth-inspect"))return;
- const q=s=>root.querySelector(s),fresh=()=>({stage:0,unsupported:false,supported:false});let active="box",states={box:fresh(),weather:fresh(),unknown:fresh()},donated=false,sent=false,corrected=false;
+ const q=s=>root.querySelector(s),fresh=()=>({stage:0,unsupported:false,supported:false});let active="box",states={box:fresh(),weather:fresh(),unknown:fresh()},donated=false;
+ let message="draft";
  function paint(){
  const cur=states[active],info=caseData[active],inspected=cur.stage>0;
  for(const el of root.querySelectorAll("[data-myth-case-art]"))el.setAttribute("opacity",el.dataset.mythCaseArt===active?"1":"0");
@@ -1504,10 +1505,24 @@ function installMeritCases(caseData){
  q("#myth-verdict").textContent=cur.unsupported?"虛線是「必然因宿業」的推論；現有紀錄不足以證明，不能用它責怪當事人。":inspected?info.boundary+" 未知部分仍未知；不以宗教說法替代醫療。":"暫不判定原因，可先查事件紀錄。";
  q("#myth-help-result").textContent=cur.supported?info.help+" 這是協助紀錄，不是療效。":"即使原因未知，也可以先詢問當事人的需要。";
  q("#myth-case-log").textContent="本案：已讀 "+cur.stage+"／2 段紀錄；"+(cur.unsupported?"尚未撤回武斷推論":"未保留武斷推論")+"；"+(cur.supported?"已詢問協助需要":"尚未詢問協助需要")+"。";
- q("#myth-box").setAttribute("transform",donated?"translate(94 0)":"translate(0 0)");q("#myth-message").setAttribute("opacity",sent?"1":"0");q("#myth-correction").setAttribute("opacity",corrected?"1":"0");
- q("#myth-donate").disabled=donated;q("#myth-send").disabled=sent;q("#myth-repair").disabled=!sent||corrected;
- q("#myth-ledger").textContent="物資："+(donated?"已交付":"尚未交付")+"；虛假訊息："+(sent?"已送出":"尚未送出")+"；更正："+(corrected?"已另行送出":"尚未送出")+"。";
- q("#myth-action-result").textContent=corrected?"更正已送出，但原訊息仍留在紀錄中；布施也沒有刪除原訊息。":sent?"不論是否已捐出物資，明知不實的訊息仍已送出；可以另送更正。":donated?"物資交付了；這是獨立的行為，不替你決定下一次發言。":"可分別操作物資交付、發送和更正。";
+ const sent=message==="sent"||message==="corrected";
+ const corrected=message==="corrected";
+ const messageLabel={draft:"待處理草稿",discarded:"草稿已放棄",sent:"已送出",corrected:"已送出"}[message];
+ const outcome={
+   draft:"你看到隔壁據點的簽收紀錄，知道草稿內容不實。現在可以放棄草稿，或模擬照樣送出。",
+   discarded:"草稿已放棄。群組沒有收到這則訊息，物資的交付狀態照舊。",
+   sent:"原訊息已出現在群組，現在還可以另外送出更正。",
+   corrected:"群組已收到更正，也保留原訊息。有人是否已轉傳，這份紀錄沒有資料。"
+ };
+ q("#myth-box").setAttribute("transform",donated?"translate(94 0)":"translate(0 0)");
+ q("#myth-message").setAttribute("opacity",sent?"1":"0");
+ q("#myth-correction").setAttribute("opacity",corrected?"1":"0");
+ q("#myth-donate").disabled=donated;
+ q("#myth-send").disabled=message!=="draft";
+ q("#myth-discard").disabled=message!=="draft";
+ q("#myth-repair").disabled=message!=="sent";
+ q("#myth-ledger").textContent="物資："+(donated?"已交付":"尚未交付")+"；虛假訊息："+messageLabel+"；更正："+(corrected?"已另行送出":"尚未送出")+"。";
+ q("#myth-action-result").textContent=outcome[message];
  }
  for(const b of root.querySelectorAll("[data-myth-case]"))b.addEventListener("click",()=>{active=b.dataset.mythCase;paint()});
  q("#myth-inspect").addEventListener("click",()=>{if(states[active].stage===0)states[active].stage=1;paint()});
@@ -1516,7 +1531,32 @@ function installMeritCases(caseData){
  q("#myth-withdraw").addEventListener("click",()=>{states[active].unsupported=false;paint()});
  q("#myth-help").addEventListener("click",()=>{states[active].supported=true;paint()});
  q("#myth-case-reset").addEventListener("click",()=>{states[active]=fresh();paint()});
- q("#myth-donate").addEventListener("click",()=>{donated=true;paint()});q("#myth-send").addEventListener("click",()=>{sent=true;paint()});q("#myth-repair").addEventListener("click",()=>{if(sent)corrected=true;paint()});q("#myth-reset").addEventListener("click",()=>{active="box";states={box:fresh(),weather:fresh(),unknown:fresh()};donated=sent=corrected=false;paint()});paint();
+ q("#myth-donate").addEventListener("click",()=>{donated=true;paint()});
+ q("#myth-send").addEventListener("click",()=>{if(message==="draft")message="sent";paint()});
+ q("#myth-discard").addEventListener("click",()=>{if(message==="draft")message="discarded";paint()});
+ q("#myth-repair").addEventListener("click",()=>{if(message==="sent")message="corrected";paint()});
+ q("#myth-reset").addEventListener("click",()=>{
+   active="box";states={box:fresh(),weather:fresh(),unknown:fresh()};
+   donated=false;message="draft";paint();
+ });
+ paint();
+}
+
+function renderIntentionPassages(){
+ const passages=[
+   ["先交代要弄清楚哪些事","兩本都記佛陀向比丘說法。業這一段要弄清楚業是什麼、如何生起、有何差異和果報、如何止息，以及通往止息的修行道路。漢譯敘明比丘受教聽聞；兩本列問題的順序略有不同。","33.1–2","33.1","599b08–24","0599b08"],
+   ["什麼是業？","巴利本說意向就是業，起了意向，便以身、語、意造業。漢譯本列「思、已思業」兩項。兩本都涉及意向，但漢譯這一句沒有巴利本的身、語、意三項。","33.3–5","33.3","600a23–24","0600a23"],
+   ["業從什麼條件生起？","兩本都把「觸」列為業生起的條件，漢譯用語是「更樂」。經文接著各自談不同趣向與果報，沒有從這一句推算個人的遭遇。","34.1–2","34.1","600a24–26","0600a24"],
+   ["業有哪些不同趣向？","兩本都提到地獄、畜生、餓鬼、人與天五類，列舉次序略異。這裡呈現兩本經文的宗教性敘述。","35.1–3","35.1","600a29–600b03","0600a29"],
+   ["兩本怎麼說果報？","巴利本按時間說：今生、下一生，或往後。漢譯本說黑業黑報、白業白報、黑白業黑白報，以及不黑不白、無報而導向業盡。這是兩種不同的表述。","36.1–4","36.1","600a26–29","0600a26"],
+   ["怎麼止息？走哪條路？","兩本都說觸止息，業便止息，再指出通往止息的修行是八支聖道。此處經文以正見到正定標示八支。","37.1–4","37.1","600b03–05","0600b03"],
+   ["最後怎麼收束？","巴利本重述完整的提問，說如實理解這六面向的聖弟子，明白指向業止息的修行。漢譯本重述同一組問題，稱這樣通達梵行，能盡一切業。","38.1–3","38.1","600b05–08","0600b05"]
+ ];
+ return '<div class="story-subgrid">'+passages.map(([title,body,paliRange,paliStart,hanRange,hanStart])=>
+   `<article class="story-subbox"><h4>${esc(title)}</h4><p>${esc(body)}</p><p class="small">
+     <a href="https://suttacentral.net/an6.63/pli/ms#${esc(paliStart)}">AN 6.63:${esc(paliRange)}</a> ·
+     <a href="https://cbetaonline.dila.edu.tw/zh/T01n0026_p${esc(hanStart)}">中阿含111 T01.${esc(hanRange)}</a>
+   </p></article>`).join("")+'</div>';
 }
 function buildMeritCases({meritHtml}){
  need(meritHtml.includes('id="myths"')&&meritHtml.includes('id="checks"')&&meritHtml.includes("SN 36.21")&&meritHtml.includes("AN 6.63"),"MERIT_ACTUAL_CAUSAL_ROUTE");
@@ -1530,8 +1570,13 @@ function buildMeritCases({meritHtml}){
 
  const scene='<svg viewBox="0 0 320 142" width="100%" role="img" aria-label="三種虛構案卷；查看事件或環境紀錄後顯示線索，虛線代表未證實的宿業推論；協助記錄不是療效"><rect x="9" y="10" width="302" height="121" rx="9" fill="none" stroke="currentColor" stroke-opacity=".45"/><circle cx="70" cy="43" r="12" fill="#558c82"/><path d="M70 58v33m0-21 23 14m-23 7-15 27m15-27 22 26" stroke="#558c82" stroke-width="8" stroke-linecap="round" fill="none"/><g data-myth-case-art="box"><rect x="104" y="80" width="70" height="9" rx="3" fill="#b19061"/><path d="M113 89v32m53-32v32" stroke="#b19061" stroke-width="7"/></g><g data-myth-case-art="weather" opacity="0"><path d="M112 119h63M143 119V58m0 5-19 15m19-15 18 15" stroke="#83978a" stroke-width="5" stroke-linecap="round" fill="none"/></g><g data-myth-case-art="unknown" opacity="0"><rect x="108" y="49" width="62" height="70" rx="7" stroke="currentColor" stroke-dasharray="5 4" fill="none"/><text x="139" y="93" text-anchor="middle" font-size="28" fill="currentColor">?</text></g><g id="myth-incident" opacity="0"><circle cx="96" cy="90" r="11" fill="none" stroke="#c56b55" stroke-width="3"/><path d="M187 61h90v57h-90z" fill="#d2bb83"/><path d="M198 72h63m-63 12h51m-51 12h60" stroke="#59462d" stroke-width="3"/></g><g id="myth-weather-incident" opacity="0"><path d="M180 65h65q15 0 15-9m-86 23h92m-85 15h63q15 0 15 9" fill="none" stroke="#5b9f9e" stroke-width="4" stroke-linecap="round"/></g><g id="myth-unknown-incident" opacity="0"><rect x="187" y="61" width="90" height="57" rx="5" stroke="currentColor" stroke-dasharray="5 4" fill="none"/><text x="232" y="96" text-anchor="middle" fill="currentColor" font-size="24">?</text></g><g id="myth-help-mark" opacity="0"><circle cx="288" cy="27" r="13" fill="#397e72"/><path d="M281 27l5 5 9-10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g><g id="myth-arrow" opacity="0"><path d="M270 23Q172 12 89 82" fill="none" stroke="#c56b55" stroke-width="3" stroke-dasharray="5 4"/><text x="240" y="36" font-size="12" fill="currentColor">假設？</text></g></svg>';
  const board='<svg viewBox="0 0 320 156" width="100%" role="img" aria-label="物資與訊息分開的紀錄板：箱子可送到另一端，原訊息與更正可同時存在"><path d="M10 79h300" stroke="currentColor" stroke-opacity=".4"/><rect x="139" y="12" width="165" height="58" rx="7" fill="none" stroke="currentColor" stroke-opacity=".5"/><g id="myth-box" transform="translate(0 0)"><rect x="48" y="27" width="46" height="37" rx="4" fill="#b99057"/><path d="M48 42h46m-23-15v15" stroke="#f2e4c9" stroke-width="3"/></g><rect x="13" y="87" width="141" height="59" rx="7" fill="none" stroke="currentColor" stroke-opacity=".5"/><rect x="166" y="87" width="141" height="59" rx="7" fill="none" stroke="currentColor" stroke-opacity=".5"/><g id="myth-message" opacity="0"><rect x="25" y="99" width="117" height="35" rx="6" fill="#b96259"/><text x="83" y="121" font-size="13" text-anchor="middle" fill="#fff">原訊息已送出</text></g><g id="myth-correction" opacity="0"><rect x="178" y="99" width="117" height="35" rx="6" fill="#397e72"/><text x="236" y="121" font-size="13" text-anchor="middle" fill="#fff">更正另行送出</text></g></svg>';
- const merit='<section id="myths" class="chapter theme-storybook"><div class="container"><div class="kicker">第二篇｜功德不是抵銷帳戶</div><h2>別把別人的痛苦，變成一張付款通知</h2><div class="story-narrative"><h3>尸婆的疑問：都是以前做的事造成的嗎？</h3><p class="story-lead">'+esc(a.story)+'</p><div id="sivaka-story-detail">'+sivakaDetail+'</div><p><strong>版本差異：</strong>'+esc(a.differences)+'</p><p class="note">'+esc(a.limitations)+'</p><h3>業與意向：不只看送了什麼</h3><p>'+esc(b.story)+'</p><p><strong>版本差異：</strong>'+esc(b.differences)+'</p><p class="note">'+esc(b.limitations)+'</p></div><div id="checks"><h3>虛構案卷一：查得到的線索與查不到的原因</h3><p>三個獨立情境：查閱已知紀錄及缺口、檢視自己的推論、詢問當事人需要的協助。切換個案不會替其他人查到資料；原因不明仍可以提供適當協助。</p><div class="r83-workbench js-only"><div class="controls" role="group" aria-label="選擇虛構案卷">'+Object.entries(sivakaCases).map(([key,info])=>'<button type="button" data-myth-case="'+esc(key)+'">'+esc(info.label)+'</button>').join("")+'</div><p id="myth-case-report"></p>'+scene+'<div class="controls"><button id="myth-attribute" type="button">畫出宿業假設</button><button id="myth-inspect" type="button">調出事件紀錄</button><button id="myth-inspect-more" type="button">查看紀錄缺口</button><button id="myth-withdraw" type="button">撤回武斷推論</button><button id="myth-help" type="button">詢問協助需要</button><button id="myth-case-reset" type="button">重置目前個案</button></div><p id="myth-observation"></p><p id="myth-verdict" role="status"></p><p id="myth-help-result" role="status"></p><p id="myth-case-log" class="small"></p></div><h3>不操作也能理解：三份完整的虛構紀錄</h3>'+sivakaStatic+'<h3>虛構案卷二：物資與訊息是兩件事</h3><p>某人送物資給社區，同時明知不實卻傳訊息說「只有我們這裡的捐款才有價值」。物資送到不會刪除訊息；另行更正可以修正當下行動，但不會抹去先前的紀錄。這是現代情境，不是經文逐字記載或業果計算。</p><div class="r83-workbench js-only">'+board+'<div class="controls"><button id="myth-donate" type="button">交付物資</button><button id="myth-send" type="button">模擬送出不實訊息</button><button id="myth-repair" type="button">另行送出更正</button><button id="myth-reset" type="button">重置兩個案卷</button></div><p id="myth-ledger" role="status"></p><p id="myth-action-result"></p></div><div class="source-door"><a id="sivaka-door" class="button secondary" href="./history-research.html#sivaka-research">SN 36.21／雜阿含977 原典對讀</a> <a id="intention-door" class="button secondary" href="./history-research.html#intention-research">AN 6.63／中阿含111 原典對讀</a></div></div></div></section>';
- const research='<section id="sivaka-research" class="research-sec wide"><div class="container"><h2>尸婆問答｜非一切由宿因</h2><p><a class="button secondary" href="./merit.html#myths">返回第二篇案卷</a></p>'+renderQualifiedClaim(sufferingClaim,sufferingWitnesses)+'<div id="sivaka-research-detail">'+sivakaDetail+'</div>'+sivakaResearchNote+'<aside id="sivaka-third-witness" data-scope="PENDING" class="story-subbox"><h3>另一本古譯：傳承獨立性待確認</h3><p>'+esc(sivakaPending.support)+'</p><p><a href="'+esc(sivakaPending.url)+'">'+esc(sivakaPending.title)+'｜'+esc(sivakaPending.locator)+'</a></p><p class="small">'+esc(sivakaPending.version)+'</p></aside></div></section><section id="intention-research" class="research-sec wide"><div class="container"><h2>達梵行｜業的意向、條件與止息</h2><p><a class="button secondary" href="./merit.html#myths">返回第二篇案卷</a></p>'+renderQualifiedClaim(intentionClaim,intentionWitnesses)+'</div></section>';
+ const merit='<section id="myths" class="chapter theme-storybook"><div class="container"><div class="kicker">第二篇｜功德不是抵銷帳戶</div><h2>別把別人的痛苦，變成一張付款通知</h2><div class="story-narrative"><h3>尸婆的疑問：都是以前做的事造成的嗎？</h3><p class="story-lead">'+esc(a.story)+'</p><div id="sivaka-story-detail">'+sivakaDetail+'</div><p><strong>版本差異：</strong>'+esc(a.differences)+'</p><p class="note">'+esc(a.limitations)+'</p><h3>業與意向：不只看送了什麼</h3><p>'+esc(b.story)+'</p><div id="intention-story-detail">'+renderIntentionPassages()+'</div><p class="note">'+esc(b.limitations)+'</p></div><div id="checks"><h3>虛構案卷一：查得到的線索與查不到的原因</h3><p>三個獨立情境：查閱已知紀錄及缺口、檢視自己的推論、詢問當事人需要的協助。切換個案不會替其他人查到資料；原因不明仍可以提供適當協助。</p><div class="r83-workbench js-only"><div class="controls" role="group" aria-label="選擇虛構案卷">'+Object.entries(sivakaCases).map(([key,info])=>'<button type="button" data-myth-case="'+esc(key)+'">'+esc(info.label)+'</button>').join("")+'</div><p id="myth-case-report"></p>'+scene+'<div class="controls"><button id="myth-attribute" type="button">畫出宿業假設</button><button id="myth-inspect" type="button">調出事件紀錄</button><button id="myth-inspect-more" type="button">查看紀錄缺口</button><button id="myth-withdraw" type="button">撤回武斷推論</button><button id="myth-help" type="button">詢問協助需要</button><button id="myth-case-reset" type="button">重置目前個案</button></div><p id="myth-observation"></p><p id="myth-verdict" role="status"></p><p id="myth-help-result" role="status"></p><p id="myth-case-log" class="small"></p></div><h3>不操作也能理解：三份完整的虛構紀錄</h3>'+sivakaStatic+'<h3>虛構案卷二：這箱物資送到了，這則訊息呢？</h3><p>你正準備把一箱物資送到社區據點。群組裡另有一則待送的草稿：「隔壁據點昨天沒有發物資。」你親眼看過隔壁昨天的簽收紀錄，知道這句話不實。</p><p id="myth-message-static">如果送出前放棄草稿，群組收不到這句話。如果明知不實仍送出，群組會留下原訊息；事後可以另送更正，收件人會看到兩則訊息。箱子在任何一條路都能送到。案卷只記眼前做了什麼，以及群組收到什麼。</p><div class="r83-workbench js-only">'+board+'<div class="controls"><button id="myth-donate" type="button">交付物資</button><button id="myth-discard" type="button">放棄這則草稿</button><button id="myth-send" type="button">模擬送出不實訊息</button><button id="myth-repair" type="button">另行送出更正</button><button id="myth-reset" type="button">重置兩個案卷</button></div><p id="myth-ledger" class="small"></p><p id="myth-action-result" role="status"></p></div><div class="source-door"><a id="sivaka-door" class="button secondary" href="./history-research.html#sivaka-research">SN 36.21／雜阿含977 原典對讀</a> <a id="intention-door" class="button secondary" href="./history-research.html#intention-research">AN 6.63／中阿含111 原典對讀</a></div></div></div></section>';
+ const intentionPending=`<aside id="intention-t57-pending" data-scope="PENDING" class="story-subbox">
+   <h3>另一漢譯的不同說法｜傳承待查</h3>
+   <p>《佛說漏分布經》在相應問答中用「行」，談所思念向，將行的生起及止息連到愛欲，也列八種道行。這和上面兩本以觸說明生起與止息的寫法有差異。此段已讀，部派歸屬和傳承獨立性仍待確認。</p>
+   <p><a href="https://cbetaonline.dila.edu.tw/zh/T01n0057_p0853a21">《佛說漏分布經》T01.853a21–853b15</a></p>
+ </aside>`;
+ const research='<section id="sivaka-research" class="research-sec wide"><div class="container"><h2>尸婆問答｜非一切由宿因</h2><p><a class="button secondary" href="./merit.html#myths">返回第二篇案卷</a></p>'+renderQualifiedClaim(sufferingClaim,sufferingWitnesses)+'<div id="sivaka-research-detail">'+sivakaDetail+'</div>'+sivakaResearchNote+'<aside id="sivaka-third-witness" data-scope="PENDING" class="story-subbox"><h3>另一本古譯：傳承獨立性待確認</h3><p>'+esc(sivakaPending.support)+'</p><p><a href="'+esc(sivakaPending.url)+'">'+esc(sivakaPending.title)+'｜'+esc(sivakaPending.locator)+'</a></p><p class="small">'+esc(sivakaPending.version)+'</p></aside></div></section><section id="intention-research" class="research-sec wide"><div class="container"><h2>達梵行｜業的意向、條件與止息</h2><p><a class="button secondary" href="./merit.html#myths">返回第二篇案卷</a></p>'+renderQualifiedClaim(intentionClaim,intentionWitnesses)+'<h3>兩本經文的業論段落</h3><div id="intention-research-detail">'+renderIntentionPassages()+'</div>'+intentionPending+'</div></section>';
  return {merit,research,script:"("+installMeritCases.toString()+")("+JSON.stringify(sivakaCases)+");\n"};
 }
 
