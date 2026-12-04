@@ -5146,7 +5146,7 @@ export const R9_CORE_EVIDENCE = [
     "version": "SuttaCentral bilara-data published root/pli/ms/sutta/an/an3/an3.100_root-pli-ms.json，blob 40402d907916869f15db56d5328314158df2ccfb，2026-12-02實讀指定段",
     "url": "https://suttacentral.net/an3.100/pli/ms",
     "rights": "古代正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "受報與修習條件、鹽塊與恆河、欠款與取羊。",
+    "support": "受報與修習條件、鹽塊與恆河、欠款先於取羊；13.3–15.7取羊例先窮人可受制裁、後富人或王臣難受制裁，接地獄／現法對照。18.1–4重申開場的受報措辭差別。",
     "independence": "兩種不同早期傳承，非同一現代譯本；共同祖源與傳播依存未定，非兩份目擊記錄。",
     "supportedClaimIds": [
       "C00-011-R9-01"
@@ -5170,7 +5170,7 @@ export const R9_CORE_EVIDENCE = [
     "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0026.xml，blob b663ce5abbfe76d84586569652780369f59a85af，2026-12-02實讀指定段",
     "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0433a12",
     "rights": "古代正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "修身戒心慧、少水恆河、取羊欠款、輕微現報。",
+    "support": "修身戒心慧、壽命短長、少水恆河；先取羊後欠款，433b13–c08取羊例的受報對應與巴利相反；開場兩個「隨人所作業則受其報」字面相同而結論不同，434a09現法受報輕微。",
     "independence": "兩種不同早期傳承，非同一現代譯本；共同祖源與傳播依存未定，非兩份目擊記錄。",
     "supportedClaimIds": [
       "C00-011-R9-01"
