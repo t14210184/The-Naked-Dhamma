@@ -2553,28 +2553,126 @@ const sixPassages=sixPairs.map(pair=>pair.loc.map((loc,version)=>{
  need(m,"SIX_PASSAGE_LOCATOR "+loc);
  return "https://cbetaonline.dila.edu.tw/zh/T01n"+(version===1?"0001":"0026")+"_p"+m[1].padStart(4,"0")+m[2]+m[3];
 }));
-function installSixDirections(pairs,dirs,passages,common,doc=document){
+const sixModern=[
+ [
+  [
+   "接送交通",
+   "交通已備妥",
+   "接送車故障，需另找交通",
+   "已確認送餐及就醫交通；照護不是要求順從的交換。"
+  ],
+  [
+   "需求便條",
+   "方便討論",
+   "目前不方便通話，需另約時間",
+   "父母把可提供的支持和孩子的需要記下，不以服從交換照護。"
+  ]
+ ],
+ [
+  [
+   "提問卡",
+   "已準備問題",
+   "問題尚未整理，需補充",
+   "學生帶著具體問題到課。"
+  ],
+  [
+   "示範筆記",
+   "示範材料可用",
+   "示範材料尚未備妥",
+   "老師示範並解答疑問，留下可複習的筆記。"
+  ]
+ ],
+ [
+  [
+   "家用預算",
+   "雙方可安全查閱",
+   "暫無安全共用方式，需另行安排",
+   "兩人都有機會查看預算；並未要求交出私人財物。"
+  ],
+  [
+   "家務協調表",
+   "方便表達需求",
+   "目前不宜討論，需另約時間",
+   "伴侶提出自己的需要，家務安排可以再協調；不強迫同意。"
+  ]
+ ],
+ [
+  [
+   "物資清單",
+   "物資與時間可負擔",
+   "原先承諾的物資不足，需另行安排",
+   "你提供可負擔的物資及時間，不要求等價交換。"
+  ],
+  [
+   "求助資源",
+   "已找到可提供的資源",
+   "尚未找到可用資源",
+   "親友協助尋找資源，不代表困難必然解除。"
+  ]
+ ],
+ [
+  [
+   "工作休息表",
+   "已有可執行的休息安排",
+   "無人接班，需先修正排班",
+   "工作量與休息時間有了具體安排；不以古經取代現代勞動規範。"
+  ],
+  [
+   "安全回報",
+   "可安全回報",
+   "原通報管道不安全，需另找適當管道",
+   "工作者回報真實進度與安全疑慮；不保證雇主一定接受。"
+  ]
+ ],
+ [
+  [
+   "供給物資",
+   "物資可負擔且出於自願",
+   "物資不足或非自願，暫不供給",
+   "將自願物資放入供給區；沒有求神通或保證果報的契約。"
+  ],
+  [
+   "教導筆記",
+   "有時間且了解所問",
+   "對問題尚未了解，不能假裝知道",
+   "修行者分享所知並回答疑問；不據此評定證悟。"
+  ]
+ ]
+];
+function installSixDirections(pairs,dirs,passages,common,modern,doc=document){
  const root=doc.getElementById("china");if(!root)return;
  const q=id=>root.querySelector("#"+id);
  let version=0,selected=0;
- const states=pairs.map(()=>[false,false]);
+ const fresh=()=>({planned:[false,false],done:[false,false],ready:[true,true]});
+ const states=pairs.map(fresh);
  function draw(){
-  const p=pairs[selected],state=states[selected];q("six-version").value=String(version);q("six-pair").value=String(selected);
+  const p=pairs[selected],state=states[selected],items=modern[selected];q("six-version").value=String(version);q("six-pair").value=String(selected);
   pairs.forEach((v,i)=>{q("six-opt-"+i).textContent=dirs[version][i]+"｜"+v.label;});
   q("six-direction").textContent=dirs[version][selected]+"｜"+p.label;
   q("six-out-role").textContent=p.roles[0];q("six-in-role").textContent=p.roles[1];
   q("six-ancient-out").textContent=p.texts[version][0];q("six-ancient-in").textContent=p.texts[version][1];q("six-common").textContent=common[selected];q("six-passage-link").textContent=p.loc[version];q("six-passage-link").setAttribute("href",passages[selected][version]);
   for(let i=0;i<2;i++){
-   q("six-action-"+i).textContent=(state[i]?"撤回：":"")+p.moves[i];q("six-action-"+i).setAttribute("aria-pressed",String(state[i]));
-   q("six-arrow-"+i).setAttribute("opacity",state[i]?"1":".18");
-   q("six-result-"+i).textContent=state[i]?p.results[i]:"尚未安排這一方的行動。";
+   const planned=state.planned[i],done=state.done[i],ready=state.ready[i],item=items[i];
+   q("six-action-"+i).textContent=done?"已執行："+p.moves[i]:(planned?"撤回：":"")+p.moves[i];q("six-action-"+i).setAttribute("aria-pressed",String(planned));q("six-action-"+i).disabled=done;
+   q("six-arrow-"+i).setAttribute("opacity",planned||done?"1":".18");
+   q("six-condition-"+i).textContent=ready?"模擬條件不足":"恢復可行條件";q("six-condition-"+i).setAttribute("aria-pressed",String(!ready));q("six-condition-"+i).disabled=done;
+   q("six-condition-state-"+i).textContent="目前條件："+(ready?item[1]:item[2]);
+   q("six-do-"+i).textContent=done?"已執行":"執行："+p.moves[i];q("six-do-"+i).disabled=!planned||!ready||done;
+   q("six-artifact-"+i).setAttribute("opacity",done?"1":".28");q("six-artifact-"+i).setAttribute("transform","translate("+(done?(i===0?146:-146):0)+" 0)");
+   q("six-artifact-label-"+i).textContent=item[0]+"："+(done?"已交付":planned?"已安排，尚未交付":"未安排");
+   q("six-result-"+i).textContent=done?"已執行（現代模型）："+item[3]:planned?(ready?"已安排："+p.moves[i]+(selected===4&&i===0?"，休息時間已列入草案":"")+"；尚未執行。":"已有安排，但條件不足，尚未執行。"):"尚未安排這一方的行動。";
   }
-  q("six-status").textContent=state[0]&&state[1]?"兩方的行動都已安排，仍不代表保證回報。":state.some(Boolean)?"一方的行動已安排；另一方仍可獨立決定。":"兩方的行動尚未安排。";
+  q("six-status").textContent=state.done.every(Boolean)?"兩方各自執行了行動；這不代表保證回報。":state.done.some(Boolean)?"一方已執行；另一方仍可獨立決定，不必等價交換。":state.planned.every(Boolean)?"兩方的行動都已安排，尚未執行。":state.planned.some(Boolean)?"一方的行動已安排；另一方仍可獨立決定。":"兩方的行動尚未安排。";
  }
  q("six-version").addEventListener("change",e=>{version=Number(e.target.value);draw()});
  q("six-pair").addEventListener("change",e=>{selected=Number(e.target.value);draw()});
- for(let i=0;i<2;i++)q("six-action-"+i).addEventListener("click",()=>{states[selected][i]=!states[selected][i];draw()});
- q("six-reset").addEventListener("click",()=>{for(const st of states){st[0]=false;st[1]=false}selected=0;version=0;draw()});
+ for(let i=0;i<2;i++){
+  q("six-action-"+i).addEventListener("click",()=>{const s=states[selected];if(!s.done[i]){s.planned[i]=!s.planned[i];draw()}});
+  q("six-condition-"+i).addEventListener("click",()=>{const s=states[selected];if(!s.done[i]){s.ready[i]=!s.ready[i];draw()}});
+  q("six-do-"+i).addEventListener("click",()=>{const s=states[selected];if(s.planned[i]&&s.ready[i]&&!s.done[i]){s.done[i]=true;draw()}});
+ }
+ q("six-replay").addEventListener("click",()=>{states[selected]=fresh();draw()});
+ q("six-reset").addEventListener("click",()=>{for(let i=0;i<states.length;i++)states[i]=fresh();selected=0;version=0;draw()});
  draw();
 }
 function buildSixDirections({historyHtml,claims,evidence}){
@@ -2585,10 +2683,11 @@ function buildSixDirections({historyHtml,claims,evidence}){
  const select=' style="display:block;width:100%;max-width:100%;min-height:48px;font:inherit"';
  const commonList='<h4>三本共有的六組關係（限定白話）</h4><ul>'+sixPairs.map((p,i)=>'<li><strong>'+esc(p.label)+'：</strong>'+esc(sixCommon[i])+'</li>').join("")+'</ul>';
  const staticCases=sixWitnesses.map((w,j)=>'<section class="story-subbox"><h4>'+esc(w.title)+'</h4>'+sixPairs.map((v,i)=>'<article class="story-subbox"><h5>'+esc(sixDirs[j][i]+"｜"+v.label)+'</h5><p><strong>'+esc(v.roles[0])+'：</strong>'+esc(v.texts[j][0])+'</p><p><strong>'+esc(v.roles[1])+'：</strong>'+esc(v.texts[j][1])+'</p><p><a href="'+esc(sixPassages[i][j])+'">'+esc(v.loc[j])+'</a></p></article>').join("")+'</section>').join("");
- const art='<svg viewBox="0 0 320 126" width="100%" role="img" aria-label="兩端之間的雙向行動示意，兩條箭頭可以獨立開啟及撤回"><rect x="8" y="18" width="78" height="90" rx="12" fill="#8db6aa" fill-opacity=".22" stroke="currentColor"/><rect x="234" y="18" width="78" height="90" rx="12" fill="#e0b95c" fill-opacity=".22" stroke="currentColor"/><circle cx="47" cy="44" r="12" fill="none" stroke="currentColor" stroke-width="2"/><path d="M24 86Q47 52 70 86" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="273" cy="44" r="12" fill="none" stroke="currentColor" stroke-width="2"/><path d="M250 86Q273 52 296 86" fill="none" stroke="currentColor" stroke-width="3"/><g id="six-arrow-0" opacity=".18"><path d="M91 45H224m-14 -9 14 9-14 9" fill="none" stroke="#79b9a5" stroke-width="6" stroke-linejoin="round"/></g><g id="six-arrow-1" opacity=".18"><path d="M229 82H96m14 -9-14 9 14 9" fill="none" stroke="#e0b95c" stroke-width="6" stroke-linejoin="round"/></g><text x="160" y="19" font-size="13" text-anchor="middle" fill="currentColor">兩方各自能採取行動</text></svg>';
- const story='<section id="china" class="chapter theme-storybook"><div class="container"><div class="kicker">共同早期經律｜在家生活</div><h2>善生的六方禮：不是只向天空合掌</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>分本異文：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><h3>把雙方的行動放進生活</h3><p>現代虛構情境。選一組關係，兩端各自安排或撤回行動。沒有分數，也不要求先付出才配得到幫助。切換古經傳本只改變參照的原典及方位，不改變生活中的安排。</p><div class="r83-workbench js-only"><label for="six-version">參照傳本</label><select id="six-version"'+select+'>'+options+'</select><label for="six-pair">人際關係</label><select id="six-pair"'+select+'>'+list+'</select><h4 id="six-direction"></h4><p class="story-subbox"><strong>三本共同內容：</strong><span id="six-common"></span></p>'+art+'<div class="story-subbox"><h4 id="six-out-role"></h4><button id="six-action-0" type="button" aria-pressed="false">安排第一方行動</button><p id="six-result-0"></p><p><strong>所選傳本白話（非逐字引文）：</strong><span id="six-ancient-out"></span></p></div><div class="story-subbox"><h4 id="six-in-role"></h4><button id="six-action-1" type="button" aria-pressed="false">安排第二方行動</button><p id="six-result-1"></p><p><strong>所選傳本白話（非逐字引文）：</strong><span id="six-ancient-in"></span></p></div><p id="six-status" role="status"></p><p id="six-locator" class="small"><a id="six-passage-link"></a></p><button id="six-reset" type="button">重置六組情境</button></div><details id="six-static" class="story-more"><summary>三本共同內容與各傳本六方條目（不用操作也能閱讀）</summary>'+commonList+staticCases+'</details><p class="source-door"><a id="six-source" class="button secondary" href="./history-research.html#china-adaptation">查閱善生經三傳本與異文</a></p></div></section>';
+ const modernStatic='<details id="six-modern-static" class="story-more"><summary>六組現代情境：條件、安排與實際執行（不需操作）</summary><p>這些是現代虛構模型，不是經文事件、現代法律、保證回報或修證評量。兩方的行動互不作為交換條件。</p><ol>'+sixPairs.map((p,i)=>'<li><strong>'+esc(p.label)+'</strong><ul>'+sixModern[i].map((item,j)=>'<li>'+esc(p.roles[j])+'：安排'+esc(p.moves[j])+'；條件不足：'+esc(item[2])+'。條件可行才執行：'+esc(item[3])+'</li>').join("")+'</ul></li>').join("")+'</ol></details>';
+ const art='<svg viewBox="0 0 320 126" width="100%" role="img" aria-label="兩端之間的雙向行動示意；箭頭表示安排，交付標記只有執行後才移動"><rect x="8" y="18" width="78" height="90" rx="12" fill="#8db6aa" fill-opacity=".22" stroke="currentColor"/><rect x="234" y="18" width="78" height="90" rx="12" fill="#e0b95c" fill-opacity=".22" stroke="currentColor"/><circle cx="47" cy="44" r="12" fill="none" stroke="currentColor" stroke-width="2"/><path d="M24 86Q47 52 70 86" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="273" cy="44" r="12" fill="none" stroke="currentColor" stroke-width="2"/><path d="M250 86Q273 52 296 86" fill="none" stroke="currentColor" stroke-width="3"/><g id="six-arrow-0" opacity=".18"><path d="M91 45H224m-14 -9 14 9-14 9" fill="none" stroke="#79b9a5" stroke-width="6" stroke-linejoin="round"/></g><g id="six-arrow-1" opacity=".18"><path d="M229 82H96m14 -9-14 9 14 9" fill="none" stroke="#e0b95c" stroke-width="6" stroke-linejoin="round"/></g><g id="six-artifact-0" opacity=".28"><rect x="76" y="31" width="22" height="23" rx="3" fill="#79b9a5" stroke="currentColor"/><path d="M81 38h12m-12 6h12" stroke="#173b34" stroke-width="2"/></g><g id="six-artifact-1" opacity=".28"><rect x="222" y="69" width="22" height="23" rx="3" fill="#e0b95c" stroke="currentColor"/><path d="M227 76h12m-12 6h12" stroke="#493a1d" stroke-width="2"/></g><text x="160" y="19" font-size="13" text-anchor="middle" fill="currentColor">兩方各自能採取行動</text></svg>';
+ const story='<section id="china" class="chapter theme-storybook"><div class="container"><div class="kicker">共同早期經律｜在家生活</div><h2>善生的六方禮：不是只向天空合掌</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>分本異文：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><h3>把雙方的行動放進生活</h3><p>現代虛構情境。選一組關係，兩方各自安排、確認條件，再執行；也可以在執行前撤回。箭頭表示安排，交付標記移動才是模型中的實際行動。條件不足時不能執行；另一方仍可獨立行動。重開本案是新的探索，不是抹除已發生的行為。沒有分數，不要求先付出才配得到幫助。切換傳本不改變現代情境。</p><div class="r83-workbench js-only"><label for="six-version">參照傳本</label><select id="six-version"'+select+'>'+options+'</select><label for="six-pair">人際關係</label><select id="six-pair"'+select+'>'+list+'</select><h4 id="six-direction"></h4><p class="story-subbox"><strong>三本共同內容：</strong><span id="six-common"></span></p>'+art+'<div class="story-subbox"><h4 id="six-out-role"></h4><button id="six-action-0" type="button" aria-pressed="false">安排第一方行動</button><p id="six-condition-state-0"></p><div class="controls"><button id="six-condition-0" type="button" aria-pressed="false">模擬條件不足</button><button id="six-do-0" type="button" disabled>執行所選行動</button></div><p id="six-artifact-label-0" class="small" role="status"></p><p id="six-result-0" role="status"></p><p><strong>所選傳本白話（非逐字引文）：</strong><span id="six-ancient-out"></span></p></div><div class="story-subbox"><h4 id="six-in-role"></h4><button id="six-action-1" type="button" aria-pressed="false">安排第二方行動</button><p id="six-condition-state-1"></p><div class="controls"><button id="six-condition-1" type="button" aria-pressed="false">模擬條件不足</button><button id="six-do-1" type="button" disabled>執行所選行動</button></div><p id="six-artifact-label-1" class="small" role="status"></p><p id="six-result-1" role="status"></p><p><strong>所選傳本白話（非逐字引文）：</strong><span id="six-ancient-in"></span></p></div><p id="six-status" role="status"></p><p id="six-locator" class="small"><a id="six-passage-link"></a></p><div class="controls"><button id="six-replay" type="button">重開本案</button><button id="six-reset" type="button">重置六組情境</button></div></div>'+modernStatic+'<details id="six-static" class="story-more"><summary>三本共同內容與各傳本六方條目（不用操作也能閱讀）</summary>'+commonList+staticCases+'</details><p class="source-door"><a id="six-source" class="button secondary" href="./history-research.html#china-adaptation">查閱善生經三傳本與異文</a></p></div></section>';
  const research='<section id="china-adaptation" class="research-sec wide"><div class="container" id="c15-001"><h2>善生經｜三傳承六方倫理與版本差異</h2><div id="e22">'+renderQualifiedClaim(sixClaim,sixWitnesses)+'</div>'+commonList+staticCases.replaceAll('id="six-static"','')+'<div class="story-subbox" id="six-pending" data-scope="PENDING"><h3>其他見證：已核指定段，不計獨立傳承</h3><p>《尸迦羅越六方禮經》T16 T01.251b01–251c17（固定 CBETA 同版 T01n0016.xml blob 7f79a24365b00ee151149fd1648bf040a8512cf4）亦列六方，北方親友的五條相助，僕役段有不妄撾捶、不奪私財，末方修行者教導者亦須自修；《善生子經》T17 T01.254a09–254c06（同版 T01n0017.xml blob c8cab798d7d89c43f30d03df919d0557c403a29f）六對關係，妻十四事、僕役十事、修行者五事。兩別譯的部派獨立性尚未確認，不納本次CORE見證。</p><p><a href="https://cbetaonline.dila.edu.tw/zh/T0016">T16 原典</a> · <a href="https://cbetaonline.dila.edu.tw/zh/T0017">T17 原典</a></p><p><a href="https://www.dhammatalks.net/suttacentral/sc2016/sc/dn31.html">平行經索引</a>另列 SF100、SHT Sutta 43；本次未取得梵文殘片正文，待查。</p></div><p><a href="./history.html#china">返回六方互動場景</a></p></div></section>';
- return {story,research,script:"("+installSixDirections.toString()+")("+JSON.stringify(sixPairs)+","+JSON.stringify(sixDirs)+","+JSON.stringify(sixPassages)+","+JSON.stringify(sixCommon)+");\n"};
+ return {story,research,script:"("+installSixDirections.toString()+")("+JSON.stringify(sixPairs)+","+JSON.stringify(sixDirs)+","+JSON.stringify(sixPassages)+","+JSON.stringify(sixCommon)+","+JSON.stringify(sixModern)+");\n"};
 }
 
 
