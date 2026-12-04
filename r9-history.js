@@ -725,11 +725,31 @@ if(document.body.dataset.r9Mode==="stories"){
  }
  const dead=document.getElementById("ancestors");
  if(dead){
-  const q=s=>dead.querySelector(s);let mode="pali",choice="unknown";
-  function paint(){const result={unknown:"現實中去處與受益未知，不作保證。",match:mode==="pali"?"巴利：假設在所述餓鬼境界，經文說可受益。":"漢譯：假設在入處餓鬼，經文說可受益。",other:mode==="pali"?"巴利：其他符合親族可能受益。":"漢譯：其他符合親族知識可能受益。",none:mode==="pali"?"巴利稱長時間無符合親族不可能；仍說施者不無果。":"漢譯明作無其他符合者的假設，施者自得福。"};for(const b of dead.querySelectorAll("[data-dead-version]"))b.setAttribute("aria-pressed",String(b.dataset.deadVersion===mode));for(const b of dead.querySelectorAll("[data-dead-case]"))b.setAttribute("aria-pressed",String(b.dataset.deadCase===choice));for(const g of dead.querySelectorAll("[data-dead-branch]"))g.setAttribute("opacity",g.dataset.deadBranch===choice?"1":".18");q("#dead-result").textContent=result[choice]}
+  const q=s=>dead.querySelector(s);let mode="pali",choice="unknown",target="a",received="",available={a:true,b:true},deliveryMessage="物資仍在桌上，尚未取得任何收件紀錄。";
+  const labels={a:"社區共餐站",b:"食物分享站"};
+  function paint(){
+   const result={unknown:"現實中去處與受益未知，不作保證。",match:mode==="pali"?"巴利：假設在所述餓鬼境界，經文說可受益。":"漢譯：假設在入處餓鬼，經文說可受益。",other:mode==="pali"?"巴利：其他符合親族可能受益。":"漢譯：其他符合親族知識可能受益。",none:mode==="pali"?"巴利稱長時間無符合親族不可能；仍說施者不無果。":"漢譯明作無其他符合者的假設，施者自得福。",heaven:mode==="pali"?"巴利6.4：固定MS校本前半稱不適合，後半缺否定詞；BJT轉錄有否定詞。保留異文，不作確定判斷。":"漢譯：相應段未明列天界；不能用巴利異文補出漢譯結論。"};
+   for(const b of dead.querySelectorAll("[data-dead-version]"))b.setAttribute("aria-pressed",String(b.dataset.deadVersion===mode));
+   for(const b of dead.querySelectorAll("[data-dead-case]"))b.setAttribute("aria-pressed",String(b.dataset.deadCase===choice));
+   for(const g of dead.querySelectorAll("[data-dead-branch]"))g.setAttribute("opacity",g.dataset.deadBranch===choice?"1":".18");
+   q("#dead-result").textContent=result[choice];
+  }
+  function delivery(){
+   for(const b of dead.querySelectorAll("[data-dead-dest]")){b.setAttribute("aria-pressed",String(b.dataset.deadDest===target));b.disabled=Boolean(received)}
+   for(const k of ["a","b"]){q("#dead-site-"+k).textContent=labels[k]+"："+(available[k]?"可收件":"暫停收件");q("#dead-svg-"+k).textContent=available[k]?"可收件":"暫停";}
+   q("#dead-crate").setAttribute("transform",received==="a"?"translate(-86 62)":received==="b"?"translate(86 62)":"translate(0 0)");
+   q("#dead-dispatch").disabled=Boolean(received);q("#dead-availability").disabled=Boolean(received);
+   q("#dead-delivery-result").textContent=deliveryMessage;
+   q("#dead-receipt").textContent=received?"模擬收件紀錄：一箱食物已由"+labels[received]+"接收。這只表示虛構場景中的實物交付，並不證明亡者受益。":"模擬收件紀錄：無。";
+  }
   for(const b of dead.querySelectorAll("[data-dead-version]"))b.addEventListener("click",()=>{mode=b.dataset.deadVersion;paint()});
   for(const b of dead.querySelectorAll("[data-dead-case]"))b.addEventListener("click",()=>{choice=b.dataset.deadCase;paint()});
-  q("#dead-reset").addEventListener("click",()=>{choice="unknown";mode="pali";paint()});paint();
+  q("#dead-reset").addEventListener("click",()=>{choice="unknown";mode="pali";paint()});
+  for(const b of dead.querySelectorAll("[data-dead-dest]"))b.addEventListener("click",()=>{if(received)return;target=b.dataset.deadDest;deliveryMessage="準備送往"+labels[target]+"，尚未送達。";delivery()});
+  q("#dead-availability").addEventListener("click",()=>{if(received)return;available[target]=!available[target];deliveryMessage=labels[target]+(available[target]?"已恢復收件。":"目前暫停收件，物資未移動。");delivery()});
+  q("#dead-dispatch").addEventListener("click",()=>{if(received)return;if(!available[target]){deliveryMessage="該據點目前不收件，交付未完成。可以改選另一據點或待其恢復。";delivery();return}received=target;deliveryMessage="模擬交付完成。只能確認這個虛構據點收到食物，不能確認亡者的去處或受益。";delivery()});
+  q("#dead-delivery-reset").addEventListener("click",()=>{target="a";received="";available={a:true,b:true};deliveryMessage="物資仍在桌上，尚未取得任何收件紀錄。";delivery()});
+  paint();delivery();
  }
  const elephant=document.getElementById("elephant");
  if(elephant){

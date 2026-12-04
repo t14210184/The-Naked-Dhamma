@@ -5046,11 +5046,11 @@ export const R9_CORE_EVIDENCE = [
     "transmissionLabel": "巴利上座部傳承",
     "language": "巴利文",
     "title": "《增支部》AN10.177〈生聞經〉",
-    "locator": "AN10.177:1–17",
+    "locator": "AN10.177:1–19；2–9受用條件與追問，6.4天界異文，10–17施者果報，18–19結尾",
     "version": "SuttaCentral bilara-data published root/pli/ms/sutta/an/an10/an10.177_root-pli-ms.json，blob fcfffff145bacb7d354bd66a8529abfd35ec39d3，2026-12-02實讀指定段",
     "url": "https://suttacentral.net/an10.177/pli/ms",
     "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "亡者條件、其他親族、施者施果與業行。",
+    "support": "兩本共同核心所需的亡者受用條件、其他符合親族、施者施果與業行。固定電子版6.4有 aṭṭhānaṁ 與 upakappati 並存的矛盾，Buddhadust依1995年數位BJT改編的相應轉錄保留 na；僅作同巴利傳承版本比較，不能作新獨立見證或決定天界共同教法。",
     "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源未定，非兩份目擊記錄。",
     "supportedClaimIds": [
       "C00-009-R9-01"
@@ -5074,7 +5074,7 @@ export const R9_CORE_EVIDENCE = [
     "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T02/T02n0099.xml，blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f，2026-12-02實讀指定段",
     "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0272b08",
     "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "入處餓鬼、親族知識、施者不失施果。",
+    "support": "入處餓鬼、其他親族知識、施者不失施果；272b13–18未明列天界，不以巴利版本補漢譯；272c01–16宗教性業行與布施果報，272c16–17歡喜隨喜、起座離去。",
     "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源未定，非兩份目擊記錄。",
     "supportedClaimIds": [
       "C00-009-R9-01"
