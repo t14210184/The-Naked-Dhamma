@@ -1017,6 +1017,24 @@ if(document.body.dataset.r9Mode==="stories"){
  q("#brahma-retract").addEventListener("click",()=>{assumed=false;paint()});
  q("#brahma-reset").addEventListener("click",()=>{step=0;record=false;assumed=false;paint()});paint();
 })();
+(function installBrahmaWindow(root,rows){
+ if(!root||!root.querySelector("#brahma-window"))return;
+ const q=s=>root.querySelector(s);let start=3,saved=null;
+ function paint(){
+  for(const el of root.querySelectorAll("[data-brahma-window-record]"))el.setAttribute("opacity",Number(el.dataset.brahmaWindowRecord)>=start?"1":"0");
+  for(const el of root.querySelectorAll("[data-brahma-window-hidden]"))el.setAttribute("opacity",Number(el.dataset.brahmaWindowHidden)<start?"1":"0");
+  q("#brahma-window-start").textContent="目前可查閱的紀錄："+(4-start)+"／4 段。未查閱的區間不能用想像補上。";
+  q("#brahma-window-earlier").disabled=start===0;q("#brahma-window-later").disabled=start===3;
+  q("#brahma-window-list").innerHTML=rows.slice(start).map(x=>"<li>"+x[0]+"</li>").join("");
+  q("#brahma-window-conclusion").textContent=rows[start][1];
+  q("#brahma-window-saved").textContent=saved===null?"尚未記下原先的觀察範圍。":"原先記下："+(4-saved)+" 段；目前："+(4-start)+" 段。"+(start<saved?"你取得了更早的紀錄，原先的推論需要重新檢視。":start>saved?"目前視窗縮小；曾讀到的較早紀錄不在本次視窗內。":"觀察範圍相同，不代表已知道所有事情。");
+ }
+ q("#brahma-window-earlier").addEventListener("click",()=>{if(start>0)start--;paint()});
+ q("#brahma-window-later").addEventListener("click",()=>{if(start<3)start++;paint()});
+ q("#brahma-window-save").addEventListener("click",()=>{saved=start;paint()});
+ q("#brahma-window-reset").addEventListener("click",()=>{start=3;saved=null;paint()});
+ paint();
+})(document.getElementById("brahma-net"),[["主辦人發出行程通知","時間窗打開到通知：在這份虛構案卷，乙、丙早已收到通知並依通知到場。願望不再是唯一可考慮的解釋。"],["甲依行程先到","你看見甲到場的時間。先到不等於一直存在於此，更不是創造他人的證據。"],["甲希望其他人來","你也看見甲的願望，但願望與後來有人到達的先後仍不足以確認因果。"],["乙、丙到場，甲已在場","晚到者只看到甲已經在場，不能由沒看到甲到達就斷定甲永遠在此。"]]);
 
 (function installFruit(){const root=document.getElementById("path");if(!root)return;const q=s=>root.querySelector(s);let role=0,stage=0;const roles=["王家僕役","另一受王權支配者"];function draw(){q("#fruit-role").textContent=roles[role];q("#fruit-role-note").textContent=role===0?"兩本共同：王家僕役。":"巴利：納稅務農居士。漢譯：寄居、領王廩賜客民。";q("#fruit-person").setAttribute("transform",stage?"translate(88 0)":"translate(0 0)");q("#fruit-work").setAttribute("opacity",stage?"0":"1");q("#fruit-robe").setAttribute("opacity",stage?"1":"0");q("#fruit-seat").setAttribute("opacity",stage===2?"1":"0");q("#fruit-king").setAttribute("transform",stage===2?"translate(0 -18)":"translate(0 0)");q("#fruit-outcome").textContent=stage===0?"他原本在王權支配下生活。":stage===1?"他出家修道。佛問：王還會叫他回去服役嗎？":"經中的王說不會，反而迎接、禮敬、請坐。這是王在經中承認的現世成果，不是保證人人出家都獲相同待遇。";q("#fruit-next").disabled=stage===2;q("#fruit-prev").disabled=stage===0;q("#fruit-next").textContent=stage===0?"看他出家修道":"看國王如何回應";q("#fruit-servant").setAttribute("aria-pressed",String(role===0));q("#fruit-dependent").setAttribute("aria-pressed",String(role===1));}q("#fruit-servant").addEventListener("click",()=>{role=0;stage=0;draw()});q("#fruit-dependent").addEventListener("click",()=>{role=1;stage=0;draw()});q("#fruit-next").addEventListener("click",()=>{if(stage<2)stage++;draw()});q("#fruit-prev").addEventListener("click",()=>{if(stage>0)stage--;draw()});q("#fruit-reset").addEventListener("click",()=>{role=0;stage=0;draw()});draw();})();
 (function installFruitEnding(versions,doc=document){
