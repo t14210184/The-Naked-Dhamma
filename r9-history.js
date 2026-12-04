@@ -1043,22 +1043,38 @@ if(document.body.dataset.r9Mode==="stories"){
  q("#fruit-end-pali").addEventListener("click",()=>{mode=0;draw()});q("#fruit-end-han").addEventListener("click",()=>{mode=1;draw()});q("#fruit-ack").addEventListener("click",()=>{if(stages[mode]===0)stages[mode]=1;draw()});q("#fruit-impact").addEventListener("click",()=>{if(stages[mode]===1)stages[mode]=2;draw()});q("#fruit-end-back").addEventListener("click",()=>{stages[mode]=Math.max(0,stages[mode]-1);draw()});q("#fruit-end-reset").addEventListener("click",()=>{mode=0;stages.fill(0);draw()});draw();
 })([{"label":"巴利《長部》DN 2","ack":"王承認為王權殺害父王，請佛接受過失以便未來防護。佛承認過失確實發生，接受他依法改正。","after":"王離開後，佛說若未殺父，他本可在這一座上得法眼淨。","ackUrl":"https://suttacentral.net/dn2/pli/ms#99.6","afterUrl":"https://suttacentral.net/dn2/pli/ms#102.1","note":"巴利次序：歸依 → 認過 → 依法改正及未來防護。"},{"label":"漢譯《長阿含》第27經","ack":"王承認迷於五欲而殺父，請佛接受悔過。佛說能在賢聖法中悔過即自饒益，受其悔過；王後來歸依並承諾五戒。","after":"王離開後，佛說罪咎損減，同時仍指出若沒有殺父，當時本可得法眼淨。","ackUrl":"https://cbetaonline.dila.edu.tw/zh/T01n0001_p0109b13","afterUrl":"https://cbetaonline.dila.edu.tw/zh/T01n0001_p0109b26","note":"漢譯次序：認過 → 受悔過 → 歸依及五戒承諾；結尾另說罪咎損減。"}]);
 
-(function installMeritCases(){
+(function installMeritCases(caseData){
  const root=document.getElementById("myths");if(!root||!root.querySelector("#myth-inspect"))return;
- const q=s=>root.querySelector(s);let inspected=false,unsupported=false,donated=false,sent=false,corrected=false;
+ const q=s=>root.querySelector(s),fresh=()=>({stage:0,unsupported:false,supported:false});let active="box",states={box:fresh(),weather:fresh(),unknown:fresh()},donated=false,sent=false,corrected=false;
  function paint(){
- q("#myth-incident").setAttribute("opacity",inspected?"1":"0");q("#myth-arrow").setAttribute("opacity",unsupported?"1":"0");
- q("#myth-inspect").disabled=inspected;q("#myth-attribute").disabled=unsupported;q("#myth-withdraw").disabled=!unsupported;
- q("#myth-observation").textContent=inspected?"案卷：搬箱時碰到桌角，之後說膝部疼痛。這是虛構紀錄中的可知線索，仍不是完整醫療診斷。":"目前只知道當事人說膝部疼痛；尚未查看事件紀錄。";
- q("#myth-verdict").textContent=unsupported?"虛線是「必然因宿業」的推論；現有紀錄不足以證明，不能用它責怪當事人。":inspected?"已保留觀察與原因線索；未知部分仍未知。先提供適當協助，不以宗教說法替代醫療。":"暫不判定原因，可先查事件紀錄。";
+ const cur=states[active],info=caseData[active],inspected=cur.stage>0;
+ for(const el of root.querySelectorAll("[data-myth-case-art]"))el.setAttribute("opacity",el.dataset.mythCaseArt===active?"1":"0");
+ q("#myth-incident").setAttribute("opacity",active==="box"&&inspected?"1":"0");
+ q("#myth-weather-incident").setAttribute("opacity",active==="weather"&&inspected?"1":"0");
+ q("#myth-unknown-incident").setAttribute("opacity",active==="unknown"&&inspected?"1":"0");
+ q("#myth-arrow").setAttribute("opacity",cur.unsupported?"1":"0");
+ q("#myth-help-mark").setAttribute("opacity",cur.supported?"1":"0");
+ for(const b of root.querySelectorAll("[data-myth-case]"))b.setAttribute("aria-pressed",String(b.dataset.mythCase===active));
+ q("#myth-inspect").disabled=inspected;q("#myth-inspect-more").disabled=cur.stage!==1;q("#myth-attribute").disabled=cur.unsupported;q("#myth-withdraw").disabled=!cur.unsupported;q("#myth-help").disabled=cur.supported;
+ q("#myth-case-report").textContent=info.report;
+ q("#myth-observation").textContent=inspected?"案卷："+info.clue+(cur.stage===2?" "+info.more:" 仍可查閱紀錄的缺口。"):"尚未查閱事件紀錄；原因未知。";
+ q("#myth-verdict").textContent=cur.unsupported?"虛線是「必然因宿業」的推論；現有紀錄不足以證明，不能用它責怪當事人。":inspected?info.boundary+" 未知部分仍未知；不以宗教說法替代醫療。":"暫不判定原因，可先查事件紀錄。";
+ q("#myth-help-result").textContent=cur.supported?info.help+" 這是協助紀錄，不是療效。":"即使原因未知，也可以先詢問當事人的需要。";
+ q("#myth-case-log").textContent="本案：已讀 "+cur.stage+"／2 段紀錄；"+(cur.unsupported?"尚未撤回武斷推論":"未保留武斷推論")+"；"+(cur.supported?"已詢問協助需要":"尚未詢問協助需要")+"。";
  q("#myth-box").setAttribute("transform",donated?"translate(94 0)":"translate(0 0)");q("#myth-message").setAttribute("opacity",sent?"1":"0");q("#myth-correction").setAttribute("opacity",corrected?"1":"0");
  q("#myth-donate").disabled=donated;q("#myth-send").disabled=sent;q("#myth-repair").disabled=!sent||corrected;
  q("#myth-ledger").textContent="物資："+(donated?"已交付":"尚未交付")+"；虛假訊息："+(sent?"已送出":"尚未送出")+"；更正："+(corrected?"已另行送出":"尚未送出")+"。";
  q("#myth-action-result").textContent=corrected?"更正已送出，但原訊息仍留在紀錄中；布施也沒有刪除原訊息。":sent?"不論是否已捐出物資，明知不實的訊息仍已送出；可以另送更正。":donated?"物資交付了；這是獨立的行為，不替你決定下一次發言。":"可分別操作物資交付、發送和更正。";
  }
- q("#myth-inspect").addEventListener("click",()=>{inspected=true;paint()});q("#myth-attribute").addEventListener("click",()=>{unsupported=true;paint()});q("#myth-withdraw").addEventListener("click",()=>{unsupported=false;paint()});
- q("#myth-donate").addEventListener("click",()=>{donated=true;paint()});q("#myth-send").addEventListener("click",()=>{sent=true;paint()});q("#myth-repair").addEventListener("click",()=>{if(sent)corrected=true;paint()});q("#myth-reset").addEventListener("click",()=>{inspected=unsupported=donated=sent=corrected=false;paint()});paint();
-})();
+ for(const b of root.querySelectorAll("[data-myth-case]"))b.addEventListener("click",()=>{active=b.dataset.mythCase;paint()});
+ q("#myth-inspect").addEventListener("click",()=>{if(states[active].stage===0)states[active].stage=1;paint()});
+ q("#myth-inspect-more").addEventListener("click",()=>{if(states[active].stage===1)states[active].stage=2;paint()});
+ q("#myth-attribute").addEventListener("click",()=>{states[active].unsupported=true;paint()});
+ q("#myth-withdraw").addEventListener("click",()=>{states[active].unsupported=false;paint()});
+ q("#myth-help").addEventListener("click",()=>{states[active].supported=true;paint()});
+ q("#myth-case-reset").addEventListener("click",()=>{states[active]=fresh();paint()});
+ q("#myth-donate").addEventListener("click",()=>{donated=true;paint()});q("#myth-send").addEventListener("click",()=>{sent=true;paint()});q("#myth-repair").addEventListener("click",()=>{if(sent)corrected=true;paint()});q("#myth-reset").addEventListener("click",()=>{active="box";states={box:fresh(),weather:fresh(),unknown:fresh()};donated=sent=corrected=false;paint()});paint();
+})({"box":{"label":"搬箱後膝部疼痛","report":"當事人說搬箱後膝部疼痛；目前不知道完整原因。","clue":"搬箱時碰到桌角，之後說膝部疼痛。","more":"紀錄沒有醫療評估，也沒有完整身體狀況資料。","boundary":"可以保留碰撞這項線索，不能由它診斷所有疼痛來源。","help":"已詢問當事人需要什麼協助，並表示可協助尋求適當專業評估。"},"weather":{"label":"戶外活動時感到不舒服","report":"當事人說戶外活動時覺得不舒服；原因仍未知。","clue":"活動紀錄顯示當時有冷風，當事人說感覺很冷。","more":"只記到環境與當事人描述，未取得完整身體狀況或其他可能條件。","boundary":"冷風是這份案卷的可知環境線索，不是確定的病因。","help":"已詢問是否需要休息、移到較舒適處或其他協助，不保證症狀消失。"},"unknown":{"label":"沒有完整事件紀錄的不適","report":"當事人說今天感到不舒服；還沒有可用的事件線索。","clue":"現有紀錄只有當事人的描述，未記錄原因。","more":"再次查閱仍找不到足夠資料；不把缺漏當作某種原因的證據。","boundary":"不知道原因就是不知道；不能用一個宗教假設填補缺少的資料。","help":"已詢問是否需要協助，並尊重當事人的說法；沒有自稱找到原因。"}});
 
 (function(){const root=document.getElementById("practice");if(!root||!root.querySelector("#practice-kit"))return;const q=s=>root.querySelector(s);let gift=false,conduct=false,cultivate=false,share=false;function paint(){q("#practice-parcel").setAttribute("transform",gift?"translate(112 0)":"translate(0 0)");q("#practice-tool").setAttribute("transform",conduct?"translate(112 0)":"translate(0 0)");q("#practice-space").setAttribute("opacity",cultivate?"1":"0");q("#practice-card").setAttribute("opacity",share?"1":"0");q("#practice-gift-state").textContent=gift?"物資已交到鄰居手中":"物資仍在自己手上";q("#practice-conduct-state").textContent=conduct?"借來的工具已還給主人":"工具仍未歸還";q("#practice-cultivate-state").textContent=cultivate?"已模擬停一下，觀察怒意再回應":"尚未模擬停下觀察";q("#practice-share-state").textContent=share?"已把經文要點交給鄰居；理解與實踐仍是另一件事":"尚未分享教法卡";q("#practice-gift").disabled=gift;q("#practice-return").disabled=conduct;q("#practice-pause").disabled=cultivate;q("#practice-share").disabled=share;}q("#practice-gift").addEventListener("click",()=>{gift=true;paint()});q("#practice-return").addEventListener("click",()=>{conduct=true;paint()});q("#practice-pause").addEventListener("click",()=>{cultivate=true;paint()});q("#practice-share").addEventListener("click",()=>{share=true;paint()});q("#practice-reset").addEventListener("click",()=>{gift=conduct=cultivate=share=false;paint()});paint()})();
 (function installTruth(stages,doc=document){
