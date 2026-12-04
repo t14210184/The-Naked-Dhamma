@@ -615,25 +615,43 @@ if(document.body.dataset.r9Mode==="stories"){
  }
  const pot=document.getElementById("metta");
  if(pot){
-  const q=s=>pot.querySelector(s);let variant="pali",meals=0,scope=0;
-  const scopes=["尚未開始示意","一位熟悉的人","更多人","所有眾生（經文漢譯明示的方向）"];
+  const q=s=>pot.querySelector(s);let variant="pali",scope=0;
+  const names=["早晨","中午","傍晚"];
+  const scopes=["尚未開始示意","一位熟悉的人","更多人","一切眾生（漢譯經文明示的方向）"];
+  const day={pali:{meals:0,practice:[false,false,false]},han:{meals:0,practice:[false]}};
   function paint(){
-   const n=variant==="pali"?100:300;
+   const d=day[variant],n=variant==="pali"?100:300;
    for(const b of pot.querySelectorAll("[data-pot-version]"))b.setAttribute("aria-pressed",String(b.dataset.potVersion===variant));
    for(const g of pot.querySelectorAll("[data-pot-meal]")){
-    const i=Number(g.dataset.potMeal);g.setAttribute("opacity",i<meals?"1":".23");g.querySelector("text").textContent=n;
+    const i=Number(g.dataset.potMeal),sent=i<d.meals;
+    g.querySelector("[data-pot-art]").setAttribute("opacity",sent?"1":".25");
+    g.querySelector("[data-pot-count]").textContent=n;
+    g.querySelector("[data-pot-status]").textContent=sent?"已送出":"待送出";
    }
-   q("#pot-version-text").textContent=variant==="pali"?"SN 20.4：早、中、晚各百鍋。":"SA 1253：早、中、晚各三百釜。";
-   q("#pot-meal-result").textContent="已送出 "+meals+"／3 個時段，依本版數字共 "+meals*n+" 鍋／釜（示意數量，不是功德）。";
-   q("#pot-give").disabled=meals===3;
+   q("#pot-version-text").textContent=variant==="pali"?"SN 20.4：早、中、晚各百鍋。慈心修習也分別提到三個時段。":"SA 1253：早、中、晚各三百釜。慈心另說短暫向一切眾生修習，未指定三個時段。";
+   q("#pot-meal-result").textContent="已送出 "+d.meals+"／3 個時段，依本版數字共 "+d.meals*n+" 鍋／釜（示意數量，不是功德）。";
+   q("#pot-give").disabled=d.meals===3;
+   q("#pot-undo-meal").disabled=d.meals===0;
    q("#pot-expand").disabled=scope===3;
+   q("#pot-shrink").disabled=scope===0;
    q("#pot-kindness").setAttribute("r",String(8+scope*14));
-   q("#pot-kind-result").textContent="祝願對象的示意範圍："+scopes[scope]+"；沒有測量你的心理狀態。";
+   q("#pot-kind-result").textContent="祝願對象的現代示意範圍："+scopes[scope]+"；並非古經規定的階段，沒有測量你的心理狀態。";
+   q("#pot-practice-pali").hidden=variant!=="pali";
+   q("#pot-practice-han").hidden=variant!=="han";
+   for(const b of pot.querySelectorAll("[data-pot-practice]")){
+    const [version,index]=b.dataset.potPractice.split(":");
+    b.setAttribute("aria-pressed",String(day[version].practice[Number(index)]));
+   }
+   const arranged=variant==="pali"?names.filter((_,i)=>d.practice[i]).join("、"):d.practice[0]?"向一切眾生的短暫慈心":"";
+   q("#pot-practice-result").textContent="本版示意安排："+(arranged||"尚未安排")+"。安排不等於實際修習，不會送出或撤回食物。";
   }
-  for(const b of pot.querySelectorAll("[data-pot-version]"))b.addEventListener("click",()=>{variant=b.dataset.potVersion;meals=0;paint()});
-  q("#pot-give").addEventListener("click",()=>{if(meals<3){meals++;paint()}});
+  for(const b of pot.querySelectorAll("[data-pot-version]"))b.addEventListener("click",()=>{variant=b.dataset.potVersion;paint()});
+  for(const b of pot.querySelectorAll("[data-pot-practice]"))b.addEventListener("click",()=>{const [version,index]=b.dataset.potPractice.split(":");if(version===variant){const i=Number(index);day[version].practice[i]=!day[version].practice[i];paint()}});
+  q("#pot-give").addEventListener("click",()=>{if(day[variant].meals<3){day[variant].meals++;paint()}});
+  q("#pot-undo-meal").addEventListener("click",()=>{if(day[variant].meals>0){day[variant].meals--;paint()}});
   q("#pot-expand").addEventListener("click",()=>{if(scope<3){scope++;paint()}});
-  q("#pot-reset").addEventListener("click",()=>{variant="pali";meals=0;scope=0;paint()});paint();
+  q("#pot-shrink").addEventListener("click",()=>{if(scope>0){scope--;paint()}});
+  q("#pot-reset").addEventListener("click",()=>{variant="pali";day.pali.meals=day.han.meals=0;day.pali.practice.fill(false);day.han.practice.fill(false);scope=0;paint()});paint();
  }
  const robe=document.getElementById("robe");
  if(robe){
