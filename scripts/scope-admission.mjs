@@ -565,37 +565,45 @@ const versions = [
   [
     "pali",
     "巴利 AN 9.20",
-    "AN 9.20:6–9",
+    "AN 9.20:6.1–9.9",
     [
-      "隨藍大施",
-      "一位具見者；一百具見者與一一來者",
-      "不還者、阿羅漢、獨覺、如來（逐級百位與一位比較）",
-      "供養佛為首的比丘僧團",
-      "四方僧住所",
-      "三歸",
-      "五學處",
-      "短暫慈心",
-      "一彈指無常想"
+      "比較起點：隨藍的大布施（6.1）。",
+      "供食一位具見者：經文明說果益勝過隨藍的大布施（6.1）。",
+      "供食一位一來者：勝過供食百位具見者（7.1）。",
+      "百位一來者與一位不還者的比較（8.1）。",
+      "百位不還者與一位阿羅漢的比較（8.2）。",
+      "百位阿羅漢與一位獨覺的比較（8.3）。",
+      "百位獨覺與一位如來的比較（8.4）。",
+      "續列供食佛為首的比丘僧團（8.5）。",
+      "為四方僧團建造住所（8.6）。",
+      "以信心歸依佛、法、僧（三歸；8.7）。",
+      "以信心受持五學處：不殺、不盜、不邪淫、不妄語、不飲酒等致放逸物（8.8–9）。",
+      "至少短暫修習慈心（8.9）。",
+      "最後重新列舉前述各項，指出即使一彈指修無常想也有更大果益（9.1–9.9）。"
     ],
     "無常想",
-    "末項一彈指；慈心 gandhohanamattampi 不強定秒數。"
+    "8.1–8.8 的電子正文有省略記號；9.1–9.9 又回列前項再比較無常想，不把省略語段補寫成逐字原文。慈心 gandhohanamattampi 不強定秒數；末項一彈指。"
   ],
   [
     "ma",
     "漢譯 MA 155",
     "T01.677b21–678a05",
     [
-      "隨藍大施",
-      "供食滿閻浮場凡夫",
-      "一須陀洹；百須陀洹與一斯陀含",
-      "阿那含、阿羅訶、辟支佛、如來",
-      "房舍施四方比丘眾",
-      "歡喜心歸命三尊及受戒（合列）",
-      "為一切眾生行慈心乃至𤛓牛頃",
-      "觀一切諸法無常、苦、空及非神"
+      "比較起點：隨藍的大布施（677b21–22）。",
+      "供食滿閻浮場的凡夫：經文明說勝過隨藍的大布施（677b22–23）。",
+      "供食一位須陀洹（初果）：比較對象為前列大施及滿閻浮場凡夫食（677b23–25）。",
+      "供食一位斯陀含（一來）：比較對象為大施、凡夫食、百位須陀洹（677b25–28）。",
+      "供食一位阿那含（不還）：比較對象為大施、凡夫食、百位須陀洹及百位斯陀含（677b28–677c02）。",
+      "供食一位阿羅漢：前列再加百位阿那含（677c03–06）。",
+      "供食一位辟支佛：前列再加百位阿羅漢（677c06–09）。",
+      "供食一位如來：前列再加百位辟支佛（677c09–13）。",
+      "造房舍施四方比丘眾：比較對象列到百位辟支佛，沒有明列供食如來或佛為首僧團（677c13–17）。",
+      "歡喜心歸命三尊及受戒：比較對象再列四方比丘眾房舍（677c17–22）。",
+      "為一切眾生行慈心乃至𤛓牛頃：比較對象再列歸依及受戒（677c22–28）。",
+      "觀一切諸法無常、苦、空及非神：比較對象再列慈心（677c28–678a05）。"
     ],
     "無常、苦、空及非神",
-    "慈心為𤛓牛頃（擠牛奶之頃），末項未指定一彈指。"
+    "漢譯在多段重列前項而作累加比較，不能只理解成相鄰兩階比較。慈心為𤛓牛頃（擠牛奶之頃），末項未指定一彈指。"
   ]
 ];
 
@@ -651,7 +659,7 @@ function installVelama(versions){
 function buildVelamaSection({meritHtml}){
  const p=projectQualifiedClaim(V,VW),old=boundedSlice(meritHtml,'id="story">','id="metta"');need(old.includes("給孤獨長者")&&old.includes("隨藍")&&meritHtml.includes('id="s-velama"')&&meritHtml.includes('id="ladder"')&&meritHtml.includes('id="compare"'),"MERIT_ACTUAL_VELAMA_ROUTE");
  const full=versions.map(v=>'<article class="card-box"><h3>'+esc(v[1])+'</h3><p>'+esc(v[2])+'</p><ol>'+v[3].map(s=>'<li>'+esc(s)+'</li>').join("")+'</ol><p>結尾：'+esc(v[4])+'。'+esc(v[5])+'</p></article>').join("");
- const story='<section id="story" class="chapter theme-storybook"><div class="container"><div class="kicker">第二篇｜隨藍布施故事</div><h2>長者說：「我家還有布施，只是飯菜很粗糙。」</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><div class="story-subgrid"><div class="story-subbox"><h3>第一幕：普通飯菜也可以送</h3><p>給孤獨長者說家中仍行布施，只能送粗食。佛陀分別比較粗妙及是否至心、恭敬親自施予；原文亦述果報，不是現代財富預測。</p><p class="small">AN 9.20:2–3；MA 155 T01.677a12–b08。</p></div><div class="story-subbox"><h3>第二幕：驚人的八萬四千</h3><div class="research-grid-2"><div class="card-box"><strong>84,000</strong><p>巴利金盤盛銀、銀盤盛金，各八萬四千。</p></div><div class="card-box"><strong>84,000</strong><p>漢譯金銀鉢交錯四類，各八萬四千。</p></div></div><p>另有象、牛、女子、飲食，各本細目不同。女子列為施物是原典古代社會敘述，不作可玩贈禮或倫理辯護。數字不是歷史帳冊。</p><p class="small">AN 9.20:4；MA 155 T01.677b09–21。</p></div><div class="story-subbox"><h3>第三幕：原來施主是佛陀過去世</h3><p>巴利比較前揭身分，說當時無堪受施者；漢譯末段揭身分，說昔雖利益眾人仍未究竟解脫、生老病死苦未離，今已解脫。</p><p class="small">AN 9.20:5；MA 155 T01.678a06–20。</p></div><div class="story-subbox"><h3>第四幕：布施之外的修行</h3><p>從財物到供養、僧房、歸依戒行、慈心與觀察。兩本各有次序、末項與時間異文。不要拼成一張通用功德價目表。</p><p class="small">AN 9.20:6–9；MA 155 T01.677b21–678a05。</p></div></div><p class="note">'+esc(p.limitations)+'</p></div><div class="play"><h3>現代虛構｜你有一份餐點，怎麼交給需要的人？</h3><p>普通或精緻餐點都能妥善交付，也可能被草率放下。不把粗食絕對排名在美食之上；可見交付並非業報。</p><div class="r83-workbench js-only"><div class="controls"><button type="button" data-vmeal="rough" aria-pressed="true">普通餐點</button><button type="button" data-vmeal="fine" aria-pressed="false">精緻餐點</button><button type="button" data-vcare="care" aria-pressed="true">詢問需要、親自交付</button><button type="button" data-vcare="rush" aria-pressed="false">匆忙放下</button></div><svg viewBox="0 0 340 150" width="100%" role="img" aria-label="餐盤移動至收餐桌示意"><rect x="15" y="28" width="145" height="112" rx="12" fill="#46594d"/><rect x="180" y="28" width="145" height="112" rx="12" fill="#735e46"/><text x="84" y="20" text-anchor="middle" font-size="13" fill="currentColor">備餐處</text><text x="251" y="20" text-anchor="middle" font-size="13" fill="currentColor">收餐處</text><g id="velama-art"><ellipse cx="110" cy="85" rx="58" ry="38" fill="#f5edd8"/><ellipse id="velama-plate" cx="110" cy="85" rx="37" ry="24" fill="#d0c3a1"/></g></svg><p id="velama-tray" role="status"></p><div class="controls"><button type="button" id="velama-send">實際交付餐點（模擬）</button><button type="button" id="velama-reset">重設餐盤</button></div><p id="velama-receipt" class="result" role="status"></p></div></div><div id="s-velama" class="source-door"><a href="./history-research.html#velama-research">原典、階序與資格界線</a></div></div></section><section id="ladder" class="chapter theme-storybook"><div class="container"><h2>從財物到自身行為，不是功德價格表</h2><p>'+esc(p.statement)+'</p><a href="#compare">逐本比較</a></div></section><section id="compare" class="chapter theme-storybook"><div class="container"><h2>兩個合格見證的不同結尾</h2><div class="controls js-only">'+versions.map((v,i)=>'<button type="button" data-vversion="'+v[0]+'" aria-pressed="'+String(i===0)+'">'+esc(v[1])+'</button>').join("")+'</div><div class="card-box js-only"><h3 id="velama-version-title"></h3><ol id="velama-version-steps"></ol><p>結尾：<strong id="velama-version-end"></strong></p><p id="velama-version-note"></p></div><details class="story-more"><summary>兩本階序（不操作亦可讀）</summary>'+full+'</details><p>另有EA27.3平行文本，傳承歸屬及獨立性待查，僅在研究層對讀。<a href="./history-research.html#velama-ea27-3">第三文本</a></p></div></section>';
+ const story='<section id="story" class="chapter theme-storybook"><div class="container"><div class="kicker">第二篇｜隨藍布施故事</div><h2>長者說：「我家還有布施，只是飯菜很粗糙。」</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><div class="story-subgrid"><div class="story-subbox"><h3>第一幕：普通飯菜也可以送</h3><p>給孤獨長者說家中仍行布施，只能送粗食。佛陀分別比較粗妙及是否至心、恭敬親自施予；原文亦述果報，不是現代財富預測。</p><p class="small">AN 9.20:2–3；MA 155 T01.677a12–b08。</p></div><div class="story-subbox"><h3>第二幕：驚人的八萬四千</h3><div class="research-grid-2"><div class="card-box"><strong>84,000</strong><p>巴利金盤盛銀、銀盤盛金，各八萬四千。</p></div><div class="card-box"><strong>84,000</strong><p>漢譯金銀鉢交錯四類，各八萬四千。</p></div></div><p>另有象、牛、女子、飲食，各本細目不同。女子列為施物是原典古代社會敘述，不作可玩贈禮或倫理辯護。數字不是歷史帳冊。</p><p class="small">AN 9.20:4；MA 155 T01.677b09–21。</p></div><div class="story-subbox"><h3>第三幕：原來施主是佛陀過去世</h3><p>巴利比較前揭身分，說當時無堪受施者；漢譯末段揭身分，說昔雖利益眾人仍未究竟解脫、生老病死苦未離，今已解脫。</p><p class="small">AN 9.20:5；MA 155 T01.678a06–20。</p></div><div class="story-subbox"><h3>第四幕：布施之外的修行</h3><p>從財物到供養、僧房、歸依戒行、慈心與觀察。兩本各有次序、末項與時間異文。不要拼成一張通用功德價目表。</p><p class="small">AN 9.20:6–9；MA 155 T01.677b21–678a05。</p></div></div><p class="note">'+esc(p.limitations)+'</p></div><div class="play"><h3>現代虛構｜你有一份餐點，怎麼交給需要的人？</h3><p>普通或精緻餐點都能妥善交付，也可能被草率放下。不把粗食絕對排名在美食之上；可見交付並非業報。</p><div class="r83-workbench js-only"><div class="controls"><button type="button" data-vmeal="rough" aria-pressed="true">普通餐點</button><button type="button" data-vmeal="fine" aria-pressed="false">精緻餐點</button><button type="button" data-vcare="care" aria-pressed="true">詢問需要、親自交付</button><button type="button" data-vcare="rush" aria-pressed="false">匆忙放下</button></div><svg viewBox="0 0 340 150" width="100%" role="img" aria-label="餐盤移動至收餐桌示意"><rect x="15" y="28" width="145" height="112" rx="12" fill="#46594d"/><rect x="180" y="28" width="145" height="112" rx="12" fill="#735e46"/><text x="84" y="20" text-anchor="middle" font-size="13" fill="currentColor">備餐處</text><text x="251" y="20" text-anchor="middle" font-size="13" fill="currentColor">收餐處</text><g id="velama-art"><ellipse cx="110" cy="85" rx="58" ry="38" fill="#f5edd8"/><ellipse id="velama-plate" cx="110" cy="85" rx="37" ry="24" fill="#d0c3a1"/></g></svg><p id="velama-tray" role="status"></p><div class="controls"><button type="button" id="velama-send">實際交付餐點（模擬）</button><button type="button" id="velama-reset">重設餐盤</button></div><p id="velama-receipt" class="result" role="status"></p></div></div><div id="s-velama" class="source-door"><a href="./history-research.html#velama-research">原典、階序與資格界線</a></div></div></section><section id="ladder" class="chapter theme-storybook"><div class="container"><h2>從財物到自身行為，不是功德價格表</h2><p>'+esc(p.statement)+'</p><a href="#compare">逐本比較</a></div></section><section id="compare" class="chapter theme-storybook"><div class="container"><h2>兩本經如何比較布施與修行？</h2><p class="note">以下按兩本原典各自的段落呈現果益比較。巴利有省略語段，漢譯多次重列前項作累加比較；不要把兩張清單當成可以逐列換算的通用排行榜，也不據此判定現實中任何人的證悟或捐款價值。</p><div class="controls js-only">'+versions.map((v,i)=>'<button type="button" data-vversion="'+v[0]+'" aria-pressed="'+String(i===0)+'">'+esc(v[1])+'</button>').join("")+'</div><div class="card-box js-only"><h3 id="velama-version-title"></h3><ol id="velama-version-steps"></ol><p>結尾：<strong id="velama-version-end"></strong></p><p id="velama-version-note"></p></div><details class="story-more"><summary>兩本階序（不操作亦可讀）</summary>'+full+'</details><p>另有EA27.3平行文本，傳承歸屬及獨立性待查，僅在研究層對讀。<a href="./history-research.html#velama-ea27-3">第三文本</a></p></div></section>';
  const research='<section id="velama-research" class="research-sec wide"><div class="container"><h2>隨藍故事：用心、施物、前世與各本階序</h2><p><a class="button secondary" href="./merit.html#story">返回隨藍故事與送餐</a></p>'+renderQualifiedClaim(V,VW)+'<div class="research-grid-2">'+full+'</div><div class="card-box" id="velama-ea27-3" data-scope="PENDING"><h3>EA 27.3｜傳承歸屬待確認，非第三獨立CORE見證</h3><p><a href="https://cbetaonline.dila.edu.tw/zh/T02n0125_p0644b19">T02 no.125, 644b19–645a15 正文</a>。CBETA xml-p5 固定版本 8ebac86d00719479db5777dc6cd77ba111c3067a T/T02/T02n0125.xml blob 632a11230ebbcf8bb74e803dbdf900c8160f96c2，2026-12-02 實讀。</p><p>644c06–20毘羅摩大施；c20–645a07僧房、三自歸、五戒、彈指慈愍、須臾間世間不可樂想。無AN／MA逐級供食聖者鏈。a07–15揭過去施主為我，囑歡喜惠施、不起想著、親自施、發願求報。</p><blockquote>須臾之間，起於世間不可樂想</blockquote><p>保留異文，不將此句等同另外兩本結尾。歸屬及依存關係仍待查；不把三版本數冒充三獨立部派。</p></div></div></section>';
  return {story,research,script:"("+installVelama.toString()+")("+JSON.stringify(versions)+");\n"};
 }
