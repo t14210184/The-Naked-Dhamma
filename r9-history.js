@@ -1501,18 +1501,20 @@ if(document.body.dataset.r9Mode==="stories"){
 
 (function installSenseMiddle(cases,doc=document){
  const root=doc.getElementById("sense-middle");if(!root)return;const q=id=>root.querySelector("#"+id);
- const empty=()=>({object:false,contact:false,label:false,seenOn:false,seenOff:false});const states=cases.map(empty);let n=0;
+ const empty=()=>({object:false,contact:false,label:false,seenOn:false,seenOff:false,observed:[false,false,false,false]});const states=cases.map(empty);let n=0;
  function draw(){const c=cases[n],s=states[n],active=s.object&&s.contact;q("sm-case").value=String(n);q("sm-scene").textContent=c.sense+"｜"+c.object+"；條件："+c.condition;
  for(const k of ["object","contact","label"]){q("sm-"+k).setAttribute("aria-pressed",String(s[k]));}
  q("sm-art-object").setAttribute("opacity",s.object?"1":".15");q("sm-art-gate").setAttribute("transform",s.contact?"translate(0 -28)":"translate(0 0)");q("sm-art-signal").setAttribute("opacity",active?"1":".12");q("sm-art-label").setAttribute("opacity",s.label?"1":"0");
  q("sm-observation").textContent=active?c.active:c.inactive;
  q("sm-tag").textContent=s.label?"已貼上「我的」標籤；模型的接觸條件並未因此改變。":"未貼「我的」標籤；不表示現實中的所有權、責任或個人經驗消失。";
  q("sm-log").textContent="本案模型紀錄："+(s.seenOn?"出現 ✓":"出現未記錄")+"；"+(s.seenOff?"未出現 ✓":"未出現未記錄");
+ for(let i=0;i<4;i++){q("sm-combo-"+i).textContent=s.observed[i]?(i===3?"已記錄：出現":"已記錄：未出現"):"尚未記錄";}
+ q("sm-comparison").textContent=s.observed.every(Boolean)?"四種組合都已記錄。保持對象不變，只改接觸條件；保持接觸條件不變，只改對象。兩種對照皆可在本模型觀察。這只是模型預先設定的規則，不是現實中的因果實驗。":"已記錄 "+s.observed.filter(Boolean).length+"／4 種組合；先固定一個條件，再改變另一個。貼標籤不增加新的條件組合。";
  q("sm-result").textContent=s.seenOn&&s.seenOff?"你已比較同一情境的出現和未出現：不能因一次出現就斷言永遠存在，也不能因暫未出現就斷言從來沒有。經文進一步談苦的條件生滅；模型不證明無我或全部緣起。":"改變條件後按記錄，保留兩種狀態再比較。貼標籤不是取得另一條感官證據。";
  }
  q("sm-case").addEventListener("change",e=>{n=Number(e.target.value);draw()});
  for(const k of ["object","contact","label"])q("sm-"+k).addEventListener("click",()=>{states[n][k]=!states[n][k];draw()});
- q("sm-record").addEventListener("click",()=>{const s=states[n];if(s.object&&s.contact)s.seenOn=true;else s.seenOff=true;draw()});
+ q("sm-record").addEventListener("click",()=>{const s=states[n];if(s.object&&s.contact)s.seenOn=true;else s.seenOff=true;s.observed[(s.object?2:0)+(s.contact?1:0)]=true;draw()});
  q("sm-reset").addEventListener("click",()=>{for(let i=0;i<states.length;i++)states[i]=empty();n=0;draw()});draw();
 })([{"sense":"眼","object":"窗外的紅花","condition":"窗戶打開且視線可及","active":"畫面中的紅花可見","inactive":"這一刻模型未顯示所見紅花"},{"sense":"耳","object":"門鈴聲","condition":"聲音可傳到耳邊","active":"模型中的鈴聲可聞","inactive":"這一刻模型未顯示鈴聲經驗"},{"sense":"鼻","object":"柑橘香氣","condition":"香氣可到鼻端","active":"模型中的香氣可聞","inactive":"這一刻模型未顯示香氣經驗"},{"sense":"舌","object":"一口茶","condition":"茶可接觸舌頭","active":"模型中的茶味可感","inactive":"這一刻模型未顯示茶味經驗"},{"sense":"身","object":"柔軟布料","condition":"布料可接觸手指","active":"模型中的布料觸感出現","inactive":"這一刻模型未顯示布料觸感"},{"sense":"意","object":"一段記憶","condition":"假設當下具備注意該記憶的條件","active":"模型中的記憶被注意到","inactive":"這一刻模型未顯示該記憶；不代表它永遠不存在"}]);
 

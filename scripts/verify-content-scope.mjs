@@ -817,6 +817,18 @@ async function verifyIntegratedStaging(){
   await l("#sm-case").selectOption("0");assert.equal(await l("#sm-art-signal").getAttribute("opacity"),"1");assert.equal(await l("#sm-art-label").getAttribute("opacity"),"1");assert.match(await l("#sm-result").textContent(),/不證明無我/);
   await click("#sm-object");assert.equal(await l("#sm-art-signal").getAttribute("opacity"),".12");await click("#sm-label");assert.equal(await l("#sm-art-signal").getAttribute("opacity"),".12");
   await click("#sm-reset");assert.match(await l("#sm-log").textContent(),/出現未記錄/);assert.equal(await l("#sm-art-label").getAttribute("opacity"),"0");
+  // Four combinations are distinct; a label is not a new condition.
+  await click("#sm-record");assert.match(await l("#sm-comparison").textContent(),/1／4/);
+  await click("#sm-label");await click("#sm-record");assert.match(await l("#sm-comparison").textContent(),/1／4/);
+  await click("#sm-object");await click("#sm-record");assert.match(await l("#sm-combo-2").textContent(),/未出現/);
+  await click("#sm-contact");await click("#sm-record");assert.match(await l("#sm-comparison").textContent(),/3／4/);
+  await click("#sm-object");await click("#sm-record");assert.match(await l("#sm-comparison").textContent(),/四種組合都已記錄/);
+  await l("#sm-case").selectOption("5");assert.match(await l("#sm-comparison").textContent(),/0／4/);
+  await l("#sm-case").selectOption("0");assert.match(await l("#sm-comparison").textContent(),/四種組合都已記錄/);
+  await click("#sm-reset");assert.match(await l("#sm-comparison").textContent(),/0／4/);
+  assert.equal(await l('#sense-middle [data-sm-passages] article').count(),6);
+  assert.equal(await l('#sense-middle [data-sm-passages] article a').count(),12);
+  await click("#sm-source");assert.equal(await l('#sense-middle-research [data-sm-passages] article a').count(),12);await click('#sense-middle-research a[href="./history.html#sense-middle"]');
   // Council desk: evidence collection, reversible layout and per-case preservation.
   assert.equal(await l("#cd-scroll-0").getAttribute("transform"),"translate(0 0)");
   assert.match(await l("#cd-shared").textContent(),/先取出/);
@@ -1330,7 +1342,7 @@ async function verifyIntegratedStaging(){
   assert.equal(await reader.locator("#quest-trail .story-narrative").isVisible(),true);assert.equal(await reader.locator("#quest-trail .story-narrative article").count(),6);assert.equal(await reader.locator("#qt-go").isVisible(),false);await reader.locator("#qt-static summary").click();assert.equal(await reader.locator("#qt-static article").count(),2);assert.equal(await reader.locator("#qt-source").isVisible(),true);
   assert.equal(await reader.locator("#patience-workshop .story-narrative").isVisible(),true);assert.equal(await reader.locator("#pw-send").isVisible(),false);await reader.locator("#pw-static summary").click();assert.equal(await reader.locator("#pw-static article").count(),2);assert.equal(await reader.locator("#pw-source").isVisible(),true);
   assert.equal(await reader.locator("#council-desk .story-narrative").isVisible(),true);assert.equal(await reader.locator("#cd-pick-0").isVisible(),false);await reader.locator("#cd-static summary").click();assert.equal(await reader.locator("#cd-static article").count(),2);assert.equal(await reader.locator("#cd-source").isVisible(),true);
-  assert.equal(await reader.locator("#sense-middle .story-narrative").isVisible(),true);assert.equal(await reader.locator("#sm-object").isVisible(),false);await reader.locator("#sm-static summary").click();assert.equal(await reader.locator("#sm-static article").count(),6);assert.equal(await reader.locator("#sm-source").isVisible(),true);
+  assert.equal(await reader.locator("#sense-middle .story-narrative").isVisible(),true);assert.equal(await reader.locator("#sm-object").isVisible(),false);await reader.locator("#sm-static summary").click();assert.equal(await reader.locator("#sm-static article").count(),6);assert.equal(await reader.locator("#sm-static-comparison").isVisible(),true);assert.equal(await reader.locator("#sense-middle [data-sm-passages] article a").count(),12);assert.equal(await reader.locator("#sm-source").isVisible(),true);
   assert.equal(await reader.locator("#food-table .story-narrative").isVisible(),true);assert.equal(await reader.locator("#food-receipt").isVisible(),false);await reader.locator("#food-static summary").click();assert.equal(await reader.locator("#food-static article").count(),3);assert.equal(await reader.locator("#food-source").isVisible(),true);
   assert.equal(await reader.locator("#china .story-narrative").isVisible(),true);assert.equal(await reader.locator("#six-action-0").isVisible(),false);await reader.locator("#six-static summary").click();assert.equal(await reader.locator("#six-static article").count(),18);assert.equal(await reader.locator("#six-static article a").count(),18);assert.equal(await reader.locator("#six-static a[href=\"https://suttacentral.net/dn31/pli/ms#28.1\"]").count(),1);assert.equal(await reader.locator("#six-static a[href=\"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0641b06\"]").count(),1);assert.equal(await reader.locator("#six-source").isVisible(),true);
   assert.equal(await reader.locator("#lab .story-narrative").isVisible(),true);assert.equal(await reader.locator("#lab-revise").isVisible(),false);assert.equal(await reader.locator("#lab-static article").count(),2);assert.equal(await reader.locator("#lab-static li").count(),14);assert.match(await reader.locator("#lab-static").textContent(),/不能承諾效果/);assert.equal(await reader.locator("#lab-method").isVisible(),true);
