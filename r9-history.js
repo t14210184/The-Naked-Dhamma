@@ -1518,27 +1518,34 @@ if(document.body.dataset.r9Mode==="stories"){
  q("sm-reset").addEventListener("click",()=>{for(let i=0;i<states.length;i++)states[i]=empty();n=0;draw()});draw();
 })([{"sense":"眼","object":"窗外的紅花","condition":"窗戶打開且視線可及","active":"畫面中的紅花可見","inactive":"這一刻模型未顯示所見紅花"},{"sense":"耳","object":"門鈴聲","condition":"聲音可傳到耳邊","active":"模型中的鈴聲可聞","inactive":"這一刻模型未顯示鈴聲經驗"},{"sense":"鼻","object":"柑橘香氣","condition":"香氣可到鼻端","active":"模型中的香氣可聞","inactive":"這一刻模型未顯示香氣經驗"},{"sense":"舌","object":"一口茶","condition":"茶可接觸舌頭","active":"模型中的茶味可感","inactive":"這一刻模型未顯示茶味經驗"},{"sense":"身","object":"柔軟布料","condition":"布料可接觸手指","active":"模型中的布料觸感出現","inactive":"這一刻模型未顯示布料觸感"},{"sense":"意","object":"一段記憶","condition":"假設當下具備注意該記憶的條件","active":"模型中的記憶被注意到","inactive":"這一刻模型未顯示該記憶；不代表它永遠不存在"}]);
 
-(function installCouncilDesk(cases,doc=document){
+(function installCouncilDesk(cases,links,doc=document){
  const root=doc.getElementById("council-desk");if(!root)return;const q=id=>root.querySelector("#"+id);
- const empty=()=>({selected:[false,false,false],mode:"parallel"});const states=cases.map(empty);let n=0;
- function draw(){const c=cases[n],s=states[n],count=s.selected.filter(Boolean).length;
+ const empty=()=>({selected:[false,false,false],mode:"parallel",report:null});const states=cases.map(empty);let n=0;
+ function selectedDetails(c,s){return c.sources.filter((v,i)=>s.selected[i]);}
+ function draw(){const c=cases[n],s=states[n],selected=selectedDetails(c,s),count=selected.length;
  q("cd-case").value=String(n);q("cd-question").textContent=c.question;
  q("cd-count").textContent="案卷桌上："+count+"／3 份傳本（不是獨立目擊證詞數）";
  for(let i=0;i<3;i++){const v=c.sources[i],on=s.selected[i];
  q("cd-pick-"+i).setAttribute("aria-pressed",String(on));q("cd-pick-"+i).textContent=(on?"放回":"取出")+v.label;
  q("cd-scroll-"+i).setAttribute("transform",on?"translate(0 46)":"translate(0 0)");
  q("cd-mark-"+i).textContent=on?v.short:"未取閱";
- q("cd-record-"+i).textContent=on?v.label+"｜"+v.locator+"："+v.detail:v.label+"：尚未取閱。";}
+ q("cd-record-"+i).textContent=on?v.label+"｜"+v.locator+"："+v.detail:v.label+"：尚未取閱。";
+ for(let k=0;k<3;k++){const a=q("cd-link-"+i+"-"+k),entry=links[n][i][k];a.hidden=!on||!entry;a.textContent=on&&entry?entry[0]:"";if(on&&entry)a.setAttribute("href",entry[1]);else a.removeAttribute("href");}}
  q("cd-parallel").setAttribute("aria-pressed",String(s.mode==="parallel"));q("cd-summary").setAttribute("aria-pressed",String(s.mode==="summary"));q("cd-variants").hidden=s.mode!=="parallel";
  q("cd-shared").textContent=count<2?(count===0?"先取出案卷。":"只有一個傳本，尚不能形成跨傳承共同摘要。"):c.shared+(count===2?" 此處僅比較已取閱的兩本。":" 三個指定傳本皆已取閱。");
- q("cd-variance").textContent=count<2?"尚不能從取閱的案卷比較異文。":s.mode==="summary"?"共同摘要不顯示版本細節，但不會刪除已取閱案卷；切換並排校讀即可復原。":c.different;
+ q("cd-variance").textContent=count<2?"尚不能從取閱的案卷比較異文。":s.mode==="summary"?"共同摘要不顯示版本細節，但不會刪除已取閱案卷；切換並排校讀即可復原。":count===3?c.different:"只比較已取閱的兩本："+selected.map(v=>v.label+"："+v.short).join("；")+"。尚未取閱的版本不列入比較。";
  q("cd-limit").textContent=c.limit;
+ q("cd-save").disabled=count<2;q("cd-clear-report").disabled=!s.report;
+ q("cd-report").textContent=s.report?s.report.text:"尚無整理紀錄；至少取閱兩個傳本才能保存本次限定摘要。";
+ q("cd-report-status").textContent=!s.report?"尚未保存":s.report.key===s.selected.join(",")?"紀錄與目前桌上傳本一致。":"桌上傳本已改變；下面仍是先前保存的紀錄，不是目前比較。請重新整理或清除。";
  }
  q("cd-case").addEventListener("change",e=>{n=Number(e.target.value);draw()});
  for(let i=0;i<3;i++)q("cd-pick-"+i).addEventListener("click",()=>{const s=states[n];s.selected[i]=!s.selected[i];draw()});
  for(const mode of ["parallel","summary"])q("cd-"+mode).addEventListener("click",()=>{states[n].mode=mode;draw()});
+ q("cd-save").addEventListener("click",()=>{const s=states[n],c=cases[n],selected=selectedDetails(c,s);if(selected.length<2)return;s.report={key:s.selected.join(","),text:"保存範圍："+selected.map(v=>v.label+"（"+v.locator+"）").join("；")+"。"+c.shared+" 版本紀錄："+selected.map(v=>v.label+"："+v.short).join("；")+"。"+c.limit};draw()});
+ q("cd-clear-report").addEventListener("click",()=>{states[n].report=null;draw()});
  q("cd-reset").addEventListener("click",()=>{for(let i=0;i<states.length;i++)states[i]=empty();n=0;draw()});draw();
-})([{"title":"五百結集：一位沒參加的長老","question":"編一份會議紀錄：富樓那究竟對共同誦集保留了什麼？","shared":"所取傳本均記王舍城共同誦集經律，迦葉問優波離、阿難；富樓那後來到場，保留自己的意見。","different":"富樓那的異議有無具體條目及數量，三本不同；不能從漢本數字補進巴利本。","limit":"這些是律藏記載，不是同時代的逐字會議錄。","sources":[{"label":"巴利律","locator":"Kd21:1.11.1–7","detail":"長老們已善誦經律，但富樓那仍照親聞、親受的內容保持；此段未列條目或數量。","short":"不列數量"},{"label":"四分律","locator":"T22.968b28–968c16","detail":"重問經律後，富羅那接受其餘，保留八事。迦葉解釋這些是缺糧時暫許、後來復制的規範。","short":"八事"},{"label":"五分律","locator":"T22.191c19–192a05","detail":"富蘭那要求重論，對食物相關規範提出異議；本段後文明稱七條，仍不願遵行。迦葉說是飢饉時開許、其後重制。","short":"七條"}]},{"title":"七百結集：十事如何核對","question":"同樣有十項爭議，第一項和審查過程一定相同嗎？","shared":"所取傳本均記毘舍離十事、耶舍拒收金銀，離婆多問一切去長老，逐事檢查並結為七百集法。","different":"三本的首項及部分用語不同。共同爭議不代表每個項目、次序或制戒緣由逐字一致。","limit":"這些文字不能獨立證明精確年代、參與人數或根本分裂的歷史原因。","sources":[{"label":"巴利律","locator":"Kd22:1.1.1–18、2.8.7–17、2.8.114–126","detail":"角器儲鹽列首。核問可否儲鹽、在哪裡禁止、犯何戒；金銀為末項，結論十事不合律。","short":"角器存鹽"},{"label":"四分律","locator":"T22.968c19–29、971b22–971c02","detail":"先核兩指抄食：足食後不作餘食法再取食，不應如此；在舍衛國制。其餘逐事檢查，末記七百集。","short":"兩指抄食"},{"label":"五分律","locator":"T22.192a27–b03、193c29–194b20","detail":"先核鹽薑合共宿；另記習先所習有可習與不可習。金銀末問，不淨；逐事下籌，並再向大眾核問。","short":"鹽薑共宿"}]}]);
+})([{"title":"五百結集：一位沒參加的長老","question":"編一份會議紀錄：富樓那究竟對共同誦集保留了什麼？","shared":"所取傳本均記王舍城共同誦集經律，迦葉問優波離、阿難；富樓那後來到場，保留自己的意見。","different":"富樓那的異議有無具體條目及數量，三本不同；不能從漢本數字補進巴利本。","limit":"這些是律藏記載，不是同時代的逐字會議錄。","sources":[{"label":"巴利律","locator":"Kd21:1.11.1–7","detail":"長老們已善誦經律，但富樓那仍照親聞、親受的內容保持；此段未列條目或數量。","short":"不列數量"},{"label":"四分律","locator":"T22.968b28–968c16","detail":"重問經律後，富羅那接受其餘，保留八事。迦葉解釋這些是缺糧時暫許、後來復制的規範。","short":"八事"},{"label":"五分律","locator":"T22.191c19–192a05","detail":"富蘭那要求重論，對食物相關規範提出異議；本段後文明稱七條，仍不願遵行。迦葉說是飢饉時開許、其後重制。","short":"七條"}]},{"title":"七百結集：十事如何核對","question":"同樣有十項爭議，第一項和審查過程一定相同嗎？","shared":"所取傳本均記毘舍離十事、耶舍拒收金銀，離婆多問一切去長老，逐事檢查並結為七百集法。","different":"三本的首項及部分用語不同。共同爭議不代表每個項目、次序或制戒緣由逐字一致。","limit":"這些文字不能獨立證明精確年代、參與人數或根本分裂的歷史原因。","sources":[{"label":"巴利律","locator":"Kd22:1.1.1–18、2.8.7–17、2.8.114–126","detail":"角器儲鹽列首。核問可否儲鹽、在哪裡禁止、犯何戒；金銀為末項，結論十事不合律。","short":"角器存鹽"},{"label":"四分律","locator":"T22.968c19–29、971b22–971c02","detail":"先核兩指抄食：足食後不作餘食法再取食，不應如此；在舍衛國制。其餘逐事檢查，末記七百集。","short":"兩指抄食"},{"label":"五分律","locator":"T22.192a27–b03、193c29–194b20","detail":"先核鹽薑合共宿；另記習先所習有可習與不可習。金銀末問，不淨；逐事下籌，並再向大眾核問。","short":"鹽薑共宿"}]}],[[[["Kd21:1.11.1–5","https://suttacentral.net/pli-tv-kd21/pli/ms#1.11.1"],["Kd21:1.11.6–7","https://suttacentral.net/pli-tv-kd21/pli/ms#1.11.6"]],[["四分律 T22.968b28–c03","https://cbetaonline.dila.edu.tw/zh/T22n1428_p0968b28"],["四分律 T22.968c04–16","https://cbetaonline.dila.edu.tw/zh/T22n1428_p0968c04"]],[["五分律 T22.191c19–29","https://cbetaonline.dila.edu.tw/zh/T22n1421_p0191c19"],["五分律 T22.192a01–05","https://cbetaonline.dila.edu.tw/zh/T22n1421_p0192a01"]]],[[["Kd22:1.1.1–18","https://suttacentral.net/pli-tv-kd22/pli/ms#1.1.1"],["Kd22:2.8.7–17","https://suttacentral.net/pli-tv-kd22/pli/ms#2.8.7"],["Kd22:2.8.114–126","https://suttacentral.net/pli-tv-kd22/pli/ms#2.8.114"]],[["四分律 T22.968c19–29","https://cbetaonline.dila.edu.tw/zh/T22n1428_p0968c19"],["四分律 T22.971b22–c02","https://cbetaonline.dila.edu.tw/zh/T22n1428_p0971b22"]],[["五分律 T22.192a27–b03","https://cbetaonline.dila.edu.tw/zh/T22n1421_p0192a27"],["五分律 T22.192b04起（耶舍拒受）","https://cbetaonline.dila.edu.tw/zh/T22n1421_p0192b04"],["五分律 T22.193c29–194b20","https://cbetaonline.dila.edu.tw/zh/T22n1421_p0193c29"]]]]);
 
 (function installPatienceWorkshop(cases,doc=document){
  const root=doc.getElementById("patience-workshop");if(!root)return;const q=id=>root.querySelector("#"+id);
