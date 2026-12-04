@@ -3668,17 +3668,17 @@ const eightThoughtsWitnesses=[r9Evidence("E06-THOUGHTS-AN830"),r9Evidence("E06-T
 const eightThoughtsParts=[
   [
     "七個方向，少了一個什麼？",
-    "阿那律獨坐思惟七項修行方向，從少欲、知足、遠離、精勤，到念、定與智慧。兩部經都說佛陀知道他心中所思，猶如屈伸手臂般來到他面前，稱許並補上第八念：不以戲論為樂。這些神通敘事是古經記載，不是實驗確認。",
+    "阿那律獨坐思惟七項修行方向，從少欲、知足、遠離、精勤，到念、定與智慧。兩部經都把佛陀與阿那律放在不同地點，記載佛陀知道他心中所思，猶如屈伸手臂般來到面前，稱許他所思的七念，接著親自補上第八念：不以戲論為樂。這些神通敘事是古經記載，不是實驗確認。",
     "AN8.30:1–3；MA74 T01.540c20–541a12"
   ],
   [
     "簡單用品與豪華用品的對照",
-    "經文並不是把物品本身當修行成績，而是對阿那律說，具備八念及四禪的修行者，能對簡單資具感到安適。普通糞掃衣對照裝滿衣服的箱子，乞食對照美食，樹下住處對照樓閣，草席對照華美床座。這個條件不可省略；不是說普通人住樹下就能得禪定。巴利另有古代藥物的比較，漢譯中阿含沒有；不作今日醫療建議。",
-    "AN8.30:4–12；MA74 T01.541a12–541b05"
+    "佛陀先談八念與初禪至第四禪。巴利逐一詳述四禪，中阿含以簡略語句說至第四禪；兩本接著反覆以前述八念及能自在獲得四禪為條件，比較資具：以廢布製成的糞掃衣，對照裝滿衣服的箱子；乞食對照美食；樹下住處對照樓閣；草席對照華美床座。這些對照是在說知足者的安適，不是物品性能相等，更不是住樹下就能得禪定。巴利另有古代藥物的譬喻，中阿含此處沒有；不作今日醫療建議。",
+    "AN8.30:4–12.2；MA74 T01.541a12–541b16"
   ],
   [
     "回到僧眾，逐項解說",
-    "佛陀囑他安居，又回到比丘眾處逐項說明：少欲也包括不想讓別人知道自己具有那些德行；精勤用於斷不善、修善；定與四禪相連；智慧是觀察生滅、朝向苦的止息。不戲論的詳細詮釋須依兩本語境，不等於不准遊戲、藝術或提問。念、遠離及知足的解釋另有異文，不能互相補入正文。",
+    "佛陀囑他在當地安居，又返回比丘眾處說明八念。中阿含還記阿難奉命召集比丘於講堂，巴利未列此細節。佛陀說，少欲也包括不想讓別人知道自己具有那些德行；精勤用於斷不善、修善；定與四禪相連；智慧是觀察生滅、朝向苦的止息。不戲論的詳細詮釋須依兩本語境，不等於不准遊戲、藝術或提問。念、遠離及知足的解釋另有異文，不能互相補入正文。",
     "AN8.30:12.3–21.5；MA74 T01.541b16–542a09"
   ],
   [
@@ -3702,7 +3702,7 @@ const eightThoughtsRows=[
   ],
   [
     "遠離",
-    "來訪者出現時，仍傾向遠離及出離的談話。",
+    "有比丘、比丘尼、男女居士、王臣及其他修行者來訪時，心仍傾向遠離，樂於出離，談話也以勸人離去為方向。",
     "身與心二者俱遠離。",
     "AN8.30:16；T01.541c20–23"
   ],
@@ -3732,8 +3732,8 @@ const eightThoughtsRows=[
   ],
   [
     "不戲論／不戲",
-    "心傾向止息戲論、安定及解脫。",
-    "心滅戲，樂住涅槃。",
+    "心向於戲論止息，清明、安定、解脫。",
+    "心止息戲論，樂住無餘涅槃，歡喜意解。",
     "AN8.30:21；T01.542a05–09"
   ]
 ];
@@ -3744,7 +3744,14 @@ const eightThoughtsSupplies=[
     "rich": "裝滿精美衣物的箱子",
     "pali": "富家或家主之子",
     "han": "王或王臣可隨時取用衣箱",
-    "loc": "AN8.30:8；T01.541a16–20"
+    "loc": "AN8.30:8；T01.541a16–20",
+    "modern": [
+      "一件普通外套",
+      "一件精緻外套",
+      "普通外套破損，無法遮護",
+      "精緻外套破損，無法遮護",
+      "遮護身體"
+    ]
   },
   {
     "label": "食物",
@@ -3752,7 +3759,14 @@ const eightThoughtsSupplies=[
     "rich": "精美餐點",
     "pali": "精米飯與多種菜餚",
     "han": "王室廚宰調理甘美餚饌",
-    "loc": "AN8.30:9；T01.541a20–24"
+    "loc": "AN8.30:9；T01.541a20–24",
+    "modern": [
+      "一份樸素餐點",
+      "一份精緻餐點",
+      "樸素餐點已不宜食用",
+      "精緻餐點已不宜食用",
+      "安全且足量的食物"
+    ]
   },
   {
     "label": "住處",
@@ -3760,7 +3774,14 @@ const eightThoughtsSupplies=[
     "rich": "有門窗或樓閣的房舍",
     "pali": "有門窗的閣樓",
     "han": "屋舍、樓閣宮殿",
-    "loc": "AN8.30:10；T01.541a24–28"
+    "loc": "AN8.30:10；T01.541a24–28",
+    "modern": [
+      "一處簡單的遮蔽空間",
+      "一間華美的房間",
+      "簡單空間漏雨，無法遮蔽",
+      "華美房間漏雨，無法遮蔽",
+      "安全、乾燥的休息空間"
+    ]
   },
   {
     "label": "座臥",
@@ -3768,12 +3789,20 @@ const eightThoughtsSupplies=[
     "rich": "華美床座與寢具",
     "pali": "精美床榻與床具",
     "han": "華美床座、被覆及枕頭",
-    "loc": "AN8.30:11；T01.541a28–541b05"
+    "loc": "AN8.30:11；T01.541a28–541b05",
+    "modern": [
+      "一張簡單睡墊",
+      "一張華美床墊",
+      "簡單睡墊已濕透",
+      "華美床墊已濕透",
+      "乾燥可用的休息用品"
+    ]
   }
 ];
 function installEightThoughts(rows,supplies,doc=document){
  const root=doc.getElementById("eight-thoughts");if(!root)return;const q=id=>root.querySelector("#"+id);
- let finalThought=false,index=0,version=0,states=supplies.map(()=>0);
+ let finalThought=false,index=0,version=0,states=supplies.map(()=>0),conditions=supplies.map(()=>0),packed=supplies.map(()=>0);
+ const usable=(i,choice)=>choice>0&&conditions[i]!==choice;
  function draw(){
   q("et-eighth").hidden=!finalThought;q("et-reveal").setAttribute("aria-expanded",String(finalThought));q("et-reveal").textContent=finalThought?"收起第八念":"看看佛陀補充的第八念";
   for(let i=0;i<8;i++)q("et-dot-"+i).setAttribute("opacity",i===7&&!finalThought?".2":"1");
@@ -3783,22 +3812,38 @@ function installEightThoughts(rows,supplies,doc=document){
   q("et-simple").setAttribute("aria-pressed",String(v===1));q("et-rich").setAttribute("aria-pressed",String(v===2));
   q("et-caption").textContent=v===1?c.simple:v===2?c.rich+"；"+(version===0?c.pali:c.han):"選擇要比較的經文物件，圖中標記會移動。";
   q("et-result").textContent=(v?"經文譬喻的重點在具八念及四禪者的知足安適，不是簡單用品能保證解脫。":"尚未放入比較物件。")+" 原典："+c.loc;
+  const m=c.modern,cond=conditions[index],held=packed[index];
+  q("et-condition").value=String(cond);
+  q("et-need").textContent="本情境需要："+m[4]+"。";
+  q("et-modern-simple").textContent=m[0]+"｜"+(cond===1?m[2]:"假設可正常使用");
+  q("et-modern-rich").textContent=m[1]+"｜"+(cond===2?m[3]:"假設可正常使用");
+  q("et-packed").setAttribute("opacity",held?"1":".15");
+  q("et-pack").disabled=v===0||held!==0;
+  q("et-unpack").disabled=held===0;
+  q("et-pack-log").textContent=held?"已備妥："+m[held-1]+"。只代表此虛構用品符合所設條件，不代表修行程度。":v===0?"尚未挑選用品。":usable(index,v)?"所選用品符合此情境的基本需要；仍須實際備妥。":"所選用品不符合目前需要，不能因價格高低或知足之名而忽略。";
  }
  q("et-reveal").addEventListener("click",()=>{finalThought=!finalThought;draw()});
  q("et-case").addEventListener("change",e=>{index=Number(e.target.value);draw()});
  q("et-version").addEventListener("change",e=>{version=Number(e.target.value);draw()});
- q("et-simple").addEventListener("click",()=>{states[index]=1;draw()});q("et-rich").addEventListener("click",()=>{states[index]=2;draw()});q("et-back").addEventListener("click",()=>{states[index]=0;draw()});
- q("et-reset").addEventListener("click",()=>{finalThought=false;index=0;version=0;states=supplies.map(()=>0);q("et-case").value="0";q("et-version").value="0";draw()});draw();
+ q("et-simple").addEventListener("click",()=>{if(states[index]!==1)packed[index]=0;states[index]=1;draw()});q("et-rich").addEventListener("click",()=>{if(states[index]!==2)packed[index]=0;states[index]=2;draw()});q("et-back").addEventListener("click",()=>{states[index]=0;packed[index]=0;draw()});
+ q("et-condition").addEventListener("change",e=>{conditions[index]=Number(e.target.value);if(packed[index]&&!usable(index,packed[index]))packed[index]=0;draw()});
+ q("et-pack").addEventListener("click",()=>{const v=states[index];if(!usable(index,v)){draw();q("et-pack-log").textContent="尚未備妥：所選用品不適用，請更換或修復，不必勉強使用。";return}packed[index]=v;draw()});
+ q("et-unpack").addEventListener("click",()=>{packed[index]=0;draw()});
+ q("et-reset").addEventListener("click",()=>{finalThought=false;index=0;version=0;states=supplies.map(()=>0);conditions=supplies.map(()=>0);packed=supplies.map(()=>0);q("et-case").value="0";q("et-version").value="0";draw()});draw();
 }
 function buildEightThoughts(){
  const c=projectQualifiedClaim(eightThoughtsClaim,eightThoughtsWitnesses);
  const narrative=eightThoughtsParts.map(([title,body,loc])=>'<article class="story-subbox"><h3>'+esc(title)+'</h3><p>'+esc(body)+'</p><p class="small"><a href="./history-research.html#eight-thoughts-research">'+esc(loc)+'</a></p></article>').join("");
- const rows=eightThoughtsRows.map(([label,pali,han,loc])=>'<article class="story-subbox"><h4>'+esc(label)+'</h4><p><strong>巴利：</strong>'+esc(pali)+'</p><p><strong>中阿含：</strong>'+esc(han)+'</p><p class="small">'+esc(loc)+'</p></article>').join("");
- const supplyText=eightThoughtsSupplies.map(x=>'<article class="story-subbox"><h4>'+esc(x.label)+'</h4><p>'+esc(x.simple)+' ↔ '+esc(x.rich)+'</p><p>巴利：'+esc(x.pali)+'。漢譯：'+esc(x.han)+'。</p><p class="small">'+esc(x.loc)+'</p></article>').join("");
+ const pairedLinks=(loc,pStart,hStart)=>{const [pali,han]=loc.split("；");return '<a href="https://suttacentral.net/an8.30/pli/ms#'+pStart+'">'+esc(pali)+'</a>；<a href="https://cbetaonline.dila.edu.tw/zh/T01n0026_p'+hStart+'">'+esc(han)+'</a>'};
+ const hanRows=["0541c13","0541c17","0541c20","0541c23","0541c26","0541c28","0542a02","0542a05"],hanSupplies=["0541a16","0541a20","0541a24","0541a28"];
+ const rows=eightThoughtsRows.map(([label,pali,han,loc],i)=>'<article class="story-subbox"><h4>'+esc(label)+'</h4><p><strong>巴利：</strong>'+esc(pali)+'</p><p><strong>中阿含：</strong>'+esc(han)+'</p><p class="small">'+pairedLinks(loc,(14+i)+".1",hanRows[i])+'</p></article>').join("");
+ const supplyText=eightThoughtsSupplies.map((x,i)=>'<article class="story-subbox"><h4>'+esc(x.label)+'</h4><p>'+esc(x.simple)+' ↔ '+esc(x.rich)+'</p><p>巴利：'+esc(x.pali)+'。漢譯：'+esc(x.han)+'。</p><p class="small">'+pairedLinks(x.loc,(8+i)+".1",hanSupplies[i])+'</p></article>').join("");
+ const versionDetail='<div id="et-version-detail" class="story-subbox"><h3>兩本各自保留的段落</h3><p>巴利另用古代普通藥物與酥油、鮮奶油、油、蜜、糖漿等藥物資具比較，並於末偈記述三明；中阿含沒有此藥物譬喻，另有四方安樂、善法增長、兩果其一的預期，以及阿難集眾與竹林般涅槃的偈句。這些是分本敘事，不拼成共同正文，也不是藥效、超自然或果位的實驗證據。</p><p class="small"><a href="https://suttacentral.net/an8.30/pli/ms#12.1">AN8.30:12.1–2</a>、<a href="https://suttacentral.net/an8.30/pli/ms#25.3">25.3–4</a>；<a href="https://cbetaonline.dila.edu.tw/zh/T01n0026_p0541b05">MA74 T01.541b05–18</a>、<a href="https://cbetaonline.dila.edu.tw/zh/T01n0026_p0541b24">541b24–541c06</a>、<a href="https://cbetaonline.dila.edu.tw/zh/T01n0026_p0542a25">542a25–28</a>。</p></div>';
+ const modernStatic='<div id="et-modern-static" class="story-subbox"><h3>現代生活反例（非古經原句）</h3><p>以下四項是另外設定的現代假設。兩種用品若都適用，可使用其中任一；如果選定用品不堪使用，就須修復、更換或另覓適用物品。用品是否適用不是修行程度。</p><ul>'+eightThoughtsSupplies.map(x=>'<li><strong>'+esc(x.label)+'：</strong>'+esc(x.modern[2])+'；'+esc(x.modern[3])+'。需要的是'+esc(x.modern[4])+'。</li>').join("")+'</ul></div>';
  const art='<svg viewBox="0 0 320 145" width="100%" role="img" aria-label="左邊簡單資具與右邊華美資具，標記依讀者選擇移動。沒有分數。"><rect x="3" y="3" width="314" height="139" rx="10" fill="#8db6aa" fill-opacity=".12" stroke="currentColor"/><path d="M22 83h276" stroke="currentColor" stroke-dasharray="5 4" opacity=".5"/><rect x="13" y="16" width="101" height="51" rx="7" fill="#9c8858" fill-opacity=".18" stroke="currentColor"/><rect x="206" y="16" width="101" height="51" rx="7" fill="#d8aa62" fill-opacity=".35" stroke="currentColor"/><path d="M28 50h70m-63-10h55" stroke="currentColor" stroke-width="3"/><path d="M220 50h73m-68-12h63m-52-12h40" stroke="currentColor" stroke-width="3"/><text x="64" y="123" fill="currentColor" text-anchor="middle" font-size="12">簡單資具</text><text x="256" y="123" fill="currentColor" text-anchor="middle" font-size="12">華美資具</text><g id="et-token"><circle cx="64" cy="83" r="11" fill="#d8aa62" stroke="currentColor"/><path d="M60 83l3 3 6-8" fill="none" stroke="#493a1d" stroke-width="2"/></g></svg>';
  const dots='<svg viewBox="0 0 320 58" width="100%" role="img" aria-label="原本七念與後補的第八念">'+eightThoughtsRows.map((_,i)=>'<g id="et-dot-'+i+'" opacity="'+(i===7?".2":"1")+'"><circle cx="'+(20+i*40)+'" cy="23" r="14" fill="#d8aa62" stroke="currentColor"/><text x="'+(20+i*40)+'" y="27" text-anchor="middle" fill="#493a1d" font-size="13">'+(i+1)+'</text></g>').join("")+'</svg>';
- const story='<section id="eight-thoughts" class="chapter theme-storybook"><div class="container"><div class="kicker">共同早期經律｜第06站・大人八念</div><h2>七個念頭，一個忘了補上的方向</h2><p class="note">這是另一組已核讀的早期平行經；原站AN8.53等特定方向清單仍待其他傳承確認，兩者不混算。</p><div class="story-narrative">'+narrative+'<p class="note">'+esc(c.limitations)+'</p></div><h3>把七念補成八念，然後看行囊</h3><div class="r83-workbench js-only">'+dots+'<button id="et-reveal" type="button" aria-expanded="false" aria-controls="et-eighth">看看佛陀補充的第八念</button><p id="et-eighth" hidden>不戲論：經文描述心不耽著戲論。它不是反對正當討論或遊戲。</p><h4>比較同一類用品</h4><p>此為經文譬喻的現代視覺模型；比較兩種用品不代表你修得禪定。切換項目會保留各項比較位置。</p><label for="et-case">用品類別</label><select id="et-case">'+eightThoughtsSupplies.map((x,i)=>'<option value="'+i+'">'+esc(x.label)+'</option>').join("")+'</select><label for="et-version">參照傳本</label><select id="et-version"><option value="0">巴利 AN8.30</option><option value="1">中阿含74</option></select><h4 id="et-title"></h4>'+art+'<p id="et-token-label" class="small"></p><div class="controls"><button id="et-simple" type="button" aria-pressed="false">放入簡單用品</button><button id="et-rich" type="button" aria-pressed="false">換成華美用品</button><button id="et-back" type="button">取回比較物件</button></div><p id="et-caption" class="story-subbox"></p><p id="et-result" class="result" role="status"></p><button id="et-reset" type="button">重置工作台</button></div><details id="et-static" class="story-more"><summary>完整八念、四類譬喻與巴漢差異（不需要操作）</summary>'+rows+supplyText+'</details><p><a id="et-source" class="button secondary" href="./history-research.html#eight-thoughts-research">兩個早期傳承原典及異文</a></p></div></section>';
- const research='<section id="eight-thoughts-research" class="research-sec wide"><div class="container"><h2>AN8.30 與中阿含74：大人八念</h2><p>新命題與舊C06-001不同。原AN8.53／AN7.83等仍保留待查；不能把八念當作它們的逐項平行。</p>'+renderQualifiedClaim(eightThoughtsClaim,eightThoughtsWitnesses)+'<h3>八項逐段對讀</h3>'+rows+'<h3>四種共同資具譬喻</h3>'+supplyText+'<article id="et-ea-pending" class="story-subbox" data-scope="PENDING"><h3>增壹阿含42.6：已讀，傳承歸屬未定</h3><p><a href="https://cbetaonline.dila.edu.tw/zh/T02n0125_p0754a12">T02.754a12–754c13</a>；CBETA xml-p5 T02n0125.xml blob 9c3a47e4baf35b2f54023ec25b096b012a4bbe74。阿那律另問戒與聞；七念含戒、多聞等，佛陀補充精進而非不戲，未見AN8.30／MA74的四資具譬喻。歸屬未定，不補入共同八念，不計第三獨立傳承。</p></article><article id="et-t46-pending" class="story-subbox" data-scope="PENDING"><h3>別譯T46：已讀，獨立性未定</h3><p><a href="https://cbetaonline.dila.edu.tw/zh/T01n0046_p0835c11">《佛說阿那律八念經》T01.835c11–837a02</a>；CBETA xml-p5 T01n0046.xml blob 08f26cd9331d9d4777be122603645f6436787efb。傳統題支曜譯；少欲、知足及部分資具譬喻相應，制心與定意的解說及四諦長段有異。古代病因及藥物記述不作醫學證據。部派及依存關係未確定，不計額外獨立見證。</p></article><p>其他語系的獨立早期平行本尚未確認。<a href="./history.html#eight-thoughts">返回行囊工作台</a> · <a href="./history.html#jhana-similes">既有四禪譬喻</a></p></div></section>';
+ const story='<section id="eight-thoughts" class="chapter theme-storybook"><div class="container"><div class="kicker">共同早期經律｜第06站・大人八念</div><h2>七個念頭，老師補上第八個方向</h2><p class="note">這是另一組已核讀的早期平行經；原站AN8.53等特定方向清單仍待其他傳承確認，兩者不混算。</p><div class="story-narrative">'+narrative+'<p class="note">'+esc(c.limitations)+'</p></div><h3>把七念補成八念，然後看行囊</h3><div class="r83-workbench js-only">'+dots+'<button id="et-reveal" type="button" aria-expanded="false" aria-controls="et-eighth">看看佛陀補充的第八念</button><p id="et-eighth" hidden>不戲論：經文描述心不耽著戲論。它不是反對正當討論或遊戲。</p><h4>比較同一類用品</h4><p>此為經文譬喻的現代視覺模型；比較兩種用品不代表你修得禪定。切換項目會保留各項比較位置。</p><label for="et-case">用品類別</label><select id="et-case">'+eightThoughtsSupplies.map((x,i)=>'<option value="'+i+'">'+esc(x.label)+'</option>').join("")+'</select><label for="et-version">參照傳本</label><select id="et-version"><option value="0">巴利 AN8.30</option><option value="1">中阿含74</option></select><h4 id="et-title"></h4>'+art+'<p id="et-token-label" class="small"></p><div class="controls"><button id="et-simple" type="button" aria-pressed="false">放入簡單用品</button><button id="et-rich" type="button" aria-pressed="false">換成華美用品</button><button id="et-back" type="button">取回比較物件</button></div><p id="et-caption" class="story-subbox"></p><p id="et-result" class="result" role="status"></p><div class="story-subbox"><h4>現代行囊：實際需要，不是價格標籤</h4><p>下列用品與狀況都是現代虛構示範，不是上述古經事件。先選左或右，再檢查假設條件，備妥可用的用品。</p><p id="et-need"></p><label for="et-condition">目前用品狀況</label><select id="et-condition"><option value="0">兩種都可用</option><option value="1">簡單款不堪使用</option><option value="2">華美款不堪使用</option></select><p id="et-modern-simple"></p><p id="et-modern-rich"></p><svg viewBox="0 0 320 72" width="100%" role="img" aria-label="行囊及備妥用品示意"><path d="M110 20h100v44H110z" fill="currentColor" fill-opacity=".06" stroke="currentColor"/><path d="M142 20v-8h36v8" fill="none" stroke="currentColor" stroke-width="2"/><g id="et-packed" opacity=".15"><rect x="137" y="30" width="46" height="24" rx="4" fill="#d8aa62" stroke="currentColor"/><path d="M149 42l7 6 12-13" fill="none" stroke="#493a1d" stroke-width="3"/></g></svg><div class="controls"><button id="et-pack" type="button" disabled>備妥選定用品</button><button id="et-unpack" type="button" disabled>取出已備妥用品</button></div><p id="et-pack-log" class="story-subbox" role="status"></p></div><button id="et-reset" type="button">重置工作台</button></div><details id="et-static" class="story-more"><summary>完整八念、四類譬喻與巴漢差異（不需要操作）</summary>'+rows+supplyText+modernStatic+'</details><p><a id="et-source" class="button secondary" href="./history-research.html#eight-thoughts-research">兩個早期傳承原典及異文</a></p></div></section>';
+ const research='<section id="eight-thoughts-research" class="research-sec wide"><div class="container"><h2>AN8.30 與中阿含74：大人八念</h2><p>新命題與舊C06-001不同。原AN8.53／AN7.83等仍保留待查；不能把八念當作它們的逐項平行。</p>'+renderQualifiedClaim(eightThoughtsClaim,eightThoughtsWitnesses)+'<div id="et-paired"><h3>八項逐段對讀</h3>'+rows+'<h3>四種共同資具譬喻</h3>'+supplyText+'</div>'+versionDetail+'<article id="et-ea-pending" class="story-subbox" data-scope="PENDING"><h3>增壹阿含42.6：已讀，傳承歸屬未定</h3><p><a href="https://cbetaonline.dila.edu.tw/zh/T02n0125_p0754a12">T02.754a12–754c13</a>；CBETA xml-p5 T02n0125.xml blob 9c3a47e4baf35b2f54023ec25b096b012a4bbe74。阿那律另問戒與聞；七念含戒、多聞等，佛陀補充精進而非不戲，未見AN8.30／MA74的四資具譬喻。歸屬未定，不補入共同八念，不計第三獨立傳承。</p></article><article id="et-t46-pending" class="story-subbox" data-scope="PENDING"><h3>別譯T46：已讀，獨立性未定</h3><p><a href="https://cbetaonline.dila.edu.tw/zh/T01n0046_p0835c11">《佛說阿那律八念經》T01.835c11–837a02</a>；CBETA xml-p5 T01n0046.xml blob 08f26cd9331d9d4777be122603645f6436787efb。傳統題支曜譯；少欲、知足及部分資具譬喻相應，制心與定意的解說及四諦長段有異。古代病因及藥物記述不作醫學證據。部派及依存關係未確定，不計額外獨立見證。</p></article><p>其他語系的獨立早期平行本尚未確認。<a href="./history.html#eight-thoughts">返回行囊工作台</a> · <a href="./history.html#jhana-similes">既有四禪譬喻</a></p></div></section>';
  return {story,research,script:"("+installEightThoughts.toString()+")("+JSON.stringify(eightThoughtsRows)+","+JSON.stringify(eightThoughtsSupplies)+");\n"};
 }
 
