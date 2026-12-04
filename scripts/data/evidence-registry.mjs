@@ -5290,7 +5290,7 @@ export const R9_CORE_EVIDENCE = [
     "version": "SuttaCentral bilara-data published root/pli/ms/sutta/mn/mn135_root-pli-ms.json，blob 12bc0f2b7776c35d35e3dae240153291f4e3e803，2026-12-02實讀正文",
     "url": "https://suttacentral.net/mn135/pli/ms",
     "rights": "古代正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "提問與簡答、七組差異及行為、歸依。",
+    "support": "提問與簡答、七組行為；各組人間再生條件 no ce…sace、少病、不施／施而未指定慳惜動機、四組請益問題及歸依。",
     "independence": "不同早期傳承，非同一現代譯本；共同祖源與傳播依存未定，非獨立目擊資料。",
     "supportedClaimIds": [
       "C00-014-R9-01"
@@ -5314,7 +5314,7 @@ export const R9_CORE_EVIDENCE = [
     "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0026.xml，blob b663ce5abbfe76d84586569652780369f59a85af，2026-12-02實讀指定段",
     "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0703c21",
     "rights": "古代正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "七組、謙敬布施次序不同、漢譯白狗情節不列共同。",
+    "support": "七組、謙敬布施次序不同；善惡趣與來生人間表述、705a26–28無疾病而706a23少疾病、布施受者及請益奉行異文、邀入家結尾；白狗情節不列共同。",
     "independence": "不同早期傳承，非同一現代譯本；共同祖源與傳播依存未定，非獨立目擊資料。",
     "supportedClaimIds": [
       "C00-014-R9-01"

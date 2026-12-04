@@ -842,17 +842,26 @@ if(document.body.dataset.r9Mode==="stories"){
  }
  const life=document.getElementById("seven");
  if(life){
-  const q=s=>life.querySelector(s),advice={visitor:"使用助行器的來客：希望通道保持暢通。",manager:"場地管理員：右側有指定收納區，可把箱子移過去。"};let asked=new Set(),stored=false;
+  const q=s=>life.querySelector(s),advice={visitor:"使用助行器的來客：入口和室內通道都要暢通；只把箱子挪到門口，我仍進不來。",manager:"場地管理員：右側是指定收納區，門口是通行路線，不是臨時置物處。"};let asked=new Set(),position="path",stage=0,trial="尚未試走；標記在入口外。";
   function paint(){
-   q("#life-box").setAttribute("transform",stored?"translate(114 0)":"translate(0 0)");
+   q("#life-box").setAttribute("transform",position==="storage"?"translate(114 0)":position==="door"?"translate(-14 45)":"translate(0 0)");
+   q("#life-marker").setAttribute("transform",stage===2?"translate(0 -124)":stage===1?"translate(0 -50)":"translate(0 0)");
+   q("#life-door-status").textContent=position==="door"?"入口有障礙":"入口無障礙";
+   q("#life-path-status").textContent=position==="path"?"室內有障礙":"室內無障礙";
    for(const b of life.querySelectorAll("[data-life-ask]"))b.setAttribute("aria-pressed",String(asked.has(b.dataset.lifeAsk)));
    q("#life-advice").replaceChildren();for(const k of asked){const li=document.createElement("li");li.textContent=advice[k];q("#life-advice").append(li)}
-   q("#life-move").disabled=stored;q("#life-return").disabled=!stored;q("#life-result").textContent=stored?"箱子移至收納區，示意通道恢復暢通。":"箱子仍占據示意通道。";
+   q("#life-move").disabled=position==="storage";q("#life-door").disabled=position==="door";q("#life-return").disabled=position==="path";q("#life-test").disabled=stage===2;
+   q("#life-result").textContent=position==="storage"?"箱子移至收納區，示意入口及室內通道恢復暢通。可試走確認。":position==="door"?"室內通道看起來清空，但箱子擋在入口。問題只是換了位置。":"箱子仍占據示意室內通道。";
+   q("#life-trial-result").textContent=trial;
   }
+  function move(next){if(position===next)return;position=next;stage=0;trial="位置改變，試走標記回到入口外；請依新條件重新試走。";paint()}
   for(const b of life.querySelectorAll("[data-life-ask]"))b.addEventListener("click",()=>{asked.add(b.dataset.lifeAsk);paint()});
-  q("#life-move").addEventListener("click",()=>{stored=true;paint()});
-  q("#life-return").addEventListener("click",()=>{stored=false;paint()});
-  q("#life-reset").addEventListener("click",()=>{asked.clear();stored=false;paint()});paint();
+  q("#life-move").addEventListener("click",()=>move("storage"));
+  q("#life-door").addEventListener("click",()=>move("door"));
+  q("#life-return").addEventListener("click",()=>move("path"));
+  q("#life-test").addEventListener("click",()=>{if(stage===2)return;if(stage===0){if(position==="door")trial="試走停在入口外：箱子擋住門口。";else{stage=1;trial="已通過入口，抵達室內通道起點；尚未確認整條路線。"}}else if(position==="path")trial="試走停在室內：箱子仍擋住通道。";else{stage=2;trial="已通過入口與室內通道，標記到達目的地。這是虛構幾何場景的結果。"}paint()});
+  q("#life-trial-reset").addEventListener("click",()=>{stage=0;trial="試走標記回到入口外；保留箱子位置及已取得意見。";paint()});
+  q("#life-reset").addEventListener("click",()=>{asked.clear();position="path";stage=0;trial="尚未試走；標記在入口外。";paint()});paint();
  }
 
  const ang=document.getElementById("angulimala");
