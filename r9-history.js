@@ -343,27 +343,56 @@ if(document.body.dataset.r9Mode==="stories"){
 
 })();
 
-(function installKalama(cases,worlds){
- const root=document.getElementById("kalama");if(!root)return;
+(function installKalama(cases,worlds,doc=document){
+ const root=doc.getElementById("kalama");if(!root)return;
  const $=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)];
- let current=0,world=0,records=new Map();
+ let current=0,world=0,records=new Map(),manualRecords=new Map();
+ const fresh=()=>({counts:[0,0,0,0,6],checked:false,dispatch:null});
+ function manual(){const id=cases[current][0];if(!manualRecords.has(id))manualRecords.set(id,fresh());return manualRecords.get(id)}
+ function paintManual(){
+  const r=manual(),id=cases[current][0],sent=r.dispatch!==null,counts=r.counts;
+  $("#s04-manual-case").textContent=cases[current][2];
+  $("#s04-manual-claim").hidden=id!=="delusion";
+  $("#s04-manual-evidence").disabled=r.checked;
+  $("#s04-manual-evidence-text").textContent=r.checked?"虛構出入庫紀錄：兩箱由志工移到倉庫；目前沒有資料指向第三戶。這不足以支持指控，也不能證明所有可能情況。":"尚未查閱出入庫紀錄；群組傳聞不是已確認的事實。";
+  for(let i=0;i<5;i++){
+   $("#s04-manual-count-"+i).textContent=counts[i]+" 箱";$("#s04-manual-icons-"+i).textContent="▣ ".repeat(counts[i]);
+   if(i<4){$("#s04-manual-add-"+i).disabled=sent||counts[4]===0;$("#s04-manual-return-"+i).disabled=sent||counts[i]===0}
+  }
+  $("#s04-manual-send").disabled=sent;
+  $("#s04-manual-phase").textContent=sent?"本次分配已執行（虛構紀錄）。":"草案：物資尚未實際送出，可以逐箱調整。";
+  const shortages=counts.slice(0,3).map((n,i)=>n<2?"第"+["一","二","三"][i]+"戶少 "+(2-n)+" 箱":n>2?"第"+["一","二","三"][i]+"戶多 "+(n-2)+" 箱":null).filter(Boolean);
+  const notes=[shortages.length?shortages.join("；")+"。":"三戶各兩箱，符合這份虛構分配約定。"];
+  if(counts[3])notes.push(counts[3]+" 箱公物被分到管理者私用。");
+  if(counts[4])notes.push(counts[4]+" 箱仍在公用倉庫。");
+  if(sent&&id==="delusion")notes.push(r.dispatch.checked?"送出時已查閱紀錄。":"送出時尚未查閱紀錄。"+(r.checked?"現在已查閱，但先前分配紀錄不因此改寫。":""));
+  $("#s04-manual-result").textContent=(sent?"已執行結果：":"草案預覽：")+notes.join(" ")+" 合計 "+counts.reduce((a,b)=>a+b,0)+" 箱；不是善惡分數。";
+  for(const n of all("[data-s04-manual-history]")){const x=manualRecords.get(n.dataset.s04ManualHistory);n.textContent=x?.dispatch?"已執行":x&&x.counts[4]!==6?"已有草案":"尚無分配草案";}
+ }
  function paint(){
   const [id,name,setup,bad,good,badText,goodText]=cases[current],r=records.get(id)||{bad:false,good:false,last:""};
   $("#s04-situation").textContent=setup;$("#s04-bad").textContent=bad;$("#s04-good").textContent=good;
   for(const b of all("[data-s04case]"))b.setAttribute("aria-pressed",String(b.dataset.s04case===id));
   const counts=r.last?(r.last==="bad"?[2,2,0,2]:[2,2,2,0]):[0,0,0,6];
-  for(const [i,node] of all("[data-s04-box-slot]").entries()){node.querySelector("p").textContent=(i===3?"留下：":"已交付：")+counts[i]+" 箱";const g=node.querySelector(".s04-box-icons");g.replaceChildren();for(let j=0;j<counts[i];j++){const span=document.createElement("span");span.textContent="▣ ";span.setAttribute("aria-hidden","true");g.append(span);}}
+  for(const [i,node] of all("[data-s04-box-slot]").entries()){if(i===3)node.querySelector("strong").textContent=r.last==="bad"&&id==="greed"?"管理者私用":"公用倉庫／留置";node.querySelector("p").textContent=(i===3?(r.last==="bad"&&id==="greed"?"私用：":"留下："):"已交付：")+counts[i]+" 箱";const g=node.querySelector(".s04-box-icons");g.replaceChildren();for(let j=0;j<counts[i];j++){const span=doc.createElement("span");span.textContent="▣ ";span.setAttribute("aria-hidden","true");g.append(span);}}
   $("#s04-outcome").textContent=r.last?(r.last==="bad"?badText:goodText):"六箱尚待分配。";
   $("#s04-comparison").textContent=r.bad&&r.good?"兩條路都已試過："+badText+" 對照："+goodText:"尚未比較兩條路。";
   for(const n of all("[data-s04-history]")){const x=records.get(n.dataset.s04History);n.textContent=x?.bad&&x?.good?"已對照兩路":x?.last?"只試過一條路":"尚未操作";}
-  const done=cases.every(x=>{const y=records.get(x[0]);return y?.bad&&y?.good});$("#r9-completion-s04").dataset.completed=String(done);$("#r9-completion-s04").textContent=done?"已比較三個虛構情境；非內心或功德證明。":"尚未比較全部三個情境。";
+  const done=cases.every(x=>{const y=records.get(x[0]);return y?.bad&&y?.good});$("#r9-completion-s04").dataset.completed=String(done);$("#r9-completion-s04").textContent=done?"已比較三個虛構情境的示範；非內心或功德證明。":"尚未比較全部三個示範情境。";paintManual();
  }
  for(const b of all("[data-s04case]"))b.addEventListener("click",()=>{current=cases.findIndex(c=>c[0]===b.dataset.s04case);paint();});
  for(const k of ["bad","good"])$("#s04-"+k).addEventListener("click",()=>{const id=cases[current][0],r=records.get(id)||{bad:false,good:false,last:""};r[k]=true;r.last=k;records.set(id,r);paint();});
  $("#s04-rewind").addEventListener("click",()=>{records.delete(cases[current][0]);paint();});
+ for(let i=0;i<4;i++){
+  $("#s04-manual-add-"+i).addEventListener("click",()=>{const r=manual();if(r.dispatch===null&&r.counts[4]>0){r.counts[4]--;r.counts[i]++;paintManual()}});
+  $("#s04-manual-return-"+i).addEventListener("click",()=>{const r=manual();if(r.dispatch===null&&r.counts[i]>0){r.counts[i]--;r.counts[4]++;paintManual()}});
+ }
+ $("#s04-manual-evidence").addEventListener("click",()=>{if(cases[current][0]==="delusion"){manual().checked=true;paintManual()}});
+ $("#s04-manual-send").addEventListener("click",()=>{const r=manual();if(r.dispatch===null){r.dispatch={counts:[...r.counts],checked:r.checked};paintManual()}});
+ $("#s04-manual-replay").addEventListener("click",()=>{manualRecords.set(cases[current][0],fresh());paintManual()});
  function paintWorld(){const w=worlds[world];["title","pali","han","boundary"].forEach((k,i)=>$("#s04-world-"+k).textContent=w[i]);for(const b of all("[data-s04world]"))b.setAttribute("aria-pressed",String(Number(b.dataset.s04world)===world));}
  for(const b of all("[data-s04world]"))b.addEventListener("click",()=>{world=Number(b.dataset.s04world);paintWorld();});
- $("#s04-reset").addEventListener("click",()=>{records.clear();current=0;world=0;paint();paintWorld();});paint();paintWorld();
+ $("#s04-reset").addEventListener("click",()=>{records.clear();manualRecords.clear();current=0;world=0;paint();paintWorld();});paint();paintWorld();
 })([["greed","貪｜公物挪為私用","六箱公用食物，三戶各兩箱；有人說你是管理員，可以先拿兩箱回家。","先搬兩箱回自家","照原分配交給三戶","第三戶未收到兩箱，公物被挪用。","三戶各收兩箱，沒有私自挪用。"],["anger","瞋｜以物資報復","第三戶曾公開批評你；有人煽動你取消他的份額。","扣留第三戶兩箱","照原分配送出","第三戶沒有收到食物，私人爭議並未解決。","三戶各收兩箱；意見分歧可另外處理。"],["delusion","癡｜未查明的指控","群組傳聞第三戶偷走物資，但尚未查明。","發布指控並扣住兩箱","查原始紀錄並照原分配","未核實指控被轉傳，第三戶兩箱被扣住。","未把傳聞當事實，三戶各收兩箱。"]],[["第一安穩｜有後世與善惡業報","死後將生善趣天界（AN 3.65:43.3）。","受持正見相應業，身壞命終至善處生天（T01.439b09–12）。","宗教性條件敘述，非來世實驗。"],["第二安穩｜無後世與善惡業報","現生無怨、無害、無苦、安樂自處（AN 3.65:44.1）。","現法不因這些行為被毀，反為正智者稱譽（T01.439b13–17）。","不保證一定受尊敬或免於疾病。"],["第三安穩｜不作惡、不意欲害人","假如作惡有惡果，我不對人起惡意、不作惡，這種苦從何而來？（AN 3.65:45.1–2）","若有所作，必不作惡，我不念惡；自不作惡，苦何由生？（T01.439b17–21）","聚焦自身不作惡，不能指責所有受苦者。"],["第四安穩｜兩本收束不同","假如作惡沒有惡果，我仍見自己兩方面清淨（AN 3.65:46.1）。","若有所作必不作惡，不犯世怖與不怖，慈愍一切，不與眾生共諍，無濁歡悅（T01.439b21–26）。","漢譯未明列與巴利相同的反事實前提，不是共同四個統計象限。"]]);
 
 (() => {
