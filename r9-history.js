@@ -904,21 +904,29 @@ if(document.body.dataset.r9Mode==="stories"){
 (function installTenDeeds(){
  const root=document.getElementById("ten");if(!root||!root.querySelector("#ten-return"))return;
  const q=s=>root.querySelector(s);
- let receipt=false,returned=false,account="";
+ let receipt=false,returned=false,account=null,previous=null,moveVersion=0;
+ function describe(entry){
+  if(!entry)return "尚未填寫物品紀錄。";
+  return entry.said!==entry.observed?"錯誤紀錄：填寫當時包包仍在活動室，卻寫成已歸還。":entry.said?"如實紀錄：填寫當時包包已交回服務台。":"如實紀錄：填寫當時包包尚未交回服務台。";
+ }
  function paint(){
   q("#ten-receipt").setAttribute("opacity",receipt?"1":"0");
   q("#ten-bag").setAttribute("transform",returned?"translate(160 0)":"translate(0 0)");
   q("#ten-stamp").setAttribute("aria-pressed",String(receipt));
   q("#ten-return").disabled=returned;q("#ten-retrieve").disabled=!returned;
-  q("#ten-record").textContent=account==="truth"?(returned?"如實紀錄：包包已交回服務台。":"如實紀錄：包包尚未交回服務台。"):account==="claim"?"錯誤紀錄：包包仍在活動室，卻寫成已歸還。":"尚未填寫物品紀錄。";
-  q("#ten-result").textContent=(receipt?"有流程貼紙；":"無流程貼紙；")+(returned?"包包已在服務台。":"包包仍在原處。")+" "+(account==="claim"?"記錄與行為沒有可靠對應。":account==="truth"?"記錄依當時所見更新。":"尚未留下紀錄。")+" 貼紙不移動包包。";
+  q("#ten-record").textContent=describe(account);
+  q("#ten-record-current").textContent=!account?"尚無紀錄可供比對。":account.moveVersion===moveVersion?"物品自填寫後未移動。":account.said!==account.observed?"位置曾變動；後來碰巧吻合也不能把先前錯誤改成如實。":account.observed!==returned?"現在位置已變，舊紀錄是當時所見；請另行更新。":"物品曾移動，現在回到原位置；舊紀錄仍是當時所見。";
+  q("#ten-prior-record").textContent=previous?"前一筆（保留原判斷）："+describe(previous):"尚無前一筆紀錄。";
+  q("#ten-result").textContent=(receipt?"有流程貼紙；":"無流程貼紙；")+(returned?"包包已在服務台。":"包包仍在原處。")+" "+(!account?"尚未留下紀錄。":account.said!==account.observed?"記錄與當時行為沒有可靠對應。":"記錄保留填寫時所見。")+" 貼紙不移動包包。";
  }
+ function write(said){previous=account;account={said,observed:returned,moveVersion};paint()}
+ function move(next){if(returned===next)return;returned=next;moveVersion++;paint()}
  q("#ten-stamp").addEventListener("click",()=>{receipt=!receipt;paint()});
- q("#ten-return").addEventListener("click",()=>{returned=true;account="";paint()});
- q("#ten-retrieve").addEventListener("click",()=>{returned=false;account="";paint()});
- q("#ten-claim").addEventListener("click",()=>{account=returned?"truth":"claim";paint()});
- q("#ten-truth").addEventListener("click",()=>{account="truth";paint()});
- q("#ten-reset").addEventListener("click",()=>{receipt=false;returned=false;account="";paint()});
+ q("#ten-return").addEventListener("click",()=>move(true));
+ q("#ten-retrieve").addEventListener("click",()=>move(false));
+ q("#ten-claim").addEventListener("click",()=>write(true));
+ q("#ten-truth").addEventListener("click",()=>write(returned));
+ q("#ten-reset").addEventListener("click",()=>{receipt=false;returned=false;account=null;previous=null;moveVersion=0;paint()});
  paint();
 })();
 

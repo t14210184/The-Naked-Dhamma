@@ -1201,21 +1201,29 @@ const tenRows=[
 function installTenDeeds(){
  const root=document.getElementById("ten");if(!root||!root.querySelector("#ten-return"))return;
  const q=s=>root.querySelector(s);
- let receipt=false,returned=false,account="";
+ let receipt=false,returned=false,account=null,previous=null,moveVersion=0;
+ function describe(entry){
+  if(!entry)return "尚未填寫物品紀錄。";
+  return entry.said!==entry.observed?"錯誤紀錄：填寫當時包包仍在活動室，卻寫成已歸還。":entry.said?"如實紀錄：填寫當時包包已交回服務台。":"如實紀錄：填寫當時包包尚未交回服務台。";
+ }
  function paint(){
   q("#ten-receipt").setAttribute("opacity",receipt?"1":"0");
   q("#ten-bag").setAttribute("transform",returned?"translate(160 0)":"translate(0 0)");
   q("#ten-stamp").setAttribute("aria-pressed",String(receipt));
   q("#ten-return").disabled=returned;q("#ten-retrieve").disabled=!returned;
-  q("#ten-record").textContent=account==="truth"?(returned?"如實紀錄：包包已交回服務台。":"如實紀錄：包包尚未交回服務台。"):account==="claim"?"錯誤紀錄：包包仍在活動室，卻寫成已歸還。":"尚未填寫物品紀錄。";
-  q("#ten-result").textContent=(receipt?"有流程貼紙；":"無流程貼紙；")+(returned?"包包已在服務台。":"包包仍在原處。")+" "+(account==="claim"?"記錄與行為沒有可靠對應。":account==="truth"?"記錄依當時所見更新。":"尚未留下紀錄。")+" 貼紙不移動包包。";
+  q("#ten-record").textContent=describe(account);
+  q("#ten-record-current").textContent=!account?"尚無紀錄可供比對。":account.moveVersion===moveVersion?"物品自填寫後未移動。":account.said!==account.observed?"位置曾變動；後來碰巧吻合也不能把先前錯誤改成如實。":account.observed!==returned?"現在位置已變，舊紀錄是當時所見；請另行更新。":"物品曾移動，現在回到原位置；舊紀錄仍是當時所見。";
+  q("#ten-prior-record").textContent=previous?"前一筆（保留原判斷）："+describe(previous):"尚無前一筆紀錄。";
+  q("#ten-result").textContent=(receipt?"有流程貼紙；":"無流程貼紙；")+(returned?"包包已在服務台。":"包包仍在原處。")+" "+(!account?"尚未留下紀錄。":account.said!==account.observed?"記錄與當時行為沒有可靠對應。":"記錄保留填寫時所見。")+" 貼紙不移動包包。";
  }
+ function write(said){previous=account;account={said,observed:returned,moveVersion};paint()}
+ function move(next){if(returned===next)return;returned=next;moveVersion++;paint()}
  q("#ten-stamp").addEventListener("click",()=>{receipt=!receipt;paint()});
- q("#ten-return").addEventListener("click",()=>{returned=true;account="";paint()});
- q("#ten-retrieve").addEventListener("click",()=>{returned=false;account="";paint()});
- q("#ten-claim").addEventListener("click",()=>{account=returned?"truth":"claim";paint()});
- q("#ten-truth").addEventListener("click",()=>{account="truth";paint()});
- q("#ten-reset").addEventListener("click",()=>{receipt=false;returned=false;account="";paint()});
+ q("#ten-return").addEventListener("click",()=>move(true));
+ q("#ten-retrieve").addEventListener("click",()=>move(false));
+ q("#ten-claim").addEventListener("click",()=>write(true));
+ q("#ten-truth").addEventListener("click",()=>write(returned));
+ q("#ten-reset").addEventListener("click",()=>{receipt=false;returned=false;account=null;previous=null;moveVersion=0;paint()});
  paint();
 }
 
@@ -1223,7 +1231,7 @@ function buildTenDeeds({indexHtml}){
  need(indexHtml.includes('id="ten"')&&indexHtml.includes('id="source-6"')&&indexHtml.includes("第41經"),"FIRST_ACTUAL_TEN_ROUTE");
  const p=projectQualifiedClaim(tenClaim,tenWitnesses);
  const cards=["身","語","意"].map(group=>'<div class="story-subbox"><h3>'+group+'｜'+({"身":"身體的三個方向","語":"說話的四個方向","意":"心念的三個方向"}[group])+'</h3><ol>'+tenRows.filter(x=>x[0]===group).map(x=>'<li><strong>'+esc(x[1])+'</strong><p>'+esc(x[2])+'</p><p class="small">'+esc(x[3])+'</p></li>').join("")+'</ol></div>').join("");
- const game='<p>現代虛構：活動室找到一個別人的包包。完成例行流程、取得貼紙、歸還物品、填寫紀錄，分別會發生什麼？貼紙只是一個現代流程標記，不代表古代儀式或人的德行。</p><div class="r83-workbench js-only"><svg viewBox="0 0 320 165" width="100%" role="img" aria-label="包包的實際所在及例行流程貼紙"><rect x="16" y="35" width="128" height="100" rx="12" fill="#a78753" opacity=".35" stroke="currentColor"/><rect x="176" y="35" width="128" height="100" rx="12" fill="#5b8879" opacity=".35" stroke="currentColor"/><text x="80" y="26" text-anchor="middle" fill="currentColor" font-size="14">活動室</text><text x="240" y="26" text-anchor="middle" fill="currentColor" font-size="14">失物服務台</text><path d="M144 91h32" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/><g id="ten-bag"><rect x="49" y="71" width="62" height="47" rx="7" stroke="currentColor" fill="#b88848"/><path d="M64 72V61Q80 43 96 61V72" stroke="#7d5532" stroke-width="5" fill="none"/><rect x="73" y="86" width="14" height="10" rx="2" fill="#f4dcad"/></g><g id="ten-receipt" opacity="0"><rect x="23" y="142" width="114" height="21" rx="4" fill="#987b50"/><text x="80" y="157" font-size="11" fill="#fff" text-anchor="middle">流程貼紙已取得</text></g></svg><div class="controls"><button type="button" id="ten-stamp" aria-pressed="false">切換流程貼紙</button><button type="button" id="ten-return">把包包交回服務台</button><button type="button" id="ten-retrieve">撤回歸還（重看情境）</button></div><h4>填寫物品紀錄</h4><div class="controls"><button type="button" id="ten-claim">寫「已歸還」</button><button type="button" id="ten-truth">按現在所見如實寫</button><button type="button" id="ten-reset">重新探索</button></div><p id="ten-record" role="status"></p><p id="ten-result" class="result" role="status"></p></div><p>不操作也能理解：取得貼紙並不會移動包包；包包歸還後也需要如實留下紀錄。這個虛構示意不把外在流程等同於全部行為、功德或心念。</p>';
+ const game='<p>現代虛構：活動室找到一個別人的包包。完成例行流程、取得貼紙、歸還物品、填寫紀錄，分別會發生什麼？貼紙只是一個現代流程標記，不代表古代儀式或人的德行。</p><div class="r83-workbench js-only"><svg viewBox="0 0 320 165" width="100%" role="img" aria-label="包包的實際所在及例行流程貼紙"><rect x="16" y="35" width="128" height="100" rx="12" fill="#a78753" opacity=".35" stroke="currentColor"/><rect x="176" y="35" width="128" height="100" rx="12" fill="#5b8879" opacity=".35" stroke="currentColor"/><text x="80" y="26" text-anchor="middle" fill="currentColor" font-size="14">活動室</text><text x="240" y="26" text-anchor="middle" fill="currentColor" font-size="14">失物服務台</text><path d="M144 91h32" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/><g id="ten-bag"><rect x="49" y="71" width="62" height="47" rx="7" stroke="currentColor" fill="#b88848"/><path d="M64 72V61Q80 43 96 61V72" stroke="#7d5532" stroke-width="5" fill="none"/><rect x="73" y="86" width="14" height="10" rx="2" fill="#f4dcad"/></g><g id="ten-receipt" opacity="0"><rect x="23" y="142" width="114" height="21" rx="4" fill="#987b50"/><text x="80" y="157" font-size="11" fill="#fff" text-anchor="middle">流程貼紙已取得</text></g></svg><div class="controls"><button type="button" id="ten-stamp" aria-pressed="false">切換流程貼紙</button><button type="button" id="ten-return">把包包交回服務台</button><button type="button" id="ten-retrieve">撤回歸還（重看情境）</button></div><h4>填寫物品紀錄</h4><div class="controls"><button type="button" id="ten-claim">寫「已歸還」</button><button type="button" id="ten-truth">按現在所見如實寫</button><button type="button" id="ten-reset">重新探索</button></div><div class="story-subbox"><h4>最新寫入紀錄</h4><p id="ten-record" role="status"></p><p id="ten-record-current" role="status"></p><h4>前一次寫入紀錄</h4><p id="ten-prior-record" role="status"></p></div><p id="ten-result" class="result" role="status"></p></div><p>不操作也能理解：取得貼紙並不會移動包包。若包包還在活動室，卻明知如此而寫成已歸還，後來真的歸還也不會使先前的話變成如實。若當時確實如實寫了尚未交回，後來位置改變，舊紀錄並非因此變成故意說謊；應另外更新。這個虛構示意只比較物品與紀錄，不判定人的全部德行、清淨或功德。</p><p class="small">原典依據：不取未給之物與不故意妄語，<a href="https://suttacentral.net/an10.176/pli/ms#26.1">AN 10.176:26.1</a>、<a href="https://suttacentral.net/an10.176/pli/ms#29.2">29.2</a>；《雜阿含》1039 <a href="https://cbetaonline.dila.edu.tw/zh/T02n0099_p0271c23">T02.271c23–27</a>。紀錄保留與更新流程是現代情境設計，不是古經的行政規定。</p>';
  const first='<section id="ten" class="chapter theme-storybook"><div class="container"><h2>只把手洗乾淨，就代表行為清淨了嗎？</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><h3>不同傳本的細節</h3><p>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><div class="story-subgrid">'+cards+'</div><div class="play"><h3>動手探索｜包包與紀錄</h3>'+game+'</div><div id="source-6" class="source-door"><a class="button secondary" href="./history-research.html#ten-deeds-research">共同早期原典、十項定位與異文</a></div></div></section>';
  const research='<section id="ten-deeds-research" class="research-sec wide"><div class="container"><h2>十善與不善業｜巴利、漢譯原典對讀</h2><p><a class="button secondary" href="./index.html#ten">返回第一篇故事與操作</a></p>'+renderQualifiedClaim(tenClaim,tenWitnesses)+'<h3>十項行為的對讀定位</h3><div class="story-subgrid">'+cards+'</div><p>另見SA1043 T02.273a28–b07，同題傳本以如上修多羅廣說省略。此處只作同傳承比較，不另計家族。<a href="https://suttacentral.net/sa1043">SA1043 原典入口</a>。</p></div></section>';
  return {first,research,script:"("+installTenDeeds.toString()+")();\n"};
