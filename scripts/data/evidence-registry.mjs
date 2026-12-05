@@ -4674,7 +4674,28 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "kalamaAssurances": {
+      "sourceBlob": "23f0f597f2dffc3c0b8362cb8b631e6f8ad4e630",
+      "rows": [
+        {
+          "text": "死後將生善趣天界（AN 3.65:43.3）。",
+          "start": "43.3"
+        },
+        {
+          "text": "現生無怨、無害、無苦、安樂自處（AN 3.65:44.1）。",
+          "start": "44.1"
+        },
+        {
+          "text": "假如作惡有惡果，我不對人起惡意、不作惡，這種苦從何而來？（AN 3.65:45.1–2）",
+          "start": "45.1"
+        },
+        {
+          "text": "假如作惡沒有惡果，我仍見自己兩方面清淨（AN 3.65:46.1）。",
+          "start": "46.1"
+        }
+      ]
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
@@ -4698,7 +4719,28 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "kalamaAssurances": {
+      "sourceBlob": "b663ce5abbfe76d84586569652780369f59a85af",
+      "rows": [
+        {
+          "text": "受持正見相應業，身壞命終至善處生天（T01.439b09–12）。",
+          "start": "0439b09"
+        },
+        {
+          "text": "現法不因這些行為被毀，反為正智者稱譽（T01.439b13–17）。",
+          "start": "0439b13"
+        },
+        {
+          "text": "若有所作，必不作惡，我不念惡；自不作惡，苦何由生？（T01.439b17–21）",
+          "start": "0439b17"
+        },
+        {
+          "text": "若有所作必不作惡，不犯世怖與不怖，慈愍一切，不與眾生共諍，無濁歡悅（T01.439b21–26）。",
+          "start": "0439b21"
+        }
+      ]
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
