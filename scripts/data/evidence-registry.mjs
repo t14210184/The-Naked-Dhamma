@@ -7956,6 +7956,52 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E00-INTENT-AN663",
+    "meritReading": {
+      "sourceBlob": "d7fedefb5232885c34d12b34e6465f8141f0bc75",
+      "rows": [
+        {
+          "key": "questions",
+          "locator": "33.1–2",
+          "start": "33.1",
+          "additional": [
+            {
+              "locator": "6.1",
+              "start": "6.1"
+            }
+          ]
+        },
+        {
+          "key": "intention",
+          "locator": "33.3–5",
+          "start": "33.3"
+        },
+        {
+          "key": "contact",
+          "locator": "34.1–2",
+          "start": "34.1"
+        },
+        {
+          "key": "destinations",
+          "locator": "35.1–3",
+          "start": "35.1"
+        },
+        {
+          "key": "results",
+          "locator": "36.1–4",
+          "start": "36.1"
+        },
+        {
+          "key": "cessation",
+          "locator": "37.1–4",
+          "start": "37.1"
+        },
+        {
+          "key": "ending",
+          "locator": "38.1–3",
+          "start": "38.1"
+        }
+      ]
+    },
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
     "access": "PRIMARY_CHECKED",
@@ -7964,11 +8010,11 @@ export const R9_CORE_EVIDENCE = [
     "transmissionLabel": "巴利上座部傳承",
     "language": "巴利文",
     "title": "《增支部》6.63 Nibbedhikasutta",
-    "locator": "AN 6.63:33.1–38.3",
+    "locator": "AN 6.63:6.1；33.1–38.3",
     "version": "SuttaCentral bilara-data published；root/pli/ms/sutta/an/an6/an6.63_root-pli-ms.json；Git blob d7fedefb5232885c34d12b34e6465f8141f0bc75；2026-12-03 指定正文實讀",
     "url": "https://suttacentral.net/an6.63/pli/ms",
     "rights": "古代正文定位及自撰白話；不重製現代譯文或XML",
-    "support": "33.3–5 意向與身語意；34.1–2 觸為生起；35.1–36.4 趣向與三時果報；37.1–38.3 觸滅、業滅、八支聖道。",
+    "support": "6.1 完整業的六項認識架構（33.1省略重述）；33.3–5 意向與身語意；34.1–2 觸為生起；35.1–36.4 趣向與三時果報；37.1–38.3 觸滅、業滅、八支聖道。",
     "independence": "與另一早期傳承分列；共同正文不等於獨立歷史目擊，不以譯語本身為傳承證明。",
     "supportedClaimIds": [
       "C00-020-R9-01"
@@ -7980,6 +8026,46 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E00-INTENT-MA111",
+    "meritReading": {
+      "sourceBlob": "b663ce5abbfe76d84586569652780369f59a85af",
+      "rows": [
+        {
+          "key": "questions",
+          "locator": "599b08–23",
+          "start": "0599b08"
+        },
+        {
+          "key": "intention",
+          "locator": "600a23–24",
+          "start": "0600a23"
+        },
+        {
+          "key": "contact",
+          "locator": "600a24–26",
+          "start": "0600a24"
+        },
+        {
+          "key": "destinations",
+          "locator": "600a29–600b03",
+          "start": "0600a29"
+        },
+        {
+          "key": "results",
+          "locator": "600a26–29",
+          "start": "0600a26"
+        },
+        {
+          "key": "cessation",
+          "locator": "600b03–05",
+          "start": "0600b03"
+        },
+        {
+          "key": "ending",
+          "locator": "600b05–08",
+          "start": "0600b05"
+        }
+      ]
+    },
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
     "access": "PRIMARY_CHECKED",
@@ -7988,11 +8074,11 @@ export const R9_CORE_EVIDENCE = [
     "transmissionLabel": "漢譯中阿含（通常歸說一切有部）",
     "language": "漢文",
     "title": "《中阿含經》第111經《達梵行經》",
-    "locator": "T01 no.26 599b15–24；600a23–600b08",
+    "locator": "T01 no.26 599b08–23；600a23–600b08",
     "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T01/T01n0026.xml；Git blob b663ce5abbfe76d84586569652780369f59a85af；2026-12-03 指定正文實讀",
     "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0600a23",
     "rights": "古代正文定位及自撰白話；不重製現代譯文或XML",
-    "support": "599b15–24 六項認識架構；600a23–26 思、已思業、更樂；600a26–600b03 黑白等果報與五趣；600b03–08 更樂滅、業滅、八支聖道。",
+    "support": "599b08–23 經首與業的六項認識架構；600a23–26 思、已思業、更樂；600a26–600b03 黑白等果報與五趣；600b03–08 更樂滅、業滅、八支聖道。",
     "independence": "與另一早期傳承分列；共同正文不等於獨立歷史目擊，不以譯語本身為傳承證明。",
     "supportedClaimIds": [
       "C00-020-R9-01"
@@ -8004,6 +8090,35 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E00-THREE-AN836",
+    "meritReading": {
+      "sourceBlob": "553ef968cc3766110bb56f9af900f75a4c518dc8",
+      "rows": [
+        {
+          "key": "giving",
+          "body": "布施所成的福業事（dānamaya）",
+          "locator": "AN 8.36:1.3",
+          "start": "1.3"
+        },
+        {
+          "key": "conduct",
+          "body": "持戒所成的福業事（sīlamaya）",
+          "locator": "AN 8.36:1.3",
+          "start": "1.3"
+        },
+        {
+          "key": "cultivation",
+          "body": "修習所成的福業事（bhāvanāmaya）",
+          "locator": "AN 8.36:1.3",
+          "start": "1.3"
+        }
+      ],
+      "sameTransmission": {
+        "title": "DN 33:1.10.83–84",
+        "url": "https://suttacentral.net/dn33/pli/ms#1.10.83",
+        "blob": "f89d130e88f7be1d12042272005620d4f44722d8",
+        "note": "另有相同三項；不重複計為獨立見證。"
+      }
+    },
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
     "access": "PRIMARY_CHECKED",
@@ -8028,6 +8143,29 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E00-THREE-DA9",
+    "meritReading": {
+      "sourceBlob": "c58eeb71af9574cb98879b6a0ac5903a79c746f1",
+      "rows": [
+        {
+          "key": "giving",
+          "body": "施業",
+          "locator": "DA 9 T01.50a19–20",
+          "start": null
+        },
+        {
+          "key": "conduct",
+          "body": "平等業（平行清單中的對應，不是相同字義）",
+          "locator": "DA 9 T01.50a19–20",
+          "start": null
+        },
+        {
+          "key": "cultivation",
+          "body": "思惟業（平行清單中的對應，不假定為逐字同譯）",
+          "locator": "DA 9 T01.50a19–20",
+          "start": null
+        }
+      ]
+    },
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
     "access": "PRIMARY_CHECKED",
@@ -8052,6 +8190,41 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E00-DHAMMA-DHP354",
+    "meritReading": {
+      "sourceBlob": "a61b06cd30215d01037ded7b8480574be58a5ab4",
+      "rows": [
+        {
+          "key": "giving",
+          "body": "教法的布施勝過一切布施。",
+          "locator": "Dhp 354:1",
+          "start": "354:1"
+        },
+        {
+          "key": "taste",
+          "body": "教法之味勝過一切味。",
+          "locator": "Dhp 354:2",
+          "start": "354:2"
+        },
+        {
+          "key": "delight",
+          "body": "教法之喜勝過一切喜。",
+          "locator": "Dhp 354:3",
+          "start": "354:3"
+        },
+        {
+          "key": "patience",
+          "body": "指定巴利偈沒有這一項。",
+          "locator": "Dhp 354:1–4",
+          "start": "354:1"
+        },
+        {
+          "key": "craving",
+          "body": "渴愛的止息勝過一切苦。",
+          "locator": "Dhp 354:4",
+          "start": "354:4"
+        }
+      ]
+    },
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
     "access": "PRIMARY_CHECKED",
@@ -8076,6 +8249,42 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E00-DHAMMA-UV2631",
+    "meritReading": {
+      "editionVersion": "Franz Bernhard 1965 校本；GRETIL 電子版（2020-07-31）；2026-12-03指定正文實讀",
+      "rows": [
+        {
+          "key": "giving",
+          "body": "兩讀均以法施與一切布施相比。",
+          "locator": "Uv 26.31 兩讀第1項，1734、1736行",
+          "start": null
+        },
+        {
+          "key": "taste",
+          "body": "指定梵文兩讀沒有法味這一項。",
+          "locator": "Uv 26.31 全偈，1734–1737行",
+          "start": null
+        },
+        {
+          "key": "delight",
+          "body": "兩讀皆以喜法與一切喜好相比，位於第2項。",
+          "locator": "Uv 26.31 兩讀第2項，1734、1736行",
+          "start": null
+        },
+        {
+          "key": "patience",
+          "body": "兩讀均以忍耐之力與一切力量相比，位於第3項。",
+          "locator": "Uv 26.31 兩讀第3項，1735、1737行",
+          "start": null
+        },
+        {
+          "key": "craving",
+          "body": "兩讀均將渴愛止息與一切樂相比；第一讀用止息，第二讀用耗盡。",
+          "locator": "Uv 26.31 兩讀第4項，1735、1737行",
+          "start": null
+        }
+      ],
+      "note": "梵文位置依 GRETIL Bernhard 校本之電子正文行；兩讀同屬指定校本，不另算兩部派，未親校原寫本。"
+    },
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
     "access": "PRIMARY_CHECKED",

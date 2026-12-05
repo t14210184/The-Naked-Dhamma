@@ -1313,7 +1313,7 @@ async function verifyIntegratedStaging(){
   await click('[data-myth-case="box"]');assert.equal(await l("#myth-incident").getAttribute("opacity"),"1");assert.equal(await l("#myth-help-mark").getAttribute("opacity"),"1");assert.match(await l("#myth-case-log").textContent(),/2／2/);assert.equal(await l("#myth-message").getAttribute("opacity"),"0");
 
   assert.equal(await l("#intention-story-detail article").count(),7);
-  assert.equal(await l("#intention-story-detail article a").count(),14);
+  assert.equal(await l("#intention-story-detail article a").count(),15);assert.equal(await l('#intention-story-detail a[href="https://suttacentral.net/an6.63/pli/ms#6.1"]').count(),1);assert.match(await l("#intention-story-detail").textContent(),/第33.1節用省略記號重述/);
   assert.equal(await l('#myths a[href*="T01n0057"]').count(),0);
   await click("#myth-discard");
   assert.match(await l("#myth-action-result").textContent(),/群組沒有收到/);
@@ -1329,7 +1329,7 @@ async function verifyIntegratedStaging(){
   assert.equal(await l("#myth-discard").isDisabled(),true);await click("#myth-repair");assert.equal(await l("#myth-message").getAttribute("opacity"),"1");assert.equal(await l("#myth-correction").getAttribute("opacity"),"1");
   await click("#myth-reset");assert.equal(await l("#myth-box").getAttribute("transform"),"translate(0 0)");assert.equal(await l("#myth-incident").getAttribute("opacity"),"0");assert.equal(await l("#myth-message").getAttribute("opacity"),"0");assert.equal(await l("#myth-repair").isDisabled(),true);
   await click("#sivaka-door");assert.equal(await l('#sivaka-research [data-scope="CORE"] li').count(),2);assert.equal(await l('#sivaka-third-witness[data-scope="PENDING"]').count(),1);await click('#sivaka-research a[href="./merit.html#myths"]');
-  await click("#intention-door");assert.equal(await l('#intention-research [data-scope="CORE"] li').count(),2);assert.equal(await l("#intention-research-detail article a").count(),14);assert.match(await l('#intention-t57-pending[data-scope="PENDING"]').textContent(),/愛欲/);await click('#intention-research a[href="./merit.html#myths"]');
+  await click("#intention-door");assert.equal(await l('#intention-research [data-scope="CORE"] li').count(),2);assert.equal(await l("#intention-research-detail article a").count(),15);assert.equal(await l('#intention-research-detail a[href="https://suttacentral.net/an6.63/pli/ms#6.1"]').count(),1);assert.match(await l('#intention-t57-pending[data-scope="PENDING"]').textContent(),/愛欲/);await click('#intention-research a[href="./merit.html#myths"]');
   assert.equal(await l("#myth-repair").isDisabled(),true);
   assert.equal(await l("#practice-parcel").getAttribute("transform"),"translate(0 0)");assert.equal(await l("#practice-card").getAttribute("opacity"),"0");
   assert.equal(await l("#three-main-detail article").count(),3);assert.equal(await l("#dhamma-main-detail article").count(),5);assert.match(await l("#dhamma-main-detail").textContent(),/指定梵文兩讀沒有法味/);assert.equal(await l("#practice-clarify").isDisabled(),true);

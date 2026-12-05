@@ -178,6 +178,7 @@ const pilot = r9Claim("C02-001-R9-01");
 const witnesses = [r9Evidence("E05-SN20.7"),r9Evidence("E05-SA1258")];
 
 function runScopeMigrationChecks(corpus,ledger,claims,evidence){
+ checkMeritComparisons();
  checkQuestPresentation();
  checkTwoArrowsPresentation();
  checkFruitPresentation();
@@ -2071,21 +2072,54 @@ function installMeritCases(caseData){
  paint();
 }
 
+// The second chapter's three comparison tables share the admitted claim and witness records.
+function meritPassageUrl(w,start){
+ if(w.textKey==="AN6.63"){need(/^\d+\.\d+$/.test(start),"R9_MERIT_INTENTION_PALI");return w.url+"#"+start;}
+ if(w.textKey==="MA111"){need(/^0(?:599|600)[abc]\d{2}$/.test(start),"R9_MERIT_INTENTION_HAN");return w.url.replace(/_p\d{4}[abc]\d{2}$/,"_p"+start);}
+ if(w.textKey==="AN8.36"){need(start==="1.3","R9_MERIT_THREE_PALI");return w.url+"#"+start;}
+ if(w.textKey==="DHP354"){need(/^354:[1-4]$/.test(start),"R9_MERIT_DHP_START");return w.url+"#"+start;}
+ need(["DA9","UV26.31"].includes(w.textKey)&&start===null,"R9_MERIT_FIXED_SOURCE");
+ return w.url;
+}
+function projectMeritComparison(claim,records){
+ projectQualifiedClaim(claim,records);
+ need(records.length===2,"R9_MERIT_EDITION_COUNT");
+ const meta=claim.meritComparison;
+ need(meta&&["intention","three","dhamma"].includes(meta.kind)&&meta.rows.length==={intention:7,three:3,dhamma:5}[meta.kind]&&new Set(meta.rows.map(r=>r.key)).size===meta.rows.length,"R9_MERIT_META");
+ const byId=uniqueMap(records,"merit comparison witnesses");
+ const editions=claim.witnessIds.map(id=>{
+  const w=byId.get(id),r=w?.meritReading;
+  need(r&&JSON.stringify(r)===JSON.stringify(r9Evidence(id).meritReading),"R9_MERIT_READING_MISMATCH "+id);
+  if(w.textKey==="UV26.31")need(r.editionVersion===w.version&&nonblank(r.note)&&!r.sourceBlob,"R9_MERIT_SANSKRIT_EDITION");
+  else {need(nonblank(r.sourceBlob),"R9_MERIT_SOURCE_BLOB");assertSourceBlobBindings(w);}
+  need(r.rows.length===meta.rows.length,"R9_MERIT_ROW_COUNT "+id);
+  const link=x=>({label:(w.textKey==="AN6.63"?"AN 6.63:":w.textKey==="MA111"?"中阿含111 T01.":"")+x.locator,url:meritPassageUrl(w,x.start)});
+  const rows=r.rows.map((x,i)=>{need(x.key===meta.rows[i].key&&nonblank(x.locator)&&(meta.kind==="intention"||nonblank(x.body)),"R9_MERIT_ROW "+id);
+   return {body:x.body,links:[link(x),...(x.additional??[]).map(link)]};
+  });
+  if(r.sameTransmission)need(w.textKey==="AN8.36"&&w.independence.includes(r.sameTransmission.blob)&&r.sameTransmission.url==="https://suttacentral.net/dn33/pli/ms#1.10.83","R9_MERIT_SAME_TRANSMISSION");
+  return {rows,sameTransmission:r.sameTransmission,note:r.note};
+ });
+ return {kind:meta.kind,rows:meta.rows.map((m,i)=>({...m,editions:editions.map(e=>e.rows[i])})),sameTransmission:editions[0].sameTransmission,note:editions[1].note};
+}
+function checkMeritComparisons(){
+ for(const [claim,records] of [[intentionClaim,intentionWitnesses],[threeMeritClaim,threeMeritWitnesses],[dhammaGiftClaim,dhammaGiftWitnesses]]){
+  const expected=projectMeritComparison(claim,records),m=claim.meritComparison;
+  need(JSON.stringify(expected)===JSON.stringify(projectMeritComparison(claim,[...records].reverse())),"R9_MERIT_WITNESS_ORDER");
+  expectReject(()=>projectMeritComparison({...claim,meritComparison:{...m,rows:[{...m.rows[0],title:"UNADMITTED_FIXTURE"},...m.rows.slice(1)]}},records),"R9_PUBLIC_CLAIM_MISMATCH");
+  for(const w of records){
+   const r=w.meritReading,change=fields=>records.map(x=>x.id===w.id?{...x,...fields}:x);
+   for(const update of [{rows:r.rows.slice(1)},{rows:[{...r.rows[0],locator:"UNADMITTED_FIXTURE"},...r.rows.slice(1)]},{rows:[{...r.rows[0],start:"0.0"},...r.rows.slice(1)]},{rows:[{...r.rows[0],body:"UNADMITTED_FIXTURE"},...r.rows.slice(1)]},w.textKey==="UV26.31"?{editionVersion:"unverified"}:{sourceBlob:"0".repeat(40)},records.find(x=>x.id!==w.id).meritReading])
+    expectReject(()=>projectMeritComparison(claim,change({meritReading:{...r,...update}})),"R9_MERIT_READING_MISMATCH");
+   expectReject(()=>projectMeritComparison(claim,change({scopeStatus:"PENDING"})),"R9_WITNESS_PUBLIC_USE");
+  }
+ }
+}
+function meritReadingLinks(links){return links.map(x=>'<a href="'+esc(x.url)+'">'+esc(x.label)+'</a>').join(" · ");}
 function renderIntentionPassages(){
- const passages=[
-   ["先交代要弄清楚哪些事","兩本都記佛陀向比丘說法。業這一段要弄清楚業是什麼、如何生起、有何差異和果報、如何止息，以及通往止息的修行道路。漢譯敘明比丘受教聽聞；兩本列問題的順序略有不同。","33.1–2","33.1","599b08–24","0599b08"],
-   ["什麼是業？","巴利本說意向就是業，起了意向，便以身、語、意造業。漢譯本列「思、已思業」兩項。兩本都涉及意向，但漢譯這一句沒有巴利本的身、語、意三項。","33.3–5","33.3","600a23–24","0600a23"],
-   ["業從什麼條件生起？","兩本都把「觸」列為業生起的條件，漢譯用語是「更樂」。經文接著各自談不同趣向與果報，沒有從這一句推算個人的遭遇。","34.1–2","34.1","600a24–26","0600a24"],
-   ["業有哪些不同趣向？","兩本都提到地獄、畜生、餓鬼、人與天五類，列舉次序略異。這裡呈現兩本經文的宗教性敘述。","35.1–3","35.1","600a29–600b03","0600a29"],
-   ["兩本怎麼說果報？","巴利本按時間說：今生、下一生，或往後。漢譯本說黑業黑報、白業白報、黑白業黑白報，以及不黑不白、無報而導向業盡。這是兩種不同的表述。","36.1–4","36.1","600a26–29","0600a26"],
-   ["怎麼止息？走哪條路？","兩本都說觸止息，業便止息，再指出通往止息的修行是八支聖道。此處經文以正見到正定標示八支。","37.1–4","37.1","600b03–05","0600b03"],
-   ["最後怎麼收束？","巴利本重述完整的提問，說如實理解這六面向的聖弟子，明白指向業止息的修行。漢譯本重述同一組問題，稱這樣通達梵行，能盡一切業。","38.1–3","38.1","600b05–08","0600b05"]
- ];
- return '<div class="story-subgrid">'+passages.map(([title,body,paliRange,paliStart,hanRange,hanStart])=>
-   `<article class="story-subbox"><h4>${esc(title)}</h4><p>${esc(body)}</p><p class="small">
-     <a href="https://suttacentral.net/an6.63/pli/ms#${esc(paliStart)}">AN 6.63:${esc(paliRange)}</a> ·
-     <a href="https://cbetaonline.dila.edu.tw/zh/T01n0026_p${esc(hanStart)}">中阿含111 T01.${esc(hanRange)}</a>
-   </p></article>`).join("")+'</div>';
+ const p=projectMeritComparison(intentionClaim,intentionWitnesses);
+ return '<div class="story-subgrid">'+p.rows.map(r=>
+   '<article class="story-subbox"><h4>'+esc(r.title)+'</h4><p>'+esc(r.body)+'</p><p class="small">'+meritReadingLinks(r.editions.flatMap(e=>e.links))+'</p></article>').join("")+'</div>';
 }
 function buildMeritCases({meritHtml}){
  need(meritHtml.includes('id="myths"')&&meritHtml.includes('id="checks"')&&meritHtml.includes("SN 36.21")&&meritHtml.includes("AN 6.63"),"MERIT_ACTUAL_CAUSAL_ROUTE");
@@ -2115,24 +2149,15 @@ const dhammaGiftClaim=r9Claim("C00-022-R9-01");
 const dhammaGiftWitnesses=[r9Evidence("E00-DHAMMA-DHP354"),r9Evidence("E00-DHAMMA-UV2631")];
 
 function renderMeritPassages(id,kind){
- const pali="https://suttacentral.net/", han="https://cbetaonline.dila.edu.tw/zh/T01n0001_p0050a19", sanskrit="https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_udAnavarga.htm";
- const rows=kind==="three"?[
-  ["施與","布施所成的福業事（dānamaya）","施業","AN 8.36:1.3",pali+"an8.36/pli/ms#1.3","DA 9 T01.50a19–20",han],
-  ["持戒","持戒所成的福業事（sīlamaya）","平等業（平行清單中的對應，不是相同字義）","AN 8.36:1.3",pali+"an8.36/pli/ms#1.3","DA 9 T01.50a19–20",han],
-  ["修習","修習所成的福業事（bhāvanāmaya）","思惟業（平行清單中的對應，不假定為逐字同譯）","AN 8.36:1.3",pali+"an8.36/pli/ms#1.3","DA 9 T01.50a19–20",han]
- ]:[
-  ["法施","教法的布施勝過一切布施。","兩讀均以法施與一切布施相比。","Dhp 354:1",pali+"dhp334-359/pli/ms#354:1","Uv 26.31 兩讀第1項，1734、1736行",sanskrit],
-  ["法味","教法之味勝過一切味。","指定梵文兩讀沒有法味這一項。","Dhp 354:2",pali+"dhp334-359/pli/ms#354:2","Uv 26.31 全偈，1734–1737行",sanskrit],
-  ["喜法","教法之喜勝過一切喜。","兩讀皆以喜法與一切喜好相比，位於第2項。","Dhp 354:3",pali+"dhp334-359/pli/ms#354:3","Uv 26.31 兩讀第2項，1734、1736行",sanskrit],
-  ["忍耐之力","指定巴利偈沒有這一項。","兩讀均以忍耐之力與一切力量相比，位於第3項。","Dhp 354:1–4",pali+"dhp334-359/pli/ms#354:1","Uv 26.31 兩讀第3項，1735、1737行",sanskrit],
-  ["渴愛止息","渴愛的止息勝過一切苦。","兩讀均將渴愛止息與一切樂相比；第一讀用止息，第二讀用耗盡。","Dhp 354:4",pali+"dhp334-359/pli/ms#354:4","Uv 26.31 兩讀第4項，1735、1737行",sanskrit]
- ];
- return '<div id="'+esc(id)+'" class="story-subbox"><h4>'+ (kind==="three"?"三項並列｜不是功德排行榜":"五個對照項｜不是五句共同偈")+'</h4><p class="small">以下是指定正文的自撰白話及異文定位，不是逐字譯本；缺項僅指這兩份指定正文。</p>'+rows.map(r=>'<article class="story-narrative"><h4>'+esc(r[0])+'</h4><p>巴利本：'+esc(r[1])+' <a href="'+esc(r[4])+'">'+esc(r[3])+'</a></p><p>'+(kind==="three"?"漢譯本：":"梵文校本：")+esc(r[2])+' <a href="'+esc(r[6])+'">'+esc(r[5])+'</a></p></article>').join("")+(kind==="three"?'<p class="small">同傳承巴利 <a href="https://suttacentral.net/dn33/pli/ms#1.10.83">DN 33:1.10.83–84</a> 另有相同三項；不重複計為獨立見證。</p>':'<p class="small">梵文位置依 GRETIL Bernhard 校本之電子正文行；兩讀同屬指定校本，不另算兩部派，未親校原寫本。</p>')+'</div>';
+ const p=kind==="three"?projectMeritComparison(threeMeritClaim,threeMeritWitnesses):projectMeritComparison(dhammaGiftClaim,dhammaGiftWitnesses);
+ need(p.kind===kind,"R9_MERIT_WRONG_TABLE");
+ const same=p.sameTransmission;
+ return '<div id="'+esc(id)+'" class="story-subbox"><h4>'+ (kind==="three"?"三項並列｜不是功德排行榜":"五個對照項｜不是五句共同偈")+'</h4><p class="small">以下是指定正文的自撰白話及異文定位，不是逐字譯本；缺項僅指這兩份指定正文。</p>'+p.rows.map(r=>'<article class="story-narrative"><h4>'+esc(r.title)+'</h4><p>巴利本：'+esc(r.editions[0].body)+' '+meritReadingLinks(r.editions[0].links)+'</p><p>'+(kind==="three"?"漢譯本：":"梵文校本：")+esc(r.editions[1].body)+' '+meritReadingLinks(r.editions[1].links)+'</p></article>').join("")+(kind==="three"?'<p class="small">同傳承巴利 <a href="'+esc(same.url)+'">'+esc(same.title)+'</a> '+esc(same.note)+'</p>':'<p class="small">'+esc(p.note)+'</p>')+'</div>';
 }
 function buildMeritPractice({meritHtml}){
  need(meritHtml.includes('id="practice"')&&meritHtml.includes('id="takeaway"')&&meritHtml.includes('AN 8.36')&&meritHtml.includes('Dhp 354'),"MERIT_ACTUAL_PRACTICE_ROUTE");
- projectQualifiedClaim(threeMeritClaim,threeMeritWitnesses);projectQualifiedClaim(dhammaGiftClaim,dhammaGiftWitnesses);
- const merit="<section id=\"practice\" class=\"chapter theme-storybook\"><div class=\"container\"><div class=\"kicker\">第二篇｜日常修行與法施</div><h2>除了送出東西，還能做什麼？</h2><div class=\"story-narrative\"><h3>三種修福之事</h3><p class=\"story-lead\">巴利經文列出由布施、持戒與修習所成的三種福業事。漢譯《長阿含・眾集經》也有依次列出的三福業：施業、平等業、思惟業。這提醒我們不要只看送出多少物資，也要看自己的行為與修習。</p><p><strong>版本差異：</strong>巴利 AN 8.36 與 DN 33 屬同一傳承，不能算兩個獨立見證。漢譯列名「平等業」「思惟業」，與巴利 sīlamaya、bhāvanāmaya 的對應是平行清單的語境比較，不是假定逐字同譯。AN 8.36 後文的諸天等級不由此三項清單取得共同資格。</p><p class=\"note\">准入僅限三類修福的共同列舉。經文談宗教修行與福業，不提供可觀測功德單位；不把修福等同科學量化的效應，也不主張三者必須按固定順序。</p>"+renderMeritPassages("three-main-detail","three")+"<h3>分享教法的意義</h3><p>巴利《法句經》第354偈說，法施勝過諸施，法味勝過諸味，法喜勝過諸喜，渴愛的止息勝過一切苦。梵文 Udānavarga 涅槃品第31偈也稱法施及喜法超越其他布施與喜好，並以忍耐之力、渴愛止息作結。</p><p><strong>版本差異：</strong>梵文兩種讀法的第三項談忍耐之力；巴利第三句談喜法，另有法味一句。梵文末句比較諸樂，巴利末句比較諸苦，不能混成一個版本。漢譯 T0210 的平行偈已實讀，但其傳承獨立性本批尚未核定。</p><p class=\"note\">只准入指定偈頌的共同內容，不將古偈的比較語言換算成捐款金額，不將後代法句故事或偈頌集全部內容一併准入；分享教法不等於使聽者自動解脫，亦非現代實驗證明。</p>"+renderMeritPassages("dhamma-main-detail","dhamma")+"</div><h3>虛構情境：社區活動結束了</h3><p>你有一箱物資、借來的工具，也遇到讓自己生氣的言論。你可以送出物資、歸還工具、練習先停一下觀察怒意，再分享前一章的教法要點。四件事可各自進行，並不相互抵銷。這是日常練習示意，不是原典故事、功德計分或心理測驗。</p><p>即使不操作，也能理解後續：鄰居收到教法卡後追問「那你就不用還工具了嗎？」你可以另行解釋三種福業事是並列的，並非交換條件；解釋與實際還工具仍是兩件事，也不知道鄰居是否已理解。</p><div id=\"practice-kit\" class=\"r83-workbench js-only\"><svg viewBox=\"0 0 320 214\" width=\"100%\" role=\"img\" aria-label=\"虛構社區活動桌：物資與工具可移交，停下觀察與教法分享分別顯示\"><rect x=\"8\" y=\"8\" width=\"304\" height=\"198\" rx=\"10\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\".45\"/><path d=\"M160 18v94M18 117h284\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"84\" y=\"30\" text-anchor=\"middle\" fill=\"currentColor\" font-size=\"12\">自己</text><text x=\"236\" y=\"30\" text-anchor=\"middle\" fill=\"currentColor\" font-size=\"12\">鄰居</text><g id=\"practice-parcel\" transform=\"translate(0 0)\"><rect x=\"54\" y=\"43\" width=\"53\" height=\"31\" rx=\"4\" fill=\"#b99057\"/><path d=\"M54 53h53M80 43v31\" stroke=\"#f2e4c9\" stroke-width=\"3\"/></g><g id=\"practice-tool\" transform=\"translate(0 0)\"><path d=\"M58 93h39l12-11m-12 11 12 9\" stroke=\"#558c82\" stroke-width=\"7\" stroke-linecap=\"round\" fill=\"none\"/></g><rect x=\"18\" y=\"127\" width=\"136\" height=\"67\" rx=\"6\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\".4\"/><rect x=\"166\" y=\"127\" width=\"136\" height=\"67\" rx=\"6\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\".4\"/><g id=\"practice-space\" opacity=\"0\"><circle cx=\"43\" cy=\"160\" r=\"15\" fill=\"#397e72\"/><path d=\"M39 152v16m8-16v16\" stroke=\"#fff\" stroke-width=\"3\"/><text x=\"100\" y=\"164\" text-anchor=\"middle\" fill=\"currentColor\" font-size=\"12\">先停一下</text></g><g id=\"practice-card\" opacity=\"0\"><rect x=\"180\" y=\"140\" width=\"109\" height=\"40\" rx=\"4\" fill=\"#b99057\"/><text x=\"234\" y=\"157\" text-anchor=\"middle\" font-size=\"11\" fill=\"#221b12\">三種修福</text><text x=\"234\" y=\"171\" text-anchor=\"middle\" font-size=\"11\" fill=\"#221b12\">不是交換條件</text></g></svg><div class=\"controls\"><button id=\"practice-gift\" type=\"button\">送出物資</button><button id=\"practice-return\" type=\"button\">歸還工具</button><button id=\"practice-pause\" type=\"button\">先停一下再回應</button><button id=\"practice-share\" type=\"button\">交給鄰居教法卡</button><button id=\"practice-clarify\" type=\"button\">回應鄰居的疑問</button><button id=\"practice-reset\" type=\"button\">重置情境</button></div><div role=\"status\"><p id=\"practice-gift-state\"></p><p id=\"practice-conduct-state\"></p><p id=\"practice-cultivate-state\"></p><p id=\"practice-share-state\"></p><p id=\"practice-dialogue\"></p></div></div><div id=\"takeaway\"><p>送出物資不會自動歸還工具；歸還工具也不表示怒意已止息；教法卡交到別人手中，不等於他已理解或修成。這些是現代教學情境的可見差別，不是經文所稱功德的數值。</p><div class=\"controls\"><a id=\"three-door\" href=\"./history-research.html#three-research\">三福業原典對讀</a><a id=\"dhamma-door\" href=\"./history-research.html#dhamma-research\">法施偈頌原典對讀</a></div></div></div></section>";
+ const three=projectQualifiedClaim(threeMeritClaim,threeMeritWitnesses),dhamma=projectQualifiedClaim(dhammaGiftClaim,dhammaGiftWitnesses);
+ const merit="<section id=\"practice\" class=\"chapter theme-storybook\"><div class=\"container\"><div class=\"kicker\">第二篇｜日常修行與法施</div><h2>除了送出東西，還能做什麼？</h2><div class=\"story-narrative\"><h3>三種修福之事</h3><p class=\"story-lead\">"+esc(three.story)+"</p><p><strong>版本差異：</strong>"+esc(three.differences)+"</p><p class=\"note\">"+esc(three.limitations)+"</p>"+renderMeritPassages("three-main-detail","three")+"<h3>分享教法的意義</h3><p>"+esc(dhamma.story)+"</p><p><strong>版本差異：</strong>"+esc(dhamma.differences)+"</p><p class=\"note\">"+esc(dhamma.limitations)+"</p>"+renderMeritPassages("dhamma-main-detail","dhamma")+"</div><h3>虛構情境：社區活動結束了</h3><p>你有一箱物資、借來的工具，也遇到讓自己生氣的言論。你可以送出物資、歸還工具、練習先停一下觀察怒意，再分享前一章的教法要點。四件事可各自進行，並不相互抵銷。這是日常練習示意，不是原典故事、功德計分或心理測驗。</p><p>即使不操作，也能理解後續：鄰居收到教法卡後追問「那你就不用還工具了嗎？」你可以另行解釋三種福業事是並列的，並非交換條件；解釋與實際還工具仍是兩件事，也不知道鄰居是否已理解。</p><div id=\"practice-kit\" class=\"r83-workbench js-only\"><svg viewBox=\"0 0 320 214\" width=\"100%\" role=\"img\" aria-label=\"虛構社區活動桌：物資與工具可移交，停下觀察與教法分享分別顯示\"><rect x=\"8\" y=\"8\" width=\"304\" height=\"198\" rx=\"10\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\".45\"/><path d=\"M160 18v94M18 117h284\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"84\" y=\"30\" text-anchor=\"middle\" fill=\"currentColor\" font-size=\"12\">自己</text><text x=\"236\" y=\"30\" text-anchor=\"middle\" fill=\"currentColor\" font-size=\"12\">鄰居</text><g id=\"practice-parcel\" transform=\"translate(0 0)\"><rect x=\"54\" y=\"43\" width=\"53\" height=\"31\" rx=\"4\" fill=\"#b99057\"/><path d=\"M54 53h53M80 43v31\" stroke=\"#f2e4c9\" stroke-width=\"3\"/></g><g id=\"practice-tool\" transform=\"translate(0 0)\"><path d=\"M58 93h39l12-11m-12 11 12 9\" stroke=\"#558c82\" stroke-width=\"7\" stroke-linecap=\"round\" fill=\"none\"/></g><rect x=\"18\" y=\"127\" width=\"136\" height=\"67\" rx=\"6\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\".4\"/><rect x=\"166\" y=\"127\" width=\"136\" height=\"67\" rx=\"6\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\".4\"/><g id=\"practice-space\" opacity=\"0\"><circle cx=\"43\" cy=\"160\" r=\"15\" fill=\"#397e72\"/><path d=\"M39 152v16m8-16v16\" stroke=\"#fff\" stroke-width=\"3\"/><text x=\"100\" y=\"164\" text-anchor=\"middle\" fill=\"currentColor\" font-size=\"12\">先停一下</text></g><g id=\"practice-card\" opacity=\"0\"><rect x=\"180\" y=\"140\" width=\"109\" height=\"40\" rx=\"4\" fill=\"#b99057\"/><text x=\"234\" y=\"157\" text-anchor=\"middle\" font-size=\"11\" fill=\"#221b12\">三種修福</text><text x=\"234\" y=\"171\" text-anchor=\"middle\" font-size=\"11\" fill=\"#221b12\">不是交換條件</text></g></svg><div class=\"controls\"><button id=\"practice-gift\" type=\"button\">送出物資</button><button id=\"practice-return\" type=\"button\">歸還工具</button><button id=\"practice-pause\" type=\"button\">先停一下再回應</button><button id=\"practice-share\" type=\"button\">交給鄰居教法卡</button><button id=\"practice-clarify\" type=\"button\">回應鄰居的疑問</button><button id=\"practice-reset\" type=\"button\">重置情境</button></div><div role=\"status\"><p id=\"practice-gift-state\"></p><p id=\"practice-conduct-state\"></p><p id=\"practice-cultivate-state\"></p><p id=\"practice-share-state\"></p><p id=\"practice-dialogue\"></p></div></div><div id=\"takeaway\"><p>送出物資不會自動歸還工具；歸還工具也不表示怒意已止息；教法卡交到別人手中，不等於他已理解或修成。這些是現代教學情境的可見差別，不是經文所稱功德的數值。</p><div class=\"controls\"><a id=\"three-door\" href=\"./history-research.html#three-research\">三福業原典對讀</a><a id=\"dhamma-door\" href=\"./history-research.html#dhamma-research\">法施偈頌原典對讀</a></div></div></div></section>";
  const research='<section id="three-research"><h2>三種福業事｜限定清單</h2>'+renderQualifiedClaim(threeMeritClaim,threeMeritWitnesses)+renderMeritPassages("three-research-detail","three")+'<p><a href="./merit.html#practice">返回練習桌</a></p></section><section id="dhamma-research"><h2>法施｜早期平行偈頌</h2>'+renderQualifiedClaim(dhammaGiftClaim,dhammaGiftWitnesses)+renderMeritPassages("dhamma-research-detail","dhamma")+'<p id="dhamma-t210-pending" data-scope="PENDING">另讀漢譯《法句經》T04 no.210 571b08–09（CBETA xml-p5 固定版 8ebac86d00719479db5777dc6cd77ba111c3067a；blob 185e32183feea97e53ae24a3452780a0ed8cbe22）；有法施、法味、法喜及愛盡對苦的平行內容。部派及與其他見證的獨立性待確認，不另計一個共同見證。<a href="https://cbetaonline.dila.edu.tw/zh/T04n0210_p0571b08">指定正文</a></p><p><a href="./merit.html#practice">返回練習桌</a></p></section>';
  return {merit,research,script:"(function(){const root=document.getElementById(\"practice\");if(!root||!root.querySelector(\"#practice-kit\"))return;const q=s=>root.querySelector(s);let gift=false,conduct=false,cultivate=false,share=false,clarified=false;function paint(){q(\"#practice-parcel\").setAttribute(\"transform\",gift?\"translate(112 0)\":\"translate(0 0)\");q(\"#practice-tool\").setAttribute(\"transform\",conduct?\"translate(112 0)\":\"translate(0 0)\");q(\"#practice-space\").setAttribute(\"opacity\",cultivate?\"1\":\"0\");q(\"#practice-card\").setAttribute(\"opacity\",share?\"1\":\"0\");q(\"#practice-gift-state\").textContent=gift?\"物資已交到鄰居手中\":\"物資仍在自己手上\";q(\"#practice-conduct-state\").textContent=conduct?\"借來的工具已還給主人\":\"工具仍未歸還\";q(\"#practice-cultivate-state\").textContent=cultivate?\"已模擬停一下，觀察怒意再回應\":\"尚未模擬停下觀察\";q(\"#practice-share-state\").textContent=share?\"已把經文要點交給鄰居；理解與實踐仍是另一件事\":\"尚未分享教法卡\";q(\"#practice-gift\").disabled=gift;q(\"#practice-return\").disabled=conduct;q(\"#practice-pause\").disabled=cultivate;q(\"#practice-share\").disabled=share;q(\"#practice-clarify\").disabled=!share||clarified;q(\"#practice-dialogue\").textContent=clarified?\"你的回應：三種福業事並列，不是互相抵銷；工具要另行歸還。鄰居是否理解仍未知。\":share?\"鄰居追問：收到教法卡，那你就不用還借來的工具了嗎？\":\"教法卡還未交付，沒有鄰居的回覆。\";}q(\"#practice-gift\").addEventListener(\"click\",()=>{gift=true;paint()});q(\"#practice-return\").addEventListener(\"click\",()=>{conduct=true;paint()});q(\"#practice-pause\").addEventListener(\"click\",()=>{cultivate=true;paint()});q(\"#practice-share\").addEventListener(\"click\",()=>{share=true;paint()});q(\"#practice-clarify\").addEventListener(\"click\",()=>{if(share){clarified=true;paint()}});q(\"#practice-reset\").addEventListener(\"click\",()=>{gift=conduct=cultivate=share=clarified=false;paint()});paint()})();"};
 }
