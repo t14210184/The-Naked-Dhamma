@@ -178,6 +178,7 @@ const pilot = r9Claim("C02-001-R9-01");
 const witnesses = [r9Evidence("E05-SN20.7"),r9Evidence("E05-SA1258")];
 
 function runScopeMigrationChecks(corpus,ledger,claims,evidence){
+ checkSenseReadings();
  checkSixDirectionsReadings();
  checkTruthAnattaReadings();
  checkMindJhanaRows();
@@ -3816,11 +3817,55 @@ function installSenseMiddle(cases,doc=document){
  q("sm-record").addEventListener("click",()=>{const s=states[n];if(s.object&&s.contact)s.seenOn=true;else s.seenOff=true;s.observed[(s.object?2:0)+(s.contact?1:0)]=true;draw()});
  q("sm-reset").addEventListener("click",()=>{for(let i=0;i<states.length;i++)states[i]=empty();n=0;draw()});draw();
 }
+function senseReadingUrl(w,locator){
+ if(w.textKey==="SN35.85"||w.textKey==="SN12.15"){
+  const m=locator.match(/^(SN(?:35\.85|12\.15)):(\d+\.\d+)–\d+\.\d+$/);
+  need(m&&m[1]===w.textKey&&w.url==="https://suttacentral.net/"+w.textKey.toLowerCase()+"/pli/ms","R9_SENSE_WRONG_EDITION "+w.id);
+  return w.url+"#"+m[2];
+ }
+ const m=locator.match(/^(SA(?:232|301)) T02\.(\d{2})([abc])(\d{2})–(?:\d{2}[abc])?\d{2}$/);
+ need(m&&m[1]===w.textKey&&/^https:\/\/cbetaonline\.dila\.edu\.tw\/zh\/T02n0099_p\d{4}[abc]\d{2}$/.test(w.url),"R9_SENSE_WRONG_EDITION "+w.id);
+ return "https://cbetaonline.dila.edu.tw/zh/T02n0099_p"+m[2].padStart(4,"0")+m[3]+m[4];
+}
+function projectSenseReadings(claim,records){
+ publicWitnessRecords(claim,records);
+ const registered=r9Claim(claim.id),groups=registered.senseReadingGroups;
+ need(Array.isArray(groups)&&groups.length===3&&new Set(groups.map(g=>g.key)).size===3&&groups.every(g=>nonblank(g.key)&&nonblank(g.label)),"R9_SENSE_GROUP_COVERAGE "+claim.id);
+ const byId=uniqueMap(records,"sense reading witnesses");
+ const versions=registered.witnessIds.map(id=>{
+  const w=byId.get(id),p=w.senseReading;
+  need(p&&JSON.stringify(p)===JSON.stringify(r9Evidence(id).senseReading),"R9_SENSE_READING_MISMATCH "+id);
+  assertPairedSourceBlob(w,p);
+  need(Array.isArray(p.segments)&&p.segments.length===3&&p.segments.every((x,i)=>x.key===groups[i].key&&[x.body,x.locator,x.url].every(nonblank)),"R9_SENSE_SEGMENT_COVERAGE "+id);
+  for(const x of p.segments)need(x.url===senseReadingUrl(w,x.locator),"R9_SENSE_PASSAGE_URL "+id+" "+x.key);
+  return p.segments;
+ });
+ need(versions.length===2,"R9_SENSE_TWO_EDITIONS");
+ return groups.map((g,i)=>[g.label,versions[0][i].body,versions[1][i].body,versions[0][i].locator,versions[0][i].url,versions[1][i].locator,versions[1][i].url]);
+}
+function checkSenseReadings(){
+ for(const [claim,records] of [[emptyClaim,emptyWitnesses],[middleClaim,middleWitnesses]]){
+  const expected=projectSenseReadings(claim,records);
+  need(JSON.stringify(projectSenseReadings(claim,[...records].reverse()))===JSON.stringify(expected),"R9_SENSE_WITNESS_ORDER");
+  for(const w of records){
+   const change=fields=>records.map(x=>x.id===w.id?{...x,...fields}:x),p=w.senseReading;
+   for(const key of ["body","locator","url"]){
+    const segments=[{...p.segments[0],[key]:"UNADMITTED_FIXTURE"},...p.segments.slice(1)];
+    expectReject(()=>projectSenseReadings(claim,change({senseReading:{...p,segments}})),"R9_SENSE_READING_MISMATCH");
+   }
+   expectReject(()=>projectSenseReadings(claim,change({senseReading:{...p,segments:p.segments.slice(1)}})),"R9_SENSE_READING_MISMATCH");
+   expectReject(()=>projectSenseReadings(claim,change({senseReading:records.find(x=>x.id!==w.id).senseReading})),"R9_SENSE_READING_MISMATCH");
+   expectReject(()=>projectSenseReadings(claim,change({senseReading:undefined})),"R9_SENSE_READING_MISMATCH");
+   expectReject(()=>projectSenseReadings(claim,change({scopeStatus:"PENDING"})),"R9_WITNESS_PUBLIC_USE");
+  }
+  expectReject(()=>projectSenseReadings({...claim,senseReadingGroups:[{...claim.senseReadingGroups[0],label:"UNADMITTED_FIXTURE"},...claim.senseReadingGroups.slice(1)]},records),"R9_PUBLIC_CLAIM_MISMATCH");
+ }
+}
 function buildSenseMiddleSection({historyHtml,historyResearchHtml,claims,evidence}){
  need(historyHtml.includes('id="mahayana"')&&historyResearchHtml.includes('id="mahayana-origins"')&&claims.some(c=>c.id==="C13-004")&&["E77","E78"].every(id=>evidence.some(e=>e.id===id)),"S13_REAL_EMPTY_MIDDLE_ROUTE");
  const a=projectQualifiedClaim(emptyClaim,emptyWitnesses),b=projectQualifiedClaim(middleClaim,middleWitnesses);
  const art='<svg viewBox="0 0 320 154" width="100%" role="img" aria-label="對象、接觸閘門與經驗訊號的簡化模型；開啟條件才使訊號顯示"><rect x="8" y="20" width="304" height="112" rx="12" fill="#8db6aa" fill-opacity=".10" stroke="currentColor"/><g id="sm-art-object" opacity=".15"><circle cx="48" cy="77" r="22" fill="#e0b95c" stroke="currentColor"/><text x="48" y="82" text-anchor="middle" font-size="14" fill="#292117">對象</text></g><path d="M76 77H133m-10 -7 10 7-10 7" fill="none" stroke="currentColor" stroke-width="2"/><rect id="sm-art-gate" x="144" y="49" width="15" height="55" rx="4" fill="#a38b56" stroke="currentColor"/><path d="M168 77H207m-10 -7 10 7-10 7" fill="none" stroke="currentColor" stroke-width="2"/><g id="sm-art-signal" opacity=".12"><circle cx="253" cy="77" r="30" fill="#8db6aa" stroke="currentColor"/><path d="M235 77h10l5-12 7 24 5-12h9" fill="none" stroke="#203e35" stroke-width="3"/></g><g id="sm-art-label" opacity="0"><rect x="218" y="104" width="75" height="23" rx="5" fill="#e0b95c"/><text x="255" y="120" text-anchor="middle" font-size="13" fill="#292117">我的</text></g><g fill="currentColor" font-size="13" text-anchor="middle"><text x="151" y="145">接觸條件</text><text x="253" y="39">經驗訊號</text></g></svg>';
- const passages=[["誰在問？","阿難問何謂世間空；佛回答空於我或我所。","三彌離提在祇園問同一問題。","SN35.85:1.1–1.5","https://suttacentral.net/sn35.85/pli/ms#1.1","SA232 T02.56b21–24","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0056b21"],["眼與所見","眼、色、眼識、眼觸空於我或我所，隨後為略文。","明列眼空、常恒不變易法空、我所空；色、眼識、眼觸同樣。","SN35.85:1.6–1.7","https://suttacentral.net/sn35.85/pli/ms#1.6","SA232 T02.56b24–28","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0056b24"],["感受不是不存在","末段明列依意觸而生的苦、樂、不苦不樂受皆空於我或我所。","明列依眼觸而生的三受，其他五處以亦復如是概括；不能把此句補成巴利略文。","SN35.85:1.8–1.9","https://suttacentral.net/sn35.85/pli/ms#1.8","SA232 T02.56b26–56c01","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0056b26"],["正見與固著","世間多依有無二端；先談如實看見世間集滅，再談不取著為我的自體，苦的生滅不依他人斷言。","先談取所觸、依有無、不取不住不計我，苦生而生、苦滅而滅，再談世間集滅。","SN12.15:2.1–2.7","https://suttacentral.net/sn12.15/pli/ms#2.1","SA301 T02.85c21–28","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085c21"],["離二邊，不是各取一半","明列一切有、一切無；以無明為條件的行及識，經略文至苦聚生起；無明離貪止息至苦聚止息。","明列此有故彼有、此起故彼起，緣無明行乃至苦聚集，無明滅則行滅乃至苦聚滅；並非開關即可證悟。","SN12.15:3.1–3.9","https://suttacentral.net/sn12.15/pli/ms#3.1","SA301 T02.85c28–86a02","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085c28"],["敘事結尾","止於苦聚止息的教法；無聽者證果結尾。","另記迦旃延聞法漏盡、心得解脫、成阿羅漢。此為該傳本敘事，不是共同結尾或現代實證。","SN12.15:3.9–3.10","https://suttacentral.net/sn12.15/pli/ms#3.9","SA301 T02.86a02–03","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0086a02"]];
+ const passages=[...projectSenseReadings(emptyClaim,emptyWitnesses),...projectSenseReadings(middleClaim,middleWitnesses)];
  const passageCards='<div data-sm-passages="true"><h3>原典對讀：六個問題，兩組早期平行經</h3><p>以下均為自撰白話；各本的省略、順序與不同敘事分開保留。</p>'+passages.map(([title,pali,han,pl,pu,hl,hu])=>'<article class="story-subbox"><h4>'+esc(title)+'</h4><p>巴利：'+esc(pali)+' <a href="'+esc(pu)+'">'+esc(pl)+'</a></p><p>漢譯：'+esc(han)+' <a href="'+esc(hu)+'">'+esc(hl)+'</a></p></article>').join("")+'</div>';
  const combos='<div class="story-subbox"><h4>四種條件紀錄</h4>'+["對象無／接觸條件無","對象無／接觸條件有","對象有／接觸條件無","對象有／接觸條件有"].map((label,i)=>'<p>'+esc(label)+'：<span id="sm-combo-'+i+'">尚未記錄</span></p>').join("")+'<p id="sm-comparison" role="status"></p></div>';
  const opts=senseMiddleCases.map((c,i)=>'<option value="'+i+'">'+esc(c.sense+'：'+c.object)+'</option>').join("");

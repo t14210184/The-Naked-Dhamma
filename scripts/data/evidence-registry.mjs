@@ -10168,6 +10168,29 @@ export const R9_CORE_EVIDENCE = [
       "C13-004-R9-01"
     ],
     "id": "E77-SN35.85",
+    "senseReading": {
+      "sourceBlob": "0c1864212e49786e86f1c6a52ea6df36be56a72a",
+      "segments": [
+        {
+          "key": "question",
+          "body": "阿難問何謂世間空；佛回答空於我或我所。",
+          "locator": "SN35.85:1.1–1.5",
+          "url": "https://suttacentral.net/sn35.85/pli/ms#1.1"
+        },
+        {
+          "key": "eye",
+          "body": "眼、色、眼識、眼觸空於我或我所，隨後為略文。",
+          "locator": "SN35.85:1.6–1.7",
+          "url": "https://suttacentral.net/sn35.85/pli/ms#1.6"
+        },
+        {
+          "key": "feeling",
+          "body": "末段明列依意觸而生的苦、樂、不苦不樂受皆空於我或我所。",
+          "locator": "SN35.85:1.8–1.9",
+          "url": "https://suttacentral.net/sn35.85/pli/ms#1.8"
+        }
+      ]
+    },
     "textKey": "SN35.85",
     "transmissionKey": "theravada-pali",
     "transmissionLabel": "巴利上座部",
@@ -10192,13 +10215,36 @@ export const R9_CORE_EVIDENCE = [
       "C13-004-R9-01"
     ],
     "id": "E77-SA232",
+    "senseReading": {
+      "sourceBlob": "15b4a320aa7090232440b3e9a0802e2b7c0ac8a2",
+      "segments": [
+        {
+          "key": "question",
+          "body": "三彌離提在祇園問同一問題。",
+          "locator": "SA232 T02.56b21–24",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0056b21"
+        },
+        {
+          "key": "eye",
+          "body": "明列眼空、常恒不變易法空、我所空；色、眼識、眼觸同樣。",
+          "locator": "SA232 T02.56b24–28",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0056b24"
+        },
+        {
+          "key": "feeling",
+          "body": "明列依眼觸而生的三受，其他五處以亦復如是概括；不能把此句補成巴利略文。",
+          "locator": "SA232 T02.56b26–56c01",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0056b26"
+        }
+      ]
+    },
     "textKey": "SA232",
     "transmissionKey": "sarvastivada",
     "transmissionLabel": "說一切有部系",
     "language": "漢文",
     "title": "《雜阿含經》第232經",
     "locator": "T02.56b21–56c01",
-    "version": "CBETA xml-p5 master T/T02/T02n0099.xml，實讀 blob e1696cfedb4a60109965403c6cbe0ef8b7eafbdd；2026-12-03；先前指定 commit 回404，改由實際讀回版本記錄，不聲稱舊版逐字一致。",
+    "version": "CBETA xml-p5 master T/T02/T02n0099.xml，實讀 blob e1696cfedb4a60109965403c6cbe0ef8b7eafbdd；2026-12-03；先前指定 commit 回404，改由實際讀回版本記錄。2026-12-05 master 重新實讀 blob 15b4a320aa7090232440b3e9a0802e2b7c0ac8a2 指定段；不宣稱兩版全文逐字一致。",
     "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0056b21",
     "support": "三彌離提問；眼、色、眼識、眼觸及三受空、常恒不變易法空、我所空；其餘五處亦復如是。",
     "independence": "說一切有部系《雜阿含》傳承；與巴利上座部不同經藏傳承，古代共有來源不等於獨立目擊。",
@@ -10216,6 +10262,29 @@ export const R9_CORE_EVIDENCE = [
       "C13-004-R9-02"
     ],
     "id": "E78-SN12.15",
+    "senseReading": {
+      "sourceBlob": "f62b192efa378ad4d2ef11b4d24d6e1a493efaee",
+      "segments": [
+        {
+          "key": "view",
+          "body": "世間多依有無二端；先談如實看見世間集滅，再談不取著為我的自體，苦的生滅不依他人斷言。",
+          "locator": "SN12.15:2.1–2.7",
+          "url": "https://suttacentral.net/sn12.15/pli/ms#2.1"
+        },
+        {
+          "key": "middle",
+          "body": "明列一切有、一切無；以無明為條件的行及識，經略文至苦聚生起；無明離貪止息至苦聚止息。",
+          "locator": "SN12.15:3.1–3.9",
+          "url": "https://suttacentral.net/sn12.15/pli/ms#3.1"
+        },
+        {
+          "key": "ending",
+          "body": "止於苦聚止息的教法；無聽者證果結尾。",
+          "locator": "SN12.15:3.9–3.10",
+          "url": "https://suttacentral.net/sn12.15/pli/ms#3.9"
+        }
+      ]
+    },
     "textKey": "SN12.15",
     "transmissionKey": "theravada-pali",
     "transmissionLabel": "巴利上座部",
@@ -10240,13 +10309,36 @@ export const R9_CORE_EVIDENCE = [
       "C13-004-R9-02"
     ],
     "id": "E78-SA301",
+    "senseReading": {
+      "sourceBlob": "15b4a320aa7090232440b3e9a0802e2b7c0ac8a2",
+      "segments": [
+        {
+          "key": "view",
+          "body": "先談取所觸、依有無、不取不住不計我，苦生而生、苦滅而滅，再談世間集滅。",
+          "locator": "SA301 T02.85c21–28",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085c21"
+        },
+        {
+          "key": "middle",
+          "body": "明列此有故彼有、此起故彼起，緣無明行乃至苦聚集，無明滅則行滅乃至苦聚滅；並非開關即可證悟。",
+          "locator": "SA301 T02.85c28–86a02",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085c28"
+        },
+        {
+          "key": "ending",
+          "body": "另記迦旃延聞法漏盡、心得解脫、成阿羅漢。此為該傳本敘事，不是共同結尾或現代實證。",
+          "locator": "SA301 T02.86a02–03",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0086a02"
+        }
+      ]
+    },
     "textKey": "SA301",
     "transmissionKey": "sarvastivada",
     "transmissionLabel": "說一切有部系",
     "language": "漢文",
     "title": "《雜阿含經》第301經〈迦旃延〉",
     "locator": "T02.85c17–86a03",
-    "version": "CBETA xml-p5 master T/T02/T02n0099.xml，實讀 blob e1696cfedb4a60109965403c6cbe0ef8b7eafbdd；2026-12-03；先前指定 commit 回404，改由實際讀回版本記錄，不聲稱舊版逐字一致。",
+    "version": "CBETA xml-p5 master T/T02/T02n0099.xml，實讀 blob e1696cfedb4a60109965403c6cbe0ef8b7eafbdd；2026-12-03；先前指定 commit 回404，改由實際讀回版本記錄。2026-12-05 master 重新實讀 blob 15b4a320aa7090232440b3e9a0802e2b7c0ac8a2 指定段；不宣稱兩版全文逐字一致。",
     "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085c17",
     "support": "正見、不計我、苦生苦滅、世間集滅、離二邊、此有故彼有及無明集滅；末有漏盡解脫敘事。",
     "independence": "說一切有部系《雜阿含》傳承；與巴利上座部不同經藏傳承，古代共有來源不等於獨立目擊。",
