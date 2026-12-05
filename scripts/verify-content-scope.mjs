@@ -297,7 +297,43 @@ function planScopedAssets(outputs,css,ledger){
   assert.ok(!/<(?:object|base|image|use|frame|frameset|portal|track)\b/i.test(body),"R9 unreviewed resource element "+name);
   for(const m of body.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>|\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)){
    const value=m[1]??m[2]??m[3]??m[4];
-   assert.ok(!/(?:url\s*\(|@import\b)/i.test(value),"R9 unreviewed inline stylesheet resource "+name);
+   const error="R9 unreviewed inline stylesheet resource "+name;
+   // Generated inline CSS uses no quoted strings, escapes, entities or comments.
+   // Review any new CSS function/at-rule before permitting it.
+   assert.ok(!/[&\\'"]|\/\*/.test(value)&&!/(?:url\s*\(|@import\b)/i.test(value),error);
+   const functions=[...value.matchAll(/([a-z-]+)\s*\(/gi)].map(x=>x[1]);
+   const atRules=[...value.matchAll(/@[a-z-]+/gi)].map(x=>x[0]);
+   assert.ok(m[1]!==undefined?functions.every(f=>["var","env","max","not","media"].includes(f))&&atRules.every(a=>a==="@media"):!/[()@]/.test(value),error);
+  }
+  // Review the actual generated input and SVG forms, not only img/script.
+  // No external SVG references or image inputs are admitted.
+  const svgTags=new Set(["svg","rect","circle","text","g","path","ellipse","defs","linearGradient","stop","radialGradient","clipPath","title","desc"]);
+  const svgAttrs=new Set(["aria-hidden","aria-label","aria-labelledby","class","clip-path","cx","cy","d","fill","fill-opacity","font-size","font-weight","height","id","offset","opacity","r","role","rx","ry","stop-color","stroke","stroke-dasharray","stroke-linecap","stroke-linejoin","stroke-opacity","stroke-width","style","text-anchor","transform","viewBox","width","x","x1","x2","xmlns","y","y1","y2"]);
+  function attrsFor(tag,element,error){
+   const attrs=[...tag.matchAll(/ ([a-zA-Z][a-zA-Z0-9-]*)(?:="([^"]*)")?/g)];
+   assert.ok("<"+element+attrs.map(a=>a[0]).join("")+(tag.endsWith("/>")?"/>":">")===tag,error);
+   assert.equal(new Set(attrs.map(a=>a[1])).size,attrs.length,error);
+   return attrs;
+  }
+  for(const m of body.matchAll(/<input\b[^>]*>/gi)){
+   const error="R9 unreviewed input resource "+name;
+   const attrs=attrsFor(m[0],"input",error);
+   assert.ok(attrs.every(a=>a[2]!==undefined&&["id","type","min","max","step","value","style","autocomplete","placeholder","aria-describedby"].includes(a[1])),error);
+   assert.ok(["range","search"].includes(attrs.find(a=>a[1]==="type")?.[2]),error);
+  }
+  const svgBlocks=[...body.matchAll(/<svg\b[^>]*>[\s\S]*?<\/svg\s*>/gi)];
+  assert.equal(svgBlocks.length,[...body.matchAll(/<svg\b/gi)].length,"R9 unreviewed SVG structure "+name);
+  for(const block of svgBlocks){
+   for(const m of block[0].matchAll(/<([a-z][a-z0-9:-]*)\b[^>]*>/gi)){
+    const error="R9 unreviewed SVG resource "+name;
+    assert.ok(svgTags.has(m[1]),error);
+    for(const a of attrsFor(m[0],m[1],error)){
+     const k=a[1],value=a[2];
+     assert.ok(svgAttrs.has(k)&&value!==undefined||/^data-[a-z0-9-]+$/.test(k),error);
+     if(["fill","stroke","clip-path","stop-color"].includes(k))
+      assert.match(value,/^(?:#[a-f0-9]{3,8}|currentColor|none|transparent|url\(#[a-zA-Z][a-zA-Z0-9_-]*\))$/i,error);
+    }
+   }
   }
   const og=[...body.matchAll(/<meta property="og:image" content="([^"]+)">/g)].map(m=>m[1]);
   assert.deepEqual(og,[scopedSocial[name]],"R9 wrong social preview "+name);
@@ -372,6 +408,14 @@ async function stageScopedAssets(root,outputs,{mkdirSync,writeFileSync,copyFileS
   ["<meta property='og:image' content='https://example.invalid/old.png'>",/unreviewed metadata/],
   ['<object data="https://example.invalid/old.html"></object>',/unreviewed resource element/],
   ['<base href="https://example.invalid/">',/unreviewed resource element/],
+  ["<input type=\"image\" src=\"https://example.invalid/old.png\">",/unreviewed input resource/],
+  ["<svg><filter id=\"f\"><feImage href=\"https://example.invalid/old.png\"/></filter></svg>",/unreviewed SVG resource/],
+  ["<svg><path fill=\"url(https://example.invalid/old.svg#paint)\" d=\"M0 0\"/></svg>",/unreviewed SVG resource/],
+  ["<svg><linearGradient href=\"https://example.invalid/old.svg#paint\" id=\"x\"/></svg>",/unreviewed SVG resource/],
+  ["<div style=\"background-image:u&#114;l(https://example.invalid/old.png)\">x</div>",/unreviewed inline stylesheet resource/],
+  ["<div style=\"background-image:image-set(&quot;https://example.invalid/old.png&quot; 1x)\">x</div>",/unreviewed inline stylesheet resource/],
+  ["<style>.unreviewed{background:image-set(\"https://example.invalid/old.png\" 1x)}</style>",/unreviewed inline stylesheet resource/],
+  ["<svg><path fill=\"u&#114;l(https://example.invalid/old.svg#paint)\" d=\"M0 0\"/></svg>",/unreviewed SVG resource/],
   ["<script data-src=\"r9-history.js\" src=\"https://example.invalid/old.js\"></script>",/unreviewed resource/],
   ["<script src=https://example.invalid/old.js data-src=\"r9-history.js\"></script>",/unreviewed resource/],
   ["<script src=\"r9-history.js\" src=\"https://example.invalid/old.js\"></script>",/unreviewed resource/],
