@@ -3825,6 +3825,24 @@ export const R9_CORE_CLAIMS = [
   },
   {
     "id": "C11-002-R9-02",
+    "researchCatalogNote": {
+      "title": "RS22.02 Aṇatvalakṣaṇa Sutra",
+      "locator": "Robert Senior Scroll 22，text 2，r.8–30",
+      "url": "https://gandhari-texts.sydney.edu.au/s/gbt/item/25",
+      "aliases": [
+        "https://gandhari-texts.sydney.edu.au/edition/a%E1%B9%87atvalak%E1%B9%A3a%E1%B9%87a-sutra/"
+      ],
+      "doi": "10.30722/JGBT.2020.001",
+      "version": "Allon、Majcher、McCrabb（2020-12-21），Journal of Gandhāran Buddhist Texts",
+      "support": "雪梨大學校勘出版頁提供寫本轉寫、重建及譯文的入口，並列巴利、漢譯、梵文與藏文平行線索。",
+      "scopeStatus": "PENDING",
+      "publicUse": "RESEARCH_ONLY",
+      "access": "CATALOG_ONLY",
+      "legacyEvidenceId": "E17B",
+      "scopeReason": "本次僅重核出版頁及平行索引，未逐行核讀寫本、重建與依存關係；不增加獨立傳承或共同命題。",
+      "rights": "僅自撰出版及索引摘要與連結，不重製校勘、譯文或影像。",
+      "readback": "2026-12-06 出版頁及平行索引重讀；舊入口實際轉址至 item/25"
+    },
     "researchOnlyNote": {
       "title": "T102《佛說五蘊皆空經》",
       "locator": "T02.499c05–27",

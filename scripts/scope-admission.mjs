@@ -156,13 +156,30 @@ function projectResearchOnlyNote(claim,records){
  need(/^[a-f0-9]{40}$/.test(n.sourceBlob)&&n.version.includes("blob "+n.sourceBlob),"R9_RESEARCH_NOTE_BLOB "+claim.id);
  return Object.fromEntries(["title","locator","url","version","support"].map(k=>[k,n[k]]));
 }
+function projectResearchCatalogNote(claim,records,evidence){
+ projectQualifiedClaim(claim,records);
+ const n=claim.researchCatalogNote;
+ need(n&&n.scopeStatus==="PENDING"&&n.publicUse==="RESEARCH_ONLY"&&n.access==="CATALOG_ONLY","R9_CATALOG_NOTE_SCOPE");
+ need([n.title,n.locator,n.url,n.doi,n.version,n.support,n.scopeReason,n.rights,n.readback].every(nonblank),"R9_CATALOG_NOTE_FIELDS");
+ const legacy=evidence.find(e=>e.id===n.legacyEvidenceId);
+ need(legacy&&legacy.access==="CATALOG_ONLY"&&n.url.startsWith(legacy.url)&&Array.isArray(n.aliases)&&n.aliases.length>0&&n.aliases.every(x=>nonblank(x)&&x.startsWith(legacy.url)),"R9_CATALOG_LEGACY_LINK");
+ need(/^https:\/\/[^\s<>"']+$/.test(n.url)&&/^10\.\d{4,9}\/\S+$/.test(n.doi),"R9_CATALOG_NOTE_LOCATOR");
+ return Object.fromEntries(["title","locator","url","doi","version","support","scopeReason"].map(k=>[k,n[k]]));
+}
 function assertResearchOnlyNoteIsolation(text,name){
- for(const c of R9_CORE_CLAIMS.filter(x=>x.researchOnlyNote)){
-  const n=c.researchOnlyNote;
-  need(!text.includes(n.url)&&!text.includes(n.support)&&!text.includes(esc(n.support)),"R9_RESEARCH_ONLY_NOTE_IN_STORY "+name+" "+c.id);
+ for(const c of R9_CORE_CLAIMS)for(const n of [c.researchOnlyNote,c.researchCatalogNote].filter(Boolean)){
+  for(const value of [n.url,n.support,...(n.aliases||[])])need(!text.includes(value)&&!text.includes(esc(value)),"R9_RESEARCH_ONLY_NOTE_IN_STORY "+name+" "+c.id);
  }
 }
-function checkResearchOnlyNotes(){
+function checkResearchOnlyNotes(evidence){
+ for(const claim of R9_CORE_CLAIMS.filter(c=>c.researchCatalogNote)){
+  const records=claim.witnessIds.map(r9Evidence),n=claim.researchCatalogNote,p=projectResearchCatalogNote(claim,records,evidence);
+  need(JSON.stringify(p)===JSON.stringify(projectResearchCatalogNote(claim,[...records].reverse(),evidence)),"R9_CATALOG_NOTE_ORDER");
+  need(!renderQualifiedClaim(claim,records).includes(n.url)&&!JSON.stringify(publicWitnessRecords(claim,records)).includes(n.url),"R9_CATALOG_CORE_LEAK");
+  for(const fields of [{scopeStatus:"CORE"},{publicUse:"CORE_STORY_AND_RESEARCH"},{access:"PRIMARY_CHECKED"},{support:"UNADMITTED_FIXTURE"},{url:"https://example.invalid/wrong"},{legacyEvidenceId:"E01"}])expectReject(()=>projectResearchCatalogNote({...claim,researchCatalogNote:{...n,...fields}},records,evidence),"R9_PUBLIC_CLAIM_MISMATCH");
+  expectReject(()=>projectResearchCatalogNote(claim,records,evidence.filter(e=>e.id!==n.legacyEvidenceId)),"R9_CATALOG_LEGACY_LINK");
+  for(const value of [n.url,n.support,...n.aliases])expectReject(()=>assertResearchOnlyNoteIsolation(value,"untagged story or JS"),"R9_RESEARCH_ONLY_NOTE_IN_STORY");
+ }
  for(const claim of R9_CORE_CLAIMS.filter(c=>c.researchOnlyNote)){
   const records=claim.witnessIds.map(r9Evidence),n=claim.researchOnlyNote,p=projectResearchOnlyNote(claim,records);
   need(JSON.stringify(p)===JSON.stringify(projectResearchOnlyNote(claim,[...records].reverse())),"R9_RESEARCH_NOTE_ORDER");
@@ -210,7 +227,7 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
  checkVelamaScenes();
  checkKalamaAssurances();
  checkKalamaScenes();
- checkResearchOnlyNotes();
+ checkResearchOnlyNotes(evidence);
  checkBrahmaScenes();
  checkFourDeskCases();
  checkLabPresentation();
@@ -2484,13 +2501,14 @@ function installAnatta(versions,createModel,doc=document){
 }
 function buildAnattaSection({historyHtml,claims,evidence}){
  const t102=projectResearchOnlyNote(anattaClaim,anattaWitnesses);
+ const catalog=projectResearchCatalogNote(anattaClaim,anattaWitnesses,evidence);
  need(historyHtml.includes('id="s-core-variants"')&&historyHtml.includes('id="s-core-senior22"')&&claims.some(x=>x.id==="C11-002")&&["E17","E17B"].every(id=>evidence.some(x=>x.id===id)),"S11_REAL_ANATTA_ROUTE");
  const p=projectQualifiedClaim(anattaClaim,anattaWitnesses);
  const drawing='<svg viewBox="0 0 320 186" width="100%" role="img" aria-label="虛構茶杯案：杯子在桌上或手中，光線改變杯色示意，熱氣可消失"><rect x="10" y="10" width="300" height="166" rx="10" fill="none" stroke="currentColor" stroke-opacity=".45"/><path d="M26 148h268" stroke="#b19061" stroke-width="7" stroke-linecap="round"/><circle cx="255" cy="44" r="19" fill="#c4aa75"/><path d="M255 65v51" stroke="#c4aa75" stroke-width="18" stroke-linecap="round"/><path id="anatta-hand" d="M247 93l-52 21" stroke="#c4aa75" stroke-width="13" stroke-linecap="round" opacity="0"/><g id="anatta-cup" transform="translate(0 0)"><g id="anatta-steam"><path d="M105 81q-11-12 0-24t0-22m19 46q-11-12 0-24t0-22" stroke="currentColor" stroke-opacity=".5" stroke-width="3" fill="none" stroke-linecap="round"/></g><rect id="anatta-cup-body" x="82" y="92" width="65" height="48" rx="8" fill="#858b92"/><path d="M148 102q28-6 26 12t-26 12" fill="none" stroke="#858b92" stroke-width="5"/></g><text x="112" y="165" text-anchor="middle" fill="currentColor" font-size="13">茶杯</text><text x="250" y="165" text-anchor="middle" fill="currentColor" font-size="13">虛構人物</text></svg>';
  const opts=anattaVersions.map(v=>'<option value="'+esc(v.key)+'">'+esc(v.label)+'</option>').join("");
  const versionsStatic=renderAnattaVersions();
  const story='<div id="five-aggregates"><h3>五面觀察窗：同一杯茶，情境改變了什麼？</h3><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>傳本差異：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><h4>現代虛構茶杯案</h4><p>一位人物看著熱茶。你可以先留存他的自述，再改變光線、拿起或放下杯子、讓茶冷卻。畫面顯示杯子位置與熱氣；五類記錄中，內心部分只是這位虛構人物的自述，不表示所有人都會有同樣的感受或意向。</p><div id="anatta-desk" class="r83-workbench js-only">'+drawing+'<div class="controls"><button type="button" id="anatta-record">留存當下記錄</button><button type="button" id="anatta-touch">模擬拿起杯子</button><button type="button" id="anatta-release">放回桌上</button><button type="button" id="anatta-cool">等待茶冷卻</button><button type="button" id="anatta-light" aria-pressed="false">切換光線</button><button type="button" id="anatta-reset">重置情境</button></div><p id="anatta-status" role="status"></p>'+anattaLabels.map((x,i)=>'<article class="story-subbox"><h4>'+esc(x)+'｜虛構記錄</h4><p>先前：<span id="anatta-before-'+i+'"></span></p><p>當下：<span id="anatta-now-'+i+'"></span></p></article>').join("")+'<label for="anatta-version">切換古代傳本（不改變茶杯記錄）</label><select id="anatta-version" style="display:block;width:100%;max-width:100%;min-height:48px;font:inherit">'+opts+'</select><p id="anatta-version-text" role="status"></p><p class="small" id="anatta-version-loc"></p></div><div id="anatta-static"><h4>不用操作也可以理解</h4><p>茶杯、接觸、辨識、意向與注意情境可能改變；這個虛構示例只說明如何區分先前和當下的觀察，不用來證明經文中的宗教結論。五類術語不是五個固定器官，亦非這五項示例的全部定義。</p>'+versionsStatic+'</div><div id="s-core-variants" class="source-door"><a href="./history-research.html#anatta-research">五個經律傳本正文及異文</a></div><p id="s-core-senior22"><a href="./history-research.html#e17b">犍陀羅寫本平行線索（研究待查）</a></p></div>';
- const research='<section id="anatta-research" class="research-sec wide"><div class="container"><h2>無我相經｜五類身心與傳本異文</h2>'+renderQualifiedClaim(anattaClaim,anattaWitnesses)+'<h3>五個傳本：控制論證、問答及結語分開讀</h3>'+renderAnattaVersions()+'<aside id="e17b" data-scope="PENDING" class="story-subbox"><h3>更多平行見證：本批不增計獨立來源</h3><p>雪梨大學 Allon、Majcher、McCrabb 2020 年 RS22.02 數位校勘出版索引列出犍陀羅、梵文、藏文及其他經律。<a href="https://gandhari-texts.sydney.edu.au/edition/a%E1%B9%87atvalak%E1%B9%A3a%E1%B9%87a-sutra/">正式校勘出版入口</a>（DOI 10.30722/JGBT.2020.001）；本批確認出版及平行索引，未重讀原卷逐行或確認所有獨立性。舊E17B保留歷史。</p><p>另實讀 <a href="'+esc(t102.url)+'">'+esc(t102.title)+' '+esc(t102.locator)+'</a>；'+esc(t102.version)+'。'+esc(t102.support)+'</p></aside><p><a href="./history.html#five-aggregates">返回五面觀察窗</a></p></div></section>';
+ const research='<section id="anatta-research" class="research-sec wide"><div class="container"><h2>無我相經｜五類身心與傳本異文</h2>'+renderQualifiedClaim(anattaClaim,anattaWitnesses)+'<h3>五個傳本：控制論證、問答及結語分開讀</h3>'+renderAnattaVersions()+'<aside id="e17b" data-scope="PENDING" class="story-subbox"><h3>更多平行見證：本批不增計獨立來源</h3><p>'+esc(catalog.version)+'；<a href="'+esc(catalog.url)+'">'+esc(catalog.title)+'</a>（'+esc(catalog.locator)+'；DOI '+esc(catalog.doi)+'）。'+esc(catalog.support)+' '+esc(catalog.scopeReason)+' 舊E17B保留歷史。</p><p>另實讀 <a href="'+esc(t102.url)+'">'+esc(t102.title)+' '+esc(t102.locator)+'</a>；'+esc(t102.version)+'。'+esc(t102.support)+'</p></aside><p><a href="./history.html#five-aggregates">返回五面觀察窗</a></p></div></section>';
  return {story,research,script:"("+installAnatta.toString()+")("+JSON.stringify(anattaVersions)+","+makeAnattaModel.toString()+");\n"};
 }
 
