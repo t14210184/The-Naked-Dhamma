@@ -5110,7 +5110,66 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "elephantReading": {
+      "sourceBlob": "f05e77617c3268f8b2d9ce340a3951cfd74addb1",
+      "segments": [
+        {
+          "key": "head",
+          "label": "頭",
+          "desc": "像罐",
+          "loc": "Ud 6.4:21.2"
+        },
+        {
+          "key": "ear",
+          "label": "耳",
+          "desc": "像簸箕",
+          "loc": "Ud 6.4:22.2"
+        },
+        {
+          "key": "tusk",
+          "label": "牙",
+          "desc": "像樁",
+          "loc": "Ud 6.4:23.2"
+        },
+        {
+          "key": "trunk",
+          "label": "鼻",
+          "desc": "像犁轅",
+          "loc": "Ud 6.4:24.2"
+        },
+        {
+          "key": "body",
+          "label": "身",
+          "desc": "像倉",
+          "loc": "Ud 6.4:25.2"
+        },
+        {
+          "key": "leg",
+          "label": "足",
+          "desc": "像柱",
+          "loc": "Ud 6.4:26.2"
+        },
+        {
+          "key": "thigh",
+          "label": "大腿",
+          "desc": "像臼",
+          "loc": "Ud 6.4:27.2"
+        },
+        {
+          "key": "tail",
+          "label": "尾",
+          "desc": "像杵",
+          "loc": "Ud 6.4:28.2"
+        },
+        {
+          "key": "tailtip",
+          "label": "尾端",
+          "desc": "像掃帚",
+          "loc": "Ud 6.4:29.2"
+        }
+      ]
+    }
   },
   {
     "id": "E00-DA30",
@@ -5134,7 +5193,72 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "elephantReading": {
+      "sourceBlob": "c58eeb71af9574cb98879b6a0ac5903a79c746f1",
+      "segments": [
+        {
+          "key": "trunk",
+          "label": "鼻",
+          "desc": "像曲轅",
+          "loc": "T01.128c23–24"
+        },
+        {
+          "key": "tusk",
+          "label": "牙",
+          "desc": "像杵",
+          "loc": "T01.128c24"
+        },
+        {
+          "key": "ear",
+          "label": "耳",
+          "desc": "像箕",
+          "loc": "T01.128c24–25"
+        },
+        {
+          "key": "head",
+          "label": "頭",
+          "desc": "像鼎",
+          "loc": "T01.128c25"
+        },
+        {
+          "key": "back",
+          "label": "背",
+          "desc": "像丘阜",
+          "loc": "T01.128c25–26"
+        },
+        {
+          "key": "belly",
+          "label": "腹",
+          "desc": "像壁",
+          "loc": "T01.128c26"
+        },
+        {
+          "key": "hanThigh",
+          "label": "䏶（原字）",
+          "desc": "像樹",
+          "loc": "T01.128c27"
+        },
+        {
+          "key": "shoulder",
+          "label": "膊（原字）",
+          "desc": "像柱",
+          "loc": "T01.128c27"
+        },
+        {
+          "key": "track",
+          "label": "跡（原字）",
+          "desc": "像臼",
+          "loc": "T01.128c28"
+        },
+        {
+          "key": "tail",
+          "label": "尾",
+          "desc": "像繩（絙）",
+          "loc": "T01.128c28"
+        }
+      ]
+    }
   },
   {
     "id": "E00-AN3.100",
