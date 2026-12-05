@@ -178,6 +178,7 @@ const pilot = r9Claim("C02-001-R9-01");
 const witnesses = [r9Evidence("E05-SN20.7"),r9Evidence("E05-SA1258")];
 
 function runScopeMigrationChecks(corpus,ledger,claims,evidence){
+ checkVelamaReadings();
  checkKalamaAssurances();
  checkFourDeskCases();
  checkLabPresentation();
@@ -788,52 +789,29 @@ const cases = [
     "未把傳聞當事實，三戶各收兩箱。"
   ]
 ];
-const velamaPassages = {"pali":["6.1","6.1","7.1","8.1","8.2","8.3","8.4","8.5","8.6","8.7","8.8","8.9","9.9"],"ma":["0677b21","0677b22","0677b23","0677b25","0677b28","0677c03","0677c06","0677c09","0677c13","0677c17","0677c22","0677c28"]};
-const versions = [
-  [
-    "pali",
-    "巴利 AN 9.20",
-    "AN 9.20:6.1–9.9",
-    [
-      "比較起點：隨藍的大布施（6.1）。",
-      "供食一位具見者：經文明說果益勝過隨藍的大布施（6.1）。",
-      "供食一位一來者：勝過供食百位具見者（7.1）。",
-      "百位一來者與一位不還者的比較（8.1）。",
-      "百位不還者與一位阿羅漢的比較（8.2）。",
-      "百位阿羅漢與一位獨覺的比較（8.3）。",
-      "百位獨覺與一位如來的比較（8.4）。",
-      "續列供食佛為首的比丘僧團（8.5）。",
-      "為四方僧團建造住所（8.6）。",
-      "以信心歸依佛、法、僧（三歸；8.7）。",
-      "以信心受持五學處：不殺、不盜、不邪淫、不妄語、不飲酒等致放逸物（8.8–9）。",
-      "至少短暫修習慈心（8.9）。",
-      "最後重新列舉前述各項，指出即使一彈指修無常想也有更大果益（9.1–9.9）。"
-    ],
-    "無常想",
-    "8.1–8.8 的電子正文有省略記號；9.1–9.9 又回列前項再比較無常想，不把省略語段補寫成逐字原文。慈心 gandhohanamattampi 不強定秒數；末項一彈指。"
-  ],
-  [
-    "ma",
-    "漢譯 MA 155",
-    "T01.677b21–678a05",
-    [
-      "比較起點：隨藍的大布施（677b21–22）。",
-      "供食滿閻浮場的凡夫：經文明說勝過隨藍的大布施（677b22–23）。",
-      "供食一位須陀洹（初果）：比較對象為前列大施及滿閻浮場凡夫食（677b23–25）。",
-      "供食一位斯陀含（一來）：比較對象為大施、凡夫食、百位須陀洹（677b25–28）。",
-      "供食一位阿那含（不還）：比較對象為大施、凡夫食、百位須陀洹及百位斯陀含（677b28–677c02）。",
-      "供食一位阿羅漢：前列再加百位阿那含（677c03–06）。",
-      "供食一位辟支佛：前列再加百位阿羅漢（677c06–09）。",
-      "供食一位如來：前列再加百位辟支佛（677c09–13）。",
-      "造房舍施四方比丘眾：比較對象列到百位辟支佛，沒有明列供食如來或佛為首僧團（677c13–17）。",
-      "歡喜心歸命三尊及受戒：比較對象再列四方比丘眾房舍（677c17–22）。",
-      "為一切眾生行慈心乃至𤛓牛頃：比較對象再列歸依及受戒（677c22–28）。",
-      "觀一切諸法無常、苦、空及非神：比較對象再列慈心（677c28–678a05）。"
-    ],
-    "無常、苦、空及非神",
-    "漢譯在多段重列前項而作累加比較，不能只理解成相鄰兩階比較。慈心為𤛓牛頃（擠牛奶之頃），末項未指定一彈指。"
-  ]
-].map(v=>[...v,velamaPassages[v[0]].map(id=>v[0]==="pali"?["AN 9.20:"+id,"https://suttacentral.net/an9.20/pli/ms#"+id]:["T01."+id.slice(1),"https://cbetaonline.dila.edu.tw/zh/T01n0026_p"+id])]);
+function projectVelamaReadings(claim,records){
+ publicWitnessRecords(claim,records);
+ need(claim.id==="C00-002-R9-01"&&records.length===2,"R9_VELAMA_CLAIM");
+ const byId=uniqueMap(records,"Velama witness");
+ return ["E00-AN9.20","E00-MA155"].map((id,i)=>{
+  const w=byId.get(id),reading=w?.velamaReading,registered=r9Evidence(id).velamaReading;
+  need(reading&&registered&&JSON.stringify(reading)===JSON.stringify(registered),"R9_VELAMA_WITNESS_MISMATCH "+id);
+  assertPairedSourceBlob(w,reading);
+  const key=i===0?"pali":"ma";
+  need(reading.key===key&&w.textKey===(i===0?"AN9.20":"MA155")&&[reading.name,reading.locator,reading.ending,reading.note].every(nonblank),"R9_VELAMA_EDITION "+id);
+  need(Array.isArray(reading.rows)&&reading.rows.length===13-i&&reading.rows.every(x=>nonblank(x.text)&&(i===0?/^\d+\.\d+$/:/^\d{4}[abc]\d{2}$/).test(x.start)),"R9_VELAMA_ROWS "+id);
+  const links=reading.rows.map(({start})=>i===0?["AN 9.20:"+start,w.url+"#"+start]:["T01."+start.slice(1),w.url.replace(/_p\d{4}[abc]\d{2}$/,"_p"+start)]);
+  return [key,reading.name,reading.locator,reading.rows.map(x=>x.text),reading.ending,reading.note,links];
+ });
+}
+function checkVelamaReadings(){
+ const good=projectVelamaReadings(V,VW);
+ need(JSON.stringify(good)===JSON.stringify(projectVelamaReadings(V,[...VW].reverse())),"R9_VELAMA_ORDER");
+ need(good[0][6][1][1].endsWith("#6.1")&&good[1][6][11][1].endsWith("_p0677c28")&&good[0][5].includes("省略")&&good[1][5].includes("累加"),"R9_VELAMA_LIMITS");
+ for(const mutate of [p=>p.rows[1].text="UNADMITTED_FIXTURE",p=>p.rows[1].start=p.rows[2].start,p=>p.sourceBlob="0".repeat(40),p=>p.rows.reverse(),p=>p.note="UNADMITTED_FIXTURE"])for(let i=0;i<2;i++){const records=JSON.parse(JSON.stringify(VW));mutate(records[i].velamaReading);expectReject(()=>projectVelamaReadings(V,records),"R9_VELAMA_WITNESS_MISMATCH")}
+ const wrong=JSON.parse(JSON.stringify(VW));wrong[0].velamaReading=wrong[1].velamaReading;expectReject(()=>projectVelamaReadings(V,wrong),"R9_VELAMA_WITNESS_MISMATCH");
+}
+const versions=projectVelamaReadings(V,VW);
 
 function installKalama(cases,worlds,doc=document){
  const root=doc.getElementById("kalama");if(!root)return;
