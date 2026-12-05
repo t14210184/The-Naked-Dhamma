@@ -4835,6 +4835,48 @@ export const R9_CORE_CLAIMS = [
     ],
     "eightThoughtsReveal": "不戲論：經文描述心不耽著戲論。它不是反對正當討論或遊戲。",
     "eightThoughtsSupplyConclusion": "經文譬喻的重點在具八念及四禪者的知足安適，不是簡單用品能保證解脫。",
+    "researchOnlyNotes": [
+      {
+        "title": "增壹阿含42.6：已讀，傳承歸屬未定",
+        "locator": "T02.754a12–754c13",
+        "url": "https://cbetaonline.dila.edu.tw/zh/T02n0125_p0754a12",
+        "version": "CBETA xml-p5 T/T02/T02n0125.xml；blob 632a11230ebbcf8bb74e803dbdf900c8160f96c2；2026-12-06 重讀指定段。",
+        "support": "阿那律先問戒與多聞孰勝，自己思惟的七項包括持戒與多聞，原文卻稱八大人念；佛陀稱許時還提解脫成就，隨後明說第八為精進，末段列八項。並非AN8.30／MA74補上不戲論的情節，也未見該兩本的四項資具譬喻。歸屬與依存未確認，不增加共同八念的獨立見證。",
+        "scopeStatus": "PENDING",
+        "publicUse": "RESEARCH_ONLY",
+        "access": "PRIMARY_CHECKED",
+        "sourceKind": "SUTTA",
+        "rights": "古代正文用語及自撰中文摘要；不重製電子校本全文。",
+        "sourcePath": "T/T02/T02n0125.xml",
+        "start": "0754a12",
+        "sourceBlob": "632a11230ebbcf8bb74e803dbdf900c8160f96c2",
+        "transmissionKey": "unresolved-ea42-6",
+        "scopeReason": "傳承歸屬及依存關係未確認；七／八項及戒、多聞、精進存在實質差異。",
+        "readback": "2026-12-06 直接重讀固定 ref 8ebac86d00719479db5777dc6cd77ba111c3067a 的 T02.754a12–754c13。"
+      },
+      {
+        "title": "《佛說阿那律八念經》T46：已讀，獨立性未定",
+        "locator": "T01.835c11–837a02",
+        "url": "https://cbetaonline.dila.edu.tw/zh/T01n0046_p0835c11",
+        "aliases": [
+          "https://cbetaonline.dila.edu.tw/zh/T0046"
+        ],
+        "version": "CBETA xml-p5 T/T01/T01n0046.xml；blob 7a34936d619d3f8bf403ada2d19d266c431eb7da；2026-12-06 重讀指定段。",
+        "support": "傳統題支曜譯；初列少欲、知足、隱處、精進、制心、定意、智慧，佛陀稱八念，衣物譬喻段含不以戲慢；衣、食、住處及藥物譬喻與其他版本部分相應，未見草席對照。制心段說四禪，定意段談觀身、觀意、觀法，智慧段另有四諦及世間／道的八直道長段；不能把這些細節補入共同正文。",
+        "publicBoundary": "本別譯另有古代病因及藥物記述；只作分本差異，不作今日醫學證據、用藥建議或責怪患者的理由。傳承及依存未定，不增加獨立見證。",
+        "scopeStatus": "PENDING",
+        "publicUse": "RESEARCH_ONLY",
+        "access": "PRIMARY_CHECKED",
+        "sourceKind": "SUTTA",
+        "rights": "古代正文用語及自撰中文摘要；不重製電子校本全文。",
+        "sourcePath": "T/T01/T01n0046.xml",
+        "start": "0835c11",
+        "sourceBlob": "7a34936d619d3f8bf403ada2d19d266c431eb7da",
+        "transmissionKey": "unresolved-t46",
+        "scopeReason": "別譯傳承及依存關係未確認；四禪、念定解說和四諦長段有異。",
+        "readback": "2026-12-06 直接重讀固定 ref 8ebac86d00719479db5777dc6cd77ba111c3067a 的 T01.835c11–837a02。"
+      }
+    ],
     "eightThoughtsVersionNote": "巴利另以古代腐尿藥（pūtimuttabhesajja）與酥油、新鮮奶油、油、蜜、糖漿等藥物資具比較，並於末偈記述三明；中阿含沒有此藥物譬喻，另有四方安樂、善法增長、兩果其一的預期，以及阿難集眾與竹林般涅槃的偈句。這些是分本敘事，不拼成共同正文，也不是藥效、超自然或果位的實驗證據。"
   },
   {
