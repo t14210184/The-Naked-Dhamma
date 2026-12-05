@@ -205,6 +205,15 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
  expectReject(()=>publicWitnessRecords(vinayaRules,clientChanged({support:"UNADMITTED_FIXTURE"})),"R9_CLIENT_WITNESS_MISMATCH");
  expectReject(()=>publicWitnessRecords(vinayaRules,clientChanged({ruleNotes:["UNADMITTED_FIXTURE"]})),"R9_CLIENT_WITNESS_MISMATCH");
  need(JSON.stringify(publicWitnessRecords(vinayaRules,clientChanged({rawLegacyBody:"UNADMITTED_FIXTURE"})))===JSON.stringify(clientBase),"R9_CLIENT_RAW_FIELD_LEAK");
+ // Each six-group edition reading must come from its own admitted witness.
+ const womenProjection=projectWomenDialogue(womenClaim,womenWitnesses,womenGroupHeaders);
+ need(JSON.stringify(projectWomenDialogue(womenClaim,[...womenWitnesses].reverse(),womenGroupHeaders))===JSON.stringify(womenProjection),"R9_WOMEN_WITNESS_ORDER");
+ const changedWomen=fields=>[{...womenWitnesses[0],...fields},womenWitnesses[1]];
+ const movedWomenSegment=[{...womenWitnesses[0].segmentReadings[0],locator:"MN73:11.2–11.3"},...womenWitnesses[0].segmentReadings.slice(1)];
+ expectReject(()=>projectWomenDialogue(womenClaim,changedWomen({segmentReadings:movedWomenSegment}),womenGroupHeaders),"R9_WOMEN_SEGMENT_RECORD_MISMATCH");
+ expectReject(()=>projectWomenDialogue(womenClaim,changedWomen({segmentReadings:womenWitnesses[1].segmentReadings}),womenGroupHeaders),"R9_WOMEN_SEGMENT_RECORD_MISMATCH");
+ expectReject(()=>projectWomenDialogue(womenClaim,changedWomen({segmentReadings:undefined}),womenGroupHeaders),"R9_WOMEN_SEGMENT_RECORD_MISMATCH");
+ expectReject(()=>projectWomenDialogue(womenClaim,changedWomen({scopeStatus:"PENDING"}),womenGroupHeaders),"R9_WITNESS_PUBLIC_USE");
  const third={...witnesses[0],id:"third",textKey:"third-early-text",transmissionKey:"theravada-pali"};
  need(projectQualifiedClaim({...pilot,witnessIds:[...pilot.witnessIds,"third"]},[...identityPair("sarvastivada-related","mulasarvastivada"),third]).sources.length===3,"SCOPE_THIRD_DISTINCT_TRANSMISSION");
  expectReject(()=>projectQualifiedClaim(pilot,[witnesses[0]]),"SCOPE_WITNESS_MISSING");
@@ -2081,7 +2090,7 @@ function buildInvitationSection({historyHtml,claims,evidence}){
 
 // R9 batch 147: complete bounded Vacchagotta dialogue, two early families and one pending text.
 const womenClaim=r9Claim("C20-003-R9-01");
-const womenWitnesses=[r9Evidence("E64-MN73"),r9Evidence("E64-SA964")];
+const womenWitnesses=womenClaim.witnessIds.map(r9Evidence);
 const womenPending={
   "title": "《別譯雜阿含經》第198經",
   "locator": "T02 no.100 446a11–447b08",
@@ -2089,110 +2098,64 @@ const womenPending={
   "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T02/T02n0100.xml；blob f15b55f502b2f7ffe6495e49552349a0e2c6eb85，2026-12-03 全篇實讀",
   "support": "446a24–b05 善不善與漏盡；446b06–c09 六類問答，出家男女均有漏盡者；居家享欲的男女均說斷三結、入流，異於SA964男性一來說。446c10–20 男女長幼等趣向涅槃及大雨注海；446c21–447b08 出家、修定慧、解脫及轉達。所查正文與SA964部分近似；傳承歸屬、編輯與依存關係尚未確認，僅列PENDING，不能把另一個漢譯直接當第三個獨立部派。"
 };
-const womenGroups=[
+// Six edition-specific readings belong to their admitted evidence record, not
+// to the position of a second array in the story generator.
+const womenGroupHeaders=[
   {
     "key": "monks",
     "label": "比丘",
-    "question": "有沒有一位比丘已漏盡解脫？",
-    "answers": [
-      "不是只有一百至五百人，而有更多比丘於現法漏盡、心解脫與慧解脫。",
-      "不只一、二、三，乃至五百；有眾多比丘漏盡、不受後有。"
-    ],
-    "loc": [
-      "MN73:7.2–7.3",
-      "SA964 T02.246c08–12"
-    ]
+    "question": "有沒有一位比丘已漏盡解脫？"
   },
   {
     "key": "nuns",
     "label": "比丘尼",
-    "question": "比丘先放一旁；有沒有一位比丘尼也達到解脫？",
-    "answers": [
-      "不只一百至五百，而有更多比丘尼在現法自證無漏心解脫、慧解脫。",
-      "不只一、二、三，乃至五百；有眾多比丘尼於此法、律漏盡，不受後有。"
-    ],
-    "loc": [
-      "MN73:8.2–8.3",
-      "SA964 T02.246c12–16"
-    ]
+    "question": "比丘先放一旁；有沒有一位比丘尼也達到解脫？"
   },
   {
     "key": "laymen-celibate",
     "label": "在家修梵行的男性",
-    "question": "有沒有在家但修梵行的男性弟子也有所成就？",
-    "answers": [
-      "眾多白衣修梵行的男弟子斷五下分結，於所生處般涅槃、不再返回。",
-      "眾多修梵行的優婆塞斷五下分結，成阿那含，不復還生此。"
-    ],
-    "loc": [
-      "MN73:9.2–9.3",
-      "SA964 T02.246c16–20"
-    ]
+    "question": "有沒有在家但修梵行的男性弟子也有所成就？"
   },
   {
     "key": "laywomen-celibate",
     "label": "在家修梵行的女性",
-    "question": "那麼在家修梵行的女性弟子呢？",
-    "answers": [
-      "眾多白衣修梵行的女弟子斷五下分結，於所生處般涅槃、不再返回。",
-      "眾多修梵行的優婆夷斷五下分結，成阿那含，不復還生此。"
-    ],
-    "loc": [
-      "MN73:11.2–11.3",
-      "SA964 T02.246c21–25"
-    ]
+    "question": "那麼在家修梵行的女性弟子呢？"
   },
   {
     "key": "laymen-house",
     "label": "有家庭欲樂的男性",
-    "question": "仍在家庭生活、享有欲樂的男弟子，也有人越過疑惑嗎？",
-    "answers": [
-      "有眾多遵從教誡的在家男弟子越疑、無所猶豫，於導師教法不依賴他人；此段未指定某一果位。",
-      "眾多有妻子及生活享受的優婆塞斷三結、貪瞋癡薄，得斯陀含（一來）；不能當作全部男性的上限。"
-    ],
-    "loc": [
-      "MN73:10.2–10.3",
-      "SA964 T02.246c26–247a02"
-    ]
+    "question": "仍在家庭生活、享有欲樂的男弟子，也有人越過疑惑嗎？"
   },
   {
     "key": "laywomen-house",
     "label": "有家庭欲樂的女性",
-    "question": "仍在家庭生活、享有欲樂的女弟子呢？",
-    "answers": [
-      "有眾多遵從教誡的在家女弟子越疑、無所猶豫，於導師教法不依賴他人；此段未指定某一果位。",
-      "眾多有家庭生活及欲樂的優婆夷斷三結，得須陀洹（入流）；不能當作女性能力的上限。"
-    ],
-    "loc": [
-      "MN73:12.2–12.3",
-      "SA964 T02.247a02–08"
-    ]
+    "question": "仍在家庭生活、享有欲樂的女弟子呢？"
   }
 ];
-// Each displayed question resolves to its own attested segment in the selected edition.
-for(const g of womenGroups){
- const pali=g.loc[0].match(/^MN73:(\d+\.\d+)–/),han=g.loc[1].match(/^SA964 T02\.(\d{3}[abc]\d{2})–/);
- need(pali&&han,"WOMEN_SEGMENT_LOCATOR "+g.key);
- g.urls=[womenWitnesses[0].url+"#"+pali[1],"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0"+han[1]];
+function womenReadingUrl(w,loc){
+ if(w.textKey==="MN73"){
+  const m=loc.match(/^MN73:([7-9]|1[0-2])\.2–\1\.3$/);
+  need(m,"R9_WOMEN_SEGMENT_RANGE "+w.id+" "+loc);
+  return w.url+"#"+m[1]+".2";
+ }
+ const m=loc.match(/^SA964 T02\.(246c(?:0[8-9]|[12]\d)|247a0[0-8])–(\d{2}|247a0[0-8])$/);
+ need(w.textKey==="SA964"&&m&&/_p\d{4}[abc]\d{2}$/.test(w.url),"R9_WOMEN_SEGMENT_RANGE "+w.id+" "+loc);
+ return w.url.replace(/_p\d{4}[abc]\d{2}$/,"_p0"+m[1]);
 }
-const womenOrders=[
-  [
-    "monks",
-    "nuns",
-    "laymen-celibate",
-    "laymen-house",
-    "laywomen-celibate",
-    "laywomen-house"
-  ],
-  [
-    "monks",
-    "nuns",
-    "laymen-celibate",
-    "laywomen-celibate",
-    "laymen-house",
-    "laywomen-house"
-  ]
-];
+function projectWomenDialogue(claim,records,headers){
+ // Reuse the claim-specific source gate and canonical metadata check.
+ publicWitnessRecords(claim,records);
+ const byId=uniqueMap(records,"women witnesses"),keys=headers.map(h=>h.key);
+ need(keys.length===6&&new Set(keys).size===keys.length,"R9_WOMEN_GROUP_KEYS");
+ const versions=claim.witnessIds.map(id=>{
+  const w=byId.get(id),registered=r9Evidence(id),rows=w.segmentReadings;
+  need(Array.isArray(rows)&&JSON.stringify(rows)===JSON.stringify(registered.segmentReadings),"R9_WOMEN_SEGMENT_RECORD_MISMATCH "+id);
+  need(rows.length===keys.length&&new Set(rows.map(r=>r.group)).size===keys.length&&rows.every(r=>keys.includes(r.group)&&nonblank(r.answer)&&nonblank(r.locator)),"R9_WOMEN_SEGMENT_COVERAGE "+id);
+  return {rows,byGroup:new Map(rows.map(r=>[r.group,{answer:r.answer,loc:r.locator,url:womenReadingUrl(w,r.locator)}]))};
+ });
+ return {groups:headers.map(h=>({...h,answers:versions.map(v=>v.byGroup.get(h.key).answer),loc:versions.map(v=>v.byGroup.get(h.key).loc),urls:versions.map(v=>v.byGroup.get(h.key).url)})),orders:versions.map(v=>v.rows.map(r=>r.group))};
+}
+const {groups:womenGroups,orders:womenOrders}=projectWomenDialogue(womenClaim,womenWitnesses,womenGroupHeaders);
 function installWomenDialogue(versions,groups,orders,doc=document){
  const root=doc.getElementById("women");if(!root)return;
  const q=s=>root.querySelector(s),byKey=Object.fromEntries(groups.map(g=>[g.key,g]));

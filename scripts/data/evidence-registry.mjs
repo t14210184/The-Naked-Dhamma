@@ -7293,6 +7293,38 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E64-MN73",
+    "segmentReadings": [
+      {
+        "group": "monks",
+        "locator": "MN73:7.2–7.3",
+        "answer": "不是只有一百至五百人，而有更多比丘於現法漏盡、心解脫與慧解脫。"
+      },
+      {
+        "group": "nuns",
+        "locator": "MN73:8.2–8.3",
+        "answer": "不只一百至五百，而有更多比丘尼在現法自證無漏心解脫、慧解脫。"
+      },
+      {
+        "group": "laymen-celibate",
+        "locator": "MN73:9.2–9.3",
+        "answer": "眾多白衣修梵行的男弟子斷五下分結，於所生處般涅槃、不再返回。"
+      },
+      {
+        "group": "laymen-house",
+        "locator": "MN73:10.2–10.3",
+        "answer": "有眾多遵從教誡的在家男弟子越疑、無所猶豫，於導師教法不依賴他人；此段未指定某一果位。"
+      },
+      {
+        "group": "laywomen-celibate",
+        "locator": "MN73:11.2–11.3",
+        "answer": "眾多白衣修梵行的女弟子斷五下分結，於所生處般涅槃、不再返回。"
+      },
+      {
+        "group": "laywomen-house",
+        "locator": "MN73:12.2–12.3",
+        "answer": "有眾多遵從教誡的在家女弟子越疑、無所猶豫，於導師教法不依賴他人；此段未指定某一果位。"
+      }
+    ],
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
     "access": "PRIMARY_CHECKED",
@@ -7317,6 +7349,38 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E64-SA964",
+    "segmentReadings": [
+      {
+        "group": "monks",
+        "locator": "SA964 T02.246c08–12",
+        "answer": "不只一、二、三，乃至五百；有眾多比丘漏盡、不受後有。"
+      },
+      {
+        "group": "nuns",
+        "locator": "SA964 T02.246c12–16",
+        "answer": "不只一、二、三，乃至五百；有眾多比丘尼於此法、律漏盡，不受後有。"
+      },
+      {
+        "group": "laymen-celibate",
+        "locator": "SA964 T02.246c16–20",
+        "answer": "眾多修梵行的優婆塞斷五下分結，成阿那含，不復還生此。"
+      },
+      {
+        "group": "laywomen-celibate",
+        "locator": "SA964 T02.246c21–25",
+        "answer": "眾多修梵行的優婆夷斷五下分結，成阿那含，不復還生此。"
+      },
+      {
+        "group": "laymen-house",
+        "locator": "SA964 T02.246c26–247a02",
+        "answer": "眾多有妻子及生活享受的優婆塞斷三結、貪瞋癡薄，得斯陀含（一來）；不能當作全部男性的上限。"
+      },
+      {
+        "group": "laywomen-house",
+        "locator": "SA964 T02.247a02–08",
+        "answer": "眾多有家庭生活及欲樂的優婆夷斷三結，得須陀洹（入流）；不能當作女性能力的上限。"
+      }
+    ],
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
     "access": "PRIMARY_CHECKED",
