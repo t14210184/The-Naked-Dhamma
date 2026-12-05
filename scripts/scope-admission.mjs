@@ -2500,9 +2500,9 @@ function installAnatta(versions,createModel,doc=document){
  q("#anatta-version").addEventListener("change",()=>{const index=versions.findIndex(v=>v.key===q("#anatta-version").value);if(index>=0)version=index;paint()});paint();
 }
 function buildAnattaSection({historyHtml,claims,evidence}){
+ need(historyHtml.includes('id="s-core-variants"')&&historyHtml.includes('id="s-core-senior22"')&&claims.some(x=>x.id==="C11-002")&&["E17","E17B"].every(id=>evidence.some(x=>x.id===id)),"S11_REAL_ANATTA_ROUTE");
  const t102=projectResearchOnlyNote(anattaClaim,anattaWitnesses);
  const catalog=projectResearchCatalogNote(anattaClaim,anattaWitnesses,evidence);
- need(historyHtml.includes('id="s-core-variants"')&&historyHtml.includes('id="s-core-senior22"')&&claims.some(x=>x.id==="C11-002")&&["E17","E17B"].every(id=>evidence.some(x=>x.id===id)),"S11_REAL_ANATTA_ROUTE");
  const p=projectQualifiedClaim(anattaClaim,anattaWitnesses);
  const drawing='<svg viewBox="0 0 320 186" width="100%" role="img" aria-label="虛構茶杯案：杯子在桌上或手中，光線改變杯色示意，熱氣可消失"><rect x="10" y="10" width="300" height="166" rx="10" fill="none" stroke="currentColor" stroke-opacity=".45"/><path d="M26 148h268" stroke="#b19061" stroke-width="7" stroke-linecap="round"/><circle cx="255" cy="44" r="19" fill="#c4aa75"/><path d="M255 65v51" stroke="#c4aa75" stroke-width="18" stroke-linecap="round"/><path id="anatta-hand" d="M247 93l-52 21" stroke="#c4aa75" stroke-width="13" stroke-linecap="round" opacity="0"/><g id="anatta-cup" transform="translate(0 0)"><g id="anatta-steam"><path d="M105 81q-11-12 0-24t0-22m19 46q-11-12 0-24t0-22" stroke="currentColor" stroke-opacity=".5" stroke-width="3" fill="none" stroke-linecap="round"/></g><rect id="anatta-cup-body" x="82" y="92" width="65" height="48" rx="8" fill="#858b92"/><path d="M148 102q28-6 26 12t-26 12" fill="none" stroke="#858b92" stroke-width="5"/></g><text x="112" y="165" text-anchor="middle" fill="currentColor" font-size="13">茶杯</text><text x="250" y="165" text-anchor="middle" fill="currentColor" font-size="13">虛構人物</text></svg>';
  const opts=anattaVersions.map(v=>'<option value="'+esc(v.key)+'">'+esc(v.label)+'</option>').join("");
