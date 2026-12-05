@@ -179,6 +179,7 @@ const witnesses = [r9Evidence("E05-SN20.7"),r9Evidence("E05-SA1258")];
 
 function runScopeMigrationChecks(corpus,ledger,claims,evidence){
  checkKalamaAssurances();
+ checkFourDeskCases();
  checkLabPresentation();
  checkMeritComparisons();
  checkQuestPresentation();
@@ -552,40 +553,71 @@ const fourClaim = r9Claim("C01-001-R9-01");
 const worshipClaim = r9Claim("C00-001-R9-01");
 const fourWitnesses = [r9Evidence("E01-DN16-F"),r9Evidence("E01-AN4.180-F"),r9Evidence("E02-DA2-F")];
 const worshipWitnesses = [r9Evidence("E01-DN16-W"),r9Evidence("E02-DA2-W")];
-const deskCases = [
+// Each case opens the exact corresponding admitted passage, rather than
+// reusing the first visitor's quote and locator for all four visitors.
+const fourDeskFixtures=[
   {
     "id": "v1",
     "canon": "聲稱親聞佛說",
     "modern": "自稱到場聽見講座",
     "claim": "聽到受法轉述，不應先讚同或斥責，應查驗經律。",
-    "expected": "align",
-    "reason": "兩本正文共同保存不先褒貶、核對經律的程序；漢譯另列法。可以收錄這個有限白話重點，不標成逐字佛說。"
+    "expected": "align"
   },
   {
     "id": "v2",
     "canon": "來自有長老的僧團",
     "modern": "整個讀書會背書",
     "claim": "只要整個僧團一致背書，便不用再查經律。",
-    "expected": "conflict",
-    "reason": "DN 16:4.9 與 DA 2 T01.17c14–26 對僧團轉述仍要求查驗，與紙條明確相反。不能據身分就採信。"
+    "expected": "conflict"
   },
   {
     "id": "v3",
     "canon": "多位通達法與律者",
     "modern": "多位資深版主推薦",
     "claim": "所有傳本都逐字只列經、律兩個判準，第三類也都明稱長老。",
-    "expected": "conflict",
-    "reason": "巴利明列經、律及多位長老；DA 2 T01.17c26–18a09 另列法，並稱眾多持法、持律、持律儀比丘。不可抹去異文。"
+    "expected": "conflict"
   },
   {
     "id": "v4",
     "canon": "一位通達法與律者",
     "modern": "單一知名講者",
     "claim": "有一張沒有經名、段落或完整句子的截圖，據說是佛陀逐字原話。",
-    "expected": "insufficient",
-    "reason": "這兩份正文支持查驗程序，但這張假想截圖缺全文與出處，不能判定具體語句是否相符或是否逐字佛說。暫存是現代史料查證補充。"
+    "expected": "insufficient"
   }
 ];
+function projectFourDeskCases(claim,records){
+ publicWitnessRecords(claim,records);
+ const meta=r9Claim(claim.id).fourDeskReasons,keys=["v1","v2","v3","v4"];
+ need(Array.isArray(meta)&&JSON.stringify(meta.map(x=>x.key))===JSON.stringify(keys)&&meta.every(x=>nonblank(x.reason)),"R9_FOUR_DESK_REASONS");
+ const byId=uniqueMap(records,"four desk witnesses");
+ const editions=["E01-DN16-F","E02-DA2-F","E01-AN4.180-F"].map((id,n)=>{
+  const w=byId.get(id),r=w?.fourDeskReading,registered=r9Evidence(id);
+  need(r&&JSON.stringify(r)===JSON.stringify(registered.fourDeskReading),"R9_FOUR_DESK_READING_MISMATCH "+id);
+  assertPairedSourceBlob(w,r);
+  const starts=n===0?["4.8.4","4.9.2","4.10.2","4.11.2"]:n===1?["0017c03","0017c14","0017c26","0018a09"]:["2.2","4.2","6.2","8.2"];
+  const expected=n===0?["DN16","https://suttacentral.net/dn16/pli/ms#4.7.1"]:n===1?["DA2","https://cbetaonline.dila.edu.tw/zh/T01n0001_p0017c01"]:["AN4.180","https://suttacentral.net/an4.180/pli/ms#1.1"];
+  need(w.textKey===expected[0]&&w.url===expected[1]&&Array.isArray(r.rows)&&JSON.stringify(r.rows.map(x=>x.key))===JSON.stringify(keys)&&JSON.stringify(r.rows.map(x=>x.start))===JSON.stringify(starts)&&r.rows.every(x=>[x.locator,x.quote,x.body].every(nonblank)),"R9_FOUR_DESK_EDITION "+id);
+  return r.rows.map(x=>({locator:x.locator,quote:x.quote,body:x.body,url:n===1?w.url.replace(/_p\d{4}[abc]\d{2}$/,"_p"+x.start):w.url.split("#")[0]+"#"+x.start}));
+ });
+ return fourDeskFixtures.map((x,i)=>({...x,reason:meta[i].reason,pali:editions[0][i],han:editions[1][i],sameTransmission:editions[2][i]}));
+}
+const deskCases=projectFourDeskCases(fourClaim,fourWitnesses);
+function checkFourDeskCases(){
+ const good=projectFourDeskCases(fourClaim,fourWitnesses);
+ need(JSON.stringify(good)===JSON.stringify(projectFourDeskCases(fourClaim,[...fourWitnesses].reverse())),"R9_FOUR_DESK_ORDER");
+ for(let i=0;i<fourWitnesses.length;i++){
+  const change=fn=>fourWitnesses.map((w,j)=>{if(i!==j)return w;const r=JSON.parse(JSON.stringify(w.fourDeskReading));fn(r);return {...w,fourDeskReading:r}});
+  for(const fn of [r=>r.rows.pop(),r=>r.rows[1].quote="UNADMITTED_FIXTURE",r=>r.rows[1].start=r.rows[0].start,r=>r.sourceBlob="0".repeat(40)])expectReject(()=>projectFourDeskCases(fourClaim,change(fn)),"R9_FOUR_DESK_READING_MISMATCH");
+ }
+ expectReject(()=>projectFourDeskCases({...fourClaim,fourDeskReasons:fourClaim.fourDeskReasons.map((x,i)=>i===0?{...x,reason:"UNADMITTED_FIXTURE"}:x)},fourWitnesses),"R9_PUBLIC_CLAIM_MISMATCH");
+}
+function fourCaseLinks(c){
+ return '<p class="small"><a href="'+esc(c.pali.url)+'">'+esc(c.pali.locator)+'</a> · <a href="'+esc(c.han.url)+'">'+esc(c.han.locator)+'</a> · <a href="'+esc(c.sameTransmission.url)+'">'+esc(c.sameTransmission.locator)+'（同巴利傳承）</a></p>';
+}
+function fourPanel(kind,reading){
+ return '<div id="s01-'+kind+'-panel" class="card-box" hidden><h4>'+esc(reading.locator)+'</h4><p'+(kind==="pali"?' lang="pi"':'')+' data-four-quote>'+esc(reading.quote)+'</p><p data-four-body>'+esc(reading.body)+'</p><a href="'+esc(reading.url)+'">查'+(kind==="pali"?"巴利":"漢譯")+'正文</a></div>';
+}
+
 
 function makeFourDeskModel(cases){
  const fresh=()=>Object.fromEntries(cases.map(c=>[c.id,{captured:false,pali:false,han:false,outcome:"",valid:false}]));
@@ -619,7 +651,7 @@ function installFourDesk(cases,makeModel){
   const dest=current.captured?desk:$("#s01-arrival");if(paper.parentNode!==dest)dest.append(paper);
   $("#s01-desk-stamp").textContent=current.captured?"已收進查證桌":"尚未把紙條送進查證桌";
   for(const b of all("[data-s01-source]")){b.disabled=!current.captured;b.setAttribute("aria-pressed",String(current[b.dataset.s01Source]));}
-  $("#s01-pali-panel").hidden=!current.pali;$("#s01-han-panel").hidden=!current.han;
+  for(const kind of ["pali","han"]){const panel=$("#s01-"+kind+"-panel"),r=c[kind];panel.hidden=!current[kind];panel.querySelector("h4").textContent=r.locator;panel.querySelector("[data-four-quote]").textContent=r.quote;panel.querySelector("[data-four-body]").textContent=r.body;panel.querySelector("a").href=r.url;}
   for(const b of all("[data-s01judge]")){b.disabled=!(current.captured&&current.pali&&current.han);b.setAttribute("aria-pressed",String(b.dataset.s01judge===current.outcome));}
   for(const b of all("[data-vaction]"))b.setAttribute("aria-pressed",String(b.dataset.vaction===current.outcome||b.dataset.vaction==="check"&&current.captured));
   $("#s01-progress").textContent="有效查驗："+Object.values(records[context]).filter(s=>s.valid).length+"／4；古代模擬與現代案例分開，不跨情境計算。";
@@ -648,13 +680,13 @@ function buildFourSection(args){
  const frozen=boundedSlice(historyHtml,'<section id="four" class="chapter theme-storybook"','<section id="drum"');
  const art=frozen.match(/<img class="stage-art" src="assets\/history\/illustrations\/s01-visitors\.webp"[^>]*>/g);
  need(art?.length===1,"S01_EXISTING_ART");
- const refs='<p class="small">DN 16:4.7–11；AN 4.180:1–9（同巴利傳承）；DA 2 T01.17c01–18a22。<a href="./history-research.html#four-authority">完整原典定位與版本差異</a></p>';
- const story='<section id="four" class="chapter theme-storybook" data-station="1" tabindex="-1"><div class="container"><div class="kicker">第01站｜四大教法</div><h2>有人說：「我親耳聽過佛陀說！」</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><div class="story-subgrid"><div class="story-subbox"><h3>四種來源，沒有免查通行證</h3><ol><li>聲稱親自從佛陀聽受。</li><li>聲稱從某處有長老的僧團聽受。</li><li>聲稱從多位通達法、律者聽受。</li><li>聲稱從一位通達法、律者聽受。</li></ol><p>巴利第三、第四類明稱長老，漢譯稱持法、持律、持律儀的多位／一比丘。</p></div><div class="story-subbox"><h3>聽完，先不鼓掌也不斥回</h3><p>巴利本說記清詞句，核對經與律；漢譯本說於諸經推其虛實，依律、依法究其本末。若不相應則捨棄，不傳播；若相應則受持。這是原典所述教內查驗。</p></div><div class="story-subbox"><h3>今天多一道界線</h3><p>'+esc(p.limitations)+'</p></div></div>'+refs+'</div><details class="story-more"><summary>不操作也能完整讀懂：四張現代教學紙條</summary>'+deskCases.map(c=>'<div class="card-box"><h4>'+esc(c.canon)+'</h4><p>虛構紙條：'+esc(c.claim)+'</p><p>查驗理由：'+esc(c.reason)+'</p></div>').join("")+'</details><div class="play"><p class="scene-label-tag" id="s01-scene-kind">古代轉述情境的現代操作模擬（不是歷史實錄）</p><div class="story-stage">'+art[0]+'<div class="stage-overlay-row"><span class="badge" id="s01-stage-badge">目前來客：聲稱親聞佛說</span><span class="badge" id="s01-desk-stamp">尚未把紙條送進查證桌</span></div></div><div class="tab-row js-only" role="group" aria-label="切換情境"><button type="button" data-s01ctx="canon" aria-pressed="true">古代來客模擬</button><button type="button" data-s01ctx="modern" aria-pressed="false">現代群組傳聞</button></div><div class="actor-strip js-only" role="group" aria-label="選擇待查轉述者">'+deskCases.map((c,i)=>'<button type="button" class="actor-card" data-visitor="'+esc(c.id)+'" aria-pressed="'+String(i===0)+'"><strong>'+esc(c.canon)+'</strong><small>尚未完成</small></button>').join("")+'</div><div class="play-split js-only"><div class="play-split-main"><div id="s01-arrival" class="drawer-box"><h3>來客收件處</h3><div id="s01-slip-card" class="speech-bubble" draggable="true"><p id="s01-slip-text">待查紙條</p><p class="small">可拖到查證桌，或使用「送進查證桌」按鈕。</p></div></div><div id="s01-desk" class="drawer-box" style="min-height:88px"><h3>查證桌</h3></div><div class="controls" role="group" aria-label="處理來客紙條"><button type="button" data-vaction="believe" aria-pressed="false">直接相信</button><button type="button" data-vaction="reject" aria-pressed="false">直接斥回</button><button type="button" data-vaction="check" aria-pressed="false">送進查證桌</button></div></div><div class="play-split-side"><h3>對讀兩份原典</h3><p>這裡是兩個傳承的經藏正文，不是假稱已核對所有戒條。判斷的對象是紙條所說的查驗程序。</p><div class="controls" role="group" aria-label="開啟兩份原典"><button type="button" data-s01-source="pali" aria-pressed="false" disabled>開啟巴利本</button><button type="button" data-s01-source="han" aria-pressed="false" disabled>開啟漢譯本</button></div><div id="s01-pali-panel" class="card-box" hidden><h4>DN 16:4.8.4–5、4.9–11</h4><p lang="pi">neva abhinanditabbaṁ nappaṭikkositabbaṁ ... sutte osāretabbāni, vinaye sandassetabbāni.</p><p>白話：不先讚同或斥責，記清文字，查對經、律；僧團及一位、多位長老也一樣。</p><a href="https://suttacentral.net/dn16/pli/ms#4.8.4">查巴利正文</a></div><div id="s01-han-panel" class="card-box" hidden><h4>DA 2 T01.17c05–06、17c14–18a22</h4><p>不應不信，亦不應毀，當於諸經推其虛實，依律、依法究其本末。</p><p>另說眾多／一比丘持法、持律、持律儀者。相應與不相應均有處置。</p><a href="https://cbetaonline.dila.edu.tw/zh/T01n0001_p0017c01">查漢譯正文</a></div><div class="controls" role="group" aria-label="紙條歸檔裁決"><button type="button" data-s01judge="align" aria-pressed="false" disabled>相應，收錄有限白話</button><button type="button" data-s01judge="conflict" aria-pressed="false" disabled>相違，不傳播</button><button type="button" data-s01judge="insufficient" aria-pressed="false" disabled>缺資料，暫存待查</button></div><p class="result" id="s01-judge-out" role="status"></p></div></div><div class="r83-workbench js-only"><h3>查證紀錄與可傳播內容</h3><p id="s01-progress" role="status">有效查驗：0／4</p><div class="research-grid-2">'+deskCases.map(c=>'<div class="card-box" data-s01-record="'+esc(c.id)+'" data-status="pending"><strong>'+esc(c.canon)+'</strong><p>尚未歸檔。</p></div>').join("")+'</div><p id="r9-completion-s01" class="small" data-completed="false" role="status">尚未完成本情境四類來源的有效查驗。</p><button type="button" id="s01-reset">兩個情境全部重設</button></div></div><div class="source-door"><p>本工作台的紙條、人物、拖放及暫存路徑均為現代教學設計。</p><a class="button secondary" href="./history-research.html#four-authority">原典逐本查證</a></div></div></section>';
+ const refs=renderStoryWitnessLinks(p)+'<p class="small">DN 16 與 AN 4.180 同屬巴利傳承；不重算獨立傳承。<a href="./history-research.html#four-authority">完整原典定位與版本差異</a></p>';
+ const story='<section id="four" class="chapter theme-storybook" data-station="1" tabindex="-1"><div class="container"><div class="kicker">第01站｜四大教法</div><h2>有人說：「我親耳聽過佛陀說！」</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><div class="story-subgrid"><div class="story-subbox"><h3>四種來源，沒有免查通行證</h3><ol><li>聲稱親自從佛陀聽受。</li><li>聲稱從某處有長老的僧團聽受。</li><li>聲稱從多位通達法、律者聽受。</li><li>聲稱從一位通達法、律者聽受。</li></ol><p>巴利第三、第四類明稱長老，漢譯稱持法、持律、持律儀的多位／一比丘。</p></div><div class="story-subbox"><h3>聽完，先不鼓掌也不斥回</h3><p>巴利本說記清詞句，核對經與律；漢譯本說於諸經推其虛實，依律、依法究其本末。若不相應則捨棄，不傳播；若相應則受持。這是原典所述教內查驗。</p></div><div class="story-subbox"><h3>今天多一道界線</h3><p>'+esc(p.limitations)+'</p></div></div>'+refs+'</div><details class="story-more"><summary>不操作也能完整讀懂：四張現代教學紙條</summary>'+deskCases.map(c=>'<div class="card-box"><h4>'+esc(c.canon)+'</h4><p>虛構紙條：'+esc(c.claim)+'</p><p>查驗理由：'+esc(c.reason)+'</p>'+fourCaseLinks(c)+'</div>').join("")+'</details><div class="play"><p class="scene-label-tag" id="s01-scene-kind">古代轉述情境的現代操作模擬（不是歷史實錄）</p><div class="story-stage">'+art[0]+'<div class="stage-overlay-row"><span class="badge" id="s01-stage-badge">目前來客：聲稱親聞佛說</span><span class="badge" id="s01-desk-stamp">尚未把紙條送進查證桌</span></div></div><div class="tab-row js-only" role="group" aria-label="切換情境"><button type="button" data-s01ctx="canon" aria-pressed="true">古代來客模擬</button><button type="button" data-s01ctx="modern" aria-pressed="false">現代群組傳聞</button></div><div class="actor-strip js-only" role="group" aria-label="選擇待查轉述者">'+deskCases.map((c,i)=>'<button type="button" class="actor-card" data-visitor="'+esc(c.id)+'" aria-pressed="'+String(i===0)+'"><strong>'+esc(c.canon)+'</strong><small>尚未完成</small></button>').join("")+'</div><div class="play-split js-only"><div class="play-split-main"><div id="s01-arrival" class="drawer-box"><h3>來客收件處</h3><div id="s01-slip-card" class="speech-bubble" draggable="true"><p id="s01-slip-text">待查紙條</p><p class="small">可拖到查證桌，或使用「送進查證桌」按鈕。</p></div></div><div id="s01-desk" class="drawer-box" style="min-height:88px"><h3>查證桌</h3></div><div class="controls" role="group" aria-label="處理來客紙條"><button type="button" data-vaction="believe" aria-pressed="false">直接相信</button><button type="button" data-vaction="reject" aria-pressed="false">直接斥回</button><button type="button" data-vaction="check" aria-pressed="false">送進查證桌</button></div></div><div class="play-split-side"><h3>對讀兩份原典</h3><p>這裡是兩個傳承的經藏正文，不是假稱已核對所有戒條。判斷的對象是紙條所說的查驗程序。</p><div class="controls" role="group" aria-label="開啟兩份原典"><button type="button" data-s01-source="pali" aria-pressed="false" disabled>開啟巴利本</button><button type="button" data-s01-source="han" aria-pressed="false" disabled>開啟漢譯本</button></div>'+fourPanel('pali',deskCases[0].pali)+fourPanel('han',deskCases[0].han)+'<div class="controls" role="group" aria-label="紙條歸檔裁決"><button type="button" data-s01judge="align" aria-pressed="false" disabled>相應，收錄有限白話</button><button type="button" data-s01judge="conflict" aria-pressed="false" disabled>相違，不傳播</button><button type="button" data-s01judge="insufficient" aria-pressed="false" disabled>缺資料，暫存待查</button></div><p class="result" id="s01-judge-out" role="status"></p></div></div><div class="r83-workbench js-only"><h3>查證紀錄與可傳播內容</h3><p id="s01-progress" role="status">有效查驗：0／4</p><div class="research-grid-2">'+deskCases.map(c=>'<div class="card-box" data-s01-record="'+esc(c.id)+'" data-status="pending"><strong>'+esc(c.canon)+'</strong><p>尚未歸檔。</p></div>').join("")+'</div><p id="r9-completion-s01" class="small" data-completed="false" role="status">尚未完成本情境四類來源的有效查驗。</p><button type="button" id="s01-reset">兩個情境全部重設</button></div></div><div class="source-door"><p>本工作台的紙條、人物、拖放及暫存路徑均為現代教學設計。</p><a class="button secondary" href="./history-research.html#four-authority">原典逐本查證</a></div></div></section>';
  const archiveRows=ledger.trimEnd().split(/\r?\n/).slice(1).map(l=>l.split("\t")).filter(a=>a[0].startsWith("SRC-")&&a[7]==="#four");
  const chapters=["src-discern-ch00","src-discern-ch01","src-discern-ch08"];
  need(archiveRows.length>0,"S01_LEGACY_ROUTE");
  const references=[...chapters,...archiveRows.map(a=>a[0].toLowerCase())].map(id=>renderArchiveReference(id,archive)).join("");
- const research='<section id="four-authority" class="research-sec wide" tabindex="-1"><div class="container"><h2>四大教法：共同程序與版本異文</h2><p><a class="button secondary" href="./history.html#four">返回紙條查證桌</a> · <a href="./index.html#other-stories">第一篇故事入口</a></p><span id="c01-001"></span><span id="e01"></span><span id="e02"></span>'+renderQualifiedClaim(fourClaim,fourWitnesses)+'<div class="research-grid-2"><div class="card-box"><h3>巴利兩經</h3><blockquote lang="pi">sutte osāretabbāni, vinaye sandassetabbāni.</blockquote><p>DN 16:4.8.5；AN 4.180:2.6 作 otāretabbāni。兩經同傳承，不能算兩個獨立家族。DN 16:4.10.2、4.11.2 稱多位、一位長老，通達法、律及本母等。</p></div><div class="card-box"><h3>漢譯《遊行經》</h3><blockquote>當於諸經推其虛實，依律、依法究其本末。</blockquote><p>T01.17c05–06；第三、四類 T01.17c26–18a22 稱眾多／一比丘持法、持律、持律儀者。原典另列法，不能改為所有版本只有兩項。相應受持與相違捐捨見各段。</p></div></div><p class="note">舊E04梵文部分校本及其他相關傳本保留定位；本批未復核寫本／傳承歸屬，故不計為新增合格獨立家族。其他同名而程序不同的材料不進入本案卷。</p><details class="story-more"><summary>歷史定位（不重新公開原稿）</summary>'+references+'</details></div></section>';
+ const research='<section id="four-authority" class="research-sec wide" tabindex="-1"><div class="container"><h2>四大教法：共同程序與版本異文</h2><p><a class="button secondary" href="./history.html#four">返回紙條查證桌</a> · <a href="./index.html#other-stories">第一篇故事入口</a></p><span id="c01-001"></span><span id="e01"></span><span id="e02"></span>'+renderQualifiedClaim(fourClaim,fourWitnesses)+'<div class="research-grid-2"><div class="card-box"><h3>巴利兩經</h3><blockquote lang="pi">sutte osāretabbāni, vinaye sandassetabbāni.</blockquote><p>DN 16:4.8.5；AN 4.180:2.6 作 otāretabbāni。兩經同傳承，不能算兩個獨立家族。DN 16:4.10.2、4.11.2 稱多位、一位長老，通達法、律及本母等。</p></div><div class="card-box"><h3>漢譯《遊行經》</h3><blockquote>當於諸經推其虛實，依律、依法究其本末。</blockquote><p>T01.17c05–06；第三、四類 T01.17c26–18a22 稱眾多／一比丘持法、持律、持律儀者。原典另列法，不能改為所有版本只有兩項。相應受持與相違捐捨見各段。</p></div></div><div class="story-subbox" id="four-case-readings"><h3>四種來源的逐項對讀</h3><p>每項對讀的兩個巴利經號屬同一傳承；漢譯是另一早期傳承。紙條與暫存判斷是現代教學設計。</p>'+deskCases.map(c=>'<article class="card-box"><h4>'+esc(c.canon)+'</h4><p>'+esc(c.pali.body)+'</p><p>'+esc(c.han.body)+'</p><p>'+esc(c.sameTransmission.body)+'</p>'+fourCaseLinks(c)+'</article>').join("")+'</div><p class="note">舊E04梵文部分校本及其他相關傳本保留定位；本批未復核寫本／傳承歸屬，故不計為新增合格獨立家族。其他同名而程序不同的材料不進入本案卷。</p><details class="story-more"><summary>歷史定位（不重新公開原稿）</summary>'+references+'</details></div></section>';
  return {story,research,script:"("+installFourDesk.toString()+")("+JSON.stringify(deskCases)+","+makeFourDeskModel.toString()+");\n",archiveRefs:chapters.length+archiveRows.length};
 }
 

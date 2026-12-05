@@ -2502,7 +2502,25 @@ export const R9_CORE_CLAIMS = [
     ],
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "已實讀指定早期傳承正文；只准所列共同部分，異文與限制見本命題。",
-    "publicUse": "CORE_STORY_AND_RESEARCH"
+    "publicUse": "CORE_STORY_AND_RESEARCH",
+    "fourDeskReasons": [
+      {
+        "key": "v1",
+        "reason": "兩本正文共同保存不先褒貶、記清轉述、核對經律的程序；漢譯另列法。可以收錄這個有限白話重點，不標成逐字佛說。"
+      },
+      {
+        "key": "v2",
+        "reason": "DN 16:4.9 與 DA 2 T01.17c14–26 對僧團轉述仍要求查驗，與紙條明確相反。不能據身分就採信。"
+      },
+      {
+        "key": "v3",
+        "reason": "巴利第三類明稱多位長老，列經與律；DA 2 T01.17c26–18a09 稱眾多持法、持律、持律儀比丘，另列法。不可抹去異文。"
+      },
+      {
+        "key": "v4",
+        "reason": "這兩份正文支持查驗程序，但這張假想截圖缺全文與出處，不能判定具體語句是否相符或是否逐字佛說。暫存是現代史料查證補充。"
+      }
+    ]
   },
   {
     "id": "C00-001-R9-01",

@@ -4554,7 +4554,40 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "fourDeskReading": {
+      "sourceBlob": "639428bc657a1550d612d7f2638b127d291a6a5f",
+      "rows": [
+        {
+          "key": "v1",
+          "locator": "DN 16:4.8.1–13",
+          "start": "4.8.4",
+          "quote": "neva abhinanditabbaṁ nappaṭikkositabbaṁ ... sutte osāretabbāni, vinaye sandassetabbāni.",
+          "body": "聲稱親聞佛陀。不先讚同或斥責，記清文字，查對經、律；相違則捨棄，相應則認作正確受持。"
+        },
+        {
+          "key": "v2",
+          "locator": "DN 16:4.9.1–14",
+          "start": "4.9.2",
+          "quote": "saṅgho viharati sathero sapāmokkho ... sutte osāretabbāni, vinaye sandassetabbāni.",
+          "body": "聲稱親聞有長老與領導者的僧團，仍須完整查對經、律，不能因團體背書跳過。"
+        },
+        {
+          "key": "v3",
+          "locator": "DN 16:4.10.1–15",
+          "start": "4.10.2",
+          "quote": "sambahulā therā bhikkhū ... dhammadharā vinayadharā mātikādharā.",
+          "body": "聲稱親聞多位長老，通達法、律及本母等；本段以省略句承接查驗，仍分相違及相應的處置。"
+        },
+        {
+          "key": "v4",
+          "locator": "DN 16:4.11.1–15",
+          "start": "4.11.2",
+          "quote": "eko thero bhikkhu ... dhammadharo vinayadharo mātikādharo.",
+          "body": "聲稱親聞一位長老，仍不先讚同或斥責，查對經、律，再依相應或不相應處置。"
+        }
+      ]
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
@@ -4578,7 +4611,40 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "fourDeskReading": {
+      "sourceBlob": "d6dbd39fef628d3aa44cacf5cdc51d46be15907d",
+      "rows": [
+        {
+          "key": "v1",
+          "locator": "AN 4.180:2–3",
+          "start": "2.2",
+          "quote": "sammukhā metaṁ, āvuso, bhagavato sutaṁ",
+          "body": "同巴利傳承，第一類分述相違與相應。"
+        },
+        {
+          "key": "v2",
+          "locator": "AN 4.180:4–5",
+          "start": "4.2",
+          "quote": "saṅgho viharati sathero sapāmokkho",
+          "body": "同巴利傳承，第二類分述僧團轉述的相違與相應。"
+        },
+        {
+          "key": "v3",
+          "locator": "AN 4.180:6–7",
+          "start": "6.2",
+          "quote": "sambahulā therā bhikkhū",
+          "body": "同巴利傳承，第三類分述多位長老轉述的相違與相應。"
+        },
+        {
+          "key": "v4",
+          "locator": "AN 4.180:8–9",
+          "start": "8.2",
+          "quote": "eko thero bhikkhu",
+          "body": "同巴利傳承，第四類分述一位長老轉述的相違與相應。"
+        }
+      ]
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
@@ -4602,7 +4668,40 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "fourDeskReading": {
+      "sourceBlob": "c58eeb71af9574cb98879b6a0ac5903a79c746f1",
+      "rows": [
+        {
+          "key": "v1",
+          "locator": "DA 2 T01.17c03–14",
+          "start": "0017c03",
+          "quote": "不應不信，亦不應毀，當於諸經推其虛實，依律、依法究其本末。",
+          "body": "聲稱躬從佛聞，仍查諸經、律、法；相違捐捨，相應受持廣說。"
+        },
+        {
+          "key": "v2",
+          "locator": "DA 2 T01.17c14–26",
+          "start": "0017c14",
+          "quote": "和合眾僧、多聞耆舊 ... 當於諸經推其虛實，依法、依律究其本末。",
+          "body": "聲稱親聞和合眾僧及多聞耆舊，仍須核對經、法、律。"
+        },
+        {
+          "key": "v3",
+          "locator": "DA 2 T01.17c26–18a09",
+          "start": "0017c26",
+          "quote": "眾多比丘持法、持律、持律儀者 ... 當於諸經推其虛實，依法、依律究其本末。",
+          "body": "稱眾多持法、持律、持律儀比丘，不明稱長老；仍核對經、法、律。"
+        },
+        {
+          "key": "v4",
+          "locator": "DA 2 T01.18a09–22",
+          "start": "0018a09",
+          "quote": "一比丘持法、持律、持律儀者 ... 當於諸經推其虛實，依法、依律究其本末。",
+          "body": "稱一位持法、持律、持律儀比丘，仍核對經、法、律；相違捐捨，相應受持。"
+        }
+      ]
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",

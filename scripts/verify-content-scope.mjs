@@ -977,10 +977,12 @@ async function verifyIntegratedStaging(){
   await click('[data-vaction="check"]');assert.equal(await l("#s01-desk #s01-slip-card").count(),1);
   await click('[data-s01-source="pali"]');assert.equal(await l("#s01-pali-panel").isVisible(),true);assert.equal(await l('[data-s01judge="align"]').isDisabled(),true);
   await click('[data-s01-source="han"]');assert.equal(await l("#s01-han-panel").isVisible(),true);
+  assert.equal(await l("#s01-pali-panel a").getAttribute("href"),"https://suttacentral.net/dn16/pli/ms#4.8.4");assert.equal(await l("#s01-han-panel a").getAttribute("href"),"https://cbetaonline.dila.edu.tw/zh/T01n0001_p0017c03");
   await click('[data-s01judge="conflict"]');assert.match(await l("#s01-judge-out").textContent(),/仍未核實/);
   await click('[data-s01judge="align"]');assert.equal(await l('[data-s01-record="v1"]').getAttribute("data-status"),"align");
   for(const [id,decision] of [["v2","conflict"],["v3","conflict"],["v4","insufficient"]]){
    await click('[data-visitor="'+id+'"]');await click('[data-vaction="check"]');await click('[data-s01-source="pali"]');await click('[data-s01-source="han"]');await click('[data-s01judge="'+decision+'"]');
+   const editionLinks={v2:["4.9.2","0017c14"],v3:["4.10.2","0017c26"],v4:["4.11.2","0018a09"]}[id];assert.equal(await l("#s01-pali-panel a").getAttribute("href"),"https://suttacentral.net/dn16/pli/ms#"+editionLinks[0]);assert.equal(await l("#s01-han-panel a").getAttribute("href"),"https://cbetaonline.dila.edu.tw/zh/T01n0001_p"+editionLinks[1]);
    assert.equal(await l('[data-s01-record="'+id+'"]').getAttribute("data-status"),decision);
   }
   assert.equal(await l("#r9-completion-s01").getAttribute("data-completed"),"true");
