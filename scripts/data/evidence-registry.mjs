@@ -9849,6 +9849,76 @@ export const R9_CORE_EVIDENCE = [
       "C00-024-R9-01"
     ],
     "id": "E00-LEAKS-MN2",
+    "leaksReading": {
+      "sourceBlob": "86d4c2a4384e0c7b933d2a047856c2784eabb7c9",
+      "segments": [
+        {
+          "key": "see",
+          "locator": "MN2:5.1–11.4",
+          "start": "5.1"
+        },
+        {
+          "key": "guard",
+          "locator": "MN2:12.1–11",
+          "start": "12.1"
+        },
+        {
+          "key": "use",
+          "locator": "MN2:13.1–17.2",
+          "start": "13.1"
+        },
+        {
+          "key": "endure",
+          "locator": "MN2:18.1–4",
+          "start": "18.1"
+        },
+        {
+          "key": "avoid",
+          "locator": "MN2:19.1–5",
+          "start": "19.1"
+        },
+        {
+          "key": "remove",
+          "locator": "MN2:20.1–4",
+          "start": "20.1"
+        },
+        {
+          "key": "develop",
+          "locator": "MN2:21.1–10",
+          "start": "21.1"
+        }
+      ],
+      "factors": [
+        {
+          "label": "念",
+          "start": "21.2"
+        },
+        {
+          "label": "擇法",
+          "start": "21.3"
+        },
+        {
+          "label": "精進",
+          "start": "21.4"
+        },
+        {
+          "label": "喜",
+          "start": "21.5"
+        },
+        {
+          "label": "輕安",
+          "start": "21.6"
+        },
+        {
+          "label": "定",
+          "start": "21.7"
+        },
+        {
+          "label": "捨",
+          "start": "21.8"
+        }
+      ]
+    },
     "textKey": "MN2",
     "transmissionKey": "theravada-pali",
     "transmissionLabel": "巴利上座部",
@@ -9873,6 +9943,76 @@ export const R9_CORE_EVIDENCE = [
       "C00-024-R9-01"
     ],
     "id": "E00-LEAKS-MA10",
+    "leaksReading": {
+      "sourceBlob": "4e71dc255731518b4ad13f24f43bf02631fd543e",
+      "segments": [
+        {
+          "key": "see",
+          "locator": "T01.432a13–432b06",
+          "start": "0432a13"
+        },
+        {
+          "key": "guard",
+          "locator": "T01.432b06–13",
+          "start": "0432b06"
+        },
+        {
+          "key": "use",
+          "locator": "T01.432b21–432c05",
+          "start": "0432b21"
+        },
+        {
+          "key": "endure",
+          "locator": "T01.432c05–13",
+          "start": "0432c05"
+        },
+        {
+          "key": "avoid",
+          "locator": "T01.432b13–21",
+          "start": "0432b13"
+        },
+        {
+          "key": "remove",
+          "locator": "T01.432c13–16",
+          "start": "0432c13"
+        },
+        {
+          "key": "develop",
+          "locator": "T01.432c16–21",
+          "start": "0432c16"
+        }
+      ],
+      "factors": [
+        {
+          "label": "念",
+          "start": "0432c17"
+        },
+        {
+          "label": "法",
+          "start": "0432c18"
+        },
+        {
+          "label": "精進",
+          "start": "0432c18"
+        },
+        {
+          "label": "喜",
+          "start": "0432c18"
+        },
+        {
+          "label": "息",
+          "start": "0432c18"
+        },
+        {
+          "label": "定",
+          "start": "0432c18"
+        },
+        {
+          "label": "捨",
+          "start": "0432c18"
+        }
+      ]
+    },
     "textKey": "MA10",
     "transmissionKey": "sarvastivada-madhyama",
     "transmissionLabel": "漢譯中阿含（通常歸說一切有部系）",

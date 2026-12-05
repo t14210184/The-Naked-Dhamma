@@ -180,6 +180,7 @@ const witnesses = [r9Evidence("E05-SN20.7"),r9Evidence("E05-SA1258")];
 function runScopeMigrationChecks(corpus,ledger,claims,evidence){
  checkTruthAnattaReadings();
  checkMindJhanaRows();
+ checkLeaksReadings();
  const a=validateSourceArchive(corpus,ledger,claims,evidence),h=renderQualifiedClaim(pilot,witnesses);
  const twoArrowsProjected=projectQualifiedClaim(twoArrowsClaim,twoArrowsWitnesses);
  need(twoArrowsProjected.sources.length===2,"TWO_ARROWS_TWO_WITNESSES");
@@ -4455,94 +4456,79 @@ function buildEightThoughts(){
 
 const leaksClaim=r9Claim("C00-024-R9-01");
 const leaksWitnesses=[r9Evidence("E00-LEAKS-MN2"),r9Evidence("E00-LEAKS-MA10")];
-const leaksRows=[
+const leaksCases=[
   {
-    "label": "見｜看清問題",
-    "pali": "MN2:5.1–11.4",
-    "han": "T01.432a13–432b06",
-    "body": "兩本由過去、未來與自我見解的困局轉向如實知苦、起因、止息及道路，並說身見、疑、戒取三結斷除。現代查證同事心意的情境只借用停止無益臆測的方向，不等於四諦現觀或三結斷除。",
-    "diff": "漢譯另說初果、不墮惡法及最多七有；巴利此段未列。",
     "case": "同事未回訊息，你反覆猜測自己是否被所有人討厭。",
     "move": "把臆測與已知事實分開，先查明當下困擾、原因及可處理之處。",
     "effect": "卡片移到可查證的問題；沒有判定對方心意。"
   },
   {
-    "label": "護｜守住六根",
-    "pali": "MN2:12.1–11",
-    "han": "T01.432b06–13",
-    "body": "兩本均談眼、耳、鼻、舌、身、意防護，避免接觸後增長煩惱。",
-    "diff": "中阿含明說不淨觀，巴利此段只列如理反省及防護。",
     "case": "一直滑購物推薦，越看越想買原本不需要的東西。",
     "move": "暫停推薦頁，辨識眼見與後續貪著是不同過程。",
     "effect": "接觸來源暫停；不代表欲望已消失。"
   },
   {
-    "label": "用｜妥善使用",
-    "pali": "MN2:13.1–17.2",
-    "han": "T01.432b21–432c05",
-    "body": "衣服遮身防寒熱；飲食支持身體與修行；住處休息、遮蔽；醫藥處理病苦。經文不是拒絕資具。",
-    "diff": "資具功能細目各有增省。",
     "case": "出門忘了帶必要的藥，卻有人說吃藥代表修行不夠。",
     "move": "按醫療專業指示使用必要藥物，妥善照顧身體。",
     "effect": "用品送到所需之處；不把治療與修行程度綁定。"
   },
   {
-    "label": "忍｜承受暫時不便",
-    "pali": "MN2:18.1–4",
-    "han": "T01.432c05–13",
-    "body": "兩本談寒熱、飢渴、蟲擾、不善言語及身體苦受等情形的忍耐，甚至述及危及生命的劇痛；是古代出家教誡。",
-    "diff": "巴利列難忍乃至危及生命的身體苦受；漢譯另有皮肉乾竭的強烈精進語句及惡聲捶杖。兩本亦另設避險和用藥的方法，不得把忍耐段改成一般人應忍受虐待或不就醫的指令。",
     "case": "安全的公車站因車班延誤，要多等五分鐘。",
     "move": "在安全、可承受的情況下耐心等待，仍可選其他交通方式。",
     "effect": "暫時不便與危險分開；可離開，無須以忍耐換取分數。"
   },
   {
-    "label": "離｜避開危險",
-    "pali": "MN2:19.1–5",
-    "han": "T01.432b13–21",
-    "body": "兩本均列惡象、馬、牛、狗、蛇與危險地形、不良交往等，教導避開，而非硬闖。",
-    "diff": "巴利另列木樁、荊棘、坑洞、懸崖及不宜的坐處與行處等；漢譯另列惡道、江河、深泉、山巖等。不把兩本細目合併成一份逐字相同清單。",
     "case": "路上有警示封鎖的崩塌邊坡，捷徑看似較快。",
     "move": "停止前進，改走安全且開放的道路。",
     "effect": "危險路線被繞開；不以忍耐或禪定取代安全措施。"
   },
   {
-    "label": "除｜不再餵養害念",
-    "pali": "MN2:20.1–4",
-    "han": "T01.432c13–16",
-    "body": "兩本都說已生的欲念、恚念、害念應除去，不繼續放任。",
-    "diff": "巴利明說不容留已生的欲念、瞋念、害念，除去、止息，並總括反覆生起的不善法；漢譯以除斷捨離與不除則生煩惱憂慼表達。刪去訊息只是現代例子，不表示心念必然已止息。",
     "case": "生氣時寫了一封刻意羞辱對方的訊息，還沒送出。",
     "move": "先停止發送，刪去傷害性的語句，必要時稍後再處理。",
     "effect": "攻擊訊息未送出；仍可陳述事實、設定界線或求助。"
   },
   {
-    "label": "修｜培養七覺支",
-    "pali": "MN2:21.1–10",
-    "han": "T01.432c16–21",
-    "body": "兩本均列念、擇法、精進、喜、輕安、定、捨七覺支，依遠離、離欲、止息而向出離。",
-    "diff": "漢譯用思惟及念、法、精進、喜、息、定、捨等詞；巴利用修習。",
     "case": "你想了解經典所說的修習方向，而不想只背七個名稱。",
     "move": "展開七覺支的經文順序，逐項查讀；不把點擊視為修行完成。",
     "effect": "閱讀順序與原典定位顯示；未測量禪定或解脫。"
   }
 ];
-const leaksFactors=[
- ["念","念","21.2","0432c17"],
- ["擇法","法","21.3","0432c18"],
- ["精進","精進","21.4","0432c18"],
- ["喜","喜","21.5","0432c18"],
- ["輕安","息","21.6","0432c18"],
- ["定","定","21.7","0432c18"],
- ["捨","捨","21.8","0432c18"]
-];
-function leaksSourceUrl(version,start){
- const [p,h]=leaksWitnesses;
- need(p.textKey==="MN2"&&h.textKey==="MA10","LEAKS_READING_SOURCE");
- if(version===0){need(/^\d+\.\d+$/.test(start),"LEAKS_PALI_LOCATOR");return p.url+"#"+start}
- need(/^0432[abc]\d{2}$/.test(start),"LEAKS_HAN_LOCATOR");
- const url=h.url.replace(/_p\d{4}[abc]\d{2}$/,"_p"+start);
- need(url.endsWith("_p"+start),"LEAKS_HAN_SOURCE");return url;
+function projectLeaksReadings(claim,records){
+ publicWitnessRecords(claim,records);
+ const admitted=r9Claim(claim.id),meta=admitted.leaksMethods,keys=["see","guard","use","endure","avoid","remove","develop"];
+ need(JSON.stringify(claim.leaksMethods)===JSON.stringify(meta)&&meta.length===keys.length&&meta.every((x,i)=>x.key===keys[i]&&[x.label,x.body,x.diff].every(nonblank)),"R9_LEAKS_METHODS");
+ const editions=["E00-LEAKS-MN2","E00-LEAKS-MA10"].map((id,v)=>{
+  const w=records.find(x=>x.id===id),p=w?.leaksReading;
+  need(p&&JSON.stringify(p)===JSON.stringify(r9Evidence(id).leaksReading),"R9_LEAKS_READING "+id);
+  assertPairedSourceBlob(w,p);
+  need(p.segments.length===keys.length&&p.segments.every((x,i)=>x.key===keys[i]&&nonblank(x.locator))&&p.factors.length===7&&p.factors.every(x=>nonblank(x.label)),"R9_LEAKS_SEGMENTS "+id);
+  const url=start=>{
+   if(v===0){need(/^\d+\.\d+$/.test(start),"R9_LEAKS_PALI_START");return w.url+"#"+start}
+   need(/^0432[abc]\d{2}$/.test(start),"R9_LEAKS_HAN_START");
+   const dest=w.url.replace(/_p\d{4}[abc]\d{2}$/,"_p"+start);
+   need(dest.endsWith("_p"+start),"R9_LEAKS_HAN_URL");return dest;
+  };
+  return {p,url};
+ });
+ const [p,h]=editions;
+ const rows=meta.map((x,i)=>({label:x.label,pali:p.p.segments[i].locator,han:h.p.segments[i].locator,body:x.body,diff:x.diff,...leaksCases[i]}));
+ const methodUrls=meta.map((_,i)=>editions.map(({p,url})=>url(p.segments[i].start)));
+ const factors=p.p.factors.map((x,i)=>{const y=h.p.factors[i];return [x.label,y.label,x.start,y.start,p.url(x.start),h.url(y.start)]});
+ return {rows,methodUrls,factors};
+}
+function checkLeaksReadings(){
+ const claim=leaksClaim,records=leaksWitnesses,good=projectLeaksReadings(claim,records);
+ need(JSON.stringify(good)===JSON.stringify(projectLeaksReadings(claim,[...records].reverse())),"R9_LEAKS_WITNESS_ORDER");
+ const mutate=(v,fn)=>records.map((w,i)=>{if(i!==v)return w;const p=JSON.parse(JSON.stringify(w.leaksReading));fn(p);return {...w,leaksReading:p}});
+ for(const v of [0,1]){
+  expectReject(()=>projectLeaksReadings(claim,mutate(v,p=>{p.segments[4].start=p.segments[0].start})),"R9_LEAKS_READING");
+  expectReject(()=>projectLeaksReadings(claim,mutate(v,p=>{p.segments[4].locator=p.segments[0].locator})),"R9_LEAKS_READING");
+  expectReject(()=>projectLeaksReadings(claim,mutate(v,p=>{p.factors[0].start=p.factors[1].start;p.factors[0].label="未准入"})),"R9_LEAKS_READING");
+  expectReject(()=>projectLeaksReadings(claim,mutate(v,p=>{p.sourceBlob="0".repeat(40)})),"R9_LEAKS_READING");
+ }
+ const m=claim.leaksMethods.map((x,i)=>i===1?{...x,body:"未准入命題"}:x);
+ expectReject(()=>projectLeaksReadings({...claim,leaksMethods:m},records),"R9_PUBLIC_CLAIM_MISMATCH");
+ expectReject(()=>projectLeaksReadings({...claim,leaksMethods:undefined},records),"R9_PUBLIC_CLAIM_MISMATCH");
 }
 function installLeaksWorkbench(rows,methodUrls,factors,doc=document){
  const root=doc.getElementById("leaks-workbench");if(!root)return;
@@ -4606,10 +4592,8 @@ function installLeaksWorkbench(rows,methodUrls,factors,doc=document){
 }
 function buildLeaksWorkbench(){
  const c=projectQualifiedClaim(leaksClaim,leaksWitnesses);
- const hanStarts=["0432a13","0432b06","0432b21","0432c05","0432b13","0432c13","0432c16"],paliStarts=["5.1","12.1","13.1","18.1","19.1","20.1","21.1"];
- const methodUrls=leaksRows.map((_,i)=>[leaksSourceUrl(0,paliStarts[i]),leaksSourceUrl(1,hanStarts[i])]);
+ const {rows:leaksRows,methodUrls,factors}=projectLeaksReadings(leaksClaim,leaksWitnesses);
  const links=i=>'<a href="'+esc(methodUrls[i][0])+'">'+esc(leaksRows[i].pali)+'</a>；<a href="'+esc(methodUrls[i][1])+'">'+esc(leaksRows[i].han)+'</a>';
- const factors=leaksFactors.map(f=>[...f,leaksSourceUrl(0,f[2]),leaksSourceUrl(1,f[3])]);
  const factorNote='兩本都將修習指向遠離、離欲、止息與出離。巴利首尾列完整方向，中間有省略；漢譯首尾說明方向，中間五項集中在同一行。這是經文列舉順序，不是七個必須逐級取得的果位；翻閱不等於完成修習。';
  const factorList='<div class="story-subbox"><h3>七覺支原典閱讀順序</h3><p>'+esc(factorNote)+'</p><ol>'+factors.map(([p,h,ps,hs,pu,hu])=>'<li><strong>'+esc(p)+'</strong>（漢譯：'+esc(h)+'）｜<a href="'+esc(pu)+'">MN2:'+esc(ps)+'</a> · <a href="'+esc(hu)+'">T01.'+esc(hs.slice(1))+'</a></li>').join("")+'</ol></div>';
  const factorDesk='<div id="leaks-factor-desk" class="story-subbox" hidden><h4>打開七覺支閱讀桌</h4><p>'+esc(factorNote)+'</p><p id="leaks-factor-step" role="status"></p><div class="controls">'+factors.map(([p],i)=>'<button type="button" id="leaks-factor-'+i+'" aria-current="false">'+esc(p)+'</button>').join("")+'</div><div class="controls"><button id="leaks-factor-prev" type="button">上一項</button><button id="leaks-factor-next" type="button">下一項</button></div><p class="small">本項原典：<a id="leaks-factor-pali"></a> · <a id="leaks-factor-han"></a></p></div>';
