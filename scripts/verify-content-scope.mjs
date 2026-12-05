@@ -301,11 +301,20 @@ function planScopedAssets(outputs,css,ledger){
   }
   const og=[...body.matchAll(/<meta property="og:image" content="([^"]+)">/g)].map(m=>m[1]);
   assert.deepEqual(og,[scopedSocial[name]],"R9 wrong social preview "+name);
+  // Admit only the generated script and illustration tag forms. A substring
+  // such as data-src or a duplicate attribute is not the browser's src.
+  let scriptCount=0;
   for(const m of body.matchAll(/<(?:img|script|source|video|audio|iframe|embed)\b[^>]*>/gi)){
-   assert.ok(!/\b(?:srcset|poster|srcdoc)\s*=/i.test(m[0]),"R9 unreviewed resource form "+name);
-   const src=m[0].match(/\bsrc="([^"]+)"/i);
-   assert.ok(src&&(src[1]==="r9-history.js"||scopedArt.includes(src[1])),"R9 unreviewed resource "+m[0].slice(0,160));
+   const tag=m[0],error="R9 unreviewed resource "+tag.slice(0,160);
+   if(tag==='<script defer src="r9-history.js">'){scriptCount++;continue;}
+   const attrs=[...tag.matchAll(/ ([a-z][a-z0-9-]*)="([^"]*)"/g)];
+   assert.ok("<img"+attrs.map(a=>a[0]).join("")+">"===tag,error);
+   const names=attrs.map(a=>a[1]),allowed=["class","id","src","width","height","loading","style","alt"];
+   assert.ok(new Set(names).size===names.length&&names.every(n=>allowed.includes(n)),error);
+   const src=attrs.find(a=>a[1]==="src");
+   assert.ok(src&&scopedArt.includes(src[2]),error);
   }
+  assert.equal(scriptCount,1,"R9 unreviewed resource script count "+name);
  }
  for(const m of css.matchAll(/url\(\s*(?:"([^"]+)"|'([^']+)'|([^)\s]+))\s*\)/gi)){
   const value=m[1]??m[2]??m[3];
@@ -363,6 +372,15 @@ async function stageScopedAssets(root,outputs,{mkdirSync,writeFileSync,copyFileS
   ["<meta property='og:image' content='https://example.invalid/old.png'>",/unreviewed metadata/],
   ['<object data="https://example.invalid/old.html"></object>',/unreviewed resource element/],
   ['<base href="https://example.invalid/">',/unreviewed resource element/],
+  ["<script data-src=\"r9-history.js\" src=\"https://example.invalid/old.js\"></script>",/unreviewed resource/],
+  ["<script src=https://example.invalid/old.js data-src=\"r9-history.js\"></script>",/unreviewed resource/],
+  ["<script src=\"r9-history.js\" src=\"https://example.invalid/old.js\"></script>",/unreviewed resource/],
+  ["<img data-src=\"assets/history/illustrations/s01-visitors.webp\" src=\"https://example.invalid/old.png\">",/unreviewed resource/],
+  ["<img src=\"assets/history/illustrations/s01-visitors.webp\" src=\"https://example.invalid/old.png\">",/unreviewed resource/],
+  ["<iframe src=\"r9-history.js\"></iframe>",/unreviewed resource/],
+  ["<img src=\"r9-history.js\">",/unreviewed resource/],
+  ["<script src=\"assets/history/illustrations/s01-visitors.webp\"></script>",/unreviewed resource/],
+  ["<script defer src=\"r9-history.js\"></script>",/unreviewed resource/],
   ['<style>.unreviewed{background:url(https://example.invalid/old.png)}</style>',/unreviewed inline stylesheet resource/],
   ['<div style="background:url(https://example.invalid/old.png)">fixture</div>',/unreviewed inline stylesheet resource/]
  ]){
