@@ -181,6 +181,7 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
  checkVelamaReadings();
  checkVelamaScenes();
  checkKalamaAssurances();
+ checkKalamaScenes();
  checkFourDeskCases();
  checkLabPresentation();
  checkMeritComparisons();
@@ -866,6 +867,51 @@ function installKalama(cases,worlds,doc=document){
  $("#s04-reset").addEventListener("click",()=>{records.clear();manualRecords.clear();current=0;world=0;paint();paintWorld();});paint();paintWorld();
 }
 
+function projectKalamaScenes(claim,records){
+ publicWitnessRecords(claim,records);
+ const meta=r9Claim(claim.id).kalamaScenes,keys=["doubt","harm","boundless"];
+ need(claim.id==="C04-001-R9-01"&&Array.isArray(meta)&&JSON.stringify(meta.map(x=>x.key))===JSON.stringify(keys)&&meta.every(x=>nonblank(x.title)&&nonblank(x.body)),"R9_KALAMA_SCENES");
+ const byId=uniqueMap(records,"Kalama scene witnesses");
+ const editions=["E07-AN3.65","E07-MA16"].map((id,i)=>{
+  const w=byId.get(id),reading=w?.kalamaScenes,registered=r9Evidence(id).kalamaScenes;
+  need(reading&&registered&&JSON.stringify(reading)===JSON.stringify(registered),"R9_KALAMA_SCENE_WITNESS_MISMATCH "+id);
+  assertPairedSourceBlob(w,reading);
+  need(Array.isArray(reading.rows)&&JSON.stringify(reading.rows.map(x=>x.key))===JSON.stringify(keys),"R9_KALAMA_SCENE_ROWS "+id);
+  return reading.rows.map(x=>{
+   const m=i===0?/^AN 3\.65:(\d+)(?:[–-]\d+)?$/.exec(x.label):/^MA 16 T01\.(\d{3}[abc]\d{2})/.exec(x.label);
+   need(m&&(i===0?/^\d+\.\d+$/.test(x.start)&&x.start.split(".")[0]===m[1]:x.start==="0"+m[1]),"R9_KALAMA_SCENE_LOCATOR "+id);
+   return {label:x.label,url:i===0?w.url+"#"+x.start:w.url.replace(/_p\d{4}[abc]\d{2}$/,"_p"+x.start)};
+  });
+ });
+ return meta.map((x,j)=>({...x,links:editions.map(y=>y[j])}));
+}
+function renderKalamaScenes(scenes){
+ return '<div class="story-subgrid">'+scenes.map(x=>'<div class="story-subbox"><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+'</p><p class="small">'+x.links.map(y=>'<a href="'+esc(y.url)+'">'+esc(y.label)+'</a>').join("；")+'。</p></div>').join("")+'</div>';
+}
+function projectKalamaResearchNote(claim,records){
+ publicWitnessRecords(claim,records);
+ need(claim.id==="C04-001-R9-01","R9_KALAMA_RESEARCH_CLAIM");
+ const w=uniqueMap(records,"Kalama research witnesses").get("E07-AN3.65"),p=w?.kalamaResearchNote,registered=r9Evidence("E07-AN3.65").kalamaResearchNote;
+ need(p&&registered&&JSON.stringify(p)===JSON.stringify(registered),"R9_KALAMA_RESEARCH_NOTE_MISMATCH");
+ assertPairedSourceBlob(w,p);
+ need(p.scopeStatus==="PENDING"&&p.publicUse==="RESEARCH_ONLY"&&[p.title,p.quote,p.body].every(nonblank)&&Array.isArray(p.paragraphs)&&p.paragraphs.length===4&&new Set(p.paragraphs).size===4&&p.paragraphs.every(x=>/^\d+\.\d+$/.test(x)),"R9_KALAMA_RESEARCH_ONLY");
+ return {title:p.title,quote:p.quote,body:p.body,links:p.paragraphs.map((x,i)=>({label:(i===0?"AN 3.65:":"")+x,url:w.url+"#"+x}))};
+}
+function renderKalamaResearchNote(p){
+ return '<div class="card-box" data-scope="PENDING"><h3>'+esc(p.title)+'</h3><p lang="pi">'+esc(p.quote)+'</p><p>'+p.links.map(x=>'<a href="'+esc(x.url)+'">'+esc(x.label)+'</a>').join("、")+'。'+esc(p.body)+'</p></div>';
+}
+function checkKalamaScenes(){
+ const good=projectKalamaScenes(K,KW);
+ need(JSON.stringify(good)===JSON.stringify(projectKalamaScenes(K,[...KW].reverse())),"R9_KALAMA_SCENE_ORDER");
+ need(good[1].links[0].url.endsWith("#5.2")&&good[2].links[1].url.endsWith("_p0439a28"),"R9_KALAMA_SCENE_LIMITS");
+ for(const field of ["title","body"]){const claim=JSON.parse(JSON.stringify(K));claim.kalamaScenes[0][field]="UNADMITTED_FIXTURE";expectReject(()=>projectKalamaScenes(claim,KW),"R9_PUBLIC_CLAIM_MISMATCH")}
+ for(const mutate of [p=>p.rows[0].start=p.rows[2].start,p=>p.rows[0].label=p.rows[2].label,p=>p.sourceBlob="0".repeat(40),p=>p.rows.reverse(),p=>p.rows.pop()])for(let i=0;i<2;i++){const records=JSON.parse(JSON.stringify(KW));mutate(records[i].kalamaScenes);expectReject(()=>projectKalamaScenes(K,records),"R9_KALAMA_SCENE_WITNESS_MISMATCH")}
+ const wrong=JSON.parse(JSON.stringify(KW));wrong[0].kalamaScenes=wrong[1].kalamaScenes;expectReject(()=>projectKalamaScenes(K,wrong),"R9_KALAMA_SCENE_WITNESS_MISMATCH");
+ const note=projectKalamaResearchNote(K,KW);
+ need(JSON.stringify(note)===JSON.stringify(projectKalamaResearchNote(K,[...KW].reverse())),"R9_KALAMA_RESEARCH_ORDER");
+ for(const mutate of [p=>p.quote="UNADMITTED_FIXTURE",p=>p.paragraphs[0]="42.1",p=>p.body="UNADMITTED_FIXTURE",p=>p.scopeStatus="CORE",p=>p.publicUse="CORE_STORY_AND_RESEARCH",p=>p.sourceBlob="0".repeat(40)]){const records=JSON.parse(JSON.stringify(KW));mutate(records.find(x=>x.id==="E07-AN3.65").kalamaResearchNote);expectReject(()=>projectKalamaResearchNote(K,records),"R9_KALAMA_RESEARCH_NOTE_MISMATCH")}
+ expectReject(()=>assertStoryScopeIsolation(renderKalamaResearchNote(note),"Kalama fixture"),"R9_RESEARCH_ONLY_SCOPE_IN_STORY");
+}
 function buildKalamaSection({historyHtml,claims,evidence,archive,ledger}){
  const c=claims.find(x=>x.id==="C04-001"),e=evidence.find(x=>x.id==="E07");need(c?.station===4&&c.publicAnchor==="#kalama"&&c.researchAnchor==="#kalama-context"&&c.evidenceIds.includes("E07"),"S04_REAL_CLAIM_ROUTE");need(e?.access==="PRIMARY_CHECKED"&&e.locator.includes("AN 3.65")&&e.locator.includes("438b13"),"S04_REAL_EVIDENCE_ROUTE");
  const p=projectQualifiedClaim(K,KW);
@@ -874,10 +920,10 @@ function buildKalamaSection({historyHtml,claims,evidence,archive,ledger}){
  const worldText=worlds.map((w,i)=>'<div class="card-box"><h4>'+esc(w[0])+'</h4><p><strong>巴利：</strong>'+esc(w[1])+'</p><p><strong>漢譯：</strong>'+esc(w[2])+'</p><p class="small">'+esc(w[3])+'</p><p class="small"><a href="'+esc(worldLinks[i][1])+'">AN 3.65:'+esc(worldLinks[i][0])+'</a> · <a href="'+esc(worldLinks[i][2])+'">中阿含16 對應段</a></p></div>').join("");
  const caseText=cases.map(c=>'<div class="card-box"><h4>'+esc(c[1])+'</h4><p>'+esc(c[2])+'</p><p>'+esc(c[3])+'：'+esc(c[5])+'</p><p>'+esc(c[4])+'：'+esc(c[6])+'</p></div>').join("");
  const manualBoard='<div id="s04-manual" class="story-subbox"><h3>自己分配，不只看兩種示範</h3><p>約定三戶各兩箱公用食物。逐箱從公用倉庫搬到指定位置，執行前可以搬回。執行後保留這一輪結果；重開本案是另一輪虛構探索，不是撤銷已發生的事。這個模型只記錄可見分配，並不發送指控或評量內心。</p><div class="r83-workbench js-only"><p id="s04-manual-case"></p><p id="s04-manual-phase" role="status"></p><div id="s04-manual-claim" class="story-subbox" hidden><h4>傳聞查證（虛構）</h4><button id="s04-manual-evidence" type="button">查看出入庫紀錄</button><p id="s04-manual-evidence-text" role="status"></p></div><div class="research-grid-2">'+["第一戶","第二戶","第三戶","管理者私用","公用倉庫"].map((name,i)=>'<div class="card-box"><h4>'+name+'</h4><p id="s04-manual-count-'+i+'"></p><div id="s04-manual-icons-'+i+'" aria-hidden="true"></div>'+(i===4?'':'<div class="controls"><button type="button" id="s04-manual-add-'+i+'" aria-label="從倉庫移一箱至'+name+'">移入一箱</button><button type="button" id="s04-manual-return-'+i+'" aria-label="從'+name+'搬回倉庫一箱">搬回一箱</button></div>')+'</div>').join("")+'</div><p id="s04-manual-result" role="status" class="result"></p><div class="controls"><button type="button" id="s04-manual-send">確認本次分配（模擬執行）</button><button type="button" id="s04-manual-replay">重開本案</button></div><ul>'+cases.map(c=>'<li>'+esc(c[1])+'：<span data-s04-manual-history="'+c[0]+'"></span></li>').join("")+'</ul></div><details id="s04-manual-static" class="story-more"><summary>不需操作：物資與查證的三種結果</summary><ul><li>分配 2、2、2 箱：符合三戶各兩箱的約定。</li><li>分配 2、2、0 箱，另兩箱搬到私用區：第三戶未收到原份額，公物被挪用。若改留倉庫，第三戶仍未收到，但並未發生私用。</li><li>虛構出入庫紀錄只顯示志工將兩箱移至倉庫，並無資料指向第三戶；不足以支持偷竊指控。即使稍後查閱，已執行的分配紀錄也不會自動改寫。</li></ul><p>六箱總量固定；實際生活的需求、分配協議與證據可能不同，不把此模型當成一般道德或法律判決。</p></details></div>';
- const story='<section id="kalama" class="chapter theme-storybook" data-station="4" tabindex="-1"><div class="container"><div class="kicker">第04站｜人人都說自己對的小鎮</div><h2>大家都在吵，先看看做下去會怎樣</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><div class="story-subgrid"><div class="story-subbox"><h3>第一幕：誰說真的？</h3><p>巴利本承認居民有理由疑惑；漢譯本勸莫生疑惑並指出未能確知後世與罪。十項理由只是本次巴利本的表達。</p><p class="small"><a href="https://suttacentral.net/an3.65/pli/ms#3.1">AN 3.65:3–4</a>；<a href="https://cbetaonline.dila.edu.tw/zh/T01n0026_p0438c07">MA 16 T01.438c07–18</a>。</p></div><div class="story-subbox"><h3>第二幕：貪、瞋、癡做了什麼？</h3><p>巴利問殺害、偷取、邪行、妄言是否不善、智者是否批評、是否帶來苦；又問不被貪瞋癡控制的反面。漢譯另述飲酒和身口意清淨業。不是單憑感覺辨真偽。</p><p class="small"><a href="https://suttacentral.net/an3.65/pli/ms#5.2">AN 3.65:5–41</a>；<a href="https://cbetaonline.dila.edu.tw/zh/T01n0026_p0438c18">MA 16 T01.438c18–439a28</a>。</p></div><div class="story-subbox"><h3>第三幕：對各方眾生無怨</h3><p>慈（願安樂）、悲（憫苦）、喜（隨喜）、捨（不偏執）遍及各方。兩本以四安穩收束，但第二、第四措辭不同。居民認同並歸依。</p><p class="small"><a href="https://suttacentral.net/an3.65/pli/ms#42.1">AN 3.65:42–53</a>；<a href="https://cbetaonline.dila.edu.tw/zh/T01n0026_p0439a28">MA 16 T01.439a28–439c21</a>。</p></div></div></div><div class="play"><span class="scene-label-tag">現代虛構｜社區六箱食物</span><div class="story-stage">'+art[0]+'</div><details class="story-more" id="s04-static"><summary>三個情境及兩條路（完整白話）</summary>'+caseText+'</details><h3>先看兩條示範路徑</h3><div class="r83-workbench js-only"><div class="controls">'+cases.map((c,i)=>'<button type="button" data-s04case="'+c[0]+'" aria-pressed="'+String(i===0)+'">'+esc(c[1])+'</button>').join("")+'</div><p id="s04-situation" class="speech-bubble"></p><div class="research-grid-2">'+["第一戶","第二戶","第三戶","管理處／留置"].map((s,i)=>'<div class="card-box" data-s04-box-slot="'+i+'"><strong>'+s+'</strong><p></p><div class="s04-box-icons"></div></div>').join("")+'</div><div class="controls"><button type="button" id="s04-bad">試第一條路</button><button type="button" id="s04-good">試另一條路</button><button type="button" id="s04-rewind">取回本案全部紀錄</button></div><p class="result" id="s04-outcome" role="status"></p><p id="s04-comparison" role="status"></p><ul>'+cases.map(c=>'<li>'+esc(c[1])+'：<span data-s04-history="'+c[0]+'">尚未操作</span></li>').join("")+'</ul><p id="r9-completion-s04" data-completed="false" role="status"></p><button type="button" id="s04-reset">全部重設</button></div>'+manualBoard+'<p class="note">箱數是虛構分配規則，不是善惡分數。誤信傳聞不等於故意妄語；不報復也不等於放棄正當申訴。</p></div><div class="play"><h3>四安穩：同一順序，兩種說法</h3><div class="controls js-only">'+worlds.map((w,i)=>'<button type="button" data-s04world="'+i+'" aria-pressed="'+String(i===0)+'">'+esc(w[0])+'</button>').join("")+'</div><div class="card-box js-only"><h4 id="s04-world-title"></h4><p id="s04-world-pali"></p><p id="s04-world-han"></p><p id="s04-world-boundary"></p></div><details class="story-more"><summary>四安穩完整對讀</summary>'+worldText+'</details></div><div class="source-door"><p>'+esc(p.limitations)+'</p><a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典對讀及異文</a></div></div></section>';
+ const story='<section id="kalama" class="chapter theme-storybook" data-station="4" tabindex="-1"><div class="container"><div class="kicker">第04站｜人人都說自己對的小鎮</div><h2>大家都在吵，先看看做下去會怎樣</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p>'+renderKalamaScenes(projectKalamaScenes(K,KW))+'</div><div class="play"><span class="scene-label-tag">現代虛構｜社區六箱食物</span><div class="story-stage">'+art[0]+'</div><details class="story-more" id="s04-static"><summary>三個情境及兩條路（完整白話）</summary>'+caseText+'</details><h3>先看兩條示範路徑</h3><div class="r83-workbench js-only"><div class="controls">'+cases.map((c,i)=>'<button type="button" data-s04case="'+c[0]+'" aria-pressed="'+String(i===0)+'">'+esc(c[1])+'</button>').join("")+'</div><p id="s04-situation" class="speech-bubble"></p><div class="research-grid-2">'+["第一戶","第二戶","第三戶","管理處／留置"].map((s,i)=>'<div class="card-box" data-s04-box-slot="'+i+'"><strong>'+s+'</strong><p></p><div class="s04-box-icons"></div></div>').join("")+'</div><div class="controls"><button type="button" id="s04-bad">試第一條路</button><button type="button" id="s04-good">試另一條路</button><button type="button" id="s04-rewind">取回本案全部紀錄</button></div><p class="result" id="s04-outcome" role="status"></p><p id="s04-comparison" role="status"></p><ul>'+cases.map(c=>'<li>'+esc(c[1])+'：<span data-s04-history="'+c[0]+'">尚未操作</span></li>').join("")+'</ul><p id="r9-completion-s04" data-completed="false" role="status"></p><button type="button" id="s04-reset">全部重設</button></div>'+manualBoard+'<p class="note">箱數是虛構分配規則，不是善惡分數。誤信傳聞不等於故意妄語；不報復也不等於放棄正當申訴。</p></div><div class="play"><h3>四安穩：同一順序，兩種說法</h3><div class="controls js-only">'+worlds.map((w,i)=>'<button type="button" data-s04world="'+i+'" aria-pressed="'+String(i===0)+'">'+esc(w[0])+'</button>').join("")+'</div><div class="card-box js-only"><h4 id="s04-world-title"></h4><p id="s04-world-pali"></p><p id="s04-world-han"></p><p id="s04-world-boundary"></p></div><details class="story-more"><summary>四安穩完整對讀</summary>'+worldText+'</details></div><div class="source-door"><p>'+esc(p.limitations)+'</p><a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典對讀及異文</a></div></div></section>';
  const rows=ledger.trimEnd().split(/\r?\n/).slice(1).map(l=>l.split("\t")).filter(a=>a[0].startsWith("SRC-")&&a[7]==="#kalama");need(rows.length===25,"S04_ARCHIVE_ROUTE_COUNT "+rows.length);
  const refs=["src-discern-ch04",...rows.map(a=>a[0].toLowerCase())].map(id=>renderArchiveReference(id,archive)).join("");
- const research='<section id="kalama-context" class="research-sec wide"><div class="container"><h2>伽藍經原典對讀</h2><p><a class="button secondary" href="./history.html#kalama">返回物資分配工作台</a></p><span id="c04-001"></span><span id="e07"></span>'+renderQualifiedClaim(K,KW)+'<div class="card-box"><h3>只在本次巴利本出現的十項</h3><p lang="pi">mā anussavena, mā paramparāya, mā itikirāya, mā piṭakasampadānena, mā takkahetu, mā nayahetu, mā ākāraparivitakkena, mā diṭṭhinijjhānakkhantiyā, mā bhabbarūpatāya, mā samaṇo no garūti.</p><p>AN 3.65:4.1、25.3、26.1、41.3。白話：口傳、傳承、傳聞、典籍、思辨、推論、反覆考察理由、接受所思見解、看似有能力、是自己的老師。後續還有倫理判準；不是廢除推理和經典。MA16未列十項，先後待查，不作共同十項關卡。</p></div><div class="research-grid-2">'+worldText+'</div><details class="story-more"><summary>舊研究定位（保存而不重新公開原稿）</summary>'+refs+'</details></div></section>';
+ const research='<section id="kalama-context" class="research-sec wide"><div class="container"><h2>伽藍經原典對讀</h2><p><a class="button secondary" href="./history.html#kalama">返回物資分配工作台</a></p><span id="c04-001"></span><span id="e07"></span>'+renderQualifiedClaim(K,KW)+''+renderKalamaResearchNote(projectKalamaResearchNote(K,KW))+'<div class="research-grid-2">'+worldText+'</div><details class="story-more"><summary>舊研究定位（保存而不重新公開原稿）</summary>'+refs+'</details></div></section>';
  return {story,research,script:"("+installKalama.toString()+")("+JSON.stringify(cases)+","+JSON.stringify(worlds)+");\n"};
 }
 

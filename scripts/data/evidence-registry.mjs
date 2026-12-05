@@ -4761,6 +4761,40 @@ export const R9_CORE_EVIDENCE = [
     "language": "巴利文",
     "independence": "與漢譯《中阿含》屬不同早期傳承，非同一現代譯本；共同祖源細節未定，非獨立目擊。",
     "id": "E07-AN3.65",
+    "kalamaResearchNote": {
+      "sourceBlob": "23f0f597f2dffc3c0b8362cb8b631e6f8ad4e630",
+      "scopeStatus": "PENDING",
+      "publicUse": "RESEARCH_ONLY",
+      "title": "只在本次巴利本出現的十項",
+      "quote": "mā anussavena, mā paramparāya, mā itikirāya, mā piṭakasampadānena, mā takkahetu, mā nayahetu, mā ākāraparivitakkena, mā diṭṭhinijjhānakkhantiyā, mā bhabbarūpatāya, mā samaṇo no garūti.",
+      "paragraphs": [
+        "4.1",
+        "25.3",
+        "26.1",
+        "41.3"
+      ],
+      "body": "白話：口傳、傳承、傳聞、典籍、思辨、推論、反覆考察理由、接受所思見解、看似有能力、是自己的老師。後續還有倫理判準；不是廢除推理和經典。MA16未列十項，先後待查，不作共同十項關卡。"
+    },
+    "kalamaScenes": {
+      "sourceBlob": "23f0f597f2dffc3c0b8362cb8b631e6f8ad4e630",
+      "rows": [
+        {
+          "key": "doubt",
+          "start": "3.1",
+          "label": "AN 3.65:3–4"
+        },
+        {
+          "key": "harm",
+          "start": "5.2",
+          "label": "AN 3.65:5–41"
+        },
+        {
+          "key": "boundless",
+          "start": "42.1",
+          "label": "AN 3.65:42–53"
+        }
+      ]
+    },
     "textKey": "AN3.65",
     "title": "《增支部》AN 3.65 Kesamuttisutta",
     "locator": "AN 3.65:1–53；3–4疑惑與十項、5–41倫理問答、42四無量、43–46四安穩、48–53重述與歸依",
@@ -4807,6 +4841,26 @@ export const R9_CORE_EVIDENCE = [
     "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0026.xml，blob b663ce5abbfe76d84586569652780369f59a85af，2026-12-02 實讀指定段",
     "independence": "不同早期傳承見證，非巴利現代譯本；不由漢譯年代推定原句年代。",
     "id": "E07-MA16",
+    "kalamaScenes": {
+      "sourceBlob": "b663ce5abbfe76d84586569652780369f59a85af",
+      "rows": [
+        {
+          "key": "doubt",
+          "start": "0438c07",
+          "label": "MA 16 T01.438c07–18"
+        },
+        {
+          "key": "harm",
+          "start": "0438c18",
+          "label": "MA 16 T01.438c18–439a28"
+        },
+        {
+          "key": "boundless",
+          "start": "0439a28",
+          "label": "MA 16 T01.439a28–439c21"
+        }
+      ]
+    },
     "textKey": "MA16",
     "title": "《中阿含》第16經〈伽藍經〉",
     "locator": "T01 no.26, 438b14–439c21；c07–24多師與三根、438c24–439a28清淨業、439a28–b07四無量、439b08–26四安隱、b26–c21重述與歸依",
