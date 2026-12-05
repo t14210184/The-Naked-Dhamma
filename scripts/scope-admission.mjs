@@ -184,6 +184,7 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
  checkEightThoughtsReadings();
  checkPatienceReadings();
  checkKammaPresentation();
+ checkGiftPresentations();
  const a=validateSourceArchive(corpus,ledger,claims,evidence),h=renderQualifiedClaim(pilot,witnesses);
  const twoArrowsProjected=projectQualifiedClaim(twoArrowsClaim,twoArrowsWitnesses);
  need(twoArrowsProjected.sources.length===2,"TWO_ARROWS_TWO_WITNESSES");
@@ -1348,14 +1349,61 @@ function installContinuation(routes,installTracks,eleRows,eleViews){
 }
 const deadSourceDetail="<h3>逐段核對：兩本說了什麼？</h3><ul><li>地獄、畜生、人：兩本在這些例子中不把信施食說成由指定亡者受用。巴利另列天界，漢譯相應段另提一般餓鬼及入處餓鬼。 <a href=\"https://suttacentral.net/an10.177/pli/ms#3.1\">AN 10.177:3–7</a> · <a href=\"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0272b13\">T02.272b13–18</a></li><li>天界段須保留異文：<a href=\"https://suttacentral.net/an10.177/pli/ms#6.4\">固定 MS 校本 AN 10.177:6.4</a>後半無 na；<a href=\"https://buddhadust.net/dhamma-vinaya/pali/an/10_tens/an10.177.pali.bd.htm\">Buddhadust 的數位 BJT 改編轉錄</a>相應段有 na。原刊、手稿尚未逐一核查；兩個轉錄屬同一巴利傳承。不能把此處當作已確定的巴漢共同結論。</li><li>其他符合者及施者果：巴利稱長時無其他符合親族不可能；漢譯明作沒有其他符合者的假設。 <a href=\"https://suttacentral.net/an10.177/pli/ms#8.1\">AN 10.177:8–9</a> · <a href=\"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0272b18\">T02.272b18–28</a></li><li>後半談行為與布施各自的宗教性果報；巴利列象、馬、牛、狗，漢譯列象、牛、馬、驢、騾等。巴利列沙門及婆羅門，漢譯另及貧窮與乞士。結尾巴利有讚歎、歸依，漢譯記隨喜離去。 <a href=\"https://suttacentral.net/an10.177/pli/ms#10.1\">AN 10.177:10–19</a> · <a href=\"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0272b29\">T02.272b29–c17</a></li></ul>";
 const lifeSourceDetail="<h3>兩本原典的七組具體說法</h3><p>這些是經文的宗教性來世果報敘事，不是現代健康、財富或人格的預測表。以下依巴利次序排列；漢譯第五、第六組互換。</p><p>青年聽不懂簡答，請佛陀詳說：<a href=\"https://suttacentral.net/mn135/pli/ms#4.1\">MN 135:4</a> · <a href=\"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0704c20\">MA 170 T01.704c20–705a03</a>。</p><p>巴利逐組說若沒有生在所述善惡處而再生人間（no ce…sace）；漢譯各組說必至善惡處、來生人間。兩者不能合成一個精確時間表。</p><div class=\"story-subgrid\"><article class=\"story-subbox\"><h4>壽命長短</h4><p>殺害或捨下殺害工具、憐憫眾生；兩本以短壽／長壽作宗教性結果。</p><p class=\"small\"><a href=\"https://suttacentral.net/mn135/pli/ms#5.1\">MN 135:5–6</a> · <a href=\"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0705a03\">MA 170 T01.705a03–16</a></p></article><article class=\"story-subbox\"><h4>疾病多少</h4><p>以手、石、木杖等傷害眾生或不傷害；巴利說少病，漢譯詳說無病而總結又稱少病。</p><p class=\"small\"><a href=\"https://suttacentral.net/mn135/pli/ms#7.1\">MN 135:7–8</a> · <a href=\"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0705a16\">MA 170 T01.705a16–29；706a22–23</a></p></article><article class=\"story-subbox\"><h4>容貌差異</h4><p>遇到言語便發怒怨恨，或聽到言語而不生大怒；經文談容貌的宗教性結果，不可拿來評價人的外貌。</p><p class=\"small\"><a href=\"https://suttacentral.net/mn135/pli/ms#9.1\">MN 135:9–10</a> · <a href=\"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0705a29\">MA 170 T01.705a29–b13</a></p></article><article class=\"story-subbox\"><h4>影響力差異</h4><p>見他人受敬重、供養便嫉妒，或不嫉妒；漢譯另提不企求他人物品。</p><p class=\"small\"><a href=\"https://suttacentral.net/mn135/pli/ms#11.1\">MN 135:11–12</a> · <a href=\"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0705b13\">MA 170 T01.705b13–26</a></p></article><article class=\"story-subbox\"><h4>財物多少</h4><p>不布施或布施飲食、衣物、住處、燈等；巴利列沙門、婆羅門，漢譯另列貧窮、孤獨、遠來乞者；不額外斷言不施者必然貪吝。</p><p class=\"small\"><a href=\"https://suttacentral.net/mn135/pli/ms#13.1\">MN 135:13–14</a> · <a href=\"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0705c15\">MA 170 T01.705c15–29</a></p></article><article class=\"story-subbox\"><h4>家世差異</h4><p>傲慢不敬或謙敬，例如應讓路、讓座時是否做到；漢譯先談這組，再談布施。</p><p class=\"small\"><a href=\"https://suttacentral.net/mn135/pli/ms#15.1\">MN 135:15–16</a> · <a href=\"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0705b26\">MA 170 T01.705b26–c14</a></p></article><article class=\"story-subbox\"><h4>智慧差異</h4><p>向修行者請益或不請益。巴利問善不善、可責不可責、該不該親近、長期苦樂；漢譯另問黑白、現報後報等，並提到問後實行。</p><p class=\"small\"><a href=\"https://suttacentral.net/mn135/pli/ms#17.1\">MN 135:17–18</a> · <a href=\"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0705c29\">MA 170 T01.705c29–706a20</a></p></article></div><p>結尾：兩本皆記總結、青年歸依。巴利以扶正倒覆物、黑暗中舉燈等譬喻讚歎教法；漢譯另請佛陀來都提家，使一家長久受益。<a href=\"https://suttacentral.net/mn135/pli/ms#19.1\">MN 135:19–21</a> · <a href=\"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0706a20\">MA 170 T01.706a20–b10</a>。</p>";
-const givingDialogue=[["先求證傳聞","有人說，捐給佛陀和他的弟子才有大果報，其他人不該接受布施。來客特地詢問：這真是您的意思嗎？佛陀回答：不是。把這番話說成我的教導，是不實的轉述。","1.3–2.5","1.3","26a08–20","0026a08"],["阻斷施予，誰受影響？","佛陀指出：攔住別人布施，妨礙了施者行布施，也妨礙了受者得到利益。兩本共同保留這兩個影響；巴利另說阻礙者自身先受損。","2.6–2.9","2.6","26a20–21","0026a20"],["一點餘食也能表達善意","即使只是洗器時留下的餘食，若用意是讓那裡的生物得以維生，經文也說有福；何況施給人。兩本所述放置地點不同。","3.1–3.4","3.1","26a21–23","0026a21"],["選牛不看毛色","能負重、強壯、調善的牛才適合承擔工作，不必問它是黑色、白色或其他毛色。佛陀以此比喻不同出身的人：經文看重的是修習、戒行及解脫，而不是出生身分；這也不是從外貌判定他人修行成果的方法。","6.1–11.4","6.1","26a27–b09","0026a27"]];
-const givingReadings=[{"title":"巴利本｜AN 3.57","items":[["來客與澄清","婆蹉異學問候後求證四項排他說法，佛陀指出是不實指控。","1.1–2.5","1.1"],["三種障礙","施者福、受者利受阻，阻礙者自己先受損。","2.6–2.9","2.6"],["微小布施與戒德","在水溝或排水處倒入洗器水，希望其中生物靠它維生；另說施持戒者有大果，不同於犯戒者。","3.1–3.5","3.1"],["捨離與具足","捨離欲貪、瞋恚、昏沉睡眠、掉舉追悔、疑五蓋；具足無學的戒、定、慧、解脫、解脫知見五蘊。這兩組明列項目是巴利本的內容。","4.1–5.4","4.1"],["牛譬與結尾","不看毛色而選能負重的牛；各種出身皆可修持戒、止息煩惱。偈頌又說親近善者、信心堅立及宗教性善趣與涅槃結果。","6.1–14.4","6.1"]]},{"title":"漢譯本｜《雜阿含》第95經","items":[["地點與求證","舍衛國祇樹給孤獨園，生聞婆羅門前來，逐項詢問是否真的只有供養佛陀及其弟子才有大果。佛陀否認。","26a05–20","0026a05"],["兩種障礙","障施者施、障受者利；並未在此另列第三障。","26a20–21","0026a20"],["淨地餘食與回應","將洗器餘食放在淨地，讓該處眾生得利樂；說施持戒者果報不同於犯戒者，生聞婆羅門表示認同。","26a21–26","0026a21"],["牛譬及人的戒行","各種毛色的牛生下健壯、調善、能負重的牛犢；接到不同出身的人亦可持淨戒、離煩惱重擔、修梵行至漏盡。","26a27–b09","0026a27"],["偈頌及離去","偈頌談親近善知識、清淨信心及宗教性善趣與涅槃。散文記生聞婆羅門歡喜、作禮離去。","26b10–17","0026b10"]]}];
-function renderGivingDialogue(){return '<div id="giving-story-detail" class="story-subgrid">'+givingDialogue.map(([title,body,pLoc,pId,hLoc,hId])=>'<article class="story-subbox"><h3>'+esc(title)+'</h3><p>'+esc(body)+'</p><p class="small"><a href="https://suttacentral.net/an3.57/pli/ms#'+esc(pId)+'">AN 3.57:'+esc(pLoc)+'</a> · <a href="https://cbetaonline.dila.edu.tw/zh/T02n0099_p'+esc(hId)+'">SA 95 T02.'+esc(hLoc)+'</a></p></article>').join("")+'</div>'}
-function renderGivingReadings(){return '<div id="giving-research-detail"><h3>兩本各自的白話段落導讀</h3><p class="note">以下分列兩本，不把巴利特有清單或漢譯的回應、結尾當成共有；不是現代功德報酬或受者資格測量。</p><div class="story-subgrid">'+givingReadings.map((v,i)=>'<article class="story-subbox"><h4>'+esc(v.title)+'</h4><ol>'+v.items.map(([t,b,l,id])=>'<li><strong>'+esc(t)+'</strong><p>'+esc(b)+' <a href="'+(i===0?'https://suttacentral.net/an3.57/pli/ms#':'https://cbetaonline.dila.edu.tw/zh/T02n0099_p')+esc(id)+'">'+(i===0?'AN 3.57:':'SA 95 T02.')+esc(l)+'</a></p></li>').join("")+'</ol></article>').join("")+'</div></div>'}
-const kingDialogue=[["第一問：我想給誰？","國王請教應布施給誰；佛陀答，隨心樂意、有信心的對象。這不是把所有宗教果益宣稱相同，也不是先排出公益用途的名次。","1.3–4","1.3","304a03–04","0304a03"],["第二問：施給誰有大果？","國王另問大果報，佛陀特別指出這是另一個問題。巴利在此先談持戒與犯戒的差別；漢譯則直接轉入下一個反問。","1.5–8","1.5","304a04–07","0304a04"],["不看出身，改看條件","兩本都以古代國王招集戰士為譬：未受訓、膽怯者不能因出身而取得任用或賞賜；受過訓練者不因出身而被排除。巴利問任用，漢譯問賞賜，不是鼓勵戰鬥的教學。","1.9–2.10","1.9","304a08–26","0304a08"],["譬喻回到修行，而非人的身價","兩本都列捨離貪欲、瞋恚、昏沉睡眠、掉舉追悔與疑，以及成就無學戒、定、慧、解脫、解脫知見。經文以這些修行條件談宗教性果益，不是讓讀者憑外表或頭銜判定證悟。","3.1–8","3.1","304a26–b04","0304a26"],["雨落下來，不只滋潤一小塊地","兩本末偈都有雷雨滋潤大地及樂施者的形象，也談提供衣食住處、旅途設施；各自列舉不同，宗教果益不能換算成金錢。","4–10","4.1","304b06–24","0304b06"]];
-const kingReadings=[{"title":"巴利本｜SN 3.24","items":[["兩問與戒德","第一答心中有信心處，第二答須區別問題，再說施持戒者有大果，不同於犯戒者。","1.1–8","1.1"],["未受訓者","先舉剎帝利子，王答不任用；其他三出身有省略文字，不能補作原典逐字。","1.9–17","1.9"],["受過訓練者","再依四出身詢問，王願任用有能力者；中間兩出身也有省略。","2.1–10","2.1"],["回到修行","任何家族的出家者，捨離五蓋、具足無學五蘊；經文說對這樣的施受有大果。","3.1–8","3.1"],["供養與雷雨偈","耐心、溫和、有智慧者不問出身；建住處、水站及難行處通道，以清淨心施衣食飲料住處。雷雨充滿高低地，樂施者使乞求者飽足，還呼喚大家施予；福德之流回到施者。","4.1–10.6","4.1"]]},{"title":"漢譯本｜《雜阿含》第1145經","items":[["兩問","舍衛國祇樹給孤獨園，波斯匿王詢問，佛陀指出兩問不同。","304a01–07","0304a01"],["無技藝者","東方婆羅門子先出現；南方剎利、西方鞞舍、北方首陀羅皆作同類比較，國王答不賞。","304a08–17","0304a08"],["有技藝者","再依四方四出身比較，國王答重賞，並非按家世給賞。","304a17–26","0304a17"],["回到修行","沙門、婆羅門捨五支、成五支，漢譯稱無學五身，經文以福田比方。","304a26–b04","0304a26"],["供養與雷雨偈、結尾","敬施衣食錢財、床臥等，穿井給行人、施橋梁、遠路造房舍；雨潤草木、禽獸與田夫歡喜。末偈另說財富、名稱、涅槃大果，國王歡喜作禮離去。","304b06–26","0304b06"]]}];
-function renderKingDialogue(){return '<div id="king-story-detail" class="story-subgrid">'+kingDialogue.map(([title,body,pLoc,pId,hLoc,hId])=>'<article class="story-subbox"><h3>'+esc(title)+'</h3><p>'+esc(body)+'</p><p class="small"><a href="https://suttacentral.net/sn3.24/pli/ms#'+esc(pId)+'">SN 3.24:'+esc(pLoc)+'</a> · <a href="https://cbetaonline.dila.edu.tw/zh/T02n0099_p'+esc(hId)+'">SA 1145 T02.'+esc(hLoc)+'</a></p></article>').join("")+'</div>'}
-function renderKingReadings(){return '<div id="king-research-detail"><h3>兩本原典各自的故事次序</h3><p class="note">以下是各本白話導讀。省略段、地點、出身次序、物品及宗教結果不強行合併；不作軍事指南或功德數值。</p><div class="story-subgrid">'+kingReadings.map((v,i)=>'<article class="story-subbox"><h4>'+esc(v.title)+'</h4><ol>'+v.items.map(([t,b,l,id])=>'<li><strong>'+esc(t)+'</strong><p>'+esc(b)+' <a href="'+(i===0?'https://suttacentral.net/sn3.24/pli/ms#':'https://cbetaonline.dila.edu.tw/zh/T02n0099_p')+esc(id)+'">'+(i===0?'SN 3.24:':'SA 1145 T02.')+esc(l)+'</a></p></li>').join("")+'</ol></article>').join("")+'</div></div>'}
+const giftSpecs=Object.freeze({
+ giving:{id:"C00-008-R9-01",ids:["E00-AN3.57","E00-SA95"],prefix:["AN 3.57:","SA 95 T02."],dialogueCount:4},
+ king:{id:"C00-012-R9-01",ids:["E00-SN3.24","E00-SA1145"],prefix:["SN 3.24:","SA 1145 T02."],dialogueCount:5}
+});
+function projectGiftPresentation(name,claim,records){
+ const spec=giftSpecs[name];
+ need(spec&&claim.id===spec.id,"R9_GIFT_WRONG_CLAIM");
+ publicWitnessRecords(claim,records);
+ const m=r9Claim(claim.id).giftPresentation;
+ const rows=(xs,n)=>Array.isArray(xs)&&xs.length===n&&xs.every(r=>Array.isArray(r)&&r.length===2&&r.every(nonblank));
+ need(m&&rows(m.dialogue,spec.dialogueCount)&&m.readings.length===2&&m.readings.every((r,i)=>r.witnessId===spec.ids[i]&&nonblank(r.title)&&rows(r.items,5)),"R9_GIFT_PRESENTATION "+name);
+ const editions=spec.ids.map((id,i)=>{
+  const w=records.find(x=>x.id===id),p=w?.giftReading;
+  need(p&&JSON.stringify(p)===JSON.stringify(r9Evidence(id).giftReading),"R9_GIFT_WITNESS_READING "+id);
+  assertPairedSourceBlob(w,p);
+  const project=(items,n)=>{
+   need(rows(items,n),"R9_GIFT_SEGMENTS "+id);
+   return items.map(([loc,start])=>{
+    const m=i===0?/^(\d+)(?:\.(\d+))?–\d+(?:\.\d+)?$/.exec(loc):/^(\d{2,3}[abc]\d{2})–(?:\d{2,3})?(?:[abc])?\d{2}$/.exec(loc);
+    need(m&&start===(i===0?m[1]+"."+(m[2]||"1"):m[1].padStart(7,"0")),"R9_GIFT_LOCATOR "+id+" "+loc);
+    const url=i===0?w.url+"#"+start:w.url.replace(/_p\d{4}[abc]\d{2}$/,"_p"+start);
+    need(url.endsWith(i===0?"#"+start:"_p"+start),"R9_GIFT_URL "+id);
+    return {label:spec.prefix[i]+loc,url};
+   });
+  };
+  return {dialogue:project(p.dialogue,spec.dialogueCount),readings:project(p.readings,5)};
+ });
+ return {dialogue:m.dialogue.map(([title,body],i)=>({title,body,refs:editions.map(e=>e.dialogue[i])})),readings:m.readings.map((v,i)=>({title:v.title,items:v.items.map(([title,body],j)=>({title,body,ref:editions[i].readings[j]}))}))};
+}
+function giftPresentation(name){const c=r9Claim(giftSpecs[name].id);return projectGiftPresentation(name,c,c.witnessIds.map(r9Evidence))}
+function checkGiftPresentations(){
+ for(const name of Object.keys(giftSpecs)){
+  const spec=giftSpecs[name],c=r9Claim(spec.id),w=c.witnessIds.map(r9Evidence);
+  need(JSON.stringify(projectGiftPresentation(name,c,w))===JSON.stringify(projectGiftPresentation(name,c,[...w].reverse())),"R9_GIFT_WITNESS_ORDER "+name);
+  for(const field of ["dialogue","readings"]){
+   const bad=JSON.parse(JSON.stringify(c.giftPresentation));bad[field].pop();
+   expectReject(()=>projectGiftPresentation(name,{...c,giftPresentation:bad},w),"R9_PUBLIC_CLAIM_MISMATCH");
+  }
+  expectReject(()=>projectGiftPresentation(name,c,[w[0]]),"SCOPE_WITNESS_MISSING");
+  expectReject(()=>projectGiftPresentation(name,c,w.map((x,i)=>i?{...x,access:"CATALOG_ONLY"}:x)),"SCOPE_PRIMARY_NOT_READ");
+  for(const i of [0,1]){
+   const mutate=fn=>w.map((x,j)=>{if(j!==i)return x;const p=JSON.parse(JSON.stringify(x.giftReading));fn(p);return {...x,giftReading:p}});
+   expectReject(()=>projectGiftPresentation(name,c,mutate(p=>{p.dialogue[0][1]=p.dialogue[1][1]})),"R9_GIFT_WITNESS_READING");
+   expectReject(()=>projectGiftPresentation(name,c,mutate(p=>{p.readings.pop()})),"R9_GIFT_WITNESS_READING");
+   expectReject(()=>projectGiftPresentation(name,c,mutate(p=>{p.sourceBlob="0".repeat(40)})),"R9_GIFT_WITNESS_READING");
+  }
+ }
+}
+function giftLink(r){return '<a href="'+esc(r.url)+'">'+esc(r.label)+'</a>'}
+function renderGiftDialogue(name){return '<div id="'+name+'-story-detail" class="story-subgrid">'+giftPresentation(name).dialogue.map(({title,body,refs})=>'<article class="story-subbox"><h3>'+esc(title)+'</h3><p>'+esc(body)+'</p><p class="small">'+refs.map(giftLink).join(" · ")+'</p></article>').join("")+'</div>'}
+function renderGiftReadings(name,title,note){return '<div id="'+name+'-research-detail"><h3>'+title+'</h3><p class="note">'+note+'</p><div class="story-subgrid">'+giftPresentation(name).readings.map(v=>'<article class="story-subbox"><h4>'+esc(v.title)+'</h4><ol>'+v.items.map(({title,body,ref})=>'<li><strong>'+esc(title)+'</strong><p>'+esc(body)+' '+giftLink(ref)+'</p></li>').join("")+'</ol></article>').join("")+'</div></div>'}
+function renderGivingDialogue(){return renderGiftDialogue("giving")}
+function renderGivingReadings(){return renderGiftReadings("giving","兩本各自的白話段落導讀","以下分列兩本，不把巴利特有清單或漢譯的回應、結尾當成共有；不是現代功德報酬或受者資格測量。")}
+function renderKingDialogue(){return renderGiftDialogue("king")}
+function renderKingReadings(){return renderGiftReadings("king","兩本原典各自的故事次序","以下是各本白話導讀。省略段、地點、出身次序、物品及宗教結果不強行合併；不作軍事指南或功德數值。")}
 function projectKammaPresentation(claim,records){
  publicWitnessRecords(claim,records);
  const ids=["E00-MN136","E00-MA171"],m=r9Claim(claim.id).kammaPresentation;
