@@ -2449,7 +2449,13 @@ export const R9_CORE_CLAIMS = [
     ],
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "已實讀指定早期傳承正文；只准所列共同部分，異文與限制見本命題。",
-    "publicUse": "CORE_STORY_AND_RESEARCH"
+    "publicUse": "CORE_STORY_AND_RESEARCH",
+    "labPresentation": {
+      "boundaries": "兩傳承共同保留古鼓及忽略深義的警告；修補材料與敘事不同。不能推定一切現代改編有害。",
+      "historical": "可核定兩條早期傳承共有古鼓譬喻，不是古鼓事件本身的歷史證明。",
+      "doctrinal": "珍視深義、不單憑文辭取捨，不等於禁止所有改編。",
+      "revisions": "古鼓譬喻提醒人重視深義，而非單憑華美文辭；兩本故事細節不同。現代改編須另審內容，聽鼓減壓的效果尚待實證。"
+    }
   },
   {
     "id": "C05-001-R9-01",
@@ -2526,7 +2532,13 @@ export const R9_CORE_CLAIMS = [
     ],
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "已實讀指定早期傳承正文；只准所列共同部分，異文與限制見本命題。",
-    "publicUse": "CORE_STORY_AND_RESEARCH"
+    "publicUse": "CORE_STORY_AND_RESEARCH",
+    "labPresentation": {
+      "boundaries": "兩傳承共同談貪瞋癡、傷害及不作惡；完整十項理由僅本次所核巴利本有。",
+      "historical": "可核定兩條早期傳承有伽藍教誡，不能說所有本都列十項。",
+      "doctrinal": "避免貪瞋癡及傷害，不等於以課程保證免除疾病或災害。",
+      "revisions": "伽藍教誡提醒人觀察貪瞋癡與行為傷害；兩本異文須分開，完整十項理由非本次兩本共同內容。課程不能保證免除疾病或災害。"
+    }
   },
   {
     "id": "C00-002-R9-01",

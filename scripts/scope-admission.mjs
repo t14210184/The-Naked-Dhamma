@@ -178,6 +178,7 @@ const pilot = r9Claim("C02-001-R9-01");
 const witnesses = [r9Evidence("E05-SN20.7"),r9Evidence("E05-SA1258")];
 
 function runScopeMigrationChecks(corpus,ledger,claims,evidence){
+ checkLabPresentation();
  checkMeritComparisons();
  checkQuestPresentation();
  checkTwoArrowsPresentation();
@@ -2869,26 +2870,37 @@ function buildTrainingSection({historyHtml,claims,evidence}){
 
 /* S22: external teaching exercise reuses two admitted propositions, not a new CORE. */
 const labAxes=[["history","文本與歷史"],["doctrine","教法一致性"],["effect","實際效果"],["context","查證背景（不單獨證成）"]];
+function projectLabPresentation(claim,records){
+ const p=projectQualifiedClaim(claim,records),reviewed=r9Claim(claim.id).labPresentation;
+ need(reviewed&&["boundaries","historical","doctrinal","revisions"].every(k=>nonblank(reviewed[k])),"R9_LAB_PRESENTATION "+claim.id);
+ return {...p,labPresentation:reviewed};
+}
+function checkLabPresentation(){
+ const good=makeLabCases();
+ for(const [claim,records] of [[pilot,witnesses],[K,KW]]){
+  const p=projectLabPresentation(claim,records);
+  need(JSON.stringify(p)===JSON.stringify(projectLabPresentation(claim,[...records].reverse())),"R9_LAB_WITNESS_ORDER");
+  for(const k of ["boundaries","historical","doctrinal","revisions"])expectReject(()=>projectLabPresentation({...claim,labPresentation:{...claim.labPresentation,[k]:"UNADMITTED_FIXTURE"}},records),"R9_PUBLIC_CLAIM_MISMATCH");
+  expectReject(()=>projectLabPresentation(claim,records.map((w,i)=>i?{...w,url:records[0].url}:w)),"R9_PUBLIC_WITNESS_MISMATCH");
+ }
+ need(good[0].verdicts[0].includes("不是古鼓事件")&&good[1].verdicts[0].includes("不能說所有本")&&good[0].revision.includes("尚待實證")&&good[1].revision.includes("不能保證"),"R9_LAB_BOUNDARIES");
+}
 function makeLabCases(){
- const sources=[projectQualifiedClaim(pilot,witnesses),projectQualifiedClaim(K,KW)];
+ const sources=[projectLabPresentation(pilot,witnesses),projectLabPresentation(K,KW)];
  const titles=["古鼓海報","伽藍課程廣告"];
  const rumors=["兩本古經都講修鼓，所以所有現代改編必定破壞佛法；聽這面鼓就一定減壓。","每一部早期傳本都列同樣十條理由；只要上完這堂課，從此不會遇到疾病或災害。"];
- const boundaries=["兩傳承共同保留古鼓及忽略深義的警告；修補材料與敘事不同。不能推定一切現代改編有害。","兩傳承共同談貪瞋癡、傷害及不作惡；完整十項理由僅本次所核巴利本有。"];
- const historical=["可核定兩條早期傳承共有古鼓譬喻，不是古鼓事件本身的歷史證明。","可核定兩條早期傳承有伽藍教誡，不能說所有本都列十項。"];
- const doctrinal=["珍視深義、不單憑文辭取捨，不等於禁止所有改編。","避免貪瞋癡及傷害，不等於以課程保證免除疾病或災害。"];
  const effects=["未取得此鼓減壓的對照研究，效果尚不能判定。","未取得此課程能免除疾病或災害的可靠研究，不能承諾效果。"];
- const revisions=["古鼓譬喻提醒人重視深義，而非單憑華美文辭；兩本故事細節不同。現代改編須另審內容，聽鼓減壓的效果尚待實證。","伽藍教誡提醒人觀察貪瞋癡與行為傷害；兩本異文須分開，完整十項理由非本次兩本共同內容。課程不能保證免除疾病或災害。"];
  return sources.map((p,i)=>{
   const cards=[
    {label:"1｜追溯來源",axis:"history",body:p.sources[0].title+"；"+p.sources[0].locator+"。"+p.sources[0].support,url:p.sources[0].url,why:"是第一份早期正文，不足以單獨證成所有傳承。"},
    {label:"2｜跨傳承比對",axis:"history",body:p.sources[1].title+"；"+p.sources[1].locator+"。"+p.sources[1].support,url:p.sources[1].url,why:"另一傳承的正文可比較共有內容與異文，不是古代事件的獨立目擊。"},
    {label:"3｜實物與年代",axis:"history",body:"本虛構案未提供可獨立定年的古代實物，不能用海報的仿古圖案補上證據缺口。",why:"紀錄歷史證據缺口，不將缺證據當作反證。"},
-   {label:"4｜教義及異文",axis:"doctrine",body:boundaries[i],url:"./history-research.html#"+p.id.toLowerCase(),why:"只支持經文內容相容與否，不能證明宣傳效果。"},
+   {label:"4｜教義及異文",axis:"doctrine",body:p.labPresentation.boundaries,url:"./history-research.html#"+p.id.toLowerCase(),why:"只支持經文內容相容與否，不能證明宣傳效果。"},
    {label:"5｜利益與動機",axis:"context",body:"現代虛構案：販售者希望提高報名或購買意願；即使存在利益，也不能直接推出原典或說法必假。",why:"提醒追查利益，不是三軸任一項的充分證據。"},
    {label:"6｜實際效果",axis:"effect",body:effects[i]+" 若研究效果，須界定對象、比較條件、結果與限制。",why:"缺少實證不等於已證無效，古經也不能替代研究。"},
    {label:"7｜保留修正",axis:"context",body:"保留原海報、比對異文與尚待資料；如果日後找到新見證或可靠研究，重新審查相應的一軸。",why:"保留修正程序，不以一次結論封閉後續查證。"}
   ];
-  return {title:titles[i],rumor:rumors[i],cards,verdicts:[historical[i],doctrinal[i],effects[i]],revision:revisions[i],source:"./history-research.html#"+p.id.toLowerCase()};
+  return {title:titles[i],rumor:rumors[i],cards,verdicts:[p.labPresentation.historical,p.labPresentation.doctrinal,effects[i]],revision:p.labPresentation.revisions,source:"./history-research.html#"+p.id.toLowerCase()};
  });
 }
 function makeLabModel(cases){
