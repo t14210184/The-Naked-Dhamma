@@ -146,6 +146,33 @@ function projectQualifiedClaim(claim,allWitnesses){
  return projected;
 }
 
+function projectResearchOnlyNote(claim,records){
+ projectQualifiedClaim(claim,records);
+ const n=claim.researchOnlyNote;
+ need(n&&n.scopeStatus==="PENDING"&&n.publicUse==="RESEARCH_ONLY"&&n.access==="PRIMARY_CHECKED"&&["SUTTA","VINAYA"].includes(n.sourceKind),"R9_RESEARCH_NOTE_SCOPE "+claim.id);
+ need([n.title,n.locator,n.url,n.version,n.support,n.transmissionKey,n.scopeReason,n.rights,n.readback].every(nonblank),"R9_RESEARCH_NOTE_FIELDS "+claim.id);
+ const path=/^T\/(T\d{2})\/(T\d{2}n\d{4})\.xml$/.exec(n.sourcePath);
+ need(path&&path[2].startsWith(path[1])&&/^\d{4}[abc]\d{2}$/.test(n.start)&&n.locator.includes(n.start.replace(/^0/,""))&&n.url==="https://cbetaonline.dila.edu.tw/zh/"+path[2]+"_p"+n.start,"R9_RESEARCH_NOTE_LOCATOR "+claim.id);
+ need(/^[a-f0-9]{40}$/.test(n.sourceBlob)&&n.version.includes("blob "+n.sourceBlob),"R9_RESEARCH_NOTE_BLOB "+claim.id);
+ return Object.fromEntries(["title","locator","url","version","support"].map(k=>[k,n[k]]));
+}
+function assertResearchOnlyNoteIsolation(text,name){
+ for(const c of R9_CORE_CLAIMS.filter(x=>x.researchOnlyNote)){
+  const n=c.researchOnlyNote;
+  need(!text.includes(n.url)&&!text.includes(n.support)&&!text.includes(esc(n.support)),"R9_RESEARCH_ONLY_NOTE_IN_STORY "+name+" "+c.id);
+ }
+}
+function checkResearchOnlyNotes(){
+ for(const claim of R9_CORE_CLAIMS.filter(c=>c.researchOnlyNote)){
+  const records=claim.witnessIds.map(r9Evidence),n=claim.researchOnlyNote,p=projectResearchOnlyNote(claim,records);
+  need(JSON.stringify(p)===JSON.stringify(projectResearchOnlyNote(claim,[...records].reverse())),"R9_RESEARCH_NOTE_ORDER");
+  need(!renderQualifiedClaim(claim,records).includes(n.url)&&!JSON.stringify(publicWitnessRecords(claim,records)).includes(n.url),"R9_RESEARCH_NOTE_CORE_LEAK");
+  for(const fields of [{scopeStatus:"CORE"},{publicUse:"CORE_STORY_AND_RESEARCH"},{support:"UNADMITTED_FIXTURE"},{url:"https://example.invalid/wrong"},{sourceBlob:"0".repeat(40)},{start:"0001a01"}])expectReject(()=>projectResearchOnlyNote({...claim,researchOnlyNote:{...n,...fields}},records),"R9_PUBLIC_CLAIM_MISMATCH");
+  expectReject(()=>assertResearchOnlyNoteIsolation(n.url,"untagged story or JS"),"R9_RESEARCH_ONLY_NOTE_IN_STORY");
+  expectReject(()=>assertResearchOnlyNoteIsolation(n.support,"untagged story or JS"),"R9_RESEARCH_ONLY_NOTE_IN_STORY");
+ }
+}
+
 function renderQualifiedClaim(claim,witnesses){
  const x=projectQualifiedClaim(claim,witnesses);
  return '<article class="card-box" data-scope="CORE" id="'+esc(x.id.toLowerCase())+'"><h3>'+esc(x.statement)+'</h3><p>'+esc(x.story)+'</p><p><strong>版本差異：</strong>'+esc(x.differences)+'</p><p><strong>證據界線：</strong>'+esc(x.limitations)+'</p><ul>'+x.sources.map(w=>'<li><a href="'+esc(w.url)+'">'+esc(w.title)+'</a>｜'+esc(w.transmission)+'；'+esc(w.language)+'；'+esc(w.locator)+'<p>'+esc(w.support)+'</p><p class="small">'+esc(w.version)+'；'+esc(w.rights)+'；'+esc(w.independence)+'</p></li>').join("")+'</ul></article>';
@@ -170,6 +197,7 @@ function assertStoryScopeIsolation(html,name){
  }
  // The preserved bookmark is a route, never the former single-lineage text.
  need(!html.includes(quorumPartial.url)&&!html.includes(esc(quorumPartial.support)),"R9_QUORUM_PENDING_BODY_IN_STORY "+name);
+ assertResearchOnlyNoteIsolation(html,name);
 }
 
 function expectReject(fn,code){let caught=false;try{fn()}catch(e){need(String(e.message).includes(code),"WRONG_REJECTION "+e.message+" expected "+code);caught=true}need(caught,"EXPECTED_REJECTION "+code)}
@@ -182,6 +210,7 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
  checkVelamaScenes();
  checkKalamaAssurances();
  checkKalamaScenes();
+ checkResearchOnlyNotes();
  checkFourDeskCases();
  checkLabPresentation();
  checkMeritComparisons();
@@ -1912,13 +1941,7 @@ const quorumActions=[
     "label": "尼薩耆（捨墮）"
   }
 ];
-const quorumPartial={
-  "title": "《十誦律》卷55・優波離問雜事",
-  "locator": "T23.405a22–24",
-  "url": "https://cbetaonline.dila.edu.tw/zh/T23n1435_p0405a22",
-  "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T23/T23n1435.xml；blob 72c82cf81242c8ced0369d61a7a17786671d4e31；2026-12-03 實讀指定正文",
-  "support": "此段明說邊地以持律者為第五可受具；另問有十人而只取五人，答仍名受具、與受具者得罪。區分受具結果與主持者責任，不與其他本合成共同效力判準。此部完整定數總表待查。"
-};
+const quorumPartial=projectResearchOnlyNote(quorumClaim,quorumWitnesses);
 function installQuorum(witnesses,actions){
  const root=document.getElementById("vinaya-quorum-comparison");if(!root||!root.querySelector("#quorum-version"))return;
  const q=s=>root.querySelector(s),wm=new Map(witnesses.map(w=>[w.key,w])),am=new Map(actions.map(a=>[a.key,a]));
@@ -1963,13 +1986,7 @@ function buildQuorumSection({historyHtml,claims,evidence}){
 // R9 batch 136: bounded DN1 / DA21 early parallel; T0021 checked but family unresolved.
 const brahmaClaim=r9Claim("C00-017-R9-01");
 const brahmaWitnesses=[r9Evidence("E00-BRAHMA-DN1"),r9Evidence("E00-BRAHMA-DA21")];
-const brahmaPartial={
-  "title": "《佛說梵網六十二見經》（T0021）",
-  "locator": "T01 no.21 266b14–266b29；270b26–270c14",
-  "url": "https://cbetaonline.dila.edu.tw/zh/T01n0021_p0266b14",
-  "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；Git blob 4211b2b9b8e9c05f2770d41471f53e1cf9b20daf",
-  "support": "實讀先來梵天自謂眾生父、發願、後來者由先後認為由其化作，及禪定念昔處而作常與無常見；末段另有細網譬喻。單行譯本的部派歸屬及與其他傳本的獨立性本批未確認，列 PENDING，不計為第三個獨立傳承。"
-};
+const brahmaPartial=projectResearchOnlyNote(brahmaClaim,brahmaWitnesses);
 function installBrahma(){
  const root=document.getElementById("brahma-net");if(!root||!root.querySelector("#brahma-next"))return;
  const q=s=>root.querySelector(s);let step=0,record=false,assumed=false;
@@ -2029,13 +2046,7 @@ function buildBrahmaSection({indexHtml}){
 
 const fruitClaim=r9Claim("C00-018-R9-01");
 const fruitWitnesses=[r9Evidence("E00-FRUIT-DN2"),r9Evidence("E00-FRUIT-DA27")];
-const fruitPending={
-  "title": "《佛說寂志果經》T0022",
-  "locator": "T01 no.22 272b10–29；274b01–275a08",
-  "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；Git blob f122830ca5fea52d1849cd9c0c09869754c2cc5f",
-  "url": "https://cbetaonline.dila.edu.tw/zh/T01n0022_p0272b10",
-  "support": "已讀供侍王者出家後獲禮敬與供養，以及戒、知足、守根、五蓋及四禪。譬喻有異：例如巴利初禪以澡粉濕潤遍滿比喻，單行漢譯用洗浴清潔；不能互換全部細節。部派歸屬及與其他傳本獨立性仍待核，暫不作第三獨立見證，亦不以此宣稱巴利所有禪修細目已准入。"
-};
+const fruitPending=projectResearchOnlyNote(fruitClaim,fruitWitnesses);
 function installFruit(replay){const root=document.getElementById("path");if(!root)return;const q=s=>root.querySelector(s);let role=0,stage=0;const roles=replay.roles;function draw(){q("#fruit-role").textContent=roles[role];q("#fruit-role-note").textContent=replay.notes[role];q("#fruit-person").setAttribute("transform",stage?"translate(88 0)":"translate(0 0)");q("#fruit-work").setAttribute("opacity",stage?"0":"1");q("#fruit-robe").setAttribute("opacity",stage?"1":"0");q("#fruit-seat").setAttribute("opacity",stage===2?"1":"0");q("#fruit-king").setAttribute("transform",stage===2?"translate(0 -18)":"translate(0 0)");q("#fruit-outcome").textContent=replay.outcomes[stage];q("#fruit-next").disabled=stage===2;q("#fruit-prev").disabled=stage===0;q("#fruit-next").textContent=stage===0?"看他出家修道":"看國王如何回應";q("#fruit-servant").setAttribute("aria-pressed",String(role===0));q("#fruit-dependent").setAttribute("aria-pressed",String(role===1));}q("#fruit-servant").addEventListener("click",()=>{role=0;stage=0;draw()});q("#fruit-dependent").addEventListener("click",()=>{role=1;stage=0;draw()});q("#fruit-next").addEventListener("click",()=>{if(stage<2)stage++;draw()});q("#fruit-prev").addEventListener("click",()=>{if(stage>0)stage--;draw()});q("#fruit-reset").addEventListener("click",()=>{role=0;stage=0;draw()});draw();}
 function fruitPassageUrl(w,locator,start){
  if(w.textKey==="DN2"){
@@ -2137,13 +2148,7 @@ function projectSivakaReading(claim,records){
 }
 const intentionClaim=r9Claim("C00-020-R9-01");
 const intentionWitnesses=[r9Evidence("E00-INTENT-AN663"),r9Evidence("E00-INTENT-MA111")];
-const sivakaPending={
-  "title": "《別譯雜阿含經》第211經（尸蔔）",
-  "locator": "T02 no.100 452b04–452c16",
-  "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T02/T02n0100.xml；Git blob f15b55f502b2f7ffe6495e49552349a0e2c6eb85；2026-12-03 指定正文實讀",
-  "url": "https://cbetaonline.dila.edu.tw/zh/T02n0100_p0452b04",
-  "support": "正文已讀：宿因之問、當下身體變化、自害他害、心苦與正道、出家解脫。與SA977近似，但部派歸屬及相互獨立性本批未確認，不增加第三獨立傳承。"
-};
+const sivakaPending=projectResearchOnlyNote(sufferingClaim,sufferingWitnesses);
 function installMeritCases(caseData){
  const root=document.getElementById("myths");if(!root||!root.querySelector("#myth-inspect"))return;
  const q=s=>root.querySelector(s),fresh=()=>({stage:0,unsupported:false,supported:false});let active="box",states={box:fresh(),weather:fresh(),unknown:fresh()},donated=false;
@@ -2752,13 +2757,7 @@ function buildInvitationSection({historyHtml,claims,evidence}){
 // R9 batch 147: complete bounded Vacchagotta dialogue, two early families and one pending text.
 const womenClaim=r9Claim("C20-003-R9-01");
 const womenWitnesses=womenClaim.witnessIds.map(r9Evidence);
-const womenPending={
-  "title": "《別譯雜阿含經》第198經",
-  "locator": "T02 no.100 446a11–447b08",
-  "url": "https://cbetaonline.dila.edu.tw/zh/T02n0100_p0446a11",
-  "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T02/T02n0100.xml；blob f15b55f502b2f7ffe6495e49552349a0e2c6eb85，2026-12-03 全篇實讀",
-  "support": "446a24–b05 善不善與漏盡；446b06–c09 六類問答，出家男女均有漏盡者；居家享欲的男女均說斷三結、入流，異於SA964男性一來說。446c10–20 男女長幼等趣向涅槃及大雨注海；446c21–447b08 出家、修定慧、解脫及轉達。所查正文與SA964部分近似；傳承歸屬、編輯與依存關係尚未確認，僅列PENDING，不能把另一個漢譯直接當第三個獨立部派。"
-};
+const womenPending=projectResearchOnlyNote(womenClaim,womenWitnesses);
 // Six edition-specific readings belong to their admitted evidence record, not
 // to the position of a second array in the story generator.
 const womenGroupHeaders=[
@@ -4899,6 +4898,7 @@ function buildIntegratedMigration(args){
   assertNoLegacyRestoration(html);if(name!=="history-research.html")assertStoryScopeIsolation(html,name);const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);need(new Set(ids).size===ids.length,"INTEGRATED_DUPLICATE_IDS "+name);
   for(const m of html.matchAll(/href="(?:\.\/)?((?:index|merit|history|history-research)\.html)?#([^"]+)"/g)){const dest=m[1]||name;need(outputs[dest]?.includes('id="'+m[2]+'"'),"INTEGRATED_BROKEN_LINK "+m[0]);}
  }
+ assertResearchOnlyNoteIsolation(mergedScript,"r9-history.js");
  need(!mergedScript.includes("localStorage")&&!mergedScript.includes("recordTicket(")&&!mergedScript.includes("心經")&&!mergedScript.includes("碑銘"),"INTEGRATED_UNREVIEWED_JS");
  return outputs;
 }
