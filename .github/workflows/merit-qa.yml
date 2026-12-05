@@ -49,14 +49,27 @@ jobs:
         with:
           fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        id: node_setup
         with:
           node-version: '24'
           package-manager-cache: false
       - name: Verify R9 content scope transition and governance
         run: node scripts/verify-content-scope.mjs
       - name: Install Traditional Chinese font coverage and preview image dependencies
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk python3-pil
+        id: os_deps
+        if: ${{ !cancelled() && steps.node_setup.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          # Bound network stalls; exhausted dependencies must fail, never pass QA.
+          apt_opts=(-o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o DPkg::Lock::Timeout=60)
+          sudo apt-get "${apt_opts[@]}" -o APT::Update::Error-Mode=any update -qq
+          sudo apt-get "${apt_opts[@]}" install -y -qq fonts-noto-cjk python3-pil
+          /usr/bin/python3 -c 'from PIL import Image, ImageDraw, ImageFont'
+          fc-match 'Noto Sans CJK TC' | grep -i 'NotoSansCJK'
       - name: Install pinned test-only Chromium (same Playwright version as history-browser)
+        id: browser_deps
+        if: ${{ !cancelled() && steps.os_deps.outcome == 'success' }}
+        timeout-minutes: 20
         run: |
           npm install --no-save --no-package-lock --ignore-scripts playwright@1.57.0
           # GitHub runner Ubuntu package mirrors can time out; retry installation only.
@@ -78,7 +91,8 @@ jobs:
           git diff --exit-code -- index.html merit.html history.html history-research.html r9-history.js
           if node scripts/prepare-site.mjs _site; then echo 'R9 release lock failed'; exit 1; fi
       - name: Preserve exact R8 archived regression (not current product acceptance)
-        if: always()
+        # Independent regression still runs after assertion failures, but cannot run without installed dependencies.
+        if: ${{ !cancelled() && steps.os_deps.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
         env:
           QA_PRINT_PREVIEW: '1'
           SITE_DIR: '_site'
@@ -118,10 +132,21 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - name: Install Chinese fonts and preview generator dependency
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk python3-pil
+        id: os_deps
+        timeout-minutes: 12
+        run: |
+          # Bound network stalls; exhausted dependencies must fail, never pass QA.
+          apt_opts=(-o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o DPkg::Lock::Timeout=60)
+          sudo apt-get "${apt_opts[@]}" -o APT::Update::Error-Mode=any update -qq
+          sudo apt-get "${apt_opts[@]}" install -y -qq fonts-noto-cjk python3-pil
+          /usr/bin/python3 -c 'from PIL import Image, ImageDraw, ImageFont'
+          fc-match 'Noto Sans CJK TC' | grep -i 'NotoSansCJK'
       - name: Install pinned test-only tools
+        timeout-minutes: 10
         run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.57.0 @axe-core/playwright@4.10.2
       - name: Install test browser
+        id: browser_deps
+        timeout-minutes: 15
         run: |
           # Do not retry or bypass the actual browser verification.
           if ! npx playwright install --with-deps ${{ matrix.engine }}; then
@@ -137,7 +162,8 @@ jobs:
           node scripts/prepare-site.mjs --r9-internal
           node scripts/verify-content-scope.mjs --native-matrix
       - name: Preserve exact R8 archived native regression (not current product acceptance)
-        if: always()
+        # Independent regression still runs after assertion failures, but cannot run without installed dependencies.
+        if: ${{ !cancelled() && steps.os_deps.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
         env:
           ENGINE: ${{ matrix.engine }}
           MATRIX_BATCH: ${{ matrix.batch }}
