@@ -7621,6 +7621,61 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E00-FRUIT-DN2",
+    "fruitReading": {
+      "sourceBlob": "eb373b3ecc8109896b27a424e3c00e623ad349c7",
+      "segments": [
+        {
+          "key": "moon",
+          "locator": "DN 2:1.3–9.3；10.1",
+          "start": "1.3"
+        },
+        {
+          "key": "fear",
+          "locator": "DN 2:10.2–13.5",
+          "start": "10.2"
+        },
+        {
+          "key": "question",
+          "locator": "DN 2:14.1–14.5；34.1–34.8",
+          "start": "14.1"
+        },
+        {
+          "key": "servant",
+          "locator": "DN 2:35.1–36.6",
+          "start": "35.1"
+        },
+        {
+          "key": "dependent",
+          "locator": "DN 2:37.1–38.6",
+          "start": "37.1"
+        },
+        {
+          "key": "deeper",
+          "locator": "DN 2:39.1–39.5；97.1–98.9",
+          "start": "97.1"
+        },
+        {
+          "key": "confession",
+          "locator": "DN 2:99.1–100.3",
+          "start": "99.6"
+        },
+        {
+          "key": "departure",
+          "locator": "DN 2:100.1–102.4",
+          "start": "102.1"
+        }
+      ],
+      "ending": {
+        "label": "巴利《長部》DN 2",
+        "ack": "王承認為王權殺害父王，請佛接受過失以便未來防護。佛承認過失確實發生，接受他依法改正。",
+        "after": "王離開後，佛說王已受損傷；若未殺父，他本可在這一座上得法眼淨。",
+        "note": "巴利次序：歸依 → 認過 → 依法改正及未來防護。",
+        "ackLocator": "DN 2:99.6–100.3",
+        "ackStart": "99.6",
+        "afterLocator": "DN 2:102.1–102.4",
+        "afterStart": "102.1"
+      }
+    },
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
     "access": "PRIMARY_CHECKED",
@@ -7645,6 +7700,61 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E00-FRUIT-DA27",
+    "fruitReading": {
+      "sourceBlob": "c58eeb71af9574cb98879b6a0ac5903a79c746f1",
+      "segments": [
+        {
+          "key": "moon",
+          "locator": "T01.107a23–c20",
+          "start": "0107a23"
+        },
+        {
+          "key": "fear",
+          "locator": "T01.107c21–108a15",
+          "start": "0107c21"
+        },
+        {
+          "key": "question",
+          "locator": "T01.108a16–23；109a12–16",
+          "start": "0108a16"
+        },
+        {
+          "key": "servant",
+          "locator": "T01.109a16–26",
+          "start": "0109a16"
+        },
+        {
+          "key": "dependent",
+          "locator": "T01.109a26–b07",
+          "start": "0109a26"
+        },
+        {
+          "key": "deeper",
+          "locator": "T01.109b07–12",
+          "start": "0109b07"
+        },
+        {
+          "key": "confession",
+          "locator": "T01.109b13–25",
+          "start": "0109b13"
+        },
+        {
+          "key": "departure",
+          "locator": "T01.109b17–109c01",
+          "start": "0109b26"
+        }
+      ],
+      "ending": {
+        "label": "漢譯《長阿含》第27經",
+        "ack": "王承認迷於五欲而殺父，請佛接受悔過。佛說能在賢聖法中悔過即自饒益，受其悔過；王後來歸依並承諾五戒。",
+        "after": "王離開後，佛說罪咎損減、已拔重咎，同時仍指出若沒有殺父，當時本可得法眼淨。",
+        "note": "漢譯次序：認過 → 受悔過 → 歸依及五戒承諾；結尾另說罪咎損減。",
+        "ackLocator": "T01.109b13–25",
+        "ackStart": "0109b13",
+        "afterLocator": "T01.109b26–109c01",
+        "afterStart": "0109b26"
+      }
+    },
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
     "access": "PRIMARY_CHECKED",
@@ -7653,11 +7763,11 @@ export const R9_CORE_EVIDENCE = [
     "transmissionLabel": "漢譯長阿含（一般歸屬法藏部）",
     "language": "漢文",
     "title": "《長阿含經》第27經《沙門果經》",
-    "locator": "T01 no.1 107a20–108a23；109a12–109b29",
+    "locator": "T01 no.1 107a20–108a23；109a12–109c01",
     "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a，T/T01/T01n0001.xml；Git blob c58eeb71af9574cb98879b6a0ac5903a79c746f1；2026-12-03 指定正文實讀",
     "url": "https://cbetaonline.dila.edu.tw/zh/T01n0001_p0107a20",
     "rights": "古代正文定位及自撰中文改編；保留原電子版本入口，不重製XML",
-    "support": "107a20–108a23 月圓夜、壽命童子引王見佛、問現得果報；109a12–109b07 僮使、寄居客民出家與王迎禮請坐；109b07–12 乃至三明、漏盡、精勤不放逸；109b13–29 悔過、受悔過及未害父則得法眼淨。",
+    "support": "107a20–108a23 月圓夜、壽命童子引王見佛、問現得果報；109a12–109b07 僮使、寄居客民出家與王迎禮請坐；109b07–12 乃至三明、漏盡、精勤不放逸；109b13–109c01 悔過、受悔過及未害父則得法眼淨。",
     "independence": "長阿含通常歸屬法藏部，與巴利傳承不同；不把漢譯語言本身當作部派證明。",
     "supportedClaimIds": [
       "C00-018-R9-01"
