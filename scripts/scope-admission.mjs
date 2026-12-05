@@ -26,14 +26,16 @@ function r9Evidence(id){const w=coreEvidenceMap.get(id);need(w,"R9_EVIDENCE_RECO
 // Copy only the reviewed public fields, never arbitrary registry extensions.
 const clientWitnessFields=new Set(["id","sourceQualification","sourceKind","access","textKey","transmissionKey","transmissionLabel","language","title","locator","version","url","rights","support","independence","supportedClaimIds","ruleNotes","key","thresholds"]);
 function publicWitnessRecords(claim,records){
- const projected=projectQualifiedClaim(claim,records);
+ const projected=validateQualifiedClaim(claim,records);
  need(records.length===projected.sources.length,"R9_CLIENT_EXTRA_WITNESS "+claim.id);
- return records.map(w=>{
+ const publicRecords=records.map(w=>{
   const registered=r9Evidence(w.id);
   const fields=Object.keys(registered).filter(k=>clientWitnessFields.has(k));
   for(const k of fields)need(JSON.stringify(w[k])===JSON.stringify(registered[k]),"R9_CLIENT_WITNESS_MISMATCH "+w.id+" "+k);
   return Object.fromEntries(fields.map(k=>[k,registered[k]]));
  });
+ projectQualifiedClaim(claim,records);
+ return publicRecords;
 }
 
 function parseArchiveLedger(text){
@@ -109,7 +111,7 @@ function hasDistinctTransmissionPair(keys){
  return ids.some((a,i)=>ids.slice(i+1).some(b=>!(related.has(a)&&related.has(b)&&(a==="sarvastivada-related"||b==="sarvastivada-related"))));
 }
 
-function projectQualifiedClaim(claim,allWitnesses){
+function validateQualifiedClaim(claim,allWitnesses){
  need(claim?.scopeStatus==="CORE","SCOPE_NOT_CORE");checkCoreRecord(claim);
  need(/^C\d{2}-\d+[A-Z]?(?:-R9-\d+)?$/.test(claim.id),"SCOPE_CLAIM_ID");
  for(const k of ["statement","story","differences","limitations"])need(nonblank(claim[k]),"SCOPE_CLAIM_FIELD "+k);
@@ -127,6 +129,21 @@ function projectQualifiedClaim(claim,allWitnesses){
  }
  need(hasDistinctTransmissionPair(transmissions),"SCOPE_SAME_TRANSMISSION");
  return {id:claim.id,statement:claim.statement,story:claim.story,differences:claim.differences,limitations:claim.limitations,sources};
+}
+
+// The structural validator above also supports synthetic admission fixtures.
+// Public projection is limited to the records admitted in the existing registries.
+// Interaction-specific extensions retain their existing specialized validation.
+function projectQualifiedClaim(claim,allWitnesses){
+ const projected=validateQualifiedClaim(claim,allWitnesses);
+ const registered=r9Claim(claim.id), byId=uniqueMap(allWitnesses,"witness");
+ for(const k of Object.keys(registered))need(JSON.stringify(claim[k])===JSON.stringify(registered[k]),"R9_PUBLIC_CLAIM_MISMATCH "+claim.id+" "+k);
+ const fields=["id","scopeStatus","scopeReview","scopeReason","publicUse","sourceQualification","sourceKind","access","textKey","transmissionKey","transmissionLabel","language","title","locator","version","url","rights","support","independence","supportedClaimIds"];
+ for(const id of registered.witnessIds){
+  const w=byId.get(id),source=r9Evidence(id);
+  for(const k of fields)need(JSON.stringify(w[k])===JSON.stringify(source[k]),"R9_PUBLIC_WITNESS_MISMATCH "+id+" "+k);
+ }
+ return projected;
 }
 
 function renderQualifiedClaim(claim,witnesses){
@@ -192,9 +209,18 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
    expectReject(()=>projectQualifiedClaim(pilot,identityPair("theravada-pali",key)),"SCOPE_UNKNOWN_TRANSMISSION");
  }
  for(const [a,b] of [["theravada-pali","sarvastivada-related"],["dharmaguptaka-da","mahisasaka-vinaya"],["sarvastivada-vinaya","mulasarvastivada-vinaya"]]){
-   need(projectQualifiedClaim(pilot,identityPair(a,b)).sources.length===2,"SCOPE_DISTINCT_TRANSMISSION_PAIR");
+   need(validateQualifiedClaim(pilot,identityPair(a,b)).sources.length===2,"SCOPE_DISTINCT_TRANSMISSION_PAIR");
  }
  // Regression: client serialization used to accept research-only, unrelated and arbitrary raw fields.
+ // A structurally qualified ID cannot authorize changed public prose or a substituted locator.
+ for(const fields of [{statement:"UNADMITTED_FIXTURE"},{story:"UNADMITTED_FIXTURE"},{differences:"UNADMITTED_FIXTURE"},{limitations:"UNADMITTED_FIXTURE"}]){
+  expectReject(()=>projectQualifiedClaim({...pilot,...fields},witnesses),"R9_PUBLIC_CLAIM_MISMATCH");
+  expectReject(()=>renderQualifiedClaim({...pilot,...fields},witnesses),"R9_PUBLIC_CLAIM_MISMATCH");
+  expectReject(()=>publicWitnessRecords({...pilot,...fields},witnesses),"R9_PUBLIC_CLAIM_MISMATCH");
+ }
+ for(const fields of [{url:"https://example.invalid/not-the-admitted-source"},{locator:"UNADMITTED_FIXTURE"},{support:"UNADMITTED_FIXTURE"},{version:"UNADMITTED_FIXTURE"},{independence:"UNADMITTED_FIXTURE"}]){
+  expectReject(()=>renderQualifiedClaim(pilot,[{...witnesses[0],...fields},witnesses[1]]),"R9_PUBLIC_WITNESS_MISMATCH");
+ }
  const clientBase=publicWitnessRecords(vinayaRules,vinayaRuleWitnesses);
  const clientChanged=fields=>[{...vinayaRuleWitnesses[0],...fields},...vinayaRuleWitnesses.slice(1)];
  expectReject(()=>publicWitnessRecords(vinayaRules,clientChanged({scopeStatus:"PENDING"})),"R9_WITNESS_PUBLIC_USE");
@@ -215,7 +241,7 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
  expectReject(()=>projectWomenDialogue(womenClaim,changedWomen({segmentReadings:undefined}),womenGroupHeaders),"R9_WOMEN_SEGMENT_RECORD_MISMATCH");
  expectReject(()=>projectWomenDialogue(womenClaim,changedWomen({scopeStatus:"PENDING"}),womenGroupHeaders),"R9_WITNESS_PUBLIC_USE");
  const third={...witnesses[0],id:"third",textKey:"third-early-text",transmissionKey:"theravada-pali"};
- need(projectQualifiedClaim({...pilot,witnessIds:[...pilot.witnessIds,"third"]},[...identityPair("sarvastivada-related","mulasarvastivada"),third]).sources.length===3,"SCOPE_THIRD_DISTINCT_TRANSMISSION");
+ need(validateQualifiedClaim({...pilot,witnessIds:[...pilot.witnessIds,"third"]},[...identityPair("sarvastivada-related","mulasarvastivada"),third]).sources.length===3,"SCOPE_THIRD_DISTINCT_TRANSMISSION");
  expectReject(()=>projectQualifiedClaim(pilot,[witnesses[0]]),"SCOPE_WITNESS_MISSING");
  expectReject(()=>renderArchiveReference("src-hist-l9999",a),"ARCHIVE_UNKNOWN_ANCHOR");
  for(const k of ["data-input-unit","data-field-row","data-field-guide","data-reviewed-unit","data-unit-audit"])expectReject(()=>assertNoLegacyRestoration('<div '+k+'="src-hist-l0426">old text</div>'),"SCOPE_LEGACY_RAW_RENDER");
