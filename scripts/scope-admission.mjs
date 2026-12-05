@@ -183,6 +183,7 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
  checkLeaksReadings();
  checkEightThoughtsReadings();
  checkPatienceReadings();
+ checkKammaPresentation();
  const a=validateSourceArchive(corpus,ledger,claims,evidence),h=renderQualifiedClaim(pilot,witnesses);
  const twoArrowsProjected=projectQualifiedClaim(twoArrowsClaim,twoArrowsWitnesses);
  need(twoArrowsProjected.sources.length===2,"TWO_ARROWS_TWO_WITNESSES");
@@ -1355,13 +1356,49 @@ const kingDialogue=[["第一問：我想給誰？","國王請教應布施給誰�
 const kingReadings=[{"title":"巴利本｜SN 3.24","items":[["兩問與戒德","第一答心中有信心處，第二答須區別問題，再說施持戒者有大果，不同於犯戒者。","1.1–8","1.1"],["未受訓者","先舉剎帝利子，王答不任用；其他三出身有省略文字，不能補作原典逐字。","1.9–17","1.9"],["受過訓練者","再依四出身詢問，王願任用有能力者；中間兩出身也有省略。","2.1–10","2.1"],["回到修行","任何家族的出家者，捨離五蓋、具足無學五蘊；經文說對這樣的施受有大果。","3.1–8","3.1"],["供養與雷雨偈","耐心、溫和、有智慧者不問出身；建住處、水站及難行處通道，以清淨心施衣食飲料住處。雷雨充滿高低地，樂施者使乞求者飽足，還呼喚大家施予；福德之流回到施者。","4.1–10.6","4.1"]]},{"title":"漢譯本｜《雜阿含》第1145經","items":[["兩問","舍衛國祇樹給孤獨園，波斯匿王詢問，佛陀指出兩問不同。","304a01–07","0304a01"],["無技藝者","東方婆羅門子先出現；南方剎利、西方鞞舍、北方首陀羅皆作同類比較，國王答不賞。","304a08–17","0304a08"],["有技藝者","再依四方四出身比較，國王答重賞，並非按家世給賞。","304a17–26","0304a17"],["回到修行","沙門、婆羅門捨五支、成五支，漢譯稱無學五身，經文以福田比方。","304a26–b04","0304a26"],["供養與雷雨偈、結尾","敬施衣食錢財、床臥等，穿井給行人、施橋梁、遠路造房舍；雨潤草木、禽獸與田夫歡喜。末偈另說財富、名稱、涅槃大果，國王歡喜作禮離去。","304b06–26","0304b06"]]}];
 function renderKingDialogue(){return '<div id="king-story-detail" class="story-subgrid">'+kingDialogue.map(([title,body,pLoc,pId,hLoc,hId])=>'<article class="story-subbox"><h3>'+esc(title)+'</h3><p>'+esc(body)+'</p><p class="small"><a href="https://suttacentral.net/sn3.24/pli/ms#'+esc(pId)+'">SN 3.24:'+esc(pLoc)+'</a> · <a href="https://cbetaonline.dila.edu.tw/zh/T02n0099_p'+esc(hId)+'">SA 1145 T02.'+esc(hLoc)+'</a></p></article>').join("")+'</div>'}
 function renderKingReadings(){return '<div id="king-research-detail"><h3>兩本原典各自的故事次序</h3><p class="note">以下是各本白話導讀。省略段、地點、出身次序、物品及宗教結果不強行合併；不作軍事指南或功德數值。</p><div class="story-subgrid">'+kingReadings.map((v,i)=>'<article class="story-subbox"><h4>'+esc(v.title)+'</h4><ol>'+v.items.map(([t,b,l,id])=>'<li><strong>'+esc(t)+'</strong><p>'+esc(b)+' <a href="'+(i===0?'https://suttacentral.net/sn3.24/pli/ms#':'https://cbetaonline.dila.edu.tw/zh/T02n0099_p')+esc(id)+'">'+(i===0?'SN 3.24:':'SA 1145 T02.')+esc(l)+'</a></p></li>').join("")+'</ol></article>').join("")+'</div></div>'}
-const kammaDialogue=[["三年新手的問答","遊行者聲稱親自聽到身、語行為虛妄、唯心行為真實等說法。三彌提反駁這樣的轉述，接著被問有意行動的感受，卻一概答為苦；遊行者問他出家多久，最後不表贊否而離去。巴利和漢譯的提問先後有別。","2.1–16","2.1","706b14–c17","0706b14"],["把問題帶回來核對","巴利由三彌提向阿難報告，漢譯由旁聽的大周那報告；佛陀指出需要分別回答的問題被答成單一答案。另有人試圖以「所有感受都是苦」解釋，佛陀仍指出問的是三種不同感受。","3–7","3.1","706c18–707a25","0706c18"],["四個宗教性案例，不只兩種","兩本分別列出善與不善行、死後善趣與惡趣的四個組合；不能挑兩個符合自己預期的例子，忽視另外兩例。這是經文所述，不是經現代方法觀測到的死亡後資料。","8.1–10","8.1","707a26–b05","0707a26"],["看見一例，不代表可以說人人如此","經中修行者自述以天眼看見一類結果，卻把單一所見推成普遍結論、否定其他見解。佛陀在敘事中認可所述個別情況，拒絕全稱斷言；也拒絕僅因行為與眼前結果不相稱就否定善惡行有果報。","9–16","9.1","707b05–708b13","0707b05"],["條件與時間不能混為一談","兩本都另談所作之業與臨終正邪見等條件。巴利分列先前、後來所作及各種受報時間；漢譯說明已受、後報、先前所作尚未受盡等，不把後報偷換成後來才做。這些是古經宗教說明，不用來推斷他人病痛或受害原因。","17–20","17.1","708b13–c20","0708b13"]];
-const kammaJudgments=[["不善行 → 惡趣","有不善行及果報；所述個例","所有行不善者必至惡趣","8.3–4；13.1–11","13.1","707b28–c10；708a17–b01","0708a17"],["不善行 → 善趣","所述個例","沒有不善行及果報；所有行不善者必至善趣","8.5–6；14.1–11","14.1","707b05–16；707c22–708a05","0707c22"],["善行 → 善趣","有善行及果報；所述個例","所有行善者必至善趣","8.7–8；15.1–11","15.1","707c11–21；708b01–13","0708b01"],["善行 → 惡趣","所述個例","沒有善行及果報；所有行善者必至惡趣","8.9–10；16.1–11","16.1","707b17–27；708a05–17","0708a05"]];
-const kammaReadings=[{"title":"巴利本｜《中部》MN 136","items":[["起因與問答","遊行者的轉述、三彌提反駁、出家三年及一概答苦。","2.1–16","2.1"],["傳報與修正","三彌提和阿難見佛，優陀夷試圖解釋；佛陀改以三感受分別答覆。","3–7","3.1"],["四類與自述所見","順序：不善惡趣、不善善趣、善善趣、善惡趣；經中所見引出四種普遍斷言。","8–12","8.1"],["逐項裁決","認可個案敘述，否定四個全稱斷言、排斥其他見解與唯己為真；不接受否定善惡行及果報的推論。","13–16","13.1"],["其他行為與受報時機","先前或後來所作、臨終正邪見；本段所作的果報可能在此生、下一生或更後受。","17–20","17.1"],["末段","四類業與其外觀（可成／不可成、看似如何）分列；阿難歡喜。指定巴利末段未見㮈果譬喻。","21.1–3","21.1"]]},{"title":"漢譯本｜《中阿含》第171經","items":[["起因與問答","哺羅陀子反覆轉述，三彌提反駁並另辨故作與不故作；一概答必受苦，答出家三年。","706b14–c17","0706b14"],["傳報與修正","大周那旁聽後告阿難，由大周那報佛；阿難提出所有覺為苦的解釋，佛陀要求分別三覺。","706c18–707a25","0706c18"],["四類與自述所見","順序：不善善趣、善惡趣、不善惡趣、善善趣；四個個例被推廣為全體。","707a26–c21","0707a26"],["逐項裁決","先處理兩個相反例，再處理兩個相稱例；區分個案、否定果報、所有人必然如此及排斥其他見解。","707c22–708b13","0707c22"],["其他條件與受報","相反例涉及已受、後報、先前作而尚未受盡的善惡業、臨終正邪見；相稱例另有當前行為之因緣。","708b13–c20","0708b13"],["末段","四種人與四種㮈果：不熟似熟、熟似不熟、不熟似不熟、熟似熟；漢譯特有具體譬喻，非植物學或果報測量。","708c21–28","0708c21"]]}];
-function kammaLinks(pLoc,pId,hLoc,hId){return '<a href="https://suttacentral.net/mn136/pli/ms#'+esc(pId)+'">MN 136:'+esc(pLoc)+'</a> · <a href="https://cbetaonline.dila.edu.tw/zh/T01n0026_p'+esc(hId)+'">MA 171 T01.'+esc(hLoc)+'</a>'}
-function renderKammaDialogue(){return '<div id="kamma-story-detail" class="story-subgrid">'+kammaDialogue.map(([t,b,pl,pi,hl,hi])=>'<article class="story-subbox"><h3>'+esc(t)+'</h3><p>'+esc(b)+'</p><p class="small">'+kammaLinks(pl,pi,hl,hi)+'</p></article>').join("")+'</div>'}
-function renderKammaJudgments(){return '<div id="kamma-judgments"><h3>四個例子，佛陀在經中分別怎麼回答？</h3><p class="note">以下為共同裁決的白話整理，並非現代已證實的再生觀測。四案均不認可只有自己所見為真、其他皆錯的說法。</p><div class="story-subgrid">'+kammaJudgments.map(([t,yes,no,pl,pi,hl,hi])=>'<article class="story-subbox"><h4>'+esc(t)+'</h4><p><strong>經中認可：</strong>'+esc(yes)+'</p><p><strong>經中不認可：</strong>'+esc(no)+'</p><p class="small">'+kammaLinks(pl,pi,hl,hi)+'</p></article>').join("")+'</div></div>'}
-function renderKammaReadings(){return '<div id="kamma-research-detail"><h3>兩本原典各自的次序及用詞</h3><div class="story-subgrid">'+kammaReadings.map((v,i)=>'<article class="story-subbox"><h4>'+esc(v.title)+'</h4><ol>'+v.items.map(([t,b,l,id])=>'<li><strong>'+esc(t)+'</strong><p>'+esc(b)+' <a href="'+(i===0?'https://suttacentral.net/mn136/pli/ms#':'https://cbetaonline.dila.edu.tw/zh/T01n0026_p')+esc(id)+'">'+(i===0?'MN 136:':'MA 171 T01.')+esc(l)+'</a></p></li>').join("")+'</ol></article>').join("")+'</div></div>'}
+function projectKammaPresentation(claim,records){
+ publicWitnessRecords(claim,records);
+ const ids=["E00-MN136","E00-MA171"],m=r9Claim(claim.id).kammaPresentation;
+ const texts=(xs,n,len)=>Array.isArray(xs)&&xs.length===n&&xs.every(x=>Array.isArray(x)&&x.length===len&&x.every(nonblank));
+ need(claim.id==="C00-013-R9-01"&&m&&texts(m.dialogue,5,2)&&texts(m.judgments,4,3)&&m.readings.length===2&&m.readings.every((r,i)=>r.id===ids[i]&&nonblank(r.title)&&texts(r.items,6,2)),"R9_KAMMA_PRESENTATION");
+ const editions=ids.map((id,i)=>{
+  const w=records.find(x=>x.id===id),p=w?.kammaReading;
+  need(p&&JSON.stringify(p)===JSON.stringify(r9Evidence(id).kammaReading),"R9_KAMMA_WITNESS_READING "+id);
+  assertPairedSourceBlob(w,p);
+  const project=(rows,n)=>{
+   need(texts(rows,n,2),"R9_KAMMA_SEGMENTS "+id);
+   return rows.map(([loc,start])=>{
+    const starts=i===0?[...loc.matchAll(/(?:^|；)(\d+)(?:\.(\d+))?/g)].map(m=>m[1]+"."+(m[2]||"1")):[...loc.matchAll(/(?:^|；)(\d{3}[abc]\d{2})/g)].map(m=>"0"+m[1]);
+    need(starts.includes(start),"R9_KAMMA_LOCATOR "+id+" "+loc);
+    const url=i===0?w.url+"#"+start:w.url.replace(/_p\d{4}[abc]\d{2}$/,"_p"+start);
+    need(url.endsWith(i===0?"#"+start:"_p"+start),"R9_KAMMA_URL "+id);
+    return {label:(i===0?"MN 136:":"MA 171 T01.")+loc,url};
+   });
+  };
+  return {dialogue:project(p.dialogue,5),judgments:project(p.judgments,4),readings:project(p.readings,6)};
+ });
+ return {dialogue:m.dialogue.map(([title,body],i)=>({title,body,refs:editions.map(e=>e.dialogue[i])})),judgments:m.judgments.map(([title,accepted,rejected],i)=>({title,accepted,rejected,refs:editions.map(e=>e.judgments[i])})),readings:m.readings.map((r,i)=>({title:r.title,items:r.items.map(([title,body],j)=>({title,body,ref:editions[i].readings[j]}))}))};
+}
+function kammaPresentation(){const c=r9Claim("C00-013-R9-01");return projectKammaPresentation(c,c.witnessIds.map(r9Evidence))}
+function checkKammaPresentation(){
+ const c=r9Claim("C00-013-R9-01"),w=c.witnessIds.map(r9Evidence),good=projectKammaPresentation(c,w);
+ need(JSON.stringify(good)===JSON.stringify(projectKammaPresentation(c,[...w].reverse())),"R9_KAMMA_WITNESS_ORDER");
+ for(const key of ["dialogue","judgments","readings"]){
+  const p=JSON.parse(JSON.stringify(c.kammaPresentation));p[key].pop();
+  expectReject(()=>projectKammaPresentation({...c,kammaPresentation:p},w),"R9_PUBLIC_CLAIM_MISMATCH");
+ }
+ for(const i of [0,1]){
+  const mutate=fn=>w.map((x,j)=>{if(j!==i)return x;const p=JSON.parse(JSON.stringify(x.kammaReading));fn(p);return {...x,kammaReading:p}});
+  expectReject(()=>projectKammaPresentation(c,mutate(p=>{p.dialogue[0][1]=p.dialogue[1][1]})),"R9_KAMMA_WITNESS_READING");
+  expectReject(()=>projectKammaPresentation(c,mutate(p=>{p.judgments[0][0]=p.judgments[1][0]})),"R9_KAMMA_WITNESS_READING");
+  expectReject(()=>projectKammaPresentation(c,mutate(p=>{p.readings.pop()})),"R9_KAMMA_WITNESS_READING");
+  expectReject(()=>projectKammaPresentation(c,mutate(p=>{p.sourceBlob="0".repeat(40)})),"R9_KAMMA_WITNESS_READING");
+ }
+}
+function kammaLink(ref){return '<a href="'+esc(ref.url)+'">'+esc(ref.label)+'</a>'}
+function renderKammaDialogue(){return '<div id="kamma-story-detail" class="story-subgrid">'+kammaPresentation().dialogue.map(({title,body,refs})=>'<article class="story-subbox"><h3>'+esc(title)+'</h3><p>'+esc(body)+'</p><p class="small">'+refs.map(kammaLink).join(" · ")+'</p></article>').join("")+'</div>'}
+function renderKammaJudgments(){return '<div id="kamma-judgments"><h3>四個例子，佛陀在經中分別怎麼回答？</h3><p class="note">以下為共同裁決的白話整理，並非現代已證實的再生觀測。四案均不認可只有自己所見為真、其他皆錯的說法。</p><div class="story-subgrid">'+kammaPresentation().judgments.map(({title,accepted,rejected,refs})=>'<article class="story-subbox"><h4>'+esc(title)+'</h4><p><strong>經中認可：</strong>'+esc(accepted)+'</p><p><strong>經中不認可：</strong>'+esc(rejected)+'</p><p class="small">'+refs.map(kammaLink).join(" · ")+'</p></article>').join("")+'</div></div>'}
+function renderKammaReadings(){return '<div id="kamma-research-detail"><h3>兩本原典各自的次序及用詞</h3><div class="story-subgrid">'+kammaPresentation().readings.map(v=>'<article class="story-subbox"><h4>'+esc(v.title)+'</h4><ol>'+v.items.map(({title,body,ref})=>'<li><strong>'+esc(title)+'</strong><p>'+esc(body)+' '+kammaLink(ref)+'</p></li>').join("")+'</ol></article>').join("")+'</div></div>'}
 function buildContinuation({indexHtml,meritHtml}){
  const oldTracks=boundedSlice(indexHtml,'id="footprints" data-chapter>','id="other-stories" data-chapter>');
  need(oldTracks.includes("第27經")&&oldTracks.includes("第146經")&&indexHtml.includes('id="source-footprints"'),"FIRST_ACTUAL_TRACK_ROUTE");
