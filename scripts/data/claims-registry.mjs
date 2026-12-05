@@ -4290,6 +4290,50 @@ export const R9_CORE_CLAIMS = [
   },
   {
     "id": "C15-001-R9-01",
+    "researchOnlyNotes": [
+      {
+        "title": "《尸迦羅越六方禮經》T16",
+        "locator": "T01.251b01–251c17",
+        "version": "CBETA xml-p5 T/T01/T01n0016.xml；blob 7f79a24365b00ee151149fd1648bf040a8512cf4；2026-12-06 重讀指定段。",
+        "url": "https://cbetaonline.dila.edu.tw/zh/T01n0016_p0251b01",
+        "aliases": [
+          "https://cbetaonline.dila.edu.tw/zh/T0016"
+        ],
+        "support": "依東南西北、地、天列六方；北方親友列五項，僕役段明列不得妄撾捶及不得奪私財；末方修行者以六項教導凡民，並要求教導者自己實踐。",
+        "scopeStatus": "PENDING",
+        "publicUse": "RESEARCH_ONLY",
+        "access": "PRIMARY_CHECKED",
+        "sourceKind": "SUTTA",
+        "sourcePath": "T/T01/T01n0016.xml",
+        "start": "0251b01",
+        "sourceBlob": "7f79a24365b00ee151149fd1648bf040a8512cf4",
+        "transmissionKey": "unresolved-t16",
+        "scopeReason": "古譯傳承歸屬及依存關係未確認，不新增獨立見證。",
+        "rights": "古代正文用語及自撰中文摘要；不重製電子校本全文。",
+        "readback": "2026-12-06 直接重讀固定 blob 的 T01.251b01–251c17。"
+      },
+      {
+        "title": "《善生子經》T17",
+        "locator": "T01.254a09–254c06",
+        "version": "CBETA xml-p5 T/T01/T01n0017.xml；blob c8cab798d7d89c43f30d03df919d0557c403a29f；2026-12-06 重讀指定段。",
+        "url": "https://cbetaonline.dila.edu.tw/zh/T01n0017_p0254a09",
+        "aliases": [
+          "https://cbetaonline.dila.edu.tw/zh/T0017"
+        ],
+        "support": "六對關係各分雙方責任，妻對夫列十四事、奴客執事對長子十事、沙門梵志回應施主五事；仍保留古代家戶及主僕制度的語境，不轉為現代義務。",
+        "scopeStatus": "PENDING",
+        "publicUse": "RESEARCH_ONLY",
+        "access": "PRIMARY_CHECKED",
+        "sourceKind": "SUTTA",
+        "sourcePath": "T/T01/T01n0017.xml",
+        "start": "0254a09",
+        "sourceBlob": "c8cab798d7d89c43f30d03df919d0557c403a29f",
+        "transmissionKey": "unresolved-t17",
+        "scopeReason": "古譯傳承歸屬及依存關係未確認，不新增獨立見證。",
+        "rights": "古代正文用語及自撰中文摘要；不重製電子校本全文。",
+        "readback": "2026-12-06 直接重讀固定 blob 的 T01.254a09–254c06。"
+      }
+    ],
     "scopeStatus": "CORE",
     "statement": "善生禮六方：三條早期傳承把禮敬方向轉成親子、師生、夫妻、親友、主僕及在家與修行者的雙向責任。",
     "story": "清晨，善生依父親臨終囑咐，沐浴後向六方合掌。佛陀在入城乞食時見到他，詢問為何如此行禮。善生說不願違背父親遺言，佛陀便解說另一種禮六方的方式：先遠離傷害人的行為，辨別有害與有益的交往，再把六方看成身邊實際的人際關係。兒女照顧父母，父母也有照顧與教導兒女的責任；學生尊重並學習，老師也應教導；夫妻、朋友、主僕、施主與修行者各有相對責任。三本所列責任和方向不完全一樣。",
