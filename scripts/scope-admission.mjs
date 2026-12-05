@@ -302,6 +302,16 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
   expectReject(()=>projectArrowDoctrine(arrowDoctrineClaim,change({scopeStatus:"PENDING"})),"R9_WITNESS_PUBLIC_USE");
  }
  expectReject(()=>projectArrowDoctrine(arrowDoctrineClaim,arrowDoctrineWitnesses.map(w=>({...w,arrowDoctrine:arrowDoctrineWitnesses.find(x=>x.id!==w.id).arrowDoctrine}))),"R9_ARROW_DOCTRINE_MISMATCH");
+ const tenRead=projectTenCourseRows(tenClaim,tenWitnesses);
+ need(tenRead.length===10&&tenRead.every(r=>r.readings.length===3),"R9_TEN_FULL_EDITION_ROWS");
+ need(JSON.stringify(projectTenCourseRows(tenClaim,[...tenWitnesses].reverse()))===JSON.stringify(tenRead),"R9_TEN_ORDER");
+ for(const w of tenWitnesses.filter(w=>w.tenCourseReading)){
+  const r=w.tenCourseReading,change=fields=>tenWitnesses.map(x=>x.id===w.id?{...x,...fields}:x);
+  expectReject(()=>projectTenCourseRows(tenClaim,change({tenCourseReading:{...r,segments:[{...r.segments[0],wholesome:r.segments[1].wholesome},...r.segments.slice(1)]}})),"R9_TEN_READING_MISMATCH");
+  expectReject(()=>projectTenCourseRows(tenClaim,change({tenCourseReading:{...r,segments:r.segments.slice(1)}})),"R9_TEN_READING_MISMATCH");
+  expectReject(()=>projectTenCourseRows(tenClaim,change({tenCourseReading:{...r,sourceBlob:"0000000000000000000000000000000000000000"}})),"R9_TEN_READING_MISMATCH");
+ }
+ expectReject(()=>projectTenCourseRows(tenClaim,tenWitnesses.map(w=>w.id==="E00-SA1042"?{...w,tenCourseReading:tenWitnesses[0].tenCourseReading}:w)),"R9_TEN_ABBREVIATED_WITNESS");
  const sivakaRead=projectSivakaReading(sufferingClaim,sufferingWitnesses);
  need(JSON.stringify(projectSivakaReading(sufferingClaim,[...sufferingWitnesses].reverse()))===JSON.stringify(sivakaRead),"R9_SIVAKA_ORDER");
  need(sivakaRead.scenes.length===4&&sivakaRead.lists[0].rows.length===8&&sivakaRead.lists[1].rows.length===7,"R9_SIVAKA_COUNTS");
@@ -1479,68 +1489,36 @@ function buildVinayaSection({historyHtml,claims,evidence}){
 
 const tenClaim=r9Claim("C00-016-R9-01");
 const tenWitnesses=[r9Evidence("E00-AN10.176"),r9Evidence("E00-SA1039"),r9Evidence("E00-MN41"),r9Evidence("E00-SA1042")];
-const tenRows=[
-  [
-    "身",
-    "不殺生",
-    "離殺生，對眾生存悲憫",
-    "MN41:8.2／12.2；AN10.176:6.2／25.2；SA1039 271b20–23／271c23–24"
-  ],
-  [
-    "身",
-    "不偷盜",
-    "他人未給的財物不取",
-    "MN41:8.3／12.3；AN10.176:7.1／26.1；SA1039 271b23／271c24–25"
-  ],
-  [
-    "身",
-    "不邪淫",
-    "離不當性行為；古代兩本列保護、婚約等關係",
-    "MN41:8.4／12.4；AN10.176:8.1／27.1；SA1039 271b24–26／271c25–26"
-  ],
-  [
-    "語",
-    "不妄語",
-    "知則說知，不知則說不知；不為自他或利益故意說謊",
-    "MN41:9.2／13.2；AN10.176:10.2／29.2；SA1039 271b26–c01／271c26–27"
-  ],
-  [
-    "語",
-    "不兩舌",
-    "不以傳話分裂他人，促成和合",
-    "MN41:9.3／13.3；AN10.176:11.1／30.1；SA1039 271c01–03／271c27–28"
-  ],
-  [
-    "語",
-    "不惡口",
-    "不以粗暴、辱罵言語傷人，採合宜的言語",
-    "MN41:9.4／13.4；AN10.176:12.1／31.1；SA1039 271c03–07／271c28–29"
-  ],
-  [
-    "語",
-    "不綺語",
-    "不說不合時宜、不實、無益之言，說真實合宜有益之話",
-    "MN41:9.5／13.5；AN10.176:13.1／32.1–2；SA1039 271c07–08／271c29–272a01"
-  ],
-  [
-    "意",
-    "不貪欲",
-    "不把他人所有想成自己應有",
-    "MN41:10.2／14.2；AN10.176:14.2／34.2；SA1039 271c08–10／272a01–02"
-  ],
-  [
-    "意",
-    "不瞋恚",
-    "不存願他人受害的意念",
-    "MN41:10.3／14.3；AN10.176:15.1／35.1；SA1039 271c10–11／272a02–03"
-  ],
-  [
-    "意",
-    "正見",
-    "古經此處列布施、善惡業果、此世彼世、父母、眾生及修行證知等宗教性見解",
-    "MN41:10.4–5／14.4–5；AN10.176:16.1–2／36.1–2；SA1039 271c11–16／272a03–07"
-  ]
-];
+function projectTenCourseRows(claim,records){
+ publicWitnessRecords(claim,records);
+ const rows=r9Claim(claim.id).tenCourseRows,keys=["kill","steal","sexual","lie","divide","harsh","idle","covet","illwill","view"],groups=["身","身","身","語","語","語","語","意","意","意"];
+ need(Array.isArray(rows)&&JSON.stringify(rows.map(r=>r.key))===JSON.stringify(keys)&&JSON.stringify(rows.map(r=>r.group))===JSON.stringify(groups)&&rows.every(r=>[r.label,r.unwholesome,r.wholesome].every(nonblank)),"R9_TEN_ROWS");
+ const wm=uniqueMap(records,"ten course witnesses");
+ const editions=["E00-AN10.176","E00-SA1039","E00-MN41"].map(id=>{
+  const w=wm.get(id),reading=w?.tenCourseReading;
+  need(reading&&JSON.stringify(reading)===JSON.stringify(r9Evidence(id).tenCourseReading),"R9_TEN_READING_MISMATCH "+id);
+  assertPairedSourceBlob(w,reading);
+  need(nonblank(reading.label)&&Array.isArray(reading.segments)&&JSON.stringify(reading.segments.map(r=>r.key))===JSON.stringify(keys),"R9_TEN_READING_COVERAGE "+id);
+  const locate=loc=>{
+   if(id==="E00-SA1039"){
+    const m=loc.match(/^(271[bc]\d{2}|272a0[1-7])(?:–(?:271[bc]\d{2}|272a0[1-7]|\d{2}))?$/);
+    need(m&&w.textKey==="SA1039"&&w.url==="https://cbetaonline.dila.edu.tw/zh/T02n0099_p0271b01","R9_TEN_HAN_LOCATOR "+loc);
+    return {label:"T02."+loc,url:w.url.replace(/_p\d{4}[abc]\d{2}$/,"_p0"+m[1])};
+   }
+   const key=id==="E00-AN10.176"?"AN10.176":"MN41",m=loc.match(/^(\d+\.\d+)(?:–\d+)?$/);
+   need(m&&w.textKey===key&&w.url==="https://suttacentral.net/"+key.toLowerCase()+"/pli/ms","R9_TEN_PALI_LOCATOR "+loc);
+   return {label:loc,url:w.url+"#"+m[1]};
+  };
+  return {label:reading.label,segments:reading.segments.map(r=>({unwholesome:locate(r.unwholesome),wholesome:locate(r.wholesome)}))};
+ });
+ need(!wm.get("E00-SA1042")?.tenCourseReading,"R9_TEN_ABBREVIATED_WITNESS");
+ return rows.map((r,i)=>({...r,readings:editions.map(e=>({label:e.label,...e.segments[i]}))}));
+}
+const tenRows=projectTenCourseRows(tenClaim,tenWitnesses);
+function tenCourseLink(p){return '<a href="'+esc(p.url)+'">'+esc(p.label)+'</a>';}
+function renderTenCourseRows(){
+ return ["身","語","意"].map(group=>'<div class="story-subbox"><h3>'+group+'｜'+({"身":"身體的三個方向","語":"說話的四個方向","意":"心念的三個方向"}[group])+'</h3><ol>'+tenRows.filter(r=>r.group===group).map(r=>'<li data-ten-course="'+esc(r.key)+'"><strong>'+esc(r.label)+'</strong><p><strong>不善：</strong>'+esc(r.unwholesome)+'</p><p><strong>善：</strong>'+esc(r.wholesome)+'</p>'+r.readings.map(e=>'<p class="small">'+esc(e.label)+'｜不善 '+tenCourseLink(e.unwholesome)+'；善 '+tenCourseLink(e.wholesome)+'</p>').join("")+'</li>').join("")+'</ol></div>').join("");
+}
 
 function installTenDeeds(){
  const root=document.getElementById("ten");if(!root||!root.querySelector("#ten-return"))return;
@@ -1574,10 +1552,10 @@ function installTenDeeds(){
 function buildTenDeeds({indexHtml}){
  need(indexHtml.includes('id="ten"')&&indexHtml.includes('id="source-6"')&&indexHtml.includes("第41經"),"FIRST_ACTUAL_TEN_ROUTE");
  const p=projectQualifiedClaim(tenClaim,tenWitnesses);
- const cards=["身","語","意"].map(group=>'<div class="story-subbox"><h3>'+group+'｜'+({"身":"身體的三個方向","語":"說話的四個方向","意":"心念的三個方向"}[group])+'</h3><ol>'+tenRows.filter(x=>x[0]===group).map(x=>'<li><strong>'+esc(x[1])+'</strong><p>'+esc(x[2])+'</p><p class="small">'+esc(x[3])+'</p></li>').join("")+'</ol></div>').join("");
- const game='<p>現代虛構：活動室找到一個別人的包包。完成例行流程、取得貼紙、歸還物品、填寫紀錄，分別會發生什麼？貼紙只是一個現代流程標記，不代表古代儀式或人的德行。</p><div class="r83-workbench js-only"><svg viewBox="0 0 320 165" width="100%" role="img" aria-label="包包的實際所在及例行流程貼紙"><rect x="16" y="35" width="128" height="100" rx="12" fill="#a78753" opacity=".35" stroke="currentColor"/><rect x="176" y="35" width="128" height="100" rx="12" fill="#5b8879" opacity=".35" stroke="currentColor"/><text x="80" y="26" text-anchor="middle" fill="currentColor" font-size="14">活動室</text><text x="240" y="26" text-anchor="middle" fill="currentColor" font-size="14">失物服務台</text><path d="M144 91h32" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/><g id="ten-bag"><rect x="49" y="71" width="62" height="47" rx="7" stroke="currentColor" fill="#b88848"/><path d="M64 72V61Q80 43 96 61V72" stroke="#7d5532" stroke-width="5" fill="none"/><rect x="73" y="86" width="14" height="10" rx="2" fill="#f4dcad"/></g><g id="ten-receipt" opacity="0"><rect x="23" y="142" width="114" height="21" rx="4" fill="#987b50"/><text x="80" y="157" font-size="11" fill="#fff" text-anchor="middle">流程貼紙已取得</text></g></svg><div class="controls"><button type="button" id="ten-stamp" aria-pressed="false">切換流程貼紙</button><button type="button" id="ten-return">把包包交回服務台</button><button type="button" id="ten-retrieve">撤回歸還（重看情境）</button></div><h4>填寫物品紀錄</h4><div class="controls"><button type="button" id="ten-claim">寫「已歸還」</button><button type="button" id="ten-truth">按現在所見如實寫</button><button type="button" id="ten-reset">重新探索</button></div><div class="story-subbox"><h4>最新寫入紀錄</h4><p id="ten-record" role="status"></p><p id="ten-record-current" role="status"></p><h4>前一次寫入紀錄</h4><p id="ten-prior-record" role="status"></p></div><p id="ten-result" class="result" role="status"></p></div><p>不操作也能理解：取得貼紙並不會移動包包。若包包還在活動室，卻明知如此而寫成已歸還，後來真的歸還也不會使先前的話變成如實。若當時確實如實寫了尚未交回，後來位置改變，舊紀錄並非因此變成故意說謊；應另外更新。這個虛構示意只比較物品與紀錄，不判定人的全部德行、清淨或功德。</p><p class="small">原典依據：不取未給之物與不故意妄語，<a href="https://suttacentral.net/an10.176/pli/ms#26.1">AN 10.176:26.1</a>、<a href="https://suttacentral.net/an10.176/pli/ms#29.2">29.2</a>；《雜阿含》1039 <a href="https://cbetaonline.dila.edu.tw/zh/T02n0099_p0271c23">T02.271c23–27</a>。紀錄保留與更新流程是現代情境設計，不是古經的行政規定。</p>';
+ const cards=renderTenCourseRows();
+ const game='<p>現代虛構：活動室找到一個別人的包包。完成例行流程、取得貼紙、歸還物品、填寫紀錄，分別會發生什麼？貼紙只是一個現代流程標記，不代表古代儀式或人的德行。</p><div class="r83-workbench js-only"><svg viewBox="0 0 320 165" width="100%" role="img" aria-label="包包的實際所在及例行流程貼紙"><rect x="16" y="35" width="128" height="100" rx="12" fill="#a78753" opacity=".35" stroke="currentColor"/><rect x="176" y="35" width="128" height="100" rx="12" fill="#5b8879" opacity=".35" stroke="currentColor"/><text x="80" y="26" text-anchor="middle" fill="currentColor" font-size="14">活動室</text><text x="240" y="26" text-anchor="middle" fill="currentColor" font-size="14">失物服務台</text><path d="M144 91h32" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/><g id="ten-bag"><rect x="49" y="71" width="62" height="47" rx="7" stroke="currentColor" fill="#b88848"/><path d="M64 72V61Q80 43 96 61V72" stroke="#7d5532" stroke-width="5" fill="none"/><rect x="73" y="86" width="14" height="10" rx="2" fill="#f4dcad"/></g><g id="ten-receipt" opacity="0"><rect x="23" y="142" width="114" height="21" rx="4" fill="#987b50"/><text x="80" y="157" font-size="11" fill="#fff" text-anchor="middle">流程貼紙已取得</text></g></svg><div class="controls"><button type="button" id="ten-stamp" aria-pressed="false">切換流程貼紙</button><button type="button" id="ten-return">把包包交回服務台</button><button type="button" id="ten-retrieve">撤回歸還（重看情境）</button></div><h4>填寫物品紀錄</h4><div class="controls"><button type="button" id="ten-claim">寫「已歸還」</button><button type="button" id="ten-truth">按現在所見如實寫</button><button type="button" id="ten-reset">重新探索</button></div><div class="story-subbox"><h4>最新寫入紀錄</h4><p id="ten-record" role="status"></p><p id="ten-record-current" role="status"></p><h4>前一次寫入紀錄</h4><p id="ten-prior-record" role="status"></p></div><p id="ten-result" class="result" role="status"></p></div><p>不操作也能理解：取得貼紙並不會移動包包。若包包還在活動室，卻明知如此而寫成已歸還，後來真的歸還也不會使先前的話變成如實。若當時確實如實寫了尚未交回，後來位置改變，舊紀錄並非因此變成故意說謊；應另外更新。這個虛構示意只比較物品與紀錄，不判定人的全部德行、清淨或功德。</p><p class="small">原典依據：不取未給之物與不故意妄語，AN 10.176 '+tenCourseLink(tenRows.find(r=>r.key==="steal").readings[0].wholesome)+'、'+tenCourseLink(tenRows.find(r=>r.key==="lie").readings[0].wholesome)+'；《雜阿含》1039 '+tenCourseLink(tenRows.find(r=>r.key==="steal").readings[1].wholesome)+'、'+tenCourseLink(tenRows.find(r=>r.key==="lie").readings[1].wholesome)+'。紀錄保留與更新流程是現代情境設計，不是古經的行政規定。</p>';
  const first='<section id="ten" class="chapter theme-storybook"><div class="container"><h2>只把手洗乾淨，就代表行為清淨了嗎？</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><h3>不同傳本的細節</h3><p>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><div class="story-subgrid">'+cards+'</div><div class="play"><h3>動手探索｜包包與紀錄</h3>'+game+'</div><div id="source-6" class="source-door"><a class="button secondary" href="./history-research.html#ten-deeds-research">共同早期原典、十項定位與異文</a></div></div></section>';
- const research='<section id="ten-deeds-research" class="research-sec wide"><div class="container"><h2>十善與不善業｜巴利、漢譯原典對讀</h2><p><a class="button secondary" href="./index.html#ten">返回第一篇故事與操作</a></p>'+renderQualifiedClaim(tenClaim,tenWitnesses)+'<h3>十項行為的對讀定位</h3><div class="story-subgrid">'+cards+'</div><p>另見SA1043 T02.273a28–b07，同題傳本以如上修多羅廣說省略。此處只作同傳承比較，不另計家族。<a href="https://suttacentral.net/sa1043">SA1043 原典入口</a>。</p></div></section>';
+ const research='<section id="ten-deeds-research" class="research-sec wide"><div class="container"><h2>十善與不善業｜巴利、漢譯原典對讀</h2><p><a class="button secondary" href="./index.html#ten">返回第一篇故事與操作</a></p>'+renderQualifiedClaim(tenClaim,tenWitnesses)+'<h3>十項行為的正反對讀定位</h3><p>下列是研究者自撰白話，不是逐字原文。每個條目分列三份完整正文的善與不善段落；《雜阿含》1042 採首末省略，故不將未明列的中間項目硬配成逐條原文。</p><div class="story-subgrid">'+cards+'</div><p>另見SA1043 T02.273a28–b07，同題傳本以如上修多羅廣說省略。此處只作同傳承比較，不另計家族。<a href="https://suttacentral.net/sa1043">SA1043 原典入口</a>。</p></div></section>';
  return {first,research,script:"("+installTenDeeds.toString()+")();\n"};
 }
 

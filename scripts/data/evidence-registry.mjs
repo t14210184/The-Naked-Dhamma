@@ -4750,7 +4750,36 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E00-MN63",
-    "pairedReading": {"sourceBlob":"74b638af83385cc90342e7de8f3fe7a0b607ba6b","segments":[{"key":"射箭者姓名與身分","locator":"MN 63:5.9、5.11","url":"https://suttacentral.net/mn63/pli/ms#5.9"},{"key":"射箭者外貌與來處","locator":"MN 63:5.13–17","url":"https://suttacentral.net/mn63/pli/ms#5.13"},{"key":"弓與弓弦的細節","locator":"MN 63:5.19–21","url":"https://suttacentral.net/mn63/pli/ms#5.19"},{"key":"箭桿與箭頭的細節","locator":"MN 63:5.23、5.29","url":"https://suttacentral.net/mn63/pli/ms#5.23"},{"key":"箭羽與箭的纏束","locator":"MN 63:5.25–27","url":"https://suttacentral.net/mn63/pli/ms#5.25"}]},
+    "pairedReading": {
+      "sourceBlob": "74b638af83385cc90342e7de8f3fe7a0b607ba6b",
+      "segments": [
+        {
+          "key": "射箭者姓名與身分",
+          "locator": "MN 63:5.9、5.11",
+          "url": "https://suttacentral.net/mn63/pli/ms#5.9"
+        },
+        {
+          "key": "射箭者外貌與來處",
+          "locator": "MN 63:5.13–17",
+          "url": "https://suttacentral.net/mn63/pli/ms#5.13"
+        },
+        {
+          "key": "弓與弓弦的細節",
+          "locator": "MN 63:5.19–21",
+          "url": "https://suttacentral.net/mn63/pli/ms#5.19"
+        },
+        {
+          "key": "箭桿與箭頭的細節",
+          "locator": "MN 63:5.23、5.29",
+          "url": "https://suttacentral.net/mn63/pli/ms#5.23"
+        },
+        {
+          "key": "箭羽與箭的纏束",
+          "locator": "MN 63:5.25–27",
+          "url": "https://suttacentral.net/mn63/pli/ms#5.25"
+        }
+      ]
+    },
     "textKey": "MN63",
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
@@ -4864,7 +4893,36 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E00-MA221",
-    "pairedReading": {"sourceBlob":"b663ce5abbfe76d84586569652780369f59a85af","segments":[{"key":"射箭者姓名與身分","locator":"T01.804c27–29","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0804c27"},{"key":"射箭者外貌與來處","locator":"T01.804c28–805a01","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0804c28"},{"key":"弓與弓弦的細節","locator":"T01.805a01–06","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a01"},{"key":"箭桿與箭頭的細節","locator":"T01.805a07、a11–15","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a07"},{"key":"箭羽與箭的纏束","locator":"T01.805a08–11","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a08"}]},
+    "pairedReading": {
+      "sourceBlob": "b663ce5abbfe76d84586569652780369f59a85af",
+      "segments": [
+        {
+          "key": "射箭者姓名與身分",
+          "locator": "T01.804c27–29",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0804c27"
+        },
+        {
+          "key": "射箭者外貌與來處",
+          "locator": "T01.804c28–805a01",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0804c28"
+        },
+        {
+          "key": "弓與弓弦的細節",
+          "locator": "T01.805a01–06",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a01"
+        },
+        {
+          "key": "箭桿與箭頭的細節",
+          "locator": "T01.805a07、a11–15",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a07"
+        },
+        {
+          "key": "箭羽與箭的纏束",
+          "locator": "T01.805a08–11",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a08"
+        }
+      ]
+    },
     "textKey": "MA221",
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
@@ -5074,7 +5132,31 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E00-MN142",
-    "pairedReading": {"sourceBlob":"33a3e36b4ed468e95fec439edab98dfcf53771dc","segments":[{"key":"yn","locator":"MN 142:10.1–3","url":"https://suttacentral.net/mn142/pli/ms#10.1"},{"key":"ny","locator":"MN 142:11.1–3","url":"https://suttacentral.net/mn142/pli/ms#11.1"},{"key":"nn","locator":"MN 142:12.1–3","url":"https://suttacentral.net/mn142/pli/ms#12.1"},{"key":"yy","locator":"MN 142:13.1–4","url":"https://suttacentral.net/mn142/pli/ms#13.1"}]},
+    "pairedReading": {
+      "sourceBlob": "33a3e36b4ed468e95fec439edab98dfcf53771dc",
+      "segments": [
+        {
+          "key": "yn",
+          "locator": "MN 142:10.1–3",
+          "url": "https://suttacentral.net/mn142/pli/ms#10.1"
+        },
+        {
+          "key": "ny",
+          "locator": "MN 142:11.1–3",
+          "url": "https://suttacentral.net/mn142/pli/ms#11.1"
+        },
+        {
+          "key": "nn",
+          "locator": "MN 142:12.1–3",
+          "url": "https://suttacentral.net/mn142/pli/ms#12.1"
+        },
+        {
+          "key": "yy",
+          "locator": "MN 142:13.1–4",
+          "url": "https://suttacentral.net/mn142/pli/ms#13.1"
+        }
+      ]
+    },
     "textKey": "MN142",
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
@@ -5099,7 +5181,31 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E00-MA180",
-    "pairedReading": {"sourceBlob":"b663ce5abbfe76d84586569652780369f59a85af","segments":[{"key":"yn","locator":"MA 180 T01.722c03–07","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c03"},{"key":"ny","locator":"MA 180 T01.722c07–12","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c07"},{"key":"nn","locator":"MA 180 T01.722c12–17","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c12"},{"key":"yy","locator":"MA 180 T01.722c17–21","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c17"}]},
+    "pairedReading": {
+      "sourceBlob": "b663ce5abbfe76d84586569652780369f59a85af",
+      "segments": [
+        {
+          "key": "yn",
+          "locator": "MA 180 T01.722c03–07",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c03"
+        },
+        {
+          "key": "ny",
+          "locator": "MA 180 T01.722c07–12",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c07"
+        },
+        {
+          "key": "nn",
+          "locator": "MA 180 T01.722c12–17",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c12"
+        },
+        {
+          "key": "yy",
+          "locator": "MA 180 T01.722c17–21",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c17"
+        }
+      ]
+    },
     "textKey": "MA180",
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
@@ -6103,7 +6209,63 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "tenCourseReading": {
+      "sourceBlob": "5b8f6c3f7dd01952890e2ffcb163eb1dff4ab6bc",
+      "label": "AN 10.176",
+      "segments": [
+        {
+          "key": "kill",
+          "unwholesome": "6.2",
+          "wholesome": "25.2"
+        },
+        {
+          "key": "steal",
+          "unwholesome": "7.1",
+          "wholesome": "26.1"
+        },
+        {
+          "key": "sexual",
+          "unwholesome": "8.1",
+          "wholesome": "27.1"
+        },
+        {
+          "key": "lie",
+          "unwholesome": "10.2",
+          "wholesome": "29.2"
+        },
+        {
+          "key": "divide",
+          "unwholesome": "11.1",
+          "wholesome": "30.1"
+        },
+        {
+          "key": "harsh",
+          "unwholesome": "12.1",
+          "wholesome": "31.1"
+        },
+        {
+          "key": "idle",
+          "unwholesome": "13.1",
+          "wholesome": "32.1–2"
+        },
+        {
+          "key": "covet",
+          "unwholesome": "14.2",
+          "wholesome": "34.2"
+        },
+        {
+          "key": "illwill",
+          "unwholesome": "15.1",
+          "wholesome": "35.1"
+        },
+        {
+          "key": "view",
+          "unwholesome": "16.1–2",
+          "wholesome": "36.1–2"
+        }
+      ]
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
@@ -6127,7 +6289,63 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "tenCourseReading": {
+      "sourceBlob": "58d4a3c83f5a7053d90f160559bff90bdffbe09f",
+      "label": "雜阿含 1039",
+      "segments": [
+        {
+          "key": "kill",
+          "unwholesome": "271b20–23",
+          "wholesome": "271c23–24"
+        },
+        {
+          "key": "steal",
+          "unwholesome": "271b23",
+          "wholesome": "271c24–25"
+        },
+        {
+          "key": "sexual",
+          "unwholesome": "271b23–26",
+          "wholesome": "271c25–26"
+        },
+        {
+          "key": "lie",
+          "unwholesome": "271b26–271c01",
+          "wholesome": "271c26–27"
+        },
+        {
+          "key": "divide",
+          "unwholesome": "271c01–03",
+          "wholesome": "271c27–28"
+        },
+        {
+          "key": "harsh",
+          "unwholesome": "271c03–07",
+          "wholesome": "271c28–29"
+        },
+        {
+          "key": "idle",
+          "unwholesome": "271c07–08",
+          "wholesome": "271c29–272a01"
+        },
+        {
+          "key": "covet",
+          "unwholesome": "271c08–10",
+          "wholesome": "272a01–02"
+        },
+        {
+          "key": "illwill",
+          "unwholesome": "271c10–11",
+          "wholesome": "272a02–03"
+        },
+        {
+          "key": "view",
+          "unwholesome": "271c11–16",
+          "wholesome": "272a03–07"
+        }
+      ]
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
@@ -6151,7 +6369,63 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "tenCourseReading": {
+      "sourceBlob": "4a60e9e5520004872b352844434049768b8b910e",
+      "label": "MN 41",
+      "segments": [
+        {
+          "key": "kill",
+          "unwholesome": "8.2",
+          "wholesome": "12.2"
+        },
+        {
+          "key": "steal",
+          "unwholesome": "8.3",
+          "wholesome": "12.3"
+        },
+        {
+          "key": "sexual",
+          "unwholesome": "8.4",
+          "wholesome": "12.4"
+        },
+        {
+          "key": "lie",
+          "unwholesome": "9.2",
+          "wholesome": "13.2"
+        },
+        {
+          "key": "divide",
+          "unwholesome": "9.3",
+          "wholesome": "13.3"
+        },
+        {
+          "key": "harsh",
+          "unwholesome": "9.4",
+          "wholesome": "13.4"
+        },
+        {
+          "key": "idle",
+          "unwholesome": "9.5",
+          "wholesome": "13.5"
+        },
+        {
+          "key": "covet",
+          "unwholesome": "10.2",
+          "wholesome": "14.2"
+        },
+        {
+          "key": "illwill",
+          "unwholesome": "10.3",
+          "wholesome": "14.3"
+        },
+        {
+          "key": "view",
+          "unwholesome": "10.4–5",
+          "wholesome": "14.4–5"
+        }
+      ]
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
@@ -8771,7 +9045,22 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E56-KD21",
-    "councilReading": {"label":"巴利律","locator":"Kd21:1.11.1–7","detail":"長老們已善誦經律，但富樓那仍照親聞、親受的內容保持；此段未列條目或數量。","short":"不列數量","links":[["Kd21:1.11.1–5","https://suttacentral.net/pli-tv-kd21/pli/ms#1.11.1"],["Kd21:1.11.6–7","https://suttacentral.net/pli-tv-kd21/pli/ms#1.11.6"]]},
+    "councilReading": {
+      "label": "巴利律",
+      "locator": "Kd21:1.11.1–7",
+      "detail": "長老們已善誦經律，但富樓那仍照親聞、親受的內容保持；此段未列條目或數量。",
+      "short": "不列數量",
+      "links": [
+        [
+          "Kd21:1.11.1–5",
+          "https://suttacentral.net/pli-tv-kd21/pli/ms#1.11.1"
+        ],
+        [
+          "Kd21:1.11.6–7",
+          "https://suttacentral.net/pli-tv-kd21/pli/ms#1.11.6"
+        ]
+      ]
+    },
     "textKey": "PLI-TV-KD21",
     "transmissionKey": "theravada-pali",
     "transmissionLabel": "巴利上座部",
@@ -8796,7 +9085,22 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E56-T1428-FIRST",
-    "councilReading": {"label":"四分律","locator":"T22.968b28–968c16","detail":"重問經律後，富羅那接受其餘，保留八事。迦葉解釋這些是缺糧時暫許、後來復制的規範。","short":"八事","links":[["四分律 T22.968b28–c03","https://cbetaonline.dila.edu.tw/zh/T22n1428_p0968b28"],["四分律 T22.968c04–16","https://cbetaonline.dila.edu.tw/zh/T22n1428_p0968c04"]]},
+    "councilReading": {
+      "label": "四分律",
+      "locator": "T22.968b28–968c16",
+      "detail": "重問經律後，富羅那接受其餘，保留八事。迦葉解釋這些是缺糧時暫許、後來復制的規範。",
+      "short": "八事",
+      "links": [
+        [
+          "四分律 T22.968b28–c03",
+          "https://cbetaonline.dila.edu.tw/zh/T22n1428_p0968b28"
+        ],
+        [
+          "四分律 T22.968c04–16",
+          "https://cbetaonline.dila.edu.tw/zh/T22n1428_p0968c04"
+        ]
+      ]
+    },
     "textKey": "T1428",
     "transmissionKey": "dharmaguptaka",
     "transmissionLabel": "法藏部",
@@ -8821,7 +9125,22 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E56-T1421-FIRST",
-    "councilReading": {"label":"五分律","locator":"T22.191c19–192a05","detail":"富蘭那要求重論，對食物相關規範提出異議；本段後文明稱七條，仍不願遵行。迦葉說是飢饉時開許、其後重制。","short":"七條","links":[["五分律 T22.191c19–29","https://cbetaonline.dila.edu.tw/zh/T22n1421_p0191c19"],["五分律 T22.192a01–05","https://cbetaonline.dila.edu.tw/zh/T22n1421_p0192a01"]]},
+    "councilReading": {
+      "label": "五分律",
+      "locator": "T22.191c19–192a05",
+      "detail": "富蘭那要求重論，對食物相關規範提出異議；本段後文明稱七條，仍不願遵行。迦葉說是飢饉時開許、其後重制。",
+      "short": "七條",
+      "links": [
+        [
+          "五分律 T22.191c19–29",
+          "https://cbetaonline.dila.edu.tw/zh/T22n1421_p0191c19"
+        ],
+        [
+          "五分律 T22.192a01–05",
+          "https://cbetaonline.dila.edu.tw/zh/T22n1421_p0192a01"
+        ]
+      ]
+    },
     "textKey": "T1421",
     "transmissionKey": "mahisasaka",
     "transmissionLabel": "化地部（彌沙塞部）",
@@ -8846,7 +9165,26 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E56-KD22",
-    "councilReading": {"label":"巴利律","locator":"Kd22:1.1.1–18、2.8.7–17、2.8.114–126","detail":"角器儲鹽列首。核問可否儲鹽、在哪裡禁止、犯何戒；金銀為末項，結論十事不合律。","short":"角器存鹽","links":[["Kd22:1.1.1–18","https://suttacentral.net/pli-tv-kd22/pli/ms#1.1.1"],["Kd22:2.8.7–17","https://suttacentral.net/pli-tv-kd22/pli/ms#2.8.7"],["Kd22:2.8.114–126","https://suttacentral.net/pli-tv-kd22/pli/ms#2.8.114"]]},
+    "councilReading": {
+      "label": "巴利律",
+      "locator": "Kd22:1.1.1–18、2.8.7–17、2.8.114–126",
+      "detail": "角器儲鹽列首。核問可否儲鹽、在哪裡禁止、犯何戒；金銀為末項，結論十事不合律。",
+      "short": "角器存鹽",
+      "links": [
+        [
+          "Kd22:1.1.1–18",
+          "https://suttacentral.net/pli-tv-kd22/pli/ms#1.1.1"
+        ],
+        [
+          "Kd22:2.8.7–17",
+          "https://suttacentral.net/pli-tv-kd22/pli/ms#2.8.7"
+        ],
+        [
+          "Kd22:2.8.114–126",
+          "https://suttacentral.net/pli-tv-kd22/pli/ms#2.8.114"
+        ]
+      ]
+    },
     "textKey": "PLI-TV-KD22",
     "transmissionKey": "theravada-pali",
     "transmissionLabel": "巴利上座部",
@@ -8871,7 +9209,22 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E56-T1428-SECOND",
-    "councilReading": {"label":"四分律","locator":"T22.968c19–29、971b22–971c02","detail":"先核兩指抄食：足食後不作餘食法再取食，不應如此；在舍衛國制。其餘逐事檢查，末記七百集。","short":"兩指抄食","links":[["四分律 T22.968c19–29","https://cbetaonline.dila.edu.tw/zh/T22n1428_p0968c19"],["四分律 T22.971b22–c02","https://cbetaonline.dila.edu.tw/zh/T22n1428_p0971b22"]]},
+    "councilReading": {
+      "label": "四分律",
+      "locator": "T22.968c19–29、971b22–971c02",
+      "detail": "先核兩指抄食：足食後不作餘食法再取食，不應如此；在舍衛國制。其餘逐事檢查，末記七百集。",
+      "short": "兩指抄食",
+      "links": [
+        [
+          "四分律 T22.968c19–29",
+          "https://cbetaonline.dila.edu.tw/zh/T22n1428_p0968c19"
+        ],
+        [
+          "四分律 T22.971b22–c02",
+          "https://cbetaonline.dila.edu.tw/zh/T22n1428_p0971b22"
+        ]
+      ]
+    },
     "textKey": "T1428",
     "transmissionKey": "dharmaguptaka",
     "transmissionLabel": "法藏部",
@@ -8896,7 +9249,26 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E56-T1421-SECOND",
-    "councilReading": {"label":"五分律","locator":"T22.192a27–b03、193c29–194b20","detail":"先核鹽薑合共宿；另記習先所習有可習與不可習。金銀末問，不淨；逐事下籌，並再向大眾核問。","short":"鹽薑共宿","links":[["五分律 T22.192a27–b03","https://cbetaonline.dila.edu.tw/zh/T22n1421_p0192a27"],["五分律 T22.192b04起（耶舍拒受）","https://cbetaonline.dila.edu.tw/zh/T22n1421_p0192b04"],["五分律 T22.193c29–194b20","https://cbetaonline.dila.edu.tw/zh/T22n1421_p0193c29"]]},
+    "councilReading": {
+      "label": "五分律",
+      "locator": "T22.192a27–b03、193c29–194b20",
+      "detail": "先核鹽薑合共宿；另記習先所習有可習與不可習。金銀末問，不淨；逐事下籌，並再向大眾核問。",
+      "short": "鹽薑共宿",
+      "links": [
+        [
+          "五分律 T22.192a27–b03",
+          "https://cbetaonline.dila.edu.tw/zh/T22n1421_p0192a27"
+        ],
+        [
+          "五分律 T22.192b04起（耶舍拒受）",
+          "https://cbetaonline.dila.edu.tw/zh/T22n1421_p0192b04"
+        ],
+        [
+          "五分律 T22.193c29–194b20",
+          "https://cbetaonline.dila.edu.tw/zh/T22n1421_p0193c29"
+        ]
+      ]
+    },
     "textKey": "T1421",
     "transmissionKey": "mahisasaka",
     "transmissionLabel": "化地部（彌沙塞部）",
