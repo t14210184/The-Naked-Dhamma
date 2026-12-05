@@ -339,6 +339,10 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
  // Eightfold-path definition readings are not interchangeable across editions.
  const pathProjection=projectPathDefinitions(pathClaim,pathWitnesses);
  need(JSON.stringify(projectPathDefinitions(pathClaim,[...pathWitnesses].reverse()))===JSON.stringify(pathProjection),"R9_PATH_WITNESS_ORDER");
+ const pathMeta=pathClaim.pathHeaders;
+ for(const changed of [undefined,pathMeta.slice(1),[...pathMeta].reverse(),[{...pathMeta[0],label:"UNADMITTED_FIXTURE"},...pathMeta.slice(1)],[{...pathMeta[0],gloss:"UNADMITTED_FIXTURE"},...pathMeta.slice(1)],[{...pathMeta[0],key:pathMeta[1].key},...pathMeta.slice(1)]]){
+  expectReject(()=>projectPathDefinitions({...pathClaim,pathHeaders:changed},pathWitnesses),"R9_PATH_HEADER_MISMATCH");
+ }
  for(const id of ["E17-SN458","E17-SA784","E17-MA189"]){
   const w=pathWitnesses.find(x=>x.id===id),reading=w.pathReading;
   const change=fields=>pathWitnesses.map(x=>x.id===id?{...x,...fields}:x);
@@ -2539,7 +2543,7 @@ function buildDependentSection({historyHtml,claims,evidence}){
 
 const pathClaim=r9Claim("C11-002-R9-03");
 const pathWitnesses=[r9Evidence("E17-SN458"),r9Evidence("E17-SA783"),r9Evidence("E17-SA784"),r9Evidence("E17-MA189")];
-const pathHeaders=[{"key":"view","label":"正見","gloss":"認識修行方向"},{"key":"intention","label":"正志／正思惟","gloss":"放下傷害與瞋恚"},{"key":"speech","label":"正語","gloss":"避免傷人的言語"},{"key":"action","label":"正業","gloss":"約束行為"},{"key":"livelihood","label":"正命","gloss":"以正當方式生活"},{"key":"effort","label":"正方便／正精進","gloss":"培養善、止息不善"},{"key":"mindfulness","label":"正念","gloss":"以念觀察身心"},{"key":"concentration","label":"正定","gloss":"培養心的安定"}];
+const pathKeys=["view","intention","speech","action","livelihood","effort","mindfulness","concentration"];
 // SA783 attests the framework and purpose only, not individual definitions.
 function pathReadingUrl(w,loc){
  if(w.id==="E17-SN458"){
@@ -2554,8 +2558,10 @@ function pathReadingUrl(w,loc){
  return stem+"0"+m[2]+m[3]+m[4];
 }
 function projectPathDefinitions(claim,records){
+ const registered=r9Claim("C11-002-R9-03"),pathHeaders=registered.pathHeaders,keys=pathKeys;
+ need(claim.id===registered.id&&Array.isArray(pathHeaders)&&JSON.stringify(claim.pathHeaders)===JSON.stringify(pathHeaders)&&pathHeaders.length===keys.length&&pathHeaders.every((h,i)=>h.key===keys[i]&&nonblank(h.label)&&nonblank(h.gloss)),"R9_PATH_HEADER_MISMATCH "+claim.id);
  publicWitnessRecords(claim,records);
- const byId=uniqueMap(records,"path witnesses"),keys=pathHeaders.map(h=>h.key);
+ const byId=uniqueMap(records,"path witnesses");
  const editions=[["E17-SN458","巴利《相應部》SN 45.8"],["E17-SA784","《雜阿含》784"],["E17-MA189","《中阿含》189"]].map(([id,label])=>{
   const w=byId.get(id),registered=r9Evidence(id),reading=w?.pathReading;
   need(reading&&JSON.stringify(reading)===JSON.stringify(registered.pathReading),"R9_PATH_READING_MISMATCH "+id);
