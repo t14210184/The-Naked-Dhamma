@@ -178,6 +178,7 @@ const pilot = r9Claim("C02-001-R9-01");
 const witnesses = [r9Evidence("E05-SN20.7"),r9Evidence("E05-SA1258")];
 
 function runScopeMigrationChecks(corpus,ledger,claims,evidence){
+ checkTruthAnattaReadings();
  checkMindJhanaRows();
  const a=validateSourceArchive(corpus,ledger,claims,evidence),h=renderQualifiedClaim(pilot,witnesses);
  const twoArrowsProjected=projectQualifiedClaim(twoArrowsClaim,twoArrowsWitnesses);
@@ -1969,7 +1970,32 @@ function buildMeritPractice({meritHtml}){
 // R9 batch 140: four truths and three rounds.
 const truthClaim=r9Claim("C11-002-R9-01");
 const truthWitnesses=[r9Evidence("E17-SN5611"),r9Evidence("E17-SA379")];
-const truthStages=[{"label":"第一轉｜認識四項","angle":0,"pali":["這是苦聖諦","這是苦集聖諦","這是苦滅聖諦","這是走向苦滅之道的聖諦"],"han":["此苦聖諦","此苦集聖諦","此苦滅聖諦","此苦滅道跡聖諦"],"paliLoc":"SN 56.11:5.1、6.1、7.1、8.1","hanLoc":"T02.103c14–17"},{"label":"第二轉｜應做的事","angle":120,"pali":["充分認識苦","斷除苦的集起","親自證知苦的止息","修習走向苦滅的道路"],"han":["苦聖諦知當復知","苦集聖諦已知當斷","苦滅聖諦已知當作證","苦滅道跡聖諦已知當修"],"paliLoc":"SN 56.11:5.2、6.2、7.2、8.2","hanLoc":"T02.103c18–24"},{"label":"第三轉｜經文所述的完成","angle":240,"pali":["苦已充分認識","苦的集起已斷","苦的止息已證知","道路已修習"],"han":["苦聖諦已知","苦集聖諦已知已斷","苦滅聖諦已知已作證","苦滅道跡聖諦已知已修"],"paliLoc":"SN 56.11:5.3、6.3、7.3、8.3","hanLoc":"T02.103c24–104a02"}];
+function truthAnattaLink(w,start){
+ if(w.url.startsWith("https://suttacentral.net/")){need(/^\d+\.\d+$/.test(start),"R9_TRUTH_ANATTA_PALI "+w.id);return w.url+"#"+start}
+ need(/^https:\/\/cbetaonline\.dila\.edu\.tw\/zh\/T\d{2}n\d{4}_p\d{4}[abc]\d{2}$/.test(w.url)&&/^\d{4}[abc]\d{2}$/.test(start),"R9_TRUTH_ANATTA_HAN "+w.id);return w.url.replace(/_p\d{4}[abc]\d{2}$/,"_p"+start);
+}
+function boundTruthAnatta(records,id,field){
+ const w=records.find(x=>x.id===id),canonical=r9Evidence(id);
+ need(w&&w[field]&&JSON.stringify(w[field])===JSON.stringify(canonical[field]),"R9_TRUTH_ANATTA_READING "+id);
+ assertPairedSourceBlob(w,w[field]);return {w,reading:w[field]};
+}
+function projectTruthReadings(claim,records){
+ publicWitnessRecords(claim,records);
+ const meta=r9Claim(claim.id).truthStageMeta,keys=["recognize","task","completed"];
+ need(meta.length===3&&JSON.stringify(meta.map(x=>x.key))===JSON.stringify(keys)&&meta.every((x,i)=>x.angle===i*120&&nonblank(x.label)&&nonblank(x.explain)),"R9_TRUTH_META");
+ const editions=["E17-SN5611","E17-SA379"].map(id=>boundTruthAnatta(records,id,"truthReading"));
+ for(const {reading:r} of editions)need(r.stages.length===3&&r.stages.every((p,i)=>p.key===keys[i]&&p.texts.length===4&&p.starts.length===4&&p.texts.every(nonblank)&&nonblank(p.locator)),"R9_TRUTH_STAGES");
+ return meta.map((x,i)=>{
+  const out={...x};
+  for(const {w,reading:r} of editions){const p=r.stages[i],k=r.key;out[k]=p.texts;out[k+"Loc"]=p.locator;out[k+"Links"]=p.starts.map((start,n)=>({url:truthAnattaLink(w,start),label:k==="pali"?"SN 56.11:"+start:"T02."+start.slice(1),title:["苦","集","滅","道"][n]+"｜"+w.title}))}
+  return out;
+ });
+}
+const truthStages=projectTruthReadings(truthClaim,truthWitnesses);
+function renderTruthRows(){
+ return truthStages.map(row=>'<article class="story-subbox" data-truth-reading="'+esc(row.key)+'"><h5>'+esc(row.label)+'</h5><p>'+esc(row.explain)+'</p><ol>'+["苦","集","滅","道"].map((name,i)=>'<li><strong>'+name+'</strong><p>巴利白話：'+esc(row.pali[i])+' <a href="'+esc(row.paliLinks[i].url)+'">'+esc(row.paliLinks[i].label)+'</a></p><p>漢譯短句：'+esc(row.han[i])+' <a href="'+esc(row.hanLinks[i].url)+'">'+esc(row.hanLinks[i].label)+'</a></p></li>').join("")+'</ol><p class="small">'+esc(row.paliLoc)+'；'+esc(row.hanLoc)+'</p></article>').join("");
+}
+
 function installTruth(stages,doc=document){
  const root=doc.getElementById("four-truths");if(!root)return;
  const q=s=>root.querySelector(s);let stage=0,version="pali";
@@ -1977,11 +2003,11 @@ function installTruth(stages,doc=document){
   const row=stages[stage];
   q("#truth-wheel").setAttribute("transform","rotate("+row.angle+" 160 76)");
   q("#truth-stage").textContent=row.label;
-  for(let i=0;i<4;i++)q("#truth-task-"+i).textContent=row[version][i];
+  for(let i=0;i<4;i++){q("#truth-task-"+i).textContent=row[version][i];const a=q("#truth-passage-"+i),link=row[version+"Links"][i];a.href=link.url;a.textContent=link.label;a.setAttribute("aria-label",link.title+" "+link.label)}
   q("#truth-locator").textContent=row[version==="pali"?"paliLoc":"hanLoc"];
   q("#truth-pali").setAttribute("aria-pressed",String(version==="pali"));
   q("#truth-han").setAttribute("aria-pressed",String(version==="han"));
-  q("#truth-status").textContent=(version==="pali"?"巴利傳本（白話意譯）":"漢譯傳本（節錄語意）")+"；目前只是閱讀第"+(stage+1)+"轉，不代表已完成任何修證。";
+  q("#truth-status").textContent=(version==="pali"?"巴利傳本（白話意譯）":"漢譯傳本（古經短句）")+"；目前只是閱讀第"+(stage+1)+"轉，不代表已完成任何修證。";
  }
  q("#truth-next").addEventListener("click",()=>{stage=(stage+1)%stages.length;paint()});
  q("#truth-prev").addEventListener("click",()=>{stage=(stage+stages.length-1)%stages.length;paint()});
@@ -1994,9 +2020,9 @@ function buildTruthSection({historyHtml,claims,evidence}){
  need(historyHtml.includes('id="s-core"')&&historyHtml.includes("SN 56.11 / SA 379")&&claims.some(c=>c.id==="C11-002")&&evidence.some(e=>e.id==="E17"),"S11_REAL_TRUTH_ROUTE");
  const p=projectQualifiedClaim(truthClaim,truthWitnesses);
  const wheel='<svg viewBox="0 0 320 152" width="100%" role="img" aria-label="三轉查讀輪，旋轉指標表示正在讀哪一轉，不表示修行成就"><circle cx="160" cy="76" r="52" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="160" cy="76" r="9" fill="#b99057"/><g id="truth-wheel" transform="rotate(0 160 76)"><path d="M160 67L160 29" stroke="#b99057" stroke-width="7" stroke-linecap="round"/><path d="M149 40L160 23L171 40" fill="#b99057"/></g><text x="160" y="15" text-anchor="middle" font-size="13" fill="currentColor">認識</text><text x="230" y="128" text-anchor="middle" font-size="13" fill="currentColor">應做</text><text x="90" y="128" text-anchor="middle" font-size="13" fill="currentColor">經文完成</text></svg>';
- const table='<div id="truth-static" class="story-narrative"><h4>不操作也能讀懂三轉十二行</h4>'+truthStages.map(row=>'<article class="story-subbox"><h5>'+esc(row.label)+'</h5><p>巴利白話：'+row.pali.map(esc).join('；')+'。<br>漢譯節錄語意：'+row.han.map(esc).join('；')+'。</p><p class="small">'+esc(row.paliLoc)+'；'+esc(row.hanLoc)+'</p></article>').join("")+'</div>';
- const story='<div id="four-truths"><div class="kicker">第11站｜共同早期教法</div><h3>鹿野苑的四個問題：光知道，還不等於做到</h3><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>版本差異：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><p>轉動查讀輪，一次展開四項在該轉的文字，可在同一轉切換傳本、回看或重置。</p><div class="r83-workbench js-only">'+wheel+'<h4 id="truth-stage"></h4><ol>'+["苦","集","滅","道"].map((x,i)=>'<li><strong>'+x+'：</strong><span id="truth-task-'+i+'"></span></li>').join("")+'</ol><p id="truth-locator" class="small"></p><div class="controls"><button type="button" id="truth-prev">往回轉</button><button type="button" id="truth-next">轉到下一層</button><button type="button" id="truth-pali" aria-pressed="true">巴利傳本</button><button type="button" id="truth-han" aria-pressed="false">漢譯傳本</button><button type="button" id="truth-reset">重置查讀輪</button></div><p id="truth-status" role="status"></p></div>'+table+'<div id="s-core" class="source-door"><a class="button secondary" href="./history-research.html#early-core">兩傳承轉法輪原典與段落</a></div></div>';
- const research='<section id="early-core" class="research-sec wide"><div class="container"><h2>轉法輪｜四諦三轉十二行</h2><p id="c11-002">舊命題 C11-002 和 E17 涵蓋多組教法，本節僅准入重新核對的轉法輪共同段落；其餘不因舊索引而自動合格。</p><div id="e17">'+renderQualifiedClaim(truthClaim,truthWitnesses)+'</div><p><a href="./history.html#four-truths">返回查讀輪</a></p></div></section>';
+ const table='<div id="truth-static" class="story-narrative"><h4>不操作也能讀懂三轉十二行</h4><p>每項可直達兩本經文；漢譯第一轉合列集、滅、道，三個連結指向同一行，並非三段獨立原文。</p>'+renderTruthRows()+'</div>';
+ const story='<div id="four-truths"><div class="kicker">第11站｜共同早期教法</div><h3>鹿野苑的四個問題：光知道，還不等於做到</h3><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>版本差異：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><p>轉動查讀輪，一次展開四項在該轉的文字，可在同一轉切換傳本、回看或重置。</p><div class="r83-workbench js-only">'+wheel+'<h4 id="truth-stage"></h4><ol>'+["苦","集","滅","道"].map((x,i)=>'<li><strong>'+x+'：</strong><span id="truth-task-'+i+'"></span> <a class="small" id="truth-passage-'+i+'" href="'+esc(truthStages[0].paliLinks[i].url)+'">'+esc(truthStages[0].paliLinks[i].label)+'</a></li>').join("")+'</ol><p id="truth-locator" class="small"></p><div class="controls"><button type="button" id="truth-prev">往回轉</button><button type="button" id="truth-next">轉到下一層</button><button type="button" id="truth-pali" aria-pressed="true">巴利傳本</button><button type="button" id="truth-han" aria-pressed="false">漢譯傳本</button><button type="button" id="truth-reset">重置查讀輪</button></div><p id="truth-status" role="status"></p></div>'+table+'<div id="s-core" class="source-door"><a class="button secondary" href="./history-research.html#early-core">兩傳承轉法輪原典與段落</a></div></div>';
+ const research='<section id="early-core" class="research-sec wide"><div class="container"><h2>轉法輪｜四諦三轉十二行</h2><p id="c11-002">舊命題 C11-002 和 E17 涵蓋多組教法，本節僅准入重新核對的轉法輪共同段落；其餘不因舊索引而自動合格。</p><div id="e17">'+renderQualifiedClaim(truthClaim,truthWitnesses)+'</div><h3>四項各自的三轉</h3><p>漢譯第一轉保留合列形式；巴利白話不是逐字引文。</p>'+renderTruthRows()+'<p><a href="./history.html#four-truths">返回查讀輪</a></p></div></section>';
  return {story,research,script:"("+installTruth.toString()+")("+JSON.stringify(truthStages)+");\n"};
 }
 
@@ -2005,7 +2031,30 @@ function buildTruthSection({historyHtml,claims,evidence}){
 const anattaClaim=r9Claim("C11-002-R9-02");
 const anattaWitnesses=[r9Evidence("E17-SN2259"),r9Evidence("E17-SA34"),r9Evidence("E17-DG-VIN"),r9Evidence("E17-MAHI-VIN"),r9Evidence("E17-MSV-VIN")];
 const anattaLabels=["色：身體與物質面向","受：苦樂等感受","想：辨識與表象","行：意向等造作","識：識知"];
-const anattaVersions=[{"key":"pali","label":"巴利 SN 22.59","loc":"SN 22.59:2.1–10.1","description":"若是我則可隨意令如此；非我故會有病苦且不能任意控制。無常、苦、變易的五類不宜執為我或我所。"},{"key":"sa","label":"雜阿含 34","loc":"T02.7c15–27","description":"原文有我時作「不得」，無我時作「得」，與其他本表面反向。本經後段仍以無常、苦、變易問答，觀察非我非我所；不得擅改前段。"},{"key":"dg","label":"四分律","loc":"T22.789a12–789b04","description":"說色無我與不能隨意控制，受想行識亦如是；列非我、非彼、非彼所、非我所，並敘述厭患而不著。"},{"key":"mahi","label":"五分律","loc":"T22.105a15–25","description":"所查段直接問無常、苦、非我，未列開首控制論證；內外及過未現較短的觀察公式。"},{"key":"msv","label":"根有破僧事","loc":"T24.128b16–128c12","description":"向四人說明無我與疾苦、不能隨欲作色；四重我關係、無可取無怖畏，結尾四人解脫。"}];
+function projectAnattaVersions(claim,records){
+ publicWitnessRecords(claim,records);
+ return ["E17-SN2259","E17-SA34","E17-DG-VIN","E17-MAHI-VIN","E17-MSV-VIN"].map((id,i)=>{
+  const {w,reading:r}=boundTruthAnatta(records,id,"anattaReading"),keys=id==="E17-MAHI-VIN"?["question","ending"]:["control","question","ending"];
+  need(r.key===["pali","sa","dg","mahi","msv"][i]&&nonblank(r.loc)&&nonblank(r.description)&&JSON.stringify(r.passages.map(p=>p.key))===JSON.stringify(keys)&&r.passages.every(p=>nonblank(p.label)&&nonblank(p.locator)),"R9_ANATTA_PASSAGES "+id);
+  return {key:r.key,label:r.label,loc:r.loc,description:r.description,passages:r.passages.map(p=>({key:p.key,label:p.label,locator:p.locator,url:truthAnattaLink(w,p.start)}))};
+ });
+}
+const anattaVersions=projectAnattaVersions(anattaClaim,anattaWitnesses);
+function renderAnattaVersions(){
+ return anattaVersions.map(v=>'<article class="story-subbox" data-anatta-edition="'+esc(v.key)+'"><h4>'+esc(v.label)+'</h4><p>'+esc(v.description)+'</p>'+v.passages.map(p=>'<p class="small"><strong>'+esc(p.label)+'：</strong><a href="'+esc(p.url)+'">'+esc(p.locator)+'</a></p>').join("")+'</article>').join("");
+}
+function checkTruthAnattaReadings(){
+ let passed=0;
+ for(const [claim,records,field,project] of [[truthClaim,truthWitnesses,"truthReading",projectTruthReadings],[anattaClaim,anattaWitnesses,"anattaReading",projectAnattaVersions]]){
+  const base=project(claim,records);
+  need(JSON.stringify(project(claim,[...records].reverse()))===JSON.stringify(base),"R9_TRUTH_ANATTA_ORDER");
+  for(const edit of [r=>{r.sourceBlob="0".repeat(40)},r=>{r.key="mutated"},r=>{(r.stages||r.passages).pop()},r=>{if(r.stages)r.stages[0].starts[0]="99.9";else r.passages[0].start="9999a99"}]){
+   const changed=JSON.parse(JSON.stringify(records));edit(changed[0][field]);expectReject(()=>project(claim,changed),"R9_TRUTH_ANATTA_READING");passed++;
+  }
+ }
+ return passed;
+}
+
 function makeAnattaModel(){
  let cool=false,held=false,light=false,earlier=null;
  function snapshot(){
@@ -2036,7 +2085,7 @@ function installAnatta(versions,createModel,doc=document){
   q("#anatta-touch").disabled=current.held;q("#anatta-release").disabled=!current.held;q("#anatta-cool").disabled=current.cool;
   q("#anatta-light").setAttribute("aria-pressed",String(current.light));
   q("#anatta-status").textContent=(earlier?"先前記錄保持不變，可與當下比較。":"尚未留存先前記錄；可以先存再改變情境。")+" 內心部分是虛構人物自述，不是儀器量測。";
-  const v=versions[version];q("#anatta-version").value=v.key;q("#anatta-version-text").textContent=v.description;q("#anatta-version-loc").textContent=v.loc;
+  const v=versions[version];q("#anatta-version").value=v.key;q("#anatta-version-text").textContent=v.description;const loc=q("#anatta-version-loc");loc.replaceChildren();v.passages.forEach((p,i)=>{if(i)loc.append(doc.createTextNode("；"));const a=doc.createElement("a");a.href=p.url;a.textContent=p.label+"（"+p.locator+"）";loc.append(a)});
  }
  for(const k of ["touch","release","cool","light","record","reset"])q("#anatta-"+k).addEventListener("click",()=>{model.act(k);if(k==="reset")version=0;paint()});
  q("#anatta-version").addEventListener("change",()=>{const index=versions.findIndex(v=>v.key===q("#anatta-version").value);if(index>=0)version=index;paint()});paint();
@@ -2046,9 +2095,9 @@ function buildAnattaSection({historyHtml,claims,evidence}){
  const p=projectQualifiedClaim(anattaClaim,anattaWitnesses);
  const drawing='<svg viewBox="0 0 320 186" width="100%" role="img" aria-label="虛構茶杯案：杯子在桌上或手中，光線改變杯色示意，熱氣可消失"><rect x="10" y="10" width="300" height="166" rx="10" fill="none" stroke="currentColor" stroke-opacity=".45"/><path d="M26 148h268" stroke="#b19061" stroke-width="7" stroke-linecap="round"/><circle cx="255" cy="44" r="19" fill="#c4aa75"/><path d="M255 65v51" stroke="#c4aa75" stroke-width="18" stroke-linecap="round"/><path id="anatta-hand" d="M247 93l-52 21" stroke="#c4aa75" stroke-width="13" stroke-linecap="round" opacity="0"/><g id="anatta-cup" transform="translate(0 0)"><g id="anatta-steam"><path d="M105 81q-11-12 0-24t0-22m19 46q-11-12 0-24t0-22" stroke="currentColor" stroke-opacity=".5" stroke-width="3" fill="none" stroke-linecap="round"/></g><rect id="anatta-cup-body" x="82" y="92" width="65" height="48" rx="8" fill="#858b92"/><path d="M148 102q28-6 26 12t-26 12" fill="none" stroke="#858b92" stroke-width="5"/></g><text x="112" y="165" text-anchor="middle" fill="currentColor" font-size="13">茶杯</text><text x="250" y="165" text-anchor="middle" fill="currentColor" font-size="13">虛構人物</text></svg>';
  const opts=anattaVersions.map(v=>'<option value="'+esc(v.key)+'">'+esc(v.label)+'</option>').join("");
- const versionsStatic=anattaVersions.map(v=>'<article class="story-subbox"><h4>'+esc(v.label)+'</h4><p>'+esc(v.description)+'</p><p class="small">'+esc(v.loc)+'</p></article>').join("");
+ const versionsStatic=renderAnattaVersions();
  const story='<div id="five-aggregates"><h3>五面觀察窗：同一杯茶，情境改變了什麼？</h3><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>傳本差異：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><h4>現代虛構茶杯案</h4><p>一位人物看著熱茶。你可以先留存他的自述，再改變光線、拿起或放下杯子、讓茶冷卻。畫面顯示杯子位置與熱氣；五類記錄中，內心部分只是這位虛構人物的自述，不表示所有人都會有同樣的感受或意向。</p><div id="anatta-desk" class="r83-workbench js-only">'+drawing+'<div class="controls"><button type="button" id="anatta-record">留存當下記錄</button><button type="button" id="anatta-touch">模擬拿起杯子</button><button type="button" id="anatta-release">放回桌上</button><button type="button" id="anatta-cool">等待茶冷卻</button><button type="button" id="anatta-light" aria-pressed="false">切換光線</button><button type="button" id="anatta-reset">重置情境</button></div><p id="anatta-status" role="status"></p>'+anattaLabels.map((x,i)=>'<article class="story-subbox"><h4>'+esc(x)+'</h4><p>先前：<span id="anatta-before-'+i+'"></span></p><p>當下：<span id="anatta-now-'+i+'"></span></p></article>').join("")+'<label for="anatta-version">切換古代傳本（不改變茶杯記錄）</label><select id="anatta-version" style="display:block;width:100%;max-width:100%;min-height:48px;font:inherit">'+opts+'</select><p id="anatta-version-text" role="status"></p><p class="small" id="anatta-version-loc"></p></div><div id="anatta-static"><h4>不用操作也可以理解</h4><p>茶杯、接觸、辨識、意向與注意情境可能改變；這個虛構示例只說明如何區分先前和當下的觀察，不用來證明經文中的宗教結論。五類術語不是五個固定器官，亦非這五項示例的全部定義。</p>'+versionsStatic+'</div><div id="s-core-variants" class="source-door"><a href="./history-research.html#anatta-research">五個經律傳本正文及異文</a></div><p id="s-core-senior22"><a href="./history-research.html#e17b">犍陀羅寫本平行線索（研究待查）</a></p></div>';
- const research='<section id="anatta-research" class="research-sec wide"><div class="container"><h2>無我相經｜五類身心與傳本異文</h2>'+renderQualifiedClaim(anattaClaim,anattaWitnesses)+'<aside id="e17b" data-scope="PENDING" class="story-subbox"><h3>更多平行見證：本批不增計獨立來源</h3><p>雪梨大學 Allon、Majcher、McCrabb 2020 年 RS22.02 數位校勘出版索引列出犍陀羅、梵文、藏文及其他經律。<a href="https://gandhari-texts.sydney.edu.au/edition/a%E1%B9%87atvalak%E1%B9%A3a%E1%B9%87a-sutra/">正式校勘出版入口</a>（DOI 10.30722/JGBT.2020.001）；本批確認出版及平行索引，未重讀原卷逐行或確認所有獨立性。舊E17B保留歷史。</p><p>另實讀義淨譯 <a href="https://cbetaonline.dila.edu.tw/zh/T02n0102_p0499c05">T102《佛說五蘊皆空經》T02.499c05–27</a>，CBETA固定版8ebac86d00719479db5777dc6cd77ba111c3067a；blob 63bc5be67b33ccce7ff72a18bba2e6341c51b17b；含三苦與四重我關係等表述。與其他傳承獨立性未核定，不以另一漢譯增加獨立家族。</p></aside><p><a href="./history.html#five-aggregates">返回五面觀察窗</a></p></div></section>';
+ const research='<section id="anatta-research" class="research-sec wide"><div class="container"><h2>無我相經｜五類身心與傳本異文</h2>'+renderQualifiedClaim(anattaClaim,anattaWitnesses)+'<h3>五個傳本：控制論證、問答及結語分開讀</h3>'+renderAnattaVersions()+'<aside id="e17b" data-scope="PENDING" class="story-subbox"><h3>更多平行見證：本批不增計獨立來源</h3><p>雪梨大學 Allon、Majcher、McCrabb 2020 年 RS22.02 數位校勘出版索引列出犍陀羅、梵文、藏文及其他經律。<a href="https://gandhari-texts.sydney.edu.au/edition/a%E1%B9%87atvalak%E1%B9%A3a%E1%B9%87a-sutra/">正式校勘出版入口</a>（DOI 10.30722/JGBT.2020.001）；本批確認出版及平行索引，未重讀原卷逐行或確認所有獨立性。舊E17B保留歷史。</p><p>另實讀義淨譯 <a href="https://cbetaonline.dila.edu.tw/zh/T02n0102_p0499c05">T102《佛說五蘊皆空經》T02.499c05–27</a>，CBETA固定版8ebac86d00719479db5777dc6cd77ba111c3067a；blob 63bc5be67b33ccce7ff72a18bba2e6341c51b17b；含三苦與四重我關係等表述。與其他傳承獨立性未核定，不以另一漢譯增加獨立家族。</p></aside><p><a href="./history.html#five-aggregates">返回五面觀察窗</a></p></div></section>';
  return {story,research,script:"("+installAnatta.toString()+")("+JSON.stringify(anattaVersions)+","+makeAnattaModel.toString()+");\n"};
 }
 

@@ -7350,7 +7350,61 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "truthReading": {
+      "sourceBlob": "08be6e7ef45f2ade92cf1a74383b89d7f7b8500b",
+      "key": "pali",
+      "stages": [
+        {
+          "key": "recognize",
+          "locator": "SN 56.11:5.1、6.1、7.1、8.1",
+          "texts": [
+            "這是苦聖諦",
+            "這是苦集聖諦",
+            "這是苦滅聖諦",
+            "這是走向苦滅之道的聖諦"
+          ],
+          "starts": [
+            "5.1",
+            "6.1",
+            "7.1",
+            "8.1"
+          ]
+        },
+        {
+          "key": "task",
+          "locator": "SN 56.11:5.2、6.2、7.2、8.2",
+          "texts": [
+            "充分認識苦",
+            "斷除苦的集起",
+            "親自證知苦的止息",
+            "修習走向苦滅的道路"
+          ],
+          "starts": [
+            "5.2",
+            "6.2",
+            "7.2",
+            "8.2"
+          ]
+        },
+        {
+          "key": "completed",
+          "locator": "SN 56.11:5.3、6.3、7.3、8.3",
+          "texts": [
+            "苦已充分認識",
+            "苦的集起已斷",
+            "苦的止息已證知",
+            "道路已修習"
+          ],
+          "starts": [
+            "5.3",
+            "6.3",
+            "7.3",
+            "8.3"
+          ]
+        }
+      ]
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
@@ -7369,12 +7423,66 @@ export const R9_CORE_EVIDENCE = [
     "locator": "T02 no.99 103c13–104a29；103c14–104a02 四諦三轉；104a02–29 結尾",
     "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T02/T02n0099.xml；blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f；2026-12-03 指定正文實讀",
     "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0103c13",
-    "support": "103c14–17 四項；103c18–24 應知、斷、作證、修；103c24–104a02 已知、斷、作證、修；104a02–08 三轉十二行與覺悟；104a09–29 憍陳如與諸天傳唱。",
+    "support": "103c14–17 四項；103c17–24 應知、斷、作證、修；103c24–104a02 已知、斷、作證、修；104a02–08 三轉十二行與覺悟；104a09–29 憍陳如與諸天傳唱。",
     "independence": "與巴利上座部為不同早期經藏傳承；部派歸屬依一般學術分類，非兩次獨立事件之證明。",
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "truthReading": {
+      "sourceBlob": "58d4a3c83f5a7053d90f160559bff90bdffbe09f",
+      "key": "han",
+      "stages": [
+        {
+          "key": "recognize",
+          "locator": "T02.103c14–17",
+          "texts": [
+            "此苦聖諦",
+            "此苦集",
+            "此苦滅",
+            "此苦滅道跡聖諦"
+          ],
+          "starts": [
+            "0103c14",
+            "0103c16",
+            "0103c16",
+            "0103c16"
+          ]
+        },
+        {
+          "key": "task",
+          "locator": "T02.103c17–24",
+          "texts": [
+            "苦聖諦知當復知",
+            "苦集聖諦已知當斷",
+            "苦滅聖諦已知當作證",
+            "此苦滅道跡聖諦已知當修"
+          ],
+          "starts": [
+            "0103c17",
+            "0103c19",
+            "0103c20",
+            "0103c22"
+          ]
+        },
+        {
+          "key": "completed",
+          "locator": "T02.103c24–104a02",
+          "texts": [
+            "此苦聖諦已知，知已出",
+            "此苦集聖諦已知，已斷出",
+            "苦滅聖諦已知、已作證出",
+            "苦滅道跡聖諦已知、已修出"
+          ],
+          "starts": [
+            "0103c24",
+            "0103c26",
+            "0103c27",
+            "0103c29"
+          ]
+        }
+      ]
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
@@ -7398,7 +7506,34 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "anattaReading": {
+      "sourceBlob": "b9fa2679d0ff4b0e4bda9595c9b40787453269be",
+      "key": "pali",
+      "label": "巴利 SN 22.59",
+      "loc": "SN 22.59:2.1–12.3",
+      "description": "先以病苦與不能隨意控制論述非我；後以無常、苦、變易問答，說不宜認作我、我所或我是此，最後述厭離、離欲、解脫。部分重複段省略。",
+      "passages": [
+        {
+          "key": "control",
+          "label": "控制論證",
+          "locator": "SN 22.59:2.1–5.5",
+          "start": "2.1"
+        },
+        {
+          "key": "question",
+          "label": "無常、苦、非我問答",
+          "locator": "SN 22.59:6.1–18",
+          "start": "6.1"
+        },
+        {
+          "key": "ending",
+          "label": "如實觀察與解脫",
+          "locator": "SN 22.59:7.1–12.3",
+          "start": "7.1"
+        }
+      ]
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
@@ -7422,7 +7557,34 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "anattaReading": {
+      "sourceBlob": "58d4a3c83f5a7053d90f160559bff90bdffbe09f",
+      "key": "sa",
+      "label": "雜阿含 34",
+      "loc": "T02.7c15–8a04",
+      "description": "現存正文：假設色有我寫「亦不得於色欲令如是」，說色無我時寫「亦得於色欲令如是」。兩句與巴利等本表面反向，不能自行交換得、不得。後段仍明記無常、苦、變易及非我、非我所。",
+      "passages": [
+        {
+          "key": "control",
+          "label": "得／不得原文",
+          "locator": "T02.7c15–18",
+          "start": "0007c15"
+        },
+        {
+          "key": "question",
+          "label": "無常、苦、非我問答",
+          "locator": "T02.7c19–24",
+          "start": "0007c19"
+        },
+        {
+          "key": "ending",
+          "label": "如實觀察與解脫",
+          "locator": "T02.7c24–8a04",
+          "start": "0007c24"
+        }
+      ]
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
@@ -7446,7 +7608,34 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "anattaReading": {
+      "sourceBlob": "35e7b25abd64a1297a720e1cbeb0fedbff51ca89",
+      "key": "dg",
+      "label": "四分律",
+      "loc": "T22.789a12–789b04",
+      "description": "假設色是我應能自在；色無我不能隨意令色如此。受想行識亦如是。問答後列非我、非彼、非彼所、非我所，述厭患、不著及解脫。",
+      "passages": [
+        {
+          "key": "control",
+          "label": "控制論證",
+          "locator": "T22.789a12–17",
+          "start": "0789a12"
+        },
+        {
+          "key": "question",
+          "label": "無常、苦、非我問答",
+          "locator": "T22.789a17–22",
+          "start": "0789a17"
+        },
+        {
+          "key": "ending",
+          "label": "如實觀察與解脫",
+          "locator": "T22.789a23–789b04",
+          "start": "0789a23"
+        }
+      ]
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
@@ -7470,7 +7659,28 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "anattaReading": {
+      "sourceBlob": "94567fb3f2cc5f6bfb1c4fb5bb052f568859d714",
+      "key": "mahi",
+      "label": "五分律",
+      "loc": "T22.105a15–25",
+      "description": "本段直接問無常、苦、非我，未列開首控制論證；受想行識問答以亦如是省略。列內外、過未現，敘述厭離、無染、解脫。",
+      "passages": [
+        {
+          "key": "question",
+          "label": "無常、苦、非我問答",
+          "locator": "T22.105a17–20",
+          "start": "0105a17"
+        },
+        {
+          "key": "ending",
+          "label": "如實觀察與解脫",
+          "locator": "T22.105a20–25",
+          "start": "0105a20"
+        }
+      ]
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
@@ -7494,7 +7704,34 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "anattaReading": {
+      "sourceBlob": "fa5281cab0dd58357320fd7bd4ff7ad671677c5f",
+      "key": "msv",
+      "label": "根有破僧事",
+      "loc": "T24.128b16–128c12",
+      "description": "向四人說色無我、疾苦與不能隨意作色；問答列四種我與色的關係，後述如實觀五取蘊、無可取、無怖畏而證圓寂。四人解脫，經文結尾計六阿羅漢。",
+      "passages": [
+        {
+          "key": "control",
+          "label": "控制論證",
+          "locator": "T24.128b16–20",
+          "start": "0128b16"
+        },
+        {
+          "key": "question",
+          "label": "無常、苦、非我問答",
+          "locator": "T24.128b20–128c01",
+          "start": "0128b20"
+        },
+        {
+          "key": "ending",
+          "label": "如實觀察與解脫",
+          "locator": "T24.128c02–12",
+          "start": "0128c02"
+        }
+      ]
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
