@@ -813,8 +813,8 @@ if(document.body.dataset.r9Mode==="stories"){
    q("#king-give").disabled=sent;q("#king-deliver").disabled=delivery;q("#king-train").disabled=trained[role];
    q("#king-gift-result").textContent=sent?"物資已交到"+(gift==="clinic"?"診所":"讀書會")+"。這是用途選擇，不是功德排名。":"先選擇自己想支持的用途，再交付。";
   }
-  for(const b of king.querySelectorAll("[data-king-role]"))b.addEventListener("click",()=>{role=b.dataset.kingRole;delivery=false;q("#king-delivery-result").textContent="已改派"+names[role]+"，等待操作。";paint()});
-  for(const b of king.querySelectorAll("[data-king-gift]"))b.addEventListener("click",()=>{gift=b.dataset.kingGift;sent=false;paint()});
+  for(const b of king.querySelectorAll("[data-king-role]"))b.addEventListener("click",()=>{if(role===b.dataset.kingRole)return;role=b.dataset.kingRole;delivery=false;q("#king-delivery-result").textContent="已改派"+names[role]+"，等待操作。";paint()});
+  for(const b of king.querySelectorAll("[data-king-gift]"))b.addEventListener("click",()=>{if(gift===b.dataset.kingGift)return;gift=b.dataset.kingGift;sent=false;paint()});
   q("#king-give").addEventListener("click",()=>{sent=true;paint()});
   q("#king-train").addEventListener("click",()=>{trained[role]=true;delivery=false;q("#king-delivery-result").textContent=names[role]+"已學會虛構的搬運流程；可再次交付。";paint()});
   q("#king-deliver").addEventListener("click",()=>{delivery=trained[role];q("#king-delivery-result").textContent=delivery?names[role]+"完成此處的流程，物資移至另一端。":names[role]+"尚未學會此流程，物資留在原處。可先學習或改派。";paint()});

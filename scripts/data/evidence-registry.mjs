@@ -5194,7 +5194,7 @@ export const R9_CORE_EVIDENCE = [
     "version": "SuttaCentral bilara-data published root/pli/ms/sutta/sn/sn3/sn3.24_root-pli-ms.json，blob 567cf610507554901f987b30d4c1811a92d373ff，2026-12-02實讀指定段",
     "url": "https://suttacentral.net/sn3.24/pli/ms",
     "rights": "古代正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "兩問、任用與出身、五蓋及無學五蘊、施予偈。",
+    "support": "1.1–7國王兩問及戒德；1.8–2.10按受訓與否問任用、四出身及省略段；3.1–8任何家族出家者捨五蓋、具足無學五蘊；4–10不問出身、住處、水站、通道、衣食與雷雨施予偈。",
     "independence": "兩種不同早期傳承，非同一現代譯本；共同祖源與傳播依存未定，非兩份目擊記錄。",
     "supportedClaimIds": [
       "C00-012-R9-01"
@@ -5218,7 +5218,7 @@ export const R9_CORE_EVIDENCE = [
     "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T02/T02n0099.xml，blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f，2026-12-02實讀指定段",
     "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0304a01",
     "rights": "古代正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "兩問、四方來者、捨五支成五支、衣食井橋與雨澤。",
+    "support": "304a01–07國王兩問；a08–26四方來者、受訓與賞賜；a26–b04沙門婆羅門捨五支成五支；b06–24衣食錢財、井橋房舍、雷雨及末偈；b25–26國王歡喜作禮離去。",
     "independence": "兩種不同早期傳承，非同一現代譯本；共同祖源與傳播依存未定，非兩份目擊記錄。",
     "supportedClaimIds": [
       "C00-012-R9-01"
