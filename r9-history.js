@@ -1273,7 +1273,7 @@ if(document.body.dataset.r9Mode==="stories"){
  return {state,act}
 });
 
-(function installPath(rows,makeModel,doc=document){
+(function installPath(makeModel,doc=document){
  const root=doc.getElementById("eightfold-path");if(!root)return;
  const q=s=>root.querySelector(s),model=makeModel();
  const paint=()=>{const s=model.state();
@@ -1287,7 +1287,7 @@ if(document.body.dataset.r9Mode==="stories"){
  };
  for(const key of ["inspect","revise","send","correct","reset"])q("#path-"+key).addEventListener("click",()=>{model.act(key);paint();});
  paint();
-})([["正見","認識修行方向","四諦之知（3.1–3.3）","SA784、MA189 正見段列施、業報、此世彼世等；不宣稱實證。"],["正志／正思惟","放下傷害與瞋恚","離欲、不瞋、不害（4.1–4.3）","SA784、MA189 亦列三類。"],["正語","避免傷人的言語","不妄語、離間、粗惡、無益言語（5.1–5.3）","SA784、MA189 同列四類。"],["正業","約束行為","遠離殺生、不與取、非梵行（6.1–6.3；比丘修行語境）","SA784 作婬，MA189 作邪婬；保留戒行語境差異。"],["正命","以正當方式生活","捨邪命、以正命生活（7.1–7.3）","SA784、MA189 著重如法取得出家生活資具。"],["正方便／正精進","培養善、止息不善","四項精進（8.1–8.6）","MA189 亦列四項，先斷已生惡再防未生惡；SA784 概括精勤。"],["正念","以念觀察身心","身、受、心、法觀（9.1–9.6）","MA189 略列內身至覺、心、法；SA784 著重憶念不失。"],["正定","培養心的安定","四禪各別說明（10.1–10.7）","SA784 心不亂等；MA189 略至第四禪，不補寫未見細節。"]],function makePathModel(){
+})(function makePathModel(){
  let checked=false,draft="未經查證：店員偷了零錢，大家別再去！",sent="",correction="";
  const state=()=>({checked,draft,sent,correction});
  return {state,act(action){

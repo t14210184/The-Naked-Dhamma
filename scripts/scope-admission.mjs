@@ -274,6 +274,18 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
   expectReject(()=>projectEverydayPair(claim,changed({scopeStatus:"PENDING"})),"R9_WITNESS_PUBLIC_USE");
   expectReject(()=>projectEverydayPair({...claim,pairedReadingRows:[{...claim.pairedReadingRows[0],body:"UNADMITTED_FIXTURE"},...claim.pairedReadingRows.slice(1)]},records),"R9_PUBLIC_CLAIM_MISMATCH");
  }
+ // Eightfold-path definition readings are not interchangeable across editions.
+ const pathProjection=projectPathDefinitions(pathClaim,pathWitnesses);
+ need(JSON.stringify(projectPathDefinitions(pathClaim,[...pathWitnesses].reverse()))===JSON.stringify(pathProjection),"R9_PATH_WITNESS_ORDER");
+ for(const id of ["E17-SN458","E17-SA784","E17-MA189"]){
+  const w=pathWitnesses.find(x=>x.id===id),reading=w.pathReading;
+  const change=fields=>pathWitnesses.map(x=>x.id===id?{...x,...fields}:x);
+  expectReject(()=>projectPathDefinitions(pathClaim,change({pathReading:{...reading,segments:[{...reading.segments[0],locator:reading.segments[1].locator},...reading.segments.slice(1)]}})),"R9_PATH_READING_MISMATCH");
+  expectReject(()=>projectPathDefinitions(pathClaim,change({pathReading:{...reading,segments:[{...reading.segments[0],answer:"UNADMITTED_FIXTURE"},...reading.segments.slice(1)]}})),"R9_PATH_READING_MISMATCH");
+  expectReject(()=>projectPathDefinitions(pathClaim,change({pathReading:undefined})),"R9_PATH_READING_MISMATCH");
+  expectReject(()=>projectPathDefinitions(pathClaim,change({scopeStatus:"PENDING"})),"R9_WITNESS_PUBLIC_USE");
+ }
+ expectReject(()=>projectPathDefinitions(pathClaim,pathWitnesses.map(x=>x.id==="E17-SA784"?{...x,pathReading:pathWitnesses.find(y=>y.id==="E17-MA189").pathReading}:x)),"R9_PATH_READING_MISMATCH");
  const third={...witnesses[0],id:"third",textKey:"third-early-text",transmissionKey:"theravada-pali"};
  need(validateQualifiedClaim({...pilot,witnessIds:[...pilot.witnessIds,"third"]},[...identityPair("sarvastivada-related","mulasarvastivada"),third]).sources.length===3,"SCOPE_THIRD_DISTINCT_TRANSMISSION");
  expectReject(()=>projectQualifiedClaim(pilot,[witnesses[0]]),"SCOPE_WITNESS_MISSING");
@@ -2008,7 +2020,34 @@ function buildDependentSection({historyHtml,claims,evidence}){
 
 const pathClaim=r9Claim("C11-002-R9-03");
 const pathWitnesses=[r9Evidence("E17-SN458"),r9Evidence("E17-SA783"),r9Evidence("E17-SA784"),r9Evidence("E17-MA189")];
-const pathRows=[["正見","認識修行方向","四諦之知（3.1–3.3）","SA784、MA189 正見段列施、業報、此世彼世等；不宣稱實證。"],["正志／正思惟","放下傷害與瞋恚","離欲、不瞋、不害（4.1–4.3）","SA784、MA189 亦列三類。"],["正語","避免傷人的言語","不妄語、離間、粗惡、無益言語（5.1–5.3）","SA784、MA189 同列四類。"],["正業","約束行為","遠離殺生、不與取、非梵行（6.1–6.3；比丘修行語境）","SA784 作婬，MA189 作邪婬；保留戒行語境差異。"],["正命","以正當方式生活","捨邪命、以正命生活（7.1–7.3）","SA784、MA189 著重如法取得出家生活資具。"],["正方便／正精進","培養善、止息不善","四項精進（8.1–8.6）","MA189 亦列四項，先斷已生惡再防未生惡；SA784 概括精勤。"],["正念","以念觀察身心","身、受、心、法觀（9.1–9.6）","MA189 略列內身至覺、心、法；SA784 著重憶念不失。"],["正定","培養心的安定","四禪各別說明（10.1–10.7）","SA784 心不亂等；MA189 略至第四禪，不補寫未見細節。"]];
+const pathHeaders=[{"key":"view","label":"正見","gloss":"認識修行方向"},{"key":"intention","label":"正志／正思惟","gloss":"放下傷害與瞋恚"},{"key":"speech","label":"正語","gloss":"避免傷人的言語"},{"key":"action","label":"正業","gloss":"約束行為"},{"key":"livelihood","label":"正命","gloss":"以正當方式生活"},{"key":"effort","label":"正方便／正精進","gloss":"培養善、止息不善"},{"key":"mindfulness","label":"正念","gloss":"以念觀察身心"},{"key":"concentration","label":"正定","gloss":"培養心的安定"}];
+// SA783 attests the framework and purpose only, not individual definitions.
+function pathReadingUrl(w,loc){
+ if(w.id==="E17-SN458"){
+  const m=loc.match(/^SN45\.8:(\d+\.\d+)–\d+\.\d+$/);need(m,"R9_PATH_PALI_LOCATOR "+loc);return w.url+"#"+m[1];
+ }
+ const parts=w.id==="E17-SA784"?["T02","0099","0203a"]:w.id==="E17-MA189"?["T01","0026","0735c"]:null;
+ need(parts,"R9_PATH_WRONG_EDITION "+w.id);
+ const m=loc.match(/^(T0[12])\.(\d{3})([abc])(\d{2})–(?:\d{3}[abc])?\d{2}$/);
+ need(m&&m[1]===parts[0],"R9_PATH_HAN_LOCATOR "+loc);
+ const stem="https://cbetaonline.dila.edu.tw/zh/"+parts[0]+"n"+parts[1]+"_p";
+ need(w.url.startsWith(stem+parts[2]),"R9_PATH_WITNESS_URL "+w.id);
+ return stem+"0"+m[2]+m[3]+m[4];
+}
+function projectPathDefinitions(claim,records){
+ publicWitnessRecords(claim,records);
+ const byId=uniqueMap(records,"path witnesses"),keys=pathHeaders.map(h=>h.key);
+ const editions=[["E17-SN458","巴利《相應部》SN 45.8"],["E17-SA784","《雜阿含》784"],["E17-MA189","《中阿含》189"]].map(([id,label])=>{
+  const w=byId.get(id),registered=r9Evidence(id),reading=w?.pathReading;
+  need(reading&&JSON.stringify(reading)===JSON.stringify(registered.pathReading),"R9_PATH_READING_MISMATCH "+id);
+  need(/^[0-9a-f]{40}$/.test(reading.sourceBlob)&&w.version.includes(reading.sourceBlob),"R9_PATH_READING_BLOB "+id);
+  const rows=reading.segments;
+  need(Array.isArray(rows)&&rows.length===keys.length&&new Set(rows.map(r=>r.key)).size===keys.length&&rows.every(r=>keys.includes(r.key)&&nonblank(r.answer)&&nonblank(r.locator)),"R9_PATH_READING_COVERAGE "+id);
+  return new Map(rows.map(r=>[r.key,{label,locator:r.locator,answer:r.answer,url:pathReadingUrl(w,r.locator)}]));
+ });
+ return pathHeaders.map(h=>({...h,readings:editions.map(v=>v.get(h.key))}));
+}
+const pathRows=projectPathDefinitions(pathClaim,pathWitnesses);
 
 function makePathModel(){
  let checked=false,draft="未經查證：店員偷了零錢，大家別再去！",sent="",correction="";
@@ -2022,7 +2061,7 @@ function makePathModel(){
   return state();
  }};
 }
-function installPath(rows,makeModel,doc=document){
+function installPath(makeModel,doc=document){
  const root=doc.getElementById("eightfold-path");if(!root)return;
  const q=s=>root.querySelector(s),model=makeModel();
  const paint=()=>{const s=model.state();
@@ -2040,10 +2079,11 @@ function installPath(rows,makeModel,doc=document){
 function buildPathSection({historyHtml,claims,evidence}){
  need(historyHtml.includes('data-field-row="src-early-l0260"')&&claims.some(c=>c.id==="C11-002")&&evidence.some(e=>e.id==="E17"),"S11_REAL_EIGHTFOLD_ROUTE");
  const p=projectQualifiedClaim(pathClaim,pathWitnesses);
- const cards=pathRows.map((r,i)=>'<article class="story-subbox"><h4>'+(i+1)+'．'+esc(r[0])+'｜'+esc(r[1])+'</h4><p><strong>巴利：</strong>'+esc(r[2])+'</p><p><strong>漢譯：</strong>'+esc(r[3])+'</p></article>').join("");
+ const framework=pathWitnesses.find(w=>w.id==="E17-SA783");
+ const cards='<p class="note">《雜阿含》783 只列八支及斷貪瞋癡的目的，不作逐支定義。<a href="'+esc(framework.url)+'">讀原典（T02.202c12–29）</a>。以下三本各自列出實讀段落的白話摘要，不拼成統一經文。</p>'+pathRows.map((r,i)=>'<article class="story-subbox" id="path-reading-'+(i+1)+'"><h4>'+(i+1)+'．'+esc(r.label)+'｜'+esc(r.gloss)+'</h4>'+r.readings.map(x=>'<p><strong>'+esc(x.label)+'：</strong>'+esc(x.answer)+' <a href="'+esc(x.url)+'">'+esc(x.locator)+'</a></p>').join("")+'</article>').join("");
  const story='<div id="eightfold-path"><h3>八正道：一則還沒有送出的訊息</h3><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>版本差異：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><h4>現代虛構情境｜早餐店找零爭議</h4><p>群組草稿指控店員偷錢。你可以檢查虛構收據、改寫草稿、送出或不傳；如果已送出，可以再補充更正，原訊息仍留在對話紀錄。此示例只示範局部行動與可見後果。</p><div class="r83-workbench js-only"><div class="story-subbox"><h4>查證桌</h4><p id="path-receipt"></p><h4>待送草稿</h4><p id="path-draft"></p><div class="controls"><button id="path-inspect" type="button">檢視收據</button><button id="path-revise" type="button">修改草稿</button><button id="path-send" type="button">送到群組</button><button id="path-correct" type="button">補充更正</button><button id="path-reset" type="button">重來</button></div></div><div class="story-subbox" aria-live="polite"><h4>群組已收到的原訊息</h4><p id="path-inbox"></p><h4>後續更正</h4><p id="path-correction"></p></div><p id="path-status" role="status"></p></div><div id="path-static"><h4>完整文字對讀（不需操作）</h4><p>先查證收據只見差額而不見故意偷竊，便可修改未送出的指控；若已傳，補充更正並不抹去原訊息。現代情境不等同古代經文、心理學實驗或修證結果。</p>'+cards+'</div><p class="source-door"><a id="path-source" href="./history-research.html#eightfold-research">SN45.8、SA783／784、MA189 原典與異文</a></p></div>';
  const research='<section id="eightfold-research" class="research-sec wide"><div class="container"><h2>八正道｜共同框架與異文</h2><p>舊 C11-002 與 E17 之混合材料不自動准入；本節僅核證八支共同框架及列明的交集。</p>'+renderQualifiedClaim(pathClaim,pathWitnesses)+'<h3>逐支自撰摘要</h3>'+cards+'<aside data-scope="PENDING" class="story-subbox"><h3>待核線索</h3><p>單譯 T112 已實讀指定正文，但傳承獨立性與異文來源尚待確認；不增加 CORE 見證，不以其特有儀式敘述替代共同八支。其餘梵、藏等平行本尚待正文校勘。</p></aside><p><a href="./history.html#eightfold-path">返回群組訊息情境</a></p></div></section>';
- return {story,research,script:"("+installPath.toString()+")("+JSON.stringify(pathRows)+","+makePathModel.toString()+");\n"};
+ return {story,research,script:"("+installPath.toString()+")("+makePathModel.toString()+");\n"};
 }
 
 const mindfulnessClaim=r9Claim("C11-003-R9-01");

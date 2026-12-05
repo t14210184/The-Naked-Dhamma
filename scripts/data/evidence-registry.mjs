@@ -7033,7 +7033,52 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "pathReading": {
+      "sourceBlob": "f114637d34c6054d03c83481be56cb03593be8d5",
+      "segments": [
+        {
+          "key": "view",
+          "locator": "SN45.8:3.1–3.3",
+          "answer": "四諦之知：知道苦、苦的集起、止息及導向止息的道路。"
+        },
+        {
+          "key": "intention",
+          "locator": "SN45.8:4.1–4.3",
+          "answer": "離欲、不瞋、不害。"
+        },
+        {
+          "key": "speech",
+          "locator": "SN45.8:5.1–5.3",
+          "answer": "遠離妄語、離間語、粗惡語及無益言語。"
+        },
+        {
+          "key": "action",
+          "locator": "SN45.8:6.1–6.3",
+          "answer": "遠離殺生、不與取、非梵行（比丘修行語境）。"
+        },
+        {
+          "key": "livelihood",
+          "locator": "SN45.8:7.1–7.3",
+          "answer": "捨離邪命，以正命維持生活。"
+        },
+        {
+          "key": "effort",
+          "locator": "SN45.8:8.1–8.6",
+          "answer": "防止未生不善、斷除已生不善、發展未生善法、維持並增長已生善法；部分語句節略。"
+        },
+        {
+          "key": "mindfulness",
+          "locator": "SN45.8:9.1–9.6",
+          "answer": "身、受、心、法觀，各以熱誠、正知、念，去除世間的貪憂。"
+        },
+        {
+          "key": "concentration",
+          "locator": "SN45.8:10.1–10.6",
+          "answer": "逐一列出初禪至第四禪的公式。"
+        }
+      ]
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
@@ -7081,7 +7126,52 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "pathReading": {
+      "sourceBlob": "58d4a3c83f5a7053d90f160559bff90bdffbe09f",
+      "segments": [
+        {
+          "key": "view",
+          "locator": "T02.203a04–09",
+          "answer": "正見段列布施、善惡行及其果報、此世彼世、父母等；這是經典記載，不是科學證實。"
+        },
+        {
+          "key": "intention",
+          "locator": "T02.203a09–10",
+          "answer": "出要（離欲）、無恚、不害。"
+        },
+        {
+          "key": "speech",
+          "locator": "T02.203a10–11",
+          "answer": "遠離妄語、兩舌、惡口、綺語。"
+        },
+        {
+          "key": "action",
+          "locator": "T02.203a11–12",
+          "answer": "離殺、盜、婬；本傳本用「婬」。"
+        },
+        {
+          "key": "livelihood",
+          "locator": "T02.203a12–13",
+          "answer": "如法求取衣服、飲食、臥具、湯藥。"
+        },
+        {
+          "key": "effort",
+          "locator": "T02.203a13–15",
+          "answer": "概括欲、精進、方便、出離與勤勉不退。"
+        },
+        {
+          "key": "mindfulness",
+          "locator": "T02.203a15–16",
+          "answer": "隨順的念、不妄與不虛之念。"
+        },
+        {
+          "key": "concentration",
+          "locator": "T02.203a16–17",
+          "answer": "心不亂、堅固、攝持、寂止、三昧、一心。"
+        }
+      ]
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
@@ -7105,7 +7195,52 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "pathReading": {
+      "sourceBlob": "b663ce5abbfe76d84586569652780369f59a85af",
+      "segments": [
+        {
+          "key": "view",
+          "locator": "T01.735c13–27",
+          "answer": "辨別邪見與正見，正見段列布施、善惡業及其果報、此世彼世、父母等；這是經典記載，不是科學證實。"
+        },
+        {
+          "key": "intention",
+          "locator": "T01.735c28–736a07",
+          "answer": "無欲念、無恚念、無害念。"
+        },
+        {
+          "key": "speech",
+          "locator": "T01.736a07–15",
+          "answer": "遠離妄言、兩舌、麤言、綺語。"
+        },
+        {
+          "key": "action",
+          "locator": "T01.736a15–24",
+          "answer": "離殺、不與取、邪婬；本傳本用「邪婬」，須保留各本戒行語境差異。"
+        },
+        {
+          "key": "livelihood",
+          "locator": "T01.736a24–736b08",
+          "answer": "不以邪命生活，如法求衣被、飲食、床榻、湯藥等資具。"
+        },
+        {
+          "key": "effort",
+          "locator": "T01.736b08–14",
+          "answer": "先斷已生惡，再防未生惡，然後發展未生善及維持、增長已生善。"
+        },
+        {
+          "key": "mindfulness",
+          "locator": "T01.736b14–16",
+          "answer": "略列觀內身如身，觀至覺、心、法如法；不補寫省略的細節。"
+        },
+        {
+          "key": "concentration",
+          "locator": "T01.736b16–17",
+          "answer": "略說離欲及惡不善法，至得第四禪；不補寫此段未列的中間公式。"
+        }
+      ]
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
