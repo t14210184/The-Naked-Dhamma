@@ -211,6 +211,7 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
  checkKalamaAssurances();
  checkKalamaScenes();
  checkResearchOnlyNotes();
+ checkBrahmaScenes();
  checkFourDeskCases();
  checkLabPresentation();
  checkMeritComparisons();
@@ -1986,6 +1987,40 @@ function buildQuorumSection({historyHtml,claims,evidence}){
 // R9 batch 136: bounded DN1 / DA21 early parallel; T0021 checked but family unresolved.
 const brahmaClaim=r9Claim("C00-017-R9-01");
 const brahmaWitnesses=[r9Evidence("E00-BRAHMA-DN1"),r9Evidence("E00-BRAHMA-DA21")];
+function projectBrahmaScenes(claim,records){
+ publicWitnessRecords(claim,records);
+ const meta=claim.brahmaScenes,byId=uniqueMap(records,"Brahma witnesses");
+ need(Array.isArray(meta)&&meta.length===7&&new Set(meta.map(x=>x.key)).size===7&&meta.every(x=>[x.key,x.title,x.body].every(nonblank)),"R9_BRAHMA_SCENE_COVERAGE");
+ const editions=["E00-BRAHMA-DN1","E00-BRAHMA-DA21"].map((id,i)=>{
+  const w=byId.get(id),p=w?.brahmaReading,registered=r9Evidence(id).brahmaReading;
+  need(p&&JSON.stringify(p)===JSON.stringify(registered),"R9_BRAHMA_READING_MISMATCH "+id);
+  assertPairedSourceBlob(w,p);
+  need(p.rows.length===meta.length&&p.rows.every((x,j)=>x.key===meta[j].key&&[x.locator,x.start].every(nonblank)),"R9_BRAHMA_READING_COVERAGE "+id);
+  return p.rows.map(x=>{
+   const prefix=i===0?"DN 1:"+x.start:"T01."+x.start.replace(/^0+/,"");
+   need(x.locator.startsWith(prefix)&&["","–","、"].includes(x.locator.slice(prefix.length,prefix.length+1)),"R9_BRAHMA_LOCATOR "+id);
+   if(i===0){
+    need(w.textKey==="DN1"&&w.url==="https://suttacentral.net/dn1/pli/ms"&&/^\d+\.\d+\.\d+$/.test(x.start),"R9_BRAHMA_EDITION "+id);
+    return [x.locator,w.url+"#"+x.start];
+   }
+   need(w.textKey==="DA21"&&/^https:\/\/cbetaonline\.dila\.edu\.tw\/zh\/T01n0001_p\d{4}[abc]\d{2}$/.test(w.url)&&/^\d{4}[abc]\d{2}$/.test(x.start),"R9_BRAHMA_EDITION "+id);
+   return [x.locator,w.url.replace(/_p\d{4}[abc]\d{2}$/,"_p"+x.start)];
+  });
+ });
+ return meta.map((x,i)=>[x.title,x.body,...editions[0][i],...editions[1][i]]);
+}
+function checkBrahmaScenes(){
+ const c=brahmaClaim,w=brahmaWitnesses,out=projectBrahmaScenes(c,w);
+ need(out.length===7&&JSON.stringify(out)===JSON.stringify(projectBrahmaScenes(c,[...w].reverse())),"R9_BRAHMA_ORDER");
+ need(out[0][3].endsWith("#2.3.1")&&out[0][5].endsWith("_p0090b21")&&out[6][3].endsWith("#3.71.12"),"R9_BRAHMA_LINKS");
+ for(const k of ["title","body","key"])expectReject(()=>projectBrahmaScenes({...c,brahmaScenes:c.brahmaScenes.map((x,i)=>i===0?{...x,[k]:"UNADMITTED_FIXTURE"}:x)},w),"R9_PUBLIC_CLAIM_MISMATCH");
+ for(const [id,other] of [[0,1],[1,0]]){
+  for(const k of ["start","locator","key"])expectReject(()=>projectBrahmaScenes(c,w.map((x,i)=>i===id?{...x,brahmaReading:{...x.brahmaReading,rows:x.brahmaReading.rows.map((y,j)=>j===0?{...y,[k]:"UNADMITTED_FIXTURE"}:y)}}:x)),"R9_BRAHMA_READING_MISMATCH");
+  expectReject(()=>projectBrahmaScenes(c,w.map((x,i)=>i===id?{...x,brahmaReading:{...x.brahmaReading,sourceBlob:"0".repeat(40)}}:x)),"R9_BRAHMA_READING_MISMATCH");
+  expectReject(()=>projectBrahmaScenes(c,w.map((x,i)=>i===id?{...x,brahmaReading:w[other].brahmaReading}:x)),"R9_BRAHMA_READING_MISMATCH");
+ }
+ need(!JSON.stringify(out).includes(c.researchOnlyNote.url),"R9_BRAHMA_RESEARCH_LEAK");
+}
 const brahmaPartial=projectResearchOnlyNote(brahmaClaim,brahmaWitnesses);
 function installBrahma(){
  const root=document.getElementById("brahma-net");if(!root||!root.querySelector("#brahma-next"))return;
@@ -2031,8 +2066,8 @@ function installBrahmaWindow(root,rows){
 function buildBrahmaSection({indexHtml}){
  need(indexHtml.includes('id="brahma-net"')&&indexHtml.includes('id="source-brahma"'),"FIRST_ACTUAL_BRAHMA_ROUTE");
  const p=projectQualifiedClaim(brahmaClaim,brahmaWitnesses);
- const brahmaScenes=[["一個先到的眾生","兩本經以古代宗教宇宙觀敘述世界重新形成，原本空著的梵天住處出現第一位居民。他不是一開始就存在於那裡，而是從光音天轉生而來；經文以壽命等條件終了解釋這一事件。","DN 1:2.3.1–4","2.3.1","T01.90b21–23","0090b21"],["一個願望，接著有人到達","先到者希望其他眾生也來相伴。後來確實有其他眾生到達，但兩本敘事都先交代後來者自身的轉生條件，不是先到者用願望製造了他們。巴利說久居而不樂、焦慮；漢譯說生愛著、願他人共生。","DN 1:2.4.1–4","2.4.1","T01.90b23–26","0090b23"],["第一個推論：既然我先到","先到者心想，自己先在此處，又曾希望有人來，而他們果然來了，便自認為大梵、眾生的創造者。經文是在記述他形成的想法，不是在確認這個創造主張。","DN 1:2.5.1–7","2.5.1","T01.90b26–c01","0090b26"],["第二個推論：既然他已經在這裡","後來者只看到大梵已先在此處，自己才到，便認為自己是他所造。兩方的推論相互呼應，但都沒有因先後次序而取得創造的證據。","DN 1:2.5.8–12","2.5.8","T01.90c01–05","0090c01"],["第三個推論：記得一段經歷","經中又說有眾生轉生人間，出家修定，憶起本生，據此認定大梵永恆不變，而自己等眾生無常。巴利明說他只憶起那一段前生、記不得更早；漢譯敘述憶本生，未逐字寫出這個限制。這是經中列舉的一種半常半無常見，不是經文認可的最後答案。","DN 1:2.6.3–9","2.6.3","T01.90c05–15","0090c05"],["一張細網，困在所執的見解中","經末以漁人用細網覆住小池作譬：池中生物在網中浮動，仍在網的範圍內。兩本以此描寫執在六十二類見解中的情形。本頁只採已核的這個梵天故事及共同結語，不把其餘見解全部視為已完成對讀。","DN 1:3.72.2–4","3.72.2","T01.93c26–94a03","0093c26"],["不只是學會推論，更要看見執取如何生起","巴利經末敘述六種接觸處、感受與渴愛等條件關係；漢譯亦說依觸而立論、依受而起愛。兩本都強調如實知道六觸的集起、止息、滋味、過患及出離。這是經中的修行方向，不是證明前生記憶或宇宙起源的科學實驗。","DN 1:3.71.12、3.72.1","3.71.12","T01.93c20–25、94a04–05","0093c20"]];
- const detail=brahmaScenes.map(([title,body,pLoc,pId,hLoc,hId])=>'<article class="story-subbox"><h3>'+esc(title)+'</h3><p>'+esc(body)+'</p><p class="small"><a href="https://suttacentral.net/dn1/pli/ms#'+esc(pId)+'">'+esc(pLoc)+'</a> · <a href="https://cbetaonline.dila.edu.tw/zh/T01n0001_p'+esc(hId)+'">'+esc(hLoc)+'</a></p></article>').join("");
+ const brahmaScenes=projectBrahmaScenes(brahmaClaim,brahmaWitnesses);
+ const detail=brahmaScenes.map(([title,body,pLoc,pId,hLoc,hId])=>'<article class="story-subbox"><h3>'+esc(title)+'</h3><p>'+esc(body)+'</p><p class="small"><a href="'+esc(pId)+'">'+esc(pLoc)+'</a> · <a href="'+esc(hId)+'">'+esc(hLoc)+'</a></p></article>').join("");
  const windowHtml="<h3>再開一個時間窗：晚到者能知道多少？</h3><p>現代虛構紀錄。晚到者原先只能查看自己到場時的紀錄。往前逐段翻查主辦人的較早紀錄，或縮小時間窗；不是模擬回想前世。</p><div id=\"brahma-window\" class=\"r83-workbench js-only\"><svg viewBox=\"0 0 320 100\" width=\"100%\" role=\"img\" aria-label=\"現代虛構的四段時間紀錄；未查閱的區間顯示問號\"><path d=\"M20 50H300\" stroke=\"currentColor\" stroke-width=\"2\" stroke-dasharray=\"5 4\"/><g data-brahma-window-record=\"0\" opacity=\"0\"><rect x=\"8\" y=\"22\" width=\"70\" height=\"56\" rx=\"7\" fill=\"#738e7e\" fill-opacity=\".18\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"43\" y=\"55\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">通知</text></g><g data-brahma-window-hidden=\"0\" opacity=\"1\"><rect x=\"8\" y=\"22\" width=\"70\" height=\"56\" rx=\"7\" fill=\"currentColor\" fill-opacity=\".06\" stroke=\"currentColor\" stroke-dasharray=\"4 4\"/><text x=\"43\" y=\"55\" text-anchor=\"middle\" font-size=\"18\" fill=\"currentColor\">?</text></g><g data-brahma-window-record=\"1\" opacity=\"0\"><rect x=\"86\" y=\"22\" width=\"70\" height=\"56\" rx=\"7\" fill=\"#738e7e\" fill-opacity=\".18\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"121\" y=\"55\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">先到</text></g><g data-brahma-window-hidden=\"1\" opacity=\"1\"><rect x=\"86\" y=\"22\" width=\"70\" height=\"56\" rx=\"7\" fill=\"currentColor\" fill-opacity=\".06\" stroke=\"currentColor\" stroke-dasharray=\"4 4\"/><text x=\"121\" y=\"55\" text-anchor=\"middle\" font-size=\"18\" fill=\"currentColor\">?</text></g><g data-brahma-window-record=\"2\" opacity=\"0\"><rect x=\"164\" y=\"22\" width=\"70\" height=\"56\" rx=\"7\" fill=\"#738e7e\" fill-opacity=\".18\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"199\" y=\"55\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">願望</text></g><g data-brahma-window-hidden=\"2\" opacity=\"1\"><rect x=\"164\" y=\"22\" width=\"70\" height=\"56\" rx=\"7\" fill=\"currentColor\" fill-opacity=\".06\" stroke=\"currentColor\" stroke-dasharray=\"4 4\"/><text x=\"199\" y=\"55\" text-anchor=\"middle\" font-size=\"18\" fill=\"currentColor\">?</text></g><g data-brahma-window-record=\"3\" opacity=\"1\"><rect x=\"242\" y=\"22\" width=\"70\" height=\"56\" rx=\"7\" fill=\"#738e7e\" fill-opacity=\".18\" stroke=\"currentColor\" stroke-width=\"2\"/><text x=\"277\" y=\"55\" text-anchor=\"middle\" font-size=\"14\" fill=\"currentColor\">後到</text></g><g data-brahma-window-hidden=\"3\" opacity=\"0\"><rect x=\"242\" y=\"22\" width=\"70\" height=\"56\" rx=\"7\" fill=\"currentColor\" fill-opacity=\".06\" stroke=\"currentColor\" stroke-dasharray=\"4 4\"/><text x=\"277\" y=\"55\" text-anchor=\"middle\" font-size=\"18\" fill=\"currentColor\">?</text></g></svg><p id=\"brahma-window-start\" role=\"status\"></p><div class=\"controls\"><button type=\"button\" id=\"brahma-window-earlier\">往前查一段</button><button type=\"button\" id=\"brahma-window-later\">縮回一段</button><button type=\"button\" id=\"brahma-window-save\">記下目前範圍</button><button type=\"button\" id=\"brahma-window-reset\">重置時間窗</button></div><h4>目前看到的紀錄</h4><ol id=\"brahma-window-list\"></ol><p id=\"brahma-window-conclusion\" class=\"result\" role=\"status\"></p><p id=\"brahma-window-saved\" class=\"result\" role=\"status\"></p></div><div class=\"story-subbox\"><h4>不操作也能理解：完整的虛構紀錄</h4><ol><li>主辦人發出行程通知。</li><li>甲依行程先到。</li><li>甲希望其他人來。</li><li>乙、丙到場，甲已在場。</li></ol><p>只看到最後一段，不能認定甲一直存在於此；查到願望，仍不足以確定他造成乙、丙到場；查看全部假設紀錄，才知道另有更早的通知。這只示範資訊範圍對判斷的影響，不驗證前生記憶或宗教宇宙觀。</p></div>";
  const versionNote='<p class="note">原典版本補充：巴利 <a href="https://suttacentral.net/dn1/pli/ms#2.6.1">DN 1:2.6.1–2</a> 另述先來者壽命、容色與勢力較勝，漢譯 <a href="https://cbetaonline.dila.edu.tw/zh/T01n0001_p0090c05">T01.90c05–08</a> 直接進到後來眾生轉生人間，沒有相同的比較句。本頁不把巴利這個細節當成共同敘事。</p>';
 

@@ -7992,6 +7992,46 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E00-BRAHMA-DN1",
+    "brahmaReading": {
+      "sourceBlob": "024817255924dfd96c5ddc149054f9952baa117f",
+      "rows": [
+        {
+          "key": "first",
+          "locator": "DN 1:2.3.1–4",
+          "start": "2.3.1"
+        },
+        {
+          "key": "wish",
+          "locator": "DN 1:2.4.1–4",
+          "start": "2.4.1"
+        },
+        {
+          "key": "creator",
+          "locator": "DN 1:2.5.1–7",
+          "start": "2.5.1"
+        },
+        {
+          "key": "followers",
+          "locator": "DN 1:2.5.8–12",
+          "start": "2.5.8"
+        },
+        {
+          "key": "memory",
+          "locator": "DN 1:2.6.3–9",
+          "start": "2.6.3"
+        },
+        {
+          "key": "net",
+          "locator": "DN 1:3.72.2–4",
+          "start": "3.72.2"
+        },
+        {
+          "key": "release",
+          "locator": "DN 1:3.71.12、3.72.1",
+          "start": "3.71.12"
+        }
+      ]
+    },
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
     "access": "PRIMARY_CHECKED",
@@ -8016,6 +8056,46 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E00-BRAHMA-DA21",
+    "brahmaReading": {
+      "sourceBlob": "c58eeb71af9574cb98879b6a0ac5903a79c746f1",
+      "rows": [
+        {
+          "key": "first",
+          "locator": "T01.90b21–23",
+          "start": "0090b21"
+        },
+        {
+          "key": "wish",
+          "locator": "T01.90b23–26",
+          "start": "0090b23"
+        },
+        {
+          "key": "creator",
+          "locator": "T01.90b26–c01",
+          "start": "0090b26"
+        },
+        {
+          "key": "followers",
+          "locator": "T01.90c01–05",
+          "start": "0090c01"
+        },
+        {
+          "key": "memory",
+          "locator": "T01.90c05–15",
+          "start": "0090c05"
+        },
+        {
+          "key": "net",
+          "locator": "T01.93c26–94a03",
+          "start": "0093c26"
+        },
+        {
+          "key": "release",
+          "locator": "T01.93c20–25、94a04–05",
+          "start": "0093c20"
+        }
+      ]
+    },
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
     "access": "PRIMARY_CHECKED",
