@@ -5002,7 +5002,7 @@ export const R9_CORE_EVIDENCE = [
     "version": "SuttaCentral bilara-data published root/pli/ms/sutta/an/an3/an3.57_root-pli-ms.json，blob bbea80159f0c0f3cc10b16570a5746e2a8c32acf，2026-12-02實讀指定段",
     "url": "https://suttacentral.net/an3.57/pli/ms",
     "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "否認排他施予、三障、餘食、戒德與牛譬。",
+    "support": "1.1–2.9否認排他布施與三障；3.2–3.5有意使生物維生的洗器水及持戒者果益；4.1–5.4五蓋與五無學蘊；6.1–14.4牛譬、出身、戒德及宗教性果益。",
     "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源未定，非兩份目擊記錄。",
     "supportedClaimIds": [
       "C00-008-R9-01"
@@ -5026,7 +5026,7 @@ export const R9_CORE_EVIDENCE = [
     "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T02/T02n0099.xml，blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f，2026-12-02實讀指定段",
     "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0026a05",
     "rights": "古代經藏正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "否認排他施予、二障、餘食、牛譬。",
+    "support": "26a05–21求證、否認排他布施與二障；26a21–26淨地洗器餘食、持犯戒差別及來客認同；26a27–b15牛譬、出身、戒德與宗教性果益；26b16–17歡喜作禮離去。",
     "independence": "兩種不同早期傳承，並非同一現代譯本；共同祖源未定，非兩份目擊記錄。",
     "supportedClaimIds": [
       "C00-008-R9-01"
