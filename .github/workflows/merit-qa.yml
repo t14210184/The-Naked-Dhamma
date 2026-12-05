@@ -4,11 +4,38 @@ on:
     paths:
       - "merit.html"
       - "history.html"
+      - "history-research.html"
       - "index.html"
+      - "r9-history.js"
+      - "assets/history/**"
+      - "docs/HISTORY_COVERAGE.tsv"
+      - "docs/HISTORY_IMAGES_RIGHTS.tsv"
+      - "docs/HISTORY_ILLUSTRATIONS_RIGHTS.tsv"
+      - "docs/HISTORY_LEGACY_URLS.tsv"
+      - "scripts/build-history.mjs"
+      - "scripts/prepare-site.mjs"
+      - "scripts/data/**"
+      - "inputs/research-corpus.json"
+      - "docs/HISTORY_REDESIGN.md"
+      - "CONSTITUTION.md"
+      - "docs/CONSTRUCTION_R9.md"
+      - "docs/PROJECT_CHARTER.md"
+      - "docs/EVIDENCE_STANDARD.md"
+      - "docs/HUMAN_DECISIONS.md"
+      - "docs/ROADMAP.md"
+      - "docs/SOURCE_INDEX.md"
+      - "README.md"
+      - "CONTRIBUTING.md"
+      - "scripts/verify-content-scope.mjs"
+      - "scripts/scope-admission.mjs"
+      - "AGENTS.md"
+      - "docs/WORK_PROGRESS.md"
+      - "scripts/sync-history-progress.mjs"
       - "scripts/render-social.py"
       - "scripts/verify-history.mjs"
       - "scripts/verify-merit.mjs"
       - ".github/workflows/merit-qa.yml"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -18,19 +45,72 @@ jobs:
   browser-check:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: '22'
-      - name: Install Traditional Chinese font coverage for real screenshots
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
-      - name: Check stories, links, interactions and mobile layouts in Chrome
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        id: node_setup
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify R9 content scope transition and governance
+        run: node scripts/verify-content-scope.mjs
+      - name: Install Traditional Chinese font coverage and preview image dependencies
+        id: os_deps
+        if: ${{ !cancelled() && steps.node_setup.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          # Bound network stalls; exhausted dependencies must fail, never pass QA.
+          apt_opts=(-o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o DPkg::Lock::Timeout=60)
+          sudo apt-get "${apt_opts[@]}" -o APT::Update::Error-Mode=any update -qq
+          sudo apt-get "${apt_opts[@]}" install -y -qq fonts-noto-cjk python3-pil
+          /usr/bin/python3 -c 'from PIL import Image, ImageDraw, ImageFont'
+          fc-match 'Noto Sans CJK TC' | grep -i 'NotoSansCJK'
+      - name: Install pinned test-only Chromium (same Playwright version as history-browser)
+        id: browser_deps
+        if: ${{ !cancelled() && steps.os_deps.outcome == 'success' }}
+        timeout-minutes: 20
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.57.0
+          # GitHub runner Ubuntu package mirrors can time out; retry installation only.
+          if ! npx playwright install --with-deps chromium; then
+            echo '::warning::Browser dependency installation failed; retrying once after 15 seconds.'
+            sleep 15
+            npx playwright install --with-deps chromium
+          fi
+          CHROME_BIN="$(node --input-type=module -e 'import { chromium } from "playwright"; console.log(chromium.executablePath())')"
+          test -x "$CHROME_BIN"
+          echo "CHROME_BIN=$CHROME_BIN" >> "$GITHUB_ENV"
+      - name: Exercise R9 scoped four-page migration in staged browser (not deployable)
+        run: |
+          node scripts/prepare-site.mjs --r9-internal
+          node scripts/verify-content-scope.mjs --stage-s02 --stage-s05 --stage-integrated --use-prebuilt
+      - name: Verify R9 generated entries match committed source
+        run: |
+          node scripts/build-history.mjs
+          git diff --exit-code -- index.html merit.html history.html history-research.html r9-history.js
+          if node scripts/prepare-site.mjs _site; then echo 'R9 release lock failed'; exit 1; fi
+      - name: Preserve exact R8 archived regression (not current product acceptance)
+        # Independent regression still runs after assertion failures, but cannot run without installed dependencies.
+        if: ${{ !cancelled() && steps.os_deps.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
         env:
           QA_PRINT_PREVIEW: '1'
-        run: node scripts/verify-merit.mjs
+          SITE_DIR: '_site'
+        run: |
+          legacy="$RUNNER_TEMP/r9-archived-regression"
+          git worktree add --detach "$legacy" fa4aa1b2ac39a86bc4e78ea8a6513b35a49a1cbe
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$legacy/node_modules"
+          trap 'mkdir -p "$GITHUB_WORKSPACE/qa-screenshots/r8-archive"; if test -d "$legacy/qa-screenshots"; then cp -a "$legacy/qa-screenshots/." "$GITHUB_WORKSPACE/qa-screenshots/r8-archive/"; fi' EXIT
+          cd "$legacy"
+          node scripts/build-history.mjs
+          git diff --exit-code -- history.html history-research.html
+          node scripts/prepare-site.mjs _site
+          /usr/bin/python3 scripts/render-social.py _site
+          node scripts/prepare-site.mjs --finalize _site
+          node scripts/verify-merit.mjs
       - name: Upload responsive screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: merit-responsive-screenshots
           path: qa-screenshots/
@@ -42,27 +122,127 @@ jobs:
       fail-fast: false
       matrix:
         engine: [chromium, webkit]
+        batch: [0, 1, 2, 3]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: '22'
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
       - name: Install Chinese fonts and preview generator dependency
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk python3-pil
+        id: os_deps
+        timeout-minutes: 12
+        run: |
+          # Bound network stalls; exhausted dependencies must fail, never pass QA.
+          apt_opts=(-o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o DPkg::Lock::Timeout=60)
+          sudo apt-get "${apt_opts[@]}" -o APT::Update::Error-Mode=any update -qq
+          sudo apt-get "${apt_opts[@]}" install -y -qq fonts-noto-cjk python3-pil
+          /usr/bin/python3 -c 'from PIL import Image, ImageDraw, ImageFont'
+          fc-match 'Noto Sans CJK TC' | grep -i 'NotoSansCJK'
       - name: Install pinned test-only tools
+        timeout-minutes: 10
         run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.57.0 @axe-core/playwright@4.10.2
       - name: Install test browser
-        run: npx playwright install --with-deps ${{ matrix.engine }}
-      - name: Verify all three share preview images
-        run: /usr/bin/python3 scripts/render-social.py qa-screenshots/social
-      - name: Verify history in native test browser and axe
+        id: browser_deps
+        timeout-minutes: 15
+        run: |
+          # Do not retry or bypass the actual browser verification.
+          if ! npx playwright install --with-deps ${{ matrix.engine }}; then
+            echo '::warning::Browser dependency installation failed; retrying once after 15 seconds.'
+            sleep 15
+            npx playwright install --with-deps ${{ matrix.engine }}
+          fi
+      - name: Verify R9 scoped package in native engine and viewport matrix
         env:
           ENGINE: ${{ matrix.engine }}
-        run: node scripts/verify-history.mjs
+          MATRIX_BATCH: ${{ matrix.batch }}
+        run: |
+          node scripts/prepare-site.mjs --r9-internal
+          node scripts/verify-content-scope.mjs --native-matrix
+      - name: Preserve exact R8 archived native regression (not current product acceptance)
+        # Independent regression still runs after assertion failures, but cannot run without installed dependencies.
+        if: ${{ !cancelled() && steps.os_deps.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
+        env:
+          ENGINE: ${{ matrix.engine }}
+          MATRIX_BATCH: ${{ matrix.batch }}
+          SITE_DIR: '_site'
+        run: |
+          legacy="$RUNNER_TEMP/r9-archived-regression"
+          git worktree add --detach "$legacy" fa4aa1b2ac39a86bc4e78ea8a6513b35a49a1cbe
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$legacy/node_modules"
+          trap 'mkdir -p "$GITHUB_WORKSPACE/qa-screenshots/r8-archive"; if test -d "$legacy/qa-screenshots"; then cp -a "$legacy/qa-screenshots/." "$GITHUB_WORKSPACE/qa-screenshots/r8-archive/"; fi' EXIT
+          cd "$legacy"
+          node scripts/build-history.mjs
+          git diff --exit-code -- history.html history-research.html
+          node scripts/prepare-site.mjs _site
+          /usr/bin/python3 scripts/render-social.py _site
+          node scripts/prepare-site.mjs --finalize _site
+          node scripts/verify-history.mjs
       - name: Upload screenshots and trace
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: history-${{ matrix.engine }}-evidence
+          name: history-${{ matrix.engine }}-batch-${{ matrix.batch }}-evidence
           path: qa-screenshots/
           if-no-files-found: warn
+
+  progress-start:
+    # Bookkeeping, not a product acceptance job.
+    if: ${{ github.event_name == 'pull_request' && github.repository == 't14210184/The-Naked-Dhamma' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    continue-on-error: true
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+      issues: read
+    concurrency:
+      group: dhamma-active-workstream-progress
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Test synchronization without network
+        run: node scripts/sync-history-progress.mjs --self-test
+      - name: Refresh exact-head PR progress and verify readback
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_PR: ${{ github.event.pull_request.number }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+          SYNC_PHASE: 'QA-start'
+        run: node scripts/sync-history-progress.mjs
+
+  progress-finish:
+    # Bookkeeping, not a product acceptance job.
+    if: ${{ always() && github.event_name == 'pull_request' && github.repository == 't14210184/The-Naked-Dhamma' && github.event.pull_request.head.repo.full_name == github.repository }}
+    needs: [progress-start, browser-check, history-browser]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    continue-on-error: true
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+      issues: read
+    concurrency:
+      group: dhamma-active-workstream-progress
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Test synchronization without network
+        run: node scripts/sync-history-progress.mjs --self-test
+      - name: Refresh exact-head PR progress and verify readback
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_PR: ${{ github.event.pull_request.number }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+          SYNC_PHASE: 'QA-finish'
+        run: node scripts/sync-history-progress.mjs
