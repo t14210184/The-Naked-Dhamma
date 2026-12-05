@@ -1729,14 +1729,14 @@ if(document.body.dataset.r9Mode==="stories"){
   q("et-packed").setAttribute("opacity",held?"1":".15");
   q("et-pack").disabled=v===0||held!==0;
   q("et-unpack").disabled=held===0;
-  q("et-pack-log").textContent=held?"已備妥："+m[held-1]+"。只代表此虛構用品符合所設條件，不代表修行程度。":v===0?"尚未挑選用品。":usable(index,v)?"所選用品符合此情境的基本需要；仍須實際備妥。":"所選用品不符合目前需要，不能因價格高低或知足之名而忽略。";
+  q("et-pack-log").textContent=held?"已備妥："+m[held-1]+"。只代表此虛構用品符合所設條件，不代表修行程度。"+(v!==held?(v?"目前預覽的是另一件用品；":"目前沒有預覽用品；")+"行囊仍保留原件，若要換件請先取出。":""):v===0?"尚未挑選用品。":usable(index,v)?"所選用品符合此情境的基本需要；仍須實際備妥。":"所選用品不符合目前需要，不能因價格高低或知足之名而忽略。";
  }
  q("et-reveal").addEventListener("click",()=>{finalThought=!finalThought;draw()});
  q("et-case").addEventListener("change",e=>{index=Number(e.target.value);draw()});
  q("et-version").addEventListener("change",e=>{version=Number(e.target.value);draw()});
- q("et-simple").addEventListener("click",()=>{if(states[index]!==1)packed[index]=0;states[index]=1;draw()});q("et-rich").addEventListener("click",()=>{if(states[index]!==2)packed[index]=0;states[index]=2;draw()});q("et-back").addEventListener("click",()=>{states[index]=0;packed[index]=0;draw()});
+ q("et-simple").addEventListener("click",()=>{states[index]=1;draw()});q("et-rich").addEventListener("click",()=>{states[index]=2;draw()});q("et-back").addEventListener("click",()=>{states[index]=0;draw()});
  q("et-condition").addEventListener("change",e=>{conditions[index]=Number(e.target.value);if(packed[index]&&!usable(index,packed[index]))packed[index]=0;draw()});
- q("et-pack").addEventListener("click",()=>{const v=states[index];if(!usable(index,v)){draw();q("et-pack-log").textContent="尚未備妥：所選用品不適用，請更換或修復，不必勉強使用。";return}packed[index]=v;draw()});
+ q("et-pack").addEventListener("click",()=>{const v=states[index];if(packed[index])return;if(!usable(index,v)){draw();q("et-pack-log").textContent="尚未備妥：所選用品不適用，請更換或修復，不必勉強使用。";return}packed[index]=v;draw()});
  q("et-unpack").addEventListener("click",()=>{packed[index]=0;draw()});
  q("et-reset").addEventListener("click",()=>{finalThought=false;index=0;version=0;states=supplies.map(()=>0);conditions=supplies.map(()=>0);packed=supplies.map(()=>0);q("et-case").value="0";q("et-version").value="0";draw()});draw();
 })([["少欲／無欲","不以讓別人知道自己有德行為目的。","不欲令他人知我有修習德行。","AN8.30:14；T01.541c13–17"],["知足","衣、食、住處及所需醫藥等資具知足。","衣服可覆身、食物可充身。","AN8.30:15；T01.541c17–20"],["遠離","有比丘、比丘尼、男女居士、王臣及其他修行者來訪時，心仍傾向遠離，樂於出離，談話也以勸人離去為方向。","身與心二者俱遠離。","AN8.30:16；T01.541c20–23"],["精勤","努力斷不善及成就善法，不放棄。","斷惡不善、修善，堅固不捨方便。","AN8.30:17；T01.541c23–26"],["念／正念","能記得很久以前所做、所說。","觀身、受（覺）、心、法。","AN8.30:18；T01.541c26–28"],["定／定意","由離欲離不善至第四禪。","離欲離惡不善，至第四禪成就。","AN8.30:19；T01.541c28–542a02"],["智慧","觀生滅、朝向苦的止息。","觀興衰，智慧明達，正盡苦。","AN8.30:20；T01.542a02–05"],["不戲論／不戲","心向於戲論止息，清明、安定、解脫。","心止息戲論，樂住無餘涅槃，歡喜意解。","AN8.30:21；T01.542a05–09"]],[{"label":"衣物","simple":"糞掃衣（以廢棄布料等製成的衣）","rich":"裝滿精美衣物的箱子","pali":"富家或家主之子","han":"王或王臣可隨時取用衣箱","loc":"AN8.30:8；T01.541a16–20","modern":["一件普通外套","一件精緻外套","普通外套破損，無法遮護","精緻外套破損，無法遮護","遮護身體"]},{"label":"食物","simple":"乞食所得的食物","rich":"精美餐點","pali":"精米飯與多種菜餚","han":"王室廚宰調理甘美餚饌","loc":"AN8.30:9；T01.541a20–24","modern":["一份樸素餐點","一份精緻餐點","樸素餐點已不宜食用","精緻餐點已不宜食用","安全且足量的食物"]},{"label":"住處","simple":"樹下住處","rich":"有門窗或樓閣的房舍","pali":"有門窗的閣樓","han":"屋舍、樓閣宮殿","loc":"AN8.30:10；T01.541a24–28","modern":["一處簡單的遮蔽空間","一間華美的房間","簡單空間漏雨，無法遮蔽","華美房間漏雨，無法遮蔽","安全、乾燥的休息空間"]},{"label":"座臥","simple":"草席、草葉座","rich":"華美床座與寢具","pali":"精美床榻與床具","han":"華美床座、被覆及枕頭","loc":"AN8.30:11；T01.541a28–541b05","modern":["一張簡單睡墊","一張華美床墊","簡單睡墊已濕透","華美床墊已濕透","乾燥可用的休息用品"]}]);
