@@ -8201,6 +8201,7 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E56-KD21",
+    "councilReading": {"label":"巴利律","locator":"Kd21:1.11.1–7","detail":"長老們已善誦經律，但富樓那仍照親聞、親受的內容保持；此段未列條目或數量。","short":"不列數量","links":[["Kd21:1.11.1–5","https://suttacentral.net/pli-tv-kd21/pli/ms#1.11.1"],["Kd21:1.11.6–7","https://suttacentral.net/pli-tv-kd21/pli/ms#1.11.6"]]},
     "textKey": "PLI-TV-KD21",
     "transmissionKey": "theravada-pali",
     "transmissionLabel": "巴利上座部",
@@ -8225,6 +8226,7 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E56-T1428-FIRST",
+    "councilReading": {"label":"四分律","locator":"T22.968b28–968c16","detail":"重問經律後，富羅那接受其餘，保留八事。迦葉解釋這些是缺糧時暫許、後來復制的規範。","short":"八事","links":[["四分律 T22.968b28–c03","https://cbetaonline.dila.edu.tw/zh/T22n1428_p0968b28"],["四分律 T22.968c04–16","https://cbetaonline.dila.edu.tw/zh/T22n1428_p0968c04"]]},
     "textKey": "T1428",
     "transmissionKey": "dharmaguptaka",
     "transmissionLabel": "法藏部",
@@ -8249,6 +8251,7 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E56-T1421-FIRST",
+    "councilReading": {"label":"五分律","locator":"T22.191c19–192a05","detail":"富蘭那要求重論，對食物相關規範提出異議；本段後文明稱七條，仍不願遵行。迦葉說是飢饉時開許、其後重制。","short":"七條","links":[["五分律 T22.191c19–29","https://cbetaonline.dila.edu.tw/zh/T22n1421_p0191c19"],["五分律 T22.192a01–05","https://cbetaonline.dila.edu.tw/zh/T22n1421_p0192a01"]]},
     "textKey": "T1421",
     "transmissionKey": "mahisasaka",
     "transmissionLabel": "化地部（彌沙塞部）",
@@ -8273,6 +8276,7 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E56-KD22",
+    "councilReading": {"label":"巴利律","locator":"Kd22:1.1.1–18、2.8.7–17、2.8.114–126","detail":"角器儲鹽列首。核問可否儲鹽、在哪裡禁止、犯何戒；金銀為末項，結論十事不合律。","short":"角器存鹽","links":[["Kd22:1.1.1–18","https://suttacentral.net/pli-tv-kd22/pli/ms#1.1.1"],["Kd22:2.8.7–17","https://suttacentral.net/pli-tv-kd22/pli/ms#2.8.7"],["Kd22:2.8.114–126","https://suttacentral.net/pli-tv-kd22/pli/ms#2.8.114"]]},
     "textKey": "PLI-TV-KD22",
     "transmissionKey": "theravada-pali",
     "transmissionLabel": "巴利上座部",
@@ -8297,6 +8301,7 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E56-T1428-SECOND",
+    "councilReading": {"label":"四分律","locator":"T22.968c19–29、971b22–971c02","detail":"先核兩指抄食：足食後不作餘食法再取食，不應如此；在舍衛國制。其餘逐事檢查，末記七百集。","short":"兩指抄食","links":[["四分律 T22.968c19–29","https://cbetaonline.dila.edu.tw/zh/T22n1428_p0968c19"],["四分律 T22.971b22–c02","https://cbetaonline.dila.edu.tw/zh/T22n1428_p0971b22"]]},
     "textKey": "T1428",
     "transmissionKey": "dharmaguptaka",
     "transmissionLabel": "法藏部",
@@ -8321,6 +8326,7 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E56-T1421-SECOND",
+    "councilReading": {"label":"五分律","locator":"T22.192a27–b03、193c29–194b20","detail":"先核鹽薑合共宿；另記習先所習有可習與不可習。金銀末問，不淨；逐事下籌，並再向大眾核問。","short":"鹽薑共宿","links":[["五分律 T22.192a27–b03","https://cbetaonline.dila.edu.tw/zh/T22n1421_p0192a27"],["五分律 T22.192b04起（耶舍拒受）","https://cbetaonline.dila.edu.tw/zh/T22n1421_p0192b04"],["五分律 T22.193c29–194b20","https://cbetaonline.dila.edu.tw/zh/T22n1421_p0193c29"]]},
     "textKey": "T1421",
     "transmissionKey": "mahisasaka",
     "transmissionLabel": "化地部（彌沙塞部）",

@@ -250,6 +250,19 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
  expectReject(()=>projectDependentRows(dependentClaim,changedDep({segmentReadings:dependentWitnesses[1].segmentReadings}),dependentHeaders),"R9_DEPENDENT_SEGMENT_RECORD_MISMATCH");
  expectReject(()=>projectDependentRows(dependentClaim,changedDep({segmentReadings:undefined}),dependentHeaders),"R9_DEPENDENT_SEGMENT_RECORD_MISMATCH");
  expectReject(()=>projectDependentRows(dependentClaim,changedDep({scopeStatus:"PENDING"}),dependentHeaders),"R9_WITNESS_PUBLIC_USE");
+ // Council case summaries and each edition reading must be admitted; not merely correctly labeled.
+ for(const [claim,records] of [[councilFirst,councilFirstW],[councilSecond,councilSecondW]]){
+  const good=projectCouncilDesk(claim,records);
+  need(JSON.stringify(projectCouncilDesk(claim,[...records].reverse()))===JSON.stringify(good),"R9_COUNCIL_WITNESS_ORDER");
+  const changed=fields=>[{...records[0],...fields},...records.slice(1)];
+  const reading=records[0].councilReading;
+  expectReject(()=>projectCouncilDesk(claim,changed({councilReading:{...reading,short:"UNADMITTED_FIXTURE"}})),"R9_COUNCIL_SEGMENT_RECORD_MISMATCH");
+  expectReject(()=>projectCouncilDesk(claim,changed({councilReading:{...reading,links:records[1].councilReading.links}})),"R9_COUNCIL_SEGMENT_RECORD_MISMATCH");
+  expectReject(()=>projectCouncilDesk(claim,changed({councilReading:records[1].councilReading})),"R9_COUNCIL_SEGMENT_RECORD_MISMATCH");
+  expectReject(()=>projectCouncilDesk(claim,changed({councilReading:undefined})),"R9_COUNCIL_SEGMENT_RECORD_MISMATCH");
+  expectReject(()=>projectCouncilDesk(claim,changed({scopeStatus:"PENDING"})),"R9_WITNESS_PUBLIC_USE");
+  expectReject(()=>projectCouncilDesk({...claim,councilDesk:{...claim.councilDesk,shared:"UNADMITTED_FIXTURE"}},records),"R9_PUBLIC_CLAIM_MISMATCH");
+ }
  const third={...witnesses[0],id:"third",textKey:"third-early-text",transmissionKey:"theravada-pali"};
  need(validateQualifiedClaim({...pilot,witnessIds:[...pilot.witnessIds,"third"]},[...identityPair("sarvastivada-related","mulasarvastivada"),third]).sources.length===3,"SCOPE_THIRD_DISTINCT_TRANSMISSION");
  expectReject(()=>projectQualifiedClaim(pilot,[witnesses[0]]),"SCOPE_WITNESS_MISSING");
@@ -3555,8 +3568,37 @@ const councilFirst=r9Claim("C10-003-R9-01");
 const councilSecond=r9Claim("C10-003-R9-02");
 const councilFirstW=[r9Evidence("E56-KD21"),r9Evidence("E56-T1428-FIRST"),r9Evidence("E56-T1421-FIRST")];
 const councilSecondW=[r9Evidence("E56-KD22"),r9Evidence("E56-T1428-SECOND"),r9Evidence("E56-T1421-SECOND")];
-const councilDeskCases=[{"title":"五百結集：一位沒參加的長老","question":"編一份會議紀錄：富樓那究竟對共同誦集保留了什麼？","shared":"所取傳本均記王舍城共同誦集經律，迦葉問優波離、阿難；富樓那後來到場，保留自己的意見。","different":"富樓那的異議有無具體條目及數量，三本不同；不能從漢本數字補進巴利本。","limit":"這些是律藏記載，不是同時代的逐字會議錄。","sources":[{"label":"巴利律","locator":"Kd21:1.11.1–7","detail":"長老們已善誦經律，但富樓那仍照親聞、親受的內容保持；此段未列條目或數量。","short":"不列數量"},{"label":"四分律","locator":"T22.968b28–968c16","detail":"重問經律後，富羅那接受其餘，保留八事。迦葉解釋這些是缺糧時暫許、後來復制的規範。","short":"八事"},{"label":"五分律","locator":"T22.191c19–192a05","detail":"富蘭那要求重論，對食物相關規範提出異議；本段後文明稱七條，仍不願遵行。迦葉說是飢饉時開許、其後重制。","short":"七條"}]},{"title":"七百結集：十事如何核對","question":"同樣有十項爭議，第一項和審查過程一定相同嗎？","shared":"所取傳本均記毘舍離十事、耶舍拒收金銀，離婆多問一切去長老，逐事檢查並結為七百集法。","different":"三本的首項及部分用語不同。共同爭議不代表每個項目、次序或制戒緣由逐字一致。","limit":"這些文字不能獨立證明精確年代、參與人數或根本分裂的歷史原因。","sources":[{"label":"巴利律","locator":"Kd22:1.1.1–18、2.8.7–17、2.8.114–126","detail":"角器儲鹽列首。核問可否儲鹽、在哪裡禁止、犯何戒；金銀為末項，結論十事不合律。","short":"角器存鹽"},{"label":"四分律","locator":"T22.968c19–29、971b22–971c02","detail":"先核兩指抄食：足食後不作餘食法再取食，不應如此；在舍衛國制。其餘逐事檢查，末記七百集。","short":"兩指抄食"},{"label":"五分律","locator":"T22.192a27–b03、193c29–194b20","detail":"先核鹽薑合共宿；另記習先所習有可習與不可習。金銀末問，不淨；逐事下籌，並再向大眾核問。","short":"鹽薑共宿"}]}];
-const councilDeskLinks=[[[["Kd21:1.11.1–5","https://suttacentral.net/pli-tv-kd21/pli/ms#1.11.1"],["Kd21:1.11.6–7","https://suttacentral.net/pli-tv-kd21/pli/ms#1.11.6"]],[["四分律 T22.968b28–c03","https://cbetaonline.dila.edu.tw/zh/T22n1428_p0968b28"],["四分律 T22.968c04–16","https://cbetaonline.dila.edu.tw/zh/T22n1428_p0968c04"]],[["五分律 T22.191c19–29","https://cbetaonline.dila.edu.tw/zh/T22n1421_p0191c19"],["五分律 T22.192a01–05","https://cbetaonline.dila.edu.tw/zh/T22n1421_p0192a01"]]],[[["Kd22:1.1.1–18","https://suttacentral.net/pli-tv-kd22/pli/ms#1.1.1"],["Kd22:2.8.7–17","https://suttacentral.net/pli-tv-kd22/pli/ms#2.8.7"],["Kd22:2.8.114–126","https://suttacentral.net/pli-tv-kd22/pli/ms#2.8.114"]],[["四分律 T22.968c19–29","https://cbetaonline.dila.edu.tw/zh/T22n1428_p0968c19"],["四分律 T22.971b22–c02","https://cbetaonline.dila.edu.tw/zh/T22n1428_p0971b22"]],[["五分律 T22.192a27–b03","https://cbetaonline.dila.edu.tw/zh/T22n1421_p0192a27"],["五分律 T22.192b04起（耶舍拒受）","https://cbetaonline.dila.edu.tw/zh/T22n1421_p0192b04"],["五分律 T22.193c29–194b20","https://cbetaonline.dila.edu.tw/zh/T22n1421_p0193c29"]]]];
+function projectCouncilDesk(claim,records){
+ publicWitnessRecords(claim,records);
+ const registered=r9Claim(claim.id),meta=registered.councilDesk;
+ need(meta&&["title","question","shared","different","limit"].every(k=>nonblank(meta[k])),"R9_COUNCIL_CASE_MISSING "+claim.id);
+ const byId=uniqueMap(records,"council witnesses");
+ const editions=registered.witnessIds.map(id=>{
+  const w=byId.get(id),reading=w?.councilReading,canonical=r9Evidence(id).councilReading;
+  need(reading&&JSON.stringify(reading)===JSON.stringify(canonical),"R9_COUNCIL_SEGMENT_RECORD_MISMATCH "+id);
+  const {label,locator,detail,short,links}=reading;
+  need([label,locator,detail,short].every(nonblank)&&Array.isArray(links)&&links.length>=2&&links.length<=3,"R9_COUNCIL_SEGMENT_COVERAGE "+id);
+  for(const [passage,url] of links){
+   let expected;
+   if(w.textKey==="PLI-TV-KD21"||w.textKey==="PLI-TV-KD22"){
+    const m=passage.match(/^Kd(21|22):(\d+\.\d+\.\d+)/);
+    need(m&&w.textKey==="PLI-TV-KD"+m[1],"R9_COUNCIL_WRONG_EDITION "+id);
+    expected=w.url+"#"+m[2];
+   }else{
+    const prefix=w.textKey==="T1428"?"四分律":w.textKey==="T1421"?"五分律":null;
+    const m=passage.match(/^(四分律|五分律) T22\.(\d{3})([abc])(\d{2})/);
+    need(m&&prefix===m[1],"R9_COUNCIL_WRONG_EDITION "+id);
+    expected="https://cbetaonline.dila.edu.tw/zh/T22n"+w.textKey.slice(1)+"_p0"+m[2]+m[3]+m[4];
+   }
+   need(url===expected,"R9_COUNCIL_PASSAGE_URL "+id+" "+passage);
+  }
+  return {source:{label,locator,detail,short},links};
+ });
+ return {caseData:{title:meta.title,question:meta.question,shared:meta.shared,different:meta.different,limit:meta.limit,sources:editions.map(x=>x.source)},links:editions.map(x=>x.links)};
+}
+const councilDeskProjected=[projectCouncilDesk(councilFirst,councilFirstW),projectCouncilDesk(councilSecond,councilSecondW)];
+const councilDeskCases=councilDeskProjected.map(x=>x.caseData);
+const councilDeskLinks=councilDeskProjected.map(x=>x.links);
 function installCouncilDesk(cases,links,doc=document){
  const root=doc.getElementById("council-desk");if(!root)return;const q=id=>root.querySelector("#"+id);
  const empty=()=>({selected:[false,false,false],mode:"parallel",report:null});const states=cases.map(empty);let n=0;
