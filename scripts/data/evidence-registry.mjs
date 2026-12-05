@@ -9814,7 +9814,125 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "eightThoughtsReading": {
+      "sourceBlob": "5428e75045509742e49a226a6a4279c7aa2b2ef8",
+      "narrative": [
+        {
+          "key": "seven",
+          "locator": "AN8.30:1–3",
+          "start": "1.1"
+        },
+        {
+          "key": "supplies",
+          "locator": "AN8.30:4–12.2",
+          "start": "4.1"
+        },
+        {
+          "key": "explanation",
+          "locator": "AN8.30:12.3–21.5",
+          "start": "12.3"
+        },
+        {
+          "key": "verse",
+          "locator": "AN8.30:22–25",
+          "start": "22.1"
+        }
+      ],
+      "rows": [
+        {
+          "key": "few",
+          "locator": "AN8.30:14",
+          "start": "14.1",
+          "summary": "不以讓別人知道自己有德行為目的。"
+        },
+        {
+          "key": "content",
+          "locator": "AN8.30:15",
+          "start": "15.1",
+          "summary": "衣、食、住處及所需醫藥等資具知足。"
+        },
+        {
+          "key": "seclusion",
+          "locator": "AN8.30:16",
+          "start": "16.1",
+          "summary": "有比丘、比丘尼、男女居士、王臣及其他修行者來訪時，心仍傾向遠離，樂於出離，談話也以勸人離去為方向。"
+        },
+        {
+          "key": "effort",
+          "locator": "AN8.30:17",
+          "start": "17.1",
+          "summary": "努力斷不善及成就善法，不放棄。"
+        },
+        {
+          "key": "mindfulness",
+          "locator": "AN8.30:18",
+          "start": "18.1",
+          "summary": "能記得很久以前所做、所說。"
+        },
+        {
+          "key": "concentration",
+          "locator": "AN8.30:19",
+          "start": "19.1",
+          "summary": "由離欲離不善至第四禪。"
+        },
+        {
+          "key": "wisdom",
+          "locator": "AN8.30:20",
+          "start": "20.1",
+          "summary": "觀生滅、朝向苦的止息。"
+        },
+        {
+          "key": "nonproliferation",
+          "locator": "AN8.30:21",
+          "start": "21.1",
+          "summary": "心向於戲論止息，清明、安定、解脫。"
+        }
+      ],
+      "supplies": [
+        {
+          "key": "clothing",
+          "locator": "AN8.30:8",
+          "start": "8.1",
+          "summary": "家主或家主之子裝滿各色衣料的箱子"
+        },
+        {
+          "key": "food",
+          "locator": "AN8.30:9",
+          "start": "9.1",
+          "summary": "精米飯與多種菜餚"
+        },
+        {
+          "key": "lodging",
+          "locator": "AN8.30:10",
+          "start": "10.1",
+          "summary": "有門窗的閣樓"
+        },
+        {
+          "key": "seat",
+          "locator": "AN8.30:11",
+          "start": "11.1",
+          "summary": "精美床榻與床具"
+        }
+      ],
+      "reveal": {
+        "key": "eighth",
+        "locator": "AN8.30:3.10–11",
+        "start": "3.10"
+      },
+      "variants": [
+        {
+          "key": "medicine",
+          "locator": "AN8.30:12.1–2",
+          "start": "12.1"
+        },
+        {
+          "key": "verse",
+          "locator": "25.3–4",
+          "start": "25.3"
+        }
+      ]
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
@@ -9838,7 +9956,130 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "eightThoughtsReading": {
+      "sourceBlob": "4e71dc255731518b4ad13f24f43bf02631fd543e",
+      "narrative": [
+        {
+          "key": "seven",
+          "locator": "MA74 T01.540c20–541a12",
+          "start": "0540c20"
+        },
+        {
+          "key": "supplies",
+          "locator": "MA74 T01.541a12–541b16",
+          "start": "0541a12"
+        },
+        {
+          "key": "explanation",
+          "locator": "MA74 T01.541b16–542a09",
+          "start": "0541b16"
+        },
+        {
+          "key": "verse",
+          "locator": "MA74 T01.542a09–542b01",
+          "start": "0542a09"
+        }
+      ],
+      "rows": [
+        {
+          "key": "few",
+          "locator": "T01.541c13–17",
+          "start": "0541c13",
+          "summary": "不欲令他人知我有修習德行。"
+        },
+        {
+          "key": "content",
+          "locator": "T01.541c17–20",
+          "start": "0541c17",
+          "summary": "衣服可覆身、食物可充身。"
+        },
+        {
+          "key": "seclusion",
+          "locator": "T01.541c20–23",
+          "start": "0541c20",
+          "summary": "身與心二者俱遠離。"
+        },
+        {
+          "key": "effort",
+          "locator": "T01.541c23–26",
+          "start": "0541c23",
+          "summary": "斷惡不善、修善，堅固不捨方便。"
+        },
+        {
+          "key": "mindfulness",
+          "locator": "T01.541c26–28",
+          "start": "0541c26",
+          "summary": "觀身、受（覺）、心、法。"
+        },
+        {
+          "key": "concentration",
+          "locator": "T01.541c28–542a02",
+          "start": "0541c28",
+          "summary": "離欲離惡不善，至第四禪成就。"
+        },
+        {
+          "key": "wisdom",
+          "locator": "T01.542a02–05",
+          "start": "0542a02",
+          "summary": "觀興衰，智慧明達，正盡苦。"
+        },
+        {
+          "key": "nonproliferation",
+          "locator": "T01.542a05–09",
+          "start": "0542a05",
+          "summary": "心止息戲論，樂住無餘涅槃，歡喜意解。"
+        }
+      ],
+      "supplies": [
+        {
+          "key": "clothing",
+          "locator": "T01.541a16–20",
+          "start": "0541a16",
+          "summary": "王或王臣可隨時取用衣箱"
+        },
+        {
+          "key": "food",
+          "locator": "T01.541a20–24",
+          "start": "0541a20",
+          "summary": "王室廚宰調理甘美餚饌"
+        },
+        {
+          "key": "lodging",
+          "locator": "T01.541a24–28",
+          "start": "0541a24",
+          "summary": "屋舍、樓閣宮殿"
+        },
+        {
+          "key": "seat",
+          "locator": "T01.541a28–541b05",
+          "start": "0541a28",
+          "summary": "華美床座、被覆及枕頭"
+        }
+      ],
+      "reveal": {
+        "key": "eighth",
+        "locator": "MA74 T01.541a10–12",
+        "start": "0541a10"
+      },
+      "variants": [
+        {
+          "key": "outcomes",
+          "locator": "MA74 T01.541b05–18",
+          "start": "0541b05"
+        },
+        {
+          "key": "assembly",
+          "locator": "541b24–541c06",
+          "start": "0541b24"
+        },
+        {
+          "key": "verse",
+          "locator": "542a25–28",
+          "start": "0542a25"
+        }
+      ]
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",

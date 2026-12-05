@@ -1710,7 +1710,7 @@ if(document.body.dataset.r9Mode==="stories"){
  q("ta-reset").addEventListener("click",()=>{states=scenes.map(()=>({track:0,seen:[false,false,false],care:false}));current=0;q("ta-scene").value="0";draw()});draw();
 })([{"title":"走路時踢到桌腳","body":"腳趾痛（第一箭：身體苦受）","reaction":"一直想著怎麼又是我、對桌腳發火（假設中的額外心苦）。","alternate":"先辨識身體不適，與此刻心的反應分開記；是否受傷、如何照護仍要處理。"},{"title":"久坐後肩頸不舒服","body":"肩頸有不適（第一箭：身體苦受）","reaction":"陷入怨歎，又急著靠舒服的刺激逃開（假設中的額外心苦）。","alternate":"把身體不適、心的反應以及可能需要的休息或求助分開記，不宣稱不適會消失。"}],[["苦受","經文描述瞋恚可能伴隨苦受；比較不再生起瞋恚的描述。"],["樂受","經文描述對感官欲樂的貪著；比較不再被欲樂繫縛的描述。"],["不苦不樂受","經文將不如實理解受與無明相連；比較如實知道生滅、味、患、離的描述。"]]);
 
-(function installEightThoughts(rows,supplies,doc=document){
+(function installEightThoughts(supplies,conclusion,doc=document){
  const root=doc.getElementById("eight-thoughts");if(!root)return;const q=id=>root.querySelector("#"+id);
  let finalThought=false,index=0,version=0,states=supplies.map(()=>0),conditions=supplies.map(()=>0),packed=supplies.map(()=>0);
  const usable=(i,choice)=>choice>0&&conditions[i]!==choice;
@@ -1722,7 +1722,10 @@ if(document.body.dataset.r9Mode==="stories"){
   q("et-token-label").textContent=v===1?"簡單":v===2?"華美":"尚未比較";
   q("et-simple").setAttribute("aria-pressed",String(v===1));q("et-rich").setAttribute("aria-pressed",String(v===2));
   q("et-caption").textContent=v===1?c.simple:v===2?c.rich+"；"+(version===0?c.pali:c.han):"選擇要比較的經文物件，圖中標記會移動。";
-  q("et-result").textContent=(v?"經文譬喻的重點在具八念及四禪者的知足安適，不是簡單用品能保證解脫。":"尚未放入比較物件。")+" 原典："+c.loc;
+  q("et-result").textContent=v?conclusion:"尚未放入比較物件。";
+  for(const [i,id] of ["et-active-pali","et-active-han"].entries()){
+   const link=q(id);link.setAttribute("href",c.refs[i].url);link.textContent=c.refs[i].locator;
+  }
   const m=c.modern,cond=conditions[index],held=packed[index];
   q("et-condition").value=String(cond);
   q("et-need").textContent="本情境需要："+m[4]+"。";
@@ -1741,7 +1744,7 @@ if(document.body.dataset.r9Mode==="stories"){
  q("et-pack").addEventListener("click",()=>{const v=states[index];if(packed[index])return;if(!usable(index,v)){draw();q("et-pack-log").textContent="尚未備妥：所選用品不適用，請更換或修復，不必勉強使用。";return}packed[index]=v;draw()});
  q("et-unpack").addEventListener("click",()=>{packed[index]=0;draw()});
  q("et-reset").addEventListener("click",()=>{finalThought=false;index=0;version=0;states=supplies.map(()=>0);conditions=supplies.map(()=>0);packed=supplies.map(()=>0);q("et-case").value="0";q("et-version").value="0";draw()});draw();
-})([["少欲／無欲","不以讓別人知道自己有德行為目的。","不欲令他人知我有修習德行。","AN8.30:14；T01.541c13–17"],["知足","衣、食、住處及所需醫藥等資具知足。","衣服可覆身、食物可充身。","AN8.30:15；T01.541c17–20"],["遠離","有比丘、比丘尼、男女居士、王臣及其他修行者來訪時，心仍傾向遠離，樂於出離，談話也以勸人離去為方向。","身與心二者俱遠離。","AN8.30:16；T01.541c20–23"],["精勤","努力斷不善及成就善法，不放棄。","斷惡不善、修善，堅固不捨方便。","AN8.30:17；T01.541c23–26"],["念／正念","能記得很久以前所做、所說。","觀身、受（覺）、心、法。","AN8.30:18；T01.541c26–28"],["定／定意","由離欲離不善至第四禪。","離欲離惡不善，至第四禪成就。","AN8.30:19；T01.541c28–542a02"],["智慧","觀生滅、朝向苦的止息。","觀興衰，智慧明達，正盡苦。","AN8.30:20；T01.542a02–05"],["不戲論／不戲","心向於戲論止息，清明、安定、解脫。","心止息戲論，樂住無餘涅槃，歡喜意解。","AN8.30:21；T01.542a05–09"]],[{"label":"衣物","simple":"糞掃衣（以廢棄布料等製成的衣）","rich":"裝滿精美衣物的箱子","pali":"富家或家主之子","han":"王或王臣可隨時取用衣箱","loc":"AN8.30:8；T01.541a16–20","modern":["一件普通外套","一件精緻外套","普通外套破損，無法遮護","精緻外套破損，無法遮護","遮護身體"]},{"label":"食物","simple":"乞食所得的食物","rich":"精美餐點","pali":"精米飯與多種菜餚","han":"王室廚宰調理甘美餚饌","loc":"AN8.30:9；T01.541a20–24","modern":["一份樸素餐點","一份精緻餐點","樸素餐點已不宜食用","精緻餐點已不宜食用","安全且足量的食物"]},{"label":"住處","simple":"樹下住處","rich":"有門窗或樓閣的房舍","pali":"有門窗的閣樓","han":"屋舍、樓閣宮殿","loc":"AN8.30:10；T01.541a24–28","modern":["一處簡單的遮蔽空間","一間華美的房間","簡單空間漏雨，無法遮蔽","華美房間漏雨，無法遮蔽","安全、乾燥的休息空間"]},{"label":"座臥","simple":"草席、草葉座","rich":"華美床座與寢具","pali":"精美床榻與床具","han":"華美床座、被覆及枕頭","loc":"AN8.30:11；T01.541a28–541b05","modern":["一張簡單睡墊","一張華美床墊","簡單睡墊已濕透","華美床墊已濕透","乾燥可用的休息用品"]}]);
+})([{"label":"衣物","simple":"糞掃衣（以廢棄布料等製成的衣）","rich":"裝滿各色衣物的箱子","pali":"家主或家主之子裝滿各色衣料的箱子","han":"王或王臣可隨時取用衣箱","refs":[{"key":"clothing","locator":"AN8.30:8","start":"8.1","summary":"家主或家主之子裝滿各色衣料的箱子","url":"https://suttacentral.net/an8.30/pli/ms#8.1"},{"key":"clothing","locator":"T01.541a16–20","start":"0541a16","summary":"王或王臣可隨時取用衣箱","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0541a16"}],"modern":["一件普通外套","一件精緻外套","普通外套破損，無法遮護","精緻外套破損，無法遮護","遮護身體"]},{"label":"食物","simple":"乞食所得的食物","rich":"精美餐點","pali":"精米飯與多種菜餚","han":"王室廚宰調理甘美餚饌","refs":[{"key":"food","locator":"AN8.30:9","start":"9.1","summary":"精米飯與多種菜餚","url":"https://suttacentral.net/an8.30/pli/ms#9.1"},{"key":"food","locator":"T01.541a20–24","start":"0541a20","summary":"王室廚宰調理甘美餚饌","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0541a20"}],"modern":["一份樸素餐點","一份精緻餐點","樸素餐點已不宜食用","精緻餐點已不宜食用","安全且足量的食物"]},{"label":"住處","simple":"樹下住處","rich":"有門窗或樓閣的房舍","pali":"有門窗的閣樓","han":"屋舍、樓閣宮殿","refs":[{"key":"lodging","locator":"AN8.30:10","start":"10.1","summary":"有門窗的閣樓","url":"https://suttacentral.net/an8.30/pli/ms#10.1"},{"key":"lodging","locator":"T01.541a24–28","start":"0541a24","summary":"屋舍、樓閣宮殿","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0541a24"}],"modern":["一處簡單的遮蔽空間","一間華美的房間","簡單空間漏雨，無法遮蔽","華美房間漏雨，無法遮蔽","安全、乾燥的休息空間"]},{"label":"座臥","simple":"草席、草葉座","rich":"華美床座與寢具","pali":"精美床榻與床具","han":"華美床座、被覆及枕頭","refs":[{"key":"seat","locator":"AN8.30:11","start":"11.1","summary":"精美床榻與床具","url":"https://suttacentral.net/an8.30/pli/ms#11.1"},{"key":"seat","locator":"T01.541a28–541b05","start":"0541a28","summary":"華美床座、被覆及枕頭","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0541a28"}],"modern":["一張簡單睡墊","一張華美床墊","簡單睡墊已濕透","華美床墊已濕透","乾燥可用的休息用品"]}],"經文譬喻的重點在具八念及四禪者的知足安適，不是簡單用品能保證解脫。");
 
 (function installLeaksWorkbench(rows,methodUrls,factors,doc=document){
  const root=doc.getElementById("leaks-workbench");if(!root)return;
