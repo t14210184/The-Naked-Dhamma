@@ -223,6 +223,14 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
  checkTransmissionCases();
  checkFoodPresentation();
  checkTruthAnattaReadings();
+ const aggregateBase=projectAggregateNames(anattaClaim,anattaWitnesses);
+ need(JSON.stringify(aggregateBase)===JSON.stringify(projectAggregateNames(anattaClaim,[...anattaWitnesses].reverse())),"R9_ANATTA_NAME_ORDER");
+ for(const bad of [undefined,["色","受","想","識","行"],["色","受","想","行","未核定義"],["色","受"]])expectReject(()=>projectAggregateNames({...anattaClaim,aggregateNames:bad},anattaWitnesses),"R9_ANATTA_NAMES");
+ const frameworkBase=projectPathFramework(pathClaim,pathWitnesses);
+ need(JSON.stringify(frameworkBase)===JSON.stringify(projectPathFramework(pathClaim,[...pathWitnesses].reverse())),"R9_PATH_FRAMEWORK_ORDER");
+ const fw=pathWitnesses.find(w=>w.id==="E17-SA783");
+ for(const bad of [undefined,{...fw.pathFramework,text:"未核教義"},{...fw.pathFramework,locator:"T02.203a01–18"},{...fw.pathFramework,sourceBlob:"0".repeat(40)}])expectReject(()=>projectPathFramework(pathClaim,pathWitnesses.map(w=>w.id===fw.id?{...w,pathFramework:bad}:w)),"R9_PATH_FRAMEWORK");
+ expectReject(()=>projectPathFramework(pathClaim,pathWitnesses.map(w=>w.id===fw.id?{...w,url:"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0203a01"}:w)),"R9_PATH_FRAMEWORK");
  checkMindJhanaRows();
  checkLeaksReadings();
  checkEightThoughtsReadings();
@@ -2408,7 +2416,13 @@ function buildTruthSection({historyHtml,claims,evidence}){
 // R9 batch 142: qualified five aggregates across sutra and Vinaya; keep conflicting wording.
 const anattaClaim=r9Claim("C11-002-R9-02");
 const anattaWitnesses=[r9Evidence("E17-SN2259"),r9Evidence("E17-SA34"),r9Evidence("E17-DG-VIN"),r9Evidence("E17-MAHI-VIN"),r9Evidence("E17-MSV-VIN")];
-const anattaLabels=["色：身體與物質面向","受：苦樂等感受","想：辨識與表象","行：意向等造作","識：識知"];
+function projectAggregateNames(claim,records){
+ const names=r9Claim("C11-002-R9-02").aggregateNames;
+ need(claim.id==="C11-002-R9-02"&&JSON.stringify(claim.aggregateNames)===JSON.stringify(names)&&Array.isArray(names)&&names.join("、")==="色、受、想、行、識","R9_ANATTA_NAMES");
+ publicWitnessRecords(claim,records);
+ return names.slice();
+}
+const anattaLabels=projectAggregateNames(anattaClaim,anattaWitnesses);
 function projectAnattaVersions(claim,records){
  publicWitnessRecords(claim,records);
  return ["E17-SN2259","E17-SA34","E17-DG-VIN","E17-MAHI-VIN","E17-MSV-VIN"].map((id,i)=>{
@@ -2474,7 +2488,7 @@ function buildAnattaSection({historyHtml,claims,evidence}){
  const drawing='<svg viewBox="0 0 320 186" width="100%" role="img" aria-label="虛構茶杯案：杯子在桌上或手中，光線改變杯色示意，熱氣可消失"><rect x="10" y="10" width="300" height="166" rx="10" fill="none" stroke="currentColor" stroke-opacity=".45"/><path d="M26 148h268" stroke="#b19061" stroke-width="7" stroke-linecap="round"/><circle cx="255" cy="44" r="19" fill="#c4aa75"/><path d="M255 65v51" stroke="#c4aa75" stroke-width="18" stroke-linecap="round"/><path id="anatta-hand" d="M247 93l-52 21" stroke="#c4aa75" stroke-width="13" stroke-linecap="round" opacity="0"/><g id="anatta-cup" transform="translate(0 0)"><g id="anatta-steam"><path d="M105 81q-11-12 0-24t0-22m19 46q-11-12 0-24t0-22" stroke="currentColor" stroke-opacity=".5" stroke-width="3" fill="none" stroke-linecap="round"/></g><rect id="anatta-cup-body" x="82" y="92" width="65" height="48" rx="8" fill="#858b92"/><path d="M148 102q28-6 26 12t-26 12" fill="none" stroke="#858b92" stroke-width="5"/></g><text x="112" y="165" text-anchor="middle" fill="currentColor" font-size="13">茶杯</text><text x="250" y="165" text-anchor="middle" fill="currentColor" font-size="13">虛構人物</text></svg>';
  const opts=anattaVersions.map(v=>'<option value="'+esc(v.key)+'">'+esc(v.label)+'</option>').join("");
  const versionsStatic=renderAnattaVersions();
- const story='<div id="five-aggregates"><h3>五面觀察窗：同一杯茶，情境改變了什麼？</h3><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>傳本差異：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><h4>現代虛構茶杯案</h4><p>一位人物看著熱茶。你可以先留存他的自述，再改變光線、拿起或放下杯子、讓茶冷卻。畫面顯示杯子位置與熱氣；五類記錄中，內心部分只是這位虛構人物的自述，不表示所有人都會有同樣的感受或意向。</p><div id="anatta-desk" class="r83-workbench js-only">'+drawing+'<div class="controls"><button type="button" id="anatta-record">留存當下記錄</button><button type="button" id="anatta-touch">模擬拿起杯子</button><button type="button" id="anatta-release">放回桌上</button><button type="button" id="anatta-cool">等待茶冷卻</button><button type="button" id="anatta-light" aria-pressed="false">切換光線</button><button type="button" id="anatta-reset">重置情境</button></div><p id="anatta-status" role="status"></p>'+anattaLabels.map((x,i)=>'<article class="story-subbox"><h4>'+esc(x)+'</h4><p>先前：<span id="anatta-before-'+i+'"></span></p><p>當下：<span id="anatta-now-'+i+'"></span></p></article>').join("")+'<label for="anatta-version">切換古代傳本（不改變茶杯記錄）</label><select id="anatta-version" style="display:block;width:100%;max-width:100%;min-height:48px;font:inherit">'+opts+'</select><p id="anatta-version-text" role="status"></p><p class="small" id="anatta-version-loc"></p></div><div id="anatta-static"><h4>不用操作也可以理解</h4><p>茶杯、接觸、辨識、意向與注意情境可能改變；這個虛構示例只說明如何區分先前和當下的觀察，不用來證明經文中的宗教結論。五類術語不是五個固定器官，亦非這五項示例的全部定義。</p>'+versionsStatic+'</div><div id="s-core-variants" class="source-door"><a href="./history-research.html#anatta-research">五個經律傳本正文及異文</a></div><p id="s-core-senior22"><a href="./history-research.html#e17b">犍陀羅寫本平行線索（研究待查）</a></p></div>';
+ const story='<div id="five-aggregates"><h3>五面觀察窗：同一杯茶，情境改變了什麼？</h3><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>傳本差異：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><h4>現代虛構茶杯案</h4><p>一位人物看著熱茶。你可以先留存他的自述，再改變光線、拿起或放下杯子、讓茶冷卻。畫面顯示杯子位置與熱氣；五類記錄中，內心部分只是這位虛構人物的自述，不表示所有人都會有同樣的感受或意向。</p><div id="anatta-desk" class="r83-workbench js-only">'+drawing+'<div class="controls"><button type="button" id="anatta-record">留存當下記錄</button><button type="button" id="anatta-touch">模擬拿起杯子</button><button type="button" id="anatta-release">放回桌上</button><button type="button" id="anatta-cool">等待茶冷卻</button><button type="button" id="anatta-light" aria-pressed="false">切換光線</button><button type="button" id="anatta-reset">重置情境</button></div><p id="anatta-status" role="status"></p>'+anattaLabels.map((x,i)=>'<article class="story-subbox"><h4>'+esc(x)+'｜虛構記錄</h4><p>先前：<span id="anatta-before-'+i+'"></span></p><p>當下：<span id="anatta-now-'+i+'"></span></p></article>').join("")+'<label for="anatta-version">切換古代傳本（不改變茶杯記錄）</label><select id="anatta-version" style="display:block;width:100%;max-width:100%;min-height:48px;font:inherit">'+opts+'</select><p id="anatta-version-text" role="status"></p><p class="small" id="anatta-version-loc"></p></div><div id="anatta-static"><h4>不用操作也可以理解</h4><p>茶杯、接觸、辨識、意向與注意情境可能改變；這個虛構示例只說明如何區分先前和當下的觀察，不用來證明經文中的宗教結論。五類術語不是五個固定器官，亦非這五項示例的全部定義。</p>'+versionsStatic+'</div><div id="s-core-variants" class="source-door"><a href="./history-research.html#anatta-research">五個經律傳本正文及異文</a></div><p id="s-core-senior22"><a href="./history-research.html#e17b">犍陀羅寫本平行線索（研究待查）</a></p></div>';
  const research='<section id="anatta-research" class="research-sec wide"><div class="container"><h2>無我相經｜五類身心與傳本異文</h2>'+renderQualifiedClaim(anattaClaim,anattaWitnesses)+'<h3>五個傳本：控制論證、問答及結語分開讀</h3>'+renderAnattaVersions()+'<aside id="e17b" data-scope="PENDING" class="story-subbox"><h3>更多平行見證：本批不增計獨立來源</h3><p>雪梨大學 Allon、Majcher、McCrabb 2020 年 RS22.02 數位校勘出版索引列出犍陀羅、梵文、藏文及其他經律。<a href="https://gandhari-texts.sydney.edu.au/edition/a%E1%B9%87atvalak%E1%B9%A3a%E1%B9%87a-sutra/">正式校勘出版入口</a>（DOI 10.30722/JGBT.2020.001）；本批確認出版及平行索引，未重讀原卷逐行或確認所有獨立性。舊E17B保留歷史。</p><p>另實讀義淨譯 <a href="https://cbetaonline.dila.edu.tw/zh/T02n0102_p0499c05">T102《佛說五蘊皆空經》T02.499c05–27</a>，CBETA固定版8ebac86d00719479db5777dc6cd77ba111c3067a；blob 63bc5be67b33ccce7ff72a18bba2e6341c51b17b；含三苦與四重我關係等表述。與其他傳承獨立性未核定，不以另一漢譯增加獨立家族。</p></aside><p><a href="./history.html#five-aggregates">返回五面觀察窗</a></p></div></section>';
  return {story,research,script:"("+installAnatta.toString()+")("+JSON.stringify(anattaVersions)+","+makeAnattaModel.toString()+");\n"};
 }
@@ -2619,11 +2633,18 @@ function installPath(makeModel,doc=document){
  for(const key of ["inspect","revise","send","correct","reset"])q("#path-"+key).addEventListener("click",()=>{model.act(key);paint();});
  paint();
 }
+function projectPathFramework(claim,records){
+ const w=records.find(r=>r.id==="E17-SA783"),canonical=r9Evidence("E17-SA783"),f=w?.pathFramework;
+ need(claim.id==="C11-002-R9-03"&&f&&JSON.stringify(f)===JSON.stringify(canonical.pathFramework)&&w.textKey==="SA783"&&w.url===canonical.url&&w.locator===canonical.locator&&f.locator==="T02.202c12–29"&&nonblank(f.text),"R9_PATH_FRAMEWORK");
+ assertPairedSourceBlob(w,f);
+ publicWitnessRecords(claim,records);
+ return {text:f.text,locator:f.locator,url:w.url};
+}
 function buildPathSection({historyHtml,claims,evidence}){
  need(historyHtml.includes('data-field-row="src-early-l0260"')&&claims.some(c=>c.id==="C11-002")&&evidence.some(e=>e.id==="E17"),"S11_REAL_EIGHTFOLD_ROUTE");
  const p=projectQualifiedClaim(pathClaim,pathWitnesses);
- const framework=pathWitnesses.find(w=>w.id==="E17-SA783");
- const cards='<p class="note">《雜阿含》783 只列八支及斷貪瞋癡的目的，不作逐支定義。<a href="'+esc(framework.url)+'">讀原典（T02.202c12–29）</a>。以下三本各自列出實讀段落的白話摘要，不拼成統一經文。</p>'+pathRows.map((r,i)=>'<article class="story-subbox" id="path-reading-'+(i+1)+'"><h4>'+(i+1)+'．'+esc(r.label)+'｜'+esc(r.gloss)+'</h4>'+r.readings.map(x=>'<p><strong>'+esc(x.label)+'：</strong>'+esc(x.answer)+' <a href="'+esc(x.url)+'">'+esc(x.locator)+'</a></p>').join("")+'</article>').join("");
+ const framework=projectPathFramework(pathClaim,pathWitnesses);
+ const cards='<p class="note">'+esc(framework.text)+'<a href="'+esc(framework.url)+'">讀原典（'+esc(framework.locator)+'）</a>。以下三本各自列出實讀段落的白話摘要，不拼成統一經文。</p>'+pathRows.map((r,i)=>'<article class="story-subbox" id="path-reading-'+(i+1)+'"><h4>'+(i+1)+'．'+esc(r.label)+'｜'+esc(r.gloss)+'</h4>'+r.readings.map(x=>'<p><strong>'+esc(x.label)+'：</strong>'+esc(x.answer)+' <a href="'+esc(x.url)+'">'+esc(x.locator)+'</a></p>').join("")+'</article>').join("");
  const story='<div id="eightfold-path"><h3>八正道：一則還沒有送出的訊息</h3><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>版本差異：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><h4>現代虛構情境｜早餐店找零爭議</h4><p>群組草稿指控店員偷錢。你可以檢查虛構收據、改寫草稿、送出或不傳；如果已送出，可以再補充更正，原訊息仍留在對話紀錄。此示例只示範局部行動與可見後果。</p><div class="r83-workbench js-only"><div class="story-subbox"><h4>查證桌</h4><p id="path-receipt"></p><h4>待送草稿</h4><p id="path-draft"></p><div class="controls"><button id="path-inspect" type="button">檢視收據</button><button id="path-revise" type="button">修改草稿</button><button id="path-send" type="button">送到群組</button><button id="path-correct" type="button">補充更正</button><button id="path-reset" type="button">重來</button></div></div><div class="story-subbox" aria-live="polite"><h4>群組已收到的原訊息</h4><p id="path-inbox"></p><h4>後續更正</h4><p id="path-correction"></p></div><p id="path-status" role="status"></p></div><div id="path-static"><h4>完整文字對讀（不需操作）</h4><p>先查證收據只見差額而不見故意偷竊，便可修改未送出的指控；若已傳，補充更正並不抹去原訊息。現代情境不等同古代經文、心理學實驗或修證結果。</p>'+cards+'</div><p class="source-door"><a id="path-source" href="./history-research.html#eightfold-research">SN45.8、SA783／784、MA189 原典與異文</a></p></div>';
  const research='<section id="eightfold-research" class="research-sec wide"><div class="container"><h2>八正道｜共同框架與異文</h2><p>舊 C11-002 與 E17 之混合材料不自動准入；本節僅核證八支共同框架及列明的交集。</p>'+renderQualifiedClaim(pathClaim,pathWitnesses)+'<h3>逐支自撰摘要</h3>'+cards+'<aside data-scope="PENDING" class="story-subbox"><h3>待核線索</h3><p>單譯 T112 已實讀指定正文，但傳承獨立性與異文來源尚待確認；不增加 CORE 見證，不以其特有儀式敘述替代共同八支。其餘梵、藏等平行本尚待正文校勘。</p></aside><p><a href="./history.html#eightfold-path">返回群組訊息情境</a></p></div></section>';
  return {story,research,script:"("+installPath.toString()+")("+makePathModel.toString()+");\n"};

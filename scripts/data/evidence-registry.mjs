@@ -9514,6 +9514,11 @@ export const R9_CORE_EVIDENCE = [
     "independence": "漢譯阿含間保守合計一個傳承家族；與巴利有共同祖源及交流可能，不當成獨立目擊。",
     "version": "CBETA xml-p5 固定 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T02/T02n0099.xml；blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f；2026-12-03 正文實讀",
     "id": "E17-SA783",
+    "pathFramework": {
+      "sourceBlob": "58d4a3c83f5a7053d90f160559bff90bdffbe09f",
+      "locator": "T02.202c12–29",
+      "text": "《雜阿含》783 的主要問答列八支及斷貪瞋癡的目的，末尾另列調伏等同型經，未逐支定義。"
+    },
     "textKey": "SA783",
     "title": "《雜阿含經》第783經",
     "locator": "T02 no.99 202c12–29",
