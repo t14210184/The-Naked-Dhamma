@@ -716,12 +716,21 @@ if(document.body.dataset.r9Mode==="stories"){
  const tracks=document.getElementById("footprints");if(tracks)installTracks(routes,tracks);
  const give=document.getElementById("monopoly");
  if(give){
-  const q=s=>give.querySelector(s);let blocked=false,target="a",sent="";
-  function paint(){q("#give-gate").setAttribute("opacity",blocked?"1":"0");q("#give-parcel").setAttribute("transform",sent==="a"?"translate(-96 65)":sent==="b"?"translate(96 65)":"translate(0 0)");q("#give-send").disabled=Boolean(sent);q("#give-result").textContent=sent?"一份物資已交付給"+(sent==="a"?"甲":"乙")+"。":blocked&&target==="b"?"乙的通道被阻擋，物資仍在手上。":"物資尚未交付。";q("#give-block").setAttribute("aria-pressed",String(blocked));for(const b of give.querySelectorAll("[data-give-target]"))b.setAttribute("aria-pressed",String(b.dataset.giveTarget===target))}
-  for(const b of give.querySelectorAll("[data-give-target]"))b.addEventListener("click",()=>{target=b.dataset.giveTarget;sent="";paint()});
-  q("#give-block").addEventListener("click",()=>{blocked=!blocked;sent="";paint()});
-  q("#give-send").addEventListener("click",()=>{if(!sent&&!(blocked&&target==="b"))sent=target;paint()});
-  q("#give-reset").addEventListener("click",()=>{blocked=false;target="a";sent="";paint()});paint();
+  const q=s=>give.querySelector(s);let blocked=false,target="a",sent="",notice="";const receipts=new Map();
+  const label=k=>k==="a"?"甲":"乙",key=(k,b)=>k+"-"+(b?"closed":"open");
+  function paint(){
+   q("#give-gate").setAttribute("opacity",blocked?"1":"0");
+   q("#give-parcel").setAttribute("transform",sent==="a"?"translate(-96 65)":sent==="b"?"translate(96 65)":"translate(0 0)");
+   q("#give-send").disabled=Boolean(sent);
+   q("#give-result").textContent=(notice?notice+" ":"")+(sent?"一份物資已交付給"+label(sent)+"。":blocked&&target==="b"?"乙的通道被阻擋，物資仍在手上。":"物資尚未交付。");
+   q("#give-block").setAttribute("aria-pressed",String(blocked));
+   for(const b of give.querySelectorAll("[data-give-target]"))b.setAttribute("aria-pressed",String(b.dataset.giveTarget===target));
+   for(const k of ["a","b"])for(const closed of [false,true])q("#give-record-"+key(k,closed)).textContent=receipts.get(key(k,closed))||"尚未嘗試";
+  }
+  for(const b of give.querySelectorAll("[data-give-target]"))b.addEventListener("click",()=>{if(target!==b.dataset.giveTarget){notice=sent?"切換對象，開始新的比較情境；先前紀錄仍保留。":"";target=b.dataset.giveTarget;sent=""}paint()});
+  q("#give-block").addEventListener("click",()=>{notice=sent?"切換障礙，開始新的比較情境；先前紀錄仍保留。":"";blocked=!blocked;sent="";paint()});
+  q("#give-send").addEventListener("click",()=>{if(sent)return;notice="";if(blocked&&target==="b"){receipts.set(key(target,blocked),"嘗試交付，未送達")}else{sent=target;receipts.set(key(target,blocked),"已模擬送達")}paint()});
+  q("#give-reset").addEventListener("click",()=>{blocked=false;target="a";sent="";notice="";receipts.clear();paint()});paint();
  }
  const dead=document.getElementById("ancestors");
  if(dead){
