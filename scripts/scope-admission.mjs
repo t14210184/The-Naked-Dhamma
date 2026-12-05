@@ -997,7 +997,7 @@ function renderMettaReadings(id,title){
 }
 function checkMettaReadings(){
  const good=projectMettaReadings(mettaClaim,mettaWitnesses);
- need(good.editions[1].links[0].body.includes("沒有為第二位逐一指定早中晚")&&good.editions[1].practice.length===1,"R9_METTA_HAN_SCHEDULE_EXPLICIT");
+ need(good.editions[1].links[0].body.includes("不重列三時")&&good.editions[1].links[0].body.includes("沒有為第二位逐一指定早中晚")&&good.editions[1].practice.length===1,"R9_METTA_HAN_SCHEDULE_EXPLICIT");
  need(JSON.stringify(good)===JSON.stringify(projectMettaReadings(mettaClaim,[...mettaWitnesses].reverse())),"R9_METTA_ORDER");
  for(let i=0;i<2;i++){
   const change=fn=>mettaWitnesses.map((w,j)=>{if(i!==j)return w;const r=JSON.parse(JSON.stringify(w.mettaReading));fn(r);return {...w,mettaReading:r}});
