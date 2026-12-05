@@ -4771,11 +4771,100 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "arrowDoctrine": {
+      "sourceBlob": "74b638af83385cc90342e7de8f3fe7a0b607ba6b",
+      "segments": [
+        {
+          "key": "eternal",
+          "kind": "view",
+          "text": "世界是恆常的",
+          "locator": "MN 63:2.3"
+        },
+        {
+          "key": "noneternal",
+          "kind": "view",
+          "text": "世界不是恆常的",
+          "locator": "MN 63:2.3"
+        },
+        {
+          "key": "finite",
+          "kind": "view",
+          "text": "世界有邊界",
+          "locator": "MN 63:2.3"
+        },
+        {
+          "key": "infinite",
+          "kind": "view",
+          "text": "世界沒有邊界",
+          "locator": "MN 63:2.3"
+        },
+        {
+          "key": "same",
+          "kind": "view",
+          "text": "生命與身體相同",
+          "locator": "MN 63:2.3"
+        },
+        {
+          "key": "different",
+          "kind": "view",
+          "text": "生命與身體不同",
+          "locator": "MN 63:2.3"
+        },
+        {
+          "key": "after-exists",
+          "kind": "view",
+          "text": "如來死後存在",
+          "locator": "MN 63:2.3"
+        },
+        {
+          "key": "after-absent",
+          "kind": "view",
+          "text": "如來死後不存在",
+          "locator": "MN 63:2.3"
+        },
+        {
+          "key": "after-both",
+          "kind": "view",
+          "text": "如來死後既存在又不存在",
+          "locator": "MN 63:2.3"
+        },
+        {
+          "key": "after-neither",
+          "kind": "view",
+          "text": "如來死後既非存在也非不存在",
+          "locator": "MN 63:2.3"
+        },
+        {
+          "key": "suffering",
+          "kind": "teaching",
+          "text": "苦",
+          "locator": "MN 63:9.2"
+        },
+        {
+          "key": "arising",
+          "kind": "teaching",
+          "text": "苦的成因",
+          "locator": "MN 63:9.3–4"
+        },
+        {
+          "key": "cessation",
+          "kind": "teaching",
+          "text": "苦的止息",
+          "locator": "MN 63:9.5–6"
+        },
+        {
+          "key": "path",
+          "kind": "teaching",
+          "text": "通往苦止息的道路",
+          "locator": "MN 63:9.7–8"
+        }
+      ]
+    }
   },
   {
     "id": "E00-MA221",
-    "pairedReading": {"sourceBlob":"c61671843a4c839c6ee61869eee69341ced8cab9","segments":[{"key":"射箭者姓名與身分","locator":"T01.804c27–29","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0804c27"},{"key":"射箭者外貌與來處","locator":"T01.804c28–805a01","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0804c28"},{"key":"弓與弓弦的細節","locator":"T01.805a01–06","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a01"},{"key":"箭桿與箭頭的細節","locator":"T01.805a07、a11–15","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a07"},{"key":"箭羽與箭的纏束","locator":"T01.805a08–11","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a08"}]},
+    "pairedReading": {"sourceBlob":"b663ce5abbfe76d84586569652780369f59a85af","segments":[{"key":"射箭者姓名與身分","locator":"T01.804c27–29","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0804c27"},{"key":"射箭者外貌與來處","locator":"T01.804c28–805a01","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0804c28"},{"key":"弓與弓弦的細節","locator":"T01.805a01–06","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a01"},{"key":"箭桿與箭頭的細節","locator":"T01.805a07、a11–15","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a07"},{"key":"箭羽與箭的纏束","locator":"T01.805a08–11","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a08"}]},
     "textKey": "MA221",
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
@@ -4796,7 +4885,96 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "arrowDoctrine": {
+      "sourceBlob": "b663ce5abbfe76d84586569652780369f59a85af",
+      "segments": [
+        {
+          "key": "eternal",
+          "kind": "view",
+          "text": "世有常",
+          "locator": "T01.804a26"
+        },
+        {
+          "key": "noneternal",
+          "kind": "view",
+          "text": "世無有常",
+          "locator": "T01.804a26"
+        },
+        {
+          "key": "finite",
+          "kind": "view",
+          "text": "世有底",
+          "locator": "T01.804a26"
+        },
+        {
+          "key": "infinite",
+          "kind": "view",
+          "text": "世無底",
+          "locator": "T01.804a26–27"
+        },
+        {
+          "key": "same",
+          "kind": "view",
+          "text": "命即是身",
+          "locator": "T01.804a27"
+        },
+        {
+          "key": "different",
+          "kind": "view",
+          "text": "命異身異",
+          "locator": "T01.804a27"
+        },
+        {
+          "key": "after-exists",
+          "kind": "view",
+          "text": "如來終",
+          "locator": "T01.804a27"
+        },
+        {
+          "key": "after-absent",
+          "kind": "view",
+          "text": "如來不終",
+          "locator": "T01.804a27–28"
+        },
+        {
+          "key": "after-both",
+          "kind": "view",
+          "text": "如來終不終",
+          "locator": "T01.804a28"
+        },
+        {
+          "key": "after-neither",
+          "kind": "view",
+          "text": "如來亦非終亦非不終",
+          "locator": "T01.804a28"
+        },
+        {
+          "key": "suffering",
+          "kind": "teaching",
+          "text": "苦",
+          "locator": "T01.805c03"
+        },
+        {
+          "key": "arising",
+          "kind": "teaching",
+          "text": "苦習",
+          "locator": "T01.805c03"
+        },
+        {
+          "key": "cessation",
+          "kind": "teaching",
+          "text": "苦滅",
+          "locator": "T01.805c03"
+        },
+        {
+          "key": "path",
+          "kind": "teaching",
+          "text": "苦滅道跡",
+          "locator": "T01.805c03"
+        }
+      ]
+    }
   },
   {
     "id": "E00-MN22",
@@ -4921,7 +5099,7 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E00-MA180",
-    "pairedReading": {"sourceBlob":"c61671843a4c839c6ee61869eee69341ced8cab9","segments":[{"key":"yn","locator":"MA 180 T01.722c03–07","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c03"},{"key":"ny","locator":"MA 180 T01.722c07–12","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c07"},{"key":"nn","locator":"MA 180 T01.722c12–17","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c12"},{"key":"yy","locator":"MA 180 T01.722c17–21","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c17"}]},
+    "pairedReading": {"sourceBlob":"b663ce5abbfe76d84586569652780369f59a85af","segments":[{"key":"yn","locator":"MA 180 T01.722c03–07","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c03"},{"key":"ny","locator":"MA 180 T01.722c07–12","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c07"},{"key":"nn","locator":"MA 180 T01.722c12–17","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c12"},{"key":"yy","locator":"MA 180 T01.722c17–21","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c17"}]},
     "textKey": "MA180",
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
