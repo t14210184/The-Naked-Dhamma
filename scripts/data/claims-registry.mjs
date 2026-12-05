@@ -2595,6 +2595,26 @@ export const R9_CORE_CLAIMS = [
   },
   {
     "id": "C00-002-R9-01",
+    "researchOnlyNote": {
+      "scopeStatus": "PENDING",
+      "publicUse": "RESEARCH_ONLY",
+      "access": "PRIMARY_CHECKED",
+      "sourceKind": "SUTTA",
+      "transmissionKey": "unresolved-ekottarika",
+      "sourcePath": "T/T02/T02n0125.xml",
+      "sourceBlob": "632a11230ebbcf8bb74e803dbdf900c8160f96c2",
+      "rights": "古代經文定位與自撰中文摘要；不重製現代譯文或 XML 全文",
+      "title": "EA 27.3｜傳承歸屬待確認，非第三獨立CORE見證",
+      "start": "0644b19",
+      "locator": "T02 no.125, 644b19–645a15 正文",
+      "url": "https://cbetaonline.dila.edu.tw/zh/T02n0125_p0644b19",
+      "version": "CBETA xml-p5 固定版本 8ebac86d00719479db5777dc6cd77ba111c3067a T/T02/T02n0125.xml blob 632a11230ebbcf8bb74e803dbdf900c8160f96c2，2026-12-02 實讀。",
+      "support": "644c06–20毘羅摩大施；c20–645a07僧房、三自歸、五戒、彈指慈愍、須臾間世間不可樂想。無AN／MA逐級供食聖者鏈。a07–15揭過去施主為我，囑歡喜惠施、不起想著、親自施、發願求報。",
+      "quotation": "須臾之間，起於世間不可樂想",
+      "publicBoundary": "保留異文，不將此句等同另外兩本結尾。歸屬及依存關係仍待查；不把三版本數冒充三獨立部派。",
+      "scopeReason": "部派歸屬與依存未定；不算獨立共同見證。",
+      "readback": "2026-12-06 重新取得固定 blob，實讀 644b19–645a15，尤其 644c06–645a15。"
+    },
     "velamaScenes": [
       {
         "key": "meal",
@@ -4011,6 +4031,24 @@ export const R9_CORE_CLAIMS = [
   },
   {
     "id": "C11-003-R9-01",
+    "researchOnlyNote": {
+      "scopeStatus": "PENDING",
+      "publicUse": "RESEARCH_ONLY",
+      "access": "PRIMARY_CHECKED",
+      "sourceKind": "SUTTA",
+      "transmissionKey": "unresolved-ekottarika",
+      "sourcePath": "T/T02/T02n0125.xml",
+      "sourceBlob": "632a11230ebbcf8bb74e803dbdf900c8160f96c2",
+      "rights": "古代經文定位與自撰中文摘要；不重製現代譯文或 XML 全文",
+      "title": "增壹阿含12.1",
+      "start": "0568a01",
+      "locator": "T02.568a01–569b12",
+      "url": "https://cbetaonline.dila.edu.tw/zh/T02n0125_p0568a01",
+      "version": "CBETA xml-p5 固定8ebac86d00719479db5777dc6cd77ba111c3067a；blob 632a11230ebbcf8bb74e803dbdf900c8160f96c2，已實讀正文。",
+      "support": "四意止共同框架；開場舍衛城，身觀不列呼吸、姿勢與日常活動，另有身孔譬喻；法觀列七覺意與四禪。部派歸屬尚不確定，待查。DN22 同巴利傳承不另計，SHT11等殘片尚未取得正文。",
+      "scopeReason": "部派歸屬與依存未定；不算獨立共同見證。",
+      "readback": "2026-12-06 重新取得固定 blob，實讀 568a01–569b12，身觀 568a17–568b27、法觀 569a19–569b12。"
+    },
     "scopeStatus": "CORE",
     "statement": "四念住共同教導觀察身、受、心、法，辨識經驗和修行條件，不只是追求放鬆。",
     "story": "兩本經把場景放在拘樓地區。佛陀向比丘解說以身、感受、心、法四方面安立念，目的是淨化、越過憂苦並走向解脫。身的觀察包括行住坐臥、日常活動、呼吸、身體構成、諸界及身體死後會敗壞。像有視力的人辨認容器裡的種子，經文以此比喻辨認身體各部分，而不是把外表當成全部。感受方面，知道樂、苦、不苦不樂；心方面，知道有欲、瞋、癡或沒有這些狀態；法方面，觀察五蓋、六處與繫縛、七覺支等是否生起以及止息或培育。經文以修習四念住通往解脫作結，不能把它縮減成短暫放鬆或自我感覺良好。",
