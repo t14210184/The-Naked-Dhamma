@@ -830,9 +830,10 @@ if(document.body.dataset.r9Mode==="stories"){
    q("#kamma-observation").textContent=chosen?cases[chosen][0]+"："+cases[chosen][1]+"；背景："+cases[chosen][2]:"選一份虛構送餐紀錄，查看行動、結果與背景。";
    q("#kamma-record").disabled=!chosen||recorded.has(chosen);q("#kamma-remove").disabled=!recorded.has(chosen);
    q("#kamma-notes").replaceChildren();
-   for(const id of recorded){const li=document.createElement("li");li.textContent=cases[id].join("｜");q("#kamma-notes").append(li)}
-   const against=draft==="all-on"?"b":draft==="all-late"?"c":"";
-   q("#kamma-result").textContent=!draft?"尚未提出假設。":recorded.has(against)?"發現反例："+cases[against][1]+"。撤回全稱斷言，調查條件。":"目前記錄尚未呈現這個假設的反例，不代表已證明。";
+   const against=draft==="all-on"?"b":draft==="all-late"?"c":"",compatible=draft==="all-on"?"a":draft==="all-late"?"d":"";
+   let counts={fits:0,counters:0,other:0};
+   for(const id of recorded){const li=document.createElement("li");let kind=!draft?"尚未比對":id===against?"反例":id===compatible?"符合一例":"不屬於此假設對象";li.textContent=cases[id].join("｜")+"｜"+kind;q("#kamma-notes").append(li);if(draft)counts[id===against?"counters":id===compatible?"fits":"other"]++}
+   q("#kamma-result").textContent=!draft?"尚未提出假設。":(recorded.has(against)?"發現反例："+cases[against][1]+"。撤回全稱斷言，調查條件。":"目前記錄尚未呈現這個假設的反例，不代表已證明。")+" 目前板上：符合 "+counts.fits+" 筆、反例 "+counts.counters+" 筆、不屬於此假設對象 "+counts.other+" 筆。移除紀錄不會讓已發生的事件消失。";
   }
   for(const b of kamma.querySelectorAll("[data-kamma-case]"))b.addEventListener("click",()=>{chosen=b.dataset.kammaCase;paint()});
   for(const b of kamma.querySelectorAll("[data-kamma-draft]"))b.addEventListener("click",()=>{draft=b.dataset.kammaDraft;paint()});

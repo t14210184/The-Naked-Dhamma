@@ -5242,7 +5242,7 @@ export const R9_CORE_EVIDENCE = [
     "version": "SuttaCentral bilara-data published root/pli/ms/sutta/mn/mn136_root-pli-ms.json，blob aea0996730c254cadb34eca7038a64115dde0312，2026-12-02實讀正文",
     "url": "https://suttacentral.net/mn136/pli/ms",
     "rights": "古代正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "三感受、四類、所見與普遍斷言區分、其他業與見解。",
+    "support": "2–7三彌提問答、傳報及三感受；8–12四例及四種過度推論；13–16認可／拒絕逐項裁決；17–20先前或後來所作、臨終見解及不同時機受報；21四類業及外觀。",
     "independence": "不同早期傳承，非同一現代譯本；共同祖源與傳播依存未定，非獨立目擊資料。",
     "supportedClaimIds": [
       "C00-013-R9-01"
@@ -5266,7 +5266,7 @@ export const R9_CORE_EVIDENCE = [
     "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0026.xml，blob b663ce5abbfe76d84586569652780369f59a85af，2026-12-02實讀指定段",
     "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0706b12",
     "rights": "古代正文定位及自撰白話；不重製現代譯文或註疏",
-    "support": "三感受、四例、個案與普遍斷言；漢譯特有果實譬喻另記。",
+    "support": "706b14–707a25三彌提問答、大周那傳報、三感受；707a26–707c21四例與推論；707c22–708b13認可／拒絕逐項裁決；708b13–c20已受報、後報、先前未盡業與臨終見解；708c21–26四種㮈果譬喻。",
     "independence": "不同早期傳承，非同一現代譯本；共同祖源與傳播依存未定，非獨立目擊資料。",
     "supportedClaimIds": [
       "C00-013-R9-01"
