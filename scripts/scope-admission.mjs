@@ -302,6 +302,20 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
   expectReject(()=>projectArrowDoctrine(arrowDoctrineClaim,change({scopeStatus:"PENDING"})),"R9_WITNESS_PUBLIC_USE");
  }
  expectReject(()=>projectArrowDoctrine(arrowDoctrineClaim,arrowDoctrineWitnesses.map(w=>({...w,arrowDoctrine:arrowDoctrineWitnesses.find(x=>x.id!==w.id).arrowDoctrine}))),"R9_ARROW_DOCTRINE_MISMATCH");
+ const sivakaRead=projectSivakaReading(sufferingClaim,sufferingWitnesses);
+ need(JSON.stringify(projectSivakaReading(sufferingClaim,[...sufferingWitnesses].reverse()))===JSON.stringify(sivakaRead),"R9_SIVAKA_ORDER");
+ need(sivakaRead.scenes.length===4&&sivakaRead.lists[0].rows.length===8&&sivakaRead.lists[1].rows.length===7,"R9_SIVAKA_COUNTS");
+ for(const w of sufferingWitnesses){
+  const r=w.sivakaReading,change=fields=>sufferingWitnesses.map(x=>x.id===w.id?{...x,...fields}:x);
+  expectReject(()=>projectSivakaReading(sufferingClaim,change({sivakaReading:{...r,segments:[{...r.segments[0],label:"UNADMITTED_FIXTURE"},...r.segments.slice(1)]}})),"R9_SIVAKA_READING_MISMATCH");
+  expectReject(()=>projectSivakaReading(sufferingClaim,change({sivakaReading:{...r,segments:r.segments.slice(1)}})),"R9_SIVAKA_READING_MISMATCH");
+  expectReject(()=>projectSivakaReading(sufferingClaim,change({sivakaReading:{...r,scenes:[{...r.scenes[0],locator:r.scenes[1].locator},...r.scenes.slice(1)]}})),"R9_SIVAKA_READING_MISMATCH");
+  expectReject(()=>projectSivakaReading(sufferingClaim,change({scopeStatus:"PENDING"})),"R9_WITNESS_PUBLIC_USE");
+  expectReject(()=>assertSourceBlobBindings({...w,sivakaReading:{...r,sourceBlob:"0000000000000000000000000000000000000000"}}),"R9_SOURCE_BLOB_BINDING");
+ }
+ expectReject(()=>projectSivakaReading(sufferingClaim,sufferingWitnesses.map(w=>({...w,sivakaReading:sufferingWitnesses.find(v=>v.id!==w.id).sivakaReading}))),"R9_SIVAKA_READING_MISMATCH");
+ expectReject(()=>assertSourceBlobBindings({...sufferingWitnesses[0],nested:{wrong:{sourceBlob:"not-a-blob"}}}),"R9_SOURCE_BLOB_BINDING");
+ for(const w of R9_CORE_EVIDENCE)assertSourceBlobBindings(w);
  const elephantProjected=projectElephantRows(elephantClaim,[...elephantWitnesses].reverse());
  need(JSON.stringify(elephantProjected)===JSON.stringify(elephantRows),"R9_ELEPHANT_ORDER_INDEPENDENT");
  for(const w of elephantWitnesses){
@@ -1815,6 +1829,32 @@ function buildFruitSection({indexHtml}){
 
 const sufferingClaim=r9Claim("C00-019-R9-01");
 const sufferingWitnesses=[r9Evidence("E00-SIVAKA-SN3621"),r9Evidence("E00-SIVAKA-SA977")];
+function projectSivakaReading(claim,records){
+ publicWitnessRecords(claim,records);
+ const meta=r9Claim(claim.id).sivakaScenes,sceneKeys=["question","known-conditions","other-causes","ending"];
+ need(Array.isArray(meta)&&JSON.stringify(meta.map(r=>r.key))===JSON.stringify(sceneKeys)&&meta.every(r=>nonblank(r.title)&&nonblank(r.body)),"R9_SIVAKA_SCENE_META");
+ const byId=uniqueMap(records,"sivaka reading witnesses");
+ const editions=["E00-SIVAKA-SN3621","E00-SIVAKA-SA977"].map((id,n)=>{
+  const w=byId.get(id),r=w?.sivakaReading,registered=r9Evidence(id);
+  need(r&&JSON.stringify(r)===JSON.stringify(registered.sivakaReading),"R9_SIVAKA_READING_MISMATCH "+id);
+  assertPairedSourceBlob(w,r);
+  const expected=n===0?["bile","phlegm","wind","combined","season","care","external","kamma"]:["wind","phlegm","saliva","equal","self","other","season"];
+  need(nonblank(r.title)&&nonblank(r.intro)&&Array.isArray(r.segments)&&JSON.stringify(r.segments.map(x=>x.key))===JSON.stringify(expected)&&r.segments.every(x=>nonblank(x.label))&&Array.isArray(r.scenes)&&JSON.stringify(r.scenes.map(x=>x.key))===JSON.stringify(sceneKeys),"R9_SIVAKA_READING_COVERAGE "+id);
+  function locate(locator){
+   if(n===0){
+    const m=locator.match(/^SN 36\.21:((?:[1-5])\.\d+)(?:–\d+)?(?:、3\.1–15)?$/);
+    need(m&&w.textKey==="SN36.21"&&w.url==="https://suttacentral.net/sn36.21/pli/ms","R9_SIVAKA_PALI_LOCATOR "+locator);
+    return w.url+"#"+m[1];
+   }
+   const m=locator.match(/^T02\.(252c(?:1[2-9]|2[0-9])|253a(?:0[1-9]|1[0-9]|2[0-5]))(?:–(?:253a(?:0[1-9]|1[0-9]|2[0-5])|\d{2}))?$/);
+   need(m&&w.textKey==="SA977"&&w.url==="https://cbetaonline.dila.edu.tw/zh/T02n0099_p0252c12","R9_SIVAKA_HAN_LOCATOR "+locator);
+   return w.url.replace(/_p\d{4}[abc]\d{2}$/,"_p0"+m[1]);
+  }
+  return {title:r.title,intro:r.intro,rows:r.segments.map(x=>({label:x.label,loc:x.locator,url:locate(x.locator)})),scenes:r.scenes.map(x=>({loc:x.locator,url:locate(x.locator)})),researchNote:r.researchNote?{body:r.researchNote.body,loc:r.researchNote.locator,url:locate(r.researchNote.locator)}:null};
+ });
+ need(!editions[0].researchNote&&nonblank(editions[1].researchNote?.body),"R9_SIVAKA_NOTE_EDITION");
+ return {scenes:meta.map((r,i)=>({...r,pali:editions[0].scenes[i],han:editions[1].scenes[i]})),lists:editions.map(({title,intro,rows})=>({title,intro,rows})),hanNote:editions[1].researchNote};
+}
 const intentionClaim=r9Claim("C00-020-R9-01");
 const intentionWitnesses=[r9Evidence("E00-INTENT-AN663"),r9Evidence("E00-INTENT-MA111")];
 const sivakaPending={
@@ -1899,11 +1939,10 @@ function renderIntentionPassages(){
 function buildMeritCases({meritHtml}){
  need(meritHtml.includes('id="myths"')&&meritHtml.includes('id="checks"')&&meritHtml.includes("SN 36.21")&&meritHtml.includes("AN 6.63"),"MERIT_ACTUAL_CAUSAL_ROUTE");
  const a=projectQualifiedClaim(sufferingClaim,sufferingWitnesses),b=projectQualifiedClaim(intentionClaim,intentionWitnesses);
- const sivakaScenes=[["尸婆提出一個問題","王舍城竹園，遊行修道者尸婆來問佛陀：有人說，一個人所感受到的快樂、痛苦或不苦不樂，全都由以前所做的事造成，您怎麼看？漢譯又寫出對方的推論：用苦行耗盡舊業、不造新業，直到苦盡。這是尸婆轉述的主張，不是佛陀認可的處方。","SN 36.21:1.1–6","1.1","T02.252c12–19","0252c12"],["佛陀請他看自己已知道的事","巴利以膽汁等當時熟悉的身體狀況為例：有些感受由這些條件生起，可由自身經驗及世間所知辨別。若執意把全部感受歸到以前所作，便超出了自己所知及世間所知。漢譯也請尸婆觀察自己遇過的身體不適及外在條件，而不是捨棄已知經驗、只跟隨自己的見解。","SN 36.21:2.1–7、3.1–15","2.1","T02.252c20–253a08","0252c20"],["不把苦行或外來傷害當成舊業的唯一結果","漢譯詳列自加苦行、他人造成的身體傷害及節氣造成的寒熱等例子，反駁忽略當前條件的解釋。巴利另列不當調護及外力等，並明列業果也是感受的一類來源。兩本都反對『全部』只由宿因造成；這不等於宣稱業完全不起作用。","SN 36.21:3.4–15","3.4","T02.252c23–253a08","0252c23"],["經文結局不能拼成同一本","巴利記述尸婆讚歎佛陀的回答，請佛陀接受他為在家弟子；漢譯另外談心法憂苦、去除相關障礙及八正道，再記尸婆得法眼淨、請求出家受具足戒，最後以解脫作結。不能把這些版本細節拼成一個共同的生平事件。","SN 36.21:4.1–3","4.1","T02.253a08–25","0253a08"]];
- const sivakaLists=[{"title":"巴利本：八類感受來源","intro":"SN 36.21:2–3；5.1–4 偈再次列八類。正文中段有省略符號，以下按實際列項整理。","rows":[{"label":"膽汁","loc":"SN 36.21:2.1","url":"https://suttacentral.net/sn36.21/pli/ms#2.1"},{"label":"痰","loc":"SN 36.21:3.1","url":"https://suttacentral.net/sn36.21/pli/ms#3.1"},{"label":"風","loc":"SN 36.21:3.2","url":"https://suttacentral.net/sn36.21/pli/ms#3.2"},{"label":"混合條件","loc":"SN 36.21:3.3","url":"https://suttacentral.net/sn36.21/pli/ms#3.3"},{"label":"季節變化","loc":"SN 36.21:3.4","url":"https://suttacentral.net/sn36.21/pli/ms#3.4"},{"label":"不當調護","loc":"SN 36.21:3.5","url":"https://suttacentral.net/sn36.21/pli/ms#3.5"},{"label":"外力造成的情況","loc":"SN 36.21:3.6","url":"https://suttacentral.net/sn36.21/pli/ms#3.6"},{"label":"業果","loc":"SN 36.21:3.7","url":"https://suttacentral.net/sn36.21/pli/ms#3.7"}]},{"title":"漢譯本：七類可知條件","intro":"《雜阿含》977，T02.252c21–253a08。漢譯原段未逐項列巴利八類；自害與他害另有說明。","rows":[{"label":"風","loc":"T02.252c21–22","url":"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0252c21"},{"label":"痰","loc":"T02.252c22","url":"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0252c22"},{"label":"唌唾（原文用語）","loc":"T02.252c22","url":"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0252c22"},{"label":"等分（原文用語）","loc":"T02.252c23","url":"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0252c23"},{"label":"自害","loc":"T02.252c24–28","url":"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0252c24"},{"label":"他害","loc":"T02.252c28–29","url":"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0252c28"},{"label":"節氣","loc":"T02.253a01–05","url":"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0253a01"}]}];
+ const sivakaReading=projectSivakaReading(sufferingClaim,sufferingWitnesses),sivakaScenes=sivakaReading.scenes,sivakaLists=sivakaReading.lists;
  const sivakaCases={"box":{"label":"搬箱後膝部疼痛","report":"當事人說搬箱後膝部疼痛；目前不知道完整原因。","clue":"搬箱時碰到桌角，之後說膝部疼痛。","more":"紀錄沒有醫療評估，也沒有完整身體狀況資料。","boundary":"可以保留碰撞這項線索，不能由它診斷所有疼痛來源。","help":"已詢問當事人需要什麼協助，並表示可協助尋求適當專業評估。"},"weather":{"label":"戶外活動時感到不舒服","report":"當事人說戶外活動時覺得不舒服；原因仍未知。","clue":"活動紀錄顯示當時有冷風，當事人說感覺很冷。","more":"只記到環境與當事人描述，未取得完整身體狀況或其他可能條件。","boundary":"冷風是這份案卷的可知環境線索，不是確定的病因。","help":"已詢問是否需要休息、移到較舒適處或其他協助，不保證症狀消失。"},"unknown":{"label":"沒有完整事件紀錄的不適","report":"當事人說今天感到不舒服；還沒有可用的事件線索。","clue":"現有紀錄只有當事人的描述，未記錄原因。","more":"再次查閱仍找不到足夠資料；不把缺漏當作某種原因的證據。","boundary":"不知道原因就是不知道；不能用一個宗教假設填補缺少的資料。","help":"已詢問是否需要協助，並尊重當事人的說法；沒有自稱找到原因。"}};
- const sivakaDetail='<div class="story-subgrid">'+sivakaScenes.map(([title,body,pLoc,pId,hLoc,hId])=>'<article class="story-subbox"><h3>'+esc(title)+'</h3><p>'+esc(body)+'</p><p class="small"><a href="https://suttacentral.net/sn36.21/pli/ms#'+esc(pId)+'">'+esc(pLoc)+'</a> · <a href="https://cbetaonline.dila.edu.tw/zh/T02n0099_p'+esc(hId)+'">'+esc(hLoc)+'</a></p></article>').join("")+'</div><h3>兩本原典的條件清單不能硬湊成一張</h3><p class="note">以下是古代醫學與宗教語彙的文獻比較，不是現代病因、醫學診斷或治療建議；清單沒有一對一對應關係。</p><div class="story-subgrid">'+sivakaLists.map(group=>'<article class="story-subbox"><h3>'+esc(group.title)+'</h3><p>'+esc(group.intro)+'</p><ol>'+group.rows.map(row=>'<li>'+esc(row.label)+'｜<a href="'+esc(row.url)+'">'+esc(row.loc)+'</a></li>').join("")+'</ol></article>').join("")+'</div>';
- const sivakaResearchNote='<aside class="story-subbox"><h3>漢譯另段：心法憂苦的條件與修行道路</h3><p>漢譯 T02.253a08–18 先列貪欲、瞋恚、睡眠、掉悔、疑纏與心法憂苦，反面段直接以離貪欲纏作例，並指向八正道；不把漢譯省略或未展開的句子補寫為原文。<a href="https://cbetaonline.dila.edu.tw/zh/T02n0099_p0253a08">T02.253a08–18</a>。巴利本此經未有同段，不能當成本經共同逐字教說。</p></aside>';
+ const sivakaDetail='<div class="story-subgrid">'+sivakaScenes.map(({title,body,pali,han})=>'<article class="story-subbox"><h3>'+esc(title)+'</h3><p>'+esc(body)+'</p><p class="small"><a href="'+esc(pali.url)+'">'+esc(pali.loc)+'</a> · <a href="'+esc(han.url)+'">'+esc(han.loc)+'</a></p></article>').join("")+'</div><h3>兩本原典的條件清單不能硬湊成一張</h3><p class="note">以下是古代醫學與宗教語彙的文獻比較，不是現代病因、醫學診斷或治療建議；清單沒有一對一對應關係。</p><div class="story-subgrid">'+sivakaLists.map(group=>'<article class="story-subbox"><h3>'+esc(group.title)+'</h3><p>'+esc(group.intro)+'</p><ol>'+group.rows.map(row=>'<li>'+esc(row.label)+'｜<a href="'+esc(row.url)+'">'+esc(row.loc)+'</a></li>').join("")+'</ol></article>').join("")+'</div>';
+ const sivakaResearchNote='<aside class="story-subbox"><h3>漢譯另段：心法憂苦的條件與修行道路</h3><p>'+esc(sivakaReading.hanNote.body)+' <a href="'+esc(sivakaReading.hanNote.url)+'">'+esc(sivakaReading.hanNote.loc)+'</a>。</p></aside>';
  const sivakaStatic='<div id="myth-static-cases" class="story-subgrid">'+Object.values(sivakaCases).map(info=>'<article class="story-subbox"><h4>'+esc(info.label)+'</h4><p>'+esc(info.report)+'</p><p><strong>可讀紀錄：</strong>'+esc(info.clue)+' '+esc(info.more)+'</p><p><strong>判斷界線：</strong>'+esc(info.boundary)+'</p><p><strong>可以做的事：</strong>'+esc(info.help)+'</p></article>').join("")+'</div>';
 
  const scene='<svg viewBox="0 0 320 142" width="100%" role="img" aria-label="三種虛構案卷；查看事件或環境紀錄後顯示線索，虛線代表未證實的宿業推論；協助記錄不是療效"><rect x="9" y="10" width="302" height="121" rx="9" fill="none" stroke="currentColor" stroke-opacity=".45"/><circle cx="70" cy="43" r="12" fill="#558c82"/><path d="M70 58v33m0-21 23 14m-23 7-15 27m15-27 22 26" stroke="#558c82" stroke-width="8" stroke-linecap="round" fill="none"/><g data-myth-case-art="box"><rect x="104" y="80" width="70" height="9" rx="3" fill="#b19061"/><path d="M113 89v32m53-32v32" stroke="#b19061" stroke-width="7"/></g><g data-myth-case-art="weather" opacity="0"><path d="M112 119h63M143 119V58m0 5-19 15m19-15 18 15" stroke="#83978a" stroke-width="5" stroke-linecap="round" fill="none"/></g><g data-myth-case-art="unknown" opacity="0"><rect x="108" y="49" width="62" height="70" rx="7" stroke="currentColor" stroke-dasharray="5 4" fill="none"/><text x="139" y="93" text-anchor="middle" font-size="28" fill="currentColor">?</text></g><g id="myth-incident" opacity="0"><circle cx="96" cy="90" r="11" fill="none" stroke="#c56b55" stroke-width="3"/><path d="M187 61h90v57h-90z" fill="#d2bb83"/><path d="M198 72h63m-63 12h51m-51 12h60" stroke="#59462d" stroke-width="3"/></g><g id="myth-weather-incident" opacity="0"><path d="M180 65h65q15 0 15-9m-86 23h92m-85 15h63q15 0 15 9" fill="none" stroke="#5b9f9e" stroke-width="4" stroke-linecap="round"/></g><g id="myth-unknown-incident" opacity="0"><rect x="187" y="61" width="90" height="57" rx="5" stroke="currentColor" stroke-dasharray="5 4" fill="none"/><text x="232" y="96" text-anchor="middle" fill="currentColor" font-size="24">?</text></g><g id="myth-help-mark" opacity="0"><circle cx="288" cy="27" r="13" fill="#397e72"/><path d="M281 27l5 5 9-10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g><g id="myth-arrow" opacity="0"><path d="M270 23Q172 12 89 82" fill="none" stroke="#c56b55" stroke-width="3" stroke-dasharray="5 4"/><text x="240" y="36" font-size="12" fill="currentColor">假設？</text></g></svg>';
@@ -4459,10 +4498,22 @@ function buildLeaksWorkbench(){
  return {story,research,script:"("+installLeaksWorkbench.toString()+")("+JSON.stringify(leaksRows)+");\n"};
 }
 
+// Apply the fixed-original blob identity gate to every admitted evidence extension.
+function assertSourceBlobBindings(w){
+ function visit(value,path){
+  if(!value||typeof value!=="object")return;
+  for(const [key,entry] of Object.entries(value)){
+   const next=path+"."+key;
+   if(key==="sourceBlob")need(typeof entry==="string"&&/^[a-f0-9]{40}$/.test(entry)&&typeof w.version==="string"&&[...w.version.matchAll(/\bblob ([a-f0-9]{40})(?![a-f0-9])/g)].some(m=>m[1]===entry),"R9_SOURCE_BLOB_BINDING "+w.id+" "+next);
+   else if(entry&&typeof entry==="object")visit(entry,next);
+  }
+ }
+ visit(w,w.id);
+}
 function buildR9CoreRegistry(){
  const claims=R9_CORE_CLAIMS,evidence=R9_CORE_EVIDENCE;
  for(const c of claims)checkCoreRecord(c);
- for(const w of evidence)checkWitnessRecord(w);
+ for(const w of evidence){checkWitnessRecord(w);assertSourceBlobBindings(w)}
  const cm=uniqueMap(claims,"R9 CORE"),em=uniqueMap(evidence,"R9 evidence");
  for(const c of claims)projectQualifiedClaim(c,evidence);
  for(const w of evidence){

@@ -6755,7 +6755,72 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "sivakaReading": {
+      "sourceBlob": "1bdd992dcdce5be6e86cc209ec9f2c982de4fc4f",
+      "title": "巴利本：八類感受來源",
+      "intro": "SN 36.21:2–3；5.1–4 偈再次列八類。正文中段有省略符號，以下依實際列項整理；「業果」在本經是其中一項，不是所有感受的唯一原因。",
+      "scenes": [
+        {
+          "key": "question",
+          "locator": "SN 36.21:1.1–6"
+        },
+        {
+          "key": "known-conditions",
+          "locator": "SN 36.21:2.1–7、3.1–15"
+        },
+        {
+          "key": "other-causes",
+          "locator": "SN 36.21:3.4–15"
+        },
+        {
+          "key": "ending",
+          "locator": "SN 36.21:4.1–3"
+        }
+      ],
+      "segments": [
+        {
+          "key": "bile",
+          "label": "膽汁",
+          "locator": "SN 36.21:2.1"
+        },
+        {
+          "key": "phlegm",
+          "label": "痰",
+          "locator": "SN 36.21:3.1"
+        },
+        {
+          "key": "wind",
+          "label": "風",
+          "locator": "SN 36.21:3.2"
+        },
+        {
+          "key": "combined",
+          "label": "混合條件",
+          "locator": "SN 36.21:3.3"
+        },
+        {
+          "key": "season",
+          "label": "季節變化",
+          "locator": "SN 36.21:3.4"
+        },
+        {
+          "key": "care",
+          "label": "不當調護",
+          "locator": "SN 36.21:3.5"
+        },
+        {
+          "key": "external",
+          "label": "外力造成的情況",
+          "locator": "SN 36.21:3.6"
+        },
+        {
+          "key": "kamma",
+          "label": "業果",
+          "locator": "SN 36.21:3.7"
+        }
+      ]
+    }
   },
   {
     "id": "E00-SIVAKA-SA977",
@@ -6779,7 +6844,71 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "sivakaReading": {
+      "sourceBlob": "58d4a3c83f5a7053d90f160559bff90bdffbe09f",
+      "title": "漢譯本：七類可知條件",
+      "intro": "《雜阿含》977，T02.252c21–253a08。漢譯先列七類，後詳述自害、他害、節氣；未逐項重現巴利八類，也沒有在這段另列業果為第八項。",
+      "scenes": [
+        {
+          "key": "question",
+          "locator": "T02.252c12–19"
+        },
+        {
+          "key": "known-conditions",
+          "locator": "T02.252c20–253a08"
+        },
+        {
+          "key": "other-causes",
+          "locator": "T02.252c23–253a08"
+        },
+        {
+          "key": "ending",
+          "locator": "T02.253a08–25"
+        }
+      ],
+      "segments": [
+        {
+          "key": "wind",
+          "label": "風",
+          "locator": "T02.252c21–22"
+        },
+        {
+          "key": "phlegm",
+          "label": "痰",
+          "locator": "T02.252c22"
+        },
+        {
+          "key": "saliva",
+          "label": "唌唾（原文用語）",
+          "locator": "T02.252c22"
+        },
+        {
+          "key": "equal",
+          "label": "等分（原文用語）",
+          "locator": "T02.252c23"
+        },
+        {
+          "key": "self",
+          "label": "自害",
+          "locator": "T02.252c23–28"
+        },
+        {
+          "key": "other",
+          "label": "他害",
+          "locator": "T02.252c28–29"
+        },
+        {
+          "key": "season",
+          "label": "節氣",
+          "locator": "T02.253a01–05"
+        }
+      ],
+      "researchNote": {
+        "locator": "T02.253a08–18",
+        "body": "漢譯先列貪欲、瞋恚、睡眠、掉悔、疑纏與心法憂苦，反面段直接以離貪欲纏作例，並指向八正道；不把未展開的句子補寫為原文。巴利本此經未有同段，不能當成本經共同逐字教說。"
+      }
+    }
   },
   {
     "id": "E00-INTENT-AN663",
