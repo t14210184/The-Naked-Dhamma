@@ -3770,6 +3770,25 @@ export const R9_CORE_CLAIMS = [
   },
   {
     "id": "C00-022-R9-01",
+    "researchOnlyNote": {
+      "title": "漢譯《法句經》T210",
+      "locator": "T04.571b08–09",
+      "version": "CBETA xml-p5 固定8ebac86d00719479db5777dc6cd77ba111c3067a；blob 185e32183feea97e53ae24a3452780a0ed8cbe22；2026-12-06 重讀指定偈。",
+      "url": "https://cbetaonline.dila.edu.tw/zh/T04n0210_p0571b08",
+      "support": "漢譯用「經施」、「道味」、「法樂」而非完全相同的巴利譯語，末句同樣比較愛盡與眾苦。部派及與其他見證的獨立性待確認，不另計一個共同見證。",
+      "quotation": "眾施經施勝、眾味道味勝、眾樂法樂勝，愛盡勝眾苦。",
+      "scopeStatus": "PENDING",
+      "publicUse": "RESEARCH_ONLY",
+      "access": "PRIMARY_CHECKED",
+      "sourceKind": "SUTTA",
+      "sourcePath": "T/T04/T04n0210.xml",
+      "start": "0571b08",
+      "sourceBlob": "185e32183feea97e53ae24a3452780a0ed8cbe22",
+      "transmissionKey": "unresolved-t210",
+      "scopeReason": "漢譯偈頌的傳承歸屬與依存關係尚未核定；不得視為第三條獨立早期傳承。",
+      "rights": "古代偈頌短引及自撰中文摘要；不重製電子校本全文。",
+      "readback": "2026-12-06 直接讀固定 blob 的 T04.571b08–09。"
+    },
     "meritComparison": {
       "kind": "dhamma",
       "rows": [
