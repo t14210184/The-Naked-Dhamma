@@ -7969,7 +7969,37 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "mindfulnessReading": {
+      "sourceBlob": "3bade84539810d63dc717174134340d780e818fe",
+      "label": "巴利 MN10",
+      "segments": [
+        {
+          "key": "body",
+          "locator": "MN10:4–31",
+          "start": "4.1",
+          "body": "先呼吸，後姿勢、正知日常活動；觀身體不淨構成，如兩端開口的袋子盛多種穀物；四界與墓地身體變化。"
+        },
+        {
+          "key": "feeling",
+          "locator": "MN10:32–33",
+          "start": "32.1",
+          "body": "三種受各分 sāmisa／nirāmisa（有物質依繫／離物質依繫），不與漢譯分類直接等同。"
+        },
+        {
+          "key": "mind",
+          "locator": "MN10:34–35",
+          "start": "34.1",
+          "body": "有貪無貪、有瞋無瞋、有癡無癡，另有收縮散亂、廣大不廣大、有上無上、定不定、解脫不解脫。"
+        },
+        {
+          "key": "dhamma",
+          "locator": "MN10:36–45",
+          "start": "36.1",
+          "body": "依序五蓋、五取蘊、六內外處及結、七覺支、四諦；反覆記內外、生滅觀察。"
+        }
+      ]
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
@@ -7993,7 +8023,37 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "mindfulnessReading": {
+      "sourceBlob": "b663ce5abbfe76d84586569652780369f59a85af",
+      "label": "漢譯 中阿含98",
+      "segments": [
+        {
+          "key": "body",
+          "locator": "MA98 T01.582b20–583c23",
+          "start": "582b20",
+          "body": "先姿勢、日常活動，另列善念對治、心治心、呼吸、四譬喻等；器中種子譬喻身體構成；地水火風空識六界及身後變化。"
+        },
+        {
+          "key": "feeling",
+          "locator": "MA98 T01.583c24–584a05",
+          "start": "583c24",
+          "body": "三種覺之外，另列身、心、食、無食、欲、無欲等分類，並非與巴利逐項相同。"
+        },
+        {
+          "key": "mind",
+          "locator": "MA98 T01.584a06–14",
+          "start": "584a06",
+          "body": "有欲無欲、有恚無恚、有癡無癡，另列有穢無穢、合散、高下、大小、修不修、定不定、解脫不解脫等。"
+        },
+        {
+          "key": "dhamma",
+          "locator": "MA98 T01.584a14–584b15",
+          "start": "584a14",
+          "body": "先六處與結，再五蓋、七覺支；記覺支生起、不忘、不退及修習增長。此段未另列五取蘊與四諦。"
+        }
+      ]
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
@@ -8017,7 +8077,37 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "jhanaReading": {
+      "sourceBlob": "94eb63725f8f73f2d2fdcbf09e80edfbc93bac2d",
+      "label": "巴利 MN39",
+      "segments": [
+        {
+          "key": "bath",
+          "locator": "MN39:15.1–5",
+          "start": "15.1",
+          "body": "初禪離欲與不善、有尋伺、離生喜樂；浴粉團由水浸潤至內外，並且不滴水。"
+        },
+        {
+          "key": "spring",
+          "locator": "MN39:16.1–4",
+          "start": "16.1",
+          "body": "第二禪尋伺止息、心統一，定生喜樂；水池無四方入水，亦無時雨，泉水自池底湧出。"
+        },
+        {
+          "key": "lotus",
+          "locator": "MN39:17.1–4",
+          "start": "17.1",
+          "body": "第三禪離喜、住捨、念與正知，身受樂；水生蓮花在水中，自根至頂皆浸潤。"
+        },
+        {
+          "key": "cloth",
+          "locator": "MN39:18.1–4",
+          "start": "18.1",
+          "body": "第四禪離苦樂、先前憂喜止息，不苦不樂、捨念清淨；清淨明亮的心遍滿身，如白布連頭覆身。"
+        }
+      ]
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
@@ -8041,7 +8131,37 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "jhanaReading": {
+      "sourceBlob": "b663ce5abbfe76d84586569652780369f59a85af",
+      "label": "漢譯 中阿含98",
+      "segments": [
+        {
+          "key": "bath",
+          "locator": "MA98 T01.582c20–26",
+          "start": "582c20",
+          "body": "在身念處中敘述離生喜樂遍滿身體，浴師以器盛澡豆，加水浸潤。此段未重列初禪全公式。"
+        },
+        {
+          "key": "spring",
+          "locator": "MA98 T01.582c27–583a06",
+          "start": "582c27",
+          "body": "定生喜樂遍滿身體；山泉不受四方水流入，水自底部湧出。此段未重列第二禪全公式。"
+        },
+        {
+          "key": "lotus",
+          "locator": "MA98 T01.583a07–14",
+          "start": "583a07",
+          "body": "無喜生樂遍滿身體；不同顏色的蓮花在水中，自根莖至花葉皆受水浸潤。"
+        },
+        {
+          "key": "cloth",
+          "locator": "MA98 T01.583a15–21",
+          "start": "583a15",
+          "body": "清淨心意解遍滿身體，如七肘或八肘衣從頭到足覆身。此處不明記衣物白色。"
+        }
+      ]
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",

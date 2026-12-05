@@ -1337,14 +1337,14 @@ if(document.body.dataset.r9Mode==="stories"){
  q("#jh-scene-"+i).hidden=i!==n;
  for(let z=0;z<3;z++)q("#jh-fill-"+i+"-"+z).setAttribute("opacity",z<s.steps[i]?"1":"0");
  }
- q("#jh-caption").textContent=rows[n][1]+" "+rows[n][2];q("#jh-loc").textContent=rows[n][3];
- q("#jh-add").textContent=["拌入一部分水","讓泉水再湧出","展開浸水範圍","展開一部分白衣"][n];
+ q("#jh-caption").textContent=rows[n][1]+" "+rows[n][2];q("#jh-loc").replaceChildren();rows[n][4].forEach((r,i)=>{if(i)q("#jh-loc").append(doc.createTextNode("；"));const a=doc.createElement("a");a.href=r.url;a.textContent=r.locator;q("#jh-loc").append(a)});
+ q("#jh-add").textContent=["拌入一部分水","讓泉水再湧出","展開浸水範圍","展開一部分布"][n];
  q("#jh-add").disabled=k===3;q("#jh-undo").disabled=k===0;
  q("#jh-status").textContent="圖中覆蓋 "+k+"／3 部分。"+(k===3?" 物件示意已完整，不表示達到任何禪定。":" 可退回或切換譬喻。")+" 各圖保留各自狀態。";
  }
  for(let i=0;i<4;i++)q("#jh-choice-"+i).addEventListener("click",()=>{model.act("scene",i);paint()});
  for(const k of ["add","undo","reset"])q("#jh-"+k).addEventListener("click",()=>{model.act(k);paint()});paint();
-})([["澡豆拌水","初禪：離欲與不善，有尋伺、離生喜樂。","浴師把水與澡豆拌勻，內外濕潤；MN39另說不滴水。","MN39:15.1–5；MA98 T01.582c20–26"],["池底山泉","第二禪：尋伺止息，心統一，定生喜樂。","清水由池底湧出而遍滿全池，不必由四方流入。","MN39:16.1–4；MA98 T01.582c27–583a06"],["水中蓮花","第三禪：離喜、住捨與念，身受樂。","蓮花在水中生長，從根到花葉都受水浸潤。","MN39:17.1–4；MA98 T01.583a07–14"],["白衣覆身","第四禪：離苦樂，不苦不樂，捨念清淨。","白衣覆身；MA98另描述七肘或八肘、從頭至足。","MN39:18.1–4；MA98 T01.583a15–21"]],function makeJhanaModel(){
+})([["澡豆拌水","初禪：離欲與不善，有尋伺、離生喜樂。","浴師把水與浴粉拌勻，使內外遍滿濕潤。","MN39:15.1–5；MA98 T01.582c20–26",[{"label":"巴利 MN39","locator":"MN39:15.1–5","url":"https://suttacentral.net/mn39/pli/ms#15.1","body":"初禪離欲與不善、有尋伺、離生喜樂；浴粉團由水浸潤至內外，並且不滴水。"},{"label":"漢譯 中阿含98","locator":"MA98 T01.582c20–26","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0582c20","body":"在身念處中敘述離生喜樂遍滿身體，浴師以器盛澡豆，加水浸潤。此段未重列初禪全公式。"}]],["池底山泉","第二禪：尋伺止息，心統一，定生喜樂。","清水由底部湧出而遍滿，不靠四方流入。","MN39:16.1–4；MA98 T01.582c27–583a06",[{"label":"巴利 MN39","locator":"MN39:16.1–4","url":"https://suttacentral.net/mn39/pli/ms#16.1","body":"第二禪尋伺止息、心統一，定生喜樂；水池無四方入水，亦無時雨，泉水自池底湧出。"},{"label":"漢譯 中阿含98","locator":"MA98 T01.582c27–583a06","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0582c27","body":"定生喜樂遍滿身體；山泉不受四方水流入，水自底部湧出。此段未重列第二禪全公式。"}]],["水中蓮花","第三禪：離喜，住捨與念，身受樂。","蓮花在水中長成，自根至花受水浸潤。","MN39:17.1–4；MA98 T01.583a07–14",[{"label":"巴利 MN39","locator":"MN39:17.1–4","url":"https://suttacentral.net/mn39/pli/ms#17.1","body":"第三禪離喜、住捨、念與正知，身受樂；水生蓮花在水中，自根至頂皆浸潤。"},{"label":"漢譯 中阿含98","locator":"MA98 T01.583a07–14","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0583a07","body":"無喜生樂遍滿身體；不同顏色的蓮花在水中，自根莖至花葉皆受水浸潤。"}]],["衣物覆身","第四禪：離苦樂，不苦不樂，捨念清淨。","衣物覆身。圖採MN39白布；MA98記衣長與從頭至足，未指定白色。","MN39:18.1–4；MA98 T01.583a15–21",[{"label":"巴利 MN39","locator":"MN39:18.1–4","url":"https://suttacentral.net/mn39/pli/ms#18.1","body":"第四禪離苦樂、先前憂喜止息，不苦不樂、捨念清淨；清淨明亮的心遍滿身，如白布連頭覆身。"},{"label":"漢譯 中阿含98","locator":"MA98 T01.583a15–21","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0583a15","body":"清淨心意解遍滿身體，如七肘或八肘衣從頭到足覆身。此處不明記衣物白色。"}]]],function makeJhanaModel(){
  let scene=0,steps=[0,0,0,0];
  return {state:()=>({scene,steps:[...steps]}),act(k,n){
  if(k==="scene"&&Number.isInteger(n)&&n>=0&&n<4)scene=n;

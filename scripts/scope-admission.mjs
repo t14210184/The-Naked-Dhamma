@@ -178,6 +178,7 @@ const pilot = r9Claim("C02-001-R9-01");
 const witnesses = [r9Evidence("E05-SN20.7"),r9Evidence("E05-SA1258")];
 
 function runScopeMigrationChecks(corpus,ledger,claims,evidence){
+ checkMindJhanaRows();
  const a=validateSourceArchive(corpus,ledger,claims,evidence),h=renderQualifiedClaim(pilot,witnesses);
  const twoArrowsProjected=projectQualifiedClaim(twoArrowsClaim,twoArrowsWitnesses);
  need(twoArrowsProjected.sources.length===2,"TWO_ARROWS_TWO_WITNESSES");
@@ -2193,10 +2194,45 @@ function buildPathSection({historyHtml,claims,evidence}){
 
 const mindfulnessClaim=r9Claim("C11-003-R9-01");
 const mindfulnessWitnesses=[r9Evidence("E17-MN10"),r9Evidence("E17-MA98")];
-const mindfulnessRows=[["身｜身體活動與構成","MN10:4–31；MA98 T01.582b20–583c23","行住坐臥及日常活動能被認識；呼吸長短、身體各部分、諸界與死後敗壞。種子譬喻是辨認內容，不是貶低身體。"],["受（覺）｜感受","MN10:32–33；MA98 T01.583c24–584a05","知道苦、樂、不苦不樂；各本再細分的用語不同。不是要求把所有苦感變成樂感。"],["心｜心的狀態","MN10:34–35；MA98 T01.584a06–14","知道有欲或無欲、有瞋或無瞋、有癡或無癡，另有定與不定、解脫與不解脫等。認出狀態不等於永久斷除。"],["法｜修行中的條件","MN10:36–37、40–43；MA98 T01.584a14–584b15","五蓋（欲貪、瞋恚、昏沉睡眠、掉舉悔、疑）、六處與繫縛、七覺支（念、擇法、精進、喜、輕安、定、捨）。觀察有無、生起及止息或修習，不是把任何外界物品叫作法念住。"]];
+function projectMindJhanaRows(claim,records,metaField,readingField,keys,editionIds){
+ publicWitnessRecords(claim,records);
+ const registered=r9Claim(claim.id),meta=registered[metaField];
+ need(JSON.stringify(claim[metaField])===JSON.stringify(meta)&&meta.length===keys.length&&meta.every((r,i)=>r.key===keys[i]&&r.label&&r.common),"R9_MIND_JHANA_META "+claim.id);
+ const editions=editionIds.map(id=>{
+  const w=records.find(x=>x.id===id),canonical=r9Evidence(id);
+  need(w&&w[readingField]&&JSON.stringify(w[readingField])===JSON.stringify(canonical[readingField]),"R9_MIND_JHANA_READING "+id);
+  const p=w[readingField];assertPairedSourceBlob(w,p);
+  need(p.segments.length===keys.length&&p.segments.every((r,i)=>r.key===keys[i]&&r.body&&r.locator&&r.start),"R9_MIND_JHANA_SEGMENTS "+id);
+  return {w,p};
+ });
+ return meta.map((r,i)=>({...r,readings:editions.map(({w,p})=>{
+  const s=p.segments[i],pali=w.url.startsWith("https://suttacentral.net/");
+  need(pali?/^\d+\.\d+$/.test(s.start):/^\d{3}[abc]\d{2}$/.test(s.start),"R9_MIND_JHANA_LOCATOR "+w.id);
+  const url=pali?w.url+"#"+s.start:w.url.replace(/_p\d{4}[abc]\d{2}$/,"_p0"+s.start);
+  need(pali||url.endsWith("_p0"+s.start),"R9_MIND_JHANA_URL "+w.id);
+  return {label:p.label,locator:s.locator,url,body:s.body};
+ })}));
+}
+function projectMindfulnessRows(claim,records){return projectMindJhanaRows(claim,records,"mindfulnessRows","mindfulnessReading",["body","feeling","mind","dhamma"],["E17-MN10","E17-MA98"])}
+function projectJhanaRows(claim,records){return projectMindJhanaRows(claim,records,"jhanaRows","jhanaReading",["bath","spring","lotus","cloth"],["E17-MN39-JHANA","E17-MA98-JHANA"])}
+function renderMindJhanaReadings(rows){return rows.map(x=>'<p class="small"><strong>'+esc(x.label)+'：</strong>'+esc(x.body)+' <a href="'+esc(x.url)+'">'+esc(x.locator)+'</a></p>').join("")}
+function checkMindJhanaRows(){
+ let passed=0;
+ for(const [claim,records,project,field] of [[mindfulnessClaim,mindfulnessWitnesses,projectMindfulnessRows,"mindfulnessReading"],[jhanaClaim,jhanaWitnesses,projectJhanaRows,"jhanaReading"]]){
+  const base=project(claim,records);
+  need(base.length===4&&base.every(x=>x.readings.length===2)&&JSON.stringify(project(claim,[...records].reverse()))===JSON.stringify(base),"R9_MIND_JHANA_ORDER");
+  for(const edit of [p=>{p.sourceBlob="0".repeat(40)},p=>{p.segments[0].body="mutated"},p=>{p.segments[0].locator="mutated"},p=>{p.segments.pop()}]){
+   const altered=JSON.parse(JSON.stringify(records));edit(altered.find(x=>x[field])[field]);
+   expectReject(()=>project(claim,altered),"R9_MIND_JHANA_READING");passed++;
+  }
+ }
+ return passed;
+}
+
+const mindfulnessRows=projectMindfulnessRows(mindfulnessClaim,mindfulnessWitnesses).map(r=>[r.label,r.readings.map(x=>x.locator).join("；"),r.common,r.readings]);
 const jhanaClaim=r9Claim("C11-003-R9-02");
 const jhanaWitnesses=[r9Evidence("E17-MN39-JHANA"),r9Evidence("E17-MA98-JHANA"),r9Evidence("E17-DN33-JHANA"),r9Evidence("E17-DA9-JHANA"),r9Evidence("E17-SN458-JHANA")];
-const jhanaRows=[["澡豆拌水","初禪：離欲與不善，有尋伺、離生喜樂。","浴師把水與澡豆拌勻，內外濕潤；MN39另說不滴水。","MN39:15.1–5；MA98 T01.582c20–26"],["池底山泉","第二禪：尋伺止息，心統一，定生喜樂。","清水由池底湧出而遍滿全池，不必由四方流入。","MN39:16.1–4；MA98 T01.582c27–583a06"],["水中蓮花","第三禪：離喜、住捨與念，身受樂。","蓮花在水中生長，從根到花葉都受水浸潤。","MN39:17.1–4；MA98 T01.583a07–14"],["白衣覆身","第四禪：離苦樂，不苦不樂，捨念清淨。","白衣覆身；MA98另描述七肘或八肘、從頭至足。","MN39:18.1–4；MA98 T01.583a15–21"]];
+const jhanaRows=projectJhanaRows(jhanaClaim,jhanaWitnesses).map(r=>[r.label,r.formula,r.common,r.readings.map(x=>x.locator).join("；"),r.readings]);
 
 function makeMindfulnessModel(){
  let posture="坐著",phone=false,greed=false,feeling="不苦不樂",saved=null;
@@ -2228,7 +2264,7 @@ function installMindfulness(createModel,doc=document){
 function buildMindfulnessSection({historyHtml,claims,evidence}){
  need(historyHtml.includes('data-field-row="src-early-l0261"')&&claims.some(c=>c.id==="C11-003")&&evidence.some(e=>e.id==="E17"),"S11_REAL_MINDFULNESS_ROUTE");
  const p=projectQualifiedClaim(mindfulnessClaim,mindfulnessWitnesses);
- const cards=mindfulnessRows.map(r=>'<article class="story-subbox"><h4>'+esc(r[0])+'</h4><p>'+esc(r[2])+'</p><p class="small">'+esc(r[1])+'</p></article>').join("");
+ const cards=mindfulnessRows.map(r=>'<article class="story-subbox"><h4>'+esc(r[0])+'</h4><p>'+esc(r[2])+'</p>'+renderMindJhanaReadings(r[3])+'</article>').join("");
  const svg='<svg viewBox="0 0 320 180" width="100%" role="img" aria-label="虛構自修室：人物可坐下或行走，手機可亮起或收起"><rect x="12" y="10" width="296" height="155" rx="10" fill="none" stroke="currentColor" opacity=".4"/><path d="M28 146h264" stroke="#b19061" stroke-width="5"/><path d="M72 107h53v34" fill="none" stroke="currentColor" stroke-width="4"/><g id="mind-person" stroke="#bd9b70" stroke-width="9" stroke-linecap="round" fill="none"><circle cx="100" cy="59" r="13" fill="#bd9b70" stroke="none"/><path d="M100 78v30m0-18 29 8"/><path id="mind-legs" d="M100 108l26 0 0 32"/></g><path d="M198 98h78m-68 0v44m58-44v44" stroke="#b19061" stroke-width="5"/><g id="mind-phone" opacity=".2"><rect x="220" y="58" width="29" height="38" rx="5" fill="#6c96c8" stroke="currentColor"/><path d="M224 66h21m-21 7h15" stroke="#fff" stroke-width="2"/></g><text x="236" y="124" fill="currentColor" text-anchor="middle" font-size="13">手機</text></svg>';
  const story='<div id="mindfulness-four"><h3>四面觀察窗：同一個人，四種記錄</h3><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>分本差異：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><h4>現代虛構自修室</h4><p>先留存當下記錄，再讓人物坐下或行走、看到商品通知、收起手機。身體動作是畫面，感受與心境是這位虛構人物的自述；欲貪蓋只是示例，不作讀者診斷。</p><div class="r83-workbench js-only">'+svg+'<div class="controls"><button id="mind-record" type="button">留存四面記錄</button><button id="mind-posture" type="button">切換坐／行</button><button id="mind-notice" type="button">手機顯示商品通知</button><button id="mind-putaway" type="button">收起手機</button><button id="mind-reset" type="button">重來</button></div><p id="mind-status" role="status"></p>'+mindfulnessRows.map((r,i)=>'<article class="story-subbox"><h4>'+esc(r[0])+'</h4><p>先前：<span id="mind-before-'+i+'"></span></p><p>目前：<span id="mind-now-'+i+'"></span></p></article>').join("")+'</div><div id="mind-static"><h4>四念住原典對讀（不用操作）</h4><p>虛構人物可能在看到商品後自述欲貪與樂受，收起手機後自述當下未察覺欲貪；這不是所有人的因果定律，更不是已斷欲貪。</p>'+cards+'</div><p class="source-door"><a id="mind-source" href="./history-research.html#mindfulness-research">MN10／MA98 原典、異文及待查平行本</a></p></div>';
  const research='<section id="mindfulness-research" class="research-sec wide"><div class="container"><h2>四念住｜共同內容及差異</h2><p>原 C11-003／E17 混合材料按具體命題限定遷移。</p>'+renderQualifiedClaim(mindfulnessClaim,mindfulnessWitnesses)+cards+'<aside data-scope="PENDING" class="story-subbox"><h3>額外平行本（不增加家族數）</h3><p><a href="https://cbetaonline.dila.edu.tw/zh/T02n0125_p0568a01">增壹阿含12.1</a> T02.568a01–569b12，CBETA xml-p5 固定8ebac86d00719479db5777dc6cd77ba111c3067a；blob 632a11230ebbcf8bb74e803dbdf900c8160f96c2，已實讀正文。四意止共同框架；開場舍衛城，身觀不列呼吸、姿勢與日常活動，另有身孔譬喻；法觀列七覺意與四禪。部派歸屬尚不確定，待查。DN22 同巴利傳承不另計，SHT11等殘片尚未取得正文。平行索引：<a href="https://suttacentral.net/mn10">SuttaCentral MN10</a>。</p></aside><p><a href="./history.html#mindfulness-four">返回四面觀察窗</a></p></div></section>';
@@ -2254,8 +2290,8 @@ function installJhana(rows,createModel,doc=document){
  q("#jh-scene-"+i).hidden=i!==n;
  for(let z=0;z<3;z++)q("#jh-fill-"+i+"-"+z).setAttribute("opacity",z<s.steps[i]?"1":"0");
  }
- q("#jh-caption").textContent=rows[n][1]+" "+rows[n][2];q("#jh-loc").textContent=rows[n][3];
- q("#jh-add").textContent=["拌入一部分水","讓泉水再湧出","展開浸水範圍","展開一部分白衣"][n];
+ q("#jh-caption").textContent=rows[n][1]+" "+rows[n][2];q("#jh-loc").replaceChildren();rows[n][4].forEach((r,i)=>{if(i)q("#jh-loc").append(doc.createTextNode("；"));const a=doc.createElement("a");a.href=r.url;a.textContent=r.locator;q("#jh-loc").append(a)});
+ q("#jh-add").textContent=["拌入一部分水","讓泉水再湧出","展開浸水範圍","展開一部分布"][n];
  q("#jh-add").disabled=k===3;q("#jh-undo").disabled=k===0;
  q("#jh-status").textContent="圖中覆蓋 "+k+"／3 部分。"+(k===3?" 物件示意已完整，不表示達到任何禪定。":" 可退回或切換譬喻。")+" 各圖保留各自狀態。";
  }
@@ -2265,7 +2301,7 @@ function installJhana(rows,createModel,doc=document){
 function buildJhanaSection({historyHtml,claims,evidence}){
  need(historyHtml.includes('data-field-row="src-early-l0238"')&&claims.some(c=>c.id==="C11-003")&&evidence.some(e=>e.id==="E17"),"S11_REAL_JHANA_ROUTE");
  const p=projectQualifiedClaim(jhanaClaim,jhanaWitnesses);
- const cards=jhanaRows.map((r,i)=>'<article class="story-subbox"><h4>'+esc(r[0])+'</h4><p>'+esc(r[1])+'</p><p>'+esc(r[2])+'</p><p class="small">'+esc(r[3])+'</p></article>').join("");
+ const cards=jhanaRows.map(r=>'<article class="story-subbox"><h4>'+esc(r[0])+'</h4><p>'+esc(r[1])+'</p><p>'+esc(r[2])+'</p>'+renderMindJhanaReadings(r[4])+'</article>').join("");
  const fill=(i,z,body)=>'<g id="jh-fill-'+i+'-'+z+'" opacity="0">'+body+'</g>';
  const scenes=[
  '<path d="M38 79q10 70 122 70t122-70" fill="#b49b70" stroke="currentColor" stroke-width="3"/><ellipse cx="160" cy="79" rx="122" ry="27" fill="#d9bd82" stroke="currentColor" stroke-width="2"/>'+[0,1,2].map(z=>fill(0,z,'<ellipse cx="'+(90+z*70)+'" cy="79" rx="33" ry="18" fill="#8a7353"/><path d="M'+(90+z*70)+' 30v20" stroke="#4389c5" stroke-width="5" stroke-linecap="round"/>')).join(""),
@@ -2274,7 +2310,7 @@ function buildJhanaSection({historyHtml,claims,evidence}){
  '<circle cx="160" cy="37" r="17" fill="#b49b70"/><path d="M160 59v54m-34-38 34-13 34 13m-34 38-25 33m25-33 25 33" stroke="#b49b70" stroke-width="14" stroke-linecap="round" fill="none"/>'+[0,1,2].map(z=>fill(3,z,'<rect x="116" y="'+(16+z*44)+'" width="88" height="45" rx="4" fill="#f5f0df" stroke="#8d8777" stroke-width="1"/>')).join("")
  ];
  const drawings=scenes.map((svg,i)=>'<div id="jh-scene-'+i+'"'+(i?' hidden':'')+'><svg viewBox="0 0 320 170" width="100%" role="img" aria-label="'+esc(jhanaRows[i][0])+'的原創譬喻示意">'+svg+'</svg></div>').join("");
- const story='<div id="jhana-similes"><h3>四個古代譬喻：水與白衣怎麼遍滿？</h3><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>分本差異：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><p>任選一個譬喻，可分段展開水或布的覆蓋、退回並重試。每幅圖獨立記錄；不模擬人的禪定層級。</p><div class="r83-workbench js-only"><div class="controls" role="group" aria-label="選擇譬喻">'+jhanaRows.map((r,i)=>'<button id="jh-choice-'+i+'" type="button" aria-pressed="'+(i===0)+'">'+esc(r[0])+'</button>').join("")+'</div>'+drawings+'<p id="jh-caption"></p><p class="small" id="jh-loc"></p><div class="controls"><button id="jh-add" type="button">展開</button><button id="jh-undo" type="button">退回一部分</button><button id="jh-reset" type="button">清除四幅圖的操作</button></div><p role="status" id="jh-status"></p></div><div id="jh-static"><h4>四禪及譬喻完整白話（不用操作）</h4>'+cards+'</div><p class="source-door"><a id="jh-source" href="./history-research.html#jhana-research">四禪與四譬喻原典及異文</a></p></div>';
+ const story='<div id="jhana-similes"><h3>四個古代譬喻：水與布怎麼遍滿？</h3><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>分本差異：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><p>任選一個譬喻，可分段展開水或布的覆蓋、退回並重試。每幅圖獨立記錄；不模擬人的禪定層級。</p><div class="r83-workbench js-only"><div class="controls" role="group" aria-label="選擇譬喻">'+jhanaRows.map((r,i)=>'<button id="jh-choice-'+i+'" type="button" aria-pressed="'+(i===0)+'">'+esc(r[0])+'</button>').join("")+'</div>'+drawings+'<p id="jh-caption"></p><p class="small" id="jh-loc"></p><div class="controls"><button id="jh-add" type="button">展開</button><button id="jh-undo" type="button">退回一部分</button><button id="jh-reset" type="button">清除四幅圖的操作</button></div><p role="status" id="jh-status"></p></div><div id="jh-static"><h4>四禪及譬喻完整白話（不用操作）</h4>'+cards+'</div><p class="source-door"><a id="jh-source" href="./history-research.html#jhana-research">四禪與四譬喻原典及異文</a></p></div>';
  const research='<section id="jhana-research" class="research-sec wide"><div class="container"><h2>四禪｜共同公式及譬喻</h2>'+renderQualifiedClaim(jhanaClaim,jhanaWitnesses)+cards+'<p><a href="./history.html#jhana-similes">返回四幅圖</a></p></div></section>';
  return {story,research,script:"("+installJhana.toString()+")("+JSON.stringify(jhanaRows)+","+makeJhanaModel.toString()+");\n"};
 }
