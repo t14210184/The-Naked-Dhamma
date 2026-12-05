@@ -271,7 +271,7 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
   expectReject(()=>projectCouncilDesk({...claim,councilDesk:{...claim.councilDesk,shared:"UNADMITTED_FIXTURE"}},records),"R9_PUBLIC_CLAIM_MISMATCH");
  }
  // First/second story pairs: bind row metadata and both edition passages.
- for(const claim of [everydayClaims[0],everydayClaims[3]]){
+ for(const claim of [everydayClaims[0],everydayClaims[3],...["C00-007-R9-01","C00-011-R9-01","C00-014-R9-01"].map(r9Claim)]){
   const records=everydayPairWitnesses(claim),p=records[0].pairedReading,good=projectEverydayPair(claim,records);
   need(JSON.stringify(projectEverydayPair(claim,[...records].reverse()))===JSON.stringify(good),"R9_PAIR_WITNESS_ORDER");
   const changed=fields=>[{...records[0],...fields},records[1]];
@@ -280,6 +280,16 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
   expectReject(()=>projectEverydayPair(claim,changed({pairedReading:undefined})),"R9_PAIR_SEGMENT_RECORD_MISMATCH");
   expectReject(()=>projectEverydayPair(claim,changed({scopeStatus:"PENDING"})),"R9_WITNESS_PUBLIC_USE");
   expectReject(()=>projectEverydayPair({...claim,pairedReadingRows:[{...claim.pairedReadingRows[0],body:"UNADMITTED_FIXTURE"},...claim.pairedReadingRows.slice(1)]},records),"R9_PUBLIC_CLAIM_MISMATCH");
+ }
+ for(const [id,n,route] of [["C00-007-R9-01",4,true],["C00-011-R9-01",5,false]]){
+  const c=r9Claim(id),w=c.witnessIds.map(r9Evidence),good=projectPairedEdition(c,w,n,route);
+  need(JSON.stringify(good)===JSON.stringify(projectPairedEdition(c,[...w].reverse(),n,route)),"R9_PAIR_EDITION_ORDER");
+  for(let i=0;i<2;i++){
+   const mutate=fn=>w.map((x,j)=>{if(i!==j)return x;const p=JSON.parse(JSON.stringify(x.pairedReading));fn(p);return {...x,pairedReading:p}});
+   expectReject(()=>projectPairedEdition(c,mutate(p=>{p.edition.pop()}),n,route),"R9_PAIR_SEGMENT_RECORD_MISMATCH");
+   expectReject(()=>projectPairedEdition(c,mutate(p=>{p.edition[0].body="UNADMITTED_FIXTURE"}),n,route),"R9_PAIR_SEGMENT_RECORD_MISMATCH");
+   expectReject(()=>projectPairedEdition(c,mutate(p=>{p.edition[0].url=p.edition[1].url}),n,route),"R9_PAIR_SEGMENT_RECORD_MISMATCH");
+  }
  }
  // Eightfold-path definition readings are not interchangeable across editions.
  const pathProjection=projectPathDefinitions(pathClaim,pathWitnesses);
@@ -879,6 +889,26 @@ function buildVelamaSection({meritHtml}){
 function assertPairedSourceBlob(w,p){
  need(/^[a-f0-9]{40}$/.test(p?.sourceBlob||"")&&w.version.includes("blob "+p.sourceBlob),"R9_PAIR_SOURCE_BLOB_MISMATCH "+w.id);
 }
+function pairedPassageUrl(w,locator){
+ const pali={"MN63":"MN 63","MN142":"MN 142","MN135":"MN 135","MN27":"MN 27","AN3.100":"AN 3.100"}[w.textKey];
+ if(pali){
+  const prefix=pali+":",m=locator.startsWith(prefix)&&/^(\d+)(?:\.(\d+))?/.exec(locator.slice(prefix.length));
+  need(m&&w.url==="https://suttacentral.net/"+w.textKey.toLowerCase()+"/pli/ms","R9_PAIR_WRONG_EDITION "+w.id);
+  return w.url+"#"+m[1]+"."+(m[2]||"1");
+ }
+ const m=locator.match(/^(?:MA (\d+) )?T01\.(\d{3})([abc])(\d{2})/);
+ need(m&&["MA180","MA221","MA170","MA146","MA11"].includes(w.textKey)&&(!m[1]||w.textKey==="MA"+m[1])&&/^https:\/\/cbetaonline\.dila\.edu\.tw\/zh\/T01n0026_p\d{4}[abc]\d{2}$/.test(w.url),"R9_PAIR_WRONG_EDITION "+w.id);
+ return w.url.replace(/_p\d{4}[abc]\d{2}$/,"_p0"+m[2]+m[3]+m[4]);
+}
+function projectPairedEdition(claim,records,count,route=false){
+ projectEverydayPair(claim,records);
+ const byId=uniqueMap(records,"paired edition witnesses");
+ return r9Claim(claim.id).witnessIds.map(id=>{
+  const w=byId.get(id),rows=w.pairedReading.edition;
+  need(Array.isArray(rows)&&rows.length===count&&rows.every((r,i)=>r.key===String(i)&&[r.label,r.body,r.locator,r.url].every(nonblank)&&(!route||["foot","rub","tusk","branch","deep"].includes(r.trace))),"R9_PAIR_EDITION_COVERAGE "+id);
+  return rows.map(r=>{need(r.url===pairedPassageUrl(w,r.locator),"R9_PAIR_EDITION_URL "+id);return route?{label:r.label,alt:r.body,trace:r.trace,url:r.url,loc:r.locator}:{label:r.label,body:r.body,locator:r.locator,url:r.url};});
+ });
+}
 function projectEverydayPair(claim,records){
  publicWitnessRecords(claim,records);
  const admitted=r9Claim(claim.id),meta=admitted.pairedReadingRows;
@@ -891,16 +921,7 @@ function projectEverydayPair(claim,records){
   const segments=p.segments;
   need(Array.isArray(segments)&&segments.length===keys.length&&new Set(segments.map(x=>x.key)).size===keys.length&&segments.every(x=>keys.includes(x.key)&&nonblank(x.locator)&&nonblank(x.url)),"R9_PAIR_SEGMENT_COVERAGE "+id);
   for(const {locator,url} of segments){
-   let expected;
-   if(w.textKey==="MN63"||w.textKey==="MN142"){
-    const m=locator.match(/^MN (63|142):(\d+\.\d+)/);
-    need(m&&w.textKey==="MN"+m[1],"R9_PAIR_WRONG_EDITION "+id);
-    expected=w.url+"#"+m[2];
-   }else{
-    const m=locator.match(/^(?:MA (180|221) )?T01\.(\d{3})([abc])(\d{2})/);
-    need(m&&["MA180","MA221"].includes(w.textKey)&&(!m[1]||w.textKey==="MA"+m[1]),"R9_PAIR_WRONG_EDITION "+id);
-    expected=w.url.replace(/_p\d{4}[abc]\d{2}$/,"_p0"+m[2]+m[3]+m[4]);
-   }
+   const expected=pairedPassageUrl(w,locator);
    need(url===expected,"R9_PAIR_PASSAGE_URL "+id+" "+locator);
   }
   return new Map(segments.map(x=>[x.key,x]));
@@ -1105,8 +1126,10 @@ continuationWitnesses.push(...[r9Evidence("E00-MN136"),r9Evidence("E00-MA171"),r
 continuationClaims.push(r9Claim("C00-015-R9-01"));
 continuationWitnesses.push(...[r9Evidence("E00-MN86"),r9Evidence("E00-SA1077")]);
 
-const trackRoutes={"pali":[{"label":"又長又寬的大足跡","alt":"大腳的矮小母象也可能留下它；還不能斷定。","trace":"foot","url":"https://suttacentral.net/mn27/pli/ms#10.2","loc":"MN 27:10.2–6"},{"label":"大足跡與高處摩擦痕","alt":"大腳的高大母象也可能留下痕跡；還不能斷定。","trace":"rub","url":"https://suttacentral.net/mn27/pli/ms#10.8","loc":"MN 27:10.8–12"},{"label":"再加上高處象牙痕","alt":"另一類高大的母象也可能留下痕跡；仍不是最後確認。","trace":"tusk","url":"https://suttacentral.net/mn27/pli/ms#10.14","loc":"MN 27:10.14–18"},{"label":"再見高處折枝，並親眼看見大象","alt":"經中的追象者此時才確認那頭大象；不是只見折枝便確認。","trace":"branch","url":"https://suttacentral.net/mn27/pli/ms#10.20","loc":"MN 27:10.20–23"}],"han":[{"label":"林中的第一個大象跡","alt":"名叫加梨㝹的高大母象也可能留下它；保留判斷。","trace":"foot","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0656c12","loc":"T01.656c12–16"},{"label":"繼續尋找，又見大象跡","alt":"還有名叫加羅梨的高大母象；其他母象也可能留下足跡。","trace":"foot","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0656c16","loc":"T01.656c16–19"},{"label":"第三次看見大象跡","alt":"另一種名叫婆惒㝹的高大母象也可能留下足跡；仍不能確認。","trace":"foot","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0656c19","loc":"T01.656c19–23"},{"label":"又長又廣、深入地面的足跡，並親見大象","alt":"經中的象師此時才確認；漢譯沒有逐項加入巴利的摩擦、牙痕及折枝。","trace":"deep","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0656c23","loc":"T01.656c23–26"}]};
-const trackNarrative=[["一位很有信心的異學","生聞婆羅門問卑盧異學，是否了解瞿曇的智慧。卑盧不自稱能知道佛陀的全部智慧，卻說自己有四個信心的線索：剎利、婆羅門、居士、沙門四類善於辯論的人，準備問題前往挑戰，見佛後卻沒有提出原本的難問。巴利又敘前三類成為弟子、沙門出家修道；漢譯著重不敢問難。","MN 27:2.1–7.21","2.1","T01.656a16–b28","0656a16"],["佛陀不把別人的稱讚當作最後確認","生聞聽完後，親自去見佛，並轉述剛才的談話。佛陀沒有僅因卑盧稱讚就說譬喻已經足夠，反而指出：象跡譬喻尚未完整，接著重新說明。","MN 27:8.1–10.1","8.1","T01.656b29–c12","0656b29"],["出家、戒行與知足","經文接著描述聽法而有信心的人出家，受持戒行，避免殺害、偷取、不真實或破壞和合的言語等，依衣食足夠為原則。兩本都以鳥帶著翅膀飛行比喻少有所求。這是經中出家修行脈絡，不是要求所有讀者出家。","MN 27:11–14","11.1","T01.656c27–657c01","0656c27"],["守護感官、正知、去除五蓋","經文續說守護眼耳鼻舌身意；在行住坐臥中保持正知；獨處時觀察並去除貪欲、瞋恚、昏沉睡眠、掉舉追悔、疑惑五種障礙。兩本同樣把這些列在禪定之前。","MN 27:15–19.1","15.1","T01.657c01–22","0657c01"],["四禪仍非最後確認","巴利與漢譯都列出初禪、第二禪、第三禪、第四禪，並把這些當成如來的足跡、尚未到達終點的線索。巴利在第二、三禪的重複句有省略符號，漢譯逐項寫出尚不以此為終點。","MN 27:19.2–22.4","19.2","T01.657c22–658a10","0657c22"],["修行結尾","巴利在四禪後另外敘述宿住隨念、眾生死生智，仍不作最後確認；漢譯在此處直接轉入漏盡智。兩本均以如實知苦、苦因、苦滅及離苦道路、諸漏的生滅與道路、漏盡解脫及自知解脫作結。生聞最後歸依。這些是宗教性經文記載，不是現代科學驗證，也不能由遊戲判定玩家的修行程度。","MN 27:23–27","23.1","T01.658a11–28","0658a11"]];
+const trackClaim=r9Claim("C00-007-R9-01"),trackWitnesses=trackClaim.witnessIds.map(r9Evidence);
+const [trackPali,trackHan]=projectPairedEdition(trackClaim,trackWitnesses,4,true);
+const trackRoutes={pali:trackPali,han:trackHan};
+const trackNarrative=projectEverydayPair(trackClaim,trackWitnesses);
 function installTrackComparison(routes,tracks){
  const q=s=>tracks.querySelector(s);let mode="pali";const state={pali:{step:0,note:null},han:{step:0,note:null}};
  function paint(){
@@ -1348,7 +1371,10 @@ function installContinuation(routes,installTracks,eleRows,eleViews){
 
 }
 const deadSourceDetail="<h3>逐段核對：兩本說了什麼？</h3><ul><li>地獄、畜生、人：兩本在這些例子中不把信施食說成由指定亡者受用。巴利另列天界，漢譯相應段另提一般餓鬼及入處餓鬼。 <a href=\"https://suttacentral.net/an10.177/pli/ms#3.1\">AN 10.177:3–7</a> · <a href=\"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0272b13\">T02.272b13–18</a></li><li>天界段須保留異文：<a href=\"https://suttacentral.net/an10.177/pli/ms#6.4\">固定 MS 校本 AN 10.177:6.4</a>後半無 na；<a href=\"https://buddhadust.net/dhamma-vinaya/pali/an/10_tens/an10.177.pali.bd.htm\">Buddhadust 的數位 BJT 改編轉錄</a>相應段有 na。原刊、手稿尚未逐一核查；兩個轉錄屬同一巴利傳承。不能把此處當作已確定的巴漢共同結論。</li><li>其他符合者及施者果：巴利稱長時無其他符合親族不可能；漢譯明作沒有其他符合者的假設。 <a href=\"https://suttacentral.net/an10.177/pli/ms#8.1\">AN 10.177:8–9</a> · <a href=\"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0272b18\">T02.272b18–28</a></li><li>後半談行為與布施各自的宗教性果報；巴利列象、馬、牛、狗，漢譯列象、牛、馬、驢、騾等。巴利列沙門及婆羅門，漢譯另及貧窮與乞士。結尾巴利有讚歎、歸依，漢譯記隨喜離去。 <a href=\"https://suttacentral.net/an10.177/pli/ms#10.1\">AN 10.177:10–19</a> · <a href=\"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0272b29\">T02.272b29–c17</a></li></ul>";
-const lifeSourceDetail="<h3>兩本原典的七組具體說法</h3><p>這些是經文的宗教性來世果報敘事，不是現代健康、財富或人格的預測表。以下依巴利次序排列；漢譯第五、第六組互換。</p><p>青年聽不懂簡答，請佛陀詳說：<a href=\"https://suttacentral.net/mn135/pli/ms#4.1\">MN 135:4</a> · <a href=\"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0704c20\">MA 170 T01.704c20–705a03</a>。</p><p>巴利逐組說若沒有生在所述善惡處而再生人間（no ce…sace）；漢譯各組說必至善惡處、來生人間。兩者不能合成一個精確時間表。</p><div class=\"story-subgrid\"><article class=\"story-subbox\"><h4>壽命長短</h4><p>殺害或捨下殺害工具、憐憫眾生；兩本以短壽／長壽作宗教性結果。</p><p class=\"small\"><a href=\"https://suttacentral.net/mn135/pli/ms#5.1\">MN 135:5–6</a> · <a href=\"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0705a03\">MA 170 T01.705a03–16</a></p></article><article class=\"story-subbox\"><h4>疾病多少</h4><p>以手、石、木杖等傷害眾生或不傷害；巴利說少病，漢譯詳說無病而總結又稱少病。</p><p class=\"small\"><a href=\"https://suttacentral.net/mn135/pli/ms#7.1\">MN 135:7–8</a> · <a href=\"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0705a16\">MA 170 T01.705a16–29；706a22–23</a></p></article><article class=\"story-subbox\"><h4>容貌差異</h4><p>遇到言語便發怒怨恨，或聽到言語而不生大怒；經文談容貌的宗教性結果，不可拿來評價人的外貌。</p><p class=\"small\"><a href=\"https://suttacentral.net/mn135/pli/ms#9.1\">MN 135:9–10</a> · <a href=\"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0705a29\">MA 170 T01.705a29–b13</a></p></article><article class=\"story-subbox\"><h4>影響力差異</h4><p>見他人受敬重、供養便嫉妒，或不嫉妒；漢譯另提不企求他人物品。</p><p class=\"small\"><a href=\"https://suttacentral.net/mn135/pli/ms#11.1\">MN 135:11–12</a> · <a href=\"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0705b13\">MA 170 T01.705b13–26</a></p></article><article class=\"story-subbox\"><h4>財物多少</h4><p>不布施或布施飲食、衣物、住處、燈等；巴利列沙門、婆羅門，漢譯另列貧窮、孤獨、遠來乞者；不額外斷言不施者必然貪吝。</p><p class=\"small\"><a href=\"https://suttacentral.net/mn135/pli/ms#13.1\">MN 135:13–14</a> · <a href=\"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0705c15\">MA 170 T01.705c15–29</a></p></article><article class=\"story-subbox\"><h4>家世差異</h4><p>傲慢不敬或謙敬，例如應讓路、讓座時是否做到；漢譯先談這組，再談布施。</p><p class=\"small\"><a href=\"https://suttacentral.net/mn135/pli/ms#15.1\">MN 135:15–16</a> · <a href=\"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0705b26\">MA 170 T01.705b26–c14</a></p></article><article class=\"story-subbox\"><h4>智慧差異</h4><p>向修行者請益或不請益。巴利問善不善、可責不可責、該不該親近、長期苦樂；漢譯另問黑白、現報後報等，並提到問後實行。</p><p class=\"small\"><a href=\"https://suttacentral.net/mn135/pli/ms#17.1\">MN 135:17–18</a> · <a href=\"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0705c29\">MA 170 T01.705c29–706a20</a></p></article></div><p>結尾：兩本皆記總結、青年歸依。巴利以扶正倒覆物、黑暗中舉燈等譬喻讚歎教法；漢譯另請佛陀來都提家，使一家長久受益。<a href=\"https://suttacentral.net/mn135/pli/ms#19.1\">MN 135:19–21</a> · <a href=\"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0706a20\">MA 170 T01.706a20–b10</a>。</p>";
+function pairedLinks(r){return '<a href="'+esc(r.purl)+'">'+esc(r.pali)+'</a> · <a href="'+esc(r.hurl)+'">'+esc(r.han)+'</a>'}
+function pairedStoryArticle(r,heading){return '<article class="story-subbox"><'+heading+'>'+esc(r.label)+'</'+heading+'><p>'+esc(r.body)+'</p><p class="small">'+pairedLinks(r)+'</p></article>'}
+const lifeClaim=r9Claim("C00-014-R9-01"),lifeRows=projectEverydayPair(lifeClaim,lifeClaim.witnessIds.map(r9Evidence));
+const lifeSourceDetail="<h3>兩本原典的七組具體說法</h3><p>這些是經文的宗教性來世果報敘事，不是現代健康、財富或人格的預測表。以下依巴利次序排列；漢譯第五、第六組互換。</p>"+'<p>'+esc(lifeRows[0].body)+pairedLinks(lifeRows[0])+'。</p>'+"<p>巴利逐組說若沒有生在所述善惡處而再生人間（no ce…sace）；漢譯各組說必至善惡處、來生人間。兩者不能合成一個精確時間表。</p>"+'<div class="story-subgrid">'+lifeRows.slice(1,-1).map(r=>pairedStoryArticle(r,"h4")).join("")+'</div><p>'+esc(lifeRows.at(-1).body)+pairedLinks(lifeRows.at(-1))+'。</p>';
 const giftSpecs=Object.freeze({
  giving:{id:"C00-008-R9-01",ids:["E00-AN3.57","E00-SA95"],prefix:["AN 3.57:","SA 95 T02."],dialogueCount:4},
  king:{id:"C00-012-R9-01",ids:["E00-SN3.24","E00-SA1145"],prefix:["SN 3.24:","SA 1145 T02."],dialogueCount:5}
@@ -1470,11 +1496,12 @@ function buildContinuation({indexHtml,meritHtml}){
  const oldAng=boundedSlice(indexHtml,'id="angulimala" data-chapter>',"</section>");
  need(oldAng.includes("第86經")&&oldAng.includes("第1077經")&&indexHtml.includes('id="source-3"'),"FIRST_ACTUAL_ANG_ROUTE");
  const route=[["footprints","source-footprints","tracks-research","index"],["monopoly","s-vaccha","giving-research","merit"],["ancestors","s-dead","dead-research","merit"],["elephant","source-elephant","elephant-research","index"],["salt","source-4","salt-research","index"],["king","s-gift","king-research","merit"],["four","source-1","kamma-research","index"],["seven","source-2","life-research","index"],["angulimala","source-3","angulimala-research","index"]];
- const trackArticle=([title,body,pLoc,pId,hLoc,hId])=>'<article class="story-subbox"><h3>'+esc(title)+'</h3><p>'+esc(body)+'</p><p class="small"><a href="https://suttacentral.net/mn27/pli/ms#'+esc(pId)+'">'+esc(pLoc)+'</a> · <a href="https://cbetaonline.dila.edu.tw/zh/T01n0026_p'+esc(hId)+'">'+esc(hLoc)+'</a></p></article>';
+ const trackArticle=r=>pairedStoryArticle(r,"h3");
  const trackTables=Object.entries(trackRoutes).map(([key,rows])=>'<article class="story-subbox"><h3>'+ (key==="pali"?"巴利本 MN 27":"漢譯本《中阿含》146")+'</h3><ol>'+rows.map(row=>'<li><strong>'+esc(row.label)+'</strong><p>'+esc(row.alt)+' <a href="'+esc(row.url)+'">'+esc(row.loc)+'</a></p></li>').join("")+'</ol></article>').join("");
  const trackStory='<div class="story-subgrid">'+trackNarrative.slice(0,2).map(trackArticle).join("")+'</div><h3>兩條不同的追象路線</h3><div class="story-subgrid">'+trackTables+'</div><h3>足跡譬喻如何接回修行？</h3><div class="story-subgrid">'+trackNarrative.slice(2).map(trackArticle).join("")+'</div>';
- const saltStoryDetail="<div id=\"salt-story-detail\" class=\"story-subgrid\"><article class=\"story-subbox\"><h3>一小器水</h3><p>佛陀問：放入同一份鹽，這少量的水會不會鹹得難以飲用？比丘答：會，因為水少。</p><p class=\"small\"><a href=\"https://suttacentral.net/an3.100/pli/ms#4.1\">AN 3.100:4.1–6</a> · <a href=\"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0433a21\">MA 11 T01.433a21–25</a></p></article><article class=\"story-subbox\"><h3>換成恆河</h3><p>佛陀再問：這份鹽放入恆河，整條河會因此鹹得難以飲用嗎？比丘答：不會，因為水量大。經文接回修習身、戒、心、慧者與未修習者的宗教性受報對比，不是教人把水量當成業力。</p><p class=\"small\"><a href=\"https://suttacentral.net/an3.100/pli/ms#4.7\">AN 3.100:4.7–7.3</a> · <a href=\"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0433b01\">MA 11 T01.433b01–12</a></p></article></div>";
- const saltReadings=[{"title":"巴利本｜AN 3.100","items":[["開場與修習","原樣受報的說法不留盡苦空間；按應受性質受果的說法則留有修習空間。同樣微小的不善行，經文分別舉未修習者與修習者的宗教性受報。","AN 3.100:1.1–3.3","https://suttacentral.net/an3.100/pli/ms#1.1"],["鹽塊","鹽塊入少水與恆河：問答後再重述兩類修習與受報。","AN 3.100:4.1–7.3","https://suttacentral.net/an3.100/pli/ms#4.1"],["欠款","以半迦哈波那、一迦哈波那、百迦哈波那為例；窮人可能被拘繫，富人不被拘繫。","AN 3.100:8.1–12.3","https://suttacentral.net/an3.100/pli/ms#8.1"],["取羊","先說羊主能處置窮的取羊者，再說富人、國王或王臣取羊，羊主只能合掌請求歸還羊或價金；接回未修習者至地獄、修習者現世受微小不善行之果的對比。","AN 3.100:13.3–17.3","https://suttacentral.net/an3.100/pli/ms#13.3"],["結語","重申開場兩種受報措辭與修行能否盡苦的差別。","AN 3.100:18.1–4","https://suttacentral.net/an3.100/pli/ms#18.1"]]},{"title":"漢譯本｜《中阿含》第11經","items":[["開場","兩句「隨人所作業則受其報」字面相同，卻各接不得盡苦、便得盡苦。保留原貌，不從巴利文自行補字。","T01.433a14–17","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0433a14"],["一兩鹽","未修身戒心慧者另說壽命短，修習者說壽命長；一兩鹽入少水、恆水，兩次回答鹹或不鹹。","T01.433a17–b12","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0433a17"],["取羊（先於欠款）","王或王臣奪貧者的羊，貧者合掌求還羊或價金，接地獄之報；貧者竊有勢者的羊，遭收縛並奪回羊，接現法之報。這個例子的對應與巴利本相反。","T01.433b13–c08","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0433b13"],["欠款","窮而無勢者欠五錢乃至一錢而被縛；富而有勢者欠百錢乃至千萬也不被縛。","T01.433c09–434a08","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0433c09"],["結尾","經文說修習者於現法受善惡業報而輕微，眾比丘歡喜奉行。","T01.434a09–10","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0434a09"]]}];
+ const saltClaim=r9Claim("C00-011-R9-01"),saltWitnesses=saltClaim.witnessIds.map(r9Evidence);
+ const saltStoryDetail='<div id="salt-story-detail" class="story-subgrid">'+projectEverydayPair(saltClaim,saltWitnesses).map(r=>pairedStoryArticle(r,"h3")).join("")+'</div>';
+ const saltReadings=projectPairedEdition(saltClaim,saltWitnesses,5).map((rows,i)=>({title:["巴利本｜AN 3.100","漢譯本｜《中阿含》第11經"][i],items:rows.map(r=>[r.label,r.body,r.locator,r.url])}));
  const saltResearchDetail='<h3>兩本的譬喻次序與受報對應</h3><p class="note">以下是各本白話分段，不是兩本共有的逐字故事，也不是現代法律、財富或業報預測。取羊的例子恰好提醒我們：不能把兩個版本合成同一種因果對照。</p><div class="story-subgrid">'+saltReadings.map(v=>'<article class="story-subbox"><h4>'+esc(v.title)+'</h4><ol>'+v.items.map(([t,b,l,u])=>'<li><strong>'+esc(t)+'</strong><p>'+esc(b)+' <a href="'+esc(u)+'">'+esc(l)+'</a></p></li>').join("")+'</ol></article>').join("")+'</div>';
  const games=[
  '<p>選擇傳本後逐步沿線索前進。兩條路線各自保存進度與暫時判斷；可以倒回比較、修訂判斷，或只重置目前版本。圖示是經中譬喻的現代改編，不是真實追蹤指南。</p><div class="r83-workbench js-only"><div class="controls"><button type="button" data-track-version="pali">巴利本</button><button type="button" data-track-version="han">漢譯本</button></div><svg viewBox="0 0 320 160" width="100%" role="img" aria-label="虛構路線與最後的大象圖解"><rect x="4" y="4" width="312" height="152" rx="10" fill="#507765" opacity=".26"/><path d="M28 33H284" stroke="currentColor" stroke-dasharray="6 4"/>'+[0,1,2,3,4].map(i=>'<circle cx="'+(28+i*64)+'" cy="33" r="7" fill="#9c8456" opacity=".5"/>').join("")+'<circle id="track-mark" cx="28" cy="33" r="11" fill="#d9aa57"/><g data-track-trace="foot" opacity="0"><ellipse cx="77" cy="108" rx="24" ry="17" fill="#9c8456" stroke="currentColor"/><path d="M57 96q20-12 40 0" fill="none" stroke="currentColor" stroke-width="2"/></g><g data-track-trace="rub" opacity="0"><path d="M68 68v75m29-75v75" stroke="#9c8456" stroke-width="12"/><path d="M63 84l40-10m-40 21 40-10m-40 21 40-10" stroke="currentColor" stroke-width="3"/></g><g data-track-trace="tusk" opacity="0"><path d="M68 68v75m29-75v75" stroke="#9c8456" stroke-width="12"/><path d="M63 86q25 13 40 0m-40 23q25 13 40 0" fill="none" stroke="currentColor" stroke-width="3"/></g><g data-track-trace="branch" opacity="0"><path d="M40 100l46-10m5 3 40 15m-63-13-7-24m42 30 12-22" stroke="#9c8456" stroke-width="7" fill="none" stroke-linecap="round"/></g><g data-track-trace="deep" opacity="0"><ellipse cx="77" cy="108" rx="29" ry="20" fill="#9c8456" fill-opacity=".4" stroke="currentColor"/><ellipse cx="77" cy="108" rx="21" ry="13" fill="#9c8456" stroke="currentColor"/></g><g id="track-sighting" opacity="0"><ellipse cx="226" cy="99" rx="44" ry="28" fill="#80969b"/><path d="M198 111v32m16-29v29m22-29v29m16-32v32" stroke="#80969b" stroke-width="11" stroke-linecap="round"/><ellipse cx="265" cy="96" rx="23" ry="24" fill="#80969b"/><ellipse cx="250" cy="95" rx="15" ry="21" fill="#657a80"/><path d="M282 96q14 20 7 39q-5 10-15 5" stroke="#80969b" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M280 110q16 7 20-7" stroke="#e7dcca" stroke-width="3" fill="none"/><circle cx="274" cy="89" r="2.8" fill="#263e43"/><path d="M183 95q-14 9-13 30" stroke="#657a80" stroke-width="3" fill="none"/></g></svg><p id="track-count" role="status"></p><p class="small"><a id="track-evidence-link" href="https://suttacentral.net/mn27/pli/ms#10.2">目前線索的原典</a></p><div class="controls"><button type="button" id="track-next">繼續觀察</button><button type="button" id="track-back">退回上一個線索</button><button type="button" id="track-declare">記下判斷</button><button type="button" id="track-reset">重置目前版本</button></div><p id="track-result" class="result" role="status"></p><h4>目前路線的查證紀錄</h4><ol id="track-log" aria-label="目前路線已觀察的線索"></ol></div><p>無須操作也能理解：大足跡可能由其他母象留下，直到親見才確認。兩本的痕跡細節不同，修道譬喻以漏盡為終點。</p>',

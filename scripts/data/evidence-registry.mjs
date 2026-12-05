@@ -5230,6 +5230,75 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E00-MN27",
+    "pairedReading": {
+      "sourceBlob": "52d897cd9d393372ea6a0117db645595ac696232",
+      "segments": [
+        {
+          "key": "piloti",
+          "locator": "MN 27:2.1–7.21",
+          "url": "https://suttacentral.net/mn27/pli/ms#2.1"
+        },
+        {
+          "key": "reconsider",
+          "locator": "MN 27:8.1–10.1",
+          "url": "https://suttacentral.net/mn27/pli/ms#8.1"
+        },
+        {
+          "key": "conduct",
+          "locator": "MN 27:11–14",
+          "url": "https://suttacentral.net/mn27/pli/ms#11.1"
+        },
+        {
+          "key": "guard",
+          "locator": "MN 27:15–19.1",
+          "url": "https://suttacentral.net/mn27/pli/ms#15.1"
+        },
+        {
+          "key": "jhana",
+          "locator": "MN 27:19.2–22.4",
+          "url": "https://suttacentral.net/mn27/pli/ms#19.2"
+        },
+        {
+          "key": "liberation",
+          "locator": "MN 27:23–27",
+          "url": "https://suttacentral.net/mn27/pli/ms#23.1"
+        }
+      ],
+      "edition": [
+        {
+          "key": "0",
+          "label": "又長又寬的大足跡",
+          "body": "大腳的矮小母象也可能留下它；還不能斷定。",
+          "trace": "foot",
+          "locator": "MN 27:10.2–6",
+          "url": "https://suttacentral.net/mn27/pli/ms#10.2"
+        },
+        {
+          "key": "1",
+          "label": "大足跡與高處摩擦痕",
+          "body": "大腳的高大母象也可能留下痕跡；還不能斷定。",
+          "trace": "rub",
+          "locator": "MN 27:10.8–12",
+          "url": "https://suttacentral.net/mn27/pli/ms#10.8"
+        },
+        {
+          "key": "2",
+          "label": "再加上高處象牙痕",
+          "body": "另一類高大的母象也可能留下痕跡；仍不是最後確認。",
+          "trace": "tusk",
+          "locator": "MN 27:10.14–18",
+          "url": "https://suttacentral.net/mn27/pli/ms#10.14"
+        },
+        {
+          "key": "3",
+          "label": "再見高處折枝，並親眼看見大象",
+          "body": "經中的追象者此時才確認那頭大象；不是只見折枝便確認。",
+          "trace": "branch",
+          "locator": "MN 27:10.20–23",
+          "url": "https://suttacentral.net/mn27/pli/ms#10.20"
+        }
+      ]
+    },
     "textKey": "MN27",
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
@@ -5254,6 +5323,75 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E00-MA146",
+    "pairedReading": {
+      "sourceBlob": "b663ce5abbfe76d84586569652780369f59a85af",
+      "segments": [
+        {
+          "key": "piloti",
+          "locator": "T01.656a16–b28",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0656a16"
+        },
+        {
+          "key": "reconsider",
+          "locator": "T01.656b29–c12",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0656b29"
+        },
+        {
+          "key": "conduct",
+          "locator": "T01.656c27–657c01",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0656c27"
+        },
+        {
+          "key": "guard",
+          "locator": "T01.657c01–22",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0657c01"
+        },
+        {
+          "key": "jhana",
+          "locator": "T01.657c22–658a10",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0657c22"
+        },
+        {
+          "key": "liberation",
+          "locator": "T01.658a11–28",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0658a11"
+        }
+      ],
+      "edition": [
+        {
+          "key": "0",
+          "label": "林中的第一個大象跡",
+          "body": "名叫加梨㝹的高大母象也可能留下它；保留判斷。",
+          "trace": "foot",
+          "locator": "T01.656c12–16",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0656c12"
+        },
+        {
+          "key": "1",
+          "label": "繼續尋找，又見大象跡",
+          "body": "還有名叫加羅梨的高大母象；其他母象也可能留下足跡。",
+          "trace": "foot",
+          "locator": "T01.656c16–19",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0656c16"
+        },
+        {
+          "key": "2",
+          "label": "第三次看見大象跡",
+          "body": "另一種名叫婆惒㝹的高大母象也可能留下足跡；仍不能確認。",
+          "trace": "foot",
+          "locator": "T01.656c19–23",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0656c19"
+        },
+        {
+          "key": "3",
+          "label": "又長又廣、深入地面的足跡，並親見大象",
+          "body": "經中的象師此時才確認；漢譯沒有逐項加入巴利的摩擦、牙痕及折枝。",
+          "trace": "deep",
+          "locator": "T01.656c23–26",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0656c23"
+        }
+      ]
+    },
     "textKey": "MA146",
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
@@ -5632,6 +5770,58 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E00-AN3.100",
+    "pairedReading": {
+      "sourceBlob": "40402d907916869f15db56d5328314158df2ccfb",
+      "segments": [
+        {
+          "key": "cup",
+          "url": "https://suttacentral.net/an3.100/pli/ms#4.1",
+          "locator": "AN 3.100:4.1–6"
+        },
+        {
+          "key": "river",
+          "url": "https://suttacentral.net/an3.100/pli/ms#4.7",
+          "locator": "AN 3.100:4.7–7.3"
+        }
+      ],
+      "edition": [
+        {
+          "key": "0",
+          "label": "開場與修習",
+          "body": "原樣受報的說法不留盡苦空間；按應受性質受果的說法則留有修習空間。巴利對照同樣微小的不善行：未修習身戒心慧、心量有限者至地獄，修習身戒心慧、心量廣大者現法受報，經文說微小也難察覺。",
+          "locator": "AN 3.100:1.1–3.3",
+          "url": "https://suttacentral.net/an3.100/pli/ms#1.1"
+        },
+        {
+          "key": "1",
+          "label": "鹽塊",
+          "body": "鹽塊入少水與恆河：問答後再重述兩類修習與受報。",
+          "locator": "AN 3.100:4.1–7.3",
+          "url": "https://suttacentral.net/an3.100/pli/ms#4.1"
+        },
+        {
+          "key": "2",
+          "label": "欠款",
+          "body": "以半迦哈波那、一迦哈波那、百迦哈波那為例；窮人可能被拘繫，富人不被拘繫。",
+          "locator": "AN 3.100:8.1–12.3",
+          "url": "https://suttacentral.net/an3.100/pli/ms#8.1"
+        },
+        {
+          "key": "3",
+          "label": "取羊",
+          "body": "先說牧羊人或屠羊者能處置窮的取羊者，再說富人、國王或王臣取羊時，只能合掌請求歸還羊或價金；接回未修習者至地獄、修習者現法受微小不善行之果的對比。這是古代權勢差異的譬喻，不是法律主張。",
+          "locator": "AN 3.100:13.3–17.3",
+          "url": "https://suttacentral.net/an3.100/pli/ms#13.3"
+        },
+        {
+          "key": "4",
+          "label": "結語",
+          "body": "重申開場兩種受報措辭與修行能否盡苦的差別。",
+          "locator": "AN 3.100:18.1–4",
+          "url": "https://suttacentral.net/an3.100/pli/ms#18.1"
+        }
+      ]
+    },
     "textKey": "AN3.100",
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
@@ -5656,6 +5846,58 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E00-MA11",
+    "pairedReading": {
+      "sourceBlob": "b663ce5abbfe76d84586569652780369f59a85af",
+      "segments": [
+        {
+          "key": "cup",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0433a21",
+          "locator": "MA 11 T01.433a21–25"
+        },
+        {
+          "key": "river",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0433b01",
+          "locator": "MA 11 T01.433b01–12"
+        }
+      ],
+      "edition": [
+        {
+          "key": "0",
+          "label": "開場",
+          "body": "兩句「隨人所作業則受其報」字面相同，卻各接不得盡苦、便得盡苦。保留原貌，不從巴利文自行補字。",
+          "locator": "T01.433a14–17",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0433a14"
+        },
+        {
+          "key": "1",
+          "label": "一兩鹽",
+          "body": "未修身戒心慧者另說壽命短，修習者說壽命長；一兩鹽入少水、恆水，兩次回答鹹或不鹹。",
+          "locator": "T01.433a17–b12",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0433a17"
+        },
+        {
+          "key": "2",
+          "label": "取羊（先於欠款）",
+          "body": "王或王臣奪貧者的羊，貧者合掌求還羊或價金，接地獄之報；貧者竊有勢者的羊，遭收縛並奪回羊，接現法之報。這個例子的對應與巴利本相反。 故不可用貧富或權勢推定宗教果報。",
+          "locator": "T01.433b13–c08",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0433b13"
+        },
+        {
+          "key": "3",
+          "label": "欠款",
+          "body": "窮而無勢者欠五錢乃至一錢而被縛；富而有勢者欠百錢乃至千萬也不被縛。",
+          "locator": "T01.433c09–434a08",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0433c09"
+        },
+        {
+          "key": "4",
+          "label": "結尾",
+          "body": "經文說修習者於現法受善惡業報而輕微，眾比丘歡喜奉行。",
+          "locator": "T01.434a09–10",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0434a09"
+        }
+      ]
+    },
     "textKey": "MA11",
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
@@ -6008,6 +6250,56 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E00-MN135",
+    "pairedReading": {
+      "sourceBlob": "12bc0f2b7776c35d35e3dae240153291f4e3e803",
+      "segments": [
+        {
+          "key": "request",
+          "url": "https://suttacentral.net/mn135/pli/ms#4.1",
+          "locator": "MN 135:4"
+        },
+        {
+          "key": "life",
+          "url": "https://suttacentral.net/mn135/pli/ms#5.1",
+          "locator": "MN 135:5–6"
+        },
+        {
+          "key": "illness",
+          "url": "https://suttacentral.net/mn135/pli/ms#7.1",
+          "locator": "MN 135:7–8"
+        },
+        {
+          "key": "appearance",
+          "url": "https://suttacentral.net/mn135/pli/ms#9.1",
+          "locator": "MN 135:9–10"
+        },
+        {
+          "key": "influence",
+          "url": "https://suttacentral.net/mn135/pli/ms#11.1",
+          "locator": "MN 135:11–12"
+        },
+        {
+          "key": "wealth",
+          "url": "https://suttacentral.net/mn135/pli/ms#13.1",
+          "locator": "MN 135:13–14"
+        },
+        {
+          "key": "family",
+          "url": "https://suttacentral.net/mn135/pli/ms#15.1",
+          "locator": "MN 135:15–16"
+        },
+        {
+          "key": "wisdom",
+          "url": "https://suttacentral.net/mn135/pli/ms#17.1",
+          "locator": "MN 135:17–18"
+        },
+        {
+          "key": "conclusion",
+          "url": "https://suttacentral.net/mn135/pli/ms#19.1",
+          "locator": "MN 135:19–21"
+        }
+      ]
+    },
     "textKey": "MN135",
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
@@ -6032,6 +6324,56 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E00-MA170",
+    "pairedReading": {
+      "sourceBlob": "b663ce5abbfe76d84586569652780369f59a85af",
+      "segments": [
+        {
+          "key": "request",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0704c20",
+          "locator": "MA 170 T01.704c20–705a03"
+        },
+        {
+          "key": "life",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0705a03",
+          "locator": "MA 170 T01.705a03–16"
+        },
+        {
+          "key": "illness",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0705a16",
+          "locator": "MA 170 T01.705a16–29；706a22–23"
+        },
+        {
+          "key": "appearance",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0705a29",
+          "locator": "MA 170 T01.705a29–b13"
+        },
+        {
+          "key": "influence",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0705b13",
+          "locator": "MA 170 T01.705b13–26"
+        },
+        {
+          "key": "wealth",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0705c15",
+          "locator": "MA 170 T01.705c15–29"
+        },
+        {
+          "key": "family",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0705b26",
+          "locator": "MA 170 T01.705b26–c14"
+        },
+        {
+          "key": "wisdom",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0705c29",
+          "locator": "MA 170 T01.705c29–706a20"
+        },
+        {
+          "key": "conclusion",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0706a20",
+          "locator": "MA 170 T01.706a20–b10"
+        }
+      ]
+    },
     "textKey": "MA170",
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
