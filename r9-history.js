@@ -1693,6 +1693,8 @@ if(document.body.dataset.r9Mode==="stories"){
   q("ta-care").setAttribute("aria-pressed",String(state.care));
   q("ta-care-log").textContent=state.care?"照護安排已記入本情境；沒有測量實際疼痛，也沒有把第一箭移除。":"尚未記入照護安排；選擇單箭或雙箭比較不會替你安排照護。";
   q("ta-result").textContent=state.track===1?"經文雙箭路線：身苦與增加的心苦並列。這只是虛構情境，不是說有情緒就錯了。":state.track===2?"經文單箭路線：圖上只移去額外心苦標記，第一箭仍在。這不是實際疼痛測量，也不保證心苦可以立即停止。":"尚未選擇比較路線；第一箭仍在。";
+  q("ta-route-double").hidden=state.track!==1;
+  q("ta-route-single").hidden=state.track!==2;
   for(let i=0;i<observations.length;i++){
    q("ta-observe-"+i).setAttribute("aria-expanded",String(state.seen[i]));
    q("ta-observation-"+i).hidden=!state.seen[i];
