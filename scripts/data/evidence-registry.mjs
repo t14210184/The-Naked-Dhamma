@@ -9657,6 +9657,36 @@ export const R9_CORE_EVIDENCE = [
       "C13-005-R9-01"
     ],
     "id": "E81-MN21",
+    "patienceReading": {
+      "sourceBlob": "8388da261c4b895776318e7c9caf64c2ec63f7f5",
+      "segments": [
+        {
+          "key": "earth",
+          "locator": "MN21:12–13",
+          "start": "12.1"
+        },
+        {
+          "key": "space",
+          "locator": "MN21:14–15",
+          "start": "14.1"
+        },
+        {
+          "key": "river",
+          "locator": "MN21:16–17",
+          "start": "16.1"
+        },
+        {
+          "key": "bag",
+          "locator": "MN21:18–19",
+          "start": "18.1"
+        },
+        {
+          "key": "saw",
+          "locator": "MN21:20–21",
+          "start": "20.1"
+        }
+      ]
+    },
     "textKey": "MN21",
     "transmissionKey": "theravada-pali",
     "transmissionLabel": "巴利上座部",
@@ -9681,6 +9711,36 @@ export const R9_CORE_EVIDENCE = [
       "C13-005-R9-01"
     ],
     "id": "E81-MA193",
+    "patienceReading": {
+      "sourceBlob": "4e71dc255731518b4ad13f24f43bf02631fd543e",
+      "segments": [
+        {
+          "key": "earth",
+          "locator": "MA193 T01.745b11–26",
+          "start": "0745b11"
+        },
+        {
+          "key": "space",
+          "locator": "MA193 T01.745c12–27",
+          "start": "0745c12"
+        },
+        {
+          "key": "river",
+          "locator": "MA193 T01.745b26–745c11",
+          "start": "0745b26"
+        },
+        {
+          "key": "bag",
+          "locator": "MA193 T01.745c27–746a12",
+          "start": "0745c27"
+        },
+        {
+          "key": "saw",
+          "locator": "MA193 T01.746a12–746b10",
+          "start": "0746a12"
+        }
+      ]
+    },
     "textKey": "MA193",
     "transmissionKey": "sarvastivada",
     "transmissionLabel": "漢譯中阿含・通常歸於說一切有部傳承",

@@ -182,6 +182,7 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
  checkMindJhanaRows();
  checkLeaksReadings();
  checkEightThoughtsReadings();
+ checkPatienceReadings();
  const a=validateSourceArchive(corpus,ledger,claims,evidence),h=renderQualifiedClaim(pilot,witnesses);
  const twoArrowsProjected=projectQualifiedClaim(twoArrowsClaim,twoArrowsWitnesses);
  need(twoArrowsProjected.sources.length===2,"TWO_ARROWS_TWO_WITNESSES");
@@ -3927,33 +3928,38 @@ const patienceCases=[
     "effect": "模擬紀錄承認已知事實、提出補救和討論界線；不保證責備或矛盾消失。"
   }
 ];
-const patienceSimiles=[
-  [
-    "大地",
-    "挖地、拋土，不能使廣大土地不再是地。",
-    "MN21:12–13；MA193 T01.745b11–26"
-  ],
-  [
-    "虛空",
-    "想用顏料在空中留下畫，無從留下原先設想的畫面。",
-    "MN21:14–15；MA193 T01.745c12–27"
-  ],
-  [
-    "恆河",
-    "拿草炬想燒熱寬廣河流，不能如願。",
-    "MN21:16–17；MA193 T01.745b26–745c11"
-  ],
-  [
-    "柔軟皮囊",
-    "柔軟處理過的皮囊受擾，不發出原先的聲響；兩本器具與細節有異。",
-    "MN21:18–19；MA193 T01.745c27–746a12"
-  ],
-  [
-    "鋸喻",
-    "經文以受到極端傷害時不瞋與修慈為教誡，不是要求留在危險中。",
-    "MN21:20–21；MA193 T01.746a12–746b10"
-  ]
-];
+function projectPatienceReadings(claim,records){
+ publicWitnessRecords(claim,records);
+ const meta=r9Claim(claim.id).patienceSimiles,keys=["earth","space","river","bag","saw"];
+ need(meta?.length===keys.length&&meta.every((x,i)=>x.key===keys[i]&&[x.label,x.body].every(nonblank)),"R9_PATIENCE_CLAIM_SEGMENTS");
+ const editions=["E81-MN21","E81-MA193"].map((id,v)=>{
+  const w=records.find(x=>x.id===id),p=w?.patienceReading;
+  need(p&&JSON.stringify(p)===JSON.stringify(r9Evidence(id).patienceReading),"R9_PATIENCE_READING "+id);
+  assertPairedSourceBlob(w,p);
+  need(p.segments?.length===keys.length&&p.segments.every((x,i)=>x.key===keys[i]&&nonblank(x.locator)&&nonblank(x.start)),"R9_PATIENCE_WITNESS_SEGMENTS "+id);
+  return p.segments.map(x=>{
+   const valid=v===0?/^MN21:(\d+)–\d+$/.exec(x.locator):/^MA193 T01\.(\d{3}[abc]\d{2})–/.exec(x.locator);
+   need(valid&&x.start===(v===0?valid[1]+".1":"0"+valid[1]),"R9_PATIENCE_LOCATOR "+id);
+   const url=v===0?w.url+"#"+x.start:w.url.replace(/_p\d{4}[abc]\d{2}$/,"_p"+x.start);
+   need(url.endsWith(v===0?"#"+x.start:"_p"+x.start),"R9_PATIENCE_URL "+id);
+   return {...x,url};
+  });
+ });
+ return meta.map((x,i)=>({...x,refs:editions.map(v=>v[i])}));
+}
+function checkPatienceReadings(){
+ const c=patienceClaim,w=patienceWitnesses,good=projectPatienceReadings(c,w);
+ need(JSON.stringify(good)===JSON.stringify(projectPatienceReadings(c,[...w].reverse())),"R9_PATIENCE_WITNESS_ORDER");
+ expectReject(()=>projectPatienceReadings({...c,patienceSimiles:c.patienceSimiles.map((x,i)=>i?x:{...x,body:"未准入敘述"})},w),"R9_PUBLIC_CLAIM_MISMATCH");
+ expectReject(()=>projectPatienceReadings({...c,patienceSimiles:undefined},w),"R9_PUBLIC_CLAIM_MISMATCH");
+ for(const v of [0,1]){
+  const mutate=fn=>w.map((x,i)=>{if(i!==v)return x;const p=JSON.parse(JSON.stringify(x.patienceReading));fn(p);return {...x,patienceReading:p}});
+  expectReject(()=>projectPatienceReadings(c,mutate(p=>{p.segments[0].start=p.segments[1].start})),"R9_PATIENCE_READING");
+  expectReject(()=>projectPatienceReadings(c,mutate(p=>{p.segments[0].locator=p.segments[1].locator})),"R9_PATIENCE_READING");
+  expectReject(()=>projectPatienceReadings(c,mutate(p=>{p.segments.pop()})),"R9_PATIENCE_READING");
+  expectReject(()=>projectPatienceReadings(c,mutate(p=>{p.sourceBlob="0".repeat(40)})),"R9_PATIENCE_READING");
+ }
+}
 function installPatienceWorkshop(cases,doc=document){
  const root=doc.getElementById("patience-workshop");if(!root)return;const q=id=>root.querySelector("#"+id);
  const empty=()=>({reviewed:false,draft:"",sent:false});const states=cases.map(empty);let n=0;
@@ -3972,7 +3978,7 @@ function buildPatienceWorkshop({historyHtml,claims,evidence}){
  need(historyHtml.includes('id="mahayana"')&&claims.some(c=>c.id==="C13-005")&&evidence.some(e=>e.id==="E81"),"S13_REAL_PATIENCE_ROUTE");
  const p=projectQualifiedClaim(patienceClaim,patienceWitnesses);
  const art='<svg viewBox="0 0 320 108" width="100%" role="img" aria-label="訊息卡從收到區移到草稿區，再移到模擬送出區"><rect x="5" y="5" width="310" height="98" rx="10" fill="#8db6aa" fill-opacity=".1" stroke="currentColor"/><g fill="none" stroke="currentColor" opacity=".5"><rect x="12" y="34" width="96" height="60" rx="6"/><rect x="112" y="34" width="96" height="60" rx="6"/><rect x="212" y="34" width="96" height="60" rx="6"/></g><g fill="currentColor" font-size="14" text-anchor="middle"><text x="60" y="25">收到</text><text x="160" y="25">草稿</text><text x="260" y="25">模擬送出</text></g><g id="pw-card"><rect x="22" y="43" width="76" height="41" rx="5" fill="#e0b95c" stroke="#68532c"/><path d="M29 51l31 17 31-17" stroke="#493a1d" stroke-width="2" fill="none"/></g></svg>';
- const simileRows=patienceSimiles.map(([name,body,loc])=>'<article class="story-subbox"><h4>'+esc(name)+'</h4><p>'+esc(body)+'</p><p class="small">'+esc(loc)+'</p></article>').join("");
+ const simileRows=projectPatienceReadings(patienceClaim,patienceWitnesses).map(({label,body,refs})=>'<article class="story-subbox"><h4>'+esc(label)+'</h4><p>'+esc(body)+'</p><p class="small">'+refs.map(x=>'<a href="'+esc(x.url)+'">'+esc(x.locator)+'</a>').join("；")+'</p></article>').join("");
  const staticRows=patienceCases.map(c=>'<article class="story-subbox"><h4>'+esc(c.name)+'</h4><p>'+esc(c.message)+'</p><p>'+esc(c.evidence)+'</p><p>回擊：'+esc(c.retaliate)+'（加入人身指控，原事實未澄清）</p><p>查證後回覆：'+esc(c.correction)+'</p><p>'+esc(c.effect)+'</p></article>').join("");
  const story='<section id="patience-workshop" class="chapter theme-storybook"><div class="container"><div class="kicker">共同早期經律｜不瞋與言語</div><h2>大家都說她脾氣好，為什麼一件小事就變了？</h2><div class="story-narrative"><p>'+esc(p.story)+'</p><p><strong>兩本不同之處：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><details class="story-more"><summary>五個經中譬喻與原典位置</summary>'+simileRows+'</details><h3>回信工作室：訊息不必立刻送出</h3><p>現代虛構情境，並非經中故事。先查資料，試寫回擊或查證後的回覆，觀察草稿與模擬送出的差別。也可不回覆。若面臨實際威脅或暴力，優先離開危險、求援及依法處理，不需要以身犯險來證明不瞋。</p><div class="r83-workbench js-only"><label for="pw-case">選擇訊息</label><select id="pw-case" style="display:block;width:100%;min-height:48px;font:inherit">'+patienceCases.map((c,i)=>'<option value="'+i+'">'+esc(c.name)+'</option>').join("")+'</select><p id="pw-message" class="story-subbox"></p>'+art+'<p id="pw-stage" role="status"></p><div class="controls"><button id="pw-review" type="button" aria-pressed="false">查閱本案資料</button><button id="pw-retort" type="button">草擬回擊</button><button id="pw-correct" type="button">草擬查證後回覆</button></div><p id="pw-facts" class="story-subbox"></p><p id="pw-draft" class="story-subbox"></p><div class="controls"><button id="pw-send" type="button">模擬送出</button><button id="pw-undo" type="button">回到未回覆狀態</button><button id="pw-reset" type="button">重置所有情境</button></div><p id="pw-result" class="result" role="status"></p><p class="note">所有操作只在本頁演練，不發送任何真實訊息；重置模擬並不表示現實中已送出的話可以收回。</p></div><details id="pw-static" class="story-more"><summary>兩個情境的全部資料與可能回覆（不需操作）</summary>'+staticRows+'</details><p><a id="pw-source" class="button secondary" href="./history-research.html#patience-research">閱讀兩個早期傳本及版本差異</a></p></div></section>';
  const research='<section id="patience-research" class="research-sec wide"><div class="container" id="c13-005"><h2>鞞陀提與鋸喻：兩部早期經藏的共同敘事</h2><p>限定原舊命題中早期經藏已取得並可實質互證的部分；不將後期忍辱體系回投早期經文。</p><div id="e81">'+renderQualifiedClaim(patienceClaim,patienceWitnesses)+'</div><h3>譬喻對照（自撰摘要，非逐字翻譯）</h3>'+simileRows+'<p class="note">另有 SuttaCentral <a href="https://suttacentral.net/mn21">MN21 平行索引</a>指向增壹阿含50.8部分相應；本批未取得並核對該正文，不升格。也未做古寫本全文校勘或現代心理效果驗證。</p><p><a href="./history.html#patience-workshop">返回回信工作室</a></p></div></section>';
