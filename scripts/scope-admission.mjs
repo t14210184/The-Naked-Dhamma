@@ -178,6 +178,7 @@ const pilot = r9Claim("C02-001-R9-01");
 const witnesses = [r9Evidence("E05-SN20.7"),r9Evidence("E05-SA1258")];
 
 function runScopeMigrationChecks(corpus,ledger,claims,evidence){
+ checkTwoArrowsPresentation();
  checkFruitPresentation();
  checkSenseReadings();
  checkSixDirectionsReadings();
@@ -4173,28 +4174,7 @@ function buildQuestTrail({historyHtml,historyResearchHtml,claims,evidence}){
 
 const twoArrowsClaim=r9Claim("C00-023-R9-01");
 const twoArrowsWitnesses=[r9Evidence("E00-ARROWS-SN366"),r9Evidence("E00-ARROWS-SA470")];
-const twoArrowsParagraphs=[
-  [
-    "兩種人都會感到痛、樂或平常",
-    "《相應部》與《雜阿含》共同記載佛陀先提出問題：不熟悉教法的人與多聞聖弟子，感受到舒服、不舒服、既不舒服也不難受的經驗有什麼不同？比丘請他詳細說明。差別不在於誰有肉身、誰完全沒有感覺。",
-    "SN36.6:1.1–4；T02.119c28–120a05"
-  ],
-  [
-    "第一箭已經中了，第二箭又從哪來？",
-    "佛陀用一個人中箭的譬喻來說明。身體受到苦受，若又隨之增加憂愁、怨歎、哭泣及困亂的心苦，猶如又中第二箭。相較之下，多聞聖弟子依經文描述仍感到身體苦受，但不再因它增加心苦。漢譯稱毒箭，巴利稱箭；不是要求讀者隱藏情緒或拒絕求助。",
-    "SN36.6:1.5–13、2.1–3.6；T02.120a05–14、120a22–27"
-  ],
-  [
-    "三種受，三種容易卡住的地方",
-    "經文接著說：對苦受起瞋恚；對感官欲樂起貪著；不如實了解集起、消逝、滋味、過患與出離，與不苦不樂受中的無知相連。巴利另明說有人在痛苦時只知道轉向感官欲樂尋求出離；漢譯前後分別說二受與二使，並非逐字相同。三種感受都可能成為被貪瞋癡繫縛的條件，不只是疼痛這一種。",
-    "SN36.6:1.14–25；T02.120a14–22"
-  ],
-  [
-    "不再被受拉著走，不是把感受刪除",
-    "兩本經接著描寫聖弟子不因苦受起瞋恚、不因樂受染著，如實知相關條件，不被三受繫縛。巴利末偈首句有不感受的字面表述，不能脫離正文所說身受仍在；漢譯明說並非不覺知苦樂。末偈的共同方向是對可意與不可意不再貪隨或抗拒，通向經文所說的解脫。這是古代教法自身的主張，不能由本頁操作證明修行效果。",
-    "SN36.6:3.7–6.5；T02.120a27–120b14"
-  ]
-];
+
 const twoArrowsScenes=[
   {
     "title": "走路時踢到桌腳",
@@ -4209,36 +4189,68 @@ const twoArrowsScenes=[
     "alternate": "把身體不適、心的反應以及可能需要的休息或求助分開記，不宣稱不適會消失。"
   }
 ];
-const twoArrowsObservations=[
-  [
-    "苦受",
-    "經文描述瞋恚可能伴隨苦受；比較不再生起瞋恚的描述。"
-  ],
-  [
-    "樂受",
-    "經文描述對感官欲樂的貪著；比較不再被欲樂繫縛的描述。"
-  ],
-  [
-    "不苦不樂受",
-    "經文將不如實理解受與無明相連；比較如實知道生滅、味、患、離的描述。"
-  ]
-];
+
 // Route and observation references share the admitted editions; each link starts at the specific reading.
-const twoArrowsRoutes=[
- ["雙箭","1.5–13","1.5","120a08–14","0120a08"],
- ["單箭","2.1–3.6","2.1","120a22–27","0120a22"]
-];
-const twoArrowsObservationRefs=[
- [["凡夫","1.14–15","1.14","120a16–17","0120a16"],["聖弟子","3.7–8","3.7","120a29–b01","0120a29"]],
- [["凡夫","1.16–19","1.16","120a14–16","0120a14"],["聖弟子","3.9–12","3.9","120a27–29","0120a27"]],
- [["凡夫","1.20–21","1.20","120a17–19","0120a17"],["聖弟子","3.13–14","3.13","120b01–02","0120b01"]]
-];
+
+
+// The canonical narrative and comparison readings are projected from the same admitted claim and witnesses.
+// Contemporary scenes remain explicitly fictional and are not evidence.
+function arrowPassageUrl(w,start){
+ if(w.textKey==="SN36.6"){need(/^\d+\.\d+$/.test(start),"R9_ARROWS_PALI_START");return w.url+"#"+start;}
+ need(w.textKey==="SA470"&&/^01(?:19|20)[abc]\d{2}$/.test(start),"R9_ARROWS_HAN_START");
+ const url=w.url.replace(/_p\d{4}[abc]\d{2}$/,"_p"+start);
+ need(url.endsWith("_p"+start),"R9_ARROWS_HAN_URL");return url;
+}
+function projectTwoArrowsPresentation(claim,records){
+ projectQualifiedClaim(claim,records);
+ need(claim.id==="C00-023-R9-01"&&records.length===2,"R9_ARROWS_EDITION_COUNT");
+ const m=claim.arrowsPresentation,byId=uniqueMap(records,"arrows reading");
+ const ordered=["E00-ARROWS-SN366","E00-ARROWS-SA470"].map(id=>{
+  const w=byId.get(id),r=w?.arrowsReading;
+  need(r&&JSON.stringify(r)===JSON.stringify(r9Evidence(id).arrowsReading),"R9_ARROWS_READING_MISMATCH "+id);
+  assertSourceBlobBindings(w);
+  need(r.paragraphLocs.length===4&&r.paired.length===8&&r.routes.length===2&&r.observations.length===3&&r.observations.every(x=>x.length===2),"R9_ARROWS_READING_SHAPE "+id);
+  for(const x of [...r.paired,...r.routes,...r.observations.flat()]){need(nonblank(x.locator),"R9_ARROWS_LOCATOR");arrowPassageUrl(w,x.start);}
+  return {w,r};
+ });
+ const [p,h]=ordered.map(x=>x.r),ref=(label,a,b)=>[label,a.locator,a.start,b.locator,b.start];
+ need(m.paragraphs.length===4&&m.paired.length===8&&m.observations.length===3&&m.routeLabels.length===2&&m.observationLabels.length===3,"R9_ARROWS_PRESENTATION_SHAPE");
+ return {paragraphs:m.paragraphs.map((x,i)=>[x.title,x.body,"SN36.6:"+p.paragraphLocs[i]+"；T02."+h.paragraphLocs[i]]),
+ pairedRows:m.paired.map((x,i)=>[x.title,p.paired[i].body,p.paired[i].locator,p.paired[i].start,h.paired[i].body,h.paired[i].locator,h.paired[i].start,x.limit]),
+ routes:m.routeLabels.map((label,i)=>ref(label,p.routes[i],h.routes[i])),
+ observationRefs:m.observationLabels.map((labels,i)=>labels.map((label,j)=>ref(label,p.observations[i][j],h.observations[i][j]))),
+ observations:m.observations};
+}
+function checkTwoArrowsPresentation(){
+ const expected=projectTwoArrowsPresentation(twoArrowsClaim,twoArrowsWitnesses);
+ need(JSON.stringify(expected)===JSON.stringify(projectTwoArrowsPresentation(twoArrowsClaim,[...twoArrowsWitnesses].reverse())),"R9_ARROWS_WITNESS_ORDER");
+ const m=twoArrowsClaim.arrowsPresentation;
+ for(const [field,value] of [
+  ["paragraphs",[{...m.paragraphs[0],body:"UNADMITTED_FIXTURE"},...m.paragraphs.slice(1)]],
+  ["paired",[{...m.paired[0],limit:"UNADMITTED_FIXTURE"},...m.paired.slice(1)]],
+  ["observations",[["苦受","UNADMITTED_FIXTURE"],...m.observations.slice(1)]],
+  ["routeLabels",["UNADMITTED_FIXTURE",m.routeLabels[1]]]
+ ])expectReject(()=>projectTwoArrowsPresentation({...twoArrowsClaim,arrowsPresentation:{...m,[field]:value}},twoArrowsWitnesses),"R9_PUBLIC_CLAIM_MISMATCH");
+ for(const w of twoArrowsWitnesses){
+  const r=w.arrowsReading,change=fields=>twoArrowsWitnesses.map(x=>x.id===w.id?{...x,...fields}:x);
+  for(const update of [
+   {sourceBlob:"0".repeat(40)},
+   {paragraphLocs:["UNADMITTED_FIXTURE",...r.paragraphLocs.slice(1)]},
+   {paired:[{...r.paired[0],body:"UNADMITTED_FIXTURE"},...r.paired.slice(1)]},
+   {paired:[{...r.paired[0],start:r.paired[1].start},...r.paired.slice(1)]},
+   {routes:[{...r.routes[0],locator:r.routes[1].locator},...r.routes.slice(1)]},
+   {observations:[[r.observations[0][1],r.observations[0][0]],...r.observations.slice(1)]},
+   {paired:r.paired.slice(1)},
+   twoArrowsWitnesses.find(x=>x.id!==w.id).arrowsReading
+  ])expectReject(()=>projectTwoArrowsPresentation(twoArrowsClaim,change({arrowsReading:{...r,...update}})),"R9_ARROWS_READING_MISMATCH");
+  expectReject(()=>projectTwoArrowsPresentation(twoArrowsClaim,change({scopeStatus:"PENDING"})),"R9_WITNESS_PUBLIC_USE");
+ }
+}
+const twoArrowsProjected=projectTwoArrowsPresentation(twoArrowsClaim,twoArrowsWitnesses);
+const {paragraphs:twoArrowsParagraphs,observations:twoArrowsObservations,routes:twoArrowsRoutes,observationRefs:twoArrowsObservationRefs}=twoArrowsProjected;
 function arrowSourceLinks([label,pLoc,pId,hLoc,hId]){
  const [p,h]=twoArrowsWitnesses;
- need(p.textKey==="SN36.6"&&h.textKey==="SA470"&&/^\d+\.\d+$/.test(pId)&&/^012[01][abc]\d{2}$/.test(hId),"ARROW_READING_SOURCE");
- const han=h.url.replace(/_p\d{4}[abc]\d{2}$/,"_p"+hId);
- need(han.endsWith("_p"+hId),"ARROW_READING_HAN");
- return esc(label)+'：<a href="'+esc(p.url+"#"+pId)+'">SN 36.6:'+esc(pLoc)+'</a> · <a href="'+esc(han)+'">SA 470 T02.'+esc(hLoc)+'</a>';
+ return esc(label)+'：<a href="'+esc(arrowPassageUrl(p,pId))+'">SN 36.6:'+esc(pLoc)+'</a> · <a href="'+esc(arrowPassageUrl(h,hId))+'">SA 470 T02.'+esc(hLoc)+'</a>';
 }
 function arrowObservationLinks(i){return '<br>'+twoArrowsObservationRefs[i].map(arrowSourceLinks).join("<br>")}
 function installTwoArrows(scenes,observations,doc=document){
@@ -4274,89 +4286,8 @@ function installTwoArrows(scenes,observations,doc=document){
 function buildTwoArrowsSection(){
  const p=projectQualifiedClaim(twoArrowsClaim,twoArrowsWitnesses);
  const narrative=twoArrowsParagraphs.map(([title,body,loc])=>'<article class="story-subbox"><h3>'+esc(title)+'</h3><p>'+esc(body)+'</p><p class="small"><a href="./history-research.html#two-arrows-research">'+esc(loc)+'</a></p></article>').join("");
- const pairedRows=[
-  [
-    "開場：兩種人都有三種受",
-    "未多聞者與多聞聖弟子同有樂、苦及不苦不樂受；佛陀問兩者差別，隨後依比丘請求說明。",
-    "1.1–4",
-    "1.1",
-    "王舍城竹園開場，佛陀問凡夫與聖人差別，比丘稱佛為法根、法眼、法依，請求廣說。",
-    "119c28–120a05",
-    "0119c28",
-    "巴利請法段用省略記號；漢譯在此保留較完整的請法語。"
-  ],
-  [
-    "雙箭：先有苦受，再有心苦",
-    "遭苦受觸時，憂愁、疲惱、怨歎、哭泣及迷亂；如先中一箭，又中第二箭，經文分身受和心受。",
-    "1.5–13",
-    "1.5",
-    "苦痛逼迫可至奪命，伴隨憂悲、怨歎及心亂；譬如身中雙毒箭，二受增長。",
-    "120a05–14",
-    "0120a05",
-    "漢譯明稱毒箭，並有極重苦痛的敘述；不是把身體疼痛歸罪於患者。"
-  ],
-  [
-    "單箭：身受仍然存在",
-    "聖弟子遭苦受觸，不再憂悲及迷亂；比喻只中第一箭，明說有身受而無新增心受。",
-    "2.1–3.6",
-    "2.1",
-    "同樣可遇大苦乃至奪命；經文以一毒箭而不中第二毒箭，比較只有身受的描述。",
-    "120a22–27",
-    "0120a22",
-    "兩本都沒有說身體免於受傷，亦未提供現代臨床疼痛測量。"
-  ],
-  [
-    "苦受與瞋恚",
-    "對苦受抗拒時，瞋恚的潛在傾向隨之而起；聖弟子的對照段說不生抗拒，該傾向不隨起。",
-    "1.14–15、3.7–8",
-    "1.14",
-    "苦受觸可生瞋恚而受恚使支配；聖弟子段說苦受觸而不生瞋恚、恚使不使。",
-    "120a16–17、120a29–b01",
-    "0120a16",
-    "巴利先說苦受，漢譯在相應段先說樂受。這不是以情緒反應評定人的價值。"
-  ],
-  [
-    "欲樂與貪著",
-    "苦受時尋求欲樂，經文追問原因：不知欲樂之外的出離；對照段說知道另有出離，不再以欲樂為唯一方向。",
-    "1.16–19、3.9–12",
-    "1.16",
-    "不知而受五欲樂，受貪使所制；對照段樂受觸而不染欲樂，貪使不使。",
-    "120a14–16、120a27–29",
-    "0120a14",
-    "漢譯沒有照巴利相同問答句式明列「欲樂之外的出離」；不可補成逐字共同句。"
-  ],
-  [
-    "不苦不樂受與如實知",
-    "不了知諸受的集起、消逝、滋味、過患、出離，與不苦不樂受中的無明傾向相連；對照段說如實知則不隨起。",
-    "1.20–21、3.13–14",
-    "1.20",
-    "前段說對二受不如實知集滅味患離，為癡使所使；後段改說於彼二使如實知，癡使不使。",
-    "120a17–20、120b01–02",
-    "0120a17",
-    "漢譯兩處的語法對象分別為二受與二使，巴利為諸受，不擅自改寫漢譯來求一致。"
-  ],
-  [
-    "三種受與離繫",
-    "逐項說仍感受三種受，但可以有繫或離繫；結語將兩者與生老死及諸苦相連。",
-    "1.22–25、3.15–19",
-    "1.22",
-    "三受的繫與不繫明列貪恚癡、生老病死、憂悲惱苦；仍然分辨樂、苦、不苦不樂。",
-    "120a20–22、120b02–05",
-    "0120a20",
-    "漢譯明列病與三毒。此為經文的解脫敘述，不是遊戲通關效果。"
-  ],
-  [
-    "末偈：不要把不執取讀成沒有感覺",
-    "偈首有智者不感受樂苦的字面表述，後文談可意法不擾心、不可意法不引生抗拒，並指向超越生存之苦。",
-    "4.1–6.4",
-    "4.1",
-    "偈首明說多聞者對苦樂並非沒有覺知；後述苦觸不增憂、不順不違、了知諸受及盡漏般涅槃。",
-    "120b06–14",
-    "0120b06",
-    "巴利偈首不能孤立於2.1–3.6的身受仍在；漢譯偈首明確保留感受。兩本偈末措辭不同。"
-  ]
-];
- const paired=pairedRows.map(([title,pali,pLoc,pId,han,hLoc,hId,limit])=>'<article class="story-subbox"><h4>'+esc(title)+'</h4><p><strong>巴利本：</strong>'+esc(pali)+' <a href="https://suttacentral.net/sn36.6/pli/ms#'+esc(pId)+'">SN 36.6:'+esc(pLoc)+'</a></p><p><strong>漢譯本：</strong>'+esc(han)+' <a href="https://cbetaonline.dila.edu.tw/zh/T02n0099_p'+esc(hId)+'">SA 470 T02.'+esc(hLoc)+'</a></p><p class="small">對讀界線：'+esc(limit)+'</p></article>').join("");
+ const pairedRows=twoArrowsProjected.pairedRows;
+ const paired=pairedRows.map(([title,pali,pLoc,pId,han,hLoc,hId,limit])=>'<article class="story-subbox"><h4>'+esc(title)+'</h4><p><strong>巴利本：</strong>'+esc(pali)+' <a href="'+esc(arrowPassageUrl(twoArrowsWitnesses[0],pId))+'">SN 36.6:'+esc(pLoc)+'</a></p><p><strong>漢譯本：</strong>'+esc(han)+' <a href="'+esc(arrowPassageUrl(twoArrowsWitnesses[1],hId))+'">SA 470 T02.'+esc(hLoc)+'</a></p><p class="small">對讀界線：'+esc(limit)+'</p></article>').join("");
  const art='<svg viewBox="0 0 320 132" width="100%" role="img" aria-label="兩張獨立標記，左邊為身體苦受，右邊為額外心苦。第一張固定保留，第二張依比較路線顯示。"><rect x="3" y="3" width="314" height="126" rx="10" fill="#88aa9e" fill-opacity=".12" stroke="currentColor"/><rect x="18" y="15" width="132" height="72" rx="10" fill="#9c8858" fill-opacity=".12" stroke="currentColor"/><rect x="170" y="15" width="132" height="72" rx="10" fill="#9c8858" fill-opacity=".12" stroke="currentColor"/><g id="ta-first"><circle cx="84" cy="50" r="20" fill="#d8aa62" stroke="currentColor"/><path d="M73 50h22m-8-8 8 8-8 8" fill="none" stroke="#493a1d" stroke-width="3"/></g><g id="ta-second" opacity="0"><circle cx="236" cy="50" r="20" fill="#d98b80" stroke="currentColor"/><path d="M225 50h22m-8-8 8 8-8 8" fill="none" stroke="#572c29" stroke-width="3"/></g><text x="84" y="105" font-size="13" text-anchor="middle" fill="currentColor">身體苦受</text><text x="236" y="105" font-size="13" text-anchor="middle" fill="currentColor">增加的心苦</text>'+[0,1,2].map(i=>'<circle id="ta-token-'+i+'" cx="'+(143+i*17)+'" cy="119" r="5" fill="#d8aa62" stroke="currentColor" opacity=".2"/>').join("")+'</svg>';
  const rows=twoArrowsObservations.map(([name,body],i)=>'<div class="story-subbox"><button id="ta-observe-'+i+'" type="button" aria-expanded="false" aria-controls="ta-observation-'+i+'">翻開：'+esc(name)+'</button><p id="ta-observation-'+i+'" hidden>'+esc(body)+arrowObservationLinks(i)+'</p></div>').join("");
  const statics=twoArrowsScenes.map(s=>'<article class="story-subbox"><h4>'+esc(s.title)+'</h4><p>'+esc(s.body)+'</p><p><strong>雙箭假設：</strong>'+esc(s.reaction)+'</p><p><strong>單箭比較：</strong>'+esc(s.alternate)+'</p></article>').join("");
