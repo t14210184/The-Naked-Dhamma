@@ -184,6 +184,7 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
  checkFruitPresentation();
  checkSenseReadings();
  checkSixDirectionsReadings();
+ checkTransmissionCases();
  checkTruthAnattaReadings();
  checkMindJhanaRows();
  checkLeaksReadings();
@@ -3837,12 +3838,40 @@ function auditLegacyUrlIsolation(legacyText,outputs,scopePlan,claims,evidence){
  return out;
 }
 
-function transmissionCases(){
- const s=projectQualifiedClaim(sixClaim,sixWitnesses),a=projectQualifiedClaim(anattaClaim,anattaWitnesses);
+function projectTransmissionCases(sc,sr,ac,ar){
+ const s=projectQualifiedClaim(sc,sr),a=projectQualifiedClaim(ac,ar);
+ const six=projectSixDirections(sc,sr),versions=projectAnattaVersions(ac,ar);
+ const sixExcerpt=(id,workerLabel)=>{
+  const i=sc.witnessIds.indexOf(id),w=sr.find(x=>x.id===id);
+  need(i>=0&&w,"R9_TRANSMISSION_SIX_ID");
+  const ordered=[{direction:six.dirs[i][3],label:"親友",loc:six.pairs[3].loc[i],url:six.passages[3][i]},{direction:six.dirs[i][4],label:workerLabel,loc:six.pairs[4].loc[i],url:six.passages[4][i]}].sort((x,y)=>["北方","下方"].indexOf(x.direction)-["北方","下方"].indexOf(y.direction));
+  need(ordered[0].direction==="北方"&&ordered[1].direction==="下方","R9_TRANSMISSION_DIRECTIONS");
+  return {label:w.title,loc:ordered.map(x=>x.loc).join("、"),url:ordered[0].url,text:ordered.map(x=>x.direction+"是"+x.label).join("，")+"。"};
+ };
+ const anattaExcerpt=(id,key)=>{
+  const w=ar.find(x=>x.id===id),v=versions.find(x=>x.key===key),control=v?.passages.find(x=>x.key==="control");
+  need(w&&control,"R9_TRANSMISSION_ANATTA_ID");
+  return {label:w.title,loc:v.loc,url:control.url,text:v.description};
+ };
  return [
- {title:"善生經：北方與下方",a:{label:s.sources[0].title,loc:"DN31:27.3、31.1–32.6",url:s.sources[0].url,text:"北方是親友，下方是奴僕及工作者。"},b:{label:s.sources[2].title,loc:"T01.641b07–641c02",url:s.sources[2].url,text:"北方是奴婢使人，下方是親友。"},result:"兩本都有親友與主僕雙向責任，但北、下位置不同；不能用甲本位置取代乙本。",href:"./history-research.html#c15-001-r9-01"},
- {title:"無我相經：可否控制身體",a:{label:a.sources[0].title,loc:"SN22.59:2.1–5.5",url:a.sources[0].url,text:"若色是我，便可任意令色如此；色非我，不能任意控制。"},b:{label:a.sources[1].title,loc:"T02.7c15–18",url:a.sources[1].url,text:"現行漢譯假設色是我時作「不得」，色非我時作「得」。"},result:"開首讀文表面反向；後段仍共同討論無常、苦、變易與非我。保留讀文，不擅改原文，不推定何人何時改動。",href:"./history-research.html#c11-002-r9-02"}
+ {title:"善生經：北方與下方",a:sixExcerpt("E22-DN31","奴僕及工作者"),b:sixExcerpt("E22-MA135","奴婢使人"),result:"兩本北、下位置不同；不能用甲本位置取代乙本。"+s.differences,href:"./history-research.html#"+s.id.toLowerCase()},
+ {title:"無我相經：可否控制身體",a:anattaExcerpt("E17-SN2259","pali"),b:anattaExcerpt("E17-SA34","sa"),result:a.differences.replace("表面相反","表面反向")+"保留讀文，不擅改原文，不推定何人何時改動。",href:"./history-research.html#"+a.id.toLowerCase()}
  ];
+}
+function transmissionCases(){return projectTransmissionCases(sixClaim,sixWitnesses,anattaClaim,anattaWitnesses)}
+function checkTransmissionCases(){
+ const good=transmissionCases();
+ need(JSON.stringify(good)===JSON.stringify(projectTransmissionCases(sixClaim,[...sixWitnesses].reverse(),anattaClaim,[...anattaWitnesses].reverse())),"R9_TRANSMISSION_ORDER");
+ need(good[0].a.text.includes("北方是親友")&&good[0].b.text.includes("北方是奴婢")&&good[0].a.url.endsWith("#31.1")&&good[0].b.url.endsWith("_p0641b06")&&good[1].a.url.endsWith("#2.1")&&good[1].b.url.endsWith("_p0007c15"),"R9_TRANSMISSION_EXACT_PASSAGES");
+ for(const mutate of [p=>p.rows[3].direction="上方",p=>p.rows[3].url=p.rows[4].url,p=>p.rows[3].texts[0]="UNADMITTED_FIXTURE"]){
+  const records=JSON.parse(JSON.stringify(sixWitnesses));mutate(records[0].sixDirections);
+  expectReject(()=>projectTransmissionCases(sixClaim,records,anattaClaim,anattaWitnesses),"R9_SIX_RECORD_MISMATCH");
+ }
+ for(const mutate of [p=>p.description="UNADMITTED_FIXTURE",p=>p.passages[0].start="99.9"]){
+  const records=JSON.parse(JSON.stringify(anattaWitnesses));mutate(records[0].anattaReading);
+  expectReject(()=>projectTransmissionCases(sixClaim,sixWitnesses,anattaClaim,records),"R9_TRUTH_ANATTA_READING");
+ }
+ expectReject(()=>projectTransmissionCases({...sixClaim,differences:"UNADMITTED_FIXTURE"},sixWitnesses,anattaClaim,anattaWitnesses),"R9_PUBLIC_CLAIM_MISMATCH");
 }
 function installTransmission(cases,doc=document){
  const root=doc.getElementById("transmission");if(!root)return;const q=id=>root.querySelector("#"+id);
