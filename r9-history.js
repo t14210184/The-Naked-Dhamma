@@ -1568,7 +1568,7 @@ if(document.body.dataset.r9Mode==="stories"){
  q("copy-reset").addEventListener("click",()=>{states[n]={a:false,b:false,overwrite:false,compare:false};draw()});draw();
 })([{"title":"善生經：北方與下方","a":{"label":"《長部》DN 31 Siṅgālasutta","loc":"DN31:31.1–6、DN31:32.1–6","url":"https://suttacentral.net/dn31/pli/ms#31.1","text":"北方是親友，下方是奴僕及工作者。"},"b":{"label":"《中阿含》135 善生經","loc":"T01.641b06–19、T01.641b20–641c02","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0641b06","text":"北方是奴婢使人，下方是親友。"},"result":"兩本北、下位置不同；不能用甲本位置取代乙本。巴利DN31與法藏部長阿含16將親友列北方、主僕列下方；中阿含135對調北方與下方。妻子對丈夫的條目分別五項、五項、十三項；主僕雙方分別五／五、五／五、五／九；修行者回應施主分別六、六、五項。父母養育、繼承、婚娶、技藝、勸善等細節各本有增省，不能合併成一張聲稱三本逐條一致的清單。別譯T16與T17本次亦實讀六方指定段，傳承獨立性尚未確定，另列待查。","href":"./history-research.html#c15-001-r9-01"},{"title":"無我相經：可否控制身體","a":{"label":"《相應部》SN 22.59 無我相經","loc":"SN 22.59:2.1–12.3","url":"https://suttacentral.net/sn22.59/pli/ms#2.1","text":"先以病苦與不能隨意控制論述非我；後以無常、苦、變易問答，說不宜認作我、我所或我是此，最後述厭離、離欲、解脫。部分重複段省略。"},"b":{"label":"《雜阿含經》第34經","loc":"T02.7c15–8a04","url":"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0007c15","text":"現存正文：假設色有我寫「亦不得於色欲令如是」，說色無我時寫「亦得於色欲令如是」。兩句與巴利等本表面反向，不能自行交換得、不得。後段仍明記無常、苦、變易及非我、非我所。"},"result":"巴利SN22.59、四分律及根有破僧事在開首描述無我且不能隨欲控制；現行SA34卻在假設有我時作「不得」，無我時作「得」，與巴利等本表面反向，保留原字，不擅改。五分律所查段直接從無常、苦、非我問答開始，沒有該控制論證，時空分類較短。巴利、雜阿含、四分、五分敘述五位比丘；根有破僧事此段向四人說法，結尾仍計六阿羅漢。巴利以非我、非我所、我非此三重語句作觀；漢譯各本有異我、相在或四重關係等表述，不能當成逐字一致。保留讀文，不擅改原文，不推定何人何時改動。","href":"./history-research.html#c11-002-r9-02"}]);
 
-(function installFood(cases,doc=document){
+(function installFood(cases,criteria,doc=document){
  const root=doc.getElementById("food-table");if(!root)return;const q=id=>root.querySelector("#"+id);let n=0;
  const empty=()=>({receipt:false,cook:false,receiptSeen:false,cookSeen:false,withdraw:false,plant:false});
  const state=cases.map(empty);
@@ -1580,8 +1580,8 @@ if(document.body.dataset.r9Mode==="stories"){
  q("food-order").textContent=specialKnown?(s.withdraw?"特別訂單已撤回":"特別訂單尚未撤回"):checked&&c.risk===0?"兩項資料均未指出特別訂單":"尚未確認有無特別訂單";
  q("food-tray").setAttribute("transform",s.plant?"translate(114 0)":"translate(0 0)");q("food-ticket").setAttribute("opacity",specialKnown&&!s.withdraw?".8":"0");q("food-plant-label").textContent=s.plant?"已安排植物餐":"尚未改供植物餐";
  let result=checked?c.summary:"還沒有查完兩項來源資訊。不能把未知當成沒有為己殺生。";
- if(specialKnown)result="已發現特別殺生的訂單："+(s.withdraw?"尚未執行的訂單已撤回；不是對其他供應鏈的證明。":"不應接受這項特別安排，尚可撤回。")+(checked?" "+c.summary:"");
- if(s.cookSeen&&c.risk===2&&!checked)result="廚房回覆已有具體疑因；先暫停這項安排，未取得的來源資訊仍保留待查。";
+ if(specialKnown)result="已發現特別殺生的訂單："+(s.withdraw?"尚未執行的訂單已撤回；不是對其他供應鏈的證明。":criteria.negative+"尚可撤回。")+(checked?(s.withdraw?" "+criteria.limit:" "+c.summary):"");
+ if(s.cookSeen&&c.risk===2&&!checked)result="廚房回覆已有具體疑因。"+criteria.negative+"先暫停這項安排，未取得的來源資訊仍保留待查。";
  if(s.plant){result+=" 已改供本案現成植物餐；原來的肉品疑問仍按所取得資料保留。";if(specialKnown&&!s.withdraw)result+=" 原特別訂單仍未撤回；改供不等於取消訂單。";}
  q("food-result").textContent=result;}
  q("food-case").addEventListener("change",e=>{n=Number(e.target.value);draw()});
@@ -1589,7 +1589,7 @@ if(document.body.dataset.r9Mode==="stories"){
  q("food-plant").addEventListener("click",()=>{state[n].plant=!state[n].plant;draw()});
  q("food-withdraw").addEventListener("click",()=>{const s=state[n];if(cases[n].risk===1&&(s.receiptSeen||s.cookSeen)){s.withdraw=!s.withdraw;draw()}});
  q("food-reset").addEventListener("click",()=>{for(let i=0;i<state.length;i++)state[i]=empty();n=0;draw()});draw();
-})([{"title":"熱心廚房：臨時加菜","initial":"原本只有米飯與蔬菜，贊助人提議為來賓另外訂一份肉菜。","receipt":"訂單寫明：為這次來訪的受食者另行宰殺。","cook":"廚房確認是特別訂單，尚未執行。","risk":1,"summary":"為來賓特意殺生的計畫已明確；不能把尚未看到宰殺當成符合條件。撤回尚未執行的訂單，才取消這筆特別要求；改供植物餐不會自動取消原訂單。"},{"title":"家中請客：現有菜餚","initial":"主人準備現成菜餚，來賓不知道來源。","receipt":"供餐記錄顯示：菜餚已備妥，沒有為來賓額外下訂。","cook":"可信的廚房工作者說：沒有為來賓另行殺生，現場亦無其他疑因。","risk":0,"summary":"依本虛構案所取得的資料，未見、未聞、未疑特為自己殺生，只表示通過這三項條件，不證明整個供應鏈無殺生。"},{"title":"宴席傳聞：來源仍待查","initial":"有人傳言宴席另有特別準備的肉，但沒有直接證據。","receipt":"沒有可查的來源或訂單；不能據此判定沒有為客殺生。","cook":"廚房無法確認來源，另有令人合理懷疑的線索未釐清。","risk":2,"summary":"有具體疑因，暫不符合三項受食條件；也不能因此指控任何人已殺生。可以先停下供餐安排，改供已備妥的植物餐。"}]);
+})([{"title":"熱心廚房：臨時加菜","initial":"原本只有米飯與蔬菜，贊助人提議為來賓另外訂一份肉菜。","receipt":"訂單寫明：為這次來訪的受食者另行宰殺。","cook":"廚房確認是特別訂單，尚未執行。","risk":1,"summary":"本案特別殺生訂單已明確。若見、聞或有理由懷疑肉是特為自己而殺，不應食用。撤回尚未執行的訂單，才取消這筆特別要求；改供植物餐不會自動取消原訂單。"},{"title":"家中請客：現有菜餚","initial":"主人準備現成菜餚，來賓不知道來源。","receipt":"供餐記錄顯示：菜餚已備妥，沒有為來賓額外下訂。","cook":"可信的廚房工作者說：沒有為來賓另行殺生，現場亦無其他疑因。","risk":0,"summary":"依本虛構案所取得的資料，未見、未聞、未疑特為自己殺生，只表示通過這三項受食條件，不證明整個供應鏈無殺生；其他禁食種類、戒律與例外須分別核對。"},{"title":"宴席傳聞：來源仍待查","initial":"有人傳言宴席另有特別準備的肉，但沒有直接證據。","receipt":"沒有可查的來源或訂單；不能據此判定沒有為客殺生。","cook":"廚房無法確認來源，另有令人合理懷疑的線索未釐清。","risk":2,"summary":"有具體疑因。若見、聞或有理由懷疑肉是特為自己而殺，不應食用。這不等於指控任何人已殺生。可以先停下供餐安排，改供已備妥的植物餐。"}],{"negative":"若見、聞或有理由懷疑肉是特為自己而殺，不應食用。","positive":"未見、未聞、未疑特為自己殺生，只表示通過這三項受食條件","limit":"不證明整個供應鏈無殺生；其他禁食種類、戒律與例外須分別核對。"});
 
 (function installSenseMiddle(cases,doc=document){
  const root=doc.getElementById("sense-middle");if(!root)return;const q=id=>root.querySelector("#"+id);

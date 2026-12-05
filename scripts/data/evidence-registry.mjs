@@ -10474,7 +10474,12 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "foodRule": {
+      "sourceBlob": "18832931733c19b76d2af8baecd038b296fcae6b",
+      "locator": "Kd6:31.14.4–6",
+      "start": "31.14.4"
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
@@ -10498,7 +10503,12 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "foodRule": {
+      "sourceBlob": "35e7b25abd64a1297a720e1cbeb0fedbff51ca89",
+      "locator": "T22.872b05–17",
+      "start": "0872b05"
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
@@ -10522,7 +10532,12 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "foodRule": {
+      "sourceBlob": "72c82cf81242c8ced0369d61a7a17786671d4e31",
+      "locator": "T23.190b09–24",
+      "start": "0190b09"
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",

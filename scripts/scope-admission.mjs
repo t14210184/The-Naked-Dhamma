@@ -185,6 +185,7 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
  checkSenseReadings();
  checkSixDirectionsReadings();
  checkTransmissionCases();
+ checkFoodPresentation();
  checkTruthAnattaReadings();
  checkMindJhanaRows();
  checkLeaksReadings();
@@ -3903,8 +3904,49 @@ function buildTransmissionSection({historyHtml,claims,evidence}){
 
 const foodClaim=r9Claim("C15-002-R9-01");
 const foodWitnesses=[r9Evidence("E23-KD6"),r9Evidence("E23-T1428"),r9Evidence("E23-T1435")];
-const foodScenarios=[{"title":"熱心廚房：臨時加菜","initial":"原本只有米飯與蔬菜，贊助人提議為來賓另外訂一份肉菜。","receipt":"訂單寫明：為這次來訪的受食者另行宰殺。","cook":"廚房確認是特別訂單，尚未執行。","risk":1,"summary":"為來賓特意殺生的計畫已明確；不能把尚未看到宰殺當成符合條件。撤回尚未執行的訂單，才取消這筆特別要求；改供植物餐不會自動取消原訂單。"},{"title":"家中請客：現有菜餚","initial":"主人準備現成菜餚，來賓不知道來源。","receipt":"供餐記錄顯示：菜餚已備妥，沒有為來賓額外下訂。","cook":"可信的廚房工作者說：沒有為來賓另行殺生，現場亦無其他疑因。","risk":0,"summary":"依本虛構案所取得的資料，未見、未聞、未疑特為自己殺生，只表示通過這三項條件，不證明整個供應鏈無殺生。"},{"title":"宴席傳聞：來源仍待查","initial":"有人傳言宴席另有特別準備的肉，但沒有直接證據。","receipt":"沒有可查的來源或訂單；不能據此判定沒有為客殺生。","cook":"廚房無法確認來源，另有令人合理懷疑的線索未釐清。","risk":2,"summary":"有具體疑因，暫不符合三項受食條件；也不能因此指控任何人已殺生。可以先停下供餐安排，改供已備妥的植物餐。"}];
-function installFood(cases,doc=document){
+const foodScenarioFacts=[{"title":"熱心廚房：臨時加菜","initial":"原本只有米飯與蔬菜，贊助人提議為來賓另外訂一份肉菜。","receipt":"訂單寫明：為這次來訪的受食者另行宰殺。","cook":"廚房確認是特別訂單，尚未執行。","risk":1},{"title":"家中請客：現有菜餚","initial":"主人準備現成菜餚，來賓不知道來源。","receipt":"供餐記錄顯示：菜餚已備妥，沒有為來賓額外下訂。","cook":"可信的廚房工作者說：沒有為來賓另行殺生，現場亦無其他疑因。","risk":0},{"title":"宴席傳聞：來源仍待查","initial":"有人傳言宴席另有特別準備的肉，但沒有直接證據。","receipt":"沒有可查的來源或訂單；不能據此判定沒有為客殺生。","cook":"廚房無法確認來源，另有令人合理懷疑的線索未釐清。","risk":2}];
+function projectFoodPresentation(claim,records){
+ publicWitnessRecords(claim,records);
+ const c=r9Claim(claim.id).foodCriteria;
+ need(c&&Object.keys(c).length===3&&Object.values(c).every(nonblank),"R9_FOOD_CRITERIA");
+ const links=claim.witnessIds.map(id=>{
+  const w=records.find(x=>x.id===id),p=w?.foodRule;
+  need(p&&JSON.stringify(p)===JSON.stringify(r9Evidence(id).foodRule),"R9_FOOD_RULE_MISMATCH "+id);
+  assertPairedSourceBlob(w,p);
+  need(nonblank(p.locator),"R9_FOOD_RULE_LOCATOR");
+  let url;
+  if(w.textKey==="PLI-TV-KD6"){
+   need(/^\d+\.\d+\.\d+$/.test(p.start)&&p.locator.startsWith("Kd6:"+p.start),"R9_FOOD_PALI_PASSAGE");
+   url=w.url+"#"+p.start;
+  }else{
+   need(["T1428","T1435"].includes(w.textKey)&&/^\d{4}[abc]\d{2}$/.test(p.start)&&p.locator.startsWith((w.textKey==="T1428"?"T22.":"T23.")+p.start.slice(1)),"R9_FOOD_HAN_PASSAGE");
+   url=w.url.replace(/_p\d{4}[abc]\d{2}$/,"_p"+p.start);
+  }
+  return {title:w.title,locator:p.locator,url};
+ });
+ need(links.length===3,"R9_FOOD_THREE_EDITIONS");
+ const summaries={
+  1:"本案特別殺生訂單已明確。"+c.negative+"撤回尚未執行的訂單，才取消這筆特別要求；改供植物餐不會自動取消原訂單。",
+  0:"依本虛構案所取得的資料，"+c.positive+"，"+c.limit,
+  2:"有具體疑因。"+c.negative+"這不等於指控任何人已殺生。可以先停下供餐安排，改供已備妥的植物餐。"
+ };
+ return {criteria:c,links,cases:foodScenarioFacts.map(x=>({...x,summary:summaries[x.risk]}))};
+}
+const foodPresentation=projectFoodPresentation(foodClaim,foodWitnesses),foodScenarios=foodPresentation.cases;
+function checkFoodPresentation(){
+ const good=projectFoodPresentation(foodClaim,foodWitnesses);
+ need(JSON.stringify(good)===JSON.stringify(projectFoodPresentation(foodClaim,[...foodWitnesses].reverse())),"R9_FOOD_WITNESS_ORDER");
+ need(good.links[0].url.endsWith("#31.14.4")&&good.links[1].url.endsWith("_p0872b05")&&good.links[2].url.endsWith("_p0190b09"),"R9_FOOD_DIRECT_RULES");
+ for(const edit of [p=>p.start="31.12.8",p=>p.sourceBlob="0".repeat(40),p=>p.locator="UNADMITTED_FIXTURE"]){
+  const records=JSON.parse(JSON.stringify(foodWitnesses));edit(records[0].foodRule);
+  expectReject(()=>projectFoodPresentation(foodClaim,records),"R9_FOOD_RULE_MISMATCH");
+ }
+ const wrong=JSON.parse(JSON.stringify(foodWitnesses));wrong[1].foodRule=wrong[2].foodRule;
+ expectReject(()=>projectFoodPresentation(foodClaim,wrong),"R9_FOOD_RULE_MISMATCH");
+ expectReject(()=>projectFoodPresentation({...foodClaim,foodCriteria:{...foodClaim.foodCriteria,positive:"UNADMITTED_FIXTURE"}},foodWitnesses),"R9_PUBLIC_CLAIM_MISMATCH");
+ need(good.cases.every(x=>nonblank(x.summary))&&good.cases[1].summary.includes(good.criteria.limit),"R9_FOOD_CASE_PROJECTION");
+}
+function installFood(cases,criteria,doc=document){
  const root=doc.getElementById("food-table");if(!root)return;const q=id=>root.querySelector("#"+id);let n=0;
  const empty=()=>({receipt:false,cook:false,receiptSeen:false,cookSeen:false,withdraw:false,plant:false});
  const state=cases.map(empty);
@@ -3916,8 +3958,8 @@ function installFood(cases,doc=document){
  q("food-order").textContent=specialKnown?(s.withdraw?"特別訂單已撤回":"特別訂單尚未撤回"):checked&&c.risk===0?"兩項資料均未指出特別訂單":"尚未確認有無特別訂單";
  q("food-tray").setAttribute("transform",s.plant?"translate(114 0)":"translate(0 0)");q("food-ticket").setAttribute("opacity",specialKnown&&!s.withdraw?".8":"0");q("food-plant-label").textContent=s.plant?"已安排植物餐":"尚未改供植物餐";
  let result=checked?c.summary:"還沒有查完兩項來源資訊。不能把未知當成沒有為己殺生。";
- if(specialKnown)result="已發現特別殺生的訂單："+(s.withdraw?"尚未執行的訂單已撤回；不是對其他供應鏈的證明。":"不應接受這項特別安排，尚可撤回。")+(checked?" "+c.summary:"");
- if(s.cookSeen&&c.risk===2&&!checked)result="廚房回覆已有具體疑因；先暫停這項安排，未取得的來源資訊仍保留待查。";
+ if(specialKnown)result="已發現特別殺生的訂單："+(s.withdraw?"尚未執行的訂單已撤回；不是對其他供應鏈的證明。":criteria.negative+"尚可撤回。")+(checked?(s.withdraw?" "+criteria.limit:" "+c.summary):"");
+ if(s.cookSeen&&c.risk===2&&!checked)result="廚房回覆已有具體疑因。"+criteria.negative+"先暫停這項安排，未取得的來源資訊仍保留待查。";
  if(s.plant){result+=" 已改供本案現成植物餐；原來的肉品疑問仍按所取得資料保留。";if(specialKnown&&!s.withdraw)result+=" 原特別訂單仍未撤回；改供不等於取消訂單。";}
  q("food-result").textContent=result;}
  q("food-case").addEventListener("change",e=>{n=Number(e.target.value);draw()});
@@ -3929,12 +3971,13 @@ function installFood(cases,doc=document){
 function buildFoodSection({historyResearchHtml,claims,evidence}){
  need(historyResearchHtml.includes('id="food-vinaya"')&&claims.some(c=>c.id==="C15-002")&&evidence.some(e=>e.id==="E23"),"S15_REAL_FOOD_ROUTE");
  const p=projectQualifiedClaim(foodClaim,foodWitnesses);
+ const ruleLinks=foodPresentation.links.map(w=>'<a href="'+esc(w.url)+'">'+esc(w.title+"｜"+w.locator)+'</a>').join(" · ");
  const options=foodScenarios.map((c,i)=>'<option value="'+i+'">'+esc(c.title)+'</option>').join("");
  const cases=foodScenarios.map(c=>'<article class="story-subbox"><h4>'+esc(c.title)+'</h4><p>'+esc(c.initial)+'</p><p><strong>查訂單：</strong>'+esc(c.receipt)+'</p><p><strong>問廚房：</strong>'+esc(c.cook)+'</p><p>'+esc(c.summary)+'</p></article>').join("");
  const art='<svg viewBox="0 0 320 118" width="100%" role="img" aria-label="廚房與供餐桌，撤回特別訂單或移動植物餐盤會改變畫面"><rect x="8" y="12" width="105" height="92" rx="9" fill="#8db6aa" fill-opacity=".17" stroke="currentColor"/><rect x="207" y="12" width="105" height="92" rx="9" fill="#e0b95c" fill-opacity=".18" stroke="currentColor"/><text x="60" y="29" fill="currentColor" text-anchor="middle" font-size="13">廚房</text><text x="259" y="29" fill="currentColor" text-anchor="middle" font-size="13">供餐桌</text><path d="M117 80H201m-10 -7 10 7-10 7" stroke="currentColor" fill="none" stroke-width="2"/><g id="food-ticket" opacity="0"><rect x="24" y="38" width="28" height="33" rx="3" stroke="currentColor" fill="none"/><path d="M29 45h18m-18 6h18m-18 6h18" stroke="currentColor"/></g><g id="food-tray" transform="translate(0 0)"><ellipse cx="145" cy="80" rx="23" ry="10" fill="#8db6aa" stroke="currentColor"/><circle cx="137" cy="77" r="5" fill="#77a77b"/><circle cx="149" cy="76" r="5" fill="#e0b95c"/></g></svg>';
- const story='<section id="food-table" class="chapter theme-storybook"><div class="container"><div class="kicker">共同早期經律｜供餐</div><h2>將軍請客，傳聞卻先上桌</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>傳本差異：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><h3>廚房的訂單調查</h3><p>現代虛構供餐情境：可依任意順序查訂單、問廚房；收起已讀資料不會忘掉已取得的線索。可以撤回尚未執行的特別訂單，或另行改供已備妥植物餐；改供不等於取消訂單。切換案件不會覆蓋其他案卷。這不是實際戒律裁判。</p><div class="r83-workbench js-only"><label for="food-case">選擇供餐情境</label><select id="food-case" style="display:block;width:100%;min-height:48px;font:inherit">'+options+'</select><p id="food-scene"></p>'+art+'<div class="controls"><button id="food-receipt" type="button" aria-pressed="false">查閱／收起訂單</button><button id="food-cook" type="button" aria-pressed="false">詢問／收起廚房回覆</button></div><p id="food-receipt-text"></p><p id="food-cook-text"></p><div class="controls"><button id="food-withdraw" type="button" aria-pressed="false">撤回／恢復特別訂單</button><button id="food-plant" type="button" aria-pressed="false">改供／撤回植物餐</button><button id="food-reset" type="button">重置所有案件</button></div><p id="food-order"></p><p id="food-plant-label"></p><p id="food-result" role="status" class="result"></p></div><details id="food-static" class="story-more"><summary>三案完整白話及查證結果（無需操作）</summary>'+cases+'</details><p><a id="food-source" class="button secondary" href="./history-research.html#food-vinaya">三傳承受食原典與限制</a></p></div></section>';
- const research='<section id="food-vinaya" class="research-sec wide"><div class="container" id="c15-002"><h2>受食規則：三條早期傳承的共同條件</h2><div id="e23">'+renderQualifiedClaim(foodClaim,foodWitnesses)+'</div><article class="story-subbox"><h3>同傳承經藏的補充見證（不另計部派）</h3><p>MN55:1.1–5.6、12.1–9 記耆婆詢問，佛否認明知食用為己所殺之肉，列見聞疑，並另述令取生物、被帶來受苦、令殺、被殺受苦及供不適宜之食等五項不善因緣。只作巴利版本補充，不混入師子將軍故事。</p><p><a href="https://suttacentral.net/mn55/pli/ms">MN55 巴利正文</a>｜bilara-data blob 56268c9d428c4a3674d06b68305493891559db15。</p><p><a href="https://www.dhammatalks.net/suttacentral/sc2016/sc/mn55.html">平行經索引</a>列梵文 SHT Sutta 76（SHT 1525V1–R1）；未取得正文，不計入CORE。五分律、僧祇律固定本初步字串檢索未定位相應食肉條，非證明不存在。</p></article><p><a href="./history.html#food-table">返回供餐情境</a></p></div></section>';
- return {story,research,script:"("+installFood.toString()+")("+JSON.stringify(foodScenarios)+");\n"};
+ const story='<section id="food-table" class="chapter theme-storybook"><div class="container"><div class="kicker">共同早期經律｜供餐</div><h2>將軍請客，傳聞卻先上桌</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>傳本差異：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><h3>廚房的訂單調查</h3><p>現代虛構供餐情境：可依任意順序查訂單、問廚房；收起已讀資料不會忘掉已取得的線索。可以撤回尚未執行的特別訂單，或另行改供已備妥植物餐；改供不等於取消訂單。切換案件不會覆蓋其他案卷。這不是實際戒律裁判。</p><div class="r83-workbench js-only"><label for="food-case">選擇供餐情境</label><select id="food-case" style="display:block;width:100%;min-height:48px;font:inherit">'+options+'</select><p id="food-scene"></p>'+art+'<div class="controls"><button id="food-receipt" type="button" aria-pressed="false">查閱／收起訂單</button><button id="food-cook" type="button" aria-pressed="false">詢問／收起廚房回覆</button></div><p id="food-receipt-text"></p><p id="food-cook-text"></p><div class="controls"><button id="food-withdraw" type="button" aria-pressed="false">撤回／恢復特別訂單</button><button id="food-plant" type="button" aria-pressed="false">改供／撤回植物餐</button><button id="food-reset" type="button">重置所有案件</button></div><p id="food-order"></p><p id="food-plant-label"></p><p id="food-result" role="status" class="result"></p></div><details id="food-static" class="story-more"><summary>三案完整白話及查證結果（無需操作）</summary>'+cases+'</details><p class="small" id="food-rule-links">三傳承原典判準：'+ruleLinks+'</p><p><a id="food-source" class="button secondary" href="./history-research.html#food-vinaya">三傳承受食原典與限制</a></p></div></section>';
+ const research='<section id="food-vinaya" class="research-sec wide"><div class="container" id="c15-002"><h2>受食規則：三條早期傳承的共同條件</h2><div id="e23">'+renderQualifiedClaim(foodClaim,foodWitnesses)+'</div><p class="small" id="food-research-rule-links">三傳承原典判準：'+ruleLinks+'</p><article class="story-subbox"><h3>同傳承經藏的補充見證（不另計部派）</h3><p>MN55:1.1–5.6、12.1–9 記耆婆詢問，佛否認明知食用為己所殺之肉，列見聞疑，並另述令取生物、被帶來受苦、令殺、被殺受苦及供不適宜之食等五項不善因緣。只作巴利版本補充，不混入師子將軍故事。</p><p><a href="https://suttacentral.net/mn55/pli/ms">MN55 巴利正文</a>｜bilara-data blob 56268c9d428c4a3674d06b68305493891559db15。</p><p><a href="https://www.dhammatalks.net/suttacentral/sc2016/sc/mn55.html">平行經索引</a>列梵文 SHT Sutta 76（SHT 1525V1–R1）；未取得正文，不計入CORE。五分律、僧祇律固定本初步字串檢索未定位相應食肉條，非證明不存在。</p></article><p><a href="./history.html#food-table">返回供餐情境</a></p></div></section>';
+ return {story,research,script:"("+installFood.toString()+")("+JSON.stringify(foodScenarios)+","+JSON.stringify(foodPresentation.criteria)+");\n"};
 }
 
 

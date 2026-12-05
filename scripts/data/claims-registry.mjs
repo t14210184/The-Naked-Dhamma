@@ -3937,7 +3937,12 @@ export const R9_CORE_CLAIMS = [
     ],
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "已實讀指定早期傳承正文；只准所列共同部分，異文與限制見本命題。",
-    "publicUse": "CORE_STORY_AND_RESEARCH"
+    "publicUse": "CORE_STORY_AND_RESEARCH",
+    "foodCriteria": {
+      "negative": "若見、聞或有理由懷疑肉是特為自己而殺，不應食用。",
+      "positive": "未見、未聞、未疑特為自己殺生，只表示通過這三項受食條件",
+      "limit": "不證明整個供應鏈無殺生；其他禁食種類、戒律與例外須分別核對。"
+    }
   },
   {
     "id": "C13-004-R9-01",
