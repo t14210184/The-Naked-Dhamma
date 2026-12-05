@@ -4750,6 +4750,7 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E00-MN63",
+    "pairedReading": {"sourceBlob":"74b638af83385cc90342e7de8f3fe7a0b607ba6b","segments":[{"key":"射箭者姓名與身分","locator":"MN 63:5.9、5.11","url":"https://suttacentral.net/mn63/pli/ms#5.9"},{"key":"射箭者外貌與來處","locator":"MN 63:5.13–17","url":"https://suttacentral.net/mn63/pli/ms#5.13"},{"key":"弓與弓弦的細節","locator":"MN 63:5.19–21","url":"https://suttacentral.net/mn63/pli/ms#5.19"},{"key":"箭桿與箭頭的細節","locator":"MN 63:5.23、5.29","url":"https://suttacentral.net/mn63/pli/ms#5.23"},{"key":"箭羽與箭的纏束","locator":"MN 63:5.25–27","url":"https://suttacentral.net/mn63/pli/ms#5.25"}]},
     "textKey": "MN63",
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
@@ -4774,6 +4775,7 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E00-MA221",
+    "pairedReading": {"sourceBlob":"c61671843a4c839c6ee61869eee69341ced8cab9","segments":[{"key":"射箭者姓名與身分","locator":"T01.804c27–29","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0804c27"},{"key":"射箭者外貌與來處","locator":"T01.804c28–805a01","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0804c28"},{"key":"弓與弓弦的細節","locator":"T01.805a01–06","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a01"},{"key":"箭桿與箭頭的細節","locator":"T01.805a07、a11–15","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a07"},{"key":"箭羽與箭的纏束","locator":"T01.805a08–11","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a08"}]},
     "textKey": "MA221",
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
@@ -4894,6 +4896,7 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E00-MN142",
+    "pairedReading": {"sourceBlob":"33a3e36b4ed468e95fec439edab98dfcf53771dc","segments":[{"key":"yn","locator":"MN 142:10.1–3","url":"https://suttacentral.net/mn142/pli/ms#10.1"},{"key":"ny","locator":"MN 142:11.1–3","url":"https://suttacentral.net/mn142/pli/ms#11.1"},{"key":"nn","locator":"MN 142:12.1–3","url":"https://suttacentral.net/mn142/pli/ms#12.1"},{"key":"yy","locator":"MN 142:13.1–4","url":"https://suttacentral.net/mn142/pli/ms#13.1"}]},
     "textKey": "MN142",
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
@@ -4918,6 +4921,7 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E00-MA180",
+    "pairedReading": {"sourceBlob":"c61671843a4c839c6ee61869eee69341ced8cab9","segments":[{"key":"yn","locator":"MA 180 T01.722c03–07","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c03"},{"key":"ny","locator":"MA 180 T01.722c07–12","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c07"},{"key":"nn","locator":"MA 180 T01.722c12–17","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c12"},{"key":"yy","locator":"MA 180 T01.722c17–21","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c17"}]},
     "textKey": "MA180",
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",

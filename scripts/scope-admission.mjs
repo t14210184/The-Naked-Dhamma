@@ -263,6 +263,17 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
   expectReject(()=>projectCouncilDesk(claim,changed({scopeStatus:"PENDING"})),"R9_WITNESS_PUBLIC_USE");
   expectReject(()=>projectCouncilDesk({...claim,councilDesk:{...claim.councilDesk,shared:"UNADMITTED_FIXTURE"}},records),"R9_PUBLIC_CLAIM_MISMATCH");
  }
+ // First/second story pairs: bind row metadata and both edition passages.
+ for(const claim of [everydayClaims[0],everydayClaims[3]]){
+  const records=everydayPairWitnesses(claim),p=records[0].pairedReading,good=projectEverydayPair(claim,records);
+  need(JSON.stringify(projectEverydayPair(claim,[...records].reverse()))===JSON.stringify(good),"R9_PAIR_WITNESS_ORDER");
+  const changed=fields=>[{...records[0],...fields},records[1]];
+  expectReject(()=>projectEverydayPair(claim,changed({pairedReading:{...p,segments:[{...p.segments[0],url:p.segments[1].url},...p.segments.slice(1)]}})),"R9_PAIR_SEGMENT_RECORD_MISMATCH");
+  expectReject(()=>projectEverydayPair(claim,changed({pairedReading:records[1].pairedReading})),"R9_PAIR_SEGMENT_RECORD_MISMATCH");
+  expectReject(()=>projectEverydayPair(claim,changed({pairedReading:undefined})),"R9_PAIR_SEGMENT_RECORD_MISMATCH");
+  expectReject(()=>projectEverydayPair(claim,changed({scopeStatus:"PENDING"})),"R9_WITNESS_PUBLIC_USE");
+  expectReject(()=>projectEverydayPair({...claim,pairedReadingRows:[{...claim.pairedReadingRows[0],body:"UNADMITTED_FIXTURE"},...claim.pairedReadingRows.slice(1)]},records),"R9_PUBLIC_CLAIM_MISMATCH");
+ }
  const third={...witnesses[0],id:"third",textKey:"third-early-text",transmissionKey:"theravada-pali"};
  need(validateQualifiedClaim({...pilot,witnessIds:[...pilot.witnessIds,"third"]},[...identityPair("sarvastivada-related","mulasarvastivada"),third]).sources.length===3,"SCOPE_THIRD_DISTINCT_TRANSMISSION");
  expectReject(()=>projectQualifiedClaim(pilot,[witnesses[0]]),"SCOPE_WITNESS_MISSING");
@@ -793,20 +804,43 @@ function buildVelamaSection({meritHtml}){
  const everydayWitnesses = [r9Evidence("E00-MN63"),r9Evidence("E00-MA221"),r9Evidence("E00-MN22"),r9Evidence("E00-MA200"),r9Evidence("E00-SN20.4"),r9Evidence("E00-SA1253"),r9Evidence("E00-MN142"),r9Evidence("E00-MA180")];
 
 // The five interface groups summarize shared categories, not a canonical five-question list.
-const arrowQuestions=[
- ["射箭者姓名與身分","MN 63:5.9、5.11","https://suttacentral.net/mn63/pli/ms#5.9","T01.804c27–29","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0804c27","巴利先問社會階級再問姓名家族；漢譯把姓、名、生、外貌與族類等連在一起。"],
- ["射箭者外貌與來處","MN 63:5.13–17","https://suttacentral.net/mn63/pli/ms#5.13","T01.804c28–805a01","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0804c28","巴利列身高、膚色與村鎮城市；漢譯列長短、粗細、膚色及方向。"],
- ["弓與弓弦的細節","MN 63:5.19–21","https://suttacentral.net/mn63/pli/ms#5.19","T01.805a01–06","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a01","兩本都問弓及弦；漢譯另列弓扎與弓色，不把它當巴利也有的條目。"],
- ["箭桿與箭頭的細節","MN 63:5.23、5.29","https://suttacentral.net/mn63/pli/ms#5.23","T01.805a07、a11–15","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a07","兩本都追問箭桿及箭頭；漢譯還問造箭頭的工匠姓名、外貌、來處。巴利箭頭另見5.29。"],
- ["箭羽與箭的纏束","MN 63:5.25–27","https://suttacentral.net/mn63/pli/ms#5.25","T01.805a08–11","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0805a08","兩本都問箭羽及纏束材料，列舉順序與材料細目不同。"]
-];
+function projectEverydayPair(claim,records){
+ publicWitnessRecords(claim,records);
+ const admitted=r9Claim(claim.id),meta=admitted.pairedReadingRows;
+ need(Array.isArray(meta)&&meta.length>0&&new Set(meta.map(x=>x.key)).size===meta.length&&meta.every(x=>[x.key,x.label,x.body].every(nonblank)),"R9_PAIR_GROUP_COVERAGE "+claim.id);
+ const byId=uniqueMap(records,"paired reading witnesses"),keys=meta.map(x=>x.key);
+ const editions=admitted.witnessIds.map(id=>{
+  const w=byId.get(id),p=w?.pairedReading,canonical=r9Evidence(id).pairedReading;
+  need(p&&JSON.stringify(p)===JSON.stringify(canonical),"R9_PAIR_SEGMENT_RECORD_MISMATCH "+id);
+  const segments=p.segments;
+  need(/^[a-f0-9]{40}$/.test(p.sourceBlob)&&Array.isArray(segments)&&segments.length===keys.length&&new Set(segments.map(x=>x.key)).size===keys.length&&segments.every(x=>keys.includes(x.key)&&nonblank(x.locator)&&nonblank(x.url)),"R9_PAIR_SEGMENT_COVERAGE "+id);
+  for(const {locator,url} of segments){
+   let expected;
+   if(w.textKey==="MN63"||w.textKey==="MN142"){
+    const m=locator.match(/^MN (63|142):(\d+\.\d+)/);
+    need(m&&w.textKey==="MN"+m[1],"R9_PAIR_WRONG_EDITION "+id);
+    expected=w.url+"#"+m[2];
+   }else{
+    const m=locator.match(/^(?:MA (180|221) )?T01\.(\d{3})([abc])(\d{2})/);
+    need(m&&["MA180","MA221"].includes(w.textKey)&&(!m[1]||w.textKey==="MA"+m[1]),"R9_PAIR_WRONG_EDITION "+id);
+    expected=w.url.replace(/_p\d{4}[abc]\d{2}$/,"_p0"+m[2]+m[3]+m[4]);
+   }
+   need(url===expected,"R9_PAIR_PASSAGE_URL "+id+" "+locator);
+  }
+  return new Map(segments.map(x=>[x.key,x]));
+ });
+ need(editions.length===2,"R9_PAIR_TWO_EDITIONS");
+ return meta.map(({key,label,body})=>({key,label,body,pali:editions[0].get(key).locator,purl:editions[0].get(key).url,han:editions[1].get(key).locator,hurl:editions[1].get(key).url}));
+}
+const everydayPairWitnesses=claim=>claim.witnessIds.map(r9Evidence);
+const arrowQuestions=projectEverydayPair(everydayClaims[0],everydayPairWitnesses(everydayClaims[0])).map(x=>[x.label,x.pali,x.purl,x.han,x.hurl,x.body]);
 const arrowViews=[
  ["世界是恆常的","世有常"],["世界不是恆常的","世無有常"],["世界有邊界","世有底"],["世界沒有邊界","世無底"],["生命與身體相同","命即是身"],["生命與身體不同","命異身異"],["如來死後存在","如來終"],["如來死後不存在","如來不終"],["如來死後既存在又不存在","如來終不終"],["如來死後既非存在也非不存在","如來亦非終亦非不終"]
 ];
 const arrowTeaching=[
  ["苦","如實理解所面對的苦"],["苦的成因","理解苦如何生起"],["苦的止息","理解苦的止息"],["通往苦止息的道路","理解並實踐通往止息的修學道路"]
 ];
-const robeConditionRows=[{"key":"yn","label":"只由施者方面清淨","body":"施者符合本經所述條件，受者不符合。不能從施者的行為反推受者也符合。","pali":"MN 142:10.1–3","purl":"https://suttacentral.net/mn142/pli/ms#10.1","han":"MA 180 T01.722c03–07","hurl":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c03"},{"key":"ny","label":"只由受者方面清淨","body":"受者符合本經所述條件，施者不符合。受者的行為不能代替施者自己的條件。","pali":"MN 142:11.1–3","purl":"https://suttacentral.net/mn142/pli/ms#11.1","han":"MA 180 T01.722c07–12","hurl":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c07"},{"key":"nn","label":"兩方面均未清淨","body":"依經文設定，施者與受者都不符合條件。不能因有交付行為就宣稱雙方都符合。","pali":"MN 142:12.1–3","purl":"https://suttacentral.net/mn142/pli/ms#12.1","han":"MA 180 T01.722c12–17","hurl":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c12"},{"key":"yy","label":"由施者與受者兩方面清淨","body":"兩方均符合本經所述條件。這是經文中的第四種情形，不是實測功德、收據真偽或證悟程度。","pali":"MN 142:13.1–4","purl":"https://suttacentral.net/mn142/pli/ms#13.1","han":"MA 180 T01.722c17–21","hurl":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0722c17"}];
+const robeConditionRows=projectEverydayPair(everydayClaims[3],everydayPairWitnesses(everydayClaims[3]));
 function installEverydayStories(questionsData,robeRows){
  const arrow=document.getElementById("arrow-story");
  if(arrow){
