@@ -1745,6 +1745,7 @@ if(document.body.dataset.r9Mode==="stories"){
  const root=doc.getElementById("leaks-workbench");if(!root)return;
  const q=id=>root.querySelector("#"+id);
  let selectedCase=0,version=0,states=rows.map(()=>-1),applied=rows.map(()=>false),waitDanger=false;
+ let waitRecords={safe:"尚未嘗試",danger:"尚未嘗試"};
  const changedWait={case:"候車時發現站牌旁的危險邊坡已拉起封鎖線，站務人員要求離開。",move:"離開封鎖區，到安全開放的候車位置。",effect:"人物已移至安全位置；公車仍未抵達，不以忍耐代替避險。"};
  const context=()=>selectedCase===3&&waitDanger?{...rows[3],...changedWait,needed:4}:{...rows[selectedCase],needed:selectedCase};
  const orders=[[0,1,2,3,4,5,6],[0,1,4,2,3,5,6]];
@@ -1757,6 +1758,8 @@ if(document.body.dataset.r9Mode==="stories"){
   q("leaks-wait-alert").setAttribute("opacity",waitDanger?"1":".14");
   q("leaks-wait-person").setAttribute("transform",waitDanger&&done?"translate(146 0)":"translate(0 0)");
   q("leaks-wait-label").textContent=waitDanger?(done?"已移至開放候車處，車尚未到":"封鎖警示出現，尚未移開"):(done?"安全候車，等待安排已記下":"安全候車，尚未採取行動");
+  const recordText="安全候車："+waitRecords.safe+"；封鎖警示："+waitRecords.danger+"。";
+  if(q("leaks-wait-records").textContent!==recordText)q("leaks-wait-records").textContent=recordText;
   q("leaks-apply").disabled=chosen<0||done;
   q("leaks-action").textContent=done?"本情境已模擬執行："+row.effect:chosen<0?"尚未選用方法，也未改變情境。":chosen!==needed?"目前只有試放工具，情境尚未改變；按下執行可查看限制。":"目前只有方法預覽；按下執行才會改變此虛構情境。";
   q("leaks-order").textContent=(version===0?"巴利 MN2":"中阿含10")+"： "+order.map(i=>rows[i].label.split("｜")[0]).join(" → ");
@@ -1772,10 +1775,12 @@ if(document.body.dataset.r9Mode==="stories"){
  q("leaks-case").addEventListener("change",e=>{selectedCase=Number(e.target.value);draw()});
  q("leaks-version").addEventListener("change",e=>{version=Number(e.target.value);draw()});
  rows.forEach((r,i)=>q("leaks-method-"+i).addEventListener("click",()=>{if(states[selectedCase]!==i)applied[selectedCase]=false;states[selectedCase]=i;draw()}));
- q("leaks-apply").addEventListener("click",()=>{const row=context();if(states[selectedCase]<0)return;if(states[selectedCase]!==row.needed){applied[selectedCase]=false;draw();q("leaks-action").textContent="這項方法不能單獨完成目前的情境；人物與物件仍在原位。請重新查看條件。";return}applied[selectedCase]=true;draw()});
+ q("leaks-apply").addEventListener("click",()=>{const row=context(),chosen=states[selectedCase];if(chosen<0||applied[selectedCase])return;
+ if(selectedCase===3)waitRecords[waitDanger?"danger":"safe"]=chosen===row.needed?(waitDanger?"已模擬移到安全位置":"已模擬安排安全等待"):"嘗試「"+rows[chosen].label+"」，未完成情境";
+ if(chosen!==row.needed){applied[selectedCase]=false;draw();q("leaks-action").textContent="這項方法不能單獨完成目前的情境；人物與物件仍在原位。請重新查看條件。";return}applied[selectedCase]=true;draw()});
  q("leaks-condition").addEventListener("click",()=>{if(selectedCase!==3)return;waitDanger=!waitDanger;applied[3]=false;draw()});
  q("leaks-back").addEventListener("click",()=>{states[selectedCase]=-1;applied[selectedCase]=false;draw()});
- q("leaks-reset").addEventListener("click",()=>{states=rows.map(()=>-1);applied=rows.map(()=>false);waitDanger=false;selectedCase=0;version=0;q("leaks-case").value="0";q("leaks-version").value="0";draw()});draw();
+ q("leaks-reset").addEventListener("click",()=>{states=rows.map(()=>-1);applied=rows.map(()=>false);waitDanger=false;waitRecords={safe:"尚未嘗試",danger:"尚未嘗試"};selectedCase=0;version=0;q("leaks-case").value="0";q("leaks-version").value="0";draw()});draw();
 })([{"label":"見｜看清問題","pali":"MN2:5.1–11.4","han":"T01.432a13–432b06","body":"兩本由過去、未來與自我見解的困局轉向如實知苦、起因、止息及道路，並說三結斷除。","diff":"漢譯另說初果、不墮惡法及最多七有；巴利此段未列。","case":"同事未回訊息，你反覆猜測自己是否被所有人討厭。","move":"把臆測與已知事實分開，先查明當下困擾、原因及可處理之處。","effect":"卡片移到可查證的問題；沒有判定對方心意。"},{"label":"護｜守住六根","pali":"MN2:12.1–11","han":"T01.432b06–13","body":"兩本均談眼、耳、鼻、舌、身、意防護，避免接觸後增長煩惱。","diff":"中阿含明說不淨觀，巴利此段只列如理反省及防護。","case":"一直滑購物推薦，越看越想買原本不需要的東西。","move":"暫停推薦頁，辨識眼見與後續貪著是不同過程。","effect":"接觸來源暫停；不代表欲望已消失。"},{"label":"用｜妥善使用","pali":"MN2:13.1–17.2","han":"T01.432b21–432c05","body":"衣服遮身防寒熱；飲食支持身體與修行；住處休息、遮蔽；醫藥處理病苦。經文不是拒絕資具。","diff":"資具功能細目各有增省。","case":"出門忘了帶必要的藥，卻有人說吃藥代表修行不夠。","move":"按醫療專業指示使用必要藥物，妥善照顧身體。","effect":"用品送到所需之處；不把治療與修行程度綁定。"},{"label":"忍｜承受暫時不便","pali":"MN2:18.1–4","han":"T01.432c05–13","body":"兩本談寒熱、飢渴、蟲擾、不善言語及身體苦受等情形的忍耐，甚至述及危及生命的劇痛；是古代出家教誡。","diff":"巴利列難忍乃至危及生命的身體苦受；漢譯另有皮肉乾竭的強烈精進語句及惡聲捶杖。兩本亦另設避險和用藥的方法，不得把忍耐段改成一般人應忍受虐待或不就醫的指令。","case":"安全的公車站因車班延誤，要多等五分鐘。","move":"在安全、可承受的情況下耐心等待，仍可選其他交通方式。","effect":"暫時不便與危險分開；可離開，無須以忍耐換取分數。"},{"label":"離｜避開危險","pali":"MN2:19.1–5","han":"T01.432b13–21","body":"兩本均列惡象、馬、牛、狗、蛇與危險地形、不良交往等，教導避開，而非硬闖。","diff":"巴利另列木樁、荊棘、坑洞、懸崖及不宜的坐處與行處等；漢譯另列惡道、江河、深泉、山巖等。不把兩本細目合併成一份逐字相同清單。","case":"路上有警示封鎖的崩塌邊坡，捷徑看似較快。","move":"停止前進，改走安全且開放的道路。","effect":"危險路線被繞開；不以忍耐或禪定取代安全措施。"},{"label":"除｜不再餵養害念","pali":"MN2:20.1–4","han":"T01.432c13–16","body":"兩本都說已生的欲念、恚念、害念應除去，不繼續放任。","diff":"巴利明說不容留已生的欲念、瞋念、害念，除去、止息，並總括反覆生起的不善法；漢譯以除斷捨離與不除則生煩惱憂慼表達。刪去訊息只是現代例子，不表示心念必然已止息。","case":"生氣時寫了一封刻意羞辱對方的訊息，還沒送出。","move":"先停止發送，刪去傷害性的語句，必要時稍後再處理。","effect":"攻擊訊息未送出；仍可陳述事實、設定界線或求助。"},{"label":"修｜培養七覺支","pali":"MN2:21.1–10","han":"T01.432c16–21","body":"兩本均列念、擇法、精進、喜、輕安、定、捨七覺支，依遠離、離欲、止息而向出離。","diff":"漢譯用思惟及念、法、精進、喜、息、定、捨等詞；巴利用修習。","case":"你想了解經典所說的修習方向，而不想只背七個名稱。","move":"展開七覺支的經文順序，逐項查讀；不把點擊視為修行完成。","effect":"閱讀順序與原典定位顯示；未測量禪定或解脫。"}]);
 
 document.documentElement.dataset.r9Ready="true";
