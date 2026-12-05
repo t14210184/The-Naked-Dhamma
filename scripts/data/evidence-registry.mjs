@@ -9842,7 +9842,72 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "sixDirections": {
+      "sourceBlob": "e3d6db7e3cc6279394cbd4a058b997019b636278",
+      "rows": [
+        {
+          "key": "parent",
+          "direction": "東方",
+          "locator": "DN31:28.1–6",
+          "url": "https://suttacentral.net/dn31/pli/ms#28.1",
+          "texts": [
+            "養育過我的父母，我也養育他們；為他們辦事、維持家族、承接家業、父母亡故後為其布施。",
+            "阻止惡行、導向善行、教授技藝、安排適當婚姻、適時交付財產。"
+          ]
+        },
+        {
+          "key": "teacher",
+          "direction": "南方",
+          "locator": "DN31:29.1–6",
+          "url": "https://suttacentral.net/dn31/pli/ms#29.1",
+          "texts": [
+            "起身、侍候、願聞教導、服務、認真接受技藝。",
+            "良好訓練、使其掌握所學、教授全部技藝、引介親友、各方保護。"
+          ]
+        },
+        {
+          "key": "spouse",
+          "direction": "西方",
+          "locator": "DN31:30.1–6",
+          "url": "https://suttacentral.net/dn31/pli/ms#30.1",
+          "texts": [
+            "尊重、不輕慢、不背叛、交付家務權限、給予飾物。",
+            "妥善安排工作、善待家人僕役、忠貞、保護財物、勤於事務。"
+          ]
+        },
+        {
+          "key": "friend",
+          "direction": "北方",
+          "locator": "DN31:31.1–6",
+          "url": "https://suttacentral.net/dn31/pli/ms#31.1",
+          "texts": [
+            "布施、友善言語、做有益的事、平等相待、不欺騙。",
+            "護放逸者及其財物、為恐懼者依靠、患難不離、尊重其後代。"
+          ]
+        },
+        {
+          "key": "worker",
+          "direction": "下方",
+          "locator": "DN31:32.1–6",
+          "url": "https://suttacentral.net/dn31/pli/ms#32.1",
+          "texts": [
+            "按能力安排工作、供食與報酬、照顧患病者、分享美食、適時休息。",
+            "早起晚睡、只取所給、做好工作、傳揚主人名聲。"
+          ]
+        },
+        {
+          "key": "practitioner",
+          "direction": "上方",
+          "locator": "DN31:33.1–6",
+          "url": "https://suttacentral.net/dn31/pli/ms#33.1",
+          "texts": [
+            "以慈心行身業、語業、意業；開門接待、給予物資。",
+            "阻止惡行、導向善行、善心憐念、教未聞、釐清已聞、指示生天之道。"
+          ]
+        }
+      ]
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
@@ -9866,7 +9931,72 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "sixDirections": {
+      "sourceBlob": "c58eeb71af9574cb98879b6a0ac5903a79c746f1",
+      "rows": [
+        {
+          "key": "parent",
+          "direction": "東方",
+          "locator": "T01.71c08–17",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0001_p0071c08",
+          "texts": [
+            "生活供給、辦事先告知、恭順、遵從正當命令、延續正業。",
+            "防止作惡、指示善處、深切慈愛、為子求婚配、適時供給需要。"
+          ]
+        },
+        {
+          "key": "teacher",
+          "direction": "南方",
+          "locator": "T01.71c17–26",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0001_p0071c17",
+          "texts": [
+            "供給所需、禮敬供養、尊重、依教令、善記所學。",
+            "依法調教、教授未知、解答疑問、引介善友、不吝所知。"
+          ]
+        },
+        {
+          "key": "spouse",
+          "direction": "西方",
+          "locator": "T01.71c26–72a04",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0001_p0071c26",
+          "texts": [
+            "以禮相待、保持威儀（原文「威嚴不𡤏」，不強行釋讀異體字）、適時供給衣食、適時供給裝飾、委付家務。",
+            "先起、後坐、言語和順、敬順、預先承接對方意思。"
+          ]
+        },
+        {
+          "key": "friend",
+          "direction": "北方",
+          "locator": "T01.72a04–11",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0001_p0072a04",
+          "texts": [
+            "給施、善言、利益、同利、不欺。",
+            "照護放逸者、保護其可能因放逸而失去的財物、救護恐懼者、私下相互規勸、相互稱讚。"
+          ]
+        },
+        {
+          "key": "worker",
+          "direction": "下方",
+          "locator": "T01.72a11–18",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0001_p0072a11",
+          "texts": [
+            "依能力使役、適時飲食、適時酬勞、患病給醫藥、允許休假。",
+            "早起、辦事周密、不與不取、按次序工作、稱揚主名。"
+          ]
+        },
+        {
+          "key": "practitioner",
+          "direction": "上方",
+          "locator": "T01.72a18–27",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0001_p0072a18",
+          "texts": [
+            "身行慈、口行慈、意行慈、適時布施、開門接待。",
+            "防惡、指善、教善心、教未聞、使已聞得理解、開示天路。"
+          ]
+        }
+      ]
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
@@ -9890,7 +10020,72 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "sixDirections": {
+      "sourceBlob": "b663ce5abbfe76d84586569652780369f59a85af",
+      "rows": [
+        {
+          "key": "parent",
+          "direction": "東方",
+          "locator": "T01.640c29–641a11",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0640c29",
+          "texts": [
+            "增益財物、備辦事情、供給所需、不違所許、自有私物奉上。",
+            "愛念、供給無缺、避免負債、婚娶稱可、將認可的財物交付。"
+          ]
+        },
+        {
+          "key": "teacher",
+          "direction": "南方",
+          "locator": "T01.641a11–21",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0641a11",
+          "texts": [
+            "恭順、承事、迅速起身、做好事情、敬奉老師。",
+            "教技術、迅速教、盡教所知、安置善方、託付善知識。"
+          ]
+        },
+        {
+          "key": "spouse",
+          "direction": "西方",
+          "locator": "T01.641a21–641b06",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0641a21",
+          "texts": [
+            "憐愛妻兒、不輕慢、供給飾物、家中自在、顧念妻方親屬。",
+            "十三項：敬愛丈夫、供養丈夫、善念丈夫、料理工作、照顧家人、在前瞻侍、在後以愛相待、言語誠實、不禁制門、迎來讚善、備床、備飲食、供養修行者。"
+          ]
+        },
+        {
+          "key": "friend",
+          "direction": "下方",
+          "locator": "T01.641b20–641c02",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0641b20",
+          "texts": [
+            "愛敬、不輕慢、不欺、給予珍寶、救助。",
+            "知道對方財物用盡、知道後供給財物、見其放逸便規勸、愛念對方、急難時可依靠。"
+          ]
+        },
+        {
+          "key": "worker",
+          "direction": "北方",
+          "locator": "T01.641b06–19",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0641b06",
+          "texts": [
+            "依能力安排工作、適時給食、適時給飲、給予日間休息、患病給湯藥。",
+            "九項：適時工作、專心工作、周全工作、在前瞻侍、在後以愛相待、言語誠實、急時不離、到別處時讚歎、稱頌主人。"
+          ]
+        },
+        {
+          "key": "practitioner",
+          "direction": "上方",
+          "locator": "T01.641c02–13",
+          "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0641c02",
+          "texts": [
+            "開門接待、迎來稱善、備座、備飲食、依法保護。",
+            "教信、禁戒、多聞、布施、智慧。"
+          ]
+        }
+      ]
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",

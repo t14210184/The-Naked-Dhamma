@@ -178,6 +178,7 @@ const pilot = r9Claim("C02-001-R9-01");
 const witnesses = [r9Evidence("E05-SN20.7"),r9Evidence("E05-SA1258")];
 
 function runScopeMigrationChecks(corpus,ledger,claims,evidence){
+ checkSixDirectionsReadings();
  checkTruthAnattaReadings();
  checkMindJhanaRows();
  checkLeaksReadings();
@@ -2884,14 +2885,11 @@ function buildScopedLibrary(research,registry){
 
 const sixClaim=r9Claim("C15-001-R9-01");
 const sixWitnesses=[r9Evidence("E22-DN31"),r9Evidence("E22-DA16"),r9Evidence("E22-MA135")];
-const sixPairs=[
+// Reviewed ancient material is projected from the admitted claim and three edition records.
+// The following rows contain only the explicitly fictional modern interaction.
+const sixModernPairs=[
   {
     "key": "parent",
-    "label": "親子",
-    "roles": [
-      "兒女",
-      "父母"
-    ],
     "moves": [
       "安排生活照護",
       "與孩子討論需要"
@@ -2899,34 +2897,10 @@ const sixPairs=[
     "results": [
       "你安排了送餐與就醫交通。生活照護有了具體計畫，不等於子女須順從不當要求。",
       "父母聆聽孩子並討論能給的支持；孩子不必以服從交換照護。"
-    ],
-    "loc": [
-      "DN31:28.1–6",
-      "T01.71c08–17",
-      "T01.640c29–641a11"
-    ],
-    "texts": [
-      [
-        "養育過我的父母，我也養育他們；為他們辦事、維持家族、承接家業、父母亡故後為其布施。",
-        "阻止惡行、導向善行、教授技藝、安排適當婚姻、適時交付財產。"
-      ],
-      [
-        "生活供給、辦事先告知、恭順、遵從正當命令、延續正業。",
-        "防止作惡、指示善處、深切慈愛、為子求婚配、適時供給需要。"
-      ],
-      [
-        "增益財物、備辦事情、供給所需、不違所許、自有私物奉上。",
-        "愛念、供給無缺、避免負債、婚娶稱可、將認可的財物交付。"
-      ]
     ]
   },
   {
     "key": "teacher",
-    "label": "師生",
-    "roles": [
-      "學生",
-      "老師"
-    ],
     "moves": [
       "帶著問題準時到課",
       "示範並解答"
@@ -2934,34 +2908,10 @@ const sixPairs=[
     "results": [
       "學生帶著實際問題來學習。",
       "老師示範做法並回答疑問，知識不再只停在口號。"
-    ],
-    "loc": [
-      "DN31:29.1–6",
-      "T01.71c17–26",
-      "T01.641a11–21"
-    ],
-    "texts": [
-      [
-        "起身、侍候、願聞教導、服務、認真接受技藝。",
-        "良好訓練、使其掌握所學、教授全部技藝、引介親友、各方保護。"
-      ],
-      [
-        "供給所需、禮敬供養、尊重、依教令、善記所學。",
-        "依法調教、教授未知、解答疑問、引介善友、不吝所知。"
-      ],
-      [
-        "恭順、承事、迅速起身、做好事情、敬奉老師。",
-        "教技術、迅速教、盡教所知、安置善方、託付善知識。"
-      ]
     ]
   },
   {
     "key": "spouse",
-    "label": "伴侶",
-    "roles": [
-      "經文中的丈夫",
-      "經文中的妻子"
-    ],
     "moves": [
       "共同決定家用預算",
       "討論家務與生活安排"
@@ -2969,34 +2919,10 @@ const sixPairs=[
     "results": [
       "家用預算放到兩人都能看見的位置。",
       "伴侶提出自己的需要並參與協調；任何一方都不應被強迫。"
-    ],
-    "loc": [
-      "DN31:30.1–6",
-      "T01.71c26–72a04",
-      "T01.641a21–641b06"
-    ],
-    "texts": [
-      [
-        "尊重、不輕慢、不背叛、交付家務權限、給予飾物。",
-        "妥善安排工作、善待家人僕役、忠貞、保護財物、勤於事務。"
-      ],
-      [
-        "以禮相待、保持威儀（原文「威嚴不𡤏」，不強行釋讀異體字）、適時供給衣食、適時供給裝飾、委付家務。",
-        "先起、後坐、言語和順、敬順、預先承接對方意思。"
-      ],
-      [
-        "憐愛妻兒、不輕慢、供給飾物、家中自在、顧念妻方親屬。",
-        "十三項：敬愛丈夫、供養丈夫、善念丈夫、料理工作、照顧家人、在前瞻侍、在後以愛相待、言語誠實、不禁制門、迎來讚善、備床、備飲食、供養修行者。"
-      ]
     ]
   },
   {
     "key": "friend",
-    "label": "親友",
-    "roles": [
-      "我",
-      "親友"
-    ],
     "moves": [
       "提供實際援助",
       "在困難時回應"
@@ -3004,34 +2930,10 @@ const sixPairs=[
     "results": [
       "你把能提供的物資與時間說清楚。",
       "朋友在困難時協助尋找資源；互助不表示必須等價回報。"
-    ],
-    "loc": [
-      "DN31:31.1–6",
-      "T01.72a04–11",
-      "T01.641b20–641c02"
-    ],
-    "texts": [
-      [
-        "布施、友善言語、做有益的事、平等相待、不欺騙。",
-        "護放逸者及其財物、為恐懼者依靠、患難不離、尊重其後代。"
-      ],
-      [
-        "給施、善言、利益、同利、不欺。",
-        "照護放逸者、保護其可能因放逸而失去的財物、救護恐懼者、私下相互規勸、相互稱讚。"
-      ],
-      [
-        "愛敬、不輕慢、不欺、給予珍寶、救助。",
-        "知道對方財物用盡、知道後供給財物、見其放逸便規勸、愛念對方、急難時可依靠。"
-      ]
     ]
   },
   {
     "key": "worker",
-    "label": "工作關係",
-    "roles": [
-      "現代雇主（古經主人）",
-      "現代工作者（古經僕役）"
-    ],
     "moves": [
       "調整工作量並安排休息",
       "回報工作與安全問題"
@@ -3039,34 +2941,10 @@ const sixPairs=[
     "results": [
       "工作安排依能力調整，休息時間有了明確位置。",
       "工作者提出真實進度及安全疑慮。這不是對不當工時的服從。"
-    ],
-    "loc": [
-      "DN31:32.1–6",
-      "T01.72a11–18",
-      "T01.641b06–19"
-    ],
-    "texts": [
-      [
-        "按能力安排工作、供食與報酬、照顧患病者、分享美食、適時休息。",
-        "早起晚睡、只取所給、做好工作、傳揚主人名聲。"
-      ],
-      [
-        "依能力使役、適時飲食、適時酬勞、患病給醫藥、允許休假。",
-        "早起、辦事周密、不與不取、按次序工作、稱揚主名。"
-      ],
-      [
-        "依能力安排工作、適時給食、適時給飲、給予日間休息、患病給湯藥。",
-        "九項：適時工作、專心工作、周全工作、在前瞻侍、在後以愛相待、言語誠實、急時不離、到別處時讚歎、稱頌主人。"
-      ]
     ]
   },
   {
     "key": "practitioner",
-    "label": "施主與修行者",
-    "roles": [
-      "施主",
-      "修行者"
-    ],
     "moves": [
       "提供自願且可負擔的物資",
       "分享教導並回答疑問"
@@ -3074,44 +2952,55 @@ const sixPairs=[
     "results": [
       "物資放入自願供給區，沒有附加求神通或保證果報的契約。",
       "修行者提供教導；本模型不評定身分、證悟或功德。"
-    ],
-    "loc": [
-      "DN31:33.1–6",
-      "T01.72a18–27",
-      "T01.641c02–13"
-    ],
-    "texts": [
-      [
-        "以慈心行身業、語業、意業；開門接待、給予物資。",
-        "阻止惡行、導向善行、善心憐念、教未聞、釐清已聞、指示生天之道。"
-      ],
-      [
-        "身行慈、口行慈、意行慈、適時布施、開門接待。",
-        "防惡、指善、教善心、教未聞、使已聞得理解、開示天路。"
-      ],
-      [
-        "開門接待、迎來稱善、備座、備飲食、依法保護。",
-        "教信、禁戒、多聞、布施、智慧。"
-      ]
     ]
   }
 ];
-const sixDirs=[["東方","南方","西方","北方","下方","上方"],["東方","南方","西方","北方","下方","上方"],["東方","南方","西方","下方","北方","上方"]];
-// Bounded common meaning, separated from the version-specific lists.
-const sixCommon=[
- "子女供給父母所需，父母也照顧子女；不把各本的婚娶、家業或財物安排合併為共同命令。",
- "學生敬事學習，老師也有教導的責任；各本對技藝、所聞與師友介紹的細目不同。",
- "丈夫愛敬妻子，妻子也有相對責任；三本保存的古代角色分工不同，不是現代婚姻義務清單。",
- "親友互相愛護、不欺騙、提供物資，遇到困難時給予協助；具體援助條目各本有增省。",
- "古代主人依僕役能力安排工作、供食、照顧患病者，僕役相對承擔工作；三本均談休息，未共同明列完全相同的報酬條款。",
- "在家施主接待並供給物資，沙門婆羅門以教導回應；各本教導條目及天路敘述並不完全相同。"
-];
-const sixPassages=sixPairs.map(pair=>pair.loc.map((loc,version)=>{
- if(version===0)return "https://suttacentral.net/dn31/pli/ms#"+loc.match(/^DN31:(\d+\.\d+)/)[1];
- const m=loc.match(/^T01\.(\d+)([abc])(\d{2})/);
- need(m,"SIX_PASSAGE_LOCATOR "+loc);
- return "https://cbetaonline.dila.edu.tw/zh/T01n"+(version===1?"0001":"0026")+"_p"+m[1].padStart(4,"0")+m[2]+m[3];
-}));
+function sixPassageUrl(w,loc){
+ if(w.textKey==="DN31"){
+  const m=loc.match(/^DN31:(\d+\.\d+)–\d+$/);
+  need(m&&w.url==="https://suttacentral.net/dn31/pli/ms","R9_SIX_EDITION_LOCATOR "+w.id);
+  return w.url+"#"+m[1];
+ }
+ const m=loc.match(/^T01\.(\d{2,3})([abc])(\d{2})[–-](?:\d{2,3}[abc])?\d{2}$/),edition={DA16:"0001",MA135:"0026"}[w.textKey];
+ need(m&&edition,"R9_SIX_EDITION_LOCATOR "+w.id);
+ return "https://cbetaonline.dila.edu.tw/zh/T01n"+edition+"_p"+m[1].padStart(4,"0")+m[2]+m[3];
+}
+function projectSixDirections(claim,records){
+ publicWitnessRecords(claim,records);
+ const admitted=r9Claim(claim.id),meta=admitted.sixDirectionRows,keys=sixModernPairs.map(x=>x.key);
+ need(Array.isArray(meta)&&JSON.stringify(meta.map(x=>x.key))===JSON.stringify(keys)&&meta.every(x=>nonblank(x.label)&&nonblank(x.common)&&Array.isArray(x.roles)&&x.roles.length===2&&x.roles.every(nonblank)),"R9_SIX_CLAIM_ROWS");
+ const byId=uniqueMap(records,"six directions witnesses");
+ const editions=admitted.witnessIds.map(id=>{
+  const w=byId.get(id),p=w.sixDirections;
+  need(p&&JSON.stringify(p)===JSON.stringify(r9Evidence(id).sixDirections),"R9_SIX_RECORD_MISMATCH "+id);
+  assertPairedSourceBlob(w,p);
+  need(Array.isArray(p.rows)&&p.rows.length===keys.length&&JSON.stringify(p.rows.map(x=>x.key))===JSON.stringify(keys)&&new Set(p.rows.map(x=>x.direction)).size===keys.length,"R9_SIX_COVERAGE "+id);
+  for(const row of p.rows){
+   need(["東方","南方","西方","北方","下方","上方"].includes(row.direction)&&Array.isArray(row.texts)&&row.texts.length===2&&row.texts.every(nonblank),"R9_SIX_ROW "+id);
+   need(row.url===sixPassageUrl(w,row.locator),"R9_SIX_PASSAGE_URL "+id);
+  }
+  return p.rows;
+ });
+ need(editions.length===3,"R9_SIX_THREE_EDITIONS");
+ return {
+  pairs:meta.map(({key,label,roles},i)=>({key,label,roles,moves:sixModernPairs[i].moves,results:sixModernPairs[i].results,loc:editions.map(rows=>rows[i].locator),texts:editions.map(rows=>rows[i].texts)})),
+  dirs:editions.map(rows=>rows.map(x=>x.direction)),
+  passages:meta.map((_,i)=>editions.map(rows=>rows[i].url)),
+  common:meta.map(x=>x.common)
+ };
+}
+const {pairs:sixPairs,dirs:sixDirs,passages:sixPassages,common:sixCommon}=projectSixDirections(sixClaim,sixWitnesses);
+function checkSixDirectionsReadings(){
+ const good=projectSixDirections(sixClaim,sixWitnesses);
+ need(JSON.stringify(good)===JSON.stringify(projectSixDirections(sixClaim,[...sixWitnesses].reverse())),"R9_SIX_WITNESS_ORDER");
+ need(good.dirs[0][3]==="北方"&&good.dirs[2][3]==="下方"&&good.dirs[2][4]==="北方","R9_SIX_VERSION_DIRECTION");
+ for(let j=0;j<sixWitnesses.length;j++){
+  const mutate=fn=>sixWitnesses.map((w,i)=>{if(i!==j)return w;const p=JSON.parse(JSON.stringify(w.sixDirections));fn(p);return {...w,sixDirections:p}});
+  for(const fn of [p=>p.rows[0].texts[0]="UNADMITTED_FIXTURE",p=>p.rows[0].url=p.rows[1].url,p=>p.rows[3].direction=p.rows[4].direction,p=>p.rows.pop(),p=>p.sourceBlob="0".repeat(40)])expectReject(()=>projectSixDirections(sixClaim,mutate(fn)),"R9_SIX_RECORD_MISMATCH");
+  expectReject(()=>projectSixDirections(sixClaim,sixWitnesses.map((w,i)=>i===j?{...w,sixDirections:sixWitnesses[(j+1)%3].sixDirections}:w)),"R9_SIX_RECORD_MISMATCH");
+ }
+ expectReject(()=>projectSixDirections({...sixClaim,sixDirectionRows:sixClaim.sixDirectionRows.map((x,i)=>i===0?{...x,common:"UNADMITTED_FIXTURE"}:x)},sixWitnesses),"R9_PUBLIC_CLAIM_MISMATCH");
+}
 const sixModern=[
  [
   [
