@@ -12217,6 +12217,7 @@ export const R9_CORE_EVIDENCE = [
     "id": "E00-LEAKS-MN2",
     "leaksReading": {
       "sourceBlob": "86d4c2a4384e0c7b933d2a047856c2784eabb7c9",
+      "opening": [{"start":"3.1","label":"MN2:3.1–4.1"},{"start":"6.2","label":"6.2–9"}],
       "segments": [
         {
           "key": "see",
@@ -12311,6 +12312,7 @@ export const R9_CORE_EVIDENCE = [
     "id": "E00-LEAKS-MA10",
     "leaksReading": {
       "sourceBlob": "4e71dc255731518b4ad13f24f43bf02631fd543e",
+      "opening": [{"start":"0431c14","label":"T01.431c14–432a13"}],
       "segments": [
         {
           "key": "see",
