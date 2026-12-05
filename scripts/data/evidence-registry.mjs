@@ -4851,6 +4851,35 @@ export const R9_CORE_EVIDENCE = [
     "language": "巴利文",
     "independence": "與漢譯《中阿含》屬不同早期傳承，非同一現代譯本；共同祖源細節未定，非獨立目擊。",
     "id": "E00-AN9.20",
+    "velamaScenes": {
+      "sourceBlob": "0997b32034ee2c00ff7211145befc823b05a9ef9",
+      "rows": [
+        {
+          "key": "meal",
+          "start": "2.1",
+          "label": "AN 9.20:2–3"
+        },
+        {
+          "key": "gift",
+          "start": "4.1",
+          "label": "AN 9.20:4",
+          "card": {
+            "number": "84,000",
+            "body": "巴利金盤盛銀、銀盤盛金，各八萬四千。"
+          }
+        },
+        {
+          "key": "identity",
+          "start": "5.1",
+          "label": "AN 9.20:5"
+        },
+        {
+          "key": "practice",
+          "start": "6.1",
+          "label": "AN 9.20:6–9"
+        }
+      ]
+    },
     "velamaReading": {
       "sourceBlob": "0997b32034ee2c00ff7211145befc823b05a9ef9",
       "key": "pali",
@@ -4938,6 +4967,35 @@ export const R9_CORE_EVIDENCE = [
     "version": "CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0026.xml，blob b663ce5abbfe76d84586569652780369f59a85af，2026-12-02 實讀指定段",
     "independence": "不同早期傳承見證，非巴利現代譯本；不由漢譯年代推定原句年代。",
     "id": "E00-MA155",
+    "velamaScenes": {
+      "sourceBlob": "b663ce5abbfe76d84586569652780369f59a85af",
+      "rows": [
+        {
+          "key": "meal",
+          "start": "0677a12",
+          "label": "MA 155 T01.677a12–b08"
+        },
+        {
+          "key": "gift",
+          "start": "0677b09",
+          "label": "MA 155 T01.677b09–21",
+          "card": {
+            "number": "84,000",
+            "body": "漢譯金銀鉢交錯四類，各八萬四千。"
+          }
+        },
+        {
+          "key": "identity",
+          "start": "0678a06",
+          "label": "MA 155 T01.678a06–20"
+        },
+        {
+          "key": "practice",
+          "start": "0677b21",
+          "label": "MA 155 T01.677b21–678a05"
+        }
+      ]
+    },
     "velamaReading": {
       "sourceBlob": "b663ce5abbfe76d84586569652780369f59a85af",
       "key": "ma",
