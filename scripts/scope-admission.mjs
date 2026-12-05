@@ -309,6 +309,8 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
  need(JSON.stringify(publicWitnessRecords(vinayaRules,clientChanged({rawLegacyBody:"UNADMITTED_FIXTURE"})))===JSON.stringify(clientBase),"R9_CLIENT_RAW_FIELD_LEAK");
  // Each six-group edition reading must come from its own admitted witness.
  const womenProjection=projectWomenDialogue(womenClaim,womenWitnesses,womenGroupHeaders);
+ for(const field of ["label","question","key"]){const changed=womenGroupHeaders.map((h,i)=>i===0?{...h,[field]:"UNADMITTED_FIXTURE"}:h);expectReject(()=>projectWomenDialogue(womenClaim,womenWitnesses,changed),"R9_WOMEN_HEADER_MISMATCH");}
+ expectReject(()=>projectWomenDialogue(womenClaim,womenWitnesses,[...womenGroupHeaders].reverse()),"R9_WOMEN_HEADER_MISMATCH");
  need(JSON.stringify(projectWomenDialogue(womenClaim,[...womenWitnesses].reverse(),womenGroupHeaders))===JSON.stringify(womenProjection),"R9_WOMEN_WITNESS_ORDER");
  const changedWomen=fields=>[{...womenWitnesses[0],...fields},womenWitnesses[1]];
  const movedWomenSegment=[{...womenWitnesses[0].segmentReadings[0],locator:"MN73:11.2–11.3"},...womenWitnesses[0].segmentReadings.slice(1)];
@@ -2859,38 +2861,7 @@ const womenWitnesses=womenClaim.witnessIds.map(r9Evidence);
 const womenPending=projectResearchOnlyNote(womenClaim,womenWitnesses);
 // Six edition-specific readings belong to their admitted evidence record, not
 // to the position of a second array in the story generator.
-const womenGroupHeaders=[
-  {
-    "key": "monks",
-    "label": "比丘",
-    "question": "有沒有一位比丘已漏盡解脫？"
-  },
-  {
-    "key": "nuns",
-    "label": "比丘尼",
-    "question": "比丘先放一旁；有沒有一位比丘尼也達到解脫？"
-  },
-  {
-    "key": "laymen-celibate",
-    "label": "在家修梵行的男性",
-    "question": "有沒有在家但修梵行的男性弟子也有所成就？"
-  },
-  {
-    "key": "laywomen-celibate",
-    "label": "在家修梵行的女性",
-    "question": "那麼在家修梵行的女性弟子呢？"
-  },
-  {
-    "key": "laymen-house",
-    "label": "有家庭欲樂的男性",
-    "question": "仍在家庭生活、享有欲樂的男弟子，也有人越過疑惑嗎？"
-  },
-  {
-    "key": "laywomen-house",
-    "label": "有家庭欲樂的女性",
-    "question": "仍在家庭生活、享有欲樂的女弟子呢？"
-  }
-];
+const womenGroupHeaders=womenClaim.dialogueHeaders;
 function womenReadingUrl(w,loc){
  if(w.textKey==="MN73"){
   const m=loc.match(/^MN73:([7-9]|1[0-2])\.2–\1\.3$/);
@@ -2904,6 +2875,8 @@ function womenReadingUrl(w,loc){
 function projectWomenDialogue(claim,records,headers){
  // Reuse the claim-specific source gate and canonical metadata check.
  publicWitnessRecords(claim,records);
+ const canonical=r9Claim("C20-003-R9-01").dialogueHeaders;
+ need(claim.id==="C20-003-R9-01"&&Array.isArray(headers)&&JSON.stringify(headers)===JSON.stringify(canonical)&&headers.every(h=>nonblank(h.label)&&nonblank(h.question)),"R9_WOMEN_HEADER_MISMATCH");
  const byId=uniqueMap(records,"women witnesses"),keys=headers.map(h=>h.key);
  need(keys.length===6&&new Set(keys).size===keys.length,"R9_WOMEN_GROUP_KEYS");
  const versions=claim.witnessIds.map(id=>{

@@ -4111,6 +4111,38 @@ export const R9_CORE_CLAIMS = [
   },
   {
     "id": "C20-003-R9-01",
+    "dialogueHeaders": [
+      {
+        "key": "monks",
+        "label": "比丘",
+        "question": "有沒有一位比丘已漏盡解脫？"
+      },
+      {
+        "key": "nuns",
+        "label": "比丘尼",
+        "question": "比丘先放一旁；有沒有一位比丘尼也達到解脫？"
+      },
+      {
+        "key": "laymen-celibate",
+        "label": "在家修梵行的男性",
+        "question": "有沒有在家但修梵行的男性弟子也有所成就？"
+      },
+      {
+        "key": "laywomen-celibate",
+        "label": "在家修梵行的女性",
+        "question": "那麼在家修梵行的女性弟子呢？"
+      },
+      {
+        "key": "laymen-house",
+        "label": "有家庭欲樂的男性",
+        "question": "仍在家庭生活、享有欲樂的男弟子，也有人越過疑惑嗎？"
+      },
+      {
+        "key": "laywomen-house",
+        "label": "有家庭欲樂的女性",
+        "question": "仍在家庭生活、享有欲樂的女弟子呢？"
+      }
+    ],
     "researchOnlyNote": {
       "title": "《別譯雜阿含經》第198經",
       "locator": "T02 no.100 446a11–447b08",
