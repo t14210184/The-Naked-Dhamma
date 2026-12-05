@@ -1244,7 +1244,7 @@ if(document.body.dataset.r9Mode==="stories"){
  return {act,state};
 });
 
-(function installDependent(rows,createModel,doc=document){
+(function installDependent(rows,createModel,formula,doc=document){
  const root=doc.getElementById("dependent-origination");if(!root)return;
  const q=s=>root.querySelector(s),model=createModel();
  function paint(){
@@ -1256,11 +1256,11 @@ if(document.body.dataset.r9Mode==="stories"){
   q("#dep-next").disabled=s.count===12;q("#dep-back").disabled=s.count===0;
   q("#dep-inspect").value=String(s.cursor);q("#dep-label").textContent=r[0]+"｜"+r[1];q("#dep-pali").textContent=r[2];q("#dep-han").textContent=r[3];q("#dep-pali-source").setAttribute("href",r[4]);q("#dep-han-source").setAttribute("href",r[5]);
   q("#dep-count").textContent=(a?"集起":"止息")+"：已展開 "+s.count+" / 12 個環節。"+(s.count===12?" 已讀完示意鏈，不表示現實的苦已止息。":"")+" 另一方向的查讀位置獨立保留。";
-  q("#dep-formula").textContent=a?"集起方向：無明緣行，乃至苦聚集。":"止息方向：無明滅則行滅，乃至苦聚滅。經文部分環節使用省略語。";
+  q("#dep-formula").textContent=a?formula.arise:formula.cease;
  }
  for(const k of ["arise","cease","next","back","reset"])q("#dep-"+k).addEventListener("click",()=>{model.act(k);paint()});
  q("#dep-inspect").addEventListener("change",()=>{model.act("inspect",Number(q("#dep-inspect").value));paint()});paint();
-})([["無明","不如實知道","SN12.2:14.1–3：不知苦、集、滅、導向苦止息之道。","T02.85a17–25：另列不知前後際、內外、業報、佛法僧、善惡、緣起及六觸入處等。","https://suttacentral.net/sn12.2/pli/ms#14.1","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085a17"],["行","身口意造作","SN12.2:13.1–4：身行、語行、心行。","T02.85a25–26：身行、口行、意行。","https://suttacentral.net/sn12.2/pli/ms#13.1","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085a25"],["識","識知","SN12.2:12.1–4：眼耳鼻舌身意六識。","T02.85a26–28：六識身。","https://suttacentral.net/sn12.2/pli/ms#12.1","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085a26"],["名色","身心範疇","SN12.2:11.1–7：名為受、想、思、觸、作意；色為四大及依四大之色。","T02.85a28–85b02：名為受、想、行、識四無色陰；色為四大及四大所造色。","https://suttacentral.net/sn12.2/pli/ms#11.1","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085a28"],["六入","六個感官及意的領域","SN12.2:10.1–3：眼耳鼻舌身意六處。","T02.85b02–04：六內入處。","https://suttacentral.net/sn12.2/pli/ms#10.1","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085b02"],["觸","接觸","SN12.2:9.1–4：六類觸。","T02.85b04–06：六觸身。","https://suttacentral.net/sn12.2/pli/ms#9.1","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085b04"],["受","感受","SN12.2:8.1–4：六種由眼等觸而生的受。","T02.85b06–07：苦、樂、不苦不樂三受。","https://suttacentral.net/sn12.2/pli/ms#8.1","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085b06"],["愛","渴求","SN12.2:7.1–4：色聲香味觸法六類愛。","T02.85b07–08：欲愛、色愛、無色愛。","https://suttacentral.net/sn12.2/pli/ms#7.1","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085b07"],["取","執取","SN12.2:6.1–4：欲、見、戒禁、自我論等四取。","T02.85b08–09：欲取、見取、戒取、我取。","https://suttacentral.net/sn12.2/pli/ms#6.1","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085b08"],["有","存在或生存領域","SN12.2:5.1–4：欲有、色有、無色有。","T02.85b09–10：欲有、色有、無色有。","https://suttacentral.net/sn12.2/pli/ms#5.1","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085b09"],["生","出生或生成","SN12.2:4.1–3：眾生出生、諸蘊顯現、取得諸處。","T02.85b10–13：出生，得陰、界、入處與命根。","https://suttacentral.net/sn12.2/pli/ms#4.1","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085b10"],["老死","衰老與死亡","SN12.2:3.1–7：衰老、諸根衰退、死亡及諸蘊破壞等。","T02.85b13–19：衰老形貌、行動困難、身壞、壽盡、命滅、捨陰等。","https://suttacentral.net/sn12.2/pli/ms#3.1","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085b13"]],function makeDependentModel(){
+})([["無明","不如實知道","SN12.2:14.1–3：不知苦、集、滅、導向苦止息之道。","T02.85a17–25：另列不知前後際、內外、業報、佛法僧、善惡、緣起及六觸入處等。","https://suttacentral.net/sn12.2/pli/ms#14.1","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085a17"],["行","身口意造作","SN12.2:13.1–4：身行、語行、心行。","T02.85a25–26：身行、口行、意行。","https://suttacentral.net/sn12.2/pli/ms#13.1","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085a25"],["識","識知","SN12.2:12.1–4：眼耳鼻舌身意六識。","T02.85a26–28：六識身。","https://suttacentral.net/sn12.2/pli/ms#12.1","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085a26"],["名色","身心範疇","SN12.2:11.1–7：名為受、想、思、觸、作意；色為四大及依四大之色。","T02.85a28–85b02：名為受、想、行、識四無色陰；色為四大及四大所造色。","https://suttacentral.net/sn12.2/pli/ms#11.1","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085a28"],["六入","六個感官及意的領域","SN12.2:10.1–3：眼耳鼻舌身意六處。","T02.85b02–04：六內入處。","https://suttacentral.net/sn12.2/pli/ms#10.1","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085b02"],["觸","接觸","SN12.2:9.1–4：六類觸。","T02.85b04–06：六觸身。","https://suttacentral.net/sn12.2/pli/ms#9.1","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085b04"],["受","感受","SN12.2:8.1–4：六種由眼等觸而生的受。","T02.85b06–07：苦、樂、不苦不樂三受。","https://suttacentral.net/sn12.2/pli/ms#8.1","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085b06"],["愛","渴求","SN12.2:7.1–4：色聲香味觸法六類愛。","T02.85b07–08：欲愛、色愛、無色愛。","https://suttacentral.net/sn12.2/pli/ms#7.1","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085b07"],["取","執取","SN12.2:6.1–4：欲、見、戒禁、自我論等四取。","T02.85b08–09：欲取、見取、戒取、我取。","https://suttacentral.net/sn12.2/pli/ms#6.1","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085b08"],["有","存在或生存領域","SN12.2:5.1–4：欲有、色有、無色有。","T02.85b09–10：欲有、色有、無色有。","https://suttacentral.net/sn12.2/pli/ms#5.1","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085b09"],["生","眾生出生","SN12.2:4.1–3：眾生出生、諸蘊顯現、取得諸處。","T02.85b10–13：出生，得陰、界、入處與命根。","https://suttacentral.net/sn12.2/pli/ms#4.1","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085b10"],["老死","衰老與死亡","SN12.2:3.1–7：衰老、諸根衰退、死亡及諸蘊破壞等。","T02.85b13–19：衰老形貌、行動困難、身壞、壽盡、命滅、捨陰等。","https://suttacentral.net/sn12.2/pli/ms#3.1","https://cbetaonline.dila.edu.tw/zh/T02n0099_p0085b13"]],function makeDependentModel(){
  let mode="arise",cursor=0,counts={arise:0,cease:0};
  function state(){return {mode,cursor,count:counts[mode],arise:counts.arise,cease:counts.cease}}
  function act(k,v){
@@ -1272,7 +1272,7 @@ if(document.body.dataset.r9Mode==="stories"){
   return state();
  }
  return {state,act}
-});
+},{"arise":"集起方向：無明緣行，乃至苦聚集。","cease":"止息方向：無明滅則行滅，乃至苦聚滅。經文部分環節使用省略語。"});
 
 (function installPath(makeModel,doc=document){
  const root=doc.getElementById("eightfold-path");if(!root)return;

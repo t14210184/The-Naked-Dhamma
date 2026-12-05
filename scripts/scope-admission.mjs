@@ -294,6 +294,16 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
  // Bind edition-specific definitions to their admitted records.
  const depProjection=projectDependentRows(dependentClaim,dependentWitnesses,dependentHeaders);
  need(JSON.stringify(projectDependentRows(dependentClaim,[...dependentWitnesses].reverse(),dependentHeaders))===JSON.stringify(depProjection),"R9_DEPENDENT_WITNESS_ORDER");
+ const depMeta=dependentClaim.dependentPresentation;
+ for(const changed of [undefined,{...depMeta,headers:depMeta.headers.slice(1)},{...depMeta,headers:[...depMeta.headers].reverse()},{...depMeta,headers:[["無明","UNADMITTED_FIXTURE"],...depMeta.headers.slice(1)]},{...depMeta,arise:"UNADMITTED_FIXTURE"},{...depMeta,cease:"UNADMITTED_FIXTURE"},{...depMeta,staticText:"UNADMITTED_FIXTURE"}]){
+  expectReject(()=>projectDependentPresentation({...dependentClaim,dependentPresentation:changed},dependentWitnesses),"R9_DEPENDENT_PRESENTATION_MISMATCH");
+ }
+ expectReject(()=>projectDependentRows(dependentClaim,dependentWitnesses,[["無明","UNADMITTED_FIXTURE"],...dependentHeaders.slice(1)]),"R9_DEPENDENT_GROUP_KEYS");
+ const depElements=new Map(),depNode=id=>{if(!depElements.has(id))depElements.set(id,{setAttribute(){},addEventListener(k,fn){this[k]=fn}});return depElements.get(id)};
+ installDependent(depProjection,makeDependentModel,{arise:depMeta.arise,cease:depMeta.cease},{getElementById:()=>({querySelector:depNode})});
+ need(depNode("#dep-formula").textContent===depMeta.arise,"R9_DEPENDENT_FORMULA_ARISE");
+ depNode("#dep-cease").click();
+ need(depNode("#dep-formula").textContent===depMeta.cease,"R9_DEPENDENT_FORMULA_CEASE");
  const changedDep=fields=>[{...dependentWitnesses[0],...fields},...dependentWitnesses.slice(1)];
  const depSegments=dependentWitnesses[0].segmentReadings;
  expectReject(()=>projectDependentRows(dependentClaim,changedDep({segmentReadings:[{...depSegments[0],locator:"SN12.2:11.1–7"},...depSegments.slice(1)]}),dependentHeaders),"R9_DEPENDENT_SEGMENT_RECORD_MISMATCH");
@@ -2471,7 +2481,15 @@ function buildAnattaSection({historyHtml,claims,evidence}){
 
 const dependentClaim=r9Claim("C11-004-R9-01");
 const dependentWitnesses=[r9Evidence("E17-SN122"),r9Evidence("E17-SA298"),r9Evidence("E33-SA296"),r9Evidence("E33-SA299")];
-const dependentHeaders=[["無明","不如實知道"],["行","身口意造作"],["識","識知"],["名色","身心範疇"],["六入","六個感官及意的領域"],["觸","接觸"],["受","感受"],["愛","渴求"],["取","執取"],["有","存在或生存領域"],["生","出生或生成"],["老死","衰老與死亡"]];
+const dependentKeys=["無明","行","識","名色","六入","觸","受","愛","取","有","生","老死"];
+function projectDependentPresentation(claim,records){
+ const canonical=r9Claim("C11-004-R9-01"),p=canonical.dependentPresentation;
+ need(claim.id===canonical.id&&p&&JSON.stringify(claim.dependentPresentation)===JSON.stringify(p)&&Array.isArray(p.headers)&&p.headers.length===dependentKeys.length&&p.headers.every((h,i)=>Array.isArray(h)&&h.length===2&&h[0]===dependentKeys[i]&&nonblank(h[1]))&&[p.arise,p.cease,p.staticText].every(nonblank),"R9_DEPENDENT_PRESENTATION_MISMATCH "+claim.id);
+ publicWitnessRecords(claim,records);
+ return p;
+}
+const dependentPresentation=projectDependentPresentation(dependentClaim,dependentWitnesses);
+const dependentHeaders=dependentPresentation.headers;
 // SA296/299 support the formula, not the SN12.2 or SA298 definition rows.
 function dependentReadingUrl(w,locator){
  if(w.id==="E17-SN122"){
@@ -2484,9 +2502,9 @@ function dependentReadingUrl(w,locator){
  return w.url.replace(/_p0085a11$/,"_p0085"+m[1]+m[2]);
 }
 function projectDependentRows(claim,records,headers){
- publicWitnessRecords(claim,records);
+ const admitted=projectDependentPresentation(claim,records);
+ need(Array.isArray(headers)&&JSON.stringify(headers)===JSON.stringify(admitted.headers),"R9_DEPENDENT_GROUP_KEYS");
  const byId=uniqueMap(records,"dependent witnesses"),keys=headers.map(h=>h[0]);
- need(keys.length===12&&new Set(keys).size===12&&JSON.stringify(headers)===JSON.stringify(dependentHeaders),"R9_DEPENDENT_GROUP_KEYS");
  const editions=["E17-SN122","E17-SA298"].map(id=>{
   const w=byId.get(id),registered=r9Evidence(id),rows=w?.segmentReadings;
   need(Array.isArray(rows)&&JSON.stringify(rows)===JSON.stringify(registered.segmentReadings),"R9_DEPENDENT_SEGMENT_RECORD_MISMATCH "+id);
@@ -2510,7 +2528,7 @@ function makeDependentModel(){
  }
  return {state,act}
 }
-function installDependent(rows,createModel,doc=document){
+function installDependent(rows,createModel,formula,doc=document){
  const root=doc.getElementById("dependent-origination");if(!root)return;
  const q=s=>root.querySelector(s),model=createModel();
  function paint(){
@@ -2522,7 +2540,7 @@ function installDependent(rows,createModel,doc=document){
   q("#dep-next").disabled=s.count===12;q("#dep-back").disabled=s.count===0;
   q("#dep-inspect").value=String(s.cursor);q("#dep-label").textContent=r[0]+"｜"+r[1];q("#dep-pali").textContent=r[2];q("#dep-han").textContent=r[3];q("#dep-pali-source").setAttribute("href",r[4]);q("#dep-han-source").setAttribute("href",r[5]);
   q("#dep-count").textContent=(a?"集起":"止息")+"：已展開 "+s.count+" / 12 個環節。"+(s.count===12?" 已讀完示意鏈，不表示現實的苦已止息。":"")+" 另一方向的查讀位置獨立保留。";
-  q("#dep-formula").textContent=a?"集起方向：無明緣行，乃至苦聚集。":"止息方向：無明滅則行滅，乃至苦聚滅。經文部分環節使用省略語。";
+  q("#dep-formula").textContent=a?formula.arise:formula.cease;
  }
  for(const k of ["arise","cease","next","back","reset"])q("#dep-"+k).addEventListener("click",()=>{model.act(k);paint()});
  q("#dep-inspect").addEventListener("change",()=>{model.act("inspect",Number(q("#dep-inspect").value));paint()});paint();
@@ -2536,9 +2554,9 @@ function buildDependentSection({historyHtml,claims,evidence}){
  const svg='<svg viewBox="0 0 342 190" width="100%" role="img" aria-label="十二個緣起支分依序排列，逐步顯示集起或止息的文本關係">'+edges+tiles+'</svg>';
  const options=dependentRows.map((r,i)=>'<option value="'+i+'">'+(i+1)+'．'+esc(r[0])+'</option>').join("");
  const staticRows=dependentRows.map((r,i)=>'<article class="story-subbox"><h4>'+(i+1)+'．'+esc(r[0])+'｜'+esc(r[1])+'</h4><p><strong>巴利：</strong>'+esc(r[2])+' <a href="'+esc(r[4])+'">讀本段巴利原文</a></p><p><strong>漢譯：</strong>'+esc(r[3])+' <a href="'+esc(r[5])+'">讀本段漢譯原文</a></p></article>').join("");
- const story='<div id="dependent-origination"><h3>十二扇窗：讀出苦如何集起與止息</h3><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>兩傳承的差異：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><p>每前進一步，圖上多亮起一個環節；可倒退、改讀另一方向，也可直接查閱某一環節。燈亮不表示一個人必然經歷十二個連續時刻。</p><div class="r83-workbench js-only">'+svg+'<div class="controls" role="group" aria-label="閱讀方向"><button id="dep-arise" type="button" aria-pressed="true">集起方向</button><button id="dep-cease" type="button" aria-pressed="false">止息方向</button></div><p id="dep-formula"></p><p id="dep-count" role="status"></p><div class="controls"><button id="dep-next" type="button">展開下一環節</button><button id="dep-back" type="button">退回一環節</button><button id="dep-reset" type="button">重新查讀</button></div><label for="dep-inspect">直接比較各本支分定義</label><select id="dep-inspect" style="display:block;width:100%;max-width:100%;min-height:48px;font:inherit">'+options+'</select><div class="story-subbox"><h4 id="dep-label"></h4><p id="dep-pali"></p><p><a id="dep-pali-source" href="'+esc(dependentRows[0][4])+'">讀本段巴利原文</a></p><p id="dep-han"></p><p><a id="dep-han-source" href="'+esc(dependentRows[0][5])+'">讀本段漢譯原文</a></p></div></div><div id="dep-static"><h4>完整文字對讀（不需操作）</h4><p>集起：無明、行、識、名色、六入、觸、受、愛、取、有、生、老死與苦聚。止息：無明滅則行滅，乃至苦聚滅；經文有省略句，不補寫成逐字原文。以下是各本定義的自撰白話。</p>'+staticRows+'</div><p class="source-door"><a id="dep-source" href="./history-research.html#dependent-research">SN 12.2、SA 296／298／299 正文與異文</a></p></div>';
+ const story='<div id="dependent-origination"><h3>十二扇窗：讀出苦如何集起與止息</h3><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>兩傳承的差異：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><p>每前進一步，圖上多亮起一個環節；可倒退、改讀另一方向，也可直接查閱某一環節。燈亮不表示一個人必然經歷十二個連續時刻。</p><div class="r83-workbench js-only">'+svg+'<div class="controls" role="group" aria-label="閱讀方向"><button id="dep-arise" type="button" aria-pressed="true">集起方向</button><button id="dep-cease" type="button" aria-pressed="false">止息方向</button></div><p id="dep-formula"></p><p id="dep-count" role="status"></p><div class="controls"><button id="dep-next" type="button">展開下一環節</button><button id="dep-back" type="button">退回一環節</button><button id="dep-reset" type="button">重新查讀</button></div><label for="dep-inspect">直接比較各本支分定義</label><select id="dep-inspect" style="display:block;width:100%;max-width:100%;min-height:48px;font:inherit">'+options+'</select><div class="story-subbox"><h4 id="dep-label"></h4><p id="dep-pali"></p><p><a id="dep-pali-source" href="'+esc(dependentRows[0][4])+'">讀本段巴利原文</a></p><p id="dep-han"></p><p><a id="dep-han-source" href="'+esc(dependentRows[0][5])+'">讀本段漢譯原文</a></p></div></div><div id="dep-static"><h4>完整文字對讀（不需操作）</h4><p>'+esc(dependentPresentation.staticText)+'</p>'+staticRows+'</div><p class="source-door"><a id="dep-source" href="./history-research.html#dependent-research">SN 12.2、SA 296／298／299 正文與異文</a></p></div>';
  const research='<section id="dependent-research" class="research-sec wide"><div class="container"><h2>緣起｜十二支及各本定義</h2><p id="c11-004">舊C11-004、E33與E17為混合命題；本節只准入本次核證的緣起共同骨架及止息方向，其他材料不自動准入。</p>'+renderQualifiedClaim(dependentClaim,dependentWitnesses)+'<h3>逐支摘要對讀</h3>'+staticRows+'<aside data-scope="PENDING" class="story-subbox"><h3>更多平行見證待確認</h3><p>梵文電子校本（<a href="https://www.gretil.uni-goettingen.de/gretil/corpustei/transformations/html/sa_pratItyasamutpAdAdivibhaGganirdezasUtra.htm">GRETIL，Vaidya 1961，第117頁起</a>）、增壹阿含49.5、藏譯 Toh 211 為後續對讀線索；本輪未完成全文與傳承獨立性審查，不計CORE。最早形式與其他支序亦待核。</p></aside><p><a href="./history.html#dependent-origination">返回十二扇窗</a></p></div></section>';
- return {story,research,script:"("+installDependent.toString()+")("+JSON.stringify(dependentRows)+","+makeDependentModel.toString()+");\n"};
+ return {story,research,script:"("+installDependent.toString()+")("+JSON.stringify(dependentRows)+","+makeDependentModel.toString()+","+JSON.stringify({arise:dependentPresentation.arise,cease:dependentPresentation.cease})+");\n"};
 }
 
 const pathClaim=r9Claim("C11-002-R9-03");
