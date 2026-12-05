@@ -2613,7 +2613,24 @@ export const R9_CORE_CLAIMS = [
     ],
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "已實讀指定早期傳承正文；只准所列共同部分，異文與限制見本命題。",
-    "publicUse": "CORE_STORY_AND_RESEARCH"
+    "publicUse": "CORE_STORY_AND_RESEARCH",
+    "mettaScenes": [
+      {
+        "key": "meals",
+        "title": "三個送食時段",
+        "body": "兩本都在舍衛國說法，巴利早、中、晚各百鍋；漢譯各三百釜，明說惠施眾生。原典數字分開，不作財富或功德量表。"
+      },
+      {
+        "key": "comparison",
+        "title": "短至擠牛乳片刻",
+        "body": "想像兩位不同的人：一位三時大量送食，另一位短暫修慈。巴利在上午、中午、傍晚各說一次慈心；漢譯明說向一切眾生，不逐一指定三時。兩本都以慈心比較大量施食的果益，不等於取消食物或實測捐贈效益。"
+      },
+      {
+        "key": "training",
+        "title": "短暫不是全部，培養才是方向",
+        "body": "巴利勸讓慈心解脫成為常常修習、熟習且穩固的修行；漢譯勸向一切眾生修慈，即使短至擠牛乳片刻。經文沒有給出秒數或能換多少食物的數值。"
+      }
+    ]
   },
   {
     "id": "C00-006-R9-01",

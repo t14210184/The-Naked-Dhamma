@@ -5104,7 +5104,31 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "mettaReading": {
+      "sourceBlob": "19968dba595a7af44aef916ed3cc623ee44ee8c3",
+      "key": "pali",
+      "name": "巴利 SN 20.4",
+      "count": 100,
+      "practice": [
+        "早晨",
+        "中午",
+        "傍晚"
+      ],
+      "summary": "SN 20.4：早、中、晚各百鍋。慈心修習也分別提到三個時段。",
+      "segments": [
+        {
+          "key": "comparison",
+          "locator": "SN 20.4:1.2",
+          "body": "上午、中午、傍晚（pubbaṇhasamayaṁ、majjhanhikasamayaṁ、sāyanhasamayaṁ）各布施一百鍋；三個時段也各提到即使短至擠牛乳般的慈心修習。經文說後者果益更大。"
+        },
+        {
+          "key": "training",
+          "locator": "SN 20.4:1.3–5",
+          "body": "末段勸修習慈心解脫，使它成為多修、依止、基礎、持續、熟習而善加修持的修行。"
+        }
+      ]
+    }
   },
   {
     "id": "E00-SA1253",
@@ -5128,7 +5152,29 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "mettaReading": {
+      "sourceBlob": "58d4a3c83f5a7053d90f160559bff90bdffbe09f",
+      "key": "han",
+      "name": "漢譯 SA 1253",
+      "count": 300,
+      "practice": [
+        "向一切眾生的短暫慈心"
+      ],
+      "summary": "SA 1253：早、中、晚各三百釜。慈心另說短暫向一切眾生修習，未指定三個時段。",
+      "segments": [
+        {
+          "key": "comparison",
+          "locator": "SA 1253 T02.344b27–c02",
+          "body": "第一位施主早、中、晚各以三百釜食施給眾生；第二位「時節須臾，於一切眾生修習慈心」，乃至擠牛乳片刻。經文說前者惠施功德不能相比，以百分、千分、巨億萬分及算數譬類說明，並不重列三時。"
+        },
+        {
+          "key": "training",
+          "locator": "SA 1253 T02.344c02–05",
+          "body": "末段重申即使短至擠牛乳片刻，也向一切眾生修慈；另記比丘歡喜奉行。"
+        }
+      ]
+    }
   },
   {
     "id": "E00-MN142",
