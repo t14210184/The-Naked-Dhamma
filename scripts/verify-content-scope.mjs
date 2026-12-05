@@ -283,6 +283,22 @@ function planScopedAssets(outputs,css,ledger){
  for(const [name,body] of Object.entries(outputs)){
   for(const m of body.matchAll(/(?:^|[^a-zA-Z0-9_./-])(assets\/[a-zA-Z0-9_./-]+)/g))refs.add(m[1]);
   if(!name.endsWith(".html"))continue;
+  // Generated-page resource contract, not a general-purpose HTML sanitizer.
+  // Review every new metadata or stylesheet form before admitting it.
+  const metadata=[...body.matchAll(/<meta\b[^>]*>/gi)].map(m=>m[0]);
+  assert.deepEqual(metadata,[
+   '<meta charset="utf-8">',
+   '<meta name="viewport" content="width=device-width, initial-scale=1">',
+   '<meta name="robots" content="noindex,nofollow">',
+   '<meta property="og:image" content="'+scopedSocial[name]+'">'
+  ],"R9 unreviewed metadata or wrong social preview "+name);
+  const stylesheets=[...body.matchAll(/<link\b[^>]*>/gi)].map(m=>m[0]);
+  assert.deepEqual(stylesheets,['<link rel="stylesheet" href="'+scopedCss+'">'],"R9 unreviewed link resource "+name);
+  assert.ok(!/<(?:object|base|image|use|frame|frameset|portal|track)\b/i.test(body),"R9 unreviewed resource element "+name);
+  for(const m of body.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>|\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)){
+   const value=m[1]??m[2]??m[3]??m[4];
+   assert.ok(!/(?:url\s*\(|@import\b)/i.test(value),"R9 unreviewed inline stylesheet resource "+name);
+  }
   const og=[...body.matchAll(/<meta property="og:image" content="([^"]+)">/g)].map(m=>m[1]);
   assert.deepEqual(og,[scopedSocial[name]],"R9 wrong social preview "+name);
   for(const m of body.matchAll(/<(?:img|script|source|video|audio|iframe|embed)\b[^>]*>/gi)){
@@ -321,6 +337,16 @@ async function stageScopedAssets(root,outputs,{mkdirSync,writeFileSync,copyFileS
  assert.throws(()=>planScopedAssets(outputs,css,ledger.replace(/(S01\t[^\n]*?)PROJECT_ORIGINAL_PUBLIC_RELEASE/,"$1INVALID")),/rights or digest/);
  assert.throws(()=>planScopedAssets({...outputs,"history.html":outputs["history.html"].replace('content="social-history.png"','content="social-merit.png"')},css,ledger),/wrong social preview/);
  assert.throws(()=>planScopedAssets({...outputs,"history.html":outputs["history.html"].replace(/<img[^>]*s05-mirror-triptych\.webp[^>]*>/,"")},css,ledger),/missing or unreviewed local asset/);
+ for(const [fixture,error] of [
+  ['<link rel="stylesheet" href="https://example.invalid/unreviewed.css">',/unreviewed link resource/],
+  ["<meta property='og:image' content='https://example.invalid/old.png'>",/unreviewed metadata/],
+  ['<object data="https://example.invalid/old.html"></object>',/unreviewed resource element/],
+  ['<base href="https://example.invalid/">',/unreviewed resource element/],
+  ['<style>.unreviewed{background:url(https://example.invalid/old.png)}</style>',/unreviewed inline stylesheet resource/],
+  ['<div style="background:url(https://example.invalid/old.png)">fixture</div>',/unreviewed inline stylesheet resource/]
+ ]){
+  assert.throws(()=>planScopedAssets({...outputs,"history.html":outputs["history.html"].replace("</head>",fixture+"</head>")},css,ledger),error);
+ }
  assert.equal(root,resolve("qa-screenshots/r9-integrated"));
  if(!reuse){
   rmSync(root,{recursive:true,force:true});mkdirSync(root,{recursive:true});
