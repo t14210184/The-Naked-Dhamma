@@ -6809,7 +6809,69 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "segmentReadings": [
+      {
+        "group": "無明",
+        "locator": "SN12.2:14.1–3",
+        "answer": "不知苦、集、滅、導向苦止息之道。"
+      },
+      {
+        "group": "行",
+        "locator": "SN12.2:13.1–4",
+        "answer": "身行、語行、心行。"
+      },
+      {
+        "group": "識",
+        "locator": "SN12.2:12.1–4",
+        "answer": "眼耳鼻舌身意六識。"
+      },
+      {
+        "group": "名色",
+        "locator": "SN12.2:11.1–7",
+        "answer": "名為受、想、思、觸、作意；色為四大及依四大之色。"
+      },
+      {
+        "group": "六入",
+        "locator": "SN12.2:10.1–3",
+        "answer": "眼耳鼻舌身意六處。"
+      },
+      {
+        "group": "觸",
+        "locator": "SN12.2:9.1–4",
+        "answer": "六類觸。"
+      },
+      {
+        "group": "受",
+        "locator": "SN12.2:8.1–4",
+        "answer": "六種由眼等觸而生的受。"
+      },
+      {
+        "group": "愛",
+        "locator": "SN12.2:7.1–4",
+        "answer": "色聲香味觸法六類愛。"
+      },
+      {
+        "group": "取",
+        "locator": "SN12.2:6.1–4",
+        "answer": "欲、見、戒禁、自我論等四取。"
+      },
+      {
+        "group": "有",
+        "locator": "SN12.2:5.1–4",
+        "answer": "欲有、色有、無色有。"
+      },
+      {
+        "group": "生",
+        "locator": "SN12.2:4.1–3",
+        "answer": "眾生出生、諸蘊顯現、取得諸處。"
+      },
+      {
+        "group": "老死",
+        "locator": "SN12.2:3.1–7",
+        "answer": "衰老、諸根衰退、死亡及諸蘊破壞等。"
+      }
+    ]
   },
   {
     "sourceQualification": "EARLY_TEXT",
@@ -6833,7 +6895,69 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "segmentReadings": [
+      {
+        "group": "無明",
+        "locator": "T02.85a17–25",
+        "answer": "另列不知前後際、內外、業報、佛法僧、善惡、緣起及六觸入處等。"
+      },
+      {
+        "group": "行",
+        "locator": "T02.85a25–26",
+        "answer": "身行、口行、意行。"
+      },
+      {
+        "group": "識",
+        "locator": "T02.85a26–28",
+        "answer": "六識身。"
+      },
+      {
+        "group": "名色",
+        "locator": "T02.85a28–85b02",
+        "answer": "名為受、想、行、識四無色陰；色為四大及四大所造色。"
+      },
+      {
+        "group": "六入",
+        "locator": "T02.85b02–04",
+        "answer": "六內入處。"
+      },
+      {
+        "group": "觸",
+        "locator": "T02.85b04–06",
+        "answer": "六觸身。"
+      },
+      {
+        "group": "受",
+        "locator": "T02.85b06–07",
+        "answer": "苦、樂、不苦不樂三受。"
+      },
+      {
+        "group": "愛",
+        "locator": "T02.85b07–08",
+        "answer": "欲愛、色愛、無色愛。"
+      },
+      {
+        "group": "取",
+        "locator": "T02.85b08–09",
+        "answer": "欲取、見取、戒取、我取。"
+      },
+      {
+        "group": "有",
+        "locator": "T02.85b09–10",
+        "answer": "欲有、色有、無色有。"
+      },
+      {
+        "group": "生",
+        "locator": "T02.85b10–13",
+        "answer": "出生，得陰、界、入處與命根。"
+      },
+      {
+        "group": "老死",
+        "locator": "T02.85b13–19",
+        "answer": "衰老形貌、行動困難、身壞、壽盡、命滅、捨陰等。"
+      }
+    ]
   },
   {
     "sourceQualification": "EARLY_TEXT",

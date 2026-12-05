@@ -240,6 +240,16 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
  expectReject(()=>projectWomenDialogue(womenClaim,changedWomen({segmentReadings:womenWitnesses[1].segmentReadings}),womenGroupHeaders),"R9_WOMEN_SEGMENT_RECORD_MISMATCH");
  expectReject(()=>projectWomenDialogue(womenClaim,changedWomen({segmentReadings:undefined}),womenGroupHeaders),"R9_WOMEN_SEGMENT_RECORD_MISMATCH");
  expectReject(()=>projectWomenDialogue(womenClaim,changedWomen({scopeStatus:"PENDING"}),womenGroupHeaders),"R9_WITNESS_PUBLIC_USE");
+ // Bind edition-specific definitions to their admitted records.
+ const depProjection=projectDependentRows(dependentClaim,dependentWitnesses,dependentHeaders);
+ need(JSON.stringify(projectDependentRows(dependentClaim,[...dependentWitnesses].reverse(),dependentHeaders))===JSON.stringify(depProjection),"R9_DEPENDENT_WITNESS_ORDER");
+ const changedDep=fields=>[{...dependentWitnesses[0],...fields},...dependentWitnesses.slice(1)];
+ const depSegments=dependentWitnesses[0].segmentReadings;
+ expectReject(()=>projectDependentRows(dependentClaim,changedDep({segmentReadings:[{...depSegments[0],locator:"SN12.2:11.1–7"},...depSegments.slice(1)]}),dependentHeaders),"R9_DEPENDENT_SEGMENT_RECORD_MISMATCH");
+ expectReject(()=>projectDependentRows(dependentClaim,changedDep({segmentReadings:[{...depSegments[0],answer:"UNADMITTED_FIXTURE"},...depSegments.slice(1)]}),dependentHeaders),"R9_DEPENDENT_SEGMENT_RECORD_MISMATCH");
+ expectReject(()=>projectDependentRows(dependentClaim,changedDep({segmentReadings:dependentWitnesses[1].segmentReadings}),dependentHeaders),"R9_DEPENDENT_SEGMENT_RECORD_MISMATCH");
+ expectReject(()=>projectDependentRows(dependentClaim,changedDep({segmentReadings:undefined}),dependentHeaders),"R9_DEPENDENT_SEGMENT_RECORD_MISMATCH");
+ expectReject(()=>projectDependentRows(dependentClaim,changedDep({scopeStatus:"PENDING"}),dependentHeaders),"R9_WITNESS_PUBLIC_USE");
  const third={...witnesses[0],id:"third",textKey:"third-early-text",transmissionKey:"theravada-pali"};
  need(validateQualifiedClaim({...pilot,witnessIds:[...pilot.witnessIds,"third"]},[...identityPair("sarvastivada-related","mulasarvastivada"),third]).sources.length===3,"SCOPE_THIRD_DISTINCT_TRANSMISSION");
  expectReject(()=>projectQualifiedClaim(pilot,[witnesses[0]]),"SCOPE_WITNESS_MISSING");
@@ -1879,7 +1889,31 @@ function buildAnattaSection({historyHtml,claims,evidence}){
 
 const dependentClaim=r9Claim("C11-004-R9-01");
 const dependentWitnesses=[r9Evidence("E17-SN122"),r9Evidence("E17-SA298"),r9Evidence("E33-SA296"),r9Evidence("E33-SA299")];
-const dependentRows=[["無明","不如實知道","SN12.2:14.1–3：不知苦、集、滅、導向苦止息之道。","T02.85a17–25：另列不知前後際、內外、業報、佛法僧、善惡、緣起及六觸入處等。"],["行","身口意造作","SN12.2:13.1–4：身行、語行、心行。","T02.85a25–26：身行、口行、意行。"],["識","識知","SN12.2:12.1–4：眼耳鼻舌身意六識。","T02.85a26–28：六識身。"],["名色","身心範疇","SN12.2:11.1–7：名為受、想、思、觸、作意；色為四大及依四大之色。","T02.85a28–85b02：名為受、想、行、識四無色陰；色為四大及四大所造色。"],["六入","六個感官及意的領域","SN12.2:10.1–3：眼耳鼻舌身意六處。","T02.85b02–04：六內入處。"],["觸","接觸","SN12.2:9.1–4：六類觸。","T02.85b04–06：六觸身。"],["受","感受","SN12.2:8.1–4：六種由眼等觸而生的受。","T02.85b06–07：苦、樂、不苦不樂三受。"],["愛","渴求","SN12.2:7.1–4：色聲香味觸法六類愛。","T02.85b07–08：欲愛、色愛、無色愛。"],["取","執取","SN12.2:6.1–4：欲、見、戒禁、自我論等四取。","T02.85b08–09：欲取、見取、戒取、我取。"],["有","存在或生存領域","SN12.2:5.1–4：欲有、色有、無色有。","T02.85b09–10：欲有、色有、無色有。"],["生","出生或生成","SN12.2:4.1–3：眾生出生、諸蘊顯現、取得諸處。","T02.85b10–13：出生，得陰、界、入處與命根。"],["老死","衰老與死亡","SN12.2:3.1–7：衰老、諸根衰退、死亡及諸蘊破壞等。","T02.85b13–19：衰老形貌、行動困難、身壞、壽盡、命滅、捨陰等。"]];
+const dependentHeaders=[["無明","不如實知道"],["行","身口意造作"],["識","識知"],["名色","身心範疇"],["六入","六個感官及意的領域"],["觸","接觸"],["受","感受"],["愛","渴求"],["取","執取"],["有","存在或生存領域"],["生","出生或生成"],["老死","衰老與死亡"]];
+// SA296/299 support the formula, not the SN12.2 or SA298 definition rows.
+function dependentReadingUrl(w,locator){
+ if(w.id==="E17-SN122"){
+  const m=locator.match(/^SN12\.2:(\d+\.\d+)–\d+$/);
+  need(m,"R9_DEPENDENT_PALI_LOCATOR "+locator);return w.url+"#"+m[1];
+ }
+ need(w.id==="E17-SA298","R9_DEPENDENT_WRONG_EDITION "+w.id);
+ const m=locator.match(/^T02\.85([ab])(\d{2})–(?:85[ab])?\d{2}$/);
+ need(m,"R9_DEPENDENT_HAN_LOCATOR "+locator);
+ return w.url.replace(/_p0085a11$/,"_p0085"+m[1]+m[2]);
+}
+function projectDependentRows(claim,records,headers){
+ publicWitnessRecords(claim,records);
+ const byId=uniqueMap(records,"dependent witnesses"),keys=headers.map(h=>h[0]);
+ need(keys.length===12&&new Set(keys).size===12&&JSON.stringify(headers)===JSON.stringify(dependentHeaders),"R9_DEPENDENT_GROUP_KEYS");
+ const editions=["E17-SN122","E17-SA298"].map(id=>{
+  const w=byId.get(id),registered=r9Evidence(id),rows=w?.segmentReadings;
+  need(Array.isArray(rows)&&JSON.stringify(rows)===JSON.stringify(registered.segmentReadings),"R9_DEPENDENT_SEGMENT_RECORD_MISMATCH "+id);
+  need(rows.length===keys.length&&new Set(rows.map(r=>r.group)).size===keys.length&&rows.every(r=>keys.includes(r.group)&&nonblank(r.locator)&&nonblank(r.answer)),"R9_DEPENDENT_SEGMENT_COVERAGE "+id);
+  return new Map(rows.map(r=>[r.group,{reading:r.locator+"："+r.answer,url:dependentReadingUrl(w,r.locator)}]));
+ });
+ return headers.map(([key,gloss])=>[key,gloss,...editions.map(v=>v.get(key).reading),...editions.map(v=>v.get(key).url)]);
+}
+const dependentRows=projectDependentRows(dependentClaim,dependentWitnesses,dependentHeaders);
 
 function makeDependentModel(){
  let mode="arise",cursor=0,counts={arise:0,cease:0};
@@ -1904,7 +1938,7 @@ function installDependent(rows,createModel,doc=document){
   }
   q("#dep-arise").setAttribute("aria-pressed",String(a));q("#dep-cease").setAttribute("aria-pressed",String(!a));
   q("#dep-next").disabled=s.count===12;q("#dep-back").disabled=s.count===0;
-  q("#dep-inspect").value=String(s.cursor);q("#dep-label").textContent=r[0]+"｜"+r[1];q("#dep-pali").textContent=r[2];q("#dep-han").textContent=r[3];
+  q("#dep-inspect").value=String(s.cursor);q("#dep-label").textContent=r[0]+"｜"+r[1];q("#dep-pali").textContent=r[2];q("#dep-han").textContent=r[3];q("#dep-pali-source").setAttribute("href",r[4]);q("#dep-han-source").setAttribute("href",r[5]);
   q("#dep-count").textContent=(a?"集起":"止息")+"：已展開 "+s.count+" / 12 個環節。"+(s.count===12?" 已讀完示意鏈，不表示現實的苦已止息。":"")+" 另一方向的查讀位置獨立保留。";
   q("#dep-formula").textContent=a?"集起方向：無明緣行，乃至苦聚集。":"止息方向：無明滅則行滅，乃至苦聚滅。經文部分環節使用省略語。";
  }
@@ -1919,8 +1953,8 @@ function buildDependentSection({historyHtml,claims,evidence}){
  const tiles=dependentRows.map((r,i)=>{const [x,y]=pos(i);return '<g><rect id="dep-tile-'+i+'" x="'+x+'" y="'+y+'" width="68" height="40" rx="8" fill="#bb8a42" fill-opacity="0" stroke="currentColor"/><text x="'+(x+34)+'" y="'+(y+16)+'" text-anchor="middle" font-size="11" fill="currentColor">'+(i+1)+'</text><text x="'+(x+34)+'" y="'+(y+32)+'" text-anchor="middle" font-size="14" fill="currentColor">'+esc(r[0])+'</text></g>'}).join("");
  const svg='<svg viewBox="0 0 342 190" width="100%" role="img" aria-label="十二個緣起支分依序排列，逐步顯示集起或止息的文本關係">'+edges+tiles+'</svg>';
  const options=dependentRows.map((r,i)=>'<option value="'+i+'">'+(i+1)+'．'+esc(r[0])+'</option>').join("");
- const staticRows=dependentRows.map((r,i)=>'<article class="story-subbox"><h4>'+(i+1)+'．'+esc(r[0])+'｜'+esc(r[1])+'</h4><p><strong>巴利：</strong>'+esc(r[2])+'</p><p><strong>漢譯：</strong>'+esc(r[3])+'</p></article>').join("");
- const story='<div id="dependent-origination"><h3>十二扇窗：讀出苦如何集起與止息</h3><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>兩傳承的差異：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><p>每前進一步，圖上多亮起一個環節；可倒退、改讀另一方向，也可直接查閱某一環節。燈亮不表示一個人必然經歷十二個連續時刻。</p><div class="r83-workbench js-only">'+svg+'<div class="controls" role="group" aria-label="閱讀方向"><button id="dep-arise" type="button" aria-pressed="true">集起方向</button><button id="dep-cease" type="button" aria-pressed="false">止息方向</button></div><p id="dep-formula"></p><p id="dep-count" role="status"></p><div class="controls"><button id="dep-next" type="button">展開下一環節</button><button id="dep-back" type="button">退回一環節</button><button id="dep-reset" type="button">重新查讀</button></div><label for="dep-inspect">直接比較各本支分定義</label><select id="dep-inspect" style="display:block;width:100%;max-width:100%;min-height:48px;font:inherit">'+options+'</select><div class="story-subbox"><h4 id="dep-label"></h4><p id="dep-pali"></p><p id="dep-han"></p></div></div><div id="dep-static"><h4>完整文字對讀（不需操作）</h4><p>集起：無明、行、識、名色、六入、觸、受、愛、取、有、生、老死與苦聚。止息：無明滅則行滅，乃至苦聚滅；經文有省略句，不補寫成逐字原文。以下是各本定義的自撰白話。</p>'+staticRows+'</div><p class="source-door"><a id="dep-source" href="./history-research.html#dependent-research">SN 12.2、SA 296／298／299 正文與異文</a></p></div>';
+ const staticRows=dependentRows.map((r,i)=>'<article class="story-subbox"><h4>'+(i+1)+'．'+esc(r[0])+'｜'+esc(r[1])+'</h4><p><strong>巴利：</strong>'+esc(r[2])+' <a href="'+esc(r[4])+'">讀本段巴利原文</a></p><p><strong>漢譯：</strong>'+esc(r[3])+' <a href="'+esc(r[5])+'">讀本段漢譯原文</a></p></article>').join("");
+ const story='<div id="dependent-origination"><h3>十二扇窗：讀出苦如何集起與止息</h3><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>兩傳承的差異：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><p>每前進一步，圖上多亮起一個環節；可倒退、改讀另一方向，也可直接查閱某一環節。燈亮不表示一個人必然經歷十二個連續時刻。</p><div class="r83-workbench js-only">'+svg+'<div class="controls" role="group" aria-label="閱讀方向"><button id="dep-arise" type="button" aria-pressed="true">集起方向</button><button id="dep-cease" type="button" aria-pressed="false">止息方向</button></div><p id="dep-formula"></p><p id="dep-count" role="status"></p><div class="controls"><button id="dep-next" type="button">展開下一環節</button><button id="dep-back" type="button">退回一環節</button><button id="dep-reset" type="button">重新查讀</button></div><label for="dep-inspect">直接比較各本支分定義</label><select id="dep-inspect" style="display:block;width:100%;max-width:100%;min-height:48px;font:inherit">'+options+'</select><div class="story-subbox"><h4 id="dep-label"></h4><p id="dep-pali"></p><p><a id="dep-pali-source" href="'+esc(dependentRows[0][4])+'">讀本段巴利原文</a></p><p id="dep-han"></p><p><a id="dep-han-source" href="'+esc(dependentRows[0][5])+'">讀本段漢譯原文</a></p></div></div><div id="dep-static"><h4>完整文字對讀（不需操作）</h4><p>集起：無明、行、識、名色、六入、觸、受、愛、取、有、生、老死與苦聚。止息：無明滅則行滅，乃至苦聚滅；經文有省略句，不補寫成逐字原文。以下是各本定義的自撰白話。</p>'+staticRows+'</div><p class="source-door"><a id="dep-source" href="./history-research.html#dependent-research">SN 12.2、SA 296／298／299 正文與異文</a></p></div>';
  const research='<section id="dependent-research" class="research-sec wide"><div class="container"><h2>緣起｜十二支及各本定義</h2><p id="c11-004">舊C11-004、E33與E17為混合命題；本節只准入本次核證的緣起共同骨架及止息方向，其他材料不自動准入。</p>'+renderQualifiedClaim(dependentClaim,dependentWitnesses)+'<h3>逐支摘要對讀</h3>'+staticRows+'<aside data-scope="PENDING" class="story-subbox"><h3>更多平行見證待確認</h3><p>梵文電子校本（<a href="https://www.gretil.uni-goettingen.de/gretil/corpustei/transformations/html/sa_pratItyasamutpAdAdivibhaGganirdezasUtra.htm">GRETIL，Vaidya 1961，第117頁起</a>）、增壹阿含49.5、藏譯 Toh 211 為後續對讀線索；本輪未完成全文與傳承獨立性審查，不計CORE。最早形式與其他支序亦待核。</p></aside><p><a href="./history.html#dependent-origination">返回十二扇窗</a></p></div></section>';
  return {story,research,script:"("+installDependent.toString()+")("+JSON.stringify(dependentRows)+","+makeDependentModel.toString()+");\n"};
 }
