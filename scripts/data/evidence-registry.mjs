@@ -10822,12 +10822,59 @@ export const R9_CORE_EVIDENCE = [
       "C13-003-R9-01"
     ],
     "id": "E74-MN26",
+    "questReading": {
+      "sourceBlob": "13c55a047999949e081742fa770cffb971acf12b",
+      "scenes": [
+        {
+          "key": "door",
+          "locator": "1.1–13.4",
+          "start": "1.1"
+        },
+        {
+          "key": "first",
+          "locator": "14.1–15.36",
+          "start": "14.1"
+        },
+        {
+          "key": "second",
+          "locator": "16.1–16.36",
+          "start": "16.1"
+        },
+        {
+          "key": "forest",
+          "locator": "17.1–18.3、22.1–24.10",
+          "start": "17.1"
+        },
+        {
+          "key": "five",
+          "locator": "25.1–30.3",
+          "start": "25.1"
+        },
+        {
+          "key": "deer",
+          "locator": "31.1–42.7",
+          "start": "31.1"
+        }
+      ],
+      "stops": [
+        {
+          "key": "first",
+          "locator": "15.1–36",
+          "start": "15.1"
+        },
+        {
+          "key": "second",
+          "locator": "16.1–36",
+          "start": "16.1"
+        }
+      ]
+    },
     "textKey": "MN26",
     "transmissionKey": "theravada-pali",
     "transmissionLabel": "巴利上座部",
     "language": "巴利文",
     "title": "《中部》26 Pāsarāsisutta（Ariyapariyesanā，聖求／網套喻經）",
-    "locator": "MN26:1.1–42.8；5–13兩種求、14出家、15–16二師、17–18覺悟敘事、19–21梵天勸請、22–30首次教導、31–42五欲與鹿喻",
+    "locator": "MN26:1.1–42.7（42.8篇末題記）；5–13兩種求、14出家、15–16二師、17–18覺悟敘事、19–21梵天勸請、22–30首次教導、31–42五欲與鹿喻",
     "version": "SuttaCentral bilara-data published root/pli/ms/sutta/mn/mn26_root-pli-ms.json；blob 13c55a047999949e081742fa770cffb971acf12b；直接讀全經現行電子正文",
     "url": "https://suttacentral.net/mn26/pli/ms",
     "support": "兩次學習與離開、所求涅槃、鹿野園教導及五欲鹿喻皆可定位；省略符號依本版明示，不補作逐字全文。",
@@ -10846,6 +10893,53 @@ export const R9_CORE_EVIDENCE = [
       "C13-003-R9-01"
     ],
     "id": "E74-MA204",
+    "questReading": {
+      "sourceBlob": "4e71dc255731518b4ad13f24f43bf02631fd543e",
+      "scenes": [
+        {
+          "key": "door",
+          "locator": "775c08–776a29",
+          "start": "0775c08"
+        },
+        {
+          "key": "first",
+          "locator": "776b01–776c05",
+          "start": "0776b01"
+        },
+        {
+          "key": "second",
+          "locator": "776c06–777a05",
+          "start": "0776c06"
+        },
+        {
+          "key": "forest",
+          "locator": "777a06–777b11",
+          "start": "0777a06"
+        },
+        {
+          "key": "five",
+          "locator": "777b11–778a10",
+          "start": "0777b11"
+        },
+        {
+          "key": "deer",
+          "locator": "778a11–778c07",
+          "start": "0778a11"
+        }
+      ],
+      "stops": [
+        {
+          "key": "first",
+          "locator": "776b08–776c05",
+          "start": "0776b08"
+        },
+        {
+          "key": "second",
+          "locator": "776c06–777a05",
+          "start": "0776c06"
+        }
+      ]
+    },
     "textKey": "MA204",
     "transmissionKey": "sarvastivada",
     "transmissionLabel": "漢譯中阿含（通常歸說一切有部系）",

@@ -1666,6 +1666,8 @@ if(document.body.dataset.r9Mode==="stories"){
   q("qt-go").disabled=!active||!seen||stay;
   q("qt-back").disabled=place===0&&!stay;
   q("qt-notes").textContent=active?(seen?v.learn+" "+v.offer+" "+v.limit+"（"+v.loc+"）":"先取閱本站的經文記錄，分開學習成果、邀請和原來的求道目的。"):"兩本記述他到林地繼續努力，後來自述覺悟；走完這個模型不等於證悟。";
+  q("qt-reading-links").hidden=!seen;
+  if(seen)for(let i=0;i<2;i++){const link=q("qt-reading-"+i);link.href=v.links[i].url;link.textContent=v.links[i].label;}
   for(let i=0;i<stops.length;i++){
    q("qt-record-"+i).textContent=read[i]?stops[i].learn+" "+stops[i].offer:stops[i].name+"：尚未取閱。";
    q("qt-seal-"+i).setAttribute("opacity",read[i]?"1":".15");
@@ -1677,7 +1679,7 @@ if(document.body.dataset.r9Mode==="stories"){
  q("qt-go").addEventListener("click",()=>{if(has()&&read[place]&&!stay){place++;draw()}});
  q("qt-back").addEventListener("click",()=>{if(stay)stay=false;else if(place>0)place--;draw()});
  q("qt-reset").addEventListener("click",()=>{place=0;read=[false,false];stay=false;draw()});draw();
-})([{"name":"第一位老師","learn":"經文記載求道者達到無所有處（不是本頁引導禪定）。","offer":"阿羅羅認為兩人證得同樣的法，邀請共同領眾。","limit":"兩本都記載他認為這還不能達到覺悟及涅槃，於是離開。","loc":"MN26:15.1–36；MA204 T01.776b08–776c05"},{"name":"第二位老師","learn":"經文記載求道者達到非想非非想處（不是本頁判定你的證悟）。","offer":"欝陀羅提供領眾機會；巴利記讓他領眾，漢譯記共同領眾。","limit":"兩本都記載他仍判斷此法不通向究竟涅槃，再度離開。","loc":"MN26:16.1–36；MA204 T01.776c06–777a05"}]);
+})([{"name":"第一位老師","learn":"經文記載求道者親自修習，達到無所有處（不是本頁引導禪定）。","offer":"阿羅羅認為兩人證得同樣的法，邀請共同領眾。","limit":"兩本都記載他認為這還不能達到覺悟及涅槃，於是離開。","loc":"MN26:15.1–36；MA204 T01.776b08–776c05","links":[{"label":"MN26:15.1–36","url":"https://suttacentral.net/mn26/pli/ms#15.1"},{"label":"MA204 T01.776b08–776c05","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0776b08"}]},{"name":"第二位老師","learn":"欝陀羅先說明羅摩所證之法；經文記載求道者再親自修習，達到非想非非想處（不是本頁判定你的證悟）。","offer":"欝陀羅提供領眾機會；巴利記讓他領眾，漢譯記共同領眾。","limit":"兩本都記載他仍判斷此法不通向究竟涅槃，再度離開。","loc":"MN26:16.1–36；MA204 T01.776c06–777a05","links":[{"label":"MN26:16.1–36","url":"https://suttacentral.net/mn26/pli/ms#16.1"},{"label":"MA204 T01.776c06–777a05","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0776c06"}]}]);
 
 (function installTwoArrows(scenes,observations,doc=document){
  const root=doc.getElementById("two-arrows");if(!root)return;const q=id=>root.querySelector("#"+id);

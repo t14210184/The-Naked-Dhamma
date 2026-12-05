@@ -178,6 +178,7 @@ const pilot = r9Claim("C02-001-R9-01");
 const witnesses = [r9Evidence("E05-SN20.7"),r9Evidence("E05-SA1258")];
 
 function runScopeMigrationChecks(corpus,ledger,claims,evidence){
+ checkQuestPresentation();
  checkTwoArrowsPresentation();
  checkFruitPresentation();
  checkSenseReadings();
@@ -4088,54 +4089,48 @@ function buildPatienceWorkshop({historyHtml,claims,evidence}){
 // R9 batch 163: directly checked two early texts; related EA excerpts are not counted as a third school.
 const questClaim=r9Claim("C13-003-R9-01");
 const questWitnesses=[r9Evidence("E74-MN26"),r9Evidence("E74-MA204")];
-const questParagraphs=[
-  [
-    "說法者在門外等候",
-    "舍衛城，阿難請佛陀前往羅摩梵志的住處。比丘們正在談法，佛陀站在門外等他們談完，才清嗓敲門。入內後，他肯定出家人聚會應說法或默然，接著說明兩種追求：自己受到病、老、死、憂傷與染污的限制，卻執著同樣受限制的人事物；或者看見這些限制，追求經文所稱無上的安隱涅槃。此為對出家求道者的教導，不是說照顧家人、工作或治病沒有價值。",
-    "MN26:1.1–13.4；MA204 T01.775c08–776a29"
-  ],
-  [
-    "第一位老師：得到了，為何仍離開？",
-    "佛陀回憶自己尚未覺悟、年輕時，父母哭泣，他仍剃髮著袈裟離家學道。他來到阿羅羅伽羅摩（Āḷāra Kālāma）處，請求在其法中修學，詢問老師親自體證的是什麼。兩本都記載他修習達到無所有處，老師把他放在與自己相等的位置，邀請共同帶領弟子。他沒有否認已學到的成果，卻判斷它不能達成自己尋求的覺悟、涅槃，於是離開。",
-    "MN26:14.1–15.36；MA204 T01.776b01–776c05"
-  ],
-  [
-    "第二位老師：更深的成就，也可能不是終點",
-    "他又到欝陀羅羅摩子（Udaka Rāmaputta）處修學，詢問羅摩已證的法。經文記載他證得非想非非想處，受到高度敬重，又獲得領眾的機會。但他仍認為這種成就不通向自己所求的究竟安隱，選擇繼續。兩經皆敘述這一抉擇，不宜把兩位老師貶成完全沒有成就，也不能把經中禪定敘述當作科學已驗證的狀態。",
-    "MN26:16.1–16.36；MA204 T01.776c06–777a05"
-  ],
-  [
-    "林地、河流，以及新的開始",
-    "他到了優樓頻螺（欝鞞羅）附近，見林地宜人、河水可親近，認為適合精勤修行，便留下。經文隨後敘述他達成原先尋求的涅槃，宣稱解脫、不再受生。他想到曾教導他的兩位修行者，希望先與他們分享，卻得知兩人已去世，於是想到過去曾幫助自己的五比丘，往波羅奈鹿野園去。兩傳本都有天神報訊及天眼觀察的敘事；這些是經文的記述，不是現代歷史或科學已證的事件。",
-    "MN26:17.1–18.3、22.1–24.10；MA204 T01.777a06–777b11"
-  ],
-  [
-    "路上的陌生人，以及不願起身的五比丘",
-    "路上一位異學修行者見他神色清淨，詢問他的老師是誰。他以偈答覆已斷貪愛、自覺而將去轉法輪；對方並未因此留下拜師，而是離去。五比丘遠見他來，彼此約定不迎接，認為他已放棄先前苦行；但當他走近，有人起身接衣鉢，有人備座，有人取水。他請他們聽法，五人仍質疑：過去艱苦修行尚未達成，今日怎會得到更高成就？經文記述他說服五人聽法，二人受教時三人乞食，三人受教時二人乞食，所得食物供六人共用。兩本都以五比丘後來解脫作結於此段；這是經文自身的宗教敘事。",
-    "MN26:25.1–30.3；MA204 T01.777b11–778a10"
-  ],
-  [
-    "最後的鹿喻：能使用，不等於被綁住",
-    "經文列舉眼見色、耳聞聲、鼻聞香、舌嚐味、身觸等令人喜愛的感官對象。若貪著其中而看不見危險與出離，就像被獵人的網套困住的鹿；若不貪著、看見危險與出離，便如能離開捕捉處的鹿。兩本又以不在獵人掌控中的野鹿自在行、住、坐或臥比喻修行者的解脫。這不是動物捕獵教學，而是經中的自由譬喻；經文分別交代禪定及解脫的內容，不把感官經驗本身當罪過。",
-    "MN26:31.1–42.8；MA204 T01.778a11–778c07"
-  ]
-];
-const questStops=[
-  {
-    "name": "第一位老師",
-    "learn": "經文記載求道者達到無所有處（不是本頁引導禪定）。",
-    "offer": "阿羅羅認為兩人證得同樣的法，邀請共同領眾。",
-    "limit": "兩本都記載他認為這還不能達到覺悟及涅槃，於是離開。",
-    "loc": "MN26:15.1–36；MA204 T01.776b08–776c05"
-  },
-  {
-    "name": "第二位老師",
-    "learn": "經文記載求道者達到非想非非想處（不是本頁判定你的證悟）。",
-    "offer": "欝陀羅提供領眾機會；巴利記讓他領眾，漢譯記共同領眾。",
-    "limit": "兩本都記載他仍判斷此法不通向究竟涅槃，再度離開。",
-    "loc": "MN26:16.1–36；MA204 T01.776c06–777a05"
+// Both public story routes derive from the same admitted readings, not a second source list.
+function questPassageUrl(w,start){
+ if(w.textKey==="MN26"){need(/^\d+\.\d+$/.test(start),"R9_QUEST_PALI_START");return w.url+"#"+start;}
+ need(w.textKey==="MA204"&&/^077[5-8][abc]\d{2}$/.test(start),"R9_QUEST_HAN_START");
+ const url=w.url.replace(/_p\d{4}[abc]\d{2}$/,"_p"+start);
+ need(url.endsWith("_p"+start),"R9_QUEST_HAN_URL");return url;
+}
+function projectQuestPresentation(claim,records){
+ projectQualifiedClaim(claim,records);
+ need(claim.id==="C13-003-R9-01"&&records.length===2,"R9_QUEST_EDITION_COUNT");
+ const m=claim.questPresentation,byId=uniqueMap(records,"quest reading");
+ need(m&&m.scenes.length===6&&m.stops.length===2&&m.scenes.map(v=>v.body).join(" ")===claim.story,"R9_QUEST_PRESENTATION_SHAPE");
+ const editions=["E74-MN26","E74-MA204"].map(id=>{
+  const w=byId.get(id),r=w?.questReading;
+  need(r&&JSON.stringify(r)===JSON.stringify(r9Evidence(id).questReading),"R9_QUEST_READING_MISMATCH "+id);
+  assertSourceBlobBindings(w);
+  for(const kind of ["scenes","stops"]){
+   need(r[kind].length===m[kind].length,"R9_QUEST_READING_SHAPE "+id);
+   r[kind].forEach((x,i)=>{need(x.key===m[kind][i].key&&nonblank(x.locator),"R9_QUEST_READING_KEY "+id);questPassageUrl(w,x.start)});
   }
-];
+  return {w,r};
+ });
+ const refs=(kind,i)=>editions.map(({w,r},n)=>({label:(n===0?"MN26:":"MA204 T01.")+r[kind][i].locator,url:questPassageUrl(w,r[kind][i].start)}));
+ return {scenes:m.scenes.map((v,i)=>({...v,refs:refs("scenes",i)})),stops:m.stops.map((v,i)=>{const links=refs("stops",i);return {name:v.name,learn:v.learn,offer:v.offer,limit:v.limit,loc:links.map(x=>x.label).join("；"),links}})};
+}
+function checkQuestPresentation(){
+ const expected=projectQuestPresentation(questClaim,questWitnesses),m=questClaim.questPresentation;
+ need(JSON.stringify(expected)===JSON.stringify(projectQuestPresentation(questClaim,[...questWitnesses].reverse())),"R9_QUEST_WITNESS_ORDER");
+ for(const change of [{scenes:[{...m.scenes[0],body:"UNADMITTED_FIXTURE"},...m.scenes.slice(1)]},{stops:[{...m.stops[0],offer:"UNADMITTED_FIXTURE"},...m.stops.slice(1)]},{stops:[{...m.stops[0],limit:"UNADMITTED_FIXTURE"},...m.stops.slice(1)]}])
+  expectReject(()=>projectQuestPresentation({...questClaim,questPresentation:{...m,...change}},questWitnesses),"R9_PUBLIC_CLAIM_MISMATCH");
+ for(const w of questWitnesses){
+  const r=w.questReading,change=fields=>questWitnesses.map(x=>x.id===w.id?{...x,...fields}:x);
+  for(const update of [{sourceBlob:"0".repeat(40)},{scenes:r.scenes.slice(1)},{scenes:[{...r.scenes[0],locator:"UNADMITTED_FIXTURE"},...r.scenes.slice(1)]},{scenes:[{...r.scenes[0],start:r.scenes[1].start},...r.scenes.slice(1)]},{stops:[{...r.stops[0],start:r.stops[1].start},...r.stops.slice(1)]},{stops:[...r.stops].reverse()},questWitnesses.find(x=>x.id!==w.id).questReading])
+   expectReject(()=>projectQuestPresentation(questClaim,change({questReading:{...r,...update}})),"R9_QUEST_READING_MISMATCH");
+  expectReject(()=>projectQuestPresentation(questClaim,change({scopeStatus:"PENDING"})),"R9_WITNESS_PUBLIC_USE");
+ }
+}
+const questProjected=projectQuestPresentation(questClaim,questWitnesses);
+const questParagraphs=questProjected.scenes,questStops=questProjected.stops;
+function questLinks(refs){return refs.map(x=>'<a href="'+esc(x.url)+'">'+esc(x.label)+'</a>').join(" · ")}
+
+
 function installQuestTrail(stops,doc=document){
  const root=doc.getElementById("quest-trail");if(!root)return;const q=id=>root.querySelector("#"+id);
  let place=0,read=[false,false],stay=false;
@@ -4149,6 +4144,8 @@ function installQuestTrail(stops,doc=document){
   q("qt-go").disabled=!active||!seen||stay;
   q("qt-back").disabled=place===0&&!stay;
   q("qt-notes").textContent=active?(seen?v.learn+" "+v.offer+" "+v.limit+"（"+v.loc+"）":"先取閱本站的經文記錄，分開學習成果、邀請和原來的求道目的。"):"兩本記述他到林地繼續努力，後來自述覺悟；走完這個模型不等於證悟。";
+  q("qt-reading-links").hidden=!seen;
+  if(seen)for(let i=0;i<2;i++){const link=q("qt-reading-"+i);link.href=v.links[i].url;link.textContent=v.links[i].label;}
   for(let i=0;i<stops.length;i++){
    q("qt-record-"+i).textContent=read[i]?stops[i].learn+" "+stops[i].offer:stops[i].name+"：尚未取閱。";
    q("qt-seal-"+i).setAttribute("opacity",read[i]?"1":".15");
@@ -4165,10 +4162,10 @@ function buildQuestTrail({historyHtml,historyResearchHtml,claims,evidence}){
  need(historyHtml.includes('id="mahayana"')&&historyResearchHtml.includes('id="mahayana-origins"')&&claims.some(c=>c.id==="C13-003")&&evidence.some(e=>e.id==="E74"),"S13_REAL_QUEST_ROUTE");
  const p=projectQualifiedClaim(questClaim,questWitnesses);
  const art='<svg viewBox="0 0 320 140" width="100%" role="img" aria-label="三個位置：第一位老師、第二位老師、林地；標記隨抉擇前進或回退，兩個取閱記錄獨立保存"><rect x="4" y="4" width="312" height="132" rx="10" fill="#8db6aa" fill-opacity=".13" stroke="currentColor"/><path d="M56 81H264" stroke="currentColor" stroke-width="3" stroke-dasharray="5 5" opacity=".5"/>'+[0,1,2].map((i)=>{const x=56+i*104;return '<circle cx="'+x+'" cy="81" r="13" fill="#9c8858" stroke="currentColor"/><text x="'+x+'" y="119" text-anchor="middle" fill="currentColor" font-size="13">'+["第一師","第二師","林地"][i]+'</text>'}).join("")+'<g id="qt-marker"><path d="M56 52l-9 15h18z" fill="#e0b95c" stroke="#68532c"/><circle cx="56" cy="81" r="7" fill="#e0b95c" stroke="#493a1d"/></g>'+[0,1].map(i=>'<g id="qt-seal-'+i+'" opacity=".15"><rect x="'+(34+i*104)+'" y="16" width="44" height="24" rx="4" fill="#e0b95c" stroke="#68532c"/><path d="M'+(41+i*104)+' 24h30m-30 7h22" stroke="#493a1d"/></g>').join("")+'</svg>';
- const narrative=questParagraphs.map(([title,body,loc])=>'<article class="story-subbox"><h3>'+esc(title)+'</h3><p>'+esc(body)+'</p><p class="small"><a href="./history-research.html#quest-research">'+esc(loc)+'</a></p></article>').join("");
- const staticRows=questStops.map(v=>'<article class="story-subbox"><h4>'+esc(v.name)+'</h4><p>'+esc(v.learn)+' '+esc(v.offer)+'</p><p><strong>原典路線：</strong>'+esc(v.limit)+'</p><p><strong>現代假設：</strong>若選擇留任，模型停在這裡；這不是經文的歷史結局，也不能從領眾機會判定解脫。</p><p class="small">'+esc(v.loc)+'</p></article>').join("");
- const story='<section id="quest-trail" class="chapter theme-storybook"><div class="container"><div class="kicker">共同早期經律｜聖求與鹿喻</div><h2>老師要請你一起帶領弟子，你卻還想往前走？</h2><div class="story-narrative">'+narrative+'<p class="note">'+esc(p.limitations)+'</p></div><details class="story-more"><summary>兩本經記得不一樣的地方</summary><p>'+esc(p.differences)+'</p></details><h3>求道路線簿：學到的成果與原來的目的分開記</h3><p>下列操作只是一個現代教學模型。取出兩位老師的經文記錄；比較學到的成果與邀請，試著留在老師那裡或沿經文的路線繼續。可以回退，已讀的記錄會留下；不以領眾、進度或按鈕判定真的證悟。</p><div class="r83-workbench js-only">'+art+'<p id="qt-position" role="status"></p><div class="controls"><button id="qt-learn" type="button">取閱此站記錄</button><button id="qt-stay" type="button">試走留任分支</button><button id="qt-go" type="button">沿原典繼續求道</button></div><p id="qt-notes" class="story-subbox"></p><p id="qt-result" class="result" role="status"></p><div class="controls"><button id="qt-back" type="button">回退一步</button><button id="qt-reset" type="button">重新探索</button></div><h4>已取閱的兩張記錄</h4><p id="qt-record-0" class="story-subbox"></p><p id="qt-record-1" class="story-subbox"></p></div><details id="qt-static" class="story-more"><summary>兩站與兩種路線的完整文字（不需要操作）</summary>'+staticRows+'<p>離開兩站後，經文記述求道者繼續在林地修行、後來覺悟並教導五比丘。模型沒有提供禪定修習或果位判定。</p></details><p><a id="qt-source" class="button secondary" href="./history-research.html#quest-research">兩部早期經的原典、異文及部分相應</a></p></div></section>';
- const research='<section id="quest-research" class="research-sec wide"><div class="container" id="c13-003"><h2>聖求與羅摩經：共同故事及版本差異</h2><p>原舊混合命題中只遷移本次實讀的共同早期經藏敘事；舊命題其他早期候選及後期材料不因本命題入選而取得資格。</p><div id="e74">'+renderQualifiedClaim(questClaim,questWitnesses)+'</div><article class="story-subbox" data-scope="PENDING" id="quest-ea-partial"><h3>部分相應：已讀原文，但不另算獨立部派</h3><p><a href="https://cbetaonline.dila.edu.tw/zh/T02n0125_p0593a24">增壹阿含19.1，T02.593a24–593b23</a>：佛陀不欲說法、梵天勸請及蓮花比喻；蓮花比喻置於梵天說話中。與MN26:19–21相應，但MA204此段缺，不能以之填補漢本。</p><p><a href="https://cbetaonline.dila.edu.tw/zh/T02n0125_p0618a27">增壹阿含24.5，T02.618a27–619b25</a>：兩位老師已亡、異學問師、五比丘接引、說四諦及輪流乞食；第二師記前一夜去世，五比丘疑問中佛陀問曾否妄語。CBETA xml-p5 master T/T02/T02n0125.xml blob 9c3a47e4baf35b2f54023ec25b096b012a4bbe74，已讀上述欄行。歸屬、與其他文本依存及較早層次尚未確認；不是完整MN26平行，也不作第三部派。</p><p>另依 <a href="https://dhammatalks.net/suttacentral/sc2016/sc/mn26.html">SuttaCentral舊版平行索引</a> 定位四分律、五分律相關線索。本次讀T22.779a06–779b24受戒犍度開首為佛傳前段，不能當二師證據；五分律T22.104b23–105a02是中道、四諦、三轉敘述，不據此聲稱整經對應。根有律、梵文殘片等尚未精確逐段核讀；不宣稱已窮盡。後期佛傳不作核心依據。</p></article><p><a href="./history.html#quest-trail">返回求道路線簿</a> · <a href="./history.html#jhana-similes">四禪譬喻的既有對讀</a></p></div></section>';
+ const narrative=questParagraphs.map(({title,body,refs})=>'<article class="story-subbox"><h3>'+esc(title)+'</h3><p>'+esc(body)+'</p><p class="small">'+questLinks(refs)+' · <a href="./history-research.html#quest-research">版本異文與限制</a></p></article>').join("");
+ const staticRows=questStops.map(v=>'<article class="story-subbox"><h4>'+esc(v.name)+'</h4><p>'+esc(v.learn)+' '+esc(v.offer)+'</p><p><strong>原典路線：</strong>'+esc(v.limit)+'</p><p><strong>現代假設：</strong>若選擇留任，模型停在這裡；這不是經文的歷史結局，也不能從領眾機會判定解脫。</p><p class="small">'+questLinks(v.links)+'</p></article>').join("");
+ const story='<section id="quest-trail" class="chapter theme-storybook"><div class="container"><div class="kicker">共同早期經律｜聖求與鹿喻</div><h2>老師要請你一起帶領弟子，你卻還想往前走？</h2><div class="story-narrative">'+narrative+'<p class="note">'+esc(p.limitations)+'</p></div><details class="story-more"><summary>兩本經記得不一樣的地方</summary><p>'+esc(p.differences)+'</p></details><h3>求道路線簿：學到的成果與原來的目的分開記</h3><p>下列操作只是一個現代教學模型。取出兩位老師的經文記錄；比較學到的成果與邀請，試著留在老師那裡或沿經文的路線繼續。可以回退，已讀的記錄會留下；不以領眾、進度或按鈕判定真的證悟。</p><div class="r83-workbench js-only">'+art+'<p id="qt-position" role="status"></p><div class="controls"><button id="qt-learn" type="button">取閱此站記錄</button><button id="qt-stay" type="button">試走留任分支</button><button id="qt-go" type="button">沿原典繼續求道</button></div><p id="qt-notes" class="story-subbox"></p><p id="qt-reading-links" class="small" hidden><a id="qt-reading-0"></a> · <a id="qt-reading-1"></a></p><p id="qt-result" class="result" role="status"></p><div class="controls"><button id="qt-back" type="button">回退一步</button><button id="qt-reset" type="button">重新探索</button></div><h4>已取閱的兩張記錄</h4><p id="qt-record-0" class="story-subbox"></p><p id="qt-record-1" class="story-subbox"></p></div><details id="qt-static" class="story-more"><summary>兩站與兩種路線的完整文字（不需要操作）</summary>'+staticRows+'<p>離開兩站後，經文記述求道者繼續在林地修行、後來覺悟並教導五比丘。模型沒有提供禪定修習或果位判定。</p></details><p><a id="qt-source" class="button secondary" href="./history-research.html#quest-research">兩部早期經的原典、異文及部分相應</a></p></div></section>';
+ const research='<section id="quest-research" class="research-sec wide"><div class="container" id="c13-003"><h2>聖求與羅摩經：共同故事及版本差異</h2><p>原舊混合命題中只遷移本次實讀的共同早期經藏敘事；舊命題其他早期候選及後期材料不因本命題入選而取得資格。</p><div id="e74">'+renderQualifiedClaim(questClaim,questWitnesses)+'</div><details class="story-more"><summary>六幕故事各自的原典段落</summary><ul>'+questParagraphs.map(v=>'<li><strong>'+esc(v.title)+'：</strong>'+questLinks(v.refs)+'</li>').join("")+'</ul></details><article class="story-subbox" data-scope="PENDING" id="quest-ea-partial"><h3>部分相應：已讀原文，但不另算獨立部派</h3><p><a href="https://cbetaonline.dila.edu.tw/zh/T02n0125_p0593a24">增壹阿含19.1，T02.593a24–593b23</a>：佛陀不欲說法、梵天勸請及蓮花比喻；蓮花比喻置於梵天說話中。與MN26:19–21相應，但MA204此段缺，不能以之填補漢本。</p><p><a href="https://cbetaonline.dila.edu.tw/zh/T02n0125_p0618a27">增壹阿含24.5，T02.618a27–619b25</a>：兩位老師已亡、異學問師、五比丘接引、說四諦及輪流乞食；第二師記前一夜去世，五比丘疑問中佛陀問曾否妄語。CBETA xml-p5 master T/T02/T02n0125.xml blob 9c3a47e4baf35b2f54023ec25b096b012a4bbe74，已讀上述欄行。歸屬、與其他文本依存及較早層次尚未確認；不是完整MN26平行，也不作第三部派。</p><p>另依 <a href="https://dhammatalks.net/suttacentral/sc2016/sc/mn26.html">SuttaCentral舊版平行索引</a> 定位四分律、五分律相關線索。本次讀T22.779a06–779b24受戒犍度開首為佛傳前段，不能當二師證據；五分律T22.104b23–105a02是中道、四諦、三轉敘述，不據此聲稱整經對應。根有律、梵文殘片等尚未精確逐段核讀；不宣稱已窮盡。後期佛傳不作核心依據。</p></article><p><a href="./history.html#quest-trail">返回求道路線簿</a> · <a href="./history.html#jhana-similes">四禪譬喻的既有對讀</a></p></div></section>';
  return {story,research,script:"("+installQuestTrail.toString()+")("+JSON.stringify(questStops)+");\n"};
 }
 
