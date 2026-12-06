@@ -247,6 +247,7 @@ if(document.body.dataset.r9Mode==="stories"){
     };
     let cur = "early";
     const diary = new Map();
+    let compared=false;
     const observations={
       early:[["visible","親眼看見：這兩週的課堂上，老師語氣柔和、衣著簡樸。"],["hearsay","朋友說老師從不收紅包，但我尚未見到相關情況。"],["mind","既然他如此樸素，他必然已完全解脫。"]],
       famous:[["hearsay","粉絲說被責罵的學生福報不足。"],["mind","他一定只為名利而來，內心絕無善意。"],["visible","我在教室看見他責罵發問者，並開口要求高額捐款。"]],
@@ -265,12 +266,14 @@ if(document.body.dataset.r9Mode==="stories"){
       if (hearEl) hearEl.textContent = p.hearsayLog;
       if (sOut) sOut.textContent = p.quote;
     };
-    allNodes("[data-tstage]").forEach(b => b.addEventListener("click", () => {
-      cur = b.dataset.tstage;
+    const selectStage = key => {
+      if(!Object.hasOwn(pages,key))return;
+      cur=key;
       allNodes("[data-tjudge]").forEach(x => x.setAttribute("aria-pressed", "false"));
       if (jOut) jOut.textContent = "翻到這一頁了，點下面按鈕記錄你現在對「可見行為」的判斷！";
       renderS();renderDiary();
-    }));
+    };
+    allNodes("[data-tstage]").forEach(b=>b.addEventListener("click",()=>selectStage(b.dataset.tstage)));
     allNodes("[data-tjudge]").forEach(b => b.addEventListener("click", () => {
       allNodes("[data-tjudge]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
       const j = b.dataset.tjudge;
@@ -296,7 +299,7 @@ if(document.body.dataset.r9Mode==="stories"){
       }
     }));
     $("#s03-reset")?.addEventListener("click", () => {
-      cur = "early"; diary.clear(); choices.clear(); clearCompletion(); renderDiary();
+      cur = "early"; diary.clear(); choices.clear(); compared=false; clearCompletion(); renderDiary();
       allNodes("[data-tjudge]").forEach(x => x.setAttribute("aria-pressed", "false"));
       $("#s03-box-visible")?.classList.add("is-active");
       $("#s03-box-blackbox")?.classList.remove("is-active");
@@ -305,13 +308,15 @@ if(document.body.dataset.r9Mode==="stories"){
     });
     const diaryPanel = document.createElement("div");
     diaryPanel.className = "r83-workbench js-only";
-    diaryPanel.innerHTML = '<strong>三期觀察筆記簿</strong><p>你是受邀協助社區挑選老師的讀者。三頁是虛構日記，不是佛世紀錄。先將每張材料分入正確抽屜，再決定是否推薦。</p><div id="s03-sort-cards"></div><div class="r83-controls"><button type="button" id="s03-diary-save">歸檔這頁材料</button></div><div id="s03-diary-list" class="r83-order-list"></div><button type="button" id="s03-diary-review" disabled>比較三期觀察</button><div id="s03-followup" hidden><p><strong>社區要你立刻在海報上替老師背書，你如何回覆？</strong></p><div class="controls" role="group" aria-label="後續決策"><button type="button" data-s03-followup="certify">最後一次道歉了，替他保證已完全覺悟</button><button type="button" data-s03-followup="bounded">列出已見言行，要求澄清矛盾並持續觀察</button></div></div><p id="s03-diary-status" role="status"></p><div class="card-box" id="s03-poster"><h3>社區海報預覽</h3><p id="s03-poster-text" role="status">尚未送出任何背書。先完成三期筆記。</p></div>';
-    jOut?.after(diaryPanel);
+    diaryPanel.innerHTML = '<strong>三期觀察筆記簿</strong><p>你是受邀協助社區挑選老師的讀者。三頁是虛構日記，不是佛世紀錄。先將每張材料分入正確抽屜，再決定是否推薦。</p><div id="s03-sort-cards"></div><div class="r83-controls"><button type="button" id="s03-diary-save">歸檔這頁材料</button><button type="button" id="s03-diary-next" disabled>下一期未歸檔紀錄</button></div><details id="s03-archive-list" class="story-subbox"><summary id="s03-archive-count">已歸檔筆記（0／3）</summary><div id="s03-diary-list" class="r83-order-list"></div></details><button type="button" id="s03-diary-review" disabled>比較三期觀察</button><div id="s03-followup" hidden><p><strong>社區要你立刻在海報上替老師背書，你如何回覆？</strong></p><div class="controls" role="group" aria-label="後續決策"><button type="button" data-s03-followup="certify">最後一次道歉了，替他保證已完全覺悟</button><button type="button" data-s03-followup="bounded">列出已見言行，要求澄清矛盾並持續觀察</button></div></div><p id="s03-diary-status" role="status"></p><div class="card-box" id="s03-poster"><h3>社區海報預覽</h3><p id="s03-poster-text" role="status">尚未送出任何背書。先完成三期筆記。</p></div>';
+    $("#s03-quick-check")?.before(diaryPanel);
     const dList=diaryPanel.querySelector("#s03-diary-list"),dStatus=diaryPanel.querySelector("#s03-diary-status"),dReview=diaryPanel.querySelector("#s03-diary-review"),sortCards=diaryPanel.querySelector("#s03-sort-cards"),followup=diaryPanel.querySelector("#s03-followup");
     const categories={visible:"直接觀察",hearsay:"他人轉述",mind:"超出證據的內心推論"};
+    const dNext=diaryPanel.querySelector("#s03-diary-next"),archiveList=diaryPanel.querySelector("#s03-archive-list"),archiveCount=diaryPanel.querySelector("#s03-archive-count");
+    function nextUnread(){const keys=Object.keys(pages),i=keys.indexOf(cur);return keys.slice(i+1).concat(keys.slice(0,i)).find(k=>!diary.has(k));}
+    dNext.addEventListener("click",()=>{const next=nextUnread();if(!diary.has(cur)||!next)return;selectStage(next);bEl.focus();});
     function renderDiary(){
-      followup.hidden=true;
-      clearCompletion();
+      followup.hidden=!compared||diary.size!==3;
       sortCards.replaceChildren(...observations[cur].map(([kind,statement],i)=>{
         const row=document.createElement("div");row.className="r83-snapshot-card";
         const label=document.createElement("label"),sel=document.createElement("select");
@@ -320,7 +325,7 @@ if(document.body.dataset.r9Mode==="stories"){
         sel.id=label.htmlFor;sel.dataset.s03Sort=String(i);
         sel.append(new Option("尚未分類",""),...Object.entries(categories).map(([key,value])=>new Option(value,key)));
         const saved=choices.get(cur)||[];sel.value=saved[i]||"";
-        sel.addEventListener("change",()=>{const values=choices.get(cur)||["","",""];values[i]=sel.value;choices.set(cur,values);if(diary.has(cur)){diary.delete(cur);renderDiary();sortCards.querySelector("#s03-sort-"+i)?.focus();}else clearCompletion();});
+        sel.addEventListener("change",()=>{const values=choices.get(cur)||["","",""];if(values[i]===sel.value)return;values[i]=sel.value;choices.set(cur,values);compared=false;clearCompletion();if(diary.has(cur)){diary.delete(cur);renderDiary();sortCards.querySelector("#s03-sort-"+i)?.focus();}});
         row.append(p,label,sel);return row;
       }));
       dList.replaceChildren(...Object.keys(pages).map(k=>{
@@ -328,7 +333,8 @@ if(document.body.dataset.r9Mode==="stories"){
         const heading=document.createElement("strong");heading.textContent=pages[k].badge;entry.append(heading);
         const detail=document.createElement("p");detail.textContent=diary.get(k)||"尚未歸檔";entry.append(detail);return entry;
       }));
-      dReview.disabled=diary.size!==3;dStatus.textContent="已收錄 "+diary.size+"／3 期；傳聞不計為直接觀察。";
+      dReview.disabled=diary.size!==3;dNext.disabled=!diary.has(cur)||!nextUnread();archiveCount.textContent="已歸檔筆記（"+diary.size+"／3）";
+      dStatus.textContent=compared?"已比較三期；可以重讀筆記，或修訂海報。":"已收錄 "+diary.size+"／3 期；傳聞不計為直接觀察。";
     }
     diaryPanel.querySelector("#s03-diary-save").addEventListener("click",()=>{
       const expected=observations[cur],actual=choices.get(cur)||[];
@@ -338,7 +344,7 @@ if(document.body.dataset.r9Mode==="stories"){
     });
     dReview.addEventListener("click",()=>{
       if(diary.size!==3)return;
-      followup.hidden=false;
+      compared=true;archiveList.open=true;followup.hidden=false;
       dStatus.textContent="已比對三期：良好初印象、後來可見的失當言行、以及認錯修正都應保留。社區正在等你的後續決策。";
     });
     for(const b of followup.querySelectorAll("[data-s03-followup]"))b.addEventListener("click",()=>{

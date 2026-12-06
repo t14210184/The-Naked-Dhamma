@@ -682,6 +682,41 @@ function buildS05Migration({historyHtml,historyJs,claims,evidence,archive,ledger
 const teacherClaim = r9Claim("C03-001-R9-01");
 const teacherWitnesses = [r9Evidence("E06-MN47"),r9Evidence("E06-MA186")];
 
+function refineTeacherPlay(play){
+ const one=(s,a,b)=>{if(s.split(a).length!==2)throw Error("S03_READER_PLAY "+a.slice(0,100));return s.replace(a,()=>b)};
+ const a=play.indexOf('          <div class="tab-row js-only" role="group" aria-label="切換觀察的時間點">'),z=play.indexOf('          <p id="s03-stage-text"',a);
+ if(a<0||z<=a)throw Error("S03_READER_TABS");
+ let tabs=play.slice(a,z);play=play.slice(0,a)+play.slice(z);
+ tabs=one(tabs,'第 1 頁：剛認識兩週','第 1 期｜剛認識');tabs=one(tabs,'第 2 頁：成名與大筆捐款進來後（出現矛盾）','第 2 期｜成名後');tabs=one(tabs,'第 3 頁：被學生公開質疑錯誤時','第 3 期｜被質疑');
+ play=one(play,'<div class="play">','<div class="play" id="s03-workbench">');
+ play=one(play,'      <div class="play-split">',tabs+'      <div class="play-split">');
+ play=one(play,'id="s03-time-badge"','id="s03-time-badge" tabindex="-1"');
+ play=one(play,'            <div class="drawer-bank" style="margin:10px 0 0">','            <details id="s03-evidence-drawers" class="story-subbox"><summary>查證提示：三種資料有何不同？</summary><div class="drawer-bank" style="margin:10px 0 0">');
+ play=one(play,'            </div>\n          </div>\n        </div>\n\n        <div class="play-split-side">','            </div></details>\n          </div>\n        </div>\n\n        <div class="play-split-side">');
+ play=one(play,'          <div class="controls js-only" style="margin-top:10px" role="group" aria-label="整理這頁筆記與結論">','          <details id="s03-quick-check" class="story-subbox js-only"><summary>補充練習：試判斷這一期</summary><div class="controls js-only" style="margin-top:10px" role="group" aria-label="整理這頁筆記與結論">');
+ play=one(play,'            <button type="button" id="s03-reset">重設筆記本</button>\n','');
+ play=one(play,'再整理你的筆記判斷。</p>','再整理你的筆記判斷。</p></details><div class="controls js-only"><button type="button" id="s03-reset">重設筆記本</button></div>');
+ return play;
+}
+
+// Merely browsing an archived page does not invalidate the verified poster.
+function refineTeacherInteraction(s){
+ const pairs=[
+ ['const diary = new Map();','const diary = new Map();\n    let compared=false;'],
+ ['    allNodes("[data-tstage]").forEach(b => b.addEventListener("click", () => {\n      cur = b.dataset.tstage;','    const selectStage = key => {\n      if(!Object.hasOwn(pages,key))return;\n      cur=key;'],
+ ['      renderS();renderDiary();\n    }));\n    allNodes("[data-tjudge]")','      renderS();renderDiary();\n    };\n    allNodes("[data-tstage]").forEach(b=>b.addEventListener("click",()=>selectStage(b.dataset.tstage)));\n    allNodes("[data-tjudge]")'],
+ ['cur = "early"; diary.clear(); choices.clear(); clearCompletion(); renderDiary();','cur = "early"; diary.clear(); choices.clear(); compared=false; clearCompletion(); renderDiary();'],
+ ['<button type="button" id="s03-diary-save">歸檔這頁材料</button></div><div id="s03-diary-list" class="r83-order-list"></div>','<button type="button" id="s03-diary-save">歸檔這頁材料</button><button type="button" id="s03-diary-next" disabled>下一期未歸檔紀錄</button></div><details id="s03-archive-list" class="story-subbox"><summary id="s03-archive-count">已歸檔筆記（0／3）</summary><div id="s03-diary-list" class="r83-order-list"></div></details>'],
+ ['jOut?.after(diaryPanel);','$("#s03-quick-check")?.before(diaryPanel);'],
+ ['    function renderDiary(){\n      followup.hidden=true;\n      clearCompletion();','    const dNext=diaryPanel.querySelector("#s03-diary-next"),archiveList=diaryPanel.querySelector("#s03-archive-list"),archiveCount=diaryPanel.querySelector("#s03-archive-count");\n    function nextUnread(){const keys=Object.keys(pages),i=keys.indexOf(cur);return keys.slice(i+1).concat(keys.slice(0,i)).find(k=>!diary.has(k));}\n    dNext.addEventListener("click",()=>{const next=nextUnread();if(!diary.has(cur)||!next)return;selectStage(next);bEl.focus();});\n    function renderDiary(){\n      followup.hidden=!compared||diary.size!==3;'],
+ ['sel.addEventListener("change",()=>{const values=choices.get(cur)||["","",""];values[i]=sel.value;choices.set(cur,values);if(diary.has(cur)){diary.delete(cur);renderDiary();sortCards.querySelector("#s03-sort-"+i)?.focus();}else clearCompletion();});','sel.addEventListener("change",()=>{const values=choices.get(cur)||["","",""];if(values[i]===sel.value)return;values[i]=sel.value;choices.set(cur,values);compared=false;clearCompletion();if(diary.has(cur)){diary.delete(cur);renderDiary();sortCards.querySelector("#s03-sort-"+i)?.focus();}});'],
+ ['      dReview.disabled=diary.size!==3;dStatus.textContent="已收錄 "+diary.size+"／3 期；傳聞不計為直接觀察。";','      dReview.disabled=diary.size!==3;dNext.disabled=!diary.has(cur)||!nextUnread();archiveCount.textContent="已歸檔筆記（"+diary.size+"／3）";\n      dStatus.textContent=compared?"已比較三期；可以重讀筆記，或修訂海報。":"已收錄 "+diary.size+"／3 期；傳聞不計為直接觀察。";'],
+ ['      followup.hidden=false;\n      dStatus.textContent="已比對三期：','      compared=true;archiveList.open=true;followup.hidden=false;\n      dStatus.textContent="已比對三期：']
+ ];
+ for(const [a,b] of pairs){if(s.split(a).length!==2)throw Error("S03_READER_STATE "+a.slice(0,100));s=s.replace(a,()=>b)}
+ return s;
+}
+
 function buildTeacherSection({historyHtml,historyJs,claims,evidence,archive,ledger}){
  const parents=claims.filter(c=>c.id==="C03-001"),cards=evidence.filter(e=>e.id==="E06");
  need(parents.length===1&&parents[0].station===3&&parents[0].publicAnchor==="#teacher"&&parents[0].researchAnchor==="#teacher-investigation"&&parents[0].evidenceIds.includes("E06"),"S03_REAL_CLAIM_ROUTE");
@@ -693,6 +728,7 @@ function buildTeacherSection({historyHtml,historyJs,claims,evidence,archive,ledg
  need(play.includes('id="s03-diary-card"')&&play.includes('id="s03-reset"'),"S03_EXISTING_CONTROLS");
  play=change(play,"已檢視第 1 頁紀錄：前兩週樣本仍太短。","目前顯示第一頁；是否已歸檔，請看下方筆記簿。");
  play=change(play,"無法實證對方是否無我或神通；不該用推測內心取代觀察。","可見紀錄不能證明對方已解脫或有神通；不以內心推測取代觀察。");
+ play=refineTeacherPlay(play);
  let interaction=boundedSlice(historyJs,"  // S03: Teacher Diary Across 3 Timepoints + Visible vs Hearsay vs Blackbox Separation","  // S04:");
  for(const [a,b] of [
  ["已累積 1／3 期日常觀察，目前樣本仍太短。","目前顯示第一期：樣本仍太短；歸檔數另見筆記簿。"],
@@ -707,6 +743,7 @@ function buildTeacherSection({historyHtml,historyJs,claims,evidence,archive,ledg
  ['        dStatus.textContent="假設後果：海報上的保證超出所知範圍，其他人可能把你的觀察誤認成覺悟認證。仍可修正回覆。";return;','        clearCompletion();$("#s03-poster-text").textContent="模擬未核准草稿：本社區保證老師已完全覺悟。警告：此保證超出資料，可能誤導其他人。請改寫。";dStatus.textContent="假設後果：海報上的保證超出所知範圍，其他人可能把你的觀察誤認成覺悟認證。仍可修正回覆。";return;'],
  ['      recordSkill("check","s03","s03-observe");','      $("#s03-poster-text").textContent="模擬修正版：曾觀察老師教課溫和，後見責罵與要求高額捐款，也見一次承認引文錯誤。請澄清矛盾並繼續觀察；我們不保證其覺悟程度。";recordSkill("check","s03","s03-observe");']
  ])interaction=change(interaction,a,b);
+ interaction=refineTeacherInteraction(interaction);
  const script=`(() => {
  const root=document.getElementById("teacher");
  const $=s=>root.querySelector(s),allNodes=s=>[...root.querySelectorAll(s)];
@@ -714,7 +751,7 @@ function buildTeacherSection({historyHtml,historyJs,claims,evidence,archive,ledg
  function recordSkill(dim,key,clue){if(dim!=="check"||key!=="s03"||clue!=="s03-observe")throw Error("Unexpected S03 skill");const x=$("#r9-completion-s03");x.dataset.completed="true";x.textContent="已根據三期紀錄修正海報；不是對覺悟程度的認證。";}
  ${interaction}
 })();\n`;
- const story='<section id="teacher" class="chapter theme-storybook" data-station="3" tabindex="-1"><div class="container"><div class="kicker">第03站｜沒有讀心術，如何調查導師？</div><h2>老師很有名，真的值得信任嗎？</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p>'+renderTeacherNarrative(teacherClaim,teacherWitnesses)+'<p class="note"><strong>共同核心：</strong>'+esc(p.statement)+'</p></div><details class="story-more"><summary>現代虛構觀察日記：不操作也能閱讀完整故事</summary><p>社區請你協助挑老師。第一期：你見到上課語氣柔和、穿著簡樸，朋友卻只轉述老師不收紅包。第二期：你親眼看見老師責罵發問者並要求高額捐款，粉絲的解釋不等於事實。第三期：你親眼見到他承認引文錯誤及修正，另有人說他私下從不認錯，但你未在場。你可以如實列出觀察、請對方澄清矛盾、繼續了解，不因一次道歉而保證其已解脫。這三期日記及海報都是現代虛構，不是古經中的人物或事件。</p></details>'+play+'<p id="r9-completion-s03" data-completed="false" class="small js-only" role="status">尚未完成有效三期筆記與有限背書。</p><div class="story-takeaway"><h3>你能對別人負責任地說什麼？</h3><p>'+esc(p.limitations)+'</p><p>不必把所有疑問都解決才作一般生活決策；如實說明目前所知與不知道的事，允許補充證據或改變選擇。</p></div><div class="source-door" id="s-teacher"><p><strong>原典：</strong>MN 47:2–16；MA 186 T01.731b03–732a08。</p><a class="button secondary" href="./history-research.html#teacher-investigation">查看原典、共同程序與名利問題的異文</a></div></div></section>';
+ const story='<section id="teacher" class="chapter theme-storybook" data-station="3" tabindex="-1"><div class="container"><div class="kicker">第03站｜沒有讀心術，如何調查導師？</div><h2>老師很有名，真的值得信任嗎？</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p class="js-only"><a class="button secondary" href="#s03-workbench">開始調查：親自整理三期觀察日記</a></p>'+renderTeacherNarrative(teacherClaim,teacherWitnesses)+'<p class="note"><strong>共同核心：</strong>'+esc(p.statement)+'</p></div><details class="story-more"><summary>現代虛構觀察日記：不操作也能閱讀完整故事</summary><p>社區請你協助挑老師。第一期：你見到上課語氣柔和、穿著簡樸，朋友卻只轉述老師不收紅包。第二期：你親眼看見老師責罵發問者並要求高額捐款，粉絲的解釋不等於事實。第三期：你親眼見到他承認引文錯誤及修正，另有人說他私下從不認錯，但你未在場。你可以如實列出觀察、請對方澄清矛盾、繼續了解，不因一次道歉而保證其已解脫。這三期日記及海報都是現代虛構，不是古經中的人物或事件。</p></details>'+play+'<p id="r9-completion-s03" data-completed="false" class="small js-only" role="status">尚未完成有效三期筆記與有限背書。</p><div class="story-takeaway"><h3>你能對別人負責任地說什麼？</h3><p>'+esc(p.limitations)+'</p><p>不必把所有疑問都解決才作一般生活決策；如實說明目前所知與不知道的事，允許補充證據或改變選擇。</p></div><div class="source-door" id="s-teacher"><p><strong>原典：</strong>MN 47:2–16；MA 186 T01.731b03–732a08。</p><a class="button secondary" href="./history-research.html#teacher-investigation">查看原典、共同程序與名利問題的異文</a></div></div></section>';
  const archiveRows=ledger.trimEnd().split(/\r?\n/).slice(1).map(l=>l.split("\t")).filter(a=>a[0].startsWith("SRC-")&&a[7]==="#teacher");
  need(archiveRows.length===17,"S03_LEGACY_UNIT_COUNT");
  const references=["src-discern-ch03",...archiveRows.map(a=>a[0].toLowerCase())].map(id=>renderArchiveReference(id,archive)).join("");
