@@ -2524,6 +2524,26 @@ export const R9_CORE_CLAIMS = [
   },
   {
     "id": "C00-001-R9-01",
+    "worshipReadings": [
+      {
+        "witnessId": "E01-DN16-W",
+        "locator": "DN 16:5.3.9",
+        "url": "https://suttacentral.net/dn16/pli/ms#5.3.9",
+        "sourceBlob": "639428bc657a1550d612d7f2638b127d291a6a5f",
+        "language": "pi",
+        "quotation": "dhammānudhammappaṭipanno ... paramāya pūjāya.",
+        "note": "依教法而行為最高供養。經文明列比丘、比丘尼、男女在家弟子。"
+      },
+      {
+        "witnessId": "E02-DA2-W",
+        "locator": "DA 2 T01.21a11–12",
+        "url": "https://cbetaonline.dila.edu.tw/zh/T01n0001_p0021a11",
+        "sourceBlob": "c58eeb71af9574cb98879b6a0ac5903a79c746f1",
+        "language": "zh-Hant",
+        "quotation": "人能受法，能行法者，斯乃名曰供養如來。",
+        "note": "a17–18 另有「陰、界、入無我，乃名第一供」偈語；不當成巴利共有逐字原文。"
+      }
+    ],
     "scopeStatus": "CORE",
     "statement": "巴利《長部》與漢譯《長阿含》都在佛陀臨入滅的雙樹場景記載：花供養不是最深的禮敬，實際受持並依教法修行才是所強調的供養。",
     "story": "佛陀到拘尸城附近的雙樹間，請阿難敷座，右脇臥下。兩本經文都記述非時之花的供養。巴利本還描寫天花、檀香粉、天樂及歌詠，佛陀對阿難說，這些尚不足以稱為最高供養；比丘、比丘尼、在家男眾與女眾依教法而行，是最高的供養。漢譯本記樹神散花，阿難問怎樣才算供養，佛陀回答能受法、能行法才叫供養，隨後有偈頌。",

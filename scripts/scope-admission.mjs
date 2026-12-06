@@ -233,6 +233,7 @@ const pilot = r9Claim("C02-001-R9-01");
 const witnesses = [r9Evidence("E05-SN20.7"),r9Evidence("E05-SA1258")];
 
 function runScopeMigrationChecks(corpus,ledger,claims,evidence){
+ checkWorshipReadings();
  checkComponentSourceAdmission();
  checkAngulimalaSupplement();
  checkTenSupplement();
@@ -801,6 +802,40 @@ function renderStoryWitnessLinks(p,starts={}){
  return '<p class="small" data-story-claim="'+esc(p.id)+'">原典段落：'+p.sources.map(w=>'<a data-story-witness="'+esc(w.id)+'" href="'+esc(starts[w.id]?w.url.split("#")[0]+"#"+starts[w.id]:w.url)+'">'+esc(w.locator)+'</a>').join("；")+'</p>';
 }
 
+function projectWorshipReadings(claim,records){
+ projectQualifiedClaim(claim,records);
+ const rows=claim.worshipReadings;
+ need(claim.id==="C00-001-R9-01"&&Array.isArray(rows)&&rows.length===2&&JSON.stringify(rows.map(r=>r.witnessId))===JSON.stringify(claim.witnessIds),"R9_WORSHIP_READINGS");
+ return rows.map((r,i)=>{
+  const w=records.find(x=>x.id===r.witnessId);
+  need(w&&[r.locator,r.url,r.quotation,r.note].every(nonblank)&&r.language===["pi","zh-Hant"][i]&&/^[a-f0-9]{40}$/.test(r.sourceBlob)&&w.version.includes("blob "+r.sourceBlob),"R9_WORSHIP_READING_SOURCE "+r.witnessId);
+  need(r.url===(i===0?w.url.replace(/#.*$/,"#5.3.9"):w.url.replace(/_p\d{4}[abc]\d{2}$/,"_p0021a11")),"R9_WORSHIP_READING_LOCATOR "+r.witnessId);
+  return {...r};
+ });
+}
+function renderWorshipReadings(claim,records){
+ return '<div class="research-grid-2">'+projectWorshipReadings(claim,records).map(r=>'<div class="card-box"><h3><a href="'+esc(r.url)+'">'+esc(r.locator)+'</a></h3><blockquote'+(r.language==="pi"?' lang="pi"':'')+'>'+esc(r.quotation)+'</blockquote><p>'+esc(r.note)+'</p></div>').join("")+'</div>';
+}
+function validateWorshipReadingCard(research,claim,records){
+ const card=renderQualifiedClaim(claim,records),grid=renderWorshipReadings(claim,records);
+ need(research.split(card+grid).length===2&&research.split(grid).length===2,"R9_WORSHIP_READING_CARD");
+}
+function checkWorshipReadings(){
+ const claim=r9Claim("C00-001-R9-01"),records=claim.witnessIds.map(r9Evidence),rows=claim.worshipReadings;
+ const card=renderQualifiedClaim(claim,records),grid=renderWorshipReadings(claim,records);
+ need(grid===renderWorshipReadings(claim,[...records].reverse()),"R9_WORSHIP_READING_ORDER");
+ validateWorshipReadingCard(card+grid,claim,records);
+ for(const [i,row] of rows.entries()){
+  for(const fields of [{quotation:"UNADMITTED_WORSHIP_FIXTURE"},{note:"UNADMITTED_WORSHIP_FIXTURE"},{locator:"WRONG_LOCATOR"},{url:"https://example.invalid/wrong"},{sourceBlob:"0".repeat(40)},{witnessId:rows[1-i].witnessId}]){
+   const bad={...claim,worshipReadings:rows.map((r,j)=>i===j?{...r,...fields}:r)};
+   expectReject(()=>renderWorshipReadings(bad,records),"R9_PUBLIC_CLAIM_MISMATCH");
+  }
+  expectReject(()=>validateWorshipReadingCard(card+grid.replace(esc(row.quotation),"UNADMITTED_WORSHIP_FIXTURE"),claim,records),"R9_WORSHIP_READING_CARD");
+ }
+ expectReject(()=>validateWorshipReadingCard(grid+card,claim,records),"R9_WORSHIP_READING_CARD");
+ expectReject(()=>validateWorshipReadingCard(card+grid+grid,claim,records),"R9_WORSHIP_READING_CARD");
+}
+
 function buildFirstAndMeritSections({indexHtml,meritHtml}){
  const p=projectQualifiedClaim(fourClaim,fourWitnesses),w=projectQualifiedClaim(worshipClaim,worshipWitnesses),r=projectQualifiedClaim(rahulaClaim,rahulaWitnesses);
  const first=boundedSlice(indexHtml,'id="other-stories" data-chapter>','id="practice"');
@@ -813,7 +848,7 @@ function buildFirstAndMeritSections({indexHtml,meritHtml}){
  const art=onceReplace(svg[0],"</svg>",'<g id="worship-extra-flowers" aria-hidden="true"></g></svg>');
  const firstBody='<section id="other-stories" class="chapter theme-storybook"><div class="container"><div class="kicker">第一篇｜更多古代故事（本次合格片段）</div><h2>「這是老師親口講的」，就一定對嗎？</h2><p class="story-lead">'+esc(p.story)+'</p><p>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p>'+renderStoryWitnessLinks(p)+'<p>現代應用：傳言說「專家說的」「官方證實」，先找原始文件與完整上下文。這不是經文原句。</p><p><a class="button" href="./history.html#four">到共同查證桌實際操作</a></p><p id="source-more"><a href="./history-research.html#four-authority">DN 16:4.7–11／AN 4.180:1–9／DA 2 T01.17c01–18a22</a></p></div></section><section id="practice" class="chapter theme-storybook"><div class="container"><h2>把所學帶回生活：說話之前、之中、之後</h2><p>'+esc(r.story)+'</p><p class="note">'+esc(r.limitations)+'</p>'+renderStoryWitnessLinks(r,{"E08-MN61":"2.1"})+'<p><a class="button" href="./history.html#rahula">體驗水器、王象與鏡子的故事</a></p><p><a href="./history-research.html#rahula-reflection">MN 61:2–18／MA 14 T01.436a19–437b22／T1442 T23.760b16–761b17</a></p></div></section>';
  const meritBody='<section id="worship" class="chapter theme-storybook"><div class="container"><div class="kicker">第二篇｜花雨與實際修行（本次合格片段）</div><h2>花落得再美，還有更深的供養</h2><div class="play-split"><div class="play-split-main"><div class="story-stage" style="max-width:570px;width:100%">'+art+'<p class="small">重用原創雙樹插畫。經中的花雨、神祇、天樂是宗教敘述，不是歷史照片。</p></div></div><div class="play-split-side"><p class="story-lead">'+esc(w.story)+'</p><p>'+esc(w.differences)+'</p>'+renderStoryWitnessLinks(w,{"E01-DN16-W":"5.1.1"})+'<p class="small"><a href="#s-worship">DN 16:5.1–3／DA 2 T01.21a02–18</a></p></div></div><div class="story-narrative"><h3>現代虛構場景：花可以送，錯訊也要改</h3><p>你想以花表示敬意，卻剛在社區群組轉傳自己明知不實的消息。獻花不會替你更正訊息；你可以自己採取更正行動。這個案例以雙樹故事的依教法而行，以及羅睺羅共同教誡作現代示意，不把兩個古經事件合併。</p><p>不操作也能完整理解：即使再送許多花，訊息仍未更正；親自送出更正，才改變此一行動，先前影響不保證消失。</p><div class="r83-workbench js-only"><div class="controls"><button type="button" id="worship-flower">添一組示意花瓣</button><button type="button" id="worship-correct">送出更正訊息</button><button type="button" id="worship-reset">重新開始</button></div><p id="worship-flower-count" role="status"></p><div class="speech-bubble"><strong>群組訊息預覽（虛構）</strong><p id="worship-message"></p></div><p id="worship-status" class="result" role="status"></p></div><p class="note">'+esc(w.limitations)+'</p>'+renderStoryWitnessLinks(r,{"E08-MN61":"9.1"})+'</div><div id="s-worship" class="source-door"><a class="button secondary" href="./history-research.html#worship-research">雙樹故事原典對讀</a> · <a href="./history-research.html#rahula-reflection">羅睺羅原典對讀</a></div></div></section>';
- const research='<section id="worship-research" class="research-sec wide"><div class="container"><h2>第二篇｜雙樹供養原典對讀</h2><p><a class="button secondary" href="./merit.html#worship">返回花供養故事</a></p>'+renderQualifiedClaim(worshipClaim,worshipWitnesses)+'<div class="research-grid-2"><div class="card-box"><h3>DN 16:5.3.9</h3><blockquote lang="pi">dhammānudhammappaṭipanno ... paramāya pūjāya.</blockquote><p>依教法而行為最高供養。經文明列比丘、比丘尼、男女在家弟子。</p></div><div class="card-box"><h3>DA 2 T01.21a11–12</h3><blockquote>人能受法，能行法者，斯乃名曰供養如來。</blockquote><p>a17–18 另有「陰、界、入無我，乃名第一供」偈語；不當成巴利共有逐字原文。</p></div></div><p>與第01站使用同兩個文本及傳承，但不同段落與命題，不重算為新增獨立經典家族。</p></div></section>';
+ const research='<section id="worship-research" class="research-sec wide"><div class="container"><h2>第二篇｜雙樹供養原典對讀</h2><p><a class="button secondary" href="./merit.html#worship">返回花供養故事</a></p>'+renderQualifiedClaim(worshipClaim,worshipWitnesses)+''+renderWorshipReadings(worshipClaim,worshipWitnesses)+'<p>與第01站使用同兩個文本及傳承，但不同段落與命題，不重算為新增獨立經典家族。</p></div></section>';
  return {firstBody,meritBody,research,script:"("+installWorship.toString()+")();\n"};
 }
 
@@ -4988,6 +5023,8 @@ function validateCoreResearchCards(research,registry){
  const found=[...research.matchAll(/<article class="card-box" data-scope="CORE" id="([^"]+)">[\s\S]*?<\/article>/g)];
  need(found.length===expected.size&&new Set(found.map(m=>m[1])).size===expected.size,"R9_CORE_CARD_COVERAGE");
  for(const m of found)need(expected.get(m[1])===m[0],"R9_CORE_CARD_CONTENT "+m[1]);
+ const worship=registry.claims.find(c=>c.id==="C00-001-R9-01");
+ if(worship)validateWorshipReadingCard(research,worship,worship.witnessIds.map(id=>registry.evidence.find(w=>w.id===id)));
  return found.map(m=>m[1]);
 }
 
