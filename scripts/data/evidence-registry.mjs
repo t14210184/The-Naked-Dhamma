@@ -5969,6 +5969,7 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E00-AN10.177",
+    "additionalReadingUrls": [{"url":"https://buddhadust.net/dhamma-vinaya/pali/an/10_tens/an10.177.pali.bd.htm","locator":"AN10.177:6.4","role":"SAME_TRANSMISSION_VARIANT","qualification":"Buddhadust BJT transcription variant already documented in witness support; not an independent witness."}],
     "textKey": "AN10.177",
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
@@ -10501,6 +10502,7 @@ export const R9_CORE_EVIDENCE = [
   },
   {
     "id": "E52-PALI",
+    "additionalReadingUrls": [{"url":"https://suttacentral.net/pli-tv-bi-vb-pc64/pli/ms","locator":"Pc64:1.1–1.36.1、2.5–2.27","role":"SAME_TRANSMISSION_ADDITIONAL_RULE","qualification":"Second rule already checked and recorded in witness version and support; not an independent witness."}],
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "VINAYA",
     "access": "PRIMARY_CHECKED",

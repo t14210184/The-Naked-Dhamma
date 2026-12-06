@@ -231,6 +231,7 @@ const pilot = r9Claim("C02-001-R9-01");
 const witnesses = [r9Evidence("E05-SN20.7"),r9Evidence("E05-SA1258")];
 
 function runScopeMigrationChecks(corpus,ledger,claims,evidence){
+ checkAdmittedOutputLinks(R9_CORE_EVIDENCE,R9_CORE_CLAIMS);
  checkVelamaReadings();
  checkVelamaScenes();
  checkKalamaAssurances();
@@ -4952,6 +4953,78 @@ function validateCoreResearchCards(research,registry){
  return found.map(m=>m[1]);
 }
 
+
+// Positive admission of literal external source URI tokens on generated surfaces.
+// This guard is not a semantic verifier. A valid locator alone proves neither
+// cross-transmission support nor the correctness of the surrounding prose.
+function auditAdmittedOutputLinks(outputs,witnesses,claims){
+ const qualified=witnesses.filter(w=>w.scopeStatus==="CORE"&&w.scopeReview==="R9_ADMITTED"&&w.sourceQualification==="EARLY_TEXT"&&w.access==="PRIMARY_CHECKED"&&w.publicUse==="CORE_WITNESS_ONLY");
+ const exact=new Set(qualified.map(w=>w.url));
+ const pKey=u=>/^https:\/\/suttacentral\.net\/([^/#]+)(?:\/pli\/ms)?(?:#([^#]+))?$/.exec(u);
+ const hKey=u=>/^https:\/\/cbetaonline\.dila\.edu\.tw\/zh\/T(\d{2})n(\d{4}[a-z]?)_p(\d{4})([abc])(\d{2})$/.exec(u);
+ const hCoord=(p,c,l)=>Number(p)*1000+"abc".indexOf(c)*100+Number(l);
+ const hRanges=loc=>[...loc.matchAll(/(\d{1,4})([abc])(\d{2})\s*[–—-]\s*(?:(\d{1,4}))?(?:([abc]))?(\d{2})(?!\d)/g)].map(m=>[hCoord(m[1],m[2],m[3]),hCoord(m[4]||m[1],m[5]||m[2],m[6])]);
+ const tuple=s=>s.split(".").map(Number);
+ const coord=(a,upper)=>a.concat(Array(4-a.length).fill(upper?99999:0)).reduce((n,v)=>n*100000n+BigInt(v),0n);
+ const pRanges=loc=>loc.split("；").flatMap((part,i)=>{
+  let s=part.trim();if(i===0&&s.includes(":"))s=s.slice(s.indexOf(":")+1);
+  const prefix=/^\d+(?:\.\d+)*(?:\s*[–—-]\s*\d+(?:\.\d+)*)?(?:、\d+(?:\.\d+)*(?:\s*[–—-]\s*\d+(?:\.\d+)*)?)*/.exec(s)?.[0];
+  if(!prefix)return [];
+  return [...prefix.matchAll(/(\d+(?:\.\d+)*)(?:\s*[–—-]\s*(\d+(?:\.\d+)*))?/g)].map(m=>{
+   const a=tuple(m[1]);let b=tuple(m[2]||m[1]);if(a.length>1&&b.length===1)b=[...a.slice(0,-1),...b];return [coord(a,false),coord(b,true)];
+  });
+ });
+ const pali=new Map(),han=new Map();
+ const add=(map,key,value)=>{if(!map.has(key))map.set(key,[]);map.get(key).push(value);};
+ for(const w of qualified){
+  const p=pKey(w.url),h=hKey(w.url);
+  if(p)add(pali,p[1],{ranges:pRanges(w.locator),verse:/Dhp\s*(\d+):/i.exec(w.locator)?.[1]});
+  if(h)add(han,h[1]+":"+h[2],hRanges(w.locator));
+  else {const vol=/\bT(\d{2})\./.exec(w.locator),number=/\/zh\/T(\d{4}[a-z]?)_\d+$/.exec(w.url);if(vol&&number)add(han,vol[1]+":"+number[1],hRanges(w.locator));}
+  const same=w.meritReading?.sameTransmission;if(same?.url&&same.blob&&same.note)exact.add(same.url);
+  for(const x of w.additionalReadingUrls||[]){
+   need(["SAME_TRANSMISSION_VARIANT","SAME_TRANSMISSION_ADDITIONAL_RULE"].includes(x.role)&&nonblank(x.locator)&&nonblank(x.qualification)&&/^https:\/\//.test(x.url),"SUPPLEMENTAL_READING_NOT_QUALIFIED "+w.id);
+   exact.add(x.url);
+  }
+ }
+ const researchOnly=new Set();
+ for(const c of claims)for(const n of [c.researchOnlyNote,...(c.researchOnlyNotes||[])].filter(Boolean)){
+  if(n.url)researchOnly.add(n.url);for(const u of n.aliases||[])researchOnly.add(u);
+ }
+ function admitted(u){
+  if(u==="http://www.w3.org/2000/svg"||exact.has(u))return true;
+  const p=pKey(u);if(p&&pali.has(p[1])){
+   if(!p[2])return true;
+   return pali.get(p[1]).some(({ranges,verse})=>{
+    let part=p[2];if(part.includes(":")){const v=part.split(":");if(v.length!==2||v[0]!==verse)return false;part=v[1];}
+    if(!/^\d{1,5}(?:\.\d{1,5}){0,3}$/.test(part))return false;
+    const value=coord(tuple(part),false);return ranges.some(([a,b])=>a<=value&&value<=b);
+   });
+  }
+  const h=hKey(u);if(h&&han.has(h[1]+":"+h[2])){const value=hCoord(h[3],h[4],h[5]);return han.get(h[1]+":"+h[2]).some(ranges=>ranges.some(([a,b])=>a<=value&&value<=b));}
+  return false;
+ }
+ const report={};
+ for(const [name,body] of Object.entries(outputs)){
+  const urls=[...new Set((body.replace(/&amp;/g,"&").match(/https?:\/\/[^\s"'<>\\\x60]+/g)||[]).map(x=>x.replace(/[),;]+$/,"")))];
+  const rejected=urls.filter(u=>!admitted(u)&&!(name==="history-research.html"&&researchOnly.has(u)));
+  report[name]={uniqueLiteralUris:urls.length,unresolved:rejected};
+  // Research residuals remain visible and unqualified, not silently approved.
+  if(name!=="history-research.html")need(rejected.length===0,"UNADMITTED_OUTPUT_SOURCE "+name+" "+rejected.join(" | "));
+ }
+ return report;
+}
+function checkAdmittedOutputLinks(witnesses,claims){
+ const positive="https://suttacentral.net/an10.177/pli/ms#6.4";
+ auditAdmittedOutputLinks({"index.html":positive,"r9-history.js":positive},witnesses,claims);
+ for(const url of ["https://suttacentral.net/an10.177/pli/ms#999.1","https://suttacentral.net/unknown-r9/pli/ms","https://cbetaonline.dila.edu.tw/zh/T02n0099_p9999a01","https://example.invalid/early-text"]){
+  for(const name of ["index.html","merit.html","history.html","r9-history.js"]){
+   let rejected=false;try{auditAdmittedOutputLinks({[name]:url},witnesses,claims);}catch(e){if(!String(e).includes("UNADMITTED_OUTPUT_SOURCE"))throw e;rejected=true;}
+   need(rejected,"ADMISSION_NEGATIVE_DID_NOT_REJECT "+name+" "+url);
+  }
+ }
+}
+
 function buildIntegratedMigration(args){
  const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args),continuation=buildContinuation(args),vinaya=buildVinayaSection(args),ten=buildTenDeeds(args),money=buildMoneySection(args),sima=buildSimaSection(args),quorum=buildQuorumSection(args),brahma=buildBrahmaSection(args),fruit=buildFruitSection(args),cases=buildMeritCases(args),practice=buildMeritPractice(args),truth=buildTruthSection(args),anatta=buildAnattaSection(args),dependent=buildDependentSection(args),eightfold=buildPathSection(args),mindfulness=buildMindfulnessSection(args),jhana=buildJhanaSection(args),invitation=buildInvitationSection(args),women=buildWomenSection(args),retreat=buildRetreatSection(args),admonition=buildAdmonitionSection(args),training=buildTrainingSection(args),lab=buildLabSection(args),six=buildSixDirections(args),copy=buildTransmissionSection(args),food=buildFoodSection(args),senseMiddle=buildSenseMiddleSection(args),council=buildCouncilDesk(args),patience=buildPatienceWorkshop(args),quest=buildQuestTrail(args),arrows=buildTwoArrowsSection(),eightThoughts=buildEightThoughts(),leaks=buildLeaksWorkbench();
  const body=(html,id)=>{const begin=html.indexOf('<section id="'+id+'"');const end=html.lastIndexOf("</main>");need(begin>=0&&end>begin,"INTEGRATED_SECTION "+id);return html.slice(begin,end)};
@@ -4987,8 +5060,9 @@ function buildIntegratedMigration(args){
   for(const m of html.matchAll(/href="(?:\.\/)?((?:index|merit|history|history-research)\.html)?#([^"]+)"/g)){const dest=m[1]||name;need(outputs[dest]?.includes('id="'+m[2]+'"'),"INTEGRATED_BROKEN_LINK "+m[0]);}
  }
  assertResearchOnlyNoteIsolation(mergedScript,"r9-history.js");
+ auditAdmittedOutputLinks(outputs,R9_CORE_EVIDENCE,R9_CORE_CLAIMS);
  need(!mergedScript.includes("localStorage")&&!mergedScript.includes("recordTicket(")&&!mergedScript.includes("心經")&&!mergedScript.includes("碑銘"),"INTEGRATED_UNREVIEWED_JS");
  return outputs;
 }
 
-export { assertStoryScopeIsolation, projectR9Registries, validateCoreResearchCards, validateSourceArchive, projectQualifiedClaim, renderQualifiedClaim, renderArchiveReference, assertNoLegacyRestoration, runScopeMigrationChecks, buildS02Migration, buildS05Migration, buildIntegratedMigration, parseLegacyScopeDecisions, auditLegacyUrlIsolation, makeFourDeskModel, deskCases };
+export { auditAdmittedOutputLinks, assertStoryScopeIsolation, projectR9Registries, validateCoreResearchCards, validateSourceArchive, projectQualifiedClaim, renderQualifiedClaim, renderArchiveReference, assertNoLegacyRestoration, runScopeMigrationChecks, buildS02Migration, buildS05Migration, buildIntegratedMigration, parseLegacyScopeDecisions, auditLegacyUrlIsolation, makeFourDeskModel, deskCases };
