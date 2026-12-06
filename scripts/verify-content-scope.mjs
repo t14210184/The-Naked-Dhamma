@@ -2,7 +2,7 @@
 // Not a semantic verifier or a security boundary. Never rebase the freeze to hide changes.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync, writeFileSync, lstatSync, mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, lstatSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, linkSync, renameSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
@@ -534,6 +534,7 @@ function assertScopedPackageTree(root,expected){
    for(const name of readdirSync(path))walk(rel?rel+"/"+name:name);
   }else{
    assert.ok(entry.isFile(),"R9 staged non-regular entry "+rel);
+   assert.equal(entry.nlink,1,"R9 staged hard-linked entry "+rel);
    seen.push(rel);
   }
  }
@@ -585,10 +586,15 @@ function verifyScopedPackageReceipt(root,expected,checkoutSha,receipt){
 function writeOrVerifyScopedPackageReceipt(root,expected,checkoutSha,{reuse=false}={}){
  assertScopedStageLocation(root);
  const path=resolve(dirname(root),"r9-integrated-receipt.json"),entry=lstatSync(path,{throwIfNoEntry:false});
- assert.ok(!entry||entry.isFile(),"R9 internal receipt must be a regular file");
+ assert.ok(!entry||(entry.isFile()&&entry.nlink===1),"R9 internal receipt must be a single-link regular file");
  if(!reuse){
   const receipt=buildScopedPackageReceipt(root,expected,checkoutSha);
-  writeFileSync(path,JSON.stringify(receipt,null,2)+"\n","utf8");
+  const temp=mkdtempSync(resolve(dirname(root),".r9-receipt-"));
+  try{
+   const pending=resolve(temp,"receipt.json");
+   writeFileSync(pending,JSON.stringify(receipt,null,2)+"\n",{encoding:"utf8",flag:"wx"});
+   renameSync(pending,path);
+  }finally{rmSync(temp,{recursive:true,force:true});}
  }else assert.ok(entry,"R9 internal receipt missing for prebuilt package");
  return verifyScopedPackageReceipt(root,expected,checkoutSha,JSON.parse(readFileSync(path,"utf8")));
 }
@@ -619,10 +625,22 @@ function selfTestScopedPackageReceipt(){
   const path=resolve(tmp,"r9-integrated-receipt.json");rmSync(path);
   assert.throws(()=>writeOrVerifyScopedPackageReceipt(root,expected,sha,{reuse:true}),/internal receipt missing/);
   symlinkSync(resolve(root,"story.html"),path);
-  assert.throws(()=>writeOrVerifyScopedPackageReceipt(root,expected,sha),/internal receipt must be a regular file/);
-  assert.throws(()=>writeOrVerifyScopedPackageReceipt(root,expected,sha,{reuse:true}),/internal receipt must be a regular file/);
+  assert.throws(()=>writeOrVerifyScopedPackageReceipt(root,expected,sha),/internal receipt must be a single-link regular file/);
+  assert.throws(()=>writeOrVerifyScopedPackageReceipt(root,expected,sha,{reuse:true}),/internal receipt must be a single-link regular file/);
+  rmSync(path);const outside=resolve(tmp,"outside");writeFileSync(outside,"do not change");linkSync(outside,path);
+  assert.throws(()=>writeOrVerifyScopedPackageReceipt(root,expected,sha),/receipt must be a single-link regular file/);
+  assert.equal(readFileSync(outside,"utf8"),"do not change");rmSync(path);
+  assert.deepEqual(writeOrVerifyScopedPackageReceipt(root,expected,sha),receipt);
+  assert.deepEqual(writeOrVerifyScopedPackageReceipt(root,expected,sha),receipt);
+  const alias=resolve(tmp,"receipt-copy");linkSync(path,alias);
+  assert.throws(()=>writeOrVerifyScopedPackageReceipt(root,expected,sha,{reuse:true}),/receipt must be a single-link regular file/);rmSync(alias);
+  assert.deepEqual(writeOrVerifyScopedPackageReceipt(root,expected,sha,{reuse:true}),receipt);
+  rmSync(resolve(root,"story.html"));linkSync(outside,resolve(root,"story.html"));
+  assert.throws(()=>assertScopedPackageTree(root,expected),/staged hard-linked entry/);
+  assert.equal(readFileSync(outside,"utf8"),"do not change");
+  assert.deepEqual(readdirSync(tmp).sort(),["outside","r9-integrated-receipt.json","stage"]);
  }finally{rmSync(tmp,{recursive:true,force:true});}
- console.log("R9 internal package receipt: deterministic SHA-256; thirteen negative fixtures passed.");
+ console.log("R9 internal package receipt: deterministic SHA-256; sixteen negative fixtures passed.");
 }
 
 async function stageScopedAssets(root,outputs,{mkdirSync,writeFileSync,copyFileSync,rmSync,statSync,resolve,dirname},{reuse=false}={}){
