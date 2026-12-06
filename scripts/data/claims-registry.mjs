@@ -3304,11 +3304,11 @@ export const R9_CORE_CLAIMS = [
   },
   {
     "id": "C00-016-R9-01",
-    "researchSupplementLinks": {"section":"ten-deeds-research","scopeStatus":"PENDING","publicUse":"RESEARCH_ONLY","scopeReason":"既有同傳承省略段對讀；不增加獨立家族。","links":[{"url":"https://suttacentral.net/sa1043","access":"PRIMARY_CHECKED","locator":"SA1043 T02.273a28–b07"}]},
+    "researchSupplementLinks": {"section":"ten-deeds-research","scopeStatus":"PENDING","publicUse":"RESEARCH_ONLY","scopeReason":"同一漢譯傳承的省略經；不增加獨立家族，不補寫省略答文。","version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T02/T02n0099.xml，blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f","rights":"CBETA XML 頁首：保留頁首方可非商業散布；此處使用自撰中文摘要及定位，不重刊電子檔。","links":[{"url":"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0273a28","access":"PRIMARY_CHECKED","locator":"SA1043 T02 no.99, 273a28–273b08; blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f","title":"《雜阿含》第1043經","displayLocator":"T02 no.99, 273a28–273b08","support":"婆羅門長者詢問命終何以生地獄乃至生天；273b07 以「如上修多羅廣說」省略答文，末記長者歡喜離去。同一漢譯傳承的補充對讀，不另作完整十項清單或新增獨立家族。","sourceBlob":"58d4a3c83f5a7053d90f160559bff90bdffbe09f"},{"url":"https://suttacentral.net/sa1043","access":"CATALOG_ONLY","locator":"SA1043 SuttaCentral 經號入口"}]},
     "scopeStatus": "CORE",
     "statement": "十善業：清淨不靠外在動作取代身、語、意的行為。",
     "story": "淳陀向佛陀談起他尊敬的清淨方法：早上觸地、取牛糞、拿青草等，作了這些動作就被視為清淨。佛陀的回答並不是教人換一種更有效的儀式，而是指出：如果仍殺害、偷取、作不當性行為，仍故意說謊、挑撥離間、用粗惡語言傷人、說不合時宜及無益之言，仍貪求他人所有、懷抱害意或持經中所說的顛倒見，那麼觸地與否都不能使這些行為變成清淨。反過來，捨棄十種不善、實踐相對的善行，並不依賴是否做了這些清淨動作。《中部》41及《雜阿含》1042另保存婆羅門長者詢問死後不同去向、佛陀以善惡行為回答的平行經；巴利列完整三身、四語、三意，漢譯此經用首末省略，但《雜阿含》1039有完整條目。正見在這些古經中包含布施、善惡業報、此世彼世及修行者證知等宗教世界觀，不只是日常講道理。",
-    "differences": "AN10.176:1–4與SA1039 T02.271b01–19有共同淳陀問答及觸地、牛糞、青草；巴利另列事火、禮日與入水，漢譯另述十五日齋法等細節。AN10.176:5–23、24–44及SA1039 T02.271b20–272a08完整列善惡行；二本對第三項古代保護關係、語言及正見細目有異。MN41:3–14與SA1042 T02.272c18–273a06的問答順序及詳略不同：前者同時問兩種去向並逐條詳釋，後者先問惡趣後問善趣、用首末省略。SA1043 T02.273a28起另有同題重複傳本、以如上修多羅廣說省略，不增加傳承數。此處不以後期大乘經典補早期缺文。",
+    "differences": "AN10.176:1–4與SA1039 T02.271b01–19有共同淳陀問答及觸地、牛糞、青草；巴利另列事火、禮日與入水，漢譯另述十五日齋法等細節。AN10.176:5–23、24–44及SA1039 T02.271b20–272a08完整列善惡行；二本對第三項古代保護關係、語言及正見細目有異。MN41:3–14與SA1042 T02.272c18–273a06的問答順序及詳略不同：前者同時問兩種去向並逐條詳釋，後者先問惡趣後問善趣、用首末省略。此處不以後期大乘經典補早期缺文。",
     "limitations": "這是古代宗教倫理與業果敘事，不代表來世、禪定或證悟已被科學證明。正見的宗教性內容照錄其意，不將懷疑或要求證據描述為現代道德過錯；現代關係倫理的同意、不傷害等說明為明示改編，不冒稱古經逐字。互動僅觀察虛構物品的歸還與如實紀錄，並不計量人的善惡、清淨或功德。",
     "witnessIds": [
       "E00-AN10.176",

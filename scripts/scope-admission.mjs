@@ -235,6 +235,7 @@ const witnesses = [r9Evidence("E05-SN20.7"),r9Evidence("E05-SA1258")];
 function runScopeMigrationChecks(corpus,ledger,claims,evidence){
  checkComponentSourceAdmission();
  checkAngulimalaSupplement();
+ checkTenSupplement();
  checkAdmittedOutputLinks(R9_CORE_EVIDENCE,R9_CORE_CLAIMS);
  checkVelamaReadings();
  checkVelamaScenes();
@@ -1891,7 +1892,7 @@ function buildTenDeeds({indexHtml}){
  const cards=renderTenCourseRows();
  const game='<p>現代虛構：活動室找到一個別人的包包。完成例行流程、取得貼紙、歸還物品、填寫紀錄，分別會發生什麼？貼紙只是一個現代流程標記，不代表古代儀式或人的德行。</p><div class="r83-workbench js-only"><svg viewBox="0 0 320 165" width="100%" role="img" aria-label="包包的實際所在及例行流程貼紙"><rect x="16" y="35" width="128" height="100" rx="12" fill="#a78753" opacity=".35" stroke="currentColor"/><rect x="176" y="35" width="128" height="100" rx="12" fill="#5b8879" opacity=".35" stroke="currentColor"/><text x="80" y="26" text-anchor="middle" fill="currentColor" font-size="14">活動室</text><text x="240" y="26" text-anchor="middle" fill="currentColor" font-size="14">失物服務台</text><path d="M144 91h32" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/><g id="ten-bag"><rect x="49" y="71" width="62" height="47" rx="7" stroke="currentColor" fill="#b88848"/><path d="M64 72V61Q80 43 96 61V72" stroke="#7d5532" stroke-width="5" fill="none"/><rect x="73" y="86" width="14" height="10" rx="2" fill="#f4dcad"/></g><g id="ten-receipt" opacity="0"><rect x="23" y="142" width="114" height="21" rx="4" fill="#987b50"/><text x="80" y="157" font-size="11" fill="#fff" text-anchor="middle">流程貼紙已取得</text></g></svg><div class="controls"><button type="button" id="ten-stamp" aria-pressed="false">切換流程貼紙</button><button type="button" id="ten-return">把包包交回服務台</button><button type="button" id="ten-retrieve">撤回歸還（重看情境）</button></div><h4>填寫物品紀錄</h4><div class="controls"><button type="button" id="ten-claim">寫「已歸還」</button><button type="button" id="ten-truth">按現在所見如實寫</button><button type="button" id="ten-reset">重新探索</button></div><div class="story-subbox"><h4>最新寫入紀錄</h4><p id="ten-record" role="status"></p><p id="ten-record-current" role="status"></p><h4>前一次寫入紀錄</h4><p id="ten-prior-record" role="status"></p></div><p id="ten-result" class="result" role="status"></p></div><p>不操作也能理解：取得貼紙並不會移動包包。若包包還在活動室，卻明知如此而寫成已歸還，後來真的歸還也不會使先前的話變成如實。若當時確實如實寫了尚未交回，後來位置改變，舊紀錄並非因此變成故意說謊；應另外更新。這個虛構示意只比較物品與紀錄，不判定人的全部德行、清淨或功德。</p><p class="small">原典依據：不取未給之物與不故意妄語，AN 10.176 '+tenCourseLink(tenRows.find(r=>r.key==="steal").readings[0].wholesome)+'、'+tenCourseLink(tenRows.find(r=>r.key==="lie").readings[0].wholesome)+'；《雜阿含》1039 '+tenCourseLink(tenRows.find(r=>r.key==="steal").readings[1].wholesome)+'、'+tenCourseLink(tenRows.find(r=>r.key==="lie").readings[1].wholesome)+'。紀錄保留與更新流程是現代情境設計，不是古經的行政規定。</p>';
  const first='<section id="ten" class="chapter theme-storybook"><div class="container"><h2>只把手洗乾淨，就代表行為清淨了嗎？</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><h3>不同傳本的細節</h3><p>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><div class="story-subgrid">'+cards+'</div><div class="play"><h3>動手探索｜包包與紀錄</h3>'+game+'</div><div id="source-6" class="source-door"><a class="button secondary" href="./history-research.html#ten-deeds-research">共同早期原典、十項定位與異文</a></div></div></section>';
- const research='<section id="ten-deeds-research" class="research-sec wide"><div class="container"><h2>十善與不善業｜巴利、漢譯原典對讀</h2><p><a class="button secondary" href="./index.html#ten">返回第一篇故事與操作</a></p>'+renderQualifiedClaim(tenClaim,tenWitnesses)+'<h3>十項行為的正反對讀定位</h3><p>下列是研究者自撰白話，不是逐字原文。每個條目分列三份完整正文的善與不善段落；《雜阿含》1042 採首末省略，故不將未明列的中間項目硬配成逐條原文。</p><div class="story-subgrid">'+cards+'</div><p>另見SA1043 T02.273a28–b07，同題傳本以如上修多羅廣說省略。此處只作同傳承比較，不另計家族。<a href="https://suttacentral.net/sa1043">SA1043 原典入口</a>。</p></div></section>';
+ const research='<section id="ten-deeds-research" class="research-sec wide"><div class="container"><h2>十善與不善業｜巴利、漢譯原典對讀</h2><p><a class="button secondary" href="./index.html#ten">返回第一篇故事與操作</a></p>'+renderQualifiedClaim(tenClaim,tenWitnesses)+'<h3>十項行為的正反對讀定位</h3><p>下列是研究者自撰白話，不是逐字原文。每個條目分列三份完整正文的善與不善段落；《雜阿含》1042 採首末省略，故不將未明列的中間項目硬配成逐條原文。</p><div class="story-subgrid">'+cards+'</div>'+renderTenSupplement(tenClaim,tenWitnesses)+'</div></section>';
  return {first,research,script:"("+installTenDeeds.toString()+")();\n"};
 }
 
@@ -4988,6 +4989,33 @@ function checkAngulimalaSupplement(){
  }
 }
 
+function renderTenSupplement(claim,records){
+ projectQualifiedClaim(claim,records);
+ const group=claim.researchSupplementLinks;
+ need(claim.id==="C00-016-R9-01"&&group?.section==="ten-deeds-research"&&group.links.length===2&&nonblank(group.version)&&nonblank(group.rights),"R9_TEN_SUPPLEMENT");
+ const links=[...researchSupplementRecords([claim]).values()],primary=links.filter(r=>r.access==="PRIMARY_CHECKED"),catalog=links.filter(r=>r.access==="CATALOG_ONLY");
+ need(primary.length===1&&catalog.length===1,"R9_TEN_SUPPLEMENT_ACCESS");
+ return '<aside id="ten-sa1043-pending" data-scope="PENDING" class="story-subbox"><h3>同一傳承的補充對讀</h3><ul>'+renderSupplementRow(primary[0])+'</ul><p class="small">'+esc(group.version)+'</p><p><a href="'+esc(catalog[0].url)+'">'+esc(catalog[0].locator)+'</a>（經號索引，非另一本正文）。</p></aside>';
+}
+function checkTenSupplement(){
+ const claim=r9Claim("C00-016-R9-01"),records=claim.witnessIds.map(r9Evidence),group=claim.researchSupplementLinks;
+ const html=renderTenSupplement(claim,records),primary=group.links[0];
+ need(html===renderTenSupplement(claim,[...records].reverse()),"R9_TEN_SUPPLEMENT_ORDER");
+ const tagged=tagResearchSupplementLinks('<section id="'+group.section+'">'+html+'</section>',[claim]);
+ validateResearchSupplementPlacement(tagged,[claim]);
+ for(const fields of [{support:"UNADMITTED_FIXTURE"},{sourceBlob:"0".repeat(40)},{displayLocator:"T02 no.99, 999a01–02"},{url:"https://example.invalid/wrong"},{access:"CATALOG_ONLY"}]){
+  const bad={...claim,researchSupplementLinks:{...group,links:[{...primary,...fields},group.links[1]]}};
+  expectReject(()=>renderTenSupplement(bad,records),"R9_PUBLIC_CLAIM_MISMATCH");
+ }
+ expectReject(()=>validateResearchSupplementPlacement(tagged.replace(esc(primary.support),"UNADMITTED_FIXTURE"),[claim]),"R9_RESEARCH_SUPPLEMENT_BODY");
+ for(const name of ["index.html","merit.html","history.html","r9-history.js"]){
+  expectReject(()=>assertResearchOnlyNoteIsolation(primary.support,name),"R9_RESEARCH_ONLY_NOTE_IN_STORY");
+  expectReject(()=>auditAdmittedOutputLinks({[name]:primary.url},R9_CORE_EVIDENCE,R9_CORE_CLAIMS),"UNADMITTED_OUTPUT_SOURCE");
+ }
+ const card=renderQualifiedClaim(claim,records);
+ need(!card.includes(primary.url)&&!card.includes(esc(primary.support))&&!card.includes("SA1043 T02.273a28起"),"R9_TEN_SUPPLEMENT_CORE_LEAK");
+}
+
 function researchSupplementRecords(claims){
  const out=new Map();
  for(const c of claims){
@@ -4995,9 +5023,9 @@ function researchSupplementRecords(claims){
   need(c.scopeStatus==="CORE"&&n.scopeStatus==="PENDING"&&n.publicUse==="RESEARCH_ONLY"&&nonblank(n.scopeReason)&&/^[a-z0-9-]+$/.test(n.section)&&Array.isArray(n.links)&&n.links.length>0,"R9_RESEARCH_SUPPLEMENT_SCOPE "+c.id);
   for(const r of n.links){
    need(["PRIMARY_CHECKED","CATALOG_ONLY"].includes(r.access)&&nonblank(r.locator)&&/^https:\/\/[^\s<>"']+$/.test(r.url)&&!out.has(r.url),"R9_RESEARCH_SUPPLEMENT_RECORD "+c.id);
-   if(c.id==="C00-015-R9-01"){
+   if(c.id==="C00-015-R9-01"||(c.id==="C00-016-R9-01"&&r.access==="PRIMARY_CHECKED")){
     const u=/^https:\/\/cbetaonline\.dila\.edu\.tw\/zh\/T02n(\d{4})_p(\d{4}[abc]\d{2})$/.exec(r.url);
-    need(r.access==="PRIMARY_CHECKED"&&[r.title,r.displayLocator,r.support,n.version,n.rights].every(nonblank)&&u&&r.displayLocator.startsWith("T02 no."+Number(u[1])+", "+u[2].replace(/^0/,""))&&r.locator.includes(u[2].replace(/^0/,""))&&/^[a-f0-9]{40}$/.test(r.sourceBlob)&&r.locator.endsWith("blob "+r.sourceBlob),"R9_ANGULIMALA_SUPPLEMENT_SOURCE "+c.id);
+    need(r.access==="PRIMARY_CHECKED"&&[r.title,r.displayLocator,r.support,n.version,n.rights].every(nonblank)&&u&&r.displayLocator.startsWith("T02 no."+Number(u[1])+", "+u[2].replace(/^0/,""))&&r.locator.includes(u[2].replace(/^0/,""))&&/^[a-f0-9]{40}$/.test(r.sourceBlob)&&r.locator.endsWith("blob "+r.sourceBlob),"R9_CBETA_SUPPLEMENT_SOURCE "+c.id);
    }
    out.set(r.url,{...r,section:n.section,claimId:c.id});
   }
