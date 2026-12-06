@@ -236,6 +236,7 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
  checkComponentSourceAdmission();
  checkAngulimalaSupplement();
  checkTenSupplement();
+ checkBoundPrimarySupplements();
  checkAdmittedOutputLinks(R9_CORE_EVIDENCE,R9_CORE_CLAIMS);
  checkVelamaReadings();
  checkVelamaScenes();
@@ -2357,11 +2358,7 @@ function buildMeritCases({meritHtml}){
  const scene='<svg viewBox="0 0 320 142" width="100%" role="img" aria-label="三種虛構案卷；查看事件或環境紀錄後顯示線索，虛線代表未證實的宿業推論；協助記錄不是療效"><rect x="9" y="10" width="302" height="121" rx="9" fill="none" stroke="currentColor" stroke-opacity=".45"/><circle cx="70" cy="43" r="12" fill="#558c82"/><path d="M70 58v33m0-21 23 14m-23 7-15 27m15-27 22 26" stroke="#558c82" stroke-width="8" stroke-linecap="round" fill="none"/><g data-myth-case-art="box"><rect x="104" y="80" width="70" height="9" rx="3" fill="#b19061"/><path d="M113 89v32m53-32v32" stroke="#b19061" stroke-width="7"/></g><g data-myth-case-art="weather" opacity="0"><path d="M112 119h63M143 119V58m0 5-19 15m19-15 18 15" stroke="#83978a" stroke-width="5" stroke-linecap="round" fill="none"/></g><g data-myth-case-art="unknown" opacity="0"><rect x="108" y="49" width="62" height="70" rx="7" stroke="currentColor" stroke-dasharray="5 4" fill="none"/><text x="139" y="93" text-anchor="middle" font-size="28" fill="currentColor">?</text></g><g id="myth-incident" opacity="0"><circle cx="96" cy="90" r="11" fill="none" stroke="#c56b55" stroke-width="3"/><path d="M187 61h90v57h-90z" fill="#d2bb83"/><path d="M198 72h63m-63 12h51m-51 12h60" stroke="#59462d" stroke-width="3"/></g><g id="myth-weather-incident" opacity="0"><path d="M180 65h65q15 0 15-9m-86 23h92m-85 15h63q15 0 15 9" fill="none" stroke="#5b9f9e" stroke-width="4" stroke-linecap="round"/></g><g id="myth-unknown-incident" opacity="0"><rect x="187" y="61" width="90" height="57" rx="5" stroke="currentColor" stroke-dasharray="5 4" fill="none"/><text x="232" y="96" text-anchor="middle" fill="currentColor" font-size="24">?</text></g><g id="myth-help-mark" opacity="0"><circle cx="288" cy="27" r="13" fill="#397e72"/><path d="M281 27l5 5 9-10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g><g id="myth-arrow" opacity="0"><path d="M270 23Q172 12 89 82" fill="none" stroke="#c56b55" stroke-width="3" stroke-dasharray="5 4"/><text x="240" y="36" font-size="12" fill="currentColor">假設？</text></g></svg>';
  const board='<svg viewBox="0 0 320 156" width="100%" role="img" aria-label="物資與訊息分開的紀錄板：箱子可送到另一端，原訊息與更正可同時存在"><path d="M10 79h300" stroke="currentColor" stroke-opacity=".4"/><rect x="139" y="12" width="165" height="58" rx="7" fill="none" stroke="currentColor" stroke-opacity=".5"/><g id="myth-box" transform="translate(0 0)"><rect x="48" y="27" width="46" height="37" rx="4" fill="#b99057"/><path d="M48 42h46m-23-15v15" stroke="#f2e4c9" stroke-width="3"/></g><rect x="13" y="87" width="141" height="59" rx="7" fill="none" stroke="currentColor" stroke-opacity=".5"/><rect x="166" y="87" width="141" height="59" rx="7" fill="none" stroke="currentColor" stroke-opacity=".5"/><g id="myth-message" opacity="0"><rect x="25" y="99" width="117" height="35" rx="6" fill="#b96259"/><text x="83" y="121" font-size="13" text-anchor="middle" fill="#fff">原訊息已送出</text></g><g id="myth-correction" opacity="0"><rect x="178" y="99" width="117" height="35" rx="6" fill="#397e72"/><text x="236" y="121" font-size="13" text-anchor="middle" fill="#fff">更正另行送出</text></g></svg>';
  const merit='<section id="myths" class="chapter theme-storybook"><div class="container"><div class="kicker">第二篇｜功德不是抵銷帳戶</div><h2>別把別人的痛苦，變成一張付款通知</h2><div class="story-narrative"><h3>尸婆的疑問：都是以前做的事造成的嗎？</h3><p class="story-lead">'+esc(a.story)+'</p><div id="sivaka-story-detail">'+sivakaDetail+'</div><p><strong>版本差異：</strong>'+esc(a.differences)+'</p><p class="note">'+esc(a.limitations)+'</p><h3>業與意向：不只看送了什麼</h3><p>'+esc(b.story)+'</p><div id="intention-story-detail">'+renderIntentionPassages()+'</div><p class="note">'+esc(b.limitations)+'</p></div><div id="checks"><h3>虛構案卷一：查得到的線索與查不到的原因</h3><p>三個獨立情境：查閱已知紀錄及缺口、檢視自己的推論、詢問當事人需要的協助。切換個案不會替其他人查到資料；原因不明仍可以提供適當協助。</p><div class="r83-workbench js-only"><div class="controls" role="group" aria-label="選擇虛構案卷">'+Object.entries(sivakaCases).map(([key,info])=>'<button type="button" data-myth-case="'+esc(key)+'">'+esc(info.label)+'</button>').join("")+'</div><p id="myth-case-report"></p>'+scene+'<div class="controls"><button id="myth-attribute" type="button">畫出宿業假設</button><button id="myth-inspect" type="button">調出事件紀錄</button><button id="myth-inspect-more" type="button">查看紀錄缺口</button><button id="myth-withdraw" type="button">撤回武斷推論</button><button id="myth-help" type="button">詢問協助需要</button><button id="myth-case-reset" type="button">重置目前個案</button></div><p id="myth-observation"></p><p id="myth-verdict" role="status"></p><p id="myth-help-result" role="status"></p><p id="myth-case-log" class="small"></p></div><h3>不操作也能理解：三份完整的虛構紀錄</h3>'+sivakaStatic+'<h3>虛構案卷二：這箱物資送到了，這則訊息呢？</h3><p>你正準備把一箱物資送到社區據點。群組裡另有一則待送的草稿：「隔壁據點昨天沒有發物資。」你親眼看過隔壁昨天的簽收紀錄，知道這句話不實。</p><p id="myth-message-static">如果送出前放棄草稿，群組收不到這句話。如果明知不實仍送出，群組會留下原訊息；事後可以另送更正，收件人會看到兩則訊息。箱子在任何一條路都能送到。案卷只記眼前做了什麼，以及群組收到什麼。</p><div class="r83-workbench js-only">'+board+'<div class="controls"><button id="myth-donate" type="button">交付物資</button><button id="myth-discard" type="button">放棄這則草稿</button><button id="myth-send" type="button">模擬送出不實訊息</button><button id="myth-repair" type="button">另行送出更正</button><button id="myth-reset" type="button">重置兩個案卷</button></div><p id="myth-ledger" class="small"></p><p id="myth-action-result" role="status"></p></div><div class="source-door"><a id="sivaka-door" class="button secondary" href="./history-research.html#sivaka-research">SN 36.21／雜阿含977 原典對讀</a> <a id="intention-door" class="button secondary" href="./history-research.html#intention-research">AN 6.63／中阿含111 原典對讀</a></div></div></div></section>';
- const intentionPending=`<aside id="intention-t57-pending" data-scope="PENDING" class="story-subbox">
-   <h3>另一漢譯的不同說法｜傳承待查</h3>
-   <p>《佛說漏分布經》在相應問答中用「行」，談所思念向，將行的生起及止息連到愛欲，也列八種道行。這和上面兩本以觸說明生起與止息的寫法有差異。此段已讀，部派歸屬和傳承獨立性仍待確認。</p>
-   <p><a href="https://cbetaonline.dila.edu.tw/zh/T01n0057_p0853a21">《佛說漏分布經》T01.853a21–853b15</a></p>
- </aside>`;
+ const intentionPending=renderBoundPrimarySupplement(intentionClaim,intentionWitnesses,"intention-t57-pending","另一漢譯的不同說法｜傳承待查");
  const research='<section id="sivaka-research" class="research-sec wide"><div class="container"><h2>尸婆問答｜非一切由宿因</h2><p><a class="button secondary" href="./merit.html#myths">返回第二篇案卷</a></p>'+renderQualifiedClaim(sufferingClaim,sufferingWitnesses)+'<div id="sivaka-research-detail">'+sivakaDetail+'</div>'+sivakaResearchNote+'<aside id="sivaka-third-witness" data-scope="PENDING" class="story-subbox"><h3>另一本古譯：傳承獨立性待確認</h3><p>'+esc(sivakaPending.support)+'</p><p><a href="'+esc(sivakaPending.url)+'">'+esc(sivakaPending.title)+'｜'+esc(sivakaPending.locator)+'</a></p><p class="small">'+esc(sivakaPending.version)+'</p></aside></div></section><section id="intention-research" class="research-sec wide"><div class="container"><h2>達梵行｜業的意向、條件與止息</h2><p><a class="button secondary" href="./merit.html#myths">返回第二篇案卷</a></p>'+renderQualifiedClaim(intentionClaim,intentionWitnesses)+'<h3>兩本經文的業論段落</h3><div id="intention-research-detail">'+renderIntentionPassages()+'</div>'+intentionPending+'</div></section>';
  return {merit,research,script:"("+installMeritCases.toString()+")("+JSON.stringify(sivakaCases)+");\n"};
 }
@@ -4488,7 +4485,7 @@ function buildQuestTrail({historyHtml,historyResearchHtml,claims,evidence}){
  const narrative=questParagraphs.map(({title,body,refs})=>'<article class="story-subbox"><h3>'+esc(title)+'</h3><p>'+esc(body)+'</p><p class="small">'+questLinks(refs)+' · <a href="./history-research.html#quest-research">版本異文與限制</a></p></article>').join("");
  const staticRows=questStops.map(v=>'<article class="story-subbox"><h4>'+esc(v.name)+'</h4><p>'+esc(v.learn)+' '+esc(v.offer)+'</p><p><strong>原典路線：</strong>'+esc(v.limit)+'</p><p><strong>現代假設：</strong>若選擇留任，模型停在這裡；這不是經文的歷史結局，也不能從領眾機會判定解脫。</p><p class="small">'+questLinks(v.links)+'</p></article>').join("");
  const story='<section id="quest-trail" class="chapter theme-storybook"><div class="container"><div class="kicker">共同早期經律｜聖求與鹿喻</div><h2>老師要請你一起帶領弟子，你卻還想往前走？</h2><div class="story-narrative">'+narrative+'<p class="note">'+esc(p.limitations)+'</p></div><details class="story-more"><summary>兩本經記得不一樣的地方</summary><p>'+esc(p.differences)+'</p></details><h3>求道路線簿：學到的成果與原來的目的分開記</h3><p>下列操作只是一個現代教學模型。取出兩位老師的經文記錄；比較學到的成果與邀請，試著留在老師那裡或沿經文的路線繼續。可以回退，已讀的記錄會留下；不以領眾、進度或按鈕判定真的證悟。</p><div class="r83-workbench js-only">'+art+'<p id="qt-position" role="status"></p><div class="controls"><button id="qt-learn" type="button">取閱此站記錄</button><button id="qt-stay" type="button">試走留任分支</button><button id="qt-go" type="button">沿原典繼續求道</button></div><p id="qt-notes" class="story-subbox"></p><p id="qt-reading-links" class="small" hidden><a id="qt-reading-0"></a> · <a id="qt-reading-1"></a></p><p id="qt-result" class="result" role="status"></p><div class="controls"><button id="qt-back" type="button">回退一步</button><button id="qt-reset" type="button">重新探索</button></div><h4>已取閱的兩張記錄</h4><p id="qt-record-0" class="story-subbox"></p><p id="qt-record-1" class="story-subbox"></p></div><details id="qt-static" class="story-more"><summary>兩站與兩種路線的完整文字（不需要操作）</summary>'+staticRows+'<p>離開兩站後，經文記述求道者繼續在林地修行、後來覺悟並教導五比丘。模型沒有提供禪定修習或果位判定。</p></details><p><a id="qt-source" class="button secondary" href="./history-research.html#quest-research">兩部早期經的原典、異文及部分相應</a></p></div></section>';
- const research='<section id="quest-research" class="research-sec wide"><div class="container" id="c13-003"><h2>聖求與羅摩經：共同故事及版本差異</h2><p>原舊混合命題中只遷移本次實讀的共同早期經藏敘事；舊命題其他早期候選及後期材料不因本命題入選而取得資格。</p><div id="e74">'+renderQualifiedClaim(questClaim,questWitnesses)+'</div><details class="story-more"><summary>六幕故事各自的原典段落</summary><ul>'+questParagraphs.map(v=>'<li><strong>'+esc(v.title)+'：</strong>'+questLinks(v.refs)+'</li>').join("")+'</ul></details><article class="story-subbox" data-scope="PENDING" id="quest-ea-partial"><h3>部分相應：已讀原文，但不另算獨立部派</h3><p><a href="https://cbetaonline.dila.edu.tw/zh/T02n0125_p0593a24">增壹阿含19.1，T02.593a24–593b23</a>：佛陀不欲說法、梵天勸請及蓮花比喻；蓮花比喻置於梵天說話中。與MN26:19–21相應，但MA204此段缺，不能以之填補漢本。</p><p><a href="https://cbetaonline.dila.edu.tw/zh/T02n0125_p0618a27">增壹阿含24.5，T02.618a27–619b25</a>：兩位老師已亡、異學問師、五比丘接引、說四諦及輪流乞食；第二師記前一夜去世，五比丘疑問中佛陀問曾否妄語。CBETA xml-p5 master T/T02/T02n0125.xml blob 9c3a47e4baf35b2f54023ec25b096b012a4bbe74，已讀上述欄行。歸屬、與其他文本依存及較早層次尚未確認；不是完整MN26平行，也不作第三部派。</p><p>另依 <a href="https://dhammatalks.net/suttacentral/sc2016/sc/mn26.html">SuttaCentral舊版平行索引</a> 定位四分律、五分律相關線索。本次讀T22.779a06–779b24受戒犍度開首為佛傳前段，不能當二師證據；五分律T22.104b23–105a02是中道、四諦、三轉敘述，不據此聲稱整經對應。根有律、梵文殘片等尚未精確逐段核讀；不宣稱已窮盡。後期佛傳不作核心依據。</p></article><p><a href="./history.html#quest-trail">返回求道路線簿</a> · <a href="./history.html#jhana-similes">四禪譬喻的既有對讀</a></p></div></section>';
+ const research='<section id="quest-research" class="research-sec wide"><div class="container" id="c13-003"><h2>聖求與羅摩經：共同故事及版本差異</h2><p>原舊混合命題中只遷移本次實讀的共同早期經藏敘事；舊命題其他早期候選及後期材料不因本命題入選而取得資格。</p><div id="e74">'+renderQualifiedClaim(questClaim,questWitnesses)+'</div><details class="story-more"><summary>六幕故事各自的原典段落</summary><ul>'+questParagraphs.map(v=>'<li><strong>'+esc(v.title)+'：</strong>'+questLinks(v.refs)+'</li>').join("")+'</ul></details>'+renderBoundPrimarySupplement(questClaim,questWitnesses,"quest-ea-partial","部分相應：已讀原文，但不另算獨立部派")+'<p><a href="./history.html#quest-trail">返回求道路線簿</a> · <a href="./history.html#jhana-similes">四禪譬喻的既有對讀</a></p></div></section>';
  return {story,research,script:"("+installQuestTrail.toString()+")("+JSON.stringify(questStops)+");\n"};
 }
 
@@ -5016,6 +5013,43 @@ function checkTenSupplement(){
  need(!card.includes(primary.url)&&!card.includes(esc(primary.support))&&!card.includes("SA1043 T02.273a28起"),"R9_TEN_SUPPLEMENT_CORE_LEAK");
 }
 
+function renderBoundPrimarySupplement(claim,records,id,heading){
+ projectQualifiedClaim(claim,records);
+ const group=claim.researchSupplementLinks;
+ const configs={"C13-003-R9-01":["quest-research","quest-ea-partial",2,1],"C00-020-R9-01":["intention-research","intention-t57-pending",1,0]};
+ const config=configs[claim.id];
+ need(config&&group?.section===config[0]&&id===config[1]&&nonblank(group.version)&&nonblank(group.rights),"R9_BOUND_SUPPLEMENT");
+ const links=[...researchSupplementRecords([claim]).values()];
+ const primary=links.filter(r=>r.access==="PRIMARY_CHECKED"),catalog=links.filter(r=>r.access==="CATALOG_ONLY");
+ need(primary.length===config[2]&&catalog.length===config[3]&&primary.every(r=>nonblank(r.support)),"R9_BOUND_SUPPLEMENT_ACCESS");
+ return '<article class="story-subbox" data-scope="PENDING" id="'+esc(id)+'"><h3>'+esc(heading)+'</h3><ul>'+primary.map(r=>renderSupplementRow(r)).join("")+'</ul><p class="small">'+esc(group.version)+'；'+esc(group.rights)+'</p><p>'+esc(group.scopeReason)+'</p>'+catalog.map(r=>'<p><a href="'+esc(r.url)+'">'+esc(r.locator)+'</a>｜僅為平行索引，未由此增計原典見證；其他線索不視為已核共同正文。</p>').join("")+'</article>';
+}
+function checkBoundPrimarySupplements(){
+ for(const [cid,id,heading] of [["C13-003-R9-01","quest-ea-partial","部分相應"],["C00-020-R9-01","intention-t57-pending","傳承待查"]]){
+  const claim=r9Claim(cid),records=claim.witnessIds.map(r9Evidence),group=claim.researchSupplementLinks;
+  const render=(c,w)=>renderBoundPrimarySupplement(c,w,id,heading);
+  const html=render(claim,records);
+  need(html===render(claim,[...records].reverse()),"R9_BOUND_SUPPLEMENT_ORDER");
+  const tagged=tagResearchSupplementLinks('<section id="'+group.section+'">'+html+'</section>',[claim]);
+  validateResearchSupplementPlacement(tagged,[claim]);
+  for(const [i,r] of group.links.entries()){
+   if(r.access!=="PRIMARY_CHECKED")continue;
+   for(const fields of [{support:"UNADMITTED_FIXTURE"},{sourceBlob:"0".repeat(40)},{displayLocator:"T02 no.99, 999a01–02"},{url:"https://example.invalid/wrong"},{access:"CATALOG_ONLY"}]){
+    const bad={...claim,researchSupplementLinks:{...group,links:group.links.map((x,j)=>j===i?{...x,...fields}:x)}};
+    expectReject(()=>render(bad,records),"R9_PUBLIC_CLAIM_MISMATCH");
+   }
+   expectReject(()=>validateResearchSupplementPlacement(tagged.replace(esc(r.support),"UNADMITTED_FIXTURE"),[claim]),"R9_RESEARCH_SUPPLEMENT_BODY");
+   for(const name of ["index.html","merit.html","history.html","r9-history.js"]){
+    expectReject(()=>assertResearchOnlyNoteIsolation(r.support,name),"R9_RESEARCH_ONLY_NOTE_IN_STORY");
+    expectReject(()=>auditAdmittedOutputLinks({[name]:r.url},R9_CORE_EVIDENCE,R9_CORE_CLAIMS),"UNADMITTED_OUTPUT_SOURCE");
+   }
+   const card=renderQualifiedClaim(claim,records);
+   need(!card.includes(r.url)&&!card.includes(esc(r.support)),"R9_BOUND_SUPPLEMENT_CORE_LEAK");
+  }
+  expectReject(()=>validateResearchSupplementPlacement(tagged.replace('id="'+group.section+'"','id="unreviewed"'),[claim]),"R9_RESEARCH_SUPPLEMENT_ROUTE");
+ }
+}
+
 function researchSupplementRecords(claims){
  const out=new Map();
  for(const c of claims){
@@ -5023,9 +5057,9 @@ function researchSupplementRecords(claims){
   need(c.scopeStatus==="CORE"&&n.scopeStatus==="PENDING"&&n.publicUse==="RESEARCH_ONLY"&&nonblank(n.scopeReason)&&/^[a-z0-9-]+$/.test(n.section)&&Array.isArray(n.links)&&n.links.length>0,"R9_RESEARCH_SUPPLEMENT_SCOPE "+c.id);
   for(const r of n.links){
    need(["PRIMARY_CHECKED","CATALOG_ONLY"].includes(r.access)&&nonblank(r.locator)&&/^https:\/\/[^\s<>"']+$/.test(r.url)&&!out.has(r.url),"R9_RESEARCH_SUPPLEMENT_RECORD "+c.id);
-   if(c.id==="C00-015-R9-01"||(c.id==="C00-016-R9-01"&&r.access==="PRIMARY_CHECKED")){
-    const u=/^https:\/\/cbetaonline\.dila\.edu\.tw\/zh\/T02n(\d{4})_p(\d{4}[abc]\d{2})$/.exec(r.url);
-    need(r.access==="PRIMARY_CHECKED"&&[r.title,r.displayLocator,r.support,n.version,n.rights].every(nonblank)&&u&&r.displayLocator.startsWith("T02 no."+Number(u[1])+", "+u[2].replace(/^0/,""))&&r.locator.includes(u[2].replace(/^0/,""))&&/^[a-f0-9]{40}$/.test(r.sourceBlob)&&r.locator.endsWith("blob "+r.sourceBlob),"R9_CBETA_SUPPLEMENT_SOURCE "+c.id);
+   if(c.id==="C00-015-R9-01"||(["C00-016-R9-01","C13-003-R9-01","C00-020-R9-01"].includes(c.id)&&r.access==="PRIMARY_CHECKED")){
+    const u=/^https:\/\/cbetaonline\.dila\.edu\.tw\/zh\/T(\d{2})n(\d{4})_p(\d{4}[abc]\d{2})$/.exec(r.url);
+    need(r.access==="PRIMARY_CHECKED"&&[r.title,r.displayLocator,r.support,n.version,n.rights].every(nonblank)&&u&&r.displayLocator.startsWith("T"+u[1]+" no."+Number(u[2])+", "+u[3].replace(/^0/,""))&&r.locator.includes(u[3].replace(/^0/,""))&&(!["C13-003-R9-01","C00-020-R9-01"].includes(c.id)||n.version.includes("blob "+r.sourceBlob))&&/^[a-f0-9]{40}$/.test(r.sourceBlob)&&r.locator.endsWith("blob "+r.sourceBlob),"R9_CBETA_SUPPLEMENT_SOURCE "+c.id);
    }
    out.set(r.url,{...r,section:n.section,claimId:c.id});
   }

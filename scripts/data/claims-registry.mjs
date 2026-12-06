@@ -3685,7 +3685,7 @@ export const R9_CORE_CLAIMS = [
   },
   {
     "id": "C00-020-R9-01",
-    "researchSupplementLinks": {"section":"intention-research","scopeStatus":"PENDING","publicUse":"RESEARCH_ONLY","scopeReason":"既有指定漢譯異文；歸屬與依存待核。","links":[{"url":"https://cbetaonline.dila.edu.tw/zh/T01n0057_p0853a21","access":"PRIMARY_CHECKED","locator":"T01.853a21–853b15"}]},
+    "researchSupplementLinks": {"section":"intention-research","scopeStatus":"PENDING","publicUse":"RESEARCH_ONLY","scopeReason":"既有指定漢譯異文；歸屬與依存待核。","links":[{"url":"https://cbetaonline.dila.edu.tw/zh/T01n0057_p0853a21","access":"PRIMARY_CHECKED","locator":"T01 no.57, 853a21–853b15; blob a2902aee75be6cb931a1f470b73446906aee9ed9","title":"《佛說漏分布經》","displayLocator":"T01 no.57, 853a21–853b15","support":"相應問答用「行」，以所思念向說明行，將行的生起與止息連到愛欲，分黑白等行並列八種道行。與AN6.63及MA111以觸說明生起與止息有差異。部派歸屬與傳承獨立性仍待確認，不作共同核心證據。","sourceBlob":"a2902aee75be6cb931a1f470b73446906aee9ed9"}],"version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T01/T01n0057.xml，blob a2902aee75be6cb931a1f470b73446906aee9ed9","rights":"古代原典定位及自撰中文摘要；不重刊電子檔。"},
     "meritComparison": {
       "kind": "intention",
       "rows": [
@@ -4599,7 +4599,7 @@ export const R9_CORE_CLAIMS = [
   },
   {
     "id": "C13-003-R9-01",
-    "researchSupplementLinks": {"section":"quest-research","scopeStatus":"PENDING","publicUse":"RESEARCH_ONLY","scopeReason":"部分相應段及索引；不填補缺段或增計第三部派。","links":[{"url":"https://cbetaonline.dila.edu.tw/zh/T02n0125_p0593a24","access":"PRIMARY_CHECKED","locator":"EA19.1 T02.593a24–593b23"},{"url":"https://cbetaonline.dila.edu.tw/zh/T02n0125_p0618a27","access":"PRIMARY_CHECKED","locator":"EA24.5 T02.618a27–619b25; blob 9c3a47e4baf35b2f54023ec25b096b012a4bbe74"},{"url":"https://dhammatalks.net/suttacentral/sc2016/sc/mn26.html","access":"CATALOG_ONLY","locator":"MN26 平行索引"}]},
+    "researchSupplementLinks": {"section":"quest-research","scopeStatus":"PENDING","publicUse":"RESEARCH_ONLY","scopeReason":"部分相應段及索引；不填補缺段或增計第三部派。","links":[{"url":"https://cbetaonline.dila.edu.tw/zh/T02n0125_p0593a24","access":"PRIMARY_CHECKED","locator":"EA19.1 T02 no.125, 593a24–593b23; blob 632a11230ebbcf8bb74e803dbdf900c8160f96c2","title":"《增壹阿含》19.1","displayLocator":"T02 no.125, 593a24–593b23","support":"佛陀起初不欲說法，梵天勸請，蓮花出水的比喻置於梵天話中；佛陀應允。與MN26:19–21部分相應，MA204缺此段，不據此補寫MA204。","sourceBlob":"632a11230ebbcf8bb74e803dbdf900c8160f96c2"},{"url":"https://cbetaonline.dila.edu.tw/zh/T02n0125_p0618a27","access":"PRIMARY_CHECKED","locator":"EA24.5 T02 no.125, 618a27–619b25; blob 632a11230ebbcf8bb74e803dbdf900c8160f96c2","title":"《增壹阿含》24.5","displayLocator":"T02 no.125, 618a27–619b25","support":"第一師已亡七日、第二師前夜半亡；異學問師，五比丘先拒後迎，佛陀問曾否妄語，說四諦、八支道及三轉十二行，兩人與三人輪流乞食，經文敘述五人成阿羅漢。僅部分相應，部派歸屬及依存待查；不是整經平行或第三獨立見證。","sourceBlob":"632a11230ebbcf8bb74e803dbdf900c8160f96c2"},{"url":"https://dhammatalks.net/suttacentral/sc2016/sc/mn26.html","access":"CATALOG_ONLY","locator":"MN26 平行索引"}],"version":"CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a T/T02/T02n0125.xml，blob 632a11230ebbcf8bb74e803dbdf900c8160f96c2","rights":"古代原典定位及自撰中文摘要；不重刊電子檔。"},
     "questPresentation": {
       "scenes": [
         {
