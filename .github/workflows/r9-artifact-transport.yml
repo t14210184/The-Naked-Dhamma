@@ -1,0 +1,42 @@
+name: One-time R9 candidate artifact byte transport
+on:
+  push:
+    branches: ['delivery/r9-0e1b680b9c93-artifact']
+    paths: ['.github/workflows/r9-artifact-transport.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  transport:
+    if: github.repository == 't14210184/The-Naked-Dhamma'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read exact accepted artifact without source checkout or repository write permission
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/t14210184/The-Naked-Dhamma/actions/artifacts/15975892000/zip > "$RUNNER_TEMP/r9.zip"
+          echo '6b83cf64e5200c87b361bce05c567175c7a2f11b0a6715f2f098ec69882c882b  '"$RUNNER_TEMP/r9.zip" | sha256sum -c -
+          python3 - "$RUNNER_TEMP/r9.zip" <<'PY'
+          import sys, zipfile, json, hashlib, base64
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              m=json.loads(z.read("release-manifest.json"))
+              assert m["commitSha"]=="0e1b680b9c93abf8a5b1af7d9d6a0bc1d45bda13" and m["channel"]=="candidate-preview"
+              assert m["sourceRepo"]=="t14210184/The-Naked-Dhamma" and m["sourceBranch"]=="feature/history-v2-evidence-museum"
+              assert m["fileCount"]==len(m["files"])==17
+              assert len(z.namelist())==18 and set(z.namelist())=={"release-manifest.json",*(f["path"] for f in m["files"])}
+              assert hashlib.sha256("\n".join(f["sha256"]+"  "+f["path"] for f in m["files"]).encode()).hexdigest()==m["bundleSha256"]=="48596270c3df6ce2674cf8567c8df80dacda0a0d1aaeb26822d08dbb6503e85f"
+              for f in m["files"]:
+                  data=z.read(f["path"])
+                  assert len(data)==f["bytes"] and hashlib.sha256(data).hexdigest()==f["sha256"]
+              paths=["social-history-research.png","social-history.png","social-index.png","social-merit.png","release-manifest.json"]
+              for p in paths:
+                  data=z.read(p)
+                  enc=base64.b64encode(data).decode()
+                  chunks=[enc[i:i+4096] for i in range(0,len(enc),4096)]
+                  for n,ch in enumerate(chunks):
+                      print(f"R9_TRANSPORT {p} {n}/{len(chunks)} {ch}")
+              print("R9_TRANSPORT_VERIFIED",m["commitSha"],m["bundleSha256"])
+          PY
