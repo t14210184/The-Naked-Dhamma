@@ -1516,6 +1516,7 @@ if(document.body.dataset.r9Mode==="stories"){
 (function installLab(cases,axes,makeModel,doc=document){
  const root=doc.getElementById("lab");if(!root)return;
  const q=id=>root.querySelector("#"+id),m=makeModel(cases);
+ function nextUnresolved(s){const cards=cases[s.active].cards,keys=cards.map((_,i)=>i);return keys.slice(s.card+1).concat(keys.slice(0,s.card)).find(i=>s.placements[i]!==cards[i].axis);}
  function draw(){
   const s=m.snapshot(),c=cases[s.active],card=c.cards[s.card],placed=s.placements[s.card];
   q("lab-case").value=String(s.active);q("lab-card").value=String(s.card);q("lab-original").textContent=c.rumor;
@@ -1527,10 +1528,10 @@ if(document.body.dataset.r9Mode==="stories"){
    q("lab-tray-"+id).textContent=list.length?list.join("、"):"尚無卡片";
    q("lab-move-"+id).setAttribute("aria-pressed",String(placed===id));
   });
-  q("lab-remove").disabled=!placed;
+  q("lab-remove").disabled=!placed;q("lab-next").disabled=nextUnresolved(s)===undefined;
   for(let i=0;i<3;i++){q("lab-initial-"+i).value=s.initial[i];q("lab-verdict-"+i).textContent=s.revised?"初判："+s.initial[i]+"；修訂："+c.verdicts[i]:"尚未整理修訂結論。"}
-  const n=s.placements.filter(Boolean).length;
-  q("lab-status").textContent="已歸檔 "+n+"／7 張。"+(s.ready?"可整理修訂海報。":"先保留三軸初判，再檢查每張卡的用途。");
+  const n=s.placements.filter(Boolean).length,correct=s.placements.filter((x,i)=>x===c.cards[i].axis).length;
+  q("lab-status").textContent="已歸檔 "+n+"／7 張，其中 "+correct+" 張用途適切。"+(s.ready?"可整理修訂海報。":"先保留三軸初判，再檢查每張卡的用途。");
   q("lab-revise").disabled=!s.ready;q("lab-revision").textContent=s.revised?c.revision:"修訂版尚未產生；原海報會保留。";
   q("lab-source").setAttribute("href",c.source);
  }
@@ -1539,17 +1540,18 @@ if(document.body.dataset.r9Mode==="stories"){
  for(let i=0;i<3;i++)q("lab-initial-"+i).addEventListener("change",e=>{m.initial(i,e.target.value);draw()});
  axes.forEach(([id])=>q("lab-move-"+id).addEventListener("click",()=>{m.move(id);draw()}));
  q("lab-remove").addEventListener("click",()=>{m.move("");draw()});
+ q("lab-next").addEventListener("click",()=>{const next=nextUnresolved(m.snapshot());if(next===undefined)return;m.selectCard(next);draw();q("lab-card-title").focus();});
  q("lab-revise").addEventListener("click",()=>{m.revise();draw()});
  q("lab-reset").addEventListener("click",()=>{m.reset();draw()});
- draw();
+ draw();q("lab-static").open=false;
 })([{"title":"古鼓海報","rumor":"兩本古經都講修鼓，所以所有現代改編必定破壞佛法；聽這面鼓就一定減壓。","cards":[{"label":"1｜追溯來源","axis":"history","body":"《相應部》SN 20.7 Āṇisutta（古鼓／木楔）；SN 20.7:1.1–2.5；PTS SN II 266–267。1.2–1.5 敘述鼓與木楔；1.6–2.5 敘述忽略甚深、與空相應的教法而重視華美辭句，並勸認真聽習。","url":"https://suttacentral.net/sn20.7/pli/ms","why":"是第一份早期正文，不足以單獨證成所有傳承。"},{"label":"2｜跨傳承比對","axis":"history","body":"《雜阿含經》第1258經〈鼓〉；T02 no. 99, 345b01–23；故事 b01–08，教誡 b08–23。古鼓裂壞、牛皮修補、聚木；忽略與空相應隨順緣起的深義經說而頂受綺飾文辭，教法消失，勸修身戒心慧、受持崇習。","url":"https://cbetaonline.dila.edu.tw/zh/T02n0099_p0345b01","why":"另一傳承的正文可比較共有內容與異文，不是古代事件的獨立目擊。"},{"label":"3｜實物與年代","axis":"history","body":"本虛構案未提供可獨立定年的古代實物，不能用海報的仿古圖案補上證據缺口。","why":"紀錄歷史證據缺口，不將缺證據當作反證。"},{"label":"4｜教義及異文","axis":"doctrine","body":"兩傳承共同保留古鼓及忽略深義的警告；修補材料與敘事不同。不能推定一切現代改編有害。","url":"./history-research.html#c02-001-r9-01","why":"只支持經文內容相容與否，不能證明宣傳效果。"},{"label":"5｜利益與動機","axis":"context","body":"現代虛構案：販售者希望提高報名或購買意願；即使存在利益，也不能直接推出原典或說法必假。","why":"提醒追查利益，不是三軸任一項的充分證據。"},{"label":"6｜實際效果","axis":"effect","body":"未取得此鼓減壓的對照研究，效果尚不能判定。 若研究效果，須界定對象、比較條件、結果與限制。","why":"缺少實證不等於已證無效，古經也不能替代研究。"},{"label":"7｜保留修正","axis":"context","body":"保留原海報、比對異文與尚待資料；如果日後找到新見證或可靠研究，重新審查相應的一軸。","why":"保留修正程序，不以一次結論封閉後續查證。"}],"verdicts":["可核定兩條早期傳承共有古鼓譬喻，不是古鼓事件本身的歷史證明。","珍視深義、不單憑文辭取捨，不等於禁止所有改編。","未取得此鼓減壓的對照研究，效果尚不能判定。"],"revision":"古鼓譬喻提醒人重視深義，而非單憑華美文辭；兩本故事細節不同。現代改編須另審內容，聽鼓減壓的效果尚待實證。","source":"./history-research.html#c02-001-r9-01"},{"title":"伽藍課程廣告","rumor":"每一部早期傳本都列同樣十條理由；只要上完這堂課，從此不會遇到疾病或災害。","cards":[{"label":"1｜追溯來源","axis":"history","body":"《增支部》AN 3.65 Kesamuttisutta；AN 3.65:1–53；3–4疑惑與十項、5–41倫理問答、42四無量、43–46四安穩、48–53重述與歸依。多師互貶、貪瞋癡與四類傷害、智者讚毀、慈悲喜捨與四安穩。","url":"https://suttacentral.net/an3.65/pli/ms","why":"是第一份早期正文，不足以單獨證成所有傳承。"},{"label":"2｜跨傳承比對","axis":"history","body":"《中阿含》第16經〈伽藍經〉；T01 no.26, 438b14–439c21；c07–24多師與三根、438c24–439a28清淨業、439a28–b07四無量、439b08–26四安隱、b26–c21重述與歸依。多師爭論、貪恚癡、不作惡、四無量及四安隱；第二、第四保留異文。","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0438b14","why":"另一傳承的正文可比較共有內容與異文，不是古代事件的獨立目擊。"},{"label":"3｜實物與年代","axis":"history","body":"本虛構案未提供可獨立定年的古代實物，不能用海報的仿古圖案補上證據缺口。","why":"紀錄歷史證據缺口，不將缺證據當作反證。"},{"label":"4｜教義及異文","axis":"doctrine","body":"兩傳承共同談貪瞋癡、傷害及不作惡；完整十項理由僅本次所核巴利本有。","url":"./history-research.html#c04-001-r9-01","why":"只支持經文內容相容與否，不能證明宣傳效果。"},{"label":"5｜利益與動機","axis":"context","body":"現代虛構案：販售者希望提高報名或購買意願；即使存在利益，也不能直接推出原典或說法必假。","why":"提醒追查利益，不是三軸任一項的充分證據。"},{"label":"6｜實際效果","axis":"effect","body":"未取得此課程能免除疾病或災害的可靠研究，不能承諾效果。 若研究效果，須界定對象、比較條件、結果與限制。","why":"缺少實證不等於已證無效，古經也不能替代研究。"},{"label":"7｜保留修正","axis":"context","body":"保留原海報、比對異文與尚待資料；如果日後找到新見證或可靠研究，重新審查相應的一軸。","why":"保留修正程序，不以一次結論封閉後續查證。"}],"verdicts":["可核定兩條早期傳承有伽藍教誡，不能說所有本都列十項。","避免貪瞋癡及傷害，不等於以課程保證免除疾病或災害。","未取得此課程能免除疾病或災害的可靠研究，不能承諾效果。"],"revision":"伽藍教誡提醒人觀察貪瞋癡與行為傷害；兩本異文須分開，完整十項理由非本次兩本共同內容。課程不能保證免除疾病或災害。","source":"./history-research.html#c04-001-r9-01"}],[["history","文本與歷史"],["doctrine","教法一致性"],["effect","實際效果"],["context","查證背景（不單獨證成）"]],function makeLabModel(cases){
  let active=0,card=0,states=cases.map(()=>({placements:Array(7).fill(""),initial:Array(3).fill(""),revised:false}));
  const s=()=>states[active],valid=()=>s().placements.every((x,i)=>x===cases[active].cards[i].axis);
  return {
   selectCase(i){if(!Number.isInteger(i)||!cases[i])return false;active=i;card=0;return true},
   selectCard(i){if(!Number.isInteger(i)||!cases[active].cards[i])return false;card=i;return true},
-  initial(i,v){if(![0,1,2].includes(i)||!["","支持","不支持","尚未確定"].includes(v))return false;s().initial[i]=v;s().revised=false;return true},
-  move(axis){if(!["","history","doctrine","effect","context"].includes(axis))return false;s().placements[card]=axis;s().revised=false;return true},
+  initial(i,v){if(![0,1,2].includes(i)||!["","支持","不支持","尚未確定"].includes(v))return false;if(s().initial[i]!==v){s().initial[i]=v;s().revised=false}return true},
+  move(axis){if(!["","history","doctrine","effect","context"].includes(axis))return false;if(s().placements[card]!==axis){s().placements[card]=axis;s().revised=false}return true},
   revise(){if(!valid()||!s().initial.every(Boolean))return false;s().revised=true;return true},
   reset(){states[active]={placements:Array(7).fill(""),initial:Array(3).fill(""),revised:false};card=0},
   snapshot(){return {active,card,placements:[...s().placements],initial:[...s().initial],revised:s().revised,ready:valid()&&s().initial.every(Boolean)}}

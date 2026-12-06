@@ -3343,8 +3343,8 @@ function makeLabModel(cases){
  return {
   selectCase(i){if(!Number.isInteger(i)||!cases[i])return false;active=i;card=0;return true},
   selectCard(i){if(!Number.isInteger(i)||!cases[active].cards[i])return false;card=i;return true},
-  initial(i,v){if(![0,1,2].includes(i)||!["","支持","不支持","尚未確定"].includes(v))return false;s().initial[i]=v;s().revised=false;return true},
-  move(axis){if(!["","history","doctrine","effect","context"].includes(axis))return false;s().placements[card]=axis;s().revised=false;return true},
+  initial(i,v){if(![0,1,2].includes(i)||!["","支持","不支持","尚未確定"].includes(v))return false;if(s().initial[i]!==v){s().initial[i]=v;s().revised=false}return true},
+  move(axis){if(!["","history","doctrine","effect","context"].includes(axis))return false;if(s().placements[card]!==axis){s().placements[card]=axis;s().revised=false}return true},
   revise(){if(!valid()||!s().initial.every(Boolean))return false;s().revised=true;return true},
   reset(){states[active]={placements:Array(7).fill(""),initial:Array(3).fill(""),revised:false};card=0},
   snapshot(){return {active,card,placements:[...s().placements],initial:[...s().initial],revised:s().revised,ready:valid()&&s().initial.every(Boolean)}}
@@ -3353,6 +3353,7 @@ function makeLabModel(cases){
 function installLab(cases,axes,makeModel,doc=document){
  const root=doc.getElementById("lab");if(!root)return;
  const q=id=>root.querySelector("#"+id),m=makeModel(cases);
+ function nextUnresolved(s){const cards=cases[s.active].cards,keys=cards.map((_,i)=>i);return keys.slice(s.card+1).concat(keys.slice(0,s.card)).find(i=>s.placements[i]!==cards[i].axis);}
  function draw(){
   const s=m.snapshot(),c=cases[s.active],card=c.cards[s.card],placed=s.placements[s.card];
   q("lab-case").value=String(s.active);q("lab-card").value=String(s.card);q("lab-original").textContent=c.rumor;
@@ -3364,10 +3365,10 @@ function installLab(cases,axes,makeModel,doc=document){
    q("lab-tray-"+id).textContent=list.length?list.join("、"):"尚無卡片";
    q("lab-move-"+id).setAttribute("aria-pressed",String(placed===id));
   });
-  q("lab-remove").disabled=!placed;
+  q("lab-remove").disabled=!placed;q("lab-next").disabled=nextUnresolved(s)===undefined;
   for(let i=0;i<3;i++){q("lab-initial-"+i).value=s.initial[i];q("lab-verdict-"+i).textContent=s.revised?"初判："+s.initial[i]+"；修訂："+c.verdicts[i]:"尚未整理修訂結論。"}
-  const n=s.placements.filter(Boolean).length;
-  q("lab-status").textContent="已歸檔 "+n+"／7 張。"+(s.ready?"可整理修訂海報。":"先保留三軸初判，再檢查每張卡的用途。");
+  const n=s.placements.filter(Boolean).length,correct=s.placements.filter((x,i)=>x===c.cards[i].axis).length;
+  q("lab-status").textContent="已歸檔 "+n+"／7 張，其中 "+correct+" 張用途適切。"+(s.ready?"可整理修訂海報。":"先保留三軸初判，再檢查每張卡的用途。");
   q("lab-revise").disabled=!s.ready;q("lab-revision").textContent=s.revised?c.revision:"修訂版尚未產生；原海報會保留。";
   q("lab-source").setAttribute("href",c.source);
  }
@@ -3376,9 +3377,10 @@ function installLab(cases,axes,makeModel,doc=document){
  for(let i=0;i<3;i++)q("lab-initial-"+i).addEventListener("change",e=>{m.initial(i,e.target.value);draw()});
  axes.forEach(([id])=>q("lab-move-"+id).addEventListener("click",()=>{m.move(id);draw()}));
  q("lab-remove").addEventListener("click",()=>{m.move("");draw()});
+ q("lab-next").addEventListener("click",()=>{const next=nextUnresolved(m.snapshot());if(next===undefined)return;m.selectCard(next);draw();q("lab-card-title").focus();});
  q("lab-revise").addEventListener("click",()=>{m.revise();draw()});
  q("lab-reset").addEventListener("click",()=>{m.reset();draw()});
- draw();
+ draw();q("lab-static").open=false;
 }
 function buildLabSection({historyHtml,claims,evidence}){
  need(historyHtml.includes('id="lab"')&&historyHtml.includes('id="s22-dossier"')&&claims.some(c=>c.id==="C22-001")&&evidence.some(e=>e.id==="E31"),"S22_REAL_LAB_ROUTE");
@@ -3390,7 +3392,7 @@ function buildLabSection({historyHtml,claims,evidence}){
  const trays=labAxes.map(([id,label])=>'<article class="story-subbox"><h4>'+esc(label)+'</h4><p id="lab-tray-'+id+'">尚無卡片</p><button type="button" id="lab-move-'+id+'" aria-pressed="false">移入'+esc(label)+'</button></article>').join("");
  const verdicts=labAxes.slice(0,3).map(([id,label],i)=>'<h4>'+esc(label)+'</h4><p id="lab-verdict-'+i+'"></p>').join("");
  const staticCases=cases.map(c=>'<article class="story-subbox"><h4>'+esc(c.title)+'</h4><p><strong>虛構原海報：</strong>'+esc(c.rumor)+'</p><ol>'+c.cards.map(x=>'<li><strong>'+esc(x.label)+'</strong>：'+esc(x.body)+' <em>'+esc(labAxes.find(a=>a[0]===x.axis)[1])+'</em>。'+esc(x.why)+(x.url?' <a href="'+esc(x.url)+'">查閱來源</a>':'')+'</li>').join("")+'</ol>'+c.verdicts.map((v,i)=>'<p><strong>'+esc(labAxes[i][1])+'：</strong>'+esc(v)+'</p>').join("")+'<p><strong>修訂海報：</strong>'+esc(c.revision)+'</p><p><a href="'+esc(c.source)+'">回到已核原典及異文</a></p></article>').join("");
- const story='<section id="lab" class="chapter theme-archive"><div class="container"><h2>把查證方法帶回生活</h2><div class="story-narrative"><p class="story-lead">你收到兩張宣稱有古經依據的現代海報。不要急著相信或否定；先拆成文本與歷史、教法一致性、實際效果三個不同的問題。</p><p>這是現代虛構的編輯室練習（外部教學改編），只重用本館已遷移的古鼓和伽藍原典。七步整理是現代研究方法，不是古經逐字所列，也不是療效實驗。</p></div><div id="s22-dossier" class="r83-workbench js-only"><label for="lab-case">選擇海報</label><select id="lab-case"'+selectStyle+'>'+caseOptions+'</select><h3>收到的原海報（虛構）</h3><p id="lab-original"></p>'+initial+'<h3>把七張材料移入適當的查證欄位</h3><label for="lab-card">選擇材料</label><select id="lab-card"'+selectStyle+'>'+cardOptions+'</select><h4 id="lab-card-title"></h4><p id="lab-card-body"></p><p><a id="lab-card-source" href="'+esc(cases[0].cards[0].url)+'">閱讀原典或對讀</a></p><p id="lab-card-placement" role="status"></p>'+trays+'<div class="controls"><button id="lab-remove" type="button">退回選中材料</button><button id="lab-reset" type="button">重置本案</button></div><p id="lab-status" role="status"></p><button id="lab-revise" type="button">整理修訂海報</button><h3>三個問題的修訂結果</h3>'+verdicts+'<h3>修訂海報（原海報仍保留）</h3><p id="lab-revision" role="status"></p><p><a id="lab-source" href="'+esc(cases[0].source)+'">查閱本案共同原典及異文</a></p></div><details id="lab-static" class="story-more" open><summary>不用操作也能完整閱讀兩個案卷</summary>'+staticCases+'</details><p><a id="lab-method" href="./history-research.html#method">三軸證據與七步方法的限制</a></p></div></section>';
+ const story='<section id="lab" class="chapter theme-archive"><div class="container"><h2>把查證方法帶回生活</h2><div class="story-narrative"><p class="story-lead">你收到兩張宣稱有古經依據的現代海報。不要急著相信或否定；先拆成文本與歷史、教法一致性、實際效果三個不同的問題。</p><p>這是現代虛構的編輯室練習（外部教學改編），只重用本館已遷移的古鼓和伽藍原典。七步整理是現代研究方法，不是古經逐字所列，也不是療效實驗。</p><figure class="story-subbox"><img id="lab-illustration" src="assets/history/illustrations/act4-diorama.webp" width="640" height="640" loading="lazy" style="display:block;width:100%;max-width:200px;height:auto;margin:0 auto" alt="一本打開的大書上有書桌、綠色檯燈與放大鏡的微縮模型"><figcaption class="small">現代生成插圖：想像的查證桌，不是考古實物。</figcaption></figure></div><div id="s22-dossier" class="r83-workbench js-only"><label for="lab-case">選擇海報</label><select id="lab-case"'+selectStyle+'>'+caseOptions+'</select><h3>收到的原海報（虛構）</h3><p id="lab-original"></p>'+initial+'<h3>把七張材料移入適當的查證欄位</h3><p id="lab-status" role="status"></p><label for="lab-card">選擇材料</label><select id="lab-card"'+selectStyle+'>'+cardOptions+'</select><h4 id="lab-card-title" tabindex="-1"></h4><p id="lab-card-body"></p><p><a id="lab-card-source" href="'+esc(cases[0].cards[0].url)+'">閱讀原典或對讀</a></p><p id="lab-card-placement" role="status"></p>'+trays+'<div class="controls"><button id="lab-remove" type="button">退回選中材料</button><button id="lab-next" type="button">下一張待查材料</button><button id="lab-reset" type="button">重置本案</button></div><button id="lab-revise" type="button">整理修訂海報</button><h3>三個問題的修訂結果</h3>'+verdicts+'<h3>修訂海報（原海報仍保留）</h3><p id="lab-revision" role="status"></p><p><a id="lab-source" href="'+esc(cases[0].source)+'">查閱本案共同原典及異文</a></p></div><details id="lab-static" class="story-more" open><summary>不用操作也能完整閱讀兩個案卷</summary>'+staticCases+'</details><p><a id="lab-method" href="./history-research.html#method">三軸證據與七步方法的限制</a></p></div></section>';
  const research='<section id="method" class="research-sec wide"><div class="container"><h2>查證工作台｜現代方法，不是佛說清單</h2><p>外部教學改編。文本共同性、教義一致性、實際效果是三個不同問題；可定年實物只能支持其具體命題，利益也不直接證明真偽。本練習不新增古代命題，也不提供科學實驗結果。</p><p>兩案均重用已核的早期共同命題，未重印任何未合格歷史底稿；版本異文與證據界線依原登錄。</p><div id="lab-library">'+cases.map(c=>'<p><a href="'+esc(c.source)+'">'+esc(c.title)+'：對讀原典、版本與限制</a></p>').join("")+'</div><p><a href="./history.html#lab">返回查證工作台</a></p></div></section>';
  return {story,research,script:"("+installLab.toString()+")("+JSON.stringify(cases)+","+JSON.stringify(labAxes)+","+makeLabModel.toString()+");\n"};
 }

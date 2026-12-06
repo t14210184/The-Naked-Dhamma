@@ -393,7 +393,7 @@ if (process.argv.includes('--stage-s05') && !process.argv.includes('--self-test'
 
 const scopedSocial={"index.html":"social-index.png","merit.html":"social-merit.png","history.html":"social-history.png","history-research.html":"social-history-research.png"};
 const scopedCss="assets/history/history.css";
-const scopedArt=["s01-visitors.webp","s02-workshop.webp","s04-town-square.webp","s05-rahula-courtyard.webp","s05-elephant-king.webp","s05-mirror-triptych.webp"].map(n=>"assets/history/illustrations/"+n);
+const scopedArt=["act4-diorama.webp","s01-visitors.webp","s02-workshop.webp","s04-town-square.webp","s05-rahula-courtyard.webp","s05-elephant-king.webp","s05-mirror-triptych.webp"].map(n=>"assets/history/illustrations/"+n);
 function planScopedAssets(outputs,css,ledger){
  const expectedEntries=[...Object.keys(scopedSocial),"r9-history.js"].sort();
  assert.deepEqual(Object.keys(outputs).sort(),expectedEntries,"R9 unexpected generated entries");
@@ -1376,16 +1376,19 @@ async function verifyIntegratedStaging(){
   await click("#leaks-source");assert.equal(await l("#leaks-factor-research li").count(),7);assert.equal(await l("#leaks-factor-research a").count(),14);assert.equal(await l("#leaks-paired article").count(),7);assert.equal(await l("#leaks-paired article a").count(),14);assert.equal(await l('#c00-024-r9-01[data-scope="CORE"] li').count(),2);assert.equal(await l('#leaks-t31-pending[data-scope="PENDING"], #leaks-ea-pending[data-scope="PENDING"]').count(),2);await click('#leaks-research a[href="./history.html#leaks-workbench"]');
 
   // S22: independent drafts, actual tray moves, wrong-axis rejection and reversible revision.
+  assert.equal(await l("#lab-static").getAttribute("open"),null);await l("#lab-illustration").scrollIntoViewIfNeeded();await l("#lab-illustration").evaluate(i=>i.decode());assert.equal(await l("#lab-illustration").evaluate(i=>i.naturalWidth===640&&i.naturalHeight===640),true);
   assert.equal(await l("#lab-revise").isDisabled(),true);
   for(let i=0;i<3;i++)await l("#lab-initial-"+i).selectOption("尚未確定");
   await l("#lab-move-effect").focus();await l("#lab-move-effect").press("Enter");
   assert.match(await l("#lab-tray-effect").textContent(),/追溯來源/);assert.match(await l("#lab-card-placement").textContent(),/需重查/);
   assert.equal(await l("#lab-revise").isDisabled(),true);
+  await click("#lab-move-history");await click("#lab-next");assert.equal(await l("#lab-card").inputValue(),"1");assert.equal(await page.evaluate(()=>document.activeElement.id),"lab-card-title");
   const labOrder=["history","history","history","doctrine","context","effect","context"];
   for(let i=0;i<7;i++){await l("#lab-card").selectOption(String(i));await click("#lab-move-"+labOrder[i]);}
   assert.equal(await l("#lab-revise").isDisabled(),false);await click("#lab-revise");
   assert.match(await l("#lab-original").textContent(),/一定減壓/);assert.match(await l("#lab-revision").textContent(),/尚待實證/);
-  assert.match(await l("#lab-verdict-2").textContent(),/未取得/);
+  assert.match(await l("#lab-verdict-2").textContent(),/未取得/);assert.equal(await l("#lab-next").isDisabled(),true);
+  const unchangedLabPoster=await l("#lab-revision").textContent();await click("#lab-move-context");assert.equal(await l("#lab-revision").textContent(),unchangedLabPoster,"S22 idempotent move must retain revision");
   await l("#lab-case").selectOption("1");assert.equal(await l("#lab-revise").isDisabled(),true);assert.match(await l("#lab-status").textContent(),/0／7/);
   await l("#lab-case").selectOption("0");assert.match(await l("#lab-revision").textContent(),/尚待實證/);
   await click("#lab-remove");assert.equal(await l("#lab-revise").isDisabled(),true);assert.match(await l("#lab-revision").textContent(),/尚未產生/);
@@ -1890,7 +1893,7 @@ async function verifyIntegratedStaging(){
   assert.equal(await reader.locator("#sense-middle .story-narrative").isVisible(),true);assert.equal(await reader.locator("#sm-object").isVisible(),false);await reader.locator("#sm-static summary").click();assert.equal(await reader.locator("#sm-static article").count(),6);assert.equal(await reader.locator("#sm-static-comparison").isVisible(),true);assert.equal(await reader.locator("#sense-middle [data-sm-passages] article a").count(),12);assert.equal(await reader.locator("#sm-source").isVisible(),true);
   assert.equal(await reader.locator("#food-table .story-narrative").isVisible(),true);assert.equal(await reader.locator("#food-receipt").isVisible(),false);await reader.locator("#food-static summary").click();assert.equal(await reader.locator("#food-static article").count(),3);assert.equal(await reader.locator("#food-source").isVisible(),true);assert.equal(await reader.locator("#food-rule-links a").count(),3);
   assert.equal(await reader.locator("#china .story-narrative").isVisible(),true);assert.equal(await reader.locator("#six-action-0").isVisible(),false);await reader.locator("#six-static summary").click();assert.equal(await reader.locator("#six-static article").count(),18);assert.equal(await reader.locator("#six-static article a").count(),18);assert.equal(await reader.locator("#six-static a[href=\"https://suttacentral.net/dn31/pli/ms#28.1\"]").count(),1);assert.equal(await reader.locator("#six-static a[href=\"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0641b06\"]").count(),1);assert.equal(await reader.locator("#six-source").isVisible(),true);assert.equal(await reader.locator("#six-do-0").isVisible(),false);await reader.locator("#six-modern-static summary").click();assert.equal(await reader.locator("#six-modern-static > ol > li").count(),6);assert.match(await reader.locator("#six-modern-static").textContent(),/無人接班/);
-  assert.equal(await reader.locator("#lab .story-narrative").isVisible(),true);assert.equal(await reader.locator("#lab-revise").isVisible(),false);assert.equal(await reader.locator("#lab-static article").count(),2);assert.equal(await reader.locator("#lab-static li").count(),14);assert.match(await reader.locator("#lab-static").textContent(),/不能承諾效果/);assert.equal(await reader.locator("#lab-method").isVisible(),true);
+  assert.equal(await reader.locator("#lab .story-narrative").isVisible(),true);assert.equal(await reader.locator("#lab-revise").isVisible(),false);assert.notEqual(await reader.locator("#lab-static").getAttribute("open"),null);assert.equal(await reader.locator("#lab-next").isVisible(),false);assert.equal(await reader.locator("#lab-static article").count(),2);assert.equal(await reader.locator("#lab-static li").count(),14);assert.match(await reader.locator("#lab-static").textContent(),/不能承諾效果/);assert.equal(await reader.locator("#lab-method").isVisible(),true);
   assert.equal(await reader.locator("#tr-year").isVisible(),false);assert.equal(await reader.locator("#tr-source").isVisible(),true);await reader.locator("#tr-static summary").click();assert.equal(await reader.locator("#tr-static article").count(),6);assert.match(await reader.locator("#tr-static").textContent(),/不是受戒證明/);
   assert.equal(await reader.locator("#ad-send").isVisible(),false);assert.equal(await reader.locator("#ad-source").isVisible(),true);await reader.locator("#ad-static summary").click();assert.equal(await reader.locator("#ad-static article").count(),6);assert.match(await reader.locator("#ad-static").textContent(),/不是古代律制完成紀錄/);
   assert.equal(await reader.locator("#rt-move").isVisible(),false);assert.equal(await reader.locator("#rt-source").isVisible(),true);await reader.locator("#rt-static summary").click();assert.equal(await reader.locator("#rt-static article").count(),6);assert.match(await reader.locator("#rt-static").textContent(),/不是安居羯磨或罪責判定/);
