@@ -1424,9 +1424,8 @@ function installEverydayStories(questionsData,robeRows,mettaEditions){
  }
  const pot=document.getElementById("metta");
  if(pot){
-  const q=s=>pot.querySelector(s);let variant="pali",scope=0;
+  const q=s=>pot.querySelector(s);let variant="pali",showAll=false;
   const editions=Object.fromEntries(mettaEditions.map(w=>[w.key,w]));
-  const scopes=["尚未開始示意","一位熟悉的人：願他安好","不熟悉或意見不同的人：也願他少一點苦","一切眾生（漢譯經文明示的方向）"];
   const day=Object.fromEntries(mettaEditions.map(w=>[w.key,{meals:0,practice:w.practice.map(()=>false)}]));
   function paint(){
    const d=day[variant],edition=editions[variant],n=edition.count;
@@ -1442,10 +1441,11 @@ function installEverydayStories(questionsData,robeRows,mettaEditions){
    q("#pot-meal-result").textContent="已送出 "+d.meals+"／3 個時段，依本版數字共 "+d.meals*n+" 鍋／釜（示意數量，不是功德）。";
    q("#pot-give").disabled=d.meals===3;
    q("#pot-undo-meal").disabled=d.meals===0;
-   q("#pot-expand").disabled=scope===3;
-   q("#pot-shrink").disabled=scope===0;
-   q("#pot-kindness").setAttribute("r",String(8+scope*14));
-   q("#pot-kind-result").textContent="此刻想像的祝願對象："+scopes[scope]+"。這是現代示意，不是修習程度的評分。";
+   q("#pot-expand").disabled=showAll;
+   q("#pot-shrink").disabled=!showAll;
+   q("#pot-kindness").setAttribute("r",showAll?"50":"8");
+   q("#pot-world").setAttribute("opacity",showAll?"1":".25");
+   q("#pot-kind-result").textContent=showAll?"圖中的各方同時亮起：願一切眾生安好，不分親疏。這只是空間示意，不是測量慈心。":"尚未開啟祝願圖。開啟時會同時呈現所有方向，不必依序挑選對象。";
    q("#pot-practice-pali").hidden=variant!=="pali";
    q("#pot-practice-han").hidden=variant!=="han";
    for(const b of pot.querySelectorAll("[data-pot-practice]")){
@@ -1459,9 +1459,9 @@ function installEverydayStories(questionsData,robeRows,mettaEditions){
   for(const b of pot.querySelectorAll("[data-pot-practice]"))b.addEventListener("click",()=>{const [version,index]=b.dataset.potPractice.split(":");if(version===variant){const i=Number(index);day[version].practice[i]=!day[version].practice[i];paint()}});
   q("#pot-give").addEventListener("click",()=>{if(day[variant].meals<3){day[variant].meals++;paint()}});
   q("#pot-undo-meal").addEventListener("click",()=>{if(day[variant].meals>0){day[variant].meals--;paint()}});
-  q("#pot-expand").addEventListener("click",()=>{if(scope<3){scope++;paint()}});
-  q("#pot-shrink").addEventListener("click",()=>{if(scope>0){scope--;paint()}});
-  q("#pot-reset").addEventListener("click",()=>{variant="pali";day.pali.meals=day.han.meals=0;day.pali.practice.fill(false);day.han.practice.fill(false);scope=0;paint()});paint();
+  q("#pot-expand").addEventListener("click",()=>{showAll=true;paint()});
+  q("#pot-shrink").addEventListener("click",()=>{showAll=false;paint()});
+  q("#pot-reset").addEventListener("click",()=>{variant="pali";day.pali.meals=day.han.meals=0;day.pali.practice.fill(false);day.han.practice.fill(false);showAll=false;paint()});paint();
  }
  const robe=document.getElementById("robe");
  if(robe){
@@ -5546,6 +5546,13 @@ function refineReaderPage(html,name){
  one('id="pot-reset">重新探索兩個傳本','id="pot-reset">重新開始');
  one('<p class="result" id="pot-kind-result" role="status"></p></div><div id="pot-static-comparison"','<p class="result" id="pot-kind-result" role="status"></p><details id="pot-edition-options" class="story-subbox"><summary>深入比較：切換傳本及慈心時段</summary>'+variantButtons+schedule+'</details></div><details id="pot-reading-details" class="story-subbox"><summary>不操作也能讀：兩本原典的完整比較</summary><div id="pot-static-comparison"');
  one('<p>兩本共同勸修慈心，但各本宗教果益的表述、施食數字及修習時段不可合成同一張功德量表；不能取代實際施食，也不是現代心理學或醫療成效，沒有規定擠牛乳必須花幾秒。</p></div></div><div id="s-metta"','<p>兩本共同勸修慈心，但各本宗教果益的表述、施食數字及修習時段不可合成同一張功德量表；不能取代實際施食，也不是現代心理學或醫療成效，沒有規定擠牛乳必須花幾秒。</p><p>'+mettaLimit+'</p></div></details></div><div id="s-metta"');
+ one("試著送完一天的三餐，再想想：除了提供食物，你心裡也願誰過得好？兩件事可以一起做，不必選邊站。","試著送出一天的食物，再打開祝願圖：除了給人食物，也願所有眾生安好。兩件事可以一起做，不必選邊站。");
+ one("<h3>2. 把注意力放到更多的人</h3><p class=\"reader-cue\">想像一位熟悉的人，願他少一點苦；接著也想想不熟悉或與你意見不同的人。這是現代練習提示，並非古經所列的修習階梯。</p>","<h3>2. 願一切眾生安好</h3><p class=\"reader-cue\">《雜阿含》1253 明說向一切眾生修慈心；SN 20.4 勸持續培養慈心，兩本都未列親疏階梯。打開祝願圖，所有方向同時亮起；圖形是現代示意，不是這兩經規定的步驟。</p>");
+ one("id=\"pot-expand\">再想到更多人","id=\"pot-expand\">打開全體眾生祝願圖");
+ one("id=\"pot-shrink\">回到前一個範圍","id=\"pot-shrink\">關閉祝願圖");
+ one("另有下方祝願範圍示意","另有不分親疏的全體眾生祝願圖");
+ one("<circle cx=\"160\" cy=\"164\" r=\"7\" fill=\"#e0bb78\"/>","<circle cx=\"160\" cy=\"164\" r=\"7\" fill=\"#e0bb78\"/><g id=\"pot-world\" opacity=\".25\" aria-hidden=\"true\"><circle cx=\"160\" cy=\"126\" r=\"5\" fill=\"#e0bb78\" stroke=\"#805a32\" stroke-width=\"1\"/><circle cx=\"187\" cy=\"137\" r=\"5\" fill=\"#e0bb78\" stroke=\"#805a32\" stroke-width=\"1\"/><circle cx=\"198\" cy=\"164\" r=\"5\" fill=\"#e0bb78\" stroke=\"#805a32\" stroke-width=\"1\"/><circle cx=\"187\" cy=\"191\" r=\"5\" fill=\"#e0bb78\" stroke=\"#805a32\" stroke-width=\"1\"/><circle cx=\"160\" cy=\"202\" r=\"5\" fill=\"#e0bb78\" stroke=\"#805a32\" stroke-width=\"1\"/><circle cx=\"133\" cy=\"191\" r=\"5\" fill=\"#e0bb78\" stroke=\"#805a32\" stroke-width=\"1\"/><circle cx=\"122\" cy=\"164\" r=\"5\" fill=\"#e0bb78\" stroke=\"#805a32\" stroke-width=\"1\"/><circle cx=\"133\" cy=\"137\" r=\"5\" fill=\"#e0bb78\" stroke=\"#805a32\" stroke-width=\"1\"/></g>");
+ one(">祝願範圍示意</text>",">不分親疏・全體眾生</text>");
  return before+html+after;
 }
 

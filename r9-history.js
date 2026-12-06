@@ -682,9 +682,8 @@ if(document.body.dataset.r9Mode==="stories"){
  }
  const pot=document.getElementById("metta");
  if(pot){
-  const q=s=>pot.querySelector(s);let variant="pali",scope=0;
+  const q=s=>pot.querySelector(s);let variant="pali",showAll=false;
   const editions=Object.fromEntries(mettaEditions.map(w=>[w.key,w]));
-  const scopes=["尚未開始示意","一位熟悉的人：願他安好","不熟悉或意見不同的人：也願他少一點苦","一切眾生（漢譯經文明示的方向）"];
   const day=Object.fromEntries(mettaEditions.map(w=>[w.key,{meals:0,practice:w.practice.map(()=>false)}]));
   function paint(){
    const d=day[variant],edition=editions[variant],n=edition.count;
@@ -700,10 +699,11 @@ if(document.body.dataset.r9Mode==="stories"){
    q("#pot-meal-result").textContent="已送出 "+d.meals+"／3 個時段，依本版數字共 "+d.meals*n+" 鍋／釜（示意數量，不是功德）。";
    q("#pot-give").disabled=d.meals===3;
    q("#pot-undo-meal").disabled=d.meals===0;
-   q("#pot-expand").disabled=scope===3;
-   q("#pot-shrink").disabled=scope===0;
-   q("#pot-kindness").setAttribute("r",String(8+scope*14));
-   q("#pot-kind-result").textContent="此刻想像的祝願對象："+scopes[scope]+"。這是現代示意，不是修習程度的評分。";
+   q("#pot-expand").disabled=showAll;
+   q("#pot-shrink").disabled=!showAll;
+   q("#pot-kindness").setAttribute("r",showAll?"50":"8");
+   q("#pot-world").setAttribute("opacity",showAll?"1":".25");
+   q("#pot-kind-result").textContent=showAll?"圖中的各方同時亮起：願一切眾生安好，不分親疏。這只是空間示意，不是測量慈心。":"尚未開啟祝願圖。開啟時會同時呈現所有方向，不必依序挑選對象。";
    q("#pot-practice-pali").hidden=variant!=="pali";
    q("#pot-practice-han").hidden=variant!=="han";
    for(const b of pot.querySelectorAll("[data-pot-practice]")){
@@ -717,9 +717,9 @@ if(document.body.dataset.r9Mode==="stories"){
   for(const b of pot.querySelectorAll("[data-pot-practice]"))b.addEventListener("click",()=>{const [version,index]=b.dataset.potPractice.split(":");if(version===variant){const i=Number(index);day[version].practice[i]=!day[version].practice[i];paint()}});
   q("#pot-give").addEventListener("click",()=>{if(day[variant].meals<3){day[variant].meals++;paint()}});
   q("#pot-undo-meal").addEventListener("click",()=>{if(day[variant].meals>0){day[variant].meals--;paint()}});
-  q("#pot-expand").addEventListener("click",()=>{if(scope<3){scope++;paint()}});
-  q("#pot-shrink").addEventListener("click",()=>{if(scope>0){scope--;paint()}});
-  q("#pot-reset").addEventListener("click",()=>{variant="pali";day.pali.meals=day.han.meals=0;day.pali.practice.fill(false);day.han.practice.fill(false);scope=0;paint()});paint();
+  q("#pot-expand").addEventListener("click",()=>{showAll=true;paint()});
+  q("#pot-shrink").addEventListener("click",()=>{showAll=false;paint()});
+  q("#pot-reset").addEventListener("click",()=>{variant="pali";day.pali.meals=day.han.meals=0;day.pali.practice.fill(false);day.han.practice.fill(false);showAll=false;paint()});paint();
  }
  const robe=document.getElementById("robe");
  if(robe){
