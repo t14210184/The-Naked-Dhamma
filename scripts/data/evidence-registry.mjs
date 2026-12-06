@@ -4434,7 +4434,16 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "rahulaReading": {
+      "heading": "巴利正文短引",
+      "quote": "hassāpi na musā bhaṇissāmī",
+      "lang": "pi",
+      "locator": "MN 61:7.10",
+      "start": "7.10",
+      "note": "自撰白話：即使開玩笑，也不說假話。",
+      "sourceBlob": "dcf6e856d884bfe5e6f1cc10eef423ed3e24a2f3"
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
@@ -4458,7 +4467,15 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "rahulaReading": {
+      "heading": "《中阿含》正文短引",
+      "quote": "不得戲笑妄言。",
+      "locator": "MA 14 T01.436a24",
+      "start": "0436a24",
+      "note": "水器、王象教誡在 T01.436a–b；436c–437b 為省察。T01.437a29–b01 善樂果句仍作「不淨」，如實記錄而不擅改。",
+      "sourceBlob": "b663ce5abbfe76d84586569652780369f59a85af"
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
@@ -4482,7 +4499,15 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "rahulaReading": {
+      "heading": "廣律正文短引",
+      "quote": "此是緣起，尚未制戒。",
+      "locator": "T1442 T23.761b17",
+      "start": "0761b17",
+      "note": "羅怙羅故事與後續制戒不同，個別緣起不作共同歷史。",
+      "sourceBlob": "2cf07bd3d5cf78ac22c68ac719b747cd3d093818"
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",

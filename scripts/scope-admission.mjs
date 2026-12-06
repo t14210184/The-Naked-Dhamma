@@ -235,6 +235,7 @@ const witnesses = [r9Evidence("E05-SN20.7"),r9Evidence("E05-SA1258")];
 function runScopeMigrationChecks(corpus,ledger,claims,evidence){
  checkWorshipReadings();
  checkFourAuthorityPresentation();
+ checkRahulaPresentation();
  checkComponentSourceAdmission();
  checkAngulimalaSupplement();
  checkTenSupplement();
@@ -529,11 +530,55 @@ function buildS02Migration({historyHtml,historyJs,claims,evidence,archive,ledger
 const rahulaClaim = r9Claim("C05-001-R9-01");
 const rahulaWitnesses = [r9Evidence("E08-MN61"),r9Evidence("E08-MA14"),r9Evidence("E08B-T1442")];
 
+// S05 story, repair exhibits and short quotations share the admitted proposition.
+function projectRahulaPresentation(claim,records){
+ publicWitnessRecords(claim,records);
+ const byId=uniqueMap(records,"Rahula witnesses");
+ const link=(id,start,label)=>{
+  const w=byId.get(id);need(w&&claim.witnessIds.includes(id),"R9_RAHULA_WRONG_WITNESS "+id);
+  const url=w.textKey==="MN61"?(need(/^\d+\.\d+$/.test(start),"R9_RAHULA_PALI_LOCATOR"),w.url+"#"+start):(need(/^\d{4}[abc]\d{2}$/.test(start)&&/_p\d{4}[abc]\d{2}$/.test(w.url),"R9_RAHULA_HAN_LOCATOR"),w.url.replace(/_p\d{4}[abc]\d{2}$/,"_p"+start));
+  auditAdmittedOutputLinks({"rahula-passage":url},[w],[claim]);
+  return '<a href="'+esc(url)+'">'+esc(label)+'</a>';
+ };
+ const narrative=claim.rahulaNarrative;
+ need(Array.isArray(narrative)&&narrative.length===3&&narrative.every(r=>nonblank(r.heading)&&nonblank(r.body)&&Array.isArray(r.refs)&&r.refs.length>=2),"R9_RAHULA_NARRATIVE");
+ const exhibits=claim.rahulaExhibits;
+ need(Array.isArray(exhibits)&&exhibits.length===7&&new Set(exhibits.map(r=>r.prompt)).size===7&&exhibits.every(r=>[r.prompt,r.material,r.why].every(nonblank)),"R9_RAHULA_EXHIBITS");
+ const reading=claim.witnessIds.map(id=>{
+  const w=byId.get(id),r=w.rahulaReading,registered=r9Evidence(id).rahulaReading;
+  need(r&&JSON.stringify(r)===JSON.stringify(registered)&&[r.heading,r.quote,r.locator,r.start,r.note].every(nonblank),"R9_RAHULA_READING_MISMATCH "+id);
+  assertPairedSourceBlob(w,r);
+  return '<div class="card-box"><h2>'+esc(r.heading)+'</h2><blockquote'+(r.lang==='pi'?' lang="pi"':'')+'>'+esc(r.quote)+'</blockquote><p>'+link(id,r.start,r.locator)+'；'+esc(r.note)+'</p></div>';
+ });
+ return {narrative:'<div class="story-subgrid">'+narrative.map(r=>'<div class="story-subbox"><h2>'+esc(r.heading)+'</h2><p>'+esc(r.body)+'</p><p class="small">'+r.refs.map(a=>link(a.id,a.start,a.label)).join("；")+'。</p></div>').join("")+'</div>',quotations:'<div class="research-grid-2">'+reading.join("")+'</div>',exhibits,link};
+}
+function projectRahulaExhibits(script,rows){
+ const byPrompt=new Map(rows.map(r=>[r.prompt,r])),seen=new Set();
+ const pattern=/(\{prompt:)("(?:[^"\\]|\\.)*")(,material:)("(?:[^"\\]|\\.)*")(,options:\[\[[\s\S]*?\]\],answer:"(?:[^"\\]|\\.)*",why:)("(?:[^"\\]|\\.)*")(\})/g;
+ const result=script.replace(pattern,(whole,pre,prompt,mat,old,rest,why,close)=>{
+  const key=JSON.parse(prompt),r=byPrompt.get(key);
+  need(r&&!seen.has(key),"R9_RAHULA_UNREVIEWED_EXHIBIT "+key);seen.add(key);
+  return pre+prompt+mat+JSON.stringify(r.material)+rest+JSON.stringify(r.why)+close;
+ });
+ need(seen.size===rows.length,"R9_RAHULA_EXHIBIT_COVERAGE");
+ return result;
+}
+function checkRahulaPresentation(){
+ const good=projectRahulaPresentation(rahulaClaim,rahulaWitnesses);
+ need(good.exhibits.every(r=>!r.material.includes("762b01")),"R9_RAHULA_OUT_OF_SCOPE_RULE");
+ for(const field of ["quote","start","sourceBlob"]){
+  const bad=rahulaWitnesses.map((w,i)=>i===0?{...w,rahulaReading:{...w.rahulaReading,[field]:"unreviewed"}}:w);
+  expectReject(()=>projectRahulaPresentation(rahulaClaim,bad),"R9_RAHULA_READING_MISMATCH");
+ }
+ const altered={...rahulaClaim,rahulaNarrative:rahulaClaim.rahulaNarrative.map((r,i)=>i===0?{...r,body:"未核定義"}:r)};
+ expectReject(()=>projectRahulaPresentation(altered,rahulaWitnesses),"R9_PUBLIC_CLAIM_MISMATCH");
+}
+
 function buildS05Migration({historyHtml,historyJs,claims,evidence,archive,ledger}){
  const parent=claims.filter(c=>c.id==="C05-001"),cards=evidence.filter(e=>["E08","E08B"].includes(e.id));
  need(parent.length===1&&parent[0].station===5&&parent[0].publicAnchor==="#rahula"&&parent[0].researchAnchor==="#rahula-reflection"&&["E08","E08B"].every(id=>parent[0].evidenceIds.includes(id)),"S05_REAL_CLAIM_ROUTE");
  need(cards.length===2&&cards.every(c=>c.access==="PRIMARY_CHECKED")&&cards.some(c=>c.id==="E08"&&c.locator.includes("MN 61")&&c.locator.includes("436a19"))&&cards.some(c=>c.id==="E08B"&&c.locator.includes("760b16")&&c.locator.includes("761b17")),"S05_REAL_EVIDENCE_ROUTE");
- const p=projectQualifiedClaim(rahulaClaim,rahulaWitnesses);
+ const p=projectQualifiedClaim(rahulaClaim,rahulaWitnesses),reviewed=projectRahulaPresentation(rahulaClaim,rahulaWitnesses);
  function change(s,a,b){need(s.split(a).length===2,"S05_EXPECTED_UNIQUE "+a.slice(0,90));return s.replace(a,()=>b)}
  const station=boundedSlice(historyHtml,'<section id="rahula" class="chapter theme-storybook"','<section id="direction"');
  let play=boundedSlice(station,'    <div class="play" id="s05-scene-a">','    <aside class="source-restoration-door">').trimEnd();
@@ -570,6 +615,7 @@ function buildS05Migration({historyHtml,historyJs,claims,evidence,archive,ledger
  ["文本共同核心、文獻間依存及碑銘能證明的範圍必須分開。","文本共同核心、文獻間依存及歷史事實必須分開。"],
  ['scenario.querySelector("#s05-story-rewind").addEventListener("click",()=>{sourceRepair.reset();stage=0;path=[];story();});','scenario.querySelector("#s05-story-rewind").addEventListener("click",()=>{sourceRepair.reset();clearCompletion();stage=0;path=[];story();});\n    scenario.querySelector("#s05-story-reset").addEventListener("click",()=>{prevention=false;repair=false;sourceRepair.reset();clearCompletion();stage=0;path=[];story();});\n    document.addEventListener("change",event=>{if(event.target.closest("#s05-source-repair"))clearCompletion();});']
  ])interaction=change(interaction,a,b);
+ interaction=projectRahulaExhibits(interaction,reviewed.exhibits);
  const repair=boundedSlice(historyJs,'  function createEvidenceRepair(','  // S12: Independent Sri Lankan Monasteries');
  const script=`(() => {
  const $=s=>document.querySelector(s),allNodes=s=>[...document.querySelectorAll(s)];
@@ -583,11 +629,11 @@ function buildS05Migration({historyHtml,historyJs,claims,evidence,archive,ledger
 })();\n`;
  const controls='<div class="controls js-only" role="group" aria-label="閱讀設定"><button id="r9-theme" type="button" aria-pressed="false">切換深淺色</button><button type="button" data-r9-font="20">20px</button><button type="button" data-r9-font="24">24px</button><button type="button" data-r9-font="28">28px</button></div>';
  const page=(title,body,js=false)=>'<!DOCTYPE html>\n<html lang="zh-Hant-TW" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(title)+'</title><link rel="stylesheet" href="assets/history/history.css">'+(js?'<script defer src="s05.js"></script>':'')+'</head><body><a class="skip" href="#main">直接跳到主要內容</a><main id="main"><div class="container"><p class="note">R9 內部遷移驗收樣本：第05站，未發布、非全館成品。</p>'+(js?controls:'')+'</div>'+body+'</main></body></html>\n';
- const story='<section id="rahula" class="chapter theme-storybook" data-station="5" tabindex="-1"><div class="container"><div class="kicker">第05站｜羅睺羅的誠實課</div><h1>一盆水、一頭象、一面鏡子：誠實為什麼重要？</h1><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p class="note">以下是不同古代經律的共同骨架及各版差異的白話改寫；不是佛陀逐字錄音，也不是現代心理學實驗。</p><div class="story-subgrid"><div class="story-subbox"><h2>第一幕：佛陀洗腳後問羅睺羅</h2><p>在巴利《中部》，佛陀來到羅睺羅住處，羅睺羅準備座位和洗腳水。佛陀留下少量水，問他看見了嗎？羅睺羅回答看見了。佛陀說，故意說謊而不覺得羞愧的人，出家修行的實質也只剩這麼少。接著倒掉剩水，把水器倒覆，再翻仰，讓他看見它依然空空的。漢譯《中阿含》也保存四個動作與問答，反覆提醒即使戲笑也不得妄言。</p><p class="small">MN 61:2–6；MA 14 T01.436a19–b12。</p></div><div class="story-subbox"><h2>第二幕：一頭護著長鼻的王象</h2><p>佛陀舉例：王象作戰時，其他部位都投入，卻保護鼻子。馴象者因此認為牠仍愛惜性命；等到連長鼻也投入，便認為牠已不惜性命，無所不為。經文拿這個故事警示：故意說謊而不慚愧，會使人失去對其他惡行的約束。這是經文中的比喻，不是動物學定律，也不是說一次無心失言就必然犯盡惡行。</p><p class="small">MN 61:7.1–11；MA 14 T01.436b12–27；T1442 T23.760c21–761a05。</p></div><div class="story-subbox"><h2>第三幕：為什麼照鏡子？</h2><p>佛陀問羅睺羅鏡子有什麼用，羅睺羅回答是用來照看的。佛陀接著教他反覆觀察身、語、意：想做之前先想是否傷害自己或別人，正在做時發現有害就停止，做完後看結果並防止再犯。巴利本對已作不善的身行、語行要求向導師或有智慧的同修發露；對不善意行則要求辨識、厭離與防護。無害善行則應歡喜、繼續培育，而不是一切行為都不做。</p><p class="small">MN 61:8–18；MA 14 T01.436c07–437b22；T1442 T23.761a06–b17。</p></div></div><details class="story-more" id="s05-vinaya-witness"><summary>另一份廣律故事：為什麼來訪者找不到佛陀？</summary><p>T1442 個別敘事：有人來問佛陀住哪裡，羅怙羅故意指錯路，讓他們找不到人、十分疲倦。比丘將此事稟告佛陀，佛陀才來教誡。水器末兩步在這本是傾側、覆地，而非倒覆、翻仰。這本及 MA 14 另有王象後與結尾偈頌，不能補進巴利原文。</p><p class="small">T23.760b16–761b17。</p><details id="s05-vinaya-question"><summary>故事結束時，已制定妄語戒了嗎？</summary><p>這個傳本明說「此是緣起，尚未制戒。」（T23.761b17）其後另敘制戒事件；不把故事的教誡冒稱戒條已於此時制定。</p></details></details></div>'+play+'<p id="r9-completion" data-completed="false" role="status" class="small js-only">尚未完成兩條生活路線與展牌修復。</p><div class="story-takeaway"><h2>帶回日常生活的三面鏡子</h2><p>想做以前：避免傷害。正在做時：發現有害就停止。做完之後：承認並修正已造成的傷害，避免再犯；無害的善行繼續培育。互動的群組故事是現代虛構，不能保證對方立刻原諒或消除所有後果。</p><p>'+esc(p.limitations)+'</p></div><div class="source-door" id="s-rahula"><p><strong>原典：</strong>MN 61:2–18；MA 14 T01.436a19–437b22；T1442 T23.760b16–761b17。</p><a class="button secondary" href="./history-research.html#rahula-reflection">逐本核對原典、故事與不同水器動作</a></div></div></section>';
+ const story='<section id="rahula" class="chapter theme-storybook" data-station="5" tabindex="-1"><div class="container"><div class="kicker">第05站｜羅睺羅的誠實課</div><h1>一盆水、一頭象、一面鏡子：誠實為什麼重要？</h1><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p class="note">以下是不同古代經律的共同骨架及各版差異的白話改寫；不是佛陀逐字錄音，也不是現代心理學實驗。</p>'+reviewed.narrative+'<details class="story-more" id="s05-vinaya-witness"><summary>另一份廣律故事：為什麼來訪者找不到佛陀？</summary><p>T1442 個別敘事：有人來問佛陀住哪裡，羅怙羅故意指錯路，讓他們找不到人、十分疲倦。比丘將此事稟告佛陀，佛陀才來教誡。水器末兩步在這本是傾側、覆地，而非倒覆、翻仰。這本及 MA 14 另有王象後與結尾偈頌，不能補進巴利原文。</p><p class="small">'+reviewed.link("E08B-T1442","0760b16","T23.760b16–761b17")+'。</p><details id="s05-vinaya-question"><summary>故事結束時，已制定妄語戒了嗎？</summary><p>這個傳本明說「此是緣起，尚未制戒。」（'+reviewed.link("E08B-T1442","0761b17","T23.761b17")+'）其後另敘制戒事件；不把故事的教誡冒稱戒條已於此時制定。</p></details></details></div>'+play+'<p id="r9-completion" data-completed="false" role="status" class="small js-only">尚未完成兩條生活路線與展牌修復。</p><div class="story-takeaway"><h2>帶回日常生活的三面鏡子</h2><p>想做以前：避免傷害。正在做時：發現有害就停止。做完之後：承認並修正已造成的傷害，避免再犯；無害的善行繼續培育。互動的群組故事是現代虛構，不能保證對方立刻原諒或消除所有後果。</p><p>'+esc(p.limitations)+'</p></div><div class="source-door" id="s-rahula"><p><strong>原典：</strong>MN 61:2–18；MA 14 T01.436a19–437b22；T1442 T23.760b16–761b17。</p><a class="button secondary" href="./history-research.html#rahula-reflection">逐本核對原典、故事與不同水器動作</a></div></div></section>';
  const archiveRows=ledger.trimEnd().split(/\r?\n/).slice(1).map(l=>l.split("\t")).filter(a=>a[0].startsWith("SRC-")&&a[7]==="#rahula");
  need(archiveRows.length===18,"S05_LEGACY_UNIT_COUNT");
  const references=["src-discern-ch07","src-early-ch04",...archiveRows.map(a=>a[0].toLowerCase())].map(id=>renderArchiveReference(id,archive)).join("");
- const research='<section id="rahula-reflection" class="research-sec wide" tabindex="-1"><div class="container"><div class="kicker">第05站｜三份經律的共同教誡與異文</div><h1>羅睺羅原典對讀</h1><p><a class="button secondary" href="./history.html#rahula">返回羅睺羅故事及操作</a></p><span id="c05-001"></span><span id="e08"></span><span id="e08b"></span>'+renderQualifiedClaim(rahulaClaim,rahulaWitnesses)+'<div class="research-grid-2"><div class="card-box"><h2>巴利正文短引</h2><blockquote lang="pi">hassāpi na musā bhaṇissāmī</blockquote><p>MN 61:7.10，自撰白話：即使開玩笑，也不說假話。</p></div><div class="card-box"><h2>《中阿含》正文短引</h2><blockquote>不得戲笑妄言。</blockquote><p>MA 14 T01.436a–b 水器、王象教誡；436c–437b 省察。T01.437a29–b01 善樂果句仍作「不淨」，如實記錄而不擅改。</p></div><div class="card-box"><h2>廣律正文短引</h2><blockquote>此是緣起，尚未制戒。</blockquote><p>T1442 T23.761b17。羅怙羅故事與後續制戒不同，個別緣起不作共同歷史。</p></div></div><p class="small">三份古代正文的短引與白話分開；不把同系漢譯再算一份完全獨立的家族，也不把古經當成業報的實驗證明。</p><details class="story-more"><summary>舊研究定位（保存索引，不公開原稿）</summary>'+references+'</details></div></section>';
+ const research='<section id="rahula-reflection" class="research-sec wide" tabindex="-1"><div class="container"><div class="kicker">第05站｜三份經律的共同教誡與異文</div><h1>羅睺羅原典對讀</h1><p><a class="button secondary" href="./history.html#rahula">返回羅睺羅故事及操作</a></p><span id="c05-001"></span><span id="e08"></span><span id="e08b"></span>'+renderQualifiedClaim(rahulaClaim,rahulaWitnesses)+''+reviewed.quotations+'<p class="small">三份古代正文的短引與白話分開；不把同系漢譯再算一份完全獨立的家族，也不把古經當成業報的實驗證明。</p><details class="story-more"><summary>舊研究定位（保存索引，不公開原稿）</summary>'+references+'</details></div></section>';
  const outputs={"history.html":page("羅睺羅｜R9共同經律遷移樣本",story,true),"history-research.html":page("羅睺羅原典對讀｜R9遷移樣本",research),"s05.js":script};
  for(const html of [outputs["history.html"],outputs["history-research.html"]]){assertNoLegacyRestoration(html);const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);need(new Set(ids).size===ids.length,"S05_DUPLICATE_IDS")}
  for(const [name,html] of Object.entries(outputs).filter(([n])=>n.endsWith(".html")))for(const m of html.matchAll(/href="(?:\.\/)?(history(?:-research)?\.html)?#([^"]+)"/g)){const dest=m[1]||name;need(outputs[dest]?.includes('id="'+m[2]+'"'),"S05_BROKEN_LINK "+m[0]);}

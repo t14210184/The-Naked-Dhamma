@@ -510,7 +510,7 @@ if(document.body.dataset.r9Mode==="stories"){
       });
       const witnessCases=[
         {prompt:"展牌一｜展出的水盆第四步應標為哪個版本？",material:"根本說一切有部律 T23.760c：傾側至地，接著覆之于地。MN 61／MA 14 則保留倒覆後翻仰的對照。",options:[["same","三本的最後兩個動作完全相同"],["variant","分開記錄：傾側、覆地與倒覆、翻仰"],["replace","以漢譯廣律覆蓋巴利與中阿含的文字"]],answer:"variant",why:"共同的妄語教誡不代表每個動作相同；應保存各傳本的異文。"},
-        {prompt:"展牌二｜羅怙羅受教的結尾就是正式制戒嗎？",material:"T23.761b17：「此是緣起，尚未制戒。」後文法手苾芻事件，T23.762b01 才列故妄語波逸底迦。",options:[["already","羅怙羅故事結束時已制戒"],["one","把法手與羅怙羅兩個故事當成同一事件"],["separate","分開教誡緣起及其後的制戒敘事"]],answer:"separate",why:"廣律明示尚未制戒；兩段是傳本文學中的敘事層次，不能據此裁定實際年代。"},
+        {prompt:"展牌二｜羅怙羅受教的結尾就是正式制戒嗎？",material:"T1442 T23.761b17：「此是緣起，尚未制戒。」此處明示羅怙羅故事只是教誡緣起；後續制戒敘事不在本共同命題的入選段落內。",options:[["already","羅怙羅故事結束時已制戒"],["one","把法手與羅怙羅兩個故事當成同一事件"],["separate","分開教誡緣起及其後的制戒敘事"]],answer:"separate",why:"廣律明示尚未制戒；兩段是傳本文學中的敘事層次，不能據此裁定實際年代。"},
         {prompt:"展牌三｜三份經律能支持多強的結論？",material:"T23.761b01–09 明列三時觀察三業；MN 61／MA 14 保存相近教誡。漢譯兩本可能有共同系譜。",options:[["identical","三份材料證明現存故事逐字出自佛陀"],["none","存在異文就等於沒有共同教誡"],["bounded","共同倫理教誡有文獻佐證；逐字原貌、傳承依存與歷史事件仍須另查"]],answer:"bounded",why:"文本共同核心、文獻間依存及歷史事實必須分開。"}
       ];
       start.addEventListener("click",()=>witnessRepair.show(witnessCases));
