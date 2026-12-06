@@ -1551,9 +1551,9 @@ async function verifyIntegratedStaging(){
   assert.equal(await page.locator("html").getAttribute("data-font-scale"),"normal");
   assert.equal(await l("#r9-topics").getAttribute("open"),null);
   assert.equal(await l("#r9-quick-nav a").count(),4);
-  assert.equal(await l('nav[aria-label="目前已遷移的部分內容"] a[href="./history.html#teacher"]').isVisible(),false);
+  assert.equal(await l('nav[aria-label="全部閱讀主題"] a[href="./history.html#teacher"]').isVisible(),false);
   await l("#r9-topics summary").focus();await l("#r9-topics summary").press("Enter");
-  assert.equal(await l('nav[aria-label="目前已遷移的部分內容"] a[href="./history.html#teacher"]').isVisible(),true);
+  assert.equal(await l('nav[aria-label="全部閱讀主題"] a[href="./history.html#teacher"]').isVisible(),true);
   await l("#r9-topics summary").press("Enter");assert.equal(await l("#r9-topics").getAttribute("open"),null);
   const libraryIds=await l("#library [data-core-index]").evaluateAll(nodes=>nodes.map(n=>n.dataset.coreIndex).sort());
   assert.deepEqual(libraryIds,expectedCoreIds,"all admitted CORE articles are directly indexed");
@@ -1572,7 +1572,7 @@ async function verifyIntegratedStaging(){
   await click("#library-group-1 summary");await click('#library a[data-core-index="c02-001-r9-01"]');assert.match(page.url(),/#c02-001-r9-01$/);
   assert.equal(await l('#c02-001-r9-01[data-scope="CORE"]').isVisible(),true);
   await click("#r9-topics summary");
-  await click('nav[aria-label="目前已遷移的部分內容"] a[href="./history.html#teacher"]');assert.match(page.url(),/history\.html#teacher$/);assert.deepEqual(errors,[]);
+  await click('nav[aria-label="全部閱讀主題"] a[href="./history.html#teacher"]');assert.match(page.url(),/history\.html#teacher$/);assert.deepEqual(errors,[]);
 
   await goto(pathToFileURL(resolve(root,"index.html")).href);
   assert.equal(await l("#other-stories").isVisible(),true);assert.equal(await l("#practice").isVisible(),true);
@@ -1686,6 +1686,9 @@ async function verifyIntegratedStaging(){
   await click('#raft-research a[href="./index.html#raft-story"]');
   await click('#other-stories a[href="./history.html#four"]');assert.match(page.url(),/history\.html#four$/);
   await goto(pathToFileURL(resolve(root,"merit.html")).href);
+  assert.match(await l("#story .story-subgrid").textContent(),/金盤盛銀、銀盤盛金、銅盤盛金/);
+  assert.equal(await l('#story a[href="https://cbetaonline.dila.edu.tw/zh/T01n0026_p0678a05"]').count(),1);
+  assert.match(await l("#robe .story-subgrid").textContent(),/巴利本由阿難繼續說出佛陀對她的教法助益.*漢譯本則由佛陀親自承認養育之恩/);
   assert.match(await l("#velama-tray").textContent(),/尚未交付/);
   await click('[data-vmeal="fine"]');await click('[data-vcare="rush"]');await click("#velama-send");assert.match(await l("#velama-tray").textContent(),/精緻餐點.*匆忙/);assert.equal(await l("#velama-art").getAttribute("transform"),"translate(130 0)");
   await click('[data-vmeal="rough"]');assert.match(await l("#velama-tray").textContent(),/尚未交付/);assert.equal(await l("#velama-art").getAttribute("transform"),"translate(0 0)");
@@ -1808,7 +1811,7 @@ async function verifyIntegratedStaging(){
   assert.equal(await reader.locator("#mind-static").isVisible(),true);assert.equal(await reader.locator("#mind-static article").count(),4);assert.deepEqual(await reader.locator("#mind-static article a").evaluateAll(nodes=>nodes.map(n=>n.getAttribute("href"))),["https://suttacentral.net/mn10/pli/ms#4.1","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0582b20","https://suttacentral.net/mn10/pli/ms#32.1","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0583c24","https://suttacentral.net/mn10/pli/ms#34.1","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0584a06","https://suttacentral.net/mn10/pli/ms#36.1","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0584a14"]);assert.equal(await reader.locator("#mind-record").isVisible(),false);assert.equal(await reader.locator("#mind-source").isVisible(),true);
   assert.equal(await reader.locator("#jh-static").isVisible(),true);assert.equal(await reader.locator("#jh-static article").count(),4);assert.deepEqual(await reader.locator("#jh-static article a").evaluateAll(nodes=>nodes.map(n=>n.getAttribute("href"))),["https://suttacentral.net/mn39/pli/ms#15.1","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0582c20","https://suttacentral.net/mn39/pli/ms#16.1","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0582c27","https://suttacentral.net/mn39/pli/ms#17.1","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0583a07","https://suttacentral.net/mn39/pli/ms#18.1","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0583a15"]);assert.equal(await reader.locator("#jh-add").isVisible(),false);assert.equal(await reader.locator("#jh-source").isVisible(),true);
   assert.equal(await reader.locator("#r9-quick-nav a").count(),4);assert.equal(await reader.locator("#r9-topics").getAttribute("open"),null);
-  await reader.locator("#r9-topics summary").click();assert.equal(await reader.locator('nav[aria-label="目前已遷移的部分內容"] a[href="./history.html#teacher"]').isVisible(),true);
+  await reader.locator("#r9-topics summary").click();assert.equal(await reader.locator('nav[aria-label="全部閱讀主題"] a[href="./history.html#teacher"]').isVisible(),true);
   await reader.locator("#r9-topics summary").click();assert.equal(await reader.locator("#r9-topics").getAttribute("open"),null);
   assert.equal(await reader.locator("#history-library-door").isVisible(),true);
   await reader.locator("#history-library-door").click();assert.equal(await reader.locator("#library [data-core-index]").count(),expectedCoreIds.length);

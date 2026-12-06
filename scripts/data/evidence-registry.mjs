@@ -4978,7 +4978,7 @@ export const R9_CORE_EVIDENCE = [
           "label": "AN 9.20:4",
           "card": {
             "number": "84,000",
-            "body": "巴利金盤盛銀、銀盤盛金，各八萬四千。"
+            "body": "巴利金盤盛銀、銀盤盛金、銅盤盛金，各八萬四千。"
           }
         },
         {
@@ -5099,8 +5099,8 @@ export const R9_CORE_EVIDENCE = [
         },
         {
           "key": "identity",
-          "start": "0678a06",
-          "label": "MA 155 T01.678a06–20"
+          "start": "0678a05",
+          "label": "MA 155 T01.678a05–20"
         },
         {
           "key": "practice",
@@ -5169,7 +5169,7 @@ export const R9_CORE_EVIDENCE = [
     },
     "textKey": "MA155",
     "title": "《中阿含》第155經〈須達哆經〉",
-    "locator": "T01 no.26, 677a10–678a21；677a12–b08粗妙與至心，b09–21大施，b21–678a05比較，678a06–20身分及昔未脫苦",
+    "locator": "T01 no.26, 677a10–678a21；677a12–b08粗妙與至心，b09–21大施，b21–678a05比較，678a05–20身分及昔未脫苦",
     "url": "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0677a10",
     "support": "糠飯麻羹薑菜、至心施、大施及過去世、四方僧房、三歸受戒、慈心及無常苦空非神；昔未脫苦。",
     "supportedClaimIds": [
