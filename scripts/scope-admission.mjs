@@ -5488,13 +5488,15 @@ function refineReaderPage(html,name){
  const nav=html.slice(begin,end).replace(/>([^<>]+)<\/a>/g,(whole,label)=>labels[label]?">"+labels[label]+"</a>":whole);
  html=html.slice(0,begin)+nav+html.slice(end);
  if(name==="index.html"){
-  one("<h2>毒箭譬喻：解脫的修學不應以先解答未記說的十種見解為條件；兩本都指出苦、苦的成因、苦的止息與通往止息之道才是這場對話的教導重點。</h2>","<h2>中了毒箭，為什麼還要等十個問題的答案？</h2>");
+  one("<h2>毒箭譬喻：解脫的修學不應以先解答未記說的十種見解為條件；兩本都指出苦、苦的成因、苦的止息與通往止息之道才是這場對話的教導重點。</h2>","<h2>中了毒箭，還要先查清誰射的嗎？</h2>");
   one("<h2>蛇與筏的兩個譬喻：為了解脫而正確理解教法，不為爭辯而曲解；教法用於渡越，不是用來執取。</h2>","<h2>過了河，還要把救命的筏扛在肩上嗎？</h2>");
-  one("<h2>象跡譬喻：線索不等於最後確認，四禪也不是修行終點。</h2>","<h2>看見大象的腳印，就算找到終點了嗎？</h2>");
+  one("<h2>象跡譬喻：線索不等於最後確認，四禪也不是修行終點。</h2>","<h2>只看見大腳印，就能認定是那頭大象嗎？</h2>");
   one("<h2>青年追問人生差異：七組行為與結果，不能倒過來責怪受苦者。</h2>","<h2>為什麼同樣是人，人生遭遇卻不同？</h2>");
   one("<h2>指鬘的轉變：真正的停下，是停止傷害眾生，而不只是停住腳步。</h2>","<h2>明明站住了，佛陀為什麼說他還沒停下？</h2>");
   one("<h3>兩本原典的七組具體說法</h3>","<h3>兩本原典的七組具體說法</h3><p>青年問的是行為及其果報；我們不能反過來從一個人正在受苦，判定他過去做過什麼。</p>");
   one("<div id=\"track-story-detail\"><div class=\"story-subgrid\">","<details class=\"story-more\"><summary>先看懂故事中的古代稱謂</summary><p>異學：其他修行傳統的人。婆羅門：古印度的一種宗教社會身分。剎利：王族、武士等社會階層。居士：在家人。沙門：出家修行者。四禪是經中敘述的禪定修習；這個故事尤其提醒，達到禪定還不是最終解脫。</p></details><div id=\"track-story-detail\"><div class=\"story-subgrid\">");
+  one("古經說他還沒知道答案就命終。這是古經譬喻的結局，不是醫療模擬。","古經說他還沒知道答案就命終。注意：中箭者追問射手與弓箭，鬘童子追問的是十種見解。兩組問題不同，佛陀以這個故事說明為什麼不能把十問的答案當成修學的前提。這是古經譬喻的結局，不是醫療模擬。");
+  one("<h3>兩條不同的追象路線</h3>","<h3>兩條不同的追象路線</h3><p>關鍵不是走了多遠，而是證據是否足夠。大腳印是線索；追象者仍須親眼看見大象，才能確認。</p>");
  }
  if(name!=="merit.html")return html;
  // Retain the registered complete narration in the research page. The scene cards
@@ -5553,6 +5555,9 @@ function refineReaderPage(html,name){
  one("另有下方祝願範圍示意","另有不分親疏的全體眾生祝願圖");
  one("<circle cx=\"160\" cy=\"164\" r=\"7\" fill=\"#e0bb78\"/>","<circle cx=\"160\" cy=\"164\" r=\"7\" fill=\"#e0bb78\"/><g id=\"pot-world\" opacity=\".25\" aria-hidden=\"true\"><circle cx=\"160\" cy=\"126\" r=\"5\" fill=\"#e0bb78\" stroke=\"#805a32\" stroke-width=\"1\"/><circle cx=\"187\" cy=\"137\" r=\"5\" fill=\"#e0bb78\" stroke=\"#805a32\" stroke-width=\"1\"/><circle cx=\"198\" cy=\"164\" r=\"5\" fill=\"#e0bb78\" stroke=\"#805a32\" stroke-width=\"1\"/><circle cx=\"187\" cy=\"191\" r=\"5\" fill=\"#e0bb78\" stroke=\"#805a32\" stroke-width=\"1\"/><circle cx=\"160\" cy=\"202\" r=\"5\" fill=\"#e0bb78\" stroke=\"#805a32\" stroke-width=\"1\"/><circle cx=\"133\" cy=\"191\" r=\"5\" fill=\"#e0bb78\" stroke=\"#805a32\" stroke-width=\"1\"/><circle cx=\"122\" cy=\"164\" r=\"5\" fill=\"#e0bb78\" stroke=\"#805a32\" stroke-width=\"1\"/><circle cx=\"133\" cy=\"137\" r=\"5\" fill=\"#e0bb78\" stroke=\"#805a32\" stroke-width=\"1\"/></g>");
  one(">祝願範圍示意</text>",">不分親疏・全體眾生</text>");
+ one("</details></div><div id=\"s-velama\"","</details><p id=\"velama-story-bridge\">剛才的餐盤能否送達，是生活中看得見的結果。古經接下來問得更遠：就算送出八萬四千件財物，布施是不是修行的全部？</p><p><a class=\"button secondary\" href=\"#ladder\">繼續故事：大布施之後</a></p></div><div id=\"s-velama\"");
+ one("<h2>不只是送出財物，還要怎樣修行？</h2><p>","<h2>不只是送出財物，還要怎樣修行？</h2><p>送完一餐，不代表自己所有的煩惱都消失了。隨藍故事從巨量施予接著談歸依、守戒、慈心與深入觀察。把這段和前面的送餐情境連在一起讀，就能看出古經的提問已從如何布施轉到如何修行。</p><p>");
+ one("慈心 gandhohanamattampi 不強定秒數；末項一彈指。","即使只有片刻的慈心（巴利原詞 gandhohanamattampi），也不強定秒數；末項一彈指。");
  return before+html+after;
 }
 
