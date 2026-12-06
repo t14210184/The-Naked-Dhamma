@@ -315,6 +315,18 @@ function planScopedAssets(outputs,css,ledger){
    assert.equal(new Set(attrs.map(a=>a[1])).size,attrs.length,error);
    return attrs;
   }
+  // Navigation is not an embedded asset or a tracking endpoint. Admit only
+  // the generated anchor shapes, including JS-populated source placeholders.
+  // Source qualification of the destination remains the generator's responsibility.
+  assert.ok(!/<(?:form|area|map)\b/i.test(body),"R9 unreviewed navigation element "+name);
+  for(const m of body.matchAll(/<a\b[^>]*>/gi)){
+   const error="R9 unreviewed navigation resource "+name;
+   const attrs=attrsFor(m[0],"a",error);
+   assert.ok(attrs.every(a=>a[1]==="hidden"?a[2]===undefined:["id","class","href","data-story-witness","data-core-index"].includes(a[1])&&a[2]!==undefined),error);
+   const href=attrs.find(a=>a[1]==="href")?.[2];
+   if(href===undefined)assert.ok(attrs.some(a=>a[1]==="id"&&a[2]),error);
+   else assert.match(href,/^(?:https:\/\/[^<>"\s]+|\.\/(?:index|merit|history|history-research)\.html(?:#[A-Za-z0-9_-]+)?|#[A-Za-z0-9_-]+)$/,error);
+  }
   for(const m of body.matchAll(/<input\b[^>]*>/gi)){
    const error="R9 unreviewed input resource "+name;
    const attrs=attrsFor(m[0],"input",error);
@@ -404,6 +416,16 @@ async function stageScopedAssets(root,outputs,{mkdirSync,writeFileSync,copyFileS
  assert.throws(()=>planScopedAssets({...outputs,"history.html":outputs["history.html"].replace('content="social-history.png"','content="social-merit.png"')},css,ledger),/wrong social preview/);
  assert.throws(()=>planScopedAssets({...outputs,"history.html":outputs["history.html"].replace(/<img[^>]*s05-mirror-triptych\.webp[^>]*>/,"")},css,ledger),/missing or unreviewed local asset/);
  for(const [fixture,error] of [
+  ["<a href=\"https://suttacentral.net/sn22.59\" ping=\"https://example.invalid/old\">fixture</a>",/navigation resource/],
+  ["<a href=\"https://suttacentral.net/sn22.59\" href=\"https://example.invalid/old\">fixture</a>",/navigation resource/],
+  ["<a href=\"https://suttacentral.net/sn22.59\" download=\"old.html\">fixture</a>",/navigation resource/],
+  ["<a href=\"javascript:void(0)\">fixture</a>",/navigation resource/],
+  ["<a href=\"data:text/html,fixture\">fixture</a>",/navigation resource/],
+  ["<a href=\"//example.invalid/old\">fixture</a>",/navigation resource/],
+  ["<a href=\"https://suttacentral.net/sn22.59\" onclick=\"void(0)\">fixture</a>",/navigation resource/],
+  ["<a href=https://suttacentral.net/sn22.59>fixture</a>",/navigation resource/],
+  ["<form action=\"https://example.invalid/old\"></form>",/navigation element/],
+  ["<map name=\"fixture\"><area href=\"https://example.invalid/old\"></map>",/navigation element/],
   ['<link rel="stylesheet" href="https://example.invalid/unreviewed.css">',/unreviewed link resource/],
   ["<meta property='og:image' content='https://example.invalid/old.png'>",/unreviewed metadata/],
   ['<object data="https://example.invalid/old.html"></object>',/unreviewed resource element/],
