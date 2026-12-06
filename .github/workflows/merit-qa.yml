@@ -110,6 +110,9 @@ jobs:
           node scripts/build-history.mjs
           git diff --exit-code -- index.html merit.html history.html history-research.html r9-history.js
           if node scripts/prepare-site.mjs _site; then echo 'R9 release lock failed'; exit 1; fi
+          if node scripts/prepare-site.mjs --candidate-preview _site; then echo 'R9 candidate scope lock failed'; exit 1; fi
+          test ! -e _site
+          test ! -e qa-screenshots/r9-integrated/release-manifest.json
       - name: Preserve exact R8 archived regression (not current product acceptance)
         # Independent regression still runs after assertion failures, but cannot run without installed dependencies.
         if: ${{ !cancelled() && steps.os_deps.outcome == 'success' && steps.browser_deps.outcome == 'success' }}

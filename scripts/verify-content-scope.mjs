@@ -188,8 +188,9 @@ selfTest();
 selfTestScopedPackageTree();
 selfTestScopedPackageReceipt();
 selfTestScopedCandidateManifest();
+selfTestScopedCandidateFinalization();
 if (!process.argv.includes('--self-test')) {
-  check({hash:p=>gitBlob(MIGRATED.has(p)?originalBytes(p):readFileSync(p)),read:p=>readFileSync(p,'utf8'),modules:readdirSync('scripts/data'),release:process.argv.includes('--release')});
+  check({hash:p=>gitBlob(MIGRATED.has(p)?originalBytes(p):readFileSync(p)),read:p=>readFileSync(p,'utf8'),modules:readdirSync('scripts/data'),release:process.argv.includes('--release')||process.argv.includes('--candidate-package')});
   const migration = runScopeMigrationChecks(JSON.parse(readFileSync('inputs/research-corpus.json','utf8')), originalText('docs/HISTORY_COVERAGE.tsv'), CLAIMS, EVIDENCE_ITEMS);
   console.log('R9 migration component checks: '+JSON.stringify(migration));
   await validatePersistedScopeAndEntries({write:process.argv.includes("--write-r9-entries")});
@@ -685,6 +686,48 @@ function selfTestScopedCandidateManifest(){
  console.log("R9 candidate manifest contract: actual staged bytes, seven negative fixtures; no release manifest written.");
 }
 
+function finalizeScopedCandidatePackage(root,expected,identity,receipt,destination,generatedAt){
+ assertScopedStageLocation(destination);
+ assert.ok(!lstatSync(destination,{throwIfNoEntry:false}),"R9 candidate destination already exists; refusing to replace it");
+ const manifest=projectScopedCandidateManifest(root,expected,identity,receipt,generatedAt);
+ const pending=mkdtempSync(resolve(dirname(destination),".r9-candidate-"));
+ try{
+  for(const file of manifest.files){
+   const to=resolve(pending,file.path);mkdirSync(dirname(to),{recursive:true});
+   writeFileSync(to,readFileSync(resolve(root,file.path)),{flag:"wx"});
+  }
+  writeFileSync(resolve(pending,"release-manifest.json"),JSON.stringify(manifest,null,2)+"\n",{encoding:"utf8",flag:"wx"});
+  assertScopedPackageTree(pending,[...expected,"release-manifest.json"]);
+  assert.deepEqual(JSON.parse(readFileSync(resolve(pending,"release-manifest.json"),"utf8")),manifest);
+  for(const file of manifest.files){
+   const bytes=readFileSync(resolve(pending,file.path));
+   assert.equal(bytes.length,file.bytes,"R9 candidate file length "+file.path);
+   assert.equal(createHash("sha256").update(bytes).digest("hex"),file.sha256,"R9 candidate file hash "+file.path);
+  }
+  assert.ok(!lstatSync(destination,{throwIfNoEntry:false}),"R9 candidate destination appeared during staging");
+  renameSync(pending,destination);
+  return manifest;
+ }finally{rmSync(pending,{recursive:true,force:true});}
+}
+function selfTestScopedCandidateFinalization(){
+ const tmp=mkdtempSync(resolve(tmpdir(),"dhamma-candidate-finalization-"));
+ try{
+  const root=resolve(tmp,"stage"),destination=resolve(tmp,"candidate"),expected=[".nojekyll","history.html","assets/art.webp"],sha="a".repeat(40),identity={checkoutSha:sha,sourceRepo:"t14210184/The-Naked-Dhamma",sourceBranch:"feature/test"},stamp="2026-12-06T00:00:00.000Z";
+  mkdirSync(resolve(root,"assets"),{recursive:true});writeFileSync(resolve(root,".nojekyll"),"");writeFileSync(resolve(root,"history.html"),"reviewed");writeFileSync(resolve(root,"assets/art.webp"),Buffer.from([0,128,255]));
+  const receipt=buildScopedPackageReceipt(root,expected,sha);
+  const manifest=finalizeScopedCandidatePackage(root,expected,identity,receipt,destination,stamp);
+  assert.equal(manifest.bundleSha256,receipt.bundleSha256);assertScopedPackageTree(destination,[...expected,"release-manifest.json"]);
+  for(const file of expected)assert.ok(readFileSync(resolve(destination,file)).equals(readFileSync(resolve(root,file))));
+  assert.deepEqual(JSON.parse(readFileSync(resolve(destination,"release-manifest.json"),"utf8")),manifest);
+  assert.throws(()=>finalizeScopedCandidatePackage(root,expected,identity,receipt,destination,stamp),/destination already exists/);
+  assert.deepEqual(JSON.parse(readFileSync(resolve(destination,"release-manifest.json"),"utf8")),manifest);
+  writeFileSync(resolve(root,"history.html"),"modified");const blocked=resolve(tmp,"blocked");
+  assert.throws(()=>finalizeScopedCandidatePackage(root,expected,identity,receipt,blocked,stamp),/receipt identity, inventory or byte digest mismatch/);
+  assert.ok(!lstatSync(blocked,{throwIfNoEntry:false}));assert.deepEqual(readdirSync(tmp).sort(),["candidate","stage"]);
+ }finally{rmSync(tmp,{recursive:true,force:true});}
+ console.log("R9 synthetic candidate finalization: exact copy, manifest and destination/changed-byte rejection passed; fixture removed.");
+}
+
 async function stageScopedAssets(root,outputs,{mkdirSync,writeFileSync,copyFileSync,rmSync,statSync,resolve,dirname},{reuse=false}={}){
  const {execFileSync}=await import("node:child_process");
  const render=(to,staged)=>execFileSync("/usr/bin/python3",["scripts/render-social.py",to,...(staged?["--r9-stage"]:[])],{stdio:"inherit"});
@@ -772,6 +815,7 @@ async function stageScopedAssets(root,outputs,{mkdirSync,writeFileSync,copyFileS
  }
  console.log("R9_INTERNAL_RECEIPT_PASS: "+JSON.stringify({checkoutSha,fileCount:receipt.fileCount,bundleSha256:receipt.bundleSha256,reuse}));
  console.log("R9_SCOPED_ASSETS_PASS: "+JSON.stringify({files:expected.length,illustrations:planned.records.size,stagedSocial:planned.social,bytes:expected.reduce((sum,p)=>sum+statSync(resolve(root,p)).size,0)}));
+ return {expected,identity,receipt};
 }
 
 function readIntegratedInputs(){
@@ -811,6 +855,18 @@ async function validatePersistedScopeAndEntries({write=false}={}){
 
 // Reuse the admitted four-page generator and existing rights/staging checks.
 // This command builds an internal QA package only; it has no release manifest or deployment path.
+async function buildGuardedCandidatePackage(){
+ const identity=readScopedCheckoutIdentity();
+ assert.equal(identity.sourceRepo,"t14210184/The-Naked-Dhamma","R9 candidate package requires exact same-repository PR job");
+ assert.ok(identity.sourceBranch&&identity.sourceBranch!=="main","R9 candidate source branch");
+ const {mkdirSync,writeFileSync,copyFileSync,rmSync,statSync}=await import("node:fs");
+ const {resolve,dirname}=await import("node:path");
+ const root=resolve("qa-screenshots/r9-integrated"),args=readIntegratedInputs(),outputs=buildIntegratedMigration(args);
+ const verified=await stageScopedAssets(root,outputs,{mkdirSync,writeFileSync,copyFileSync,rmSync,statSync,resolve,dirname},{reuse:true});
+ const manifest=finalizeScopedCandidatePackage(root,verified.expected,verified.identity,verified.receipt,resolve("_site"),new Date().toISOString());
+ console.log("R9_CANDIDATE_PACKAGE_FINALIZED: "+JSON.stringify({commitSha:manifest.commitSha,sourceBranch:manifest.sourceBranch,fileCount:manifest.fileCount,bundleSha256:manifest.bundleSha256,channel:manifest.channel}));
+}
+
 async function buildIntegratedStage(){
  const {mkdirSync,writeFileSync,copyFileSync,rmSync,statSync}=await import("node:fs");
  const {resolve,dirname}=await import("node:path");
@@ -1051,7 +1107,7 @@ async function verifyIntegratedStaging(){
     for(const link of await startPage.locator("#r9-quick-nav a").all()){const b=await link.boundingBox();assert.ok(b&&b.width>=48&&b.height>=48,"R9 quick navigation touch target "+name);}
     assert.ok(box.y<400,"R9 start should appear earlier than batch 176 "+name);
     assert.ok(await startPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"R9 entry overflow "+name);
-    await startPage.screenshot({path:resolve(root,"entry-"+name.replace(".html","")+"-320-nojs.png")});
+    await startPage.screenshot({path:resolve(root,"..","r9-integrated-entry-"+name.replace(".html","")+"-320-nojs.png")});
     await start.click();
     assert.equal(new URL(startPage.url()).hash,"#"+id);
     assert.equal(await startPage.locator("#"+id).count(),1);
@@ -1450,7 +1506,7 @@ async function verifyIntegratedStaging(){
 
   await click("#r9-theme");assert.equal(await l("html").getAttribute("data-theme"),"light");await click('[data-r9-font="28"]');assert.equal(await l("html").getAttribute("data-font-scale"),"large");
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+2),false);
-  await l("#teacher").scrollIntoViewIfNeeded();await l("#teacher").screenshot({path:resolve(root,"s03-mobile-light-large.png")});
+  await l("#teacher").scrollIntoViewIfNeeded();await l("#teacher").screenshot({path:resolve(root,"..","r9-integrated-s03-mobile-light-large.png")});
   await click("#s-teacher a");assert.match(page.url(),/history-research\.html#teacher-investigation$/);
   const readCoreIds = await l('[data-scope="CORE"]').evaluateAll(nodes=>nodes.map(node=>node.id).sort());
   assert.deepEqual(readCoreIds,expectedCoreIds,"R9 integrated admitted claim identities");
@@ -1574,7 +1630,7 @@ async function verifyIntegratedStaging(){
   await l("#salt-volume-input").fill("100");assert.match(await l("#salt-result").textContent(),/100 mL 約 10 g\/L/);assert.equal(await l("#salt-large-water").getAttribute("height"),"13");assert.equal(await l("#salt-large-water").getAttribute("height"),await l("#salt-small-water").getAttribute("height"));assert.equal(await l("#salt-add").isDisabled(),true);
   await click("#salt-reset");assert.equal(await l("#salt-volume-input").inputValue(),"1000");assert.equal(await l("#salt-large-water").getAttribute("height"),"130");assert.match(await l("#salt-result").textContent(),/尚未投入/);
   await click("#r9-theme");await click('[data-r9-font="28"]');assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+2),false);
-  await l("#elephant").scrollIntoViewIfNeeded();await l("#elephant").screenshot({path:resolve(root,"elephant-mobile-light-large.png")});
+  await l("#elephant").scrollIntoViewIfNeeded();await l("#elephant").screenshot({path:resolve(root,"..","r9-integrated-elephant-mobile-light-large.png")});
   await click("#source-elephant a");assert.equal(await l('#elephant-research [data-scope="CORE"]').isVisible(),true);await click('#elephant-research a[href="./index.html#elephant"]');
   assert.equal(await l("#salt-story-detail a").count(),4);assert.match(await l("#salt-story-detail").textContent(),/恆河/);
   await click("#source-4 a");assert.equal(await l('#salt-research [data-scope="CORE"]').isVisible(),true);assert.equal(await l("#salt-research-detail article").count(),2);assert.equal(await l("#salt-research-detail article").nth(0).locator("ol li").count(),5);assert.equal(await l("#salt-research-detail article").nth(1).locator("ol li").count(),5);assert.match(await l("#salt-research-detail article").nth(1).textContent(),/對應與巴利本相反/);assert.equal(await l('#salt-research-detail a[href="https://cbetaonline.dila.edu.tw/zh/T01n0026_p0433b13"]').count(),1);assert.equal(await l('#salt-research-detail a[href="https://suttacentral.net/an3.100/pli/ms#13.3"]').count(),1);await click('#salt-research a[href="./index.html#salt"]');
@@ -1914,7 +1970,7 @@ async function verifyScopedNativeMatrix(){
   if(ax.violations.length)console.error("R9 native axe",JSON.stringify(ax.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))));
   assert.equal(ax.violations.length,0,"R9 native axe violations "+name+" "+engine);
   assert.deepEqual(errors,[],"R9 native runtime errors");
-  await page.screenshot({path:resolve(root,"native-"+engine+"-"+name.replace(".html","")+".png")});
+  await page.screenshot({path:resolve(root,"..","r9-integrated-native-"+engine+"-"+name.replace(".html","")+".png")});
   await context.close();
   const nojs=await browser.newContext({viewport:{width:320,height:740},javaScriptEnabled:false});
   const reader=await nojs.newPage();await reader.goto(url);
@@ -1928,3 +1984,5 @@ async function verifyScopedNativeMatrix(){
  }finally{if(browser)await browser.close();await new Promise(ok=>server.close(ok))}
 }
 if(process.argv.includes("--native-matrix")&&!process.argv.includes("--self-test"))await verifyScopedNativeMatrix();
+
+if(process.argv.includes("--candidate-package")&&!process.argv.includes("--self-test")){assert.deepEqual(process.argv.slice(2),["--candidate-package"]);await buildGuardedCandidatePackage();}
