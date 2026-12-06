@@ -4,9 +4,16 @@ import {spawn} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-const file=resolve('merit.html'),html=readFileSync(file,'utf8');
+const siteRoot=resolve(process.env.SITE_DIR||'_site');
+const file=resolve(siteRoot,'merit.html'),html=readFileSync(file,'utf8');
+const idxFile=resolve(siteRoot,'index.html'),idxHtml=readFileSync(idxFile,'utf8');
 let failures=0;
 function check(ok,msg){console.log((ok?'PASS ':'FAIL ')+msg);if(!ok)failures++;}
+check(existsSync(file)&&existsSync(idxFile),'Both index.html and merit.html staged in '+siteRoot);
+const idxIds=[...idxHtml.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
+check(idxIds.length===new Set(idxIds).size,'index.html unique ID attributes');
+const idxJs=[...idxHtml.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(x=>x[1]);
+check(idxJs.length>=1,'index.html inline script present');for(const src of idxJs){try{new Function(src);check(true,'index.html JS syntax')}catch(e){check(false,'index.html JS syntax: '+e.message);}}
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
 check(!html.includes('末級'),'No unexplained Buddhist ranking jargon');
 check(ids.length===new Set(ids).size,'Unique ID attributes');
@@ -18,12 +25,33 @@ check(js.length===1,'One inline script');for(const src of js){try{new Function(s
 const chrome=process.env.CHROME_BIN||['/usr/bin/google-chrome','/usr/bin/google-chrome-stable','/usr/bin/chromium'].find(existsSync);
 if(!chrome)throw Error('No Chrome binary; browser checks remain UNKNOWN');
 const dir=mkdtempSync(join(tmpdir(),'merit-test-')),imgs=resolve('qa-screenshots');mkdirSync(imgs,{recursive:true});
-const proc=spawn(chrome,['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--remote-debugging-port=0','--remote-allow-origins=*','--user-data-dir='+dir,'about:blank'],{stdio:'ignore'});
+const proc=spawn(chrome,['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--remote-debugging-port=0','--remote-allow-origins=*','--user-data-dir='+dir,'about:blank'],{stdio:['ignore','ignore','pipe']});
+let startupError=null, startupExit=null, chromeStderr='';
+proc.once('error',e=>{startupError=e;});
+proc.once('exit',(code,signal)=>{startupExit={code,signal};});
+proc.stderr.setEncoding('utf8');
+proc.stderr.on('data',chunk=>{chromeStderr=(chromeStderr+chunk).slice(-8192);});
 const sleep=n=>new Promise(r=>setTimeout(r,n));
 let ws;
 async function run(){
- let port=0;for(let i=0;i<100;i++){const p=join(dir,'DevToolsActivePort');if(existsSync(p)){port=Number(readFileSync(p,'utf8').split('\n')[0]);break;}await sleep(100);}if(!port)throw Error('Chrome CDP did not start');
- const list=await(await fetch('http://127.0.0.1:'+port+'/json/list')).json(),page=list.find(x=>x.type==='page');if(!page)throw Error('No page');
+ let port=0,page;
+ const portFile=join(dir,'DevToolsActivePort'),deadline=Date.now()+30000;
+ console.log('CHROME_START '+chrome);
+ while(Date.now()<deadline){
+  if(startupError||startupExit)throw Error('Chrome exited before CDP ready: '+JSON.stringify({error:startupError?.message,exit:startupExit})+'\n'+chromeStderr);
+  if(existsSync(portFile)){
+   port=Number(readFileSync(portFile,'utf8').split('\n')[0]);
+   if(Number.isInteger(port)&&port>0&&port<=65535){
+    try{
+     const response=await fetch('http://127.0.0.1:'+port+'/json/list',{signal:AbortSignal.timeout(1000)});
+     if(response.ok)page=(await response.json()).find(x=>x.type==='page'&&x.webSocketDebuggerUrl);
+    }catch(e){/* Endpoint may not be ready yet; retry within the fixed startup deadline. */}
+    if(page)break;
+   }
+  }
+  await sleep(100);
+ }
+ if(!page)throw Error('Chrome CDP did not start within 30s: '+JSON.stringify({chrome,port,exit:startupExit})+'\n'+chromeStderr);
  ws=new WebSocket(page.webSocketDebuggerUrl);
  await new Promise((ok,fail)=>{ws.addEventListener('open',ok,{once:true});ws.addEventListener('error',fail,{once:true});});
  let seq=0;const jobs=new Map(),exceptions=[];
