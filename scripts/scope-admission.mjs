@@ -231,6 +231,7 @@ const pilot = r9Claim("C02-001-R9-01");
 const witnesses = [r9Evidence("E05-SN20.7"),r9Evidence("E05-SA1258")];
 
 function runScopeMigrationChecks(corpus,ledger,claims,evidence){
+ checkComponentSourceAdmission();
  checkAdmittedOutputLinks(R9_CORE_EVIDENCE,R9_CORE_CLAIMS);
  checkVelamaReadings();
  checkVelamaScenes();
@@ -5081,6 +5082,57 @@ function checkAdmittedOutputLinks(witnesses,claims){
  }
 }
 
+
+// Bind each integrated producer, including its no-JS story and client payload,
+// to its own CORE cards and explicit educational reuse. Cross-component source
+// reuse is intentional only where the narrative already names that exercise.
+// This catches wrong-proposition source routing, not free-form semantic drift.
+function auditClaimBoundComponent(name,parts,registry,reuse=[]){
+ const research=parts.research??parts["history-research.html"];
+ need(typeof research==="string","R9_COMPONENT_RESEARCH "+name);
+ const ids=[...new Set([...research.matchAll(/data-scope="CORE" id="([^"]+)"/g)].map(x=>x[1].toUpperCase()))];
+ const allIds=[...new Set([...ids,...reuse])];
+ need(allIds.length>0,"R9_COMPONENT_NO_CLAIM "+name);
+ const own=registry.claims.filter(c=>ids.includes(c.id));
+ const selected=registry.claims.filter(c=>allIds.includes(c.id));
+ need(selected.length===allIds.length&&own.length===ids.length,"R9_COMPONENT_UNKNOWN_CLAIM "+name);
+ for(const c of selected)projectQualifiedClaim(c,registry.evidence);
+ const witnesses=registry.evidence.filter(w=>selected.some(c=>c.witnessIds.includes(w.id)));
+ const surface=Object.entries(parts).filter(([k,v])=>typeof v==="string"&&k!=="research"&&k!=="history-research.html");
+ need(surface.length>0,"R9_COMPONENT_NO_STORY_OR_CLIENT "+name);
+ try{
+  const storyAudit=auditAdmittedOutputLinks(Object.fromEntries(surface.map(([k,v])=>[name+":"+k,v])),witnesses,selected);
+  const researchAudit=auditAdmittedOutputLinks({"history-research.html":tagResearchSupplementLinks(research,own)},witnesses,own);
+  return {name,ownedClaims:ids,reusedClaims:reuse,storyUris:Object.values(storyAudit).reduce((n,x)=>n+x.uniqueLiteralUris,0),researchUris:researchAudit["history-research.html"].uniqueLiteralUris};
+ }catch(e){throw Error("R9_COMPONENT_SOURCE "+name+" "+e.message);}
+}
+function auditIntegratedComponentSources(components,registry){
+ const reuse={
+  other:["C01-001-R9-01","C05-001-R9-01"],
+  lab:["C02-001-R9-01","C04-001-R9-01"],
+  copy:["C15-001-R9-01","C11-002-R9-02"]
+ };
+ for(const name of Object.keys(reuse))need(Object.hasOwn(components,name),"R9_COMPONENT_REUSE_MISSING "+name);
+ const rows=Object.entries(components).map(([name,parts])=>auditClaimBoundComponent(name,parts,registry,reuse[name]||[]));
+ const all=rows.flatMap(r=>r.ownedClaims);
+ need(all.length===registry.claims.length&&new Set(all).size===all.length&&registry.claims.every(c=>all.includes(c.id)),"R9_COMPONENT_CORE_OWNERSHIP");
+ return rows;
+}
+function checkComponentSourceAdmission(){
+ const registry={claims:R9_CORE_CLAIMS,evidence:R9_CORE_EVIDENCE};
+ const own=r9Claim("C01-001-R9-01");
+ const good=r9Evidence(own.witnessIds[0]),wrong=r9Evidence("E00-SN3.24");
+ const fragment=renderQualifiedClaim(own,registry.evidence);
+ const valid={story:'<p><a href="'+esc(good.url)+'">source</a></p>',research:fragment,script:'const source='+JSON.stringify(good.url)+';'};
+ auditClaimBoundComponent("fixture",valid,registry);
+ auditAdmittedOutputLinks({"index.html":wrong.url},registry.evidence,registry.claims);
+ for(const key of ["story","script","research"]){
+  const changed={...valid,[key]:valid[key]+' <a href="'+wrong.url+'">wrong-proposition source</a>'};
+  expectReject(()=>auditClaimBoundComponent("fixture",changed,registry),"R9_COMPONENT_SOURCE fixture");
+ }
+ expectReject(()=>auditClaimBoundComponent("fixture",{...valid,research:"<p>No claim card</p>"},registry),"R9_COMPONENT_NO_CLAIM");
+}
+
 function buildIntegratedMigration(args){
  const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args),continuation=buildContinuation(args),vinaya=buildVinayaSection(args),ten=buildTenDeeds(args),money=buildMoneySection(args),sima=buildSimaSection(args),quorum=buildQuorumSection(args),brahma=buildBrahmaSection(args),fruit=buildFruitSection(args),cases=buildMeritCases(args),practice=buildMeritPractice(args),truth=buildTruthSection(args),anatta=buildAnattaSection(args),dependent=buildDependentSection(args),eightfold=buildPathSection(args),mindfulness=buildMindfulnessSection(args),jhana=buildJhanaSection(args),invitation=buildInvitationSection(args),women=buildWomenSection(args),retreat=buildRetreatSection(args),admonition=buildAdmonitionSection(args),training=buildTrainingSection(args),lab=buildLabSection(args),six=buildSixDirections(args),copy=buildTransmissionSection(args),food=buildFoodSection(args),senseMiddle=buildSenseMiddleSection(args),council=buildCouncilDesk(args),patience=buildPatienceWorkshop(args),quest=buildQuestTrail(args),arrows=buildTwoArrowsSection(),eightThoughts=buildEightThoughts(),leaks=buildLeaksWorkbench();
  const body=(html,id)=>{const begin=html.indexOf('<section id="'+id+'"');const end=html.lastIndexOf("</main>");need(begin>=0&&end>begin,"INTEGRATED_SECTION "+id);return html.slice(begin,end)};
@@ -5091,7 +5143,8 @@ function buildIntegratedMigration(args){
    need(kept.join("\n").includes(old),"INTEGRATED_SELECTOR "+key);
    return kept.join("\n").replace(old,'const root=document.getElementById("'+id+'");if(!root)return;const $=s=>root.querySelector(s),allNodes=s=>[...root.querySelectorAll(s)];').replaceAll("r9-completion","r9-completion-"+key);
  };
- const scripts=[s01.script,convert(s02["s02.js"],"drum","s02"),onceReplace(s03.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'),s04.script,convert(s05["s05.js"],"rahula","s05"),other.script,velama.script,everyday.script,continuation.script,vinaya.script,ten.script,money.script,sima.script,quorum.script,brahma.script,fruit.script,cases.script,practice.script,truth.script,anatta.script,dependent.script,eightfold.script,mindfulness.script,jhana.script,invitation.script,women.script,retreat.script,admonition.script,training.script,lab.script,six.script,copy.script,food.script,senseMiddle.script,council.script,patience.script,quest.script,arrows.script,eightThoughts.script,leaks.script];
+ const components={s01,s02,s03,s04,s05,other,velama,everyday,continuation,vinaya,ten,money,sima,quorum,brahma,fruit,cases,practice,truth,anatta,dependent,eightfold,mindfulness,jhana,invitation,women,retreat,admonition,training,lab,six,copy,food,senseMiddle,council,patience,quest,arrows,eightThoughts,leaks};
+ const scripts=Object.entries(components).map(([name,part])=>name==="s02"?convert(part["s02.js"],"drum","s02"):name==="s05"?convert(part["s05.js"],"rahula","s05"):name==="s03"?onceReplace(part.script,'const root=document.getElementById("teacher");','const root=document.getElementById("teacher");if(!root)return;'):part.script);
  const controls='<div class="controls js-only" role="group" aria-label="閱讀設定"><button id="r9-theme" type="button" aria-pressed="false">淺色主題</button><button type="button" data-r9-font="20" aria-label="字級 20 像素" aria-pressed="true">20px</button><button type="button" data-r9-font="24" aria-label="字級 24 像素" aria-pressed="false">24px</button><button type="button" data-r9-font="28" aria-label="字級 28 像素" aria-pressed="false">28px</button></div>';
  const nav=buildScopedNavigation([{"href":"./index.html#other-stories","label":"第一篇・故事"},{"href":"./index.html#arrow-story","label":"毒箭"},{"href":"./index.html#raft-story","label":"蛇筏"},{"href":"./index.html#footprints","label":"象跡"},{"href":"./index.html#elephant","label":"摸象"},{"href":"./index.html#salt","label":"鹽喻"},{"href":"./index.html#four","label":"四類與反例"},{"href":"./index.html#seven","label":"人生七問"},{"href":"./index.html#angulimala","label":"指鬘停步"},{"href":"./index.html#ten","label":"十善業"},{"href":"./index.html#brahma-net","label":"先後與因果"},{"href":"./index.html#path","label":"國王的難題"},{"href":"./merit.html#metta","label":"慈心"},{"href":"./merit.html#robe","label":"贈衣"},{"href":"./merit.html#monopoly","label":"不壟斷布施"},{"href":"./merit.html#ancestors","label":"亡者布施"},{"href":"./merit.html#king","label":"國王兩問"},{"href":"./merit.html#myths","label":"病痛、意向與布施"},{"href":"./merit.html#practice","label":"日常修福與法施"},{"href":"./merit.html#story","label":"第二篇・隨藍"},{"href":"./merit.html#worship","label":"花供養"},{"href":"./history.html#four","label":"第三篇・查驗"},{"href":"./history.html#drum","label":"古鼓"},{"href":"./history.html#teacher","label":"導師"},{"href":"./history.html#kalama","label":"伽藍"},{"href":"./history.html#rahula","label":"羅睺羅"},{"href":"./history.html#eight-thoughts","label":"大人八念"},{"href":"./history.html#transmission","label":"異文保存"},{"href":"./history.html#council-desk","label":"結集案卷"},{"href":"./history.html#four-truths","label":"四諦三轉"},{"href":"./history.html#five-aggregates","label":"五面觀察窗"},{"href":"./history.html#dependent-origination","label":"緣起十二扇窗"},{"href":"./history.html#eightfold-path","label":"八正道與群組訊息"},{"href":"./history.html#mindfulness-four","label":"四念住觀察窗"},{"href":"./history.html#jhana-similes","label":"四禪譬喻"},{"href":"./history.html#branches","label":"共同律制"},{"href":"./history.html#vinaya-retreat-comparison","label":"安居聯繫"},{"href":"./history.html#vinaya-admonition-comparison","label":"半月教誡"},{"href":"./history.html#vinaya-training-comparison","label":"學戒與授具"},{"href":"./history.html#vinaya-invitation-comparison","label":"安居後自恣"},{"href":"./history.html#women","label":"婆蹉六問"},{"href":"./history.html#china","label":"善生六方禮"},{"href":"./history.html#food-table","label":"供餐查證"},{"href":"./history.html#sense-middle","label":"六扇窗與正見"},{"href":"./history.html#patience-workshop","label":"鋸喻與回信工作室"},{"href":"./history.html#quest-trail","label":"聖求與兩位老師"},{"href":"./history.html#two-arrows","label":"兩箭與三種感受"},{"href":"./history.html#leaks-workbench","label":"七種斷漏方法"},{"href":"./history.html#lab","label":"查證工作台"},{"href":"./history-research.html#four-authority","label":"原典研究"}]);
  const shell=(title,main,js=false)=>{const social=title.startsWith("第一篇｜")?"social-index.png":title.startsWith("第二篇｜")?"social-merit.png":title.startsWith("第三篇｜")?"social-history.png":title.startsWith("共同早期經律｜")?"social-history-research.png":null;need(social,"INTEGRATED_SOCIAL_PAGE");const firstId=main.match(/<section id="([^"]+)"/)?.[1];need(firstId,"NAV_READING_START");const entry={
@@ -5104,6 +5157,7 @@ function buildIntegratedMigration(args){
  const story=s01.story+body(s02["history.html"],"drum").replaceAll("r9-completion","r9-completion-s02")+s03.story+s04.story+body(s05["history.html"],"rahula").replaceAll("r9-completion","r9-completion-s05")+eightThoughts.story+copy.story+council.story+vinaya.story.replace(/<\/div><\/section>$/,()=>truth.story+anatta.story+dependent.story+eightfold.story+mindfulness.story+jhana.story+money.story+sima.story +quorum.story +retreat.story+admonition.story+training.story+invitation.story+'</div></section>')  +six.story+food.story+senseMiddle.story+patience.story+quest.story+arrows.story+leaks.story+women.story+lab.story+'<section id="library" class="chapter theme-archive"><div class="container"><h2>回到原典</h2><p>從完整的共同命題索引查閱每項實際傳承、原典段落、版本異文與限制。</p><p><a id="history-library-door" class="button secondary" href="./history-research.html#library">開啟已遷移共同經律原典索引</a></p></div></section>';
  const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+eightThoughts.research+other.research+velama.research+everyday.research+continuation.research+vinaya.research+ten.research+money.research+sima.research+quorum.research+brahma.research+fruit.research+cases.research+practice.research+truth.research+anatta.research+dependent.research+eightfold.research+mindfulness.research+jhana.research+invitation.research+women.research+retreat.research+admonition.research+training.research+six.research+food.research+senseMiddle.research+copy.research+council.research+patience.research+quest.research+arrows.research+leaks.research+lab.research;
  const registry=projectR9Registries(args);
+ auditIntegratedComponentSources(components,registry.core);
  const outputs={"index.html":shell("第一篇｜看見的不是全部",other.firstBody+everyday.first+continuation.index+ten.first+brahma.first+fruit.first+'<section id="kalama-story" class="chapter theme-storybook"><div class="container"><h2>每個老師都說自己是對的？</h2><p>'+esc(projectQualifiedClaim(K,KW).story)+'</p>'+renderStoryWitnessLinks(projectQualifiedClaim(K,KW),{"E07-AN3.65":"3.1"})+'<p><a href="./history.html#kalama">操作社區物資分配</a> · <a href="./history-research.html#kalama-context">AN 3.65／MA 16 原典與異文</a></p></div></section>',true),"merit.html":shell("第二篇｜供養與實際修行",velama.story+everyday.merit+continuation.merit+other.meritBody+cases.merit+practice.merit,true),"history.html":shell("第三篇｜共同早期經律探索",story,true),"history-research.html":shell("共同早期經律｜原典對讀",buildScopedLibrary(research,registry.core)+research),"r9-history.js":mergedScript};
  buildLegacyDoors(outputs,{"index.html":args.indexHtml,"merit.html":args.meritHtml,"history.html":args.historyHtml,"history-research.html":args.historyResearchHtml},legacyDoorRoutes);
  buildLegacyResearchDoors(outputs,args.historyResearchHtml,registry);
