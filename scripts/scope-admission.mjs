@@ -4957,6 +4957,45 @@ function validateCoreResearchCards(research,registry){
 // Positive admission of literal external source URI tokens on generated surfaces.
 // This guard is not a semantic verifier. A valid locator alone proves neither
 // cross-transmission support nor the correctness of the surrounding prose.
+
+function researchSupplementRecords(claims){
+ const out=new Map();
+ for(const c of claims){
+  const n=c.researchSupplementLinks;if(!n)continue;
+  need(c.scopeStatus==="CORE"&&n.scopeStatus==="PENDING"&&n.publicUse==="RESEARCH_ONLY"&&nonblank(n.scopeReason)&&/^[a-z0-9-]+$/.test(n.section)&&Array.isArray(n.links)&&n.links.length>0,"R9_RESEARCH_SUPPLEMENT_SCOPE "+c.id);
+  for(const r of n.links){
+   need(["PRIMARY_CHECKED","CATALOG_ONLY"].includes(r.access)&&nonblank(r.locator)&&/^https:\/\/[^\s<>"']+$/.test(r.url)&&!out.has(r.url),"R9_RESEARCH_SUPPLEMENT_RECORD "+c.id);
+   out.set(r.url,{...r,section:n.section,claimId:c.id});
+  }
+ }
+ return out;
+}
+function researchSectionAt(html,position){
+ const stack=[];
+ for(const match of html.matchAll(/<\/?section\b[^>]*>/g)){
+  if(match.index>position)break;
+  if(match[0].startsWith("</"))stack.pop();else stack.push(/\bid="([^"]+)"/.exec(match[0])?.[1]||"");
+ }
+ return stack[stack.length-1];
+}
+function researchSupplementTag(url){return '<a data-r9-research-link="PENDING" title="僅供研究對讀，不列入共同經律見證" href="'+esc(url)+'">';}
+function tagResearchSupplementLinks(html,claims){
+ for(const [url,r] of researchSupplementRecords(claims)){
+  const anchor='<a href="'+esc(url)+'">';
+  const pos=html.indexOf(anchor);
+  need(pos>=0&&html.indexOf(anchor,pos+anchor.length)<0&&researchSectionAt(html,pos)===r.section,"R9_RESEARCH_SUPPLEMENT_ROUTE "+r.claimId+" "+url);
+  html=html.replace(anchor,researchSupplementTag(url));
+ }
+ return html;
+}
+function validateResearchSupplementPlacement(html,claims){
+ for(const [url,r] of researchSupplementRecords(claims)){
+  const tagged=researchSupplementTag(url),pos=html.indexOf(tagged);
+  need(pos>=0&&html.indexOf(tagged,pos+tagged.length)<0&&researchSectionAt(html,pos)===r.section,"R9_RESEARCH_SUPPLEMENT_ROUTE "+r.claimId+" "+url);
+  need(html.split(url).length===2,"R9_RESEARCH_SUPPLEMENT_DUPLICATE_OR_LEAK "+url);
+ }
+}
+
 function auditAdmittedOutputLinks(outputs,witnesses,claims){
  const qualified=witnesses.filter(w=>w.scopeStatus==="CORE"&&w.scopeReview==="R9_ADMITTED"&&w.sourceQualification==="EARLY_TEXT"&&w.access==="PRIMARY_CHECKED"&&w.publicUse==="CORE_WITNESS_ONLY");
  const exact=new Set(qualified.map(w=>w.url));
@@ -4988,9 +5027,11 @@ function auditAdmittedOutputLinks(outputs,witnesses,claims){
   }
  }
  const researchOnly=new Set();
- for(const c of claims)for(const n of [c.researchOnlyNote,...(c.researchOnlyNotes||[])].filter(Boolean)){
+ for(const c of claims)for(const n of [c.researchOnlyNote,c.researchCatalogNote,...(c.researchOnlyNotes||[])].filter(Boolean)){
   if(n.url)researchOnly.add(n.url);for(const u of n.aliases||[])researchOnly.add(u);
  }
+ for(const url of researchSupplementRecords(claims).keys())researchOnly.add(url);
+ if(Object.hasOwn(outputs,"history-research.html"))validateResearchSupplementPlacement(outputs["history-research.html"],claims);
  function admitted(u){
   if(u==="http://www.w3.org/2000/svg"||exact.has(u))return true;
   const p=pKey(u);if(p&&pali.has(p[1])){
@@ -5007,14 +5048,29 @@ function auditAdmittedOutputLinks(outputs,witnesses,claims){
  const report={};
  for(const [name,body] of Object.entries(outputs)){
   const urls=[...new Set((body.replace(/&amp;/g,"&").match(/https?:\/\/[^\s"'<>\\\x60]+/g)||[]).map(x=>x.replace(/[),;]+$/,"")))];
-  const rejected=urls.filter(u=>!admitted(u)&&!(name==="history-research.html"&&researchOnly.has(u)));
+  const rejected=urls.filter(u=>researchOnly.has(u)?name!=="history-research.html":!admitted(u));
   report[name]={uniqueLiteralUris:urls.length,unresolved:rejected};
-  // Research residuals remain visible and unqualified, not silently approved.
-  if(name!=="history-research.html")need(rejected.length===0,"UNADMITTED_OUTPUT_SOURCE "+name+" "+rejected.join(" | "));
+  // Every generated surface must reject unregistered literal source tokens.
+  need(rejected.length===0,"UNADMITTED_OUTPUT_SOURCE "+name+" "+rejected.join(" | "));
  }
  return report;
 }
 function checkAdmittedOutputLinks(witnesses,claims){
+ const n=researchSupplementRecords(claims);
+ for(const [url,r] of n){
+  expectReject(()=>auditAdmittedOutputLinks({"history.html":url},witnesses,claims),"UNADMITTED_OUTPUT_SOURCE");
+  expectReject(()=>auditAdmittedOutputLinks({"r9-history.js":url},witnesses,claims),"UNADMITTED_OUTPUT_SOURCE");
+ }
+ const first=n.entries().next().value;
+ if(first){
+  const [url,r]=first,fixtureClaims=claims.filter(c=>c.id===r.claimId),fixtureLinks=researchSupplementRecords(fixtureClaims);
+  const tagged=tagResearchSupplementLinks('<section id="'+r.section+'">'+[...fixtureLinks.keys()].map(u=>'<a href="'+esc(u)+'">研究</a>').join("")+'</section>',fixtureClaims);
+  auditAdmittedOutputLinks({"history-research.html":tagged},witnesses,fixtureClaims);
+  expectReject(()=>auditAdmittedOutputLinks({"history-research.html":tagged.replace('id="'+r.section+'"','id="unreviewed"')},witnesses,fixtureClaims),"R9_RESEARCH_SUPPLEMENT_ROUTE");
+  expectReject(()=>auditAdmittedOutputLinks({"history-research.html":tagged+url},witnesses,fixtureClaims),"R9_RESEARCH_SUPPLEMENT_DUPLICATE_OR_LEAK");
+  expectReject(()=>auditAdmittedOutputLinks({"history-research.html":tagged+'<a href="https://example.invalid/unreviewed">x</a>'},witnesses,fixtureClaims),"UNADMITTED_OUTPUT_SOURCE");
+ }
+
  const positive="https://suttacentral.net/an10.177/pli/ms#6.4";
  auditAdmittedOutputLinks({"index.html":positive,"r9-history.js":positive},witnesses,claims);
  for(const url of ["https://suttacentral.net/an10.177/pli/ms#999.1","https://suttacentral.net/unknown-r9/pli/ms","https://cbetaonline.dila.edu.tw/zh/T02n0099_p9999a01","https://example.invalid/early-text"]){
@@ -5060,6 +5116,7 @@ function buildIntegratedMigration(args){
   for(const m of html.matchAll(/href="(?:\.\/)?((?:index|merit|history|history-research)\.html)?#([^"]+)"/g)){const dest=m[1]||name;need(outputs[dest]?.includes('id="'+m[2]+'"'),"INTEGRATED_BROKEN_LINK "+m[0]);}
  }
  assertResearchOnlyNoteIsolation(mergedScript,"r9-history.js");
+ outputs["history-research.html"]=tagResearchSupplementLinks(outputs["history-research.html"],R9_CORE_CLAIMS);
  auditAdmittedOutputLinks(outputs,R9_CORE_EVIDENCE,R9_CORE_CLAIMS);
  need(!mergedScript.includes("localStorage")&&!mergedScript.includes("recordTicket(")&&!mergedScript.includes("心經")&&!mergedScript.includes("碑銘"),"INTEGRATED_UNREVIEWED_JS");
  return outputs;

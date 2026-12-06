@@ -3249,6 +3249,7 @@ export const R9_CORE_CLAIMS = [
   },
   {
     "id": "C00-015-R9-01",
+    "researchSupplementLinks": {"section":"angulimala-research","scopeStatus":"PENDING","publicUse":"RESEARCH_ONLY","scopeReason":"既有指定段對讀；四本傳承歸屬與依存未定，不新增獨立見證。","links":[{"url":"https://cbetaonline.dila.edu.tw/zh/T02n0100_p0378b17","access":"PRIMARY_CHECKED","locator":"T02.378b17–379a22; blob f15b55f502b2f7ffe6495e49552349a0e2c6eb85"},{"url":"https://cbetaonline.dila.edu.tw/zh/T02n0118_p0509a23","access":"PRIMARY_CHECKED","locator":"T02.509a23–510b05; blob 58d2b541c5f5c91d7dff0211b9f570adb69ec28c"},{"url":"https://cbetaonline.dila.edu.tw/zh/T02n0119_p0510c23","access":"PRIMARY_CHECKED","locator":"T02.510c23–512a18; blob 0fa24a190d16a1e6579daeef5c51781bba9db12b"},{"url":"https://cbetaonline.dila.edu.tw/zh/T02n0125_p0720a18","access":"PRIMARY_CHECKED","locator":"T02.720a18–721b22; blob 632a11230ebbcf8bb74e803dbdf900c8160f96c2"}]},
     "scopeStatus": "CORE",
     "statement": "指鬘的轉變：真正的停下，是停止傷害眾生，而不只是停住腳步。",
     "story": "人們再三勸佛陀不要走向危險之處。兩本都記述一位曾經殺害他人的指鬘遇到佛陀，經中以神力敘事呈現他無法追上佛陀。指鬘喊住，佛陀卻回答自己已經停住，是指鬘沒有停住。指鬘不解：明明是自己站住，佛陀還在走，怎麼反過來說？佛陀解釋，自己已對眾生止息傷害，而指鬘仍在傷害他們。指鬘聽後願意捨棄舊日惡行，放下傷害人的器物、請求出家；佛陀接納他。兩本都敘述他獨處精勤修行、成為阿羅漢。結尾的共同偈頌用雲散月現比喻從放逸走向自制，又回顧曾作惡業與所受果報，並希望怨者聽聞正法。這是經典關於停止傷害、修行與宗教解脫的敘事，而不是只要宣稱改過便能取消過去的責任。",
@@ -3303,6 +3304,7 @@ export const R9_CORE_CLAIMS = [
   },
   {
     "id": "C00-016-R9-01",
+    "researchSupplementLinks": {"section":"ten-deeds-research","scopeStatus":"PENDING","publicUse":"RESEARCH_ONLY","scopeReason":"既有同傳承省略段對讀；不增加獨立家族。","links":[{"url":"https://suttacentral.net/sa1043","access":"PRIMARY_CHECKED","locator":"SA1043 T02.273a28–b07"}]},
     "scopeStatus": "CORE",
     "statement": "十善業：清淨不靠外在動作取代身、語、意的行為。",
     "story": "淳陀向佛陀談起他尊敬的清淨方法：早上觸地、取牛糞、拿青草等，作了這些動作就被視為清淨。佛陀的回答並不是教人換一種更有效的儀式，而是指出：如果仍殺害、偷取、作不當性行為，仍故意說謊、挑撥離間、用粗惡語言傷人、說不合時宜及無益之言，仍貪求他人所有、懷抱害意或持經中所說的顛倒見，那麼觸地與否都不能使這些行為變成清淨。反過來，捨棄十種不善、實踐相對的善行，並不依賴是否做了這些清淨動作。《中部》41及《雜阿含》1042另保存婆羅門長者詢問死後不同去向、佛陀以善惡行為回答的平行經；巴利列完整三身、四語、三意，漢譯此經用首末省略，但《雜阿含》1039有完整條目。正見在這些古經中包含布施、善惡業報、此世彼世及修行者證知等宗教世界觀，不只是日常講道理。",
@@ -3683,6 +3685,7 @@ export const R9_CORE_CLAIMS = [
   },
   {
     "id": "C00-020-R9-01",
+    "researchSupplementLinks": {"section":"intention-research","scopeStatus":"PENDING","publicUse":"RESEARCH_ONLY","scopeReason":"既有指定漢譯異文；歸屬與依存待核。","links":[{"url":"https://cbetaonline.dila.edu.tw/zh/T01n0057_p0853a21","access":"PRIMARY_CHECKED","locator":"T01.853a21–853b15"}]},
     "meritComparison": {
       "kind": "intention",
       "rows": [
@@ -3919,6 +3922,7 @@ export const R9_CORE_CLAIMS = [
   },
   {
     "id": "C11-004-R9-01",
+    "researchSupplementLinks": {"section":"dependent-research","scopeStatus":"PENDING","publicUse":"RESEARCH_ONLY","scopeReason":"既有後續對讀線索；未完成正文及傳承審查。","links":[{"url":"https://www.gretil.uni-goettingen.de/gretil/corpustei/transformations/html/sa_pratItyasamutpAdAdivibhaGganirdezasUtra.htm","access":"CATALOG_ONLY","locator":"GRETIL Vaidya 1961 p.117 起"}]},
     "scopeStatus": "CORE",
     "statement": "緣起十二支：苦聚的集起和止息有條件關係。",
     "story": "經文記載佛陀向比丘解說：無明緣行，行緣識，依次是名色、六入、觸、受、愛、取、有、生、老死，說明整體苦聚的集起。巴利分析經逐支解說後，說無明無餘離貪而止息時，行止息，乃至苦聚止息；漢譯雜阿含另有相應的止息公式。這是古經的教說敘事。",
@@ -4308,6 +4312,7 @@ export const R9_CORE_CLAIMS = [
   },
   {
     "id": "C15-001-R9-01",
+    "researchSupplementLinks": {"section":"china-adaptation","scopeStatus":"PENDING","publicUse":"RESEARCH_ONLY","scopeReason":"索引不是原典，未取得梵文殘片。","links":[{"url":"https://www.dhammatalks.net/suttacentral/sc2016/sc/dn31.html","access":"CATALOG_ONLY","locator":"SuttaCentral 2016 DN31 平行索引"}]},
     "researchOnlyNotes": [
       {
         "title": "《尸迦羅越六方禮經》T16",
@@ -4424,6 +4429,7 @@ export const R9_CORE_CLAIMS = [
   },
   {
     "id": "C15-002-R9-01",
+    "researchSupplementLinks": {"section":"food-vinaya","scopeStatus":"PENDING","publicUse":"RESEARCH_ONLY","scopeReason":"同巴利傳承補充與尚未取得殘片的索引，不混入共同故事。","links":[{"url":"https://suttacentral.net/mn55/pli/ms","access":"PRIMARY_CHECKED","locator":"MN55:1.1–5.6、12.1–9; blob 56268c9d428c4a3674d06b68305493891559db15"},{"url":"https://www.dhammatalks.net/suttacentral/sc2016/sc/mn55.html","access":"CATALOG_ONLY","locator":"MN55 平行索引 SHT Sutta 76"}]},
     "scopeStatus": "CORE",
     "statement": "受食的三個判準：不是只看碗裡有什麼，而要查明是否為受食者特意殺生。",
     "story": "私呵（師子）將軍邀請佛陀及比丘僧用餐。有人在街上指稱他為沙門瞿曇殺了牲畜，說佛陀明知如此仍吃下去。消息傳到將軍耳中，他否認故意殺生，供餐後佛陀向比丘制定受食規範。巴利律和《四分律》都保存這個邀請、傳聞、否認與制戒的故事骨架；《十誦律》另保存師子供肉引起議論的制戒敘事。共同規範是：見到、聽聞或有理由懷疑肉是特為自己而殺，不應食用；未見、未聞、未疑才符合這三項受食條件。",
@@ -4474,6 +4480,7 @@ export const R9_CORE_CLAIMS = [
   },
   {
     "id": "C13-004-R9-02",
+    "researchSupplementLinks": {"section":"sense-middle-research","scopeStatus":"PENDING","publicUse":"RESEARCH_ONLY","scopeReason":"既有校本摘要；未親校殘片與校勘記，梵漢依存未定，鏡像非新增傳承。","links":[{"url":"https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_nidAnasaMyukta.htm","access":"PRIMARY_CHECKED","locator":"NidSa 19.1–19.10 Tripathi 1962 電子校本"},{"url":"https://dhammatalks.net/suttacentral/sc2016/sc/skt/sf168.html","access":"PRIMARY_CHECKED","locator":"SF168 同一電子校本鏡像"},{"url":"https://www.dhammatalks.net/suttacentral/sc2016/sc/sn35.85.html","access":"CATALOG_ONLY","locator":"SN35.85 平行索引"},{"url":"https://dhammatalks.net/suttacentral/sc2016/sc/sn12.15.html","access":"CATALOG_ONLY","locator":"SN12.15 平行索引"}]},
     "senseReadingGroups": [
       {
         "key": "view",
@@ -4503,6 +4510,7 @@ export const R9_CORE_CLAIMS = [
   },
   {
     "id": "C10-003-R9-01",
+    "researchSupplementLinks": {"section":"council-research","scopeStatus":"PENDING","publicUse":"RESEARCH_ONLY","scopeReason":"既有未核平行律線索；索引非正文。","links":[{"url":"https://mail.dhammatalks.net/suttacentral/sc2016/sc/pi-tv-kd21.html","access":"CATALOG_ONLY","locator":"Kd21 平行律索引"},{"url":"https://dhammatalks.net/suttacentral/sc2016/sc/pi-tv-kd.html","access":"CATALOG_ONLY","locator":"Kd22 與犍度總索引"}]},
     "councilDesk": {
       "title": "五百結集：一位沒參加的長老",
       "question": "編一份會議紀錄：富樓那究竟對共同誦集保留了什麼？",
@@ -4591,6 +4599,7 @@ export const R9_CORE_CLAIMS = [
   },
   {
     "id": "C13-003-R9-01",
+    "researchSupplementLinks": {"section":"quest-research","scopeStatus":"PENDING","publicUse":"RESEARCH_ONLY","scopeReason":"部分相應段及索引；不填補缺段或增計第三部派。","links":[{"url":"https://cbetaonline.dila.edu.tw/zh/T02n0125_p0593a24","access":"PRIMARY_CHECKED","locator":"EA19.1 T02.593a24–593b23"},{"url":"https://cbetaonline.dila.edu.tw/zh/T02n0125_p0618a27","access":"PRIMARY_CHECKED","locator":"EA24.5 T02.618a27–619b25; blob 9c3a47e4baf35b2f54023ec25b096b012a4bbe74"},{"url":"https://dhammatalks.net/suttacentral/sc2016/sc/mn26.html","access":"CATALOG_ONLY","locator":"MN26 平行索引"}]},
     "questPresentation": {
       "scenes": [
         {
@@ -4656,6 +4665,7 @@ export const R9_CORE_CLAIMS = [
   },
   {
     "id": "C00-023-R9-01",
+    "researchSupplementLinks": {"section":"two-arrows-research","scopeStatus":"PENDING","publicUse":"RESEARCH_ONLY","scopeReason":"僅索引，非第三原典見證。","links":[{"url":"https://www.dhammatalks.net/suttacentral/sc2016/sc/sn36.6.html","access":"CATALOG_ONLY","locator":"SN36.6 平行索引"},{"url":"https://dhammarain.github.io/canon/sutta/Sn-vs-Sa-dhammarain.htm","access":"CATALOG_ONLY","locator":"相應部／雜阿含對照表"}]},
     "arrowsPresentation": {
       "paragraphs": [
         {
@@ -4899,6 +4909,7 @@ export const R9_CORE_CLAIMS = [
   },
   {
     "id": "C00-024-R9-01",
+    "researchSupplementLinks": {"section":"leaks-research","scopeStatus":"PENDING","publicUse":"RESEARCH_ONLY","scopeReason":"既有索引，未讀相應正文。","links":[{"url":"https://www.dhammatalks.net/suttacentral/sc2016/sc/mn2.html","access":"CATALOG_ONLY","locator":"MN2 平行索引 AN6.58、Up2.069"}]},
     "leaksIntro": "兩部經談到欲漏、有漏、無明漏。「漏」在此是經文用來描述需斷除、會滋長的煩惱之名，不是身體漏水；佛陀說知與見很重要；不適切的作意會讓未生的漏生起、已生的漏增長，適切的作意則朝相反方向。這是經文的解脫教導，不是疾病名稱。",
     "leaksFactorNote": "兩本都將修習指向遠離、離欲、止息與出離。巴利首尾列完整方向，中間有省略；漢譯首尾說明方向，中間五項集中在同一行。這是經文列舉順序，不是七個必須逐級取得的果位；翻閱不等於完成修習。",
     "leaksMethods": [

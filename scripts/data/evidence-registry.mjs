@@ -6397,7 +6397,7 @@ export const R9_CORE_EVIDENCE = [
     "transmissionLabel": "巴利上座部傳承",
     "language": "巴利文",
     "title": "《相應部》SN 3.24〈弓術經〉",
-    "locator": "SN 3.24:1.3–7、1.9–2.10、3.1–8、4–10",
+    "locator": "SN 3.24:1.1–8、1.9–2.10、3.1–8、4–10",
     "version": "SuttaCentral bilara-data published root/pli/ms/sutta/sn/sn3/sn3.24_root-pli-ms.json，blob 567cf610507554901f987b30d4c1811a92d373ff，2026-12-02實讀指定段",
     "url": "https://suttacentral.net/sn3.24/pli/ms",
     "rights": "古代正文定位及自撰白話；不重製現代譯文或註疏",
