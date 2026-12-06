@@ -322,7 +322,18 @@ function planScopedAssets(outputs,css,ledger){
   for(const m of body.matchAll(/<a\b[^>]*>/gi)){
    const error="R9 unreviewed navigation resource "+name;
    const attrs=attrsFor(m[0],"a",error);
-   assert.ok(attrs.every(a=>a[1]==="hidden"?a[2]===undefined:["id","class","href","data-story-witness","data-core-index"].includes(a[1])&&a[2]!==undefined),error);
+   // A research-only source marker is admitted only in the exact generated
+   // shape on the research page. No generic title/data-* relaxation.
+   const researchMarker=attrs.some(a=>a[1]==="data-r9-research-link"||a[1]==="title");
+   if(researchMarker){
+    assert.equal(name,"history-research.html",error);
+    assert.deepEqual(attrs.map(a=>a[1]),["data-r9-research-link","title","href"],error);
+    assert.equal(attrs[0][2],"PENDING",error);
+    assert.equal(attrs[1][2],"僅供研究對讀，不列入共同經律見證",error);
+    assert.match(attrs[2][2],/^https:\/\/[^<>"\s]+$/,error);
+   }else{
+    assert.ok(attrs.every(a=>a[1]==="hidden"?a[2]===undefined:["id","class","href","data-story-witness","data-core-index"].includes(a[1])&&a[2]!==undefined),error);
+   }
    const href=attrs.find(a=>a[1]==="href")?.[2];
    if(href===undefined)assert.ok(attrs.some(a=>a[1]==="id"&&a[2]),error);
    else assert.match(href,/^(?:https:\/\/[^<>"\s]+|\.\/(?:index|merit|history|history-research)\.html(?:#[A-Za-z0-9_-]+)?|#[A-Za-z0-9_-]+)$/,error);
@@ -452,6 +463,19 @@ async function stageScopedAssets(root,outputs,{mkdirSync,writeFileSync,copyFileS
  ]){
   assert.throws(()=>planScopedAssets({...outputs,"history.html":outputs["history.html"].replace("</head>",fixture+"</head>")},css,ledger),error);
  }
+ // The newly tagged PENDING research links are not a blanket navigation exception.
+ const researchTag='<a data-r9-research-link="PENDING" title="僅供研究對讀，不列入共同經律見證" href="https://suttacentral.net/sa1043">';
+ const researchBody=outputs["history-research.html"];
+ assert.ok(researchBody.includes(researchTag),"R9 missing actual research-only navigation fixture");
+ for(const fixture of [
+  researchTag.replace('PENDING','CORE'),
+  researchTag.replace('僅供研究對讀，不列入共同經律見證','任意標題'),
+  researchTag.replace(' href=',' ping="https://example.invalid/old" href='),
+  researchTag.replace('https://suttacentral.net/sa1043','javascript:void(0)')
+ ]){
+  assert.throws(()=>planScopedAssets({...outputs,"history-research.html":researchBody.replace(researchTag,fixture)},css,ledger),/navigation resource/);
+ }
+ assert.throws(()=>planScopedAssets({...outputs,"history.html":outputs["history.html"]+researchTag+"研究</a>"},css,ledger),/navigation resource/);
  assert.equal(root,resolve("qa-screenshots/r9-integrated"));
  if(!reuse){
   rmSync(root,{recursive:true,force:true});mkdirSync(root,{recursive:true});
