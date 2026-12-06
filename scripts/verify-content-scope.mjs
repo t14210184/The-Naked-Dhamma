@@ -42,6 +42,101 @@ const FROZEN = Object.freeze({
 // Keep exact original freeze hashes, not a moving baseline. Migrated files'
 // original bytes are read only from the historical Git objects.
 const MIGRATED=new Set(["index.html","merit.html","history.html","history-research.html","docs/HISTORY_COVERAGE.tsv","scripts/data/claims-registry.mjs","scripts/data/evidence-registry.mjs","scripts/build-history.mjs","scripts/prepare-site.mjs"]);
+const MIGRATED_CORE_IDS = Object.freeze( [
+    "c00-001-r9-01",
+    "c00-002-r9-01",
+    "c00-003-r9-01",
+    "c00-004-r9-01",
+    "c00-005-r9-01",
+    "c00-006-r9-01",
+    "c00-007-r9-01",
+    "c00-008-r9-01",
+    "c00-009-r9-01",
+    "c00-010-r9-01",
+    "c00-011-r9-01",
+    "c00-012-r9-01",
+    "c00-013-r9-01",
+    "c00-014-r9-01",
+    "c00-015-r9-01",
+    "c00-016-r9-01",
+    "c00-017-r9-01",
+    "c00-018-r9-01",
+    "c00-019-r9-01",
+    "c00-020-r9-01",
+    "c00-021-r9-01",
+    "c00-022-r9-01",
+    "c00-023-r9-01",
+    "c00-024-r9-01",
+    "c01-001-r9-01",
+    "c02-001-r9-01",
+    "c03-001-r9-01",
+    "c04-001-r9-01",
+    "c05-001-r9-01",
+    "c06-002-r9-01",
+    "c10-003-r9-01",
+    "c10-003-r9-02",
+    "c11-002-r9-01",
+    "c11-002-r9-02",
+    "c11-002-r9-03",
+    "c11-003-r9-01",
+    "c11-003-r9-02",
+    "c11-004-r9-01",
+    "c11-006-r9-01",
+    "c11-008-r9-01",
+    "c11-009-r9-01",
+    "c11-010-r9-01",
+    "c11-011-r9-01",
+    "c11-014-r9-01",
+    "c11-015-r9-01",
+    "c11-016-r9-01",
+    "c11-017-r9-01",
+    "c13-004-r9-01",
+    "c13-004-r9-02",
+    "c13-005-r9-01",
+    "c13-003-r9-01",
+    "c15-001-r9-01",
+    "c15-002-r9-01",
+    "c20-003-r9-01"
+  ]);
+
+// Preserve migrated identities without imposing a cap on subsequent admission.
+// Additional claims still require registry qualification, component ownership and exact rendering.
+function expectedAdmittedCoreIds(core){
+ const ids=core.claims.map(c=>c.id.toLowerCase()).sort();
+ assert.equal(new Set(ids).size,ids.length,"R9 duplicate admitted claim identities");
+ assert.ok(MIGRATED_CORE_IDS.every(id=>ids.includes(id)),"R9 migrated CORE identity missing");
+ assert.ok(core.claims.every(c=>c.publicUse==='CORE_STORY_AND_RESEARCH'&&c.scopeStatus==='CORE'));
+ assert.ok(core.evidence.every(w=>w.publicUse==='CORE_WITNESS_ONLY'&&w.scopeStatus==='CORE'));
+ const witnesses=core.evidence.map(w=>w.id);
+ assert.equal(new Set(witnesses).size,witnesses.length,"R9 duplicate admitted witness identities");
+ assert.ok(witnesses.length>=162,"R9 migrated witness coverage below baseline");
+ return ids;
+}
+
+function checkAdmittedCoreCoverage(html,core){
+ const expected=expectedAdmittedCoreIds(core);
+ assert.deepEqual(validateCoreResearchCards(html,core).sort(),expected,"R9 exact admitted card coverage");
+ const actual=[...html.matchAll(/<article\b[^>]*\bdata-scope="CORE"[^>]*\bid="([^"]+)"[^>]*>/g)].map(m=>m[1]).sort();
+ assert.deepEqual(actual,expected,"R9 generated admitted claim identities");
+ return expected;
+}
+
+function checkSuccessorInventoryFixture(core){
+ const baseline=expectedAdmittedCoreIds(core);
+ // Synthetic inventory-only fixture; this test admits no source claim.
+ let n=999999;
+ while(baseline.includes("c00-"+n+"-r9-01"))n++;
+ const extra={id:"C00-"+n+"-R9-01",publicUse:"CORE_STORY_AND_RESEARCH",scopeStatus:"CORE"};
+ const extraWitness={...core.evidence[0],id:"__inventory_fixture__"};
+ const extended={claims:[...core.claims,extra],evidence:[...core.evidence,extraWitness]};
+ assert.deepEqual(expectedAdmittedCoreIds(extended),[...baseline,extra.id.toLowerCase()].sort());
+ assert.throws(()=>expectedAdmittedCoreIds({...extended,claims:extended.claims.filter(c=>c.id.toLowerCase()!==MIGRATED_CORE_IDS[0])}),/migrated CORE identity missing/);
+ assert.throws(()=>expectedAdmittedCoreIds({...extended,claims:[...extended.claims,extra]}),/duplicate admitted claim identities/);
+ assert.throws(()=>expectedAdmittedCoreIds({...extended,claims:[...core.claims,{...extra,scopeStatus:"PENDING"}]}));
+ assert.throws(()=>expectedAdmittedCoreIds({...core,evidence:[...core.evidence,core.evidence[0]]}),/duplicate admitted witness identities/);
+ assert.throws(()=>expectedAdmittedCoreIds({...core,evidence:core.evidence.slice(0,161)}),/migrated witness coverage below baseline/);
+}
+
 const originalCache=new Map();
 function originalBytes(path){
  assert.ok(Object.hasOwn(FROZEN,path),"unknown archived file "+path);
@@ -524,7 +619,8 @@ async function validatePersistedScopeAndEntries({write=false}={}){
   if(write)writeFileSync(path,body,"utf8");
   assert.equal(readFileSync(path,"utf8"),body,"R9 checked-in generated entry mismatch "+path);
  }
- validateCoreResearchCards(outputs["history-research.html"],projected.core);
+ checkAdmittedCoreCoverage(outputs["history-research.html"],projected.core);
+  checkSuccessorInventoryFixture(projected.core);
  console.log("R9_ATOMIC_DATA_AND_ENTRY_PASS: "+JSON.stringify({entries:Object.keys(outputs),coreClaims:projected.core.claims.length,coreWitnesses:projected.core.evidence.length,oldClaims:CLAIMS.length,oldEvidence:EVIDENCE_ITEMS.length,archiveRows:projected.coverage.length}));
 }
 
@@ -546,10 +642,6 @@ async function verifyIntegratedStaging(){
  const args=readIntegratedInputs(),{archive}=args;
  const outputs=buildIntegratedMigration(args);
  const scoped=projectR9Registries(args);
- assert.equal(scoped.core.claims.length,54);
- assert.ok(scoped.core.claims.every(c=>c.publicUse==='CORE_STORY_AND_RESEARCH'&&c.scopeStatus==='CORE'));
- assert.ok(scoped.core.evidence.every(w=>w.publicUse==='CORE_WITNESS_ONLY'&&w.scopeStatus==='CORE'));
- assert.equal(scoped.core.evidence.length,162);
  assert.equal(scoped.legacyClaims.length,CLAIMS.length);
  assert.equal(scoped.legacyEvidence.length,EVIDENCE_ITEMS.length);
  assert.equal(scoped.coverage.length,1162);
@@ -561,7 +653,6 @@ async function verifyIntegratedStaging(){
   assert.deepEqual(projected.map(r=>{const {scopeStatus,scopeReason,scopeReview,publicUse,relatedCoreIds,...original}=r;return original}),old,"R9 historical registry fields preserved");
  }
  const researchHtml=outputs["history-research.html"];
- assert.equal(validateCoreResearchCards(researchHtml,scoped.core).length,54);
  for(const name of ["index.html","merit.html","history.html"])assertStoryScopeIsolation(outputs[name],name);
  const pendingQuorum=researchHtml.match(/<aside id="quorum-sarva-partial" data-scope="PENDING"[^>]*>[\s\S]*?<\/aside>/)?.[0];
  assert.ok(pendingQuorum,"R9 research-only quorum original");
@@ -577,65 +668,7 @@ async function verifyIntegratedStaging(){
  assert.throws(()=>validateCoreResearchCards(researchHtml.replace(card,card.replace(/<a href="[^"]+"/,'<a href="https://example.invalid/wrong-source"')),scoped.core),/R9_CORE_CARD_CONTENT/);
  console.log("R9_REGISTRY_PROJECTION_PASS: "+JSON.stringify({coreClaims:scoped.core.claims.length,qualifiedWitnessRecords:scoped.core.evidence.length,legacyClaims:scoped.legacyClaims.length,legacyEvidence:scoped.legacyEvidence.length,archiveRows:scoped.coverage.length,archiveUnreviewed:1124}));
   // Explicit admitted IDs: replacing an earlier CORE, duplicating one, or leaking an unrelated CORE must fail even if the count matches.
-  const expectedCoreIds = [
-    "c00-001-r9-01",
-    "c00-002-r9-01",
-    "c00-003-r9-01",
-    "c00-004-r9-01",
-    "c00-005-r9-01",
-    "c00-006-r9-01",
-    "c00-007-r9-01",
-    "c00-008-r9-01",
-    "c00-009-r9-01",
-    "c00-010-r9-01",
-    "c00-011-r9-01",
-    "c00-012-r9-01",
-    "c00-013-r9-01",
-    "c00-014-r9-01",
-    "c00-015-r9-01",
-    "c00-016-r9-01",
-    "c00-017-r9-01",
-    "c00-018-r9-01",
-    "c00-019-r9-01",
-    "c00-020-r9-01",
-    "c00-021-r9-01",
-    "c00-022-r9-01",
-    "c00-023-r9-01",
-    "c00-024-r9-01",
-    "c01-001-r9-01",
-    "c02-001-r9-01",
-    "c03-001-r9-01",
-    "c04-001-r9-01",
-    "c05-001-r9-01",
-    "c06-002-r9-01",
-    "c10-003-r9-01",
-    "c10-003-r9-02",
-    "c11-002-r9-01",
-    "c11-002-r9-02",
-    "c11-002-r9-03",
-    "c11-003-r9-01",
-    "c11-003-r9-02",
-    "c11-004-r9-01",
-    "c11-006-r9-01",
-    "c11-008-r9-01",
-    "c11-009-r9-01",
-    "c11-010-r9-01",
-    "c11-011-r9-01",
-    "c11-014-r9-01",
-    "c11-015-r9-01",
-    "c11-016-r9-01",
-    "c11-017-r9-01",
-    "c13-004-r9-01",
-    "c13-004-r9-02",
-    "c13-005-r9-01",
-    "c13-003-r9-01",
-    "c15-001-r9-01",
-    "c15-002-r9-01",
-    "c20-003-r9-01"
-  ].sort();
-  // Verify the same independently maintained allowlist before launching the integrated browser.
-  const generatedCoreIds = [...outputs["history-research.html"].matchAll(/<article\b[^>]*\bdata-scope="CORE"[^>]*\bid="([^"]+)"[^>]*>/g)].map(m=>m[1]).sort();
-  assert.deepEqual(generatedCoreIds,expectedCoreIds,"R9 generated admitted claim identities");
+  const expectedCoreIds = checkAdmittedCoreCoverage(researchHtml,scoped.core);
  assert.deepEqual(buildIntegratedMigration({...args,claims:CLAIMS.map(c=>({...c,plain:"EXCLUDED_LEGACY_BODY"})),evidence:EVIDENCE_ITEMS.map(e=>({...e,title:"EXCLUDED_LEGACY_CARD",summary:"EXCLUDED_LEGACY_BODY"}))}),outputs);
  assert.throws(()=>buildIntegratedMigration({...args,historyHtml:args.historyHtml.replace('id="s22-dossier"','id="missing"')}),/S22_REAL_LAB_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E31")}),/S22_REAL_LAB_ROUTE/);
