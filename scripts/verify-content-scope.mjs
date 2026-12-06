@@ -2,7 +2,9 @@
 // Not a semantic verifier or a security boundary. Never rebase the freeze to hide changes.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, lstatSync, mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { Script } from 'node:vm';
 import { assertStoryScopeIsolation, projectR9Registries, validateCoreResearchCards, runScopeMigrationChecks, validateSourceArchive, buildS02Migration, buildS05Migration, buildIntegratedMigration, parseLegacyScopeDecisions, auditLegacyUrlIsolation, makeFourDeskModel, deskCases } from './scope-admission.mjs';
@@ -183,6 +185,7 @@ function selfTest() {
   console.log('R9 transition self-test: positive and five negative cases passed.');
 }
 selfTest();
+selfTestScopedPackageTree();
 if (!process.argv.includes('--self-test')) {
   check({hash:p=>gitBlob(MIGRATED.has(p)?originalBytes(p):readFileSync(p)),read:p=>readFileSync(p,'utf8'),modules:readdirSync('scripts/data'),release:process.argv.includes('--release')});
   const migration = runScopeMigrationChecks(JSON.parse(readFileSync('inputs/research-corpus.json','utf8')), originalText('docs/HISTORY_COVERAGE.tsv'), CLAIMS, EVIDENCE_ITEMS);
@@ -510,6 +513,59 @@ async function verifyScopedSocialImages(root,names,render,{checkLegacy=false}={}
   }
  }finally{rmSync(expectedRoot,{recursive:true,force:true});}
 }
+function assertScopedStageLocation(root){
+ for(const dir of [dirname(root),root]){
+  const entry=lstatSync(dir,{throwIfNoEntry:false});
+  assert.ok(!entry||entry.isDirectory(),"R9 unsafe staging directory "+dir);
+ }
+}
+function assertScopedPackageTree(root,expected){
+ assertScopedStageLocation(root);
+ const directories=new Set([""]),seen=[];
+ for(const file of expected){
+  const parts=file.split("/");
+  for(let i=1;i<parts.length;i++)directories.add(parts.slice(0,i).join("/"));
+ }
+ function walk(rel){
+  const path=resolve(root,rel),entry=lstatSync(path);
+  if(directories.has(rel)){
+   assert.ok(entry.isDirectory(),"R9 staged non-directory "+rel);
+   for(const name of readdirSync(path))walk(rel?rel+"/"+name:name);
+  }else{
+   assert.ok(entry.isFile(),"R9 staged non-regular entry "+rel);
+   seen.push(rel);
+  }
+ }
+ walk("");
+ assert.deepEqual(seen.sort(),[...expected].sort(),"R9 staging must contain exactly reviewed entries, assets and social previews");
+}
+function selfTestScopedPackageTree(){
+ const tmp=mkdtempSync(resolve(tmpdir(),"dhamma-package-tree-"));
+ try{
+  const root=resolve(tmp,"stage"),assets=resolve(root,"assets"),outside=resolve(tmp,"outside"),expected=["index.html","assets/image.webp"];
+  mkdirSync(assets,{recursive:true});mkdirSync(outside);writeFileSync(resolve(root,"index.html"),"story");writeFileSync(resolve(assets,"image.webp"),"art");writeFileSync(resolve(outside,"image.webp"),"art");
+  assertScopedPackageTree(root,expected);
+  rmSync(resolve(assets,"image.webp"));symlinkSync(resolve(outside,"image.webp"),resolve(assets,"image.webp"));
+  assert.throws(()=>assertScopedPackageTree(root,expected),/staged non-regular entry/);
+  rmSync(assets,{recursive:true});symlinkSync(outside,assets,"dir");
+  assert.throws(()=>assertScopedPackageTree(root,expected),/staged non-directory/);
+  rmSync(assets);mkdirSync(assets);writeFileSync(resolve(assets,"image.webp"),"art");
+  mkdirSync(resolve(root,"unexpected"));
+  assert.throws(()=>assertScopedPackageTree(root,expected),/staged non-regular entry/);
+  rmSync(resolve(root,"unexpected"),{recursive:true});writeFileSync(resolve(root,"extra.html"),"archive");
+  assert.throws(()=>assertScopedPackageTree(root,expected),/exactly reviewed entries/);
+  rmSync(resolve(root,"extra.html"));rmSync(resolve(assets,"image.webp"));
+  assert.throws(()=>assertScopedPackageTree(root,expected),/exactly reviewed entries/);
+  writeFileSync(resolve(assets,"image.webp"),"art");
+  const alias=resolve(tmp,"alias");symlinkSync(root,alias,"dir");
+  assert.throws(()=>assertScopedPackageTree(alias,expected),/unsafe staging directory/);
+  const parentAlias=resolve(tmp,"parent-alias");symlinkSync(tmp,parentAlias,"dir");
+  assert.throws(()=>assertScopedStageLocation(resolve(parentAlias,"stage")),/unsafe staging directory/);
+  assertScopedPackageTree(root,expected);
+ }finally{rmSync(tmp,{recursive:true,force:true});}
+ console.log("R9 package tree: exact regular files; seven negative fixtures passed.");
+}
+
 async function stageScopedAssets(root,outputs,{mkdirSync,writeFileSync,copyFileSync,rmSync,statSync,resolve,dirname},{reuse=false}={}){
  const {execFileSync}=await import("node:child_process");
  const render=(to,staged)=>execFileSync("/usr/bin/python3",["scripts/render-social.py",to,...(staged?["--r9-stage"]:[])],{stdio:"inherit"});
@@ -572,6 +628,8 @@ async function stageScopedAssets(root,outputs,{mkdirSync,writeFileSync,copyFileS
  }
  assert.throws(()=>planScopedAssets({...outputs,"history.html":outputs["history.html"]+researchTag+"研究</a>"},css,ledger),/navigation resource/);
  assert.equal(root,resolve("qa-screenshots/r9-integrated"));
+ assertScopedStageLocation(root);
+ const expected=[...Object.keys(outputs),...planned.assets,...planned.social].sort();
  if(!reuse){
   rmSync(root,{recursive:true,force:true});mkdirSync(root,{recursive:true});
   for(const [name,body] of Object.entries(outputs))writeFileSync(resolve(root,name),body);
@@ -580,12 +638,11 @@ async function stageScopedAssets(root,outputs,{mkdirSync,writeFileSync,copyFileS
  }
  // The staged browser exercises the same generated files, rather than silently
  // replacing a prebuilt package. Any altered text, CSS or image must fail.
- for(const [name,body] of Object.entries(outputs))assert.equal(readFileSync(resolve(root,name),"utf8"),body,"R9 generated byte mismatch "+name);
+ assertScopedPackageTree(root,expected);
+ for(const [name,body] of Object.entries(outputs))assert.ok(readFileSync(resolve(root,name)).equals(Buffer.from(body,"utf8")),"R9 generated byte mismatch "+name);
  for(const rel of planned.assets)assert.ok(readFileSync(resolve(root,rel)).equals(readFileSync(rel)),"R9 staged asset byte mismatch "+rel);
  await verifyScopedSocialImages(root,planned.social,render,{checkLegacy:!reuse});
- const walk=(dir,prefix="")=>readdirSync(dir).flatMap(n=>statSync(resolve(dir,n)).isDirectory()?walk(resolve(dir,n),prefix+n+"/"):[prefix+n]);
- const expected=[...Object.keys(outputs),...planned.assets,...planned.social].sort();
- assert.deepEqual(walk(root).sort(),expected,"R9 staging must contain exactly reviewed entries, assets and social previews");
+ assertScopedPackageTree(root,expected);
  console.log("R9_SCOPED_ASSETS_PASS: "+JSON.stringify({files:expected.length,illustrations:planned.records.size,stagedSocial:planned.social,bytes:expected.reduce((sum,p)=>sum+statSync(resolve(root,p)).size,0)}));
 }
 
@@ -1652,7 +1709,8 @@ async function verifyScopedNativeMatrix(){
  const root=resolve("qa-screenshots/r9-integrated"),args=readIntegratedInputs(),outputs=buildIntegratedMigration(args);
  const planned=planScopedAssets(outputs,readFileSync(scopedCss,"utf8"),readFileSync("docs/HISTORY_ILLUSTRATIONS_RIGHTS.tsv","utf8"));
  const files=new Set([...Object.keys(outputs),...planned.assets,...planned.social]);
- for(const [name,body] of Object.entries(outputs))assert.equal(readFileSync(resolve(root,name),"utf8"),body,"R9 native bundle byte mismatch "+name);
+ assertScopedPackageTree(root,[...files]);
+ for(const [name,body] of Object.entries(outputs))assert.ok(readFileSync(resolve(root,name)).equals(Buffer.from(body,"utf8")),"R9 native bundle byte mismatch "+name);
  const types={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".webp":"image/webp",".png":"image/png"};
  const server=createServer((req,res)=>{
   const path=(req.url||"").split("?")[0].replace(/^\//,"");
