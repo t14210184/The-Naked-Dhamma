@@ -169,6 +169,8 @@ function projectResearchCatalogNote(claim,records,evidence){
  return Object.fromEntries(["title","locator","url","doi","version","support","scopeReason"].map(k=>[k,n[k]]));
 }
 function assertResearchOnlyNoteIsolation(text,name){
+ for(const c of R9_CORE_CLAIMS)for(const r of c.researchSupplementLinks?.links||[]){if(nonblank(r.support))need(!text.includes(r.support)&&!text.includes(esc(r.support)),"R9_RESEARCH_ONLY_NOTE_IN_STORY "+name+" "+c.id);}
+
  for(const c of R9_CORE_CLAIMS)for(const n of [c.researchOnlyNote,c.researchCatalogNote,...(c.researchOnlyNotes||[])].filter(Boolean)){
   for(const value of [n.url,n.support,n.quotation,n.publicBoundary,...(n.aliases||[])].filter(nonblank))need(!text.includes(value)&&!text.includes(esc(value)),"R9_RESEARCH_ONLY_NOTE_IN_STORY "+name+" "+c.id);
  }
@@ -232,6 +234,7 @@ const witnesses = [r9Evidence("E05-SN20.7"),r9Evidence("E05-SA1258")];
 
 function runScopeMigrationChecks(corpus,ledger,claims,evidence){
  checkComponentSourceAdmission();
+ checkAngulimalaSupplement();
  checkAdmittedOutputLinks(R9_CORE_EVIDENCE,R9_CORE_CLAIMS);
  checkVelamaReadings();
  checkVelamaScenes();
@@ -1736,7 +1739,7 @@ function buildContinuation({indexHtml,meritHtml}){
  for(let i=0;i<continuationClaims.length;i++){
   const c=continuationClaims[i],p=projectQualifiedClaim(c,continuationWitnesses),[id,source,link,page]=route[i],w=continuationWitnesses.filter(x=>c.witnessIds.includes(x.id));
   pages[page]+='<section id="'+id+'" class="chapter theme-storybook"><div class="container"><h2>'+esc(p.statement)+'</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p>'+(id==="four"?renderKammaDialogue()+renderKammaJudgments():id==="king"?renderKingDialogue():id==="monopoly"?renderGivingDialogue():id==="salt"?saltStoryDetail:id==="elephant"?'<div id="ele-story-detail">'+elephantNarrativeLimits()+'</div>':id==="footprints"?'<div id="track-story-detail">'+trackStory+'</div>':id==="ancestors"?'<div id="dead-story-detail">'+deadSourceDetail+'</div>':id==="seven"?'<div id="life-story-detail">'+lifeSourceDetail+'</div>':"")+'<h3>兩本原典有哪些差別？</h3><p>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p>'+(id==="angulimala"?renderStoryWitnessLinks(p,{"E00-MN86":"2.1"}):'<p class="small">'+w.map(x=>esc(x.locator)).join("；")+'</p>')+'</div><div class="play"><h3>動手探索｜現代示意</h3>'+games[i]+'</div><div id="'+source+'" class="source-door"><a class="button secondary" href="./history-research.html#'+link+'">原典、異文與證據界線</a></div></div></section>';
-  pages.research+='<section id="'+link+'" class="research-sec wide"><div class="container"><h2>'+esc(c.statement)+'</h2><p><a class="button secondary" href="./'+page+'.html#'+id+'">返回故事與操作</a></p>'+renderQualifiedClaim(c,continuationWitnesses)+(id==="four"?renderKammaReadings():id==="king"?renderKingReadings():id==="monopoly"?renderGivingReadings():id==="salt"?'<div id="salt-research-detail">'+saltResearchDetail+'</div>':id==="elephant"?'<div id="ele-research-detail">'+elephantNarrativeLimits()+elephantReadingLists("ele-research-list-")+'</div>':id==="footprints"?'<div id="track-research-detail">'+trackStory+'</div>':id==="ancestors"?'<div id="dead-research-detail">'+deadSourceDetail+'</div>':id==="seven"?'<div id="life-research-detail">'+lifeSourceDetail+'</div>':"")+(c.id==="C00-015-R9-01"?"<aside id=\"angulimala-other-witnesses\" data-scope=\"PENDING\" class=\"note\"><h3>其他早期平行材料：不增計獨立傳承</h3><p>下列四本已取得CBETA指定電子版並檢讀相關段落，未完成獨立部派歸屬、版本依存及全部異文校勘，僅列研究對讀。固定版本 CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；不據此把單本情節升格為共同教法。</p><ul><li><a href=\"https://cbetaonline.dila.edu.tw/zh/T02n0100_p0378b17\">《別譯雜阿含》第16經</a>｜T02 no.100, 378b17–379a22；指定段檢讀：住／不住問答、出家、阿羅漢與無害偈；部派歸屬及依存待核。<p class=\"small\">blob f15b55f502b2f7ffe6495e49552349a0e2c6eb85</p></li><li><a href=\"https://cbetaonline.dila.edu.tw/zh/T02n0118_p0509a23\">《佛說鴦掘摩經》</a>｜T02 no.118, 509a23–510b05；指定段檢讀：出家、王、難產與受傷情節；和巴利的話語及事件順序有異，傳承歸屬待核。<p class=\"small\">blob 58d2b541c5f5c91d7dff0211b9f570adb69ec28c</p></li><li><a href=\"https://cbetaonline.dila.edu.tw/zh/T02n0119_p0510c23\">《佛說鴦崛髻經》</a>｜T02 no.119, 510c23–512a18；指定段檢讀：住／不住、國王、婦人、受傷和偈；婦人段另以五戒說法，傳承歸屬待核。<p class=\"small\">blob 0fa24a190d16a1e6579daeef5c51781bba9db12b</p></li><li><a href=\"https://cbetaonline.dila.edu.tw/zh/T02n0125_p0720a18\">《增壹阿含》EA38.6</a>｜T02 no.125, 720a18–721b22；指定段檢讀：止害、出家、國王、難產、受傷及解脫偈；部派歸屬及依存待核。<p class=\"small\">blob 632a11230ebbcf8bb74e803dbdf900c8160f96c2</p></li></ul><p>梵文殘片 SHT 2、SF 19、SF 66 僅見平行索引，未實讀原件，保留待查。<a href=\"https://suttacentral.net/mn86\">平行經索引</a></p></aside>":"")+'</div></section>';
+  pages.research+='<section id="'+link+'" class="research-sec wide"><div class="container"><h2>'+esc(c.statement)+'</h2><p><a class="button secondary" href="./'+page+'.html#'+id+'">返回故事與操作</a></p>'+renderQualifiedClaim(c,continuationWitnesses)+(id==="four"?renderKammaReadings():id==="king"?renderKingReadings():id==="monopoly"?renderGivingReadings():id==="salt"?'<div id="salt-research-detail">'+saltResearchDetail+'</div>':id==="elephant"?'<div id="ele-research-detail">'+elephantNarrativeLimits()+elephantReadingLists("ele-research-list-")+'</div>':id==="footprints"?'<div id="track-research-detail">'+trackStory+'</div>':id==="ancestors"?'<div id="dead-research-detail">'+deadSourceDetail+'</div>':id==="seven"?'<div id="life-research-detail">'+lifeSourceDetail+'</div>':"")+(c.id==="C00-015-R9-01"?renderAngulimalaSupplement(c,w):"")+'</div></section>';
  }
  return {...pages,script:"("+installContinuation.toString()+")("+JSON.stringify(trackRoutes)+",("+installTrackComparison.toString()+"),"+JSON.stringify(elephantRows)+","+JSON.stringify(elephantViews)+");\n"};
 }
@@ -4959,6 +4962,32 @@ function validateCoreResearchCards(research,registry){
 // This guard is not a semantic verifier. A valid locator alone proves neither
 // cross-transmission support nor the correctness of the surrounding prose.
 
+function renderSupplementRow(r,tagged=false){
+ return '<li>'+(tagged?researchSupplementTag(r.url):'<a href="'+esc(r.url)+'">')+esc(r.title)+'</a>｜'+esc(r.displayLocator)+'；'+esc(r.support)+'<p class="small">blob '+esc(r.sourceBlob)+'</p></li>';
+}
+function renderAngulimalaSupplement(claim,records){
+ projectQualifiedClaim(claim,records);
+ const group=claim.researchSupplementLinks;
+ need(claim.id==="C00-015-R9-01"&&group?.section==="angulimala-research"&&group.links.length===4&&nonblank(group.version)&&nonblank(group.rights),"R9_ANGULIMALA_SUPPLEMENT");
+ const links=[...researchSupplementRecords([claim]).values()];
+ return "<aside id=\"angulimala-other-witnesses\" data-scope=\"PENDING\" class=\"note\"><h3>其他早期平行材料：不增計獨立傳承</h3><p>下列四本已取得CBETA指定電子版並檢讀相關段落，未完成獨立部派歸屬、版本依存及全部異文校勘，僅列研究對讀。固定版本 CBETA xml-p5 8ebac86d00719479db5777dc6cd77ba111c3067a；不據此把單本情節升格為共同教法。</p><ul>"+links.map(r=>renderSupplementRow(r)).join("")+"</ul><p>梵文殘片 SHT 2、SF 19、SF 66 僅見平行索引，未實讀原件，保留待查。<a href=\"https://suttacentral.net/mn86\">平行經索引</a></p></aside>";
+}
+function checkAngulimalaSupplement(){
+ const claim=r9Claim("C00-015-R9-01"),records=claim.witnessIds.map(r9Evidence),group=claim.researchSupplementLinks;
+ const html=renderAngulimalaSupplement(claim,records);
+ need(html===renderAngulimalaSupplement(claim,[...records].reverse()),"R9_ANGULIMALA_SUPPLEMENT_ORDER");
+ const tagged=tagResearchSupplementLinks('<section id="'+group.section+'">'+html+'</section>',[claim]);
+ validateResearchSupplementPlacement(tagged,[claim]);
+ for(const [i,r] of group.links.entries()){
+  for(const fields of [{support:"UNADMITTED_FIXTURE"},{url:"https://example.invalid/wrong"},{sourceBlob:"0".repeat(40)},{displayLocator:"T02 no.999, 999a01–02"}]){
+   const bad={...claim,researchSupplementLinks:{...group,links:group.links.map((x,j)=>j===i?{...x,...fields}:x)}};
+   expectReject(()=>renderAngulimalaSupplement(bad,records),"R9_PUBLIC_CLAIM_MISMATCH");
+  }
+  expectReject(()=>validateResearchSupplementPlacement(tagged.replace(esc(r.support),"UNADMITTED_FIXTURE"),[claim]),"R9_RESEARCH_SUPPLEMENT_BODY");
+  expectReject(()=>assertResearchOnlyNoteIsolation(r.support,"untagged story or JS"),"R9_RESEARCH_ONLY_NOTE_IN_STORY");
+ }
+}
+
 function researchSupplementRecords(claims){
  const out=new Map();
  for(const c of claims){
@@ -4966,6 +4995,10 @@ function researchSupplementRecords(claims){
   need(c.scopeStatus==="CORE"&&n.scopeStatus==="PENDING"&&n.publicUse==="RESEARCH_ONLY"&&nonblank(n.scopeReason)&&/^[a-z0-9-]+$/.test(n.section)&&Array.isArray(n.links)&&n.links.length>0,"R9_RESEARCH_SUPPLEMENT_SCOPE "+c.id);
   for(const r of n.links){
    need(["PRIMARY_CHECKED","CATALOG_ONLY"].includes(r.access)&&nonblank(r.locator)&&/^https:\/\/[^\s<>"']+$/.test(r.url)&&!out.has(r.url),"R9_RESEARCH_SUPPLEMENT_RECORD "+c.id);
+   if(c.id==="C00-015-R9-01"){
+    const u=/^https:\/\/cbetaonline\.dila\.edu\.tw\/zh\/T02n(\d{4})_p(\d{4}[abc]\d{2})$/.exec(r.url);
+    need(r.access==="PRIMARY_CHECKED"&&[r.title,r.displayLocator,r.support,n.version,n.rights].every(nonblank)&&u&&r.displayLocator.startsWith("T02 no."+Number(u[1])+", "+u[2].replace(/^0/,""))&&r.locator.includes(u[2].replace(/^0/,""))&&/^[a-f0-9]{40}$/.test(r.sourceBlob)&&r.locator.endsWith("blob "+r.sourceBlob),"R9_ANGULIMALA_SUPPLEMENT_SOURCE "+c.id);
+   }
    out.set(r.url,{...r,section:n.section,claimId:c.id});
   }
  }
@@ -4994,6 +5027,7 @@ function validateResearchSupplementPlacement(html,claims){
   const tagged=researchSupplementTag(url),pos=html.indexOf(tagged);
   need(pos>=0&&html.indexOf(tagged,pos+tagged.length)<0&&researchSectionAt(html,pos)===r.section,"R9_RESEARCH_SUPPLEMENT_ROUTE "+r.claimId+" "+url);
   need(html.split(url).length===2,"R9_RESEARCH_SUPPLEMENT_DUPLICATE_OR_LEAK "+url);
+  if(r.support)need(html.includes(renderSupplementRow(r,true)),"R9_RESEARCH_SUPPLEMENT_BODY "+r.claimId+" "+url);
  }
 }
 
@@ -5065,7 +5099,7 @@ function checkAdmittedOutputLinks(witnesses,claims){
  const first=n.entries().next().value;
  if(first){
   const [url,r]=first,fixtureClaims=claims.filter(c=>c.id===r.claimId),fixtureLinks=researchSupplementRecords(fixtureClaims);
-  const tagged=tagResearchSupplementLinks('<section id="'+r.section+'">'+[...fixtureLinks.keys()].map(u=>'<a href="'+esc(u)+'">研究</a>').join("")+'</section>',fixtureClaims);
+  const tagged=tagResearchSupplementLinks('<section id="'+r.section+'">'+[...fixtureLinks.entries()].map(([u,r])=>r.support?renderSupplementRow(r):'<a href="'+esc(u)+'">研究</a>').join("")+'</section>',fixtureClaims);
   auditAdmittedOutputLinks({"history-research.html":tagged},witnesses,fixtureClaims);
   expectReject(()=>auditAdmittedOutputLinks({"history-research.html":tagged.replace('id="'+r.section+'"','id="unreviewed"')},witnesses,fixtureClaims),"R9_RESEARCH_SUPPLEMENT_ROUTE");
   expectReject(()=>auditAdmittedOutputLinks({"history-research.html":tagged+url},witnesses,fixtureClaims),"R9_RESEARCH_SUPPLEMENT_DUPLICATE_OR_LEAK");
