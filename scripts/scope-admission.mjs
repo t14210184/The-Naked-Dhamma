@@ -3402,7 +3402,7 @@ function buildScopedNavigation(entries){
  const link=e=>'<a href="'+esc(e.href)+'">'+esc(e.label)+'</a>';
  const quick=quickHrefs.map(h=>entries.find(e=>e.href===h));need(quick.every(Boolean),"NAV_PRIMARY_ROUTE");
  // Quick chapter entrances must also be discoverable in the full topic index.
- const rest=[{href:"./history-research.html#library",label:"共同原典索引"},...entries];
+ const rest=[...quick,{href:"./history-research.html#library",label:"共同原典索引"},...entries.filter(e=>!quickHrefs.includes(e.href))];
  need(new Set(rest.map(e=>e.href)).size===rest.length,"NAV_DUPLICATE_ROUTE");
  need(rest.every(e=>groups.filter(g=>e.href.startsWith(g[0])).length===1),"NAV_UNGROUPED_ROUTE");
  return '<nav id="r9-quick-nav" class="controls" aria-label="篇章入口">'+quick.map(link).join("")+'<a href="./history-research.html#library">原典索引</a></nav><details id="r9-topics" class="story-more"><summary>瀏覽全部主題</summary><nav aria-label="全部閱讀主題">'+groups.map(([prefix,title])=>'<div><h3>'+esc(title)+'</h3><div class="controls">'+rest.filter(e=>e.href.startsWith(prefix)).map(link).join("")+'</div></div>').join("")+'</nav></details>';
