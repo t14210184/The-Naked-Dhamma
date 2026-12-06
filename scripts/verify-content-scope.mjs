@@ -186,6 +186,7 @@ function selfTest() {
 }
 selfTest();
 selfTestScopedPackageTree();
+selfTestScopedPackageReceipt();
 if (!process.argv.includes('--self-test')) {
   check({hash:p=>gitBlob(MIGRATED.has(p)?originalBytes(p):readFileSync(p)),read:p=>readFileSync(p,'utf8'),modules:readdirSync('scripts/data'),release:process.argv.includes('--release')});
   const migration = runScopeMigrationChecks(JSON.parse(readFileSync('inputs/research-corpus.json','utf8')), originalText('docs/HISTORY_COVERAGE.tsv'), CLAIMS, EVIDENCE_ITEMS);
@@ -566,6 +567,64 @@ function selfTestScopedPackageTree(){
  console.log("R9 package tree: exact regular files; seven negative fixtures passed.");
 }
 
+function buildScopedPackageReceipt(root,expected,checkoutSha){
+ assert.match(checkoutSha,/^[a-f0-9]{40}$/,"R9 internal receipt checkout SHA");
+ assertScopedPackageTree(root,expected);
+ const files=[...expected].sort().map(path=>{
+  const bytes=readFileSync(resolve(root,path));
+  return {path,bytes:bytes.length,sha256:createHash("sha256").update(bytes).digest("hex")};
+ });
+ const bundleSha256=createHash("sha256").update(files.map(f=>f.sha256+"  "+f.path).join("\n")).digest("hex");
+ return {schema:1,channel:"r9-internal-qa",checkoutSha,fileCount:files.length,bundleSha256,files};
+}
+function verifyScopedPackageReceipt(root,expected,checkoutSha,receipt){
+ const actual=buildScopedPackageReceipt(root,expected,checkoutSha);
+ assert.deepEqual(receipt,actual,"R9 internal receipt identity, inventory or byte digest mismatch");
+ return actual;
+}
+function writeOrVerifyScopedPackageReceipt(root,expected,checkoutSha,{reuse=false}={}){
+ assertScopedStageLocation(root);
+ const path=resolve(dirname(root),"r9-integrated-receipt.json"),entry=lstatSync(path,{throwIfNoEntry:false});
+ assert.ok(!entry||entry.isFile(),"R9 internal receipt must be a regular file");
+ if(!reuse){
+  const receipt=buildScopedPackageReceipt(root,expected,checkoutSha);
+  writeFileSync(path,JSON.stringify(receipt,null,2)+"\n","utf8");
+ }else assert.ok(entry,"R9 internal receipt missing for prebuilt package");
+ return verifyScopedPackageReceipt(root,expected,checkoutSha,JSON.parse(readFileSync(path,"utf8")));
+}
+function selfTestScopedPackageReceipt(){
+ const tmp=mkdtempSync(resolve(tmpdir(),"dhamma-package-receipt-"));
+ try{
+  const root=resolve(tmp,"stage"),expected=["story.html","assets/art.webp"],sha="a".repeat(40);
+  mkdirSync(resolve(root,"assets"),{recursive:true});writeFileSync(resolve(root,"story.html"),"story");writeFileSync(resolve(root,"assets/art.webp"),Buffer.from([0,255,128]));
+  const receipt=writeOrVerifyScopedPackageReceipt(root,expected,sha);
+  assert.deepEqual(receipt,writeOrVerifyScopedPackageReceipt(root,[...expected].reverse(),sha,{reuse:true}));
+  assert.deepEqual(receipt,buildScopedPackageReceipt(root,[...expected].reverse(),sha));
+  verifyScopedPackageReceipt(root,expected,sha,JSON.parse(JSON.stringify(receipt)));
+  for(const broken of [
+   {...receipt,channel:"candidate-preview"},
+   {...receipt,checkoutSha:"b".repeat(40)},
+   {...receipt,fileCount:1},
+   {...receipt,bundleSha256:"0".repeat(64)},
+   {...receipt,files:[receipt.files[0],receipt.files[0]]},
+   {...receipt,files:receipt.files.slice(1)},
+   {...receipt,files:[...receipt.files].reverse()},
+   {...receipt,files:[{...receipt.files[0],bytes:receipt.files[0].bytes+1},receipt.files[1]]},
+   {...receipt,files:[{...receipt.files[0],sha256:"0".repeat(64)},receipt.files[1]]}
+  ])assert.throws(()=>verifyScopedPackageReceipt(root,expected,sha,broken),/internal receipt identity, inventory or byte digest mismatch/);
+  writeFileSync(resolve(root,"story.html"),"alter");
+  assert.throws(()=>verifyScopedPackageReceipt(root,expected,sha,receipt),/internal receipt identity, inventory or byte digest mismatch/);
+  writeFileSync(resolve(root,"story.html"),"story");
+  verifyScopedPackageReceipt(root,expected,sha,receipt);
+  const path=resolve(tmp,"r9-integrated-receipt.json");rmSync(path);
+  assert.throws(()=>writeOrVerifyScopedPackageReceipt(root,expected,sha,{reuse:true}),/internal receipt missing/);
+  symlinkSync(resolve(root,"story.html"),path);
+  assert.throws(()=>writeOrVerifyScopedPackageReceipt(root,expected,sha),/internal receipt must be a regular file/);
+  assert.throws(()=>writeOrVerifyScopedPackageReceipt(root,expected,sha,{reuse:true}),/internal receipt must be a regular file/);
+ }finally{rmSync(tmp,{recursive:true,force:true});}
+ console.log("R9 internal package receipt: deterministic SHA-256; thirteen negative fixtures passed.");
+}
+
 async function stageScopedAssets(root,outputs,{mkdirSync,writeFileSync,copyFileSync,rmSync,statSync,resolve,dirname},{reuse=false}={}){
  const {execFileSync}=await import("node:child_process");
  const render=(to,staged)=>execFileSync("/usr/bin/python3",["scripts/render-social.py",to,...(staged?["--r9-stage"]:[])],{stdio:"inherit"});
@@ -642,7 +701,9 @@ async function stageScopedAssets(root,outputs,{mkdirSync,writeFileSync,copyFileS
  for(const [name,body] of Object.entries(outputs))assert.ok(readFileSync(resolve(root,name)).equals(Buffer.from(body,"utf8")),"R9 generated byte mismatch "+name);
  for(const rel of planned.assets)assert.ok(readFileSync(resolve(root,rel)).equals(readFileSync(rel)),"R9 staged asset byte mismatch "+rel);
  await verifyScopedSocialImages(root,planned.social,render,{checkLegacy:!reuse});
- assertScopedPackageTree(root,expected);
+ const checkoutSha=execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim();
+ const receipt=writeOrVerifyScopedPackageReceipt(root,expected,checkoutSha,{reuse});
+ console.log("R9_INTERNAL_RECEIPT_PASS: "+JSON.stringify({checkoutSha,fileCount:receipt.fileCount,bundleSha256:receipt.bundleSha256,reuse}));
  console.log("R9_SCOPED_ASSETS_PASS: "+JSON.stringify({files:expected.length,illustrations:planned.records.size,stagedSocial:planned.social,bytes:expected.reduce((sum,p)=>sum+statSync(resolve(root,p)).size,0)}));
 }
 
@@ -1709,7 +1770,9 @@ async function verifyScopedNativeMatrix(){
  const root=resolve("qa-screenshots/r9-integrated"),args=readIntegratedInputs(),outputs=buildIntegratedMigration(args);
  const planned=planScopedAssets(outputs,readFileSync(scopedCss,"utf8"),readFileSync("docs/HISTORY_ILLUSTRATIONS_RIGHTS.tsv","utf8"));
  const files=new Set([...Object.keys(outputs),...planned.assets,...planned.social]);
- assertScopedPackageTree(root,[...files]);
+ const checkoutSha=execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim();
+ const receipt=writeOrVerifyScopedPackageReceipt(root,[...files],checkoutSha,{reuse:true});
+ console.log("R9_INTERNAL_RECEIPT_NATIVE_PASS: "+JSON.stringify({checkoutSha,fileCount:receipt.fileCount,bundleSha256:receipt.bundleSha256}));
  for(const [name,body] of Object.entries(outputs))assert.ok(readFileSync(resolve(root,name)).equals(Buffer.from(body,"utf8")),"R9 native bundle byte mismatch "+name);
  const types={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".webp":"image/webp",".png":"image/png"};
  const server=createServer((req,res)=>{
