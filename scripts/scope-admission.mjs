@@ -3401,7 +3401,9 @@ function buildScopedNavigation(entries){
  const groups=[["./index.html#","第一篇・生活故事"],["./merit.html#","第二篇・布施與修行"],["./history.html#","第三篇・共同經律"],["./history-research.html#","原典研究"]];
  const link=e=>'<a href="'+esc(e.href)+'">'+esc(e.label)+'</a>';
  const quick=quickHrefs.map(h=>entries.find(e=>e.href===h));need(quick.every(Boolean),"NAV_PRIMARY_ROUTE");
- const rest=entries.filter(e=>!quickHrefs.includes(e.href));
+ // Quick chapter entrances must also be discoverable in the full topic index.
+ const rest=[{href:"./history-research.html#library",label:"共同原典索引"},...entries];
+ need(new Set(rest.map(e=>e.href)).size===rest.length,"NAV_DUPLICATE_ROUTE");
  need(rest.every(e=>groups.filter(g=>e.href.startsWith(g[0])).length===1),"NAV_UNGROUPED_ROUTE");
  return '<nav id="r9-quick-nav" class="controls" aria-label="篇章入口">'+quick.map(link).join("")+'<a href="./history-research.html#library">原典索引</a></nav><details id="r9-topics" class="story-more"><summary>瀏覽全部主題</summary><nav aria-label="全部閱讀主題">'+groups.map(([prefix,title])=>'<div><h3>'+esc(title)+'</h3><div class="controls">'+rest.filter(e=>e.href.startsWith(prefix)).map(link).join("")+'</div></div>').join("")+'</nav></details>';
 }
@@ -5509,7 +5511,7 @@ function refineReaderPage(html,name){
  if(!group)throw Error("R9_READER_HISTORY_GROUP");
  const links=[...group[1].matchAll(/<a href="\.\/history\.html#([^"]+)">[^<]+<\/a>/g)];
  const groups=[
- ["第三篇・如何辨認可信的教法",["drum","teacher","kalama","rahula"]],
+ ["第三篇・如何辨認可信的教法",["four","drum","teacher","kalama","rahula"]],
  ["第三篇・看懂苦與修行",["eight-thoughts","four-truths","five-aggregates","dependent-origination","eightfold-path","mindfulness-four","jhana-similes","women","sense-middle","quest-trail","two-arrows","leaks-workbench"]],
  ["第三篇・共同生活與戒律",["branches","vinaya-retreat-comparison","vinaya-admonition-comparison","vinaya-training-comparison","vinaya-invitation-comparison","china","food-table","patience-workshop"]],
  ["第三篇・深入查證原典",["transmission","council-desk","lab"]]
@@ -5518,6 +5520,7 @@ function refineReaderPage(html,name){
  if(links.length!==all.length||new Set(all).size!==all.length||!links.every(x=>all.includes(x[1])))throw Error("R9_READER_TOPIC_COVERAGE "+links.length+" "+all.length);
  one(group[0],groups.map(([title,ids])=>'<div><h3>'+title+'</h3><div class="controls">'+links.filter(x=>ids.includes(x[1])).map(x=>x[0]).join("")+'</div></div>').join(""));
  const labels={
+ "第一篇・故事":"生活故事總覽：從身邊的事出發","第二篇・隨藍":"隨藍：布施與修行","第三篇・查驗":"四大教法：如何查驗佛說？","原典研究":"四大教法的原典對讀",
  "毒箭":"毒箭：先救人還是先問答案？","蛇筏":"蛇筏：方法不能變成負擔","象跡":"象跡：線索夠不夠？","摸象":"摸象：看見一部分不等於全部","鹽喻":"鹽喻：行為與條件","慈心":"慈心：願他人安好","贈衣":"贈衣：養母手上的新衣","古鼓":"古鼓：怎樣辨認原來的教法？","導師":"導師：如何查驗一位老師？","伽藍":"伽藍：人人都說自己對","羅睺羅":"羅睺羅：誠實與反省","四諦三轉":"四諦：苦如何生起與止息","五面觀察窗":"五蘊：觀察身心的變化","緣起十二扇窗":"緣起：事情如何依條件發生","四禪譬喻":"四禪：經中的專注譬喻","兩箭與三種感受":"兩箭：痛苦之後又發生什麼？","七種斷漏方法":"七種斷漏方法：如何處理煩惱","異文保存":"異文保存：兩本經有何差別？","結集案卷":"結集案卷：早期經律的傳承"
  };
  const begin=html.indexOf('<nav aria-label="全部閱讀主題">'),end=html.indexOf('</nav></details>',begin);

@@ -1106,6 +1106,7 @@ async function verifyIntegratedStaging(){
   // Each chapter has an immediately usable first-story/reading route and a way back.
   // No extra teaching claims, no JS dependency for entry navigation.
   const entryPages=[["index.html","other-stories"],["merit.html","story"],["history.html","four"],["history-research.html","library"]];
+  const searchCases=[["生活故事總覽","./index.html#other-stories"],["隨藍","./merit.html#story"],["四大教法","./history.html#four"],["原典索引","./history-research.html#library"],["慈心","./merit.html#metta"]];
   const startContext=await browser.newContext({viewport:{width:320,height:740},javaScriptEnabled:false});
   try{
    const startPage=await startContext.newPage();
@@ -1131,6 +1132,11 @@ async function verifyIntegratedStaging(){
     const back=startPage.locator("#r9-back-to-start");
     await back.click();assert.equal(new URL(startPage.url()).hash,"#r9-page-start");
     assert.equal(await startPage.locator("#r9-page-intro").isVisible(),true);
+    await startPage.locator("#r9-topics summary").click();
+    const topicHrefs=await startPage.locator("#r9-topics nav a").evaluateAll(nodes=>nodes.map(a=>a.getAttribute("href")));
+    assert.equal(topicHrefs.length,51,"R9 complete topic index "+name);assert.equal(new Set(topicHrefs).size,topicHrefs.length,"R9 unique topic routes "+name);
+    for(const [target,anchor] of entryPages){assert.ok(topicHrefs.includes("./"+target+"#"+anchor),"R9 primary route missing from full index "+target);assert.equal(await startPage.locator('#r9-topics nav a[href="./'+target+'#'+anchor+'"]').isVisible(),true);}
+    assert.equal(await startPage.locator("#r9-topic-search").isVisible(),false);
    }
   }finally{await startContext.close();}
   await goto(url);
@@ -1559,7 +1565,9 @@ async function verifyIntegratedStaging(){
   assert.equal(await l('nav[aria-label="全部閱讀主題"] a[href="./history.html#teacher"]').isVisible(),false);
   await l("#r9-topics summary").focus();await l("#r9-topics summary").press("Enter");
   assert.equal(await l('nav[aria-label="全部閱讀主題"] a[href="./history.html#teacher"]').isVisible(),true);
+  for(const [term,href] of searchCases){await l("#r9-topic-search").fill(term);assert.equal(await l('#r9-topics nav a[href="'+href+'"]').isVisible(),true,"R9 searchable topic "+term);assert.match(await l("#r9-topic-search-status").textContent(),/找到/);}
   await l("#r9-topic-search").fill("慈心");assert.equal(await l('nav[aria-label="全部閱讀主題"] a[href="./merit.html#metta"]').isVisible(),true);assert.equal(await l('nav[aria-label="全部閱讀主題"] a[href="./history.html#teacher"]').isVisible(),false);assert.match(await l("#r9-topic-search-status").textContent(),/找到/);await l("#r9-topic-search").fill("不存在的檢索詞");assert.match(await l("#r9-topic-search-status").textContent(),/沒有符合/);await click("#r9-topic-search-clear");assert.equal(await l('nav[aria-label="全部閱讀主題"] a[href="./history.html#teacher"]').isVisible(),true);
+  assert.equal(await l("#r9-topics nav a:visible").count(),51,"R9 clearing restores all topic routes");
   await l("#r9-topics summary").press("Enter");assert.equal(await l("#r9-topics").getAttribute("open"),null);
   const libraryIds=await l("#library [data-core-index]").evaluateAll(nodes=>nodes.map(n=>n.dataset.coreIndex).sort());
   assert.deepEqual(libraryIds,expectedCoreIds,"all admitted CORE articles are directly indexed");
