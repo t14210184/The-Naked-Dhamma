@@ -4386,7 +4386,16 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "shortReading": {
+      "heading": "巴利正文短引",
+      "quote": "ānakassa mudiṅgassa porāṇaṁ pokkharaphalakaṁ antaradhāyi. Āṇisaṅghāṭova avasissi.",
+      "lang": "pi",
+      "locator": "SN 20.7:1.4–1.5",
+      "start": "1.4",
+      "note": "教誡另見1.6–2.5。",
+      "sourceBlob": "313e23340244666cd1d5ebfc7d25053a9c60332a"
+    }
   },
   {
     "id": "E05-SA1258",
@@ -4410,7 +4419,15 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "shortReading": {
+      "heading": "漢譯正文短引",
+      "quote": "鼓士裁割牛皮，周匝纏縛",
+      "locator": "SA 1258，T02.345b05–06",
+      "start": "0345b05",
+      "note": "教誡另見b08–23。",
+      "sourceBlob": "15b4a320aa7090232440b3e9a0802e2b7c0ac8a2"
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
@@ -4523,15 +4540,24 @@ export const R9_CORE_EVIDENCE = [
     "transmissionLabel": "巴利上座部傳承",
     "language": "巴利文",
     "title": "《中部》MN 47〈思察經〉Vīmaṁsakasutta",
-    "locator": "MN 47:2.1、4.1–13.4、14.1–16.7；PTS MN I 317–320",
+    "locator": "MN 47:2.1–13.4、14.1–16.7；PTS MN I 317–320",
     "version": "SuttaCentral bilara-data published root/pli/ms/sutta/mn/mn47_root-pli-ms.json；Git blob 59554b8bbb2d3f7ae4f34ff0573ef7031530b793；2026-12-02 直接核讀正文",
     "url": "https://suttacentral.net/mn47/pli/ms",
-    "support": "不能知他心而查驗如來；眼耳所知染污、混雜、清淨、持久、名聲後的過患、非恐懼而離欲；親問、聞法與親身理解，建立有根據的信心。",
+    "support": "不能知他心而查驗如來；眼耳所知染污、混雜、清淨、持久、名聲後的過患、非恐懼而離欲；親問、聞法與親身理解，建立有根據的信心。；3.1–4 亦保存比丘請佛說明及佛允答。14.4、15.8 明列對佛法僧的信心。",
     "independence": "與漢譯《中阿含》屬不同早期傳承，非同一文本的兩個現代譯本；同源傳承史仍有待查。",
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "shortReading": {
+      "heading": "巴利正文短引",
+      "quote": "parassa cetopariyāyaṁ ajānantena tathāgate samannesanā kātabbā",
+      "lang": "pi",
+      "locator": "MN 47:2.1",
+      "start": "2.1",
+      "note": "4.1 另明眼耳可知的法；8.3–7 為成名後過患；14–16 為聞法、親身理解及信心。這不是外人已實證他人內心。",
+      "sourceBlob": "59554b8bbb2d3f7ae4f34ff0573ef7031530b793"
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",
@@ -4555,7 +4581,15 @@ export const R9_CORE_EVIDENCE = [
     "scopeStatus": "CORE",
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
-    "publicUse": "CORE_WITNESS_ONLY"
+    "publicUse": "CORE_WITNESS_ONLY",
+    "shortReading": {
+      "heading": "漢譯正文短引",
+      "quote": "不知他心如真者，當以二事求解如來，一者眼知色，二者耳聞聲。",
+      "locator": "MA 186，T01.731b09–11",
+      "start": "0731b09",
+      "note": "b21–24 問名譽、利義入禪，答句保留「非為災患故入此禪也」；不改成巴利本的名聲後過患句。T01.731c16–732a08 記聞法理解及信根。",
+      "sourceBlob": "b663ce5abbfe76d84586569652780369f59a85af"
+    }
   },
   {
     "sourceQualification": "EARLY_TEXT",

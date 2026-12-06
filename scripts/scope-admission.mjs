@@ -236,6 +236,7 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
  checkWorshipReadings();
  checkFourAuthorityPresentation();
  checkRahulaPresentation();
+ checkRegisteredShortReadings();
  checkComponentSourceAdmission();
  checkAngulimalaSupplement();
  checkTenSupplement();
@@ -481,6 +482,41 @@ function boundedSlice(s,start,end){
  return s.slice(a,b);
 }
 
+// Use existing claim-specific admission and exact passages for both older panels.
+function linkRegisteredPassage(claim,records,id,start,label){
+ const w=records.find(x=>x.id===id);
+ need(w&&claim.witnessIds.includes(id),"R9_SHORT_READING_WITNESS "+id);
+ const url=w.language==="巴利文"?(need(/^\d+\.\d+$/.test(start),"R9_SHORT_READING_PALI"),w.url+"#"+start):(need(/^\d{4}[abc]\d{2}$/.test(start)&&/_p\d{4}[abc]\d{2}$/.test(w.url),"R9_SHORT_READING_HAN"),w.url.replace(/_p\d{4}[abc]\d{2}$/,"_p"+start));
+ auditAdmittedOutputLinks({"short-reading-passage":url},[w],[claim]);
+ return '<a href="'+esc(url)+'">'+esc(label)+'</a>';
+}
+function renderRegisteredShortReadings(claim,records,level){
+ publicWitnessRecords(claim,records);
+ need(level==="h2"||level==="h3","R9_SHORT_READING_LEVEL");
+ const cards=claim.witnessIds.map(id=>{
+  const w=records.find(x=>x.id===id),r=w.shortReading;
+  need(r&&JSON.stringify(r)===JSON.stringify(r9Evidence(id).shortReading)&&[r.heading,r.quote,r.locator,r.start,r.note].every(nonblank),"R9_SHORT_READING_MISMATCH "+id);
+  assertPairedSourceBlob(w,r);
+  return '<div class="card-box"><'+level+'>'+esc(r.heading)+'</'+level+'><blockquote'+(r.lang==="pi"?' lang="pi"':'')+'>'+esc(r.quote)+'</blockquote><p>'+linkRegisteredPassage(claim,records,id,r.start,r.locator)+'；'+esc(r.note)+'</p></div>';
+ });
+ return '<div class="research-grid-2">'+cards.join("")+'</div>';
+}
+function renderTeacherNarrative(claim,records){
+ publicWitnessRecords(claim,records);
+ const rows=claim.teacherNarrative;
+ need(Array.isArray(rows)&&rows.length===3&&rows.every(r=>nonblank(r.heading)&&nonblank(r.body)&&Array.isArray(r.refs)&&r.refs.length===2),"R9_TEACHER_NARRATIVE");
+ return '<div class="story-subgrid">'+rows.map(r=>'<div class="story-subbox"><h3>'+esc(r.heading)+'</h3><p>'+esc(r.body)+'</p><p class="small">'+r.refs.map(a=>linkRegisteredPassage(claim,records,a.id,a.start,a.label)).join("；")+'。</p></div>').join("")+'</div>';
+}
+function checkRegisteredShortReadings(){
+ for(const [c,ws,level] of [[pilot,witnesses,"h2"],[teacherClaim,teacherWitnesses,"h3"]]){
+  const good=renderRegisteredShortReadings(c,ws,level);
+  need(ws.every(w=>good.includes(esc(w.shortReading.quote))),"R9_SHORT_READING_OUTPUT");
+  expectReject(()=>renderRegisteredShortReadings(c,ws.map((w,i)=>i===0?{...w,shortReading:{...w.shortReading,quote:"未核原文"}}:w),level),"R9_SHORT_READING_MISMATCH");
+ }
+ const body=renderTeacherNarrative(teacherClaim,teacherWitnesses);
+ need(body.includes("巴利本明列對佛、法、僧的信心；漢譯本著重對如來正盡覺的靖信與信根"),"R9_TEACHER_ENDING_VARIANT");
+}
+
 function buildS02Migration({historyHtml,historyJs,claims,evidence,archive,ledger}){
  const parent=claims.filter(c=>c.id==="C02-001"),cards=evidence.filter(e=>e.id==="E05");
  need(parent.length===1&&parent[0].station===2&&parent[0].publicAnchor==="#drum"&&parent[0].researchAnchor==="#drum-parallels"&&parent[0].evidenceIds.includes("E05"),"S02_REAL_CLAIM_ROUTE");
@@ -515,7 +551,7 @@ function buildS02Migration({historyHtml,historyJs,claims,evidence,archive,ledger
  const archiveRows=ledger.trimEnd().split(/\r?\n/).slice(1).map(l=>l.split("\t")).filter(a=>a[0].startsWith("SRC-")&&a[7]==="#drum");
  need(archiveRows.length===11,"S02_LEGACY_UNIT_COUNT");
  const references=renderArchiveReference("src-discern-ch02",archive)+archiveRows.map(a=>renderArchiveReference(a[0].toLowerCase(),archive)).join("");
- const research='<section id="drum-parallels" class="research-sec wide" tabindex="-1"><div class="container"><div class="kicker">第02站｜共同命題與各傳本異文</div><h1>古鼓原典對讀</h1><p><a class="button secondary" href="./history.html#drum">返回修鼓工作台</a></p><span id="c02-001"></span><span id="e05"></span>'+renderQualifiedClaim(pilot,witnesses)+'<div class="research-grid-2"><div class="card-box"><h2>巴利正文短引</h2><blockquote lang="pi">ānakassa mudiṅgassa porāṇaṁ pokkharaphalakaṁ antaradhāyi. Āṇisaṅghāṭova avasissi.</blockquote><p>SN 20.7:1.4–1.5；教誡另見1.6–2.5。</p></div><div class="card-box"><h2>漢譯正文短引</h2><blockquote>鼓士裁割牛皮，周匝纏縛</blockquote><p>SA 1258，T02.345b05–06；教誡另見b08–23。</p></div></div><p class="small">兩份古代正文短引；各自的現代中文說明為本專案白話，不是逐字合併譯文。</p><details class="story-more"><summary>歷史研究定位（只保留索引，不公開原稿）</summary>'+references+'</details></div></section>';
+ const research='<section id="drum-parallels" class="research-sec wide" tabindex="-1"><div class="container"><div class="kicker">第02站｜共同命題與各傳本異文</div><h1>古鼓原典對讀</h1><p><a class="button secondary" href="./history.html#drum">返回修鼓工作台</a></p><span id="c02-001"></span><span id="e05"></span>'+renderQualifiedClaim(pilot,witnesses)+''+renderRegisteredShortReadings(pilot,witnesses,"h2")+'<p class="small">兩份古代正文短引；各自的現代中文說明為本專案白話，不是逐字合併譯文。</p><details class="story-more"><summary>歷史研究定位（只保留索引，不公開原稿）</summary>'+references+'</details></div></section>';
  const outputs={"history.html":page("古鼓｜R9共同經律遷移樣本",story,true),"history-research.html":page("古鼓原典對讀｜R9遷移樣本",research),"s02.js":script};
  for(const html of [outputs["history.html"],outputs["history-research.html"]]){assertNoLegacyRestoration(html);const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);need(new Set(ids).size===ids.length,"S02_DUPLICATE_IDS")}
  for(const [name,html] of Object.entries(outputs).filter(([n])=>n.endsWith(".html"))){
@@ -678,11 +714,11 @@ function buildTeacherSection({historyHtml,historyJs,claims,evidence,archive,ledg
  function recordSkill(dim,key,clue){if(dim!=="check"||key!=="s03"||clue!=="s03-observe")throw Error("Unexpected S03 skill");const x=$("#r9-completion-s03");x.dataset.completed="true";x.textContent="已根據三期紀錄修正海報；不是對覺悟程度的認證。";}
  ${interaction}
 })();\n`;
- const story='<section id="teacher" class="chapter theme-storybook" data-station="3" tabindex="-1"><div class="container"><div class="kicker">第03站｜沒有讀心術，如何調查導師？</div><h2>老師很有名，真的值得信任嗎？</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><div class="story-subgrid"><div class="story-subbox"><h3>第一幕：連佛陀也可以被調查？</h3><p>經文記載，佛陀向比丘提出問題：一個不能直接知道他人內心的人，要怎麼調查如來是不是正等覺者？比丘請佛陀說明。佛陀回答，先用眼睛與耳朵能知道的事來查，而不是假裝看得到別人的內心。</p><p class="small">白話改寫：MN 47:2.1–4.1；MA 186 T01.731b03–11。</p></div><div class="story-subbox"><h3>第二幕：不要只看一兩次表現</h3><p>先觀察有沒有染污的表現，再檢查混雜的表現、清淨的表現，並問這些良好行為是暫時的，還是長久如此。巴利本接著問成名後是否有過患、是否只因害怕而止息；漢譯本問是否為名譽、利益而入禪。兩本的句子不能硬拼成相同的清單。</p><p class="small">MN 47:4–10；MA 186 T01.731b09–c06。</p></div><div class="story-subbox"><h3>第三幕：別人問你，理由是什麼？</h3><p>經文要求能說明觀察及理由，並向如來詢問，再聽聞由淺入深的教法、親自理解其中的法。經文的結尾不是永遠不信任何人，而是對佛陀、教法與修行僧團建立有根據的信心。這是原典的宗教語境，不是現代科學對他人內心的檢測報告。</p><p class="small">MN 47:10–16；MA 186 T01.731b24–732a08。</p></div></div><p class="note"><strong>共同核心：</strong>'+esc(p.statement)+'</p></div><details class="story-more"><summary>現代虛構觀察日記：不操作也能閱讀完整故事</summary><p>社區請你協助挑老師。第一期：你見到上課語氣柔和、穿著簡樸，朋友卻只轉述老師不收紅包。第二期：你親眼看見老師責罵發問者並要求高額捐款，粉絲的解釋不等於事實。第三期：你親眼見到他承認引文錯誤及修正，另有人說他私下從不認錯，但你未在場。你可以如實列出觀察、請對方澄清矛盾、繼續了解，不因一次道歉而保證其已解脫。這三期日記及海報都是現代虛構，不是古經中的人物或事件。</p></details>'+play+'<p id="r9-completion-s03" data-completed="false" class="small js-only" role="status">尚未完成有效三期筆記與有限背書。</p><div class="story-takeaway"><h3>你能對別人負責任地說什麼？</h3><p>'+esc(p.limitations)+'</p><p>不必把所有疑問都解決才作一般生活決策；如實說明目前所知與不知道的事，允許補充證據或改變選擇。</p></div><div class="source-door" id="s-teacher"><p><strong>原典：</strong>MN 47:2–16；MA 186 T01.731b03–732a08。</p><a class="button secondary" href="./history-research.html#teacher-investigation">查看原典、共同程序與名利問題的異文</a></div></div></section>';
+ const story='<section id="teacher" class="chapter theme-storybook" data-station="3" tabindex="-1"><div class="container"><div class="kicker">第03站｜沒有讀心術，如何調查導師？</div><h2>老師很有名，真的值得信任嗎？</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p>'+renderTeacherNarrative(teacherClaim,teacherWitnesses)+'<p class="note"><strong>共同核心：</strong>'+esc(p.statement)+'</p></div><details class="story-more"><summary>現代虛構觀察日記：不操作也能閱讀完整故事</summary><p>社區請你協助挑老師。第一期：你見到上課語氣柔和、穿著簡樸，朋友卻只轉述老師不收紅包。第二期：你親眼看見老師責罵發問者並要求高額捐款，粉絲的解釋不等於事實。第三期：你親眼見到他承認引文錯誤及修正，另有人說他私下從不認錯，但你未在場。你可以如實列出觀察、請對方澄清矛盾、繼續了解，不因一次道歉而保證其已解脫。這三期日記及海報都是現代虛構，不是古經中的人物或事件。</p></details>'+play+'<p id="r9-completion-s03" data-completed="false" class="small js-only" role="status">尚未完成有效三期筆記與有限背書。</p><div class="story-takeaway"><h3>你能對別人負責任地說什麼？</h3><p>'+esc(p.limitations)+'</p><p>不必把所有疑問都解決才作一般生活決策；如實說明目前所知與不知道的事，允許補充證據或改變選擇。</p></div><div class="source-door" id="s-teacher"><p><strong>原典：</strong>MN 47:2–16；MA 186 T01.731b03–732a08。</p><a class="button secondary" href="./history-research.html#teacher-investigation">查看原典、共同程序與名利問題的異文</a></div></div></section>';
  const archiveRows=ledger.trimEnd().split(/\r?\n/).slice(1).map(l=>l.split("\t")).filter(a=>a[0].startsWith("SRC-")&&a[7]==="#teacher");
  need(archiveRows.length===17,"S03_LEGACY_UNIT_COUNT");
  const references=["src-discern-ch03",...archiveRows.map(a=>a[0].toLowerCase())].map(id=>renderArchiveReference(id,archive)).join("");
- const research='<section id="teacher-investigation" class="research-sec wide" tabindex="-1"><div class="container"><div class="kicker">第03站｜兩份正文與查驗程序</div><h2>調查導師：原典對讀</h2><p><a class="button secondary" href="./history.html#teacher">返回觀察筆記與海報</a></p><span id="c03-001"></span><span id="e06"></span>'+renderQualifiedClaim(teacherClaim,teacherWitnesses)+'<div class="research-grid-2"><div class="card-box"><h3>巴利正文短引</h3><blockquote lang="pi">parassa cetopariyāyaṁ ajānantena tathāgate samannesanā kātabbā</blockquote><p>MN 47:2.1；4.1 另明眼耳可知的法；8.3–7 為成名後過患；14–16 為聞法、親身理解及信心。這不是外人已實證他人內心。</p></div><div class="card-box"><h3>漢譯正文短引</h3><blockquote>不知他心如真者，當以二事求解如來，一者眼知色，二者耳聞聲。</blockquote><p>MA 186，T01.731b09–11。b21–24 問名譽、利義入禪，答句保留「非為災患故入此禪也」；不改成巴利本的名聲後過患句。T01.731c16–732a08 記聞法理解及信根。</p></div></div><details class="story-more"><summary>歷史資料定位（不重新公開原稿）</summary>'+references+'</details></div></section>';
+ const research='<section id="teacher-investigation" class="research-sec wide" tabindex="-1"><div class="container"><div class="kicker">第03站｜兩份正文與查驗程序</div><h2>調查導師：原典對讀</h2><p><a class="button secondary" href="./history.html#teacher">返回觀察筆記與海報</a></p><span id="c03-001"></span><span id="e06"></span>'+renderQualifiedClaim(teacherClaim,teacherWitnesses)+''+renderRegisteredShortReadings(teacherClaim,teacherWitnesses,"h3")+'<details class="story-more"><summary>歷史資料定位（不重新公開原稿）</summary>'+references+'</details></div></section>';
  return {story,research,script};
 }
 
