@@ -1177,12 +1177,37 @@ function buildKalamaSection({historyHtml,claims,evidence,archive,ledger}){
 
 function installVelama(versions){
  const root=document.getElementById("story");if(!root)return;
- const $=s=>root.querySelector(s);let meal="rough",care="care",receipt="";
- function paint(){for(const b of root.querySelectorAll("[data-vmeal]"))b.setAttribute("aria-pressed",String(b.dataset.vmeal===meal));for(const b of root.querySelectorAll("[data-vcare]"))b.setAttribute("aria-pressed",String(b.dataset.vcare===care));$("#velama-tray").textContent=receipt||"餐盤尚未交付："+(meal==="rough"?"普通餐點":"精緻餐點");$("#velama-receipt").textContent=receipt?"餐點已交付。此為虛構可見行為，非果報。":"先選餐點及方式，再送出。";$("#velama-plate").setAttribute("fill",meal==="rough"?"#d0c3a1":"#f0cd86");$("#velama-art").setAttribute("transform",receipt?"translate(130 0)":"translate(0 0)");}
- for(const b of root.querySelectorAll("[data-vmeal]"))b.addEventListener("click",()=>{meal=b.dataset.vmeal;receipt="";paint();});
- for(const b of root.querySelectorAll("[data-vcare]"))b.addEventListener("click",()=>{care=b.dataset.vcare;receipt="";paint();});
- $("#velama-send").addEventListener("click",()=>{receipt=(meal==="rough"?"普通餐點":"精緻餐點")+(care==="care"?"｜先詢問需要、親自妥善交付。":"｜未詢問需要，匆忙放下就走。");paint();});
- $("#velama-reset").addEventListener("click",()=>{meal="rough";care="care";receipt="";paint();});paint();
+ const $=s=>root.querySelector(s);let meal="rough",care="care",receipt="",outcome="",delivered=false;
+ const situations={
+  budget:{text:"鄰居在等午餐。你手邊有家常飯菜；若要送精緻餐點，還得繞去買一趟。",rough:"普通餐點",fine:"精緻餐點",care:"留一點時間交談",rush:"先把餐點送到"},
+  time:{text:"你的午休快結束了。鄰居手不方便，今天的餐盒可能不好打開。",rough:"普通餐點",fine:"精緻餐點",care:"留下來一起打開餐盒",rush:"把餐盒放桌上先離開"},
+  food:{text:"鄰居剛看完牙醫回家。手邊的普通餐點是軟粥，精緻餐點是炸物；你還不知道他現在能吃哪一份。",rough:"普通餐點：軟粥",fine:"精緻餐點：炸物",care:"先問他現在能吃什麼",rush:"直接把選好的餐點送去"}
+ };
+ const current=()=>situations[$("#velama-case").value];
+ function clear(){receipt="";outcome="";delivered=false;}
+ function paint(){
+  const c=current();$("#velama-situation").textContent=c.text;
+  for(const b of root.querySelectorAll("[data-vmeal]")){b.textContent=c[b.dataset.vmeal];b.setAttribute("aria-pressed",String(b.dataset.vmeal===meal))}
+  for(const b of root.querySelectorAll("[data-vcare]")){b.textContent=c[b.dataset.vcare];b.setAttribute("aria-pressed",String(b.dataset.vcare===care))}
+  $("#velama-tray").textContent=receipt||"餐盤尚未交付："+c[meal];
+  $("#velama-receipt").textContent=outcome||"選餐點和交付方式，再試試這一輪會發生什麼。";
+  $("#velama-plate").setAttribute("fill",meal==="rough"?"#d0c3a1":"#f0cd86");
+  $("#velama-art").setAttribute("transform",delivered?"translate(130 0)":"translate(0 0)");
+ }
+ for(const b of root.querySelectorAll("[data-vmeal]"))b.addEventListener("click",()=>{meal=b.dataset.vmeal;clear();paint()});
+ for(const b of root.querySelectorAll("[data-vcare]"))b.addEventListener("click",()=>{care=b.dataset.vcare;clear();paint()});
+ $("#velama-case").addEventListener("change",()=>{meal="rough";care="care";clear();paint()});
+ $("#velama-send").addEventListener("click",()=>{
+  const k=$("#velama-case").value,c=current();delivered=true;
+  receipt=c[meal]+(care==="care"?"｜先詢問需要、親自妥善交付。":"｜未詢問需要，匆忙送到。");
+  if(k==="budget")outcome=(meal==="rough"?"家常飯菜現在就到了。":"精緻餐點送到了，但鄰居比原先多等了一會兒。")+(care==="care"?"鄰居說份量剛好，你也知道他是否還需要什麼。":"餐點留在桌上；你還不知道份量合不合適。");
+  else if(k==="time")outcome=care==="care"?"餐盒打開了，鄰居可以開始吃飯；你得晚一點回去。":"你趕上下一件事，但鄰居的手打不開餐盒，需要再找人幫忙。";
+  else if(meal==="fine"&&care==="care"){delivered=false;receipt="精緻餐點｜尚未交付，對方說現在咬不動炸物。";outcome="問過才知道餐點不適合。回到餐點選擇，換一份他吃得下的食物。";}
+  else if(meal==="fine")outcome="炸物送到了，但鄰居說暫時咬不動。這份餐點沒能解決他的午餐問題；可以重試。";
+  else outcome=care==="care"?"問過後確認軟粥合適，鄰居收下餐點。":"軟粥送到了，恰好適合；你還沒確認份量與其他需要。";
+  paint();
+ });
+ $("#velama-reset").addEventListener("click",()=>{meal="rough";care="care";clear();paint()});paint();
  const compare=document.getElementById("compare");if(!compare)return;
  function paintVersion(v){const list=compare.querySelector("#velama-version-steps");list.replaceChildren();for(const [i,s] of v[3].entries()){const li=document.createElement("li"),a=document.createElement("a");li.textContent=s;a.textContent="原典 "+v[6][i][0];a.setAttribute("href",v[6][i][1]);li.append(" · ",a);list.append(li);}compare.querySelector("#velama-version-title").textContent=v[1]+"｜"+v[2];compare.querySelector("#velama-version-end").textContent=v[4];compare.querySelector("#velama-version-note").textContent=v[5];for(const b of compare.querySelectorAll("[data-vversion]"))b.setAttribute("aria-pressed",String(b.dataset.vversion===v[0]));}
  for(const b of compare.querySelectorAll("[data-vversion]"))b.addEventListener("click",()=>paintVersion(versions.find(v=>v[0]===b.dataset.vversion)));paintVersion(versions[0]);
@@ -1401,7 +1426,7 @@ function installEverydayStories(questionsData,robeRows,mettaEditions){
  if(pot){
   const q=s=>pot.querySelector(s);let variant="pali",scope=0;
   const editions=Object.fromEntries(mettaEditions.map(w=>[w.key,w]));
-  const scopes=["尚未開始示意","一位熟悉的人","更多人","一切眾生（漢譯經文明示的方向）"];
+  const scopes=["尚未開始示意","一位熟悉的人：願他安好","不熟悉或意見不同的人：也願他少一點苦","一切眾生（漢譯經文明示的方向）"];
   const day=Object.fromEntries(mettaEditions.map(w=>[w.key,{meals:0,practice:w.practice.map(()=>false)}]));
   function paint(){
    const d=day[variant],edition=editions[variant],n=edition.count;
@@ -1420,7 +1445,7 @@ function installEverydayStories(questionsData,robeRows,mettaEditions){
    q("#pot-expand").disabled=scope===3;
    q("#pot-shrink").disabled=scope===0;
    q("#pot-kindness").setAttribute("r",String(8+scope*14));
-   q("#pot-kind-result").textContent="祝願對象的現代示意範圍："+scopes[scope]+"；並非古經規定的階段，沒有測量你的心理狀態。";
+   q("#pot-kind-result").textContent="此刻想像的祝願對象："+scopes[scope]+"。這是現代示意，不是修習程度的評分。";
    q("#pot-practice-pali").hidden=variant!=="pali";
    q("#pot-practice-han").hidden=variant!=="han";
    for(const b of pot.querySelectorAll("[data-pot-practice]")){
@@ -5438,6 +5463,97 @@ function checkComponentSourceAdmission(){
  expectReject(()=>auditClaimBoundComponent("fixture",{...valid,research:"<p>No claim card</p>"},registry),"R9_COMPONENT_NO_CLAIM");
 }
 
+function refineReaderPage(html,name){
+ const one=(a,b)=>{const count=html.split(a).length-1;if(count!==1)throw Error("R9_READER_PRESENTATION "+name+" "+count+" "+a.slice(0,90));html=html.replace(a,()=>b)};
+ one("測試預覽版｜尚未正式發布，歡迎試讀。","測試預覽版｜內容仍在完善，尚未正式發布。");
+ one("@media print{#r9-return-bar{display:none}}","#r9-topics [hidden]{display:none!important}#r9-topics nav>div{margin-block:.9em}#r9-topic-search,#velama-case{width:100%;max-width:100%;min-height:48px;padding:.45em .65em;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px}#r9-topic-search-clear{min-height:48px}#r9-topic-search-status{margin-block:.35em}.reader-choice-label{display:block;margin:.5em 0 .25em;font-weight:700}#velama-receipt{min-height:3em}#metta .reader-cue{margin-block:.7em}#velama-version-panel,#pot-edition-options,#pot-reading-details{margin-block:.8em;padding:.7em;border:1px solid var(--line);border-radius:10px}#velama-version-panel summary,#pot-edition-options summary,#pot-reading-details summary{cursor:pointer;min-height:44px;align-content:center}@media print{#r9-return-bar{display:none}}");
+ one('<summary>瀏覽全部主題</summary><nav aria-label="全部閱讀主題">','<summary>瀏覽全部主題</summary><div class="js-only"><label class="reader-choice-label" for="r9-topic-search">想找什麼故事或教法？</label><input type="search" id="r9-topic-search" placeholder="例如：慈心、緣起、象跡" autocomplete="off"><div class="controls"><button type="button" id="r9-topic-search-clear">清除搜尋</button></div><p id="r9-topic-search-status" class="small" role="status"></p></div><nav aria-label="全部閱讀主題">');
+ const group=html.match(/<div><h3>第三篇・共同經律<\/h3><div class="controls">([\s\S]*?)<\/div><\/div>/);
+ if(!group)throw Error("R9_READER_HISTORY_GROUP");
+ const links=[...group[1].matchAll(/<a href="\.\/history\.html#([^"]+)">[^<]+<\/a>/g)];
+ const groups=[
+ ["第三篇・如何辨認可信的教法",["drum","teacher","kalama","rahula"]],
+ ["第三篇・看懂苦與修行",["eight-thoughts","four-truths","five-aggregates","dependent-origination","eightfold-path","mindfulness-four","jhana-similes","women","sense-middle","quest-trail","two-arrows","leaks-workbench"]],
+ ["第三篇・共同生活與戒律",["branches","vinaya-retreat-comparison","vinaya-admonition-comparison","vinaya-training-comparison","vinaya-invitation-comparison","china","food-table","patience-workshop"]],
+ ["第三篇・深入查證原典",["transmission","council-desk","lab"]]
+ ];
+ const all=groups.flatMap(g=>g[1]);
+ if(links.length!==all.length||new Set(all).size!==all.length||!links.every(x=>all.includes(x[1])))throw Error("R9_READER_TOPIC_COVERAGE "+links.length+" "+all.length);
+ one(group[0],groups.map(([title,ids])=>'<div><h3>'+title+'</h3><div class="controls">'+links.filter(x=>ids.includes(x[1])).map(x=>x[0]).join("")+'</div></div>').join(""));
+ const labels={
+ "毒箭":"毒箭：先救人還是先問答案？","蛇筏":"蛇筏：方法不能變成負擔","象跡":"象跡：線索夠不夠？","摸象":"摸象：看見一部分不等於全部","鹽喻":"鹽喻：行為與條件","慈心":"慈心：願他人安好","贈衣":"贈衣：養母手上的新衣","古鼓":"古鼓：怎樣辨認原來的教法？","導師":"導師：如何查驗一位老師？","伽藍":"伽藍：人人都說自己對","羅睺羅":"羅睺羅：誠實與反省","四諦三轉":"四諦：苦如何生起與止息","五面觀察窗":"五蘊：觀察身心的變化","緣起十二扇窗":"緣起：事情如何依條件發生","四禪譬喻":"四禪：經中的專注譬喻","兩箭與三種感受":"兩箭：痛苦之後又發生什麼？","七種斷漏方法":"七種斷漏方法：如何處理煩惱","異文保存":"異文保存：兩本經有何差別？","結集案卷":"結集案卷：早期經律的傳承"
+ };
+ const begin=html.indexOf('<nav aria-label="全部閱讀主題">'),end=html.indexOf('</nav></details>',begin);
+ if(begin<0||end<0)throw Error("R9_READER_NAV");
+ const nav=html.slice(begin,end).replace(/>([^<>]+)<\/a>/g,(whole,label)=>labels[label]?">"+labels[label]+"</a>":whole);
+ html=html.slice(0,begin)+nav+html.slice(end);
+ if(name!=="merit.html")return html;
+ // Retain the registered complete narration in the research page. The scene cards
+ // here retain the story, distinct versions, precise passage links and limitations.
+ const first=html.indexOf('<section id="story"'),last=html.indexOf('<section id="robe"');
+ if(first<0||last<=first)throw Error("R9_READER_MERIT_ROUTE");
+ const before=html.slice(0,first),after=html.slice(last);html=html.slice(first,last);
+ one("給孤獨長者拜訪佛陀。佛陀問家中是否仍布施，長者說有，只是粗食。巴利記粗碎米飯配酸漿，漢譯作糠飯麻羹、薑菜一片。佛陀說粗妙都可施，是否恭敬、真誠、親自用心也重要。接著說起富有梵志隨藍，布施大量金銀器物、牲畜、物資與飲食；經文亦把女子列為施物，保留這個古代社會文本細節，但不把人當物品的做法改成贈禮遊戲。兩本都記隨藍即佛陀過去世，又將大施與供養、僧團住處、三歸受戒、慈心、深入觀察作宗教性比較。","給孤獨長者來見佛陀。佛陀問他，家中還有沒有布施？長者說，有，只是飯菜很粗糙。佛陀沒有把重點放在飯菜的價格，而談起施予時的用心。接著，他說起一位送出驚人財物的梵志隨藍。");
+ one("給孤獨長者說家中仍行布施，只能送粗食。佛陀分別比較粗妙及是否至心、恭敬親自施予；原文亦述果報，不是現代財富預測。","巴利本說粗碎米飯配酸漿；漢譯說糠飯、麻羹、薑菜一片。佛陀比較的不只是飯菜好不好，還包括是否真誠、恭敬、親自用心地交付，以及經文所述的果益。");
+ one("另有象、牛、女子、飲食，各本細目不同。女子列為施物是原典古代社會敘述，不作可玩贈禮或倫理辯護。數字不是歷史帳冊。","金銀之外，兩本還列象、牛、食物等。巴利另列車、床具與衣物，漢譯另有馬匹。經文也把女子列為施物；這是古代社會的文本記載，不應把人當成今天可送出的禮物。");
+ one("巴利比較前揭身分，說當時無堪受施者；漢譯末段揭身分，說昔雖利益眾人仍未究竟解脫、生老病死苦未離，今已解脫。","故事有個轉折：那位大施主就是佛陀所說的自己過去世。巴利本較早揭露身分，並說當時沒有堪受施者；漢譯直到末尾才揭曉，說那時雖利益許多人，仍未脫離生、老、病、死的苦，如今已解脫。");
+ one("從財物到供養、僧房、歸依戒行、慈心與觀察。兩本各有次序、末項與時間異文。不要拼成一張通用功德價目表。","佛陀接著比較供養不同修行者、為僧眾建造住處、歸依與守戒、修習慈心以及觀察身心與事物的無常等。故事從送出大量財物，走到自身怎樣修行；兩本的次序與結尾略有不同。");
+ const velamaLimit="數量、前世與果報為宗教文本敘事，非財產帳冊、科學實證或功德價格。不推定短時修習保證解脫或任意捐款保證財富。送餐案例僅示意可見交付方式，不測功德，不能用貧富推定德行。";
+ one('<p class="note">'+velamaLimit+'</p>','<p class="note">經文在談果益與修行，不是今天的捐款價目表，也不以貧富評斷一個人。</p>');
+ one("現代虛構｜你有一份餐點，怎麼交給需要的人？","現代虛構｜今天你要幫鄰居送一餐");
+ one("普通或精緻餐點都能妥善交付，也可能被草率放下。不把粗食絕對排名在美食之上；可見交付並非業報。","普通飯菜與精緻餐點都可能適合對方。換一個生活情境，試試同一份飯菜為何會有不同的結果。");
+ one('<div class="r83-workbench js-only"><div class="controls"><button type="button" data-vmeal="rough"','<div class="r83-workbench js-only"><label class="reader-choice-label" for="velama-case">選一個今天的情境</label><select id="velama-case"><option value="budget">家裡只有普通飯菜</option><option value="time">午休快結束了</option><option value="food">鄰居剛看完牙醫</option></select><p id="velama-situation" class="story-subbox" role="status"></p><div class="controls"><button type="button" data-vmeal="rough"');
+ one('data-vcare="care" aria-pressed="true">詢問需要、親自交付','data-vcare="care" aria-pressed="true">留一點時間交談');
+ one('data-vcare="rush" aria-pressed="false">匆忙放下','data-vcare="rush" aria-pressed="false">先把餐點送到');
+ one('<p id="velama-receipt" class="result" role="status"></p></div></div><div id="s-velama"','<p id="velama-receipt" class="result" role="status"></p></div><details class="story-more"><summary>不操作也能讀：三種送餐情境</summary><p>家常飯菜可能很合適；若為了體面而多跑一趟，也可能讓等飯的人多等一會兒。午休快結束時，有人需要你幫忙打開餐盒。剛看完牙醫的人可能吃得下軟粥，卻吃不下炸物；問一句就有機會換餐。這些是虛構的可見後果，不是在測量誰的功德。</p><p>'+velamaLimit+'</p></details></div><div id="s-velama"');
+ one("從財物到自身行為，不是功德價格表","不只是送出財物，還要怎樣修行？");
+ one('<a href="#compare">逐本比較</a>','<a href="#compare">看懂兩本經的布施與修行次序</a>');
+ one('<p class="note">以下按兩本原典各自的段落呈現果益比較。巴利有省略語段，漢譯多次重列前項作累加比較；不要把兩張清單當成可以逐列換算的通用排行榜，也不據此判定現實中任何人的證悟或捐款價值。</p><div class="controls js-only"><button type="button" data-vversion="pali"','<p>兩本都從布施談到自己的行為與修行。慈心是願眾生安好；戒是對自身行為的訓練；無常是觀察事物的變化。漢譯結尾的「非神」是古譯的無我，不是說沒有神明。<span class="small"> AN 9.20:6–9；MA 155 T01.677b21–678a05。</span></p><p>想看古經中的修行稱謂？須陀洹＝入流（初果）、斯陀含＝一來、阿那含＝不還、辟支佛＝獨覺、阿羅漢＝經中完成解脫的修行者。這些是經文稱謂，不是替現實的人評級。</p><details id="velama-version-panel" class="story-subbox js-only"><summary>切換巴利與漢譯的完整次序</summary><p>巴利有省略語段，漢譯多次重列前項作累加比較；兩本不能逐列換算成統一排行榜。</p><div class="controls js-only"><button type="button" data-vversion="pali"');
+ one('<p id="velama-version-note"></p></div><details class="story-more"><summary>兩本階序（不操作亦可讀）','<p id="velama-version-note"></p></div></details><details class="story-more"><summary>兩本階序（不操作亦可讀）');
+ one("百鍋／三百釜與慈心：兩傳本共同以一日三次大量食物布施，比較短至擠牛乳片刻的慈心修習，經文將後者說為果益更大。","一整天的大鍋飯，和片刻的慈心");
+ one("想像一位施主在早晨、中午、傍晚都送出非常大量的食物。另一位修習慈心，即使時間短至擠牛乳那樣片刻。經文作出宗教性的比較：慈心修習的果益更大，勸人培養慈心。這不是說餓著的人只需要祝福；兩者所做的事情不同。漢譯明說向一切眾生修慈心，巴利勸多修慈心解脫，使它成為穩固的修習。","早晨、中午、傍晚，三次送出一大堆食物。另一個人，只用擠牛乳那麼短的片刻培養慈心。佛陀為什麼在經中把後者的果益說得更大？慈心是願眾生安好，不是用祝福代替餓著的人需要的飯。");
+ one("兩本都在舍衛國說法，巴利早、中、晚各百鍋；漢譯各三百釜，明說惠施眾生。原典數字分開，不作財富或功德量表。","兩本都在舍衛國說法。巴利本說早、中、晚各一百鍋；漢譯說各三百釜，也就是三百口鍋，送食物給眾生。");
+ one("想像兩位不同的人：一位三時大量送食，另一位短暫修慈。巴利在上午、中午、傍晚各說一次慈心；漢譯明說向一切眾生，不逐一指定三時。兩本都以慈心比較大量施食的果益，不等於取消食物或實測捐贈效益。","一個人大量施食，另一個人短暫修慈；兩本都以後者比較前者的果益。巴利分別提到早、中、晚修慈；漢譯則說向一切眾生修慈，沒有逐一指定三個時段。");
+ one("巴利勸讓慈心解脫成為常常修習、熟習且穩固的修行；漢譯勸向一切眾生修慈，即使短至擠牛乳片刻。經文沒有給出秒數或能換多少食物的數值。","片刻也可以開始。巴利勸讓慈心解脫成為常常修習、熟習且穩固的修行；漢譯勸向一切眾生修慈，即使短至擠牛乳的片刻。");
+ const mettaLimit="果益比較屬經文宗教表述，不是量化功德、改善身體健康的實驗或捐款兌換率。不以虛構食物數或祝願次數代表功德。操作呈現各本數字與想像中的練習範圍，不測心念或療效。";
+ one('<p class="note">'+mettaLimit+'</p>','<p class="note">果益是古經的宗教敘述；我們可以探索慈心的意義，但不計算功德或宣稱療效。</p>');
+ one("想像你管理兩本古經的施食及慈心時間表。先選傳本，再送出食物、安排或撤回慈心時段；換傳本會保留各自的示意進度。沒有共同功德計分。這是現代操作，不代表真的送餐或修習。","試著送完一天的三餐，再想想：除了提供食物，你心裡也願誰過得好？兩件事可以一起做，不必選邊站。");
+ const versionStart='<div class="controls"><button type="button" data-pot-version="pali">',versionEnd='<h3>一、送餐時間表</h3>';
+ const x=html.indexOf(versionStart),y=html.indexOf(versionEnd,x);
+ if(x<0||y<=x)throw Error("R9_READER_METTA_VERSION");
+ const edition=html.slice(x,y),split=edition.indexOf('<p id="pot-version-text"');
+ if(split<0)throw Error("R9_READER_METTA_CURRENT");
+ const variantButtons=edition.slice(0,split),current=edition.slice(split);
+ html=html.slice(0,x)+current+html.slice(y);
+ const practiceStart='<h3>二、慈心修習的時間安排</h3>',practiceEnd='<h3>三、想像祝願的對象</h3>';
+ const p=html.indexOf(practiceStart),q=html.indexOf(practiceEnd,p);
+ if(p<0||q<=p)throw Error("R9_READER_METTA_PRACTICE");
+ const schedule=html.slice(p,q);
+ html=html.slice(0,p)+html.slice(q);
+ one('<h3>一、送餐時間表</h3>','<h3>1. 送出一天的食物</h3>');
+ one('<h3>三、想像祝願的對象</h3><p>範圍變化只是現代比喻，不是古經所列的修習階梯。</p>','<h3>2. 把注意力放到更多的人</h3><p class="reader-cue">想像一位熟悉的人，願他少一點苦；接著也想想不熟悉或與你意見不同的人。這是現代練習提示，並非古經所列的修習階梯。</p>');
+ one('id="pot-expand">擴大祝願對象','id="pot-expand">再想到更多人');
+ one('id="pot-shrink">縮回祝願範圍','id="pot-shrink">回到前一個範圍');
+ one('id="pot-reset">重新探索兩個傳本','id="pot-reset">重新開始');
+ one('<p class="result" id="pot-kind-result" role="status"></p></div><div id="pot-static-comparison"','<p class="result" id="pot-kind-result" role="status"></p><details id="pot-edition-options" class="story-subbox"><summary>深入比較：切換傳本及慈心時段</summary>'+variantButtons+schedule+'</details></div><details id="pot-reading-details" class="story-subbox"><summary>不操作也能讀：兩本原典的完整比較</summary><div id="pot-static-comparison"');
+ one('<p>兩本共同勸修慈心，但各本宗教果益的表述、施食數字及修習時段不可合成同一張功德量表；不能取代實際施食，也不是現代心理學或醫療成效，沒有規定擠牛乳必須花幾秒。</p></div></div><div id="s-metta"','<p>兩本共同勸修慈心，但各本宗教果益的表述、施食數字及修習時段不可合成同一張功德量表；不能取代實際施食，也不是現代心理學或醫療成效，沒有規定擠牛乳必須花幾秒。</p><p>'+mettaLimit+'</p></div></details></div><div id="s-metta"');
+ return before+html+after;
+}
+
+function installTopicFinder(doc=document){
+ const input=doc.getElementById("r9-topic-search"),clear=doc.getElementById("r9-topic-search-clear"),status=doc.getElementById("r9-topic-search-status"),nav=doc.querySelector('#r9-topics nav[aria-label="全部閱讀主題"]');
+ if(!input||!clear||!status||!nav)return;
+ const groups=[...nav.children].map(node=>({node,title:node.querySelector("h3").textContent,links:[...node.querySelectorAll("a")]}));
+ function update(){
+  const terms=input.value.normalize("NFKC").trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let count=0;
+  for(const group of groups){let visible=0;for(const a of group.links){const key=(group.title+" "+a.textContent).normalize("NFKC").toLowerCase(),show=terms.every(t=>key.includes(t));a.hidden=!show;if(show)visible++}group.node.hidden=visible===0;count+=visible}
+  status.textContent=terms.length?(count?"找到 "+count+" 個主題":"沒有符合的主題，試試較短的關鍵字。"):"選擇想讀的主題，也可以直接搜尋。";
+  clear.disabled=!input.value;
+ }
+ input.addEventListener("input",update);clear.addEventListener("click",()=>{input.value="";update();input.focus()});update();
+}
+
 function buildIntegratedMigration(args){
  const s01=buildFourSection(args),s02=buildS02Migration(args),s05=buildS05Migration(args),s03=buildTeacherSection(args),other=buildFirstAndMeritSections(args),s04=buildKalamaSection(args),velama=buildVelamaSection(args),everyday=buildEverydaySections(args),continuation=buildContinuation(args),vinaya=buildVinayaSection(args),ten=buildTenDeeds(args),money=buildMoneySection(args),sima=buildSimaSection(args),quorum=buildQuorumSection(args),brahma=buildBrahmaSection(args),fruit=buildFruitSection(args),cases=buildMeritCases(args),practice=buildMeritPractice(args),truth=buildTruthSection(args),anatta=buildAnattaSection(args),dependent=buildDependentSection(args),eightfold=buildPathSection(args),mindfulness=buildMindfulnessSection(args),jhana=buildJhanaSection(args),invitation=buildInvitationSection(args),women=buildWomenSection(args),retreat=buildRetreatSection(args),admonition=buildAdmonitionSection(args),training=buildTrainingSection(args),lab=buildLabSection(args),six=buildSixDirections(args),copy=buildTransmissionSection(args),food=buildFoodSection(args),senseMiddle=buildSenseMiddleSection(args),council=buildCouncilDesk(args),patience=buildPatienceWorkshop(args),quest=buildQuestTrail(args),arrows=buildTwoArrowsSection(),eightThoughts=buildEightThoughts(),leaks=buildLeaksWorkbench();
  const body=(html,id)=>{const begin=html.indexOf('<section id="'+id+'"');const end=html.lastIndexOf("</main>");need(begin>=0&&end>begin,"INTEGRATED_SECTION "+id);return html.slice(begin,end)};
@@ -5458,7 +5574,7 @@ function buildIntegratedMigration(args){
   "social-history.png":["four","有人帶來一段自稱佛說的話。你能從哪裡查起？先試第一個查證案，再自行選主題。","開始第一個查證案"],
   "social-history-research.png":["library","想知道一段教法出自哪部經？從原典索引找經號、共同內容與各本差異。","開始查原典"]
  }[social];need(entry&&firstId===entry[0],"NAV_ENTRY_ROUTE "+firstId);return '<!DOCTYPE html>\n<html lang="zh-Hant-TW" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta property="og:image" content="'+social+'"><title>'+esc(title)+'</title><link rel="stylesheet" href="assets/history/history.css"><style id="r9-entrance-style">#r9-preview-note{padding:.35em .65em;margin:.4em 0 .6em}#r9-quick-nav a,#r9-topics nav a{display:inline-flex;align-items:center;min-height:48px;min-width:48px;overflow-wrap:anywhere}#r9-quick-nav{row-gap:4px}#r9-return-bar{position:sticky;top:0;z-index:30;background:var(--surface);border-block:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}#r9-return-bar a{display:flex;align-items:center;justify-content:center;min-height:48px;min-width:48px;width:max-content;max-width:100%;margin:auto;padding:0 .75em;color:var(--ink);font-size:max(16px,.86em);font-weight:750}#r9-return-bar a:focus-visible{outline-offset:-4px}@media print{#r9-return-bar{display:none}}'+(social==="social-history.png"?'#teacher .drawer-box p.small{color:var(--ink);background-color:var(--surface);padding:.35em .5em;border-radius:6px}':'')+'</style>'+'<script defer src="r9-history.js"></script></head><body data-r9-mode="'+(js?'stories':'research')+'"><a class="skip" href="#'+esc(firstId)+'">直接跳到第一段內容</a><main id="main"><div class="container"><p class="note" id="r9-preview-note">測試預覽版｜尚未正式發布，歡迎試讀。</p><h1 id="r9-page-start" tabindex="-1">'+esc(title)+'</h1><p class="story-lead" id="r9-page-intro">'+esc(entry[1])+'</p><p><a class="button" id="r9-start-reading" href="#'+esc(firstId)+'">'+esc(entry[2])+'</a></p>'+controls+nav+'</div><nav id="r9-return-bar" aria-label="篇章返回捷徑"><a href="#r9-page-start">回導覽與閱讀設定</a></nav>'+main+'<footer class="container"><p><a class="button secondary" id="r9-back-to-start" href="#r9-page-start">回到篇章入口與閱讀設定</a></p></footer></main></body></html>\n';};
- const mergedScript="("+installReadingSettings.toString()+")();\ndocument.documentElement.dataset.r9ReadingReady=\"true\";\nif(document.body.dataset.r9Mode===\"stories\"){\n"+scripts.join("\n")+"\ndocument.documentElement.dataset.r9Ready=\"true\";\n}else if(document.body.dataset.r9Mode===\"research\"){\n("+installScopedLibrarySearch.toString()+")();\n}\ndocument.documentElement.classList.add(\"enhanced\");\n";
+ const mergedScript="("+installReadingSettings.toString()+")();\n("+installTopicFinder.toString()+")();\ndocument.documentElement.dataset.r9ReadingReady=\"true\";\nif(document.body.dataset.r9Mode===\"stories\"){\n"+scripts.join("\n")+"\ndocument.documentElement.dataset.r9Ready=\"true\";\n}else if(document.body.dataset.r9Mode===\"research\"){\n("+installScopedLibrarySearch.toString()+")();\n}\ndocument.documentElement.classList.add(\"enhanced\");\n";
  const story=s01.story+body(s02["history.html"],"drum").replaceAll("r9-completion","r9-completion-s02")+s03.story+s04.story+body(s05["history.html"],"rahula").replaceAll("r9-completion","r9-completion-s05")+eightThoughts.story+copy.story+council.story+vinaya.story.replace(/<\/div><\/section>$/,()=>truth.story+anatta.story+dependent.story+eightfold.story+mindfulness.story+jhana.story+money.story+sima.story +quorum.story +retreat.story+admonition.story+training.story+invitation.story+'</div></section>')  +six.story+food.story+senseMiddle.story+patience.story+quest.story+arrows.story+leaks.story+women.story+lab.story+'<section id="library" class="chapter theme-archive"><div class="container"><h2>回到原典</h2><p>從完整的共同命題索引查閱每項實際傳承、原典段落、版本異文與限制。</p><p><a id="history-library-door" class="button secondary" href="./history-research.html#library">開啟已遷移共同經律原典索引</a></p></div></section>';
  const research=s01.research+body(s02["history-research.html"],"drum-parallels")+s03.research+s04.research+body(s05["history-research.html"],"rahula-reflection")+eightThoughts.research+other.research+velama.research+everyday.research+continuation.research+vinaya.research+ten.research+money.research+sima.research+quorum.research+brahma.research+fruit.research+cases.research+practice.research+truth.research+anatta.research+dependent.research+eightfold.research+mindfulness.research+jhana.research+invitation.research+women.research+retreat.research+admonition.research+training.research+six.research+food.research+senseMiddle.research+copy.research+council.research+patience.research+quest.research+arrows.research+leaks.research+lab.research;
  const registry=projectR9Registries(args);
@@ -5467,6 +5583,7 @@ function buildIntegratedMigration(args){
  buildLegacyDoors(outputs,{"index.html":args.indexHtml,"merit.html":args.meritHtml,"history.html":args.historyHtml,"history-research.html":args.historyResearchHtml},legacyDoorRoutes);
  buildLegacyResearchDoors(outputs,args.historyResearchHtml,registry);
  buildArchiveBookmarkDoors(outputs,args.historyResearchHtml,args.archive,registry);
+ for(const name of ["index.html","merit.html","history.html","history-research.html"])outputs[name]=refineReaderPage(outputs[name],name);
  const urlReview=auditLegacyUrlIsolation(args.legacyUrls,outputs,args.scopePlan,args.claims,args.evidence);
  const relocated=urlReview.filter(r=>r.route==="RELATED_CORE_READING").length,archived=urlReview.filter(r=>r.route==="ARCHIVE_ONLY").length;
  outputs["history-research.html"]=onceReplace(outputs["history-research.html"],"舊連結清冊保存，不自動准入舊文獻。","舊網址清冊保留於版本紀錄。"+relocated+"筆有重新核對的精確早期原典閱讀入口（不等同舊翻譯、鏡像或整份證據卡）；"+archived+"筆舊網址僅保存，不自動恢復舊網址或原文；另有網站入口及分享圖定位，分享圖待新版驗收。請從共同原典索引查閱各命題及其獨立見證。");

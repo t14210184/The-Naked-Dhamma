@@ -6,6 +6,19 @@
  if(theme)theme.addEventListener("click",()=>setTheme(d.dataset.theme==="dark"?"light":"dark"));
  for(const b of fonts)b.addEventListener("click",()=>setFont(b.dataset.r9Font));
 })();
+(function installTopicFinder(doc=document){
+ const input=doc.getElementById("r9-topic-search"),clear=doc.getElementById("r9-topic-search-clear"),status=doc.getElementById("r9-topic-search-status"),nav=doc.querySelector('#r9-topics nav[aria-label="全部閱讀主題"]');
+ if(!input||!clear||!status||!nav)return;
+ const groups=[...nav.children].map(node=>({node,title:node.querySelector("h3").textContent,links:[...node.querySelectorAll("a")]}));
+ function update(){
+  const terms=input.value.normalize("NFKC").trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let count=0;
+  for(const group of groups){let visible=0;for(const a of group.links){const key=(group.title+" "+a.textContent).normalize("NFKC").toLowerCase(),show=terms.every(t=>key.includes(t));a.hidden=!show;if(show)visible++}group.node.hidden=visible===0;count+=visible}
+  status.textContent=terms.length?(count?"找到 "+count+" 個主題":"沒有符合的主題，試試較短的關鍵字。"):"選擇想讀的主題，也可以直接搜尋。";
+  clear.disabled=!input.value;
+ }
+ input.addEventListener("input",update);clear.addEventListener("click",()=>{input.value="";update();input.focus()});update();
+})();
 document.documentElement.dataset.r9ReadingReady="true";
 if(document.body.dataset.r9Mode==="stories"){
 (function installFourDesk(cases,makeModel){
@@ -579,12 +592,37 @@ if(document.body.dataset.r9Mode==="stories"){
 
 (function installVelama(versions){
  const root=document.getElementById("story");if(!root)return;
- const $=s=>root.querySelector(s);let meal="rough",care="care",receipt="";
- function paint(){for(const b of root.querySelectorAll("[data-vmeal]"))b.setAttribute("aria-pressed",String(b.dataset.vmeal===meal));for(const b of root.querySelectorAll("[data-vcare]"))b.setAttribute("aria-pressed",String(b.dataset.vcare===care));$("#velama-tray").textContent=receipt||"餐盤尚未交付："+(meal==="rough"?"普通餐點":"精緻餐點");$("#velama-receipt").textContent=receipt?"餐點已交付。此為虛構可見行為，非果報。":"先選餐點及方式，再送出。";$("#velama-plate").setAttribute("fill",meal==="rough"?"#d0c3a1":"#f0cd86");$("#velama-art").setAttribute("transform",receipt?"translate(130 0)":"translate(0 0)");}
- for(const b of root.querySelectorAll("[data-vmeal]"))b.addEventListener("click",()=>{meal=b.dataset.vmeal;receipt="";paint();});
- for(const b of root.querySelectorAll("[data-vcare]"))b.addEventListener("click",()=>{care=b.dataset.vcare;receipt="";paint();});
- $("#velama-send").addEventListener("click",()=>{receipt=(meal==="rough"?"普通餐點":"精緻餐點")+(care==="care"?"｜先詢問需要、親自妥善交付。":"｜未詢問需要，匆忙放下就走。");paint();});
- $("#velama-reset").addEventListener("click",()=>{meal="rough";care="care";receipt="";paint();});paint();
+ const $=s=>root.querySelector(s);let meal="rough",care="care",receipt="",outcome="",delivered=false;
+ const situations={
+  budget:{text:"鄰居在等午餐。你手邊有家常飯菜；若要送精緻餐點，還得繞去買一趟。",rough:"普通餐點",fine:"精緻餐點",care:"留一點時間交談",rush:"先把餐點送到"},
+  time:{text:"你的午休快結束了。鄰居手不方便，今天的餐盒可能不好打開。",rough:"普通餐點",fine:"精緻餐點",care:"留下來一起打開餐盒",rush:"把餐盒放桌上先離開"},
+  food:{text:"鄰居剛看完牙醫回家。手邊的普通餐點是軟粥，精緻餐點是炸物；你還不知道他現在能吃哪一份。",rough:"普通餐點：軟粥",fine:"精緻餐點：炸物",care:"先問他現在能吃什麼",rush:"直接把選好的餐點送去"}
+ };
+ const current=()=>situations[$("#velama-case").value];
+ function clear(){receipt="";outcome="";delivered=false;}
+ function paint(){
+  const c=current();$("#velama-situation").textContent=c.text;
+  for(const b of root.querySelectorAll("[data-vmeal]")){b.textContent=c[b.dataset.vmeal];b.setAttribute("aria-pressed",String(b.dataset.vmeal===meal))}
+  for(const b of root.querySelectorAll("[data-vcare]")){b.textContent=c[b.dataset.vcare];b.setAttribute("aria-pressed",String(b.dataset.vcare===care))}
+  $("#velama-tray").textContent=receipt||"餐盤尚未交付："+c[meal];
+  $("#velama-receipt").textContent=outcome||"選餐點和交付方式，再試試這一輪會發生什麼。";
+  $("#velama-plate").setAttribute("fill",meal==="rough"?"#d0c3a1":"#f0cd86");
+  $("#velama-art").setAttribute("transform",delivered?"translate(130 0)":"translate(0 0)");
+ }
+ for(const b of root.querySelectorAll("[data-vmeal]"))b.addEventListener("click",()=>{meal=b.dataset.vmeal;clear();paint()});
+ for(const b of root.querySelectorAll("[data-vcare]"))b.addEventListener("click",()=>{care=b.dataset.vcare;clear();paint()});
+ $("#velama-case").addEventListener("change",()=>{meal="rough";care="care";clear();paint()});
+ $("#velama-send").addEventListener("click",()=>{
+  const k=$("#velama-case").value,c=current();delivered=true;
+  receipt=c[meal]+(care==="care"?"｜先詢問需要、親自妥善交付。":"｜未詢問需要，匆忙送到。");
+  if(k==="budget")outcome=(meal==="rough"?"家常飯菜現在就到了。":"精緻餐點送到了，但鄰居比原先多等了一會兒。")+(care==="care"?"鄰居說份量剛好，你也知道他是否還需要什麼。":"餐點留在桌上；你還不知道份量合不合適。");
+  else if(k==="time")outcome=care==="care"?"餐盒打開了，鄰居可以開始吃飯；你得晚一點回去。":"你趕上下一件事，但鄰居的手打不開餐盒，需要再找人幫忙。";
+  else if(meal==="fine"&&care==="care"){delivered=false;receipt="精緻餐點｜尚未交付，對方說現在咬不動炸物。";outcome="問過才知道餐點不適合。回到餐點選擇，換一份他吃得下的食物。";}
+  else if(meal==="fine")outcome="炸物送到了，但鄰居說暫時咬不動。這份餐點沒能解決他的午餐問題；可以重試。";
+  else outcome=care==="care"?"問過後確認軟粥合適，鄰居收下餐點。":"軟粥送到了，恰好適合；你還沒確認份量與其他需要。";
+  paint();
+ });
+ $("#velama-reset").addEventListener("click",()=>{meal="rough";care="care";clear();paint()});paint();
  const compare=document.getElementById("compare");if(!compare)return;
  function paintVersion(v){const list=compare.querySelector("#velama-version-steps");list.replaceChildren();for(const [i,s] of v[3].entries()){const li=document.createElement("li"),a=document.createElement("a");li.textContent=s;a.textContent="原典 "+v[6][i][0];a.setAttribute("href",v[6][i][1]);li.append(" · ",a);list.append(li);}compare.querySelector("#velama-version-title").textContent=v[1]+"｜"+v[2];compare.querySelector("#velama-version-end").textContent=v[4];compare.querySelector("#velama-version-note").textContent=v[5];for(const b of compare.querySelectorAll("[data-vversion]"))b.setAttribute("aria-pressed",String(b.dataset.vversion===v[0]));}
  for(const b of compare.querySelectorAll("[data-vversion]"))b.addEventListener("click",()=>paintVersion(versions.find(v=>v[0]===b.dataset.vversion)));paintVersion(versions[0]);
@@ -646,7 +684,7 @@ if(document.body.dataset.r9Mode==="stories"){
  if(pot){
   const q=s=>pot.querySelector(s);let variant="pali",scope=0;
   const editions=Object.fromEntries(mettaEditions.map(w=>[w.key,w]));
-  const scopes=["尚未開始示意","一位熟悉的人","更多人","一切眾生（漢譯經文明示的方向）"];
+  const scopes=["尚未開始示意","一位熟悉的人：願他安好","不熟悉或意見不同的人：也願他少一點苦","一切眾生（漢譯經文明示的方向）"];
   const day=Object.fromEntries(mettaEditions.map(w=>[w.key,{meals:0,practice:w.practice.map(()=>false)}]));
   function paint(){
    const d=day[variant],edition=editions[variant],n=edition.count;
@@ -665,7 +703,7 @@ if(document.body.dataset.r9Mode==="stories"){
    q("#pot-expand").disabled=scope===3;
    q("#pot-shrink").disabled=scope===0;
    q("#pot-kindness").setAttribute("r",String(8+scope*14));
-   q("#pot-kind-result").textContent="祝願對象的現代示意範圍："+scopes[scope]+"；並非古經規定的階段，沒有測量你的心理狀態。";
+   q("#pot-kind-result").textContent="此刻想像的祝願對象："+scopes[scope]+"。這是現代示意，不是修習程度的評分。";
    q("#pot-practice-pali").hidden=variant!=="pali";
    q("#pot-practice-han").hidden=variant!=="han";
    for(const b of pot.querySelectorAll("[data-pot-practice]")){
