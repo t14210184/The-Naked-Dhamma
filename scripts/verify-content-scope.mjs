@@ -187,6 +187,7 @@ function selfTest() {
 selfTest();
 selfTestScopedPackageTree();
 selfTestScopedPackageReceipt();
+selfTestScopedCandidateManifest();
 if (!process.argv.includes('--self-test')) {
   check({hash:p=>gitBlob(MIGRATED.has(p)?originalBytes(p):readFileSync(p)),read:p=>readFileSync(p,'utf8'),modules:readdirSync('scripts/data'),release:process.argv.includes('--release')});
   const migration = runScopeMigrationChecks(JSON.parse(readFileSync('inputs/research-corpus.json','utf8')), originalText('docs/HISTORY_COVERAGE.tsv'), CLAIMS, EVIDENCE_ITEMS);
@@ -643,6 +644,47 @@ function selfTestScopedPackageReceipt(){
  console.log("R9 internal package receipt: deterministic SHA-256; sixteen negative fixtures passed.");
 }
 
+function readScopedCheckoutIdentity(){
+ const checkoutSha=execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim();
+ assert.match(checkoutSha,/^[a-f0-9]{40}$/,"R9 checkout SHA");
+ if(process.env.GITHUB_EVENT_NAME!=="pull_request")return {checkoutSha,sourceRepo:null,sourceBranch:null};
+ const pr=JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,"utf8")).pull_request;
+ assert.equal(checkoutSha,pr.head.sha,"R9 QA checkout must be the exact PR head, not its merge commit");
+ return {checkoutSha,sourceRepo:pr.head.repo.full_name,sourceBranch:pr.head.ref};
+}
+// Exercise the existing isolated preview manifest contract on the actual staged
+// bytes. This is an in-memory projection only: no release artifact or permission
+// is issued while SCOPE_TRANSITION remains active.
+function projectScopedCandidateManifest(root,expected,identity,receipt,generatedAt){
+ assert.equal(identity.sourceRepo,"t14210184/The-Naked-Dhamma","R9 candidate source repository");
+ assert.ok(typeof identity.sourceBranch==="string"&&identity.sourceBranch.length>0&&identity.sourceBranch!=="main"&&identity.sourceBranch!=="HEAD","R9 candidate source branch");
+ assert.ok(typeof generatedAt==="string"&&Number.isFinite(Date.parse(generatedAt)),"R9 candidate manifest timestamp");
+ const actual=verifyScopedPackageReceipt(root,expected,identity.checkoutSha,receipt);
+ assert.ok(expected.includes(".nojekyll")&&readFileSync(resolve(root,".nojekyll")).length===0,"R9 candidate .nojekyll must be present and empty");
+ return {sourceRepo:identity.sourceRepo,sourceBranch:identity.sourceBranch,commitSha:identity.checkoutSha,channel:"candidate-preview",generatedAt,fileCount:actual.fileCount,bundleSha256:actual.bundleSha256,files:actual.files};
+}
+function verifyScopedCandidateManifestProjection(root,expected,identity,receipt,manifest){
+ assert.deepEqual(manifest,projectScopedCandidateManifest(root,expected,identity,receipt,manifest.generatedAt),"R9 candidate manifest projection mismatch");
+}
+function selfTestScopedCandidateManifest(){
+ const tmp=mkdtempSync(resolve(tmpdir(),"dhamma-candidate-contract-"));
+ try{
+  const root=resolve(tmp,"stage"),expected=[".nojekyll","history.html"],sha="a".repeat(40),identity={checkoutSha:sha,sourceRepo:"t14210184/The-Naked-Dhamma",sourceBranch:"feature/test"};
+  mkdirSync(root);writeFileSync(resolve(root,".nojekyll"),"");writeFileSync(resolve(root,"history.html"),"reviewed");
+  const receipt=buildScopedPackageReceipt(root,expected,sha),stamp="2026-12-06T00:00:00.000Z";
+  const manifest=projectScopedCandidateManifest(root,expected,identity,receipt,stamp);
+  verifyScopedCandidateManifestProjection(root,expected,identity,receipt,JSON.parse(JSON.stringify(manifest)));
+  assert.equal(manifest.bundleSha256,receipt.bundleSha256);
+  assert.deepEqual(readdirSync(root).sort(),expected);
+  for(const changed of [{...manifest,channel:"production-staging"},{...manifest,sourceBranch:"other"},{...manifest,commitSha:"b".repeat(40)},{...manifest,fileCount:1,files:manifest.files.slice(1)}])assert.throws(()=>verifyScopedCandidateManifestProjection(root,expected,identity,receipt,changed),/candidate manifest projection mismatch/);
+  assert.throws(()=>projectScopedCandidateManifest(root,expected,{...identity,sourceRepo:"other/repo"},receipt,stamp),/candidate source repository/);
+  assert.throws(()=>projectScopedCandidateManifest(root,expected,{...identity,sourceBranch:"main"},receipt,stamp),/candidate source branch/);
+  writeFileSync(resolve(root,".nojekyll"),"bad");
+  assert.throws(()=>projectScopedCandidateManifest(root,expected,identity,buildScopedPackageReceipt(root,expected,sha),stamp),/candidate \.nojekyll/);
+ }finally{rmSync(tmp,{recursive:true,force:true});}
+ console.log("R9 candidate manifest contract: actual staged bytes, seven negative fixtures; no release manifest written.");
+}
+
 async function stageScopedAssets(root,outputs,{mkdirSync,writeFileSync,copyFileSync,rmSync,statSync,resolve,dirname},{reuse=false}={}){
  const {execFileSync}=await import("node:child_process");
  const render=(to,staged)=>execFileSync("/usr/bin/python3",["scripts/render-social.py",to,...(staged?["--r9-stage"]:[])],{stdio:"inherit"});
@@ -706,21 +748,28 @@ async function stageScopedAssets(root,outputs,{mkdirSync,writeFileSync,copyFileS
  assert.throws(()=>planScopedAssets({...outputs,"history.html":outputs["history.html"]+researchTag+"研究</a>"},css,ledger),/navigation resource/);
  assert.equal(root,resolve("qa-screenshots/r9-integrated"));
  assertScopedStageLocation(root);
- const expected=[...Object.keys(outputs),...planned.assets,...planned.social].sort();
+ const expected=[...Object.keys(outputs),...planned.assets,...planned.social,".nojekyll"].sort();
  if(!reuse){
   rmSync(root,{recursive:true,force:true});mkdirSync(root,{recursive:true});
   for(const [name,body] of Object.entries(outputs))writeFileSync(resolve(root,name),body);
   for(const rel of planned.assets){const to=resolve(root,rel);mkdirSync(dirname(to),{recursive:true});copyFileSync(rel,to);}
   render(root,true);
+  writeFileSync(resolve(root,".nojekyll"),"");
  }
  // The staged browser exercises the same generated files, rather than silently
  // replacing a prebuilt package. Any altered text, CSS or image must fail.
  assertScopedPackageTree(root,expected);
+ assert.equal(readFileSync(resolve(root,".nojekyll")).length,0,"R9 candidate .nojekyll bytes");
  for(const [name,body] of Object.entries(outputs))assert.ok(readFileSync(resolve(root,name)).equals(Buffer.from(body,"utf8")),"R9 generated byte mismatch "+name);
  for(const rel of planned.assets)assert.ok(readFileSync(resolve(root,rel)).equals(readFileSync(rel)),"R9 staged asset byte mismatch "+rel);
  await verifyScopedSocialImages(root,planned.social,render,{checkLegacy:!reuse});
- const checkoutSha=execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim();
+ const identity=readScopedCheckoutIdentity(),{checkoutSha}=identity;
  const receipt=writeOrVerifyScopedPackageReceipt(root,expected,checkoutSha,{reuse});
+ if(identity.sourceRepo==="t14210184/The-Naked-Dhamma"&&identity.sourceBranch!=="main"){
+  const projection=projectScopedCandidateManifest(root,expected,identity,receipt,new Date().toISOString());
+  verifyScopedCandidateManifestProjection(root,expected,identity,receipt,JSON.parse(JSON.stringify(projection)));
+  console.log("R9_CANDIDATE_CONTRACT_DRY_RUN: "+JSON.stringify({commitSha:projection.commitSha,sourceBranch:projection.sourceBranch,fileCount:projection.fileCount,bundleSha256:projection.bundleSha256,releaseManifestWritten:false}));
+ }
  console.log("R9_INTERNAL_RECEIPT_PASS: "+JSON.stringify({checkoutSha,fileCount:receipt.fileCount,bundleSha256:receipt.bundleSha256,reuse}));
  console.log("R9_SCOPED_ASSETS_PASS: "+JSON.stringify({files:expected.length,illustrations:planned.records.size,stagedSocial:planned.social,bytes:expected.reduce((sum,p)=>sum+statSync(resolve(root,p)).size,0)}));
 }
@@ -1787,8 +1836,8 @@ async function verifyScopedNativeMatrix(){
  assert.ok(["chromium","webkit"].includes(engine)&&Number.isInteger(batch)&&batch>=0&&batch<pages.length,"R9 native matrix parameters");
  const root=resolve("qa-screenshots/r9-integrated"),args=readIntegratedInputs(),outputs=buildIntegratedMigration(args);
  const planned=planScopedAssets(outputs,readFileSync(scopedCss,"utf8"),readFileSync("docs/HISTORY_ILLUSTRATIONS_RIGHTS.tsv","utf8"));
- const files=new Set([...Object.keys(outputs),...planned.assets,...planned.social]);
- const checkoutSha=execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim();
+ const files=new Set([...Object.keys(outputs),...planned.assets,...planned.social,".nojekyll"]);
+ const {checkoutSha}=readScopedCheckoutIdentity();
  const receipt=writeOrVerifyScopedPackageReceipt(root,[...files],checkoutSha,{reuse:true});
  console.log("R9_INTERNAL_RECEIPT_NATIVE_PASS: "+JSON.stringify({checkoutSha,fileCount:receipt.fileCount,bundleSha256:receipt.bundleSha256}));
  for(const [name,body] of Object.entries(outputs))assert.ok(readFileSync(resolve(root,name)).equals(Buffer.from(body,"utf8")),"R9 native bundle byte mismatch "+name);

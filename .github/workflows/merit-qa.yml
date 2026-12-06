@@ -48,6 +48,26 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      - name: Bind product QA to exact candidate SHA and preserve merge-tree acceptance
+        if: github.event_name == 'pull_request'
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+          EXPECTED_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          merge_sha=$(git rev-parse HEAD)
+          test "$merge_sha" = "$GITHUB_SHA"
+          test "$(git rev-parse "$merge_sha^1")" = "$EXPECTED_BASE"
+          test "$(git rev-parse "$merge_sha^2")" = "$EXPECTED_HEAD"
+          merge_tree=$(git rev-parse "$merge_sha^{tree}")
+          head_tree=$(git rev-parse "$EXPECTED_HEAD^{tree}")
+          if test "$merge_tree" != "$head_tree"; then
+            echo "Candidate tree differs from merge integration tree; update the candidate safely before exact-SHA acceptance." >&2
+            exit 1
+          fi
+          git checkout --detach "$EXPECTED_HEAD"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          echo "R9_EXACT_CANDIDATE_QA head=$EXPECTED_HEAD merge=$merge_sha tree=$head_tree"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         id: node_setup
         with:
@@ -127,6 +147,26 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      - name: Bind product QA to exact candidate SHA and preserve merge-tree acceptance
+        if: github.event_name == 'pull_request'
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+          EXPECTED_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          merge_sha=$(git rev-parse HEAD)
+          test "$merge_sha" = "$GITHUB_SHA"
+          test "$(git rev-parse "$merge_sha^1")" = "$EXPECTED_BASE"
+          test "$(git rev-parse "$merge_sha^2")" = "$EXPECTED_HEAD"
+          merge_tree=$(git rev-parse "$merge_sha^{tree}")
+          head_tree=$(git rev-parse "$EXPECTED_HEAD^{tree}")
+          if test "$merge_tree" != "$head_tree"; then
+            echo "Candidate tree differs from merge integration tree; update the candidate safely before exact-SHA acceptance." >&2
+            exit 1
+          fi
+          git checkout --detach "$EXPECTED_HEAD"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          echo "R9_EXACT_CANDIDATE_QA head=$EXPECTED_HEAD merge=$merge_sha tree=$head_tree"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
