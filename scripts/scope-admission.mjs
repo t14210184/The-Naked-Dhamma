@@ -4163,7 +4163,7 @@ function buildFoodSection({historyResearchHtml,claims,evidence}){
  const cases=foodScenarios.map(c=>'<article class="story-subbox"><h4>'+esc(c.title)+'</h4><p>'+esc(c.initial)+'</p><p><strong>查訂單：</strong>'+esc(c.receipt)+'</p><p><strong>問廚房：</strong>'+esc(c.cook)+'</p><p>'+esc(c.summary)+'</p></article>').join("");
  const art='<svg viewBox="0 0 320 118" width="100%" role="img" aria-label="廚房與供餐桌，撤回特別訂單或移動植物餐盤會改變畫面"><rect x="8" y="12" width="105" height="92" rx="9" fill="#8db6aa" fill-opacity=".17" stroke="currentColor"/><rect x="207" y="12" width="105" height="92" rx="9" fill="#e0b95c" fill-opacity=".18" stroke="currentColor"/><text x="60" y="29" fill="currentColor" text-anchor="middle" font-size="13">廚房</text><text x="259" y="29" fill="currentColor" text-anchor="middle" font-size="13">供餐桌</text><path d="M117 80H201m-10 -7 10 7-10 7" stroke="currentColor" fill="none" stroke-width="2"/><g id="food-ticket" opacity="0"><rect x="24" y="38" width="28" height="33" rx="3" stroke="currentColor" fill="none"/><path d="M29 45h18m-18 6h18m-18 6h18" stroke="currentColor"/></g><g id="food-tray" transform="translate(0 0)"><ellipse cx="145" cy="80" rx="23" ry="10" fill="#8db6aa" stroke="currentColor"/><circle cx="137" cy="77" r="5" fill="#77a77b"/><circle cx="149" cy="76" r="5" fill="#e0b95c"/></g></svg>';
  const story='<section id="food-table" class="chapter theme-storybook"><div class="container"><div class="kicker">共同早期經律｜供餐</div><h2>將軍請客，傳聞卻先上桌</h2><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>傳本差異：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><h3>廚房的訂單調查</h3><p>現代虛構供餐情境：可依任意順序查訂單、問廚房；收起已讀資料不會忘掉已取得的線索。可以撤回尚未執行的特別訂單，或另行改供已備妥植物餐；改供不等於取消訂單。切換案件不會覆蓋其他案卷。這不是實際戒律裁判。</p><div class="r83-workbench js-only"><label for="food-case">選擇供餐情境</label><select id="food-case" style="display:block;width:100%;min-height:48px;font:inherit">'+options+'</select><p id="food-scene"></p>'+art+'<div class="controls"><button id="food-receipt" type="button" aria-pressed="false">查閱／收起訂單</button><button id="food-cook" type="button" aria-pressed="false">詢問／收起廚房回覆</button></div><p id="food-receipt-text"></p><p id="food-cook-text"></p><div class="controls"><button id="food-withdraw" type="button" aria-pressed="false">撤回／恢復特別訂單</button><button id="food-plant" type="button" aria-pressed="false">改供／撤回植物餐</button><button id="food-reset" type="button">重置所有案件</button></div><p id="food-order"></p><p id="food-plant-label"></p><p id="food-result" role="status" class="result"></p></div><details id="food-static" class="story-more"><summary>三案完整白話及查證結果（無需操作）</summary>'+cases+'</details><p class="small" id="food-rule-links">三傳承原典判準：'+ruleLinks+'</p><p><a id="food-source" class="button secondary" href="./history-research.html#food-vinaya">三傳承受食原典與限制</a></p></div></section>';
- const research='<section id="food-vinaya" class="research-sec wide"><div class="container" id="c15-002"><h2>受食規則：三條早期傳承的共同條件</h2><div id="e23">'+renderQualifiedClaim(foodClaim,foodWitnesses)+'</div><p class="small" id="food-research-rule-links">三傳承原典判準：'+ruleLinks+'</p><article class="story-subbox"><h3>同傳承經藏的補充見證（不另計部派）</h3><p>MN55:1.1–5.6、12.1–9 記耆婆詢問，佛否認明知食用為己所殺之肉，列見聞疑，並另述令取生物、被帶來受苦、令殺、被殺受苦及供不適宜之食等五項不善因緣。只作巴利版本補充，不混入師子將軍故事。</p><p><a href="https://suttacentral.net/mn55/pli/ms">MN55 巴利正文</a>｜bilara-data blob 56268c9d428c4a3674d06b68305493891559db15。</p><p><a href="https://www.dhammatalks.net/suttacentral/sc2016/sc/mn55.html">平行經索引</a>列梵文 SHT Sutta 76（SHT 1525V1–R1）；未取得正文，不計入CORE。五分律、僧祇律固定本初步字串檢索未定位相應食肉條，非證明不存在。</p></article><p><a href="./history.html#food-table">返回供餐情境</a></p></div></section>';
+ const research='<section id="food-vinaya" class="research-sec wide"><div class="container" id="c15-002"><h2>受食規則：三條早期傳承的共同條件</h2><div id="e23">'+renderQualifiedClaim(foodClaim,foodWitnesses)+'</div><p class="small" id="food-research-rule-links">三傳承原典判準：'+ruleLinks+'</p>'+renderBoundPrimarySupplement(foodClaim,foodWitnesses,"food-mn55-pending","同傳承經藏的補充見證（不另計部派）")+'<p><a href="./history.html#food-table">返回供餐情境</a></p></div></section>';
  return {story,research,script:"("+installFood.toString()+")("+JSON.stringify(foodScenarios)+","+JSON.stringify(foodPresentation.criteria)+");\n"};
 }
 
@@ -4246,7 +4246,7 @@ function buildSenseMiddleSection({historyHtml,historyResearchHtml,claims,evidenc
  const staticRows=senseMiddleCases.map(c=>'<article class="story-subbox"><h4>'+esc(c.sense+'：'+c.object)+'</h4><p>本案假設條件：'+esc(c.condition)+'。條件具足時：'+esc(c.active)+'；未具足：'+esc(c.inactive)+'。貼上「我的」標籤不改變模型條件。</p></article>').join("");
  const narrative=p=>'<article class="story-subbox"><h3>'+esc(p.statement)+'</h3><p>'+esc(p.story)+'</p><p><strong>異文：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></article>';
  const story='<section id="sense-middle" class="chapter theme-storybook"><div class="container"><div class="kicker">共同早期經律｜感官與正見</div><h2>眼前的世界，真的只有「永遠有」或「完全沒有」嗎？</h2><div class="story-narrative">'+narrative(a)+narrative(b)+'</div>'+passageCards+'<h3>六扇窗：讓條件改變，再觀察</h3><p>以下為現代虛構的簡化模型。選擇一種經驗，分別開關對象及接觸條件；觀察訊號，記下出現和未出現兩種狀態。貼上或移除「我的」標籤，看看條件是否因此改變。這不是能任意控制感官或記憶的實驗。</p><div class="r83-workbench js-only"><label for="sm-case">選擇觀察窗</label><select id="sm-case" style="display:block;width:100%;min-height:48px;font:inherit">'+opts+'</select><p id="sm-scene"></p>'+art+'<div class="controls"><button id="sm-object" type="button" aria-pressed="false">對象出現／移除</button><button id="sm-contact" type="button" aria-pressed="false">開啟／關閉接觸條件</button><button id="sm-label" type="button" aria-pressed="false">貼上／移除「我的」</button></div><p id="sm-observation"></p><p id="sm-tag"></p><div class="controls"><button id="sm-record" type="button">記錄現在的模型狀態</button><button id="sm-reset" type="button">重置全部觀察窗</button></div><p id="sm-log"></p>'+combos+'<p class="result" id="sm-result" role="status"></p></div><details id="sm-static" class="story-more"><summary>六種情境的完整白話（無需操作）</summary>'+staticRows+'<p id="sm-static-comparison">四種條件組合：只有對象及接觸條件同時具足，這個簡化模型才顯示訊號；其餘三種不顯示。固定其中一個條件而改變另一個，能分開比較兩個條件；標籤不改變訊號。這是程式預先設定的規則，不是現實因果實驗。</p><p>任何一個模型狀態都不能獨立證明世間永遠有、永遠無或個人已證悟；經文的修道語境仍須回到原典。</p></details><p><a id="sm-source" class="button secondary" href="./history-research.html#sense-middle-research">閱讀兩組早期平行經、梵本及異文</a></p></div></section>';
- const research='<section id="sense-middle-research" class="research-sec wide"><div class="container" id="c13-004"><h2>世間空與離有無二邊：兩組共同早期經典</h2><p>此處僅遷移舊混合命題中已核對的早期經文，不恢復原後期思想史材料。</p><div id="e77">'+renderQualifiedClaim(emptyClaim,emptyWitnesses)+'</div><div id="e78">'+renderQualifiedClaim(middleClaim,middleWitnesses)+'</div>'+passageCards+'<article class="story-subbox"><h3>梵文平行校本：SF 168／Nidānasaṃyukta 第19經</h3><p>實讀 Tripāṭhī 1962 校本電子轉錄 NidSa 19.1–19.10（頁167–170）。處所 Nādikā、Sandhākātyāyana 問正見；19.5a–b 不執取與苦生滅、19.7 世間集滅、19.8–9 離二邊與條件式、19.10 聽法漏盡的結尾，與漢譯順序相近。巴利本把集滅段前置且無此結尾。梵本以 pūrvavad 省略已述緣起部分，不補作逐字原文。這是學者整理的梵文電子校本，未親校殘片影像或校勘記，與漢譯的傳承依存須續查，不另計獨立部派。</p><p><a href="https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_nidAnasaMyukta.htm">GRETIL NidSa 19.1–19.10</a>；<a href="https://dhammatalks.net/suttacentral/sc2016/sc/skt/sf168.html">SuttaCentral 舊版 SF168 梵文鏡像（同一校本）</a>。只使用原文定位與自撰中文說明。</p><p>平行經索引：<a href="https://www.dhammatalks.net/suttacentral/sc2016/sc/sn35.85.html">SN35.85／SA232</a>、<a href="https://dhammatalks.net/suttacentral/sc2016/sc/sn12.15.html">SN12.15／SA301／SF168</a>；另列 SA262、SN22.90 部分相應，本輪未對其正文逐段核對，不計入CORE。</p></article><p><a href="./history.html#sense-middle">返回六扇窗模型</a></p></div></section>';
+ const research='<section id="sense-middle-research" class="research-sec wide"><div class="container" id="c13-004"><h2>世間空與離有無二邊：兩組共同早期經典</h2><p>此處僅遷移舊混合命題中已核對的早期經文，不恢復原後期思想史材料。</p><div id="e77">'+renderQualifiedClaim(emptyClaim,emptyWitnesses)+'</div><div id="e78">'+renderQualifiedClaim(middleClaim,middleWitnesses)+'</div>'+passageCards+''+renderBoundPrimarySupplement(middleClaim,middleWitnesses,"sense-sf168-pending","梵文平行校本：Nidānasaṃyukta 第19經")+'<p><a href="./history.html#sense-middle">返回六扇窗模型</a></p></div></section>';
  return {story,research,script:"("+installSenseMiddle.toString()+")("+JSON.stringify(senseMiddleCases)+");\n"};
 }
 
@@ -4961,7 +4961,7 @@ function validateCoreResearchCards(research,registry){
 // cross-transmission support nor the correctness of the surrounding prose.
 
 function renderSupplementRow(r,tagged=false){
- return '<li>'+(tagged?researchSupplementTag(r.url):'<a href="'+esc(r.url)+'">')+esc(r.title)+'</a>｜'+esc(r.displayLocator)+'；'+esc(r.support)+'<p class="small">blob '+esc(r.sourceBlob)+'</p></li>';
+ return '<li>'+(tagged?researchSupplementTag(r.url):'<a href="'+esc(r.url)+'">')+esc(r.title)+'</a>｜'+esc(r.displayLocator)+'；'+esc(r.support)+'<p class="small">'+(r.sourceBlob?"blob ":"校本 ")+esc(r.sourceBlob||r.sourceEdition)+'</p></li>';
 }
 function renderAngulimalaSupplement(claim,records){
  projectQualifiedClaim(claim,records);
@@ -5016,7 +5016,7 @@ function checkTenSupplement(){
 function renderBoundPrimarySupplement(claim,records,id,heading){
  projectQualifiedClaim(claim,records);
  const group=claim.researchSupplementLinks;
- const configs={"C13-003-R9-01":["quest-research","quest-ea-partial",2,1],"C00-020-R9-01":["intention-research","intention-t57-pending",1,0]};
+ const configs={"C13-003-R9-01":["quest-research","quest-ea-partial",2,1],"C00-020-R9-01":["intention-research","intention-t57-pending",1,0],"C15-002-R9-01":["food-vinaya","food-mn55-pending",1,1],"C13-004-R9-02":["sense-middle-research","sense-sf168-pending",1,3]};
  const config=configs[claim.id];
  need(config&&group?.section===config[0]&&id===config[1]&&nonblank(group.version)&&nonblank(group.rights),"R9_BOUND_SUPPLEMENT");
  const links=[...researchSupplementRecords([claim]).values()];
@@ -5025,7 +5025,7 @@ function renderBoundPrimarySupplement(claim,records,id,heading){
  return '<article class="story-subbox" data-scope="PENDING" id="'+esc(id)+'"><h3>'+esc(heading)+'</h3><ul>'+primary.map(r=>renderSupplementRow(r)).join("")+'</ul><p class="small">'+esc(group.version)+'；'+esc(group.rights)+'</p><p>'+esc(group.scopeReason)+'</p>'+catalog.map(r=>'<p><a href="'+esc(r.url)+'">'+esc(r.locator)+'</a>｜僅為平行索引，未由此增計原典見證；其他線索不視為已核共同正文。</p>').join("")+'</article>';
 }
 function checkBoundPrimarySupplements(){
- for(const [cid,id,heading] of [["C13-003-R9-01","quest-ea-partial","部分相應"],["C00-020-R9-01","intention-t57-pending","傳承待查"]]){
+ for(const [cid,id,heading] of [["C13-003-R9-01","quest-ea-partial","部分相應"],["C00-020-R9-01","intention-t57-pending","傳承待查"],["C15-002-R9-01","food-mn55-pending","同傳承補充"],["C13-004-R9-02","sense-sf168-pending","梵文校本"]]){
   const claim=r9Claim(cid),records=claim.witnessIds.map(r9Evidence),group=claim.researchSupplementLinks;
   const render=(c,w)=>renderBoundPrimarySupplement(c,w,id,heading);
   const html=render(claim,records);
@@ -5034,7 +5034,7 @@ function checkBoundPrimarySupplements(){
   validateResearchSupplementPlacement(tagged,[claim]);
   for(const [i,r] of group.links.entries()){
    if(r.access!=="PRIMARY_CHECKED")continue;
-   for(const fields of [{support:"UNADMITTED_FIXTURE"},{sourceBlob:"0".repeat(40)},{displayLocator:"T02 no.99, 999a01–02"},{url:"https://example.invalid/wrong"},{access:"CATALOG_ONLY"}]){
+   for(const fields of [{support:"UNADMITTED_FIXTURE"},{...(r.sourceBlob?{sourceBlob:"0".repeat(40)}:{sourceEdition:"WRONG_EDITION"})},{displayLocator:"T02 no.99, 999a01–02"},{url:"https://example.invalid/wrong"},{access:"CATALOG_ONLY"}]){
     const bad={...claim,researchSupplementLinks:{...group,links:group.links.map((x,j)=>j===i?{...x,...fields}:x)}};
     expectReject(()=>render(bad,records),"R9_PUBLIC_CLAIM_MISMATCH");
    }
@@ -5057,10 +5057,18 @@ function researchSupplementRecords(claims){
   need(c.scopeStatus==="CORE"&&n.scopeStatus==="PENDING"&&n.publicUse==="RESEARCH_ONLY"&&nonblank(n.scopeReason)&&/^[a-z0-9-]+$/.test(n.section)&&Array.isArray(n.links)&&n.links.length>0,"R9_RESEARCH_SUPPLEMENT_SCOPE "+c.id);
   for(const r of n.links){
    need(["PRIMARY_CHECKED","CATALOG_ONLY"].includes(r.access)&&nonblank(r.locator)&&/^https:\/\/[^\s<>"']+$/.test(r.url)&&!out.has(r.url),"R9_RESEARCH_SUPPLEMENT_RECORD "+c.id);
+   if(r.access==="PRIMARY_CHECKED"){
+    need([r.title,r.displayLocator,r.support,n.version,n.rights].every(nonblank),"R9_RESEARCH_SUPPLEMENT_BODY_REQUIRED "+c.id);
+    const hasBlob=/^[a-f0-9]{40}$/.test(r.sourceBlob||"")&&r.locator.endsWith("blob "+r.sourceBlob);
+    const hasEdition=nonblank(r.sourceEdition)&&n.version===r.sourceEdition;
+    need(hasBlob!==hasEdition,"R9_RESEARCH_SUPPLEMENT_VERSION "+c.id);
+   }else need(!r.support&&!r.sourceBlob&&!r.sourceEdition,"R9_CATALOG_NOT_PRIMARY "+c.id);
    if(c.id==="C00-015-R9-01"||(["C00-016-R9-01","C13-003-R9-01","C00-020-R9-01"].includes(c.id)&&r.access==="PRIMARY_CHECKED")){
     const u=/^https:\/\/cbetaonline\.dila\.edu\.tw\/zh\/T(\d{2})n(\d{4})_p(\d{4}[abc]\d{2})$/.exec(r.url);
     need(r.access==="PRIMARY_CHECKED"&&[r.title,r.displayLocator,r.support,n.version,n.rights].every(nonblank)&&u&&r.displayLocator.startsWith("T"+u[1]+" no."+Number(u[2])+", "+u[3].replace(/^0/,""))&&r.locator.includes(u[3].replace(/^0/,""))&&(!["C13-003-R9-01","C00-020-R9-01"].includes(c.id)||n.version.includes("blob "+r.sourceBlob))&&/^[a-f0-9]{40}$/.test(r.sourceBlob)&&r.locator.endsWith("blob "+r.sourceBlob),"R9_CBETA_SUPPLEMENT_SOURCE "+c.id);
    }
+   if(r.access==="PRIMARY_CHECKED"&&c.id==="C15-002-R9-01")need(r.url==="https://suttacentral.net/mn55/pli/ms"&&r.locator.startsWith(r.displayLocator+"; blob ")&&n.version.includes("blob "+r.sourceBlob),"R9_MN55_SUPPLEMENT_SOURCE");
+   if(r.access==="PRIMARY_CHECKED"&&c.id==="C13-004-R9-02")need(r.url==="https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_nidAnasaMyukta.htm"&&r.locator.startsWith(r.displayLocator+"；")&&r.sourceEdition===n.version,"R9_NIDSA_SUPPLEMENT_SOURCE");
    out.set(r.url,{...r,section:n.section,claimId:c.id});
   }
  }
@@ -5089,7 +5097,7 @@ function validateResearchSupplementPlacement(html,claims){
   const tagged=researchSupplementTag(url),pos=html.indexOf(tagged);
   need(pos>=0&&html.indexOf(tagged,pos+tagged.length)<0&&researchSectionAt(html,pos)===r.section,"R9_RESEARCH_SUPPLEMENT_ROUTE "+r.claimId+" "+url);
   need(html.split(url).length===2,"R9_RESEARCH_SUPPLEMENT_DUPLICATE_OR_LEAK "+url);
-  if(r.support)need(html.includes(renderSupplementRow(r,true)),"R9_RESEARCH_SUPPLEMENT_BODY "+r.claimId+" "+url);
+  if(r.access==="PRIMARY_CHECKED")need(html.includes(renderSupplementRow(r,true)),"R9_RESEARCH_SUPPLEMENT_BODY "+r.claimId+" "+url);
  }
 }
 
