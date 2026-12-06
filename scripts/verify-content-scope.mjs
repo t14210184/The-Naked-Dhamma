@@ -164,25 +164,42 @@ const docs = {
 function gitBlob(bytes) {
   return createHash('sha1').update(Buffer.from('blob '+bytes.length+'\0')).update(bytes).digest('hex');
 }
-function check({hash,read,modules,release=false}) {
+function readScopePhase(plan){
+ const matches=[...plan.matchAll(/^狀態：([A-Z_]+)。/gm)];
+ assert.equal(matches.length,1,"R9 scope plan must have exactly one authoritative phase");
+ const phase=matches[0][1];
+ assert.ok(["SCOPE_TRANSITION","CANDIDATE_ACCEPTANCE"].includes(phase),"R9 unknown scope phase "+phase);
+ return phase;
+}
+function check({hash,read,modules,release=false,candidate=false}) {
   for (const [path,required] of Object.entries(docs)) {
     const content=read(path);
     for (const marker of required) assert.ok(content.includes(marker),'Missing R9 governance marker: '+path+' / '+marker);
   }
   for (const [path,sha] of Object.entries(FROZEN)) assert.equal(hash(path),sha,'R9 transition: frozen content changed: '+path);
   assert.deepEqual([...modules].sort(),expectedModules,'R9 transition: unreviewed data module added or removed');
-  assert.ok(!release,'R9 SCOPE_TRANSITION: no candidate or production release until tested claim-level scope migration; see docs/CONSTRUCTION_R9.md');
+  const phase=readScopePhase(read('docs/CONSTRUCTION_R9.md'));
+  assert.ok(!release,'R9 no candidate or production release through --release; production retains the existing Human Gate');
+  if(candidate)assert.equal(phase,"CANDIDATE_ACCEPTANCE","R9 SCOPE_TRANSITION: candidate scope release remains locked until P0-C exit");
+  return phase;
 }
 function selfTest() {
-  const good={hash:p=>FROZEN[p],read:p=>docs[p].join('\n'),modules:expectedModules};
+  const good={hash:p=>FROZEN[p],read:p=>docs[p].join('\n')+(p==='docs/CONSTRUCTION_R9.md'?'\n狀態：SCOPE_TRANSITION。':''),modules:expectedModules};
   check(good);
   assert.throws(()=>check({...good,hash:p=>p==='history.html'?'changed':FROZEN[p]}),/frozen content changed/);
   assert.throws(()=>check({...good,hash:p=>p==='docs/HISTORY_COVERAGE.tsv'?'changed':FROZEN[p]}),/frozen content changed/);
   assert.throws(()=>check({...good,modules:[...expectedModules,'later-text.mjs']}),/unreviewed data module/);
   assert.throws(()=>check({...good,read:p=>p==='AGENTS.md'?'missing':good.read(p)}),/Missing R9 governance marker/);
   assert.throws(()=>check({...good,release:true}),/no candidate or production release/);
+  assert.throws(()=>check({...good,candidate:true}),/candidate scope release remains locked/);
+  const ready={...good,read:p=>good.read(p).replace('狀態：SCOPE_TRANSITION。','狀態：CANDIDATE_ACCEPTANCE。')};
+  assert.equal(check({...ready,candidate:true}),"CANDIDATE_ACCEPTANCE");
+  assert.throws(()=>check({...ready,release:true}),/no candidate or production release/);
+  assert.throws(()=>check({...ready,hash:p=>p==='history.html'?'changed':FROZEN[p],candidate:true}),/frozen content changed/);
+  assert.throws(()=>readScopePhase("狀態：SCOPE_TRANSITION。\n狀態：CANDIDATE_ACCEPTANCE。"),/exactly one/);
+  assert.throws(()=>readScopePhase("狀態：UNKNOWN。"),/unknown scope phase/);
   assert.equal(gitBlob(Buffer.from('')), 'e69de29bb2d1d6434b8b29ae775ad8c2e48c5391');
-  console.log('R9 transition self-test: positive and five negative cases passed.');
+  console.log('R9 scope gate self-test: transition and successor phase, archive protection and production refusal passed.');
 }
 selfTest();
 selfTestScopedPackageTree();
@@ -190,11 +207,11 @@ selfTestScopedPackageReceipt();
 selfTestScopedCandidateManifest();
 selfTestScopedCandidateFinalization();
 if (!process.argv.includes('--self-test')) {
-  check({hash:p=>gitBlob(MIGRATED.has(p)?originalBytes(p):readFileSync(p)),read:p=>readFileSync(p,'utf8'),modules:readdirSync('scripts/data'),release:process.argv.includes('--release')||process.argv.includes('--candidate-package')});
+  check({hash:p=>gitBlob(MIGRATED.has(p)?originalBytes(p):readFileSync(p)),read:p=>readFileSync(p,'utf8'),modules:readdirSync('scripts/data'),release:process.argv.includes('--release'),candidate:process.argv.includes('--candidate-package')});
   const migration = runScopeMigrationChecks(JSON.parse(readFileSync('inputs/research-corpus.json','utf8')), originalText('docs/HISTORY_COVERAGE.tsv'), CLAIMS, EVIDENCE_ITEMS);
   console.log('R9 migration component checks: '+JSON.stringify(migration));
   await validatePersistedScopeAndEntries({write:process.argv.includes("--write-r9-entries")});
-  console.log('R9 persisted registry and scoped entry migration verified; release and semantic acceptance still pending.');
+  console.log('R9 persisted registry and scoped entry migration verified; phase-specific candidate gate, full product CI and independent acceptance still apply.');
 }
 
 async function verifyS02Staging(){
@@ -1060,7 +1077,7 @@ async function verifyIntegratedStaging(){
  assert.throws(()=>buildIntegratedMigration({...args,historyHtml:args.historyHtml.replace('id="early-nuns-witness"','id="missing"')}),/S20_REAL_WOMEN_ROUTE/);
  assert.throws(()=>buildIntegratedMigration({...args,evidence:EVIDENCE_ITEMS.filter(e=>e.id!=="E64")}),/S20_REAL_WOMEN_ROUTE/);
  assert.equal(outputs["history.html"].includes("mā anussavena"),false);assert.equal(outputs["merit.html"].includes("起於世間不可樂想"),false);
- const root=resolve("qa-screenshots/r9-integrated");await stageScopedAssets(root,outputs,{mkdirSync,writeFileSync,copyFileSync,rmSync,statSync,resolve,dirname},{reuse:process.argv.includes("--use-prebuilt")});
+ const root=resolve("qa-screenshots/r9-integrated");const verifiedPackage=await stageScopedAssets(root,outputs,{mkdirSync,writeFileSync,copyFileSync,rmSync,statSync,resolve,dirname},{reuse:process.argv.includes("--use-prebuilt")});
  const browser=await chromium.launch({headless:true});
  try{
   const url=pathToFileURL(resolve(root,"history.html")).href;
@@ -1872,6 +1889,20 @@ async function verifyIntegratedStaging(){
   for(const link of await reader.locator("#worship [data-story-claim=\"C05-001-R9-01\"] a").all())assert.equal(await link.isVisible(),true);assert.deepEqual(await reader.locator("#worship [data-story-claim=\"C05-001-R9-01\"] a").evaluateAll(aa=>aa.map(a=>a.getAttribute("href"))),["https://suttacentral.net/mn61/pli/ms#9.1","https://cbetaonline.dila.edu.tw/zh/T01n0026_p0436a19","https://cbetaonline.dila.edu.tw/zh/T23n1442_p0760b16"]);
   await nojs.close();
  }finally{await browser.close()}
+ // Exercise the exact already-tested package through the existing finalizer.
+ // The fixture is transient, never a release artifact; the phase gate above
+ // still controls the real _site candidate path.
+ if(verifiedPackage.identity.sourceRepo==="t14210184/The-Naked-Dhamma"&&verifiedPackage.identity.sourceBranch!=="main"){
+  const scratch=mkdtempSync(resolve(tmpdir(),"dhamma-scoped-finalization-"));
+  try{
+   const destination=resolve(scratch,"candidate");
+   const manifest=finalizeScopedCandidatePackage(root,verifiedPackage.expected,verifiedPackage.identity,verifiedPackage.receipt,destination,new Date().toISOString());
+   assert.equal(manifest.commitSha,verifiedPackage.identity.checkoutSha);
+   assert.equal(manifest.bundleSha256,verifiedPackage.receipt.bundleSha256);
+   assertScopedPackageTree(destination,[...verifiedPackage.expected,"release-manifest.json"]);
+   console.log("R9_ACTUAL_CANDIDATE_FINALIZATION_QA: "+JSON.stringify({checkoutSha:manifest.commitSha,fileCount:manifest.fileCount,bundleSha256:manifest.bundleSha256,temporary:true,deployable:false}));
+  }finally{rmSync(scratch,{recursive:true,force:true});}
+ }
  console.log("R9_INTEGRATED_STAGING_PASS: six scoped history stations including four grave rules and uposatha attendance, Velama and first/merit fragments, both teacher links, reversible market and meal, version-specific ladders, first/merit stories, original elephant art, salt concentration, independent gift and training actions, reversible action state and prior checks; NOT release.");
 }
 

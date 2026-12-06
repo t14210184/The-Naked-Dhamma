@@ -7,5 +7,5 @@ if(args.length===1&&args[0]==="--r9-internal"){
 }else if(args[0]==="--candidate-preview"&&(args.length===1||(args.length===2&&args[1]==="_site"))){
  execFileSync(process.execPath,["scripts/verify-content-scope.mjs","--candidate-package"],{stdio:"inherit"});
 }else{
- throw Error("R9 SCOPE_TRANSITION: release/candidate packaging is locked. Production packaging is not enabled.");
+ throw Error("R9 production packaging is not enabled; use the existing candidate entry only after scope qualification.");
 }

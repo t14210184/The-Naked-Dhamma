@@ -106,12 +106,29 @@ jobs:
           node scripts/prepare-site.mjs --r9-internal
           node scripts/verify-content-scope.mjs --stage-s02 --stage-s05 --stage-integrated --use-prebuilt
       - name: Verify R9 generated entries match committed source
+        id: scoped_candidate
         run: |
+          set -euo pipefail
           node scripts/build-history.mjs
           git diff --exit-code -- index.html merit.html history.html history-research.html r9-history.js
           if node scripts/prepare-site.mjs _site; then echo 'R9 release lock failed'; exit 1; fi
-          if node scripts/prepare-site.mjs --candidate-preview _site; then echo 'R9 candidate scope lock failed'; exit 1; fi
-          test ! -e _site
+          if node scripts/verify-content-scope.mjs --release; then echo 'R9 production scope lock failed'; exit 1; fi
+          phase=$(node --input-type=module -e 'import {readFileSync} from "node:fs"; const m=[...readFileSync("docs/CONSTRUCTION_R9.md","utf8").matchAll(/^狀態：([A-Z_]+)。/gm)]; if(m.length!==1)process.exit(1); console.log(m[0][1])')
+          case "$phase" in
+            SCOPE_TRANSITION)
+              if node scripts/prepare-site.mjs --candidate-preview _site; then echo 'R9 candidate scope lock failed'; exit 1; fi
+              test ! -e _site
+              ;;
+            CANDIDATE_ACCEPTANCE)
+              if test "$GITHUB_EVENT_NAME" = pull_request; then
+                node scripts/prepare-site.mjs --candidate-preview _site
+                test -f _site/release-manifest.json
+                test -f _site/.nojekyll
+                echo 'staged=true' >> "$GITHUB_OUTPUT"
+              fi
+              ;;
+            *) echo "Unrecognized R9 phase: $phase"; exit 1 ;;
+          esac
           test ! -e qa-screenshots/r9-integrated/release-manifest.json
       - name: Preserve exact R8 archived regression (not current product acceptance)
         # Independent regression still runs after assertion failures, but cannot run without installed dependencies.
@@ -131,6 +148,14 @@ jobs:
           /usr/bin/python3 scripts/render-social.py _site
           node scripts/prepare-site.mjs --finalize _site
           node scripts/verify-merit.mjs
+      - name: Upload exact scoped candidate package (not deployment)
+        if: ${{ success() && steps.scoped_candidate.outputs.staged == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: r9-candidate-package
+          path: _site/
+          include-hidden-files: true
+          if-no-files-found: error
       - name: Upload responsive screenshots
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
