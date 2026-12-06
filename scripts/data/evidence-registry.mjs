@@ -12397,5 +12397,80 @@ export const R9_CORE_EVIDENCE = [
     "scopeReview": "R9_ADMITTED",
     "scopeReason": "指定早期經律正文已實讀；僅用於所連結的限定共同命題。",
     "publicUse": "CORE_WITNESS_ONLY"
+  },
+  {
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "rights": "古代正文定位與自撰白話，不重製現代譯文或電子校本長文",
+    "supportedClaimIds": [
+      "C00-025-R9-01"
+    ],
+    "scopeStatus": "CORE",
+    "scopeReview": "R9_ADMITTED",
+    "scopeReason": "指定早期經律正文已實讀；僅用於限定共同命題。",
+    "publicUse": "CORE_WITNESS_ONLY",
+    "id": "E00-FRIEND-SN452",
+    "textKey": "SN45.2",
+    "transmissionKey": "theravada-pali",
+    "transmissionLabel": "巴利上座部",
+    "language": "巴利文",
+    "title": "《相應部》SN 45.2 Upaḍḍha（半梵行）",
+    "locator": "SN45.2:1.1–4.4；1.4半梵行，2.1–2.3答覆，3.1–3.10八支，4.1–4.3善友與解脫敘述",
+    "version": "SuttaCentral bilara-data published；root/pli/ms/sutta/sn/sn45/sn45.2_root-pli-ms.json；blob e1de35adaa1e52b12e011ede3e6a3cdfb11dd528；2026-12-06正文實讀",
+    "sourceBlob": "e1de35adaa1e52b12e011ede3e6a3cdfb11dd528",
+    "url": "https://suttacentral.net/sn45.2/pli/ms",
+    "support": "阿難稱善友、善伴、善同行是半梵行；佛陀答完整梵行，指向八支聖道修習，並說明依佛為善友的解脫目標。",
+    "independence": "與漢譯雜阿含不同保存傳承，仍可能有共同祖源，不視為獨立歷史目擊。"
+  },
+  {
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "rights": "古代正文定位與自撰白話，不重製現代譯文或電子校本長文",
+    "supportedClaimIds": [
+      "C00-025-R9-01"
+    ],
+    "scopeStatus": "CORE",
+    "scopeReview": "R9_ADMITTED",
+    "scopeReason": "指定早期經律正文已實讀；僅用於限定共同命題。",
+    "publicUse": "CORE_WITNESS_ONLY",
+    "transmissionKey": "sarvastivada-related",
+    "transmissionLabel": "漢譯雜阿含（保守合計有部系）",
+    "language": "古漢語",
+    "version": "CBETA xml-p5 固定 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T02/T02n0099.xml；blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f；2026-12-06正文實讀",
+    "sourceBlob": "58d4a3c83f5a7053d90f160559bff90bdffbe09f",
+    "independence": "與巴利不同早期傳承；兩部漢譯同一家族，不當獨立目擊或逐字佛說證明。",
+    "id": "E00-FRIEND-SA768",
+    "textKey": "SA768",
+    "title": "《雜阿含經》第768經",
+    "locator": "T02 no.99, 200c03–200c10；c04–05半梵行，c06–09正見乃至正定",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0200c03",
+    "support": "阿難獨處思惟半梵行，佛陀稱滿淨具梵行為善知識，從修正見至修正定皆依遠離、無欲、滅、捨；中段節略。"
+  },
+  {
+    "sourceQualification": "EARLY_TEXT",
+    "sourceKind": "SUTTA",
+    "access": "PRIMARY_CHECKED",
+    "rights": "古代正文定位與自撰白話，不重製現代譯文或電子校本長文",
+    "supportedClaimIds": [
+      "C00-025-R9-01"
+    ],
+    "scopeStatus": "CORE",
+    "scopeReview": "R9_ADMITTED",
+    "scopeReason": "指定早期經律正文已實讀；僅用於限定共同命題。",
+    "publicUse": "CORE_WITNESS_ONLY",
+    "transmissionKey": "sarvastivada-related",
+    "transmissionLabel": "漢譯雜阿含（保守合計有部系）",
+    "language": "古漢語",
+    "version": "CBETA xml-p5 固定 8ebac86d00719479db5777dc6cd77ba111c3067a；T/T02/T02n0099.xml；blob 58d4a3c83f5a7053d90f160559bff90bdffbe09f；2026-12-06正文實讀",
+    "sourceBlob": "58d4a3c83f5a7053d90f160559bff90bdffbe09f",
+    "independence": "與巴利不同早期傳承；兩部漢譯同一家族，不當獨立目擊或逐字佛說證明。",
+    "id": "E00-FRIEND-SA726",
+    "textKey": "SA726",
+    "title": "《雜阿含經》第726經",
+    "locator": "T02 no.99, 195b10–195b28；b12–18半梵行，b18–27答覆與七覺分",
+    "url": "https://cbetaonline.dila.edu.tw/zh/T02n0099_p0195b10",
+    "support": "阿難獨處思惟後報告半梵行說，佛陀不認同並強調清白完整梵行及善伴，列依善知識修七覺分；不是另一獨立漢譯家族。"
   }
 ];

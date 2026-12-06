@@ -138,7 +138,7 @@ function projectQualifiedClaim(claim,allWitnesses){
  const projected=validateQualifiedClaim(claim,allWitnesses);
  const registered=r9Claim(claim.id), byId=uniqueMap(allWitnesses,"witness");
  for(const k of Object.keys(registered))need(JSON.stringify(claim[k])===JSON.stringify(registered[k]),"R9_PUBLIC_CLAIM_MISMATCH "+claim.id+" "+k);
- const fields=["id","scopeStatus","scopeReview","scopeReason","publicUse","sourceQualification","sourceKind","access","textKey","transmissionKey","transmissionLabel","language","title","locator","version","url","rights","support","independence","supportedClaimIds"];
+ const fields=["id","scopeStatus","scopeReview","scopeReason","publicUse","sourceQualification","sourceKind","access","textKey","transmissionKey","transmissionLabel","language","title","locator","version","url","rights","support","independence","supportedClaimIds","sourceBlob"];
  for(const id of registered.witnessIds){
   const w=byId.get(id),source=r9Evidence(id);
   for(const k of fields)need(JSON.stringify(w[k])===JSON.stringify(source[k]),"R9_PUBLIC_WITNESS_MISMATCH "+id+" "+k);
@@ -237,6 +237,7 @@ function runScopeMigrationChecks(corpus,ledger,claims,evidence){
  checkAngulimalaSupplement();
  checkTenSupplement();
  checkBoundPrimarySupplements();
+ checkReviewedPathSuccessor();
  checkAdmittedOutputLinks(R9_CORE_EVIDENCE,R9_CORE_CLAIMS);
  checkVelamaReadings();
  checkVelamaScenes();
@@ -2674,6 +2675,40 @@ function projectPathFramework(claim,records){
  publicWitnessRecords(claim,records);
  return {text:f.text,locator:f.locator,url:w.url};
 }
+// A reviewed extension uses the same admitted claim/witness projection and existing workbench.
+// It does not accept arbitrary markup or invent a second registry.
+function renderReviewedPathSuccessor(claim,records){
+ const p=projectQualifiedClaim(claim,records),x=claim.reviewedExtension;
+ need(x?.component==="eightfold"&&nonblank(x.heading)&&nonblank(x.bridge),"R9_PATH_SUCCESSOR_META "+claim.id);
+ need(p.sources.every(w=>{const raw=records.find(r=>r.id===w.id);assertSourceBlobBindings(raw);return /^[a-f0-9]{40}$/.test(raw.sourceBlob||"")}),"R9_PATH_SUCCESSOR_SOURCE_BLOB "+claim.id);
+ const route="successor-"+p.id.toLowerCase();
+ const readings='<ul>'+p.sources.map(w=>'<li><a href="'+esc(w.url)+'">'+esc(w.title)+'</a>｜'+esc(w.locator)+'</li>').join("")+'</ul>';
+ const story='<div id="'+route+'" data-scope="CORE" class="story-subbox"><h3>'+esc(x.heading)+'</h3><p>'+esc(p.story)+'</p><p><strong>各本差異：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p>'+readings+'<p>'+esc(x.bridge)+'</p><p><a class="button secondary" href="#eightfold-path">回到群組訊息工作台</a> · <a class="button secondary" href="./history-research.html#'+route+'-research">讀三本原典與差異</a></p></div>';
+ const research='<section id="'+route+'-research" class="research-sec wide"><div class="container"><h2>'+esc(x.heading)+'｜原典對讀</h2>'+renderQualifiedClaim(claim,records)+'<p><a href="./history.html#'+route+'">返回故事與工作台</a></p></div></section>';
+ return {story,research};
+}
+function checkReviewedPathSuccessor(){
+ const claim=r9Claim("C00-025-R9-01"),records=claim.witnessIds.map(r9Evidence);
+ const built=renderReviewedPathSuccessor(claim,records);
+ need(JSON.stringify(built)===JSON.stringify(renderReviewedPathSuccessor(claim,[...records].reverse())),"R9_SUCCESSOR_ORDER");
+ need(built.story.includes(esc(claim.story))&&built.research.includes(renderQualifiedClaim(claim,records)),"R9_SUCCESSOR_BODY");
+ const [p,h,h2]=records;
+ // Two different Chinese discourses are not two independent transmission families.
+ expectReject(()=>renderReviewedPathSuccessor({...claim,witnessIds:[h.id,h2.id]},[h,h2]),"SCOPE_SAME_TRANSMISSION");
+ expectReject(()=>renderReviewedPathSuccessor({...claim,witnessIds:[p.id]},[p]),"SCOPE_WITNESS_IDS");
+ expectReject(()=>renderReviewedPathSuccessor({...claim,scopeStatus:"PENDING"},records),"SCOPE_NOT_CORE");
+ for(const [patch,error] of [[{access:"CATALOG_ONLY"},"SCOPE_PRIMARY_NOT_READ"],[{sourceKind:"COMMENTARY"},"SCOPE_SOURCE_KIND"],[{supportedClaimIds:["C01-001-R9-01"]},"SCOPE_WRONG_PROPOSITION"],[{sourceBlob:"0".repeat(40)},"R9_PUBLIC_WITNESS_MISMATCH"]]){
+  expectReject(()=>renderReviewedPathSuccessor(claim,records.map(w=>w.id===p.id?{...w,...patch}:w)),error);
+ }
+ expectReject(()=>renderReviewedPathSuccessor({...claim,story:"UNADMITTED_FIXTURE"},records),"R9_PUBLIC_CLAIM_MISMATCH");
+ const registry={claims:R9_CORE_CLAIMS,evidence:R9_CORE_EVIDENCE};
+ auditClaimBoundComponent("real-reviewed-successor",{story:built.story,research:built.research,script:""},registry);
+ expectReject(()=>auditClaimBoundComponent("real-reviewed-successor",{story:built.story+"https://suttacentral.net/mn2/pli/ms",research:built.research,script:""},registry),"R9_COMPONENT_SOURCE");
+ assertStoryScopeIsolation(built.story,"real-reviewed-successor");
+ assertNoLegacyRestoration(built.story);
+ expectReject(()=>assertStoryScopeIsolation(built.story+'<p data-scope="PENDING">fixture</p>',"real-reviewed-successor"),"R9_RESEARCH_ONLY_SCOPE_IN_STORY");
+}
+
 function buildPathSection({historyHtml,claims,evidence}){
  const pending=projectResearchOnlyNote(pathClaim,pathWitnesses);
  need(historyHtml.includes('data-field-row="src-early-l0260"')&&claims.some(c=>c.id==="C11-002")&&evidence.some(e=>e.id==="E17"),"S11_REAL_EIGHTFOLD_ROUTE");
@@ -2682,7 +2717,8 @@ function buildPathSection({historyHtml,claims,evidence}){
  const cards='<p class="note">'+esc(framework.text)+'<a href="'+esc(framework.url)+'">讀原典（'+esc(framework.locator)+'）</a>。以下三本各自列出實讀段落的白話摘要，不拼成統一經文。</p>'+pathRows.map((r,i)=>'<article class="story-subbox" id="path-reading-'+(i+1)+'"><h4>'+(i+1)+'．'+esc(r.label)+'｜'+esc(r.gloss)+'</h4>'+r.readings.map(x=>'<p><strong>'+esc(x.label)+'：</strong>'+esc(x.answer)+' <a href="'+esc(x.url)+'">'+esc(x.locator)+'</a></p>').join("")+'</article>').join("");
  const story='<div id="eightfold-path"><h3>八正道：一則還沒有送出的訊息</h3><div class="story-narrative"><p class="story-lead">'+esc(p.story)+'</p><p><strong>版本差異：</strong>'+esc(p.differences)+'</p><p class="note">'+esc(p.limitations)+'</p></div><h4>現代虛構情境｜早餐店找零爭議</h4><p>群組草稿指控店員偷錢。你可以檢查虛構收據、改寫草稿、送出或不傳；如果已送出，可以再補充更正，原訊息仍留在對話紀錄。此示例只示範局部行動與可見後果。</p><div class="r83-workbench js-only"><div class="story-subbox"><h4>查證桌</h4><p id="path-receipt"></p><h4>待送草稿</h4><p id="path-draft"></p><div class="controls"><button id="path-inspect" type="button">檢視收據</button><button id="path-revise" type="button">修改草稿</button><button id="path-send" type="button">送到群組</button><button id="path-correct" type="button">補充更正</button><button id="path-reset" type="button">重來</button></div></div><div class="story-subbox" aria-live="polite"><h4>群組已收到的原訊息</h4><p id="path-inbox"></p><h4>後續更正</h4><p id="path-correction"></p></div><p id="path-status" role="status"></p></div><div id="path-static"><h4>完整文字對讀（不需操作）</h4><p>先查證收據只見差額而不見故意偷竊，便可修改未送出的指控；若已傳，補充更正並不抹去原訊息。現代情境不等同古代經文、心理學實驗或修證結果。</p>'+cards+'</div><p class="source-door"><a id="path-source" href="./history-research.html#eightfold-research">SN45.8、SA783／784、MA189 原典與異文</a></p></div>';
  const research='<section id="eightfold-research" class="research-sec wide"><div class="container"><h2>八正道｜共同框架與異文</h2><p>舊 C11-002 與 E17 之混合材料不自動准入；本節僅核證八支共同框架及列明的交集。</p>'+renderQualifiedClaim(pathClaim,pathWitnesses)+'<h3>逐支自撰摘要</h3>'+cards+'<aside data-scope="PENDING" class="story-subbox"><h3>待核線索</h3><p id="path-t112-pending"><a href="'+esc(pending.url)+'">'+esc(pending.title)+'｜'+esc(pending.locator)+'</a>（'+esc(pending.version)+'）</p><p>'+esc(pending.support)+'其餘梵、藏等平行本尚待正文校勘。</p></aside><p><a href="./history.html#eightfold-path">返回群組訊息情境</a></p></div></section>';
- return {story,research,script:"("+installPath.toString()+")("+makePathModel.toString()+");\n"};
+ const successors=R9_CORE_CLAIMS.filter(c=>c.reviewedExtension?.component==="eightfold").map(c=>renderReviewedPathSuccessor(c,c.witnessIds.map(r9Evidence)));
+ return {story:story+successors.map(x=>x.story).join(""),research:research+successors.map(x=>x.research).join(""),script:"("+installPath.toString()+")("+makePathModel.toString()+");\n"};
 }
 
 const mindfulnessClaim=r9Claim("C11-003-R9-01");
