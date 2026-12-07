@@ -1,10 +1,13 @@
 (function installReadingSettings(doc=document){
- const d=doc.documentElement,theme=doc.getElementById("r9-theme"),fonts=[...doc.querySelectorAll("[data-r9-font]")];
- const setTheme=value=>{d.dataset.theme=value;if(theme)theme.setAttribute("aria-pressed",String(value==="light"))};
- const setFont=value=>{if(!["20","24","28"].includes(value))return;d.style.setProperty("--base",value+"px");d.dataset.fontScale=Number(value)>=22?"large":"normal";for(const b of fonts)b.setAttribute("aria-pressed",String(b.dataset.r9Font===value))};
- setTheme(d.dataset.theme==="light"?"light":"dark");setFont("20");
- if(theme)theme.addEventListener("click",()=>setTheme(d.dataset.theme==="dark"?"light":"dark"));
- for(const b of fonts)b.addEventListener("click",()=>setFont(b.dataset.r9Font));
+ const d=doc.documentElement,theme=doc.getElementById("r9-theme"),fonts=[...doc.querySelectorAll("[data-r9-font]")],status=doc.getElementById("r9-theme-status");
+ const storageKey="naked-dhamma:reading-settings:v1";let saved={},currentFont="20";
+ try{if(/^https?:$/.test(doc.location.protocol))saved=JSON.parse(doc.defaultView.sessionStorage.getItem(storageKey)||"{}")||{}}catch{}
+ const setTheme=value=>{d.dataset.theme=value;if(theme)theme.setAttribute("aria-pressed",String(value==="light"));if(status)status.textContent="目前："+(value==="light"?"淺色":"深色")+"主題"};
+ const setFont=value=>{if(!["20","24","28"].includes(value))return;currentFont=value;d.style.setProperty("--base",value+"px");d.dataset.fontScale=Number(value)>=22?"large":"normal";for(const b of fonts)b.setAttribute("aria-pressed",String(b.dataset.r9Font===value))};
+ const save=()=>{try{if(/^https?:$/.test(doc.location.protocol))doc.defaultView.sessionStorage.setItem(storageKey,JSON.stringify({theme:d.dataset.theme,font:currentFont}))}catch{}};
+ setTheme(saved.theme==="light"||saved.theme==="dark"?saved.theme:(d.dataset.theme==="light"?"light":"dark"));setFont(["20","24","28"].includes(saved.font)?saved.font:"20");
+ if(theme)theme.addEventListener("click",()=>{setTheme(d.dataset.theme==="dark"?"light":"dark");save()});
+ for(const b of fonts)b.addEventListener("click",()=>{setFont(b.dataset.r9Font);save()});
 })();
 (function installTopicFinder(doc=document){
  const input=doc.getElementById("r9-topic-search"),clear=doc.getElementById("r9-topic-search-clear"),status=doc.getElementById("r9-topic-search-status"),nav=doc.querySelector('#r9-topics nav[aria-label="\u5168\u90e8\u95b1\u8b80\u4e3b\u984c"]');
@@ -1004,7 +1007,7 @@ if(document.body.dataset.r9Mode==="stories"){
   const current=state[mode],step=current.step,row=routes[mode][step-1],seen=routes[mode].slice(0,step);
   q("#track-mark").setAttribute("transform","translate("+(step*64)+" 0)");
   q("#track-sighting").setAttribute("opacity",step===4?"1":"0");
-  q("#track-count").textContent=step===0?"尚未觀察；沒有結論。":row.label+"。"+row.alt;
+  q("#track-count").textContent=(mode==="pali"?"巴利本":"漢譯本")+"｜"+(step===0?"尚未觀察；沒有結論。":row.label+"。"+row.alt);
   q("#track-next").disabled=step===4;q("#track-back").disabled=step===0;
   q("#track-evidence-link").href=row?row.url:routes[mode][0].url;
   q("#track-evidence-link").textContent=row?row.loc:"從這一版本的第一個足跡讀起";
@@ -1444,7 +1447,7 @@ if(document.body.dataset.r9Mode==="stories"){
  }
  for(let i=0;i<4;i++)q("#jh-choice-"+i).addEventListener("click",()=>{model.act("scene",i);paint()});
  for(const k of ["add","undo","reset"])q("#jh-"+k).addEventListener("click",()=>{model.act(k);paint()});paint();
-})([["澡豆拌水","初禪：離欲與不善，有尋伺、離生喜樂。","浴師把水與浴粉拌勻，使內外遍滿濕潤。","MN39:15.1–5；MA98 T01.582c20–26",[{"label":"巴利 MN39","locator":"MN39:15.1–5","url":"https://suttacentral.net/mn39/pli/ms#15.1","body":"初禪離欲與不善、有尋伺、離生喜樂；浴粉團由水浸潤至內外，並且不滴水。"},{"label":"漢譯 中阿含98","locator":"MA98 T01.582c20–26","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0582c20","body":"在身念處中敘述離生喜樂遍滿身體，浴師以器盛澡豆，加水浸潤。此段未重列初禪全公式。"}]],["池底山泉","第二禪：尋伺止息，心統一，定生喜樂。","清水由底部湧出而遍滿，不靠四方流入。","MN39:16.1–4；MA98 T01.582c27–583a06",[{"label":"巴利 MN39","locator":"MN39:16.1–4","url":"https://suttacentral.net/mn39/pli/ms#16.1","body":"第二禪尋伺止息、心統一，定生喜樂；水池無四方入水，亦無時雨，泉水自池底湧出。"},{"label":"漢譯 中阿含98","locator":"MA98 T01.582c27–583a06","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0582c27","body":"定生喜樂遍滿身體；山泉不受四方水流入，水自底部湧出。此段未重列第二禪全公式。"}]],["水中蓮花","第三禪：離喜，住捨與念，身受樂。","蓮花在水中長成，自根至花受水浸潤。","MN39:17.1–4；MA98 T01.583a07–14",[{"label":"巴利 MN39","locator":"MN39:17.1–4","url":"https://suttacentral.net/mn39/pli/ms#17.1","body":"第三禪離喜、住捨、念與正知，身受樂；水生蓮花在水中，自根至頂皆浸潤。"},{"label":"漢譯 中阿含98","locator":"MA98 T01.583a07–14","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0583a07","body":"無喜生樂遍滿身體；不同顏色的蓮花在水中，自根莖至花葉皆受水浸潤。"}]],["衣物覆身","第四禪：離苦樂，不苦不樂，捨念清淨。","衣物覆身。圖採MN39白布；MA98記衣長與從頭至足，未指定白色。","MN39:18.1–4；MA98 T01.583a15–21",[{"label":"巴利 MN39","locator":"MN39:18.1–4","url":"https://suttacentral.net/mn39/pli/ms#18.1","body":"第四禪離苦樂、先前憂喜止息，不苦不樂、捨念清淨；清淨明亮的心遍滿身，如白布連頭覆身。"},{"label":"漢譯 中阿含98","locator":"MA98 T01.583a15–21","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0583a15","body":"清淨心意解遍滿身體，如七肘或八肘衣從頭到足覆身。此處不明記衣物白色。"}]]],function makeJhanaModel(){
+})([["澡豆拌水","MN39（巴利）初禪：離欲與不善，有尋伺、離生喜樂。","浴師把水與浴粉拌勻，使內外遍滿濕潤。","MN39:15.1–5；MA98 T01.582c20–26",[{"label":"巴利 MN39","locator":"MN39:15.1–5","url":"https://suttacentral.net/mn39/pli/ms#15.1","body":"初禪離欲與不善、有尋伺、離生喜樂；浴粉團由水浸潤至內外，並且不滴水。"},{"label":"漢譯 中阿含98","locator":"MA98 T01.582c20–26","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0582c20","body":"在身念處中敘述離生喜樂遍滿身體，浴師以器盛澡豆，加水浸潤。此段未重列初禪全公式。"}]],["池底山泉","MN39（巴利）第二禪：尋伺止息，心統一，定生喜樂。","清水由底部湧出而遍滿，不靠四方流入。","MN39:16.1–4；MA98 T01.582c27–583a06",[{"label":"巴利 MN39","locator":"MN39:16.1–4","url":"https://suttacentral.net/mn39/pli/ms#16.1","body":"第二禪尋伺止息、心統一，定生喜樂；水池無四方入水，亦無時雨，泉水自池底湧出。"},{"label":"漢譯 中阿含98","locator":"MA98 T01.582c27–583a06","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0582c27","body":"定生喜樂遍滿身體；山泉不受四方水流入，水自底部湧出。此段未重列第二禪全公式。"}]],["水中蓮花","MN39（巴利）第三禪：離喜，住捨與念，身受樂。","蓮花在水中長成，自根至花受水浸潤。","MN39:17.1–4；MA98 T01.583a07–14",[{"label":"巴利 MN39","locator":"MN39:17.1–4","url":"https://suttacentral.net/mn39/pli/ms#17.1","body":"第三禪離喜、住捨、念與正知，身受樂；水生蓮花在水中，自根至頂皆浸潤。"},{"label":"漢譯 中阿含98","locator":"MA98 T01.583a07–14","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0583a07","body":"無喜生樂遍滿身體；不同顏色的蓮花在水中，自根莖至花葉皆受水浸潤。"}]],["衣物覆身","MN39（巴利）第四禪：離苦樂，不苦不樂，捨念清淨。","衣物覆身。圖採MN39白布；MA98記衣長與從頭至足，未指定白色。","MN39:18.1–4；MA98 T01.583a15–21",[{"label":"巴利 MN39","locator":"MN39:18.1–4","url":"https://suttacentral.net/mn39/pli/ms#18.1","body":"第四禪離苦樂、先前憂喜止息，不苦不樂、捨念清淨；清淨明亮的心遍滿身，如白布連頭覆身。"},{"label":"漢譯 中阿含98","locator":"MA98 T01.583a15–21","url":"https://cbetaonline.dila.edu.tw/zh/T01n0026_p0583a15","body":"清淨心意解遍滿身體，如七肘或八肘衣從頭到足覆身。此處不明記衣物白色。"}]]],function makeJhanaModel(){
  let scene=0,steps=[0,0,0,0];
  return {state:()=>({scene,steps:[...steps]}),act(k,n){
  if(k==="scene"&&Number.isInteger(n)&&n>=0&&n<4)scene=n;
@@ -1928,21 +1931,36 @@ document.documentElement.dataset.r9Ready="true";
  const root=doc.getElementById("library");if(!root)return;
  const input=root.querySelector("#core-search"),clear=root.querySelector("#core-search-clear"),status=root.querySelector("#core-search-status");
  if(!input||!clear||!status)throw Error("R9 library search controls missing");
- const compact=s=>String(s).normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}\p{M}]/gu,"");
+ const normalize=s=>String(s).normalize("NFKC").toLowerCase();
+ const compact=s=>normalize(s).replace(/[^\p{L}\p{N}\p{M}]/gu,"");
+ const canonical=s=>normalize(s).replace(/\b(dn|mn|sn|an|ma|sa|da|ea|ud|dhp|iti|snp|uv)\s+(?=\d)/g,"$1").replace(/(\d)\s*\.\s*(?=\d)/g,"$1.");
+ const number=/^(?:dn|mn|sn|an|ma|sa|da|ea|ud|dhp|iti|snp|uv)\d+(?:\.\d+)*$/;
+ const taisho=/^t\d{1,2}\.\d+[abc]\d{0,2}$/;
+ const aliases={"c11-002-r9-01":"苦集滅道 四聖諦","c11-004-r9-01":"十二因緣 十二支","c11-002-r9-02":"無我 非我 五蘊","c13-005-r9-01":"生氣 瞋怒 忍耐 鋸喻","c00-007-r9-01":"大象 象跡","c00-010-r9-01":"大象 盲人摸象","c00-024-r9-01":"一切漏 煩惱","c13-003-r9-01":"聖求 求道","c06-002-r9-01":"八念 大人八念"};
  const groups=[...root.querySelectorAll("details[data-core-index-group]")].map(node=>({node,summary:node.querySelector("summary"),label:node.dataset.coreIndexGroup,entries:[...node.querySelectorAll("a[data-core-index]")].map(link=>{
   const id=link.dataset.coreIndex,article=doc.getElementById(id);
   if(!article||article.dataset.scope!=="CORE")throw Error("R9 library search requires admitted article "+id);
-  const sources=[...article.querySelectorAll(":scope > ul > li")].map(li=>{const a=li.querySelector(":scope > a");return (a?.textContent||"")+" "+[...li.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(" ")});
-  return {node:link.closest("li"),key:compact([id,link.textContent,...sources].join(" "))};
+  const codes=new Set();
+  const sources=[...article.querySelectorAll(":scope > ul > li")].map(li=>{
+   const a=li.querySelector(":scope > a"),href=a?.getAttribute("href")||"";
+   const text=(a?.textContent||"")+" "+[...li.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(" ");
+   for(const m of canonical(text+" "+href).matchAll(/\b(?:dn|mn|sn|an|ma|sa|da|ea|ud|dhp|iti|snp|uv)\d+(?:\.\d+)*\b/g))codes.add(m[0]);
+   for(const m of normalize(href).matchAll(/\bt(\d{1,2})n[\da-z]+_p0*(\d+)([abc])(\d{2})/g)){
+    const vol=String(Number(m[1])).padStart(2,"0"),page=String(Number(m[2]))+m[3];
+    for(const prefix of new Set(["t"+vol+".","t"+Number(vol)+"."])){codes.add(prefix+page);codes.add(prefix+page+m[4])}
+   }
+   return text;
+  });
+  return {node:link.closest("li"),key:compact([id,link.textContent,aliases[id]||"",...sources].join(" ")),codes};
  })}));
  const total=groups.reduce((n,g)=>n+g.entries.length,0);let saved=null;
  function draw(){
-  const raw=input.value.trim(),query=compact(raw),terms=raw.split(/\s+/).map(compact).filter(Boolean),active=!!query;
+  const raw=canonical(input.value.trim()),terms=raw.split(/[\s、,;]+/).filter(t=>compact(t)),active=terms.length>0;
   if(active&&!saved)saved=groups.map(g=>g.node.open);
   let found=0;
   for(let i=0;i<groups.length;i++){
    const g=groups[i];let count=0;
-   for(const e of g.entries){const show=!active||e.key.includes(query)||terms.every(t=>e.key.includes(t));e.node.hidden=!show;if(show)count++}
+   for(const e of g.entries){const show=!active||terms.every(t=>number.test(t)||taisho.test(t)?e.codes.has(t):e.key.includes(compact(t)));e.node.hidden=!show;if(show)count++}
    found+=count;g.node.hidden=active&&count===0;
    g.summary.textContent=g.label+"（"+(active?count+" / ":"")+g.entries.length+"項）";
    if(active)g.node.open=count>0;else if(saved)g.node.open=saved[i];

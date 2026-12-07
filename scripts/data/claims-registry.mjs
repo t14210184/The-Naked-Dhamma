@@ -4101,7 +4101,7 @@ export const R9_CORE_CLAIMS = [
   },
   {
     "id": "C11-004-R9-01",
-    "researchSupplementLinks": {"section":"dependent-research","scopeStatus":"PENDING","publicUse":"RESEARCH_ONLY","scopeReason":"既有後續對讀線索；未完成正文及傳承審查。","links":[{"url":"https://www.gretil.uni-goettingen.de/gretil/corpustei/transformations/html/sa_pratItyasamutpAdAdivibhaGganirdezasUtra.htm","access":"CATALOG_ONLY","locator":"GRETIL Vaidya 1961 p.117 起"}]},
+    "researchSupplementLinks": {"section":"dependent-research","scopeStatus":"PENDING","publicUse":"RESEARCH_ONLY","scopeReason":"既有後續對讀線索；未完成正文及傳承審查。","links":[{"url":"https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_pratItyasamutpAdAdivibhaGganirdezasUtra.htm","access":"CATALOG_ONLY","locator":"GRETIL Vaidya 1961 p.117 起"}]},
     "scopeStatus": "CORE",
     "statement": "緣起十二支：苦聚的集起和止息有條件關係。",
     "story": "經文記載佛陀向比丘解說：無明緣行，行緣識，依次是名色、六入、觸、受、愛、取、有、生、老死，說明整體苦聚的集起。巴利分析經逐支解說後，說無明無餘離貪而止息時，行止息，乃至苦聚止息；漢譯雜阿含另有相應的止息公式。這是古經的教說敘事。",
@@ -4307,10 +4307,10 @@ export const R9_CORE_CLAIMS = [
   {
     "id": "C11-003-R9-02",
     "scopeStatus": "CORE",
-    "statement": "四禪的共同經文框架與四個譬喻呈現離欲、喜樂、捨及念的不同狀態。",
-    "story": "經典描述修行者遠離欲與不善法，初禪有尋伺（漢譯有覺有觀）與離生喜樂；第二禪尋伺止息、心統一，有定生喜樂；第三禪離喜、住捨與念，身受樂；第四禪離苦樂、先前憂喜已止息，不苦不樂、捨與念清淨。經文用四個生活中的譬喻讓抽象狀態更容易理解：浴師把水拌入澡豆使內外濕潤；泉水從水池底部湧出，遍滿全池；蓮花生長在水中，根莖花葉皆浸潤；衣物覆蓋全身（巴利明記白布，漢譯記衣長）。這些譬喻說明遍滿，不是用來證明禪定的生理機制。",
+    "statement": "兩種早期傳承明列四禪公式；巴利MN39與漢譯MA98另共同保存四個相應譬喻，但編排與術語不同。",
+    "story": "巴利MN39、DN33、SN45.8與漢譯DA9明列四禪公式。巴利公式描述遠離欲與不善法；初禪有尋伺與離生喜樂；第二禪尋伺止息、心統一，有定生喜樂；第三禪離喜、住捨與念，身受樂；第四禪離苦樂、先前憂喜已止息，不苦不樂、捨念清淨。另有四個相應的生活譬喻：浴師拌濕澡豆、池底泉水遍滿全池、水中蓮花自根至花浸潤、衣物覆蓋全身。MN39把它們配於初至四禪；MA98置於身念處，描述離生喜樂、定生喜樂、無喜生樂及清淨心遍滿，未明列初至四禪或尋伺。圖示只說明遍滿，不是禪定生理機制。",
     "differences": "MN39:15–18 把四譬喻逐一與初至四禪的公式相連，第一譬喻還說浴粉團不滴水；第二特別說無外來水與降雨；第四為白布連頭覆身。MA98 T01.582c20–583a21 把相應四個譬喻放在身念處內，用離生喜樂、定生喜樂、無喜生樂、清淨心遍滿的描述，第四為七肘或八肘衣從頭至足，未明記白色。DN33／DA9 直接明列四禪，SN45.8另把四禪列作正定；漢譯DA9第三禪作捨、念、進，與巴利 sati/sampajañña 等譯語不完全一致。",
-    "limitations": "只准入巴利與漢譯早期經藏共同四禪及四譬喻的實質對應；同一巴利的MN39、DN33、SN45.8不重算家族；中阿含與長阿含是兩種傳承系的保守見證，不表示各自全然獨立。譬喻是古代教學文學，不是操作指令或腦科學模型；圖形覆蓋程度只代表圖中物件，不測量禪定，不以點擊、時間、感受給修證評級。",
+    "limitations": "四禪公式與四個譬喻分別核定共同性：公式依巴利與DA9，譬喻依MN39與MA98。不得用MA98證明四禪名目、尋伺或固定配對。MN39、DN33、SN45.8同屬巴利，不重算家族；中阿含與長阿含不表示各自全然獨立。譬喻是古代教學文學，不是操作指令或腦科學模型；圖形覆蓋程度不測量禪定，不以點擊、時間或感受給修證評級。",
     "witnessIds": [
       "E17-MN39-JHANA",
       "E17-MA98-JHANA",
@@ -4325,25 +4325,25 @@ export const R9_CORE_CLAIMS = [
       {
         "key": "bath",
         "label": "澡豆拌水",
-        "formula": "初禪：離欲與不善，有尋伺、離生喜樂。",
+        "formula": "MN39（巴利）初禪：離欲與不善，有尋伺、離生喜樂。",
         "common": "浴師把水與浴粉拌勻，使內外遍滿濕潤。"
       },
       {
         "key": "spring",
         "label": "池底山泉",
-        "formula": "第二禪：尋伺止息，心統一，定生喜樂。",
+        "formula": "MN39（巴利）第二禪：尋伺止息，心統一，定生喜樂。",
         "common": "清水由底部湧出而遍滿，不靠四方流入。"
       },
       {
         "key": "lotus",
         "label": "水中蓮花",
-        "formula": "第三禪：離喜，住捨與念，身受樂。",
+        "formula": "MN39（巴利）第三禪：離喜，住捨與念，身受樂。",
         "common": "蓮花在水中長成，自根至花受水浸潤。"
       },
       {
         "key": "cloth",
         "label": "衣物覆身",
-        "formula": "第四禪：離苦樂，不苦不樂，捨念清淨。",
+        "formula": "MN39（巴利）第四禪：離苦樂，不苦不樂，捨念清淨。",
         "common": "衣物覆身。圖採MN39白布；MA98記衣長與從頭至足，未指定白色。"
       }
     ]

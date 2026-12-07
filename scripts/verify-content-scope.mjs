@@ -1689,6 +1689,12 @@ async function verifyIntegratedStaging(){
   assert.equal(await l("#core-search-clear").isDisabled(),true);
   assert.match(await l("#core-search-status").textContent(),new RegExp(String(expectedCoreIds.length)));
   const priorGroups=await l("#library details[data-core-index-group]").evaluateAll(nodes=>nodes.map(n=>n.open));
+  for(const [term,id] of [["T01.540c","c06-002-r9-01"],["苦集滅道","c11-002-r9-01"],["十二因緣","c11-004-r9-01"],["生氣","c13-005-r9-01"],["大象","c00-007-r9-01"]]){
+   await l("#core-search").fill(term);assert.equal(await l('#library a[data-core-index="'+id+'"]').isVisible(),true,"core search "+term);
+  }
+  for(const [term,id] of [["MN 2","c00-024-r9-01"],["ＭＮ２","c00-024-r9-01"],["MN 26","c13-003-r9-01"]]){
+   await l("#core-search").fill(term);assert.deepEqual(await l("#library a[data-core-index]:visible").evaluateAll(aa=>aa.map(a=>a.dataset.coreIndex)),[id],"exact canon number "+term);
+  }
   await l("#core-search").fill("AN 8.30");assert.equal(await l('#library a[data-core-index="c06-002-r9-01"]').isVisible(),true);
   assert.equal(await l('#library a[data-core-index="c02-001-r9-01"]').isVisible(),false);assert.match(await l("#core-search-status").textContent(),/找到/);
   await l("#core-search").fill("SN36.6");assert.equal(await l('#library a[data-core-index="c00-023-r9-01"]').isVisible(),true);assert.equal(await l('#library a[data-core-index="c06-002-r9-01"]').isVisible(),false);

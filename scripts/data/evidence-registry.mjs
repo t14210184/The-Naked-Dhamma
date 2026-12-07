@@ -8814,35 +8814,35 @@ export const R9_CORE_EVIDENCE = [
         {
           "key": "giving",
           "body": "兩讀均以法施與一切布施相比。",
-          "locator": "Uv 26.31 兩讀第1項，1734、1736行",
+          "locator": "Uv 26.31 兩讀第1項",
           "start": null
         },
         {
           "key": "taste",
           "body": "指定梵文兩讀沒有法味這一項。",
-          "locator": "Uv 26.31 全偈，1734–1737行",
+          "locator": "Uv 26.31 全偈",
           "start": null
         },
         {
           "key": "delight",
           "body": "兩讀皆以喜法與一切喜好相比，位於第2項。",
-          "locator": "Uv 26.31 兩讀第2項，1734、1736行",
+          "locator": "Uv 26.31 兩讀第2項",
           "start": null
         },
         {
           "key": "patience",
           "body": "兩讀均以忍耐之力與一切力量相比，位於第3項。",
-          "locator": "Uv 26.31 兩讀第3項，1735、1737行",
+          "locator": "Uv 26.31 兩讀第3項",
           "start": null
         },
         {
           "key": "craving",
           "body": "兩讀均將渴愛止息與一切樂相比；第一讀用止息，第二讀用耗盡。",
-          "locator": "Uv 26.31 兩讀第4項，1735、1737行",
+          "locator": "Uv 26.31 兩讀第4項",
           "start": null
         }
       ],
-      "note": "梵文位置依 GRETIL Bernhard 校本之電子正文行；兩讀同屬指定校本，不另算兩部派，未親校原寫本。"
+      "note": "依 GRETIL Bernhard 校本之品、偈與分項定位；HTML原始碼行與瀏覽器抽取行號不相同，故不使用不穩定行號。兩讀同屬指定校本，不另算兩部派，未親校原寫本。"
     },
     "sourceQualification": "EARLY_TEXT",
     "sourceKind": "SUTTA",
@@ -8852,7 +8852,7 @@ export const R9_CORE_EVIDENCE = [
     "transmissionLabel": "梵文 Udānavarga（一般歸說一切有部系）",
     "language": "梵文",
     "title": "Udānavarga 涅槃品第31偈",
-    "locator": "Uv 26.31（兩種讀法；GRETIL 正文第1734–1737行）",
+    "locator": "Uv 26.31（涅槃品第31偈；GRETIL Bernhard 校本兩種讀法）",
     "version": "Franz Bernhard 1965 校本；GRETIL 電子版（2020-07-31）；2026-12-03指定正文實讀",
     "url": "https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_udAnavarga.htm",
     "rights": "GRETIL電子版 CC BY-NC-SA 4.0；只給定位及自撰白話，不重製校本文字。",
