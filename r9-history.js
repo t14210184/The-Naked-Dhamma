@@ -366,12 +366,23 @@ if(document.body.dataset.r9Mode==="stories"){
 (function installKalama(cases,worlds,doc=document){
  const root=doc.getElementById("kalama");if(!root)return;
  const $=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)];
- let current=0,world=0,records=new Map(),manualRecords=new Map();
+ let current=0,world=0,records=new Map(),manualRecords=new Map(),previousDispatches=new Map();
+ const manualCase=$("#s04-manual-case"),manualResult=$("#s04-manual-result"),evidenceText=$("#s04-manual-evidence-text");
+ for(const node of [manualCase,manualResult,evidenceText])node.tabIndex=-1;
+ const manualTabs=doc.createElement("div");manualTabs.className="controls";manualTabs.setAttribute("role","group");manualTabs.setAttribute("aria-label","切換自己分配的情境");
+ for(const [id,label] of cases){const button=doc.createElement("button");button.type="button";button.dataset.s04ManualChoice=id;button.textContent=label;button.addEventListener("click",()=>{current=cases.findIndex(c=>c[0]===id);paint()});manualTabs.append(button)}
+ manualCase.before(manualTabs);
+ const prior=doc.createElement("p");prior.id="s04-manual-prior";prior.className="note";prior.hidden=true;manualResult.before(prior);
+ const describe=counts=>["第一戶","第二戶","第三戶","私用","倉庫"].map((name,i)=>name+" "+counts[i]+" 箱").join("、");
+ const readTiming=checked=>checked?"（送出時已查閱紀錄）":"（送出時未查閱紀錄）";
  const fresh=()=>({counts:[0,0,0,0,6],checked:false,dispatch:null});
  function manual(){const id=cases[current][0];if(!manualRecords.has(id))manualRecords.set(id,fresh());return manualRecords.get(id)}
  function paintManual(){
   const r=manual(),id=cases[current][0],sent=r.dispatch!==null,counts=r.counts;
-  $("#s04-manual-case").textContent=cases[current][2];
+  manualCase.textContent=cases[current][2];
+  for(const button of manualTabs.querySelectorAll("button"))button.setAttribute("aria-pressed",String(button.dataset.s04ManualChoice===id));
+  const previous=previousDispatches.get(id);prior.hidden=!previous;
+  prior.textContent=previous?"上一輪已執行："+describe(previous.counts)+(id==="delusion"?readTiming(previous.checked):"")+"。本輪"+(sent?"已執行":"草案")+"："+describe(counts)+(sent&&id==="delusion"?readTiming(r.dispatch.checked):"")+"。這是兩次獨立的虛構紀錄，不是把前一次後果改寫。":"";
   $("#s04-manual-claim").hidden=id!=="delusion";
   $("#s04-manual-evidence").disabled=r.checked;
   $("#s04-manual-evidence-text").textContent=r.checked?"虛構出入庫紀錄：兩箱由志工移到倉庫；目前沒有資料指向第三戶。這不足以支持指控，也不能證明所有可能情況。":"尚未查閱出入庫紀錄；群組傳聞不是已確認的事實。";
@@ -404,15 +415,15 @@ if(document.body.dataset.r9Mode==="stories"){
  for(const k of ["bad","good"])$("#s04-"+k).addEventListener("click",()=>{const id=cases[current][0],r=records.get(id)||{bad:false,good:false,last:""};r[k]=true;r.last=k;records.set(id,r);paint();});
  $("#s04-rewind").addEventListener("click",()=>{records.delete(cases[current][0]);paint();});
  for(let i=0;i<4;i++){
-  $("#s04-manual-add-"+i).addEventListener("click",()=>{const r=manual();if(r.dispatch===null&&r.counts[4]>0){r.counts[4]--;r.counts[i]++;paintManual()}});
-  $("#s04-manual-return-"+i).addEventListener("click",()=>{const r=manual();if(r.dispatch===null&&r.counts[i]>0){r.counts[i]--;r.counts[4]++;paintManual()}});
+  $("#s04-manual-add-"+i).addEventListener("click",()=>{const r=manual();if(r.dispatch===null&&r.counts[4]>0){r.counts[4]--;r.counts[i]++;paintManual();if($("#s04-manual-add-"+i).disabled)$("#s04-manual-return-"+i).focus()}});
+  $("#s04-manual-return-"+i).addEventListener("click",()=>{const r=manual();if(r.dispatch===null&&r.counts[i]>0){r.counts[i]--;r.counts[4]++;paintManual();if($("#s04-manual-return-"+i).disabled)$("#s04-manual-add-"+i).focus()}});
  }
- $("#s04-manual-evidence").addEventListener("click",()=>{if(cases[current][0]==="delusion"){manual().checked=true;paintManual()}});
- $("#s04-manual-send").addEventListener("click",()=>{const r=manual();if(r.dispatch===null){r.dispatch={counts:[...r.counts],checked:r.checked};paintManual()}});
- $("#s04-manual-replay").addEventListener("click",()=>{manualRecords.set(cases[current][0],fresh());paintManual()});
+ $("#s04-manual-evidence").addEventListener("click",()=>{if(cases[current][0]==="delusion"){manual().checked=true;paintManual();evidenceText.focus()}});
+ $("#s04-manual-send").addEventListener("click",()=>{const r=manual();if(r.dispatch===null){r.dispatch={counts:[...r.counts],checked:r.checked};paintManual();manualResult.focus()}});
+ $("#s04-manual-replay").addEventListener("click",()=>{const id=cases[current][0],r=manual();if(r.dispatch)previousDispatches.set(id,{counts:[...r.dispatch.counts],checked:r.dispatch.checked});manualRecords.set(id,fresh());paintManual();manualCase.focus()});
  function paintWorld(){const w=worlds[world];["title","pali","han","boundary"].forEach((k,i)=>$("#s04-world-"+k).textContent=w[i]);for(const b of all("[data-s04world]"))b.setAttribute("aria-pressed",String(Number(b.dataset.s04world)===world));}
  for(const b of all("[data-s04world]"))b.addEventListener("click",()=>{world=Number(b.dataset.s04world);paintWorld();});
- $("#s04-reset").addEventListener("click",()=>{records.clear();manualRecords.clear();current=0;world=0;paint();paintWorld();});paint();paintWorld();
+ $("#s04-reset").addEventListener("click",()=>{records.clear();manualRecords.clear();previousDispatches.clear();current=0;world=0;paint();paintWorld();});paint();paintWorld();
 })([["greed","貪｜公物挪為私用","六箱公用食物，三戶各兩箱；有人說你是管理員，可以先拿兩箱回家。","先搬兩箱回自家","照原分配交給三戶","第三戶未收到兩箱，公物被挪用。","三戶各收兩箱，沒有私自挪用。"],["anger","瞋｜以物資報復","第三戶曾公開批評你；有人煽動你取消他的份額。","扣留第三戶兩箱","照原分配送出","第三戶沒有收到食物，私人爭議並未解決。","三戶各收兩箱；意見分歧可另外處理。"],["delusion","癡｜未查明的指控","群組傳聞第三戶偷走物資，但尚未查明。","發布指控並扣住兩箱","查原始紀錄並照原分配","未核實指控被轉傳，第三戶兩箱被扣住。","未把傳聞當事實，三戶各收兩箱。"]],[["第一安穩｜有後世與善惡業報","死後將生善趣天界（AN 3.65:43.3）。","受持正見相應業，身壞命終至善處生天（T01.439b09–12）。","宗教性條件敘述，非來世實驗。"],["第二安穩｜無後世與善惡業報","現生無怨、無害、無苦、安樂自處（AN 3.65:44.1）。","現法不因這些行為被毀，反為正智者稱譽（T01.439b13–17）。","不保證一定受尊敬或免於疾病。"],["第三安穩｜不作惡、不意欲害人","假如作惡有惡果，我不對人起惡意、不作惡，這種苦從何而來？（AN 3.65:45.1–2）","若有所作，必不作惡，我不念惡；自不作惡，苦何由生？（T01.439b17–21）","聚焦自身不作惡，不能指責所有受苦者。"],["第四安穩｜兩本收束不同","假如作惡沒有惡果，我仍見自己兩方面清淨（AN 3.65:46.1）。","若有所作必不作惡，不犯世怖與不怖，慈愍一切，不與眾生共諍，無濁歡悅（T01.439b21–26）。","漢譯未明列與巴利相同的反事實前提，不是共同四個統計象限。"]]);
 
 (() => {

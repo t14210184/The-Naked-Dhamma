@@ -1138,12 +1138,23 @@ const versions=projectVelamaReadings(V,VW);
 function installKalama(cases,worlds,doc=document){
  const root=doc.getElementById("kalama");if(!root)return;
  const $=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)];
- let current=0,world=0,records=new Map(),manualRecords=new Map();
+ let current=0,world=0,records=new Map(),manualRecords=new Map(),previousDispatches=new Map();
+ const manualCase=$("#s04-manual-case"),manualResult=$("#s04-manual-result"),evidenceText=$("#s04-manual-evidence-text");
+ for(const node of [manualCase,manualResult,evidenceText])node.tabIndex=-1;
+ const manualTabs=doc.createElement("div");manualTabs.className="controls";manualTabs.setAttribute("role","group");manualTabs.setAttribute("aria-label","切換自己分配的情境");
+ for(const [id,label] of cases){const button=doc.createElement("button");button.type="button";button.dataset.s04ManualChoice=id;button.textContent=label;button.addEventListener("click",()=>{current=cases.findIndex(c=>c[0]===id);paint()});manualTabs.append(button)}
+ manualCase.before(manualTabs);
+ const prior=doc.createElement("p");prior.id="s04-manual-prior";prior.className="note";prior.hidden=true;manualResult.before(prior);
+ const describe=counts=>["第一戶","第二戶","第三戶","私用","倉庫"].map((name,i)=>name+" "+counts[i]+" 箱").join("、");
+ const readTiming=checked=>checked?"（送出時已查閱紀錄）":"（送出時未查閱紀錄）";
  const fresh=()=>({counts:[0,0,0,0,6],checked:false,dispatch:null});
  function manual(){const id=cases[current][0];if(!manualRecords.has(id))manualRecords.set(id,fresh());return manualRecords.get(id)}
  function paintManual(){
   const r=manual(),id=cases[current][0],sent=r.dispatch!==null,counts=r.counts;
-  $("#s04-manual-case").textContent=cases[current][2];
+  manualCase.textContent=cases[current][2];
+  for(const button of manualTabs.querySelectorAll("button"))button.setAttribute("aria-pressed",String(button.dataset.s04ManualChoice===id));
+  const previous=previousDispatches.get(id);prior.hidden=!previous;
+  prior.textContent=previous?"上一輪已執行："+describe(previous.counts)+(id==="delusion"?readTiming(previous.checked):"")+"。本輪"+(sent?"已執行":"草案")+"："+describe(counts)+(sent&&id==="delusion"?readTiming(r.dispatch.checked):"")+"。這是兩次獨立的虛構紀錄，不是把前一次後果改寫。":"";
   $("#s04-manual-claim").hidden=id!=="delusion";
   $("#s04-manual-evidence").disabled=r.checked;
   $("#s04-manual-evidence-text").textContent=r.checked?"虛構出入庫紀錄：兩箱由志工移到倉庫；目前沒有資料指向第三戶。這不足以支持指控，也不能證明所有可能情況。":"尚未查閱出入庫紀錄；群組傳聞不是已確認的事實。";
@@ -1176,15 +1187,15 @@ function installKalama(cases,worlds,doc=document){
  for(const k of ["bad","good"])$("#s04-"+k).addEventListener("click",()=>{const id=cases[current][0],r=records.get(id)||{bad:false,good:false,last:""};r[k]=true;r.last=k;records.set(id,r);paint();});
  $("#s04-rewind").addEventListener("click",()=>{records.delete(cases[current][0]);paint();});
  for(let i=0;i<4;i++){
-  $("#s04-manual-add-"+i).addEventListener("click",()=>{const r=manual();if(r.dispatch===null&&r.counts[4]>0){r.counts[4]--;r.counts[i]++;paintManual()}});
-  $("#s04-manual-return-"+i).addEventListener("click",()=>{const r=manual();if(r.dispatch===null&&r.counts[i]>0){r.counts[i]--;r.counts[4]++;paintManual()}});
+  $("#s04-manual-add-"+i).addEventListener("click",()=>{const r=manual();if(r.dispatch===null&&r.counts[4]>0){r.counts[4]--;r.counts[i]++;paintManual();if($("#s04-manual-add-"+i).disabled)$("#s04-manual-return-"+i).focus()}});
+  $("#s04-manual-return-"+i).addEventListener("click",()=>{const r=manual();if(r.dispatch===null&&r.counts[i]>0){r.counts[i]--;r.counts[4]++;paintManual();if($("#s04-manual-return-"+i).disabled)$("#s04-manual-add-"+i).focus()}});
  }
- $("#s04-manual-evidence").addEventListener("click",()=>{if(cases[current][0]==="delusion"){manual().checked=true;paintManual()}});
- $("#s04-manual-send").addEventListener("click",()=>{const r=manual();if(r.dispatch===null){r.dispatch={counts:[...r.counts],checked:r.checked};paintManual()}});
- $("#s04-manual-replay").addEventListener("click",()=>{manualRecords.set(cases[current][0],fresh());paintManual()});
+ $("#s04-manual-evidence").addEventListener("click",()=>{if(cases[current][0]==="delusion"){manual().checked=true;paintManual();evidenceText.focus()}});
+ $("#s04-manual-send").addEventListener("click",()=>{const r=manual();if(r.dispatch===null){r.dispatch={counts:[...r.counts],checked:r.checked};paintManual();manualResult.focus()}});
+ $("#s04-manual-replay").addEventListener("click",()=>{const id=cases[current][0],r=manual();if(r.dispatch)previousDispatches.set(id,{counts:[...r.dispatch.counts],checked:r.dispatch.checked});manualRecords.set(id,fresh());paintManual();manualCase.focus()});
  function paintWorld(){const w=worlds[world];["title","pali","han","boundary"].forEach((k,i)=>$("#s04-world-"+k).textContent=w[i]);for(const b of all("[data-s04world]"))b.setAttribute("aria-pressed",String(Number(b.dataset.s04world)===world));}
  for(const b of all("[data-s04world]"))b.addEventListener("click",()=>{world=Number(b.dataset.s04world);paintWorld();});
- $("#s04-reset").addEventListener("click",()=>{records.clear();manualRecords.clear();current=0;world=0;paint();paintWorld();});paint();paintWorld();
+ $("#s04-reset").addEventListener("click",()=>{records.clear();manualRecords.clear();previousDispatches.clear();current=0;world=0;paint();paintWorld();});paint();paintWorld();
 }
 
 function projectKalamaScenes(claim,records){
