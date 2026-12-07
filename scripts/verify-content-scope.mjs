@@ -1143,7 +1143,7 @@ async function verifyIntegratedStaging(){
   // Each chapter has an immediately usable first-story/reading route and a way back.
   // No extra teaching claims, no JS dependency for entry navigation.
   const entryPages=[["index.html","other-stories"],["merit.html","story"],["history.html","four"],["history-research.html","library"]];
-  const searchCases=[["生活故事總覽","./index.html#other-stories"],["隨藍","./merit.html#story"],["四大教法","./history.html#four"],["原典索引","./history-research.html#library"],["慈心","./merit.html#metta"]];
+  const searchCases=[["生活故事總覽","./index.html#other-stories"],["隨藍","./merit.html#story"],["四大教法","./history.html#four"],["原典索引","./history-research.html#library"],["慈心","./merit.html#metta"],["善友","./history.html#successor-c00-025-r9-01"],["善知識","./history.html#successor-c00-025-r9-01"],["波羅夷","./history.html#vinaya-four-defeats"],["布薩","./history.html#vinaya-uposatha-comparison"],["收錢","./history.html#vinaya-money-comparison"],["金銀","./history.html#vinaya-money-comparison"],["結界","./history.html#vinaya-sima-comparison"],["羯磨","./history.html#vinaya-quorum-comparison"],["四聖諦","./history.html#four-truths"],["四念處","./history.html#mindfulness-four"],["說謊","./history.html#rahula"],["吃肉","./history.html#food-table"]];
   const startContext=await browser.newContext({viewport:{width:320,height:740},javaScriptEnabled:false});
   try{
    const startPage=await startContext.newPage();
@@ -1171,8 +1171,9 @@ async function verifyIntegratedStaging(){
     assert.equal(await startPage.locator("#r9-page-intro").isVisible(),true);
     await startPage.locator("#r9-topics summary").click();
     const topicHrefs=await startPage.locator("#r9-topics nav a").evaluateAll(nodes=>nodes.map(a=>a.getAttribute("href")));
-    assert.equal(topicHrefs.length,51,"R9 complete topic index "+name);assert.equal(new Set(topicHrefs).size,topicHrefs.length,"R9 unique topic routes "+name);
+    assert.equal(topicHrefs.length,57,"R9 complete topic index "+name);assert.equal(new Set(topicHrefs).size,topicHrefs.length,"R9 unique topic routes "+name);
     for(const [target,anchor] of entryPages){assert.ok(topicHrefs.includes("./"+target+"#"+anchor),"R9 primary route missing from full index "+target);assert.equal(await startPage.locator('#r9-topics nav a[href="./'+target+'#'+anchor+'"]').isVisible(),true);}
+    for(const anchor of ["four-truths","five-aggregates","dependent-origination","eightfold-path","successor-c00-025-r9-01","mindfulness-four","jhana-similes","vinaya-four-defeats","vinaya-uposatha-comparison","vinaya-money-comparison","vinaya-sima-comparison","vinaya-quorum-comparison","vinaya-retreat-comparison","vinaya-admonition-comparison","vinaya-training-comparison","vinaya-invitation-comparison"]){const href="./history.html#"+anchor;assert.ok(topicHrefs.includes(href),"R9 missing S11 direct route "+name+" "+anchor);const link=startPage.locator('#r9-topics nav a[href="'+href+'"]');assert.equal(await link.isVisible(),true);const b=await link.boundingBox();assert.ok(b&&b.width>=48&&b.height>=48,"R9 S11 topic touch target "+anchor);}
     assert.equal(await startPage.locator("#r9-topic-search").isVisible(),false);
    }
   }finally{await startContext.close();}
@@ -1655,7 +1656,7 @@ async function verifyIntegratedStaging(){
   assert.equal(await l('nav[aria-label="全部閱讀主題"] a[href="./history.html#teacher"]').isVisible(),true);
   for(const [term,href] of searchCases){await l("#r9-topic-search").fill(term);assert.equal(await l('#r9-topics nav a[href="'+href+'"]').isVisible(),true,"R9 searchable topic "+term);assert.match(await l("#r9-topic-search-status").textContent(),/找到/);}
   await l("#r9-topic-search").fill("慈心");assert.equal(await l('nav[aria-label="全部閱讀主題"] a[href="./merit.html#metta"]').isVisible(),true);assert.equal(await l('nav[aria-label="全部閱讀主題"] a[href="./history.html#teacher"]').isVisible(),false);assert.match(await l("#r9-topic-search-status").textContent(),/找到/);await l("#r9-topic-search").fill("不存在的檢索詞");assert.match(await l("#r9-topic-search-status").textContent(),/沒有符合/);await click("#r9-topic-search-clear");assert.equal(await l('nav[aria-label="全部閱讀主題"] a[href="./history.html#teacher"]').isVisible(),true);
-  assert.equal(await l("#r9-topics nav a:visible").count(),51,"R9 clearing restores all topic routes");
+  assert.equal(await l("#r9-topics nav a:visible").count(),57,"R9 clearing restores all topic routes");
   await l("#r9-topics summary").press("Enter");assert.equal(await l("#r9-topics").getAttribute("open"),null);
   const libraryIds=await l("#library [data-core-index]").evaluateAll(nodes=>nodes.map(n=>n.dataset.coreIndex).sort());
   assert.deepEqual(libraryIds,expectedCoreIds,"all admitted CORE articles are directly indexed");
@@ -1675,6 +1676,7 @@ async function verifyIntegratedStaging(){
   assert.equal(await l('#c02-001-r9-01[data-scope="CORE"]').isVisible(),true);
   await click("#r9-topics summary");
   await click('nav[aria-label="全部閱讀主題"] a[href="./history.html#teacher"]');assert.match(page.url(),/history\.html#teacher$/);assert.deepEqual(errors,[]);
+  await click("#r9-topics summary");await l("#r9-topic-search").fill("收錢");await click('nav[aria-label="全部閱讀主題"] a[href="./history.html#vinaya-money-comparison"]');assert.match(page.url(),/history\.html#vinaya-money-comparison$/);assert.equal(await l("#vinaya-money-comparison").isVisible(),true);assert.deepEqual(errors,[]);
 
   await goto(pathToFileURL(resolve(root,"index.html")).href);
   assert.match(await l("#arrow-story h2").textContent(),/中了毒箭.*誰射/);assert.match(await l("#arrow-story .story-narrative").textContent(),/兩組問題不同/);assert.match(await l("#footprints h2").textContent(),/大腳印.*那頭大象/);assert.match(await l("#track-story-detail").textContent(),/證據是否足夠/);assert.match(await l("#raft-story h2").textContent(),/過了河/);assert.match(await l("#footprints .story-narrative").textContent(),/四禪/);assert.match(await l("#seven .story-narrative").textContent(),/不能反過來/);

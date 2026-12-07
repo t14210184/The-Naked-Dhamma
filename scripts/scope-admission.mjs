@@ -5560,7 +5560,38 @@ function refineBranchesNavigation(html,name){
  const oldLink='<a href="./history.html#branches">共同律制</a>',newLink='<a href="./history.html#branches">共同教法與律制總覽</a>';
  const navStart=html.indexOf('<nav aria-label="全部閱讀主題">'),navEnd=html.indexOf('</nav></details>',navStart);
  if(navStart<0||navEnd<=navStart)throw Error("R9_BRANCH_GLOBAL_NAV");
- html=html.slice(0,navStart)+one(html.slice(navStart,navEnd),oldLink,newLink)+html.slice(navEnd);
+ // The sixteen S11 topics must be directly discoverable from every page, not just its local directory.
+ let globalNav=one(html.slice(navStart,navEnd),oldLink,newLink);
+ const additions=[
+  [
+    "<a href=\"./history.html#eightfold-path\">八正道與群組訊息</a>",
+    "<a href=\"./history.html#eightfold-path\">八正道與群組訊息</a><a href=\"./history.html#successor-c00-025-r9-01\">善友（善知識）：不只按讚</a>"
+  ],
+  [
+    "<a href=\"./history.html#branches\">共同教法與律制總覽</a>",
+    "<a href=\"./history.html#branches\">共同教法與律制總覽</a><a href=\"./history.html#vinaya-four-defeats\">四類重戒（波羅夷）</a><a href=\"./history.html#vinaya-uposatha-comparison\">布薩：到場與誦戒</a><a href=\"./history.html#vinaya-money-comparison\">金銀戒：收錢與代取</a><a href=\"./history.html#vinaya-sima-comparison\">結界：共同作法的範圍</a><a href=\"./history.html#vinaya-quorum-comparison\">羯磨：作法與人數</a>"
+  ],
+  [
+    "<a href=\"./history.html#four-truths\">四諦：苦如何生起與止息</a>",
+    "<a href=\"./history.html#four-truths\">四諦（四聖諦）：苦如何生起與止息</a>"
+  ],
+  [
+    "<a href=\"./history.html#mindfulness-four\">四念住觀察窗</a>",
+    "<a href=\"./history.html#mindfulness-four\">四念住（四念處）觀察窗</a>"
+  ],
+  [
+    "<a href=\"./history.html#rahula\">羅睺羅：誠實與反省</a>",
+    "<a href=\"./history.html#rahula\">羅睺羅：說謊、誠實與反省</a>"
+  ],
+  [
+    "<a href=\"./history.html#food-table\">供餐查證</a>",
+    "<a href=\"./history.html#food-table\">供餐查證：出家人吃肉的條件</a>"
+  ]
+];
+ for(const [from,to] of additions)globalNav=one(globalNav,from,to);
+ const routes=[...globalNav.matchAll(/<a href="([^"]+)">/g)].map(m=>m[1]);
+ need(routes.length===57&&new Set(routes).size===57&&groups.flatMap(g=>g[1]).every(([id])=>routes.includes("./history.html#"+id)),"R9_BRANCH_GLOBAL_NAV_COVERAGE");
+ html=html.slice(0,navStart)+globalNav+html.slice(navEnd);
  if(name!=="history.html")return html;
  const begin=html.indexOf('<section id="branches"'),end=html.indexOf('<section id="china"',begin),suffix="</div></section>";
  if(begin<0||end<=begin)throw Error("R9_BRANCH_RANGE");
