@@ -1367,13 +1367,17 @@ async function verifyIntegratedStaging(){
   await click("#cd-source");assert.equal(await l('#council-research [data-cd-passages] article a').count(),14);await click('#council-research a[href="./history.html#council-desk"]');
   // Patience workshop: visible draft and send moves, actual evidence gate, independent cases, reversible simulation.
   assert.equal(await l("#pw-correct").isDisabled(),true);assert.equal(await l("#pw-send").isDisabled(),true);
+  for(const id of ["pw-compare-retort","pw-compare-correct"])assert.match(await l("#"+id).textContent(),/尚未模擬送出/);
+  await click("#pw-retort");await click("#pw-undo");assert.match(await l("#pw-compare-retort").textContent(),/尚未模擬送出/);assert.equal(await l("#pw-retort").evaluate(e=>e===document.activeElement),true);
   await l("#pw-retort").focus();await l("#pw-retort").press("Enter");assert.equal(await l("#pw-card").getAttribute("transform"),"translate(100 0)");
   await click("#pw-send");assert.equal(await l("#pw-card").getAttribute("transform"),"translate(200 0)");assert.match(await l("#pw-result").textContent(),/人身指控/);
-  await l("#pw-case").selectOption("1");assert.equal(await l("#pw-card").getAttribute("transform"),"translate(0 0)");assert.equal(await l("#pw-correct").isDisabled(),true);
-  await click("#pw-review");await click("#pw-correct");await click("#pw-send");assert.match(await l("#pw-result").textContent(),/承認已知事實/);
-  await l("#pw-case").selectOption("0");assert.match(await l("#pw-result").textContent(),/人身指控/);await click("#pw-undo");
-  await click("#pw-review");await click("#pw-correct");await click("#pw-send");assert.match(await l("#pw-result").textContent(),/可核對/);
-  await click("#pw-reset");await l("#pw-case").selectOption("1");assert.equal(await l("#pw-correct").isDisabled(),true);assert.equal(await l("#pw-send").isDisabled(),true);
+  assert.match(await l("#pw-compare-retort").textContent(),/原本事實仍未獲澄清/);assert.match(await l("#pw-compare-correct").textContent(),/尚未模擬送出/);assert.match(await l("#pw-undo").textContent(),/另試一輪/);assert.equal(await l("#pw-undo").evaluate(e=>e===document.activeElement),true);
+  await l("#pw-case").selectOption("1");assert.match(await l("#pw-compare-retort").textContent(),/尚未模擬送出/);assert.equal(await l("#pw-card").getAttribute("transform"),"translate(0 0)");assert.equal(await l("#pw-correct").isDisabled(),true);
+  await click("#pw-review");await click("#pw-correct");await click("#pw-send");assert.match(await l("#pw-result").textContent(),/承認已知事實/);assert.match(await l("#pw-compare-correct").textContent(),/承認已知事實/);assert.match(await l("#pw-compare-retort").textContent(),/尚未模擬送出/);
+  await l("#pw-case").selectOption("0");assert.match(await l("#pw-result").textContent(),/人身指控/);await click("#pw-undo");assert.match(await l("#pw-compare-retort").textContent(),/原本事實仍未獲澄清/);assert.equal(await l("#pw-review").evaluate(e=>e===document.activeElement),true);
+  await click("#pw-review");await click("#pw-correct");await click("#pw-send");assert.match(await l("#pw-result").textContent(),/可核對/);assert.match(await l("#pw-compare-retort").textContent(),/原本事實仍未獲澄清/);assert.match(await l("#pw-compare-correct").textContent(),/可核對/);assert.match(await l("#pw-compare-status").textContent(),/並列比較/);
+  await click("#pw-undo");assert.match(await l("#pw-compare-status").textContent(),/並列比較/);await l("#pw-case").selectOption("1");assert.match(await l("#pw-compare-retort").textContent(),/尚未模擬送出/);assert.match(await l("#pw-compare-correct").textContent(),/承認已知事實/);
+  await click("#pw-reset");for(const id of ["pw-compare-retort","pw-compare-correct"])assert.match(await l("#"+id).textContent(),/尚未模擬送出/);await l("#pw-case").selectOption("1");for(const id of ["pw-compare-retort","pw-compare-correct"])assert.match(await l("#"+id).textContent(),/尚未模擬送出/);assert.equal(await l("#pw-correct").isDisabled(),true);assert.equal(await l("#pw-send").isDisabled(),true);
   await click("#pw-source");assert.equal(await l('#c13-005-r9-01[data-scope="CORE"] li').count(),2);await click('#patience-research a[href="./history.html#patience-workshop"]');
   // Quest trail: evidence gate, independent acquired records, hypothetical stay, exact route and reversible decisions.
   assert.equal(await l("#qt-go").isDisabled(),true);assert.equal(await l("#qt-stay").isDisabled(),true);

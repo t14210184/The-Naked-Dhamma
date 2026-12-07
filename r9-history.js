@@ -1700,16 +1700,20 @@ if(document.body.dataset.r9Mode==="stories"){
 
 (function installPatienceWorkshop(cases,doc=document){
  const root=doc.getElementById("patience-workshop");if(!root)return;const q=id=>root.querySelector("#"+id);
- const empty=()=>({reviewed:false,draft:"",sent:false});const states=cases.map(empty);let n=0;
+ const empty=()=>({reviewed:false,draft:"",sent:false,attempts:{retort:false,correct:false}});const states=cases.map(empty);let n=0;
+ const retortEffect="模擬紀錄加入另一項人身指控，原本事實仍未獲澄清；不預測對方反應。";
  function draw(){const c=cases[n],s=states[n];q("pw-case").value=String(n);q("pw-message").textContent=c.message;q("pw-facts").textContent=s.reviewed?c.evidence:"尚未查閱本案資料。";q("pw-review").setAttribute("aria-pressed",String(s.reviewed));q("pw-correct").disabled=!s.reviewed||s.sent;q("pw-retort").disabled=s.sent;q("pw-send").disabled=!s.draft||s.sent;q("pw-undo").disabled=!s.draft;q("pw-review").disabled=s.sent;
+ q("pw-undo").textContent=s.sent?"另試一輪（保留比較）":"撤回未送出的草稿";
+ for(const [key,id,reply,effect] of [["retort","pw-compare-retort",c.retaliate,retortEffect],["correct","pw-compare-correct",c.correction,c.effect]])q(id).textContent=s.attempts[key]?reply+" — "+effect:"尚未模擬送出。";
+ q("pw-compare-status").textContent=s.attempts.retort&&s.attempts.correct?"同一情境的兩種回覆已可並列比較。看的是已設定的訊息內容與事實，不是預測對方反應。":s.attempts.retort||s.attempts.correct?"已保留一種回覆。另試一輪，再比較另一種；不必真的回覆任何人。":"先試一種回覆；只有模擬送出才留下比較紀錄。";
  q("pw-card").setAttribute("transform",s.sent?"translate(200 0)":s.draft?"translate(100 0)":"translate(0 0)");q("pw-stage").textContent=s.sent?"已模擬送出":s.draft?"草稿尚未送出":"收到訊息，尚未回覆";
- q("pw-draft").textContent=s.draft?c[s.draft==="correct"?"correction":"retaliate"]:"尚未草擬。";q("pw-result").textContent=s.sent?(s.draft==="correct"?c.effect:"模擬紀錄加入另一項人身指控，原本事實仍未獲澄清；不預測對方反應。"):s.draft?"現在仍可撤回草稿、改查資料或更換回覆。":"你也可以不回覆；先查證與確保安全，不必與敵意對抗。";}
+ q("pw-draft").textContent=s.draft?c[s.draft==="correct"?"correction":"retaliate"]:"尚未草擬。";q("pw-result").textContent=s.sent?(s.draft==="correct"?c.effect:retortEffect):s.draft?"現在仍可撤回草稿、改查資料或更換回覆。":"你也可以不回覆；先查證與確保安全，不必與敵意對抗。";}
  q("pw-case").addEventListener("change",e=>{const i=Number(e.target.value);if(Number.isInteger(i)&&i>=0&&i<states.length){n=i;draw()}});
  q("pw-review").addEventListener("click",()=>{if(!states[n].sent){states[n].reviewed=true;draw()}});
  q("pw-retort").addEventListener("click",()=>{if(!states[n].sent){states[n].draft="retort";draw()}});
  q("pw-correct").addEventListener("click",()=>{const s=states[n];if(s.reviewed&&!s.sent){s.draft="correct";draw()}});
- q("pw-send").addEventListener("click",()=>{const s=states[n];if(s.draft&&!s.sent){s.sent=true;draw()}});
- q("pw-undo").addEventListener("click",()=>{const s=states[n];s.draft="";s.sent=false;draw()});
+ q("pw-send").addEventListener("click",()=>{const s=states[n];if(s.draft&&!s.sent&&(s.draft!=="correct"||s.reviewed)){s.sent=true;s.attempts[s.draft]=true;draw();q("pw-undo").focus()}});
+ q("pw-undo").addEventListener("click",()=>{const s=states[n];if(!s.draft)return;const sent=s.sent;s.draft="";s.sent=false;draw();q(sent?"pw-review":"pw-retort").focus()});
  q("pw-reset").addEventListener("click",()=>{for(let i=0;i<states.length;i++)states[i]=empty();n=0;draw()});draw();
 })([{"name":"物資失蹤的傳言","message":"群組有人說：一定是你把兩箱物資藏起來！","evidence":"本案設定：清點單顯示兩箱移到隔壁倉庫；尚無證據顯示有人偷竊。","retaliate":"你才是小偷，根本不懂就閉嘴！","correction":"清點單顯示兩箱已移到隔壁倉庫，可以一起核對。請不要在沒有證據時指控任何人。","effect":"模擬紀錄留下可核對的位置和停止指控的界線；並未設定對方一定接受。"},{"name":"報表真的晚交","message":"同事說：你報表又晚交，拖累整組人！","evidence":"本案設定：報表確實比約定晚一天，沒有資料能證明同事的內心動機。","retaliate":"你自己也好不到哪裡去，少管我！","correction":"這次報表晚了一天，我會補上並重訂交件時間。也請我們針對工作本身討論。","effect":"模擬紀錄承認已知事實、提出補救和討論界線；不保證責備或矛盾消失。"}]);
 
