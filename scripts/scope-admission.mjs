@@ -656,6 +656,37 @@ function buildS05Migration({historyHtml,historyJs,claims,evidence,archive,ledger
  ['scenario.querySelector("#s05-story-rewind").addEventListener("click",()=>{sourceRepair.reset();stage=0;path=[];story();});','scenario.querySelector("#s05-story-rewind").addEventListener("click",()=>{sourceRepair.reset();clearCompletion();stage=0;path=[];story();});\n    scenario.querySelector("#s05-story-reset").addEventListener("click",()=>{prevention=false;repair=false;sourceRepair.reset();clearCompletion();stage=0;path=[];story();});\n    document.addEventListener("change",event=>{if(event.target.closest("#s05-source-repair"))clearCompletion();});']
  ])interaction=change(interaction,a,b);
  interaction=projectRahulaExhibits(interaction,reviewed.exhibits);
+ // Keep the two experienced routes visible and move keyboard focus to the new story state; never report an action the reader did not take.
+ for(const [a,b] of [
+  [
+    "<div id=\"s05-story-log\" class=\"r83-order-list\"></div><div id=\"s05-story-actions\" class=\"r83-controls\"></div><button type=\"button\" id=\"s05-story-rewind\">重來，比較另一條路</button><button type=\"button\" id=\"s05-story-reset\">全部重置</button><p id=\"s05-story-status\" role=\"status\"></p>",
+    "<p id=\"s05-story-progress\" class=\"small\"></p><div id=\"s05-story-log\" class=\"r83-order-list\"></div><p id=\"s05-story-status\" role=\"status\" tabindex=\"-1\"></p><div id=\"s05-story-actions\" class=\"r83-controls\"></div><button type=\"button\" id=\"s05-story-rewind\">重來，比較另一條路</button><button type=\"button\" id=\"s05-story-reset\">全部重置</button>"
+  ],
+  [
+    "兩條路與四張原典展牌都已完成：事前預防、做中停止、事後修正，以及身口意的不同處置。",
+    "兩條生活路線與四張原典展牌都已完成。回看這次的行為後果，並分辨原典對做前、做中、做後及身口意的教誡。"
+  ],
+  [
+    "    function story(){\n      storyLog.replaceChildren",
+    "    function story(){\n      $(\"#s05-story-progress\").textContent=\"兩條生活路線：事前預防\"+(prevention?\"已體驗\":\"尚未體驗\")+\"；事後補救\"+(repair?\"已體驗\":\"尚未體驗\")+\"。\";\n      storyLog.replaceChildren"
+  ],
+  [
+    "b.addEventListener(\"click\",action);storyActions.append(b);",
+    "b.addEventListener(\"click\",()=>{action();storyStatus.focus();});storyActions.append(b);"
+  ],
+  [
+    "scenario.querySelector(\"#s05-story-rewind\").addEventListener(\"click\",()=>{sourceRepair.reset();clearCompletion();stage=0;path=[];story();});",
+    "scenario.querySelector(\"#s05-story-rewind\").addEventListener(\"click\",()=>{sourceRepair.reset();clearCompletion();stage=0;path=[];story();storyStatus.focus();});"
+  ],
+  [
+    "scenario.querySelector(\"#s05-story-reset\").addEventListener(\"click\",()=>{prevention=false;repair=false;sourceRepair.reset();clearCompletion();stage=0;path=[];story();});",
+    "scenario.querySelector(\"#s05-story-reset\").addEventListener(\"click\",()=>{prevention=false;repair=false;sourceRepair.reset();clearCompletion();stage=0;path=[];story();storyStatus.focus();});"
+  ],
+  [
+    "document.addEventListener(\"change\",event=>{if(event.target.closest(\"#s05-source-repair\"))clearCompletion();});",
+    "document.addEventListener(\"change\",event=>{if(event.target.closest(\"#s05-source-repair\")){clearCompletion();for(const result of allNodes('#s05-source-repair [id$=\"-result\"]'))result.textContent=\"\";storyStatus.textContent=\"兩條生活路線仍保留；展牌答案已修改，請重新查驗四張展牌。\";}});"
+  ]
+])interaction=change(interaction,a,b);
  const repair=boundedSlice(historyJs,'  function createEvidenceRepair(','  // S12: Independent Sri Lankan Monasteries');
  const script=`(() => {
  const $=s=>document.querySelector(s),allNodes=s=>[...document.querySelectorAll(s)];

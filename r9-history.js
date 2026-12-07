@@ -512,7 +512,7 @@ if(document.body.dataset.r9Mode==="stories"){
     };
     allNodes("[data-mirror]").forEach(b => b.addEventListener("click", () => setMirror(b.dataset.mirror)));
     const scenario=document.createElement("div");scenario.className="r83-workbench js-only";
-    scenario.innerHTML='<strong>如果正要在群組轉傳明知不實的同學傳聞</strong><p>下面是現代虛構情境：小安明知同學沒有做那件事，卻想轉傳假消息。不是經文原句，也不預測所有人的感受。你的選擇會改變故事後果。</p><div id="s05-story-log" class="r83-order-list"></div><div id="s05-story-actions" class="r83-controls"></div><button type="button" id="s05-story-rewind">重來，比較另一條路</button><button type="button" id="s05-story-reset">全部重置</button><p id="s05-story-status" role="status"></p>';
+    scenario.innerHTML='<strong>如果正要在群組轉傳明知不實的同學傳聞</strong><p>下面是現代虛構情境：小安明知同學沒有做那件事，卻想轉傳假消息。不是經文原句，也不預測所有人的感受。你的選擇會改變故事後果。</p><p id="s05-story-progress" class="small"></p><div id="s05-story-log" class="r83-order-list"></div><p id="s05-story-status" role="status" tabindex="-1"></p><div id="s05-story-actions" class="r83-controls"></div><button type="button" id="s05-story-rewind">重來，比較另一條路</button><button type="button" id="s05-story-reset">全部重置</button>';
     mOut?.after(scenario);
     const storyLog=scenario.querySelector("#s05-story-log"),storyActions=scenario.querySelector("#s05-story-actions"),storyStatus=scenario.querySelector("#s05-story-status");
     let stage=0, path=[], prevention=false, repair=false;
@@ -539,7 +539,7 @@ if(document.body.dataset.r9Mode==="stories"){
     const sourceRepair=createEvidenceRepair({
       id:"s05-source-repair",anchor:scenario,title:"把三面鏡子的展牌修好",
       intro:"比較兩條生活路線後，依巴利《中部》MN 61 的指定段落判斷原典要求；生活故事並不等於經文中的僧團程序。",
-      onSolved:()=>{if(stage===3&&prevention&&repair){recordSkill("check","s05","s05-mirror");storyStatus.textContent="兩條路與四張原典展牌都已完成：事前預防、做中停止、事後修正，以及身口意的不同處置。";}}
+      onSolved:()=>{if(stage===3&&prevention&&repair){recordSkill("check","s05","s05-mirror");storyStatus.textContent="兩條生活路線與四張原典展牌都已完成。回看這次的行為後果，並分辨原典對做前、做中、做後及身口意的教誡。";}}
     });
     const sourceCases=[
       {prompt:"展牌一｜話說到一半，發現正在傷害別人",material:"MN 61:12.1–6、13.1–6：事前反省欲作的語行；進行中若發現有害，應停止該語行。",options:[["finish","既然已經開始，必須說完"],["stop","事前避免；進行中發現有害就停止"],["wait","只需要等事後再反省"]],answer:"stop",why:"事前不作與做中停止是不同時點的處置；不是只靠事後道歉。"},
@@ -548,9 +548,10 @@ if(document.body.dataset.r9Mode==="stories"){
       {prompt:"展牌四｜檢查之後，確定這次行為善且無害",material:"MN 61:11.8–10、14.8–10、17.8–10：已做的身口意善行，應歡喜並持續學習善法。",options:[["quit","所有行為都應停止，不論善惡"],["cultivate","繼續培育無害善行，並保持反省"],["guarantee","這證明好人永遠不會遭遇任何傷害"]],answer:"cultivate",why:"省察不是一律停止；正向培育也不保證免除所有外在傷害。"}
     ];
     function story(){
+      $("#s05-story-progress").textContent="兩條生活路線：事前預防"+(prevention?"已體驗":"尚未體驗")+"；事後補救"+(repair?"已體驗":"尚未體驗")+"。";
       storyLog.replaceChildren(...path.map(t=>{const p=document.createElement("p");p.className="r83-snapshot-card";p.textContent=t;return p;}));
       storyActions.replaceChildren();
-      function choose(id,text,action){const b=document.createElement("button");b.type="button";b.id="s05-story-"+id;b.textContent=text;b.addEventListener("click",action);storyActions.append(b);}
+      function choose(id,text,action){const b=document.createElement("button");b.type="button";b.id="s05-story-"+id;b.textContent=text;b.addEventListener("click",()=>{action();storyStatus.focus();});storyActions.append(b);}
       if(stage===0){
         setMirror("before");storyStatus.textContent="第一面鏡：動手前。還能選擇不轉傳。";
         choose("hold","先停住，不轉傳",()=>{path.push("先問這則訊息會不會傷害別人，決定不轉傳。");prevention=true;stage=3;story();});
@@ -568,9 +569,9 @@ if(document.body.dataset.r9Mode==="stories"){
         if(prevention&&repair){storyStatus.textContent+=" 接著依原典修復四張展牌。";sourceRepair.show(sourceCases);}
       }
     }
-    scenario.querySelector("#s05-story-rewind").addEventListener("click",()=>{sourceRepair.reset();clearCompletion();stage=0;path=[];story();});
-    scenario.querySelector("#s05-story-reset").addEventListener("click",()=>{prevention=false;repair=false;sourceRepair.reset();clearCompletion();stage=0;path=[];story();});
-    document.addEventListener("change",event=>{if(event.target.closest("#s05-source-repair"))clearCompletion();});
+    scenario.querySelector("#s05-story-rewind").addEventListener("click",()=>{sourceRepair.reset();clearCompletion();stage=0;path=[];story();storyStatus.focus();});
+    scenario.querySelector("#s05-story-reset").addEventListener("click",()=>{prevention=false;repair=false;sourceRepair.reset();clearCompletion();stage=0;path=[];story();storyStatus.focus();});
+    document.addEventListener("change",event=>{if(event.target.closest("#s05-source-repair")){clearCompletion();for(const result of allNodes('#s05-source-repair [id$="-result"]'))result.textContent="";storyStatus.textContent="兩條生活路線仍保留；展牌答案已修改，請重新查驗四張展牌。";}});
     story();
     $("#s05-mirror-redo")?.addEventListener("click", () => {
       setMirror("before");

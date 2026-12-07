@@ -373,8 +373,14 @@ async function verifyS05Staging(){
   await click("#s05-basin-sutta");assert.equal(await transform(),"");
   assert.equal(await completed(),"false");
   await click('[data-elstep="protect"]');assert.match(await l("#s05-el-out").textContent(),/動物行為學/);
-  await click("#s05-story-hold");assert.equal(await l("#s05-source-repair").isVisible(),false);
-  await click("#s05-story-rewind");await click("#s05-story-send");await click("#s05-story-continue");await click("#s05-story-deny");
+  assert.match(await l("#s05-story-progress").textContent(),/事前預防尚未體驗；事後補救尚未體驗/);
+  await l("#s05-story-hold").focus();await page.keyboard.press("Enter");assert.equal(await l("#s05-source-repair").isVisible(),false);
+  assert.equal(await page.evaluate(()=>document.activeElement.id),"s05-story-status");
+  assert.match(await l("#s05-story-progress").textContent(),/事前預防已體驗；事後補救尚未體驗/);
+  await page.keyboard.press("Tab");assert.equal(await page.evaluate(()=>document.activeElement.id),"s05-story-rewind");
+  await page.keyboard.press("Enter");assert.equal(await page.evaluate(()=>document.activeElement.id),"s05-story-status");
+  await page.keyboard.press("Tab");assert.equal(await page.evaluate(()=>document.activeElement.id),"s05-story-hold");
+  await click("#s05-story-send");await click("#s05-story-continue");await click("#s05-story-deny");
   assert.equal(await l("#s05-source-repair").isVisible(),false);assert.equal(await completed(),"false");
   await click("#s05-story-rewind");await click("#s05-story-send");await click("#s05-story-stop");await click("#s05-story-apologize");
   assert.equal(await l("#s05-source-repair").isVisible(),true);assert.equal(await l("#s05-source-repair-submit").isDisabled(),true);
@@ -382,7 +388,12 @@ async function verifyS05Staging(){
   await choose(["finish","erase","ignore","guarantee"]);await click("#s05-source-repair-submit");
   assert.match(await l("#s05-source-repair-feedback").textContent(),/0／4/);assert.equal(await completed(),"false");
   await choose(["stop","disclose","mind","cultivate"]);await click("#s05-source-repair-submit");assert.equal(await completed(),"true");
+  assert.match(await l("#s05-story-progress").textContent(),/事前預防已體驗；事後補救已體驗/);
+  assert.match(await l("#s05-story-status").textContent(),/兩條生活路線與四張原典展牌都已完成/);
   await l("#s05-source-repair-0").selectOption("finish");assert.equal(await completed(),"false");
+  assert.match(await l("#s05-story-status").textContent(),/重新查驗四張展牌/);
+  assert.equal(await l("#s05-source-repair-1-result").textContent(),"");
+  await click("#s05-source-repair-submit");assert.match(await l("#s05-source-repair-feedback").textContent(),/3／4/);assert.equal(await completed(),"false");
   await choose(["stop","disclose","mind","cultivate"]);await click("#s05-source-repair-submit");assert.equal(await completed(),"true");
   const overflow=()=>page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+2);
   assert.equal(await overflow(),false,"390px mobile overflow");
@@ -392,6 +403,8 @@ async function verifyS05Staging(){
   assert.equal(await overflow(),false,"390px large text overflow");
   await page.screenshot({path:resolve(root,"mobile-light-large.png"),fullPage:true});
   await click("#s05-story-reset");assert.equal(await completed(),"false");assert.equal(await l("#s05-source-repair").isVisible(),false);
+  assert.match(await l("#s05-story-progress").textContent(),/事前預防尚未體驗；事後補救尚未體驗/);
+  assert.equal(await page.evaluate(()=>document.activeElement.id),"s05-story-status");
   await click("#s05-story-hold");assert.equal(await l("#s05-source-repair").isVisible(),false);
   await click("#s05-vinaya-witness > summary");await click("#s05-witness-start");
   assert.equal(await l("#s05-witness-repair").isVisible(),true);
