@@ -5550,6 +5550,36 @@ function checkComponentSourceAdmission(){
  expectReject(()=>auditClaimBoundComponent("fixture",{...valid,research:"<p>No claim card</p>"},registry),"R9_COMPONENT_NO_CLAIM");
 }
 
+function refineBranchesNavigation(html,name){
+ const groups=[
+  ["修行與身心觀察",[["four-truths","四諦：苦與止息"],["five-aggregates","五蘊：一杯茶"],["dependent-origination","緣起：十二扇窗"],["eightfold-path","八正道：群組訊息"],["successor-c00-025-r9-01","善友：不只按讚"],["mindfulness-four","四念住：四面觀察窗"],["jhana-similes","四禪：水與布的譬喻"]]],
+  ["僧團如何共同生活",[["vinaya-four-defeats","四類重戒"],["vinaya-uposatha-comparison","布薩：到場與誦戒"],["vinaya-money-comparison","金銀戒：直接與代取"],["vinaya-sima-comparison","結界：共同作法的範圍"],["vinaya-quorum-comparison","羯磨：作法與人數"]]],
+  ["比丘尼的共同制度",[["vinaya-retreat-comparison","安居：如何保持聯繫"],["vinaya-admonition-comparison","半月教誡：請求與接受"],["vinaya-training-comparison","學戒與授具"],["vinaya-invitation-comparison","自恣：請人指出問題"]]]
+ ];
+ const one=(s,a,b)=>{if(s.split(a).length!==2)throw Error("R9_BRANCH_NAV_EXPECTED "+a.slice(0,80));return s.replace(a,()=>b)};
+ const oldLink='<a href="./history.html#branches">共同律制</a>',newLink='<a href="./history.html#branches">共同教法與律制總覽</a>';
+ const navStart=html.indexOf('<nav aria-label="全部閱讀主題">'),navEnd=html.indexOf('</nav></details>',navStart);
+ if(navStart<0||navEnd<=navStart)throw Error("R9_BRANCH_GLOBAL_NAV");
+ html=html.slice(0,navStart)+one(html.slice(navStart,navEnd),oldLink,newLink)+html.slice(navEnd);
+ if(name!=="history.html")return html;
+ const begin=html.indexOf('<section id="branches"'),end=html.indexOf('<section id="china"',begin),suffix="</div></section>";
+ if(begin<0||end<=begin)throw Error("R9_BRANCH_RANGE");
+ const region=html.slice(begin,end);if(!region.endsWith(suffix))throw Error("R9_BRANCH_END");
+ const ids=groups.flatMap(g=>g[1].map(x=>x[0]));if(ids.length!==16||new Set(ids).size!==16)throw Error("R9_BRANCH_TOPIC_IDS");
+ const parts=ids.map(id=>{const hits=[...region.matchAll(new RegExp('<(div|section) id="'+id+'"[^>]*>','g'))];if(hits.length!==1)throw Error("R9_BRANCH_TOPIC "+id);return {id,index:hits[0].index,tag:hits[0][1],open:hits[0][0]}}).sort((a,b)=>a.index-b.index);
+ const topics=new Map(parts.map((p,i)=>{const content=region.slice(p.index,parts[i+1]?.index??region.length-suffix.length),close='</'+p.tag+'>';if(!content.endsWith(close))throw Error("R9_BRANCH_TOPIC_END "+p.id);return [p.id,content]}));
+ const link=(id,label,kind)=>'<a class="button secondary" href="#'+id+'"'+(kind?' data-r9-branch-'+kind:'')+'>'+label+'</a>';
+ const back=link("r9-branch-nav","返回本區主題","back");
+ let header=region.slice(0,parts[0].index);
+ header=one(header,"第11站｜共同律制","第11站｜共同教法與律制");
+ header=one(header,"古代僧團怎麼約束自己？","怎麼修行，又如何共同生活？");
+ header=one(header,"比較不同傳承的規則，不是比宗派誰優誰劣。先看嚴重違規的共同界線，再看看定期誦戒如何安排。","這裡有十六個獨立主題。從想理解的問題開始，不必依序讀完，也不必完成所有操作。比較經律不是比較宗派優劣。");
+ const nav='<nav id="r9-branch-nav" tabindex="-1" aria-label="本區閱讀路線"><h3>選擇一條路線</h3>'+groups.map(([title,entries])=>'<details class="story-more"><summary>'+title+' ('+entries.length+' 項)</summary><div class="controls">'+entries.map(([id,label])=>link(id,label,"link")).join("")+'</div></details>').join("")+'</nav>';
+ const content=groups.map(([title,entries])=>'<p class="kicker" data-r9-branch-group>'+title+'</p>'+entries.map(([id,label],i)=>{const p=parts.find(x=>x.id===id),original=topics.get(id),close='</'+p.tag+'>';const next=entries[i+1],footer='<div class="controls branch-route">'+back+(next?link(next[0],"接著讀："+next[1],"next"):"")+'</div>';return original.slice(0,p.open.length-1)+' tabindex="-1" data-r9-branch-topic>'+original.slice(p.open.length,-close.length)+footer+close}).join("")).join("");
+ html=html.slice(0,begin)+header+nav+content+suffix+html.slice(end);
+ return one(html,'</style>','#r9-branch-nav .controls a,#branches .branch-route a{flex:1 1 12rem;min-width:48px;max-width:100%;overflow-wrap:anywhere}#branches [data-r9-branch-topic]{margin-block:1.5em 2.5em}#branches [data-r9-branch-group]{margin-block:2em .75em}@media print{#r9-branch-nav,#branches .branch-route{display:none}}'+'</style>');
+}
+
 function refineReaderPage(html,name){
  const one=(a,b)=>{const count=html.split(a).length-1;if(count!==1)throw Error("R9_READER_PRESENTATION "+name+" "+count+" "+a.slice(0,90));html=html.replace(a,()=>b)};
  one("測試預覽版｜尚未正式發布，歡迎試讀。","測試預覽版｜內容仍在完善，尚未正式發布。");
@@ -5575,6 +5605,7 @@ function refineReaderPage(html,name){
  if(begin<0||end<0)throw Error("R9_READER_NAV");
  const nav=html.slice(begin,end).replace(/>([^<>]+)<\/a>/g,(whole,label)=>labels[label]?">"+labels[label]+"</a>":whole);
  html=html.slice(0,begin)+nav+html.slice(end);
+ html=refineBranchesNavigation(html,name);
  if(name==="index.html"){
   one("<h2>毒箭譬喻：解脫的修學不應以先解答未記說的十種見解為條件；兩本都指出苦、苦的成因、苦的止息與通往止息之道才是這場對話的教導重點。</h2>","<h2>中了毒箭，還要先查清誰射的嗎？</h2>");
   one("<h2>蛇與筏的兩個譬喻：為了解脫而正確理解教法，不為爭辯而曲解；教法用於渡越，不是用來執取。</h2>","<h2>過了河，還要把救命的筏扛在肩上嗎？</h2>");
