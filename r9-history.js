@@ -7,17 +7,59 @@
  for(const b of fonts)b.addEventListener("click",()=>setFont(b.dataset.r9Font));
 })();
 (function installTopicFinder(doc=document){
- const input=doc.getElementById("r9-topic-search"),clear=doc.getElementById("r9-topic-search-clear"),status=doc.getElementById("r9-topic-search-status"),nav=doc.querySelector('#r9-topics nav[aria-label="全部閱讀主題"]');
+ const input=doc.getElementById("r9-topic-search"),clear=doc.getElementById("r9-topic-search-clear"),status=doc.getElementById("r9-topic-search-status"),nav=doc.querySelector('#r9-topics nav[aria-label="\u5168\u90e8\u95b1\u8b80\u4e3b\u984c"]');
  if(!input||!clear||!status||!nav)return;
- const groups=[...nav.children].map(node=>({node,title:node.querySelector("h3").textContent,links:[...node.querySelectorAll("a")]}));
+ // Search hints for existing routes only: descriptive synonyms and explicitly cited source numbers, not new doctrinal claims or a full-text corpus.
+ const hints={
+  "./index.html#arrow-story":["\u672a\u7b54\u554f\u984c \u7121\u8a18 \u5341\u554f","mn63 ma221"],
+  "./index.html#raft-story":["\u86c7\u55bb \u7b4f\u55bb \u6728\u7b4f \u904e\u6cb3 \u57f7\u53d6","mn22 ma200"],
+  "./index.html#footprints":["\u5927\u8c61\u8173\u5370 \u5c0f\u8c61\u8de1\u55bb","mn27 ma146"],
+  "./index.html#elephant":["\u76f2\u4eba\u6478\u8c61 \u898b\u89e3\u4e4b\u722d","ud6.4 da30"],
+  "./index.html#salt":["\u9e7d\u6c34 \u9e7d\u584a \u696d\u5831 \u679c\u5831","an3.100 ma11"],
+  "./index.html#four":["\u5584\u60e1\u696d\u5831 \u884c\u70ba\u8207\u679c\u5831","mn136 ma171"],
+  "./index.html#seven":["\u4eba\u751f\u5dee\u7570 \u9577\u58fd \u77ed\u58fd \u591a\u75c5 \u8ca7\u5bcc \u696d\u5831","mn135 ma170"],
+  "./index.html#ten":["\u5341\u5584 \u5341\u4e0d\u5584 \u8eab\u53e3\u610f \u6e05\u6de8","an10.176 mn41"],
+  "./merit.html#story":["\u96a8\u85cd\u7d93 \u5e03\u65bd\u529f\u5fb7 \u4f9b\u990a \u7121\u5e38","an9.20 ma155"],
+  "./merit.html#metta":["\u6148\u611b \u6148\u5fc3\u4fee\u7fd2 \u5168\u9ad4\u773e\u751f","sn20.4 sa1253"],
+  "./merit.html#robe":["\u5927\u611b\u9053 \u77bf\u66c7\u5f4c \u65bd\u8863 \u50e7\u773e","mn142 ma180"],
+  "./merit.html#monopoly":["\u963b\u7919\u5e03\u65bd \u4f9b\u990a","an3.57 sa95"],
+  "./merit.html#ancestors":["\u4ea1\u89aa \u53bb\u4e16\u89aa\u65cf \u4ea1\u8005","an10.177 sa1041"],
+  "./merit.html#king":["\u6ce2\u65af\u533f\u738b \u5e03\u65bd\u679c\u76ca","sn3.24 sa1145"],
+  "./merit.html#myths":["\u696d\u5831 \u75c5\u75db \u82e6\u53d7 \u610f\u5716","sn36.21 an6.63"],
+  "./history.html#four":["\u56db\u5927\u6559\u6cd5 \u56db\u5927\u6559\u8aaa","dn16 an4.180 da2"],
+  "./history.html#drum":["\u6728\u6954 \u53e4\u9f13 \u4fee\u88dc","sn20.7 sa1258"],
+  "./history.html#teacher":["\u8003\u5bdf\u8001\u5e2b \u8abf\u67e5\u5c0e\u5e2b","mn47 ma186"],
+  "./history.html#kalama":["\u4f3d\u85cd\u7d93 \u8caa\u778b\u7661 \u8caa\u55d4\u75f4 \u56db\u5b89\u7a69","an3.65 ma16"],
+  "./history.html#rahula":["\u5984\u8a9e \u8aaa\u8b0a \u53cd\u7701 \u660e\u93e1","mn61 ma14"],
+  "./history.html#eight-thoughts":["\u516b\u5927\u4eba\u5ff5 \u5c11\u6b32 \u77e5\u8db3","an8.30 ma74"],
+  "./history.html#four-truths":["\u82e6\u96c6\u6ec5\u9053 \u521d\u8f49\u6cd5\u8f2a \u9e7f\u91ce\u82d1 \u4e09\u8f49\u5341\u4e8c\u884c","sn56.11 sa379"],
+  "./history.html#five-aggregates":["\u7121\u6211 \u975e\u6211 \u7121\u5e38 \u4e94\u9670 \u8272\u53d7\u60f3\u884c\u8b58","sn22.59 sa34"],
+  "./history.html#dependent-origination":["\u5341\u4e8c\u56e0\u7de3 \u5341\u4e8c\u652f \u7121\u660e \u8001\u6b7b \u6b64\u6709\u6545\u5f7c\u6709","sn12.2 sa298 sa296 sa299"],
+  "./history.html#eightfold-path":["\u516b\u652f\u6b63\u9053 \u6b63\u898b \u6b63\u601d\u60df \u6b63\u8a9e \u6b63\u696d \u6b63\u547d \u6b63\u7cbe\u9032 \u6b63\u5ff5 \u6b63\u5b9a","sn45.8 sa783 sa784 ma189"],
+  "./history.html#successor-c00-025-r9-01":["\u5584\u77e5\u8b58 \u5584\u53cb \u534a\u68b5\u884c","sn45.2 sa768 sa726"],
+  "./history.html#mindfulness-four":["\u5ff5\u8655 \u6b63\u5ff5 \u8eab\u53d7\u5fc3\u6cd5 \u547c\u5438 \u89c0\u5bdf\u611f\u53d7","mn10 ma98"],
+  "./history.html#jhana-similes":["\u521d\u79aa \u4e8c\u79aa \u4e09\u79aa \u56db\u79aa \u79aa\u5b9a \u5c0b\u4f3a","mn39 ma98 dn33 da9"],
+  "./history.html#sense-middle":["\u4e16\u9593\u7a7a \u7a7a\u6027 \u6211\u6240 \u516d\u8655 \u516d\u6839 \u4e2d\u9053 \u6709\u7121 \u6b63\u898b","sn35.85 sa232 sn12.15 sa301"],
+  "./history.html#quest-trail":["\u8056\u6c42\u7d93 \u7f85\u6469\u7d93 \u6c42\u9053 \u5169\u4f4d\u8001\u5e2b","mn26 ma204"],
+  "./history.html#two-arrows":["\u4e8c\u7bad \u82e6\u53d7 \u5fc3\u82e6 \u8eab\u9ad4\u75bc\u75db \u611f\u53d7","sn36.6 sa470"],
+  "./history.html#leaks-workbench":["\u8af8\u6f0f \u7169\u60f1 \u5982\u7406\u4f5c\u610f \u4e03\u89ba\u652f","mn2"],
+  "./history.html#patience-workshop":["\u751f\u6c23 \u778b\u605a \u55d4\u605a \u4e0d\u778b \u5fcd\u8010 \u8a00\u8a9e \u885d\u7a81","mn21 ma193"],
+  "./history.html#china":["\u516d\u65b9 \u5584\u751f\u7d93 \u89aa\u5b50 \u592b\u59bb \u670b\u53cb \u5e2b\u751f \u4eba\u969b\u95dc\u4fc2","dn31 da16 ma135"],
+ };
+ const normalize=value=>value.normalize("NFKC").toLowerCase();
+ const groups=[...nav.children].map(node=>({node,links:[...node.querySelectorAll("a")].map(a=>{const [words,codes]=hints[a.getAttribute("href")]||["",""];return {a,key:normalize(node.querySelector("h3").textContent+" "+a.textContent+" "+words),codes:new Set(codes.split(" ").filter(Boolean))}})}));
+ const number=/^(?:dn|mn|sn|an|ma|sa|da|ud)\d+(?:\.\d+)?$/;
+ input.placeholder="\u4f8b\u5982\uff1a\u7121\u6211\u3001\u82e6\u96c6\u6ec5\u9053\u3001MN 26";
  function update(){
-  const terms=input.value.normalize("NFKC").trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const terms=normalize(input.value).replace(/\b(dn|mn|sn|an|ma|sa|da|ud)\s+(?=\d)/g,"$1").replace(/(\d)\s*\.\s*(?=\d)/g,"$1.").replace(/[\u3001,;]+/g," ").trim().split(/\s+/).filter(Boolean);
   let count=0;
-  for(const group of groups){let visible=0;for(const a of group.links){const key=(group.title+" "+a.textContent).normalize("NFKC").toLowerCase(),show=terms.every(t=>key.includes(t));a.hidden=!show;if(show)visible++}group.node.hidden=visible===0;count+=visible}
-  status.textContent=terms.length?(count?"找到 "+count+" 個主題":"沒有符合的主題，試試較短的關鍵字。"):"選擇想讀的主題，也可以直接搜尋。";
+  for(const group of groups){let visible=0;for(const {a,key,codes} of group.links){const show=terms.every(t=>number.test(t)?codes.has(t):key.includes(t));a.hidden=!show;if(show)visible++}group.node.hidden=visible===0;count+=visible}
+  status.textContent=terms.length?(count?"\u627e\u5230 "+count+" \u500b\u4e3b\u984c\u3002":"\u6c92\u6709\u7b26\u5408\u7684\u4e3b\u984c\uff0c\u8a66\u8a66\u8f03\u77ed\u7684\u95dc\u9375\u5b57\u3002"):"\u9078\u64c7\u60f3\u8b80\u7684\u4e3b\u984c\uff0c\u4e5f\u53ef\u4ee5\u76f4\u63a5\u641c\u5c0b\u3002";
+  status.textContent+="\u641c\u5c0b\u6a19\u984c\u3001\u5e38\u7528\u8a5e\u53ca\u90e8\u5206\u7d93\u865f\uff0c\u4e0d\u662f\u5168\u6587\u641c\u5c0b\u3002";
   clear.disabled=!input.value;
  }
- input.addEventListener("input",update);clear.addEventListener("click",()=>{input.value="";update();input.focus()});update();
+ function reset(){input.value="";update();input.focus()}
+ input.addEventListener("input",update);clear.addEventListener("click",reset);input.addEventListener("keydown",event=>{if(event.key==="Escape"&&input.value){event.preventDefault();reset()}});update();
 })();
 document.documentElement.dataset.r9ReadingReady="true";
 if(document.body.dataset.r9Mode==="stories"){
