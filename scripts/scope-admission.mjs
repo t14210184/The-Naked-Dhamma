@@ -5568,7 +5568,7 @@ function refineBranchesNavigation(html,name){
  const ids=groups.flatMap(g=>g[1].map(x=>x[0]));if(ids.length!==16||new Set(ids).size!==16)throw Error("R9_BRANCH_TOPIC_IDS");
  const parts=ids.map(id=>{const hits=[...region.matchAll(new RegExp('<(div|section) id="'+id+'"[^>]*>','g'))];if(hits.length!==1)throw Error("R9_BRANCH_TOPIC "+id);return {id,index:hits[0].index,tag:hits[0][1],open:hits[0][0]}}).sort((a,b)=>a.index-b.index);
  const topics=new Map(parts.map((p,i)=>{const content=region.slice(p.index,parts[i+1]?.index??region.length-suffix.length),close='</'+p.tag+'>';if(!content.endsWith(close))throw Error("R9_BRANCH_TOPIC_END "+p.id);return [p.id,content]}));
- const link=(id,label,kind)=>'<a class="button secondary" href="#'+id+'"'+(kind?' data-r9-branch-'+kind:'')+'>'+label+'</a>';
+ const link=(id,label,kind)=>'<a class="button secondary'+(kind?' branch-'+kind:'')+'" href="#'+id+'">'+label+'</a>';
  const back=link("r9-branch-nav","返回本區主題","back");
  let header=region.slice(0,parts[0].index);
  header=one(header,"第11站｜共同律制","第11站｜共同教法與律制");
