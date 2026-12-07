@@ -1747,7 +1747,7 @@ if(document.body.dataset.r9Mode==="stories"){
 
 (function installTwoArrows(scenes,observations,doc=document){
  const root=doc.getElementById("two-arrows");if(!root)return;const q=id=>root.querySelector("#"+id);
- let current=0;let states=scenes.map(()=>({track:0,seen:[false,false,false],care:false}));
+ let current=0;let states=scenes.map(()=>({track:0,seen:[false,false,false],care:false,compared:[false,false]}));
  function draw(){
   const scene=scenes[current],state=states[current];
   q("ta-body").textContent=scene.body;
@@ -1758,9 +1758,11 @@ if(document.body.dataset.r9Mode==="stories"){
   q("ta-single").setAttribute("aria-pressed",String(state.track===2));
   q("ta-care").setAttribute("aria-pressed",String(state.care));
   q("ta-care-log").textContent=state.care?"照護安排已記入本情境；沒有測量實際疼痛，也沒有把第一箭移除。":"尚未記入照護安排；選擇單箭或雙箭比較不會替你安排照護。";
-  q("ta-result").textContent=state.track===1?"經文雙箭路線：身苦與增加的心苦並列。這只是虛構情境，不是說有情緒就錯了。":state.track===2?"經文單箭路線：圖上只移去額外心苦標記，第一箭仍在。這不是實際疼痛測量，也不保證心苦可以立即停止。":"尚未選擇比較路線；第一箭仍在。";
+  q("ta-result").textContent=state.track===1?"經文雙箭路線：身苦與增加的心苦並列。這只是虛構情境，不是說有情緒就錯了。":state.track===2?"經文單箭路線：圖上只移去額外心苦標記，第一箭仍在。這不是實際疼痛測量，也不保證心苦可以立即停止。":"目前回到初始圖示；第一箭仍在。下方保留本情境已比較的路線。";
   q("ta-route-double").hidden=state.track!==1;
   q("ta-route-single").hidden=state.track!==2;
+  q("ta-compare-double").textContent=state.compared[0]?scene.reaction:"尚未重播雙箭描述。";
+  q("ta-compare-single").textContent=state.compared[1]?scene.alternate:"尚未比較單箭描述。";
   for(let i=0;i<observations.length;i++){
    q("ta-observe-"+i).setAttribute("aria-expanded",String(state.seen[i]));
    q("ta-observation-"+i).hidden=!state.seen[i];
@@ -1768,12 +1770,12 @@ if(document.body.dataset.r9Mode==="stories"){
   }
  }
  q("ta-scene").addEventListener("change",e=>{current=Number(e.target.value);draw()});
- q("ta-double").addEventListener("click",()=>{states[current].track=1;draw()});
- q("ta-single").addEventListener("click",()=>{states[current].track=2;draw()});
+ q("ta-double").addEventListener("click",()=>{states[current].track=1;states[current].compared[0]=true;draw()});
+ q("ta-single").addEventListener("click",()=>{states[current].track=2;states[current].compared[1]=true;draw()});
  q("ta-back").addEventListener("click",()=>{states[current].track=0;draw()});
  q("ta-care").addEventListener("click",()=>{states[current].care=!states[current].care;draw()});
  for(let i=0;i<observations.length;i++)q("ta-observe-"+i).addEventListener("click",()=>{states[current].seen[i]=!states[current].seen[i];draw()});
- q("ta-reset").addEventListener("click",()=>{states=scenes.map(()=>({track:0,seen:[false,false,false],care:false}));current=0;q("ta-scene").value="0";draw()});draw();
+ q("ta-reset").addEventListener("click",()=>{states=scenes.map(()=>({track:0,seen:[false,false,false],care:false,compared:[false,false]}));current=0;q("ta-scene").value="0";draw()});draw();
 })([{"title":"走路時踢到桌腳","body":"腳趾痛（第一箭：身體苦受）","reaction":"一直想著怎麼又是我、對桌腳發火（假設中的額外心苦）。","alternate":"先辨識身體不適，與此刻心的反應分開記；是否受傷、如何照護仍要處理。"},{"title":"久坐後肩頸不舒服","body":"肩頸有不適（第一箭：身體苦受）","reaction":"陷入怨歎，又急著靠舒服的刺激逃開（假設中的額外心苦）。","alternate":"把身體不適、心的反應以及可能需要的休息或求助分開記，不宣稱不適會消失。"}],[["苦受","經文描述瞋恚可能伴隨苦受；比較不再生起瞋恚的描述。"],["樂受","經文描述對感官欲樂的貪著；比較不再被欲樂繫縛的描述。"],["不苦不樂受","經文將不如實理解受與無明相連；比較如實知道生滅、味、患、離的描述。"]]);
 
 (function installEightThoughts(supplies,conclusion,doc=document){
