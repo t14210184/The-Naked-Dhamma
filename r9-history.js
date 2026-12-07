@@ -1631,22 +1631,22 @@ if(document.body.dataset.r9Mode==="stories"){
  const root=doc.getElementById("food-table");if(!root)return;const q=id=>root.querySelector("#"+id);let n=0;
  const empty=()=>({receipt:false,cook:false,receiptSeen:false,cookSeen:false,withdraw:false,plant:false});
  const state=cases.map(empty);
- function draw(){const c=cases[n],s=state[n],checked=s.receiptSeen&&s.cookSeen,specialKnown=c.risk===1&&(s.receiptSeen||s.cookSeen);
+ function draw(){const c=cases[n],s=state[n],checked=s.receiptSeen&&s.cookSeen,specialKnown=c.risk===1&&(s.receiptSeen||s.cookSeen),canWithdraw=c.risk===1&&s.cookSeen;
  q("food-case").value=String(n);q("food-scene").textContent=c.initial;
  q("food-receipt-text").textContent=s.receipt?c.receipt:s.receiptSeen?"訂單已查閱，資料已收起。":"訂單尚未查閱。";
  q("food-cook-text").textContent=s.cook?c.cook:s.cookSeen?"廚房回覆已取得，資料已收起。":"尚未向廚房詢問。";
- q("food-receipt").setAttribute("aria-pressed",String(s.receipt));q("food-cook").setAttribute("aria-pressed",String(s.cook));q("food-withdraw").disabled=!specialKnown;q("food-withdraw").setAttribute("aria-pressed",String(s.withdraw));q("food-plant").setAttribute("aria-pressed",String(s.plant));
- q("food-order").textContent=specialKnown?(s.withdraw?"特別訂單已撤回":"特別訂單尚未撤回"):checked&&c.risk===0?"兩項資料均未指出特別訂單":"尚未確認有無特別訂單";
+ q("food-receipt").setAttribute("aria-pressed",String(s.receipt));q("food-cook").setAttribute("aria-pressed",String(s.cook));q("food-withdraw").disabled=!canWithdraw;q("food-withdraw").setAttribute("aria-pressed",String(s.withdraw));q("food-plant").setAttribute("aria-pressed",String(s.plant));
+ q("food-order").textContent=specialKnown?(s.withdraw?"特別訂單已撤回":canWithdraw?"特別訂單尚未撤回（廚房確認尚未執行）":"已發現特別訂單；執行狀態尚未查明"):checked&&c.risk===0?"兩項資料均未指出特別訂單":"尚未確認有無特別訂單";
  q("food-tray").setAttribute("transform",s.plant?"translate(114 0)":"translate(0 0)");q("food-ticket").setAttribute("opacity",specialKnown&&!s.withdraw?".8":"0");q("food-plant-label").textContent=s.plant?"已安排植物餐":"尚未改供植物餐";
  let result=checked?c.summary:"還沒有查完兩項來源資訊。不能把未知當成沒有為己殺生。";
- if(specialKnown)result="已發現特別殺生的訂單："+(s.withdraw?"尚未執行的訂單已撤回；不是對其他供應鏈的證明。":criteria.negative+"尚可撤回。")+(checked?(s.withdraw?" "+criteria.limit:" "+c.summary):"");
+ if(specialKnown)result="已發現特別殺生的訂單："+(s.withdraw?"尚未執行的訂單已撤回；不是對其他供應鏈的證明。":criteria.negative+(canWithdraw?"廚房確認尚未執行，尚可撤回。":"執行狀態尚未查明，請先詢問廚房，再決定能否撤回。"))+(checked?(s.withdraw?" "+criteria.limit:" "+c.summary):"");
  if(s.cookSeen&&c.risk===2&&!checked)result="廚房回覆已有具體疑因。"+criteria.negative+"先暫停這項安排，未取得的來源資訊仍保留待查。";
  if(s.plant){result+=" 已改供本案現成植物餐；原來的肉品疑問仍按所取得資料保留。";if(specialKnown&&!s.withdraw)result+=" 原特別訂單仍未撤回；改供不等於取消訂單。";}
  q("food-result").textContent=result;}
  q("food-case").addEventListener("change",e=>{n=Number(e.target.value);draw()});
  for(const k of ["receipt","cook"])q("food-"+k).addEventListener("click",()=>{const s=state[n];s[k]=!s[k];if(s[k])s[k+"Seen"]=true;draw()});
  q("food-plant").addEventListener("click",()=>{state[n].plant=!state[n].plant;draw()});
- q("food-withdraw").addEventListener("click",()=>{const s=state[n];if(cases[n].risk===1&&(s.receiptSeen||s.cookSeen)){s.withdraw=!s.withdraw;draw()}});
+ q("food-withdraw").addEventListener("click",()=>{const s=state[n];if(cases[n].risk===1&&s.cookSeen){s.withdraw=!s.withdraw;draw()}});
  q("food-reset").addEventListener("click",()=>{for(let i=0;i<state.length;i++)state[i]=empty();n=0;draw()});draw();
 })([{"title":"熱心廚房：臨時加菜","initial":"原本只有米飯與蔬菜，贊助人提議為來賓另外訂一份肉菜。","receipt":"訂單寫明：為這次來訪的受食者另行宰殺。","cook":"廚房確認是特別訂單，尚未執行。","risk":1,"summary":"本案特別殺生訂單已明確。若見、聞或有理由懷疑肉是特為自己而殺，不應食用。撤回尚未執行的訂單，才取消這筆特別要求；改供植物餐不會自動取消原訂單。"},{"title":"家中請客：現有菜餚","initial":"主人準備現成菜餚，來賓不知道來源。","receipt":"供餐記錄顯示：菜餚已備妥，沒有為來賓額外下訂。","cook":"可信的廚房工作者說：沒有為來賓另行殺生，現場亦無其他疑因。","risk":0,"summary":"依本虛構案所取得的資料，未見、未聞、未疑特為自己殺生，只表示通過這三項受食條件，不證明整個供應鏈無殺生；其他禁食種類、戒律與例外須分別核對。"},{"title":"宴席傳聞：來源仍待查","initial":"有人傳言宴席另有特別準備的肉，但沒有直接證據。","receipt":"沒有可查的來源或訂單；不能據此判定沒有為客殺生。","cook":"廚房無法確認來源，另有令人合理懷疑的線索未釐清。","risk":2,"summary":"有具體疑因。若見、聞或有理由懷疑肉是特為自己而殺，不應食用。這不等於指控任何人已殺生。可以先停下供餐安排，改供已備妥的植物餐。"}],{"negative":"若見、聞或有理由懷疑肉是特為自己而殺，不應食用。","positive":"未見、未聞、未疑特為自己殺生，只表示通過這三項受食條件","limit":"不證明整個供應鏈無殺生；其他禁食種類、戒律與例外須分別核對。"});
 

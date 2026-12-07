@@ -1292,6 +1292,16 @@ async function verifyIntegratedStaging(){
   assert.equal(await l("#food-withdraw").isDisabled(),true);
   assert.equal(await l("#food-ticket").getAttribute("opacity"),"0");assert.match(await l("#food-order").textContent(),/尚未確認/);
   await l("#food-receipt").focus();await l("#food-receipt").press("Enter");assert.match(await l("#food-result").textContent(),/特別殺生/);assert.equal(await l("#food-ticket").getAttribute("opacity"),".8");
+  // Finding an order is not evidence that it is still pending. Only the kitchen reply establishes that in this fictional case.
+  assert.equal(await l("#food-withdraw").isDisabled(),true);
+  assert.match(await l("#food-order").textContent(),/執行狀態尚未查明/);
+  assert.match(await l("#food-result").textContent(),/請先詢問廚房/);
+  assert.doesNotMatch(await l("#food-result").textContent(),/廚房確認尚未執行|尚未執行的訂單已撤回/);
+  await l("#food-withdraw").dispatchEvent("click");assert.equal(await l("#food-withdraw").getAttribute("aria-pressed"),"false");assert.equal(await l("#food-ticket").getAttribute("opacity"),".8");
+  await click("#food-receipt");assert.equal(await l("#food-withdraw").isDisabled(),true);assert.match(await l("#food-order").textContent(),/執行狀態尚未查明/);
+  await click("#food-plant");assert.equal(await l("#food-tray").getAttribute("transform"),"translate(114 0)");assert.equal(await l("#food-ticket").getAttribute("opacity"),".8");assert.equal(await l("#food-withdraw").isDisabled(),true);assert.match(await l("#food-result").textContent(),/改供不等於取消訂單/);await click("#food-plant");
+  await click("#food-receipt");await click("#food-cook");assert.equal(await l("#food-withdraw").isDisabled(),false);assert.match(await l("#food-order").textContent(),/廚房確認尚未執行/);
+  await click("#food-cook");assert.equal(await l("#food-withdraw").isDisabled(),false);assert.match(await l("#food-cook-text").textContent(),/回覆已取得/);
   await click("#food-withdraw");assert.equal(await l("#food-ticket").getAttribute("opacity"),"0");assert.match(await l("#food-order").textContent(),/已撤回/);
   await click("#food-receipt");assert.equal(await l("#food-receipt").getAttribute("aria-pressed"),"false");assert.match(await l("#food-receipt-text").textContent(),/已查閱/);assert.equal(await l("#food-withdraw").getAttribute("aria-pressed"),"true");assert.equal(await l("#food-ticket").getAttribute("opacity"),"0");assert.equal(await l("#food-withdraw").isDisabled(),false);assert.match(await l("#food-result").textContent(),/已撤回/);
   await click("#food-plant");assert.equal(await l("#food-tray").getAttribute("transform"),"translate(114 0)");
