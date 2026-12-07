@@ -529,6 +529,10 @@ function buildS02Migration({historyHtml,historyJs,claims,evidence,archive,ledger
  play=onceReplace(play,"還沒有動手修補，原木鼓身有一條裂痕。","現代示意：先看看尚未修補的鼓。");
  play=onceReplace(play,"每次補進一塊木楔（āṇi），原鼓面不見、僅剩木楔聚。","補入木楔（āṇi），原有鼓面板不見、僅剩木楔的組合。");
  let repair=boundedSlice(historyJs,'  function createEvidenceRepair(','  // S12: Independent Sri Lankan Monasteries');
+ // S02 re-opening the same case is read-only; edits invalidate stale completion and feedback.
+ repair=onceReplace(repair,"function show(cases){\n      reset();active=cases.map((c,i)=>{","function show(cases){\n      if(ready&&!panel.hidden)return;\n      reset();active=cases.map((c,i)=>{");
+ repair=onceReplace(repair,"select.addEventListener(\"change\",()=>{result.textContent=\"\";feedback.textContent=\"\";submit.disabled=active.some(a=>!a.select.value);});","select.addEventListener(\"change\",()=>{clearCompletion();for(const a of active)a.result.textContent=\"\";feedback.textContent=\"\";submit.disabled=active.some(a=>!a.select.value);});");
+ repair=onceReplace(repair,"if(correct!==active.length){feedback.textContent=\"已修復 \"+correct+\"／\"+active.length+\" 塊展牌；請依證據界線重新配對。\";return;}","if(correct!==active.length){clearCompletion();feedback.textContent=\"已修復 \"+correct+\"／\"+active.length+\" 塊展牌；請依證據界線重新配對。\";return;}");
  let interaction=boundedSlice(historyJs,'  // S02: Ancient Drum Workshop','  // S03: Teacher Diary');
  interaction=onceReplace(interaction,"function resetComparison() { repair?.reset(); compareDrums(); }","function resetComparison() { repair?.reset(); clearCompletion(); compareDrums(); }");
  interaction=onceReplace(interaction,"共同的警示是傳承內容可能逐步改變。","共同的警示是：忽略甚深、與空相應的教法，偏好華美文辭，可能使原有教法消失。");

@@ -87,6 +87,7 @@ if(document.body.dataset.r9Mode==="stories"){
     let active=[],ready=false;
     function reset(){active=[];ready=false;panel.hidden=true;cards.replaceChildren();feedback.textContent="";submit.disabled=true;}
     function show(cases){
+      if(ready&&!panel.hidden)return;
       reset();active=cases.map((c,i)=>{
         const card=document.createElement("div");card.className="r83-snapshot-card";
         const h=document.createElement("label");h.htmlFor=id+"-"+i;h.textContent=c.prompt;
@@ -95,7 +96,7 @@ if(document.body.dataset.r9Mode==="stories"){
         const blank=document.createElement("option");blank.value="";blank.textContent="選擇可支持的解讀";select.append(blank);
         for(const [value,label] of c.options){const option=document.createElement("option");option.value=value;option.textContent=label;select.append(option);}
         const result=document.createElement("p");result.className="small";result.id=id+"-"+i+"-result";
-        select.addEventListener("change",()=>{result.textContent="";feedback.textContent="";submit.disabled=active.some(a=>!a.select.value);});
+        select.addEventListener("change",()=>{clearCompletion();for(const a of active)a.result.textContent="";feedback.textContent="";submit.disabled=active.some(a=>!a.select.value);});
         card.append(h,material,select,result);cards.append(card);
         return {c,select,result};
       });ready=true;panel.hidden=false;submit.disabled=true;
@@ -104,7 +105,7 @@ if(document.body.dataset.r9Mode==="stories"){
       if(!ready||panel.hidden||!active.length||active.some(a=>!a.select.value))return;
       let correct=0;
       for(const {c,select,result} of active){const ok=select.value===c.answer;if(ok)correct++;result.textContent=(ok?"已修復：":"仍待修正：")+c.why;}
-      if(correct!==active.length){feedback.textContent="已修復 "+correct+"／"+active.length+" 塊展牌；請依證據界線重新配對。";return;}
+      if(correct!==active.length){clearCompletion();feedback.textContent="已修復 "+correct+"／"+active.length+" 塊展牌；請依證據界線重新配對。";return;}
       feedback.textContent="展牌修復完成："+correct+"／"+active.length+"，保留各份史料的支持範圍。";onSolved();
     });
     panel.append(heading,description,cards,submit,feedback);anchor?.after(panel);reset();return {show,reset};

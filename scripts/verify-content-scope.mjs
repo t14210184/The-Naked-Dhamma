@@ -277,6 +277,28 @@ async function verifyS02Staging(){
     await page.locator("#s02-repair-submit").click();
     assert.match(await page.locator("#s02-repair-feedback").textContent(),/3／3/);
     assert.equal(await page.locator("#r9-completion").getAttribute("data-completed"),"true");
+    // Revisiting a comparison must preserve its completed evidence record.
+    await page.locator("#s02-compare").click();
+    assert.equal(await page.locator("#s02-repair-0").inputValue(),"pali");
+    assert.match(await page.locator("#s02-repair-feedback").textContent(),/3／3/);
+    assert.equal(await page.locator("#r9-completion").getAttribute("data-completed"),"true");
+    // An actual edit clears all previous verdicts and requires rechecking.
+    await page.locator("#s02-repair-0").selectOption("han");
+    assert.equal(await page.locator("#r9-completion").getAttribute("data-completed"),"false");
+    assert.equal(await page.locator("#s02-repair-1-result").textContent(),"");
+    await page.locator("#s02-repair-submit").click();
+    assert.match(await page.locator("#s02-repair-feedback").textContent(),/2／3/);
+    assert.equal(await page.locator("#r9-completion").getAttribute("data-completed"),"false");
+    await page.locator("#s02-repair-0").selectOption("pali");
+    assert.equal(await page.locator("#r9-completion").getAttribute("data-completed"),"false");
+    await page.locator("#s02-repair-submit").click();
+    assert.equal(await page.locator("#r9-completion").getAttribute("data-completed"),"true");
+    await page.locator("#s02-repair-0").selectOption("");
+    assert.equal(await page.locator("#s02-repair-submit").isDisabled(),true);
+    assert.equal(await page.locator("#r9-completion").getAttribute("data-completed"),"false");
+    await page.locator("#s02-repair-0").selectOption("pali");
+    await page.locator("#s02-repair-submit").click();
+    assert.equal(await page.locator("#r9-completion").getAttribute("data-completed"),"true");
     const overflow=()=>page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+2);
     assert.equal(await overflow(),false,"390px mobile horizontal overflow");
     await page.screenshot({path:resolve(root,"mobile-dark.png"),fullPage:true});
