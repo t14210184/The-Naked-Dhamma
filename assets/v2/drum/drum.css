@@ -1,0 +1,101 @@
+/* 古鼓工坊 stage. Art colours are fixed (藝術重建); layout and states are CSS-only. */
+.drum-ui{--wall:#e9dcc4;--wall-b:#c9b48f;--floor:#8a6a45;--floor-l:#6e5233;--beam:#fff6d8;margin:.2em 0}
+html[data-theme=dark] .drum-ui{--wall:#3a3024;--wall-b:#2a2218;--floor:#4b3a28;--floor-l:#38291b;--beam:#d9b86a}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) .drum-ui{--wall:#3a3024;--wall-b:#2a2218;--floor:#4b3a28;--floor-l:#38291b;--beam:#d9b86a}}
+.stage{position:relative;width:100%;max-width:30rem;margin:.4em auto 0;aspect-ratio:320/260;border-radius:14px;overflow:hidden;border:2px solid var(--line)}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.scene-bg .bg-wall{fill:var(--wall)}.scene-bg .wall-b{fill:var(--wall-b)}
+.scene-bg .bg-floor{fill:var(--floor)}.scene-bg .floor-l{stroke:var(--floor-l);stroke-width:1.5}
+.scene-bg .win-frame{fill:#7a5a36}.scene-bg .win-pane{fill:#cfe3ea}.scene-bg .win-bar{stroke:#7a5a36;stroke-width:3}
+.scene-bg .win-beam{fill:var(--beam);opacity:.28}
+.scene-bg .shelf-b{fill:#7a5a36}.scene-bg .tool-a{fill:#a8743f}.scene-bg .tool-b{fill:#6e8a8f}.scene-bg .tool-c{stroke:#5a3a1a;stroke-width:3;fill:none}
+.scene-bg .stand-b,.scene-bg .stand-t{fill:#6b4a24}
+.drum-art{overflow:visible}
+.floor-shadow{fill:#000;opacity:.22}
+.plank{stroke:#5a3a1a;stroke-width:1}.grain{fill:none;stroke:rgba(50,30,8,.35);stroke-width:1.5}
+.hoop{fill:none;stroke:#3f2a14;stroke-width:6}
+.outline{fill:none;stroke:#4a2f14;stroke-width:3}
+.head{fill:#dcbf8b;stroke:#5a3a1a;stroke-width:3}.head-ring{fill:none;stroke:#8a6a3a;stroke-width:2}
+.ripple{fill:none;stroke:#fff;stroke-width:3;opacity:0;transform-box:fill-box;transform-origin:center}
+.drum-main{transform-box:fill-box;transform-origin:50% 100%}
+.pegp{opacity:0;transition:opacity .3s}.pegp.on{opacity:1}
+.wedge path{fill:#c79a52;stroke:#5a3a1a;stroke-width:1}
+.band{opacity:0;transform:translateX(-26px);transition:opacity .3s,transform .3s}.band.on{opacity:1;transform:none}
+.band path{fill:#e8d2a4;stroke:#8a6a3a;stroke-width:1.5}.band .stitch{fill:none;stroke-dasharray:5 4;stroke-width:1.4}
+.crack{display:none}.crack.on{display:block}
+.crack path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.crack .c1{stroke:#1d1209;stroke-width:4.5}.crack .c2{stroke:#f3e6c8;stroke-width:1.1;opacity:.55}
+.crack .br{stroke:#1d1209;stroke-width:3;display:none}
+.drum-art[data-grow="1"] .crack .b1,.drum-art[data-grow="2"] .crack .b1,.drum-art[data-grow="2"] .crack .b2{display:block}
+.drum-art[data-grow="1"] .crack .c1{stroke-width:5.5}.drum-art[data-grow="2"] .crack .c1{stroke-width:7}
+.crack.fresh .c1{stroke-dasharray:90;animation:draw .35s ease-out}
+.mark{display:none}.mark.on{display:block}
+.drum-art:not([data-variant=hide]) .mk-hide,.drum-art:not([data-variant=peg]) .mk-peg{display:none}
+.mark.snap{animation:snap .32s cubic-bezier(.3,1.6,.5,1)}
+.heap{opacity:0;transition:opacity .5s}.heap rect{fill:#a8743f;stroke:#5a3a1a;stroke-width:2}
+.drum-art[data-fell] .heap{opacity:1}
+.drum-art[data-fell] .drum-main{opacity:0;transition:opacity .5s .2s}
+/* strike feedback (motion only when allowed) */
+.drum-ui.is-pressed .drum-main{transform:scale(1.025,.965)}
+.drum-main.squash{animation:squash .24s cubic-bezier(.2,.9,.3,1.3)}
+.ripple.go{animation:ripple .5s ease-out}
+.stage.shake{animation:shake .22s linear}
+.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.chip{position:absolute;width:9px;height:5px;background:#c79a52;border:1px solid #5a3a1a;border-radius:1px;will-change:transform,opacity}
+.fly{position:absolute;inset:0;pointer-events:none}
+/* hit targets: strike over the drum; crack buttons on top of it, outside the strike zone */
+.hit{-webkit-tap-highlight-color:transparent;position:absolute;background:transparent;border:0;padding:0;border-radius:14px;min-width:0;min-height:0}
+.hit:hover{filter:none}
+.hit-strike{left:11%;top:12%;width:78%;height:80%}
+.hit-crack{width:max(48px,15%);height:max(48px,18.5%);transform:translate(-50%,-50%);border:3px dashed var(--accent);border-radius:50%;z-index:2;background:rgba(255,255,255,.18)}
+html.comfort .hit-crack{width:max(56px,15%);height:max(56px,18.5%);min-width:56px;min-height:56px}
+.hit:focus-visible{outline-offset:2px}
+.hint-ring{position:absolute;left:50%;top:48%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:50%;opacity:.0;pointer-events:none}
+.drum-ui[data-phase=intact][data-strikes="0"] .hint-ring{animation:hint 1.8s ease-out infinite}
+/* meters, text */
+.orig{display:flex;flex-direction:column;gap:.25em;max-width:30rem;margin:.6em auto}
+.bar{height:1rem;border:2px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.fill{height:100%;background:#a8743f;transition:width .4s}
+html[data-theme=dark] .fill{background:#d9a35f}
+.status{font-weight:700;text-align:center;margin:.4em 0}
+/* bench: the patcher and the tray */
+.bench{display:flex;align-items:center;gap:.8rem;max-width:30rem;margin:.4em auto}
+.bench figure{margin:0;text-align:center;flex:0 0 auto;width:5.2rem}
+.bench figcaption{font-size:.72rem;line-height:1.3;color:var(--muted)}
+.bench-main{flex:1 1 auto;min-width:0}
+.tray-hint{margin:.1em 0;font-size:.9rem}
+.tray{display:flex;flex-wrap:wrap;gap:.5rem;min-height:3.2rem}
+.tray .tool{flex:1 1 7rem}
+.sw{width:1.1em;height:1.1em;border-radius:50%;border:2px solid currentColor;display:inline-block}
+.sw-peg{background:#e2c486}.sw-hide{background:#e8d2a4}
+.bench-row{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5em 0}
+.drum-ui .small{max-width:30rem;margin:.4em auto}
+.patcher{width:100%;height:auto;display:block}
+.p-shadow{fill:#000;opacity:.2}.p-leg{fill:#3d4a54}.p-apron{fill:#8a5a2b}.p-strap{stroke:#6b4a24;stroke-width:3;fill:none}
+.p-sleeve{stroke:#c9a46a;stroke-width:7;fill:none;stroke-linecap:round}.p-hand,.p-skin{fill:#e8b98a}
+.p-mallet{fill:#6b4a24}.p-hair{fill:#2b1d12}.p-band{stroke:#b24a3a;stroke-width:3;fill:none}.p-eye{fill:#2a2118}.p-mouth{stroke:#7a3b2a;stroke-width:1.6;fill:none;stroke-linecap:round}
+.p-body{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 3.4s ease-in-out infinite}
+.p-eye{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+.patcher.react-strike .p-head{animation:flinch .26s ease-out}
+.patcher.react-patch .p-arm{animation:swing .3s ease-out;transform-box:fill-box;transform-origin:0% 0%}
+/* closing */
+.closing{border:2px solid var(--accent);border-radius:14px;padding:.3rem 16px 1rem;margin:1.2em 0;background:var(--surface)}
+.closing h2{margin-top:.5em}
+.closing .cols{display:grid;gap:.6rem;grid-template-columns:1fr}
+.closing .col{background:var(--bg)}
+@media (min-width:900px){.closing .cols{grid-template-columns:repeat(3,1fr)}}
+@keyframes squash{0%{transform:scale(1,1)}25%{transform:scale(1.06,.9)}60%{transform:scale(.98,1.03)}100%{transform:scale(1,1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+@keyframes ripple{0%{opacity:.9;transform:scale(.5)}100%{opacity:0;transform:scale(1.5)}}
+@keyframes draw{from{stroke-dashoffset:90}to{stroke-dashoffset:0}}
+@keyframes snap{0%{transform-box:fill-box;transform-origin:center;scale:1.5;opacity:0}60%{scale:.92;opacity:1}100%{scale:1}}
+@keyframes hint{0%{opacity:.7;transform:translate(-50%,-50%) scale(.7)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}
+@keyframes breathe{50%{transform:scaleY(1.018)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes flinch{40%{transform:translateY(2px) rotate(-4deg)}}
+@keyframes swing{50%{transform:rotate(-24deg)}}
+html.comfort .drum-ui.is-pressed .drum-main{transform:none}
+@media (prefers-reduced-motion:reduce){.drum-ui.is-pressed .drum-main{transform:none}}
+html.comfort .bench{flex-wrap:wrap}
+html.comfort .bench figure{width:4.5rem}
+html.comfort .bench-main{flex:1 1 100%}

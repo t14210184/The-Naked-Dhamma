@@ -114,6 +114,21 @@ jobs:
           node scripts/verify-content-scope.mjs --stage-s02 --stage-s05 --stage-integrated --use-prebuilt
       - name: Verify R11 product state stays separate from R9 content phase
         run: node scripts/verify-product-state.mjs
+      - name: Verify R11 prototype build, unit and browser tests
+        run: |
+          set -euo pipefail
+          if test -f tests/v2/run.mjs; then
+            node scripts/build-v2.mjs
+            git diff --exit-code -- s/
+            test -z "$(git status --porcelain -- s/)"
+            node tests/v2/run.mjs
+            for f in tests/v2/*/e2e.mjs; do
+              test -f "$f" || continue
+              echo "::group::$f"
+              node "$f"
+              echo "::endgroup::"
+            done
+          fi
       - name: Verify R9 generated entries match committed source
         id: scoped_candidate
         run: |
