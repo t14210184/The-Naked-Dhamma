@@ -8,6 +8,7 @@ on:
       - "CONSTITUTION.md"
       - "docs/CONSTRUCTION_R9.md"
       - "scripts/verify-content-scope.mjs"
+      - "scripts/verify-product-state.mjs"
       - "index.html"
       - "r9-history.js"
       - "scripts/data/**"
@@ -47,6 +48,8 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
+      - name: Enforce R11 product state (prototype never published before R11 acceptance)
+        run: node scripts/verify-product-state.mjs --package .
       - name: Enforce R9 scope release gate
         run: node scripts/verify-content-scope.mjs --release
       - name: Configure Pages

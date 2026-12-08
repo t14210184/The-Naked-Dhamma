@@ -28,6 +28,13 @@ on:
       - "CONTRIBUTING.md"
       - "scripts/verify-content-scope.mjs"
       - "scripts/scope-admission.mjs"
+      - "scripts/verify-product-state.mjs"
+      - "scripts/build-v2.mjs"
+      - "runtime/**"
+      - "content/**"
+      - "s/**"
+      - "assets/v2/**"
+      - "tests/v2/**"
       - "AGENTS.md"
       - "docs/WORK_PROGRESS.md"
       - "scripts/sync-history-progress.mjs"
@@ -105,6 +112,8 @@ jobs:
         run: |
           node scripts/prepare-site.mjs --r9-internal
           node scripts/verify-content-scope.mjs --stage-s02 --stage-s05 --stage-integrated --use-prebuilt
+      - name: Verify R11 product state stays separate from R9 content phase
+        run: node scripts/verify-product-state.mjs
       - name: Verify R9 generated entries match committed source
         id: scoped_candidate
         run: |
@@ -124,6 +133,7 @@ jobs:
                 node scripts/prepare-site.mjs --candidate-preview _site
                 test -f _site/release-manifest.json
                 test -f _site/.nojekyll
+                node scripts/verify-product-state.mjs --package _site
                 echo 'staged=true' >> "$GITHUB_OUTPUT"
               fi
               ;;
