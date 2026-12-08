@@ -82,8 +82,8 @@ node scripts/build-v2.mjs && node tests/v2/run.mjs
 |---|---|---|---|---|---|---|---|---|
 | WO-M3-01 | V4.0 M2；凍結驗收 `ACCEPTANCE_WO-M3-01`（scratchpad，未入庫） | 本提交 | — | `runtime/stages/drum.*`、`content/scenes/drum.scene.mjs`、`tests/v2/drum/` | 獨立驗收者逐條對照凍結驗收；R-1～R-5、56px 負例、木楔/牛皮分線 | P1 | OPEN | — |
 | WO-R11-RAFT | V4.0 M3 | 本提交 | 共用契約 §1.1 | `*/raft*`、`assets/v2/raft/` | 收束規則：捉蛇與筏兩譬喻分段；放下筏不是捨棄法的全部；summary 標籤；e2e＋無 JS | P1 | BLOCKED_WORKER（Issue #20 `r11-raft-20261208-01`，base `08bcc32`；誤報違規 `ssets/v2/raft/raft.css`） | `agy-delivery/r11-raft-20261208-01-a`；起點 `r11-c.patch` |
-| WO-R11-TRACKS | V4.0 M3 | 本提交 | 共用契約 | `*/tracks*`、`assets/v2/tracks/` | 完成場景；不與摸象混成一場景；暫判可修正；e2e＋無 JS | P2 | CLAIMED（Issue #19 `r11-tracks-20261208-01`，base `08bcc32`） | `agy-delivery/r11-tracks-20261208-01-a`；起點 `r11-e.patch` |
-| WO-R11-ELEPHANT | V4.0 M3 | 本提交 | 共用契約 | `*/elephant*`、`assets/v2/elephant/` | QA MAJOR 1–3 與 minor 4/5/7/8/9 全修；不嘲弄視障；comfort 以物件 `{on}` 傳入 | P1 | CLAIMED（Issue #18 `r11-elephant-20261208-01`，base `08bcc32`；驗收時本機 1440 重置後像素檢查在 100ms settle 下穩定失敗（乾淨 HEAD 同樣失敗、CI 443/0），宜改等 transitionend） | `agy-delivery/r11-elephant-20261208-01-a`；起點 `r11-d.patch` |
+| WO-R11-TRACKS | V4.0 M3 | 本提交 | 共用契約 | `*/tracks*`、`assets/v2/tracks/` | 完成場景；不與摸象混成一場景；暫判可修正；e2e＋無 JS | P2 | BLOCKED_WORKER（Issue #19 `r11-tracks-20261208-01`，base `08bcc32`；收據誤判 `ssets/v2/tracks/tracks.style.mjs`） | `agy-delivery/r11-tracks-20261208-01-a`；起點 `r11-e.patch` |
+| WO-R11-ELEPHANT | V4.0 M3 | 本提交 | 共用契約 | `*/elephant*`、`assets/v2/elephant/` | QA MAJOR 1–3 與 minor 4/5/7/8/9 全修；不嘲弄視障；comfort 以物件 `{on}` 傳入 | P1 | BLOCKED_WORKER（Issue #18 `r11-elephant-20261208-01`，base `08bcc32`；收據誤判 `ontent/scenes/elephant.scene.mjs`；驗收時本機 1440 重置後像素檢查在 100ms settle 下穩定失敗（乾淨 HEAD 同樣失敗、CI 443/0），宜改等 transitionend） | `agy-delivery/r11-elephant-20261208-01-a`；起點 `r11-d.patch` |
 | WO-R11-FOUR | V4.0 M3 | 本提交 | 共用契約 | `*/four-authority*` | 刪重複證據卡；「四位」改「五位」須先核對原文；舒適模式首屏；1440 以下無水平捲動；AN4.180 同傳承不重算 | P1 | BLOCKED_WORKER（Issue #21；誤報違規 `ssets/v2/four-authority/four-authority.css`） | `agy-delivery/r11-four-20261208-01-a`；起點 `r11-h.patch` |
 | WO-R11-RAHULA | V4.0 M3 | 本提交 | 共用契約 | `*/rahula*` | 獨立 QA；補 claimQuotes、witnessInfo、quote.place；「瀉盡／倒盡」用詞須對原文；水器動作各本差異分存 | P1 | BLOCKED_WORKER（Issue #22；誤報違規 `ssets/v2/rahula/rahula.style.mjs`） | `agy-delivery/r11-rahula-20261208-01-a`；起點 `r11-g.patch` |
 | WO-R11-VIEW3D | V4.0 M1 | 本提交 | — | `runtime/view3d/`、`tests/v2/view3d/` | 補測試缺口；context lost 退回 2D 狀態保留；dispose 無洩漏 | P2 | BLOCKED_WORKER（Issue #23；誤報違規 `untime/view3d/README.md`） | `agy-delivery/r11-view3d-20261208-01-a`；起點 `r11-f.patch` |
@@ -93,7 +93,7 @@ node scripts/build-v2.mjs && node tests/v2/run.mjs
 
 派工紀錄（2026-12-08）：六張 `[AGY-TASK]` 工單 #18–#23 以 base `08bcc325` 建立；四張已見 `RUNNING` 收據且 `ticket_sha256` 經 Claude 端重算相符（#20–#23），#18、#19 於 22:50Z 領取（`ticket_sha256` 相符）。
 
-Worker 缺陷（2026-12-08，BLOCKED_WORKER）：#20–#23 四張皆回 `OWNERSHIP_VIOLATION`，被判違規的路徑一律是 allowed_paths 內既有檔案去掉第一個字元（`ssets/…`、`untime/…`）；推論為 Worker 先 trim 整段 `git status --porcelain` 輸出再 `slice(3)`，使第一行 ` M path` 少一格。只新增檔案的 canary 不受影響。無交付分支被推送，內容未驗收亦未退件。Worker 原始碼不在本庫，須由持有人端修正解析後重跑保留的 slot 或重領；Claude 已於 #20–#23 留言裁決。狀態以 Issue 收據為準，本表只在 Claude 讀回後更新。
+Worker 缺陷（2026-12-08，BLOCKED_WORKER）：六張工單 #18–#23 全數受影響（#18、#19 稍後同樣回報）。#20–#23 四張皆回 `OWNERSHIP_VIOLATION`，被判違規的路徑一律是 allowed_paths 內既有檔案去掉第一個字元（`ssets/…`、`untime/…`）；推論為 Worker 先 trim 整段 `git status --porcelain` 輸出再 `slice(3)`，使第一行 ` M path` 少一格。只新增檔案的 canary 不受影響。無交付分支被推送，內容未驗收亦未退件。Worker 原始碼不在本庫，須由持有人端修正解析後重跑保留的 slot 或重領；Claude 已於 #20–#23 留言裁決。狀態以 Issue 收據為準，本表只在 Claude 讀回後更新。
 共用修正（Claude 集中）：`field: "locator"` 的引文只是段落定位，不再以 `<blockquote>`「登錄摘要」呈現，改為 `段落定位：…｜經名` 引用列（摸象、象跡兩場景會用到；shared-contracts 新增正負例）。
 
 每張 WO 的通用硬規則：不改憲法、不放寬共同早期經律資格、不刪減既有驗收與負例、不改 R9 狀態欄、不動舊四頁、不推 main、不合併、不部署；9 個 CI job 不得降級；人/機/讀屏/聲音一律 NOT_RUN 直到實測。
@@ -141,25 +141,39 @@ Claude 喚醒協定：讀 Issue #11 → PR HEAD → 開啟中的 `[AGY-TASK]` �
 
 ## 6. 自我效能稽核（簡版）
 
-資料來源：本 Session 本機 transcript 的 usage 欄位（27 個檔、2,248 則回應）。**真實訂閱額度讀數：UNKNOWN**（官方工具不提供；不擷取私人認證、不呼叫未授權端點）。token 數 ≠ API 等值成本 ≠ 訂閱額度。
+資料來源：本 Session 本機 transcript 的 usage 欄位，以 `requestId|message.id` 去重後彙總（只輸出總數，不入庫 transcript）。**真實訂閱額度讀數：UNKNOWN**（官方工具不提供；不擷取私人認證、不呼叫未授權端點）。token 數 ≠ API 等值成本 ≠ 訂閱額度。
 
-| 指標 | 值 |
-|---|---|
-| 輸出 token | 約 4.15M |
-| 未快取輸入 | 約 0.19M |
-| 快取讀取 | 約 344M |
-| 快取寫入 | 約 17.6M |
-| 回應分布 | 大型模型 1,306、中型 826、小型 90 |
-| 壓縮／系統事件 | 約 28 |
+| 指標 | 去重後（2026-12-08 重算） | 先前版本 |
+|---|---|---|
+| 唯一請求 | 1,296（原始 2,644 行） | 2,248「回應」 |
+| 輸出 token | 約 2.01M | 約 4.15M |
+| 未快取輸入 | 約 0.10M | 約 0.19M |
+| 快取讀取 | 約 191M | 約 344M |
+| 快取寫入 | 約 9.6M | 約 17.6M |
+| 大型模型每請求上下文 | 中位數約 148K | — |
 
-根因：持有人所述 12/8 21:30→21:51 的額度耗盡發生在同時多個大型模型子代理並行施工時；每個子代理各自重讀大檔（快取寫入 17.6M 主要來自此），輪詢監控也持續消耗。
+更正：先前數字把同一回應的多個串流行重複計入（約 1.7–1.9 倍）。2,248 與 2,222 的 26 差額＝26 筆 `<synthetic>` 零用量項，非真實請求。
+
+根因：持有人所述 12/8 21:30→21:51 的額度耗盡發生在多個大型模型子代理並行施工時；每個子代理各自重讀大檔，輪詢監控也持續消耗。去重後仍可見主成本是**每請求的固定上下文**（中位數約 148K），而非輸出。
 
 調整（已寫入協定）：
 
 1. 大量施工經 GitHub Issue 交給 Antigravity（§5）；Claude 只做指揮、共用架構與獨立驗收。**不恢復大量 Claude 原生施工。**
 2. 子代理最多 1–2 個，優先中型模型；給精確檔案清單，禁止全庫掃描。
-3. 監督改事件驅動（CI 完成、推送被拒），不輪詢。
-4. 每 30 分鐘或每個里程碑寫 patch 檢查點，額度中斷不會丟失成果（本批 6 個 patch 即此方式保存）。
+3. 監督改事件驅動：一支 shell 監控（Issue 收據、`agy-delivery/*` 分支、同 SHA CI）只在狀態變化時喚醒，不以大型模型輪詢。
+4. 每 30 分鐘或每個里程碑寫 patch 檢查點，額度中斷不會丟失成果。
+
+工具分層（V6.2）：L0 必要＝shell/git/`gh api`、檔案讀寫、Playwright、Issue #11/PR；L1 常用＝監控、單一子代理；L2 偶用＝網頁擷取／搜尋；L3 與本案無關＝非營利外掛（Gmail、日曆、募款等）、文件／試算表類連接器、GitHub MCP（連線失敗，改用 `gh`）。L3 工具已延遲載入，但其技能清單與 MCP 說明仍常駐上下文；這些由 claude.ai 帳號層的連接器／外掛開關決定，本庫無法可驗證地停用，**屬持有人決定**（建議在本專案停用非營利外掛）。
+
+最佳化紀錄：
+
+| 項目 | 原設定 | 新設定 | 生效證據 | 差異 | 品質影響 | 回滾 |
+|---|---|---|---|---|---|---|
+| 稽核去重 | 逐行加總 | `requestId|message.id` 去重 | 同資料重算，差額 26＝synthetic | 指標下修約 45% | 無（只改量測） | 改回逐行 |
+| 監督方式 | 模型定期查詢 | shell 監控＋事件喚醒 | 事件只在留言／分支／CI 變化時出現 | 等待期間 0 次模型輪詢 | 無；CI 仍逐 SHA 讀回 | 停用監控改手動 |
+| 機械工作 | 模型逐步編輯 | 決定性腳本（整合驗證、交接編輯） | 腳本可重跑、斷言唯一替換 | 減少重讀 | 無 | — |
+
+未驗證假說：停用 L3 外掛可降低每請求固定上下文（UNKNOWN，需持有人切換後以同一稽核腳本比對）。下一步：持有人切換後重跑稽核；Claude 端持續以單一監控與增量讀取運作。
 
 ## 7. 回顧（寫入協定）
 
