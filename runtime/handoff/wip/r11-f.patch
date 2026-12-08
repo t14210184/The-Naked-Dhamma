@@ -1,0 +1,2361 @@
+From 993241eb3acd41ba12fb7436ce61c64514d3b8ae Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 8 Dec 2026 09:24:36 +0000
+Subject: [PATCH 1/2] feat(view3d): dependency-free WebGL object viewer for
+ handcrafted miniatures
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Raw WebGL2/1 viewer with procedural clay/wood/hide/straw shading, ink outline,
+contact shadow, on-demand rendering, accessible rotate buttons and keyboard,
+2D-canvas fallback for no-WebGL and context loss, and leak-free dispose.
+Pure geometry builders (lathe, box, merge, drum with cracks/pegs/hide wraps,
+pot/cup/bowl, grass raft) are unit-tested in Node; chromium e2e covers render,
+controls, comfort sizing, fallback, context loss/restore and dispose.
+
+Work-Completed: runtime/view3d (geometry.mjs, viewer.mjs, README.md) and tests/v2/view3d (geometry.test.mjs, index.js shim, harness.html, server.mjs, e2e.mjs) — drum/pot/raft viewer with WebGL2 + 2D fallback, a11y buttons/keys, comfort 56px, dispose cleanup.
+Validation: verify-product-state R11_PRODUCT_STATE_PASS; node --test tests/v2/view3d/ 7/7 pass; e2e 43/43 pass on headless chromium WebGL2 (ANGLE Vulkan SwiftShader) incl. --disable-webgl and WEBGL_lose_context; protected root pages untouched.
+Blockers: none for module; NOT_RUN real phones, WebKit/Safari, screen readers, real-GPU/WebGL1-only devices, human visual review.
+Next: integrate viewer into the ancient-drum/raft scenes owned by page builders; real-device and screen-reader QA; consider depth-sorted 2D fallback improvements for overlapping peg/wrap groups.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UWenAVxxSCjebKW1v3dkhb
+---
+ runtime/view3d/README.md          | 122 ++++++
+ runtime/view3d/geometry.mjs       | 415 ++++++++++++++++++++
+ runtime/view3d/viewer.mjs         | 616 ++++++++++++++++++++++++++++++
+ tests/v2/view3d/e2e.mjs           | 263 +++++++++++++
+ tests/v2/view3d/geometry.test.mjs | 168 ++++++++
+ tests/v2/view3d/harness.html      |  64 ++++
+ tests/v2/view3d/index.js          |   8 +
+ tests/v2/view3d/server.mjs        |  27 ++
+ 8 files changed, 1683 insertions(+)
+ create mode 100644 runtime/view3d/README.md
+ create mode 100644 runtime/view3d/geometry.mjs
+ create mode 100644 runtime/view3d/viewer.mjs
+ create mode 100644 tests/v2/view3d/e2e.mjs
+ create mode 100644 tests/v2/view3d/geometry.test.mjs
+ create mode 100644 tests/v2/view3d/harness.html
+ create mode 100644 tests/v2/view3d/index.js
+ create mode 100644 tests/v2/view3d/server.mjs
+
+diff --git a/runtime/view3d/README.md b/runtime/view3d/README.md
+new file mode 100644
+index 0000000..065d500
+--- /dev/null
++++ b/runtime/view3d/README.md
+@@ -0,0 +1,122 @@
++# runtime/view3d — handcrafted object viewer
++
++A small 3D viewer with no dependencies, for miniature objects that look hand-made (clay, wood, hide, straw, cloth), such as the ancient drum, cups and pots, and the grass raft.
++
++- It uses raw WebGL2, or WebGL1, as ES modules with no build step. three.js is not used.
++- Shading is procedural GLSL ES 1.00 and runs on both WebGL1 and WebGL2.
++  - Light comes from a hemisphere fill plus a warm key light that moves with the camera.
++  - Ambient occlusion is faked, and wood grain and clay or straw noise are generated in the shader.
++  - An inverted-hull ink outline is drawn around the object, plus a soft contact shadow beneath it.
++- Frames render on demand only. A `requestAnimationFrame` callback exists only while a frame is pending or a short animation is running. Device pixel ratio is capped at 1.5.
++- Without WebGL the viewer falls back to a 2D canvas. It draws the same mesh with orthographic projection, painter's sorting and flat shading.
++
++## Files
++
++| file | role |
++| --- | --- |
++| `geometry.mjs` | pure mesh builders that can be tested in Node, with no DOM |
++| `viewer.mjs` | `createObjectViewer`, the WebGL renderer, the 2D fallback, controls and CSS |
++
++## Geometry (`geometry.mjs`)
++
++A geometry is `{ positions: Float32Array, normals: Float32Array, uvs: Float32Array, indices: Uint16Array|Uint32Array }`.
++
++- Triangles wind counter-clockwise when seen from outside.
++- Normals have unit length, and UVs lie in 0..1.
++- Invalid input throws `TypeError` or `RangeError`.
++
++| export | description |
++| --- | --- |
++| `lathe(profile, segments = 24)` | Spins `[[r, y], …]` around the Y axis. Repeat a point to make a hard crease. Points with r = 0 make poles without degenerate triangles. |
++| `cylinder({ radius, height, segments, caps })` | A lathed cylinder, with caps optional. |
++| `prism(corners8)` | A hexahedron from 8 corners, with flat Newell normals. |
++| `box({ width, height, depth })` | A box centred on the origin. |
++| `merge(list)` | Concatenates geometries. |
++| `computeNormals(g)` | Recomputes smooth vertex normals and returns a new geometry. |
++| `transform(g, { scale, rotate:[x,y,z], translate })` | Applies a transform. Winding is flipped when the determinant is negative. |
++| `bounds(geometryOrGroups)` | Returns `{ min, max, center, radius }`. |
++| `assertGeometry(g, name)` | Throws if the arrays are malformed. |
++| `drumGeometry({ cracks, pegs, hideWraps, segments = 40 })` | Builds the barrel drum groups. |
++| `DRUM_LIMITS` | `{ cracks: 60, pegs: 60, hideWraps: 12 }` |
++| `drumSlot(k)`, `drumWrapY(k)` | Deterministic slot placement. |
++| `potGeometry({ shape: 'pot'\|'cup'\|'bowl', segments = 48 })` | A clay body plus an indigo band. |
++| `raftGeometry(bundles = 5, { segments = 20 })` | Straw bundles, cord ties, and cross poles when there are at least 2 bundles. `RAFT_LIMITS.bundles = 16`. |
++
++Builders that return scenes give an array of **groups**: `{ name, material, geometry }`. `material` is a key into `DEFAULT_MATERIALS` or an object `{ color, roughness, grain, kind }`.
++
++### Drum groups
++
++`drumGeometry` returns these groups:
++
++- `body` (wood) and `head` (hide, top and bottom).
++- `rim` (cord).
++- `crack-k` (crack): a dark zig-zag slit.
++- `peg-k` (peg): a visible wedge with a head.
++- `wrap-k` (hide-wrap): a lathed band of hide.
++
++How the slots behave:
++
++- Slot k is placed with the radical inverse of k plus the golden angle. Adding more cracks, pegs or wraps never moves the earlier ones.
++- Peg k sits in crack slot k, so a crack that has been pegged is no longer drawn. Only cracks in `[pegs, cracks)` are visible.
++- Counts above `DRUM_LIMITS` throw `RangeError`.
++
++## Viewer (`viewer.mjs`)
++
++```js
++import { createObjectViewer } from "./runtime/view3d/viewer.mjs";
++import { drumGeometry } from "./runtime/view3d/geometry.mjs";
++
++const v = createObjectViewer(document.querySelector("#drum"), { label: "古鼓：三處裂縫已補木楔", comfort: false });
++v.setMesh(drumGeometry({ cracks: 5, pegs: 3, hideWraps: 2 }));
++v.setMaterial("peg", { color: "#e0b070" });
++v.strike();          // a brief squash plus a light flash; returns false (and does nothing) when reducedMotion
++// … later
++v.dispose();
++```
++
++### Options
++
++| option | default | meaning |
++| --- | --- | --- |
++| `label` | `"立體物件"` | the `aria-label` of the canvas, which has `role="img"`. Describe what the object shows. |
++| `reducedMotion` | `prefers-reduced-motion` media query | Turns off the strike animation and the eased camera moves. |
++| `comfort` | `false` | Adds `.v3d-comfort`: buttons are 56px or larger with a 28px font, and rotation is instant. `html.comfort` on the page has the same effect on the buttons. |
++| `forceFallback` | `false` | Always uses the 2D canvas. Useful for testing. |
++| `strings` | Traditional Chinese | Overrides the labels: `controls`, `left`, `right`, `up`, `down`, `reset`. |
++
++### Methods and getters
++
++| member | description |
++| --- | --- |
++| `setMesh(groups)` | Replaces the scene, uploads the buffers and refits the camera. Returns the viewer, so calls can be chained. |
++| `setMaterial(nameOrMaterialKey, { color, roughness, grain, kind })` | Changes every group that matches by name or by material key. |
++| `setVisible(nameOrMaterialKey, bool)` | Shows or hides the matching groups. |
++| `rotateBy(dYaw, dPitch)` | Rotates by the given radians. Pitch is clamped to [-0.25, 1.35]. |
++| `setRotation(yaw, pitch)` | Sets the rotation directly. |
++| `getRotation()` | Returns `{ yaw, pitch }`. |
++| `strike()` | Squashes the object and flashes the light for about 460ms. Returns `false` when reducedMotion is set. |
++| `render()` | Draws a frame immediately. |
++| `snapshot()` | Renders synchronously and returns a PNG data URL of the active canvas. |
++| `isFallback`, `contextType` | `contextType` is `'webgl2'`, `'webgl'`, or `null` when the 2D fallback is active. |
++| `element`, `canvas`, `animating` | `element` is the root `div.v3d`. `canvas` is the active canvas. `animating` is true while a frame is pending. |
++| `dispose()` | Cancels the rAF, removes every listener, disconnects the ResizeObserver, deletes GL buffers and programs, calls `WEBGL_lose_context`, removes the DOM, and releases the shared stylesheet once nothing uses it. Calls made afterwards are no-ops. |
++
++### Accessibility
++
++- The canvas has `role="img"` and an `aria-label`. The active canvas is focusable (`tabindex=0`), and the inactive one is `hidden`.
++- Rotate left, right, up and down, plus reset, are real `<button type="button">` elements in a `role="group"` that has an accessible name. Their icons are `aria-hidden`.
++- When the canvas has focus, the arrow keys rotate by 15° and Home resets the rotation.
++- Dragging with the pointer is an optional shortcut. A one-finger touch drag changes only yaw, and the stage uses `touch-action: pan-y` so vertical page scrolling keeps working.
++
++### Fallback and context loss
++
++- If `getContext('webgl2'|'webgl')` fails, or the shaders fail to compile or link, the viewer swaps to the 2D canvas.
++- On `webglcontextlost` the viewer calls `preventDefault()`, drops its GL references and draws in 2D.
++- On `webglcontextrestored` it rebuilds the programs and buffers and returns to WebGL.
++
++## Tests
++
++- `node --test tests/v2/view3d/` runs the geometry unit tests in Node. The folder includes an `index.js` shim for Node 22's directory resolution.
++- `node tests/v2/view3d/e2e.mjs` runs the end-to-end tests in Chromium through the globally installed Playwright, using `tests/v2/view3d/harness.html` served by `server.mjs`.
++  - It covers rendering, the buttons, the keyboard, comfort sizing, forced and `--disable-webgl` fallback, context loss and restore, dispose leaks, and console errors.
++  - Screenshots go to `$SHOTS_DIR`, or by default to the session scratchpad, never inside the repo.
+diff --git a/runtime/view3d/geometry.mjs b/runtime/view3d/geometry.mjs
+new file mode 100644
+index 0000000..fce242a
+--- /dev/null
++++ b/runtime/view3d/geometry.mjs
+@@ -0,0 +1,415 @@
++// Pure, deterministic geometry builders for the view3d object viewer.
++// No DOM, no clock, no randomness: every function returns fresh typed arrays
++// { positions: Float32Array, normals: Float32Array, uvs: Float32Array,
++//   indices: Uint16Array | Uint32Array } that are safe to hand to WebGL.
++// Winding is counter-clockwise when seen from the side the normal points to.
++
++const TAU = Math.PI * 2;
++const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
++
++function fail(Kind, msg) { throw new Kind("view3d geometry: " + msg); }
++function assertInt(name, v, min, max) {
++  if (!Number.isInteger(v) || v < min || v > max) fail(RangeError, `${name} must be an integer in [${min}, ${max}], got ${String(v)}`);
++}
++function assertNum(name, v, min = -Infinity, max = Infinity) {
++  if (typeof v !== "number" || !Number.isFinite(v) || v < min || v > max) fail(RangeError, `${name} must be a finite number in [${min}, ${max}], got ${String(v)}`);
++}
++function assertOptions(name, o) {
++  if (o === undefined) return {};
++  if (o === null || typeof o !== "object" || Array.isArray(o)) fail(TypeError, `${name} options must be an object`);
++  return o;
++}
++function indexArray(list, vertexCount) {
++  return vertexCount > 65535 ? Uint32Array.from(list) : Uint16Array.from(list);
++}
++function make(pos, nor, uv, idx) {
++  const vertexCount = pos.length / 3;
++  return { positions: Float32Array.from(pos), normals: Float32Array.from(nor), uvs: Float32Array.from(uv), indices: indexArray(idx, vertexCount) };
++}
++
++/** Throws unless g is a structurally valid geometry. Returns g. */
++export function assertGeometry(g, name = "geometry") {
++  if (!g || typeof g !== "object") fail(TypeError, `${name} must be an object`);
++  const { positions: p, normals: n, uvs: u, indices: i } = g;
++  if (!(p instanceof Float32Array) || !(n instanceof Float32Array) || !(u instanceof Float32Array)) fail(TypeError, `${name} needs Float32Array positions/normals/uvs`);
++  if (!(i instanceof Uint16Array || i instanceof Uint32Array)) fail(TypeError, `${name} needs Uint16Array or Uint32Array indices`);
++  const vc = p.length / 3;
++  if (!Number.isInteger(vc) || n.length !== p.length || u.length !== vc * 2) fail(RangeError, `${name} attribute lengths disagree`);
++  if (i.length % 3 !== 0) fail(RangeError, `${name} index count must be a multiple of 3`);
++  for (let k = 0; k < i.length; k++) if (i[k] >= vc) fail(RangeError, `${name} index ${i[k]} out of range (${vc} vertices)`);
++  return g;
++}
++
++/**
++ * Surface of revolution around the Y axis.
++ * profile: [[r, y], ...] listed in the direction the surface should face
++ * "upward" along (outer walls bottom→top, inner walls top→bottom).
++ * Repeating a point makes a hard crease there. r must be >= 0.
++ */
++export function lathe(profile, segments = 24) {
++  if (!Array.isArray(profile) || profile.length < 2) fail(TypeError, "lathe profile must be an array of at least 2 [r, y] points");
++  profile.forEach((pt, k) => {
++    if (!Array.isArray(pt) || pt.length !== 2) fail(TypeError, `lathe profile point ${k} must be [r, y]`);
++    assertNum(`lathe profile[${k}].r`, pt[0], 0);
++    assertNum(`lathe profile[${k}].y`, pt[1]);
++  });
++  assertInt("segments", segments, 3, 512);
++  const n = profile.length;
++  // Unit direction of each profile segment, or null when zero-length (a crease).
++  const dir = [];
++  const arc = [0];
++  for (let k = 0; k < n - 1; k++) {
++    const dr = profile[k + 1][0] - profile[k][0], dy = profile[k + 1][1] - profile[k][1];
++    const len = Math.hypot(dr, dy);
++    dir.push(len > 1e-9 ? [dr / len, dy / len] : null);
++    arc.push(arc[k] + len);
++  }
++  if (dir.every(d => d === null)) fail(RangeError, "lathe profile points are all identical");
++  const total = arc[n - 1];
++  const pn = profile.map((_, k) => {
++    const left = k > 0 ? dir[k - 1] : null, right = k < n - 1 ? dir[k] : null;
++    let t;
++    if (left && right) { t = [left[0] + right[0], left[1] + right[1]]; if (Math.hypot(t[0], t[1]) < 1e-6) t = right; }
++    else t = left || right;
++    if (!t) { // isolated duplicate run: search outward for a direction
++      for (let s = 1; s < n && !t; s++) t = dir[k + s] || dir[k - 1 - s] || null;
++    }
++    const len = Math.hypot(t[0], t[1]);
++    return [t[1] / len, -t[0] / len]; // (dy, -dr): outward for an upward profile
++  });
++  const S = segments, pos = [], nor = [], uv = [], idx = [];
++  for (let k = 0; k < n; k++) {
++    const [r, y] = profile[k], [nr, ny] = pn[k];
++    for (let j = 0; j <= S; j++) {
++      const th = (j / S) * TAU, s = Math.sin(th), c = Math.cos(th);
++      pos.push(r * s, y, r * c);
++      nor.push(nr * s, ny, nr * c);
++      uv.push(j / S, total > 0 ? arc[k] / total : 0);
++    }
++  }
++  for (let k = 0; k < n - 1; k++) {
++    if (!dir[k]) continue; // zero-length crease segment
++    const r0 = profile[k][0], r1 = profile[k + 1][0];
++    for (let j = 0; j < S; j++) {
++      const a = k * (S + 1) + j, b = a + 1, c = a + S + 1, d = c + 1;
++      if (r0 > 0) idx.push(a, b, c);
++      if (r1 > 0) idx.push(b, d, c);
++    }
++  }
++  return make(pos, nor, uv, idx);
++}
++
++/** Closed cylinder centred on the origin, axis Y. */
++export function cylinder(opts) {
++  const { radius = 0.5, height = 1, segments = 24, caps = true } = assertOptions("cylinder", opts);
++  assertNum("radius", radius, 1e-6); assertNum("height", height, 1e-6);
++  const h = height / 2;
++  const side = [[radius, -h], [radius, h]];
++  const prof = caps ? [[0, -h], [radius, -h], ...side, [radius, h], [0, h]] : side;
++  return lathe(prof, segments);
++}
++
++/**
++ * Six-sided flat-shaded solid from 8 corners ordered
++ * [x-y-z-, x+y-z-, x+y+z-, x-y+z-, x-y-z+, x+y-z+, x+y+z+, x-y+z+].
++ * Works for boxes and tapered wedges.
++ */
++export function prism(corners) {
++  if (!Array.isArray(corners) || corners.length !== 8) fail(TypeError, "prism needs 8 corners");
++  corners.forEach((c, k) => { if (!Array.isArray(c) || c.length !== 3) fail(TypeError, `prism corner ${k} must be [x, y, z]`); c.forEach((v, a) => assertNum(`prism corner ${k}[${a}]`, v)); });
++  const faces = [[4, 5, 6, 7], [1, 0, 3, 2], [5, 1, 2, 6], [0, 4, 7, 3], [7, 6, 2, 3], [0, 1, 5, 4]];
++  const pos = [], nor = [], uv = [], idx = [];
++  const fuv = [[0, 0], [1, 0], [1, 1], [0, 1]];
++  for (const f of faces) {
++    // Newell normal: robust for slightly non-planar quads.
++    let nx = 0, ny = 0, nz = 0;
++    for (let k = 0; k < 4; k++) {
++      const a = corners[f[k]], b = corners[f[(k + 1) % 4]];
++      nx += (a[1] - b[1]) * (a[2] + b[2]); ny += (a[2] - b[2]) * (a[0] + b[0]); nz += (a[0] - b[0]) * (a[1] + b[1]);
++    }
++    const len = Math.hypot(nx, ny, nz) || 1;
++    const base = pos.length / 3;
++    f.forEach((ci, k) => { pos.push(...corners[ci]); nor.push(nx / len, ny / len, nz / len); uv.push(...fuv[k]); });
++    idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
++  }
++  return make(pos, nor, uv, idx);
++}
++
++/** Axis-aligned box centred on the origin. */
++export function box(opts) {
++  const { width = 1, height = 1, depth = 1 } = assertOptions("box", opts);
++  assertNum("width", width, 1e-6); assertNum("height", height, 1e-6); assertNum("depth", depth, 1e-6);
++  const x = width / 2, y = height / 2, z = depth / 2;
++  return prism([[-x, -y, -z], [x, -y, -z], [x, y, -z], [-x, y, -z], [-x, -y, z], [x, -y, z], [x, y, z], [-x, y, z]]);
++}
++
++/** Concatenate geometries into one. */
++export function merge(list) {
++  if (!Array.isArray(list) || list.length === 0) fail(TypeError, "merge needs a non-empty array of geometries");
++  list.forEach((g, k) => assertGeometry(g, `merge[${k}]`));
++  let vc = 0, ic = 0;
++  for (const g of list) { vc += g.positions.length / 3; ic += g.indices.length; }
++  const positions = new Float32Array(vc * 3), normals = new Float32Array(vc * 3), uvs = new Float32Array(vc * 2);
++  const indices = vc > 65535 ? new Uint32Array(ic) : new Uint16Array(ic);
++  let vo = 0, io = 0;
++  for (const g of list) {
++    positions.set(g.positions, vo * 3); normals.set(g.normals, vo * 3); uvs.set(g.uvs, vo * 2);
++    for (let k = 0; k < g.indices.length; k++) indices[io + k] = g.indices[k] + vo;
++    vo += g.positions.length / 3; io += g.indices.length;
++  }
++  return { positions, normals, uvs, indices };
++}
++
++/** Smooth, area-weighted vertex normals from the triangles (does not weld seams). */
++export function computeNormals(g) {
++  assertGeometry(g);
++  const p = g.positions, idx = g.indices, out = new Float32Array(p.length);
++  for (let k = 0; k < idx.length; k += 3) {
++    const a = idx[k] * 3, b = idx[k + 1] * 3, c = idx[k + 2] * 3;
++    const ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2];
++    const vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2];
++    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; // length = 2*area
++    for (const v of [a, b, c]) { out[v] += nx; out[v + 1] += ny; out[v + 2] += nz; }
++  }
++  for (let v = 0; v < out.length; v += 3) {
++    const len = Math.hypot(out[v], out[v + 1], out[v + 2]);
++    if (len > 1e-12) { out[v] /= len; out[v + 1] /= len; out[v + 2] /= len; }
++    else { out[v] = 0; out[v + 1] = 1; out[v + 2] = 0; }
++  }
++  return { positions: Float32Array.from(p), normals: out, uvs: Float32Array.from(g.uvs), indices: idx.slice() };
++}
++
++function mat3Mul(a, b) {
++  const o = new Array(9);
++  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) o[r * 3 + c] = a[r * 3] * b[c] + a[r * 3 + 1] * b[3 + c] + a[r * 3 + 2] * b[6 + c];
++  return o;
++}
++
++/**
++ * New geometry = translate · rotZ · rotY · rotX · scale applied to g.
++ * opts: { scale: number | [sx, sy, sz], rotate: [rx, ry, rz] radians, translate: [x, y, z] }
++ */
++export function transform(g, opts) {
++  assertGeometry(g);
++  const { scale = 1, rotate = [0, 0, 0], translate = [0, 0, 0] } = assertOptions("transform", opts);
++  const s = typeof scale === "number" ? [scale, scale, scale] : scale;
++  if (!Array.isArray(s) || s.length !== 3) fail(TypeError, "transform scale must be a number or [sx, sy, sz]");
++  s.forEach((v, k) => { assertNum(`scale[${k}]`, v); if (Math.abs(v) < 1e-9) fail(RangeError, "transform scale must not be zero"); });
++  [rotate, translate].forEach((arr, w) => { if (!Array.isArray(arr) || arr.length !== 3) fail(TypeError, "transform rotate/translate must be [x, y, z]"); arr.forEach((v, k) => assertNum(`${w ? "translate" : "rotate"}[${k}]`, v)); });
++  const [rx, ry, rz] = rotate;
++  const cx = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(ry), sy = Math.sin(ry), cz = Math.cos(rz), sz = Math.sin(rz);
++  const Rx = [1, 0, 0, 0, cx, -sx, 0, sx, cx], Ry = [cy, 0, sy, 0, 1, 0, -sy, 0, cy], Rz = [cz, -sz, 0, sz, cz, 0, 0, 0, 1];
++  const R = mat3Mul(Rz, mat3Mul(Ry, Rx));
++  const M = mat3Mul(R, [s[0], 0, 0, 0, s[1], 0, 0, 0, s[2]]);
++  const N = mat3Mul(R, [1 / s[0], 0, 0, 0, 1 / s[1], 0, 0, 0, 1 / s[2]]); // inverse-transpose of R·S
++  const p = g.positions, n = g.normals, P = new Float32Array(p.length), Nn = new Float32Array(n.length);
++  for (let v = 0; v < p.length; v += 3) {
++    for (let r = 0; r < 3; r++) {
++      P[v + r] = M[r * 3] * p[v] + M[r * 3 + 1] * p[v + 1] + M[r * 3 + 2] * p[v + 2] + translate[r];
++      Nn[v + r] = N[r * 3] * n[v] + N[r * 3 + 1] * n[v + 1] + N[r * 3 + 2] * n[v + 2];
++    }
++    const len = Math.hypot(Nn[v], Nn[v + 1], Nn[v + 2]) || 1;
++    Nn[v] /= len; Nn[v + 1] /= len; Nn[v + 2] /= len;
++  }
++  const idx = g.indices.slice();
++  if (s[0] * s[1] * s[2] < 0) for (let k = 0; k < idx.length; k += 3) { const t = idx[k + 1]; idx[k + 1] = idx[k + 2]; idx[k + 2] = t; }
++  return { positions: P, normals: Nn, uvs: Float32Array.from(g.uvs), indices: idx };
++}
++
++/** Axis-aligned bounds of one geometry or a list of groups/geometries. */
++export function bounds(input) {
++  const list = Array.isArray(input) ? input.map(x => (x && x.geometry) || x) : [input];
++  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
++  for (const g of list) {
++    const p = g.positions;
++    for (let v = 0; v < p.length; v += 3) for (let a = 0; a < 3; a++) { if (p[v + a] < min[a]) min[a] = p[v + a]; if (p[v + a] > max[a]) max[a] = p[v + a]; }
++  }
++  if (min[0] === Infinity) fail(RangeError, "bounds of empty geometry");
++  const center = [0, 1, 2].map(a => (min[a] + max[a]) / 2);
++  let radius = 0;
++  for (const g of list) { const p = g.positions; for (let v = 0; v < p.length; v += 3) radius = Math.max(radius, Math.hypot(p[v] - center[0], p[v + 1] - center[1], p[v + 2] - center[2])); }
++  return { min, max, center, radius };
++}
++
++// ---------- helpers for handcrafted parts ----------
++const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
++const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
++const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
++const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
++const norm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
++
++/** Deterministic hash in [0, 1). */
++function hash01(i, salt = 0) {
++  let h = (Math.imul(i + 1, 0x9e3779b1) ^ Math.imul(salt + 7, 0x85ebca77)) >>> 0;
++  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) >>> 0;
++  h = Math.imul(h ^ (h >>> 12), 0x297a2d39) >>> 0;
++  return ((h ^ (h >>> 15)) >>> 0) / 4294967296;
++}
++/** Radical inverse (van der Corput) in the given base: well-spread slots that never move when more are added. */
++function radical(i, base) { let f = 1, r = 0; while (i > 0) { f /= base; r += f * (i % base); i = Math.floor(i / base); } return r; }
++
++/** A local frame on a surface: origin o, tangent t (width), up u (height), outward n (depth). */
++function frameBox(o, t, u, n, w0, h0, d0, w1, h1, d1) {
++  // inner face (depth d0, half-size w0 x h0) and outer face (depth d1, half-size w1 x h1)
++  const at = (sx, sy, inner) => {
++    const w = inner ? w0 : w1, h = inner ? h0 : h1, d = inner ? d0 : d1;
++    return add(add(add(o, mul(t, sx * w)), mul(u, sy * h)), mul(n, d));
++  };
++  return prism([at(-1, -1, true), at(1, -1, true), at(1, 1, true), at(-1, 1, true), at(-1, -1, false), at(1, -1, false), at(1, 1, false), at(-1, 1, false)]);
++}
++
++// ---------- the ancient drum ----------
++export const DRUM_LIMITS = Object.freeze({ cracks: 60, pegs: 60, hideWraps: 12 });
++const DRUM_H = 0.47;                       // half height of the wooden shell
++const drumR = y => 0.40 + 0.075 * (1 - (y / 0.5) ** 2);
++const drumDR = y => -0.6 * y;              // dR/dy
++
++/** Slot k on the drum shell, shared by cracks and pegs (peg k fills crack k). */
++export function drumSlot(k) {
++  assertInt("slot", k, 0, 4096);
++  const theta = (k * GOLDEN_ANGLE + 0.35) % TAU;
++  const y = (radical(k + 1, 3) - 0.5) * 0.70;
++  return { theta, y, tilt: (hash01(k, 3) - 0.5) * 0.3 };
++}
++/** Height of hide wrap band k (stable as more bands are added). */
++export function drumWrapY(k) { assertInt("wrap", k, 0, 4096); return (radical(k + 1, 2) - 0.5) * 0.78; }
++
++function shellFrame(theta, y, tilt) {
++  const r = drumR(y), s = Math.sin(theta), c = Math.cos(theta);
++  const o = [r * s, y, r * c];
++  const n = norm([s, -drumDR(y), c]);
++  const t0 = [c, 0, -s];
++  const u0 = norm(cross(n, t0));
++  const ct = Math.cos(tilt), st = Math.sin(tilt);
++  const t = add(mul(t0, ct), mul(u0, st)), u = add(mul(u0, ct), mul(t0, -st));
++  return { o, n, t, u };
++}
++
++function crackGeometry(k) {
++  const { theta, y, tilt } = drumSlot(k);
++  const parts = [];
++  // a short zig-zag of three dark slits, slightly sunk into the wood
++  const pts = [[0, -0.1], [0.02, -0.035], [-0.016, 0.03], [0.012, 0.1]];
++  for (let s = 0; s < 3; s++) {
++    const mid = (pts[s][1] + pts[s + 1][1]) / 2;
++    const f = shellFrame(theta + (pts[s][0] + pts[s + 1][0]) / 2 / drumR(y), y + mid, tilt + Math.atan2(pts[s + 1][0] - pts[s][0], pts[s + 1][1] - pts[s][1]));
++    const half = Math.hypot(pts[s + 1][0] - pts[s][0], pts[s + 1][1] - pts[s][1]) / 2 + 0.004;
++    parts.push(frameBox(f.o, f.t, f.u, f.n, 0.006, half, -0.014, 0.012, half, 0.004));
++  }
++  return merge(parts);
++}
++
++function pegGeometry(k) {
++  const { theta, y, tilt } = drumSlot(k);
++  const f = shellFrame(theta, y, tilt);
++  // a driven wooden wedge: thin edge deep in the crack, flared head standing proud
++  const wedge = frameBox(f.o, f.t, f.u, f.n, 0.014, 0.07, -0.04, 0.046, 0.095, 0.026);
++  const head = frameBox(add(f.o, mul(f.n, 0.026)), f.t, f.u, f.n, 0.046, 0.095, 0, 0.038, 0.084, 0.012);
++  return merge([wedge, head]);
++}
++
++function wrapGeometry(k, segments) {
++  const y = drumWrapY(k), r = drumR(y), h = 0.026;
++  const prof = [[r - 0.004, y - h], [r + 0.012, y - h], [r + 0.012, y - h], [r + 0.017, y], [r + 0.012, y + h], [r + 0.012, y + h], [r - 0.004, y + h], [r - 0.004, y + h], [r - 0.004, y - h]];
++  return lathe(prof, segments);
++}
++
++/**
++ * Barrel drum: wooden shell, two hide heads, then one group per visible crack,
++ * per inserted peg and per hide wrap band, so a scene can tint or reveal each
++ * patch. Peg k fills crack k; cracks already filled by a peg are not drawn.
++ * Returns [{ name, material, geometry }, ...].
++ */
++export function drumGeometry(opts) {
++  const { cracks = 0, pegs = 0, hideWraps = 0, segments = 40 } = assertOptions("drumGeometry", opts);
++  assertInt("cracks", cracks, 0, DRUM_LIMITS.cracks);
++  assertInt("pegs", pegs, 0, DRUM_LIMITS.pegs);
++  assertInt("hideWraps", hideWraps, 0, DRUM_LIMITS.hideWraps);
++  assertInt("segments", segments, 8, 256);
++  const shell = [];
++  for (let k = 0; k <= 16; k++) { const y = -DRUM_H + (2 * DRUM_H * k) / 16; shell.push([drumR(y), y]); }
++  const rr = drumR(DRUM_H) + 0.006;
++  const top = [[rr, DRUM_H - 0.07], [rr, DRUM_H + 0.012], [rr - 0.012, DRUM_H + 0.03], [rr - 0.05, DRUM_H + 0.038], [0.2, DRUM_H + 0.043], [0, DRUM_H + 0.045]];
++  const bottom = top.map(([r, y]) => [r, -y]).reverse();
++  // the rim cord where the hide is laced, as a slim ring just below each head's collar
++  const cord = y => lathe([[rr - 0.002, y - 0.012], [rr + 0.012, y - 0.008], [rr + 0.016, y], [rr + 0.012, y + 0.008], [rr - 0.002, y + 0.012]], segments);
++  const groups = [
++    { name: "body", material: "wood", geometry: lathe(shell, segments) },
++    { name: "head", material: "hide", geometry: merge([lathe(top, segments), lathe(bottom, segments)]) },
++    { name: "rim", material: "cord", geometry: merge([cord(DRUM_H - 0.07), cord(-DRUM_H + 0.07)]) },
++  ];
++  for (let k = pegs; k < cracks; k++) groups.push({ name: "crack-" + k, material: "crack", geometry: crackGeometry(k) });
++  for (let k = 0; k < pegs; k++) groups.push({ name: "peg-" + k, material: "peg", geometry: pegGeometry(k) });
++  for (let k = 0; k < hideWraps; k++) groups.push({ name: "wrap-" + k, material: "hide-wrap", geometry: wrapGeometry(k, segments) });
++  return groups;
++}
++
++// ---------- clay vessels ----------
++const VESSELS = {
++  pot: {
++    outer: [[0, 0], [0.2, 0], [0.2, 0], [0.29, 0.05], [0.39, 0.2], [0.42, 0.33], [0.37, 0.49], [0.25, 0.6], [0.215, 0.66], [0.24, 0.71], [0.275, 0.735], [0.275, 0.735], [0.262, 0.755]],
++    inner: [[0.235, 0.745], [0.2, 0.7], [0.19, 0.64], [0.3, 0.5], [0.37, 0.33], [0.33, 0.16], [0.18, 0.05], [0, 0.04]],
++    band: [0.42, 0.33, 0.37, 0.49],
++  },
++  cup: {
++    outer: [[0, 0], [0.16, 0], [0.16, 0], [0.19, 0.03], [0.22, 0.14], [0.26, 0.3], [0.285, 0.4], [0.285, 0.4], [0.27, 0.415]],
++    inner: [[0.255, 0.405], [0.245, 0.33], [0.2, 0.16], [0.14, 0.06], [0, 0.05]],
++    band: [0.22, 0.14, 0.26, 0.3],
++  },
++  bowl: {
++    outer: [[0, 0], [0.14, 0], [0.14, 0], [0.24, 0.04], [0.36, 0.13], [0.43, 0.24], [0.43, 0.24], [0.415, 0.255]],
++    inner: [[0.4, 0.245], [0.33, 0.15], [0.22, 0.08], [0, 0.055]],
++    band: [0.36, 0.13, 0.43, 0.24],
++  },
++};
++
++/** A thrown clay pot / cup / bowl with a painted slip band. Returns groups. */
++export function potGeometry(opts) {
++  const { shape = "pot", segments = 48 } = assertOptions("potGeometry", opts);
++  if (!Object.hasOwn(VESSELS, shape)) fail(RangeError, `potGeometry shape must be one of ${Object.keys(VESSELS).join(", ")}`);
++  assertInt("segments", segments, 8, 256);
++  const v = VESSELS[shape];
++  const body = lathe([...v.outer, ...v.inner], segments);
++  // slip band: a thin shell lying just outside the wall between two profile points
++  const [r0, y0, r1, y1] = v.band, steps = 6, band = [];
++  for (let k = 0; k <= steps; k++) { const t = 0.25 + 0.5 * (k / steps); band.push([r0 + (r1 - r0) * t + 0.003, y0 + (y1 - y0) * t]); }
++  return [
++    { name: shape, material: "clay", geometry: body },
++    { name: "band", material: "clay-band", geometry: lathe(band.slice(1, 6), segments) },
++  ];
++}
++
++// ---------- the grass raft ----------
++export const RAFT_LIMITS = Object.freeze({ bundles: 16 });
++const bundleR = (t, R) => R * Math.pow(Math.max(0, Math.sin(Math.PI * t)), 0.45);
++
++/**
++ * Raft of tied grass/reed bundles lying side by side along X, with cord ties
++ * and two cross poles. One group per bundle so a scene can add them one by one.
++ */
++export function raftGeometry(bundles = 5, opts) {
++  assertInt("bundles", bundles, 1, RAFT_LIMITS.bundles);
++  const { segments = 20 } = assertOptions("raftGeometry", opts);
++  assertInt("segments", segments, 6, 128);
++  const R = 0.11, gap = 0.205, groups = [], ties = [];
++  for (let b = 0; b < bundles; b++) {
++    const L = 1.5 + (hash01(b, 11) - 0.5) * 0.12;
++    const z = (b - (bundles - 1) / 2) * gap;
++    const prof = [];
++    for (let k = 0; k <= 14; k++) { const t = k / 14; prof.push([bundleR(t, R), -L / 2 + L * t]); }
++    const along = { rotate: [0, 0, -Math.PI / 2], translate: [0, R, z] };
++    groups.push({ name: "bundle-" + b, material: "straw", geometry: transform(lathe(prof, segments), along) });
++    for (const t of [0.2, 0.5, 0.8]) {
++      const y = -L / 2 + L * t, r = bundleR(t, R);
++      const ring = lathe([[r - 0.004, y - 0.018], [r + 0.008, y - 0.014], [r + 0.012, y], [r + 0.008, y + 0.014], [r - 0.004, y + 0.018]], segments);
++      ties.push(transform(ring, along));
++    }
++  }
++  groups.push({ name: "ties", material: "cord", geometry: merge(ties) });
++  if (bundles >= 2) {
++    const span = (bundles - 1) * gap + 2 * R + 0.12;
++    const pole = x => transform(cylinder({ radius: 0.028, height: span, segments: 12 }), { rotate: [Math.PI / 2, 0, 0], translate: [x, 2 * R + 0.02, 0] });
++    groups.push({ name: "poles", material: "wood", geometry: merge([pole(-0.45), pole(0.45)]) });
++  }
++  return groups;
++}
+diff --git a/runtime/view3d/viewer.mjs b/runtime/view3d/viewer.mjs
+new file mode 100644
+index 0000000..7b402b4
+--- /dev/null
++++ b/runtime/view3d/viewer.mjs
+@@ -0,0 +1,616 @@
++// Dependency-free WebGL object viewer for handcrafted miniatures (clay, wood,
++// hide, straw, cloth). WebGL2 or WebGL1 with GLSL ES 1.00 shaders; falls back to
++// a flat-shaded 2D canvas drawing of the same mesh when WebGL is missing or lost.
++// Renders on demand only: a requestAnimationFrame callback exists only while a
++// frame is pending or a short animation (strike, rotate ease) is running.
++import { assertGeometry, bounds as meshBounds } from "./geometry.mjs";
++
++const DPR_CAP = 1.5;
++const STEP = Math.PI / 12; // 15° per button press
++const PITCH_MIN = -0.25, PITCH_MAX = 1.35;
++const DEFAULT_YAW = 0.55, DEFAULT_PITCH = 0.42;
++const STRIKE_MS = 460, EASE_MS = 170;
++
++export const PALETTE = Object.freeze({
++  ochre: "#c8913a", terracotta: "#b5573a", straw: "#d9b65c", indigo: "#3e4c7a", moss: "#6f7f45",
++  hide: "#e6d2a8", wood: "#9a6534", ink: "#3a2516",
++});
++const KINDS = { wood: 0, clay: 1, hide: 2, straw: 3, cloth: 4 };
++export const DEFAULT_MATERIALS = Object.freeze({
++  wood: { color: "#9a6534", roughness: 0.72, grain: 0.85, kind: "wood" },
++  peg: { color: "#d7a560", roughness: 0.6, grain: 0.55, kind: "wood" },
++  crack: { color: "#2b1a10", roughness: 1, grain: 0.1, kind: "wood" },
++  hide: { color: "#d8bd8a", roughness: 0.85, grain: 0.6, kind: "hide" },
++  "hide-wrap": { color: "#c9a36b", roughness: 0.8, grain: 0.6, kind: "hide" },
++  cord: { color: "#6f5230", roughness: 0.9, grain: 0.7, kind: "cloth" },
++  clay: { color: "#b5573a", roughness: 0.9, grain: 0.65, kind: "clay" },
++  "clay-band": { color: "#3e4c7a", roughness: 0.85, grain: 0.4, kind: "clay" },
++  straw: { color: "#d9b65c", roughness: 0.9, grain: 0.85, kind: "straw" },
++  cloth: { color: "#3e4c7a", roughness: 0.95, grain: 0.7, kind: "cloth" },
++  moss: { color: "#6f7f45", roughness: 0.95, grain: 0.6, kind: "cloth" },
++});
++const STRINGS = {
++  controls: "轉動物件", left: "向左轉", right: "向右轉", up: "向上翻", down: "向下翻", reset: "回正",
++};
++const ICONS = { left: "◀", right: "▶", up: "▲", down: "▼", reset: "⟲" };
++
++// ---------------- small math (column-major mat4) ----------------
++function perspective(fovy, aspect, near, far) {
++  const f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
++  return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0]);
++}
++function lookAt(e, t, up) {
++  let zx = e[0] - t[0], zy = e[1] - t[1], zz = e[2] - t[2];
++  let l = Math.hypot(zx, zy, zz); zx /= l; zy /= l; zz /= l;
++  let xx = up[1] * zz - up[2] * zy, xy = up[2] * zx - up[0] * zz, xz = up[0] * zy - up[1] * zx;
++  l = Math.hypot(xx, xy, xz) || 1; xx /= l; xy /= l; xz /= l;
++  const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
++  return new Float32Array([xx, yx, zx, 0, xy, yy, zy, 0, xz, yz, zz, 0,
++    -(xx * e[0] + xy * e[1] + xz * e[2]), -(yx * e[0] + yy * e[1] + yz * e[2]), -(zx * e[0] + zy * e[1] + zz * e[2]), 1]);
++}
++function mul4(a, b) {
++  const o = new Float32Array(16);
++  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
++    o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
++  }
++  return o;
++}
++function parseColor(c) {
++  if (Array.isArray(c) && c.length === 3 && c.every(v => typeof v === "number" && v >= 0 && v <= 1)) return c.slice();
++  if (typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c)) return [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255);
++  throw new TypeError("view3d: color must be '#rrggbb' or [r, g, b] in 0..1");
++}
++const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
++const easeOut = t => 1 - (1 - t) * (1 - t) * (1 - t);
++
++function resolveMaterial(m) {
++  const base = typeof m === "string" ? DEFAULT_MATERIALS[m] || DEFAULT_MATERIALS.wood : DEFAULT_MATERIALS.wood;
++  const o = typeof m === "object" && m ? { ...base, ...m } : { ...base };
++  return { color: parseColor(o.color), roughness: clamp(Number(o.roughness), 0, 1), grain: clamp(Number(o.grain), 0, 1), kind: Object.hasOwn(KINDS, o.kind) ? o.kind : "wood" };
++}
++
++// ---------------- shaders (GLSL ES 1.00: valid on WebGL1 and WebGL2) ----------------
++const VS = `
++attribute vec3 aPos; attribute vec3 aNormal; attribute vec2 aUv;
++uniform mat4 uModel; uniform mat4 uViewProj; uniform vec3 uNormalScale; uniform float uOutline;
++varying vec3 vObj; varying vec3 vN; varying vec2 vUv; varying vec3 vWorld;
++void main() {
++  vObj = aPos; vUv = aUv;
++  vec4 w = uModel * vec4(aPos + aNormal * uOutline, 1.0);
++  vWorld = w.xyz;
++  vN = normalize(aNormal * uNormalScale);
++  gl_Position = uViewProj * w;
++}`;
++const FS = `
++#ifdef GL_FRAGMENT_PRECISION_HIGH
++precision highp float;
++#else
++precision mediump float;
++#endif
++varying vec3 vObj; varying vec3 vN; varying vec2 vUv; varying vec3 vWorld;
++uniform vec3 uColor; uniform float uRough; uniform float uGrain; uniform float uKind;
++uniform vec3 uLight; uniform vec3 uCam; uniform float uFlash; uniform vec2 uYRange;
++uniform float uInkPass; uniform vec3 uInk;
++float hash(vec3 p) { p = fract(p * 0.3183099 + vec3(0.71, 0.113, 0.419)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
++float noise(vec3 x) {
++  vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
++  return mix(mix(mix(hash(i), hash(i + vec3(1.0, 0.0, 0.0)), f.x), mix(hash(i + vec3(0.0, 1.0, 0.0)), hash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
++             mix(mix(hash(i + vec3(0.0, 0.0, 1.0)), hash(i + vec3(1.0, 0.0, 1.0)), f.x), mix(hash(i + vec3(0.0, 1.0, 1.0)), hash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z);
++}
++float fbm(vec3 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * noise(p); p *= 2.03; a *= 0.5; } return s; }
++void main() {
++  if (uInkPass > 0.5) { gl_FragColor = vec4(uInk, 1.0); return; }
++  vec3 p = vObj * 2.0;
++  vec3 albedo = uColor;
++  if (uKind < 0.5) {            // wood: long fibres along Y, annual streaks, stave seams
++    float g = fbm(p * vec3(5.0, 0.7, 5.0));
++    float streak = smoothstep(0.3, 0.7, fract(g * 6.0 + p.y * 0.15));
++    float ang = atan(vObj.x, vObj.z) / 6.2831853 * 14.0;
++    float seam = 1.0 - smoothstep(0.0, 0.05, abs(fract(ang) - 0.5) * 2.0 - 0.9);
++    albedo *= 1.0 - uGrain * (0.20 * streak + 0.16 * (1.0 - g)) - uGrain * 0.06 * (1.0 - seam);
++  } else if (uKind < 1.5) {     // clay: mottled firing, speckle, throwing rings
++    float m = fbm(p * 2.2);
++    float speck = step(0.86, noise(p * 70.0));
++    float rings = sin(vObj.y * 150.0 + m * 4.0) * 0.5 + 0.5;
++    albedo *= (0.86 + 0.24 * m) * (1.0 - uGrain * 0.22 * speck) * (1.0 - uGrain * 0.05 * rings);
++  } else if (uKind < 2.5) {     // hide: blotchy, fibrous, paler in the middle
++    float m = fbm(p * 3.5);
++    float fib = noise(p * vec3(30.0, 30.0, 30.0));
++    albedo *= 0.86 + 0.2 * m - uGrain * 0.07 * fib;
++  } else if (uKind < 3.5) {     // straw: dense fibres along the bundle (uv.y runs along it)
++    float f = sin(vUv.x * 6.2831853 * 34.0 + fbm(p * 3.0) * 5.0) * 0.5 + 0.5;
++    float f2 = noise(vec3(vUv.x * 160.0, vUv.y * 6.0, 0.0));
++    albedo *= 1.0 - uGrain * (0.22 * f + 0.14 * f2);
++  } else {                      // cloth / cord: woven twist
++    float w = sin(vUv.x * 6.2831853 * 48.0 + vUv.y * 40.0) * 0.5 + 0.5;
++    albedo *= 1.0 - uGrain * 0.2 * w;
++  }
++  vec3 n = normalize(vN);
++  if (!gl_FrontFacing) n = -n;
++  vec3 L = normalize(uLight);
++  vec3 V = normalize(uCam - vWorld);
++  float ndl = dot(n, L);
++  float wrapd = clamp((ndl + 0.3) / 1.3, 0.0, 1.0);
++  float banded = floor(wrapd * 4.0 + 0.5) / 4.0;     // a hint of paper-cut banding
++  float diff = mix(wrapd, banded, 0.22);
++  float h = clamp((vObj.y - uYRange.x) / max(uYRange.y - uYRange.x, 1e-3), 0.0, 1.0);
++  float ao = mix(0.58, 1.0, smoothstep(0.0, 0.4, h)) * (0.8 + 0.2 * (n.y * 0.5 + 0.5));
++  vec3 hemi = mix(vec3(0.40, 0.29, 0.21), vec3(1.0, 0.95, 0.86), n.y * 0.5 + 0.5);
++  vec3 H = normalize(L + V);
++  float spec = pow(max(dot(n, H), 0.0), mix(48.0, 6.0, uRough)) * (1.0 - uRough) * 0.55;
++  float rim = pow(1.0 - max(dot(n, V), 0.0), 3.0) * 0.16;
++  vec3 col = albedo * (hemi * 0.5 * ao + vec3(1.0, 0.87, 0.68) * 0.95 * diff * mix(0.75, 1.0, ao));
++  col += spec * vec3(1.0, 0.92, 0.78) + rim * vec3(1.0, 0.82, 0.55);
++  col += uFlash * vec3(0.32, 0.22, 0.1);
++  gl_FragColor = vec4(min(col, vec3(1.0)), 1.0);
++}`;
++const SVS = `attribute vec2 aPos; uniform mat4 uViewProj; uniform vec3 uCenter; uniform vec2 uSize; varying vec2 vQ;
++void main() { vQ = aPos; gl_Position = uViewProj * vec4(uCenter.x + aPos.x * uSize.x, uCenter.y, uCenter.z + aPos.y * uSize.y, 1.0); }`;
++const SFS = `precision mediump float; varying vec2 vQ; uniform float uAlpha;
++void main() { float d = length(vQ); float a = (1.0 - smoothstep(0.35, 1.0, d)) * uAlpha; gl_FragColor = vec4(vec3(0.24, 0.15, 0.08) * a, a); }`;
++
++// ---------------- shared stylesheet (ref-counted per document) ----------------
++const CSS = `
++.v3d{display:flex;flex-direction:column;gap:.6rem;align-items:stretch;color:inherit;font:inherit}
++.v3d-stage{position:relative;width:100%;aspect-ratio:var(--v3d-aspect,1 / 1);max-height:var(--v3d-max-h,72vh);border-radius:16px;overflow:hidden;
++ background:var(--v3d-bg,radial-gradient(ellipse at 50% 38%,#fcf5e6 0%,#f2e3c4 58%,#e4cb9c 100%));
++ box-shadow:inset 0 0 0 1px rgba(92,60,30,.18),inset 0 -14px 28px rgba(120,80,40,.10),0 2px 0 rgba(92,60,30,.14);touch-action:pan-y}
++.v3d-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
++.v3d-stage canvas[hidden]{display:none}
++.v3d-stage canvas:focus-visible{outline:3px solid #3e4c7a;outline-offset:-3px}
++.v3d-controls{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
++.v3d-controls button{min-width:44px;min-height:44px;padding:.35rem .85rem;border-radius:999px;border:2px solid #7a5230;background:#fff8ea;color:#3a2516;
++ font:inherit;font-size:1rem;line-height:1.2;cursor:pointer;box-shadow:0 2px 0 #7a5230;display:inline-flex;align-items:center;gap:.35em;touch-action:manipulation}
++.v3d-controls button:hover{background:#fdeccb}
++.v3d-controls button:active{transform:translateY(2px);box-shadow:0 0 0 #7a5230}
++.v3d-controls button:focus-visible{outline:3px solid #3e4c7a;outline-offset:2px}
++.v3d-controls .v3d-ico{font-size:.85em;line-height:1}
++html.comfort .v3d-controls button,.v3d.v3d-comfort .v3d-controls button{min-width:56px;min-height:56px;font-size:28px;padding:.3rem 1rem}
++@media (prefers-reduced-motion:reduce){.v3d-controls button:active{transform:none}}
++`;
++const styleRefs = new WeakMap();
++function acquireStyle(doc) {
++  let e = styleRefs.get(doc);
++  if (!e) { const el = doc.createElement("style"); el.setAttribute("data-v3d", ""); el.textContent = CSS; doc.head.appendChild(el); e = { el, n: 0 }; styleRefs.set(doc, e); }
++  e.n++;
++}
++function releaseStyle(doc) {
++  const e = styleRefs.get(doc); if (!e) return;
++  if (--e.n <= 0) { e.el.remove(); styleRefs.delete(doc); }
++}
++
++// ---------------- the viewer ----------------
++/**
++ * createObjectViewer(container, { label, reducedMotion, comfort, forceFallback, strings })
++ * See README.md for the full contract.
++ */
++export function createObjectViewer(container, options = {}) {
++  if (!container || typeof container.appendChild !== "function") throw new TypeError("view3d: container must be a DOM element");
++  const doc = container.ownerDocument, win = doc.defaultView;
++  const opts = { label: "立體物件", comfort: false, forceFallback: false, ...options };
++  if (typeof opts.reducedMotion !== "boolean") opts.reducedMotion = !!(win.matchMedia && win.matchMedia("(prefers-reduced-motion: reduce)").matches);
++  const strings = { ...STRINGS, ...(opts.strings || {}) };
++  const listeners = [];
++  const on = (t, type, fn, o) => { t.addEventListener(type, fn, o); listeners.push([t, type, fn, o]); };
++
++  acquireStyle(doc);
++  const root = doc.createElement("div");
++  root.className = "v3d" + (opts.comfort ? " v3d-comfort" : "");
++  const stage = doc.createElement("div");
++  stage.className = "v3d-stage";
++  const glCanvas = doc.createElement("canvas");
++  glCanvas.className = "v3d-gl";
++  const flatCanvas = doc.createElement("canvas");
++  flatCanvas.className = "v3d-2d";
++  for (const c of [glCanvas, flatCanvas]) { c.setAttribute("role", "img"); c.setAttribute("aria-label", opts.label); }
++  stage.append(glCanvas, flatCanvas);
++  const controls = doc.createElement("div");
++  controls.className = "v3d-controls";
++  controls.setAttribute("role", "group");
++  controls.setAttribute("aria-label", strings.controls);
++  const buttons = {};
++  for (const key of ["left", "right", "up", "down", "reset"]) {
++    const b = doc.createElement("button");
++    b.type = "button";
++    b.dataset.v3d = key;
++    const ico = doc.createElement("span"); ico.className = "v3d-ico"; ico.setAttribute("aria-hidden", "true"); ico.textContent = ICONS[key];
++    b.append(ico, doc.createTextNode(strings[key]));
++    controls.append(b);
++    buttons[key] = b;
++  }
++  root.append(stage, controls);
++  container.appendChild(root);
++
++  // ----- state -----
++  let groups = [];                 // [{ name, material: resolved, materialKey, geometry, gl: {...} }]
++  let box = { min: [-0.5, -0.5, -0.5], max: [0.5, 0.5, 0.5], center: [0, 0, 0], radius: 0.87 };
++  let yaw = DEFAULT_YAW, pitch = DEFAULT_PITCH;
++  let ease = null;                 // { fromYaw, fromPitch, toYaw, toPitch, t0 }
++  let strikeT0 = null;
++  let rafId = 0;
++  let disposed = false;
++  let fallback = false;
++  let gl = null, contextType = null, prog = null, shadowProg = null, shadowBuf = null, uintExt = null;
++  let width = 1, height = 1;
++
++  const motionOff = () => opts.reducedMotion || opts.comfort || doc.documentElement.classList.contains("comfort");
++
++  // ----- WebGL setup -----
++  function compile(type, src) {
++    const s = gl.createShader(type);
++    gl.shaderSource(s, src); gl.compileShader(s);
++    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) { const log = gl.getShaderInfoLog(s); gl.deleteShader(s); throw new Error("view3d shader: " + log); }
++    return s;
++  }
++  function link(vs, fs, attribs) {
++    const p = gl.createProgram();
++    const v = compile(gl.VERTEX_SHADER, vs), f = compile(gl.FRAGMENT_SHADER, fs);
++    gl.attachShader(p, v); gl.attachShader(p, f);
++    attribs.forEach((a, i) => gl.bindAttribLocation(p, i, a));
++    gl.linkProgram(p);
++    gl.deleteShader(v); gl.deleteShader(f);
++    if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) { const log = gl.getProgramInfoLog(p); gl.deleteProgram(p); throw new Error("view3d link: " + log); }
++    const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0;
++    for (let i = 0; i < n; i++) { const info = gl.getActiveUniform(p, i); u[info.name] = gl.getUniformLocation(p, info.name); }
++    return { p, u };
++  }
++  function initGL() {
++    const attrs = { alpha: true, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: "low-power" };
++    gl = null; contextType = null;
++    try {
++      gl = glCanvas.getContext("webgl2", attrs); if (gl) contextType = "webgl2";
++      if (!gl) { gl = glCanvas.getContext("webgl", attrs) || glCanvas.getContext("experimental-webgl", attrs); if (gl) contextType = "webgl"; }
++    } catch { gl = null; }
++    if (!gl) return false;
++    try {
++      uintExt = contextType === "webgl2" ? true : gl.getExtension("OES_element_index_uint");
++      prog = link(VS, FS, ["aPos", "aNormal", "aUv"]);
++      shadowProg = link(SVS, SFS, ["aPos"]);
++      shadowBuf = gl.createBuffer();
++      gl.bindBuffer(gl.ARRAY_BUFFER, shadowBuf);
++      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
++      for (const g of groups) uploadGroup(g);
++      return true;
++    } catch (err) {
++      freeGL();
++      gl = null;
++      return false;
++    }
++  }
++  function uploadGroup(g) {
++    if (!gl) return;
++    const geo = g.geometry;
++    if (geo.indices instanceof Uint32Array && !uintExt) throw new Error("view3d: 32-bit indices unsupported");
++    const mk = (target, data) => { const b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, data, gl.STATIC_DRAW); return b; };
++    g.gl = {
++      pos: mk(gl.ARRAY_BUFFER, geo.positions), nor: mk(gl.ARRAY_BUFFER, geo.normals), uv: mk(gl.ARRAY_BUFFER, geo.uvs),
++      idx: mk(gl.ELEMENT_ARRAY_BUFFER, geo.indices), count: geo.indices.length,
++      type: geo.indices instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT,
++    };
++  }
++  function freeGroupGL(g) {
++    if (gl && g.gl && !gl.isContextLost()) for (const k of ["pos", "nor", "uv", "idx"]) gl.deleteBuffer(g.gl[k]);
++    g.gl = null;
++  }
++  function freeGL() {
++    for (const g of groups) freeGroupGL(g);
++    if (gl && !gl.isContextLost()) {
++      if (prog) gl.deleteProgram(prog.p);
++      if (shadowProg) gl.deleteProgram(shadowProg.p);
++      if (shadowBuf) gl.deleteBuffer(shadowBuf);
++    }
++    prog = shadowProg = shadowBuf = null;
++  }
++
++  // ----- camera / animation -----
++  function animState(now) {
++    let y = yaw, p = pitch, sq = 0, flash = 0, active = false;
++    if (ease) {
++      const t = clamp((now - ease.t0) / EASE_MS, 0, 1), k = easeOut(t);
++      y = ease.fromYaw + (ease.toYaw - ease.fromYaw) * k; p = ease.fromPitch + (ease.toPitch - ease.fromPitch) * k;
++      if (t >= 1) ease = null; else active = true;
++    }
++    if (strikeT0 !== null) {
++      const t = clamp((now - strikeT0) / STRIKE_MS, 0, 1), fade = (1 - t) * (1 - t);
++      sq = Math.sin(t * Math.PI * 3) * fade; flash = 0.9 * fade * fade;
++      if (t >= 1) { strikeT0 = null; sq = 0; flash = 0; } else active = true;
++    }
++    return { yaw: y, pitch: p, sq, flash, active };
++  }
++  function camera(a) {
++    const fov = 30 * Math.PI / 180, aspect = width / height;
++    const fit = box.radius / Math.sin(fov / 2) * 1.08;
++    const dist = aspect < 1 ? fit / Math.min(1, aspect * 1.05) : fit;
++    const c = box.center;
++    const eye = [c[0] + dist * Math.cos(a.pitch) * Math.sin(a.yaw), c[1] + dist * Math.sin(a.pitch), c[2] + dist * Math.cos(a.pitch) * Math.cos(a.yaw)];
++    const view = lookAt(eye, c, [0, 1, 0]);
++    const proj = perspective(fov, aspect, dist * 0.2, dist * 3);
++    // key light rides with the camera: up-left of the viewer, slightly in front
++    const fwd = [c[0] - eye[0], c[1] - eye[1], c[2] - eye[2]].map(v => v / dist);
++    const right = [view[0], view[4], view[8]], up = [view[1], view[5], view[9]];
++    const light = [0, 1, 2].map(i => -0.5 * right[i] + 0.8 * up[i] - 0.55 * fwd[i]);
++    return { eye, view, proj, viewProj: mul4(proj, view), light, right, up, fwd, dist };
++  }
++  function modelMatrix(sq) {
++    const sy = 1 - 0.07 * sq, sxz = 1 + 0.035 * sq, py = box.min[1], c = box.center;
++    // world = (p - pivot) * s + pivot ; pivot at the base centre
++    return {
++      m: new Float32Array([sxz, 0, 0, 0, 0, sy, 0, 0, 0, 0, sxz, 0, c[0] * (1 - sxz), py * (1 - sy), c[2] * (1 - sxz), 1]),
++      ns: [1 / sxz, 1 / sy, 1 / sxz],
++    };
++  }
++
++  // ----- rendering -----
++  function drawGL(a) {
++    const cam = camera(a);
++    gl.viewport(0, 0, glCanvas.width, glCanvas.height);
++    gl.clearColor(0, 0, 0, 0);
++    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
++    // contact shadow
++    gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
++    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
++    gl.useProgram(shadowProg.p);
++    gl.bindBuffer(gl.ARRAY_BUFFER, shadowBuf);
++    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
++    gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2);
++    gl.uniformMatrix4fv(shadowProg.u.uViewProj, false, cam.viewProj);
++    gl.uniform3f(shadowProg.u.uCenter, box.center[0], box.min[1] - 0.002, box.center[2]);
++    const sr = Math.max(box.max[0] - box.min[0], box.max[2] - box.min[2]) * 0.62 * (1 + 0.04 * a.sq);
++    gl.uniform2f(shadowProg.u.uSize, sr, sr);
++    gl.uniform1f(shadowProg.u.uAlpha, 0.38);
++    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
++    gl.disable(gl.BLEND);
++    // mesh
++    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.enable(gl.CULL_FACE);
++    gl.useProgram(prog.p);
++    const u = prog.u, mm = modelMatrix(a.sq);
++    gl.uniformMatrix4fv(u.uModel, false, mm.m);
++    gl.uniformMatrix4fv(u.uViewProj, false, cam.viewProj);
++    gl.uniform3fv(u.uNormalScale, mm.ns);
++    gl.uniform3fv(u.uLight, cam.light);
++    gl.uniform3fv(u.uCam, cam.eye);
++    gl.uniform1f(u.uFlash, a.flash);
++    gl.uniform2f(u.uYRange, box.min[1], box.max[1]);
++    gl.uniform3fv(u.uInk, parseColor(PALETTE.ink));
++    for (let i = 0; i < 3; i++) gl.enableVertexAttribArray(i);
++    const ink = box.radius * 0.011;
++    for (const pass of [1, 0]) {          // ink outline (inverted hull) then the surface
++      gl.cullFace(pass ? gl.FRONT : gl.BACK);
++      gl.uniform1f(u.uInkPass, pass);
++      for (const g of groups) {
++        if (!g.gl || g.hidden) continue;
++        const outline = pass && g.materialKey !== "crack" ? ink : 0;
++        if (pass && !outline) continue;
++        gl.uniform1f(u.uOutline, outline);
++        gl.uniform3fv(u.uColor, g.material.color);
++        gl.uniform1f(u.uRough, g.material.roughness);
++        gl.uniform1f(u.uGrain, g.material.grain);
++        gl.uniform1f(u.uKind, KINDS[g.material.kind]);
++        gl.bindBuffer(gl.ARRAY_BUFFER, g.gl.pos); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
++        gl.bindBuffer(gl.ARRAY_BUFFER, g.gl.nor); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
++        gl.bindBuffer(gl.ARRAY_BUFFER, g.gl.uv); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0);
++        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.gl.idx);
++        gl.drawElements(gl.TRIANGLES, g.gl.count, g.gl.type, 0);
++      }
++    }
++  }
++
++  // 2D fallback: orthographic, painter-sorted, flat-shaded drawing of the same mesh.
++  function draw2D(a) {
++    const ctx = flatCanvas.getContext("2d");
++    if (!ctx) return;
++    const W = flatCanvas.width, H = flatCanvas.height;
++    ctx.setTransform(1, 0, 0, 1, 0, 0);
++    ctx.clearRect(0, 0, W, H);
++    const cam = camera(a), mm = modelMatrix(a.sq).m, c = box.center;
++    const R = cam.right, U = cam.up, F = cam.fwd;
++    const k = Math.min(W, H) / (2 * box.radius * 1.12);
++    const toScreen = (x, y, z) => {
++      const dx = x - c[0], dy = y - c[1], dz = z - c[2];
++      return [W / 2 + (dx * R[0] + dy * R[1] + dz * R[2]) * k, H / 2 - (dx * U[0] + dy * U[1] + dz * U[2]) * k, dx * F[0] + dy * F[1] + dz * F[2]];
++    };
++    // contact shadow ellipse
++    const sc = toScreen(c[0], box.min[1], c[2]);
++    const sr = Math.max(box.max[0] - box.min[0], box.max[2] - box.min[2]) * 0.62 * k;
++    const ry = Math.max(4, sr * Math.abs(Math.sin(a.pitch)));
++    ctx.save(); ctx.translate(sc[0], sc[1]); ctx.scale(1, ry / sr);
++    const grd = ctx.createRadialGradient(0, 0, sr * 0.3, 0, 0, sr);
++    grd.addColorStop(0, "rgba(61,38,20,0.38)"); grd.addColorStop(1, "rgba(61,38,20,0)");
++    ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(0, 0, sr, 0, Math.PI * 2); ctx.fill(); ctx.restore();
++    const L = cam.light, ll = Math.hypot(L[0], L[1], L[2]); const Ln = L.map(v => v / ll);
++    const tris = [];
++    for (const [gi, g] of groups.entries()) {
++      if (g.hidden) continue;
++      // later groups sit on top of the first (bands, pegs, cords): bias them toward the
++      // viewer so centroid sorting does not saw-tooth them into the surface below
++      const bias = gi === 0 ? 0 : box.radius * 0.05;
++      const P = g.geometry.positions, I = g.geometry.indices, col = g.material.color;
++      const sp = new Float32Array(P.length);
++      for (let v = 0; v < P.length; v += 3) {
++        const x = mm[0] * P[v] + mm[12], y = mm[5] * P[v + 1] + mm[13], z = mm[10] * P[v + 2] + mm[14];
++        const s = toScreen(x, y, z); sp[v] = s[0]; sp[v + 1] = s[1]; sp[v + 2] = s[2];
++      }
++      for (let t = 0; t < I.length; t += 3) {
++        const i0 = I[t] * 3, i1 = I[t + 1] * 3, i2 = I[t + 2] * 3;
++        const area = (sp[i1] - sp[i0]) * (sp[i2 + 1] - sp[i0 + 1]) - (sp[i2] - sp[i0]) * (sp[i1 + 1] - sp[i0 + 1]);
++        if (area >= 0) continue; // y is flipped on screen: front faces wind clockwise
++        const ux = P[i1] - P[i0], uy = P[i1 + 1] - P[i0 + 1], uz = P[i1 + 2] - P[i0 + 2];
++        const vx = P[i2] - P[i0], vy = P[i2 + 1] - P[i0 + 1], vz = P[i2 + 2] - P[i0 + 2];
++        let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
++        const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
++        const wrapd = clamp((nx * Ln[0] + ny * Ln[1] + nz * Ln[2] + 0.3) / 1.3, 0, 1);
++        const hemi = 0.5 * (0.55 + 0.45 * (ny * 0.5 + 0.5));
++        const shade = hemi + 0.78 * wrapd + a.flash * 0.3;
++        tris.push({ z: (sp[i0 + 2] + sp[i1 + 2] + sp[i2 + 2]) / 3 - bias, sp, i0, i1, i2, r: col[0] * shade, g: col[1] * shade, b: col[2] * shade });
++      }
++    }
++    tris.sort((p, q) => q.z - p.z);
++    const path = t => { ctx.beginPath(); ctx.moveTo(t.sp[t.i0], t.sp[t.i0 + 1]); ctx.lineTo(t.sp[t.i1], t.sp[t.i1 + 1]); ctx.lineTo(t.sp[t.i2], t.sp[t.i2 + 1]); ctx.closePath(); };
++    ctx.lineJoin = "round";
++    // ink silhouette first, then flat faces over it
++    ctx.strokeStyle = PALETTE.ink; ctx.lineWidth = Math.max(2, k * box.radius * 0.03);
++    for (const t of tris) { path(t); ctx.stroke(); }
++    ctx.lineWidth = 0.75;
++    for (const t of tris) {
++      const css = `rgb(${Math.round(clamp(t.r, 0, 1) * 255)},${Math.round(clamp(t.g, 0, 1) * 255)},${Math.round(clamp(t.b, 0, 1) * 255)})`;
++      ctx.fillStyle = css; ctx.strokeStyle = css; path(t); ctx.fill(); ctx.stroke();
++    }
++  }
++
++  function renderNow(now = win.performance.now()) {
++    if (disposed) return { active: false };
++    const a = animState(now);
++    if (!fallback && gl && prog && !gl.isContextLost()) drawGL(a);
++    else draw2D(a);
++    return a;
++  }
++  function frame(now) {
++    rafId = 0;
++    const a = renderNow(now);
++    if (a.active) schedule();
++  }
++  function schedule() { if (!rafId && !disposed) rafId = win.requestAnimationFrame(frame); }
++
++  // ----- sizing -----
++  function resize() {
++    if (disposed) return;
++    const r = stage.getBoundingClientRect();
++    const dpr = Math.min(win.devicePixelRatio || 1, DPR_CAP);
++    width = Math.max(1, Math.round(r.width * dpr)); height = Math.max(1, Math.round(r.height * dpr));
++    for (const c of [glCanvas, flatCanvas]) if (c.width !== width || c.height !== height) { c.width = width; c.height = height; }
++    schedule();
++  }
++  let ro = null;
++  if (typeof win.ResizeObserver === "function") { ro = new win.ResizeObserver(() => resize()); ro.observe(stage); }
++  else on(win, "resize", resize);
++
++  // ----- fallback switching -----
++  function setFallback(v) {
++    fallback = v;
++    const show = v ? flatCanvas : glCanvas, hide = v ? glCanvas : flatCanvas;
++    const hadFocus = doc.activeElement === hide;
++    hide.hidden = true; hide.removeAttribute("tabindex");
++    show.hidden = false; show.tabIndex = 0;
++    root.dataset.renderer = v ? "2d" : contextType;
++    if (hadFocus) show.focus({ preventScroll: true });
++    schedule();
++  }
++  on(glCanvas, "webglcontextlost", e => { e.preventDefault(); for (const g of groups) g.gl = null; prog = shadowProg = shadowBuf = null; setFallback(true); });
++  on(glCanvas, "webglcontextrestored", () => {
++    if (disposed || opts.forceFallback) return;
++    if (initGL()) setFallback(false);
++  });
++
++  // ----- interaction -----
++  function rotateTo(ny, np, animate) {
++    np = clamp(np, PITCH_MIN, PITCH_MAX);
++    if (animate && !motionOff()) {
++      const a = animState(win.performance.now());
++      ease = { fromYaw: a.yaw, fromPitch: a.pitch, toYaw: ny, toPitch: np, t0: win.performance.now() };
++    } else ease = null;
++    yaw = ny; pitch = np;
++    schedule();
++  }
++  const actions = {
++    left: () => rotateTo(yaw - STEP, pitch, true), right: () => rotateTo(yaw + STEP, pitch, true),
++    up: () => rotateTo(yaw, pitch + STEP, true), down: () => rotateTo(yaw, pitch - STEP, true),
++    reset: () => rotateTo(DEFAULT_YAW, DEFAULT_PITCH, true),
++  };
++  for (const [k, b] of Object.entries(buttons)) on(b, "click", () => actions[k]());
++  const KEYMAP = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", Home: "reset" };
++  const onKey = e => { const k = KEYMAP[e.key]; if (!k || e.altKey || e.ctrlKey || e.metaKey) return; e.preventDefault(); actions[k](); };
++  on(glCanvas, "keydown", onKey); on(flatCanvas, "keydown", onKey);
++  // optional one-finger / mouse drag accelerator (horizontal drag on touch keeps vertical page scroll)
++  let drag = null;
++  const onDown = e => { if (!e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ignore */ } };
++  const onMove = e => {
++    if (!drag || e.pointerId !== drag.id) return;
++    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
++    rotateTo(yaw - dx * 0.012, e.pointerType === "touch" ? pitch : pitch + dy * 0.01, false);
++  };
++  const onUp = e => { if (drag && e.pointerId === drag.id) drag = null; };
++  for (const c of [glCanvas, flatCanvas]) { on(c, "pointerdown", onDown); on(c, "pointermove", onMove); on(c, "pointerup", onUp); on(c, "pointercancel", onUp); }
++
++  // ----- boot -----
++  const glOk = !opts.forceFallback && initGL();
++  setFallback(!glOk);
++  resize();
++
++  // ----- public API -----
++  function findGroups(name) {
++    const exact = groups.filter(g => g.name === name);
++    return exact.length ? exact : groups.filter(g => g.materialKey === name);
++  }
++  const api = {
++    setMesh(list) {
++      if (disposed) return api;
++      if (!Array.isArray(list) || list.length === 0) throw new TypeError("view3d: setMesh needs a non-empty array of { name, geometry, material }");
++      const next = list.map((g, i) => {
++        if (!g || typeof g !== "object") throw new TypeError(`view3d: group ${i} must be an object`);
++        assertGeometry(g.geometry, `group ${i} geometry`);
++        const materialKey = typeof g.material === "string" ? g.material : (g.name || "wood");
++        return { name: String(g.name ?? "group-" + i), materialKey, material: resolveMaterial(g.material ?? "wood"), geometry: g.geometry, hidden: !!g.hidden, gl: null };
++      });
++      for (const g of groups) freeGroupGL(g);
++      groups = next;
++      box = meshBounds(groups);
++      if (gl && prog && !gl.isContextLost()) {
++        try { for (const g of groups) uploadGroup(g); } catch { setFallback(true); }
++      }
++      schedule();
++      return api;
++    },
++    setMaterial(name, m) {
++      const hit = findGroups(name);
++      if (!hit.length) throw new RangeError("view3d: no group or material named " + name);
++      for (const g of hit) {
++        const cur = g.material;
++        g.material = resolveMaterial({ color: cur.color, roughness: cur.roughness, grain: cur.grain, kind: cur.kind, ...m });
++      }
++      schedule();
++      return api;
++    },
++    setVisible(name, visible) {
++      const hit = findGroups(name);
++      if (!hit.length) throw new RangeError("view3d: no group or material named " + name);
++      for (const g of hit) g.hidden = !visible;
++      schedule();
++      return api;
++    },
++    rotateBy(dx, dy) { if (!Number.isFinite(dx) || !Number.isFinite(dy)) throw new TypeError("view3d: rotateBy needs finite radians"); rotateTo(yaw + dx, pitch + dy, false); return api; },
++    setRotation(y, p = pitch) { if (!Number.isFinite(y) || !Number.isFinite(p)) throw new TypeError("view3d: setRotation needs finite radians"); rotateTo(y, p, false); return api; },
++    getRotation() { return { yaw, pitch }; },
++    strike() {
++      if (disposed || opts.reducedMotion) return false;
++      strikeT0 = win.performance.now();
++      schedule();
++      return true;
++    },
++    render() { if (rafId) { win.cancelAnimationFrame(rafId); rafId = 0; } const a = renderNow(); if (a.active) schedule(); return api; },
++    snapshot() { renderNow(); return (fallback ? flatCanvas : glCanvas).toDataURL("image/png"); },
++    get isFallback() { return fallback; },
++    get contextType() { return fallback ? null : contextType; },
++    get element() { return root; },
++    get canvas() { return fallback ? flatCanvas : glCanvas; },
++    get animating() { return !!(rafId || ease || strikeT0 !== null); },
++    dispose() {
++      if (disposed) return;
++      if (rafId) win.cancelAnimationFrame(rafId);
++      rafId = 0; ease = null; strikeT0 = null;
++      for (const [t, type, fn, o] of listeners) t.removeEventListener(type, fn, o);
++      listeners.length = 0;
++      if (ro) ro.disconnect();
++      ro = null;
++      if (gl) {
++        freeGL();
++        const lose = !gl.isContextLost() && gl.getExtension("WEBGL_lose_context");
++        if (lose) lose.loseContext();
++      }
++      disposed = true;
++      gl = null; groups = [];
++      root.remove();
++      releaseStyle(doc);
++    },
++  };
++  return api;
++}
+diff --git a/tests/v2/view3d/e2e.mjs b/tests/v2/view3d/e2e.mjs
+new file mode 100644
+index 0000000..9e72539
+--- /dev/null
++++ b/tests/v2/view3d/e2e.mjs
+@@ -0,0 +1,263 @@
++// Browser tests for runtime/view3d (chromium via Playwright, preinstalled; never installs browsers).
++// Usage: node tests/v2/view3d/e2e.mjs      (SHOTS_DIR overrides the screenshot folder)
++import { mkdirSync } from "node:fs";
++import { createRequire } from "node:module";
++import { join } from "node:path";
++import { startServer } from "./server.mjs";
++
++async function loadPlaywright() {
++  try { return await import("playwright"); }
++  catch { return createRequire(import.meta.url)("playwright"); } // global install reached through NODE_PATH
++}
++const { chromium } = await loadPlaywright();
++const SHOTS = process.env.SHOTS_DIR || "/tmp/claude-0/s/044939893251/scratchpad/shots-view3d";
++mkdirSync(SHOTS, { recursive: true });
++
++const results = [];
++const consoleErrors = [];
++function check(name, ok, detail = "") {
++  results.push({ name, ok: !!ok });
++  console.log(`${ok ? "ok  " : "FAIL"} ${name}${detail ? "  — " + detail : ""}`);
++}
++
++const server = await startServer();
++const HARNESS = server.url + "/tests/v2/view3d/harness.html";
++const browsers = [];
++async function launch(args = []) { const b = await chromium.launch({ args }); browsers.push(b); return b; }
++async function open(browser, query = "", viewport = { width: 1440, height: 900 }) {
++  const page = await browser.newPage({ viewport });
++  page.on("console", m => { if (m.type() === "error") consoleErrors.push(`[${query || "default"}] ${m.text()}`); });
++  page.on("pageerror", e => consoleErrors.push(`[${query || "default"}] pageerror ${e.message}`));
++  await page.goto(HARNESS + query);
++  await page.waitForFunction(() => window.__ready === true);
++  await page.evaluate(installHelpers);
++  await idle(page);
++  return page;
++}
++
++// In-page helpers: pixel statistics of a snapshot and image difference.
++function installHelpers() {
++  const load = url => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
++  const pixels = async url => { const i = await load(url); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const x = c.getContext("2d"); x.drawImage(i, 0, 0); return x.getImageData(0, 0, i.width, i.height); };
++  window.T = {
++    async stats(url) {
++      const d = await pixels(url); let opaque = 0; const colors = new Set();
++      for (let k = 0; k < d.data.length; k += 4) if (d.data[k + 3] > 200) { opaque++; if (colors.size < 5000) colors.add((d.data[k] >> 3) << 10 | (d.data[k + 1] >> 3) << 5 | (d.data[k + 2] >> 3)); }
++      return { w: d.width, h: d.height, opaqueFrac: opaque / (d.width * d.height), colors: colors.size };
++    },
++    async diff(a, b) {
++      const [p, q] = await Promise.all([pixels(a), pixels(b)]);
++      if (p.width !== q.width || p.height !== q.height) return 1;
++      let n = 0; for (let k = 0; k < p.data.length; k += 4) if (Math.abs(p.data[k] - q.data[k]) + Math.abs(p.data[k + 1] - q.data[k + 1]) + Math.abs(p.data[k + 2] - q.data[k + 2]) + Math.abs(p.data[k + 3] - q.data[k + 3]) > 24) n++;
++      return n / (p.width * p.height);
++    },
++    // every control >= min x min CSS px; returns the offenders
++    small(min) { return [...document.querySelectorAll(".v3d-controls button")].map(b => b.getBoundingClientRect()).filter(r => r.width < min || r.height < min).length; },
++    // elementFromPoint at each control centre must hit that control
++    overlaps() {
++      const bad = [];
++      for (const b of document.querySelectorAll(".v3d-controls button, .v3d-stage canvas:not([hidden])")) {
++        b.scrollIntoView({ block: "center" });
++        const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
++        if (!(e === b || b.contains(e))) bad.push((b.dataset.v3d || b.className) + "->" + (e && (e.dataset?.v3d || e.className || e.tagName)));
++      }
++      return bad;
++    },
++  };
++}
++const idle = page => page.waitForFunction(() => Object.values(window.viewers || {}).every(v => !v.animating) && window.__pending().raf === 0, null, { timeout: 5000 });
++const snap = (page, id) => page.evaluate(id => window.viewers[id].snapshot(), id);
++const stats = (page, url) => page.evaluate(u => window.T.stats(u), url);
++const diff = (page, a, b) => page.evaluate(([a, b]) => window.T.diff(a, b), [a, b]);
++
++let renderer = "unknown";
++try {
++  const browser = await launch();
++
++  // 1. WebGL render of drum, pot and raft
++  const page = await open(browser);
++  renderer = await page.evaluate(() => {
++    const c = document.createElement("canvas"); const g = c.getContext("webgl2") || c.getContext("webgl"); if (!g) return "no webgl";
++    const e = g.getExtension("WEBGL_debug_renderer_info");
++    const r = g.getParameter(g.VERSION) + " | " + (e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER));
++    g.getExtension("WEBGL_lose_context")?.loseContext(); return r;
++  });
++  console.log("renderer: " + renderer);
++  for (const id of ["drum", "pot", "raft"]) {
++    const info = await page.evaluate(id => ({ fb: window.viewers[id].isFallback, ct: window.viewers[id].contextType, dpr: window.viewers[id].canvas.width / window.viewers[id].canvas.getBoundingClientRect().width }), id);
++    const s = await stats(page, await snap(page, id));
++    check(`${id}: WebGL path active`, !info.fb && /webgl/.test(info.ct), info.ct);
++    check(`${id}: snapshot non-empty`, s.opaqueFrac > 0.08 && s.colors > 40, `opaque ${(s.opaqueFrac * 100).toFixed(1)}%, ${s.colors} colours, ${s.w}x${s.h}`);
++    check(`${id}: DPR capped at 1.5`, info.dpr <= 1.5001, info.dpr.toFixed(3));
++  }
++  check("render on demand: no rAF pending when idle", (await page.evaluate(() => window.__pending().raf)) === 0);
++
++  // 2. accessibility structure
++  const a11y = await page.evaluate(() => {
++    const v = window.viewers.drum, c = v.canvas, g = v.element.querySelector(".v3d-controls");
++    const btns = [...g.querySelectorAll("button")];
++    return { role: c.getAttribute("role"), label: c.getAttribute("aria-label"), tab: c.tabIndex, group: g.getAttribute("role"), glabel: g.getAttribute("aria-label"),
++      buttons: btns.map(b => b.tagName + ":" + b.type + ":" + b.textContent.replace(/[◀▶▲▼⟲]/g, "").trim()) };
++  });
++  check("canvas role=img with aria-label from label", a11y.role === "img" && /舊鼓/.test(a11y.label), a11y.label);
++  check("canvas focusable", a11y.tab === 0);
++  check("rotation controls are labelled real buttons", a11y.group === "group" && !!a11y.glabel && a11y.buttons.length === 5 && a11y.buttons.every(b => /^BUTTON:button:\S+/.test(b)), a11y.buttons.join(", "));
++
++  // 3. rotate buttons change the snapshot (eased rotation path), reset returns to start
++  const s0 = await snap(page, "drum");
++  const moved = {};
++  for (const key of ["right", "left", "up", "down"]) {
++    const before = await snap(page, "drum");
++    await page.click(`#drum [data-v3d="${key}"]`);
++    await idle(page);
++    moved[key] = await diff(page, before, await snap(page, "drum"));
++  }
++  check("each rotate button changes the picture", Object.values(moved).every(d => d > 0.005), JSON.stringify(Object.fromEntries(Object.entries(moved).map(([k, v]) => [k, +v.toFixed(3)]))));
++  await page.click('#drum [data-v3d="right"]'); await idle(page);
++  await page.click('#drum [data-v3d="reset"]'); await idle(page);
++  const dReset = await diff(page, s0, await snap(page, "drum"));
++  check("reset returns to the starting view", dReset < 0.002, dReset.toFixed(4));
++
++  // 4. keyboard rotate when focused (Tab reaches the canvas first)
++  await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
++  await page.mouse.click(4, 4); // resets the sequential focus starting point to the page top
++  await page.keyboard.press("Tab");
++  const focused = await page.evaluate(() => document.activeElement === window.viewers.drum.canvas);
++  check("Tab focuses the drum canvas first", focused);
++  const r0 = await page.evaluate(() => window.viewers.drum.getRotation());
++  const k0 = await snap(page, "drum");
++  await page.keyboard.press("ArrowLeft"); await idle(page);
++  await page.keyboard.press("ArrowUp"); await idle(page);
++  const r1 = await page.evaluate(() => window.viewers.drum.getRotation());
++  const dKey = await diff(page, k0, await snap(page, "drum"));
++  check("arrow keys rotate the focused viewer", r1.yaw < r0.yaw && r1.pitch > r0.pitch && dKey > 0.005, `yaw ${r0.yaw.toFixed(2)}→${r1.yaw.toFixed(2)}, pitch ${r0.pitch.toFixed(2)}→${r1.pitch.toFixed(2)}, diff ${dKey.toFixed(3)}`);
++  await page.keyboard.press("Home"); await idle(page);
++
++  // 5. optional drag accelerator
++  const box = await page.evaluate(() => { const r = window.viewers.pot.canvas.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
++  const y0 = await page.evaluate(() => window.viewers.pot.getRotation().yaw);
++  await page.mouse.move(box.x, box.y); await page.mouse.down(); await page.mouse.move(box.x + 80, box.y, { steps: 5 }); await page.mouse.up();
++  const y1 = await page.evaluate(() => window.viewers.pot.getRotation().yaw);
++  check("mouse drag rotates (optional accelerator)", Math.abs(y1 - y0) > 0.3, `${y0.toFixed(2)}→${y1.toFixed(2)}`);
++
++  // 6. strike: squash + flash animation that ends by itself
++  const sStart = await page.evaluate(() => { const ok = window.viewers.drum.strike(); return { ok, anim: window.viewers.drum.animating }; });
++  await page.waitForTimeout(90);
++  const mid = await snap(page, "drum");
++  await idle(page);
++  const after = await snap(page, "drum");
++  const dStrike = await diff(page, mid, after);
++  check("strike animates then stops (no rAF left)", sStart.ok && sStart.anim && dStrike > 0.003 && (await page.evaluate(() => window.__pending().raf)) === 0, `mid-vs-rest diff ${dStrike.toFixed(3)}`);
++
++  // 7. simulated context loss → 2D fallback → restore
++  const lostInfo = await page.evaluate(async () => {
++    const v = window.viewers.drum; const ct = v.contextType;
++    const ext = v.canvas.getContext(ct).getExtension("WEBGL_lose_context");
++    window.__lose = ext; ext.loseContext();
++    for (let i = 0; i < 100 && !v.isFallback; i++) await new Promise(r => requestAnimationFrame(r));
++    return { ct, fb: v.isFallback, glHidden: v.element.querySelector(".v3d-gl").hidden, flatHidden: v.element.querySelector(".v3d-2d").hidden, renderer: v.element.dataset.renderer };
++  });
++  await idle(page);
++  const lostStats = await stats(page, await snap(page, "drum"));
++  check("context loss swaps to 2D fallback", lostInfo.fb && lostInfo.glHidden && !lostInfo.flatHidden && lostInfo.renderer === "2d", JSON.stringify(lostInfo));
++  check("fallback silhouette is drawn after loss", lostStats.opaqueFrac > 0.08, `opaque ${(lostStats.opaqueFrac * 100).toFixed(1)}%`);
++  const lostBtn = await snap(page, "drum");
++  await page.click('#drum [data-v3d="left"]'); await idle(page);
++  check("controls still work while in fallback", (await diff(page, lostBtn, await snap(page, "drum"))) > 0.005);
++  const restored = await page.evaluate(async () => {
++    const v = window.viewers.drum; window.__lose.restoreContext();
++    for (let i = 0; i < 200 && v.isFallback; i++) await new Promise(r => requestAnimationFrame(r));
++    return { fb: v.isFallback, ct: v.contextType, glHidden: v.element.querySelector(".v3d-gl").hidden };
++  });
++  await idle(page);
++  const restStats = await stats(page, await snap(page, "drum"));
++  check("context restore rebuilds WebGL", !restored.fb && !restored.glHidden && /webgl/.test(restored.ct) && restStats.opaqueFrac > 0.08, JSON.stringify(restored) + ` opaque ${(restStats.opaqueFrac * 100).toFixed(1)}%`);
++
++  // 8. screenshots and layout at 1440 and 390
++  await page.click('#drum [data-v3d="reset"]'); await idle(page);
++  await page.screenshot({ path: join(SHOTS, "view3d-1440.png"), fullPage: true });
++  check("no overlapping hit targets at 1440", (await page.evaluate(() => window.T.overlaps())).length === 0);
++  const phone = await open(browser, "", { width: 390, height: 844 });
++  await phone.screenshot({ path: join(SHOTS, "view3d-390.png"), fullPage: true });
++  const ov390 = await phone.evaluate(() => window.T.overlaps());
++  check("no overlapping hit targets at 390", ov390.length === 0, ov390.join(" "));
++  const s390 = await stats(phone, await snap(phone, "drum"));
++  check("390: drum renders", s390.opaqueFrac > 0.08, `opaque ${(s390.opaqueFrac * 100).toFixed(1)}%, ${s390.w}x${s390.h}`);
++  check("390: no horizontal overflow", await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
++
++  // 9. comfort mode ≥ 56px controls (html.comfort) + mutation negative
++  await phone.evaluate(() => document.documentElement.classList.add("comfort"));
++  await phone.waitForTimeout(50);
++  check("comfort: every control ≥56×56", (await phone.evaluate(() => window.T.small(56))) === 0);
++  const ovc = await phone.evaluate(() => window.T.overlaps());
++  check("comfort: no overlapping hit targets", ovc.length === 0, ovc.join(" "));
++  await phone.screenshot({ path: join(SHOTS, "view3d-390-comfort.png"), fullPage: true });
++  const neg = await phone.evaluate(() => { const b = document.querySelector(".v3d-controls button"); b.style.cssText = "min-height:0!important;min-width:0!important;height:40px!important;width:40px!important;padding:0!important"; const n = window.T.small(56); b.style.cssText = ""; return n; });
++  check("comfort negative: a 40px control is detected", neg === 1, `offenders ${neg}`);
++  const instant = await phone.evaluate(() => { const v = window.viewers.pot; v.element.querySelector('[data-v3d="right"]').click(); return v.snapshot(); });
++  await idle(phone);
++  const dInstant = await diff(phone, instant, await snap(phone, "pot"));
++  const eased = await page.evaluate(() => { const v = window.viewers.pot; v.element.querySelector('[data-v3d="right"]').click(); return v.snapshot(); });
++  await idle(page);
++  const dEased = await diff(page, eased, await snap(page, "pot"));
++  check("comfort: button rotation is instant (no eased camera motion)", dInstant < 0.002 && dEased > 0.005, `comfort frame-vs-final ${dInstant.toFixed(4)}, normal ${dEased.toFixed(4)}`);
++  const optComfort = await phone.evaluate(() => { const el = document.createElement("div"); document.body.append(el); const v = window.H.createObjectViewer(el, { label: "x", comfort: true }); v.setMesh(window.H.potGeometry({ shape: "cup" })); const r = v.element.classList.contains("v3d-comfort"); v.dispose(); el.remove(); return r; });
++  check("comfort option sets v3d-comfort class", optComfort);
++
++  // 10. reduced motion: strike is skipped
++  const rm = await open(browser, "?rm&only=drum", { width: 390, height: 844 });
++  const rmStrike = await rm.evaluate(() => ({ r: window.viewers.drum.strike(), raf: window.__pending().raf, anim: window.viewers.drum.animating }));
++  check("reducedMotion: strike() is a no-op", rmStrike.r === false && rmStrike.raf === 0 && !rmStrike.anim, JSON.stringify(rmStrike));
++
++  // 11. dispose leaves nothing behind
++  const disp = await page.evaluate(async () => {
++    const before = window.__pending().listeners;
++    // a fresh viewer through a full lifecycle must return listener count to the baseline
++    const el = document.createElement("div"); document.body.append(el);
++    const v = window.H.createObjectViewer(el, { label: "lifecycle" }).setMesh(window.H.raftGeometry(4));
++    v.rotateBy(0.3, 0.1); v.strike(); el.querySelector('[data-v3d="up"]').click();
++    await new Promise(r => requestAnimationFrame(r));
++    v.dispose(); el.remove();
++    for (const w of Object.values(window.viewers)) w.dispose();
++    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
++    const p = window.__pending();
++    return { canvases: document.querySelectorAll("canvas").length, roots: document.querySelectorAll(".v3d").length, style: !!document.querySelector("style[data-v3d]"), raf: p.raf, timers: p.timers, listenerDelta: p.listeners - before };
++  });
++  check("dispose removes canvases, roots and stylesheet", disp.canvases === 0 && disp.roots === 0 && !disp.style, JSON.stringify(disp));
++  check("dispose leaves no rAF, timers or window/document listeners", disp.raf === 0 && disp.timers === 0 && disp.listenerDelta <= 0, JSON.stringify(disp));
++  const reuse = await page.evaluate(() => { const v = window.viewers.drum; v.dispose(); try { v.setMesh(window.H.drumGeometry()); v.rotateBy(0.1, 0); return "ok"; } catch (e) { return e.message; } });
++  check("calls after dispose are harmless", reuse === "ok", reuse);
++
++  // 12. forced fallback: getContext stub returns null
++  const nogl = await open(browser, "?nogl", { width: 390, height: 844 });
++  const nf = await nogl.evaluate(() => Object.fromEntries(Object.entries(window.viewers).map(([k, v]) => [k, v.isFallback])));
++  check("getContext → null: every viewer in fallback", Object.values(nf).every(Boolean), JSON.stringify(nf));
++  const nfStats = await stats(nogl, await snap(nogl, "pot"));
++  check("getContext → null: silhouette drawn", nfStats.opaqueFrac > 0.08, `opaque ${(nfStats.opaqueFrac * 100).toFixed(1)}%`);
++  const nfBefore = await snap(nogl, "pot");
++  await nogl.click('#pot [data-v3d="up"]'); await idle(nogl);
++  check("getContext → null: controls present and working", (await nogl.locator("#pot .v3d-controls button").count()) === 5 && (await diff(nogl, nfBefore, await snap(nogl, "pot"))) > 0.005);
++  await nogl.screenshot({ path: join(SHOTS, "view3d-390-fallback.png"), fullPage: true });
++
++  // 13. forced fallback: chromium launched with --disable-webgl
++  const noWebgl = await launch(["--disable-webgl"]);
++  const dw = await open(noWebgl, "?only=drum", { width: 1440, height: 900 });
++  const dwInfo = await dw.evaluate(() => ({ fb: window.viewers.drum.isFallback, role: window.viewers.drum.canvas.getAttribute("role"), label: window.viewers.drum.canvas.getAttribute("aria-label") }));
++  const dwStats = await stats(dw, await snap(dw, "drum"));
++  check("--disable-webgl: fallback with role=img + label", dwInfo.fb && dwInfo.role === "img" && !!dwInfo.label, JSON.stringify(dwInfo));
++  check("--disable-webgl: silhouette drawn", dwStats.opaqueFrac > 0.08, `opaque ${(dwStats.opaqueFrac * 100).toFixed(1)}%`);
++  const dwB = await snap(dw, "drum");
++  await dw.focus("#drum canvas:not([hidden])"); await dw.keyboard.press("ArrowRight"); await idle(dw);
++  check("--disable-webgl: keyboard rotate works", (await diff(dw, dwB, await snap(dw, "drum"))) > 0.005);
++  await dw.screenshot({ path: join(SHOTS, "view3d-1440-disable-webgl.png"), fullPage: true });
++} catch (err) {
++  check("e2e run completed without exceptions", false, err.stack || String(err));
++} finally {
++  for (const b of browsers) await b.close();
++  await server.close();
++}
++
++check("zero console errors", consoleErrors.length === 0, consoleErrors.slice(0, 5).join(" | "));
++const failed = results.filter(r => !r.ok);
++console.log(`\nview3d e2e: ${results.length - failed.length}/${results.length} passed; renderer: ${renderer}; screenshots: ${SHOTS}`);
++process.exit(failed.length ? 1 : 0);
+diff --git a/tests/v2/view3d/geometry.test.mjs b/tests/v2/view3d/geometry.test.mjs
+new file mode 100644
+index 0000000..3a28bd9
+--- /dev/null
++++ b/tests/v2/view3d/geometry.test.mjs
+@@ -0,0 +1,168 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import {
++  lathe, cylinder, box, prism, merge, computeNormals, transform, bounds, assertGeometry,
++  drumGeometry, potGeometry, raftGeometry, drumSlot, drumWrapY, DRUM_LIMITS, RAFT_LIMITS,
++} from "../../../runtime/view3d/geometry.mjs";
++
++const vcount = g => g.positions.length / 3;
++
++function checkGeometry(g, label) {
++  assertGeometry(g, label);
++  const n = g.normals;
++  for (let v = 0; v < n.length; v += 3) {
++    const len = Math.hypot(n[v], n[v + 1], n[v + 2]);
++    assert.ok(Math.abs(len - 1) < 1e-4, `${label}: normal ${v / 3} has length ${len}`);
++  }
++  for (const x of g.positions) assert.ok(Number.isFinite(x), `${label}: finite positions`);
++  for (const x of g.uvs) assert.ok(x >= 0 && x <= 1, `${label}: uv in [0, 1]`);
++  for (let k = 0; k < g.indices.length; k++) assert.ok(g.indices[k] < vcount(g), `${label}: index in range`);
++}
++
++// For every non-degenerate triangle the face normal must agree with its vertex normals:
++// proves the CCW-outward winding the viewer's back-face culling depends on.
++function checkWinding(g, label, minAgree = 0.98) {
++  const p = g.positions, n = g.normals, I = g.indices;
++  let tested = 0, agree = 0;
++  for (let k = 0; k < I.length; k += 3) {
++    const [a, b, c] = [I[k] * 3, I[k + 1] * 3, I[k + 2] * 3];
++    const u = [p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]], w = [p[c] - p[a], p[c + 1] - p[a + 1], p[c + 2] - p[a + 2]];
++    const f = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
++    const fl = Math.hypot(...f);
++    if (fl < 1e-10) continue;
++    const vn = [n[a] + n[b] + n[c], n[a + 1] + n[b + 1] + n[c + 1], n[a + 2] + n[b + 2] + n[c + 2]];
++    tested++;
++    if ((f[0] * vn[0] + f[1] * vn[1] + f[2] * vn[2]) > 0) agree++;
++  }
++  assert.ok(tested > 0, `${label}: has triangles`);
++  assert.ok(agree / tested >= minAgree, `${label}: winding agrees with normals for ${agree}/${tested}`);
++}
++
++test("lathe: vertex and index counts", () => {
++  const prof = [[0.2, 0], [0.4, 0.5], [0.3, 1]];
++  const g = lathe(prof, 12);
++  assert.equal(vcount(g), 3 * 13);
++  assert.equal(g.indices.length, 2 * 12 * 6);
++  assert.ok(g.indices instanceof Uint16Array);
++  checkGeometry(g, "lathe"); checkWinding(g, "lathe", 1);
++  // poles drop the degenerate triangle of each quad; a repeated point is a crease (no faces)
++  const closed = lathe([[0, 0], [0.5, 0], [0.5, 0], [0.5, 1], [0.5, 1], [0, 1]], 8);
++  assert.equal(vcount(closed), 6 * 9);
++  assert.equal(closed.indices.length, 8 * 3 + 8 * 6 + 8 * 3);
++  checkGeometry(closed, "closed lathe"); checkWinding(closed, "closed lathe", 1);
++});
++
++test("lathe: normals point outward on outer walls and up on the top cap", () => {
++  const g = cylinder({ radius: 1, height: 2, segments: 16 });
++  const p = g.positions, n = g.normals;
++  for (let v = 0; v < p.length; v += 3) {
++    const r = Math.hypot(p[v], p[v + 2]);
++    if (Math.abs(p[v + 1] - 1) < 1e-6 && n[v + 1] > 0.5) assert.ok(n[v + 1] > 0.99, "top cap faces up");
++    else if (Math.abs(r - 1) < 1e-6 && Math.abs(n[v + 1]) < 1e-6) assert.ok(n[v] * p[v] + n[v + 2] * p[v + 2] > 0.99, "wall faces out");
++  }
++  const b = bounds(g);
++  assert.deepEqual(b.min.map(x => +x.toFixed(5)), [-1, -1, -1]);
++  assert.deepEqual(b.max.map(x => +x.toFixed(5)), [1, 1, 1]);
++  checkWinding(g, "cylinder", 1);
++});
++
++test("box / prism / merge / transform / computeNormals", () => {
++  const b = box({ width: 2, height: 1, depth: 0.5 });
++  assert.equal(vcount(b), 24); assert.equal(b.indices.length, 36);
++  checkGeometry(b, "box"); checkWinding(b, "box", 1);
++  const m = merge([b, b]);
++  assert.equal(vcount(m), 48); assert.equal(m.indices.length, 72);
++  assert.equal(m.indices[36], b.indices[0] + 24);
++  checkGeometry(m, "merge");
++  const t = transform(b, { scale: [1, 2, 1], rotate: [0.3, 1.1, -0.4], translate: [5, 0, 0] });
++  checkGeometry(t, "transform"); checkWinding(t, "transform", 1);
++  assert.ok(Math.abs(bounds(t).center[0] - 5) < 1e-5);
++  const mirrored = transform(b, { scale: [-1, 1, 1] });
++  checkWinding(mirrored, "mirrored transform keeps outward winding", 1);
++  const smooth = computeNormals(lathe([[0.2, 0], [0.4, 0.5], [0.3, 1]], 10));
++  checkGeometry(smooth, "computeNormals");
++  checkWinding(smooth, "computeNormals", 1);
++  const wedge = prism([[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-0.2, -0.5, 1], [0.2, -0.5, 1], [0.2, 0.5, 1], [-0.2, 0.5, 1]]);
++  checkGeometry(wedge, "wedge prism"); checkWinding(wedge, "wedge prism", 1);
++});
++
++test("deterministic: same input gives byte-identical output", () => {
++  const eq = (a, b) => a.length === b.length && a.every((g, i) => g.name === b[i].name && g.material === b[i].material &&
++    ["positions", "normals", "uvs", "indices"].every(k => Buffer.compare(Buffer.from(g.geometry[k].buffer), Buffer.from(b[i].geometry[k].buffer)) === 0));
++  assert.ok(eq(drumGeometry({ cracks: 7, pegs: 4, hideWraps: 3 }), drumGeometry({ cracks: 7, pegs: 4, hideWraps: 3 })));
++  assert.ok(eq(potGeometry({ shape: "cup" }), potGeometry({ shape: "cup" })));
++  assert.ok(eq(raftGeometry(6), raftGeometry(6)));
++  assert.deepEqual(drumSlot(5), drumSlot(5));
++});
++
++test("drumGeometry: groups follow cracks, pegs and hide wraps", () => {
++  const base = drumGeometry();
++  assert.deepEqual(base.map(g => g.name), ["body", "head", "rim"]);
++  assert.deepEqual(base.map(g => g.material), ["wood", "hide", "cord"]);
++  const names = o => drumGeometry(o).map(g => g.name);
++  assert.equal(names({ pegs: 3 }).filter(n => n.startsWith("peg-")).length, 3);
++  assert.equal(names({ pegs: 4 }).filter(n => n.startsWith("peg-")).length, 4);
++  assert.equal(names({ hideWraps: 2 }).filter(n => n.startsWith("wrap-")).length, 2);
++  assert.equal(names({ hideWraps: 5 }).filter(n => n.startsWith("wrap-")).length, 5);
++  // peg k fills crack k: filled cracks are no longer drawn
++  assert.deepEqual(names({ cracks: 4, pegs: 0 }).filter(n => n.startsWith("crack-")), ["crack-0", "crack-1", "crack-2", "crack-3"]);
++  assert.deepEqual(names({ cracks: 4, pegs: 2 }).filter(n => n.startsWith("crack-")), ["crack-2", "crack-3"]);
++  assert.equal(drumGeometry({ cracks: 3, pegs: 5, hideWraps: 1 }).length, 3 + 0 + 5 + 1);
++  // adding a peg never moves the earlier ones (stable slots)
++  const a = drumGeometry({ pegs: 2 }).find(g => g.name === "peg-1").geometry.positions;
++  const b = drumGeometry({ pegs: 6 }).find(g => g.name === "peg-1").geometry.positions;
++  assert.deepEqual(Array.from(a), Array.from(b));
++  assert.equal(drumWrapY(0), 0);
++  const full = drumGeometry({ cracks: DRUM_LIMITS.cracks, pegs: 20, hideWraps: DRUM_LIMITS.hideWraps });
++  for (const g of full) { checkGeometry(g.geometry, g.name); checkWinding(g.geometry, g.name, 0.97); }
++  // pegs stand proud of the shell (visible inserts)
++  const shellR = bounds(drumGeometry()[0].geometry).max[0];
++  const peg = full.find(g => g.name === "peg-0").geometry;
++  let maxR = 0; for (let v = 0; v < peg.positions.length; v += 3) maxR = Math.max(maxR, Math.hypot(peg.positions[v], peg.positions[v + 2]));
++  assert.ok(maxR > shellR - 0.05 && maxR < shellR + 0.08, "peg head near the shell surface");
++});
++
++test("potGeometry and raftGeometry", () => {
++  for (const shape of ["pot", "cup", "bowl"]) {
++    const g = potGeometry({ shape });
++    assert.deepEqual(g.map(x => x.material), ["clay", "clay-band"]);
++    for (const x of g) { checkGeometry(x.geometry, shape + ":" + x.name); checkWinding(x.geometry, shape + ":" + x.name, 0.97); }
++    assert.ok(bounds(g).min[1] >= -1e-6, shape + " sits on y = 0");
++  }
++  const r3 = raftGeometry(3), r7 = raftGeometry(7);
++  assert.equal(r3.filter(g => g.name.startsWith("bundle-")).length, 3);
++  assert.equal(r7.filter(g => g.name.startsWith("bundle-")).length, 7);
++  assert.ok(r3.some(g => g.name === "ties") && r3.some(g => g.name === "poles"));
++  assert.ok(!raftGeometry(1).some(g => g.name === "poles"));
++  for (const x of r7) { checkGeometry(x.geometry, "raft:" + x.name); checkWinding(x.geometry, "raft:" + x.name, 0.97); }
++  const bb = bounds(r7);
++  assert.ok(bb.max[0] - bb.min[0] > bb.max[1] - bb.min[1], "raft lies flat along X");
++});
++
++test("invalid input throws", () => {
++  assert.throws(() => lathe([[0, 0]], 8), TypeError);
++  assert.throws(() => lathe("nope", 8), TypeError);
++  assert.throws(() => lathe([[0, 0], [-1, 1]], 8), RangeError);
++  assert.throws(() => lathe([[0, 0], [1, NaN]], 8), RangeError);
++  assert.throws(() => lathe([[0, 0], [1, 1]], 2), RangeError);
++  assert.throws(() => lathe([[0, 0], [1, 1]], 3.5), RangeError);
++  assert.throws(() => lathe([[1, 1], [1, 1]], 8), RangeError);
++  assert.throws(() => cylinder({ radius: 0 }), RangeError);
++  assert.throws(() => box({ width: -1 }), RangeError);
++  assert.throws(() => box(null), TypeError);
++  assert.throws(() => prism([[0, 0, 0]]), TypeError);
++  assert.throws(() => merge([]), TypeError);
++  assert.throws(() => merge([{ positions: [1, 2, 3] }]), TypeError);
++  assert.throws(() => computeNormals({}), TypeError);
++  assert.throws(() => transform(box(), { scale: 0 }), RangeError);
++  const bad = box(); bad.indices[0] = 999;
++  assert.throws(() => assertGeometry(bad), RangeError);
++  assert.throws(() => drumGeometry({ pegs: -1 }), RangeError);
++  assert.throws(() => drumGeometry({ pegs: 1.5 }), RangeError);
++  assert.throws(() => drumGeometry({ cracks: DRUM_LIMITS.cracks + 1 }), RangeError);
++  assert.throws(() => drumGeometry({ hideWraps: "2" }), RangeError);
++  assert.throws(() => drumGeometry([]), TypeError);
++  assert.throws(() => potGeometry({ shape: "vase" }), RangeError);
++  assert.throws(() => raftGeometry(0), RangeError);
++  assert.throws(() => raftGeometry(RAFT_LIMITS.bundles + 1), RangeError);
++});
+diff --git a/tests/v2/view3d/harness.html b/tests/v2/view3d/harness.html
+new file mode 100644
+index 0000000..2847774
+--- /dev/null
++++ b/tests/v2/view3d/harness.html
+@@ -0,0 +1,64 @@
++<!doctype html>
++<html lang="zh-Hant">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<title>view3d harness</title>
++<script>
++// Test instrumentation: track pending rAF / timers / window+document listeners.
++(() => {
++  const pend = { raf: new Set(), timers: new Set(), listeners: 0 };
++  const rAF = window.requestAnimationFrame.bind(window), cAF = window.cancelAnimationFrame.bind(window);
++  window.requestAnimationFrame = cb => { const id = rAF(t => { pend.raf.delete(id); cb(t); }); pend.raf.add(id); return id; };
++  window.cancelAnimationFrame = id => { pend.raf.delete(id); cAF(id); };
++  const sT = window.setTimeout.bind(window), cT = window.clearTimeout.bind(window);
++  window.setTimeout = (cb, ms, ...a) => { const id = sT(() => { pend.timers.delete(id); typeof cb === "function" && cb(...a); }, ms); pend.timers.add(id); return id; };
++  window.clearTimeout = id => { pend.timers.delete(id); cT(id); };
++  const sI = window.setInterval.bind(window);
++  window.setInterval = (cb, ms, ...a) => { const id = sI(cb, ms, ...a); pend.timers.add(id); return id; };
++  const add = EventTarget.prototype.addEventListener, rem = EventTarget.prototype.removeEventListener;
++  EventTarget.prototype.addEventListener = function (...a) { if (this === window || this === document) pend.listeners++; return add.apply(this, a); };
++  EventTarget.prototype.removeEventListener = function (...a) { if (this === window || this === document) pend.listeners--; return rem.apply(this, a); };
++  window.__pending = () => ({ raf: pend.raf.size, timers: pend.timers.size, listeners: pend.listeners });
++  if (new URLSearchParams(location.search).has("nogl")) {
++    const gc = HTMLCanvasElement.prototype.getContext;
++    HTMLCanvasElement.prototype.getContext = function (type, ...a) { return /webgl/.test(type) ? null : gc.call(this, type, ...a); };
++  }
++})();
++</script>
++<style>
++  :root { color-scheme: light; }
++  body { margin: 0; font-family: system-ui, "Noto Sans TC", sans-serif; background: #f6ecd8; color: #3a2516; }
++  html.comfort body { font-size: 28px; }
++  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.2rem; padding: 1rem; max-width: 1400px; margin: 0 auto; }
++  section { background: #fbf4e4; border-radius: 18px; padding: .8rem; box-shadow: 0 2px 0 rgba(90,60,30,.18); }
++  h2 { font-size: 1rem; margin: .2rem .3rem .6rem; }
++</style>
++</head>
++<body>
++<main>
++  <section><h2>古鼓（示意模型）</h2><div id="drum"></div></section>
++  <section><h2>陶罐（示意模型）</h2><div id="pot"></div></section>
++  <section><h2>草筏（示意模型）</h2><div id="raft"></div></section>
++</main>
++<script type="module">
++import { createObjectViewer } from "../../../runtime/view3d/viewer.mjs";
++import { drumGeometry, potGeometry, raftGeometry } from "../../../runtime/view3d/geometry.mjs";
++const q = new URLSearchParams(location.search);
++const common = { reducedMotion: q.has("rm"), comfort: q.has("comfort"), forceFallback: q.has("force2d") };
++const meshes = {
++  drum: () => drumGeometry({ cracks: 5, pegs: 3, hideWraps: 2 }),
++  pot: () => potGeometry({ shape: "pot" }),
++  raft: () => raftGeometry(5),
++};
++const labels = { drum: "一面舊鼓的立體示意：木身、皮面、三根補釘與兩道皮帶", pot: "一只陶罐的立體示意", raft: "一張草筏的立體示意：五束草以繩捆紮" };
++window.viewers = {};
++for (const id of Object.keys(meshes)) {
++  if (q.has("only") && q.get("only") !== id) continue;
++  window.viewers[id] = createObjectViewer(document.getElementById(id), { label: labels[id], ...common }).setMesh(meshes[id]());
++}
++window.H = { drumGeometry, potGeometry, raftGeometry, createObjectViewer };
++window.__ready = true;
++</script>
++</body>
++</html>
+diff --git a/tests/v2/view3d/index.js b/tests/v2/view3d/index.js
+new file mode 100644
+index 0000000..c6925f8
+--- /dev/null
++++ b/tests/v2/view3d/index.js
+@@ -0,0 +1,8 @@
++// Entry so that `node --test tests/v2/view3d/` works on Node 22, which treats a
++// directory argument as a module path (it resolves to this index.js) instead of
++// expanding it. Loads every *.test.mjs in this folder.
++"use strict";
++const { readdirSync } = require("node:fs");
++const { pathToFileURL } = require("node:url");
++const { join } = require("node:path");
++for (const f of readdirSync(__dirname).filter(n => n.endsWith(".test.mjs")).sort()) import(pathToFileURL(join(__dirname, f)).href);
+diff --git a/tests/v2/view3d/server.mjs b/tests/v2/view3d/server.mjs
+new file mode 100644
+index 0000000..f76e99e
+--- /dev/null
++++ b/tests/v2/view3d/server.mjs
+@@ -0,0 +1,27 @@
++// Tiny static file server for the view3d browser tests (serves the repo root, read-only).
++import { createServer } from "node:http";
++import { readFile } from "node:fs/promises";
++import { resolve, sep, extname } from "node:path";
++import { fileURLToPath } from "node:url";
++
++const TYPES = { ".html": "text/html; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png" };
++export const REPO_ROOT = resolve(fileURLToPath(new URL("../../../", import.meta.url)));
++
++export function startServer(root = REPO_ROOT) {
++  const server = createServer(async (req, res) => {
++    try {
++      const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
++      const file = resolve(root, "." + path);
++      if (file !== root && !file.startsWith(root + sep)) { res.writeHead(403).end(); return; }
++      const body = await readFile(file);
++      res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream", "cache-control": "no-store" });
++      res.end(body);
++    } catch { res.writeHead(404, { "content-type": "text/plain" }).end("not found"); }
++  });
++  return new Promise(ok => server.listen(0, "127.0.0.1", () => ok({ url: `http://127.0.0.1:${server.address().port}`, close: () => new Promise(r => server.close(r)) })));
++}
++
++if (process.argv[1] === fileURLToPath(import.meta.url)) {
++  const s = await startServer();
++  console.log("view3d harness: " + s.url + "/tests/v2/view3d/harness.html");
++}
+-- 
+2.43.0
+
+
+From 986ab0cc37fdc985e35ba7496854f35d08def726 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 8 Dec 2026 18:32:38 +0000
+Subject: [PATCH 2/2] WIP (unreviewed, agent stopped at rate limit): snapshot
+ of in-progress rework
+
+---
+ runtime/view3d/README.md          |  25 +++--
+ runtime/view3d/viewer.mjs         |  69 ++++++++++---
+ tests/v2/view3d/e2e.mjs           | 161 +++++++++++++++++++++++++++++-
+ tests/v2/view3d/geometry.test.mjs |  56 +++++++++++
+ tests/v2/view3d/harness.html      |   3 +-
+ tests/v2/view3d/viewer.test.mjs   |  34 +++++++
+ 6 files changed, 320 insertions(+), 28 deletions(-)
+ create mode 100644 tests/v2/view3d/viewer.test.mjs
+
+diff --git a/runtime/view3d/README.md b/runtime/view3d/README.md
+index 065d500..c697760 100644
+--- a/runtime/view3d/README.md
++++ b/runtime/view3d/README.md
+@@ -50,7 +50,7 @@ Builders that return scenes give an array of **groups**: `{ name, material, geom
+ 
+ - `body` (wood) and `head` (hide, top and bottom).
+ - `rim` (cord).
+-- `crack-k` (crack): a dark zig-zag slit.
++- `crack-k` (crack): a near-black zig-zag slit. Its base colour is at least 3:1 against the wood body, also after the mean grain darkening; a unit test checks this.
+ - `peg-k` (peg): a visible wedge with a head.
+ - `wrap-k` (hide-wrap): a lathed band of hide.
+ 
+@@ -59,6 +59,7 @@ How the slots behave:
+ - Slot k is placed with the radical inverse of k plus the golden angle. Adding more cracks, pegs or wraps never moves the earlier ones.
+ - Peg k sits in crack slot k, so a crack that has been pegged is no longer drawn. Only cracks in `[pegs, cracks)` are visible.
+ - Counts above `DRUM_LIMITS` throw `RangeError`.
++- Every state is a superset view: a group name that appears in two states has byte-identical buffers in both. Only which groups are present changes.
+ 
+ ## Viewer (`viewer.mjs`)
+ 
+@@ -69,7 +70,7 @@ import { drumGeometry } from "./runtime/view3d/geometry.mjs";
+ const v = createObjectViewer(document.querySelector("#drum"), { label: "古鼓：三處裂縫已補木楔", comfort: false });
+ v.setMesh(drumGeometry({ cracks: 5, pegs: 3, hideWraps: 2 }));
+ v.setMaterial("peg", { color: "#e0b070" });
+-v.strike();          // a brief squash plus a light flash; returns false (and does nothing) when reducedMotion
++v.strike();          // a brief squash plus a light flash; with reduced motion or comfort, only a steady highlight (returns false)
+ // … later
+ v.dispose();
+ ```
+@@ -79,8 +80,8 @@ v.dispose();
+ | option | default | meaning |
+ | --- | --- | --- |
+ | `label` | `"立體物件"` | the `aria-label` of the canvas, which has `role="img"`. Describe what the object shows. |
+-| `reducedMotion` | `prefers-reduced-motion` media query | Turns off the strike animation and the eased camera moves. |
+-| `comfort` | `false` | Adds `.v3d-comfort`: buttons are 56px or larger with a 28px font, and rotation is instant. `html.comfort` on the page has the same effect on the buttons. |
++| `reducedMotion` | `prefers-reduced-motion` media query | Turns off the strike squash and the eased camera moves. Without an explicit boolean the media query is read lazily, on every strike, rotation and animation frame, so a preference changed after creation applies at once (an animation already running stops moving). |
++| `comfort` | `false` | Adds `.v3d-comfort`: buttons are 56px or larger with a 28px font, rotation is instant and the strike is a steady highlight. `html.comfort` on the page has the same effect, also when added later. |
+ | `forceFallback` | `false` | Always uses the 2D canvas. Useful for testing. |
+ | `strings` | Traditional Chinese | Overrides the labels: `controls`, `left`, `right`, `up`, `down`, `reset`. |
+ 
+@@ -88,17 +89,19 @@ v.dispose();
+ 
+ | member | description |
+ | --- | --- |
+-| `setMesh(groups)` | Replaces the scene, uploads the buffers and refits the camera. Returns the viewer, so calls can be chained. |
+-| `setMaterial(nameOrMaterialKey, { color, roughness, grain, kind })` | Changes every group that matches by name or by material key. |
++| `setMesh(groups, { resetMaterials = false })` | Replaces the scene, uploads the buffers and refits the camera. Group names must be unique: a duplicate (also of a default `group-i` name) throws `TypeError` and leaves the scene unchanged. `setMaterial` overrides are kept: a group that still exists, with the same name and material key, keeps its own; a new group gets the overrides set for its material key. An override set by group name ends when that group is absent from a mesh. `resetMaterials: true` drops every override. Returns the viewer, so calls can be chained. |
++| `setMaterial(nameOrMaterialKey, { color, roughness, grain, kind })` | Changes every group that matches by name or, if no group has that name, by material key. Invalid values throw before anything changes. |
++| `getMaterial(nameOrMaterialKey)` | Returns `{ color: '#rrggbb', roughness, grain, kind }` of the first matching group. |
+ | `setVisible(nameOrMaterialKey, bool)` | Shows or hides the matching groups. |
+ | `rotateBy(dYaw, dPitch)` | Rotates by the given radians. Pitch is clamped to [-0.25, 1.35]. |
+ | `setRotation(yaw, pitch)` | Sets the rotation directly. |
+ | `getRotation()` | Returns `{ yaw, pitch }`. |
+-| `strike()` | Squashes the object and flashes the light for about 460ms. Returns `false` when reducedMotion is set. |
++| `strike()` | Squashes the object and flashes the light for about 460ms, and returns `true`. With reduced motion or comfort mode it shows a steady highlight for the same time instead (no scale, no fade, no camera move) and returns `false`. |
+ | `render()` | Draws a frame immediately. |
+ | `snapshot()` | Renders synchronously and returns a PNG data URL of the active canvas. |
+ | `isFallback`, `contextType` | `contextType` is `'webgl2'`, `'webgl'`, or `null` when the 2D fallback is active. |
+ | `element`, `canvas`, `animating` | `element` is the root `div.v3d`. `canvas` is the active canvas. `animating` is true while a frame is pending. |
++| `reducedMotion` | The current reduced-motion state: the explicit option, or the media query right now. |
+ | `dispose()` | Cancels the rAF, removes every listener, disconnects the ResizeObserver, deletes GL buffers and programs, calls `WEBGL_lose_context`, removes the DOM, and releases the shared stylesheet once nothing uses it. Calls made afterwards are no-ops. |
+ 
+ ### Accessibility
+@@ -116,7 +119,11 @@ v.dispose();
+ 
+ ## Tests
+ 
+-- `node --test tests/v2/view3d/` runs the geometry unit tests in Node. The folder includes an `index.js` shim for Node 22's directory resolution.
++- `node --test tests/v2/view3d/` runs the unit tests in Node: geometry (including the superset-state check and its mutation negative) and the crack contrast check (`viewer.test.mjs`). The folder includes an `index.js` shim for Node 22's directory resolution.
+ - `node tests/v2/view3d/e2e.mjs` runs the end-to-end tests in Chromium through the globally installed Playwright, using `tests/v2/view3d/harness.html` served by `server.mjs`.
+-  - It covers rendering, the buttons, the keyboard, comfort sizing, forced and `--disable-webgl` fallback, context loss and restore, dispose leaks, and console errors.
++  - It covers rendering, the buttons, the keyboard, comfort sizing, forced and `--disable-webgl` fallback, context loss and restore, and console errors.
++  - Strike: the silhouette must not change in comfort or reduced motion, and must change in normal mode.
++  - Reduced motion: a media change after creation is followed, including in the middle of a strike.
++  - `setMesh`: overrides are kept, and duplicate group names are rejected.
++  - Dispose in the middle of a strike: every `addEventListener` (window, document, canvas, buttons, matchMedia lists) must be removed and no rAF callback may fire, with and without ResizeObserver. The spy itself is checked against deliberate leaks.
+   - Screenshots go to `$SHOTS_DIR`, or by default to the session scratchpad, never inside the repo.
+diff --git a/runtime/view3d/viewer.mjs b/runtime/view3d/viewer.mjs
+index 7b402b4..8e8a7ff 100644
+--- a/runtime/view3d/viewer.mjs
++++ b/runtime/view3d/viewer.mjs
+@@ -10,6 +10,7 @@ const STEP = Math.PI / 12; // 15° per button press
+ const PITCH_MIN = -0.25, PITCH_MAX = 1.35;
+ const DEFAULT_YAW = 0.55, DEFAULT_PITCH = 0.42;
+ const STRIKE_MS = 460, EASE_MS = 170;
++const STILL_FLASH = 0.35; // steady highlight used instead of the squash when motion is off
+ 
+ export const PALETTE = Object.freeze({
+   ochre: "#c8913a", terracotta: "#b5573a", straw: "#d9b65c", indigo: "#3e4c7a", moss: "#6f7f45",
+@@ -19,7 +20,8 @@ const KINDS = { wood: 0, clay: 1, hide: 2, straw: 3, cloth: 4 };
+ export const DEFAULT_MATERIALS = Object.freeze({
+   wood: { color: "#9a6534", roughness: 0.72, grain: 0.85, kind: "wood" },
+   peg: { color: "#d7a560", roughness: 0.6, grain: 0.55, kind: "wood" },
+-  crack: { color: "#2b1a10", roughness: 1, grain: 0.1, kind: "wood" },
++  // near-black so a crack reads at >= 3:1 against the wood body, even where the grain darkens it
++  crack: { color: "#120a06", roughness: 1, grain: 0.1, kind: "wood" },
+   hide: { color: "#d8bd8a", roughness: 0.85, grain: 0.6, kind: "hide" },
+   "hide-wrap": { color: "#c9a36b", roughness: 0.8, grain: 0.6, kind: "hide" },
+   cord: { color: "#6f5230", roughness: 0.9, grain: 0.7, kind: "cloth" },
+@@ -61,6 +63,8 @@ function parseColor(c) {
+   throw new TypeError("view3d: color must be '#rrggbb' or [r, g, b] in 0..1");
+ }
+ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
++const toHex = c => "#" + c.map(v => Math.round(clamp(v, 0, 1) * 255).toString(16).padStart(2, "0")).join("");
++const MATERIAL_FIELDS = ["color", "roughness", "grain", "kind"];
+ const easeOut = t => 1 - (1 - t) * (1 - t) * (1 - t);
+ 
+ function resolveMaterial(m) {
+@@ -188,7 +192,10 @@ export function createObjectViewer(container, options = {}) {
+   if (!container || typeof container.appendChild !== "function") throw new TypeError("view3d: container must be a DOM element");
+   const doc = container.ownerDocument, win = doc.defaultView;
+   const opts = { label: "立體物件", comfort: false, forceFallback: false, ...options };
+-  if (typeof opts.reducedMotion !== "boolean") opts.reducedMotion = !!(win.matchMedia && win.matchMedia("(prefers-reduced-motion: reduce)").matches);
++  // reduced motion is read lazily (on every strike, rotation and animation frame), so a
++  // preference changed after creation takes effect at once; an explicit boolean wins
++  const motionQuery = typeof opts.reducedMotion === "boolean" || typeof win.matchMedia !== "function" ? null : win.matchMedia("(prefers-reduced-motion: reduce)");
++  const reducedMotion = () => typeof opts.reducedMotion === "boolean" ? opts.reducedMotion : !!(motionQuery && motionQuery.matches);
+   const strings = { ...STRINGS, ...(opts.strings || {}) };
+   const listeners = [];
+   const on = (t, type, fn, o) => { t.addEventListener(type, fn, o); listeners.push([t, type, fn, o]); };
+@@ -222,18 +229,20 @@ export function createObjectViewer(container, options = {}) {
+   container.appendChild(root);
+ 
+   // ----- state -----
+-  let groups = [];                 // [{ name, material: resolved, materialKey, geometry, gl: {...} }]
++  let groups = [];                 // [{ name, material: resolved, materialKey, override, geometry, gl: {...} }]
++  const keyOverrides = new Map();  // materialKey -> setMaterial fields applied by material key
+   let box = { min: [-0.5, -0.5, -0.5], max: [0.5, 0.5, 0.5], center: [0, 0, 0], radius: 0.87 };
+   let yaw = DEFAULT_YAW, pitch = DEFAULT_PITCH;
+   let ease = null;                 // { fromYaw, fromPitch, toYaw, toPitch, t0 }
+   let strikeT0 = null;
++  let strikeStill = false;         // strike shown as a steady highlight (no squash)
+   let rafId = 0;
+   let disposed = false;
+   let fallback = false;
+   let gl = null, contextType = null, prog = null, shadowProg = null, shadowBuf = null, uintExt = null;
+   let width = 1, height = 1;
+ 
+-  const motionOff = () => opts.reducedMotion || opts.comfort || doc.documentElement.classList.contains("comfort");
++  const motionOff = () => reducedMotion() || !!opts.comfort || doc.documentElement.classList.contains("comfort");
+ 
+   // ----- WebGL setup -----
+   function compile(type, src) {
+@@ -305,6 +314,8 @@ export function createObjectViewer(container, options = {}) {
+   // ----- camera / animation -----
+   function animState(now) {
+     let y = yaw, p = pitch, sq = 0, flash = 0, active = false;
++    const still = motionOff();
++    if (ease && still) ease = null; // motion turned off mid-ease: jump to the target
+     if (ease) {
+       const t = clamp((now - ease.t0) / EASE_MS, 0, 1), k = easeOut(t);
+       y = ease.fromYaw + (ease.toYaw - ease.fromYaw) * k; p = ease.fromPitch + (ease.toPitch - ease.fromPitch) * k;
+@@ -312,8 +323,10 @@ export function createObjectViewer(container, options = {}) {
+     }
+     if (strikeT0 !== null) {
+       const t = clamp((now - strikeT0) / STRIKE_MS, 0, 1), fade = (1 - t) * (1 - t);
+-      sq = Math.sin(t * Math.PI * 3) * fade; flash = 0.9 * fade * fade;
+-      if (t >= 1) { strikeT0 = null; sq = 0; flash = 0; } else active = true;
++      if (still) strikeStill = true;
++      if (t >= 1) { strikeT0 = null; strikeStill = false; }
++      else if (strikeStill) { flash = STILL_FLASH; active = true; }  // no scale, no fade: a steady highlight
++      else { sq = Math.sin(t * Math.PI * 3) * fade; flash = 0.9 * fade * fade; active = true; }
+     }
+     return { yaw: y, pitch: p, sq, flash, active };
+   }
+@@ -541,16 +554,30 @@ export function createObjectViewer(container, options = {}) {
+     const exact = groups.filter(g => g.name === name);
+     return exact.length ? exact : groups.filter(g => g.materialKey === name);
+   }
++  const byMaterialKey = name => !groups.some(g => g.name === name);
+   const api = {
+-    setMesh(list) {
++    setMesh(list, { resetMaterials = false } = {}) {
+       if (disposed) return api;
+       if (!Array.isArray(list) || list.length === 0) throw new TypeError("view3d: setMesh needs a non-empty array of { name, geometry, material }");
++      const seen = new Map();
+       const next = list.map((g, i) => {
+         if (!g || typeof g !== "object") throw new TypeError(`view3d: group ${i} must be an object`);
+         assertGeometry(g.geometry, `group ${i} geometry`);
++        const name = String(g.name ?? "group-" + i);
++        if (seen.has(name)) throw new TypeError(`view3d: duplicate group name "${name}" (groups ${seen.get(name)} and ${i}); group names must be unique`);
++        seen.set(name, i);
+         const materialKey = typeof g.material === "string" ? g.material : (g.name || "wood");
+-        return { name: String(g.name ?? "group-" + i), materialKey, material: resolveMaterial(g.material ?? "wood"), geometry: g.geometry, hidden: !!g.hidden, gl: null };
++        return { name, materialKey, material: resolveMaterial(g.material ?? "wood"), override: null, geometry: g.geometry, hidden: !!g.hidden, gl: null };
+       });
++      // keep setMaterial overrides: a group that still exists (same name and material key)
++      // keeps its own; a new group gets what was set for its material key
++      if (resetMaterials) keyOverrides.clear();
++      const prev = new Map(resetMaterials ? [] : groups.map(g => [g.name, g]));
++      for (const g of next) {
++        const old = prev.get(g.name);
++        const ov = old && old.materialKey === g.materialKey ? old.override : keyOverrides.get(g.materialKey);
++        if (ov) { g.override = { ...ov }; g.material = resolveMaterial({ ...g.material, ...ov }); }
++      }
+       for (const g of groups) freeGroupGL(g);
+       groups = next;
+       box = meshBounds(groups);
+@@ -561,15 +588,23 @@ export function createObjectViewer(container, options = {}) {
+       return api;
+     },
+     setMaterial(name, m) {
++      if (disposed) return api;
++      if (!m || typeof m !== "object") throw new TypeError("view3d: setMaterial needs { color, roughness, grain, kind }");
+       const hit = findGroups(name);
+       if (!hit.length) throw new RangeError("view3d: no group or material named " + name);
+-      for (const g of hit) {
+-        const cur = g.material;
+-        g.material = resolveMaterial({ color: cur.color, roughness: cur.roughness, grain: cur.grain, kind: cur.kind, ...m });
+-      }
++      const patch = Object.fromEntries(MATERIAL_FIELDS.filter(k => m[k] !== undefined).map(k => [k, m[k]]));
++      const resolved = hit.map(g => resolveMaterial({ ...g.material, ...patch })); // throws before any change
++      hit.forEach((g, i) => { g.material = resolved[i]; g.override = { ...(g.override || {}), ...patch }; });
++      if (byMaterialKey(name)) keyOverrides.set(name, { ...(keyOverrides.get(name) || {}), ...patch });
+       schedule();
+       return api;
+     },
++    getMaterial(name) {
++      const g = findGroups(name)[0];
++      if (!g) throw new RangeError("view3d: no group or material named " + name);
++      const { color, roughness, grain, kind } = g.material;
++      return { color: toHex(color), roughness, grain, kind };
++    },
+     setVisible(name, visible) {
+       const hit = findGroups(name);
+       if (!hit.length) throw new RangeError("view3d: no group or material named " + name);
+@@ -580,11 +615,14 @@ export function createObjectViewer(container, options = {}) {
+     rotateBy(dx, dy) { if (!Number.isFinite(dx) || !Number.isFinite(dy)) throw new TypeError("view3d: rotateBy needs finite radians"); rotateTo(yaw + dx, pitch + dy, false); return api; },
+     setRotation(y, p = pitch) { if (!Number.isFinite(y) || !Number.isFinite(p)) throw new TypeError("view3d: setRotation needs finite radians"); rotateTo(y, p, false); return api; },
+     getRotation() { return { yaw, pitch }; },
++    // Squash plus flash; with reduced motion or comfort mode only a steady, non-moving
++    // highlight is shown (no scale, no fade) and the call returns false.
+     strike() {
+-      if (disposed || opts.reducedMotion) return false;
++      if (disposed) return false;
++      strikeStill = motionOff();
+       strikeT0 = win.performance.now();
+       schedule();
+-      return true;
++      return !strikeStill;
+     },
+     render() { if (rafId) { win.cancelAnimationFrame(rafId); rafId = 0; } const a = renderNow(); if (a.active) schedule(); return api; },
+     snapshot() { renderNow(); return (fallback ? flatCanvas : glCanvas).toDataURL("image/png"); },
+@@ -593,10 +631,11 @@ export function createObjectViewer(container, options = {}) {
+     get element() { return root; },
+     get canvas() { return fallback ? flatCanvas : glCanvas; },
+     get animating() { return !!(rafId || ease || strikeT0 !== null); },
++    get reducedMotion() { return reducedMotion(); },
+     dispose() {
+       if (disposed) return;
+       if (rafId) win.cancelAnimationFrame(rafId);
+-      rafId = 0; ease = null; strikeT0 = null;
++      rafId = 0; ease = null; strikeT0 = null; strikeStill = false;
+       for (const [t, type, fn, o] of listeners) t.removeEventListener(type, fn, o);
+       listeners.length = 0;
+       if (ro) ro.disconnect();
+diff --git a/tests/v2/view3d/e2e.mjs b/tests/v2/view3d/e2e.mjs
+index 9e72539..f572e5f 100644
+--- a/tests/v2/view3d/e2e.mjs
++++ b/tests/v2/view3d/e2e.mjs
+@@ -51,6 +51,25 @@ function installHelpers() {
+       let n = 0; for (let k = 0; k < p.data.length; k += 4) if (Math.abs(p.data[k] - q.data[k]) + Math.abs(p.data[k + 1] - q.data[k + 1]) + Math.abs(p.data[k + 2] - q.data[k + 2]) + Math.abs(p.data[k + 3] - q.data[k + 3]) > 24) n++;
+       return n / (p.width * p.height);
+     },
++    // fraction of pixels whose opaque mask (alpha > 200) differs: a silhouette change, ignoring colour
++    async maskDiff(a, b) {
++      const [p, q] = await Promise.all([pixels(a), pixels(b)]);
++      if (p.width !== q.width || p.height !== q.height) return 1;
++      let n = 0; for (let k = 3; k < p.data.length; k += 4) if ((p.data[k] > 200) !== (q.data[k] > 200)) n++;
++      return n / (p.width * p.height);
++    },
++    // strike(), then snapshots over the strike window; returns silhouette / colour change vs rest
++    async strikeFrames(id, v) {
++      v = v || window.viewers[id];
++      const sleep = ms => new Promise(r => setTimeout(r, ms));
++      const rest = v.snapshot();
++      const ret = v.strike();
++      const first = v.snapshot(), urls = [first];
++      for (let i = 0; i < 5; i++) { await sleep(30); urls.push(v.snapshot()); }
++      const masks = []; for (const u of urls) masks.push(await window.T.maskDiff(rest, u));
++      for (let i = 0; i < 100 && v.animating; i++) await new Promise(r => requestAnimationFrame(r));
++      return { ret, maskMax: Math.max(...masks), firstColour: await window.T.diff(rest, first), endedClean: !v.animating, endColour: await window.T.diff(rest, v.snapshot()) };
++    },
+     // every control >= min x min CSS px; returns the offenders
+     small(min) { return [...document.querySelectorAll(".v3d-controls button")].map(b => b.getBoundingClientRect()).filter(r => r.width < min || r.height < min).length; },
+     // elementFromPoint at each control centre must hit that control
+@@ -65,6 +84,53 @@ function installHelpers() {
+     },
+   };
+ }
++// Spies on every EventTarget / MediaQueryList listener and every rAF while one viewer lives.
++function installSpy() {
++  window.spyLifecycle = async mode => {
++    const raf0 = window.requestAnimationFrame, caf0 = window.cancelAnimationFrame;
++    const frame = () => new Promise(r => raf0(r));
++    const P = EventTarget.prototype, add0 = P.addEventListener, rem0 = P.removeEventListener;
++    const MQ = window.MediaQueryList.prototype, addL0 = MQ.addListener, remL0 = MQ.removeListener;
++    const RO = window.ResizeObserver;
++    const live = [], targets = new Set(); let adds = 0, removes = 0;
++    const cap = o => typeof o === "boolean" ? o : !!(o && o.capture);
++    const desc = t => t === window ? "window" : t === document ? "document" : t instanceof MediaQueryList ? "mql:" + t.media : t.nodeName;
++    const track = (t, type, fn, o) => { adds++; targets.add(desc(t)); live.push([t, type, fn, cap(o)]); };
++    const untrack = (t, type, fn, o) => { removes++; const i = live.findIndex(l => l[0] === t && l[1] === type && l[2] === fn && l[3] === cap(o)); if (i >= 0) live.splice(i, 1); };
++    const rafs = new Map(); let disposed = false, firedAfter = 0;
++    P.addEventListener = function (type, fn, o) { track(this, type, fn, o); return add0.call(this, type, fn, o); };
++    P.removeEventListener = function (type, fn, o) { untrack(this, type, fn, o); return rem0.call(this, type, fn, o); };
++    MQ.addListener = function (fn) { track(this, "change", fn, false); return addL0.call(this, fn); };
++    MQ.removeListener = function (fn) { untrack(this, "change", fn, false); return remL0.call(this, fn); };
++    window.requestAnimationFrame = cb => { const rec = { fired: false, cancelled: false }; const id = raf0(t => { rec.fired = true; if (disposed) firedAfter++; cb(t); }); rafs.set(id, rec); return id; };
++    window.cancelAnimationFrame = id => { const rec = rafs.get(id); if (rec) rec.cancelled = true; return caf0(id); };
++    if (mode === "noro") delete window.ResizeObserver;
++    let mid = null, extra = [];
++    try {
++      const el = document.createElement("div"); el.style.width = "480px"; document.body.prepend(el);
++      const v = window.H.createObjectViewer(el, { label: "spy" }).setMesh(window.H.drumGeometry({ cracks: 5, pegs: 3, hideWraps: 2 }));
++      if (mode === "noro") window.ResizeObserver = RO;
++      el.querySelector('[data-v3d="up"]').click();
++      await frame();
++      const strike = v.strike();
++      await frame(); await frame();
++      mid = { strike, animating: v.animating, pending: [...rafs.values()].filter(r => !r.fired && !r.cancelled).length };
++      if (mode === "leaky") {      // deliberate leaks the spy must catch
++        const f = () => {}, mq = window.matchMedia("(prefers-reduced-motion: reduce)");
++        window.addEventListener("resize", f); mq.addEventListener("change", f); window.requestAnimationFrame(() => {});
++        extra = [() => rem0.call(window, "resize", f), () => rem0.call(mq, "change", f)];
++      }
++      v.dispose(); disposed = true; el.remove();
++      for (let i = 0; i < 45; i++) await frame();
++      await new Promise(r => setTimeout(r, 600));  // well past the 460ms strike
++    } finally {
++      P.addEventListener = add0; P.removeEventListener = rem0; MQ.addListener = addL0; MQ.removeListener = remL0;
++      window.requestAnimationFrame = raf0; window.cancelAnimationFrame = caf0; window.ResizeObserver = RO;
++      for (const x of extra) x();
++    }
++    return { adds, removes, targets: [...targets], leaked: live.map(l => desc(l[0]) + ":" + l[1]), rafRequested: rafs.size, unresolved: [...rafs.values()].filter(r => !r.fired && !r.cancelled).length, firedAfter, mid };
++  };
++}
+ const idle = page => page.waitForFunction(() => Object.values(window.viewers || {}).every(v => !v.animating) && window.__pending().raf === 0, null, { timeout: 5000 });
+ const snap = (page, id) => page.evaluate(id => window.viewers[id].snapshot(), id);
+ const stats = (page, url) => page.evaluate(u => window.T.stats(u), url);
+@@ -204,10 +270,99 @@ try {
+   const optComfort = await phone.evaluate(() => { const el = document.createElement("div"); document.body.append(el); const v = window.H.createObjectViewer(el, { label: "x", comfort: true }); v.setMesh(window.H.potGeometry({ shape: "cup" })); const r = v.element.classList.contains("v3d-comfort"); v.dispose(); el.remove(); return r; });
+   check("comfort option sets v3d-comfort class", optComfort);
+ 
+-  // 10. reduced motion: strike is skipped
++  // 10. reduced motion: strike shows only a steady highlight (no squash, no scale)
+   const rm = await open(browser, "?rm&only=drum", { width: 390, height: 844 });
+-  const rmStrike = await rm.evaluate(() => ({ r: window.viewers.drum.strike(), raf: window.__pending().raf, anim: window.viewers.drum.animating }));
+-  check("reducedMotion: strike() is a no-op", rmStrike.r === false && rmStrike.raf === 0 && !rmStrike.anim, JSON.stringify(rmStrike));
++  const rmStrike = await rm.evaluate(() => window.T.strikeFrames("drum"));
++  check("reducedMotion: strike() returns false and never changes the silhouette", rmStrike.ret === false && rmStrike.maskMax === 0 && rmStrike.endedClean, JSON.stringify(rmStrike));
++  check("reducedMotion: strike still gives a visible, then cleared, highlight", rmStrike.firstColour > 0.01 && rmStrike.endColour < 0.002, JSON.stringify(rmStrike));
++
++  // 10b. comfort mode: same steady highlight; normal mode squashes (positive control for the mask check)
++  const cs = await open(browser, "?only=drum", { width: 1440, height: 900 });
++  const normalStrike = await cs.evaluate(() => window.T.strikeFrames("drum"));
++  check("normal strike squashes the silhouette (mask check is live)", normalStrike.ret === true && normalStrike.maskMax > 0.001 && normalStrike.endedClean, JSON.stringify(normalStrike));
++  const htmlComfort = await cs.evaluate(async () => { document.documentElement.classList.add("comfort"); const r = await window.T.strikeFrames("drum"); document.documentElement.classList.remove("comfort"); return r; });
++  check("html.comfort: strike is a non-moving highlight", htmlComfort.ret === false && htmlComfort.maskMax === 0 && htmlComfort.firstColour > 0.01 && htmlComfort.endedClean && htmlComfort.endColour < 0.002, JSON.stringify(htmlComfort));
++  const optComfortStrike = await cs.evaluate(async () => {
++    const el = document.createElement("div"); el.style.width = "500px"; document.body.prepend(el);
++    const v = window.H.createObjectViewer(el, { label: "comfort strike", comfort: true }).setMesh(window.H.drumGeometry({ cracks: 4, pegs: 2 }));
++    const r = await window.T.strikeFrames(null, v); v.dispose(); el.remove(); return r;
++  });
++  check("comfort option: strike is a non-moving highlight", optComfortStrike.ret === false && optComfortStrike.maskMax === 0 && optComfortStrike.firstColour > 0.01, JSON.stringify(optComfortStrike));
++
++  // 10c. reduced motion is read lazily: a preference changed after creation applies at once
++  const lz = await open(browser, "?only=drum", { width: 1440, height: 900 });
++  const lzBefore = await lz.evaluate(() => window.viewers.drum.reducedMotion);
++  await lz.emulateMedia({ reducedMotion: "reduce" });
++  const lzAfter = await lz.evaluate(async () => {
++    const v = window.viewers.drum, r = await window.T.strikeFrames("drum");
++    v.element.querySelector('[data-v3d="right"]').click();
++    const first = v.snapshot();
++    for (let i = 0; i < 100 && v.animating; i++) await new Promise(f => requestAnimationFrame(f));
++    return { rm: v.reducedMotion, strike: r, rotateFrameVsFinal: await window.T.diff(first, v.snapshot()) };
++  });
++  check("media change to reduce after creation: strike no longer squashes", !lzBefore && lzAfter.rm && lzAfter.strike.ret === false && lzAfter.strike.maskMax === 0, JSON.stringify({ lzBefore, ...lzAfter.strike }));
++  check("media change to reduce after creation: button rotation is instant", lzAfter.rotateFrameVsFinal < 0.002, lzAfter.rotateFrameVsFinal.toFixed(4));
++  // flipping the preference while a strike is already squashing stops the squash mid-flight
++  await lz.emulateMedia({ reducedMotion: "no-preference" });
++  const midRest = await lz.evaluate(() => { const v = window.viewers.drum; window.__rest = v.snapshot(); return v.strike(); });
++  await lz.emulateMedia({ reducedMotion: "reduce" });
++  const midFlip = await lz.evaluate(async () => { const v = window.viewers.drum; const anim = v.animating; const u = v.snapshot(); return { anim, mask: await window.T.maskDiff(window.__rest, u) }; });
++  check("media change mid-strike: the squash stops at once", midRest === true && midFlip.anim && midFlip.mask === 0, JSON.stringify({ midRest, ...midFlip }));
++  const explicit = await lz.evaluate(async () => {
++    const el = document.createElement("div"); el.style.width = "500px"; document.body.prepend(el);
++    const v = window.H.createObjectViewer(el, { label: "explicit", reducedMotion: false }).setMesh(window.H.drumGeometry({ cracks: 4, pegs: 2 }));
++    const r = await window.T.strikeFrames(null, v); v.dispose(); el.remove(); return r;
++  });
++  check("negative: explicit reducedMotion:false still squashes under a reduce preference", explicit.ret === true && explicit.maskMax > 0.001, JSON.stringify(explicit));
++  await lz.emulateMedia({ reducedMotion: "no-preference" });
++  check("media change back to no-preference: strike squashes again", (await lz.evaluate(() => window.T.strikeFrames("drum"))).maskMax > 0.001);
++
++  // 10d. setMesh keeps setMaterial overrides for groups that still exist; duplicate names are rejected
++  const mo = await open(browser, "?only=drum", { width: 1440, height: 900 });
++  const keep = await mo.evaluate(async () => {
++    const v = window.viewers.drum, H = window.H, m = n => v.getMaterial(n);
++    const state = (cracks, pegs, hideWraps) => H.drumGeometry({ cracks, pegs, hideWraps });
++    const plain = v.snapshot();
++    v.setMaterial("wood", { color: "#5a7a3a" }).setMaterial("peg", { color: "#e0b070" }).setMaterial("wrap-0", { color: "#112233" }).setMaterial("body", { roughness: 0.3 }).setMaterial("crack-4", { color: "#ff0000" });
++    const tinted = v.snapshot();
++    v.setMesh(state(5, 3, 2));
++    const remeshed = v.snapshot();
++    v.setMesh(state(6, 4, 1));
++    const grown = { body: m("body"), peg0: m("peg-0").color, peg3: m("peg-3").color, wrap0: m("wrap-0").color, crack4: m("crack-4").color, crack5: m("crack-5").color, head: m("head").color };
++    v.setMesh(state(6, 4, 0)); v.setMesh(state(6, 4, 1));
++    const wrapBack = m("wrap-0").color;
++    v.setMesh(state(6, 4, 1), { resetMaterials: true });
++    const reset = { body: m("body").color, peg0: m("peg-0").color, crack4: m("crack-4").color };
++    return { tintVisible: await window.T.diff(plain, tinted), remeshDiff: await window.T.diff(tinted, remeshed), grown, wrapBack, reset };
++  });
++  check("setMesh with the same groups keeps every override (pixel-identical)", keep.tintVisible > 0.02 && keep.remeshDiff < 0.001, `override visible ${keep.tintVisible.toFixed(3)}, after setMesh ${keep.remeshDiff.toFixed(4)}`);
++  const g = keep.grown;
++  check("setMesh keeps name overrides for surviving groups", g.body.color === "#5a7a3a" && g.body.roughness === 0.3 && g.wrap0 === "#112233" && g.crack4 === "#ff0000" && g.peg0 === "#e0b070", JSON.stringify(g));
++  check("setMesh applies material-key overrides to new groups only for that key", g.peg3 === "#e0b070" && g.crack5 === "#120a06" && g.head === "#d8bd8a", JSON.stringify(g));
++  check("an override does not outlive its group; resetMaterials drops all", keep.wrapBack === "#c9a36b" && keep.reset.body === "#9a6534" && keep.reset.peg0 === "#d7a560" && keep.reset.crack4 === "#120a06", JSON.stringify({ wrapBack: keep.wrapBack, ...keep.reset }));
++  const dup = await mo.evaluate(async () => {
++    const v = window.viewers.drum, geo = window.H.drumGeometry()[0].geometry;
++    const before = v.snapshot();
++    const tryMesh = list => { try { v.setMesh(list); return null; } catch (e) { return { type: e.constructor.name, msg: e.message }; } };
++    const explicit = tryMesh([{ name: "a", geometry: geo }, { name: "b", geometry: geo }, { name: "a", geometry: geo }]);
++    const implicit = tryMesh([{ geometry: geo }, { name: "group-0", geometry: geo }]);
++    const unchanged = { peg0: (() => { try { return v.getMaterial("peg-0").color; } catch { return "missing"; } })(), diff: await window.T.diff(before, v.snapshot()) };
++    const unique = tryMesh([{ name: "a", geometry: geo }, { name: "b", geometry: geo }]);
++    return { explicit, implicit, unchanged, unique };
++  });
++  check("duplicate group names are rejected with a clear TypeError", dup.explicit?.type === "TypeError" && /duplicate group name "a" \(groups 0 and 2\)/.test(dup.explicit.msg) && dup.implicit?.type === "TypeError" && /"group-0"/.test(dup.implicit.msg), JSON.stringify(dup));
++  check("a rejected setMesh leaves the scene untouched; unique names still work", dup.unchanged.diff < 0.001 && /^#/.test(dup.unchanged.peg0) && dup.unique === null, JSON.stringify(dup.unchanged));
++
++  // 10e. dispose mid-strike: every listener added is removed, no rAF callback fires afterwards
++  const spy = await open(browser, "?only=pot", { width: 1440, height: 900 });
++  await spy.evaluate(installSpy);
++  const spyRO = await spy.evaluate(() => window.spyLifecycle("ro"));
++  check("dispose mid-strike: every addEventListener has a matching removeEventListener", spyRO.adds > 10 && spyRO.leaked.length === 0 && spyRO.targets.includes("CANVAS") && spyRO.targets.includes("BUTTON"), JSON.stringify(spyRO));
++  check("dispose mid-strike: strike was in flight and no rAF fires after dispose", spyRO.mid.strike && spyRO.mid.animating && spyRO.mid.pending >= 1 && spyRO.firedAfter === 0 && spyRO.unresolved === 0, JSON.stringify(spyRO));
++  const spyNoRO = await spy.evaluate(() => window.spyLifecycle("noro"));
++  check("dispose without ResizeObserver: the window resize listener is removed too", spyNoRO.targets.includes("window") && spyNoRO.leaked.length === 0 && spyNoRO.firedAfter === 0 && spyNoRO.unresolved === 0, JSON.stringify(spyNoRO));
++  const spyLeak = await spy.evaluate(() => window.spyLifecycle("leaky"));
++  check("spy negative: a leaked window / matchMedia listener and a stray rAF are detected", spyLeak.leaked.length === 2 && spyLeak.leaked.includes("window:resize") && spyLeak.leaked.some(l => l.startsWith("mql:")) && spyLeak.firedAfter === 1, JSON.stringify(spyLeak));
+ 
+   // 11. dispose leaves nothing behind
+   const disp = await page.evaluate(async () => {
+diff --git a/tests/v2/view3d/geometry.test.mjs b/tests/v2/view3d/geometry.test.mjs
+index 3a28bd9..7ce2d51 100644
+--- a/tests/v2/view3d/geometry.test.mjs
++++ b/tests/v2/view3d/geometry.test.mjs
+@@ -122,6 +122,62 @@ test("drumGeometry: groups follow cracks, pegs and hide wraps", () => {
+   assert.ok(maxR > shellR - 0.05 && maxR < shellR + 0.08, "peg head near the shell surface");
+ });
+ 
++// Names shared by two drum states whose buffers differ byte-for-byte (empty = superset-consistent).
++const BUFFERS = ["positions", "normals", "uvs", "indices"];
++const bytes = a => Buffer.from(a.buffer, a.byteOffset, a.byteLength);
++function sharedMismatches(a, b) {
++  const byName = new Map(b.map(g => [g.name, g]));
++  const bad = [];
++  for (const g of a) {
++    const h = byName.get(g.name);
++    if (!h) continue;
++    if (g.material !== h.material || BUFFERS.some(k => g.geometry[k].constructor !== h.geometry[k].constructor || Buffer.compare(bytes(g.geometry[k]), bytes(h.geometry[k])) !== 0)) bad.push(g.name);
++  }
++  return bad;
++}
++const DRUM_STATES = [
++  [0, 0, 0], [1, 0, 0], [3, 0, 1], [5, 3, 2], [7, 4, 3], [6, 6, 1], [4, 9, 0], [12, 2, 5],
++  [20, 11, 7], [DRUM_LIMITS.cracks, 20, DRUM_LIMITS.hideWraps], [2, DRUM_LIMITS.pegs, 12],
++];
++
++test("drumGeometry: every state is a superset view (shared groups are byte-identical)", () => {
++  const scenes = DRUM_STATES.map(([cracks, pegs, hideWraps]) => ({ key: `${cracks}/${pegs}/${hideWraps}`, groups: drumGeometry({ cracks, pegs, hideWraps }) }));
++  let compared = 0;
++  for (let i = 0; i < scenes.length; i++) for (let j = i + 1; j < scenes.length; j++) {
++    const a = scenes[i], b = scenes[j];
++    const names = new Set(b.groups.map(g => g.name));
++    compared += a.groups.filter(g => names.has(g.name)).length;
++    assert.deepEqual(sharedMismatches(a.groups, b.groups), [], `${a.key} vs ${b.key}: only group presence may differ`);
++  }
++  // not vacuous: crack, peg and wrap groups really are shared between states
++  assert.ok(compared > 300, `compared ${compared} shared groups`);
++  const shared = (x, y) => drumGeometry(x).filter(g => drumGeometry(y).some(h => h.name === g.name)).map(g => g.name);
++  assert.ok(shared({ cracks: 7, pegs: 4, hideWraps: 3 }, { cracks: 12, pegs: 2, hideWraps: 5 }).some(n => n.startsWith("crack-")));
++  assert.ok(shared({ cracks: 7, pegs: 4, hideWraps: 3 }, { cracks: 12, pegs: 2, hideWraps: 5 }).some(n => n.startsWith("peg-")));
++  assert.ok(shared({ cracks: 7, pegs: 4, hideWraps: 3 }, { cracks: 12, pegs: 2, hideWraps: 5 }).some(n => n.startsWith("wrap-")));
++  // presence still differs: crack-2 is visible until peg-2 fills it
++  assert.ok(drumGeometry({ cracks: 4, pegs: 2 }).some(g => g.name === "crack-2"));
++  assert.ok(!drumGeometry({ cracks: 4, pegs: 3 }).some(g => g.name === "crack-2"));
++});
++
++test("superset check negative: a perturbed shared group is detected", () => {
++  const a = drumGeometry({ cracks: 7, pegs: 4, hideWraps: 3 });
++  const clone = () => drumGeometry({ cracks: 9, pegs: 3, hideWraps: 4 });
++  assert.deepEqual(sharedMismatches(a, clone()), []);
++  for (const name of ["body", "crack-5", "peg-1", "wrap-2"]) {
++    // flip the lowest bit of one position float: the smallest possible geometric change
++    const b = clone(), g = b.find(x => x.name === name).geometry;
++    const pos = new Float32Array(g.positions); bytes(pos)[4] ^= 1;
++    g.positions = pos;
++    assert.deepEqual(sharedMismatches(a, b), [name], `perturbed ${name} must be reported`);
++  }
++  // other buffers and a different tessellation are caught too
++  const n = clone(); const ng = n.find(x => x.name === "peg-0").geometry; ng.normals = new Float32Array(ng.normals); ng.normals[0] = -ng.normals[0];
++  assert.deepEqual(sharedMismatches(a, n), ["peg-0"]);
++  const seg = drumGeometry({ cracks: 7, pegs: 4, hideWraps: 3, segments: 41 });
++  assert.deepEqual(sharedMismatches(a, seg).sort(), ["body", "head", "rim", "wrap-0", "wrap-1", "wrap-2"].sort());
++});
++
+ test("potGeometry and raftGeometry", () => {
+   for (const shape of ["pot", "cup", "bowl"]) {
+     const g = potGeometry({ shape });
+diff --git a/tests/v2/view3d/harness.html b/tests/v2/view3d/harness.html
+index 2847774..775e1f5 100644
+--- a/tests/v2/view3d/harness.html
++++ b/tests/v2/view3d/harness.html
+@@ -45,7 +45,8 @@
+ import { createObjectViewer } from "../../../runtime/view3d/viewer.mjs";
+ import { drumGeometry, potGeometry, raftGeometry } from "../../../runtime/view3d/geometry.mjs";
+ const q = new URLSearchParams(location.search);
+-const common = { reducedMotion: q.has("rm"), comfort: q.has("comfort"), forceFallback: q.has("force2d") };
++const common = { reducedMotion: q.has("rm") ? true : undefined, // undefined: follow prefers-reduced-motion
++  comfort: q.has("comfort"), forceFallback: q.has("force2d") };
+ const meshes = {
+   drum: () => drumGeometry({ cracks: 5, pegs: 3, hideWraps: 2 }),
+   pot: () => potGeometry({ shape: "pot" }),
+diff --git a/tests/v2/view3d/viewer.test.mjs b/tests/v2/view3d/viewer.test.mjs
+new file mode 100644
+index 0000000..4910088
+--- /dev/null
++++ b/tests/v2/view3d/viewer.test.mjs
+@@ -0,0 +1,34 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { DEFAULT_MATERIALS } from "../../../runtime/view3d/viewer.mjs";
++
++// WCAG relative luminance and contrast ratio, computed here independently of the viewer.
++const channel = v => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
++const rgb = hex => { assert.match(hex, /^#[0-9a-f]{6}$/i); return [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); };
++const luminance = c => 0.2126 * channel(c[0]) + 0.7152 * channel(c[1]) + 0.0722 * channel(c[2]);
++const contrast = (a, b) => { const x = luminance(a), y = luminance(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
++// The wood shader darkens albedo by uGrain * (0.20 * streak + 0.16 * (1 - g)); with streak and
++// g averaging 0.5 this is the mean grain-darkened colour of a material on screen.
++const meanGrain = m => rgb(m.color).map(v => v * (1 - m.grain * (0.20 * 0.5 + 0.16 * 0.5)));
++
++test("luminance helper matches WCAG reference points", () => {
++  assert.equal(luminance([255, 255, 255]), 1);
++  assert.equal(luminance([0, 0, 0]), 0);
++  assert.ok(Math.abs(contrast([255, 255, 255], [0, 0, 0]) - 21) < 1e-9);
++  assert.ok(Math.abs(contrast([118, 118, 118], [255, 255, 255]) - 4.54) < 0.01);
++});
++
++test("crack contrasts with the drum body at >= 3:1", () => {
++  const crack = DEFAULT_MATERIALS.crack, body = DEFAULT_MATERIALS.wood;
++  const base = contrast(rgb(crack.color), rgb(body.color));
++  assert.ok(base >= 3, `base colours ${crack.color} vs ${body.color}: ${base.toFixed(2)}:1`);
++  const shaded = contrast(meanGrain(crack), meanGrain(body));
++  assert.ok(shaded >= 3, `mean grain-darkened: ${shaded.toFixed(2)}:1`);
++});
++
++test("contrast check negative: the previous crack colour and a mid-brown fail", () => {
++  const body = DEFAULT_MATERIALS.wood;
++  // the old #2b1a10 passed only on flat base colours and dropped to ~2.6:1 once the grain darkened the wood
++  assert.ok(contrast(meanGrain({ color: "#2b1a10", grain: 0.1 }), meanGrain(body)) < 3);
++  assert.ok(contrast(rgb("#6b4a2a"), rgb(body.color)) < 3);
++});
+-- 
+2.43.0
+

@@ -161,10 +161,15 @@ function frameHtml(scene, f, i, root) {
   return `<li class="frame"><figure>${art}<figcaption><span class="frame-no">第${i + 1}格</span>${esc(f.caption)}</figcaption></figure></li>`;
 }
 
+const FRAME_COUNT = ["零", "一", "兩", "三", "四", "五", "六", "七", "八", "九", "十"];
+export const SUMMARY_LABEL = "登錄摘要，不是經文原句";
+
 function quoteHtml(q, witnesses) {
   const w = q.witness === "claim" ? null : witnesses.find((x) => x.id === q.witness);
   const from = w ? `${esc(w.title)}｜${esc(w.locator)}` : "命題說明（登錄）";
-  return `<blockquote class="reg"><p>${esc(q.snippet)}</p><footer>出處：${from}</footer></blockquote>`;
+  // Registry snippets are self-written summaries (evidence.support / claim text), never verbatim
+  // scripture: say so on the quote itself so no reader takes them for the sutta's own words.
+  return `<blockquote class="reg" data-kind="summary"><p>${esc(q.snippet)}</p><footer>${SUMMARY_LABEL}｜出處：${from}</footer></blockquote>`;
 }
 
 export function renderScene(scene0, { claim, witnesses, lines }, { root = DEFAULT_ROOT, related = [], scenesBuilt = [], cssLinks = [] } = {}) {
@@ -238,7 +243,7 @@ ${cssLinks.map((h) => `<link rel="stylesheet" href="${esc(h)}">`).join("\n")}
 <div data-shell></div>
 <section data-stage="${esc(scene.id)}" aria-label="${esc(scene.title)}：動手玩">
 <p class="invite">${esc(inviteText(scene))}</p>
-<p class="modern-label">${MODERN}：以下四格是示意的分鏡，不是經文，也不是歷史重建。</p>
+<p class="modern-label">${MODERN}：以下${FRAME_COUNT[scene.staticFrames.length] || scene.staticFrames.length}格是示意的分鏡，不是經文，也不是歷史重建。</p>
 <ol class="frames">
 ${frames}
 </ol>
@@ -262,7 +267,7 @@ ${labHtml}
 <div class="cols">
 <div class="col" data-col="saw"><h3>你看到的</h3><p class="small">${MODERN}</p>${sawStatic}</div>
 <div class="col" data-col="said"><h3>經文說的</h3><p>${esc(claim.statement)}</p>${quotesByLine}<p class="small">出處見下方「原典出處」。</p></div>
-<div class="col" data-col="limits"><h3>模型的限制</h3>${paras(scene.closing.limits)}${paras(claim.limitations)}</div>
+<div class="col" data-col="limits"><h3>模型的限制</h3>${paras(scene.closing.limits)}${claim.limitations && !String(scene.closing.limits).includes(String(claim.limitations).trim()) ? paras(claim.limitations) : ""}</div>
 </div>
 </section>
 

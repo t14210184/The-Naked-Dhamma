@@ -150,6 +150,8 @@ for (const width of [320, 390, 1440]) {
     ok(!(await page.locator(SEL.tray).isVisible()), "tray hidden before the drum cracks");
     eq(await page.textContent(SEL.sound), "聲音：關");
     eq(await page.getAttribute(SEL.sound, "aria-pressed"), "false");
+    // The view renders its own closing, so the static #after columns are hidden (no double closing).
+    ok(await page.locator("#after[data-owned-by-view]").count() === 1 && !(await page.locator("#after").isVisible()), "static #after hidden while the view owns the closing");
     await shot("01-start", { fullPage: false });
   });
 
@@ -479,6 +481,7 @@ await T("no JS: invite, labeled storyboard, full story, both witnesses with loca
   for (const w of [SN, SA]) ok(await p.locator(`a[href="${w.url}"]`).isVisible(), "source link " + w.id);
   ok(await p.locator('a[href="../history.html#drum"]').isVisible() && await p.locator('a[href="../history-research.html#drum-parallels"]').isVisible(), "legacy anchors");
   ok(!(await p.locator("#nd-source-btn").count()), "no JS-only controls");
+  ok(await p.locator("#after").isVisible() && !(await p.locator("#after[data-owned-by-view]").count()), "no JS: static closing #after visible");
   if (!fs.existsSync(path.join(SHOTS, "06-nojs.png")) || true) await p.screenshot({ path: path.join(SHOTS, "06-nojs.png"), fullPage: true });
   await o.ctx.close();
 });

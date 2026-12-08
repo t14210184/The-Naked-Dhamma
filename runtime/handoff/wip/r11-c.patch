@@ -1,0 +1,2448 @@
+From c18d70fc68136e1b34beeca48050928131ff1751 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 8 Dec 2026 09:18:05 +0000
+Subject: [PATCH 1/3] R11 raft: pure reducer, captions, scene data and tests
+
+Work-Completed: raft reducer (build/cross/shore/walk, no early abandon), modern captions, scene data with literal registry quotes, 24 node tests
+Validation: node --test tests/v2/raft/*.test.mjs 24/24 pass; verify-product-state pass
+Blockers: none
+Next: SVG art + view module, harness, chromium e2e
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UWenAVxxSCjebKW1v3dkhb
+---
+ content/scenes/raft.scene.mjs  |  66 ++++++++++
+ runtime/stages/raft.mjs        | 107 ++++++++++++++++
+ runtime/stages/raft.text.mjs   |  78 ++++++++++++
+ tests/v2/raft/reducer.test.mjs | 220 +++++++++++++++++++++++++++++++++
+ tests/v2/raft/scene.test.mjs   | 113 +++++++++++++++++
+ 5 files changed, 584 insertions(+)
+ create mode 100644 content/scenes/raft.scene.mjs
+ create mode 100644 runtime/stages/raft.mjs
+ create mode 100644 runtime/stages/raft.text.mjs
+ create mode 100644 tests/v2/raft/reducer.test.mjs
+ create mode 100644 tests/v2/raft/scene.test.mjs
+
+diff --git a/content/scenes/raft.scene.mjs b/content/scenes/raft.scene.mjs
+new file mode 100644
+index 0000000..f6e22f2
+--- /dev/null
++++ b/content/scenes/raft.scene.mjs
+@@ -0,0 +1,66 @@
++// Scene data for "raft" (claim C00-004-R9-01; witnesses MN 22 / MA 200). Data only.
++// Everything in `quotes` / `witnessCards` is a literal substring of an allowed registry field.
++// Everything else is modern adaptation (shown under the visible label 「現代改編／示意」).
++export default {
++  id: "raft",
++  title: "筏與對岸",
++  claim: "C00-004-R9-01",
++  witnessesShown: ["E00-MN22", "E00-MA200"],
++  invite: "前面是一片沒有船、也沒有橋的大水，岸邊散著草和木。動手紮一個筏，渡到對岸，再看看筏要怎麼辦。",
++  verbLabel: "紮筏、渡水、放下",
++  labels: ["示意模型", "藝術重建", "現代改編／示意"],
++  staticFrames: [
++    { caption: "岸邊散著草和木，前面是一片沒有船也沒有橋的大水。旅人一件一件撿起草木，排到水邊。（現代改編／示意）" },
++    { caption: "草木還散著，中間有縫隙。旅人用繩子一道一道紮緊，縫隙慢慢合起來。（現代改編／示意）" },
++    { caption: "筏紮好了，推下平靜的紙雕水面。旅人在筏上，用手和腳划水。（現代改編／示意）" },
++    { caption: "筏一點一點靠近對岸，旅人走上岸。筏還在水邊。（現代改編／示意）" },
++    { caption: "把筏頂在頭上或扛在肩上，旅人的背彎了，腳步慢了；把筏留在岸邊或水中，旅人輕輕地往前走。（現代改編／示意）" },
++    { caption: "畫面結束時並排看三件事：你看到的、經文說的、模型的限制。（現代改編／示意）" }
++  ],
++  closing: {
++    saw: "旅人用手和腳划水渡到對岸。上岸後，帶著筏走的人姿勢變彎、腳步變慢；把筏留在岸邊或水中的人走得輕。這是模型裡的畫面，不是處罰。",
++    limits: "這是示意模型：水面是平靜的紙雕波紋，不是水域安全指南，也不教人造筏或渡水。手腳划水取自中部本的說法，漢譯本的渡水描述不同，這裡沒有把兩者合成同一件事。人物、草木、筏和場景都是現代設計，不是歷史重建。"
++  },
++  quotes: [
++    {
++      claim: "C00-004-R9-01", field: "story", witnesses: ["E00-MN22", "E00-MA200"], role: "setup",
++      snippet: "接著有人遇到無船無橋的大水，收集草木紮成筏，渡到對岸。"
++    },
++    {
++      claim: "C00-004-R9-01", field: "story", witnesses: ["E00-MN22", "E00-MA200"], role: "question",
++      snippet: "他想念筏的幫助，是否該從此頂在頭上或扛在肩上？"
++    },
++    {
++      claim: "C00-004-R9-01", field: "story", witnesses: ["E00-MN22", "E00-MA200"], role: "answer",
++      snippet: "佛陀指出上岸後可將筏留在岸邊或水中再走，教法為渡越而說，不為執取，連法尚須放下，何況非法。"
++    },
++    {
++      claim: "C00-004-R9-01", field: "differences", witnesses: ["E00-MN22", "E00-MA200"], role: "differs",
++      snippet: "MN 22:13–14稱此岸危險、彼岸安全並明說以手腳努力，MA 200 T01.764b18–c14稱急流深廣且對岸有事，並不逐字相同。"
++    },
++    {
++      claim: "C00-004-R9-01", field: "limitations", witnesses: ["E00-MN22", "E00-MA200"], role: "limit",
++      snippet: "筏譬不鼓勵尚未理解、尚未渡越就棄置方法、任意取消倫理或停止適當照護。虛構渡河模型不是水域安全指南。"
++    },
++    { witness: "E00-MN22", field: "support", snippet: "渡筏非執取" },
++    { witness: "E00-MA200", field: "support", snippet: "渡水與棄筏" }
++  ],
++  // Literal evidence fields shown in the source panel (「這段出自哪裡」).
++  witnessCards: [
++    {
++      id: "E00-MN22",
++      title: "《中部》第22經〈蛇喻經〉",
++      locator: "MN 22:2–12、13.1–26、14.1",
++      independence: "兩種不同早期傳承，並非同一現代譯本；共同祖源與傳播過程未定，非兩份目擊記錄。",
++      url: "https://suttacentral.net/mn22/pli/ms"
++    },
++    {
++      id: "E00-MA200",
++      title: "《中阿含》第200經〈阿梨吒經〉",
++      locator: "T01 no.26, 763b01–764c14；764a10–b18蛇譬、764b18–c14筏譬",
++      independence: "兩種不同早期傳承，並非同一現代譯本；共同祖源與傳播過程未定，非兩份目擊記錄。",
++      url: "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0763b01"
++    }
++  ],
++  related: ["salt", "drum"]
++};
+diff --git a/runtime/stages/raft.mjs b/runtime/stages/raft.mjs
+new file mode 100644
+index 0000000..b35d7bc
+--- /dev/null
++++ b/runtime/stages/raft.mjs
+@@ -0,0 +1,107 @@
++// R11 stage "raft" (claim C00-004-R9-01, MN22 / MA200): pure reducer.
++// No DOM, no clock, no random. Reducers return the SAME object for no-op events.
++//
++// World model (modern adaptation, not a historical reconstruction):
++//   build -> cross -> shore -> walk
++// There is deliberately NO event that sets the raft down (or carries it) before the far shore
++// has been reached: CARRY / SETDOWN are only accepted in phase "shore". See claim limitations:
++// the raft parable does not encourage dropping a method before one has crossed.
++export const id = "raft";
++
++export const PIECES = Object.freeze([
++  Object.freeze({ id: "grass-1", kind: "grass" }),
++  Object.freeze({ id: "wood-1", kind: "wood" }),
++  Object.freeze({ id: "grass-2", kind: "grass" }),
++  Object.freeze({ id: "wood-2", kind: "wood" }),
++  Object.freeze({ id: "grass-3", kind: "grass" }),
++  Object.freeze({ id: "wood-3", kind: "wood" })
++]);
++export const LASHINGS = 3;
++export const STROKES = 6;
++export const CARRY_HOWS = Object.freeze(["head", "shoulder"]);
++export const SETDOWN_WHERES = Object.freeze(["shore", "water"]);
++export const PHASES = Object.freeze(["build", "cross", "shore", "walk"]);
++export const GAME_EVENTS = Object.freeze(["GATHER", "BIND", "PUSH_OFF", "PADDLE", "CARRY", "SETDOWN", "REPICK"]);
++
++const freeze = Object.freeze;
++const next = (g, patch) => freeze({ ...g, ...patch });
++const pieceIds = PIECES.map(p => p.id);
++
++export function initialGame() {
++  return freeze({
++    phase: "build",
++    gathered: freeze([]),
++    lashed: 0,
++    strokes: 0,
++    choice: null, // null | "carry" | "setdown"
++    how: null, // head | shoulder | shore | water
++    notice: null // null | {kind: "short" | "gaps", n}; n only makes repeated feedback observable
++  });
++}
++
++export const allGathered = g => g.gathered.length === PIECES.length;
++export const raftReady = g => allGathered(g) && g.lashed === LASHINGS;
++export const limbFor = strokes => (strokes % 2 === 0 ? "hands" : "feet");
++export const nextPiece = g => PIECES.find(p => !g.gathered.includes(p.id)) || null;
++export const burdened = g => g.phase === "walk" && g.choice === "carry";
++
++function bumpNotice(g, kind) {
++  const n = g.notice && g.notice.kind === kind ? g.notice.n + 1 : 1;
++  return next(g, { notice: freeze({ kind, n }) });
++}
++
++export function reduceGame(game, event) {
++  if (!event || typeof event.type !== "string") return game;
++  switch (event.type) {
++    case "GATHER": {
++      if (game.phase !== "build" || allGathered(game)) return game;
++      const piece = event.piece === undefined ? (nextPiece(game) || {}).id : event.piece;
++      if (!pieceIds.includes(piece) || game.gathered.includes(piece)) return game;
++      return next(game, { gathered: freeze([...game.gathered, piece]), notice: null });
++    }
++    case "BIND": {
++      if (game.phase !== "build" || game.lashed >= LASHINGS) return game;
++      if (!allGathered(game)) return bumpNotice(game, "short");
++      return next(game, { lashed: game.lashed + 1, notice: null });
++    }
++    case "PUSH_OFF": {
++      if (game.phase !== "build") return game;
++      if (!raftReady(game)) return bumpNotice(game, "gaps");
++      return next(game, { phase: "cross", notice: null });
++    }
++    case "PADDLE": {
++      if (game.phase !== "cross" || game.strokes >= STROKES) return game;
++      const strokes = game.strokes + 1;
++      return next(game, { strokes, phase: strokes >= STROKES ? "shore" : "cross" });
++    }
++    case "CARRY": {
++      if (game.phase !== "shore" || !CARRY_HOWS.includes(event.how)) return game;
++      return next(game, { phase: "walk", choice: "carry", how: event.how });
++    }
++    case "SETDOWN": {
++      if (game.phase !== "shore" || !SETDOWN_WHERES.includes(event.where)) return game;
++      return next(game, { phase: "walk", choice: "setdown", how: event.where });
++    }
++    case "REPICK": {
++      if (game.phase !== "walk") return game;
++      return next(game, { phase: "shore", choice: null, how: null });
++    }
++    default:
++      return game;
++  }
++}
++
++// Pure audio parameters for the event that just happened. The view calls ctx.audio.play(spec)
++// (a no-op while sound is off) and always shows a caption as well.
++export function toneFor(game, eventType) {
++  const base = { wave: "sine", freq: 220, dur: 0.12, gain: 0.05, caption: "" };
++  switch (eventType) {
++    case "GATHER": return { ...base, wave: "triangle", freq: 260 + 40 * game.gathered.length, dur: 0.1, caption: "輕輕的一聲：草木被拾起。" };
++    case "BIND": return { ...base, wave: "sawtooth", freq: 150 + 25 * game.lashed, dur: 0.14, gain: 0.03, caption: "繩子勒緊的一聲輕響。" };
++    case "PUSH_OFF": return { ...base, freq: 180, dur: 0.3, gain: 0.04, caption: game.phase === "cross" ? "筏滑進水裡的聲音。" : "筏碰到水面又回來了。" };
++    case "PADDLE": return { ...base, wave: "sine", freq: limbFor(game.strokes) === "hands" ? 300 : 200, dur: 0.22, gain: 0.04, caption: "水被撥開的輕輕水聲。" };
++    case "CARRY": return { ...base, freq: 110, dur: 0.35, gain: 0.05, caption: "低低的一聲：筏壓上來。" };
++    case "SETDOWN": return { ...base, freq: 330, dur: 0.25, gain: 0.04, caption: "輕輕放下的一聲。" };
++    default: return null;
++  }
++}
+diff --git a/runtime/stages/raft.text.mjs b/runtime/stages/raft.text.mjs
+new file mode 100644
+index 0000000..a8209b3
+--- /dev/null
++++ b/runtime/stages/raft.text.mjs
+@@ -0,0 +1,78 @@
++// Modern adaptation captions for the raft stage (visibly labeled 「現代改編／示意」 in the view).
++// They add no scripture facts: no names, numbers, places, dialogue or events beyond the registry.
++// No numerals are used on purpose (the registry gives none for this scene).
++import { LASHINGS, PIECES, limbFor } from "./raft.mjs";
++
++export const LABEL_MODERN = "現代改編／示意";
++
++export const BUTTONS = Object.freeze({
++  gather: "撿起下一件草木",
++  bind: "把筏紮緊一道",
++  push: "把筏推下水",
++  paddleHands: "用手划水",
++  paddleFeet: "用腳蹬水",
++  head: "頂在頭上帶著走",
++  shoulder: "扛在肩上帶著走",
++  shore: "留在岸邊再走",
++  water: "留在水中再走",
++  repick: "再選一次",
++  reset: "重來一次",
++  sources: "這段出自哪裡",
++  sourcesClose: "收起出處"
++});
++export const GROUPS = Object.freeze({
++  carry: "帶著它走",
++  setdown: "放下它再走",
++  choiceAria: "到了對岸，筏要怎麼辦"
++});
++
++export const itemName = id => {
++  const p = PIECES.find(x => x.id === id);
++  return p && p.kind === "grass" ? "一束草" : "一根木";
++};
++
++// Visible caption for the current state (also announced on change).
++export function captionFor(g) {
++  if (g.phase === "build") {
++    if (g.notice && g.notice.kind === "gaps")
++      return "筏還有縫隙，還沒準備好。它被輕輕推回岸邊，再繼續做吧。（示意）";
++    if (g.notice && g.notice.kind === "short")
++      return "草木還沒有撿齊，現在紮不起來。先撿起散在岸邊的草木。（示意）";
++    if (g.gathered.length === 0) return "岸邊散著草和木。一件一件撿起來，放到水邊，準備做筏。（示意）";
++    if (g.gathered.length < PIECES.length) return "草木排到了水邊。再撿一些，筏還沒有成形。（示意）";
++    if (g.lashed === 0) return "草木都撿齊了，但還散著，中間有縫隙。把它們紮在一起。（示意）";
++    if (g.lashed < LASHINGS) return "繩子紮緊了一道，縫隙縮小了些。再紮緊。（示意）";
++    return "筏紮好了，沒有縫隙。可以推下水了。（示意）";
++  }
++  if (g.phase === "cross") {
++    if (g.strokes === 0) return "筏浮在水上。這片大水沒有船，也沒有橋。用手腳划水，往對岸去。（示意）";
++    return limbFor(g.strokes - 1) === "hands"
++      ? "手撥開水，筏往對岸移了一些。下一下換用腳。（示意）"
++      : "腳蹬著水，筏又往對岸移了一些。下一下換用手。（示意）";
++  }
++  if (g.phase === "shore") return "筏靠岸了，旅人走上對岸。筏在水邊，它幫過他。接下來，筏要怎麼辦？選一種，看看會怎樣。（示意）";
++  if (g.phase === "walk") {
++    if (g.choice === "carry")
++      return g.how === "head"
++        ? "筏頂在頭上，旅人的背彎了，腳步慢了下來。（示意：這是模型裡的樣子，不是處罰。）"
++        : "筏扛在肩上，旅人的肩膀壓低了，腳步慢了下來。（示意：這是模型裡的樣子，不是處罰。）";
++    return g.how === "shore"
++      ? "筏留在岸邊，旅人輕輕地往前走。（示意）"
++      : "筏留在水中，旅人輕輕地往前走。（示意）";
++  }
++  return "";
++}
++
++// Choice-specific 「你看到的」 text (modern, not scripture).
++export function sawFor(g) {
++  if (g.choice === "carry")
++    return "旅人用手和腳划水，渡到了對岸。上岸後他把筏" + (g.how === "head" ? "頂在頭上" : "扛在肩上") + "：姿勢彎了，腳步變慢，走得吃力。這是模型裡的樣子，不是處罰。";
++  if (g.choice === "setdown")
++    return "旅人用手和腳划水，渡到了對岸。上岸後他把筏留在" + (g.how === "shore" ? "岸邊" : "水中") + "：肩上空了，身體直起來，輕輕地往前走。";
++  return "";
++}
++
++export const ARIA = Object.freeze({
++  stage: "紙雕場景：一位旅人、岸邊的草木、一片水，和對岸",
++  hit: id => "撿起" + itemName(id)
++});
+diff --git a/tests/v2/raft/reducer.test.mjs b/tests/v2/raft/reducer.test.mjs
+new file mode 100644
+index 0000000..8406763
+--- /dev/null
++++ b/tests/v2/raft/reducer.test.mjs
+@@ -0,0 +1,220 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import * as R from "../../../runtime/stages/raft.mjs";
++import { captionFor, sawFor } from "../../../runtime/stages/raft.text.mjs";
++
++const { initialGame, reduceGame, PIECES, LASHINGS, STROKES } = R;
++const run = (g, ...evs) => evs.reduce((s, e) => reduceGame(s, e), g);
++const gatherAll = g => PIECES.reduce((s, p) => reduceGame(s, { type: "GATHER", piece: p.id }), g);
++const bound = g => run(gatherAll(g), ...Array(LASHINGS).fill({ type: "BIND" }));
++const crossed = g => run(bound(g), { type: "PUSH_OFF" }, ...Array(STROKES).fill({ type: "PADDLE" }));
++
++test("module shape", () => {
++  assert.equal(R.id, "raft");
++  assert.deepEqual([...R.GAME_EVENTS], ["GATHER", "BIND", "PUSH_OFF", "PADDLE", "CARRY", "SETDOWN", "REPICK"]);
++  const g = initialGame();
++  assert.ok(Object.isFrozen(g) && Object.isFrozen(g.gathered));
++  assert.equal(g.phase, "build");
++  assert.equal(PIECES.length, 6);
++  assert.equal(new Set(PIECES.map(p => p.id)).size, 6);
++  assert.equal(PIECES.filter(p => p.kind === "grass").length, 3);
++  assert.equal(PIECES.filter(p => p.kind === "wood").length, 3);
++});
++
++test("invalid and unknown events return the SAME object", () => {
++  const g = initialGame();
++  for (const e of [null, undefined, {}, { type: 5 }, { type: "NOPE" }, { type: "GATHER", piece: "nope" }, { type: "PADDLE" }, { type: "CARRY", how: "head" }, { type: "SETDOWN", where: "shore" }, { type: "REPICK" }, { type: "RESET" }])
++    assert.equal(reduceGame(g, e), g, JSON.stringify(e));
++});
++
++test("gather: picks, same piece twice is a no-op, bare GATHER takes the next one", () => {
++  let g = reduceGame(initialGame(), { type: "GATHER", piece: "wood-2" });
++  assert.deepEqual([...g.gathered], ["wood-2"]);
++  assert.equal(reduceGame(g, { type: "GATHER", piece: "wood-2" }), g);
++  g = reduceGame(g, { type: "GATHER" });
++  assert.deepEqual([...g.gathered], ["wood-2", "grass-1"]);
++  g = gatherAll(g);
++  assert.equal(g.gathered.length, 6);
++  assert.equal(reduceGame(g, { type: "GATHER" }), g);
++  assert.equal(R.nextPiece(g), null);
++});
++
++test("a half-built raft is not ready: push-off only gives gentle feedback, never progress", () => {
++  let g = initialGame();
++  const a = reduceGame(g, { type: "PUSH_OFF" });
++  assert.notEqual(a, g);
++  assert.equal(a.phase, "build");
++  assert.deepEqual({ ...a.notice }, { kind: "gaps", n: 1 });
++  assert.equal(reduceGame(a, { type: "PUSH_OFF" }).notice.n, 2); // observable repeated feedback
++  // gathered but not lashed
++  const gathered = gatherAll(g);
++  assert.equal(reduceGame(gathered, { type: "PUSH_OFF" }).phase, "build");
++  // partially lashed
++  const two = run(gathered, { type: "BIND" }, { type: "BIND" });
++  assert.equal(two.lashed, 2);
++  assert.equal(R.raftReady(two), false);
++  assert.equal(reduceGame(two, { type: "PUSH_OFF" }).phase, "build");
++  // binding without materials: gentle notice, lashed unchanged
++  const short = reduceGame(g, { type: "BIND" });
++  assert.equal(short.lashed, 0);
++  assert.equal(short.notice.kind, "short");
++  // notice cleared by real progress
++  assert.equal(reduceGame(short, { type: "GATHER" }).notice, null);
++});
++
++test("lashing is capped; ready raft pushes off", () => {
++  const g = bound(initialGame());
++  assert.equal(g.lashed, LASHINGS);
++  assert.equal(R.raftReady(g), true);
++  assert.equal(reduceGame(g, { type: "BIND" }), g);
++  const c = reduceGame(g, { type: "PUSH_OFF" });
++  assert.equal(c.phase, "cross");
++  assert.equal(c.strokes, 0);
++  assert.equal(reduceGame(c, { type: "GATHER" }), c);
++  assert.equal(reduceGame(c, { type: "BIND" }), c);
++  assert.equal(reduceGame(c, { type: "PUSH_OFF" }), c);
++});
++
++test("paddling alternates hands and feet and arrives after the last stroke", () => {
++  let g = reduceGame(bound(initialGame()), { type: "PUSH_OFF" });
++  const limbs = [];
++  for (let i = 0; i < STROKES; i++) {
++    limbs.push(R.limbFor(g.strokes));
++    assert.equal(g.phase, "cross");
++    g = reduceGame(g, { type: "PADDLE" });
++  }
++  assert.deepEqual(limbs, ["hands", "feet", "hands", "feet", "hands", "feet"]);
++  assert.equal(g.phase, "shore");
++  assert.equal(g.strokes, STROKES);
++  assert.equal(reduceGame(g, { type: "PADDLE" }), g);
++});
++
++test("ABANDONING THE RAFT BEFORE CROSSING IS NEVER POSSIBLE (limitations)", () => {
++  const events = [
++    ...["head", "shoulder", "other", undefined].map(how => ({ type: "CARRY", how })),
++    ...["shore", "water", "other", undefined].map(where => ({ type: "SETDOWN", where })),
++    { type: "SETDOWN" }, { type: "CARRY" }, { type: "SETDOWN", where: "water", how: "water" }
++  ];
++  // every phase before the far shore, in every sub-state
++  const before = [initialGame(), gatherAll(initialGame()), bound(initialGame()), reduceGame(bound(initialGame()), { type: "PUSH_OFF" })];
++  let g = before[3];
++  for (let i = 0; i < STROKES - 1; i++) { g = reduceGame(g, { type: "PADDLE" }); before.push(g); }
++  for (const s of before) {
++    assert.notEqual(s.phase, "shore");
++    for (const e of events) assert.equal(reduceGame(s, e), s, s.phase + " " + JSON.stringify(e));
++  }
++});
++
++test("on the far shore: carry on head/shoulder or set down on the shore/in the water", () => {
++  const s = crossed(initialGame());
++  assert.equal(s.phase, "shore");
++  assert.equal(reduceGame(s, { type: "CARRY", how: "foot" }), s);
++  assert.equal(reduceGame(s, { type: "SETDOWN", where: "sky" }), s);
++  for (const how of ["head", "shoulder"]) {
++    const w = reduceGame(s, { type: "CARRY", how });
++    assert.deepEqual([w.phase, w.choice, w.how], ["walk", "carry", how]);
++    assert.equal(R.burdened(w), true);
++  }
++  for (const where of ["shore", "water"]) {
++    const w = reduceGame(s, { type: "SETDOWN", where });
++    assert.deepEqual([w.phase, w.choice, w.how], ["walk", "setdown", where]);
++    assert.equal(R.burdened(w), false);
++  }
++});
++
++test("walk phase: choices are final until REPICK; REPICK returns to the shore keeping the crossing", () => {
++  const s = crossed(initialGame());
++  const w = reduceGame(s, { type: "CARRY", how: "head" });
++  assert.equal(reduceGame(w, { type: "CARRY", how: "shoulder" }), w);
++  assert.equal(reduceGame(w, { type: "SETDOWN", where: "shore" }), w);
++  assert.equal(reduceGame(w, { type: "PADDLE" }), w);
++  const back = reduceGame(w, { type: "REPICK" });
++  assert.equal(back.phase, "shore");
++  assert.equal(back.choice, null);
++  assert.equal(back.how, null);
++  assert.equal(back.strokes, STROKES);
++  assert.equal(back.lashed, LASHINGS);
++  assert.equal(R.burdened(back), false);
++  // can then pick the other result
++  const l = reduceGame(back, { type: "SETDOWN", where: "water" });
++  assert.equal(l.choice, "setdown");
++});
++
++test("purity: events do not mutate old states; same input twice gives equal states", () => {
++  const g0 = initialGame();
++  const snap = JSON.stringify(g0);
++  const a = reduceGame(g0, { type: "GATHER", piece: "grass-1" });
++  const b = reduceGame(g0, { type: "GATHER", piece: "grass-1" });
++  assert.equal(JSON.stringify(g0), snap);
++  assert.deepEqual(a, b);
++  assert.throws(() => { "use strict"; a.gathered.push("x"); });
++});
++
++test("replay: a full flow is deterministic from its event list", () => {
++  const evs = [
++    ...PIECES.map(p => ({ type: "GATHER", piece: p.id })),
++    { type: "PUSH_OFF" }, // not ready (still gaps) -> feedback only
++    ...Array(LASHINGS).fill({ type: "BIND" }),
++    { type: "PUSH_OFF" },
++    ...Array(STROKES).fill({ type: "PADDLE" }),
++    { type: "SETDOWN", where: "shore" }
++  ];
++  const a = run(initialGame(), ...evs), b = run(initialGame(), ...evs);
++  assert.deepEqual(a, b);
++  assert.equal(a.phase, "walk");
++  assert.equal(a.notice, null);
++});
++
++test("random event fuzz: invariants hold and unchanged states keep identity", () => {
++  let seed = 12345;
++  const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
++  const pool = [
++    ...PIECES.map(p => ({ type: "GATHER", piece: p.id })), { type: "GATHER" }, { type: "BIND" }, { type: "PUSH_OFF" }, { type: "PADDLE" },
++    { type: "CARRY", how: "head" }, { type: "CARRY", how: "shoulder" }, { type: "SETDOWN", where: "shore" }, { type: "SETDOWN", where: "water" }, { type: "REPICK" }, { type: "BOGUS" }
++  ];
++  for (let run_ = 0; run_ < 200; run_++) {
++    let g = initialGame();
++    let crossedSeen = false;
++    for (let i = 0; i < 80; i++) {
++      const e = pool[Math.floor(rnd() * pool.length)];
++      const n = reduceGame(g, e);
++      if (n.phase === "shore" || n.phase === "walk") crossedSeen = true;
++      if (n.choice) assert.ok(crossedSeen && n.strokes === STROKES && n.lashed === LASHINGS && n.gathered.length === PIECES.length, "choice only after full crossing");
++      assert.ok(n.gathered.length <= 6 && n.lashed <= LASHINGS && n.strokes <= STROKES);
++      if (n.phase !== "build") assert.ok(R.raftReady(n));
++      if (JSON.stringify(n) === JSON.stringify(g)) assert.equal(n, g);
++      g = n;
++    }
++  }
++});
++
++test("captions: every phase has gentle text, no numerals, no danger or score vocabulary", () => {
++  const states = [];
++  let g = initialGame();
++  states.push(g);
++  states.push(reduceGame(g, { type: "PUSH_OFF" }), reduceGame(g, { type: "BIND" }));
++  g = reduceGame(g, { type: "GATHER" }); states.push(g);
++  g = gatherAll(g); states.push(g);
++  for (let i = 0; i < LASHINGS; i++) { g = reduceGame(g, { type: "BIND" }); states.push(g); }
++  g = reduceGame(g, { type: "PUSH_OFF" }); states.push(g);
++  for (let i = 0; i < STROKES; i++) { g = reduceGame(g, { type: "PADDLE" }); states.push(g); }
++  for (const e of [{ type: "CARRY", how: "head" }, { type: "CARRY", how: "shoulder" }, { type: "SETDOWN", where: "shore" }, { type: "SETDOWN", where: "water" }])
++    states.push(reduceGame(g, e));
++  const texts = states.map(captionFor);
++  for (const t of texts) {
++    assert.ok(t.length > 8, "caption present");
++    assert.ok(!/[0-9０-９一二三四五六七八九十百千兩]/.test(t.replace(/一[件束根些下道種起]/g, "").replace(/一點/g, "")), "no numerals: " + t);
++    assert.ok(!/溺|沉|危險|淹|失敗|分數|得分|扣分|死/.test(t), t);
++  }
++  assert.ok(sawFor(states.at(-4)).includes("頂在頭上") && sawFor(states.at(-1)).includes("水中"));
++});
++
++test("toneFor is pure and gives a caption for every sound", () => {
++  const g = reduceGame(initialGame(), { type: "GATHER" });
++  for (const t of ["GATHER", "BIND", "PUSH_OFF", "PADDLE", "CARRY", "SETDOWN"]) {
++    const a = R.toneFor(g, t), b = R.toneFor(g, t);
++    assert.deepEqual(a, b);
++    assert.ok(a.caption.length > 3 && a.freq > 50 && a.gain <= 0.1);
++  }
++  assert.equal(R.toneFor(g, "NOPE"), null);
++});
+diff --git a/tests/v2/raft/scene.test.mjs b/tests/v2/raft/scene.test.mjs
+new file mode 100644
+index 0000000..9dcfab0
+--- /dev/null
++++ b/tests/v2/raft/scene.test.mjs
+@@ -0,0 +1,113 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import scene from "../../../content/scenes/raft.scene.mjs";
++import * as T from "../../../runtime/stages/raft.text.mjs";
++import { R9_CORE_CLAIMS } from "../../../scripts/data/claims-registry.mjs";
++import { R9_CORE_EVIDENCE } from "../../../scripts/data/evidence-registry.mjs";
++
++const claim = R9_CORE_CLAIMS.find(c => c.id === "C00-004-R9-01");
++const ev = id => R9_CORE_EVIDENCE.find(e => e.id === id);
++
++test("claim and witnesses exist, are CORE, and the witnesses support the claim", () => {
++  assert.ok(claim);
++  assert.equal(claim.scopeStatus, "CORE");
++  assert.equal(scene.claim, claim.id);
++  assert.equal(scene.id, "raft");
++  assert.deepEqual([...scene.witnessesShown].sort(), [...claim.witnessIds].sort());
++  for (const w of scene.witnessesShown) {
++    const e = ev(w);
++    assert.ok(e, w);
++    assert.equal(e.scopeStatus, "CORE");
++    assert.ok(e.supportedClaimIds.includes(claim.id), w + " lists the claim in supportedClaimIds");
++    assert.ok(claim.witnessIds.includes(w));
++  }
++});
++
++test("scene schema (contract)", () => {
++  for (const k of ["id", "title", "claim", "witnessesShown", "invite", "verbLabel", "labels", "staticFrames", "closing", "quotes", "related"]) assert.ok(k in scene, k);
++  assert.ok(scene.invite.length > 10 && scene.verbLabel.length > 1);
++  assert.ok(scene.staticFrames.length >= 5 && scene.staticFrames.every(f => typeof f.caption === "string" && f.caption.includes("現代改編／示意")));
++  assert.ok(scene.labels.includes("示意模型") && scene.labels.includes("藝術重建") && scene.labels.includes("現代改編／示意"));
++  assert.ok(scene.closing.saw && scene.closing.limits);
++  assert.ok(Array.isArray(scene.related));
++});
++
++test("every quote snippet is a literal substring of the named registry field", () => {
++  assert.ok(scene.quotes.length >= 5);
++  for (const q of scene.quotes) {
++    assert.ok(q.snippet.length >= 4, "snippet not trivial");
++    if (q.claim) {
++      assert.equal(q.claim, claim.id);
++      assert.ok(["statement", "story", "differences", "limitations", "labPresentation"].includes(q.field), q.field);
++      assert.ok(typeof claim[q.field] === "string" && claim[q.field].includes(q.snippet), q.field + ": " + q.snippet);
++      for (const w of q.witnesses) assert.ok(claim.witnessIds.includes(w));
++    } else {
++      assert.ok(scene.witnessesShown.includes(q.witness));
++      assert.ok(["title", "locator", "support", "independence", "shortReading"].includes(q.field), q.field);
++      const e = ev(q.witness);
++      assert.ok(typeof e[q.field] === "string" && e[q.field].includes(q.snippet), q.witness + " " + q.field + ": " + q.snippet);
++    }
++  }
++});
++
++test("witnessCards equal the registry fields literally (no paraphrase)", () => {
++  assert.deepEqual(scene.witnessCards.map(c => c.id), [...scene.witnessesShown]);
++  for (const c of scene.witnessCards) {
++    const e = ev(c.id);
++    for (const f of ["title", "locator", "independence", "url"]) assert.equal(c[f], e[f], c.id + "." + f);
++  }
++});
++
++test("the limitation sentences about abandoning the raft are shown literally", () => {
++  const lim = scene.quotes.find(q => q.field === "limitations");
++  assert.ok(lim.snippet.includes("筏譬不鼓勵尚未理解、尚未渡越就棄置方法"));
++  assert.ok(lim.snippet.includes("虛構渡河模型不是水域安全指南"));
++  assert.ok(claim.limitations.includes(lim.snippet));
++});
++
++function allText() {
++  const out = [];
++  const walk = v => {
++    if (typeof v === "string") out.push(v);
++    else if (Array.isArray(v)) v.forEach(walk);
++    else if (v && typeof v === "object") Object.values(v).forEach(walk);
++  };
++  walk(scene);
++  walk(T.BUTTONS); walk(T.GROUPS); walk(T.ARIA.stage); walk(T.LABEL_MODERN);
++  return out;
++}
++const literal = new Set();
++scene.quotes.forEach(q => literal.add(q.snippet));
++scene.witnessCards.forEach(c => ["title", "locator", "independence", "url"].forEach(f => literal.add(c[f])));
++const own = () => allText().filter(t => !literal.has(t) && /[\u3400-\u9fff]/.test(t));
++
++test("forbidden terms are absent from all scene text (own text and literal text)", () => {
++  const forbidden = /分數|得分|積分|扣分|星等|星星|徽章|成就|排行|排名|計時|倒數|限時|連勝|每日|獎勵|抽獎|隨機|正確答案|答對|答錯|選錯|做錯|過關|通關|勝利|失敗|溺|沉沒|淹沒|生命值|危險度|功德|捐|救生/;
++  for (const t of allText()) assert.ok(!forbidden.test(t), t);
++});
++
++test("own text adds no scripture facts: no digits, no invented names, places or dialogue marks", () => {
++  for (const t of own()) {
++    assert.ok(!/[0-9０-９]/.test(t), "no digits in own text: " + t);
++    assert.ok(!/[「」『』“”]/.test(t.replace(/「現代改編／示意」/g, "")), "no dialogue quotes in own text: " + t);
++    assert.ok(!/阿梨吒|佛陀|世尊|比丘|眾比丘/.test(t), "own text names no scripture people: " + t);
++  }
++  // modern adaptation must be visibly labeled where it is long form
++  assert.ok(scene.closing.saw.length > 20);
++});
++
++test("abandoning-early is not offered anywhere in the UI text", () => {
++  const ui = JSON.stringify([T.BUTTONS, T.GROUPS]);
++  assert.ok(!/丟|拋|扔|棄/.test(ui), ui);
++  // set-down vocabulary only appears together with the far shore (view only shows it in phase "shore")
++  for (const k of ["head", "shoulder", "shore", "water"]) assert.ok(T.BUTTONS[k]);
++});
++
++test("snake parable stays out of the interactive scene text", () => {
++  for (const t of own()) assert.ok(!/蛇|咬|抓蛇|捉蛇/.test(t), t);
++});
++
++test("scripture-like claims on screen are labeled modern: static frames and limits state the model is not a safety guide", () => {
++  assert.ok(scene.closing.limits.includes("不是水域安全指南"));
++  assert.ok(scene.closing.limits.includes("現代設計"));
++});
+-- 
+2.43.0
+
+
+From d9117f15eb20b310c46cb4da4511b6708cbb7b01 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 8 Dec 2026 13:37:43 +0000
+Subject: [PATCH 2/3] R11 raft: paper-cut art, puppet view, css, chromium
+ harness and e2e
+
+Work-Completed: raft SVG diorama + rigged traveller puppet (idle/blink/gather/bind/paddle/carry/walk), view module, comfort/reduced CSS, self-contained harness + 264-check chromium e2e
+Validation: node --test tests/v2/raft/*.test.mjs 24/24; node tests/v2/raft/e2e.mjs 264 passed 0 failed; verify-product-state pass; legacy pages unchanged
+Blockers: none
+Next: independent QA, integrate with runtime/boot and core store, real-device and audio checks
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UWenAVxxSCjebKW1v3dkhb
+---
+ assets/v2/raft/raft.css         | 148 ++++++++++++++++
+ runtime/stages/raft.art.mjs     | 186 ++++++++++++++++++++
+ runtime/stages/raft.view.mjs    | 287 +++++++++++++++++++++++++++++++
+ tests/v2/raft/e2e.mjs           | 296 ++++++++++++++++++++++++++++++++
+ tests/v2/raft/harness-boot.mjs  |  29 ++++
+ tests/v2/raft/harness-store.mjs |  40 +++++
+ tests/v2/raft/harness.html      |  52 ++++++
+ tests/v2/raft/server.mjs        |  28 +++
+ 8 files changed, 1066 insertions(+)
+ create mode 100644 assets/v2/raft/raft.css
+ create mode 100644 runtime/stages/raft.art.mjs
+ create mode 100644 runtime/stages/raft.view.mjs
+ create mode 100644 tests/v2/raft/e2e.mjs
+ create mode 100644 tests/v2/raft/harness-boot.mjs
+ create mode 100644 tests/v2/raft/harness-store.mjs
+ create mode 100644 tests/v2/raft/harness.html
+ create mode 100644 tests/v2/raft/server.mjs
+
+diff --git a/assets/v2/raft/raft.css b/assets/v2/raft/raft.css
+new file mode 100644
+index 0000000..ba72995
+--- /dev/null
++++ b/assets/v2/raft/raft.css
+@@ -0,0 +1,148 @@
++/* Raft stage (R11, scene "raft"). Paper-cut diorama: ochre, terracotta, straw yellow, indigo cloth, moss green. */
++.raft-root{--ink:#3a2a1c;--paper:#f6ecd2;--paper2:#efe0b8;--straw:#e6c867;--terra:#b4573a;--indigo:#2d3b6b;--moss:#5b6c36;
++  box-sizing:border-box;max-width:560px;margin:0 auto;padding:0 0 24px;color:var(--ink);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;opacity:0;transition:opacity .25s}
++.raft-root.is-styled{opacity:1}
++.raft-root *{box-sizing:border-box}
++.raft-invite{margin:0 0 8px;font-size:1.06em;font-weight:600;line-height:1.55}
++.raft-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:0;list-style:none}
++.raft-chips li{font-size:12.5px;line-height:1.4;padding:2px 9px;border-radius:999px;background:var(--paper2);border:1px solid #cdb27a;color:#5c4526}
++.raft-stage{position:relative;width:100%;aspect-ratio:360/420;border-radius:18px;overflow:hidden;background:#f0d98f;box-shadow:0 6px 18px rgba(58,42,28,.28),inset 0 0 0 2px var(--paper)}
++.raft-svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
++.raft-hit{position:absolute;left:calc(var(--x) * 1%);top:calc(var(--y) * 1%);width:64px;height:56px;transform:translate(-50%,-50%);padding:0;margin:0;cursor:pointer;
++  background:rgba(246,236,210,.14);border:2px dashed rgba(246,236,210,.9);border-radius:16px;color:transparent;font-size:1px;-webkit-tap-highlight-color:transparent}
++.raft-hit:hover{background:rgba(246,236,210,.34)}
++.raft-hit[hidden]{display:none}
++.raft-caption{margin:12px 2px 6px;min-height:4.9em;font-size:1.02em;line-height:1.6}
++.raft-sound{margin:0 2px 6px;font-size:.88em;color:#6a5030}
++.raft-sound:empty{display:none}
++.raft-quote{margin:0 0 10px;padding:8px 12px;border-left:4px solid var(--terra);background:var(--paper2);border-radius:0 10px 10px 0}
++.raft-quote[hidden]{display:none}
++.raft-quote q{quotes:"「" "」";font-weight:600}
++.raft-quote cite{display:block;margin-top:4px;font-size:.84em;font-style:normal;color:#6a5030}
++.raft-actions,.raft-tools{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
++.raft-choice{margin:8px 0}
++.raft-choice[hidden],.raft-actions [hidden],.raft-sources[hidden],.raft-closing[hidden]{display:none}
++.raft-choice-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 0}
++.raft-choice-label{flex:0 0 100%;font-size:.88em;font-weight:700;color:#5c4526}
++.raft-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:48px;padding:8px 18px;font:inherit;font-weight:700;color:var(--ink);background:var(--straw);
++  border:2px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 rgba(58,42,28,.55);cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
++.raft-btn:hover{background:#efd57c}
++.raft-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(58,42,28,.55)}
++.raft-btn.is-primary{background:var(--terra);color:#fff8e8}
++.raft-btn.is-primary:hover{background:#c4664a}
++.raft-btn.is-quiet{background:var(--paper);box-shadow:none}
++.raft-btn[data-ready="false"]{opacity:.8}
++.raft-root button:focus-visible,.raft-root a:focus-visible{outline:4px solid #1b6fd1;outline-offset:3px}
++.raft-sources,.raft-closing{margin:10px 0;padding:12px 14px;border-radius:14px;background:var(--paper);border:2px solid #cdb27a}
++.raft-sources h3,.raft-closing h3{margin:0 0 6px;font-size:1.02em}
++.raft-source{margin:0 0 12px;padding:0}
++.raft-source dt{font-weight:700}
++.raft-source dd{margin:2px 0 6px}
++.raft-closing{display:grid;gap:10px}
++.raft-col{padding:10px 12px;border-radius:12px;background:#fff8e6;border:1px solid #d8c08a}
++.raft-col h3{color:var(--terra)}
++.raft-col p{margin:0 0 8px}
++.raft-col blockquote{margin:0 0 8px;padding:6px 10px;border-left:3px solid var(--moss);background:#f3ead0}
++.raft-col blockquote cite{display:block;font-size:.84em;font-style:normal;color:#6a5030}
++.raft-col .raft-cite{font-size:.84em;color:#6a5030}
++@media (min-width:640px){.raft-closing{grid-template-columns:1fr}}
++
++/* ---- animation of the puppet and the scene (all disabled in reduced motion and comfort) ---- */
++.raft-svg .j{transition:transform .55s cubic-bezier(.3,.7,.3,1)}
++.raft-svg .fig{--lean:0deg;--headT:0deg;--hipF:0deg;--kneeF:0deg;--hipB:0deg;--kneeB:0deg;--shF:4deg;--elF:-10deg;--shB:-3deg;--elB:-8deg;--bd:3.6s}
++.raft-svg .j-torso{transform:rotate(var(--lean))}
++.raft-svg .j-head{transform:rotate(var(--headT))}
++.raft-svg .j-thighF{transform:rotate(var(--hipF))}.raft-svg .j-shinF{transform:rotate(var(--kneeF))}
++.raft-svg .j-thighB{transform:rotate(var(--hipB))}.raft-svg .j-shinB{transform:rotate(var(--kneeB))}
++.raft-svg .j-armF{transform:rotate(var(--shF))}.raft-svg .j-foreF{transform:rotate(var(--elF))}
++.raft-svg .j-armB{transform:rotate(var(--shB))}.raft-svg .j-foreB{transform:rotate(var(--elB))}
++.raft-svg .fig[data-pose="sit"]{--lean:5deg;--hipF:-88deg;--kneeF:84deg;--hipB:-80deg;--kneeB:76deg;--shF:-26deg;--elF:-58deg;--shB:-16deg;--elB:-44deg;--headT:-2deg}
++/* carrying: visibly burdened posture (a world state, not a penalty) */
++.raft-svg .fig[data-burden="head"]{--lean:13deg;--headT:-6deg;--hipF:-12deg;--kneeF:22deg;--hipB:-5deg;--kneeB:16deg;--shF:-192deg;--elF:-6deg;--shB:-200deg;--elB:-8deg;--bd:2.6s}
++.raft-svg .fig[data-burden="shoulder"]{--lean:19deg;--headT:9deg;--hipF:-14deg;--kneeF:26deg;--hipB:-6deg;--kneeB:20deg;--shF:8deg;--elF:-10deg;--shB:-150deg;--elB:-30deg;--bd:2.6s}
++.raft-svg .carry{display:none}
++.raft-svg .fig[data-burden="head"] .carry-head{display:inline;animation:liftIn .7s ease-out}
++.raft-svg .fig[data-burden="shoulder"] .carry-shoulder{display:inline;animation:liftIn .7s ease-out}
++@keyframes liftIn{from{opacity:0}to{opacity:1}}
++.raft-svg .fig[data-pose="walk"]{--sw:24;--asw:20;--kn:34;--wd:.42s;--bob:1.8}
++.raft-svg .fig[data-pose="walk"][data-burden="head"],.raft-svg .fig[data-pose="walk"][data-burden="shoulder"]{--sw:9;--asw:4;--kn:14;--wd:.9s;--bob:.9}
++@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.014,1.03)}}
++@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
++@keyframes swing{from{transform:rotate(calc(var(--sw) * 1deg))}to{transform:rotate(calc(var(--sw) * -1deg))}}
++@keyframes swingArm{from{transform:rotate(calc(var(--asw) * 1deg))}to{transform:rotate(calc(var(--asw) * -1deg))}}
++@keyframes flex{from{transform:rotate(calc(var(--kn) * 1deg))}to{transform:rotate(0deg)}}
++@keyframes step{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(var(--bob) * -1px))}}
++.raft-svg .a-torso{animation:breathe var(--bd) ease-in-out infinite}
++.raft-svg .eye{animation:blink 5.4s ease-in-out infinite}
++.raft-svg .fig[data-pose="walk"] .a-thighF{animation:swing var(--wd) ease-in-out infinite alternate}
++.raft-svg .fig[data-pose="walk"] .a-thighB{animation:swing var(--wd) ease-in-out infinite alternate;animation-delay:calc(var(--wd) * -1)}
++.raft-svg .fig[data-pose="walk"] .a-shinF{animation:flex var(--wd) ease-in infinite alternate}
++.raft-svg .fig[data-pose="walk"] .a-shinB{animation:flex var(--wd) ease-in infinite alternate;animation-delay:calc(var(--wd) * -1)}
++.raft-svg .fig[data-pose="walk"]:not([data-burden="head"]) .a-armF{animation:swingArm var(--wd) ease-in-out infinite alternate;animation-delay:calc(var(--wd) * -1)}
++.raft-svg .fig[data-pose="walk"]:not([data-burden="head"]) .a-armB{animation:swingArm var(--wd) ease-in-out infinite alternate}
++.raft-svg .fig[data-pose="walk"] .a-body{animation:step var(--wd) ease-in-out infinite}
++/* reaction poses (one-shot, class re-applied by the view per action) */
++@keyframes reachDown{0%,100%{transform:rotate(0)}38%{transform:rotate(36deg)}}
++@keyframes reachArm{0%,100%{transform:rotate(0)}38%{transform:rotate(-30deg)}}
++@keyframes reachLeg{0%,100%{transform:rotate(0)}38%{transform:rotate(-22deg)}}
++@keyframes reachShin{0%,100%{transform:rotate(0)}38%{transform:rotate(34deg)}}
++.raft-svg .fig.react-gather .a-torso{animation:reachDown .8s ease-in-out}
++.raft-svg .fig.react-gather .a-armF,.raft-svg .fig.react-gather .a-armB{animation:reachArm .8s ease-in-out}
++.raft-svg .fig.react-gather .a-thighF,.raft-svg .fig.react-gather .a-thighB{animation:reachLeg .8s ease-in-out}
++.raft-svg .fig.react-gather .a-shinF,.raft-svg .fig.react-gather .a-shinB{animation:reachShin .8s ease-in-out}
++@keyframes tie{0%,100%{transform:rotate(0)}25%,75%{transform:rotate(22deg)}50%{transform:rotate(26deg)}}
++@keyframes tieArm{0%,100%{transform:rotate(0)}25%{transform:rotate(-36deg)}50%{transform:rotate(-24deg)}75%{transform:rotate(-38deg)}}
++.raft-svg .fig.react-bind .a-torso{animation:tie .8s ease-in-out}
++.raft-svg .fig.react-bind .a-armF,.raft-svg .fig.react-bind .a-armB{animation:tieArm .8s ease-in-out}
++@keyframes strokeHand{0%,100%{transform:rotate(0)}30%{transform:rotate(-34deg)}65%{transform:rotate(16deg)}}
++@keyframes strokeTorso{0%,100%{transform:rotate(0)}30%{transform:rotate(14deg)}}
++.raft-svg .fig.react-hands .a-armF,.raft-svg .fig.react-hands .a-armB{animation:strokeHand .9s ease-in-out}
++.raft-svg .fig.react-hands .a-torso{animation:strokeTorso .9s ease-in-out}
++@keyframes kickF{0%,100%{transform:rotate(0)}25%{transform:rotate(-34deg)}50%{transform:rotate(16deg)}75%{transform:rotate(-26deg)}}
++@keyframes kickB{0%,100%{transform:rotate(0)}25%{transform:rotate(18deg)}50%{transform:rotate(-30deg)}75%{transform:rotate(14deg)}}
++.raft-svg .fig.react-feet .a-shinF{animation:kickF .9s ease-in-out}
++.raft-svg .fig.react-feet .a-shinB{animation:kickB .9s ease-in-out}
++/* world: waves, raft, ripples */
++.raft-svg .fig-outer,.raft-svg .boat-outer{transition:transform var(--move,.9s) cubic-bezier(.35,.75,.3,1),opacity .5s}
++.raft-svg .loose{transition:transform .75s cubic-bezier(.3,.7,.3,1),opacity .3s .5s}
++.raft-svg .loose.is-in{opacity:0}
++.raft-svg .bar{opacity:0;transition:opacity .35s .4s,transform .6s cubic-bezier(.3,.7,.3,1)}
++.raft-svg .bar.on{opacity:1}
++.raft-svg .bar[data-kind="grass"] .bar-wood,.raft-svg .bar[data-kind="wood"] .bar-grass{display:none}
++.raft-svg .cord{transform:scaleY(0);transition:transform .45s ease-out}
++.raft-svg .cord.on{transform:scaleY(1)}
++.raft-svg .ghosts{transition:opacity .4s}
++.raft-svg .ghost{transition:transform .6s}
++.raft-svg .ghosts.is-off{opacity:0}
++.raft-svg .ripple{opacity:0;transform-box:fill-box;transform-origin:center}
++.raft-svg .ripple.go{animation:ripple 1s ease-out}
++@keyframes ripple{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.7)}}
++.raft-svg .boat-bob{animation:bob 3.6s ease-in-out infinite alternate}
++@keyframes bob{from{transform:translateY(-1.4px) rotate(-.4deg)}to{transform:translateY(1.4px) rotate(.4deg)}}
++.raft-svg .boat-nudge.go{animation:nudge 1s ease-in-out}
++@keyframes nudge{0%,100%{transform:translate(0,0)}35%{transform:translate(12px,-14px)}70%{transform:translate(2px,-3px)}}
++.raft-svg .wv1{animation:wv 7s ease-in-out infinite alternate}
++.raft-svg .wv2{animation:wv 6s ease-in-out infinite alternate-reverse}
++.raft-svg .wv3{animation:wv 5.2s ease-in-out infinite alternate}
++.raft-svg .wv4{animation:wv 6.4s ease-in-out infinite alternate-reverse}
++@keyframes wv{from{transform:translateX(-9px)}to{transform:translateX(9px)}}
++.raft-svg .cloud{animation:drift 34s ease-in-out infinite alternate}
++.raft-svg .c2{animation-duration:46s}
++@keyframes drift{from{transform:translateX(0)}to{transform:translateX(var(--cx))}}
++.raft-svg .sway{animation:sway 4.4s ease-in-out infinite alternate}
++@keyframes sway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
++
++/* ---- reduced motion: no loops, no one-shots, no gliding ---- */
++@media (prefers-reduced-motion:reduce){
++  .raft-root *,.raft-root *::before,.raft-root *::after{animation:none!important;transition:none!important}
++}
++.raft-root.raft-reduced *,.raft-root.raft-reduced *::before,.raft-root.raft-reduced *::after{animation:none!important;transition:none!important}
++
++/* ---- comfort mode: text >= 28px, controls >= 56x56, no camera or parallax motion ---- */
++html.comfort .raft-root,html.comfort .raft-root *{font-size:28px!important;line-height:1.55!important}
++html.comfort .raft-svg *{font-size:inherit!important}
++html.comfort .raft-root *,html.comfort .raft-root *::before,html.comfort .raft-root *::after{animation:none!important;transition:none!important}
++html.comfort .raft-root{max-width:640px}
++html.comfort .raft-btn{min-height:56px;min-width:56px;padding:10px 20px}
++html.comfort .raft-hit{width:64px;height:56px;min-width:56px;min-height:56px}
++html.comfort .raft-chips li{padding:4px 12px}
+diff --git a/runtime/stages/raft.art.mjs b/runtime/stages/raft.art.mjs
+new file mode 100644
+index 0000000..854f284
+--- /dev/null
++++ b/runtime/stages/raft.art.mjs
+@@ -0,0 +1,186 @@
++// Procedural paper-cut art for the raft stage: SVG strings + pure layout. No DOM access here.
++import { PIECES, LASHINGS, STROKES, burdened } from "./raft.mjs";
++
++export const VB = Object.freeze({ w: 360, h: 420 });
++export const C = Object.freeze({
++  sky: "#f0d98f", sun: "#f8edbd", cream: "#f6ecd2", straw: "#e6c867", strawDark: "#c4a043",
++  ochre: "#c98f4a", ochreDark: "#a8733a", terra: "#b4573a", terraDark: "#8c3f28",
++  indigo: "#2d3b6b", indigo2: "#364880", indigo3: "#40569a", indigo4: "#4b64ad",
++  moss: "#7b8c4a", mossDark: "#5b6c36", mossLight: "#9aa862", skin: "#c98a62", skinDark: "#a86d4a",
++  hair: "#2b2118", wood: "#8a5a34", woodDark: "#6a4226", ink: "#3a2a1c"
++});
++
++// ---- geometry (viewBox units) ----
++export const GRID = Object.freeze([ // loose pieces on the near shore, same order as PIECES
++  { x: 150, y: 314 }, { x: 232, y: 314 }, { x: 314, y: 314 },
++  { x: 150, y: 382 }, { x: 232, y: 382 }, { x: 314, y: 382 }
++]);
++const BED = { x: 185, y: 230 };
++const FAR = { x: 185, y: 162 };
++const BAR_W = 134;
++const BAR_H = 9;
++
++const lerp = (a, b, t) => a + (b - a) * t;
++export const pitchFor = lashed => 9.6 + (LASHINGS - lashed) * 1.4;
++export const slotY = (k, pitch) => (k - (PIECES.length - 1) / 2) * pitch;
++
++// Pure layout: everything on screen is derived from the game state.
++export function layoutFor(g) {
++  const p = g.strokes / STROKES;
++  let boat, fig, pose = "stand", carried = null, walkMs = 0;
++  if (g.phase === "build") {
++    boat = { x: BED.x, y: BED.y, s: 1, r: 0, show: true };
++    fig = { x: 62, y: 352, s: 1.42 };
++  } else if (g.phase === "cross") {
++    const s = 1 - 0.14 * p;
++    boat = { x: FAR.x, y: lerp(BED.y, FAR.y, p), s, r: 0, show: true };
++    pose = "sit";
++    const fs = 1.25 * s;
++    fig = { x: boat.x + 50 * s, y: boat.y + 36 * s, s: fs };
++  } else {
++    boat = { x: FAR.x, y: FAR.y, s: 0.86, r: 0, show: true };
++    fig = { x: 120, y: 128, s: 1.14 };
++    if (g.phase === "walk") {
++      fig = { x: 288, y: 112, s: 1.0 };
++      pose = "walk";
++      walkMs = burdened(g) ? 6500 : 3000;
++      if (g.choice === "carry") { carried = g.how; boat = { ...boat, show: false }; }
++      else if (g.how === "shore") boat = { x: 78, y: 128, s: 0.7, r: -5, show: true };
++      else boat = { x: 214, y: 178, s: 0.84, r: 5, show: true };
++    }
++  }
++  return { boat, fig, pose, carried, walkMs, burden: g.phase === "walk" && g.choice === "carry" ? g.how : "none" };
++}
++
++// ---- svg helpers ----
++const EDGE = `stroke="${C.cream}" stroke-width="1" stroke-linejoin="round"`;
++function wave(x0, x1, y, amp, period, bottom) {
++  let d = `M${x0} ${bottom}L${x0} ${y}`;
++  for (let x = x0; x < x1; x += period) d += `q${period / 4} ${-amp} ${period / 2} 0t${period / 2} 0`;
++  return d + `L${x1} ${bottom}Z`;
++}
++const grassTuft = (fill, dark) =>
++  `<g><path d="M-12 8 L-14 -10 L-8 2 L-6 -14 L-1 0 L3 -16 L6 0 L11 -9 L10 8Z" fill="${fill}" ${EDGE}/>` +
++  `<path d="M-6 8 L-6 -6 M0 8 L1 -10 M6 8 L7 -4" stroke="${dark}" stroke-width="1.2" fill="none" stroke-linecap="round"/></g>`;
++const branch = () =>
++  `<g><path d="M-19 5 Q0 -1 19 -3 L19 3 Q0 9 -19 10Z" fill="${C.wood}" ${EDGE}/>` +
++  `<path d="M-4 3 Q2 -8 9 -13 M7 0 Q12 -4 16 -11 M-9 6 Q-12 12 -17 14" stroke="${C.woodDark}" stroke-width="2.6" fill="none" stroke-linecap="round"/>` +
++  `<ellipse cx="19" cy="0" rx="2.4" ry="3.3" fill="${C.ochreDark}"/><path d="M-12 6 Q0 3 12 1" stroke="${C.woodDark}" stroke-width=".9" fill="none"/></g>`;
++
++function rope(x, h) {
++  return `<g class="cord" data-x="${x}" style="transform-origin:${x}px 0px">` +
++    `<rect x="${x - 3.4}" y="${-h / 2 - 3}" width="6.8" height="${h + 6}" rx="2.4" fill="${C.indigo}" ${EDGE}/>` +
++    `<path d="M${x - 3.4} ${-h / 2} l6.8 3 M${x - 3.4} ${-h / 2 + 7} l6.8 3" stroke="${C.cream}" stroke-width=".8" opacity=".7"/></g>`;
++}
++function barSvg(k) {
++  return `<g class="bar" data-k="${k}"><g class="bar-grass">` +
++    `<rect x="${-BAR_W / 2}" y="${-BAR_H / 2}" width="${BAR_W}" height="${BAR_H}" rx="4.5" fill="${C.straw}" ${EDGE}/>` +
++    `<path d="M-60 -2 h22 M-30 1.5 h26 M10 -2.5 h24 M42 1 h18" stroke="${C.strawDark}" stroke-width="1.1" stroke-linecap="round"/></g>` +
++    `<g class="bar-wood"><rect x="${-BAR_W / 2}" y="${-BAR_H / 2}" width="${BAR_W}" height="${BAR_H}" rx="4.5" fill="${C.wood}" ${EDGE}/>` +
++    `<ellipse cx="${BAR_W / 2 - 3}" cy="0" rx="2.4" ry="3.4" fill="${C.ochreDark}"/><path d="M-50 1 h30 M0 -2 h34 M44 1.5 h12" stroke="${C.woodDark}" stroke-width="1.1" stroke-linecap="round"/></g></g>`;
++}
++// A finished raft (for carrying): all bars lashed, drawn in its own small coordinate frame.
++export function carriedRaftSvg() {
++  let bars = "";
++  const pitch = 9.6;
++  for (let k = 0; k < PIECES.length; k++) {
++    const kind = PIECES[k].kind;
++    bars += `<g transform="translate(0 ${slotY(k, pitch)})"><rect x="${-BAR_W / 2}" y="${-BAR_H / 2}" width="${BAR_W}" height="${BAR_H}" rx="4.5" fill="${kind === "grass" ? C.straw : C.wood}" ${EDGE}/></g>`;
++  }
++  const h = 5 * pitch + BAR_H;
++  let cords = "";
++  for (const x of [-40, 0, 40]) cords += `<rect x="${x - 3.4}" y="${-h / 2 - 3}" width="6.8" height="${h + 6}" rx="2.4" fill="${C.indigo}" ${EDGE}/>`;
++  return bars + cords;
++}
++
++// ---- figure (ordinary traveller, faces right, feet at origin, ~82 units tall) ----
++const joint = (name, ox, oy, inner) =>
++  `<g class="j j-${name}" style="transform-origin:${ox}px ${oy}px"><g class="a a-${name}" style="transform-origin:${ox}px ${oy}px">${inner}</g></g>`;
++const FE = `stroke="${C.cream}" stroke-width=".85" stroke-linejoin="round"`;
++export function figureSvg() {
++  const tunic = "#34447a", tunicB = "#2a3866", trouser = "#b98446", trouserB = "#98693a", shoe = "#4a3322";
++  const leg = (s, tr) =>
++    joint("thigh" + s, 0, -32,
++      `<rect x="-5.3" y="-34" width="10.6" height="19.5" rx="5" fill="${tr}" ${FE}/>` +
++      joint("shin" + s, 0, -17,
++        `<rect x="-4.5" y="-18" width="9" height="17.6" rx="4.2" fill="${tr}" ${FE}/>` +
++        `<path d="M-4.5 -3.2 h9 q6.6 .2 7.8 3.8 h-16.8z" fill="${shoe}" ${FE}/>`));
++  const arm = (s, sl, hand) =>
++    joint("arm" + s, 0, -55,
++      `<rect x="-4.4" y="-58" width="8.8" height="15.6" rx="4.2" fill="${sl}" ${FE}/>` +
++      joint("fore" + s, 0, -43,
++        `<rect x="-3.6" y="-44.5" width="7.2" height="14" rx="3.5" fill="${hand}" ${FE}/><circle cx="0" cy="-29.8" r="3.9" fill="${hand}" ${FE}/>`));
++  const head = joint("head", 1, -60,
++    `<rect x="-2.4" y="-64" width="5.2" height="8" fill="${C.skinDark}"/>` +
++    `<path d="M-6 -70 Q-6.5 -79 2 -79.5 Q9.5 -79 10 -72.5 Q4 -75.5 -3 -66 Q-5 -62 -4.5 -60 Q-7.5 -62.5 -6 -70Z" fill="${C.hair}"/>` +
++    `<circle cx="2" cy="-69.5" r="8.8" fill="${C.skin}" ${FE}/>` +
++    `<path d="M-6.4 -72 Q-5.6 -80.4 3 -80 Q10.8 -79.4 10.2 -71.4 Q3.6 -75.4 -6.4 -72Z" fill="${C.terra}" ${FE}/>` +
++    `<path d="M-6 -73 q-7 1.5 -8.5 7.4 q4.6 -1.4 8 -2.6z" fill="${C.terra}" ${FE}/>` +
++    `<path d="M9.8 -71 q4 1.6 2 4.4 q-1.4 .7 -2.6 .1z" fill="${C.skin}" ${FE}/>` +
++    `<ellipse cx="-0.6" cy="-68" rx="1.9" ry="2.7" fill="${C.skinDark}"/>` +
++    `<g class="eye" style="transform-origin:6.2px -70.6px"><ellipse cx="6.2" cy="-70.6" rx="1.25" ry="1.6" fill="${C.hair}"/></g>` +
++    `<path d="M4.6 -73.6 q1.8 -.9 3.6 -.2" stroke="${C.hair}" stroke-width=".8" fill="none" stroke-linecap="round"/>` +
++    `<path d="M6.4 -64.4 q1.8 1 3.3 0" stroke="#7a3f2a" stroke-width=".8" fill="none" stroke-linecap="round"/>` +
++    `<g class="carry carry-head" style="transform:translate(-2px,-91px) scale(.34)">${carriedRaftSvg()}</g>`);
++  const torso =
++    arm("B", tunicB, C.skinDark) +
++    `<path d="M-9.6 -33 Q-12 -48 -6.4 -59 L7 -59 Q13.4 -47 9.8 -33Z" fill="${tunic}" ${FE}/>` +
++    `<rect x="-9.8" y="-37" width="19.6" height="3.8" rx="1.6" fill="${C.terra}" ${FE}/>` +
++    `<path d="M-8 -50 Q0 -45 9 -50" stroke="${C.cream}" stroke-width=".7" fill="none" opacity=".5"/>` +
++    `<g class="carry carry-shoulder" style="transform:translate(-12px,-63px) rotate(-22deg) scale(.36)">${carriedRaftSvg()}</g>` +
++    head +
++    arm("F", tunic, C.skin);
++  return `<g class="fig-wrap"><g class="a a-body"><ellipse class="fig-shadow" cx="3" cy="1" rx="14" ry="3" fill="#000" opacity=".22"/>` +
++    leg("B", trouserB) + joint("torso", 0, -32, torso) + leg("F", trouser) + `</g></g>`;
++}
++
++// ---- whole scene ----
++export function sceneSvg() {
++  const trees = (x, y, s) =>
++    `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-2.5" y="-14" width="5" height="16" fill="${C.wood}" ${EDGE}/>` +
++    `<circle cx="0" cy="-26" r="14" fill="${C.mossDark}" ${EDGE}/><circle cx="-9" cy="-19" r="9" fill="${C.moss}" ${EDGE}/><circle cx="8" cy="-20" r="8" fill="${C.moss}" ${EDGE}/></g>`;
++  const reeds = (x, y, s) =>
++    `<g transform="translate(${x} ${y}) scale(${s})"><g class="sway" style="transform-origin:0px 0px"><path d="M-8 0 Q-9 -14 -13 -22 M-3 0 Q-3 -17 -4 -28 M2 0 Q4 -15 8 -24 M7 0 Q9 -10 13 -16" stroke="${C.mossDark}" stroke-width="2.2" fill="none" stroke-linecap="round"/></g></g>`;
++  let loose = "", hits = "";
++  PIECES.forEach((p, i) => {
++    loose += `<g class="loose" data-piece="${p.id}" data-i="${i}" style="transform:translate(${GRID[i].x}px,${GRID[i].y}px)"><g class="loose-in" style="transform:rotate(${[-8, 12, 6, 10, -6, -12][i]}deg)">${p.kind === "grass" ? grassTuft(C.straw, C.strawDark) : branch()}</g></g>`;
++  });
++  let ghosts = "";
++  for (let k = 0; k < PIECES.length; k++) ghosts += `<rect class="ghost" data-k="${k}" x="${-BAR_W / 2}" y="${-BAR_H / 2}" width="${BAR_W}" height="${BAR_H}" rx="4.5" fill="none" stroke="${C.cream}" stroke-width="1.3" stroke-dasharray="5 4" opacity=".75"/>`;
++  let bars = "";
++  for (let k = 0; k < PIECES.length; k++) bars += barSvg(k);
++  let cords = "";
++  for (const x of [-42, 0, 42]) cords += rope(x, 60);
++  return `<defs>
++<filter id="raft-drop" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="2.2" stdDeviation="1.8" flood-color="#1b1408" flood-opacity=".38"/></filter>
++<filter id="raft-drop-s" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="1.2" stdDeviation="1" flood-color="#1b1408" flood-opacity=".4"/></filter>
++</defs>
++<rect width="360" height="${VB.h}" fill="${C.sky}"/>
++<g class="clouds" filter="url(#raft-drop-s)"><g class="cloud" style="--cx:14px"><path d="M30 42 q4-12 18-9 q8-9 20 0 q14-3 14 9z" fill="${C.cream}" ${EDGE}/></g><g class="cloud c2" style="--cx:-12px"><path d="M205 30 q3-9 14-7 q6-7 15 0 q11-2 11 7z" fill="${C.cream}" ${EDGE}/></g></g>
++<g filter="url(#raft-drop-s)"><circle cx="292" cy="50" r="24" fill="${C.sun}" ${EDGE}/></g>
++<g filter="url(#raft-drop)"><path d="${wave(-20, 400, 78, 9, 150, 140)}" fill="${C.mossLight}" ${EDGE}/></g>
++<g filter="url(#raft-drop)"><path d="${wave(-30, 400, 96, 7, 110, 140)}" fill="#86954f" ${EDGE}/>${trees(32, 108, .9)}${trees(334, 106, .8)}</g>
++<g filter="url(#raft-drop)"><path d="${wave(-20, 400, 110, 3, 60, 146)}" fill="${C.moss}" ${EDGE}/><path d="${wave(-20, 400, 128, 2.5, 52, 146)}" fill="${C.ochre}" ${EDGE}/>
++<path d="M104 128 Q190 119 300 104" stroke="#e5bd7a" stroke-width="6" fill="none" stroke-linecap="round"/>${reeds(86, 128, 1)}${reeds(244, 132, .8)}${reeds(318, 124, .9)}</g>
++<g class="water"><rect y="136" width="360" height="150" fill="${C.indigo}"/>
++<g class="wv wv1"><path d="${wave(-60, 420, 150, 4, 56, 290)}" fill="${C.indigo2}" ${EDGE}/></g>
++<g class="wv wv2"><path d="${wave(-60, 420, 184, 4.5, 64, 290)}" fill="${C.indigo3}" ${EDGE}/></g>
++<g class="wv wv3"><path d="${wave(-60, 420, 218, 5, 72, 290)}" fill="${C.indigo4}" ${EDGE}/></g>
++<g class="wv wv4"><path d="${wave(-60, 420, 250, 5, 60, 290)}" fill="${C.indigo3}" ${EDGE}/></g></g>
++<g filter="url(#raft-drop)"><path d="${wave(-20, 400, 276, 5, 56, VB.h)}" fill="${C.ochre}" ${EDGE}/>
++<path d="${wave(-20, 400, 346, 4, 64, VB.h)}" fill="${C.terra}" ${EDGE}/>
++<g fill="${C.ochreDark}"><ellipse cx="30" cy="302" rx="6" ry="3"/><ellipse cx="108" cy="352" rx="5" ry="2.5"/><ellipse cx="340" cy="348" rx="5" ry="2.5"/></g>${reeds(20, 336, 1.1)}${reeds(350, 330, 1)}
++<g fill="none" stroke="${C.terraDark}" stroke-width="1.6" stroke-linecap="round" opacity=".55"><path d="M20 372 q12 -6 24 0 M60 396 q12 -6 24 0 M120 408 q12 -6 24 0 M300 402 q12 -6 24 0 M214 412 q12 -6 24 0"/></g>
++<g fill="${C.ochreDark}"><ellipse cx="44" cy="392" rx="9" ry="4.5"/><ellipse cx="336" cy="384" rx="8" ry="4"/><ellipse cx="82" cy="412" rx="6" ry="3"/></g><g fill="${C.cream}" opacity=".7"><ellipse cx="42" cy="390" rx="5" ry="2"/><ellipse cx="334" cy="382" rx="4.5" ry="1.8"/></g></g>
++<g class="ghosts" style="transform:translate(${BED.x}px,${BED.y}px)">${ghosts}</g>
++<g class="loose-layer" filter="url(#raft-drop-s)">${loose}</g>
++<g class="boat-outer" filter="url(#raft-drop-s)"><g class="boat-nudge"><g class="boat-bob">
++<ellipse class="boat-shadow" cx="0" cy="6" rx="76" ry="36" fill="${C.indigo}" opacity=".5"/>
++<g class="bars">${bars}</g><g class="cords">${cords}</g>
++<ellipse class="ripple rip-hands" cx="82" cy="8" rx="14" ry="5" fill="none" stroke="${C.cream}" stroke-width="1.4"/>
++<ellipse class="ripple rip-feet" cx="72" cy="22" rx="14" ry="5" fill="none" stroke="${C.cream}" stroke-width="1.4"/>
++</g></g></g>
++<g class="fig-outer" filter="url(#raft-drop-s)"><g class="fig" data-pose="stand" data-burden="none">${figureSvg()}</g></g>`;
++}
++export const hitPct = i => ({ x: (GRID[i].x / VB.w) * 100, y: (GRID[i].y / VB.h) * 100 });
++export { BED, BAR_W, BAR_H };
+diff --git a/runtime/stages/raft.view.mjs b/runtime/stages/raft.view.mjs
+new file mode 100644
+index 0000000..cfdbe4d
+--- /dev/null
++++ b/runtime/stages/raft.view.mjs
+@@ -0,0 +1,287 @@
++// R11 stage view "raft": mount(el, ctx) -> { update(state, prev), dispose() }.
++// The view never mutates state; it only calls ctx.dispatch. No timers, no rAF, no global listeners:
++// all motion is CSS (transitions/keyframes) and the only listeners live on nodes that dispose() removes.
++import { PIECES, LASHINGS, STROKES, limbFor, raftReady, allGathered, toneFor } from "./raft.mjs";
++import { sceneSvg, layoutFor, hitPct, slotY, pitchFor, BED, BAR_H } from "./raft.art.mjs";
++import { BUTTONS, GROUPS, ARIA, captionFor, sawFor, itemName } from "./raft.text.mjs";
++import scene from "../../content/scenes/raft.scene.mjs";
++
++const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
++const gameOf = s => (s && s.game ? s.game : s) || null;
++const quote = role => scene.quotes.find(q => q.role === role);
++const card = id => scene.witnessCards.find(c => c.id === id);
++
++export function mount(el, ctx) {
++  const doc = el.ownerDocument;
++  const html = doc.documentElement;
++
++  // Keep the static (no-JS) content until our DOM is complete; dispose() puts it back.
++  const stash = doc.createDocumentFragment();
++  const root = doc.createElement("div");
++  root.className = "raft-root";
++  root.setAttribute("data-raft", "");
++  if (ctx.reducedMotion) root.classList.add("raft-reduced");
++
++  const link = doc.createElement("link");
++  link.rel = "stylesheet";
++  link.href = new URL("../../assets/v2/raft/raft.css", import.meta.url).href;
++  link.setAttribute("data-raft-css", "");
++  const styled = () => root.classList.add("is-styled");
++  link.addEventListener("load", styled);
++  link.addEventListener("error", styled);
++
++  const hitsHtml = PIECES.map((p, i) => {
++    const { x, y } = hitPct(i);
++    return `<button type="button" class="raft-hit" data-hit="${p.id}" style="--x:${x.toFixed(3)};--y:${y.toFixed(3)}" aria-label="${esc(ARIA.hit(p.id))}"></button>`;
++  }).join("");
++  const btn = (cls, act, label, extra = "") => `<button type="button" class="raft-btn ${cls}" data-act="${act}" ${extra}>${esc(label)}</button>`;
++  const q = {
++    setup: quote("setup"), question: quote("question"), answer: quote("answer"), differs: quote("differs"), limit: quote("limit")
++  };
++  const sup = id => scene.quotes.find(x => x.witness === id);
++  const mn = card("E00-MN22"), ma = card("E00-MA200");
++  root.innerHTML = `
++<p class="raft-invite" data-role="invite">${esc(scene.invite)}</p>
++<ul class="raft-chips" aria-label="標示">${scene.labels.map(l => `<li>${esc(l)}</li>`).join("")}</ul>
++<div class="raft-stage" data-role="stage">
++  <svg class="raft-svg" viewBox="0 0 360 420" role="img" aria-label="${esc(ARIA.stage)}" focusable="false">${sceneSvg()}</svg>
++  ${hitsHtml}
++</div>
++<p class="raft-caption" data-role="caption"></p>
++<p class="raft-sound" data-role="sound"></p>
++<blockquote class="raft-quote" data-role="shore-quote" hidden><q>${esc(q.question.snippet)}</q><cite>${esc(mn.title)}／${esc(ma.title)}（經文摘錄）</cite></blockquote>
++<div class="raft-actions" data-role="actions">
++  ${btn("is-primary", "gather", BUTTONS.gather)}
++  ${btn("is-primary", "bind", BUTTONS.bind)}
++  ${btn("is-primary", "push", BUTTONS.push)}
++  ${btn("is-primary", "paddle", BUTTONS.paddleHands)}
++  ${btn("is-primary", "repick", BUTTONS.repick)}
++</div>
++<div class="raft-choice" data-role="choice" role="group" aria-label="${esc(GROUPS.choiceAria)}" hidden>
++  <div class="raft-choice-row"><span class="raft-choice-label">${esc(GROUPS.carry)}</span>${btn("", "carry-head", BUTTONS.head)}${btn("", "carry-shoulder", BUTTONS.shoulder)}</div>
++  <div class="raft-choice-row"><span class="raft-choice-label">${esc(GROUPS.setdown)}</span>${btn("", "setdown-shore", BUTTONS.shore)}${btn("", "setdown-water", BUTTONS.water)}</div>
++</div>
++<div class="raft-tools">
++  ${btn("is-quiet", "reset", BUTTONS.reset)}
++  ${btn("is-quiet", "sources", BUTTONS.sources, 'aria-expanded="false" aria-controls="raft-sources"')}
++</div>
++<section class="raft-sources" id="raft-sources" data-role="sources" aria-label="${esc(BUTTONS.sources)}" hidden>
++  <h3>${esc(BUTTONS.sources)}</h3>
++  ${scene.witnessCards.map(c => `<dl class="raft-source"><dt>${esc(c.title)}</dt><dd>${esc(c.locator)}</dd><dd>${esc(c.independence)}</dd><dd><a class="raft-btn is-quiet" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">原典連結：${esc(c.title)}</a></dd></dl>`).join("")}
++  <p class="raft-cite">${esc(scene.closing.limits)}</p>
++</section>
++<section class="raft-closing" data-role="closing" aria-label="結果" hidden>
++  <div class="raft-col" data-col="saw"><h3>你看到的</h3><p data-role="saw"></p></div>
++  <div class="raft-col" data-col="said"><h3>經文說的</h3>
++    <blockquote>${esc(q.question.snippet)}<cite>${esc(mn.title)}，${esc(mn.locator)}；${esc(ma.title)}，${esc(ma.locator)}</cite></blockquote>
++    <blockquote>${esc(q.answer.snippet)}<cite>${esc(mn.title)}，${esc(mn.locator)}；${esc(ma.title)}，${esc(ma.locator)}</cite></blockquote>
++    <blockquote>${esc(q.differs.snippet)}<cite>${esc(mn.title)}／${esc(ma.title)}</cite></blockquote>
++    <p class="raft-cite">${esc(mn.title)}：${esc(sup("E00-MN22").snippet)}；${esc(ma.title)}：${esc(sup("E00-MA200").snippet)}</p>
++  </div>
++  <div class="raft-col" data-col="limits"><h3>模型的限制</h3>
++    <blockquote>${esc(q.limit.snippet)}<cite>${esc(mn.title)}／${esc(ma.title)}</cite></blockquote>
++    <p>${esc(scene.closing.limits)}</p></div>
++</section>`;
++
++  const $ = s => root.querySelector(s);
++  const $$ = s => [...root.querySelectorAll(s)];
++  const svg = $(".raft-svg");
++  const figOuter = $(".fig-outer"), fig = $(".fig");
++  const boatOuter = $(".boat-outer"), boatNudge = $(".boat-nudge");
++  const ghosts = $(".ghosts");
++  const loose = Object.fromEntries($$(".loose").map(n => [n.dataset.piece, n]));
++  const hits = Object.fromEntries($$(".raft-hit").map(n => [n.dataset.hit, n]));
++  const bars = $$(".bar");
++  const cords = $$(".cord");
++  const captionEl = $('[data-role="caption"]'), soundEl = $('[data-role="sound"]');
++  const sourcesBtn = $('[data-act="sources"]'), sourcesEl = $('[data-role="sources"]');
++  const act = n => $(`[data-act="${n}"]`);
++
++  const noMotion = () => ctx.reducedMotion || html.classList.contains("comfort") ||
++    (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
++  const retrigger = (node, cls) => { node.classList.remove(cls); void node.getBoundingClientRect(); node.classList.add(cls); };
++  const clearReact = () => ["react-gather", "react-bind", "react-hands", "react-feet"].forEach(c => fig.classList.remove(c));
++  const react = cls => { if (noMotion()) return; clearReact(); retrigger(fig, cls); };
++
++  let moving = false, lastCaption = "", cur = null, disposed = false;
++
++  fig.addEventListener("animationend", e => { if (e.target.closest && e.target.closest(".fig")) clearReact(); });
++  const settle = () => { moving = false; applyPose(); };
++  figOuter.addEventListener("transitionend", e => { if (e.target === figOuter && e.propertyName === "transform") settle(); });
++  boatNudge.addEventListener("animationend", () => boatNudge.classList.remove("go"));
++  $$(".ripple").forEach(n => n.addEventListener("animationend", () => n.classList.remove("go")));
++
++  const dispatch = e => ctx.dispatch(e);
++  const onClick = ev => {
++    const hit = ev.target.closest && ev.target.closest(".raft-hit");
++    if (hit) { dispatch({ type: "GATHER", piece: hit.dataset.hit }); return; }
++    const b = ev.target.closest && ev.target.closest("button[data-act]");
++    if (!b) return;
++    switch (b.dataset.act) {
++      case "gather": dispatch({ type: "GATHER" }); break;
++      case "bind": dispatch({ type: "BIND" }); break;
++      case "push": dispatch({ type: "PUSH_OFF" }); break;
++      case "paddle": dispatch({ type: "PADDLE" }); break;
++      case "carry-head": dispatch({ type: "CARRY", how: "head" }); break;
++      case "carry-shoulder": dispatch({ type: "CARRY", how: "shoulder" }); break;
++      case "setdown-shore": dispatch({ type: "SETDOWN", where: "shore" }); break;
++      case "setdown-water": dispatch({ type: "SETDOWN", where: "water" }); break;
++      case "repick": dispatch({ type: "REPICK" }); break;
++      case "reset": dispatch({ type: "RESET" }); break;
++      case "sources": toggleSources(); break;
++      default: break;
++    }
++  };
++  root.addEventListener("click", onClick);
++
++  function toggleSources() {
++    const open = sourcesEl.hidden;
++    sourcesEl.hidden = !open;
++    sourcesBtn.setAttribute("aria-expanded", String(open));
++    sourcesBtn.textContent = open ? BUTTONS.sourcesClose : BUTTONS.sources;
++    if (open) for (const c of scene.witnessCards) dispatch({ type: "SOURCE_VIEW", id: c.id });
++  }
++
++  function applyPose() {
++    if (!cur) return;
++    const L = layoutFor(cur);
++    const walking = L.pose === "walk" && moving && !noMotion();
++    fig.dataset.pose = walking ? "walk" : L.pose === "sit" ? "sit" : "stand";
++    fig.dataset.burden = L.burden;
++  }
++
++  function render(g, pg) {
++    const focused = doc.activeElement && root.contains(doc.activeElement) ? doc.activeElement : null;
++    const L = layoutFor(g);
++    const was = pg ? layoutFor(pg) : null;
++    const dx = was ? Math.abs(was.fig.x - L.fig.x) + Math.abs(was.fig.y - L.fig.y) : 0;
++    figOuter.style.setProperty("--move", (L.walkMs && dx > 0 ? L.walkMs : 900) + "ms");
++    figOuter.style.transform = `translate(${L.fig.x}px,${L.fig.y}px) scale(${L.fig.s})`;
++    boatOuter.style.transform = `translate(${L.boat.x}px,${L.boat.y}px) scale(${L.boat.s}) rotate(${L.boat.r}deg)`;
++    boatOuter.style.opacity = L.boat.show ? "1" : "0";
++    moving = dx > 0.5 && !noMotion();
++    cur = g;
++    applyPose();
++
++    // bed: ghosts, bars, cords
++    const pitch = pitchFor(g.lashed);
++    ghosts.classList.toggle("is-off", g.phase !== "build" || allGathered(g));
++    $$(".ghost").forEach((n, k) => { n.style.transform = `translateY(${slotY(k, pitch)}px)`; });
++    bars.forEach((b, k) => {
++      const have = k < g.gathered.length;
++      b.classList.toggle("on", have);
++      if (have) b.dataset.kind = PIECES.find(p => p.id === g.gathered[k]).kind;
++      b.style.transform = `translateY(${slotY(k, pitch)}px)`;
++    });
++    const h = 5 * pitch + BAR_H;
++    cords.forEach((c, i) => {
++      c.classList.toggle("on", i < g.lashed);
++      const r = c.querySelector("rect");
++      r.setAttribute("y", String(-h / 2 - 3)); r.setAttribute("height", String(h + 6));
++    });
++    // loose pieces fly to their slot once picked up, and back on reset
++    PIECES.forEach((p, i) => {
++      const k = g.gathered.indexOf(p.id), n = loose[p.id];
++      const grid = hitPct(i);
++      if (k >= 0) {
++        n.style.transform = `translate(${BED.x}px,${BED.y + slotY(k, pitchFor(0))}px)`;
++        n.classList.add("is-in");
++      } else {
++        n.style.transform = `translate(${(grid.x / 100) * 360}px,${(grid.y / 100) * 420}px)`;
++        n.classList.remove("is-in");
++      }
++      hits[p.id].hidden = !(g.phase === "build" && k < 0);
++    });
++
++    // reactions to what just happened
++    if (pg) {
++      if (g.gathered.length > pg.gathered.length) react("react-gather");
++      else if (g.lashed > pg.lashed) react("react-bind");
++      else if (g.strokes > pg.strokes) {
++        const hands = limbFor(pg.strokes) === "hands";
++        react(hands ? "react-hands" : "react-feet");
++        if (!noMotion()) retrigger($(hands ? ".rip-hands" : ".rip-feet"), "go");
++      } else if (g.notice && (!pg.notice || g.notice.n !== pg.notice.n || g.notice.kind !== pg.notice.kind) && g.notice.kind === "gaps" && !noMotion()) {
++        retrigger(boatNudge, "go");
++      }
++    }
++
++    // text + controls
++    const caption = captionFor(g);
++    captionEl.textContent = caption;
++    $('[data-role="shore-quote"]').hidden = g.phase !== "shore";
++    const closing = $('[data-role="closing"]');
++    closing.hidden = g.phase !== "walk";
++    $('[data-role="saw"]').textContent = sawFor(g);
++    act("gather").hidden = !(g.phase === "build" && !allGathered(g));
++    act("bind").hidden = !(g.phase === "build" && allGathered(g) && g.lashed < LASHINGS);
++    const push = act("push");
++    push.hidden = g.phase !== "build";
++    push.dataset.ready = String(raftReady(g));
++    push.classList.toggle("is-primary", raftReady(g));
++    push.classList.toggle("is-quiet", !raftReady(g));
++    const paddle = act("paddle");
++    paddle.hidden = g.phase !== "cross";
++    paddle.textContent = limbFor(g.strokes) === "hands" ? BUTTONS.paddleHands : BUTTONS.paddleFeet;
++    act("repick").hidden = g.phase !== "walk";
++    $('[data-role="choice"]').hidden = g.phase !== "shore";
++    if (caption !== lastCaption) { lastCaption = caption; ctx.announce(caption); }
++    if (pg && g !== pg) sound(g, pg);
++    keepFocus(g, focused);
++  }
++
++  function sound(g, pg) {
++    let ev = null;
++    if (g.gathered.length > pg.gathered.length) ev = "GATHER";
++    else if (g.lashed > pg.lashed) ev = "BIND";
++    else if (g.phase === "cross" && pg.phase === "build") ev = "PUSH_OFF";
++    else if (g.notice && g.notice.kind === "gaps" && (!pg.notice || g.notice.n !== pg.notice.n)) ev = "PUSH_OFF";
++    else if (g.strokes > pg.strokes) ev = "PADDLE";
++    else if (g.phase === "walk" && pg.phase === "shore") ev = g.choice === "carry" ? "CARRY" : "SETDOWN";
++    const spec = ev && toneFor(g, ev);
++    if (!spec) { soundText(""); return; }
++    if (ctx.audio && ctx.audio.enabled) { ctx.audio.play(spec); soundText("（聲音：" + spec.caption + "）"); } else soundText("");
++  }
++  const soundText = t => { soundEl.textContent = t; };
++
++  // Keyboard users: if the focused control was just hidden, move focus to the next sensible one.
++  function keepFocus(g, a) {
++    if (!a) return;
++    const gone = a.hidden || (a.closest && a.closest("[hidden]"));
++    if (!gone) return;
++    const order = g.phase === "build" ? [...PIECES.map(p => hits[p.id]), act("gather"), act("bind"), act("push")]
++      : g.phase === "cross" ? [act("paddle")]
++      : g.phase === "shore" ? [$('[data-act="carry-head"]')]
++      : [act("repick")];
++    const target = order.find(n => n && !n.hidden);
++    if (target) target.focus();
++  }
++
++  // Replace the static host content only after our DOM is complete.
++  while (el.firstChild) stash.appendChild(el.firstChild);
++  el.appendChild(link);
++  el.appendChild(root);
++
++  const first = gameOf(ctx.getState && ctx.getState());
++  if (first) render(first, null);
++  moving = false; applyPose();
++
++  return {
++    update(state, prev) {
++      if (disposed) return;
++      const g = gameOf(state), pg = gameOf(prev);
++      if (!g) return;
++      if (cur === g && pg === g) return;
++      render(g, pg && pg !== g ? pg : cur && cur !== g ? cur : null);
++    },
++    dispose() {
++      if (disposed) return;
++      disposed = true;
++      root.removeEventListener("click", onClick);
++      link.remove();
++      root.remove();
++      while (el.firstChild) el.firstChild.remove();
++      el.appendChild(stash);
++    }
++  };
++}
+diff --git a/tests/v2/raft/e2e.mjs b/tests/v2/raft/e2e.mjs
+new file mode 100644
+index 0000000..0e78f01
+--- /dev/null
++++ b/tests/v2/raft/e2e.mjs
+@@ -0,0 +1,296 @@
++// Chromium end-to-end for the raft stage. Run: node tests/v2/raft/e2e.mjs   (SHOTS_DIR overrides screenshot dir)
++import { chromium } from "playwright";
++import { mkdirSync } from "node:fs";
++import { startServer } from "./server.mjs";
++
++const SHOTS = process.env.SHOTS_DIR || "/tmp/claude-0/s/044939893251/scratchpad/shots-raft";
++mkdirSync(SHOTS, { recursive: true });
++let pass = 0, fail = 0;
++const check = (name, cond, extra = "") => { if (cond) pass++; else { fail++; console.log("FAIL:", name, extra); } };
++const srv = await startServer();
++const browser = await chromium.launch();
++const SIZES = [[320, 640], [390, 844], [1440, 900]];
++
++async function open(size, { comfort = false, reduced = false, sound = false } = {}) {
++  const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, reducedMotion: reduced ? "reduce" : "no-preference", deviceScaleFactor: 1 });
++  const page = await ctx.newPage();
++  page.errors = [];
++  page.on("console", m => { if (m.type() === "error") page.errors.push(m.text()); });
++  page.on("pageerror", e => page.errors.push(e.message));
++  const q = [comfort && "comfort", reduced && "reduced", sound && "sound"].filter(Boolean).join("&");
++  await page.goto(srv.url + "/tests/v2/raft/harness.html" + (q ? "?" + q : ""));
++  await page.waitForFunction(() => window.__ready && document.querySelector(".raft-root.is-styled"));
++  return { ctx, page };
++}
++const game = page => page.evaluate(() => window.__raft.store.getState().game);
++const vis = page => page.evaluate(() => [...document.querySelectorAll(".raft-root button, .raft-root a")].filter(n => { const r = n.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !n.closest("[hidden]"); }).map(n => n.dataset.act || n.dataset.hit || n.textContent.trim()));
++const click = (page, sel) => page.locator(sel).first().click();
++const caption = page => page.locator(".raft-caption").innerText();
++
++// In-page audit: sizes, text, overlap. Returns violation strings.
++const AUDIT = comfort => {
++  const bad = [];
++  const els = [...document.querySelectorAll(".raft-root button, .raft-root a")].filter(n => { const r = n.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !n.closest("[hidden]"); });
++  const min = comfort ? 56 : 44;
++  const name = n => n.dataset.act || n.dataset.hit || n.textContent.trim().slice(0, 8);
++  const rects = els.map(n => {
++    n.scrollIntoView({ block: "center", inline: "center" });
++    const r = n.getBoundingClientRect();
++    if (r.width < min - 0.5 || r.height < min - 0.5) bad.push("small " + name(n) + " " + r.width.toFixed(1) + "x" + r.height.toFixed(1));
++    const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
++    if (!top || !(top === n || n.contains(top))) bad.push("covered " + name(n));
++    return { l: r.left + scrollX, r: r.right + scrollX, t: r.top + scrollY, b: r.bottom + scrollY };
++  });
++  rects.forEach((r, i) => rects.forEach((s, j) => { if (j > i && r.l < s.r - 0.5 && s.l < r.r - 0.5 && r.t < s.b - 0.5 && s.t < r.b - 0.5) bad.push("overlap " + name(els[i]) + "/" + name(els[j])); }));
++  if (comfort) {
++    const walker = document.createTreeWalker(document.querySelector(".raft-root"), NodeFilter.SHOW_TEXT);
++    let t;
++    while ((t = walker.nextNode())) {
++      if (!t.textContent.trim() || t.parentElement.closest("svg") || t.parentElement.closest("[hidden]")) continue;
++      const fs = parseFloat(getComputedStyle(t.parentElement).fontSize);
++      if (fs < 27.99) bad.push("text " + fs + " " + t.textContent.trim().slice(0, 12));
++    }
++  }
++  if (document.documentElement.scrollWidth > innerWidth + 1) bad.push("horizontal scroll");
++  return bad;
++};
++const audit = (page, comfort) => page.evaluate(AUDIT, comfort);
++
++const PIECES = ["grass-1", "wood-1", "grass-2", "wood-2", "grass-3", "wood-3"];
++
++async function fullTapFlow(page, label, comfort, finish) {
++  let bad;
++  bad = await audit(page, comfort); check(label + " audit start " + bad, bad.length === 0, bad);
++  check(label + " first screen has invite and stage", (await page.locator(".raft-invite").isVisible()) && (await page.locator(".raft-stage").isVisible()));
++  // sources reachable at start
++  await click(page, '[data-act="sources"]');
++  check(label + " sources open at start", await page.locator(".raft-sources").isVisible());
++  bad = await audit(page, comfort); check(label + " audit sources open " + bad, bad.length === 0, bad);
++  await click(page, '[data-act="sources"]');
++  // early push: gentle, no progress
++  await click(page, '[data-act="push"]');
++  check(label + " early push stays in build", (await game(page)).phase === "build");
++  check(label + " early push caption mentions gaps", (await caption(page)).includes("縫隙"));
++  check(label + " no set-down/carry buttons before shore", !(await vis(page)).some(a => /carry|setdown/.test(a)), JSON.stringify(await vis(page)));
++  // gather via direct taps on pieces (every piece is a button on the stage)
++  for (const p of PIECES.slice(0, 5)) await click(page, `[data-hit="${p}"]`);
++  check(label + " five gathered", (await game(page)).gathered.length === 5);
++  bad = await audit(page, comfort); check(label + " audit mid-gather " + bad, bad.length === 0, bad);
++  check(label + " bind not offered before all gathered", !(await vis(page)).includes("bind"));
++  await click(page, '[data-act="gather"]');
++  check(label + " all six gathered", (await game(page)).gathered.length === 6);
++  check(label + " loose hits hidden after gather", (await page.locator(".raft-hit:visible").count()) === 0);
++  await click(page, '[data-act="push"]');
++  check(label + " push with gaps still in build", (await game(page)).phase === "build");
++  for (let i = 0; i < 3; i++) { await click(page, '[data-act="bind"]'); }
++  check(label + " lashed three", (await game(page)).lashed === 3);
++  bad = await audit(page, comfort); check(label + " audit bound " + bad, bad.length === 0, bad);
++  await click(page, '[data-act="push"]');
++  check(label + " crossing begins", (await game(page)).phase === "cross");
++  const labels = [];
++  for (let i = 0; i < 6; i++) { labels.push(await page.locator('[data-act="paddle"]').innerText()); if (i === 2) { bad = await audit(page, comfort); check(label + " audit crossing " + bad, bad.length === 0, bad); } await click(page, '[data-act="paddle"]'); }
++  check(label + " paddle labels alternate hands/feet", labels.join() === ["用手划水", "用腳蹬水", "用手划水", "用腳蹬水", "用手划水", "用腳蹬水"].join(), labels.join());
++  check(label + " arrived at shore", (await game(page)).phase === "shore");
++  check(label + " four choices visible", (await vis(page)).filter(a => /carry|setdown/.test(a)).length === 4);
++  check(label + " literal question shown", (await page.locator(".raft-quote").innerText()).includes("他想念筏的幫助，是否該從此頂在頭上或扛在肩上？"));
++  bad = await audit(page, comfort); check(label + " audit shore " + bad, bad.length === 0, bad);
++  await finish();
++  bad = await audit(page, comfort); check(label + " audit closing " + bad, bad.length === 0, bad);
++  const cl = await page.locator(".raft-closing").innerText();
++  check(label + " closing has three columns", ["你看到的", "經文說的", "模型的限制"].every(h => cl.includes(h)));
++  check(label + " closing quotes literal limitation", cl.includes("虛構渡河模型不是水域安全指南") && cl.includes("連法尚須放下，何況非法"));
++  check(label + " no console errors", page.errors.length === 0, page.errors.join("|"));
++}
++
++for (const size of SIZES) for (const comfort of [false, true]) {
++  const tag = `${size[0]}${comfort ? "c" : "n"}`;
++  const { ctx, page } = await open(size, { comfort });
++  await fullTapFlow(page, tag + " tap/carry-head", comfort, async () => {
++    await click(page, '[data-act="carry-head"]');
++    const g = await game(page);
++    check(tag + " carry head state", g.phase === "walk" && g.choice === "carry" && g.how === "head");
++    check(tag + " burden posture on figure", (await page.locator(".fig").getAttribute("data-burden")) === "head");
++    if (size[0] === 390 && !comfort) { await page.waitForTimeout(600); await page.screenshot({ path: SHOTS + "/e2e-carry-walking-390.png" }); }
++    await page.locator(".raft-closing").scrollIntoViewIfNeeded();
++  });
++  if (size[0] === 390) await page.screenshot({ path: SHOTS + `/e2e-closing-${comfort ? "comfort" : "normal"}-390.png`, fullPage: true });
++  // retry: back to shore, other choice, then reset
++  await click(page, '[data-act="repick"]');
++  check(tag + " repick returns to shore keeping crossing", (await game(page)).phase === "shore");
++  await click(page, '[data-act="setdown-water"]');
++  const g2 = await game(page);
++  check(tag + " set down in water", g2.choice === "setdown" && g2.how === "water");
++  check(tag + " light posture after set-down", (await page.locator(".fig").getAttribute("data-burden")) === "none");
++  const hist = await page.evaluate(() => JSON.stringify(window.__raft.replay(window.__raft.stage, window.__raft.store.getState().history)) === JSON.stringify(window.__raft.store.getState().game));
++  check(tag + " replay reproduces state", hist);
++  await click(page, '[data-act="reset"]');
++  const g3 = await game(page);
++  check(tag + " reset restores initial", g3.phase === "build" && g3.gathered.length === 0 && g3.lashed === 0);
++  check(tag + " reset shows loose pieces again", (await page.locator(".raft-hit:visible").count()) === 6);
++  check(tag + " sources viewed recorded", (await page.evaluate(() => window.__raft.store.getState().sources.viewed.length)) === 2);
++  await ctx.close();
++}
++
++// ---- keyboard-only full flow (390 normal), real Tab order, Enter and Space ----
++{
++  const { ctx, page } = await open([390, 844]);
++  const focusSel = async sel => {
++    await page.evaluate(() => document.activeElement && document.activeElement.blur());
++    for (let i = 0; i < 60; i++) {
++      await page.keyboard.press("Tab");
++      if (await page.evaluate(s => document.activeElement && document.activeElement.matches(s), sel)) return true;
++    }
++    return false;
++  };
++  const kb = async (sel, key = "Enter") => { const ok = await focusSel(sel); check("kb can reach " + sel, ok); if (ok) await page.keyboard.press(key); };
++  await kb('[data-hit="grass-1"]');
++  check("kb gather via Enter", (await game(page)).gathered.length === 1);
++  // after the activated button vanished focus must stay inside the stage controls (not on body)
++  check("kb focus kept after hit hidden", await page.evaluate(() => !!document.activeElement && document.activeElement !== document.body && !!document.activeElement.closest(".raft-root")));
++  for (let i = 0; i < 5; i++) await kb('[data-act="gather"]', i % 2 ? "Space" : "Enter");
++  check("kb all gathered", (await game(page)).gathered.length === 6);
++  for (let i = 0; i < 3; i++) await kb('[data-act="bind"]', "Space");
++  await kb('[data-act="push"]');
++  for (let i = 0; i < 6; i++) await kb('[data-act="paddle"]', i % 2 ? "Space" : "Enter");
++  check("kb reached shore", (await game(page)).phase === "shore");
++  await kb('[data-act="setdown-shore"]');
++  const g = await game(page);
++  check("kb set down on shore", g.phase === "walk" && g.how === "shore");
++  await kb('[data-act="repick"]');
++  await kb('[data-act="carry-shoulder"]', "Space");
++  check("kb carry shoulder", (await game(page)).how === "shoulder");
++  await kb('[data-act="sources"]');
++  check("kb sources panel", await page.locator(".raft-sources").isVisible());
++  check("kb no console errors", page.errors.length === 0, page.errors.join("|"));
++  await ctx.close();
++}
++
++// ---- abandoning before crossing is impossible, even by forging events ----
++{
++  const { ctx, page } = await open([390, 844]);
++  const same = await page.evaluate(() => {
++    const r = window.__raft, s0 = r.store.getState();
++    for (const e of [{ type: "CARRY", how: "head" }, { type: "SETDOWN", where: "shore" }, { type: "SETDOWN", where: "water" }, { type: "REPICK" }]) r.store.dispatch(e);
++    return r.store.getState() === s0;
++  });
++  check("forged abandon events leave store state identical (build)", same);
++  await ctx.close();
++}
++
++// ---- comfort mutation negative: a 40px control must be detected ----
++{
++  const { ctx, page } = await open([390, 844], { comfort: true });
++  let bad = await audit(page, true);
++  check("comfort baseline clean", bad.length === 0, bad);
++  await page.addStyleTag({ content: 'html.comfort .raft-btn[data-act="reset"]{min-height:40px!important;height:40px!important;min-width:40px!important;width:40px!important;padding:0!important}' });
++  bad = await audit(page, true);
++  check("mutation: 40px control is detected", bad.some(b => b.startsWith("small reset")), JSON.stringify(bad));
++  await page.reload(); await page.waitForFunction(() => window.__ready);
++  await page.addStyleTag({ content: 'html.comfort body .raft-root, html.comfort body .raft-root *{font-size:16px!important}' });
++  bad = await audit(page, true);
++  check("mutation: 16px text is detected in comfort", bad.some(b => b.startsWith("text 16")), JSON.stringify(bad.slice(0, 3)));
++  await ctx.close();
++}
++
++// ---- burdened vs light motion (normal mode) ----
++{
++  const { ctx, page } = await open([390, 844]);
++  await page.evaluate(() => { const d = window.__raft.ctx.dispatch; for (let i = 0; i < 6; i++) d({ type: "GATHER" }); for (let i = 0; i < 3; i++) d({ type: "BIND" }); d({ type: "PUSH_OFF" }); for (let i = 0; i < 6; i++) d({ type: "PADDLE" }); });
++  const bodyDur = () => page.evaluate(() => parseFloat(getComputedStyle(document.querySelector(".a-body")).animationDuration));
++  await click(page, '[data-act="carry-head"]');
++  await page.waitForTimeout(250);
++  const walkB = await page.locator(".fig").getAttribute("data-pose"), durB = await bodyDur();
++  const torsoB = await page.evaluate(() => getComputedStyle(document.querySelector(".j-torso")).transform);
++  await click(page, '[data-act="repick"]'); await click(page, '[data-act="setdown-shore"]');
++  await page.waitForTimeout(250);
++  const durL = await bodyDur();
++  const torsoL = await page.evaluate(() => getComputedStyle(document.querySelector(".j-torso")).transform);
++  check("figure walks while moving", walkB === "walk");
++  check("burdened bob is slower than light bob", durB > durL * 1.5, durB + " vs " + durL);
++  check("burdened torso is bent, light torso upright", torsoB !== torsoL, torsoB + " vs " + torsoL);
++  await page.waitForFunction(() => document.querySelector(".fig").dataset.pose === "stand", null, { timeout: 12000 });
++  check("figure settles to stand after walking (transitionend)", true);
++  await page.screenshot({ path: SHOTS + "/e2e-setdown-390.png" });
++  check("no console errors (motion)", page.errors.length === 0, page.errors.join("|"));
++  await ctx.close();
++}
++
++// ---- reduced motion ----
++{
++  const { ctx, page } = await open([390, 844], { reduced: true });
++  const anim = await page.evaluate(() => [".a-torso", ".eye", ".wv1", ".boat-bob"].map(s => getComputedStyle(document.querySelector(s)).animationName));
++  check("reduced motion: loops disabled", anim.every(a => a === "none"), anim.join());
++  await page.evaluate(() => { const d = window.__raft.ctx.dispatch; for (let i = 0; i < 6; i++) d({ type: "GATHER" }); for (let i = 0; i < 3; i++) d({ type: "BIND" }); d({ type: "PUSH_OFF" }); for (let i = 0; i < 6; i++) d({ type: "PADDLE" }); d({ type: "CARRY", how: "head" }); });
++  check("reduced motion: figure never stuck walking", (await page.locator(".fig").getAttribute("data-pose")) === "stand");
++  check("reduced motion: posture still shows burden", (await page.locator(".fig").getAttribute("data-burden")) === "head");
++  const tr = await page.evaluate(() => getComputedStyle(document.querySelector(".fig-outer")).transitionDuration);
++  check("reduced motion: no gliding", parseFloat(tr) === 0, tr);
++  check("reduced motion: no console errors", page.errors.length === 0, page.errors.join("|"));
++  await ctx.close();
++}
++{ // comfort has no loops either
++  const { ctx, page } = await open([390, 844], { comfort: true });
++  const anim = await page.evaluate(() => [".a-torso", ".eye", ".wv1", ".cloud"].map(s => getComputedStyle(document.querySelector(s)).animationName));
++  check("comfort: no loops (no camera/parallax motion)", anim.every(a => a === "none"), anim.join());
++  await ctx.close();
++}
++
++// ---- rapid taps, sound off/on with captions ----
++{
++  const { ctx, page } = await open([390, 844]);
++  await page.evaluate(() => { for (let i = 0; i < 30; i++) document.querySelector('[data-act="gather"]') && document.querySelector('[data-act="gather"]').click(); });
++  check("rapid gather taps are safe", (await game(page)).gathered.length === 6 && page.errors.length === 0, page.errors.join("|"));
++  await page.evaluate(() => { for (let i = 0; i < 20; i++) { const b = document.querySelector('[data-act="bind"]:not([hidden])'); b && b.click(); } });
++  check("rapid bind taps capped", (await game(page)).lashed === 3);
++  check("sound off: nothing played, no sound line", (await page.evaluate(() => window.__raft.log.audio.length)) === 0 && (await page.locator(".raft-sound").innerText()) === "");
++  await ctx.close();
++  const s = await open([390, 844], { sound: true });
++  await click(s.page, '[data-act="gather"]');
++  check("sound on: audio played with visible caption", (await s.page.evaluate(() => window.__raft.log.audio.length)) === 1 && (await s.page.locator(".raft-sound").innerText()).includes("聲音"));
++  const ann = await s.page.evaluate(() => window.__raft.log.announces.length);
++  check("captions announced through ctx.announce", ann >= 2);
++  await s.ctx.close();
++}
++
++// ---- dispose leaves nothing behind; static content restored; remount works ----
++{
++  const { ctx, page } = await open([390, 844]);
++  await page.evaluate(() => { const d = window.__raft.ctx.dispatch; d({ type: "GATHER" }); d({ type: "PUSH_OFF" }); });
++  const res = await page.evaluate(() => {
++    const r = window.__raft, host = document.getElementById("host"), spy = window.__spy;
++    const before = { timers: spy.timers.size, rafs: spy.rafs.size };
++    r.dispose();
++    const keys1 = new Set(spy.listeners.keys());
++    const after = { timers: spy.timers.size, rafs: spy.rafs.size };
++    const kids = [...host.children].map(n => n.id || n.tagName), links = document.querySelectorAll("[data-raft-css]").length, rootNodes = document.querySelectorAll(".raft-root").length;
++    r.mount();
++    const added = [...spy.listeners.keys()].filter(k => !keys1.has(k));
++    r.dispose();
++    const left = [...spy.listeners.keys()].filter(k => !keys1.has(k));
++    return { before, after, kids, links, rootNodes, added, left, timersAfterRemount: spy.timers.size + spy.rafs.size };
++  });
++  check("dispose: no outstanding timers/rAF", res.after.timers === 0 && res.after.rafs === 0, JSON.stringify(res));
++  check("view adds no global listeners and leaves none", res.added.length === 0 && res.left.length === 0 && res.timersAfterRemount === 0, JSON.stringify(res));
++  check("dispose: view never used timers or rAF at all", res.before.timers === 0 && res.before.rafs === 0, JSON.stringify(res));
++  check("dispose: host restored to static content only", res.kids.length === 1 && res.kids[0] === "static-fallback" && res.rootNodes === 0 && res.links === 0, JSON.stringify(res));
++  await page.evaluate(() => window.__raft.mount());
++  check("remount works after dispose", (await page.locator(".raft-root .raft-stage").count()) === 1);
++  check("dispose: no console errors", page.errors.length === 0, page.errors.join("|"));
++  await ctx.close();
++}
++
++// ---- a few extra screenshots at 390 (start, gathering, crossing, shore) ----
++{
++  const { ctx, page } = await open([390, 844]);
++  await page.screenshot({ path: SHOTS + "/e2e-1-start-390.png" });
++  for (const p of PIECES) await click(page, `[data-hit="${p}"]`);
++  await page.waitForTimeout(1500); await page.screenshot({ path: SHOTS + "/e2e-2-gathered-390.png" });
++  await click(page, '[data-act="bind"]'); await page.waitForTimeout(1200); await page.screenshot({ path: SHOTS + "/e2e-3-lashing-390.png" });
++  await click(page, '[data-act="bind"]'); await click(page, '[data-act="bind"]'); await click(page, '[data-act="push"]');
++  await click(page, '[data-act="paddle"]'); await page.waitForTimeout(350); await page.screenshot({ path: SHOTS + "/e2e-4-stroke-390.png" });
++  await ctx.close();
++}
++
++await browser.close(); await srv.close();
++console.log(`raft e2e: ${pass} passed, ${fail} failed`);
++process.exit(fail ? 1 : 0);
+diff --git a/tests/v2/raft/harness-boot.mjs b/tests/v2/raft/harness-boot.mjs
+new file mode 100644
+index 0000000..7064bbf
+--- /dev/null
++++ b/tests/v2/raft/harness-boot.mjs
+@@ -0,0 +1,29 @@
++import * as stage from "../../../runtime/stages/raft.mjs";
++import * as view from "../../../runtime/stages/raft.view.mjs";
++import { createStore, replay } from "./harness-store.mjs";
++
++const params = new URLSearchParams(location.search);
++if (params.has("comfort")) document.documentElement.classList.add("comfort");
++const host = document.getElementById("host");
++const live = document.getElementById("live");
++const store = createStore(stage);
++const log = { announces: [], audio: [], dispatched: [] };
++const ctx = {
++  dispatch: e => { log.dispatched.push(e); store.dispatch(e); },
++  getState: store.getState,
++  audio: { enabled: params.has("sound"), play: spec => { if (ctx.audio.enabled) log.audio.push(spec); } },
++  comfort: params.has("comfort"),
++  reducedMotion: params.has("reduced"),
++  announce: t => { live.textContent = t; log.announces.push(t); },
++  t0: 0
++};
++window.__baselineAtLoad = window.__spy.baseline();
++let mounted = null, unsub = null;
++window.__raft = {
++  store, log, stage, replay,
++  mount() { mounted = view.mount(host, ctx); unsub = store.subscribe((s, p) => mounted.update(s, p)); },
++  dispose() { if (unsub) unsub(); unsub = null; if (mounted) mounted.dispose(); mounted = null; },
++  get ctx() { return ctx; }
++};
++window.__raft.mount();
++window.__ready = true;
+diff --git a/tests/v2/raft/harness-store.mjs b/tests/v2/raft/harness-store.mjs
+new file mode 100644
+index 0000000..113bec3
+--- /dev/null
++++ b/tests/v2/raft/harness-store.mjs
+@@ -0,0 +1,40 @@
++// Test-only store implementing the R11 contract's createStore semantics (runtime/core/store.mjs is owned by A).
++const same = (a, b) => a === b;
++export function createStore(stage) {
++  const GAME = new Set(stage.GAME_EVENTS);
++  let state = Object.freeze({ reading: Object.freeze({ opened: Object.freeze([]) }), sources: Object.freeze({ viewed: Object.freeze([]) }), game: stage.initialGame(), history: Object.freeze([]) });
++  const subs = new Set();
++  const set = next => {
++    if (same(next, state)) return;
++    const prev = state; state = next;
++    for (const fn of [...subs]) fn(state, prev);
++  };
++  return {
++    getState: () => state,
++    subscribe(fn) { subs.add(fn); return () => subs.delete(fn); },
++    dispatch(event) {
++      if (!event || typeof event.type !== "string") return;
++      if (event.type === "READ_OPEN") {
++        if (state.reading.opened.includes(event.id)) return;
++        return set(Object.freeze({ ...state, reading: Object.freeze({ opened: Object.freeze([...state.reading.opened, event.id]) }) }));
++      }
++      if (event.type === "SOURCE_VIEW") {
++        if (state.sources.viewed.includes(event.id)) return;
++        return set(Object.freeze({ ...state, sources: Object.freeze({ viewed: Object.freeze([...state.sources.viewed, event.id]) }) }));
++      }
++      if (event.type === "RESET") {
++        return set(Object.freeze({ ...state, game: stage.initialGame(), history: Object.freeze([...state.history, Object.freeze({ type: "RESET" })]) }));
++      }
++      if (GAME.has(event.type)) {
++        const g = stage.reduceGame(state.game, event);
++        if (g === state.game) return;
++        return set(Object.freeze({ ...state, game: g, history: Object.freeze([...state.history, Object.freeze({ ...event })]) }));
++      }
++    }
++  };
++}
++export function replay(stage, history) {
++  let from = 0;
++  history.forEach((e, i) => { if (e.type === "RESET") from = i + 1; });
++  return history.slice(from).reduce((g, e) => stage.reduceGame(g, e), stage.initialGame());
++}
+diff --git a/tests/v2/raft/harness.html b/tests/v2/raft/harness.html
+new file mode 100644
+index 0000000..2190648
+--- /dev/null
++++ b/tests/v2/raft/harness.html
+@@ -0,0 +1,52 @@
++<!doctype html>
++<html lang="zh-Hant">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width,initial-scale=1">
++<title>raft harness</title>
++<style>html,body{margin:0}body{padding:10px 12px;background:#fbf4de;font-family:system-ui,"Noto Sans TC",sans-serif}</style>
++<script>
++// Spies installed before any module runs: count outstanding timers, rAF callbacks and listeners on global targets.
++(() => {
++  const spy = window.__spy = { timers: new Set(), rafs: new Set(), listeners: new Map(), consoleErrors: [], pageErrors: [] };
++  const wrap = (name, add, del) => {
++    const orig = window[name], origDel = window[del];
++    window[name] = function (fn, ...rest) {
++      const run = typeof fn === "function" ? function (...a) { if (name === "setTimeout") spy.timers.delete(id); return fn.apply(this, a); } : fn;
++      const id = orig.call(window, run, ...rest); spy[add].add(id); return id;
++    };
++    window[del] = function (id) { spy[add].delete(id); return origDel.call(window, id); };
++  };
++  wrap("setTimeout", "timers", "clearTimeout");
++  const oi = window.setInterval, oci = window.clearInterval;
++  window.setInterval = function (...a) { const id = oi.apply(window, a); spy.timers.add(id); return id; };
++  window.clearInterval = function (id) { spy.timers.delete(id); return oci.call(window, id); };
++  const oraf = window.requestAnimationFrame, ocaf = window.cancelAnimationFrame;
++  window.requestAnimationFrame = function (fn) { const id = oraf.call(window, t => { spy.rafs.delete(id); fn(t); }); spy.rafs.add(id); return id; };
++  window.cancelAnimationFrame = function (id) { spy.rafs.delete(id); return ocaf.call(window, id); };
++  const oa = EventTarget.prototype.addEventListener, orm = EventTarget.prototype.removeEventListener;
++  const isGlobal = t => t === window || t === document || t === document.documentElement || t === document.body;
++  const key = (t, type, fn, cap) => (t === window ? "window" : t === document ? "document" : t.nodeName) + ":" + type;
++  const fns = new Map();
++  EventTarget.prototype.addEventListener = function (type, fn, opts) {
++    if (isGlobal(this) && fn) { const k = key(this, type); const cap = typeof opts === "object" ? !!opts.capture : !!opts; const id = k + "#" + (fns.get(fn) || fns.set(fn, fns.size + 1).get(fn)) + (cap ? "c" : ""); spy.listeners.set(id, k); }
++    return oa.call(this, type, fn, opts);
++  };
++  EventTarget.prototype.removeEventListener = function (type, fn, opts) {
++    if (isGlobal(this) && fn) { const k = key(this, type); const cap = typeof opts === "object" ? !!opts.capture : !!opts; spy.listeners.delete(k + "#" + (fns.get(fn) || 0) + (cap ? "c" : "")); }
++    return orm.call(this, type, fn, opts);
++  };
++  window.addEventListener("error", e => spy.pageErrors.push(String(e.message)));
++  const ce = console.error; console.error = function (...a) { spy.consoleErrors.push(a.map(String).join(" ")); return ce.apply(console, a); };
++  window.addEventListener("unhandledrejection", e => spy.pageErrors.push("unhandledrejection: " + e.reason));
++  // baseline taken after our own listeners above
++  spy.baseline = () => ({ timers: spy.timers.size, rafs: spy.rafs.size, listeners: spy.listeners.size });
++})();
++</script>
++<script type="module" src="./harness-boot.mjs"></script>
++</head>
++<body>
++<section data-stage="raft" id="host"><p id="static-fallback">（無 JS 靜態內容）岸邊散著草和木，前面是一片沒有船也沒有橋的大水。</p></section>
++<div id="live" aria-live="polite" role="status" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"></div>
++</body>
++</html>
+diff --git a/tests/v2/raft/server.mjs b/tests/v2/raft/server.mjs
+new file mode 100644
+index 0000000..380dba1
+--- /dev/null
++++ b/tests/v2/raft/server.mjs
+@@ -0,0 +1,28 @@
++// Tiny static file server for the self-contained harness. Serves the worktree root read-only.
++import http from "node:http";
++import { readFile, stat } from "node:fs/promises";
++import { fileURLToPath } from "node:url";
++import path from "node:path";
++
++const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
++const TYPES = { ".html": "text/html; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".json": "application/json" };
++
++export function startServer(port = 0) {
++  const server = http.createServer(async (req, res) => {
++    try {
++      const url = new URL(req.url, "http://x");
++      const rel = decodeURIComponent(url.pathname).replace(/^\/+/, "");
++      const file = path.resolve(ROOT, rel);
++      if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403).end("forbidden"); return; }
++      const st = await stat(file);
++      if (!st.isFile()) throw new Error("not a file");
++      res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream", "cache-control": "no-store" });
++      res.end(await readFile(file));
++    } catch { res.writeHead(404).end("not found"); }
++  });
++  return new Promise(resolve => server.listen(port, "127.0.0.1", () => resolve({
++    url: "http://127.0.0.1:" + server.address().port,
++    close: () => new Promise(r => server.close(r))
++  })));
++}
++if (process.argv[1] === fileURLToPath(import.meta.url)) startServer(Number(process.env.PORT) || 0).then(s => console.log(s.url));
+-- 
+2.43.0
+
+
+From ccc978b3c897b64ee8912d7c97f3fcc124d13afe Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 8 Dec 2026 18:32:38 +0000
+Subject: [PATCH 3/3] WIP (unreviewed, agent stopped at rate limit): snapshot
+ of in-progress rework
+
+---
+ content/scenes/raft.scene.mjs |  47 +-----
+ runtime/stages/raft.art.mjs   |  45 +++---
+ runtime/stages/raft.text.mjs  |  35 +++--
+ runtime/stages/raft.view.mjs  | 277 +++++++++++++++-------------------
+ 4 files changed, 172 insertions(+), 232 deletions(-)
+
+diff --git a/content/scenes/raft.scene.mjs b/content/scenes/raft.scene.mjs
+index f6e22f2..f901c95 100644
+--- a/content/scenes/raft.scene.mjs
++++ b/content/scenes/raft.scene.mjs
+@@ -1,18 +1,18 @@
+ // Scene data for "raft" (claim C00-004-R9-01; witnesses MN 22 / MA 200). Data only.
+-// Everything in `quotes` / `witnessCards` is a literal substring of an allowed registry field.
++// Everything in `quotes` is a literal substring of an allowed registry field.
+ // Everything else is modern adaptation (shown under the visible label 「現代改編／示意」).
+ export default {
+   id: "raft",
+   title: "筏與對岸",
+   claim: "C00-004-R9-01",
+   witnessesShown: ["E00-MN22", "E00-MA200"],
+-  invite: "前面是一片沒有船、也沒有橋的大水，岸邊散著草和木。動手紮一個筏，渡到對岸，再看看筏要怎麼辦。",
++  invite: "前面是沒有船、也沒有橋的大水。動手紮一個筏，渡到對岸。",
+   verbLabel: "紮筏、渡水、放下",
+   labels: ["示意模型", "藝術重建", "現代改編／示意"],
+   staticFrames: [
+     { caption: "岸邊散著草和木，前面是一片沒有船也沒有橋的大水。旅人一件一件撿起草木，排到水邊。（現代改編／示意）" },
+     { caption: "草木還散著，中間有縫隙。旅人用繩子一道一道紮緊，縫隙慢慢合起來。（現代改編／示意）" },
+-    { caption: "筏紮好了，推下平靜的紙雕水面。旅人在筏上，用手和腳划水。（現代改編／示意）" },
++    { caption: "筏紮好了，推下平靜的紙雕水面。旅人在筏上，用手和腳划水（手腳划水取自中部本）。（現代改編／示意）" },
+     { caption: "筏一點一點靠近對岸，旅人走上岸。筏還在水邊。（現代改編／示意）" },
+     { caption: "把筏頂在頭上或扛在肩上，旅人的背彎了，腳步慢了；把筏留在岸邊或水中，旅人輕輕地往前走。（現代改編／示意）" },
+     { caption: "畫面結束時並排看三件事：你看到的、經文說的、模型的限制。（現代改編／示意）" }
+@@ -21,46 +21,13 @@ export default {
+     saw: "旅人用手和腳划水渡到對岸。上岸後，帶著筏走的人姿勢變彎、腳步變慢；把筏留在岸邊或水中的人走得輕。這是模型裡的畫面，不是處罰。",
+     limits: "這是示意模型：水面是平靜的紙雕波紋，不是水域安全指南，也不教人造筏或渡水。手腳划水取自中部本的說法，漢譯本的渡水描述不同，這裡沒有把兩者合成同一件事。人物、草木、筏和場景都是現代設計，不是歷史重建。"
+   },
++  // Claim-level registry snippets are bound to witness "claim"; evidence snippets to their own witness.
+   quotes: [
+-    {
+-      claim: "C00-004-R9-01", field: "story", witnesses: ["E00-MN22", "E00-MA200"], role: "setup",
+-      snippet: "接著有人遇到無船無橋的大水，收集草木紮成筏，渡到對岸。"
+-    },
+-    {
+-      claim: "C00-004-R9-01", field: "story", witnesses: ["E00-MN22", "E00-MA200"], role: "question",
+-      snippet: "他想念筏的幫助，是否該從此頂在頭上或扛在肩上？"
+-    },
+-    {
+-      claim: "C00-004-R9-01", field: "story", witnesses: ["E00-MN22", "E00-MA200"], role: "answer",
+-      snippet: "佛陀指出上岸後可將筏留在岸邊或水中再走，教法為渡越而說，不為執取，連法尚須放下，何況非法。"
+-    },
+-    {
+-      claim: "C00-004-R9-01", field: "differences", witnesses: ["E00-MN22", "E00-MA200"], role: "differs",
+-      snippet: "MN 22:13–14稱此岸危險、彼岸安全並明說以手腳努力，MA 200 T01.764b18–c14稱急流深廣且對岸有事，並不逐字相同。"
+-    },
+-    {
+-      claim: "C00-004-R9-01", field: "limitations", witnesses: ["E00-MN22", "E00-MA200"], role: "limit",
+-      snippet: "筏譬不鼓勵尚未理解、尚未渡越就棄置方法、任意取消倫理或停止適當照護。虛構渡河模型不是水域安全指南。"
+-    },
++    { witness: "claim", field: "story", role: "setup", snippet: "接著有人遇到無船無橋的大水，收集草木紮成筏，渡到對岸。" },
++    { witness: "claim", field: "story", role: "question", snippet: "他想念筏的幫助，是否該從此頂在頭上或扛在肩上？" },
++    { witness: "claim", field: "story", role: "answer", snippet: "佛陀指出上岸後可將筏留在岸邊或水中再走，教法為渡越而說，不為執取，連法尚須放下，何況非法。" },
+     { witness: "E00-MN22", field: "support", snippet: "渡筏非執取" },
+     { witness: "E00-MA200", field: "support", snippet: "渡水與棄筏" }
+   ],
+-  // Literal evidence fields shown in the source panel (「這段出自哪裡」).
+-  witnessCards: [
+-    {
+-      id: "E00-MN22",
+-      title: "《中部》第22經〈蛇喻經〉",
+-      locator: "MN 22:2–12、13.1–26、14.1",
+-      independence: "兩種不同早期傳承，並非同一現代譯本；共同祖源與傳播過程未定，非兩份目擊記錄。",
+-      url: "https://suttacentral.net/mn22/pli/ms"
+-    },
+-    {
+-      id: "E00-MA200",
+-      title: "《中阿含》第200經〈阿梨吒經〉",
+-      locator: "T01 no.26, 763b01–764c14；764a10–b18蛇譬、764b18–c14筏譬",
+-      independence: "兩種不同早期傳承，並非同一現代譯本；共同祖源與傳播過程未定，非兩份目擊記錄。",
+-      url: "https://cbetaonline.dila.edu.tw/zh/T01n0026_p0763b01"
+-    }
+-  ],
+   related: ["salt", "drum"]
+ };
+diff --git a/runtime/stages/raft.art.mjs b/runtime/stages/raft.art.mjs
+index 854f284..378b295 100644
+--- a/runtime/stages/raft.art.mjs
++++ b/runtime/stages/raft.art.mjs
+@@ -1,7 +1,7 @@
+ // Procedural paper-cut art for the raft stage: SVG strings + pure layout. No DOM access here.
+ import { PIECES, LASHINGS, STROKES, burdened } from "./raft.mjs";
+ 
+-export const VB = Object.freeze({ w: 360, h: 420 });
++export const VB = Object.freeze({ w: 360, h: 440 });
+ export const C = Object.freeze({
+   sky: "#f0d98f", sun: "#f8edbd", cream: "#f6ecd2", straw: "#e6c867", strawDark: "#c4a043",
+   ochre: "#c98f4a", ochreDark: "#a8733a", terra: "#b4573a", terraDark: "#8c3f28",
+@@ -12,16 +12,17 @@ export const C = Object.freeze({
+ 
+ // ---- geometry (viewBox units) ----
+ export const GRID = Object.freeze([ // loose pieces on the near shore, same order as PIECES
+-  { x: 150, y: 314 }, { x: 232, y: 314 }, { x: 314, y: 314 },
+-  { x: 150, y: 382 }, { x: 232, y: 382 }, { x: 314, y: 382 }
++  { x: 150, y: 334 }, { x: 232, y: 334 }, { x: 314, y: 334 },
++  { x: 150, y: 402 }, { x: 232, y: 402 }, { x: 314, y: 402 }
+ ]);
+-const BED = { x: 185, y: 230 };
+-const FAR = { x: 185, y: 162 };
++const BED = { x: 185, y: 270 }; // on the near shore
++const WATER0 = { x: 185, y: 196 }; // where the raft first floats
++const FAR = { x: 185, y: 160 };
+ const BAR_W = 134;
+ const BAR_H = 9;
+ 
+ const lerp = (a, b, t) => a + (b - a) * t;
+-export const pitchFor = lashed => 9.6 + (LASHINGS - lashed) * 1.4;
++export const pitchFor = lashed => 9.6 + (LASHINGS - lashed) * 1.0;
+ export const slotY = (k, pitch) => (k - (PIECES.length - 1) / 2) * pitch;
+ 
+ // Pure layout: everything on screen is derived from the game state.
+@@ -30,15 +31,15 @@ export function layoutFor(g) {
+   let boat, fig, pose = "stand", carried = null, walkMs = 0;
+   if (g.phase === "build") {
+     boat = { x: BED.x, y: BED.y, s: 1, r: 0, show: true };
+-    fig = { x: 62, y: 352, s: 1.42 };
++    fig = { x: 62, y: 372, s: 1.42 };
+   } else if (g.phase === "cross") {
+-    const s = 1 - 0.14 * p;
+-    boat = { x: FAR.x, y: lerp(BED.y, FAR.y, p), s, r: 0, show: true };
++    const s = 1 - 0.12 * p;
++    boat = { x: FAR.x, y: lerp(WATER0.y, FAR.y, p), s, r: 0, show: true };
+     pose = "sit";
+     const fs = 1.25 * s;
+     fig = { x: boat.x + 50 * s, y: boat.y + 36 * s, s: fs };
+   } else {
+-    boat = { x: FAR.x, y: FAR.y, s: 0.86, r: 0, show: true };
++    boat = { x: FAR.x, y: FAR.y, s: 0.88, r: 0, show: true };
+     fig = { x: 120, y: 128, s: 1.14 };
+     if (g.phase === "walk") {
+       fig = { x: 288, y: 112, s: 1.0 };
+@@ -46,7 +47,7 @@ export function layoutFor(g) {
+       walkMs = burdened(g) ? 6500 : 3000;
+       if (g.choice === "carry") { carried = g.how; boat = { ...boat, show: false }; }
+       else if (g.how === "shore") boat = { x: 78, y: 128, s: 0.7, r: -5, show: true };
+-      else boat = { x: 214, y: 178, s: 0.84, r: 5, show: true };
++      else boat = { x: 214, y: 184, s: 0.84, r: 5, show: true };
+     }
+   }
+   return { boat, fig, pose, carried, walkMs, burden: g.phase === "walk" && g.choice === "carry" ? g.how : "none" };
+@@ -162,16 +163,16 @@ export function sceneSvg() {
+ <g filter="url(#raft-drop)"><path d="${wave(-30, 400, 96, 7, 110, 140)}" fill="#86954f" ${EDGE}/>${trees(32, 108, .9)}${trees(334, 106, .8)}</g>
+ <g filter="url(#raft-drop)"><path d="${wave(-20, 400, 110, 3, 60, 146)}" fill="${C.moss}" ${EDGE}/><path d="${wave(-20, 400, 128, 2.5, 52, 146)}" fill="${C.ochre}" ${EDGE}/>
+ <path d="M104 128 Q190 119 300 104" stroke="#e5bd7a" stroke-width="6" fill="none" stroke-linecap="round"/>${reeds(86, 128, 1)}${reeds(244, 132, .8)}${reeds(318, 124, .9)}</g>
+-<g class="water"><rect y="136" width="360" height="150" fill="${C.indigo}"/>
+-<g class="wv wv1"><path d="${wave(-60, 420, 150, 4, 56, 290)}" fill="${C.indigo2}" ${EDGE}/></g>
+-<g class="wv wv2"><path d="${wave(-60, 420, 184, 4.5, 64, 290)}" fill="${C.indigo3}" ${EDGE}/></g>
+-<g class="wv wv3"><path d="${wave(-60, 420, 218, 5, 72, 290)}" fill="${C.indigo4}" ${EDGE}/></g>
+-<g class="wv wv4"><path d="${wave(-60, 420, 250, 5, 60, 290)}" fill="${C.indigo3}" ${EDGE}/></g></g>
+-<g filter="url(#raft-drop)"><path d="${wave(-20, 400, 276, 5, 56, VB.h)}" fill="${C.ochre}" ${EDGE}/>
+-<path d="${wave(-20, 400, 346, 4, 64, VB.h)}" fill="${C.terra}" ${EDGE}/>
+-<g fill="${C.ochreDark}"><ellipse cx="30" cy="302" rx="6" ry="3"/><ellipse cx="108" cy="352" rx="5" ry="2.5"/><ellipse cx="340" cy="348" rx="5" ry="2.5"/></g>${reeds(20, 336, 1.1)}${reeds(350, 330, 1)}
+-<g fill="none" stroke="${C.terraDark}" stroke-width="1.6" stroke-linecap="round" opacity=".55"><path d="M20 372 q12 -6 24 0 M60 396 q12 -6 24 0 M120 408 q12 -6 24 0 M300 402 q12 -6 24 0 M214 412 q12 -6 24 0"/></g>
+-<g fill="${C.ochreDark}"><ellipse cx="44" cy="392" rx="9" ry="4.5"/><ellipse cx="336" cy="384" rx="8" ry="4"/><ellipse cx="82" cy="412" rx="6" ry="3"/></g><g fill="${C.cream}" opacity=".7"><ellipse cx="42" cy="390" rx="5" ry="2"/><ellipse cx="334" cy="382" rx="4.5" ry="1.8"/></g></g>
++<g class="water"><rect y="136" width="360" height="160" fill="${C.indigo}"/>
++<g class="wv wv1"><path d="${wave(-60, 420, 148, 4, 56, 300)}" fill="${C.indigo2}" ${EDGE}/></g>
++<g class="wv wv2"><path d="${wave(-60, 420, 171, 4.5, 64, 300)}" fill="${C.indigo3}" ${EDGE}/></g>
++<g class="wv wv3"><path d="${wave(-60, 420, 195, 5, 72, 300)}" fill="${C.indigo4}" ${EDGE}/></g>
++<g class="wv wv4"><path d="${wave(-60, 420, 215, 5, 60, 300)}" fill="${C.indigo3}" ${EDGE}/></g></g>
++<g filter="url(#raft-drop)"><path d="${wave(-20, 400, 228, 5, 56, VB.h)}" fill="${C.ochre}" ${EDGE}/>
++<path d="${wave(-20, 400, 372, 4, 64, VB.h)}" fill="${C.terra}" ${EDGE}/>
++<g fill="${C.ochreDark}"><ellipse cx="30" cy="262" rx="6" ry="3"/><ellipse cx="318" cy="262" rx="5" ry="2.5"/><ellipse cx="340" cy="360" rx="5" ry="2.5"/></g>${reeds(22, 300, 1.1)}${reeds(346, 296, 1)}
++<g fill="none" stroke="${C.terraDark}" stroke-width="1.6" stroke-linecap="round" opacity=".55"><path d="M20 392 q12 -6 24 0 M60 418 q12 -6 24 0 M110 430 q12 -6 24 0 M290 428 q12 -6 24 0 M220 432 q12 -6 24 0"/></g>
++<g fill="${C.ochreDark}"><ellipse cx="44" cy="410" rx="9" ry="4.5"/><ellipse cx="336" cy="404" rx="8" ry="4"/><ellipse cx="82" cy="430" rx="6" ry="3"/></g><g fill="${C.cream}" opacity=".7"><ellipse cx="42" cy="408" rx="5" ry="2"/><ellipse cx="334" cy="402" rx="4.5" ry="1.8"/></g></g>
+ <g class="ghosts" style="transform:translate(${BED.x}px,${BED.y}px)">${ghosts}</g>
+ <g class="loose-layer" filter="url(#raft-drop-s)">${loose}</g>
+ <g class="boat-outer" filter="url(#raft-drop-s)"><g class="boat-nudge"><g class="boat-bob">
+@@ -183,4 +184,4 @@ export function sceneSvg() {
+ <g class="fig-outer" filter="url(#raft-drop-s)"><g class="fig" data-pose="stand" data-burden="none">${figureSvg()}</g></g>`;
+ }
+ export const hitPct = i => ({ x: (GRID[i].x / VB.w) * 100, y: (GRID[i].y / VB.h) * 100 });
+-export { BED, BAR_W, BAR_H };
++export { BED, WATER0, BAR_W, BAR_H };
+diff --git a/runtime/stages/raft.text.mjs b/runtime/stages/raft.text.mjs
+index a8209b3..d3d973a 100644
+--- a/runtime/stages/raft.text.mjs
++++ b/runtime/stages/raft.text.mjs
+@@ -6,25 +6,36 @@ import { LASHINGS, PIECES, limbFor } from "./raft.mjs";
+ export const LABEL_MODERN = "現代改編／示意";
+ 
+ export const BUTTONS = Object.freeze({
+-  gather: "撿起下一件草木",
+-  bind: "把筏紮緊一道",
+-  push: "把筏推下水",
++  gather: "撿一件",
++  bind: "紮一道",
++  push: "推下水",
+   paddleHands: "用手划水",
+   paddleFeet: "用腳蹬水",
++  head: "頂在頭上",
++  shoulder: "扛在肩上",
++  shore: "留在岸邊",
++  water: "留在水中",
++  repick: "再選一次",
++  reset: "重來一次",
++  after: "看你看到的、經文說的、模型的限制"
++});
++// Longer accessible names (each one contains the visible label).
++export const NAMES = Object.freeze({
++  gather: "撿一件草木",
++  bind: "紮一道繩，把筏紮緊",
++  push: "把筏推下水",
+   head: "頂在頭上帶著走",
+   shoulder: "扛在肩上帶著走",
+   shore: "留在岸邊再走",
+-  water: "留在水中再走",
+-  repick: "再選一次",
+-  reset: "重來一次",
+-  sources: "這段出自哪裡",
+-  sourcesClose: "收起出處"
++  water: "留在水中再走"
+ });
+ export const GROUPS = Object.freeze({
+   carry: "帶著它走",
+   setdown: "放下它再走",
+   choiceAria: "到了對岸，筏要怎麼辦"
+ });
++export const MN_NOTE = "（手腳划水取自中部本）";
++export const QUOTE_LABEL = "命題說明（登錄）";
+ 
+ export const itemName = id => {
+   const p = PIECES.find(x => x.id === id);
+@@ -35,7 +46,7 @@ export const itemName = id => {
+ export function captionFor(g) {
+   if (g.phase === "build") {
+     if (g.notice && g.notice.kind === "gaps")
+-      return "筏還有縫隙，還沒準備好。它被輕輕推回岸邊，再繼續做吧。（示意）";
++      return "筏還有縫隙，還沒準備好。先把它紮緊，再推下水。（示意）";
+     if (g.notice && g.notice.kind === "short")
+       return "草木還沒有撿齊，現在紮不起來。先撿起散在岸邊的草木。（示意）";
+     if (g.gathered.length === 0) return "岸邊散著草和木。一件一件撿起來，放到水邊，準備做筏。（示意）";
+@@ -45,10 +56,10 @@ export function captionFor(g) {
+     return "筏紮好了，沒有縫隙。可以推下水了。（示意）";
+   }
+   if (g.phase === "cross") {
+-    if (g.strokes === 0) return "筏浮在水上。這片大水沒有船，也沒有橋。用手腳划水，往對岸去。（示意）";
++    if (g.strokes === 0) return "筏浮在水上。這片大水沒有船，也沒有橋。用手腳划水，往對岸去" + MN_NOTE + "。（示意）";
+     return limbFor(g.strokes - 1) === "hands"
+-      ? "手撥開水，筏往對岸移了一些。下一下換用腳。（示意）"
+-      : "腳蹬著水，筏又往對岸移了一些。下一下換用手。（示意）";
++      ? "手撥開水，筏往對岸移了一些。下一下換用腳" + MN_NOTE + "。（示意）"
++      : "腳蹬著水，筏又往對岸移了一些。下一下換用手" + MN_NOTE + "。（示意）";
+   }
+   if (g.phase === "shore") return "筏靠岸了，旅人走上對岸。筏在水邊，它幫過他。接下來，筏要怎麼辦？選一種，看看會怎樣。（示意）";
+   if (g.phase === "walk") {
+diff --git a/runtime/stages/raft.view.mjs b/runtime/stages/raft.view.mjs
+index cfdbe4d..13ed1db 100644
+--- a/runtime/stages/raft.view.mjs
++++ b/runtime/stages/raft.view.mjs
+@@ -1,118 +1,115 @@
+ // R11 stage view "raft": mount(el, ctx) -> { update(state, prev), dispose() }.
+-// The view never mutates state; it only calls ctx.dispatch. No timers, no rAF, no global listeners:
+-// all motion is CSS (transitions/keyframes) and the only listeners live on nodes that dispose() removes.
+-import { PIECES, LASHINGS, STROKES, limbFor, raftReady, allGathered, toneFor } from "./raft.mjs";
+-import { sceneSvg, layoutFor, hitPct, slotY, pitchFor, BED, BAR_H } from "./raft.art.mjs";
+-import { BUTTONS, GROUPS, ARIA, captionFor, sawFor, itemName } from "./raft.text.mjs";
+-import scene from "../../content/scenes/raft.scene.mjs";
++// The view never mutates state; it only calls ctx.dispatch. Captions go only through ctx.announce
++// (the shared live line). The shell owns: title chips, 「這段出自哪裡」 (ctx.openSources), the static
++// closing (#after) and the stylesheet link. All motion is CSS; listeners and the one fallback timer
++// are registered on ctx.scope so dispose() leaves nothing behind.
++import { PIECES, LASHINGS, limbFor, raftReady, allGathered, toneFor } from "./raft.mjs";
++import { VB, GRID, sceneSvg, layoutFor, slotY, pitchFor, BED, BAR_H } from "./raft.art.mjs";
++import { BUTTONS, NAMES, GROUPS, ARIA, QUOTE_LABEL, captionFor } from "./raft.text.mjs";
+ 
+ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+ const gameOf = s => (s && s.game ? s.game : s) || null;
+-const quote = role => scene.quotes.find(q => q.role === role);
+-const card = id => scene.witnessCards.find(c => c.id === id);
++const PHASE_ORDER = { build: 0, cross: 1, shore: 2, walk: 3 };
++
++// Used only when the host gives no ctx.scope (tests). Same on/timeout/add/dispose surface.
++function makeScope() {
++  const undo = [];
++  return {
++    on(t, type, fn, o) { t.addEventListener(type, fn, o); undo.push(() => t.removeEventListener(type, fn, o)); },
++    timeout(fn, ms) { const id = setTimeout(fn, ms); undo.push(() => clearTimeout(id)); return id; },
++    add(fn) { undo.push(fn); },
++    dispose() { while (undo.length) undo.pop()(); }
++  };
++}
+ 
+ export function mount(el, ctx) {
+-  const doc = el.ownerDocument;
+-  const html = doc.documentElement;
++  const doc = el.ownerDocument, win = doc.defaultView || window, html = doc.documentElement;
++  const scene = ctx.scene;
++  if (!scene || typeof scene.invite !== "string") throw new Error("raft view needs the scene data (nd-scene)");
++  const ownScope = !ctx.scope;
++  const scope = ctx.scope || makeScope();
++  const quoteQ = (scene.quotes || []).find(q => q.role === "question") || (scene.quotes || []).find(q => String(q.snippet).includes("他想念筏的幫助"));
++  const claimId = (scene.claim && scene.claim.id) || scene.claim || "";
+ 
+-  // Keep the static (no-JS) content until our DOM is complete; dispose() puts it back.
+-  const stash = doc.createDocumentFragment();
+   const root = doc.createElement("div");
+   root.className = "raft-root";
+   root.setAttribute("data-raft", "");
+   if (ctx.reducedMotion) root.classList.add("raft-reduced");
+-
+-  const link = doc.createElement("link");
+-  link.rel = "stylesheet";
+-  link.href = new URL("../../assets/v2/raft/raft.css", import.meta.url).href;
+-  link.setAttribute("data-raft-css", "");
+-  const styled = () => root.classList.add("is-styled");
+-  link.addEventListener("load", styled);
+-  link.addEventListener("error", styled);
+-
+-  const hitsHtml = PIECES.map((p, i) => {
+-    const { x, y } = hitPct(i);
+-    return `<button type="button" class="raft-hit" data-hit="${p.id}" style="--x:${x.toFixed(3)};--y:${y.toFixed(3)}" aria-label="${esc(ARIA.hit(p.id))}"></button>`;
+-  }).join("");
+-  const btn = (cls, act, label, extra = "") => `<button type="button" class="raft-btn ${cls}" data-act="${act}" ${extra}>${esc(label)}</button>`;
+-  const q = {
+-    setup: quote("setup"), question: quote("question"), answer: quote("answer"), differs: quote("differs"), limit: quote("limit")
+-  };
+-  const sup = id => scene.quotes.find(x => x.witness === id);
+-  const mn = card("E00-MN22"), ma = card("E00-MA200");
++  const btn = (cls, act, label, name) => `<button type="button" class="raft-btn ${cls}" data-act="${act}"${name ? ` aria-label="${esc(name)}"` : ""}>${esc(label)}</button>`;
++  const hitsHtml = PIECES.map((p, i) =>
++    `<button type="button" class="raft-hit" data-hit="${p.id}" style="--x:${((GRID[i].x / VB.w) * 100).toFixed(3)};--y:${((GRID[i].y / VB.h) * 100).toFixed(3)}" aria-label="${esc(ARIA.hit(p.id))}"></button>`).join("");
+   root.innerHTML = `
+-<p class="raft-invite" data-role="invite">${esc(scene.invite)}</p>
+-<ul class="raft-chips" aria-label="標示">${scene.labels.map(l => `<li>${esc(l)}</li>`).join("")}</ul>
++<h2 class="sr-only">動手玩：紮筏、渡水、放下</h2>
++<p class="invite" data-role="invite">${esc(scene.invite)}</p>
+ <div class="raft-stage" data-role="stage">
+-  <svg class="raft-svg" viewBox="0 0 360 420" role="img" aria-label="${esc(ARIA.stage)}" focusable="false">${sceneSvg()}</svg>
++  <svg class="raft-svg" viewBox="0 0 ${VB.w} ${VB.h}" role="img" aria-label="${esc(ARIA.stage)}" focusable="false">${sceneSvg()}</svg>
+   ${hitsHtml}
+ </div>
+-<p class="raft-caption" data-role="caption"></p>
+-<p class="raft-sound" data-role="sound"></p>
+-<blockquote class="raft-quote" data-role="shore-quote" hidden><q>${esc(q.question.snippet)}</q><cite>${esc(mn.title)}／${esc(ma.title)}（經文摘錄）</cite></blockquote>
+-<div class="raft-actions" data-role="actions">
+-  ${btn("is-primary", "gather", BUTTONS.gather)}
+-  ${btn("is-primary", "bind", BUTTONS.bind)}
+-  ${btn("is-primary", "push", BUTTONS.push)}
+-  ${btn("is-primary", "paddle", BUTTONS.paddleHands)}
+-  ${btn("is-primary", "repick", BUTTONS.repick)}
+-</div>
+-<div class="raft-choice" data-role="choice" role="group" aria-label="${esc(GROUPS.choiceAria)}" hidden>
+-  <div class="raft-choice-row"><span class="raft-choice-label">${esc(GROUPS.carry)}</span>${btn("", "carry-head", BUTTONS.head)}${btn("", "carry-shoulder", BUTTONS.shoulder)}</div>
+-  <div class="raft-choice-row"><span class="raft-choice-label">${esc(GROUPS.setdown)}</span>${btn("", "setdown-shore", BUTTONS.shore)}${btn("", "setdown-water", BUTTONS.water)}</div>
+-</div>
+-<div class="raft-tools">
+-  ${btn("is-quiet", "reset", BUTTONS.reset)}
+-  ${btn("is-quiet", "sources", BUTTONS.sources, 'aria-expanded="false" aria-controls="raft-sources"')}
+-</div>
+-<section class="raft-sources" id="raft-sources" data-role="sources" aria-label="${esc(BUTTONS.sources)}" hidden>
+-  <h3>${esc(BUTTONS.sources)}</h3>
+-  ${scene.witnessCards.map(c => `<dl class="raft-source"><dt>${esc(c.title)}</dt><dd>${esc(c.locator)}</dd><dd>${esc(c.independence)}</dd><dd><a class="raft-btn is-quiet" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">原典連結：${esc(c.title)}</a></dd></dl>`).join("")}
+-  <p class="raft-cite">${esc(scene.closing.limits)}</p>
+-</section>
+-<section class="raft-closing" data-role="closing" aria-label="結果" hidden>
+-  <div class="raft-col" data-col="saw"><h3>你看到的</h3><p data-role="saw"></p></div>
+-  <div class="raft-col" data-col="said"><h3>經文說的</h3>
+-    <blockquote>${esc(q.question.snippet)}<cite>${esc(mn.title)}，${esc(mn.locator)}；${esc(ma.title)}，${esc(ma.locator)}</cite></blockquote>
+-    <blockquote>${esc(q.answer.snippet)}<cite>${esc(mn.title)}，${esc(mn.locator)}；${esc(ma.title)}，${esc(ma.locator)}</cite></blockquote>
+-    <blockquote>${esc(q.differs.snippet)}<cite>${esc(mn.title)}／${esc(ma.title)}</cite></blockquote>
+-    <p class="raft-cite">${esc(mn.title)}：${esc(sup("E00-MN22").snippet)}；${esc(ma.title)}：${esc(sup("E00-MA200").snippet)}</p>
++<p class="small raft-modern">現代改編／示意：人物、草木、筏和水面都是現代的紙雕設計，不是歷史重建；水面是平靜的示意波紋。</p>
++<blockquote class="raft-quote" data-role="shore-quote" hidden>${quoteQ ? `<q>${esc(quoteQ.snippet)}</q>` : ""}<cite>${esc(QUOTE_LABEL)}｜${esc(claimId)}</cite></blockquote>
++<div class="raft-dock" data-role="dock">
++  <div class="raft-actions" data-role="actions">
++    ${btn("is-primary", "gather", BUTTONS.gather, NAMES.gather)}
++    ${btn("is-primary", "bind", BUTTONS.bind, NAMES.bind)}
++    ${btn("is-primary", "push", BUTTONS.push, NAMES.push)}
++    ${btn("is-primary", "paddle", BUTTONS.paddleHands)}
++    ${btn("is-primary", "repick", BUTTONS.repick)}
++    <a class="raft-btn is-quiet" href="#after" data-role="after">${esc(BUTTONS.after)}</a>
+   </div>
+-  <div class="raft-col" data-col="limits"><h3>模型的限制</h3>
+-    <blockquote>${esc(q.limit.snippet)}<cite>${esc(mn.title)}／${esc(ma.title)}</cite></blockquote>
+-    <p>${esc(scene.closing.limits)}</p></div>
+-</section>`;
++  <div class="raft-choice" data-role="choice" role="group" aria-label="${esc(GROUPS.choiceAria)}" hidden>
++    <div class="raft-choice-row"><span class="raft-choice-label">${esc(GROUPS.carry)}</span>${btn("", "carry-head", BUTTONS.head, NAMES.head)}${btn("", "carry-shoulder", BUTTONS.shoulder, NAMES.shoulder)}</div>
++    <div class="raft-choice-row"><span class="raft-choice-label">${esc(GROUPS.setdown)}</span>${btn("", "setdown-shore", BUTTONS.shore, NAMES.shore)}${btn("", "setdown-water", BUTTONS.water, NAMES.water)}</div>
++  </div>
++</div>
++<div class="raft-tools">${btn("is-quiet", "reset", BUTTONS.reset)}</div>`;
+ 
+   const $ = s => root.querySelector(s);
+   const $$ = s => [...root.querySelectorAll(s)];
+-  const svg = $(".raft-svg");
+   const figOuter = $(".fig-outer"), fig = $(".fig");
+   const boatOuter = $(".boat-outer"), boatNudge = $(".boat-nudge");
+   const ghosts = $(".ghosts");
+   const loose = Object.fromEntries($$(".loose").map(n => [n.dataset.piece, n]));
+   const hits = Object.fromEntries($$(".raft-hit").map(n => [n.dataset.hit, n]));
+-  const bars = $$(".bar");
+-  const cords = $$(".cord");
+-  const captionEl = $('[data-role="caption"]'), soundEl = $('[data-role="sound"]');
+-  const sourcesBtn = $('[data-act="sources"]'), sourcesEl = $('[data-role="sources"]');
++  const bars = $$(".bar"), cords = $$(".cord");
+   const act = n => $(`[data-act="${n}"]`);
+-
+-  const noMotion = () => ctx.reducedMotion || html.classList.contains("comfort") ||
+-    (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
++  const afterLink = $('[data-role="after"]');
++  const mq = typeof win.matchMedia === "function" ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
++  const noMotion = () => !!ctx.reducedMotion || html.classList.contains("comfort") || !!(mq && mq.matches);
++  const shown = n => !!n && !n.hidden && n.getClientRects().length > 0;
+   const retrigger = (node, cls) => { node.classList.remove(cls); void node.getBoundingClientRect(); node.classList.add(cls); };
+   const clearReact = () => ["react-gather", "react-bind", "react-hands", "react-feet"].forEach(c => fig.classList.remove(c));
+   const react = cls => { if (noMotion()) return; clearReact(); retrigger(fig, cls); };
+ 
+-  let moving = false, lastCaption = "", cur = null, disposed = false;
++  let moving = false, lastText = "", cur = null, disposed = false, moveTok = 0;
++
++  // ---- walking: settle on transitionend; never get stuck (cancel + timeout fallback + motion preference) ----
++  function applyPose() {
++    if (!cur) return;
++    const L = layoutFor(cur);
++    fig.dataset.pose = L.pose === "walk" && moving && !noMotion() ? "walk" : L.pose === "sit" ? "sit" : "stand";
++    fig.dataset.burden = L.burden;
++  }
++  const settle = () => { moveTok++; moving = false; applyPose(); };
++  scope.on(figOuter, "transitionend", e => { if (e.target === figOuter && e.propertyName === "transform") settle(); });
++  scope.on(figOuter, "transitioncancel", e => {
++    if (e.target !== figOuter) return;
++    const tok = moveTok; // a retarget starts a new move (token changes) and must not settle
++    scope.timeout(() => { if (!disposed && tok === moveTok) settle(); }, 80);
++  });
++  if (typeof win.MutationObserver === "function") {
++    const mo = new win.MutationObserver(() => { if (moving && noMotion()) settle(); });
++    mo.observe(html, { attributes: true, attributeFilter: ["class"] });
++    scope.add(() => mo.disconnect());
++  }
++  if (mq && typeof mq.addEventListener === "function") scope.on(mq, "change", () => { if (moving && noMotion()) settle(); });
+ 
+-  fig.addEventListener("animationend", e => { if (e.target.closest && e.target.closest(".fig")) clearReact(); });
+-  const settle = () => { moving = false; applyPose(); };
+-  figOuter.addEventListener("transitionend", e => { if (e.target === figOuter && e.propertyName === "transform") settle(); });
+-  boatNudge.addEventListener("animationend", () => boatNudge.classList.remove("go"));
+-  $$(".ripple").forEach(n => n.addEventListener("animationend", () => n.classList.remove("go")));
++  scope.on(fig, "animationend", () => clearReact());
++  scope.on(boatNudge, "animationend", () => boatNudge.classList.remove("go"));
++  $$(".ripple").forEach(n => scope.on(n, "animationend", () => n.classList.remove("go")));
+ 
+   const dispatch = e => ctx.dispatch(e);
+-  const onClick = ev => {
++  scope.on(root, "keydown", e => { if (e.repeat && (e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest("button")) e.preventDefault(); });
++  scope.on(root, "click", ev => {
+     const hit = ev.target.closest && ev.target.closest(".raft-hit");
+     if (hit) { dispatch({ type: "GATHER", piece: hit.dataset.hit }); return; }
+     const b = ev.target.closest && ev.target.closest("button[data-act]");
+@@ -128,42 +125,53 @@ export function mount(el, ctx) {
+       case "setdown-water": dispatch({ type: "SETDOWN", where: "water" }); break;
+       case "repick": dispatch({ type: "REPICK" }); break;
+       case "reset": dispatch({ type: "RESET" }); break;
+-      case "sources": toggleSources(); break;
+       default: break;
+     }
+-  };
+-  root.addEventListener("click", onClick);
++  });
+ 
+-  function toggleSources() {
+-    const open = sourcesEl.hidden;
+-    sourcesEl.hidden = !open;
+-    sourcesBtn.setAttribute("aria-expanded", String(open));
+-    sourcesBtn.textContent = open ? BUTTONS.sourcesClose : BUTTONS.sources;
+-    if (open) for (const c of scene.witnessCards) dispatch({ type: "SOURCE_VIEW", id: c.id });
++  function soundText(g, pg) {
++    let ev = null;
++    if (g.gathered.length > pg.gathered.length) ev = "GATHER";
++    else if (g.lashed > pg.lashed) ev = "BIND";
++    else if (g.phase === "cross" && pg.phase === "build") ev = "PUSH_OFF";
++    else if (g.notice && g.notice.kind === "gaps" && (!pg.notice || g.notice.n !== pg.notice.n)) ev = "PUSH_OFF";
++    else if (g.strokes > pg.strokes) ev = "PADDLE";
++    else if (g.phase === "walk" && pg.phase === "shore") ev = g.choice === "carry" ? "CARRY" : "SETDOWN";
++    const spec = ev && toneFor(g, ev);
++    if (!spec || !ctx.audio || !ctx.audio.enabled) return "";
++    ctx.audio.play(spec);
++    return "（聲音：" + spec.caption + "）";
+   }
+ 
+-  function applyPose() {
+-    if (!cur) return;
+-    const L = layoutFor(cur);
+-    const walking = L.pose === "walk" && moving && !noMotion();
+-    fig.dataset.pose = walking ? "walk" : L.pose === "sit" ? "sit" : "stand";
+-    fig.dataset.burden = L.burden;
++  function keepFocus(g, a) {
++    if (!a || shown(a)) return;
++    const order = g.phase === "build" ? [...PIECES.map(p => hits[p.id]), act("gather"), act("bind"), act("push")]
++      : g.phase === "cross" ? [act("paddle")]
++      : g.phase === "shore" ? [$('[data-act="carry-head"]')]
++      : [act("repick")];
++    const target = order.find(shown);
++    if (target) target.focus();
+   }
+ 
+   function render(g, pg) {
+     const focused = doc.activeElement && root.contains(doc.activeElement) ? doc.activeElement : null;
+     const L = layoutFor(g);
+     const was = pg ? layoutFor(pg) : null;
++    const snap = !!pg && PHASE_ORDER[g.phase] < PHASE_ORDER[pg.phase]; // REPICK / RESET: snap back, never walk backwards
++    root.classList.toggle("raft-snap", snap);
+     const dx = was ? Math.abs(was.fig.x - L.fig.x) + Math.abs(was.fig.y - L.fig.y) : 0;
+-    figOuter.style.setProperty("--move", (L.walkMs && dx > 0 ? L.walkMs : 900) + "ms");
++    const ms = snap ? 0 : (L.walkMs && dx > 0 ? L.walkMs : 900);
++    root.style.setProperty("--move", ms + "ms");
+     figOuter.style.transform = `translate(${L.fig.x}px,${L.fig.y}px) scale(${L.fig.s})`;
+     boatOuter.style.transform = `translate(${L.boat.x}px,${L.boat.y}px) scale(${L.boat.s}) rotate(${L.boat.r}deg)`;
+     boatOuter.style.opacity = L.boat.show ? "1" : "0";
+-    moving = dx > 0.5 && !noMotion();
++    boatOuter.dataset.where = g.phase === "build" ? "land" : "water";
++    moveTok++;
++    moving = !snap && dx > 0.5 && !noMotion();
+     cur = g;
+     applyPose();
++    if (moving) { const tok = moveTok; scope.timeout(() => { if (!disposed && tok === moveTok) settle(); }, ms + 400); }
+ 
+-    // bed: ghosts, bars, cords
+     const pitch = pitchFor(g.lashed);
+     ghosts.classList.toggle("is-off", g.phase !== "build" || allGathered(g));
+     $$(".ghost").forEach((n, k) => { n.style.transform = `translateY(${slotY(k, pitch)}px)`; });
+@@ -179,21 +187,13 @@ export function mount(el, ctx) {
+       const r = c.querySelector("rect");
+       r.setAttribute("y", String(-h / 2 - 3)); r.setAttribute("height", String(h + 6));
+     });
+-    // loose pieces fly to their slot once picked up, and back on reset
+     PIECES.forEach((p, i) => {
+       const k = g.gathered.indexOf(p.id), n = loose[p.id];
+-      const grid = hitPct(i);
+-      if (k >= 0) {
+-        n.style.transform = `translate(${BED.x}px,${BED.y + slotY(k, pitchFor(0))}px)`;
+-        n.classList.add("is-in");
+-      } else {
+-        n.style.transform = `translate(${(grid.x / 100) * 360}px,${(grid.y / 100) * 420}px)`;
+-        n.classList.remove("is-in");
+-      }
++      if (k >= 0) { n.style.transform = `translate(${BED.x}px,${BED.y + slotY(k, pitchFor(0))}px)`; n.classList.add("is-in"); }
++      else { n.style.transform = `translate(${GRID[i].x}px,${GRID[i].y}px)`; n.classList.remove("is-in"); }
+       hits[p.id].hidden = !(g.phase === "build" && k < 0);
+     });
+ 
+-    // reactions to what just happened
+     if (pg) {
+       if (g.gathered.length > pg.gathered.length) react("react-gather");
+       else if (g.lashed > pg.lashed) react("react-bind");
+@@ -201,20 +201,14 @@ export function mount(el, ctx) {
+         const hands = limbFor(pg.strokes) === "hands";
+         react(hands ? "react-hands" : "react-feet");
+         if (!noMotion()) retrigger($(hands ? ".rip-hands" : ".rip-feet"), "go");
+-      } else if (g.notice && (!pg.notice || g.notice.n !== pg.notice.n || g.notice.kind !== pg.notice.kind) && g.notice.kind === "gaps" && !noMotion()) {
++      } else if (g.notice && g.notice.kind === "gaps" && (!pg.notice || g.notice.n !== pg.notice.n || g.notice.kind !== pg.notice.kind) && !noMotion()) {
+         retrigger(boatNudge, "go");
+       }
+     }
+ 
+-    // text + controls
+-    const caption = captionFor(g);
+-    captionEl.textContent = caption;
+     $('[data-role="shore-quote"]').hidden = g.phase !== "shore";
+-    const closing = $('[data-role="closing"]');
+-    closing.hidden = g.phase !== "walk";
+-    $('[data-role="saw"]').textContent = sawFor(g);
+     act("gather").hidden = !(g.phase === "build" && !allGathered(g));
+-    act("bind").hidden = !(g.phase === "build" && allGathered(g) && g.lashed < LASHINGS);
++    act("bind").hidden = !(g.phase === "build" && g.lashed < LASHINGS);
+     const push = act("push");
+     push.hidden = g.phase !== "build";
+     push.dataset.ready = String(raftReady(g));
+@@ -224,44 +218,15 @@ export function mount(el, ctx) {
+     paddle.hidden = g.phase !== "cross";
+     paddle.textContent = limbFor(g.strokes) === "hands" ? BUTTONS.paddleHands : BUTTONS.paddleFeet;
+     act("repick").hidden = g.phase !== "walk";
++    afterLink.hidden = g.phase !== "walk";
+     $('[data-role="choice"]').hidden = g.phase !== "shore";
+-    if (caption !== lastCaption) { lastCaption = caption; ctx.announce(caption); }
+-    if (pg && g !== pg) sound(g, pg);
+-    keepFocus(g, focused);
+-  }
+-
+-  function sound(g, pg) {
+-    let ev = null;
+-    if (g.gathered.length > pg.gathered.length) ev = "GATHER";
+-    else if (g.lashed > pg.lashed) ev = "BIND";
+-    else if (g.phase === "cross" && pg.phase === "build") ev = "PUSH_OFF";
+-    else if (g.notice && g.notice.kind === "gaps" && (!pg.notice || g.notice.n !== pg.notice.n)) ev = "PUSH_OFF";
+-    else if (g.strokes > pg.strokes) ev = "PADDLE";
+-    else if (g.phase === "walk" && pg.phase === "shore") ev = g.choice === "carry" ? "CARRY" : "SETDOWN";
+-    const spec = ev && toneFor(g, ev);
+-    if (!spec) { soundText(""); return; }
+-    if (ctx.audio && ctx.audio.enabled) { ctx.audio.play(spec); soundText("（聲音：" + spec.caption + "）"); } else soundText("");
+-  }
+-  const soundText = t => { soundEl.textContent = t; };
+ 
+-  // Keyboard users: if the focused control was just hidden, move focus to the next sensible one.
+-  function keepFocus(g, a) {
+-    if (!a) return;
+-    const gone = a.hidden || (a.closest && a.closest("[hidden]"));
+-    if (!gone) return;
+-    const order = g.phase === "build" ? [...PIECES.map(p => hits[p.id]), act("gather"), act("bind"), act("push")]
+-      : g.phase === "cross" ? [act("paddle")]
+-      : g.phase === "shore" ? [$('[data-act="carry-head"]')]
+-      : [act("repick")];
+-    const target = order.find(n => n && !n.hidden);
+-    if (target) target.focus();
++    const text = captionFor(g) + (pg && pg !== g ? soundText(g, pg) : "");
++    if (text !== lastText) { lastText = text; ctx.announce(text); }
++    keepFocus(g, focused);
+   }
+ 
+-  // Replace the static host content only after our DOM is complete.
+-  while (el.firstChild) stash.appendChild(el.firstChild);
+-  el.appendChild(link);
+   el.appendChild(root);
+-
+   const first = gameOf(ctx.getState && ctx.getState());
+   if (first) render(first, null);
+   moving = false; applyPose();
+@@ -270,18 +235,14 @@ export function mount(el, ctx) {
+     update(state, prev) {
+       if (disposed) return;
+       const g = gameOf(state), pg = gameOf(prev);
+-      if (!g) return;
+-      if (cur === g && pg === g) return;
++      if (!g || (cur === g && (!pg || pg === g))) return;
+       render(g, pg && pg !== g ? pg : cur && cur !== g ? cur : null);
+     },
+     dispose() {
+       if (disposed) return;
+       disposed = true;
+-      root.removeEventListener("click", onClick);
+-      link.remove();
++      if (ownScope) scope.dispose();
+       root.remove();
+-      while (el.firstChild) el.firstChild.remove();
+-      el.appendChild(stash);
+     }
+   };
+ }
+-- 
+2.43.0
+

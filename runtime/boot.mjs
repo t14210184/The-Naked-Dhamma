@@ -32,7 +32,7 @@ export async function boot(doc = document, win = window) {
     const announcer = createAnnouncer(capHost, doc);
     scope.add(() => announcer.dispose());
     const drawer = createSourceDrawer({ scope, dispatch: store.dispatch, doc });
-    const shell = createShell({ scope, host: shellHost, comfort, audio, announce: announcer.announce, drawer, doc });
+    const shell = createShell({ scope, host: shellHost, comfort, audio, announce: announcer.announce, drawer, doc, hasAudio: view.usesAudio === true || stage.usesAudio === true });
     scope.add(() => audio.dispose());
     const mounted = mountScene({
       el: host, stage, view,
@@ -48,6 +48,12 @@ export async function boot(doc = document, win = window) {
     scope.add(store.subscribe(sync));
     sync(store.getState());
     hold.commit();
+    // Closing ownership: a view that renders its own "看完之後" closing owns it; the static
+    // #after copy is then hidden so the closing and its evidence cards never appear twice.
+    // #story and #sources stay: they are the full no-JS story and the source list.
+    const after = doc.getElementById("after");
+    const ownsClosing = !!host.querySelector("[data-closing], [data-role=\"closing\"]");
+    if (after && ownsClosing) { after.hidden = true; after.setAttribute("data-owned-by-view", ""); scope.add(() => { after.hidden = false; after.removeAttribute("data-owned-by-view"); }); }
     host.setAttribute("data-enhanced", "");
     host.dataset.ready = "1";
     return { store, shell, dispose: () => { scope.dispose(); hold.rollback(); } };

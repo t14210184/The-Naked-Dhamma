@@ -111,6 +111,9 @@ function buildArt(doc, uid, palette) {
   return { svg, far, mid, water: water.firstChild, parts, cloud, grains };
 }
 
+// This scene plays sound (always captioned), so the shell shows the sound toggle.
+export const usesAudio = true;
+
 export function mount(el, ctx) {
   const doc = el.ownerDocument;
   const win = doc.defaultView;
@@ -147,7 +150,7 @@ export function mount(el, ctx) {
 
   const closeHead = el_(doc, "h2", { tabindex: "-1", "data-closing-title": "1" }, text.closingTitle);
   const said = [];
-  for (const q of scene.quotes) said.push(el_(doc, "blockquote", { "data-quote": q.witness }, q.snippet, el_(doc, "cite", null, text.witnessSource(extras.witnessLabels[q.witness]))));
+  for (const q of scene.quotes) said.push(el_(doc, "blockquote", { "data-quote": q.witness }, q.snippet, el_(doc, "cite", null, "登錄摘要，不是經文原句｜" + text.witnessSource(extras.witnessLabels[q.witness]))));
   const bAgain = mk("again", text.reset);
   const closing = el_(doc, "section", { class: "salt-closing", hidden: "", "data-closing": "1", "aria-labelledby": uid + "-ct" },
     closeHead,

@@ -19,6 +19,9 @@ const h = (doc, tag, cls, text) => {
   return n;
 };
 
+// This scene plays sound (always captioned), so the shell shows the sound toggle.
+export const usesAudio = true;
+
 export function mount(el, ctx) {
   const doc = el.ownerDocument;
   const { scope } = ctx;
@@ -165,7 +168,7 @@ ${SLOTS.map(([x, y], s) => `<button type="button" class="hit hit-crack" data-rol
       const bq = h(doc, "blockquote", "reg");
       bq.append(h(doc, "p", "", qt.snippet));
       const src = qt.witness === "claim" ? wit : scene.witnesses[qt.witness];
-      bq.append(h(doc, "footer", "", `出處：${src ? `${src.title}｜${src.locator}` : "命題說明（登錄）"}`));
+      bq.append(h(doc, "footer", "", `登錄摘要，不是經文原句｜出處：${src ? `${src.title}｜${src.locator}` : "命題說明（登錄）"}`));
       c2.append(bq);
     }
     if (wit) {

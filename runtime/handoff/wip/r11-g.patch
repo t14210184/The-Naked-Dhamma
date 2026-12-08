@@ -1,0 +1,2138 @@
+From a8aaa3ff19ec9855ad47e990bad17635e77fccb0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 8 Dec 2026 13:35:57 +0000
+Subject: [PATCH 1/2] R11 rahula batch 1: reducer, model, scene data, paper-cut
+ art, view, harness and unit tests
+
+Work-Completed: rahula reducer (witness-bound vessel orders, three-time mirror with time-axis rule), pure model, scene data with literal registry quotes, procedural SVG art, DOM view, harness store and 26 unit tests
+Validation: node --test "tests/v2/rahula/*.test.mjs" 26 pass 0 fail; verify-product-state run; manual 390px screenshots of vessel and mirror
+Blockers: e2e (chromium 320/390/1440), physical-object controls, comfort and reduced-motion checks not written yet
+Next: make the vessel and mirror themselves the buttons, write e2e.mjs, screenshots
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UWenAVxxSCjebKW1v3dkhb
+---
+ assets/v2/rahula/rahula.style.mjs | 152 ++++++++++++++
+ content/scenes/rahula.scene.mjs   |  58 ++++++
+ runtime/stages/rahula.art.mjs     | 188 +++++++++++++++++
+ runtime/stages/rahula.mjs         | 156 ++++++++++++++
+ runtime/stages/rahula.model.mjs   | 192 +++++++++++++++++
+ runtime/stages/rahula.view.mjs    | 334 ++++++++++++++++++++++++++++++
+ tests/v2/rahula/harness-store.mjs |  30 +++
+ tests/v2/rahula/harness.html      |  66 ++++++
+ tests/v2/rahula/reducer.test.mjs  | 226 ++++++++++++++++++++
+ tests/v2/rahula/scene.test.mjs    | 122 +++++++++++
+ tests/v2/rahula/server.mjs        |  21 ++
+ 11 files changed, 1545 insertions(+)
+ create mode 100644 assets/v2/rahula/rahula.style.mjs
+ create mode 100644 content/scenes/rahula.scene.mjs
+ create mode 100644 runtime/stages/rahula.art.mjs
+ create mode 100644 runtime/stages/rahula.mjs
+ create mode 100644 runtime/stages/rahula.model.mjs
+ create mode 100644 runtime/stages/rahula.view.mjs
+ create mode 100644 tests/v2/rahula/harness-store.mjs
+ create mode 100644 tests/v2/rahula/harness.html
+ create mode 100644 tests/v2/rahula/reducer.test.mjs
+ create mode 100644 tests/v2/rahula/scene.test.mjs
+ create mode 100644 tests/v2/rahula/server.mjs
+
+diff --git a/assets/v2/rahula/rahula.style.mjs b/assets/v2/rahula/rahula.style.mjs
+new file mode 100644
+index 0000000..399ebf9
+--- /dev/null
++++ b/assets/v2/rahula/rahula.style.mjs
+@@ -0,0 +1,152 @@
++// CSS for the rahula scene, shipped as a string so the view can inject and remove it itself.
++export const css = `
++.rh{--rh-ink:#3a2a1c;--rh-paper:#f7edd0;--rh-terra:#b4532e;--rh-terra-d:#8a3a20;--rh-ochre:#c78a2e;--rh-indigo:#2f3f73;--rh-moss:#5b7b3a;
++ font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--rh-ink);font-size:17px;line-height:1.6;
++ max-width:620px;margin:0 auto;padding:10px 10px 18px;box-sizing:border-box}
++.rh *{box-sizing:border-box}
++.rh [hidden]{display:none!important}
++.rh-defs{position:absolute;width:0;height:0;overflow:hidden}
++.rh-labels{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;padding:0;list-style:none}
++.rh-labels li{background:#efe0b4;border:1.5px dashed var(--rh-terra-d);border-radius:999px;padding:1px 10px;font-size:.82em}
++.rh-nav,.rh-row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}
++.rh-btn{appearance:none;font:inherit;font-weight:600;color:var(--rh-ink);background:var(--rh-paper);border:2.5px solid var(--rh-terra-d);border-radius:16px;
++ min-height:48px;min-width:48px;padding:8px 16px;cursor:pointer;box-shadow:0 3px 0 var(--rh-terra-d),0 6px 10px rgba(58,34,14,.22);touch-action:manipulation;
++ transition:transform .12s,box-shadow .12s,background .2s}
++.rh-btn:hover{background:#fff6dc}
++.rh-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--rh-terra-d),0 2px 6px rgba(58,34,14,.2)}
++.rh-btn:focus-visible{outline:4px solid var(--rh-indigo);outline-offset:3px}
++.rh-btn[aria-pressed="true"],.rh-btn[aria-current="true"]{background:var(--rh-ochre);color:#fff;border-color:var(--rh-terra-d);text-shadow:0 1px 0 rgba(0,0,0,.3)}
++.rh-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
++.rh-witnesses .rh-btn{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;padding:6px 8px}
++.rh-witnesses small{font-size:.74em;font-weight:500}
++.rh-primary{background:var(--rh-terra);color:#fff;font-size:1.5em;min-width:96px;min-height:64px;text-shadow:0 1px 0 rgba(0,0,0,.3)}
++.rh-primary:hover{background:#c4613a}
++.rh-quiet{font-weight:500;background:transparent;box-shadow:none;border-style:dashed}
++.rh-stage{position:relative;border-radius:22px;overflow:hidden;border:3px solid var(--rh-terra-d);box-shadow:0 8px 18px rgba(58,34,14,.28);background:#f1e2b6}
++.rh-stage svg.rh-scene{display:block;width:100%;height:auto;max-height:64vh;margin:0 auto;touch-action:pan-y}
++.rh-mirror{position:absolute;left:50%;bottom:-3%;width:80%;max-width:430px;transform:translate(-50%,108%) rotate(9deg);transform-origin:50% 100%;opacity:0;visibility:hidden;
++ transition:transform .5s cubic-bezier(.2,.9,.3,1.15),opacity .3s,visibility 0s .5s;pointer-events:none}
++.rh-mirror[data-up="1"]{transform:translate(-50%,0) rotate(-2deg);opacity:1;visibility:visible;transition-delay:0s}
++.rh-mirror .rh-mirror-svg{display:block;width:100%;height:auto}
++.rh-mirror-flip{transform:scaleX(-1);transform-origin:130px 128px}
++.rh-vessel-tag{position:absolute;left:10px;top:10px;background:rgba(247,237,208,.92);border:2px solid var(--rh-terra-d);border-radius:12px;padding:2px 10px;font-weight:700}
++.rh-caption{margin:12px 2px 4px;min-height:3.2em;font-size:1.06em}
++.rh-adapt{display:inline-block;font-size:.8em;background:#efe0b4;border:1.5px dashed var(--rh-terra-d);border-radius:8px;padding:0 6px;margin-right:6px}
++.rh-order{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:6px 0;padding:0;align-items:center}
++.rh-order li{border:2px solid var(--rh-terra-d);border-radius:10px;padding:0 10px;background:#fff6dc;opacity:.6}
++.rh-order li[data-state="done"]{opacity:1;background:#f0d58a}
++.rh-order li[data-state="now"]{opacity:1;background:var(--rh-terra);color:#fff;font-weight:700}
++.rh-order-head{font-size:.9em}
++.rh-quote{margin:10px 0;padding:10px 14px;border-left:6px solid var(--rh-ochre);background:#fbf3da;border-radius:0 14px 14px 0}
++.rh-quote blockquote{margin:0 0 4px;font-size:1.05em}
++.rh-quote cite,.rh-quote figcaption{font-size:.84em;font-style:normal;opacity:.85}
++.rh-quote mark{background:#f0b84a;color:inherit;border-radius:5px;padding:0 3px}
++.rh-note{font-size:.88em;margin:6px 0;opacity:.9}
++.rh-closing h3{margin:14px 0 4px;font-size:1.15em;color:var(--rh-terra-d)}
++.rh-closing ul{margin:4px 0;padding-left:1.2em}
++.rh-closing .rh-quote{margin:6px 0}
++/* ---- vessel scene ---- */
++.v-pos,.v-rot,.v-wframe,.v-water-slide,.v-hands-pos,.v-bwater,.v-hands{transition:transform .95s cubic-bezier(.45,.05,.3,1),opacity .6s}
++.v-pos,.v-hands-pos{transform:translate(140px,185px)}
++.v-water-slide{transform:translateY(0)}
++.v-stream{opacity:0;transition:opacity .35s}
++[data-stream="1"] .v-stream{opacity:.95;animation:rh-flow .6s linear infinite}
++.v-ripples{opacity:0;transition:opacity .4s}
++[data-stream="1"] .v-ripples{opacity:1}
++[data-stream="1"] .v-ripples ellipse{animation:rh-ripple 1.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
++.v-drips{opacity:0;transition:opacity .3s}
++[data-drips="1"] .v-drips{opacity:1}
++[data-drips="1"] .v-drip{animation:rh-drip 1.5s ease-in infinite}
++.v-drip-b{animation-delay:.7s!important}
++.v-sway{transform-origin:200px 0;animation:rh-sway 7s ease-in-out infinite}
++.pp-body{transform-origin:0 -26px;animation:rh-breathe 4.2s ease-in-out infinite}
++.pp-head,.yo-head,.ot-head{transition:transform .5s}
++.pp-arm{transition:transform .5s}
++.pp-lid,.yo-lid,.ot-lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(var(--lid,0));animation:rh-blink 5.6s infinite}
++.yo-lid{animation-delay:-2s}.ot-lid{animation-delay:-3.7s}
++.pp-pupil,.yo-pupil,.ot-pupil{transition:transform .4s}
++.pp-brow,.yo-brow,.ot-brow{transform-box:fill-box;transform-origin:center;transition:transform .4s}
++.pp-m,.yo-m,.ot-m{opacity:0}
++.pp[data-face] .pp-m-flat{opacity:1}
++.pp[data-face="look"] .pp-head{transform:rotate(-4deg)}
++.pp[data-face="look"] .pp-pupil{transform:translate(-1.8px,.3px)}
++.pp[data-face="notice"] .pp-head{transform:rotate(-6deg) translateY(-1px)}
++.pp[data-face="notice"] .pp-pupil{transform:translate(-1.8px,-.4px)}
++.pp[data-face="notice"] .pp-brow{transform:translateY(-2.2px)}
++.pp[data-face="notice"] .pp-m-flat{opacity:0}.pp[data-face="notice"] .pp-m-open{opacity:1;transform-box:fill-box;transform:scale(.6)}
++.pp[data-face="down"] .pp-head{transform:rotate(-3deg) translateY(2.4px)}
++.pp[data-face="down"] .pp-pupil{transform:translate(-1.4px,1.8px)}
++.pp[data-face="down"]{--lid:.38}
++.pp[data-face="calm"]{--lid:.28}
++.pp[data-face="calm"] .pp-pupil{transform:translate(0,.8px)}
++.pp[data-face="calm"] .pp-m-flat{opacity:0}.pp[data-face="calm"] .pp-m-smile{opacity:1}
++.pp[data-face="down"] .pp-arm-l,.pp[data-face="calm"] .pp-arm-l{transform:rotate(2deg)}
++.pp.rh-react .pp-head{animation:rh-nod .7s ease-in-out 1}
++.yo.rh-react .yo-head{animation:rh-nod .7s ease-in-out 1}
++/* ---- room scene ---- */
++.yo-arm-near,.yo-arm-far{transition:transform .55s cubic-bezier(.4,.1,.3,1)}
++.yo-arm-near{transform:rotate(2deg)}.yo-arm-far{transform:rotate(-2deg)}
++[data-hand="hover"] .yo-arm-near{transform:rotate(-26deg)}
++[data-hand="reach"] .yo-arm-near{transform:rotate(-52deg)}
++[data-hand="pocket"] .yo-arm-near{transform:rotate(5deg)}
++.yo-pupil{transform:translate(1.2px,0)}
++.yo-m-flat,.ot-m-flat{opacity:1}
++[data-mouth="open"] .yo-m-flat{opacity:0}[data-mouth="open"] .yo-m-open{opacity:1}
++[data-thought="seen"] .yo-pupil{transform:translate(0,-1.8px)}
++[data-thought="seen"] .yo-head{transform:rotate(-4deg)}
++.ot-pupil{transform:translate(-1px,0)}
++[data-other="asking"] .ot-brow{transform:translateY(-1.8px)}
++[data-other="listening"] .ot-head{transform:rotate(-4deg)}
++[data-other="listening"] .ot-brow{transform:translateY(-1px)}
++[data-other="puzzled"] .ot-brow-l{transform:rotate(-14deg) translateY(1px)}[data-other="puzzled"] .ot-brow-r{transform:rotate(14deg)}
++[data-other="puzzled"] .ot-m-flat{opacity:0}[data-other="puzzled"] .ot-m-frown{opacity:1}
++[data-other="downcast"] .ot-head{transform:rotate(8deg) translateY(2px)}
++[data-other="downcast"] .ot-pupil{transform:translate(-1px,2px)}
++[data-other="downcast"]{--lid:.4}
++[data-other="downcast"] .ot-m-flat{opacity:0}[data-other="downcast"] .ot-m-frown{opacity:1}
++.r-shards,.r-dustpan,.r-reminder,.r-pocket,.r-bub,.r-th{opacity:0;transition:opacity .45s,transform .45s}
++.r-shards{opacity:1}
++[data-shards="0"] .r-shards{opacity:0}
++[data-pocket="one"] .s1{opacity:0}
++[data-pocket="one"] .r-pocket,[data-pocket="full"] .r-pocket{opacity:1}
++.r-pocket-tip2{opacity:0}[data-pocket="full"] .r-pocket-tip2{opacity:1}
++[data-pocket="full"] .r-pocket-bulge{transform:scale(1.15);transform-box:fill-box;transform-origin:left bottom}
++[data-dustpan="1"] .r-dustpan,[data-dustpan="2"] .r-dustpan{opacity:1}
++.r-dp-shards{opacity:0}[data-dustpan="2"] .r-dp-shards{opacity:1}
++[data-reminder="1"] .r-reminder{opacity:1}
++.r-bub{transform-box:fill-box;transform-origin:left bottom;transform:scale(.7)}
++[data-bubble="ghost"] .r-bub-ghost,[data-bubble="half"] .r-bub-half,[data-bubble="full"] .r-bub-full{opacity:1;transform:none}
++[data-bubble="ghost"] .r-bub-ghost{opacity:.5}
++[data-bubble2="1"] .r-bub-2{opacity:1;transform:none}
++.r-th-main{transform-box:fill-box}
++[data-thought="rising"] .r-th-main,[data-thought="growing"] .r-th-main,[data-thought="settled"] .r-th-main,[data-thought="trace"] .r-th-main,[data-thought="seen"] .r-th-main{opacity:1}
++.r-cloud{transform-box:fill-box;transform-origin:50% 100%;transition:transform .5s,opacity .5s}
++[data-thought="rising"] .r-cloud{transform:scale(.25);opacity:.0}
++[data-thought="growing"] .r-cloud{transform:scale(.7)}
++[data-thought="settled"] .r-cloud{transform:scale(1)}
++[data-thought="trace"] .r-cloud{transform:scale(.85);opacity:.3}
++[data-thought="seen"] .r-cloud{transform:scale(.5)}
++[data-thought="seen"] .r-cloud circle{stroke-dasharray:3 3}
++[data-thought="rising"] .r-arrow,[data-thought="seen"] .r-arrow{opacity:0}
++[data-thought2="1"] .r-th-2{opacity:1}
++/* ---- calm: reduced motion / comfort ---- */
++.rh-calm *,.rh-calm *::before{animation:none!important;transition:none!important}
++@media (prefers-reduced-motion:reduce){.rh *{animation:none!important;transition:none!important}}
++.rh-instant,.rh-instant *{transition:none!important}
++@keyframes rh-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,1.02)}}
++@keyframes rh-blink{0%,92%,100%{transform:scaleY(var(--lid,0))}95%{transform:scaleY(1)}}
++@keyframes rh-flow{to{stroke-dashoffset:-14}}
++@keyframes rh-ripple{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.5);opacity:0}}
++@keyframes rh-drip{0%{transform:translate(var(--dx),var(--dy));opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + var(--fall)));opacity:0}}
++@keyframes rh-sway{0%,100%{transform:rotate(-.8deg)}50%{transform:rotate(.8deg)}}
++@keyframes rh-nod{0%,100%{transform:rotate(0)}40%{transform:rotate(5deg) translateY(2px)}}
++/* ---- comfort ---- */
++html.comfort .rh,html.comfort .rh *{font-size:28px!important;line-height:1.5}
++html.comfort .rh-btn{min-height:56px;min-width:56px;padding:10px 20px}
++html.comfort .rh-witnesses .rh-btn{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;padding:6px 8px}
++.rh-witnesses small{font-size:.74em;font-weight:500}
++.rh-primary{min-height:72px;min-width:112px}
++html.comfort .rh-nav,html.comfort .rh-row{gap:16px}
++html.comfort .rh-v-tag,html.comfort .rh-vessel-tag{position:static;display:inline-block;margin:6px}
++@media (max-width:360px){.rh{padding:8px 6px}.rh-btn{padding:8px 11px}}
++`;
+diff --git a/content/scenes/rahula.scene.mjs b/content/scenes/rahula.scene.mjs
+new file mode 100644
+index 0000000..fdbf9a6
+--- /dev/null
++++ b/content/scenes/rahula.scene.mjs
+@@ -0,0 +1,58 @@
++// Scene data for "rahula" (claim C05-001-R9-01). Data only.
++// quotes / claimQuotes / witnessInfo / closing.limits are literal copies of registry fields
++// (checked by tests/v2/rahula/scene.test.mjs). Everything else is 現代改編／示意 text.
++export default {
++  id: "rahula",
++  title: "羅睺羅：水器與明鏡",
++  claim: "C05-001-R9-01",
++  witnessesShown: ["E08-MN61", "E08-MA14", "E08B-T1442"],
++  invite: "一個洗腳後的水器，一面可以舉起來的鏡子。按「傾」看水器一步步倒空，再舉鏡子「照」，在事前、進行中、事後各看一眼。",
++  verbLabel: "傾　照",
++  labels: ["示意模型", "藝術重建", "現代改編／示意"],
++  // No-JS storyboard captions (all 現代改編／示意). Literal registry words sit inside 「」.
++  staticFrames: [
++    { caption: "現代改編／示意　第一格：水器擺在水盆旁。佛陀只以雙手出現，不畫臉。羅睺羅的紙偶坐在一旁看著。" },
++    { caption: "現代改編／示意　第二格：《中部》MN 61 這一本的水器次序是「留少水、瀉盡、倒覆、翻仰」。" },
++    { caption: "現代改編／示意　第三格：《中阿含經》第14經這一本在命題差異欄的次序是「留少水、倒盡、倒覆、翻仰」。" },
++    { caption: "現代改編／示意　第四格：《根本說一切有部毘奈耶》卷24 這一本的次序是「留少水、瀉盡、傾側、覆地」，不與前兩本併成一串。" },
++    { caption: "現代改編／示意　第五格：王象的比喻不在遊戲裡操作；它留在下方〈經文說的〉：「王象護鼻／連鼻也用的比喻」。偈的分布見差異欄：「MA 14、T1442 在王象後及結尾有偈；MN 61 無這兩處偈。」" },
++    { caption: "現代改編／示意　第六格：舉起鏡子照三個時間點：事前、進行中、事後；三本的省察都落在身、語、意。" },
++    { caption: "現代改編／示意　第七格：日常情境（杯子摔破）只是改編示意，沒有輸贏，也不做評判；已經發生的畫面，回頭看也不會被改寫。" }
++  ],
++  closing: {
++    saw: "你看到：同一個水器，在三本經律裡被一步步倒空，次序不同，各自標在自己的書名下；鏡子則在事前、進行中、事後各照一次，回頭看時，已經發生的畫面留在原處。",
++    limits: "共同經律記載不是逐字歷史實錄，不證明業報已由科學證實或所有傳承完全一致。漢譯《中阿含》與根本說一切有部律的系譜關係複雜，保守不計作兩個完全獨立家族；藏譯及梵文殘片尚未校勘。出家規範的發露程序與現代人際道歉須分開。"
++  },
++  // place "play" quotes may appear on the stage; place "static" quotes live in L2 / no-JS only.
++  quotes: [
++    { witness: "E08-MN61", field: "support", snippet: "留少水、瀉盡、倒覆、翻仰", place: "play" },
++    { witness: "E08B-T1442", field: "support", snippet: "留少水、瀉盡、傾側、覆地", place: "play" },
++    { witness: "E08B-T1442", field: "support", snippet: "故意指錯路的個別緣起", place: "play" },
++    { witness: "E08-MN61", field: "support", snippet: "即使戲笑也不故意妄語", place: "play" },
++    { witness: "E08-MN61", field: "support", snippet: "照鏡、逐業省察三時", place: "play" },
++    { witness: "E08-MA14", field: "support", snippet: "鏡喻與三業省察", place: "play" },
++    { witness: "E08B-T1442", field: "support", snippet: "王象、明鏡及三時三業", place: "play" },
++    { witness: "E08-MN61", field: "support", snippet: "王象護鼻／連鼻也用的比喻", place: "static" },
++    { witness: "E08-MA14", field: "support", snippet: "口業依身業類推，意業依過去、未來、現在排列", place: "static" }
++  ],
++  // Claim-level fields (claim statement/story/differences/limitations).
++  claimQuotes: [
++    { field: "differences", snippet: "MN 61、MA 14 水器次序為留少水、倒盡、倒覆、翻仰；T1442 則為留少水、倒盡、傾側、覆地，另有指錯佛陀住處的緣起。", use: "vessel" },
++    { field: "differences", snippet: "MN 61、MA 14 水器次序為留少水、倒盡、倒覆、翻仰", use: "vessel-ma" },
++    { field: "differences", snippet: "另有指錯佛陀住處的緣起", use: "origin" },
++    { field: "differences", snippet: "MA 14、T1442 在王象後及結尾有偈；MN 61 無這兩處偈。", use: "static" },
++    { field: "differences", snippet: "三本身語意的展開次序及事後處置並不逐字相同。", use: "mirror" },
++    { field: "story", snippet: "提醒羅睺羅故意妄語而不慚愧會使出家修行失去實質", use: "vessel" },
++    { field: "story", snippet: "事前避免不善", use: "before" },
++    { field: "story", snippet: "進行中停止", use: "during" },
++    { field: "story", snippet: "事後檢查及防止再犯", use: "after" },
++    { field: "story", snippet: "也繼續培養善行", use: "cultivate" },
++    { field: "limitations", snippet: "出家規範的發露程序與現代人際道歉須分開。", use: "limits-mirror" }
++  ],
++  witnessInfo: {
++    "E08-MN61": { title: "《中部》MN 61〈羅睺羅教誡〉", locator: "MN 61:2.1–18.5；水器3–6、王象7、明鏡8、身語意9–18", short: "MN 61" },
++    "E08-MA14": { title: "《中阿含經》第14經〈羅云經〉", locator: "T01 no.26, 436a19–437b22；水器436a19–b12、王象b12–27、偈b27–c07、鏡喻及省察c07–437b10、結偈437b10–20", short: "MA 14" },
++    "E08B-T1442": { title: "《根本說一切有部毘奈耶》卷24", locator: "T23 no.1442, 760b16–761b17；前因b16–29、水器760c01–21、王象及偈760c21–761a05、鏡喻與三業761a06–b09、結偈b10–14", short: "T1442" }
++  },
++  related: ["salt"]
++};
+diff --git a/runtime/stages/rahula.art.mjs b/runtime/stages/rahula.art.mjs
+new file mode 100644
+index 0000000..7a22e6b
+--- /dev/null
++++ b/runtime/stages/rahula.art.mjs
+@@ -0,0 +1,188 @@
++// Procedural paper-cut SVG for the rahula scene (strings only; no DOM, no clock, no random).
++// Palette: ochre, terracotta, straw yellow, indigo cloth, moss green. Every shape has a
++// visible dark paper edge (stroke) and a soft drop shadow. The Buddha is never drawn with a
++// face: only a sleeve and two hands appear.
++export const C = Object.freeze({
++  cream: "#f2e4bf", straw: "#e4c15f", ochre: "#c78a2e", ochreDark: "#a56d1e", terra: "#b4532e", terraDark: "#8a3a20",
++  indigo: "#2f3f73", indigoDark: "#232e57", moss: "#5b7b3a", mossDark: "#3f5a29", skin: "#d8a174", skinShade: "#c48a5e",
++  water: "#6fa0b8", waterLight: "#b9dbe6", edge: "rgba(58,34,14,.5)", ink: "#3a2a1c"
++});
++const E = `stroke="${C.edge}" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"`;
++
++export function sharedDefs() {
++  return `<defs>
++<filter id="rh-sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="2.2" stdDeviation="2" flood-color="#3a220e" flood-opacity=".38"/></filter>
++<filter id="rh-sh-soft" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#3a220e" flood-opacity=".28"/></filter>
++<linearGradient id="rh-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6ebcb"/><stop offset="1" stop-color="#ead49a"/></linearGradient>
++<linearGradient id="rh-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cf9540"/><stop offset="1" stop-color="#a8702a"/></linearGradient>
++<linearGradient id="rh-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".35" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#fff" stop-opacity=".18"/></linearGradient>
++<radialGradient id="rh-sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f7dc7e"/><stop offset=".6" stop-color="#f1cf68" stop-opacity=".7"/><stop offset="1" stop-color="#f1cf68" stop-opacity="0"/></radialGradient>
++<clipPath id="rh-vclip"><path d="${VESSEL_OUTLINE()}"/></clipPath>
++<clipPath id="rh-mclip"><circle cx="130" cy="128" r="106"/></clipPath>
++</defs>`;
++}
++function VESSEL_OUTLINE() {
++  return "M -22 -44 C -22 -34 -24 -28 -34 -20 C -52 -4 -50 40 -20 50 C -8 54 8 54 20 50 C 50 40 52 -4 34 -20 C 24 -28 22 -34 22 -44 Z";
++}
++
++// ---------------------------------------------------------------- faces
++function pupilFace(hr, cy, k) {
++  // Shared face builder: eyes with lids (blink), brows, mouth variants. k = class prefix.
++  const ex = hr * 0.4, er = hr * 0.19;
++  return `<g class="${k}-face">
++<ellipse cx="${-ex}" cy="${cy}" rx="${er}" ry="${er * 1.1}" fill="#fbf6ea"/><ellipse cx="${ex}" cy="${cy}" rx="${er}" ry="${er * 1.1}" fill="#fbf6ea"/>
++<circle class="${k}-pupil" cx="${-ex}" cy="${cy}" r="${er * 0.62}" fill="${C.ink}"/><circle class="${k}-pupil" cx="${ex}" cy="${cy}" r="${er * 0.62}" fill="${C.ink}"/>
++<rect class="${k}-lid" x="${-ex - er - 0.6}" y="${cy - er * 1.15}" width="${er * 2 + 1.2}" height="${er * 2.3}" rx="${er}" fill="${C.skin}"/>
++<rect class="${k}-lid" x="${ex - er - 0.6}" y="${cy - er * 1.15}" width="${er * 2 + 1.2}" height="${er * 2.3}" rx="${er}" fill="${C.skin}"/>
++<path class="${k}-brow ${k}-brow-l" d="M ${-ex - er} ${cy - er * 1.9} Q ${-ex} ${cy - er * 2.4} ${-ex + er} ${cy - er * 1.9}" fill="none" stroke="${C.ink}" stroke-width="1.5" stroke-linecap="round"/>
++<path class="${k}-brow ${k}-brow-r" d="M ${ex - er} ${cy - er * 1.9} Q ${ex} ${cy - er * 2.4} ${ex + er} ${cy - er * 1.9}" fill="none" stroke="${C.ink}" stroke-width="1.5" stroke-linecap="round"/>
++<path d="M 0 ${cy + er * 0.6} q -1.3 ${er * 1.2} 0.8 ${er * 1.5}" fill="none" stroke="${C.skinShade}" stroke-width="1.2" stroke-linecap="round"/>
++<path class="${k}-m ${k}-m-flat" d="M ${-hr * 0.26} ${cy + hr * 0.62} L ${hr * 0.26} ${cy + hr * 0.62}" stroke="${C.ink}" stroke-width="1.5" stroke-linecap="round" fill="none"/>
++<path class="${k}-m ${k}-m-smile" d="M ${-hr * 0.3} ${cy + hr * 0.56} Q 0 ${cy + hr * 0.86} ${hr * 0.3} ${cy + hr * 0.56}" stroke="${C.ink}" stroke-width="1.5" stroke-linecap="round" fill="none"/>
++<ellipse class="${k}-m ${k}-m-open" cx="0" cy="${cy + hr * 0.66}" rx="${hr * 0.22}" ry="${hr * 0.28}" fill="#6a2a1e"/>
++<path class="${k}-m ${k}-m-frown" d="M ${-hr * 0.28} ${cy + hr * 0.74} Q 0 ${cy + hr * 0.5} ${hr * 0.28} ${cy + hr * 0.74}" stroke="${C.ink}" stroke-width="1.5" stroke-linecap="round" fill="none"/>
++</g>`;
++}
++
++// ---------------------------------------------------------------- Rahula puppet (seated, front)
++// Local origin: ground contact at (0,0). Total height about 105 units, head r=17 (child proportions:
++// head about one third of seated height, short neck, narrow shoulders, short arms).
++export function puppet() {
++  const hr = 17, hy = -86;
++  return `<g class="pp" data-face="look" filter="url(#rh-sh)">
++<ellipse cx="0" cy="2" rx="62" ry="9" fill="${C.indigo}" ${E}/>
++<g class="pp-body">
++ <path d="M -44 -2 Q -48 -22 -30 -26 L 30 -26 Q 48 -22 44 -2 Q 0 8 -44 -2 Z" fill="${C.terra}" ${E}/>
++ <path d="M -30 -22 Q 0 -14 30 -22" fill="none" stroke="${C.terraDark}" stroke-width="1.4" opacity=".6"/>
++ <path d="M -20 -26 L -22 -66 Q -22 -70 -17 -71 L 17 -71 Q 22 -70 22 -66 L 24 -26 Z" fill="${C.ochre}" ${E}/>
++ <path d="M -22 -66 Q -21 -70 -16 -71 L -4 -71 L 12 -34 L 24 -30 L 24 -26 L -20 -26 Z" fill="${C.skin}" ${E}/>
++ <path d="M -6 -71 L 17 -71 Q 22 -70 22 -66 L 24 -26 L 2 -26 Z" fill="${C.terra}" ${E}/>
++ <path d="M 4 -68 L 16 -30 M 9 -69 L 20 -34" stroke="${C.terraDark}" stroke-width="1" opacity=".5" fill="none"/>
++ <rect x="-5" y="-77" width="10" height="9" rx="3" fill="${C.skinShade}" ${E}/>
++</g>
++<g class="pp-arm pp-arm-l" style="transform-origin:-19px -66px"><rect x="-26" y="-68" width="10" height="34" rx="5" fill="${C.skin}" ${E}/><circle cx="-21" cy="-33" r="5.2" fill="${C.skin}" ${E}/></g>
++<g class="pp-arm pp-arm-r" style="transform-origin:19px -66px"><rect x="16" y="-68" width="11" height="34" rx="5.5" fill="${C.terra}" ${E}/><circle cx="21" cy="-33" r="5.2" fill="${C.skin}" ${E}/></g>
++<g class="pp-head" style="transform-origin:0px -76px">
++ <circle cx="-${hr}" cy="${hy + 2}" r="4.2" fill="${C.skin}" ${E}/><circle cx="${hr}" cy="${hy + 2}" r="4.2" fill="${C.skin}" ${E}/>
++ <circle cx="0" cy="${hy}" r="${hr}" fill="${C.skin}" ${E}/>
++ <path d="M ${-hr + 2} ${hy - 6} Q 0 ${hy - hr - 4} ${hr - 2} ${hy - 6}" fill="none" stroke="${C.skinShade}" stroke-width="1" opacity=".55"/>
++ ${pupilFace(hr, hy + 2, "pp")}
++</g>
++</g>`;
++}
++
++// ---------------------------------------------------------------- standing modern figure
++// o: {H, hr, sw, shirt, pants, hair, kind, cls}. Origin = feet centre.
++export function standing(o) {
++  const { H, hr, shirt, pants, hair, cls } = o;
++  const adult = o.adult;
++  const neckY = -H + 2 * hr, shY = neckY + hr * 0.55, hipY = -H * 0.47;
++  const sw = hr * (adult ? 2.1 : 1.8), hw = sw * 0.8, armL = H * (adult ? 0.4 : 0.36), headY = -H + hr;
++  const armW = hr * 0.5;
++  const arm = (side) => {
++    const sx = side * (sw - 1);
++    return `<g class="${cls}-arm ${cls}-arm-${side < 0 ? "far" : "near"}" style="transform-origin:${sx}px ${shY + 3}px"><rect x="${sx - armW / 2}" y="${shY + 1}" width="${armW}" height="${armL}" rx="${armW / 2}" fill="${shirt}" ${E}/><circle cx="${sx}" cy="${shY + armL + 2}" r="${armW * 0.62}" fill="${C.skin}" ${E}/></g>`;
++  };
++  return `<g class="${cls}" filter="url(#rh-sh)">
++<ellipse cx="0" cy="1" rx="${hw + 12}" ry="4" fill="rgba(58,34,14,.22)"/>
++<rect x="${-hw}" y="${hipY}" width="${hw - 1.5}" height="${-hipY - 5}" rx="4" fill="${pants}" ${E}/><rect x="1.5" y="${hipY}" width="${hw - 1.5}" height="${-hipY - 5}" rx="4" fill="${pants}" ${E}/>
++<ellipse cx="${-hw / 2 - 1}" cy="-3" rx="${hw / 2 + 3}" ry="4" fill="${C.ink}"/><ellipse cx="${hw / 2 + 1}" cy="-3" rx="${hw / 2 + 3}" ry="4" fill="${C.ink}"/>
++${arm(-1)}
++<path d="M ${-sw} ${shY + 2} Q ${-sw} ${shY - 3} ${-sw + 6} ${shY - 3} L ${sw - 6} ${shY - 3} Q ${sw} ${shY - 3} ${sw} ${shY + 2} L ${hw + 1} ${hipY + 2} L ${-hw - 1} ${hipY + 2} Z" fill="${shirt}" ${E}/>
++<rect x="${-hr * 0.32}" y="${neckY - 3}" width="${hr * 0.64}" height="${hr * 0.7}" rx="3" fill="${C.skinShade}" ${E}/>
++${arm(1)}
++<g class="${cls}-head" style="transform-origin:0px ${neckY}px">
++ <circle cx="${-hr}" cy="${headY + 1}" r="${hr * 0.22}" fill="${C.skin}" ${E}/><circle cx="${hr}" cy="${headY + 1}" r="${hr * 0.22}" fill="${C.skin}" ${E}/>
++ <circle cx="0" cy="${headY}" r="${hr}" fill="${C.skin}" ${E}/>
++ <path d="M ${-hr - 0.5} ${headY - 1} Q ${-hr} ${headY - hr - 3} 0 ${headY - hr - 3} Q ${hr} ${headY - hr - 3} ${hr + 0.5} ${headY - 1} Q ${hr * 0.6} ${headY - hr * 0.55} 0 ${headY - hr * 0.6} Q ${-hr * 0.6} ${headY - hr * 0.55} ${-hr - 0.5} ${headY - 1} Z" fill="${hair}" ${E}/>
++ ${pupilFace(hr, headY + hr * 0.12, cls)}
++</g>
++</g>`;
++}
++
++// ---------------------------------------------------------------- vessel scene (part 1)
++export function vesselScene() {
++  const hand = (y) => `<g>
++<path d="M -48 ${y} q 6 -9 20 -7 l 6 0" fill="none" stroke="${C.skinShade}" stroke-width="0"/>
++<ellipse cx="-47" cy="${y}" rx="13" ry="8.5" fill="${C.skin}" ${E}/>
++<path d="M -38 ${y - 5} q 11 -3 21 0 M -38 ${y} q 12 -1 22 1 M -38 ${y + 5} q 11 1 20 3" fill="none" stroke="${C.skin}" stroke-width="5.2" stroke-linecap="round"/>
++<path d="M -38 ${y - 5} q 11 -3 21 0 M -38 ${y} q 12 -1 22 1 M -38 ${y + 5} q 11 1 20 3" fill="none" stroke="${C.edge}" stroke-width=".7" stroke-linecap="round" opacity=".5"/>
++</g>`;
++  return `
++<rect x="0" y="0" width="400" height="420" fill="url(#rh-wall)"/>
++<circle cx="318" cy="92" r="64" fill="url(#rh-sun)"/><circle cx="318" cy="92" r="28" fill="${C.straw}" ${E}/>
++<path d="M0 250 Q60 196 130 236 T250 226 T400 240 L400 346 L0 346 Z" fill="${C.moss}" ${E} filter="url(#rh-sh-soft)"/>
++<path d="M0 286 Q90 244 170 280 T400 270 L400 346 L0 346 Z" fill="${C.mossDark}" ${E} filter="url(#rh-sh)"/>
++<g class="v-sway"><path d="M372 20 C340 38 352 82 372 96 C392 80 404 40 372 20 Z" fill="${C.moss}" ${E} filter="url(#rh-sh)"/><path d="M30 12 C8 34 18 74 40 82 C62 66 62 28 30 12 Z" fill="${C.mossDark}" ${E} filter="url(#rh-sh)"/></g>
++<rect x="0" y="342" width="400" height="78" fill="url(#rh-floor)" ${E}/>
++<path d="M0 364 H400 M0 386 H400 M0 408 H400" stroke="${C.ochreDark}" stroke-width="1.2" opacity=".5"/>
++<g filter="url(#rh-sh)">
++ <path d="M 120 324 Q 124 362 210 366 Q 296 362 300 324 Z" fill="${C.terra}" ${E}/>
++ <path d="M 130 338 Q 210 352 290 338" fill="none" stroke="${C.terraDark}" stroke-width="2" opacity=".55"/>
++ <ellipse cx="210" cy="324" rx="90" ry="17" fill="${C.terraDark}" ${E}/>
++ <ellipse class="v-bwater" cx="210" cy="326" rx="80" ry="13" fill="${C.water}" ${E}/>
++ <ellipse class="v-bshine" cx="196" cy="323" rx="30" ry="3.5" fill="${C.waterLight}" opacity=".7"/>
++ <g class="v-ripples" fill="none" stroke="${C.waterLight}" stroke-width="1.6"><ellipse cx="182" cy="327" rx="8" ry="2.4"/><ellipse cx="182" cy="327" rx="16" ry="4.6"/></g>
++</g>
++<g transform="translate(338 344)">${puppet()}</g>
++<path class="v-stream" d="M 173 224 C 176 255 180 288 182 324" fill="none" stroke="${C.waterLight}" stroke-width="6" stroke-linecap="round" stroke-dasharray="9 5"/>
++<g class="v-drips" fill="${C.waterLight}" stroke="${C.water}" stroke-width=".8"><path class="v-drip v-drip-a" d="M0 0 q-3.6 6 0 8.4 q3.6 -2.4 0 -8.4z"/><path class="v-drip v-drip-b" d="M0 0 q-3.6 6 0 8.4 q3.6 -2.4 0 -8.4z"/></g>
++<g class="v-pos"><g class="v-rot">
++ <path d="${VESSEL_OUTLINE()}" fill="${C.terra}" ${E} filter="url(#rh-sh)"/>
++ <g clip-path="url(#rh-vclip)"><g class="v-wframe"><g class="v-water-slide"><rect x="-90" y="0" width="180" height="220" fill="${C.water}"/><rect x="-90" y="0" width="180" height="3.5" fill="${C.waterLight}"/></g></g></g>
++ <path d="M -33 -19 Q 0 -10 33 -19" fill="none" stroke="${C.straw}" stroke-width="3.2" opacity=".85"/><path d="M -41 10 Q 0 22 41 10" fill="none" stroke="${C.indigo}" stroke-width="3.2" opacity=".8"/>
++ <ellipse cx="0" cy="-44" rx="24" ry="5.5" fill="${C.terraDark}" ${E}/><ellipse class="v-mouth" cx="0" cy="-44" rx="19" ry="3.6" fill="#3d1a10"/>
++ <path d="${VESSEL_OUTLINE()}" fill="none" ${E}/>
++</g></g>
++<g class="v-hands"><g class="v-hands-pos">
++ <path d="M -210 -128 L -64 -34 L -58 6 L -210 -62 Z" fill="${C.ochre}" ${E}/><path d="M -150 -86 L -62 -26 M -178 -78 L -64 -6" stroke="${C.ochreDark}" stroke-width="1.4" opacity=".6" fill="none"/>
++ <path d="M -64 -34 L -52 -28 L -50 4 L -58 6 Z" fill="${C.ochreDark}" ${E}/>
++ ${hand(-12)}${hand(14)}
++</g></g>`;
++}
++
++// ---------------------------------------------------------------- situation room (part 2)
++export function roomScene() {
++  const shard = (x, y, r, k) => `<path class="r-shard ${k}" transform="translate(${x} ${y}) rotate(${r})" d="M0 0 L9 -3 L11 2 L3 6 Z" fill="#f6f0df" stroke="${C.indigo}" stroke-width="1.4" stroke-linejoin="round"/>`;
++  return `
++<rect x="0" y="0" width="400" height="420" fill="url(#rh-wall)"/>
++<rect x="0" y="0" width="400" height="120" fill="${C.indigo}" opacity=".16"/>
++<g filter="url(#rh-sh)"><rect x="230" y="40" width="110" height="96" rx="4" fill="#cfe3ea" ${E}/><path d="M285 40 V136 M230 88 H340" stroke="${C.ochreDark}" stroke-width="5"/><rect x="226" y="36" width="118" height="104" rx="6" fill="none" stroke="${C.ochre}" stroke-width="6"/></g>
++<path d="M0 340 L400 340 L400 420 L0 420 Z" fill="url(#rh-floor)" ${E}/>
++<path d="M0 366 H400 M0 392 H400" stroke="${C.ochreDark}" stroke-width="1.2" opacity=".5"/>
++<g filter="url(#rh-sh)"><rect x="14" y="232" width="92" height="94" rx="10" fill="${C.indigo}" ${E}/><rect x="6" y="276" width="108" height="56" rx="10" fill="${C.indigoDark}" ${E}/><rect x="16" y="330" width="8" height="10" fill="${C.ink}"/><rect x="96" y="330" width="8" height="10" fill="${C.ink}"/></g>
++<g class="r-table" filter="url(#rh-sh)"><rect x="190" y="268" width="104" height="9" rx="2" fill="${C.ochre}" ${E}/><rect x="198" y="277" width="8" height="63" fill="${C.ochreDark}" ${E}/><rect x="278" y="277" width="8" height="63" fill="${C.ochreDark}" ${E}/></g>
++<g class="r-shards">${shard(206, 262, -8, "s1")}${shard(222, 261, 24, "s2")}${shard(238, 262, -30, "s3")}${shard(252, 260, 12, "s4")}${shard(268, 262, 40, "s5")}</g>
++<g class="r-dustpan" filter="url(#rh-sh)"><path d="M214 268 L216 258 L262 258 L264 268 Z" fill="${C.straw}" ${E}/><path class="r-dp-shards" d="M222 258 l8 -3 l5 3 M242 258 l9 -2 l6 3" stroke="${C.indigo}" fill="#f6f0df" stroke-width="1.3"/></g>
++<g class="r-reminder" filter="url(#rh-sh)"><circle cx="278" cy="252" r="10" fill="#cfe3ea" stroke="${C.ochre}" stroke-width="3.4"/><rect x="276" y="262" width="4" height="8" rx="1.5" fill="${C.terra}"/></g>
++<g class="r-you-wrap" transform="translate(140 340)">${standing({ H: 150, hr: 13.5, shirt: C.terra, pants: C.indigoDark, hair: "#3a2412", cls: "yo" })}
++ <g class="r-pocket"><path class="r-pocket-bulge" d="M 11 -66 q 7 0 8 7 q -1 5 -9 5 z" fill="${C.indigoDark}" ${E}/><path class="r-pocket-tip" d="M 13 -63 l 3 -7 l 3 7 z" fill="#f6f0df" stroke="${C.indigo}" stroke-width="1.2"/><path class="r-pocket-tip2" d="M 17 -62 l 4 -6 l 2 6 z" fill="#f6f0df" stroke="${C.indigo}" stroke-width="1.2"/></g>
++</g>
++<g transform="translate(332 340) scale(-1 1)">${standing({ H: 205, hr: 13.5, shirt: C.moss, pants: "#4a3a2a", hair: "#2a1d12", cls: "ot", adult: true })}</g>
++<g class="r-bubbles">
++ <g class="r-bub r-bub-ghost"><path d="M 160 98 h 78 a 10 10 0 0 1 10 10 v 28 a 10 10 0 0 1 -10 10 h -52 l -14 14 v -14 h -12 a 10 10 0 0 1 -10 -10 v -28 a 10 10 0 0 1 10 -10 z" fill="#fff8e6" stroke="${C.edge}" stroke-width="1.6" stroke-dasharray="5 4"/></g>
++ <g class="r-bub r-bub-half"><path d="M 160 98 h 36 l 6 8 l -6 8 l 8 8 l -8 8 l 6 8 h -36 a 10 10 0 0 1 -10 -10 v -28 a 10 10 0 0 1 10 -10 z M 170 140 l -4 14 l 14 -8 z" fill="#fff8e6" ${E}/><circle cx="174" cy="122" r="4.2" fill="${C.ink}"/></g>
++ <g class="r-bub r-bub-full"><path d="M 160 98 h 78 a 10 10 0 0 1 10 10 v 28 a 10 10 0 0 1 -10 10 h -52 l -14 14 v -14 h -12 a 10 10 0 0 1 -10 -10 v -28 a 10 10 0 0 1 10 -10 z" fill="#fff8e6" ${E}/><g fill="${C.ink}"><circle cx="186" cy="122" r="4.2"/><circle cx="204" cy="122" r="4.2"/><circle cx="222" cy="122" r="4.2"/></g></g>
++ <g class="r-bub r-bub-2"><path d="M 168 52 h 60 a 9 9 0 0 1 9 9 v 18 a 9 9 0 0 1 -9 9 h -60 a 9 9 0 0 1 -9 -9 v -18 a 9 9 0 0 1 9 -9 z" fill="#e6f0d2" stroke="${C.mossDark}" stroke-width="1.6"/><g fill="${C.mossDark}"><circle cx="186" cy="70" r="3.6"/><circle cx="198" cy="70" r="3.6"/><circle cx="210" cy="70" r="3.6"/></g></g>
++</g>
++<g class="r-thoughts">
++ <g class="r-th r-th-main"><circle cx="150" cy="176" r="3.2" fill="#fff8e6" ${E}/><circle cx="154" cy="162" r="5" fill="#fff8e6" ${E}/><g class="r-cloud"><circle cx="128" cy="130" r="20" fill="#fff8e6" ${E}/><circle cx="154" cy="120" r="24" fill="#fff8e6" ${E}/><circle cx="182" cy="132" r="19" fill="#fff8e6" ${E}/><rect x="130" y="128" width="50" height="22" rx="10" fill="#fff8e6"/><path class="r-arrow" d="M 138 134 H 176 M 166 124 L 178 134 L 166 144" fill="none" stroke="${C.terraDark}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></g>
++ <g class="r-th r-th-2"><circle cx="120" cy="82" r="14" fill="#e6f0d2" stroke="${C.mossDark}" stroke-width="1.6"/><circle cx="142" cy="76" r="17" fill="#e6f0d2" stroke="${C.mossDark}" stroke-width="1.6"/><circle cx="164" cy="84" r="13" fill="#e6f0d2" stroke="${C.mossDark}" stroke-width="1.6"/><circle cx="142" cy="82" r="6" fill="none" stroke="${C.mossDark}" stroke-width="3"/></g>
++</g>`;
++}
++
++// ---------------------------------------------------------------- hand mirror (part 2 overlay)
++export function mirrorFrame(innerRoom) {
++  return `<svg class="rh-mirror-svg" viewBox="0 0 260 360" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
++<g filter="url(#rh-sh-soft)">
++ <rect x="118" y="228" width="24" height="96" rx="12" fill="${C.terra}" ${E}/>
++ <circle cx="130" cy="128" r="116" fill="${C.ochre}" ${E}/><circle cx="130" cy="128" r="106" fill="${C.cream}" ${E}/>
++ <circle cx="130" cy="128" r="116" fill="none" stroke="${C.straw}" stroke-width="4" stroke-dasharray="3 9" opacity=".8"/>
++</g>
++<g clip-path="url(#rh-mclip)"><g class="rh-mirror-flip"><svg class="rh-mirror-room" x="24" y="22" width="212" height="212" viewBox="125 185 160 160" preserveAspectRatio="xMidYMid slice">${innerRoom}</svg></g>
++<circle cx="130" cy="128" r="106" fill="url(#rh-glass)"/></g>
++<path d="M 100 316 Q 130 304 160 316 L 166 352 L 94 352 Z" fill="${C.skin}" ${E}/>
++<path d="M 108 312 q 22 -12 44 0 M 106 324 q 24 -12 48 0 M 104 336 q 26 -12 52 0" fill="none" stroke="${C.skin}" stroke-width="9" stroke-linecap="round"/>
++<path d="M 108 312 q 22 -12 44 0 M 106 324 q 24 -12 48 0 M 104 336 q 26 -12 52 0" fill="none" stroke="${C.edge}" stroke-width=".8" stroke-linecap="round" opacity=".5"/>
++</svg>`;
++}
+diff --git a/runtime/stages/rahula.mjs b/runtime/stages/rahula.mjs
+new file mode 100644
+index 0000000..421308c
+--- /dev/null
++++ b/runtime/stages/rahula.mjs
+@@ -0,0 +1,156 @@
++// R11 scene "rahula" reducer (pure: no DOM, no clock, no random).
++// Part 1 (vessel, verb 傾): the water-vessel order is bound to a witness and never merged.
++// Part 2 (mirror, verb 照): look before / during / after an action for body, speech, mind.
++// Time-axis rule: a recorded choice is never edited; looking back only moves a view pointer.
++export const id = "rahula";
++
++export const WITNESSES = Object.freeze(["MN61", "MA14", "T1442"]);
++export const PARTS = Object.freeze(["vessel", "mirror", "closing"]);
++export const FACULTIES = Object.freeze(["body", "speech", "mind"]);
++export const TIMES = Object.freeze(["before", "during", "after"]);
++export const AFTER_STEPS = Object.freeze(["examine", "prevent", "cultivate"]);
++
++// Step words are the exact registry wording of the field named in `source`.
++// MN61: evidence support. MA14: claim differences (its own support gives no order).
++// T1442: evidence support. Kinds drive only the drawing.
++export const TRACKS = Object.freeze({
++  MN61: Object.freeze({ evidence: "E08-MN61", source: "support", words: Object.freeze(["留少水", "瀉盡", "倒覆", "翻仰"]), kinds: Object.freeze(["leave", "empty", "invert", "upright"]) }),
++  MA14: Object.freeze({ evidence: "E08-MA14", source: "claim.differences", words: Object.freeze(["留少水", "倒盡", "倒覆", "翻仰"]), kinds: Object.freeze(["leave", "empty", "invert", "upright"]) }),
++  T1442: Object.freeze({ evidence: "E08B-T1442", source: "support", words: Object.freeze(["留少水", "瀉盡", "傾側", "覆地"]), kinds: Object.freeze(["leave", "empty", "side", "ground"]) })
++});
++
++export const GAME_EVENTS = Object.freeze([
++  "SELECT_WITNESS", "TILT", "RESET_VESSEL", "GOTO_PART",
++  "PICK_FACULTY", "MIRROR_TOGGLE", "MIRROR_VIEW", "CHOOSE", "AFTER_STEP", "RESET_MIRROR"
++]);
++
++const NO_CHOICES = Object.freeze({ before: null, during: null });
++const NO_AFTER = Object.freeze({ examined: false, prevented: false, cultivated: false });
++const NO_LOOK = Object.freeze({ before: false, during: false, after: false });
++const EMPTY = Object.freeze([]);
++
++export function initialGame() {
++  return Object.freeze({
++    part: "vessel",
++    witness: "MN61",
++    step: 0,
++    seen: EMPTY,
++    faculty: "speech",
++    mTime: "before",
++    viewTime: null,
++    mirrorUp: false,
++    choices: NO_CHOICES,
++    after: NO_AFTER,
++    looked: NO_LOOK,
++    ran: EMPTY
++  });
++}
++
++// Times that have actually been entered in the current mirror run.
++export function reachedTimes(g) {
++  const out = ["before"];
++  if (g.choices.before === "go") out.push("during");
++  if (g.mTime === "after") out.push("after");
++  return out;
++}
++
++export function isPristineMirror(g) {
++  return g.mTime === "before" && g.choices.before === null && g.viewTime === null && !g.mirrorUp &&
++    !g.after.examined && !g.looked.before && !g.looked.during && !g.looked.after;
++}
++
++export function runDone(g) { return g.mTime === "after" && g.after.cultivated; }
++
++// Which after-step is next, or null when the run is complete / not in the after moment.
++export function nextAfterStep(g) {
++  if (g.mTime !== "after" || g.after.cultivated) return null;
++  if (!g.after.examined) return "examine";
++  if (g.choices.before === "go" && !g.after.prevented) return "prevent";
++  return "cultivate";
++}
++
++function freshMirror(g) {
++  return { ...g, mTime: "before", viewTime: null, mirrorUp: false, choices: NO_CHOICES, after: NO_AFTER, looked: NO_LOOK };
++}
++
++export function reduceGame(g, e) {
++  if (!e || typeof e !== "object") return g;
++  switch (e.type) {
++    case "SELECT_WITNESS": {
++      if (!WITNESSES.includes(e.witness) || e.witness === g.witness) return g;
++      return Object.freeze({ ...g, witness: e.witness, step: 0 });
++    }
++    case "TILT": {
++      if (g.part !== "vessel" || g.step >= 4) return g;
++      const step = g.step + 1;
++      const seen = step === 4 && !g.seen.includes(g.witness) ? Object.freeze([...g.seen, g.witness]) : g.seen;
++      return Object.freeze({ ...g, step, seen });
++    }
++    case "RESET_VESSEL": {
++      if (g.step === 0) return g;
++      return Object.freeze({ ...g, step: 0 });
++    }
++    case "GOTO_PART": {
++      if (!PARTS.includes(e.part) || e.part === g.part) return g;
++      return Object.freeze({ ...g, part: e.part });
++    }
++    case "PICK_FACULTY": {
++      if (!FACULTIES.includes(e.faculty) || e.faculty === g.faculty) return g;
++      return Object.freeze({ ...freshMirror(g), faculty: e.faculty });
++    }
++    case "MIRROR_TOGGLE": {
++      if (g.part !== "mirror") return g;
++      if (g.mirrorUp) return Object.freeze({ ...g, mirrorUp: false, viewTime: null });
++      const t = g.viewTime || g.mTime;
++      return Object.freeze({ ...g, mirrorUp: true, looked: Object.freeze({ ...g.looked, [t]: true }) });
++    }
++    case "MIRROR_VIEW": {
++      if (g.part !== "mirror" || !reachedTimes(g).includes(e.time)) return g;
++      const cur = g.viewTime || g.mTime;
++      if (g.mirrorUp && cur === e.time) return g;
++      return Object.freeze({
++        ...g, mirrorUp: true, viewTime: e.time === g.mTime ? null : e.time,
++        looked: Object.freeze({ ...g.looked, [e.time]: true })
++      });
++    }
++    case "CHOOSE": {
++      if (g.part !== "mirror" || e.time !== g.mTime) return g;
++      if (e.time === "before" && g.choices.before === null && (e.choice === "go" || e.choice === "avoid")) {
++        return Object.freeze({
++          ...g, mTime: e.choice === "go" ? "during" : "after", viewTime: null, mirrorUp: false,
++          choices: Object.freeze({ before: e.choice, during: null })
++        });
++      }
++      if (e.time === "during" && g.choices.before === "go" && g.choices.during === null && (e.choice === "continue" || e.choice === "stop")) {
++        return Object.freeze({
++          ...g, mTime: "after", viewTime: null, mirrorUp: false,
++          choices: Object.freeze({ before: "go", during: e.choice })
++        });
++      }
++      return g;
++    }
++    case "AFTER_STEP": {
++      if (g.part !== "mirror" || nextAfterStep(g) !== e.step) return g;
++      const after = Object.freeze({
++        examined: g.after.examined || e.step === "examine",
++        prevented: g.after.prevented || e.step === "prevent",
++        cultivated: g.after.cultivated || e.step === "cultivate"
++      });
++      const ran = e.step === "cultivate" && !g.ran.includes(g.faculty) ? Object.freeze([...g.ran, g.faculty]) : g.ran;
++      return Object.freeze({ ...g, after, ran, viewTime: null, mirrorUp: false });
++    }
++    case "RESET_MIRROR": {
++      if (isPristineMirror(g)) return g;
++      return Object.freeze(freshMirror(g));
++    }
++    default:
++      return g;
++  }
++}
++
++// Optional pure audio parameters; the view still shows a caption for every sound.
++export function toneFor(g) {
++  if (g.part === "vessel") return { kind: "water", level: g.step / 4, pour: g.step === 2 };
++  if (g.part === "mirror") return { kind: "glass", level: reachedTimes(g).length / 3, pour: false };
++  return { kind: "none", level: 0, pour: false };
++}
+diff --git a/runtime/stages/rahula.model.mjs b/runtime/stages/rahula.model.mjs
+new file mode 100644
+index 0000000..865c0cf
+--- /dev/null
++++ b/runtime/stages/rahula.model.mjs
+@@ -0,0 +1,192 @@
++// Pure derivations for the rahula scene: drawing poses and modern-adaptation captions.
++// No registry text lives here (scripture snippets come from content/scenes/rahula.scene.mjs).
++// Every caption below is a 現代改編／示意 line and states only what the picture shows.
++import { TRACKS, reachedTimes } from "./rahula.mjs";
++
++export const ADAPT = "現代改編／示意";
++
++// ---- Part 1: vessel pose -------------------------------------------------
++// Coordinates are in the 400x420 vessel scene. angle is clockwise degrees; level is
++// the water fill of the vessel (0 empty .. 1 full, negative = nothing inside).
++const POSES = Object.freeze({
++  start:   { x: 140, y: 185, angle: 0,   level: 0.78, stream: false, drips: false, hands: "hold",    basin: 0.45, puppet: "look" },
++  leave:   { x: 140, y: 185, angle: 8,   level: 0.1,  stream: false, drips: true,  hands: "hold",    basin: 0.55, puppet: "notice" },
++  empty:   { x: 140, y: 185, angle: 112, level: -0.3, stream: true,  drips: false, hands: "hold",    basin: 0.62, puppet: "down" },
++  invert:  { x: 140, y: 185, angle: 180, level: -0.3, stream: false, drips: true,  hands: "hold",    basin: 0.62, puppet: "down" },
++  upright: { x: 140, y: 185, angle: 360, level: -0.3, stream: false, drips: false, hands: "hold",    basin: 0.62, puppet: "calm" },
++  side:    { x: 92,  y: 295, angle: 82,  level: -0.3, stream: false, drips: true,  hands: "hold",    basin: 0.62, puppet: "down" },
++  ground:  { x: 92,  y: 301, angle: 180, level: -0.3, stream: false, drips: false, hands: "release", basin: 0.62, puppet: "calm" }
++});
++
++export function vesselKind(g) {
++  return g.step === 0 ? "start" : TRACKS[g.witness].kinds[g.step - 1];
++}
++
++export function vesselPose(g) {
++  const kind = vesselKind(g);
++  return { kind, ...POSES[kind] };
++}
++
++export function stepWord(g) {
++  return g.step === 0 ? null : TRACKS[g.witness].words[g.step - 1];
++}
++
++export const WITNESS_SHORT = Object.freeze({ MN61: "MN 61", MA14: "MA 14", T1442: "T1442" });
++
++const VESSEL_CAPTIONS = Object.freeze({
++  start: "水器擺在水盆旁，裡面還盛著洗腳後的水。按「傾」，一次傾一步。",
++  leave: "水器扶正了，只剩薄薄一層水貼在底部。",
++  empty: "水器傾得很斜，剩下的水沿著壺口流進水盆。",
++  invert: "水器口朝下，只有最後幾滴還掛在壺口。",
++  upright: "水器翻回口朝上，裡面空空的。",
++  side: "水器被放低、側躺在地上，壺口朝向旁邊。",
++  ground: "水器口朝下蓋在地上，手已經放開。"
++});
++
++export function vesselCaption(g) {
++  return VESSEL_CAPTIONS[vesselKind(g)];
++}
++
++export function puppetFaceFor(g) {
++  if (g.part === "vessel") return vesselPose(g).puppet;
++  return "look";
++}
++
++// ---- Part 2: mirror situation -------------------------------------------
++export const FACULTY_LABEL = Object.freeze({ body: "身", speech: "語", mind: "意" });
++export const TIME_LABEL = Object.freeze({ before: "事前", during: "進行中", after: "事後" });
++
++export const SITUATION = Object.freeze({
++  body: {
++    intro: "杯子摔破了，碎片散在桌上。你的手伸向碎片，想悄悄塞進口袋。",
++    before: { scene: "杯子摔破了，碎片散在桌上。你的手伸向碎片，想悄悄塞進口袋。", mirror: "鏡中放大的是你的手和桌面：手還沒碰到碎片。", go: "照做：把碎片塞進口袋", avoid: "先不做：手收回來" },
++    during: { scene: "手已經抓起碎片，正往口袋送。", mirror: "鏡中：手停在半途，桌上還有碎片。", continue: "繼續塞", stop: "停手" },
++    after: {
++      "go/continue": { scene: "碎片都在口袋裡了，桌面看起來乾淨。", mirror: "鏡中：桌面乾淨，口袋鼓起一角，露出碎片尖。" },
++      "go/stop": { scene: "手停住了。一片已經在口袋裡，其餘還在桌上。", mirror: "鏡中：口袋裡有一片，桌上有其餘的；放進去的那片不會自己回到桌上。" },
++      avoid: { scene: "碎片仍在桌上，你的手空著。", mirror: "鏡中：碎片都看得見，手是空的。" }
++    },
++    examine: "檢查：看看剛才的結果", prevent: "想下一次：動手前先照一下", cultivate: "繼續做眼前能做的：把桌上看得見的碎片掃進畚箕"
++  },
++  speech: {
++    intro: "杯子摔破了。旁邊的人看著你，等你回答。你張口想說「是別人弄的」。",
++    before: { scene: "杯子摔破了。旁邊的人看著你，等你回答。你張口想說「是別人弄的」。", mirror: "鏡中放大的是兩張臉：你的嘴還沒出聲，旁邊的人正等著。", go: "照做：說「是別人弄的」", avoid: "先不說這句" },
++    during: { scene: "話才說到一半：「是別……」", mirror: "鏡中：你的嘴張著，半句話在空中；旁邊的人抬起眼。", continue: "把整句說完", stop: "把嘴閉上" },
++    after: {
++      "go/continue": { scene: "整句已經說出口，旁邊的人低下頭。", mirror: "鏡中：整句話已經在空中，旁邊的人低著頭。" },
++      "go/stop": { scene: "你停住了。「是別……」那半句，旁邊的人已經聽到。", mirror: "鏡中：半句話還留在空中，旁邊的人皺著眉；說出口的不會收回去。" },
++      avoid: { scene: "那句話沒有說出口；旁邊的人還在等你回答。", mirror: "鏡中：你的嘴閉著，旁邊的人仍然等著。" }
++    },
++    examine: "檢查：回想剛才那句話帶來了什麼", prevent: "想下一次：話到嘴邊先照一下", cultivate: "繼續說一句不推給別人的話"
++  },
++  mind: {
++    intro: "杯子摔破了。你心裡冒出一個念頭：「推給別人就好。」",
++    before: { scene: "杯子摔破了。你心裡冒出一個念頭：「推給別人就好。」", mirror: "鏡中放大的是你的頭和上方的小雲：念頭剛冒出來，還很小。", go: "順著念頭往下想", avoid: "看見念頭，不順著它" },
++    during: { scene: "念頭越來越具體，雲越變越大。", mirror: "鏡中：小雲長大了，裡面有個箭頭指向旁邊的人。", continue: "繼續想", stop: "放開這個念頭" },
++    after: {
++      "go/continue": { scene: "念頭已經成形，你開始相信它。", mirror: "鏡中：雲變得結實，箭頭清清楚楚。" },
++      "go/stop": { scene: "念頭放開了；它出現過，留下一個淡淡的影子。", mirror: "鏡中：雲變淡了，仍看得出一圈影子；它出現過，不會當作沒有。" },
++      avoid: { scene: "念頭出現了，你看著它，沒有順著想。", mirror: "鏡中：一朵小雲飄在你頭上，你抬眼看著它。" }
++    },
++    examine: "檢查：回頭看這個念頭是怎麼冒出來的", prevent: "想下一次：念頭一冒出來就先照一下", cultivate: "繼續培養：把注意力放回眼前能做的事"
++  }
++});
++
++function afterKey(g) {
++  if (g.choices.before === "avoid") return "avoid";
++  return "go/" + g.choices.during;
++}
++
++// Frame descriptor for moment `time`. It depends only on choices made up to and
++// including that moment, so looking back can never rewrite or hide what already happened.
++export function frameFor(g, time) {
++  if (!reachedTimes(g).includes(time)) return null;
++  const f = { faculty: g.faculty, time, shardsTable: true, pocket: "none", hand: "rest", bubble: "none", bubble2: false, other: "asking", thought: "none", thought2: false, reminder: false, dustpan: 0, face: "about" };
++  const f0 = g.faculty;
++  if (time === "before") {
++    if (f0 === "body") f.hand = "hover";
++    if (f0 === "speech") f.bubble = "ghost";
++    if (f0 === "mind") f.thought = "rising";
++    return f;
++  }
++  if (time === "during") {
++    f.face = "going";
++    if (f0 === "body") { f.hand = "reach"; }
++    if (f0 === "speech") { f.bubble = "half"; f.other = "listening"; }
++    if (f0 === "mind") { f.thought = "growing"; }
++    return f;
++  }
++  const k = afterKey(g);
++  f.face = "after";
++  if (f0 === "body") {
++    if (k === "go/continue") { f.shardsTable = false; f.pocket = "full"; }
++    if (k === "go/stop") { f.pocket = "one"; }
++  }
++  if (f0 === "speech") {
++    if (k === "go/continue") { f.bubble = "full"; f.other = "downcast"; }
++    if (k === "go/stop") { f.bubble = "half"; f.other = "puzzled"; }
++  }
++  if (f0 === "mind") {
++    if (k === "go/continue") f.thought = "settled";
++    if (k === "go/stop") f.thought = "trace";
++    if (k === "avoid") f.thought = "seen";
++  }
++  if (g.after.prevented) f.reminder = true;
++  if (g.after.cultivated) {
++    if (f0 === "body") { f.dustpan = f.shardsTable ? 2 : 1; f.shardsTable = false; }
++    if (f0 === "speech") f.bubble2 = true;
++    if (f0 === "mind") f.thought2 = true;
++  }
++  return f;
++}
++
++export function situationText(g, time = g.mTime) {
++  const s = SITUATION[g.faculty];
++  if (time === "after") return s.after[afterKey(g)].scene;
++  return s[time].scene;
++}
++
++export function mirrorText(g, time) {
++  const s = SITUATION[g.faculty];
++  if (time === "after") return s.after[afterKey(g)].mirror;
++  return s[time].mirror;
++}
++
++export function afterStepLabel(g, step) {
++  if (g.faculty === "body" && step === "cultivate" && g.choices.before === "go" && g.choices.during === "continue") {
++    return "繼續做眼前能做的：把畚箕和掃把拿出來，收拾桌面";
++  }
++  return SITUATION[g.faculty][step];
++}
++
++export const AFTER_DONE_LINE = Object.freeze({
++  examine: "你停下來看了結果。鏡子裡的畫面沒有變，變的是你看得更清楚。",
++  prevent: "你替下一次留了一面小鏡子。已經發生的事仍然擺在那裡。",
++  cultivate: "你接著做了眼前能做的一件事。前面發生過的，仍留在畫面上。"
++});
++
++export function mirrorCaption(g) {
++  if (g.part !== "mirror") return "";
++  const t = g.viewTime || g.mTime;
++  if (!g.mirrorUp) {
++    const last = g.after.cultivated ? AFTER_DONE_LINE.cultivate : g.after.prevented ? AFTER_DONE_LINE.prevent : g.after.examined ? AFTER_DONE_LINE.examine : "";
++    return situationText(g) + (last ? " " + last : "");
++  }
++  if (g.viewTime) return "你回頭看「" + TIME_LABEL[t] + "」。已經發生的，鏡子不會改。 " + mirrorText(g, t);
++  return mirrorText(g, t);
++}
++
++export function sawSummary(g) {
++  const out = [];
++  out.push(g.seen.length ? "你照三本各自的次序傾過水器：" + g.seen.map(w => WITNESS_SHORT[w]).join("、") + "；每一本的次序沒有被合併。" : "你還沒有把水器傾到底。");
++  if (g.ran.length) out.push("你用鏡子走完了：" + g.ran.map(f => FACULTY_LABEL[f]).join("、") + "。");
++  else out.push("你還沒有用鏡子走完一輪。");
++  const c = g.choices;
++  if (g.mTime === "after" || g.choices.before) {
++    const parts = [];
++    parts.push(c.before === "go" ? "事前你順著做了" : c.before === "avoid" ? "事前你選擇不做" : null);
++    if (c.during) parts.push(c.during === "stop" ? "進行中你停下" : "進行中你繼續");
++    out.push("最近一輪（" + FACULTY_LABEL[g.faculty] + "）：" + parts.filter(Boolean).join("，") + "。");
++  }
++  return out;
++}
+diff --git a/runtime/stages/rahula.view.mjs b/runtime/stages/rahula.view.mjs
+new file mode 100644
+index 0000000..da2fb69
+--- /dev/null
++++ b/runtime/stages/rahula.view.mjs
+@@ -0,0 +1,334 @@
++// DOM view for the rahula scene. mount(el, ctx) -> { update(state, prev), dispose() }.
++// The view never mutates state; it only calls ctx.dispatch. No timers, no rAF: animation is
++// CSS transitions/keyframes, so dispose only has to remove nodes and listeners.
++import scene from "../../content/scenes/rahula.scene.mjs";
++import { css } from "../../assets/v2/rahula/rahula.style.mjs";
++import { TRACKS, WITNESSES, FACULTIES, TIMES, reachedTimes, nextAfterStep, runDone } from "./rahula.mjs";
++import {
++  ADAPT, vesselPose, vesselCaption, stepWord, puppetFaceFor, FACULTY_LABEL, TIME_LABEL, SITUATION,
++  frameFor, situationText, mirrorCaption, afterStepLabel, sawSummary
++} from "./rahula.model.mjs";
++import { sharedDefs, vesselScene, roomScene, mirrorFrame } from "./rahula.art.mjs";
++
++const COLLECTION = { MN61: "中部", MA14: "中阿含", T1442: "有部律" };
++const ZOOM = { body: "122 176 168 168", speech: "128 92 220 220", mind: "96 70 170 170" };
++const EV = { MN61: "E08-MN61", MA14: "E08-MA14", T1442: "E08B-T1442" };
++
++const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
++const info = id => scene.witnessInfo[id];
++const cq = use => scene.claimQuotes.find(q => q.use === use).snippet;
++const wq = (witness, snippet) => scene.quotes.find(q => q.witness === witness && q.snippet === snippet).snippet;
++const cite = id => esc(info(id).title) + "｜" + esc(info(id).locator);
++
++export function mount(el, ctx) {
++  const doc = el.ownerDocument;
++  const styleEl = doc.createElement("style");
++  styleEl.setAttribute("data-rahula-style", "");
++  styleEl.textContent = css;
++  const root = doc.createElement("div");
++  root.className = "rh";
++  root.setAttribute("data-rahula", "");
++  const calm = !!(ctx.comfort || ctx.reducedMotion);
++  if (calm) root.classList.add("rh-calm");
++
++  root.innerHTML = `
++<svg class="rh-defs" width="0" height="0" aria-hidden="true" focusable="false">${sharedDefs()}</svg>
++<ul class="rh-labels" aria-label="圖像標示">${scene.labels.map(l => `<li>${esc(l)}</li>`).join("")}</ul>
++<div class="rh-nav" role="group" aria-label="三個場景">
++ <button type="button" class="rh-btn" data-act="part" data-v="vessel">水器・傾</button>
++ <button type="button" class="rh-btn" data-act="part" data-v="mirror">明鏡・照</button>
++ <button type="button" class="rh-btn" data-act="part" data-v="closing">收束</button>
++</div>
++<div class="rh-stage" data-part-box="vessel">
++ <svg class="rh-scene rh-vessel" viewBox="0 0 400 420" role="img" aria-label="羅睺羅的紙偶坐在水盆旁，看著一雙手持水器的雙手；畫面不畫佛陀的臉" data-stream="0" data-drips="0">${vesselScene()}</svg>
++ <div class="rh-vessel-tag" data-el="vtag"></div>
++</div>
++<div class="rh-stage" data-part-box="mirror" hidden>
++ <svg class="rh-scene rh-room" viewBox="0 0 400 420" role="img" aria-label="現代改編示意：杯子摔破之後的房間" data-room>${roomScene()}</svg>
++ <div class="rh-mirror" data-el="mirror" data-up="0">${mirrorFrame(roomScene())}</div>
++</div>
++<p class="rh-caption" data-el="caption"></p>
++<div data-ctl="vessel">
++ <div class="rh-row">
++  <button type="button" class="rh-btn rh-primary" data-act="tilt" aria-label="傾：把水器再傾一步">傾</button>
++  <button type="button" class="rh-btn" data-act="reset-vessel">重來</button>
++  <button type="button" class="rh-btn" data-act="next-part" hidden>下一幕：明鏡・照</button>
++ </div>
++ <p class="rh-order-head" data-el="orderhead"></p>
++ <ol class="rh-order" data-el="order"></ol>
++ <div class="rh-row rh-witnesses" role="group" aria-label="選擇哪一本的水器">
++  ${WITNESSES.map(w => `<button type="button" class="rh-btn" data-act="witness" data-v="${w}" aria-pressed="false">${esc(info(EV[w]).short)}<small>《${COLLECTION[w]}》</small></button>`).join("")}
++ </div>
++</div>
++<div data-ctl="mirror" hidden>
++ <div class="rh-row" role="group" aria-label="照哪一個：身、語、意">
++  ${FACULTIES.map(f => `<button type="button" class="rh-btn" data-act="faculty" data-v="${f}" aria-pressed="false">${FACULTY_LABEL[f]}</button>`).join("")}
++ </div>
++ <div class="rh-row" role="group" aria-label="照哪一個時間">
++  ${TIMES.map(t => `<button type="button" class="rh-btn" data-act="time" data-v="${t}" aria-pressed="false">${TIME_LABEL[t]}</button>`).join("")}
++ </div>
++ <div class="rh-row">
++  <button type="button" class="rh-btn rh-primary" data-act="mirror" aria-pressed="false">照</button>
++  <span data-el="choices" class="rh-row" style="margin:0"></span>
++  <button type="button" class="rh-btn" data-act="reset-mirror">重來</button>
++ </div>
++</div>
++<div data-ctl="closing" hidden></div>
++<figure class="rh-quote" data-el="quote"></figure>
++<p class="rh-note" data-el="note"></p>
++<section class="rh-closing" data-el="closing" hidden></section>`;
++
++  const $ = s => root.querySelector(s);
++  const $$ = s => [...root.querySelectorAll(s)];
++  const E = n => $(`[data-el="${n}"]`);
++  const svgV = $(".rh-vessel");
++  const room = $(".rh-room");
++  const mirrorRoom = $(".rh-mirror-room");
++  const q = c => svgV.querySelector(c);
++  const vPos = q(".v-pos"), vRot = q(".v-rot"), vW = q(".v-wframe"), vWs = q(".v-water-slide"), vHandsPos = q(".v-hands-pos"), vHands = q(".v-hands"), bWater = q(".v-bwater");
++  const dripA = q(".v-drip-a"), dripB = q(".v-drip-b"), pp = q(".pp");
++  const youWrap = room.querySelector(".yo");
++
++  mirrorRoom.setAttribute("data-room", "");
++
++  const cleanups = [];
++  const on = (t, type, fn, opts) => { t.addEventListener(type, fn, opts); cleanups.push(() => t.removeEventListener(type, fn, opts)); };
++
++  // ----- actions (real buttons: click covers tap, Enter and Space) -----
++  on(root, "click", ev => {
++    const b = ev.target.closest && ev.target.closest("button[data-act]");
++    if (!b || !root.contains(b) || b.disabled) return;
++    const v = b.getAttribute("data-v");
++    switch (b.getAttribute("data-act")) {
++      case "part": ctx.dispatch({ type: "GOTO_PART", part: v }); break;
++      case "next-part": ctx.dispatch({ type: "GOTO_PART", part: "mirror" }); break;
++      case "witness": ctx.dispatch({ type: "SELECT_WITNESS", witness: v }); break;
++      case "tilt": ctx.dispatch({ type: "TILT" }); break;
++      case "reset-vessel": ctx.dispatch({ type: "RESET_VESSEL" }); break;
++      case "faculty": ctx.dispatch({ type: "PICK_FACULTY", faculty: v }); break;
++      case "time": ctx.dispatch({ type: "MIRROR_VIEW", time: v }); break;
++      case "mirror": ctx.dispatch({ type: "MIRROR_TOGGLE" }); break;
++      case "choose": ctx.dispatch({ type: "CHOOSE", time: b.getAttribute("data-time"), choice: v }); break;
++      case "after": ctx.dispatch({ type: "AFTER_STEP", step: v }); break;
++      case "reset-mirror": ctx.dispatch({ type: "RESET_MIRROR" }); break;
++      case "closing": ctx.dispatch({ type: "GOTO_PART", part: "closing" }); break;
++    }
++  });
++
++  // Optional accelerator only: a horizontal drag on the vessel tilts one step. Buttons stay the
++  // primary, complete way to play.
++  let drag = null;
++  on(vPos, "pointerdown", ev => { drag = { x: ev.clientX, done: false }; });
++  on(svgV, "pointermove", ev => {
++    if (!drag || drag.done) return;
++    if (Math.abs(ev.clientX - drag.x) > 44) { drag.done = true; ctx.dispatch({ type: "TILT" }); }
++  });
++  const endDrag = () => { drag = null; };
++  on(svgV, "pointerup", endDrag); on(svgV, "pointercancel", endDrag); on(svgV, "pointerleave", endDrag);
++
++  // ----- static closing text (literal registry snippets) -----
++  const playQuote = (w, snip) => `<figure class="rh-quote"><blockquote>「${esc(wq(EV[w] || w, snip))}」</blockquote><figcaption>${cite(EV[w] || w)}</figcaption></figure>`;
++  function renderClosing(g) {
++    const saw = sawSummary(g).map(s => `<li>${esc(s)}</li>`).join("");
++    E("closing").innerHTML = `
++<h3>你看到的</h3>
++<p><span class="rh-adapt">${ADAPT}</span>${esc(scene.closing.saw)}</p><ul>${saw}</ul>
++<h3>經文說的</h3>
++${playQuote("MN61", "留少水、瀉盡、倒覆、翻仰")}
++${playQuote("T1442", "留少水、瀉盡、傾側、覆地")}
++<figure class="rh-quote"><blockquote>「${esc(cq("vessel-ma"))}」</blockquote><figcaption>命題差異欄（含《中阿含經》第14經）</figcaption></figure>
++<figure class="rh-quote"><blockquote>「${esc(cq("vessel"))}」</blockquote><figcaption>命題 story 欄（三本摘要）</figcaption></figure>
++${playQuote("MN61", "即使戲笑也不故意妄語")}
++<figure class="rh-quote"><blockquote>「${esc(cq("before"))}」「${esc(cq("during"))}」「${esc(cq("after"))}」「${esc(cq("cultivate"))}」</blockquote><figcaption>命題 story 欄（三本摘要）</figcaption></figure>
++<figure class="rh-quote"><blockquote>「${esc(cq("mirror"))}」</blockquote><figcaption>命題差異欄</figcaption></figure>
++<h3>模型的限制</h3>
++<p>${esc(scene.closing.limits)}</p>
++<p class="rh-note"><span class="rh-adapt">${ADAPT}</span>這裡的杯子情境只是日常示意，不是出家人的發露程序，也不是現代人際道歉；畫面沒有輸贏，也不做評判。</p>`;
++  }
++
++  // ----- render helpers -----
++  let lastClosingKey = "";
++  function instant(fn) {
++    root.classList.add("rh-instant");
++    fn();
++    void svgV.getBoundingClientRect();
++    root.classList.remove("rh-instant");
++  }
++  function lipWorld(p, sx) {
++    const a = (p.angle % 360) * Math.PI / 180, x = sx * 22, y = -44;
++    return { x: p.x + x * Math.cos(a) - y * Math.sin(a), y: p.y + x * Math.sin(a) + y * Math.cos(a) };
++  }
++  function renderVessel(g, prev) {
++    const p = vesselPose(g);
++    const apply = () => {
++      vPos.style.transform = `translate(${p.x}px,${p.y}px)`;
++      vRot.style.transform = `rotate(${p.angle}deg)`;
++      vW.style.transform = `rotate(${-p.angle}deg)`;
++      vWs.style.transform = `translateY(${50 - p.level * 94}px)`;
++      const rel = p.hands === "hold" ? [p.x, p.y, 1] : [p.x - 14, p.y - 150, 0];
++      vHandsPos.style.transform = `translate(${rel[0]}px,${rel[1]}px)`;
++      vHands.style.opacity = String(rel[2] ? 1 : 0.0);
++      bWater.style.transform = `translateY(${(1 - p.basin) * 8}px)`;
++      const la = lipWorld(p, 1), lb = lipWorld(p, -1);
++      const set = (d, l) => { d.style.setProperty("--dx", l.x.toFixed(1) + "px"); d.style.setProperty("--dy", l.y.toFixed(1) + "px"); d.style.setProperty("--fall", Math.min(120, Math.max(10, 322 - l.y)).toFixed(0) + "px"); d.style.transform = `translate(${l.x.toFixed(1)}px,${l.y.toFixed(1)}px)`; };
++      set(dripA, la); set(dripB, lb);
++      svgV.setAttribute("data-stream", p.stream ? "1" : "0");
++      svgV.setAttribute("data-drips", p.drips ? "1" : "0");
++      pp.setAttribute("data-face", puppetFaceFor(g));
++    };
++    const jump = !prev || prev.part !== "vessel" || g.step < prev.step || g.witness !== prev.witness;
++    if (jump) instant(apply); else apply();
++    E("vtag").textContent = info(EV[g.witness]).short + "　" + (stepWord(g) || "水器擺好了");
++    if (prev && prev.part === "vessel" && (g.step !== prev.step || g.witness !== prev.witness)) react(pp);
++  }
++  function react(node) {
++    if (calm) return;
++    node.classList.remove("rh-react");
++    void node.getBoundingClientRect();
++    node.classList.add("rh-react");
++  }
++  function setRoomAttrs(r, f) {
++    r.setAttribute("data-shards", f.shardsTable ? "1" : "0");
++    r.setAttribute("data-pocket", f.pocket);
++    r.setAttribute("data-hand", f.hand === "rest" && f.pocket === "full" ? "pocket" : f.hand);
++    r.setAttribute("data-bubble", f.bubble);
++    r.setAttribute("data-bubble2", f.bubble2 ? "1" : "0");
++    r.setAttribute("data-other", f.other);
++    r.setAttribute("data-thought", f.thought);
++    r.setAttribute("data-thought2", f.thought2 ? "1" : "0");
++    r.setAttribute("data-reminder", f.reminder ? "1" : "0");
++    r.setAttribute("data-dustpan", String(f.dustpan));
++    r.setAttribute("data-mouth", f.bubble === "half" && f.time === "during" ? "open" : "closed");
++  }
++  function renderMirror(g, prev) {
++    setRoomAttrs(room, frameFor(g, g.mTime));
++    // The mirror shows the frame at the viewed time; the room behind always shows now.
++    const vt = g.viewTime || g.mTime;
++    setRoomAttrs(mirrorRoom, frameFor(g, vt));
++    mirrorRoom.setAttribute("viewBox", ZOOM[g.faculty]);
++    const m = E("mirror");
++    m.setAttribute("data-up", g.mirrorUp ? "1" : "0");
++    m.setAttribute("aria-hidden", g.mirrorUp ? "false" : "true");
++    if (prev && prev.part === "mirror" && prev.mTime !== g.mTime) react(youWrap);
++    if (prev && prev.part === "mirror" && prev.faculty !== g.faculty) react(youWrap);
++
++    for (const b of $$('[data-act="faculty"]')) b.setAttribute("aria-pressed", b.getAttribute("data-v") === g.faculty ? "true" : "false");
++    const reached = reachedTimes(g);
++    for (const b of $$('[data-act="time"]')) {
++      const t = b.getAttribute("data-v");
++      b.disabled = !reached.includes(t);
++      b.setAttribute("aria-pressed", g.mirrorUp && vt === t ? "true" : "false");
++      if (t === g.mTime) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
++    }
++    const mb = $('[data-act="mirror"]');
++    mb.setAttribute("aria-pressed", g.mirrorUp ? "true" : "false");
++    mb.textContent = g.mirrorUp ? "放下鏡子" : "照";
++    mb.setAttribute("aria-label", g.mirrorUp ? "放下鏡子，回到自己的視角" : "舉起鏡子，照這個時間點");
++
++    // choice buttons for the present moment only; earlier choices stay recorded and unreachable
++    const S = SITUATION[g.faculty];
++    const ch = E("choices");
++    const nxt = nextAfterStep(g);
++    let html = "";
++    if (g.mTime === "before") {
++      html = `<button type="button" class="rh-btn" data-act="choose" data-time="before" data-v="go">${esc(S.before.go)}</button><button type="button" class="rh-btn" data-act="choose" data-time="before" data-v="avoid">${esc(S.before.avoid)}</button>`;
++    } else if (g.mTime === "during" && g.choices.during === null) {
++      html = `<button type="button" class="rh-btn" data-act="choose" data-time="during" data-v="continue">${esc(S.during.continue)}</button><button type="button" class="rh-btn" data-act="choose" data-time="during" data-v="stop">${esc(S.during.stop)}</button>`;
++    } else if (nxt) {
++      html = `<button type="button" class="rh-btn" data-act="after" data-v="${nxt}">${esc(afterStepLabel(g, nxt))}</button>`;
++    } else if (runDone(g)) {
++      html = `<button type="button" class="rh-btn" data-act="closing">看收束</button>`;
++    }
++    if (ch.getAttribute("data-key") !== html) { ch.innerHTML = html; ch.setAttribute("data-key", html); }
++  }
++
++  function quoteCard(g) {
++    const card = E("quote");
++    if (g.part === "vessel") {
++      const w = g.witness, tr = TRACKS[w], word = stepWord(g);
++      const snippet = w === "MA14" ? cq("vessel-ma") : wq(EV[w], tr.words.join("、"));
++      const idx = snippet.indexOf(tr.words.join("、"));
++      const head = snippet.slice(0, idx), seq = tr.words.map((x, i) => (g.step === i + 1 ? `<mark>${esc(x)}</mark>` : esc(x))).join("、");
++      const label = w === "MA14" ? "命題差異欄（水器次序；此本自己的證據欄沒有列出次序）" : "證據欄 support";
++      let extra = "";
++      if (w === "T1442") extra = `<br><span class="rh-note">另有一個個別緣起：「${esc(wq("E08B-T1442", "故意指錯路的個別緣起"))}」；命題差異欄：「${esc(cq("origin"))}」。</span>`;
++      if (g.step === 2 && w !== "MA14") extra += `<br><span class="rh-note">命題差異欄對這一步寫作「倒盡」。</span>`;
++      if (g.step === 4) extra += `<br><span class="rh-note">「${esc(cq("vessel"))}」（命題 story 欄）；「${esc(wq("E08-MN61", "即使戲笑也不故意妄語"))}」（${esc(info("E08-MN61").short)}）。</span>`;
++      card.innerHTML = `<blockquote>「${esc(head)}${seq}」</blockquote><figcaption>${cite(EV[w])}｜${label}${extra}</figcaption>`;
++    } else if (g.part === "mirror") {
++      const t = g.viewTime || g.mTime;
++      const key = g.after.cultivated ? "cultivate" : t;
++      card.innerHTML = `<blockquote>「${esc(cq(key))}」</blockquote><figcaption>命題 story 欄（三本摘要）｜三本各自的說法：<br>`
++        + [["E08-MN61", "照鏡、逐業省察三時"], ["E08-MA14", "鏡喻與三業省察"], ["E08B-T1442", "王象、明鏡及三時三業"]].map(([id, s]) => `「${esc(wq(id, s))}」— ${esc(info(id).short)}｜${esc(info(id).locator)}`).join("<br>") + `</figcaption>`;
++    } else {
++      card.innerHTML = "";
++    }
++    card.hidden = g.part === "closing";
++  }
++
++  function renderOrder(g) {
++    const tr = TRACKS[g.witness];
++    E("orderhead").textContent = info(EV[g.witness]).short + " 這一本的次序（不與其他本合併）：";
++    E("order").innerHTML = tr.words.map((x, i) => `<li data-state="${g.step === i + 1 ? "now" : g.step > i + 1 ? "done" : "todo"}">${esc(x)}</li>`).join("");
++  }
++
++  let lastAnnounce = "";
++  function render(g, prev) {
++    const part = g.part;
++    $$("[data-part-box]").forEach(b => { b.hidden = b.getAttribute("data-part-box") !== part; });
++    $$("[data-ctl]").forEach(b => { b.hidden = b.getAttribute("data-ctl") !== part; });
++    for (const b of $$('[data-act="part"]')) b.setAttribute("aria-pressed", b.getAttribute("data-v") === part ? "true" : "false");
++    let cap = "";
++    if (part === "vessel") {
++      renderVessel(g, prev);
++      renderOrder(g);
++      for (const b of $$('[data-act="witness"]')) b.setAttribute("aria-pressed", b.getAttribute("data-v") === g.witness ? "true" : "false");
++      $('[data-act="tilt"]').hidden = g.step >= 4;
++      $('[data-act="reset-vessel"]').hidden = g.step === 0;
++      $('[data-act="next-part"]').hidden = g.step < 4;
++      cap = vesselCaption(g);
++    } else if (part === "mirror") {
++      renderMirror(g, prev);
++      cap = mirrorCaption(g);
++    }
++    E("caption").innerHTML = part === "closing" ? "" : `<span class="rh-adapt">${ADAPT}</span>${esc(cap)}`;
++    quoteCard(g);
++    E("note").hidden = part !== "mirror";
++    if (part === "mirror") E("note").innerHTML = `「${esc(cq("mirror"))}」「${esc(cq("limits-mirror"))}」`;
++    const showClosing = part === "closing";
++    E("closing").hidden = !showClosing;
++    if (showClosing) {
++      const key = JSON.stringify([g.seen, g.ran, g.choices, g.faculty, g.mTime]);
++      if (key !== lastClosingKey) { renderClosing(g); lastClosingKey = key; }
++    }
++    if (cap && cap !== lastAnnounce && prev) { lastAnnounce = cap; ctx.announce(ADAPT + "：" + cap); }
++  }
++
++  el.appendChild(styleEl);
++  el.appendChild(root);
++
++  function audioFor(g, prev) {
++    if (!prev || !ctx.audio || !ctx.audio.enabled) return;
++    if (g.part === "vessel" && g.step > prev.step) ctx.audio.play({ kind: "water", pour: g.step === 2, level: g.step / 4 });
++    if (g.part === "mirror" && g.mirrorUp && !prev.mirrorUp) ctx.audio.play({ kind: "glass", pour: false, level: 0.5 });
++  }
++
++  let prevG = null;
++  function update(state, prev) {
++    const g = state.game;
++    const p = prev ? prev.game : prevG;
++    render(g, p);
++    audioFor(g, p);
++    prevG = g;
++  }
++  update(ctx.getState(), null);
++
++  return {
++    update,
++    dispose() {
++      for (const fn of cleanups.splice(0)) fn();
++      root.remove();
++      styleEl.remove();
++    }
++  };
++}
+diff --git a/tests/v2/rahula/harness-store.mjs b/tests/v2/rahula/harness-store.mjs
+new file mode 100644
+index 0000000..d4b1540
+--- /dev/null
++++ b/tests/v2/rahula/harness-store.mjs
+@@ -0,0 +1,30 @@
++// Test-only store implementing the contract's createStore semantics (self-contained).
++export function createStore(stage) {
++  let state = { reading: { opened: [] }, sources: { viewed: [] }, game: stage.initialGame(), history: [] };
++  const subs = new Set();
++  const emit = (prev) => { for (const fn of [...subs]) fn(state, prev); };
++  function dispatch(ev) {
++    const prev = state;
++    if (!ev || typeof ev.type !== "string") return state;
++    if (ev.type === "READ_OPEN") {
++      if (state.reading.opened.includes(ev.id)) return state;
++      state = { ...state, reading: { opened: [...state.reading.opened, ev.id] } };
++    } else if (ev.type === "SOURCE_VIEW") {
++      if (state.sources.viewed.includes(ev.id)) return state;
++      state = { ...state, sources: { viewed: [...state.sources.viewed, ev.id] } };
++    } else if (ev.type === "RESET") {
++      state = { ...state, game: stage.initialGame(), history: [...state.history, { type: "RESET" }] };
++    } else if (stage.GAME_EVENTS.includes(ev.type)) {
++      const game = stage.reduceGame(state.game, ev);
++      if (game === state.game) return state;
++      state = { ...state, game, history: [...state.history, ev] };
++    } else return state;
++    emit(prev);
++    return state;
++  }
++  return { getState: () => state, dispatch, subscribe: fn => { subs.add(fn); return () => subs.delete(fn); } };
++}
++export function replay(stage, history) {
++  const last = history.map(h => h.type).lastIndexOf("RESET");
++  return history.slice(last + 1).reduce((g, ev) => stage.reduceGame(g, ev), stage.initialGame());
++}
+diff --git a/tests/v2/rahula/harness.html b/tests/v2/rahula/harness.html
+new file mode 100644
+index 0000000..aa3e925
+--- /dev/null
++++ b/tests/v2/rahula/harness.html
+@@ -0,0 +1,66 @@
++<!doctype html>
++<html lang="zh-Hant">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width,initial-scale=1">
++<title>rahula harness</title>
++<style>body{margin:0;background:#f4e9c9;font-family:system-ui,sans-serif}#live{position:absolute;left:-9999px}</style>
++<script>
++// Instrumentation (test only): counts live timers, rAF and window/document listeners.
++(function () {
++  const w = window, T = { timeouts: new Set(), intervals: new Set(), raf: new Set(), listeners: 0, armed: false };
++  w.__track = T;
++  const st = w.setTimeout, ct = w.clearTimeout, si = w.setInterval, ci = w.clearInterval, raf = w.requestAnimationFrame, caf = w.cancelAnimationFrame;
++  w.setTimeout = function (fn, ms, ...a) { const id = st.call(w, function () { T.timeouts.delete(id); return typeof fn === "function" ? fn.apply(this, arguments) : undefined; }, ms, ...a); if (T.armed) T.timeouts.add(id); return id; };
++  w.clearTimeout = function (id) { T.timeouts.delete(id); return ct.call(w, id); };
++  w.setInterval = function (fn, ms, ...a) { const id = si.call(w, fn, ms, ...a); if (T.armed) T.intervals.add(id); return id; };
++  w.clearInterval = function (id) { T.intervals.delete(id); return ci.call(w, id); };
++  w.requestAnimationFrame = function (fn) { const id = raf.call(w, function (t) { T.raf.delete(id); return fn(t); }); if (T.armed) T.raf.add(id); return id; };
++  w.cancelAnimationFrame = function (id) { T.raf.delete(id); return caf.call(w, id); };
++  const add = EventTarget.prototype.addEventListener, rem = EventTarget.prototype.removeEventListener, reg = new Map();
++  EventTarget.prototype.addEventListener = function (type, fn, opts) {
++    if (T.armed && (this === w || this === document || this === document.body || this === document.documentElement)) {
++      const k = type + "|" + (opts && typeof opts === "object" ? !!opts.capture : !!opts); const m = reg.get(this) || new Map(); const key = fn; const set = m.get(key) || new Set();
++      if (!set.has(k)) { set.add(k); T.listeners++; } m.set(key, set); reg.set(this, m);
++    }
++    return add.call(this, type, fn, opts);
++  };
++  EventTarget.prototype.removeEventListener = function (type, fn, opts) {
++    const m = reg.get(this); if (m && m.get(fn)) { const k = type + "|" + (opts && typeof opts === "object" ? !!opts.capture : !!opts); if (m.get(fn).delete(k)) T.listeners--; }
++    return rem.call(this, type, fn, opts);
++  };
++})();
++</script>
++</head>
++<body>
++<div id="live" role="status" aria-live="polite"></div>
++<main><section data-stage="rahula" id="host"></section></main>
++<script type="module">
++import * as stage from "../../../runtime/stages/rahula.mjs";
++import * as view from "../../../runtime/stages/rahula.view.mjs";
++import { createStore } from "./harness-store.mjs";
++const url = new URL(location.href);
++const comfort = url.searchParams.has("comfort");
++if (comfort) document.documentElement.classList.add("comfort");
++const reducedMotion = url.searchParams.has("reduced") || matchMedia("(prefers-reduced-motion: reduce)").matches;
++const store = createStore(stage);
++const announcements = [];
++const plays = [];
++const audio = { enabled: url.searchParams.has("sound"), play(spec) { if (audio.enabled) plays.push(spec); } };
++const ctx = {
++  dispatch: ev => store.dispatch(ev), getState: () => store.getState(), audio, comfort, reducedMotion,
++  announce: t => { announcements.push(t); document.getElementById("live").textContent = t; }, t0: 0
++};
++const host = document.getElementById("host");
++window.__track.armed = true;
++let mounted = view.mount(host, ctx);
++const unsub = store.subscribe((s, p) => mounted && mounted.update(s, p));
++window.__h = {
++  store, ctx, announcements, plays,
++  dispose() { unsub(); mounted.dispose(); mounted = null; },
++  remount() { mounted = view.mount(host, ctx); }
++};
++window.__ready = true;
++</script>
++</body>
++</html>
+diff --git a/tests/v2/rahula/reducer.test.mjs b/tests/v2/rahula/reducer.test.mjs
+new file mode 100644
+index 0000000..2b62633
+--- /dev/null
++++ b/tests/v2/rahula/reducer.test.mjs
+@@ -0,0 +1,226 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import * as S from "../../../runtime/stages/rahula.mjs";
++import * as M from "../../../runtime/stages/rahula.model.mjs";
++import { createStore, replay } from "./harness-store.mjs";
++
++const { initialGame: init, reduceGame: red } = S;
++const run = (g, ...evs) => evs.reduce((x, e) => red(x, e), g);
++const tilt = (g, n) => { for (let i = 0; i < n; i++) g = red(g, { type: "TILT" }); return g; };
++const mirror = g => red(g, { type: "GOTO_PART", part: "mirror" });
++
++test("contract surface: id, GAME_EVENTS, frozen initial state, toneFor", () => {
++  assert.equal(S.id, "rahula");
++  assert.ok(Array.isArray(S.GAME_EVENTS) && S.GAME_EVENTS.length >= 8);
++  const g = init();
++  assert.ok(Object.isFrozen(g) && Object.isFrozen(g.choices) && Object.isFrozen(g.after) && Object.isFrozen(g.seen));
++  assert.deepEqual(init(), init());
++  assert.equal(typeof S.toneFor(g).kind, "string");
++});
++
++test("no-ops return the SAME object (invalid, same-value, out of range)", () => {
++  const g = init();
++  for (const e of [null, undefined, {}, { type: "NOPE" }, { type: "SELECT_WITNESS", witness: "X" }, { type: "SELECT_WITNESS", witness: "MN61" },
++    { type: "RESET_VESSEL" }, { type: "GOTO_PART", part: "vessel" }, { type: "GOTO_PART", part: "nope" }, { type: "PICK_FACULTY", faculty: "speech" },
++    { type: "MIRROR_TOGGLE" }, { type: "MIRROR_VIEW", time: "before" }, { type: "CHOOSE", time: "before", choice: "go" }, { type: "AFTER_STEP", step: "examine" }, { type: "RESET_MIRROR" }]) {
++    assert.equal(red(g, e), g, JSON.stringify(e));
++  }
++  const full = tilt(g, 4);
++  assert.equal(red(full, { type: "TILT" }), full, "cannot tilt beyond the last step");
++});
++
++test("each witness has its own exact order; the two orders are never merged", () => {
++  const orders = {};
++  for (const w of S.WITNESSES) {
++    let g = red(init(), { type: "SELECT_WITNESS", witness: w });
++    const words = [];
++    for (let i = 0; i < 4; i++) { g = red(g, { type: "TILT" }); words.push(M.stepWord(g)); }
++    orders[w] = words.join("、");
++    assert.equal(g.step, 4);
++    assert.ok(g.seen.includes(w));
++  }
++  assert.equal(orders.MN61, "留少水、瀉盡、倒覆、翻仰");
++  assert.equal(orders.MA14, "留少水、倒盡、倒覆、翻仰");
++  assert.equal(orders.T1442, "留少水、瀉盡、傾側、覆地");
++  assert.notEqual(orders.MN61, orders.T1442);
++  // T1442 never shows 倒覆/翻仰; MN/MA never show 傾側/覆地
++  for (const w of ["MN61", "MA14"]) assert.ok(!S.TRACKS[w].words.some(x => x === "傾側" || x === "覆地"));
++  assert.ok(!S.TRACKS.T1442.words.some(x => x === "倒覆" || x === "翻仰"));
++  for (const t of Object.values(S.TRACKS)) assert.ok(Object.isFrozen(t) && Object.isFrozen(t.words));
++});
++
++test("changing witness restarts at step 0 but keeps what was finished; reset works", () => {
++  let g = tilt(init(), 4);
++  assert.deepEqual([...g.seen], ["MN61"]);
++  g = red(g, { type: "SELECT_WITNESS", witness: "T1442" });
++  assert.equal(g.step, 0); assert.deepEqual([...g.seen], ["MN61"]);
++  g = tilt(g, 2);
++  assert.equal(M.vesselKind(g), "empty");
++  g = red(g, { type: "RESET_VESSEL" });
++  assert.equal(g.step, 0);
++  g = tilt(g, 4);
++  assert.deepEqual([...g.seen], ["MN61", "T1442"]);
++  g = red(red(g, { type: "RESET_VESSEL" }), { type: "SELECT_WITNESS", witness: "MN61" });
++  g = tilt(g, 4);
++  assert.deepEqual([...g.seen], ["MN61", "T1442"], "no duplicates");
++});
++
++test("vessel poses visibly differ per step and per witness (level, angle, hands)", () => {
++  const poseOf = (w, n) => M.vesselPose(tilt(red(init(), { type: "SELECT_WITNESS", witness: w }), n));
++  const mn = [0, 1, 2, 3, 4].map(n => poseOf("MN61", n)), tt = [0, 1, 2, 3, 4].map(n => poseOf("T1442", n));
++  assert.ok(mn[0].level > mn[1].level && mn[1].level > mn[2].level, "water level falls");
++  assert.ok(mn[2].stream && !mn[1].stream && !mn[3].stream);
++  assert.equal(mn[3].angle, 180); assert.equal(mn[4].angle % 360, 0);
++  assert.equal(tt[3].kind, "side"); assert.equal(tt[4].kind, "ground");
++  assert.notDeepEqual([mn[3].x, mn[3].y, mn[3].angle], [tt[3].x, tt[3].y, tt[3].angle]);
++  assert.equal(tt[4].hands, "release"); assert.equal(mn[4].hands, "hold");
++  assert.ok(tt[4].y > mn[4].y, "T1442 ends with the vessel on the ground");
++});
++
++test("mirror: faculties x branches all complete; choices are recorded once and never edited", () => {
++  for (const f of S.FACULTIES) {
++    for (const branch of ["avoid", "go/stop", "go/continue"]) {
++      let g = mirror(red(init(), { type: "PICK_FACULTY", faculty: f }));
++      if (g.faculty !== f) throw new Error("faculty");
++      if (branch === "avoid") g = red(g, { type: "CHOOSE", time: "before", choice: "avoid" });
++      else g = red(red(g, { type: "CHOOSE", time: "before", choice: "go" }), { type: "CHOOSE", time: "during", choice: branch.split("/")[1] });
++      assert.equal(g.mTime, "after");
++      const steps = [];
++      for (let n = S.nextAfterStep(g); n; n = S.nextAfterStep(g)) { steps.push(n); g = red(g, { type: "AFTER_STEP", step: n }); }
++      assert.deepEqual(steps, branch === "avoid" ? ["examine", "cultivate"] : ["examine", "prevent", "cultivate"], f + " " + branch);
++      assert.ok(S.runDone(g)); assert.ok(g.ran.includes(f));
++      // recorded choices cannot be changed
++      const keep = g.choices;
++      for (const e of [{ type: "CHOOSE", time: "before", choice: "avoid" }, { type: "CHOOSE", time: "before", choice: "go" }, { type: "CHOOSE", time: "during", choice: "stop" }]) assert.equal(red(g, e), g);
++      assert.equal(g.choices, keep);
++    }
++  }
++});
++
++test("mirror ordering guards: cannot skip moments or after-steps", () => {
++  let g = mirror(init());
++  assert.equal(red(g, { type: "CHOOSE", time: "during", choice: "stop" }), g);
++  assert.equal(red(g, { type: "AFTER_STEP", step: "cultivate" }), g);
++  g = red(g, { type: "CHOOSE", time: "before", choice: "avoid" });
++  assert.equal(red(g, { type: "CHOOSE", time: "during", choice: "stop" }), g, "during is skipped on the avoid branch");
++  assert.equal(red(g, { type: "AFTER_STEP", step: "prevent" }), g, "no prevent step without something to prevent");
++  assert.equal(red(g, { type: "AFTER_STEP", step: "cultivate" }), g, "examine first");
++  assert.equal(red(g, { type: "MIRROR_VIEW", time: "during" }), g, "an unreached moment cannot be viewed");
++  const v = init();
++  assert.equal(red(v, { type: "CHOOSE", time: "before", choice: "go" }), v, "mirror events are ignored while the vessel part is showing");
++});
++
++test("TIME AXIS: looking back never rewrites the past; past frames are independent of later choices", () => {
++  const faculties = S.FACULTIES;
++  for (const f of faculties) {
++    const base = mirror(red(init(), { type: "PICK_FACULTY", faculty: f }));
++    const beforeFrames = new Set(), duringFrames = new Set();
++    const paths = [["avoid"], ["go", "stop"], ["go", "continue"]];
++    for (const p of paths) {
++      let g = base;
++      g = red(g, { type: "CHOOSE", time: "before", choice: p[0] });
++      if (p[1]) { duringFrames.add(JSON.stringify(M.frameFor(g, "during"))); g = red(g, { type: "CHOOSE", time: "during", choice: p[1] }); duringFrames.add(JSON.stringify(M.frameFor(g, "during"))); }
++      beforeFrames.add(JSON.stringify(M.frameFor(g, "before")));
++      for (let n = S.nextAfterStep(g); n; n = S.nextAfterStep(g)) {
++        g = red(g, { type: "AFTER_STEP", step: n });
++        beforeFrames.add(JSON.stringify(M.frameFor(g, "before")));
++        if (p[1]) duringFrames.add(JSON.stringify(M.frameFor(g, "during")));
++      }
++      // looking back at every earlier moment changes only the view pointer
++      for (const t of S.reachedTimes(g)) {
++        const looked = red(g, { type: "MIRROR_VIEW", time: t });
++        assert.equal(looked.choices, g.choices); assert.equal(looked.after, g.after); assert.equal(looked.mTime, g.mTime);
++        assert.deepEqual(M.frameFor(looked, "after"), M.frameFor(g, "after"), "the present is unchanged by looking back");
++        assert.deepEqual(M.frameFor(looked, t), M.frameFor(g, t));
++        assert.equal(looked.ran, g.ran);
++      }
++    }
++    assert.equal(beforeFrames.size, 1, f + ": the 'before' frame is identical in every branch and at every later time");
++    assert.equal(duringFrames.size, 1, f + ": the 'during' frame never changes after the choice");
++  }
++});
++
++test("TIME AXIS: stopping does not erase what already happened (trace stays in the frame)", () => {
++  const stopped = f => { let g = mirror(red(init(), { type: "PICK_FACULTY", faculty: f })); g = run(g, { type: "CHOOSE", time: "before", choice: "go" }, { type: "CHOOSE", time: "during", choice: "stop" }); return M.frameFor(g, "after"); };
++  const avoided = f => { let g = mirror(red(init(), { type: "PICK_FACULTY", faculty: f })); g = red(g, { type: "CHOOSE", time: "before", choice: "avoid" }); return M.frameFor(g, "after"); };
++  assert.equal(stopped("body").pocket, "one"); assert.equal(avoided("body").pocket, "none");
++  assert.equal(stopped("speech").bubble, "half"); assert.equal(avoided("speech").bubble, "none");
++  assert.equal(stopped("speech").other, "puzzled");
++  assert.equal(stopped("mind").thought, "trace"); assert.notEqual(avoided("mind").thought, "trace");
++});
++
++test("cultivating adds a new mark and keeps earlier marks (past stays visible)", () => {
++  let g = mirror(red(init(), { type: "PICK_FACULTY", faculty: "speech" }));
++  g = run(g, { type: "CHOOSE", time: "before", choice: "go" }, { type: "CHOOSE", time: "during", choice: "continue" });
++  const a = M.frameFor(g, "after");
++  g = run(g, { type: "AFTER_STEP", step: "examine" }, { type: "AFTER_STEP", step: "prevent" }, { type: "AFTER_STEP", step: "cultivate" });
++  const b = M.frameFor(g, "after");
++  assert.equal(a.bubble, "full"); assert.equal(b.bubble, "full", "the earlier sentence stays");
++  assert.equal(b.bubble2, true); assert.equal(b.reminder, true); assert.equal(b.other, "downcast");
++});
++
++test("raising / lowering the mirror and viewing times", () => {
++  let g = mirror(init());
++  g = red(g, { type: "MIRROR_TOGGLE" });
++  assert.ok(g.mirrorUp && g.looked.before);
++  g = red(g, { type: "MIRROR_TOGGLE" });
++  assert.ok(!g.mirrorUp && g.viewTime === null);
++  g = run(g, { type: "CHOOSE", time: "before", choice: "go" });
++  assert.equal(g.mTime, "during"); assert.ok(!g.mirrorUp);
++  g = red(g, { type: "MIRROR_VIEW", time: "before" });
++  assert.equal(g.viewTime, "before"); assert.ok(g.mirrorUp);
++  assert.equal(red(g, { type: "MIRROR_VIEW", time: "before" }), g);
++  g = red(g, { type: "MIRROR_VIEW", time: "during" });
++  assert.equal(g.viewTime, null);
++  // vessel part ignores mirror events
++  const v = init();
++  assert.equal(red(v, { type: "MIRROR_TOGGLE" }), v);
++});
++
++test("picking another faculty or resetting restarts the run but keeps completed runs and vessel progress", () => {
++  let g = tilt(init(), 4);
++  g = mirror(g);
++  g = run(g, { type: "CHOOSE", time: "before", choice: "avoid" }, { type: "AFTER_STEP", step: "examine" }, { type: "AFTER_STEP", step: "cultivate" });
++  assert.deepEqual([...g.ran], ["speech"]);
++  const g2 = red(g, { type: "PICK_FACULTY", faculty: "mind" });
++  assert.equal(g2.mTime, "before"); assert.equal(g2.choices.before, null); assert.deepEqual([...g2.ran], ["speech"]); assert.equal(g2.step, 4);
++  const g3 = red(run(g2, { type: "CHOOSE", time: "before", choice: "go" }), { type: "RESET_MIRROR" });
++  assert.equal(g3.mTime, "before"); assert.equal(g3.faculty, "mind"); assert.deepEqual([...g3.ran], ["speech"]);
++  assert.equal(red(g3, { type: "RESET_MIRROR" }), g3);
++});
++
++test("store integration: history replay equals state; core RESET restarts; no-op adds no history", () => {
++  const store = createStore(S);
++  const seq = [{ type: "TILT" }, { type: "TILT" }, { type: "SELECT_WITNESS", witness: "T1442" }, { type: "TILT" }, { type: "GOTO_PART", part: "mirror" }, { type: "CHOOSE", time: "before", choice: "go" }];
++  for (const e of seq) store.dispatch(e);
++  const n = store.getState().history.length;
++  store.dispatch({ type: "CHOOSE", time: "before", choice: "avoid" });
++  assert.equal(store.getState().history.length, n);
++  assert.deepEqual(replay(S, store.getState().history), store.getState().game);
++  store.dispatch({ type: "RESET" });
++  assert.deepEqual(store.getState().game, S.initialGame());
++  store.dispatch({ type: "TILT" });
++  assert.equal(replay(S, store.getState().history).step, 1);
++});
++
++test("purity: source has no DOM, clock, random, timers or network; model text has no scores", () => {
++  for (const f of ["rahula.mjs", "rahula.model.mjs", "rahula.art.mjs"]) {
++    const src = readFileSync(new URL("../../../runtime/stages/" + f, import.meta.url), "utf8");
++    assert.ok(!/\b(document|window|navigator|localStorage|fetch|XMLHttpRequest)\b/.test(src.replace(/\/\/.*$/gm, "")), f + " touches the DOM/network");
++    assert.ok(!/Math\.random|Date\.now|new Date|performance\.now|setTimeout|setInterval|requestAnimationFrame/.test(src), f + " uses clock/random/timers");
++  }
++});
++
++test("frames: shards, pocket and bubbles only exist in moments that have reached them", () => {
++  const g = mirror(init());
++  assert.equal(M.frameFor(g, "during"), null); assert.equal(M.frameFor(g, "after"), null);
++  assert.equal(M.frameFor(g, "before").shardsTable, true);
++  const g2 = run(mirror(red(init(), { type: "PICK_FACULTY", faculty: "body" })), { type: "CHOOSE", time: "before", choice: "go" }, { type: "CHOOSE", time: "during", choice: "continue" });
++  const a = M.frameFor(g2, "after");
++  assert.equal(a.pocket, "full"); assert.equal(a.shardsTable, false);
++  const done = run(g2, { type: "AFTER_STEP", step: "examine" }, { type: "AFTER_STEP", step: "prevent" }, { type: "AFTER_STEP", step: "cultivate" });
++  assert.equal(M.frameFor(done, "after").pocket, "full", "what went into the pocket stays there");
++  assert.equal(M.frameFor(done, "after").dustpan, 1, "empty dustpan only: nothing was left on the table");
++  assert.match(M.afterStepLabel(g2, "cultivate"), /畚箕/);
++});
+diff --git a/tests/v2/rahula/scene.test.mjs b/tests/v2/rahula/scene.test.mjs
+new file mode 100644
+index 0000000..0dbdbf7
+--- /dev/null
++++ b/tests/v2/rahula/scene.test.mjs
+@@ -0,0 +1,122 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import scene from "../../../content/scenes/rahula.scene.mjs";
++import { R9_CORE_CLAIMS } from "../../../scripts/data/claims-registry.mjs";
++import { R9_CORE_EVIDENCE } from "../../../scripts/data/evidence-registry.mjs";
++import * as S from "../../../runtime/stages/rahula.mjs";
++import * as M from "../../../runtime/stages/rahula.model.mjs";
++
++const claim = R9_CORE_CLAIMS.find(c => c.id === scene.claim);
++const ev = id => R9_CORE_EVIDENCE.find(e => e.id === id);
++const src = f => readFileSync(new URL("../../../" + f, import.meta.url), "utf8");
++
++const FORBIDDEN = /分數|得分|積分|計分|評分|徽章|星星|星等|排名|排行|計時|倒數|連勝|成就|答對|答錯|正確答案|錯誤答案|對錯|懲罰|獎勵|解鎖|抽獎|歲|沙彌|年幼/;
++
++test("claim exists, is CORE, and every shown witness is CORE and lists the claim", () => {
++  assert.equal(scene.id, "rahula");
++  assert.ok(claim, "claim in R9_CORE_CLAIMS");
++  assert.equal(claim.scopeStatus, "CORE");
++  assert.deepEqual([...scene.witnessesShown].sort(), [...claim.witnessIds].sort());
++  for (const id of scene.witnessesShown) {
++    const e = ev(id);
++    assert.ok(e, id);
++    assert.equal(e.scopeStatus, "CORE", id);
++    assert.ok(e.supportedClaimIds.includes(scene.claim), id + " supportedClaimIds");
++  }
++});
++
++test("every quote snippet occurs literally in the named registry field", () => {
++  assert.ok(scene.quotes.length >= 6);
++  for (const q of scene.quotes) {
++    assert.ok(["support", "title", "locator", "independence", "shortReading", "url"].includes(q.field), q.field);
++    assert.ok(scene.witnessesShown.includes(q.witness), q.witness);
++    assert.ok(ev(q.witness)[q.field].includes(q.snippet), `${q.witness}.${q.field} lacks 「${q.snippet}」`);
++    assert.ok(["play", "static"].includes(q.place));
++  }
++  for (const q of scene.claimQuotes) {
++    assert.ok(["statement", "story", "differences", "limitations", "labPresentation"].includes(q.field), q.field);
++    assert.ok(claim[q.field].includes(q.snippet), `claim.${q.field} lacks 「${q.snippet}」`);
++  }
++});
++
++test("witness title and locator shown on stage are exact registry copies", () => {
++  for (const [id, w] of Object.entries(scene.witnessInfo)) {
++    assert.equal(w.title, ev(id).title); assert.equal(w.locator, ev(id).locator);
++  }
++  assert.deepEqual(Object.keys(scene.witnessInfo).sort(), [...scene.witnessesShown].sort());
++});
++
++test("closing.limits is the registry limitations text verbatim; the confession/apology limit is present", () => {
++  assert.equal(scene.closing.limits, claim.limitations);
++  assert.ok(scene.closing.limits.includes("出家規範的發露程序與現代人際道歉須分開"));
++  assert.ok(scene.closing.limits.includes("不是逐字歷史實錄"));
++  assert.ok(typeof scene.closing.saw === "string" && scene.closing.saw.length > 10);
++});
++
++test("step words in the reducer are exact registry wording of the field they cite (never merged)", () => {
++  const seq = (t) => t.words.join("、");
++  assert.ok(ev("E08-MN61").support.includes(seq(S.TRACKS.MN61)));
++  assert.ok(ev("E08B-T1442").support.includes(seq(S.TRACKS.T1442)));
++  assert.ok(claim.differences.includes("MN 61、MA 14 水器次序為" + seq(S.TRACKS.MA14)));
++  assert.ok(claim.differences.includes("T1442 則為留少水、倒盡、傾側、覆地"), "differences wording for T1442 recorded");
++  assert.notEqual(seq(S.TRACKS.MN61), seq(S.TRACKS.T1442));
++  assert.ok(!ev("E08-MA14").support.includes(seq(S.TRACKS.MA14)), "MA 14 own support gives no order, so its order is cited from differences");
++});
++
++test("labels and modern-adaptation marking", () => {
++  assert.ok(scene.labels.includes("現代改編／示意"));
++  assert.ok(scene.labels.includes("示意模型") && scene.labels.includes("藝術重建"));
++  assert.ok(scene.staticFrames.length >= 5);
++  for (const f of scene.staticFrames) assert.ok(f.caption.startsWith("現代改編／示意"), f.caption.slice(0, 20));
++  assert.ok(M.ADAPT === "現代改編／示意");
++});
++
++test("static storyboard keeps the elephant simile and verses as literal snippets, not as play", () => {
++  const all = scene.staticFrames.map(f => f.caption).join("\n");
++  assert.ok(all.includes("王象護鼻／連鼻也用的比喻"));
++  assert.ok(all.includes("MA 14、T1442 在王象後及結尾有偈；MN 61 無這兩處偈。"));
++  assert.ok(scene.quotes.some(q => q.place === "static" && q.snippet.includes("王象")));
++  const view = src("runtime/stages/rahula.view.mjs");
++  assert.ok(!view.includes("王象護鼻"), "the playable view does not operate the elephant simile");
++  assert.ok(scene.related.every(r => typeof r === "string"));
++});
++
++test("T1442 origin story is only a literal snippet bound to its witness", () => {
++  assert.ok(scene.quotes.some(q => q.witness === "E08B-T1442" && q.snippet === "故意指錯路的個別緣起"));
++  const text = JSON.stringify(scene) + src("runtime/stages/rahula.model.mjs");
++  assert.ok(!/指錯路|指錯佛陀/.test(src("runtime/stages/rahula.model.mjs")));
++  assert.ok(text.includes("指錯"));
++});
++
++test("forbidden terms (scores, timers, ranks, ages, status words) absent from all scene text", () => {
++  const texts = {
++    scene: JSON.stringify(scene),
++    model: src("runtime/stages/rahula.model.mjs"), view: src("runtime/stages/rahula.view.mjs"), reducer: src("runtime/stages/rahula.mjs"),
++    art: src("runtime/stages/rahula.art.mjs"), style: src("assets/v2/rahula/rahula.style.mjs")
++  };
++  for (const [k, t] of Object.entries(texts)) { const m = t.match(FORBIDDEN); assert.equal(m, null, `${k} contains forbidden term ${m && m[0]}`); }
++  // no network, no storage
++  for (const k of ["view", "model", "reducer", "art"]) assert.ok(!/localStorage|sessionStorage|fetch\(|XMLHttpRequest|navigator\.sendBeacon|WebSocket|setTimeout|setInterval|requestAnimationFrame/.test(texts[k].replace(/\/\/.*$/gm, "")), k);
++});
++
++test("modern captions invent no scripture: they never mention the Buddha speaking, names, numbers or places", () => {
++  const strings = [M.vesselCaption, M.situationText];
++  const g = S.initialGame();
++  const captions = [];
++  for (let w of S.WITNESSES) { let x = S.reduceGame(g, { type: "SELECT_WITNESS", witness: w }); for (let i = 0; i < 5; i++) { captions.push(M.vesselCaption(x)); x = S.reduceGame(x, { type: "TILT" }); } }
++  for (const f of S.FACULTIES) for (const t of ["before", "during"]) captions.push(M.SITUATION[f][t].scene, M.SITUATION[f][t].mirror);
++  for (const f of S.FACULTIES) for (const k of Object.keys(M.SITUATION[f].after)) captions.push(M.SITUATION[f].after[k].scene, M.SITUATION[f].after[k].mirror);
++  assert.ok(captions.length > 40 && strings.length === 2);
++  for (const c of captions) {
++    assert.ok(typeof c === "string" && c.length > 3);
++    assert.ok(!/佛陀|世尊|羅睺羅|說：|曰/.test(c), c);
++    assert.ok(!/\d/.test(c), "no numbers in captions: " + c);
++    assert.ok(!/發露|懺悔|道歉|罪/.test(c), "mirror situations never present a confession or apology step: " + c);
++  }
++});
++
++test("the mirror text never claims moral grading or equates apology with confession", () => {
++  const all = JSON.stringify(M.SITUATION);
++  assert.ok(!/好孩子|壞|應該|必須|正確|錯誤|善惡/.test(all));
++});
+diff --git a/tests/v2/rahula/server.mjs b/tests/v2/rahula/server.mjs
+new file mode 100644
+index 0000000..e4e1048
+--- /dev/null
++++ b/tests/v2/rahula/server.mjs
+@@ -0,0 +1,21 @@
++// Tiny static server for the harness (test only). Serves the repo root.
++import { createServer } from "node:http";
++import { readFile } from "node:fs/promises";
++import { extname, resolve, normalize } from "node:path";
++import { fileURLToPath } from "node:url";
++const ROOT = resolve(fileURLToPath(new URL("../../../", import.meta.url)));
++const TYPES = { ".html": "text/html; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".json": "application/json" };
++export function startServer(port = 0) {
++  const srv = createServer(async (req, res) => {
++    try {
++      const p = decodeURIComponent(new URL(req.url, "http://x").pathname);
++      const f = normalize(resolve(ROOT, "." + p));
++      if (!f.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
++      const b = await readFile(f);
++      res.writeHead(200, { "content-type": TYPES[extname(f)] || "application/octet-stream" });
++      res.end(b);
++    } catch { res.writeHead(404); res.end("not found"); }
++  });
++  return new Promise(r => srv.listen(port, "127.0.0.1", () => r({ srv, port: srv.address().port })));
++}
++if (process.argv[1] === fileURLToPath(import.meta.url)) { const { port } = await startServer(Number(process.env.PORT || 8765)); console.log("http://127.0.0.1:" + port + "/tests/v2/rahula/harness.html"); }
+-- 
+2.43.0
+
+
+From d36fdfabb9a6f20b22eace46b7c0553cbf99fd1c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 8 Dec 2026 13:43:19 +0000
+Subject: [PATCH 2/2] R11 rahula batch 2: vessel and mirror are the physical
+ buttons; chromium e2e, comfort, reduced motion, dispose
+
+Work-Completed: the vessel itself is the tilt button (tap, Enter/Space or optional drag), the hand mirror is the look button; added e2e.mjs with tap and keyboard-only full flows at 320/390/1440, comfort size and overlap audit with mutation negatives, reduced motion, sound opt-in, dispose cleanliness, screenshots
+Validation: node --test "tests/v2/rahula/*.test.mjs" 26 pass 0 fail; node tests/v2/rahula/e2e.mjs RAHULA_E2E_PASS checks=422; verify-product-state pass; legacy root files untouched
+Blockers: none inside the owned paths; real phones, WebKit, screen readers, audio listening and human testing not run
+Next: integrator wires the scene into build-v2 and the CI steps
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UWenAVxxSCjebKW1v3dkhb
+---
+ assets/v2/rahula/rahula.style.mjs |  24 ++-
+ runtime/stages/rahula.model.mjs   |   2 +-
+ runtime/stages/rahula.view.mjs    |  29 +--
+ tests/v2/rahula/e2e.mjs           | 287 ++++++++++++++++++++++++++++++
+ tests/v2/rahula/harness.html      |   2 +-
+ 5 files changed, 328 insertions(+), 16 deletions(-)
+ create mode 100644 tests/v2/rahula/e2e.mjs
+
+diff --git a/assets/v2/rahula/rahula.style.mjs b/assets/v2/rahula/rahula.style.mjs
+index 399ebf9..ffeb334 100644
+--- a/assets/v2/rahula/rahula.style.mjs
++++ b/assets/v2/rahula/rahula.style.mjs
+@@ -19,6 +19,17 @@ export const css = `
+ .rh-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+ .rh-witnesses .rh-btn{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;padding:6px 8px}
+ .rh-witnesses small{font-size:.74em;font-weight:500}
++.rh-obj{position:absolute;background:transparent;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation;color:var(--rh-ink);border-radius:18px;font:inherit}
++.rh-obj:focus-visible,.rh-mirror:focus-visible{outline:4px solid var(--rh-indigo);outline-offset:2px}
++.rh-vessel-btn{width:31%;height:30%;transition:left .95s cubic-bezier(.45,.05,.3,1),top .95s cubic-bezier(.45,.05,.3,1)}
++.rh-vessel-btn:hover{background:rgba(255,246,220,.16)}
++.rh-chip{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);min-width:56px;min-height:48px;display:flex;align-items:center;justify-content:center;background:var(--rh-terra);color:#fff;
++ border:2.5px solid var(--rh-terra-d);border-radius:999px;font-size:1.5em;font-weight:700;box-shadow:0 3px 0 var(--rh-terra-d),0 6px 10px rgba(58,34,14,.28);text-shadow:0 1px 0 rgba(0,0,0,.3)}
++.rh-vessel-btn:active .rh-chip,.rh-mirror-pick:active .rh-chip{transform:translateX(-50%) translateY(2px)}
++.rh-mirror-pick{left:8px;bottom:8px;width:84px;height:92px}
++.rh-mirror-pick svg{position:absolute;left:12px;top:0;width:60px;height:60px}
++.rh-mirror-pick .rh-chip{bottom:2px}
++.rh-mirror{border:0;background:transparent;padding:0;cursor:pointer}
+ .rh-primary{background:var(--rh-terra);color:#fff;font-size:1.5em;min-width:96px;min-height:64px;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+ .rh-primary:hover{background:#c4613a}
+ .rh-quiet{font-weight:500;background:transparent;box-shadow:none;border-style:dashed}
+@@ -26,7 +37,7 @@ export const css = `
+ .rh-stage svg.rh-scene{display:block;width:100%;height:auto;max-height:64vh;margin:0 auto;touch-action:pan-y}
+ .rh-mirror{position:absolute;left:50%;bottom:-3%;width:80%;max-width:430px;transform:translate(-50%,108%) rotate(9deg);transform-origin:50% 100%;opacity:0;visibility:hidden;
+  transition:transform .5s cubic-bezier(.2,.9,.3,1.15),opacity .3s,visibility 0s .5s;pointer-events:none}
+-.rh-mirror[data-up="1"]{transform:translate(-50%,0) rotate(-2deg);opacity:1;visibility:visible;transition-delay:0s}
++.rh-mirror[data-up="1"]{transform:translate(-50%,0) rotate(-2deg);opacity:1;visibility:visible;transition-delay:0s;pointer-events:auto}
+ .rh-mirror .rh-mirror-svg{display:block;width:100%;height:auto}
+ .rh-mirror-flip{transform:scaleX(-1);transform-origin:130px 128px}
+ .rh-vessel-tag{position:absolute;left:10px;top:10px;background:rgba(247,237,208,.92);border:2px solid var(--rh-terra-d);border-radius:12px;padding:2px 10px;font-weight:700}
+@@ -145,6 +156,17 @@ html.comfort .rh,html.comfort .rh *{font-size:28px!important;line-height:1.5}
+ html.comfort .rh-btn{min-height:56px;min-width:56px;padding:10px 20px}
+ html.comfort .rh-witnesses .rh-btn{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;padding:6px 8px}
+ .rh-witnesses small{font-size:.74em;font-weight:500}
++.rh-obj{position:absolute;background:transparent;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation;color:var(--rh-ink);border-radius:18px;font:inherit}
++.rh-obj:focus-visible,.rh-mirror:focus-visible{outline:4px solid var(--rh-indigo);outline-offset:2px}
++.rh-vessel-btn{width:31%;height:30%;transition:left .95s cubic-bezier(.45,.05,.3,1),top .95s cubic-bezier(.45,.05,.3,1)}
++.rh-vessel-btn:hover{background:rgba(255,246,220,.16)}
++.rh-chip{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);min-width:56px;min-height:48px;display:flex;align-items:center;justify-content:center;background:var(--rh-terra);color:#fff;
++ border:2.5px solid var(--rh-terra-d);border-radius:999px;font-size:1.5em;font-weight:700;box-shadow:0 3px 0 var(--rh-terra-d),0 6px 10px rgba(58,34,14,.28);text-shadow:0 1px 0 rgba(0,0,0,.3)}
++.rh-vessel-btn:active .rh-chip,.rh-mirror-pick:active .rh-chip{transform:translateX(-50%) translateY(2px)}
++.rh-mirror-pick{left:8px;bottom:8px;width:84px;height:92px}
++.rh-mirror-pick svg{position:absolute;left:12px;top:0;width:60px;height:60px}
++.rh-mirror-pick .rh-chip{bottom:2px}
++.rh-mirror{border:0;background:transparent;padding:0;cursor:pointer}
+ .rh-primary{min-height:72px;min-width:112px}
+ html.comfort .rh-nav,html.comfort .rh-row{gap:16px}
+ html.comfort .rh-v-tag,html.comfort .rh-vessel-tag{position:static;display:inline-block;margin:6px}
+diff --git a/runtime/stages/rahula.model.mjs b/runtime/stages/rahula.model.mjs
+index 865c0cf..f9c6c9f 100644
+--- a/runtime/stages/rahula.model.mjs
++++ b/runtime/stages/rahula.model.mjs
+@@ -34,7 +34,7 @@ export function stepWord(g) {
+ export const WITNESS_SHORT = Object.freeze({ MN61: "MN 61", MA14: "MA 14", T1442: "T1442" });
+ 
+ const VESSEL_CAPTIONS = Object.freeze({
+-  start: "水器擺在水盆旁，裡面還盛著洗腳後的水。按「傾」，一次傾一步。",
++  start: "水器擺在水盆旁，裡面還盛著洗腳後的水。點水器（「傾」），一次傾一步。",
+   leave: "水器扶正了，只剩薄薄一層水貼在底部。",
+   empty: "水器傾得很斜，剩下的水沿著壺口流進水盆。",
+   invert: "水器口朝下，只有最後幾滴還掛在壺口。",
+diff --git a/runtime/stages/rahula.view.mjs b/runtime/stages/rahula.view.mjs
+index da2fb69..ec925a0 100644
+--- a/runtime/stages/rahula.view.mjs
++++ b/runtime/stages/rahula.view.mjs
+@@ -42,15 +42,16 @@ export function mount(el, ctx) {
+ <div class="rh-stage" data-part-box="vessel">
+  <svg class="rh-scene rh-vessel" viewBox="0 0 400 420" role="img" aria-label="羅睺羅的紙偶坐在水盆旁，看著一雙手持水器的雙手；畫面不畫佛陀的臉" data-stream="0" data-drips="0">${vesselScene()}</svg>
+  <div class="rh-vessel-tag" data-el="vtag"></div>
++ <button type="button" class="rh-obj rh-vessel-btn" data-act="tilt" data-el="vbtn" aria-label="傾：把水器再傾一步"><span class="rh-chip">傾</span></button>
+ </div>
+ <div class="rh-stage" data-part-box="mirror" hidden>
+  <svg class="rh-scene rh-room" viewBox="0 0 400 420" role="img" aria-label="現代改編示意：杯子摔破之後的房間" data-room>${roomScene()}</svg>
+- <div class="rh-mirror" data-el="mirror" data-up="0">${mirrorFrame(roomScene())}</div>
++ <button type="button" class="rh-mirror" data-act="mirror" data-el="mirror" data-up="0" aria-label="放下鏡子，回到自己的視角">${mirrorFrame(roomScene())}</button>
++ <button type="button" class="rh-obj rh-mirror-pick" data-act="mirror" data-el="pick" aria-pressed="false" aria-label="舉起鏡子，照這個時間點"><svg viewBox="0 0 60 60" aria-hidden="true" focusable="false"><circle cx="30" cy="24" r="19" fill="#cfe3ea" stroke="#c78a2e" stroke-width="5"/><rect x="27" y="42" width="6" height="16" rx="3" fill="#b4532e"/></svg><span class="rh-chip">照</span></button>
+ </div>
+ <p class="rh-caption" data-el="caption"></p>
+ <div data-ctl="vessel">
+  <div class="rh-row">
+-  <button type="button" class="rh-btn rh-primary" data-act="tilt" aria-label="傾：把水器再傾一步">傾</button>
+   <button type="button" class="rh-btn" data-act="reset-vessel">重來</button>
+   <button type="button" class="rh-btn" data-act="next-part" hidden>下一幕：明鏡・照</button>
+  </div>
+@@ -68,7 +69,6 @@ export function mount(el, ctx) {
+   ${TIMES.map(t => `<button type="button" class="rh-btn" data-act="time" data-v="${t}" aria-pressed="false">${TIME_LABEL[t]}</button>`).join("")}
+  </div>
+  <div class="rh-row">
+-  <button type="button" class="rh-btn rh-primary" data-act="mirror" aria-pressed="false">照</button>
+   <span data-el="choices" class="rh-row" style="margin:0"></span>
+   <button type="button" class="rh-btn" data-act="reset-mirror">重來</button>
+  </div>
+@@ -98,6 +98,7 @@ export function mount(el, ctx) {
+   on(root, "click", ev => {
+     const b = ev.target.closest && ev.target.closest("button[data-act]");
+     if (!b || !root.contains(b) || b.disabled) return;
++    if (swallow && b === vbtn) { swallow = false; return; }
+     const v = b.getAttribute("data-v");
+     switch (b.getAttribute("data-act")) {
+       case "part": ctx.dispatch({ type: "GOTO_PART", part: v }); break;
+@@ -117,14 +118,15 @@ export function mount(el, ctx) {
+ 
+   // Optional accelerator only: a horizontal drag on the vessel tilts one step. Buttons stay the
+   // primary, complete way to play.
+-  let drag = null;
+-  on(vPos, "pointerdown", ev => { drag = { x: ev.clientX, done: false }; });
+-  on(svgV, "pointermove", ev => {
++  let drag = null, swallow = false;
++  const vbtn = E("vbtn");
++  on(vbtn, "pointerdown", ev => { drag = { x: ev.clientX, done: false }; swallow = false; });
++  on(vbtn, "pointermove", ev => {
+     if (!drag || drag.done) return;
+-    if (Math.abs(ev.clientX - drag.x) > 44) { drag.done = true; ctx.dispatch({ type: "TILT" }); }
++    if (Math.abs(ev.clientX - drag.x) > 44) { drag.done = true; swallow = true; ctx.dispatch({ type: "TILT" }); }
+   });
+   const endDrag = () => { drag = null; };
+-  on(svgV, "pointerup", endDrag); on(svgV, "pointercancel", endDrag); on(svgV, "pointerleave", endDrag);
++  on(vbtn, "pointerup", endDrag); on(vbtn, "pointercancel", endDrag); on(vbtn, "pointerleave", endDrag);
+ 
+   // ----- static closing text (literal registry snippets) -----
+   const playQuote = (w, snip) => `<figure class="rh-quote"><blockquote>「${esc(wq(EV[w] || w, snip))}」</blockquote><figcaption>${cite(EV[w] || w)}</figcaption></figure>`;
+@@ -178,6 +180,9 @@ ${playQuote("MN61", "即使戲笑也不故意妄語")}
+     };
+     const jump = !prev || prev.part !== "vessel" || g.step < prev.step || g.witness !== prev.witness;
+     if (jump) instant(apply); else apply();
++    const vb = E("vbtn");
++    vb.style.left = ((p.x - 62) / 4).toFixed(1) + "%"; vb.style.top = ((p.y - 66) / 4.2).toFixed(1) + "%";
++    vb.hidden = g.step >= 4;
+     E("vtag").textContent = info(EV[g.witness]).short + "　" + (stepWord(g) || "水器擺好了");
+     if (prev && prev.part === "vessel" && (g.step !== prev.step || g.witness !== prev.witness)) react(pp);
+   }
+@@ -220,10 +225,9 @@ ${playQuote("MN61", "即使戲笑也不故意妄語")}
+       b.setAttribute("aria-pressed", g.mirrorUp && vt === t ? "true" : "false");
+       if (t === g.mTime) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+     }
+-    const mb = $('[data-act="mirror"]');
+-    mb.setAttribute("aria-pressed", g.mirrorUp ? "true" : "false");
+-    mb.textContent = g.mirrorUp ? "放下鏡子" : "照";
+-    mb.setAttribute("aria-label", g.mirrorUp ? "放下鏡子，回到自己的視角" : "舉起鏡子，照這個時間點");
++    const pick = E("pick");
++    pick.hidden = g.mirrorUp;
++    pick.setAttribute("aria-pressed", "false");
+ 
+     // choice buttons for the present moment only; earlier choices stay recorded and unreachable
+     const S = SITUATION[g.faculty];
+@@ -283,7 +287,6 @@ ${playQuote("MN61", "即使戲笑也不故意妄語")}
+       renderVessel(g, prev);
+       renderOrder(g);
+       for (const b of $$('[data-act="witness"]')) b.setAttribute("aria-pressed", b.getAttribute("data-v") === g.witness ? "true" : "false");
+-      $('[data-act="tilt"]').hidden = g.step >= 4;
+       $('[data-act="reset-vessel"]').hidden = g.step === 0;
+       $('[data-act="next-part"]').hidden = g.step < 4;
+       cap = vesselCaption(g);
+diff --git a/tests/v2/rahula/e2e.mjs b/tests/v2/rahula/e2e.mjs
+new file mode 100644
+index 0000000..b529eb8
+--- /dev/null
++++ b/tests/v2/rahula/e2e.mjs
+@@ -0,0 +1,287 @@
++// Browser tests for the rahula scene (chromium only; real phones / WebKit / screen readers are NOT run here).
++import assert from "node:assert/strict";
++import { mkdirSync } from "node:fs";
++import { createRequire } from "node:module";
++import { startServer } from "./server.mjs";
++
++let chromium;
++try { ({ chromium } = await import("playwright")); } catch {
++  const req = createRequire("/usr/local/lib/node_modules_global/");
++  ({ chromium } = req("playwright"));
++}
++const SHOTS = process.env.SHOTS_DIR || "/tmp/claude-0/s/044939893251/scratchpad/shots-rahula";
++mkdirSync(SHOTS, { recursive: true });
++const { srv, port } = await startServer(0);
++const base = `http://127.0.0.1:${port}/tests/v2/rahula/harness.html`;
++const browser = await chromium.launch();
++let checks = 0;
++const ok = (c, m) => { assert.ok(c, m); checks++; };
++const eq = (a, b, m) => { assert.deepEqual(a, b, m); checks++; };
++const errors = [];
++
++async function open(vp, qs = "", opts = {}) {
++  const ctx = await browser.newContext({ viewport: vp, reducedMotion: opts.reduce ? "reduce" : "no-preference", hasTouch: !!opts.touch, isMobile: !!opts.touch, deviceScaleFactor: 2 });
++  const page = await ctx.newPage();
++  page.on("console", m => { if (m.type() === "error") errors.push(`${vp.width}${qs}: ${m.text()}`); });
++  page.on("pageerror", e => errors.push(`${vp.width}${qs}: ${e}`));
++  await page.goto(base + qs);
++  await page.waitForFunction(() => window.__ready);
++  return { page, ctx };
++}
++const game = page => page.evaluate(() => JSON.parse(JSON.stringify(window.__h.store.getState().game)));
++const tap = async (page, sel) => { const l = page.locator(sel + ":visible").first(); await l.scrollIntoViewIfNeeded(); await l.click(); };
++
++// keyboard-only: reach the element by Tab, activate with Enter or Space
++async function tabTo(page, sel) {
++  for (let i = 0; i < 90; i++) {
++    const hit = await page.evaluate(s => { const a = document.activeElement; return !!(a && a.matches && a.matches(s)); }, sel);
++    if (hit) return;
++    await page.keyboard.press("Tab");
++  }
++  throw new Error("Tab never reached " + sel);
++}
++let flip = 0;
++async function key(page, sel) { await tabTo(page, sel); await page.keyboard.press(flip++ % 2 ? "Enter" : "Space"); }
++
++// ---- comfort / overlap checkers (run inside the page)
++const audit = (page, comfort) => page.evaluate(comfort => {
++  const root = document.querySelector(".rh");
++  const vis = e => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden" && !e.closest("[hidden]");
++  const out = { small: [], text: [], overlap: [], buttons: 0 };
++  const btns = [...root.querySelectorAll("button")].filter(vis);
++  out.buttons = btns.length;
++  for (const b of btns) {
++    const r = b.getBoundingClientRect();
++    if (comfort && (r.width < 56 - 0.5 || r.height < 56 - 0.5)) out.small.push((b.getAttribute("data-act") || b.className) + ":" + Math.round(r.width) + "x" + Math.round(r.height));
++    if (!comfort && (r.width < 44 - 0.5 || r.height < 44 - 0.5)) out.small.push((b.getAttribute("data-act") || b.className) + ":" + Math.round(r.width) + "x" + Math.round(r.height));
++    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
++    if (cx < 0 || cy < 0 || cx > innerWidth || cy > innerHeight) { b.scrollIntoView({ block: "center" }); }
++    const r2 = b.getBoundingClientRect(), x = r2.left + r2.width / 2, y = r2.top + r2.height / 2;
++    const top = document.elementFromPoint(x, y);
++    if (!top || !(top === b || b.contains(top))) out.overlap.push((b.getAttribute("data-act") || b.className) + " covered by " + (top && (top.className.baseVal ?? top.className) || top && top.tagName));
++  }
++  if (comfort) {
++    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
++    for (let n; (n = w.nextNode());) {
++      if (!n.nodeValue.trim()) continue;
++      const e = n.parentElement;
++      if (!e || e.closest("svg") || e.closest("style") || !vis(e)) continue;
++      const fs = parseFloat(getComputedStyle(e).fontSize);
++      if (fs < 28 - 0.01) out.text.push(e.tagName + ":" + fs + ":" + n.nodeValue.trim().slice(0, 10));
++    }
++  }
++  return out;
++}, comfort);
++async function expectClean(page, comfort, label) {
++  const a = await audit(page, comfort);
++  eq(a.small, [], `${label}: small controls`); eq(a.text, [], `${label}: small text`); eq(a.overlap, [], `${label}: overlapping targets`);
++  ok(a.buttons >= 3, label + ": has controls");
++}
++
++const WORDS = { MN61: "留少水、瀉盡、倒覆、翻仰", MA14: "留少水、倒盡、倒覆、翻仰", T1442: "留少水、瀉盡、傾側、覆地" };
++async function vesselByTap(page) {
++  for (const w of ["MN61", "MA14", "T1442"]) {
++    await tap(page, `[data-act="witness"][data-v="${w}"]`);
++    let g = await game(page); eq([g.witness, g.step], [w, 0], "witness resets step");
++    const words = [];
++    for (let i = 1; i <= 4; i++) {
++      await tap(page, '[data-act="tilt"]');
++      g = await game(page); eq(g.step, i);
++      words.push(await page.locator('.rh-order li[data-state="now"]').innerText());
++      ok((await page.locator('[data-el="caption"]').innerText()).includes("現代改編／示意"));
++    }
++    eq(words.join("、"), WORDS[w], w + " order shown");
++    ok(await page.locator('[data-act="tilt"]').isHidden(), "vessel button gone at the end");
++    ok(await page.locator('[data-act="next-part"]').isVisible());
++    ok((await page.locator('[data-el="quote"]').innerText()).includes(info(w)), w + " quote names its witness");
++    await tap(page, '[data-act="reset-vessel"]'); eq((await game(page)).step, 0);
++  }
++}
++const info = w => ({ MN61: "MN 61", MA14: "第14經", T1442: "卷24" }[w]);
++
++async function mirrorByTap(page) {
++  await tap(page, '[data-act="part"][data-v="mirror"]');
++  for (const f of ["body", "speech", "mind"]) {
++    for (const branch of ["avoid", "stop", "continue"]) {
++      await tap(page, '[data-act="reset-mirror"]');
++      await tap(page, `[data-act="faculty"][data-v="${f}"]`);
++      await tap(page, '[data-el="pick"]');
++      ok(await page.locator('[data-el="mirror"]').getAttribute("data-up") === "1");
++      await tap(page, '[data-el="mirror"]');
++      if (branch === "avoid") await tap(page, '[data-act="choose"][data-v="avoid"]');
++      else { await tap(page, '[data-act="choose"][data-v="go"]'); await tap(page, `[data-act="choose"][data-v="${branch}"]`); }
++      let g = await game(page); eq(g.mTime, "after");
++      const frozen = JSON.stringify([g.choices, g.mTime]);
++      const roomBefore = await page.locator(".rh-room").evaluate(e => [...e.attributes].map(a => a.name + "=" + a.value).sort().join("|"));
++      // look back: the mirror shows an earlier moment, the room (the present) and the record stay
++      await tap(page, '[data-act="time"][data-v="before"]');
++      g = await game(page);
++      eq(JSON.stringify([g.choices, g.mTime]), frozen, "looking back leaves the record alone");
++      eq(g.viewTime, "before");
++      eq(await page.locator(".rh-room").evaluate(e => [...e.attributes].map(a => a.name + "=" + a.value).sort().join("|")), roomBefore, "the present room is unchanged while looking back");
++      ok(await page.locator('[data-el="caption"]').innerText().then(t => t.includes("不會改")), "looking-back caption");
++      await tap(page, '[data-el="mirror"]');
++      while (await page.locator('[data-act="after"]').count()) await tap(page, '[data-act="after"]');
++      g = await game(page); ok(g.after.cultivated, f + " " + branch + " complete");
++    }
++  }
++  await tap(page, '[data-act="closing"]');
++  const c = await page.locator('[data-el="closing"]').innerText();
++  for (const s of ["你看到的", "經文說的", "模型的限制", "出家規範的發露程序與現代人際道歉須分開", "不是逐字歷史實錄"]) ok(c.includes(s), "closing has " + s);
++  eq((await game(page)).ran.length, 3);
++}
++
++async function keyboardFlow(page) {
++  await key(page, '[data-act="witness"][data-v="T1442"]');
++  for (let i = 0; i < 4; i++) await key(page, '[data-act="tilt"]');
++  let g = await game(page); eq([g.witness, g.step], ["T1442", 4]);
++  await key(page, '[data-act="next-part"]');
++  await key(page, '[data-act="faculty"][data-v="mind"]');
++  await key(page, '[data-act="mirror"]:not([hidden])');
++  g = await game(page); ok(g.mirrorUp, "mirror raised by keyboard");
++  await key(page, '[data-act="time"][data-v="before"]');
++  await key(page, '[data-act="mirror"]:not([hidden])');
++  g = await game(page); ok(!g.mirrorUp, "mirror lowered by keyboard");
++  await key(page, '[data-act="choose"][data-v="go"]');
++  await key(page, '[data-act="choose"][data-v="stop"]');
++  for (let i = 0; i < 3; i++) await key(page, '[data-act="after"]');
++  g = await game(page); ok(g.after.cultivated && g.ran.includes("mind"), "run finished by keyboard alone");
++  await key(page, '[data-act="closing"]');
++  eq((await game(page)).part, "closing");
++}
++
++try {
++  // ---- viewports: tap flows, layout, overflow, first-screen verb
++  for (const vp of [{ width: 320, height: 640 }, { width: 390, height: 844 }, { width: 1440, height: 900 }]) {
++    const { page, ctx } = await open(vp, "", { touch: vp.width < 600 });
++    ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${vp.width}: no horizontal overflow`);
++    const vb = await page.locator('[data-act="tilt"]').boundingBox();
++    ok(vb && vb.y >= 0 && vb.y + vb.height <= vp.height, `${vp.width}: the verb sits on the vessel inside the first screen`);
++    await expectClean(page, false, `${vp.width} vessel`);
++    await vesselByTap(page);
++    await tap(page, '[data-act="tilt"]');
++    await expectClean(page, false, `${vp.width} vessel mid`);
++    await mirrorByTap(page);
++    await ctx.close();
++  }
++  // ---- keyboard only
++  {
++    const { page, ctx } = await open({ width: 390, height: 844 });
++    await keyboardFlow(page);
++    await ctx.close();
++  }
++  // ---- comfort: sizes, no overlap, no animation; plus a negative mutation proving detection
++  {
++    const { page, ctx } = await open({ width: 390, height: 844 }, "?comfort");
++    ok(await page.evaluate(() => document.documentElement.classList.contains("comfort")));
++    ok(await page.locator(".rh").evaluate(e => e.classList.contains("rh-calm")), "comfort => calm");
++    await expectClean(page, true, "comfort vessel start");
++    await tap(page, '[data-act="tilt"]'); await tap(page, '[data-act="tilt"]');
++    await expectClean(page, true, "comfort vessel mid");
++    for (let i = 0; i < 2; i++) await tap(page, '[data-act="tilt"]');
++    await expectClean(page, true, "comfort vessel done");
++    await tap(page, '[data-act="part"][data-v="mirror"]');
++    await expectClean(page, true, "comfort mirror before");
++    await tap(page, '[data-el="pick"]');
++    await expectClean(page, true, "comfort mirror raised");
++    await tap(page, '[data-el="mirror"]');
++    await tap(page, '[data-act="choose"][data-v="go"]');
++    await expectClean(page, true, "comfort mirror during");
++    await tap(page, '[data-act="choose"][data-v="stop"]'); await tap(page, '[data-act="after"]');
++    await expectClean(page, true, "comfort mirror after");
++    await tap(page, '[data-act="part"][data-v="closing"]');
++    await expectClean(page, true, "comfort closing");
++    const anim = await page.evaluate(() => [getComputedStyle(document.querySelector(".pp-body")).animationName, getComputedStyle(document.querySelector(".v-rot")).transitionDuration]);
++    eq(anim, ["none", "0s"], "comfort disables animation");
++    // mutation negative: a 40px control and a 20px text must be flagged
++    await tap(page, '[data-act="part"][data-v="vessel"]');
++    await page.evaluate(() => { const b = document.querySelector('[data-act="reset-vessel"]:not([hidden])') || document.querySelector('[data-act="part"]'); b.style.cssText = "min-height:0!important;min-width:0!important;width:40px;height:40px;padding:0"; const p = document.querySelector(".rh-caption"); p.style.setProperty("font-size", "20px", "important"); p.querySelectorAll("*").forEach(x => x.style.setProperty("font-size", "20px", "important")); });
++    const bad = await audit(page, true);
++    ok(bad.small.length >= 1, "mutation: 40px control detected");
++    ok(bad.text.length >= 1, "mutation: 20px text detected");
++    await ctx.close();
++  }
++  // ---- reduced motion (media query) in normal mode
++  {
++    const { page, ctx } = await open({ width: 390, height: 844 }, "", { reduce: true });
++    const s = await page.evaluate(() => [getComputedStyle(document.querySelector(".pp-body")).animationName, getComputedStyle(document.querySelector(".v-rot")).transitionDuration, document.querySelector(".rh").classList.contains("rh-calm")]);
++    eq(s, ["none", "0s", true], "reduced motion");
++    await tap(page, '[data-act="tilt"]'); await tap(page, '[data-act="tilt"]');
++    ok(await page.locator(".rh-vessel").getAttribute("data-stream") === "1", "state still visible without animation: stream drawn");
++    await ctx.close();
++  }
++  // ---- normal motion: life (breathing, blink) is running
++  {
++    const { page, ctx } = await open({ width: 390, height: 844 });
++    const a = await page.evaluate(() => [getComputedStyle(document.querySelector(".pp-body")).animationName, getComputedStyle(document.querySelector(".pp-lid")).animationName]);
++    eq(a, ["rh-breathe", "rh-blink"], "breathing and blink animate");
++    const hands = await page.evaluate(() => ({ circles: document.querySelectorAll(".v-hands circle").length, face: document.querySelectorAll(".v-hands [class*=face], .v-hands [class*=pupil]").length }));
++    eq(hands, { circles: 0, face: 0 }, "the Buddha is drawn as sleeve and hands only, no face");
++    // announce + sound default off
++    await tap(page, '[data-act="tilt"]');
++    ok((await page.evaluate(() => window.__h.announcements.length)) >= 1);
++    eq(await page.evaluate(() => window.__h.plays.length), 0, "sound is off by default");
++    // pose changes visibly: vessel rotation / water level / hands
++    const p1 = await page.locator(".v-rot").evaluate(e => e.style.transform);
++    await tap(page, '[data-act="tilt"]');
++    ok((await page.locator(".v-rot").evaluate(e => e.style.transform)) !== p1);
++    await page.screenshot({ path: `${SHOTS}/vessel-pour-390.png` });
++    // witness difference is visible: T1442 side pose vs MN invert pose
++    await tap(page, '[data-act="reset-vessel"]');
++    await tap(page, '[data-act="witness"][data-v="MN61"]');
++    for (let i = 0; i < 3; i++) await tap(page, '[data-act="tilt"]');
++    const mn3 = await page.locator(".v-pos").evaluate(e => e.style.transform + "|" + document.querySelector(".v-rot").style.transform);
++    await tap(page, '[data-act="witness"][data-v="T1442"]');
++    for (let i = 0; i < 3; i++) await tap(page, '[data-act="tilt"]');
++    const t3 = await page.locator(".v-pos").evaluate(e => e.style.transform + "|" + document.querySelector(".v-rot").style.transform);
++    ok(mn3 !== t3, "step 3 looks different per witness");
++    // drag accelerator: horizontal drag on the vessel tilts exactly one step and does not double fire
++    await tap(page, '[data-act="reset-vessel"]');
++    const box = await page.locator('[data-act="tilt"]').boundingBox();
++    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down();
++    await page.mouse.move(box.x + box.width / 2 + 70, box.y + box.height / 2, { steps: 6 }); await page.mouse.up();
++    eq((await game(page)).step, 1, "drag = one step, click swallowed");
++    await page.screenshot({ path: `${SHOTS}/vessel-after-drag-390.png` });
++    await ctx.close();
++  }
++  // ---- sound opt-in plays sounds; captions still shown
++  {
++    const { page, ctx } = await open({ width: 390, height: 844 }, "?sound");
++    await tap(page, '[data-act="tilt"]'); await tap(page, '[data-act="tilt"]');
++    ok((await page.evaluate(() => window.__h.plays.length)) >= 2, "sound plays when enabled");
++    ok((await page.locator('[data-el="caption"]').innerText()).length > 5);
++    await ctx.close();
++  }
++  // ---- screenshots at 390 + dispose leaves nothing behind
++  {
++    const { page, ctx } = await open({ width: 390, height: 844 });
++    await page.screenshot({ path: `${SHOTS}/vessel-start-390.png` });
++    for (const w of ["MN61", "T1442"]) { await tap(page, `[data-act="witness"][data-v="${w}"]`); for (let i = 0; i < 4; i++) await tap(page, '[data-act="tilt"]'); await page.waitForTimeout(1100); await page.screenshot({ path: `${SHOTS}/vessel-${w}-end-390.png` }); }
++    await tap(page, '[data-act="part"][data-v="mirror"]'); await page.screenshot({ path: `${SHOTS}/mirror-before-390.png` });
++    await tap(page, '[data-el="pick"]'); await page.waitForTimeout(700); await page.screenshot({ path: `${SHOTS}/mirror-raised-390.png` });
++    await tap(page, '[data-el="mirror"]');
++    await tap(page, '[data-act="choose"][data-v="go"]'); await tap(page, '[data-act="choose"][data-v="continue"]'); await page.waitForTimeout(700);
++    await page.screenshot({ path: `${SHOTS}/mirror-after-390.png` });
++    await tap(page, '[data-act="time"][data-v="before"]'); await page.waitForTimeout(700); await page.screenshot({ path: `${SHOTS}/mirror-look-back-390.png` });
++    await tap(page, '[data-act="part"][data-v="closing"]'); await page.screenshot({ path: `${SHOTS}/closing-390.png`, fullPage: true });
++    const before = await page.evaluate(() => ({ t: window.__track.timeouts.size, i: window.__track.intervals.size, r: window.__track.raf.size, l: window.__track.listeners }));
++    eq([before.t, before.i, before.r], [0, 0, 0], "no live timers/rAF while running");
++    // Playwright injects its own window listeners; the view must add and keep none of its own.
++    await page.evaluate(() => window.__h.dispose());
++    const l0 = await page.evaluate(() => window.__track.listeners);
++    await page.evaluate(() => window.__h.remount());
++    eq(await page.evaluate(() => window.__track.listeners), l0, "mounting adds no window/document listeners");
++    eq(l0, before.l, "listener count unchanged by mount+dispose");
++    await page.evaluate(() => window.__h.dispose());
++    const after = await page.evaluate(() => ({ nodes: document.querySelectorAll(".rh, [data-rahula-style], [data-rahula]").length, host: document.getElementById("host").children.length, t: window.__track.timeouts.size, i: window.__track.intervals.size, r: window.__track.raf.size, l: window.__track.listeners - 0 }));
++    eq(after, { nodes: 0, host: 0, t: 0, i: 0, r: 0, l: l0 }, "dispose leaves nothing");
++    await page.evaluate(() => window.__h.remount());
++    ok(await page.locator(".rh").count() === 1, "remount after dispose works");
++    await ctx.close();
++  }
++  eq(errors, [], "zero console / page errors");
++  console.log(`RAHULA_E2E_PASS checks=${checks} shots=${SHOTS}`);
++} catch (e) {
++  console.error("RAHULA_E2E_FAIL", e.message, errors.slice(0, 5));
++  process.exitCode = 1;
++} finally { await browser.close(); srv.close(); }
+diff --git a/tests/v2/rahula/harness.html b/tests/v2/rahula/harness.html
+index aa3e925..8323858 100644
+--- a/tests/v2/rahula/harness.html
++++ b/tests/v2/rahula/harness.html
+@@ -21,7 +21,7 @@
+   EventTarget.prototype.addEventListener = function (type, fn, opts) {
+     if (T.armed && (this === w || this === document || this === document.body || this === document.documentElement)) {
+       const k = type + "|" + (opts && typeof opts === "object" ? !!opts.capture : !!opts); const m = reg.get(this) || new Map(); const key = fn; const set = m.get(key) || new Set();
+-      if (!set.has(k)) { set.add(k); T.listeners++; } m.set(key, set); reg.set(this, m);
++      if (!set.has(k)) { set.add(k); T.listeners++;  } m.set(key, set); reg.set(this, m);
+     }
+     return add.call(this, type, fn, opts);
+   };
+-- 
+2.43.0
+

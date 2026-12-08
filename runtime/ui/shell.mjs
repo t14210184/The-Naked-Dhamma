@@ -1,7 +1,8 @@
 // The shared toolbar: comfort mode, theme, sound, and the always-reachable source button.
 import { bindAction, setPressed } from "../core/input.mjs";
 
-export function createShell({ scope, host, comfort, audio, announce, drawer, doc = document }) {
+// hasAudio: only scenes whose stage or view exports usesAudio=true get a sound toggle.
+export function createShell({ scope, host, comfort, audio, announce, drawer, doc = document, hasAudio = true }) {
   const bar = doc.createElement("div");
   bar.className = "nd-toolbar";
   bar.setAttribute("role", "group");
@@ -15,7 +16,8 @@ export function createShell({ scope, host, comfort, audio, announce, drawer, doc
   const comfortBtn = mk("nd-comfort", "舒適模式", comfort.on);
   const themeBtn = mk("nd-theme", "深色主題", comfort.theme === "dark");
   const soundBtn = mk("nd-sound", "聲音：關", false);
-  bar.append(drawer.button, comfortBtn, themeBtn, soundBtn);
+  bar.append(drawer.button, comfortBtn, themeBtn);
+  if (hasAudio) bar.append(soundBtn);
   host.prepend(bar);
 
   bindAction(scope, comfortBtn, () => {
