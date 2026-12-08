@@ -178,9 +178,11 @@ function frameHtml(scene, f, i, root) {
 const FRAME_COUNT = ["零", "一", "兩", "三", "四", "五", "六", "七", "八", "九", "十"];
 export const SUMMARY_LABEL = "登錄摘要，不是經文原句";
 
-function quoteHtml(q, witnesses) {
+export function quoteHtml(q, witnesses) {
   const w = q.witness === "claim" ? null : witnesses.find((x) => x.id === q.witness);
   const from = w ? `${esc(w.title)}｜${esc(w.locator)}` : "命題說明（登錄）";
+  // A locator snippet is a citation, not content: never dress it up as a quotation.
+  if (q.field === "locator") return `<p class="small loc-ref" data-kind="locator">段落定位：${esc(q.snippet)}｜${w ? esc(w.title) : "命題說明（登錄）"}</p>`;
   // Registry snippets are self-written summaries (evidence.support / claim text), never verbatim
   // scripture: say so on the quote itself so no reader takes them for the sutta's own words.
   return `<blockquote class="reg" data-kind="summary"><p>${esc(q.snippet)}</p><footer>${SUMMARY_LABEL}｜出處：${from}</footer></blockquote>`;

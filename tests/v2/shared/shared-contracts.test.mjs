@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { SUMMARY_LABEL } from "../../../scripts/build-v2.mjs";
+import { SUMMARY_LABEL, quoteHtml } from "../../../scripts/build-v2.mjs";
 import { createShell } from "../../../runtime/ui/shell.mjs";
 import { createScope } from "../../../runtime/core/lifecycle.mjs";
 
@@ -31,6 +31,19 @@ test("every registry quote in the static pages is labelled as a summary, not scr
 test("negative: a page whose quote lost its summary label is caught", () => {
   const bad = `<blockquote class="reg"><p>x</p><footer>出處：SN</footer></blockquote>`;
   assert.ok(!bad.includes(SUMMARY_LABEL));
+});
+
+test("a locator-only snippet renders as a citation line, never as a quotation", () => {
+  const ws = [{ id: "W1", title: "某經", locator: "X 1.1" }];
+  const loc = quoteHtml({ witness: "W1", field: "locator", snippet: "X 1.1:2–16" }, ws);
+  assert.ok(!loc.includes("<blockquote"), "locator is not a blockquote");
+  assert.ok(!loc.includes(SUMMARY_LABEL), "locator is not called a summary");
+  assert.match(loc, /data-kind="locator"/);
+  assert.ok(loc.includes("段落定位：X 1.1:2–16"));
+  // negative control: a support snippet still renders as a labelled summary quote
+  const sup = quoteHtml({ witness: "W1", field: "support", snippet: "摘要" }, ws);
+  assert.match(sup, /<blockquote class="reg" data-kind="summary">/);
+  assert.ok(sup.includes(SUMMARY_LABEL));
 });
 
 test("static frame count sentence matches the scene's frames", async () => {

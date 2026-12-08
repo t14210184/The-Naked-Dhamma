@@ -81,15 +81,20 @@ node scripts/build-v2.mjs && node tests/v2/run.mjs
 | WO | 授權來源 | base | 依賴 | 範圍與檔案擁有權 | 驗收條件 | 優先 | 認領 | 結果位置 |
 |---|---|---|---|---|---|---|---|---|
 | WO-M3-01 | V4.0 M2；凍結驗收 `ACCEPTANCE_WO-M3-01`（scratchpad，未入庫） | 本提交 | — | `runtime/stages/drum.*`、`content/scenes/drum.scene.mjs`、`tests/v2/drum/` | 獨立驗收者逐條對照凍結驗收；R-1～R-5、56px 負例、木楔/牛皮分線 | P1 | OPEN | — |
-| WO-R11-RAFT | V4.0 M3 | 本提交 | 共用契約 §1.1 | `*/raft*`、`assets/v2/raft/` | 收束規則：捉蛇與筏兩譬喻分段；放下筏不是捨棄法的全部；summary 標籤；e2e＋無 JS | P1 | PAUSED（patch r11-c） | `runtime/handoff/wip/r11-c.patch` |
-| WO-R11-TRACKS | V4.0 M3 | 本提交 | 共用契約 | `*/tracks*`、`assets/v2/tracks/` | 完成場景；不與摸象混成一場景；暫判可修正；e2e＋無 JS | P2 | PAUSED（patch r11-e） | `r11-e.patch` |
-| WO-R11-ELEPHANT | V4.0 M3 | 本提交 | 共用契約 | `*/elephant*`、`assets/v2/elephant/` | QA MAJOR 1–3 與 minor 4/5/7/8/9 全修；不嘲弄視障；comfort 以物件 `{on}` 傳入 | P1 | PAUSED（patch r11-d） | `r11-d.patch` |
-| WO-R11-FOUR | V4.0 M3 | 本提交 | 共用契約 | `*/four-authority*` | 刪重複證據卡；「四位」改「五位」須先核對原文；舒適模式首屏；1440 以下無水平捲動；AN4.180 同傳承不重算 | P1 | PAUSED（patch r11-h） | `r11-h.patch` |
-| WO-R11-RAHULA | V4.0 M3 | 本提交 | 共用契約 | `*/rahula*` | 獨立 QA；補 claimQuotes、witnessInfo、quote.place；「瀉盡／倒盡」用詞須對原文；水器動作各本差異分存 | P1 | PAUSED（patch r11-g） | `r11-g.patch` |
-| WO-R11-VIEW3D | V4.0 M1 | 本提交 | — | `runtime/view3d/`、`tests/v2/view3d/` | 補測試缺口；context lost 退回 2D 狀態保留；dispose 無洩漏 | P2 | PAUSED（patch r11-f） | `r11-f.patch` |
-| WO-R11-SHELL-1440 | 本批 QA 發現 | 本提交 | — | `runtime/ui/` | 固定來源列在 1440 不得遮住任何控制項（elementFromPoint 測） | P2 | OPEN | — |
+| WO-R11-RAFT | V4.0 M3 | 本提交 | 共用契約 §1.1 | `*/raft*`、`assets/v2/raft/` | 收束規則：捉蛇與筏兩譬喻分段；放下筏不是捨棄法的全部；summary 標籤；e2e＋無 JS | P1 | BLOCKED_WORKER（Issue #20 `r11-raft-20261208-01`，base `08bcc32`；誤報違規 `ssets/v2/raft/raft.css`） | `agy-delivery/r11-raft-20261208-01-a`；起點 `r11-c.patch` |
+| WO-R11-TRACKS | V4.0 M3 | 本提交 | 共用契約 | `*/tracks*`、`assets/v2/tracks/` | 完成場景；不與摸象混成一場景；暫判可修正；e2e＋無 JS | P2 | CLAIMED（Issue #19 `r11-tracks-20261208-01`，base `08bcc32`） | `agy-delivery/r11-tracks-20261208-01-a`；起點 `r11-e.patch` |
+| WO-R11-ELEPHANT | V4.0 M3 | 本提交 | 共用契約 | `*/elephant*`、`assets/v2/elephant/` | QA MAJOR 1–3 與 minor 4/5/7/8/9 全修；不嘲弄視障；comfort 以物件 `{on}` 傳入 | P1 | CLAIMED（Issue #18 `r11-elephant-20261208-01`，base `08bcc32`；驗收時本機 1440 重置後像素檢查在 100ms settle 下穩定失敗（乾淨 HEAD 同樣失敗、CI 443/0），宜改等 transitionend） | `agy-delivery/r11-elephant-20261208-01-a`；起點 `r11-d.patch` |
+| WO-R11-FOUR | V4.0 M3 | 本提交 | 共用契約 | `*/four-authority*` | 刪重複證據卡；「四位」改「五位」須先核對原文；舒適模式首屏；1440 以下無水平捲動；AN4.180 同傳承不重算 | P1 | BLOCKED_WORKER（Issue #21；誤報違規 `ssets/v2/four-authority/four-authority.css`） | `agy-delivery/r11-four-20261208-01-a`；起點 `r11-h.patch` |
+| WO-R11-RAHULA | V4.0 M3 | 本提交 | 共用契約 | `*/rahula*` | 獨立 QA；補 claimQuotes、witnessInfo、quote.place；「瀉盡／倒盡」用詞須對原文；水器動作各本差異分存 | P1 | BLOCKED_WORKER（Issue #22；誤報違規 `ssets/v2/rahula/rahula.style.mjs`） | `agy-delivery/r11-rahula-20261208-01-a`；起點 `r11-g.patch` |
+| WO-R11-VIEW3D | V4.0 M1 | 本提交 | — | `runtime/view3d/`、`tests/v2/view3d/` | 補測試缺口；context lost 退回 2D 狀態保留；dispose 無洩漏 | P2 | BLOCKED_WORKER（Issue #23；誤報違規 `untime/view3d/README.md`） | `agy-delivery/r11-view3d-20261208-01-a`；起點 `r11-f.patch` |
+| WO-R11-SHELL-1440 | 本批 QA 發現 | 本提交 | — | `runtime/ui/` | 固定來源列在 1440 不得遮住任何控制項（elementFromPoint 測） | P2 | ACCEPTED（Claude；`tests/v2/shell/e2e.mjs`：每頁 320/390/1440×一般/舒適/深色，含來源抽屜內，所有可見控制項中心 elementFromPoint 命中自身；自測遮擋條必被抓到） | 本提交 |
 | WO-R11-ADOPT | 本批共用修正 | 本提交 | 上列場景 WO | 各場景 view | 每個場景採用 usesAudio、closing 擁有權、summary 標籤；以 shared-contracts 測試擴充到新場景 | P1 | OPEN | — |
 | WO-M4-ART | V4.0 M4 | 本提交 | 場景定案 | `assets/v2/` | 紙雕/陶木風格一致；權利清冊每件登錄；佛陀不畫可辨識臉部（D-5 未裁決前維持） | P3 | OPEN | — |
+
+派工紀錄（2026-12-08）：六張 `[AGY-TASK]` 工單 #18–#23 以 base `08bcc325` 建立；四張已見 `RUNNING` 收據且 `ticket_sha256` 經 Claude 端重算相符（#20–#23），#18、#19 於 22:50Z 領取（`ticket_sha256` 相符）。
+
+Worker 缺陷（2026-12-08，BLOCKED_WORKER）：#20–#23 四張皆回 `OWNERSHIP_VIOLATION`，被判違規的路徑一律是 allowed_paths 內既有檔案去掉第一個字元（`ssets/…`、`untime/…`）；推論為 Worker 先 trim 整段 `git status --porcelain` 輸出再 `slice(3)`，使第一行 ` M path` 少一格。只新增檔案的 canary 不受影響。無交付分支被推送，內容未驗收亦未退件。Worker 原始碼不在本庫，須由持有人端修正解析後重跑保留的 slot 或重領；Claude 已於 #20–#23 留言裁決。狀態以 Issue 收據為準，本表只在 Claude 讀回後更新。
+共用修正（Claude 集中）：`field: "locator"` 的引文只是段落定位，不再以 `<blockquote>`「登錄摘要」呈現，改為 `段落定位：…｜經名` 引用列（摸象、象跡兩場景會用到；shared-contracts 新增正負例）。
 
 每張 WO 的通用硬規則：不改憲法、不放寬共同早期經律資格、不刪減既有驗收與負例、不改 R9 狀態欄、不動舊四頁、不推 main、不合併、不部署；9 個 CI job 不得降級；人/機/讀屏/聲音一律 NOT_RUN 直到實測。
 
@@ -129,7 +134,8 @@ node scripts/build-v2.mjs && node tests/v2/run.mjs
 | DONE-SELF | `COMPLETED` ＋ `agy-delivery/<task_id>-<slot>` 推送 | 待 Claude 驗收 |
 | REWORK | `FAIL`／Claude 驗收不通過 → 新工單（新 task_id，base 為最新 HEAD） | Claude 發單 |
 | ACCEPTED | Claude 獨立驗收：抓交付分支、核對 commit 與逐檔 sha256、讀碼、對原典、重跑 unit＋e2e、整合推送後同 SHA CI 全綠 | Claude |
-| BLOCKED | `BLOCKED_SECURITY_PRECONDITION`／`OWNERSHIP_VIOLATION` | Claude 修單 |
+| BLOCKED | `BLOCKED_SECURITY_PRECONDITION`／`OWNERSHIP_VIOLATION`（工單本身越權） | Claude 修單 |
+| BLOCKED_WORKER | 收據違規經 Claude 讀回證明為 Worker 誤報（路徑在 allowed_paths 內） | 持有人端修 Worker；工單 JSON 不改 |
 
 Claude 喚醒協定：讀 Issue #11 → PR HEAD → 開啟中的 `[AGY-TASK]` 收據 → 同 SHA CI → 只處理狀態有變的工單（增量）。
 
