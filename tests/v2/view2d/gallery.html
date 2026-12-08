@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>puppet gallery (test page)</title>
+<style>
+body{margin:0;background:#efe3c8;font-family:system-ui,sans-serif;color:#2a2118}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px}
+figure{margin:0;text-align:center;font-size:12px}
+svg{width:100%;height:auto;display:block;background:#f1e6cc}
+</style>
+</head>
+<body>
+<div id="grid"></div>
+<script type="module">
+import { createPuppet } from "/runtime/view2d/puppet.mjs";
+import { EXPRESSIONS } from "/runtime/view2d/expression.mjs";
+const NS = "http://www.w3.org/2000/svg";
+const grid = document.getElementById("grid");
+const reduced = new URLSearchParams(location.search).get("reduced") === "1";
+const puppets = [];
+for (const kind of ["adult", "child", "elder"]) {
+  for (const ex of EXPRESSIONS) {
+    const fig = document.createElement("figure");
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "-48 -176 96 184");
+    fig.appendChild(svg);
+    const cap = document.createElement("figcaption");
+    cap.textContent = kind + " / " + ex;
+    fig.appendChild(cap);
+    grid.appendChild(fig);
+    const p = createPuppet(svg, { kind, seed: puppets.length + 1, reducedMotion: reduced });
+    p.setExpression(ex);
+    if (ex === "content" && kind === "adult") p.lookAt(200, -100);
+    puppets.push(p);
+  }
+}
+// two drinking poses
+for (const kind of ["adult", "elder"]) {
+  const fig = document.createElement("figure");
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "-48 -176 96 184");
+  fig.appendChild(svg);
+  const cap = document.createElement("figcaption"); cap.textContent = kind + " / drink"; fig.appendChild(cap);
+  grid.appendChild(fig);
+  const p = createPuppet(svg, { kind, seed: 40, reducedMotion: reduced });
+  p.setPose("drink", { liquid: "#d9d2b4" });
+  p.setExpression(kind === "adult" ? "grimace" : "content");
+  puppets.push(p);
+}
+window.__puppets = puppets;
+window.__ready = true;
+</script>
+</body>
+</html>
