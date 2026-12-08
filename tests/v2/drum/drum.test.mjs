@@ -209,7 +209,8 @@ test("pure stage files have no DOM, clock, randomness or storage", () => {
 
 test("no network calls, no analytics, and game state is never written to storage", () => {
   const roots = ["runtime", "assets/v2", "content", "s"];
-  const walk = (d) => readdirSync(join(ROOT, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
+  // repo-relative paths always use "/" so the storage allowlist below compares the same on Windows
+  const walk = (d) => readdirSync(join(ROOT, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]));
   let storageUse = [];
   for (const f of roots.flatMap(walk)) {
     if (!/\.(mjs|js|html|css|svg)$/.test(f)) continue;

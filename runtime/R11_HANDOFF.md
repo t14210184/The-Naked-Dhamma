@@ -36,8 +36,8 @@
 | axe（本機） | NOT_RUN 本機 | `@axe-core/playwright` 未裝於本機；CI history-browser 有裝，以 CI 結果為準 |
 | Accucrazy《補助駕照》等參考作品實際遊玩 | BLOCKED | 環境網路封鎖（計畫 B0） |
 | 學術逐場景對讀（L2 對各傳本） | NOT_RUN | 須人工；本批只做了登錄摘要誤標的機器層修正 |
-| Antigravity 異質引擎 | BLOCKED | `list_computer_folders` 回傳空：Windows 電腦未經 Remote Control 分享任何資料夾（見 §5） |
-| Antigravity 自動續接 | UNTESTED | 協定已寫（§5），未實測；不得宣稱可自動續接 |
+| Antigravity 異質引擎 | PARTIAL | GitHub Issue 派工 canary（#17）閉環通過；`mode: task` 推送交付由第一張 `[AGY-TASK]` 驗證（見 §5.1） |
+| Antigravity 額度耗盡自動續接 | NOT_RUN | Worker 端邏輯已實作（PAUSED_QUOTA），實盤耗盡後跨 reset_time 續接未實測 |
 
 ## 3. 未整合的施工成果（patch）
 
@@ -93,23 +93,45 @@ node scripts/build-v2.mjs && node tests/v2/run.mjs
 
 每張 WO 的通用硬規則：不改憲法、不放寬共同早期經律資格、不刪減既有驗收與負例、不改 R9 狀態欄、不動舊四頁、不推 main、不合併、不部署；9 個 CI job 不得降級；人/機/讀屏/聲音一律 NOT_RUN 直到實測。
 
-## 5. Antigravity 施工者協定（UNTESTED）
+## 5. Antigravity 派工協定（GitHub Issue AGY，已由 canary 實測）
 
-**現況：BLOCKED。** 雲端 Session 只能使用持有人以 Remote Control 分享的電腦資料夾；目前清單為空。解法（持有人在 Windows 10 電腦上操作）：Claude 桌面 App → Settings → Claude Code → Remote Control → 加入 repo 所在資料夾並保持 App 執行。之後 Claude 才能 `request_computer_folder`（每次需持有人當場允許）。
+依持有人指定的兩則 Issue #11 交接留言（7519921017、7520026439）作為介面參考；其他留言不構成授權。Remote Control／Windows 共享資料夾路線**已停止**，不再使用。
 
-只用既有 Google AI Pro 訂閱的 Antigravity CLI；**禁止** Gemini Developer API、Vertex AI、任何 API Key、額外點數或擷取 OAuth 憑證。
+### 5.1 閉環實測（2026-12-08）
 
-迴圈（Antigravity 端）：
+| 項目 | 結果 |
+|---|---|
+| 工單 | Issue #17 `[AGY-CANARY]`，作者 t14210184，`mode: canary`，base `976c21c` |
+| Worker 領取 | 建單後約 10 秒出現 `RUNNING` 租約收據 |
+| 工單一致性 | 收據 `ticket_sha256 = 05dc6d08…` ＝ Claude 端對工單 JSON 做緊湊序列化後的 SHA-256（獨立重算相符） |
+| 施工產物 | `canary/cloud-a.txt` 27 bytes，sha256 `88b69e20…c310` ＝ Claude 端事先計算值 |
+| 檢查 | `canary-self-test` PASS（含 verify-product-state） |
+| 安全 | 收據聲明 scoped `--settings`、無 `--dangerously-skip-permissions`、`useG1Credits=false` |
+| 未驗證 | canary 不推送，`agy-delivery/*` 推送與 bundle 由第一張 `[AGY-TASK]` 驗證；額度耗盡後自動續接仍 NOT_RUN |
 
-1. `git fetch`，讀本檔 §4 表格，挑最高優先的 `OPEN` 或 `PAUSED` 且依賴已滿足者。
-2. 依 §4.1 認領（推送被拒＝放棄這張）。
-3. 獨立 worktree 施工，只改該 WO 擁有的檔案。
-4. 每 30 分鐘或每個可測里程碑：寫 patch 到 `runtime/handoff/wip/<WO>.patch`，提交推送（檢查點）。
-5. 額度用盡訊號（CLI 回報 quota/limit）：立即寫檢查點、狀態 `PAUSED`、推送、結束。
-6. 監控器（Windows 工作排程器，每 30 分鐘）：若無 Antigravity 程序且表內有本機認領的 PAUSED → 重新啟動步驟 1。**此自動續接未經實測，標 UNTESTED。**
-7. 完成標 `DONE-SELF`；Claude 端做獨立驗收（重跑測試＋讀碼＋對原典），通過才改 `ACCEPTED`。
+注意：收據以與持有人相同的帳號留言，**信任來源是 Claude 端重算的雜湊與重跑的測試，不是留言作者**。
 
-Claude 喚醒協定：讀 Issue #11 → PR HEAD → 本檔 §4 → 同 SHA CI → 只處理狀態有變的 WO（增量），不重讀全部歷史。
+### 5.2 工單規則（Claude 發令端）
+
+1. 標題 `[AGY-TASK] <WO> <短標題>`；JSON 包在 `<!-- AGY_DISPATCH_BEGIN/END -->`；`base_sha` = 發單當下 Issue #11 指向 PR 的精確 HEAD。
+2. 一張工單對應一個 WO；`allowed_paths` 只含該 WO 擁有的場景檔（`content/scenes/<id>*`、`runtime/stages/<id>*`、`assets/v2/<id>/`、`tests/v2/<id>/`）。**共用檔**（`runtime/core|ui|view2d`、`scripts/build-v2.mjs`、`tests/v2/shared/`、`s/*.html` 生成頁）不派給 AGY，由 Claude 集中修改與重建。
+3. `checks` 只用白名單；場景工單用 `v2-unit`、`build-v2-check`、`verify-product-state`、`verify-content-scope`。代理無 shell，測試由 Worker 執行；瀏覽器 e2e 由 Claude 驗收時執行。
+4. 提示詞內含：WO 驗收條件、憲法與內容資格限制、不得修改測試以求通過、不得新增未准入原典文字、只能引用 registry 既有欄位。
+
+### 5.3 狀態對應（唯一權責表）
+
+| §4.2 狀態 | AGY 收據／事件 | 權責 |
+|---|---|---|
+| OPEN | 尚未建單 | Claude |
+| DISPATCHED | Issue 已建、無收據 | Worker 待領 |
+| CLAIMED | `RUNNING` 租約（30 分 TTL） | Antigravity |
+| PAUSED | `PAUSED_QUOTA`（含 reset_time）或 `RECOVERED_FROM_CRASH` 待重領 | Worker 自動續接 |
+| DONE-SELF | `COMPLETED` ＋ `agy-delivery/<task_id>-<slot>` 推送 | 待 Claude 驗收 |
+| REWORK | `FAIL`／Claude 驗收不通過 → 新工單（新 task_id，base 為最新 HEAD） | Claude 發單 |
+| ACCEPTED | Claude 獨立驗收：抓交付分支、核對 commit 與逐檔 sha256、讀碼、對原典、重跑 unit＋e2e、整合推送後同 SHA CI 全綠 | Claude |
+| BLOCKED | `BLOCKED_SECURITY_PRECONDITION`／`OWNERSHIP_VIOLATION` | Claude 修單 |
+
+Claude 喚醒協定：讀 Issue #11 → PR HEAD → 開啟中的 `[AGY-TASK]` 收據 → 同 SHA CI → 只處理狀態有變的工單（增量）。
 
 ## 6. 自我效能稽核（簡版）
 
@@ -128,7 +150,7 @@ Claude 喚醒協定：讀 Issue #11 → PR HEAD → 本檔 §4 → 同 SHA CI �
 
 調整（已寫入協定）：
 
-1. 大量施工交給 Antigravity（§5）；Claude 只做指揮、共用架構與獨立驗收。**不恢復大量 Claude 原生施工。**
+1. 大量施工經 GitHub Issue 交給 Antigravity（§5）；Claude 只做指揮、共用架構與獨立驗收。**不恢復大量 Claude 原生施工。**
 2. 子代理最多 1–2 個，優先中型模型；給精確檔案清單，禁止全庫掃描。
 3. 監督改事件驅動（CI 完成、推送被拒），不輪詢。
 4. 每 30 分鐘或每個里程碑寫 patch 檢查點，額度中斷不會丟失成果（本批 6 個 patch 即此方式保存）。
