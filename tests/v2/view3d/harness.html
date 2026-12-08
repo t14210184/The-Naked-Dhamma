@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>view3d harness</title>
+<script>
+// Test instrumentation: track pending rAF / timers / window+document listeners.
+(() => {
+  const pend = { raf: new Set(), timers: new Set(), listeners: 0 };
+  const rAF = window.requestAnimationFrame.bind(window), cAF = window.cancelAnimationFrame.bind(window);
+  window.requestAnimationFrame = cb => { const id = rAF(t => { pend.raf.delete(id); cb(t); }); pend.raf.add(id); return id; };
+  window.cancelAnimationFrame = id => { pend.raf.delete(id); cAF(id); };
+  const sT = window.setTimeout.bind(window), cT = window.clearTimeout.bind(window);
+  window.setTimeout = (cb, ms, ...a) => { const id = sT(() => { pend.timers.delete(id); typeof cb === "function" && cb(...a); }, ms); pend.timers.add(id); return id; };
+  window.clearTimeout = id => { pend.timers.delete(id); cT(id); };
+  const sI = window.setInterval.bind(window);
+  window.setInterval = (cb, ms, ...a) => { const id = sI(cb, ms, ...a); pend.timers.add(id); return id; };
+  const add = EventTarget.prototype.addEventListener, rem = EventTarget.prototype.removeEventListener;
+  EventTarget.prototype.addEventListener = function (...a) { if (this === window || this === document) pend.listeners++; return add.apply(this, a); };
+  EventTarget.prototype.removeEventListener = function (...a) { if (this === window || this === document) pend.listeners--; return rem.apply(this, a); };
+  window.__pending = () => ({ raf: pend.raf.size, timers: pend.timers.size, listeners: pend.listeners });
+  if (new URLSearchParams(location.search).has("nogl")) {
+    const gc = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...a) { return /webgl/.test(type) ? null : gc.call(this, type, ...a); };
+  }
+})();
+</script>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; font-family: system-ui, "Noto Sans TC", sans-serif; background: #f6ecd8; color: #3a2516; }
+  html.comfort body { font-size: 28px; }
+  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.2rem; padding: 1rem; max-width: 1400px; margin: 0 auto; }
+  section { background: #fbf4e4; border-radius: 18px; padding: .8rem; box-shadow: 0 2px 0 rgba(90,60,30,.18); }
+  h2 { font-size: 1rem; margin: .2rem .3rem .6rem; }
+</style>
+</head>
+<body>
+<main>
+  <section><h2>古鼓（示意模型）</h2><div id="drum"></div></section>
+  <section><h2>陶罐（示意模型）</h2><div id="pot"></div></section>
+  <section><h2>草筏（示意模型）</h2><div id="raft"></div></section>
+</main>
+<script type="module">
+import { createObjectViewer } from "../../../runtime/view3d/viewer.mjs";
+import { drumGeometry, potGeometry, raftGeometry } from "../../../runtime/view3d/geometry.mjs";
+const q = new URLSearchParams(location.search);
+const common = { reducedMotion: q.has("rm"), comfort: q.has("comfort"), forceFallback: q.has("force2d") };
+const meshes = {
+  drum: () => drumGeometry({ cracks: 5, pegs: 3, hideWraps: 2 }),
+  pot: () => potGeometry({ shape: "pot" }),
+  raft: () => raftGeometry(5),
+};
+const labels = { drum: "一面舊鼓的立體示意：木身、皮面、三根補釘與兩道皮帶", pot: "一只陶罐的立體示意", raft: "一張草筏的立體示意：五束草以繩捆紮" };
+window.viewers = {};
+for (const id of Object.keys(meshes)) {
+  if (q.has("only") && q.get("only") !== id) continue;
+  window.viewers[id] = createObjectViewer(document.getElementById(id), { label: labels[id], ...common }).setMesh(meshes[id]());
+}
+window.H = { drumGeometry, potGeometry, raftGeometry, createObjectViewer };
+window.__ready = true;
+</script>
+</body>
+</html>
