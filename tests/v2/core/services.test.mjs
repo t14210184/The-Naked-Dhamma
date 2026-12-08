@@ -112,3 +112,19 @@ test("bindAction needs a real <button>, ignores disabled, blocks key auto-repeat
   t.dispatchEvent(new Event("click"));
   assert.equal(n, 1, "listeners gone after dispose");
 });
+
+test("audio tolerates simple stage specs ({kind, freq, dur}) and ignores unknown fields; still off by default", async () => {
+  const { normalizeSpec } = await import("../../../runtime/core/audio.mjs");
+  const { AC, made } = fakeAC();
+  const a = createAudio({ win: null, AudioContextCtor: AC });
+  assert.equal(a.play({ kind: "pour", freq: 300, dur: 0.2 }), false, "off by default");
+  a.setEnabled(true);
+  assert.equal(a.play({ kind: "pour", freq: 300, dur: 0.2, mystery: { x: 1 } }), true);
+  assert.equal(a.play({ kind: "x", seconds: 0.4, lowpass: 900, gain: 0.2 }), true);
+  assert.equal(a.play({}), true, "empty object gets a soft default tone");
+  assert.equal(a.play(null), false);
+  assert.equal(a.play("nope"), false);
+  assert.equal(made.osc, 3);
+  const n = normalizeSpec({ freq: 1e9, seconds: 99, gain: 50 });
+  assert.ok(n.layers[0].freq <= 1200 && n.layers[0].dur <= 1.5 && n.vol <= 0.6, "clamped: no sudden loud peaks");
+});

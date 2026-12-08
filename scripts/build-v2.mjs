@@ -72,10 +72,15 @@ export function inviteText(scene, key = "intact") {
   return typeof scene.invite === "string" ? scene.invite : scene.invite[key];
 }
 
+/** quotes (witness-bound) plus claimQuotes [{field, snippet}] (claim fields), both optional. */
+export function quotesOf(scene) {
+  return [...(scene.quotes || []), ...(scene.claimQuotes || []).map((q) => ({ ...q, witness: "claim" }))];
+}
+
 export function validateScene(scene, { claims, evidence, root = DEFAULT_ROOT, fileId = scene && scene.id }) {
   const E = (m) => new BuildError(fileId || "?", m);
   if (!scene || typeof scene !== "object") throw E("scene is not an object");
-  for (const k of ["id", "title", "claim", "witnessesShown", "invite", "labels", "staticFrames", "closing", "quotes"]) {
+  for (const k of ["id", "title", "claim", "witnessesShown", "invite", "labels", "staticFrames", "closing"]) {
     if (scene[k] === undefined) throw E(`missing field ${k}`);
   }
   if (!/^[a-z][a-z0-9-]*$/.test(scene.id)) throw E(`bad id ${scene.id}`);
@@ -110,7 +115,8 @@ export function validateScene(scene, { claims, evidence, root = DEFAULT_ROOT, fi
   }
 
   // Literal substring check against the named registry field (PoC mechanism, kept).
-  for (const q of scene.quotes) {
+  const allQuotes = quotesOf(scene);
+  for (const q of allQuotes) {
     const label = `quote ${q.witness}.${q.field}`;
     let source;
     if (q.witness === "claim") {
@@ -136,7 +142,7 @@ export function validateScene(scene, { claims, evidence, root = DEFAULT_ROOT, fi
   }
 
   // Text rules over everything a builder wrote in the scene.
-  const own = strings({ title: scene.title, invite: scene.invite, verbLabel: scene.verbLabel, labels: scene.labels, frames: scene.staticFrames.map((f) => f.caption), closing: scene.closing, lines: lines.map((l) => l.label), legacy: scene.legacy });
+  const own = strings({ claimQuotes: (scene.claimQuotes || []).map((q) => q.snippet), title: scene.title, invite: scene.invite, verbLabel: scene.verbLabel, labels: scene.labels, frames: scene.staticFrames.map((f) => f.caption), closing: scene.closing, lines: lines.map((l) => l.label), legacy: scene.legacy });
   own.forEach((s, i) => { scanForbidden(s, `scene text #${i}`); checkMerged(s, `scene text #${i}`); });
   return { claim, witnesses, lines };
 }
@@ -161,7 +167,8 @@ function quoteHtml(q, witnesses) {
   return `<blockquote class="reg"><p>${esc(q.snippet)}</p><footer>出處：${from}</footer></blockquote>`;
 }
 
-export function renderScene(scene, { claim, witnesses, lines }, { root = DEFAULT_ROOT, related = [], scenesBuilt = [], cssLinks = [] } = {}) {
+export function renderScene(scene0, { claim, witnesses, lines }, { root = DEFAULT_ROOT, related = [], scenesBuilt = [], cssLinks = [] } = {}) {
+  const scene = { ...scene0, quotes: quotesOf(scene0) };
   const sawByLine = scene.closing.sawByLine || null;
   const frames = scene.staticFrames.map((f, i) => frameHtml(scene, f, i, root)).join("\n");
 

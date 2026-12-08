@@ -12,7 +12,7 @@ export const BAND_ORDER = Object.freeze([2, 1, 3, 0, 4]);
 // Where the n-th crack (and its patch) sits, in viewBox units. All are away from the strike
 // zone (drum head + a circle of 25% of the short side around the centre). Model design, not scripture.
 export const SLOTS = Object.freeze([
-  [50, 134, 6], [270, 134, -6], [52, 186, -8], [268, 186, 8], [66, 208, -10],
+  [50, 142, 6], [270, 142, -6], [52, 186, -8], [268, 186, 8], [66, 208, -10],
 ]);
 
 const STAVE = ["#9b6836", "#a8743f", "#945f2f", "#a8743f", "#9b6836"];

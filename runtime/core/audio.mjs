@@ -9,6 +9,23 @@
 
 const MASTER = 0.5; // headroom: no sudden loud peaks
 
+const num = (v, d) => (typeof v === "number" && Number.isFinite(v) ? v : d);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/** Accept the drum-style spec ({vol, lowpass, layers}) or any simple stage spec
+ *  ({kind, freq, endFreq, dur|seconds, lowpass, gain|vol}); unknown fields are ignored. */
+export function normalizeSpec(spec) {
+  if (!spec || typeof spec !== "object") return null;
+  if (Array.isArray(spec.layers)) return spec;
+  const dur = clamp(num(spec.dur, num(spec.seconds, 0.3)), 0.05, 1.5);
+  const freq = clamp(num(spec.freq, num(spec.hz, 220)), 40, 1200);
+  return {
+    vol: clamp(num(spec.gain, num(spec.vol, 0.25)), 0.0002, 0.6),
+    lowpass: clamp(num(spec.lowpass, 2400), 200, 8000),
+    layers: [{ type: "osc", wave: "sine", freq, endFreq: clamp(num(spec.endFreq, freq * 0.6), 30, 1200), dur, vol: 1 }],
+  };
+}
+
 function noiseBuffer(ac, dur, seed) {
   const n = Math.max(1, Math.floor(ac.sampleRate * dur));
   const buf = ac.createBuffer(1, n, ac.sampleRate);
@@ -43,7 +60,8 @@ export function createAudio({ win = typeof window !== "undefined" ? window : nul
     return ac;
   }
 
-  function play(spec) {
+  function play(rawSpec) {
+    const spec = on ? normalizeSpec(rawSpec) : null;
     if (!on || !spec) return false;
     const c = ensure();
     if (!c) return false;

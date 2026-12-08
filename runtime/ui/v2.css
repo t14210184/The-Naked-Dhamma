@@ -57,3 +57,4 @@ blockquote.reg footer{font-size:.875rem;color:var(--muted);margin-bottom:.4em}
 @media (min-width:900px){main{max-width:64rem}.cols{grid-template-columns:repeat(3,1fr)}}
 /* comfort: even the small print is at least the 28px base */
 html.comfort :is(.small,.chips,.proto,.modern-label,.frame-no,.tray-hint,blockquote.reg footer,.nd-toolbar button,figcaption,.nd-caption){font-size:1rem}
+[data-stage][data-enhanced]>[data-fallback]{display:none}

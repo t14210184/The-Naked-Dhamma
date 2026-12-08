@@ -48,6 +48,7 @@ export async function boot(doc = document, win = window) {
     scope.add(store.subscribe(sync));
     sync(store.getState());
     hold.commit();
+    host.setAttribute("data-enhanced", "");
     host.dataset.ready = "1";
     return { store, shell, dispose: () => { scope.dispose(); hold.rollback(); } };
   } catch (e) {
