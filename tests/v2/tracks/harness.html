@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tracks harness (test only)</title>
+<style>body{margin:0;padding:10px;font-family:system-ui,"Noto Sans CJK TC","PingFang TC",sans-serif;background:#f3ead0}
+.h-live{position:absolute;left:-9999px}.h-src{margin:10px auto;max-width:640px}</style>
+</head>
+<body>
+<main>
+<section data-stage="tracks"><div data-static>無 JS 靜態內容（測試用）</div></section>
+<div class="h-src"><button type="button" id="src-btn">這段出自哪裡</button> <button type="button" id="read-btn">展開閱讀</button></div>
+<div class="h-live" id="live" aria-live="polite" role="status"></div>
+</main>
+<script type="module">
+import * as stage from "../../../runtime/stages/tracks.mjs";
+import { createStore } from "./harness-store.mjs";
+const q = new URLSearchParams(location.search);
+if (q.get("comfort") === "1") document.documentElement.classList.add("comfort");
+const store = createStore(stage);
+const live = document.getElementById("live");
+const announced = [];
+const audioPlayed = [];
+const audio = { enabled: q.get("audio") === "1", play(spec) { if (audio.enabled) audioPlayed.push(spec); } };
+const dispatched = [];
+const ctx = {
+  dispatch(e) { dispatched.push(e); return store.dispatch(e); },
+  getState: store.getState, audio,
+  comfort: document.documentElement.classList.contains("comfort"),
+  reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
+  announce(t) { announced.push(t); live.textContent = t; },
+  t0: 0
+};
+document.getElementById("src-btn").addEventListener("click", () => store.dispatch({ type: "SOURCE_VIEW", id: "E00-MN27" }));
+document.getElementById("read-btn").addEventListener("click", () => store.dispatch({ type: "READ_OPEN", id: "story" }));
+let api = null, unsub = null;
+async function mountView(opts = {}) {
+  const view = await import("../../../runtime/stages/tracks.view.mjs");
+  const host = document.querySelector("[data-stage]");
+  api = view.mount(host, ctx);
+  host.querySelectorAll("[data-static]").forEach(n => n.remove());
+  unsub = store.subscribe((s, p) => api.update(s, p));
+}
+function unmountView() { if (unsub) unsub(); unsub = null; if (api) api.dispose(); api = null; }
+window.__tk = { store, stage, ctx, announced, audioPlayed, dispatched, mountView, unmountView, live,
+  setComfort(on) { document.documentElement.classList.toggle("comfort", on); ctx.comfort = on; } };
+if (q.get("auto") !== "0") { await mountView(); window.__tkReady = true; } else window.__tkReady = true;
+</script>
+</body>
+</html>

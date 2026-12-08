@@ -6,6 +6,10 @@
 // Deterministic: no clock, no randomness, sorted input, LF newlines, same bytes on every run.
 // Every registry-sourced sentence is checked by literal substring; nothing is hard-written
 // as scripture. Modern-design text (captions, labels) is shown under a visible 現代改編／示意 label.
+//
+// A scene marked `draft: true` is still loaded, validated and scanned exactly like a published
+// one (so a draft can never carry ineligible text), but no s/<id>.html is written and no other
+// page links to it. Drafts let a scene be built up in reviewed steps before it is published.
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -73,8 +77,12 @@ export function inviteText(scene, key = "intact") {
 }
 
 /** quotes (witness-bound) plus claimQuotes [{field, snippet}] (claim fields), both optional. */
+// A claim-level quote may be written as { witness: "claim", field }, listed under claimQuotes, or
+// written as { claim, field, witnesses } (the claim id plus the shown witnesses it is attributed to).
+// All three are checked against the same claim field; the third form is also checked in validateScene.
 export function quotesOf(scene) {
-  return [...(scene.quotes || []), ...(scene.claimQuotes || []).map((q) => ({ ...q, witness: "claim" }))];
+  const norm = (q) => (q.claim !== undefined && q.witness === undefined ? { ...q, witness: "claim" } : q);
+  return [...(scene.quotes || []).map(norm), ...(scene.claimQuotes || []).map((q) => ({ ...q, witness: "claim" }))];
 }
 
 export function validateScene(scene, { claims, evidence, root = DEFAULT_ROOT, fileId = scene && scene.id }) {
@@ -87,6 +95,7 @@ export function validateScene(scene, { claims, evidence, root = DEFAULT_ROOT, fi
   if (scene.id !== fileId) throw E(`scene id ${scene.id} does not match its file name ${fileId}`);
   if (!scene.invite || (typeof scene.invite !== "string" && typeof scene.invite.intact !== "string")) throw E("invite needs a string or {intact, cracked, patched}");
   if (typeof scene.closing.saw !== "string" || typeof scene.closing.limits !== "string") throw E("closing needs saw and limits");
+  if (scene.draft !== undefined && typeof scene.draft !== "boolean") throw E("draft must be true or false");
 
   const claim = claims.find((c) => c.id === scene.claim);
   if (!claim) throw E(`claim ${scene.claim} not found in registry`);
@@ -120,6 +129,11 @@ export function validateScene(scene, { claims, evidence, root = DEFAULT_ROOT, fi
     const label = `quote ${q.witness}.${q.field}`;
     let source;
     if (q.witness === "claim") {
+      if (q.claim !== undefined) {
+        if (q.claim !== scene.claim) throw E(`${label}: quote claim ${q.claim} is not the scene claim ${scene.claim}`);
+        if (!Array.isArray(q.witnesses) || !q.witnesses.length) throw E(`${label}: a quote with a claim id must name its witnesses`);
+        for (const w of q.witnesses) if (!scene.witnessesShown.includes(w)) throw E(`${label}: witness ${w} not shown`);
+      }
       if (!ALLOWED_CLAIM_FIELDS.includes(q.field)) throw E(`${label}: claim field not allowed on page`);
       source = claim[q.field];
     } else {
@@ -303,11 +317,21 @@ export async function buildAll({ root = DEFAULT_ROOT, scenesDir = join(root, "co
     const v = validateScene(scene, { claims: reg.claims, evidence: reg.evidence, root, fileId: f.id });
     scenes.push({ scene, v, file: f.file });
   }
-  const ids = scenes.map((s) => s.scene.id);
-  const metas = scenes.map((s) => ({ id: s.scene.id, title: s.scene.title }));
+  const published = scenes.filter((s) => s.scene.draft !== true);
+  const drafts = scenes.filter((s) => s.scene.draft === true).map((s) => s.scene.id);
+  const ids = published.map((s) => s.scene.id);
+  const metas = published.map((s) => ({ id: s.scene.id, title: s.scene.title }));
   mkdirSync(outDir, { recursive: true });
   const out = [];
-  for (const { scene, v, file } of scenes) {
+  for (const { scene, file } of scenes.filter((s) => s.scene.draft === true)) {
+    // drafts: same source scans as published scenes, nothing written
+    for (const sf of [file, ...sourceFiles(root, scene.id)]) {
+      const txt = readFileSync(sf, "utf8");
+      scanForbidden(txt, sf.slice(root.length + 1));
+      scanForbidden(txt, sf.slice(root.length + 1) + " (product)", PRODUCT_FORBIDDEN);
+    }
+  }
+  for (const { scene, v, file } of published) {
     const cssDir = join(root, "assets/v2", scene.id);
     const cssLinks = existsSync(cssDir) ? readdirSync(cssDir).filter((n) => n.endsWith(".css")).sort().map((n) => `../assets/v2/${scene.id}/${n}`) : [];
     for (const extra of scene.styles || []) {
@@ -329,7 +353,7 @@ export async function buildAll({ root = DEFAULT_ROOT, scenesDir = join(root, "co
     out.push({ id: scene.id, file: target, bytes: Buffer.byteLength(html), css: cssLinks.length, scanned: scanned.length });
     log(`built ${scene.id}.html  ${Buffer.byteLength(html)} bytes  claim ${scene.claim}  witnesses ${scene.witnessesShown.join("+")}  css ${cssLinks.length}  scanned ${scanned.length} source file(s)`);
   }
-  log(`build-v2: ${out.length} scene(s) built, 0 skipped`);
+  log(`build-v2: ${out.length} scene(s) built, ${drafts.length} skipped${drafts.length ? ` (draft: ${drafts.join(", ")})` : ""}`);
   return out;
 }
 

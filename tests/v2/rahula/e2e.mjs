@@ -1,0 +1,287 @@
+// Browser tests for the rahula scene (chromium only; real phones / WebKit / screen readers are NOT run here).
+import assert from "node:assert/strict";
+import { mkdirSync } from "node:fs";
+import { createRequire } from "node:module";
+import { startServer } from "./server.mjs";
+
+let chromium;
+try { ({ chromium } = await import("playwright")); } catch {
+  const req = createRequire("/usr/local/lib/node_modules_global/");
+  ({ chromium } = req("playwright"));
+}
+const SHOTS = process.env.SHOTS_DIR || "/tmp/claude-0/s/044939893251/scratchpad/shots-rahula";
+mkdirSync(SHOTS, { recursive: true });
+const { srv, port } = await startServer(0);
+const base = `http://127.0.0.1:${port}/tests/v2/rahula/harness.html`;
+const browser = await chromium.launch();
+let checks = 0;
+const ok = (c, m) => { assert.ok(c, m); checks++; };
+const eq = (a, b, m) => { assert.deepEqual(a, b, m); checks++; };
+const errors = [];
+
+async function open(vp, qs = "", opts = {}) {
+  const ctx = await browser.newContext({ viewport: vp, reducedMotion: opts.reduce ? "reduce" : "no-preference", hasTouch: !!opts.touch, isMobile: !!opts.touch, deviceScaleFactor: 2 });
+  const page = await ctx.newPage();
+  page.on("console", m => { if (m.type() === "error") errors.push(`${vp.width}${qs}: ${m.text()}`); });
+  page.on("pageerror", e => errors.push(`${vp.width}${qs}: ${e}`));
+  await page.goto(base + qs);
+  await page.waitForFunction(() => window.__ready);
+  return { page, ctx };
+}
+const game = page => page.evaluate(() => JSON.parse(JSON.stringify(window.__h.store.getState().game)));
+const tap = async (page, sel) => { const l = page.locator(sel + ":visible").first(); await l.scrollIntoViewIfNeeded(); await l.click(); };
+
+// keyboard-only: reach the element by Tab, activate with Enter or Space
+async function tabTo(page, sel) {
+  for (let i = 0; i < 90; i++) {
+    const hit = await page.evaluate(s => { const a = document.activeElement; return !!(a && a.matches && a.matches(s)); }, sel);
+    if (hit) return;
+    await page.keyboard.press("Tab");
+  }
+  throw new Error("Tab never reached " + sel);
+}
+let flip = 0;
+async function key(page, sel) { await tabTo(page, sel); await page.keyboard.press(flip++ % 2 ? "Enter" : "Space"); }
+
+// ---- comfort / overlap checkers (run inside the page)
+const audit = (page, comfort) => page.evaluate(comfort => {
+  const root = document.querySelector(".rh");
+  const vis = e => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden" && !e.closest("[hidden]");
+  const out = { small: [], text: [], overlap: [], buttons: 0 };
+  const btns = [...root.querySelectorAll("button")].filter(vis);
+  out.buttons = btns.length;
+  for (const b of btns) {
+    const r = b.getBoundingClientRect();
+    if (comfort && (r.width < 56 - 0.5 || r.height < 56 - 0.5)) out.small.push((b.getAttribute("data-act") || b.className) + ":" + Math.round(r.width) + "x" + Math.round(r.height));
+    if (!comfort && (r.width < 44 - 0.5 || r.height < 44 - 0.5)) out.small.push((b.getAttribute("data-act") || b.className) + ":" + Math.round(r.width) + "x" + Math.round(r.height));
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    if (cx < 0 || cy < 0 || cx > innerWidth || cy > innerHeight) { b.scrollIntoView({ block: "center" }); }
+    const r2 = b.getBoundingClientRect(), x = r2.left + r2.width / 2, y = r2.top + r2.height / 2;
+    const top = document.elementFromPoint(x, y);
+    if (!top || !(top === b || b.contains(top))) out.overlap.push((b.getAttribute("data-act") || b.className) + " covered by " + (top && (top.className.baseVal ?? top.className) || top && top.tagName));
+  }
+  if (comfort) {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) {
+      if (!n.nodeValue.trim()) continue;
+      const e = n.parentElement;
+      if (!e || e.closest("svg") || e.closest("style") || !vis(e)) continue;
+      const fs = parseFloat(getComputedStyle(e).fontSize);
+      if (fs < 28 - 0.01) out.text.push(e.tagName + ":" + fs + ":" + n.nodeValue.trim().slice(0, 10));
+    }
+  }
+  return out;
+}, comfort);
+async function expectClean(page, comfort, label) {
+  const a = await audit(page, comfort);
+  eq(a.small, [], `${label}: small controls`); eq(a.text, [], `${label}: small text`); eq(a.overlap, [], `${label}: overlapping targets`);
+  ok(a.buttons >= 3, label + ": has controls");
+}
+
+const WORDS = { MN61: "留少水、瀉盡、倒覆、翻仰", MA14: "留少水、倒盡、倒覆、翻仰", T1442: "留少水、瀉盡、傾側、覆地" };
+async function vesselByTap(page) {
+  for (const w of ["MN61", "MA14", "T1442"]) {
+    await tap(page, `[data-act="witness"][data-v="${w}"]`);
+    let g = await game(page); eq([g.witness, g.step], [w, 0], "witness resets step");
+    const words = [];
+    for (let i = 1; i <= 4; i++) {
+      await tap(page, '[data-act="tilt"]');
+      g = await game(page); eq(g.step, i);
+      words.push(await page.locator('.rh-order li[data-state="now"]').innerText());
+      ok((await page.locator('[data-el="caption"]').innerText()).includes("現代改編／示意"));
+    }
+    eq(words.join("、"), WORDS[w], w + " order shown");
+    ok(await page.locator('[data-act="tilt"]').isHidden(), "vessel button gone at the end");
+    ok(await page.locator('[data-act="next-part"]').isVisible());
+    ok((await page.locator('[data-el="quote"]').innerText()).includes(info(w)), w + " quote names its witness");
+    await tap(page, '[data-act="reset-vessel"]'); eq((await game(page)).step, 0);
+  }
+}
+const info = w => ({ MN61: "MN 61", MA14: "第14經", T1442: "卷24" }[w]);
+
+async function mirrorByTap(page) {
+  await tap(page, '[data-act="part"][data-v="mirror"]');
+  for (const f of ["body", "speech", "mind"]) {
+    for (const branch of ["avoid", "stop", "continue"]) {
+      await tap(page, '[data-act="reset-mirror"]');
+      await tap(page, `[data-act="faculty"][data-v="${f}"]`);
+      await tap(page, '[data-el="pick"]');
+      ok(await page.locator('[data-el="mirror"]').getAttribute("data-up") === "1");
+      await tap(page, '[data-el="mirror"]');
+      if (branch === "avoid") await tap(page, '[data-act="choose"][data-v="avoid"]');
+      else { await tap(page, '[data-act="choose"][data-v="go"]'); await tap(page, `[data-act="choose"][data-v="${branch}"]`); }
+      let g = await game(page); eq(g.mTime, "after");
+      const frozen = JSON.stringify([g.choices, g.mTime]);
+      const roomBefore = await page.locator(".rh-room").evaluate(e => [...e.attributes].map(a => a.name + "=" + a.value).sort().join("|"));
+      // look back: the mirror shows an earlier moment, the room (the present) and the record stay
+      await tap(page, '[data-act="time"][data-v="before"]');
+      g = await game(page);
+      eq(JSON.stringify([g.choices, g.mTime]), frozen, "looking back leaves the record alone");
+      eq(g.viewTime, "before");
+      eq(await page.locator(".rh-room").evaluate(e => [...e.attributes].map(a => a.name + "=" + a.value).sort().join("|")), roomBefore, "the present room is unchanged while looking back");
+      ok(await page.locator('[data-el="caption"]').innerText().then(t => t.includes("不會改")), "looking-back caption");
+      await tap(page, '[data-el="mirror"]');
+      while (await page.locator('[data-act="after"]').count()) await tap(page, '[data-act="after"]');
+      g = await game(page); ok(g.after.cultivated, f + " " + branch + " complete");
+    }
+  }
+  await tap(page, '[data-act="closing"]');
+  const c = await page.locator('[data-el="closing"]').innerText();
+  for (const s of ["你看到的", "經文說的", "模型的限制", "出家規範的發露程序與現代人際道歉須分開", "不是逐字歷史實錄"]) ok(c.includes(s), "closing has " + s);
+  eq((await game(page)).ran.length, 3);
+}
+
+async function keyboardFlow(page) {
+  await key(page, '[data-act="witness"][data-v="T1442"]');
+  for (let i = 0; i < 4; i++) await key(page, '[data-act="tilt"]');
+  let g = await game(page); eq([g.witness, g.step], ["T1442", 4]);
+  await key(page, '[data-act="next-part"]');
+  await key(page, '[data-act="faculty"][data-v="mind"]');
+  await key(page, '[data-act="mirror"]:not([hidden])');
+  g = await game(page); ok(g.mirrorUp, "mirror raised by keyboard");
+  await key(page, '[data-act="time"][data-v="before"]');
+  await key(page, '[data-act="mirror"]:not([hidden])');
+  g = await game(page); ok(!g.mirrorUp, "mirror lowered by keyboard");
+  await key(page, '[data-act="choose"][data-v="go"]');
+  await key(page, '[data-act="choose"][data-v="stop"]');
+  for (let i = 0; i < 3; i++) await key(page, '[data-act="after"]');
+  g = await game(page); ok(g.after.cultivated && g.ran.includes("mind"), "run finished by keyboard alone");
+  await key(page, '[data-act="closing"]');
+  eq((await game(page)).part, "closing");
+}
+
+try {
+  // ---- viewports: tap flows, layout, overflow, first-screen verb
+  for (const vp of [{ width: 320, height: 640 }, { width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    const { page, ctx } = await open(vp, "", { touch: vp.width < 600 });
+    ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${vp.width}: no horizontal overflow`);
+    const vb = await page.locator('[data-act="tilt"]').boundingBox();
+    ok(vb && vb.y >= 0 && vb.y + vb.height <= vp.height, `${vp.width}: the verb sits on the vessel inside the first screen`);
+    await expectClean(page, false, `${vp.width} vessel`);
+    await vesselByTap(page);
+    await tap(page, '[data-act="tilt"]');
+    await expectClean(page, false, `${vp.width} vessel mid`);
+    await mirrorByTap(page);
+    await ctx.close();
+  }
+  // ---- keyboard only
+  {
+    const { page, ctx } = await open({ width: 390, height: 844 });
+    await keyboardFlow(page);
+    await ctx.close();
+  }
+  // ---- comfort: sizes, no overlap, no animation; plus a negative mutation proving detection
+  {
+    const { page, ctx } = await open({ width: 390, height: 844 }, "?comfort");
+    ok(await page.evaluate(() => document.documentElement.classList.contains("comfort")));
+    ok(await page.locator(".rh").evaluate(e => e.classList.contains("rh-calm")), "comfort => calm");
+    await expectClean(page, true, "comfort vessel start");
+    await tap(page, '[data-act="tilt"]'); await tap(page, '[data-act="tilt"]');
+    await expectClean(page, true, "comfort vessel mid");
+    for (let i = 0; i < 2; i++) await tap(page, '[data-act="tilt"]');
+    await expectClean(page, true, "comfort vessel done");
+    await tap(page, '[data-act="part"][data-v="mirror"]');
+    await expectClean(page, true, "comfort mirror before");
+    await tap(page, '[data-el="pick"]');
+    await expectClean(page, true, "comfort mirror raised");
+    await tap(page, '[data-el="mirror"]');
+    await tap(page, '[data-act="choose"][data-v="go"]');
+    await expectClean(page, true, "comfort mirror during");
+    await tap(page, '[data-act="choose"][data-v="stop"]'); await tap(page, '[data-act="after"]');
+    await expectClean(page, true, "comfort mirror after");
+    await tap(page, '[data-act="part"][data-v="closing"]');
+    await expectClean(page, true, "comfort closing");
+    const anim = await page.evaluate(() => [getComputedStyle(document.querySelector(".pp-body")).animationName, getComputedStyle(document.querySelector(".v-rot")).transitionDuration]);
+    eq(anim, ["none", "0s"], "comfort disables animation");
+    // mutation negative: a 40px control and a 20px text must be flagged
+    await tap(page, '[data-act="part"][data-v="vessel"]');
+    await page.evaluate(() => { const b = document.querySelector('[data-act="reset-vessel"]:not([hidden])') || document.querySelector('[data-act="part"]'); b.style.cssText = "min-height:0!important;min-width:0!important;width:40px;height:40px;padding:0"; const p = document.querySelector(".rh-caption"); p.style.setProperty("font-size", "20px", "important"); p.querySelectorAll("*").forEach(x => x.style.setProperty("font-size", "20px", "important")); });
+    const bad = await audit(page, true);
+    ok(bad.small.length >= 1, "mutation: 40px control detected");
+    ok(bad.text.length >= 1, "mutation: 20px text detected");
+    await ctx.close();
+  }
+  // ---- reduced motion (media query) in normal mode
+  {
+    const { page, ctx } = await open({ width: 390, height: 844 }, "", { reduce: true });
+    const s = await page.evaluate(() => [getComputedStyle(document.querySelector(".pp-body")).animationName, getComputedStyle(document.querySelector(".v-rot")).transitionDuration, document.querySelector(".rh").classList.contains("rh-calm")]);
+    eq(s, ["none", "0s", true], "reduced motion");
+    await tap(page, '[data-act="tilt"]'); await tap(page, '[data-act="tilt"]');
+    ok(await page.locator(".rh-vessel").getAttribute("data-stream") === "1", "state still visible without animation: stream drawn");
+    await ctx.close();
+  }
+  // ---- normal motion: life (breathing, blink) is running
+  {
+    const { page, ctx } = await open({ width: 390, height: 844 });
+    const a = await page.evaluate(() => [getComputedStyle(document.querySelector(".pp-body")).animationName, getComputedStyle(document.querySelector(".pp-lid")).animationName]);
+    eq(a, ["rh-breathe", "rh-blink"], "breathing and blink animate");
+    const hands = await page.evaluate(() => ({ circles: document.querySelectorAll(".v-hands circle").length, face: document.querySelectorAll(".v-hands [class*=face], .v-hands [class*=pupil]").length }));
+    eq(hands, { circles: 0, face: 0 }, "the Buddha is drawn as sleeve and hands only, no face");
+    // announce + sound default off
+    await tap(page, '[data-act="tilt"]');
+    ok((await page.evaluate(() => window.__h.announcements.length)) >= 1);
+    eq(await page.evaluate(() => window.__h.plays.length), 0, "sound is off by default");
+    // pose changes visibly: vessel rotation / water level / hands
+    const p1 = await page.locator(".v-rot").evaluate(e => e.style.transform);
+    await tap(page, '[data-act="tilt"]');
+    ok((await page.locator(".v-rot").evaluate(e => e.style.transform)) !== p1);
+    await page.screenshot({ path: `${SHOTS}/vessel-pour-390.png` });
+    // witness difference is visible: T1442 side pose vs MN invert pose
+    await tap(page, '[data-act="reset-vessel"]');
+    await tap(page, '[data-act="witness"][data-v="MN61"]');
+    for (let i = 0; i < 3; i++) await tap(page, '[data-act="tilt"]');
+    const mn3 = await page.locator(".v-pos").evaluate(e => e.style.transform + "|" + document.querySelector(".v-rot").style.transform);
+    await tap(page, '[data-act="witness"][data-v="T1442"]');
+    for (let i = 0; i < 3; i++) await tap(page, '[data-act="tilt"]');
+    const t3 = await page.locator(".v-pos").evaluate(e => e.style.transform + "|" + document.querySelector(".v-rot").style.transform);
+    ok(mn3 !== t3, "step 3 looks different per witness");
+    // drag accelerator: horizontal drag on the vessel tilts exactly one step and does not double fire
+    await tap(page, '[data-act="reset-vessel"]');
+    const box = await page.locator('[data-act="tilt"]').boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 70, box.y + box.height / 2, { steps: 6 }); await page.mouse.up();
+    eq((await game(page)).step, 1, "drag = one step, click swallowed");
+    await page.screenshot({ path: `${SHOTS}/vessel-after-drag-390.png` });
+    await ctx.close();
+  }
+  // ---- sound opt-in plays sounds; captions still shown
+  {
+    const { page, ctx } = await open({ width: 390, height: 844 }, "?sound");
+    await tap(page, '[data-act="tilt"]'); await tap(page, '[data-act="tilt"]');
+    ok((await page.evaluate(() => window.__h.plays.length)) >= 2, "sound plays when enabled");
+    ok((await page.locator('[data-el="caption"]').innerText()).length > 5);
+    await ctx.close();
+  }
+  // ---- screenshots at 390 + dispose leaves nothing behind
+  {
+    const { page, ctx } = await open({ width: 390, height: 844 });
+    await page.screenshot({ path: `${SHOTS}/vessel-start-390.png` });
+    for (const w of ["MN61", "T1442"]) { await tap(page, `[data-act="witness"][data-v="${w}"]`); for (let i = 0; i < 4; i++) await tap(page, '[data-act="tilt"]'); await page.waitForTimeout(1100); await page.screenshot({ path: `${SHOTS}/vessel-${w}-end-390.png` }); }
+    await tap(page, '[data-act="part"][data-v="mirror"]'); await page.screenshot({ path: `${SHOTS}/mirror-before-390.png` });
+    await tap(page, '[data-el="pick"]'); await page.waitForTimeout(700); await page.screenshot({ path: `${SHOTS}/mirror-raised-390.png` });
+    await tap(page, '[data-el="mirror"]');
+    await tap(page, '[data-act="choose"][data-v="go"]'); await tap(page, '[data-act="choose"][data-v="continue"]'); await page.waitForTimeout(700);
+    await page.screenshot({ path: `${SHOTS}/mirror-after-390.png` });
+    await tap(page, '[data-act="time"][data-v="before"]'); await page.waitForTimeout(700); await page.screenshot({ path: `${SHOTS}/mirror-look-back-390.png` });
+    await tap(page, '[data-act="part"][data-v="closing"]'); await page.screenshot({ path: `${SHOTS}/closing-390.png`, fullPage: true });
+    const before = await page.evaluate(() => ({ t: window.__track.timeouts.size, i: window.__track.intervals.size, r: window.__track.raf.size, l: window.__track.listeners }));
+    eq([before.t, before.i, before.r], [0, 0, 0], "no live timers/rAF while running");
+    // Playwright injects its own window listeners; the view must add and keep none of its own.
+    await page.evaluate(() => window.__h.dispose());
+    const l0 = await page.evaluate(() => window.__track.listeners);
+    await page.evaluate(() => window.__h.remount());
+    eq(await page.evaluate(() => window.__track.listeners), l0, "mounting adds no window/document listeners");
+    eq(l0, before.l, "listener count unchanged by mount+dispose");
+    await page.evaluate(() => window.__h.dispose());
+    const after = await page.evaluate(() => ({ nodes: document.querySelectorAll(".rh, [data-rahula-style], [data-rahula]").length, host: document.getElementById("host").children.length, t: window.__track.timeouts.size, i: window.__track.intervals.size, r: window.__track.raf.size, l: window.__track.listeners - 0 }));
+    eq(after, { nodes: 0, host: 0, t: 0, i: 0, r: 0, l: l0 }, "dispose leaves nothing");
+    await page.evaluate(() => window.__h.remount());
+    ok(await page.locator(".rh").count() === 1, "remount after dispose works");
+    await ctx.close();
+  }
+  eq(errors, [], "zero console / page errors");
+  console.log(`RAHULA_E2E_PASS checks=${checks} shots=${SHOTS}`);
+} catch (e) {
+  console.error("RAHULA_E2E_FAIL", e.message, errors.slice(0, 5));
+  process.exitCode = 1;
+} finally { await browser.close(); srv.close(); }

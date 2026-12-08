@@ -1,0 +1,148 @@
+/* Raft stage (R11, scene "raft"). Paper-cut diorama: ochre, terracotta, straw yellow, indigo cloth, moss green. */
+.raft-root{--ink:#3a2a1c;--paper:#f6ecd2;--paper2:#efe0b8;--straw:#e6c867;--terra:#b4573a;--indigo:#2d3b6b;--moss:#5b6c36;
+  box-sizing:border-box;max-width:560px;margin:0 auto;padding:0 0 24px;color:var(--ink);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;opacity:0;transition:opacity .25s}
+.raft-root.is-styled{opacity:1}
+.raft-root *{box-sizing:border-box}
+.raft-invite{margin:0 0 8px;font-size:1.06em;font-weight:600;line-height:1.55}
+.raft-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:0;list-style:none}
+.raft-chips li{font-size:12.5px;line-height:1.4;padding:2px 9px;border-radius:999px;background:var(--paper2);border:1px solid #cdb27a;color:#5c4526}
+.raft-stage{position:relative;width:100%;aspect-ratio:360/420;border-radius:18px;overflow:hidden;background:#f0d98f;box-shadow:0 6px 18px rgba(58,42,28,.28),inset 0 0 0 2px var(--paper)}
+.raft-svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.raft-hit{position:absolute;left:calc(var(--x) * 1%);top:calc(var(--y) * 1%);width:64px;height:56px;transform:translate(-50%,-50%);padding:0;margin:0;cursor:pointer;
+  background:rgba(246,236,210,.14);border:2px dashed rgba(246,236,210,.9);border-radius:16px;color:transparent;font-size:1px;-webkit-tap-highlight-color:transparent}
+.raft-hit:hover{background:rgba(246,236,210,.34)}
+.raft-hit[hidden]{display:none}
+.raft-caption{margin:12px 2px 6px;min-height:4.9em;font-size:1.02em;line-height:1.6}
+.raft-sound{margin:0 2px 6px;font-size:.88em;color:#6a5030}
+.raft-sound:empty{display:none}
+.raft-quote{margin:0 0 10px;padding:8px 12px;border-left:4px solid var(--terra);background:var(--paper2);border-radius:0 10px 10px 0}
+.raft-quote[hidden]{display:none}
+.raft-quote q{quotes:"「" "」";font-weight:600}
+.raft-quote cite{display:block;margin-top:4px;font-size:.84em;font-style:normal;color:#6a5030}
+.raft-actions,.raft-tools{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.raft-choice{margin:8px 0}
+.raft-choice[hidden],.raft-actions [hidden],.raft-sources[hidden],.raft-closing[hidden]{display:none}
+.raft-choice-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 0}
+.raft-choice-label{flex:0 0 100%;font-size:.88em;font-weight:700;color:#5c4526}
+.raft-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:48px;padding:8px 18px;font:inherit;font-weight:700;color:var(--ink);background:var(--straw);
+  border:2px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 rgba(58,42,28,.55);cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.raft-btn:hover{background:#efd57c}
+.raft-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(58,42,28,.55)}
+.raft-btn.is-primary{background:var(--terra);color:#fff8e8}
+.raft-btn.is-primary:hover{background:#c4664a}
+.raft-btn.is-quiet{background:var(--paper);box-shadow:none}
+.raft-btn[data-ready="false"]{opacity:.8}
+.raft-root button:focus-visible,.raft-root a:focus-visible{outline:4px solid #1b6fd1;outline-offset:3px}
+.raft-sources,.raft-closing{margin:10px 0;padding:12px 14px;border-radius:14px;background:var(--paper);border:2px solid #cdb27a}
+.raft-sources h3,.raft-closing h3{margin:0 0 6px;font-size:1.02em}
+.raft-source{margin:0 0 12px;padding:0}
+.raft-source dt{font-weight:700}
+.raft-source dd{margin:2px 0 6px}
+.raft-closing{display:grid;gap:10px}
+.raft-col{padding:10px 12px;border-radius:12px;background:#fff8e6;border:1px solid #d8c08a}
+.raft-col h3{color:var(--terra)}
+.raft-col p{margin:0 0 8px}
+.raft-col blockquote{margin:0 0 8px;padding:6px 10px;border-left:3px solid var(--moss);background:#f3ead0}
+.raft-col blockquote cite{display:block;font-size:.84em;font-style:normal;color:#6a5030}
+.raft-col .raft-cite{font-size:.84em;color:#6a5030}
+@media (min-width:640px){.raft-closing{grid-template-columns:1fr}}
+
+/* ---- animation of the puppet and the scene (all disabled in reduced motion and comfort) ---- */
+.raft-svg .j{transition:transform .55s cubic-bezier(.3,.7,.3,1)}
+.raft-svg .fig{--lean:0deg;--headT:0deg;--hipF:0deg;--kneeF:0deg;--hipB:0deg;--kneeB:0deg;--shF:4deg;--elF:-10deg;--shB:-3deg;--elB:-8deg;--bd:3.6s}
+.raft-svg .j-torso{transform:rotate(var(--lean))}
+.raft-svg .j-head{transform:rotate(var(--headT))}
+.raft-svg .j-thighF{transform:rotate(var(--hipF))}.raft-svg .j-shinF{transform:rotate(var(--kneeF))}
+.raft-svg .j-thighB{transform:rotate(var(--hipB))}.raft-svg .j-shinB{transform:rotate(var(--kneeB))}
+.raft-svg .j-armF{transform:rotate(var(--shF))}.raft-svg .j-foreF{transform:rotate(var(--elF))}
+.raft-svg .j-armB{transform:rotate(var(--shB))}.raft-svg .j-foreB{transform:rotate(var(--elB))}
+.raft-svg .fig[data-pose="sit"]{--lean:5deg;--hipF:-88deg;--kneeF:84deg;--hipB:-80deg;--kneeB:76deg;--shF:-26deg;--elF:-58deg;--shB:-16deg;--elB:-44deg;--headT:-2deg}
+/* carrying: visibly burdened posture (a world state, not a penalty) */
+.raft-svg .fig[data-burden="head"]{--lean:13deg;--headT:-6deg;--hipF:-12deg;--kneeF:22deg;--hipB:-5deg;--kneeB:16deg;--shF:-192deg;--elF:-6deg;--shB:-200deg;--elB:-8deg;--bd:2.6s}
+.raft-svg .fig[data-burden="shoulder"]{--lean:19deg;--headT:9deg;--hipF:-14deg;--kneeF:26deg;--hipB:-6deg;--kneeB:20deg;--shF:8deg;--elF:-10deg;--shB:-150deg;--elB:-30deg;--bd:2.6s}
+.raft-svg .carry{display:none}
+.raft-svg .fig[data-burden="head"] .carry-head{display:inline;animation:liftIn .7s ease-out}
+.raft-svg .fig[data-burden="shoulder"] .carry-shoulder{display:inline;animation:liftIn .7s ease-out}
+@keyframes liftIn{from{opacity:0}to{opacity:1}}
+.raft-svg .fig[data-pose="walk"]{--sw:24;--asw:20;--kn:34;--wd:.42s;--bob:1.8}
+.raft-svg .fig[data-pose="walk"][data-burden="head"],.raft-svg .fig[data-pose="walk"][data-burden="shoulder"]{--sw:9;--asw:4;--kn:14;--wd:.9s;--bob:.9}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.014,1.03)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+@keyframes swing{from{transform:rotate(calc(var(--sw) * 1deg))}to{transform:rotate(calc(var(--sw) * -1deg))}}
+@keyframes swingArm{from{transform:rotate(calc(var(--asw) * 1deg))}to{transform:rotate(calc(var(--asw) * -1deg))}}
+@keyframes flex{from{transform:rotate(calc(var(--kn) * 1deg))}to{transform:rotate(0deg)}}
+@keyframes step{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(var(--bob) * -1px))}}
+.raft-svg .a-torso{animation:breathe var(--bd) ease-in-out infinite}
+.raft-svg .eye{animation:blink 5.4s ease-in-out infinite}
+.raft-svg .fig[data-pose="walk"] .a-thighF{animation:swing var(--wd) ease-in-out infinite alternate}
+.raft-svg .fig[data-pose="walk"] .a-thighB{animation:swing var(--wd) ease-in-out infinite alternate;animation-delay:calc(var(--wd) * -1)}
+.raft-svg .fig[data-pose="walk"] .a-shinF{animation:flex var(--wd) ease-in infinite alternate}
+.raft-svg .fig[data-pose="walk"] .a-shinB{animation:flex var(--wd) ease-in infinite alternate;animation-delay:calc(var(--wd) * -1)}
+.raft-svg .fig[data-pose="walk"]:not([data-burden="head"]) .a-armF{animation:swingArm var(--wd) ease-in-out infinite alternate;animation-delay:calc(var(--wd) * -1)}
+.raft-svg .fig[data-pose="walk"]:not([data-burden="head"]) .a-armB{animation:swingArm var(--wd) ease-in-out infinite alternate}
+.raft-svg .fig[data-pose="walk"] .a-body{animation:step var(--wd) ease-in-out infinite}
+/* reaction poses (one-shot, class re-applied by the view per action) */
+@keyframes reachDown{0%,100%{transform:rotate(0)}38%{transform:rotate(36deg)}}
+@keyframes reachArm{0%,100%{transform:rotate(0)}38%{transform:rotate(-30deg)}}
+@keyframes reachLeg{0%,100%{transform:rotate(0)}38%{transform:rotate(-22deg)}}
+@keyframes reachShin{0%,100%{transform:rotate(0)}38%{transform:rotate(34deg)}}
+.raft-svg .fig.react-gather .a-torso{animation:reachDown .8s ease-in-out}
+.raft-svg .fig.react-gather .a-armF,.raft-svg .fig.react-gather .a-armB{animation:reachArm .8s ease-in-out}
+.raft-svg .fig.react-gather .a-thighF,.raft-svg .fig.react-gather .a-thighB{animation:reachLeg .8s ease-in-out}
+.raft-svg .fig.react-gather .a-shinF,.raft-svg .fig.react-gather .a-shinB{animation:reachShin .8s ease-in-out}
+@keyframes tie{0%,100%{transform:rotate(0)}25%,75%{transform:rotate(22deg)}50%{transform:rotate(26deg)}}
+@keyframes tieArm{0%,100%{transform:rotate(0)}25%{transform:rotate(-36deg)}50%{transform:rotate(-24deg)}75%{transform:rotate(-38deg)}}
+.raft-svg .fig.react-bind .a-torso{animation:tie .8s ease-in-out}
+.raft-svg .fig.react-bind .a-armF,.raft-svg .fig.react-bind .a-armB{animation:tieArm .8s ease-in-out}
+@keyframes strokeHand{0%,100%{transform:rotate(0)}30%{transform:rotate(-34deg)}65%{transform:rotate(16deg)}}
+@keyframes strokeTorso{0%,100%{transform:rotate(0)}30%{transform:rotate(14deg)}}
+.raft-svg .fig.react-hands .a-armF,.raft-svg .fig.react-hands .a-armB{animation:strokeHand .9s ease-in-out}
+.raft-svg .fig.react-hands .a-torso{animation:strokeTorso .9s ease-in-out}
+@keyframes kickF{0%,100%{transform:rotate(0)}25%{transform:rotate(-34deg)}50%{transform:rotate(16deg)}75%{transform:rotate(-26deg)}}
+@keyframes kickB{0%,100%{transform:rotate(0)}25%{transform:rotate(18deg)}50%{transform:rotate(-30deg)}75%{transform:rotate(14deg)}}
+.raft-svg .fig.react-feet .a-shinF{animation:kickF .9s ease-in-out}
+.raft-svg .fig.react-feet .a-shinB{animation:kickB .9s ease-in-out}
+/* world: waves, raft, ripples */
+.raft-svg .fig-outer,.raft-svg .boat-outer{transition:transform var(--move,.9s) cubic-bezier(.35,.75,.3,1),opacity .5s}
+.raft-svg .loose{transition:transform .75s cubic-bezier(.3,.7,.3,1),opacity .3s .5s}
+.raft-svg .loose.is-in{opacity:0}
+.raft-svg .bar{opacity:0;transition:opacity .35s .4s,transform .6s cubic-bezier(.3,.7,.3,1)}
+.raft-svg .bar.on{opacity:1}
+.raft-svg .bar[data-kind="grass"] .bar-wood,.raft-svg .bar[data-kind="wood"] .bar-grass{display:none}
+.raft-svg .cord{transform:scaleY(0);transition:transform .45s ease-out}
+.raft-svg .cord.on{transform:scaleY(1)}
+.raft-svg .ghosts{transition:opacity .4s}
+.raft-svg .ghost{transition:transform .6s}
+.raft-svg .ghosts.is-off{opacity:0}
+.raft-svg .ripple{opacity:0;transform-box:fill-box;transform-origin:center}
+.raft-svg .ripple.go{animation:ripple 1s ease-out}
+@keyframes ripple{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.7)}}
+.raft-svg .boat-bob{animation:bob 3.6s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(-1.4px) rotate(-.4deg)}to{transform:translateY(1.4px) rotate(.4deg)}}
+.raft-svg .boat-nudge.go{animation:nudge 1s ease-in-out}
+@keyframes nudge{0%,100%{transform:translate(0,0)}35%{transform:translate(12px,-14px)}70%{transform:translate(2px,-3px)}}
+.raft-svg .wv1{animation:wv 7s ease-in-out infinite alternate}
+.raft-svg .wv2{animation:wv 6s ease-in-out infinite alternate-reverse}
+.raft-svg .wv3{animation:wv 5.2s ease-in-out infinite alternate}
+.raft-svg .wv4{animation:wv 6.4s ease-in-out infinite alternate-reverse}
+@keyframes wv{from{transform:translateX(-9px)}to{transform:translateX(9px)}}
+.raft-svg .cloud{animation:drift 34s ease-in-out infinite alternate}
+.raft-svg .c2{animation-duration:46s}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(var(--cx))}}
+.raft-svg .sway{animation:sway 4.4s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+
+/* ---- reduced motion: no loops, no one-shots, no gliding ---- */
+@media (prefers-reduced-motion:reduce){
+  .raft-root *,.raft-root *::before,.raft-root *::after{animation:none!important;transition:none!important}
+}
+.raft-root.raft-reduced *,.raft-root.raft-reduced *::before,.raft-root.raft-reduced *::after{animation:none!important;transition:none!important}
+
+/* ---- comfort mode: text >= 28px, controls >= 56x56, no camera or parallax motion ---- */
+html.comfort .raft-root,html.comfort .raft-root *{font-size:28px!important;line-height:1.55!important}
+html.comfort .raft-svg *{font-size:inherit!important}
+html.comfort .raft-root *,html.comfort .raft-root *::before,html.comfort .raft-root *::after{animation:none!important;transition:none!important}
+html.comfort .raft-root{max-width:640px}
+html.comfort .raft-btn{min-height:56px;min-width:56px;padding:10px 20px}
+html.comfort .raft-hit{width:64px;height:56px;min-width:56px;min-height:56px}
+html.comfort .raft-chips li{padding:4px 12px}

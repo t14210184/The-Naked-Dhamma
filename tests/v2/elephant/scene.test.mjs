@@ -1,0 +1,119 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import scene from "../../../content/scenes/elephant.scene.mjs";
+import { PARTS, WITNESSES, MODEL_NOTE } from "../../../runtime/stages/elephant.data.mjs";
+import { CLAIMS, R9_CORE_CLAIMS } from "../../../scripts/data/claims-registry.mjs";
+import { EVIDENCE_ITEMS, R9_CORE_EVIDENCE } from "../../../scripts/data/evidence-registry.mjs";
+
+const claim = [...CLAIMS, ...R9_CORE_CLAIMS].find(c => c.id === "C00-010-R9-01");
+const evidence = id => [...EVIDENCE_ITEMS, ...R9_CORE_EVIDENCE].find(e => e.id === id);
+const ALLOWED_EVIDENCE_FIELDS = ["title", "locator", "support", "independence", "shortReading", "url"];
+const ALLOWED_CLAIM_FIELDS = ["statement", "story", "differences", "limitations", "labPresentation"];
+
+const strings = (v, out = []) => { if (typeof v === "string") out.push(v); else if (Array.isArray(v)) v.forEach(x => strings(x, out)); else if (v && typeof v === "object") Object.values(v).forEach(x => strings(x, out)); return out; };
+// Terms that must never appear in scene text: mockery of people, scoring/quiz language, the king's amusement (L2 static text only).
+const FORBIDDEN = ["瞎", "盲", "蒙眼", "蒙上眼", "矇", "失明", "殘", "笑話", "愚蠢", "笨", "蠢", "分數", "得分", "積分", "星星", "勳章", "徽章", "排名", "排行", "計時", "倒數", "答對", "答錯", "正確答案", "錯誤答案", "測驗", "猜對", "猜錯", "高興", "好笑", "取笑", "戲弄他"];
+
+test("scene metadata matches the contract and the claim", () => {
+  assert.equal(scene.id, "elephant");
+  assert.equal(scene.claim, claim.id);
+  assert.deepEqual([...scene.witnessesShown].sort(), [...claim.witnessIds].sort());
+  for (const k of ["invite", "verbLabel"]) assert.ok(typeof scene[k] === "string" && scene[k].length >= 3, k);
+  assert.ok(scene.labels.includes("示意模型") && scene.labels.includes("藝術重建"));
+  assert.ok(scene.labels.some(l => l.includes("現代改編")), "modern-adaptation label");
+  assert.ok(scene.staticFrames.length >= 4 && scene.staticFrames.every(f => f.caption.includes("現代改編／示意")));
+  assert.ok(scene.closing.saw && scene.closing.limits);
+});
+
+test("witnesses are CORE and list the claim in supportedClaimIds", () => {
+  for (const id of scene.witnessesShown) {
+    const e = evidence(id);
+    assert.ok(e, id);
+    assert.equal(e.scopeStatus, "CORE", id);
+    assert.ok(e.supportedClaimIds.includes(claim.id), id);
+  }
+  assert.equal(claim.scopeStatus, "CORE");
+});
+
+test("every witness quote is literally in the named evidence field", () => {
+  assert.ok(scene.quotes.length >= 2);
+  for (const q of scene.quotes) {
+    assert.ok(scene.witnessesShown.includes(q.witness), q.witness);
+    assert.ok(ALLOWED_EVIDENCE_FIELDS.includes(q.field), q.field);
+    assert.ok(String(evidence(q.witness)[q.field]).includes(q.snippet), `${q.witness}.${q.field}: ${q.snippet}`);
+  }
+});
+
+test("every claim quote is literally in the named claim field", () => {
+  for (const q of scene.claimQuotes) {
+    assert.ok(ALLOWED_CLAIM_FIELDS.includes(q.field), q.field);
+    assert.ok(claim[q.field].includes(q.snippet), q.snippet);
+  }
+});
+
+test("closing.limits is the registry limitations text, verbatim", () => assert.equal(scene.closing.limits, claim.limitations));
+
+test("witness titles/locators shown by the view are verbatim registry values", () => {
+  for (const w of Object.values(WITNESSES)) { const e = evidence(w.id); assert.equal(w.title, e.title); assert.equal(w.locator, e.locator); }
+});
+
+test("every part answer is a literal snippet of the claim differences field", () => {
+  for (const p of PARTS) for (const k of ["pali", "han"]) for (const a of p[k]) {
+    assert.ok(claim.differences.includes(a.text), `${p.id}.${k}: ${a.text}`);
+    assert.ok(a.text.includes(a.obj), `object ${a.obj} inside ${a.text}`);
+  }
+});
+
+test("Ud 6.4 and DA30 lists are never merged: Pali answers come from the Pali sentence, Han from the Han sentence", () => {
+  const i = claim.differences.indexOf("巴利18–29列九個部位："), j = claim.differences.indexOf("漢譯128c23–28列");
+  assert.ok(i >= 0 && j > i);
+  const pali = claim.differences.slice(i, j), han = claim.differences.slice(j);
+  for (const p of PARTS) {
+    for (const a of p.pali) assert.ok(pali.includes(a.text), "pali " + a.text);
+    for (const a of p.han) assert.ok(han.includes(a.text), "han " + a.text);
+  }
+  const palN = PARTS.reduce((n, p) => n + p.pali.length, 0), hanN = PARTS.reduce((n, p) => n + p.han.length, 0);
+  assert.equal(palN, 9, "all nine Pali parts present exactly once");
+  assert.equal(hanN, 10, "all ten Han parts present exactly once");
+  assert.equal(new Set(PARTS.flatMap(p => p.pali.map(a => a.text))).size, 9);
+  assert.equal(new Set(PARTS.flatMap(p => p.han.map(a => a.text))).size, 10);
+});
+
+test("the three answers named in the claim story map to the right parts and witnesses", () => {
+  const by = id => PARTS.find(p => p.id === id);
+  assert.equal(by("head").pali[0].text, "頭如罐"); assert.equal(by("head").han[0].text, "頭如鼎");
+  assert.equal(by("ear").pali[0].text, "耳如簸箕"); assert.equal(by("ear").han[0].text, "耳如箕");
+  assert.equal(by("trunk").pali[0].text, "鼻如犁轅"); assert.equal(by("trunk").han[0].text, "鼻如曲轅");
+  assert.match(by("tusk").pali[0].text, /khīlo，其他校本異讀/, "textual variant note kept with the Pali tusk answer");
+});
+
+test("forbidden terms are absent from all scene text and view data", () => {
+  const texts = [...strings(scene.invite), ...strings(scene.verbLabel), ...strings(scene.labels), ...strings(scene.staticFrames), scene.closing.saw, MODEL_NOTE, ...PARTS.map(p => p.label)];
+  for (const t of texts) for (const w of FORBIDDEN) assert.ok(!t.includes(w), `"${w}" in "${t}"`);
+  // the registry limitations legitimately mention 戲弄 (as a prohibition) so they are checked separately
+  for (const w of FORBIDDEN.filter(w => w !== "戲弄他")) assert.ok(!scene.closing.limits.includes(w) || w === "殘", w);
+});
+
+test("view and art sources contain no scoring, network or storage code and no forbidden terms", () => {
+  for (const f of ["elephant.view.mjs", "elephant.art.mjs", "elephant.style.mjs", "elephant.data.mjs"]) {
+    const src = readFileSync(new URL("../../../runtime/stages/" + f, import.meta.url), "utf8");
+    assert.doesNotMatch(src, /fetch\(|XMLHttpRequest|WebSocket|sendBeacon|localStorage|sessionStorage|Math\.random|Date\.now|setInterval|requestAnimationFrame/, f);
+    for (const w of ["盲", "瞎", "分數", "得分", "排名", "計時", "答對", "答錯", "高興"]) assert.ok(!src.includes(w), `${w} in ${f}`);
+  }
+});
+
+test("no blindfold mode: nothing in the scene asks the player to cover or lose their sight", () => {
+  const all = JSON.stringify(scene) + readFileSync(new URL("../../../runtime/stages/elephant.view.mjs", import.meta.url), "utf8");
+  assert.doesNotMatch(all, /蒙|遮眼|閉眼|關燈|變暗/);
+});
+
+test("the king's amusement stays out of the game: no 高興 and no king in the staged text", () => {
+  const frames = scene.staticFrames.map(f => f.caption).join("");
+  assert.ok(!frames.includes("高興") && !frames.includes("國王"));
+  assert.ok(scene.claimQuotes.every(q => !q.snippet.includes("高興")));
+});
+
+test("quarrel is labeled modern adaptation and says there is no fighting", () => {
+  assert.ok(scene.staticFrames.some(f => f.caption.includes("各說各的") && f.caption.includes("沒有任何打鬥") && f.caption.includes("現代改編")));
+});

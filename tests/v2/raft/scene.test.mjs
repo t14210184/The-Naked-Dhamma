@@ -1,0 +1,113 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import scene from "../../../content/scenes/raft.scene.mjs";
+import * as T from "../../../runtime/stages/raft.text.mjs";
+import { R9_CORE_CLAIMS } from "../../../scripts/data/claims-registry.mjs";
+import { R9_CORE_EVIDENCE } from "../../../scripts/data/evidence-registry.mjs";
+
+const claim = R9_CORE_CLAIMS.find(c => c.id === "C00-004-R9-01");
+const ev = id => R9_CORE_EVIDENCE.find(e => e.id === id);
+
+test("claim and witnesses exist, are CORE, and the witnesses support the claim", () => {
+  assert.ok(claim);
+  assert.equal(claim.scopeStatus, "CORE");
+  assert.equal(scene.claim, claim.id);
+  assert.equal(scene.id, "raft");
+  assert.deepEqual([...scene.witnessesShown].sort(), [...claim.witnessIds].sort());
+  for (const w of scene.witnessesShown) {
+    const e = ev(w);
+    assert.ok(e, w);
+    assert.equal(e.scopeStatus, "CORE");
+    assert.ok(e.supportedClaimIds.includes(claim.id), w + " lists the claim in supportedClaimIds");
+    assert.ok(claim.witnessIds.includes(w));
+  }
+});
+
+test("scene schema (contract)", () => {
+  for (const k of ["id", "title", "claim", "witnessesShown", "invite", "verbLabel", "labels", "staticFrames", "closing", "quotes", "related"]) assert.ok(k in scene, k);
+  assert.ok(scene.invite.length > 10 && scene.verbLabel.length > 1);
+  assert.ok(scene.staticFrames.length >= 5 && scene.staticFrames.every(f => typeof f.caption === "string" && f.caption.includes("現代改編／示意")));
+  assert.ok(scene.labels.includes("示意模型") && scene.labels.includes("藝術重建") && scene.labels.includes("現代改編／示意"));
+  assert.ok(scene.closing.saw && scene.closing.limits);
+  assert.ok(Array.isArray(scene.related));
+});
+
+test("every quote snippet is a literal substring of the named registry field", () => {
+  assert.ok(scene.quotes.length >= 5);
+  for (const q of scene.quotes) {
+    assert.ok(q.snippet.length >= 4, "snippet not trivial");
+    if (q.claim) {
+      assert.equal(q.claim, claim.id);
+      assert.ok(["statement", "story", "differences", "limitations", "labPresentation"].includes(q.field), q.field);
+      assert.ok(typeof claim[q.field] === "string" && claim[q.field].includes(q.snippet), q.field + ": " + q.snippet);
+      for (const w of q.witnesses) assert.ok(claim.witnessIds.includes(w));
+    } else {
+      assert.ok(scene.witnessesShown.includes(q.witness));
+      assert.ok(["title", "locator", "support", "independence", "shortReading"].includes(q.field), q.field);
+      const e = ev(q.witness);
+      assert.ok(typeof e[q.field] === "string" && e[q.field].includes(q.snippet), q.witness + " " + q.field + ": " + q.snippet);
+    }
+  }
+});
+
+test("witnessCards equal the registry fields literally (no paraphrase)", () => {
+  assert.deepEqual(scene.witnessCards.map(c => c.id), [...scene.witnessesShown]);
+  for (const c of scene.witnessCards) {
+    const e = ev(c.id);
+    for (const f of ["title", "locator", "independence", "url"]) assert.equal(c[f], e[f], c.id + "." + f);
+  }
+});
+
+test("the limitation sentences about abandoning the raft are shown literally", () => {
+  const lim = scene.quotes.find(q => q.field === "limitations");
+  assert.ok(lim.snippet.includes("筏譬不鼓勵尚未理解、尚未渡越就棄置方法"));
+  assert.ok(lim.snippet.includes("虛構渡河模型不是水域安全指南"));
+  assert.ok(claim.limitations.includes(lim.snippet));
+});
+
+function allText() {
+  const out = [];
+  const walk = v => {
+    if (typeof v === "string") out.push(v);
+    else if (Array.isArray(v)) v.forEach(walk);
+    else if (v && typeof v === "object") Object.values(v).forEach(walk);
+  };
+  walk(scene);
+  walk(T.BUTTONS); walk(T.GROUPS); walk(T.ARIA.stage); walk(T.LABEL_MODERN);
+  return out;
+}
+const literal = new Set();
+scene.quotes.forEach(q => literal.add(q.snippet));
+scene.witnessCards.forEach(c => ["title", "locator", "independence", "url"].forEach(f => literal.add(c[f])));
+const own = () => allText().filter(t => !literal.has(t) && /[\u3400-\u9fff]/.test(t));
+
+test("forbidden terms are absent from all scene text (own text and literal text)", () => {
+  const forbidden = /分數|得分|積分|扣分|星等|星星|徽章|成就|排行|排名|計時|倒數|限時|連勝|每日|獎勵|抽獎|隨機|正確答案|答對|答錯|選錯|做錯|過關|通關|勝利|失敗|溺|沉沒|淹沒|生命值|危險度|功德|捐|救生/;
+  for (const t of allText()) assert.ok(!forbidden.test(t), t);
+});
+
+test("own text adds no scripture facts: no digits, no invented names, places or dialogue marks", () => {
+  for (const t of own()) {
+    assert.ok(!/[0-9０-９]/.test(t), "no digits in own text: " + t);
+    assert.ok(!/[「」『』“”]/.test(t.replace(/「現代改編／示意」/g, "")), "no dialogue quotes in own text: " + t);
+    assert.ok(!/阿梨吒|佛陀|世尊|比丘|眾比丘/.test(t), "own text names no scripture people: " + t);
+  }
+  // modern adaptation must be visibly labeled where it is long form
+  assert.ok(scene.closing.saw.length > 20);
+});
+
+test("abandoning-early is not offered anywhere in the UI text", () => {
+  const ui = JSON.stringify([T.BUTTONS, T.GROUPS]);
+  assert.ok(!/丟|拋|扔|棄/.test(ui), ui);
+  // set-down vocabulary only appears together with the far shore (view only shows it in phase "shore")
+  for (const k of ["head", "shoulder", "shore", "water"]) assert.ok(T.BUTTONS[k]);
+});
+
+test("snake parable stays out of the interactive scene text", () => {
+  for (const t of own()) assert.ok(!/蛇|咬|抓蛇|捉蛇/.test(t), t);
+});
+
+test("scripture-like claims on screen are labeled modern: static frames and limits state the model is not a safety guide", () => {
+  assert.ok(scene.closing.limits.includes("不是水域安全指南"));
+  assert.ok(scene.closing.limits.includes("現代設計"));
+});

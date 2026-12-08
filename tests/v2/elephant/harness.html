@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>elephant harness (test only)</title>
+<style>html,body{margin:0;padding:0;background:#f4ecd8;font-family:system-ui,sans-serif}#live{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}</style>
+<script>
+// Probe: counts timers, rAF and listeners registered after __probe.start(); used to prove dispose() leaves nothing behind.
+(() => {
+  const P = { on: false, timers: new Set(), raf: new Set(), listeners: [], errors: [] };
+  const ST = window.setTimeout, CT = window.clearTimeout, SI = window.setInterval, CI = window.clearInterval, RA = window.requestAnimationFrame, CA = window.cancelAnimationFrame;
+  window.setTimeout = (fn, ms, ...a) => { const id = ST(() => { P.timers.delete(id); fn(...a); }, ms); if (P.on) P.timers.add(id); return id; };
+  window.clearTimeout = id => { P.timers.delete(id); CT(id); };
+  window.setInterval = (fn, ms, ...a) => { const id = SI(fn, ms, ...a); if (P.on) P.timers.add(id); return id; };
+  window.clearInterval = id => { P.timers.delete(id); CI(id); };
+  window.requestAnimationFrame = fn => { const id = RA(t => { P.raf.delete(id); fn(t); }); if (P.on) P.raf.add(id); return id; };
+  window.cancelAnimationFrame = id => { P.raf.delete(id); CA(id); };
+  const A = EventTarget.prototype.addEventListener, R = EventTarget.prototype.removeEventListener;
+  const cap = o => (typeof o === "boolean" ? o : !!(o && o.capture));
+  EventTarget.prototype.addEventListener = function (type, fn, opts) { if (P.on && fn) P.listeners.push({ t: this, type, fn, c: cap(opts), s: new Error().stack || "" }); return A.call(this, type, fn, opts); };
+  EventTarget.prototype.removeEventListener = function (type, fn, opts) { const i = P.listeners.findIndex(r => r.t === this && r.type === type && r.fn === fn && r.c === cap(opts)); if (i >= 0) P.listeners.splice(i, 1); return R.call(this, type, fn, opts); };
+  window.__probe = { start() { P.on = true; }, stop() { P.on = false; }, snapshot: () => ({ timers: P.timers.size, raf: P.raf.size, listeners: P.listeners.filter(r => r.s.includes("elephant.view")).length, listenersAll: P.listeners.length, listenerTypes: P.listeners.filter(r => r.s.includes("elephant.view")).map(r => r.type) }) };
+})();
+</script>
+</head>
+<body>
+<div id="live" aria-live="polite" role="status"></div>
+<main><section data-stage="elephant" id="host"></section></main>
+<script type="module">
+import * as stage from "../../../runtime/stages/elephant.mjs";
+import { mount } from "../../../runtime/stages/elephant.view.mjs";
+import { createStore } from "./harness-store.mjs";
+const q = new URLSearchParams(location.search);
+if (q.get("comfort") === "1") document.documentElement.classList.add("comfort");
+const store = createStore(stage);
+const announced = [];
+const live = document.getElementById("live");
+const ctx = {
+  dispatch: e => store.dispatch(e),
+  getState: () => store.getState(),
+  audio: { enabled: false, play() {} },
+  comfort: q.get("comfort") === "1",
+  reducedMotion: q.get("rm") === "1" || matchMedia("(prefers-reduced-motion: reduce)").matches,
+  announce: t => { announced.push(t); live.textContent = t; },
+  t0: 0
+};
+const host = document.getElementById("host");
+let view = null, unsub = null;
+function doMount() {
+  window.__probe.start();
+  view = mount(host, ctx);
+  unsub = store.subscribe((s, p) => view.update(s, p));
+}
+function doDispose() { unsub && unsub(); unsub = null; view && view.dispose(); view = null; }
+window.__h = { store, ctx, announced, mount: doMount, dispose: doDispose, isMounted: () => !!view };
+if (q.get("auto") !== "0") doMount();
+document.documentElement.dataset.ready = "1";
+</script>
+</body>
+</html>

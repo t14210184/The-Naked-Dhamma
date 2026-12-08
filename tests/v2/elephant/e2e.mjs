@@ -1,0 +1,382 @@
+// Browser tests for the elephant scene (chromium only). Run: node tests/v2/elephant/e2e.mjs
+// Env: SHOTS_DIR overrides the screenshot folder (default lives in the session scratchpad, never inside the repo).
+import { mkdirSync } from "node:fs";
+import { startServer } from "./server.mjs";
+
+let chromium;
+try { ({ chromium } = await import("playwright")); } catch { ({ chromium } = await import("/usr/local/lib/node_modules_global/playwright/index.mjs")); }
+
+const SHOTS = process.env.SHOTS_DIR || "/tmp/claude-0/s/044939893251/scratchpad/shots-elephant";
+mkdirSync(SHOTS, { recursive: true });
+const VIEWPORTS = [{ w: 320, h: 640, touch: true }, { w: 390, h: 844, touch: true }, { w: 1440, h: 900, touch: false }];
+const FORBIDDEN = ["盲", "瞎", "蒙眼", "分數", "得分", "排名", "計時", "倒數", "答對", "答錯", "正確答案", "測驗", "高興", "好笑"];
+const PART_LABELS = ["摸象鼻", "摸象牙", "摸象頭", "摸象耳", "摸身側", "摸前腿", "摸後腿", "摸象尾"];
+
+let passed = 0, failed = 0;
+const failures = [];
+function check(name, cond, detail = "") {
+  if (cond) { passed++; return; }
+  failed++; failures.push(name + (detail ? " :: " + detail : "")); console.log("  FAIL", name, detail);
+}
+
+const srv = await startServer();
+const BASE = `http://127.0.0.1:${srv.port}/tests/v2/elephant/harness.html`;
+const browser = await chromium.launch();
+
+async function open(vp, { comfort = false, rm = false, query = "" } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, hasTouch: !!vp.touch, deviceScaleFactor: 2, reducedMotion: rm ? "reduce" : "no-preference" });
+  const page = await ctx.newPage();
+  const errors = [], requests = [];
+  page.on("console", m => { if (m.type() === "error" || m.type() === "warning") errors.push(m.type() + ": " + m.text()); });
+  page.on("pageerror", e => errors.push("pageerror: " + e.message));
+  page.on("requestfailed", r => errors.push("requestfailed: " + r.url()));
+  page.on("request", r => requests.push(r.url()));
+  await page.goto(`${BASE}?${comfort ? "comfort=1&" : ""}${query}`);
+  await page.waitForSelector(".ele");
+  return { ctx, page, errors, requests, vp };
+}
+const state = page => page.evaluate(() => JSON.parse(JSON.stringify(window.__h.store.getState().game)));
+const histLen = page => page.evaluate(() => window.__h.store.getState().history.length);
+const act = async (s, selector) => { const l = s.page.locator(selector).first(); await l.scrollIntoViewIfNeeded(); if (s.vp.touch) await l.tap({ force: true }); else await l.click({ force: true }); };
+const settle = (page, ms = 520) => page.waitForTimeout(ms);
+const visibleText = page => page.evaluate(() => document.querySelector(".ele").innerText);
+const partOn = (page, id) => page.waitForFunction(i => document.querySelector(`.p-${i}`)?.classList.contains("on"), id, { timeout: 3000 });
+async function shot(page, name) { await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true }); }
+
+// ---- measurement helpers (run in page) --------------------------------------------------------------------
+const measure = page => page.evaluate(() => {
+  const root = document.querySelector(".ele");
+  const vis = n => { const r = n.getBoundingClientRect(); const cs = getComputedStyle(n); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none"; };
+  const buttons = [...root.querySelectorAll("button")].filter(vis).map(b => { const r = b.getBoundingClientRect(); return { label: b.getAttribute("aria-label") || b.textContent.trim(), w: r.width, h: r.height, fs: parseFloat(getComputedStyle(b).fontSize) }; });
+  const small = [];
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walker.nextNode());) {
+    if (!n.nodeValue.trim()) continue;
+    const el = n.parentElement;
+    if (el.closest("style,svg,script") || !vis(el)) continue;
+    const fs = parseFloat(getComputedStyle(el).fontSize);
+    small.push({ t: n.nodeValue.trim().slice(0, 20), fs });
+  }
+  return { buttons, texts: small, overflowX: document.scrollingElement.scrollWidth - window.innerWidth };
+});
+const overlaps = page => page.evaluate(async () => {
+  const root = document.querySelector(".ele");
+  const btns = [...root.querySelectorAll("button")].filter(b => { const r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+  const bad = [];
+  for (const b of btns) {
+    b.scrollIntoView({ block: "center" });
+    await new Promise(r => requestAnimationFrame(r));
+    const r = b.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    if (!hit || hit.closest("button") !== b) bad.push("center:" + b.textContent.trim() + "->" + (hit && hit.tagName));
+  }
+  const rects = btns.map(b => ({ l: b.textContent.trim(), r: b.getBoundingClientRect() }));
+  for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
+    const a = rects[i].r, c = rects[j].r;
+    if (a.left < c.right - 0.5 && c.left < a.right - 0.5 && a.top < c.bottom - 0.5 && c.top < a.bottom - 0.5) bad.push("rects:" + rects[i].l + "x" + rects[j].l);
+  }
+  return { count: btns.length, bad };
+});
+function assertComfort(tag, m) {
+  const smallBtn = m.buttons.filter(b => b.w < 56 - 0.5 || b.h < 56 - 0.5);
+  const smallTxt = m.texts.filter(t => t.fs < 28 - 0.01);
+  check(`${tag}: controls >=56x56`, smallBtn.length === 0, JSON.stringify(smallBtn.slice(0, 3)));
+  check(`${tag}: text >=28px`, smallTxt.length === 0, JSON.stringify(smallTxt.slice(0, 3)));
+  check(`${tag}: no horizontal overflow`, m.overflowX <= 1, String(m.overflowX));
+}
+const pixel = async (page, ux, uy) => {
+  await page.locator(".ele-svg").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(30);
+  const box = await page.locator(".ele-svg").boundingBox();
+  const k = box.width / 300;
+  const png = await page.screenshot({ clip: { x: box.x + ux * k - 1, y: box.y + uy * k - 1, width: 3, height: 3 } });
+  return page.evaluate(async b64 => {
+    const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode();
+    const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+    const d = g.getImageData(Math.floor(img.width / 2), Math.floor(img.height / 2), 1, 1).data; return [d[0], d[1], d[2]];
+  }, png.toString("base64"));
+};
+const isPaper = ([r, g, b]) => r > 205 && g > 185 && b > 130 && r - b > 30;
+
+// ---- 1. full tap flow (normal and comfort, every viewport) ------------------------------------------------
+async function tapFlow(vp, comfort) {
+  const tag = `${vp.w}${comfort ? " comfort" : ""}`;
+  const s = await open(vp, { comfort });
+  const { page } = s;
+  const wait = comfort ? 60 : 520;
+  let st = await state(page);
+  check(`${tag}: starts behind the screen, nothing touched`, st.screen === "down" && st.at === null && st.seen.length === 0);
+  check(`${tag}: eight part buttons plus argue/lift/reset`, (await page.locator(".ele-parts button").count()) === 8);
+  check(`${tag}: part labels`, JSON.stringify(await page.locator(".ele-parts button").allTextContents()) === JSON.stringify(PART_LABELS));
+  check(`${tag}: argue disabled until two parts`, (await page.getAttribute("button[data-act=argue]", "aria-disabled")) === "true");
+  const before = await histLen(page);
+  await act(s, "button[data-act=argue]");
+  check(`${tag}: disabled argue is a no-op`, (await histLen(page)) === before && !(await state(page)).argued);
+  if (vp.w === 390 && !comfort) await shot(page, "01-initial");
+  if (!comfort) {
+    const first = await page.evaluate(() => { const b = document.querySelector("button[data-part=trunk]").getBoundingClientRect(); const r = document.querySelector(".ele-parts").getBoundingClientRect(); return { top: b.top, bottom: r.bottom, h: innerHeight }; });
+    check(`${tag}: the verb buttons are on the first screen`, vp.w !== 390 || first.bottom <= first.h, JSON.stringify(first));
+  }
+  {
+    await page.locator(".ele-svg").scrollIntoViewIfNeeded();
+    const b2 = await page.locator(".ele-svg").boundingBox();
+    const x = b2.x + 272 * (b2.width / 300), y = b2.y + 60 * (b2.width / 300);
+    await (vp.touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+    check(`${tag}: pulling the cord lifts the screen`, (await state(page)).screen === "up");
+    await (vp.touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+    check(`${tag}: pulling it again lowers the screen`, (await state(page)).screen === "down" && (await state(page)).seen.length === 0);
+  }
+  check(`${tag}: elephant hidden behind paper at start`, isPaper(await pixel(page, 206, 106)) && isPaper(await pixel(page, 50, 170)) && isPaper(await pixel(page, 266, 190)));
+
+  await act(s, "button[data-part=ear]"); await settle(page, wait); await partOn(page, "ear");
+  st = await state(page);
+  check(`${tag}: LOOK ear`, st.at === "ear" && st.seen.join() === "ear");
+  let txt = await visibleText(page);
+  check(`${tag}: ear answers labeled by witness`, txt.includes("巴利 Ud 6.4") && txt.includes("「耳如簸箕」") && txt.includes("漢譯 DA30") && txt.includes("「耳如箕」"));
+  const shown = await page.evaluate(() => [...document.querySelectorAll(".ele-svg .p")].filter(n => getComputedStyle(n).display !== "none").map(n => n.dataset.part));
+  check(`${tag}: only the touched part exists behind the paper`, shown.join() === "ear", shown.join());
+  if (!comfort) {
+    const pts = [[146, 104], [165, 95], [130, 120], [177, 104]];
+    const withPart = []; for (const [x, y] of pts) withPart.push(await pixel(page, x, y));
+    await page.addStyleTag({ content: ".ele-svg .p{display:none!important}" });
+    const without = []; for (const [x, y] of pts) without.push(await pixel(page, x, y));
+    check(`${tag}: window really shows the ear (opening differs when parts are removed)`, withPart.reduce((n, p, i) => n + p.reduce((m, v, j) => m + Math.abs(v - without[i][j]), 0), 0) > 40, JSON.stringify([withPart, without]));
+    await page.evaluate(() => document.head.lastElementChild.remove());
+    check(`${tag}: the rest stays hidden`, isPaper(await pixel(page, 206, 106)) && isPaper(await pixel(page, 50, 170)));
+  }
+  check(`${tag}: announced`, (await page.evaluate(() => window.__h.announced.join("|"))).includes("耳如簸箕"));
+  if (vp.w === 390 && !comfort) await shot(page, "02-ear");
+
+  await act(s, "button[data-part=head]"); await settle(page, wait); await partOn(page, "head");
+  txt = await visibleText(page);
+  check(`${tag}: head answers`, txt.includes("「頭如罐」") && txt.includes("「頭如鼎」"));
+  await act(s, "button[data-part=trunk]"); await settle(page, wait); await partOn(page, "trunk");
+  txt = await visibleText(page);
+  check(`${tag}: trunk answers`, txt.includes("「鼻如犁轅」") && txt.includes("「鼻如曲轅」"));
+  if (vp.w === 390 && !comfort) await shot(page, "03-trunk");
+  await act(s, "button[data-part=tusk]"); await settle(page, wait);
+  check(`${tag}: tusk keeps the textual-variant note`, (await visibleText(page)).includes("牙如樁（本電子校本 khīlo，其他校本異讀）"));
+  await act(s, "button[data-part=tail]"); await settle(page, wait);
+  check(`${tag}: tail lists both Pali parts and the Han part under their witnesses`, await page.evaluate(() => { const li = [...document.querySelectorAll(".ele-say li")].map(l => l.textContent); return li.length === 3 && li[0].includes("巴利") && li[0].includes("尾如杵") && li[1].includes("巴利") && li[1].includes("尾端如掃帚") && li[2].includes("漢譯") && li[2].includes("尾如絙"); }));
+  st = await state(page);
+  check(`${tag}: reselect same part is a no-op`, await (async () => { const h = await histLen(page); await act(s, "button[data-part=tail]"); return (await histLen(page)) === h; })());
+
+  if (comfort) assertComfort(`${tag} [exploring]`, await measure(page));
+  const ov0 = await overlaps(page); check(`${tag}: no overlapping/obscured controls [exploring]`, ov0.bad.length === 0, ov0.bad.join(","));
+
+  // quarrel
+  check(`${tag}: argue enabled after several parts`, (await page.getAttribute("button[data-act=argue]", "aria-disabled")) === "false");
+  await act(s, "button[data-act=argue]"); await settle(page, 120);
+  st = await state(page);
+  check(`${tag}: ARGUE`, st.argued === true);
+  const q = await page.evaluate(() => { const q = document.querySelector("[data-role=quarrel]"); return { vis: !q.hidden, n: q.querySelectorAll(".ele-pers").length, cards: [...q.querySelectorAll(".ele-card")].map(c => c.textContent), label: q.querySelector(".q-label").textContent, text: q.innerText }; });
+  check(`${tag}: quarrel visible, labeled, at most four persons`, q.vis && q.n === 4 && q.label === "現代改編／示意", JSON.stringify(q));
+  check(`${tag}: quarrel cards are Ud 6.4 objects by default`, q.cards.join() === "簸箕,罐,犁轅,樁", q.cards.join());
+  check(`${tag}: quarrel says there is no fighting`, q.text.includes("沒有打鬥"));
+  if (vp.w === 390 && !comfort) await shot(page, "04-quarrel-pali");
+  await act(s, "button[data-act=witness][data-w=han]"); await settle(page, 120);
+  const cards2 = await page.locator(".ele-card").allTextContents();
+  check(`${tag}: switching witness switches the list, never merges`, cards2.join() === "箕,鼎,曲轅,杵", cards2.join());
+  if (vp.w === 390 && !comfort) await shot(page, "05-quarrel-han");
+  if (comfort) assertComfort(`${tag} [quarrel]`, await measure(page));
+  const ov1 = await overlaps(page); check(`${tag}: no overlapping controls [quarrel]`, ov1.bad.length === 0, ov1.bad.join(","));
+  await act(s, "button[data-act=calm]");
+  check(`${tag}: CALM`, (await state(page)).argued === false);
+
+  // lift: whole elephant + closing
+  await act(s, "button[data-act=lift]"); await settle(page, comfort ? 60 : 1000);
+  st = await state(page);
+  check(`${tag}: LIFT`, st.screen === "up");
+  const up = await page.evaluate(() => ({ parts: [...document.querySelectorAll(".ele-svg .p")].filter(n => getComputedStyle(n).display !== "none").length, closing: !document.querySelector("[data-role=closing]").hidden, text: document.querySelector("[data-role=closing]").innerText }));
+  check(`${tag}: whole elephant (8 parts) visible`, up.parts === 8);
+  check(`${tag}: closing has the three headings`, up.closing && ["你看到的", "經文說的", "模型的限制"].every(h => up.text.includes(h)));
+  check(`${tag}: closing quotes registry text + witness titles/locators`, up.text.includes("有人摸頭，說像容器") && up.text.includes("Ud 6.4:2–16、17–30、31–33") && up.text.includes("《長阿含》第30經〈世記經・龍鳥品〉") && up.text.includes("視覺障礙與能否理解事物無必然關係；遊戲不是模擬視障者"));
+  check(`${tag}: closing lists the touched parts`, up.text.includes("你隔著紙屏摸過：象耳、象頭、象鼻、象牙、象尾"));
+  if (!comfort) check(`${tag}: elephant is really visible after lift`, !isPaper(await pixel(page, 206, 106)) && !isPaper(await pixel(page, 146, 104)));
+  if (vp.w === 390 && !comfort) await shot(page, "06-lifted-closing");
+  if (comfort) assertComfort(`${tag} [lifted]`, await measure(page));
+  const ov2 = await overlaps(page); check(`${tag}: no overlapping controls [lifted]`, ov2.bad.length === 0, ov2.bad.join(","));
+  const seenBefore = (await state(page)).seen.length;
+  await page.locator(".ele-stage").scrollIntoViewIfNeeded();
+  const box = await page.locator(".ele-svg").boundingBox();
+  await (vp.touch ? page.touchscreen.tap(box.x + box.width * (150 / 300), box.y + box.height * (180 / 330)) : page.mouse.click(box.x + box.width * (150 / 300), box.y + box.height * (180 / 330)));
+  st = await state(page);
+  check(`${tag}: tapping the lifted elephant highlights a part without adding to touched`, st.at === "foreleg" && st.seen.length === seenBefore, JSON.stringify(st));
+  await act(s, "button[data-act=lower]"); await settle(page, 100);
+  check(`${tag}: LOWER`, (await state(page)).screen === "down");
+
+  // retry / reset
+  await act(s, "button[data-act=reset]"); await settle(page, 100);
+  st = await state(page);
+  check(`${tag}: RESET restores the initial game`, st.screen === "down" && st.at === null && st.seen.length === 0 && !st.argued);
+  check(`${tag}: after reset the elephant is hidden again`, !comfort ? isPaper(await pixel(page, 206, 106)) : true);
+  check(`${tag}: closing and quarrel hidden after reset`, await page.evaluate(() => document.querySelector("[data-role=closing]").hidden && document.querySelector("[data-role=quarrel]").hidden));
+  if (comfort) assertComfort(`${tag} [reset]`, await measure(page));
+  if (vp.w === 390 && comfort) await shot(page, "07-comfort-initial");
+  const ov3 = await overlaps(page); check(`${tag}: no overlapping controls [reset]`, ov3.bad.length === 0, ov3.bad.join(","));
+
+  // retry works: play again
+  await act(s, "button[data-part=body]"); await settle(page, wait);
+  check(`${tag}: replay after reset`, (await state(page)).seen.join() === "body");
+
+  const all = await visibleText(page);
+  for (const w of FORBIDDEN) check(`${tag}: no forbidden term ${w}`, !all.includes(w));
+  check(`${tag}: no external network requests`, s.requests.every(u => u.startsWith("http://127.0.0.1:" + srv.port)), s.requests.filter(u => !u.startsWith("http://127.0.0.1")).join());
+  check(`${tag}: zero console errors`, s.errors.length === 0, s.errors.join(" | "));
+  await s.ctx.close();
+}
+
+// ---- 2. keyboard-only flow --------------------------------------------------------------------------------
+async function keyboardFlow(vp, comfort) {
+  const tag = `kbd ${vp.w}${comfort ? " comfort" : ""}`;
+  const s = await open({ ...vp, touch: false }, { comfort });
+  const { page } = s;
+  const label = () => page.evaluate(() => { const a = document.activeElement; return a && a.tagName === "BUTTON" ? (a.getAttribute("aria-label") || a.textContent.trim()) : "(" + (a.tagName || "none") + ")"; });
+  const seq = [];
+  for (let i = 0; i < 11; i++) { await page.keyboard.press("Tab"); seq.push(await label()); }
+  check(`${tag}: tab order parts -> argue -> lift -> reset`, JSON.stringify(seq.slice(0, 11)) === JSON.stringify([...PART_LABELS, "讓大家各說各的", "拉開紙屏", "重新開始"]), seq.join(","));
+  check(`${tag}: focus ring visible`, await page.evaluate(() => { const a = document.activeElement; return parseFloat(getComputedStyle(a).outlineWidth) >= 3 && getComputedStyle(a).outlineStyle !== "none"; }));
+  // restart tab walk on a fresh load and operate by keys only
+  await page.reload(); await page.waitForSelector(".ele");
+  await page.keyboard.press("Tab"); check(`${tag}: first Tab lands on trunk`, (await label()) === "摸象鼻");
+  await page.keyboard.press("Space"); check(`${tag}: Space looks`, (await state(page)).at === "trunk");
+  await page.keyboard.press("Tab"); await page.keyboard.press("Tab"); check(`${tag}: head focused`, (await label()) === "摸象頭");
+  await page.keyboard.press("Enter"); check(`${tag}: Enter looks`, (await state(page)).at === "head");
+  for (let i = 0; i < 6; i++) await page.keyboard.press("Tab");
+  check(`${tag}: argue focused`, (await label()) === "讓大家各說各的");
+  await page.keyboard.press("Enter"); check(`${tag}: Enter argues`, (await state(page)).argued === true);
+  check(`${tag}: focus stays on the same control (now calm)`, (await label()) === "回到小窗");
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Tab");
+  check(`${tag}: han witness reachable`, (await label()) === "漢譯 DA30");
+  await page.keyboard.press("Enter"); check(`${tag}: witness by keyboard`, (await state(page)).witness === "han" && (await page.locator(".ele-card").allTextContents()).join() === "曲轅,鼎");
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Shift+Tab");
+  check(`${tag}: lift focused via Shift+Tab`, (await label()) === "拉開紙屏");
+  await page.keyboard.press("Enter"); check(`${tag}: Enter lifts`, (await state(page)).screen === "up");
+  check(`${tag}: closing visible by keyboard`, await page.evaluate(() => !document.querySelector("[data-role=closing]").hidden));
+  await page.keyboard.press("Tab"); check(`${tag}: reset focused`, (await label()) === "重新開始");
+  await page.keyboard.press("Space"); const st = await state(page);
+  check(`${tag}: Space resets`, st.screen === "down" && st.seen.length === 0 && st.witness === "pali");
+  check(`${tag}: zero console errors`, s.errors.length === 0, s.errors.join(" | "));
+  await s.ctx.close();
+}
+
+// ---- 3. optional pointer accelerators (tap and drag on the paper) ------------------------------------------
+async function pointerFlow() {
+  const vp = { w: 390, h: 844, touch: false };
+  const s = await open(vp), { page } = s;
+  const box = await page.locator(".ele-svg").boundingBox();
+  const at = (ux, uy) => [box.x + box.width * ux / 300, box.y + box.height * uy / 330];
+  await page.mouse.click(...at(206, 106));
+  check("pointer: tap on paper looks at nearest part", (await state(page)).at === "body");
+  await page.mouse.click(...at(150, 290));
+  check("pointer: tap on the floor does nothing", (await state(page)).at === "body");
+  const h0 = await histLen(page);
+  await page.mouse.move(...at(48, 170)); await page.mouse.down();
+  for (let i = 0; i <= 12; i++) await page.mouse.move(...at(48 + i * 18, 150), { steps: 2 });
+  await page.mouse.up();
+  const st = await state(page);
+  check("pointer: dragging scrubs across parts and ends on the tail side", st.at === "tail" || st.at === "hindleg", st.at);
+  check("pointer: drag recorded several touches", st.seen.length >= 4, st.seen.join());
+  check("pointer: drag release adds no extra event", (await histLen(page)) >= h0 + 3);
+  // grab the lit window itself and carry it across the paper; it follows the finger, then settles on a part
+  await page.locator(".ele-svg").scrollIntoViewIfNeeded();
+  const b3 = await page.locator(".ele-svg").boundingBox();
+  const to = (ux, uy) => [b3.x + b3.width * ux / 300, b3.y + b3.height * uy / 330];
+  await page.mouse.move(...to(266, 124)); await page.mouse.down();  // window currently rests on the tail
+  await page.mouse.move(...to(200, 118), { steps: 4 });
+  const mid = await page.evaluate(() => ({ drag: document.querySelector(".ele-svg").hasAttribute("data-dragging"), t: document.querySelector(".ele-ring").style.transform }));
+  check("pointer: grabbing the window starts a drag at once and the opening follows the finger", mid.drag && mid.t.includes("200") , JSON.stringify(mid));
+  check("pointer: the part under the carried window is revealed live", (await state(page)).at === "body");
+  await page.mouse.move(...to(100, 100), { steps: 4 });
+  await page.mouse.up();
+  const after = await page.evaluate(() => ({ drag: document.querySelector(".ele-svg").hasAttribute("data-dragging"), t: document.querySelector(".ele-ring").style.transform, on: [...document.querySelectorAll(".p.on")].map(n => n.dataset.part) }));
+  check("pointer: releasing settles the window on the part's rest position", !after.drag && after.t === "translate(80px, 90px)" && after.on.join() === "head" && (await state(page)).at === "head", JSON.stringify(after));
+  check("pointer: zero console errors", s.errors.length === 0, s.errors.join(" | "));
+  await s.ctx.close();
+}
+
+// ---- 4. motion: idle life in normal mode; none in comfort / reduced motion ---------------------------------
+async function motionChecks() {
+  const vp = { w: 390, h: 844, touch: true };
+  let s = await open(vp);
+  const names = await s.page.evaluate(() => Object.fromEntries(["flap", "sway", "swish", "breath", "lid", "fig-breath"].map(c => [c, getComputedStyle(document.querySelector(".ele-svg ." + c)).animationName])));
+  check("motion: ear flap, trunk sway, tail swish, breathing, blink, figure breathing are all animated", names.flap === "ele-ear" && names.sway === "ele-sway" && names.swish === "ele-swish" && names.breath === "ele-breath" && names.lid === "ele-blink" && names["fig-breath"] === "ele-fig-breath", JSON.stringify(names));
+  const running = await s.page.evaluate(() => document.querySelector(".ele").getAnimations({ subtree: true }).filter(a => a.playState === "running").length);
+  check("motion: animations are really running", running >= 6, String(running));
+  // the ear really moves over time
+  const t1 = await s.page.evaluate(() => getComputedStyle(document.querySelector(".ele-svg .flap")).transform);
+  await s.page.waitForTimeout(900);
+  const t2 = await s.page.evaluate(() => getComputedStyle(document.querySelector(".ele-svg .flap")).transform);
+  check("motion: ear transform changes over time", t1 !== t2, t1 + " vs " + t2);
+  await s.ctx.close();
+
+  for (const [name, o] of [["reduced-motion", { rm: true }], ["comfort", { comfort: true }]]) {
+    s = await open(vp, o);
+    await act(s, "button[data-part=ear]"); await s.page.waitForTimeout(100);
+    const n = await s.page.evaluate(() => document.querySelector(".ele").getAnimations({ subtree: true }).length);
+    check(`${name}: zero animations or transitions in the stage`, n === 0, String(n));
+    check(`${name}: part appears immediately (no flight)`, await s.page.evaluate(() => document.querySelector(".p-ear").classList.contains("on") && !document.querySelector(".ele").hasAttribute("data-flying")));
+    const probe = await s.page.evaluate(() => window.__probe.snapshot());
+    check(`${name}: no timers`, probe.timers === 0 && probe.raf === 0, JSON.stringify(probe));
+    await s.ctx.close();
+  }
+  // normal mode: window flight uses exactly one short timer
+  s = await open(vp);
+  await act(s, "button[data-part=ear]");
+  check("motion: normal mode has a flight in progress right after the tap", await s.page.evaluate(() => document.querySelector(".ele").hasAttribute("data-flying") && window.__probe.snapshot().timers === 1));
+  await partOn(s.page, "ear");
+  check("motion: flight ends and timer is gone", await s.page.evaluate(() => !document.querySelector(".ele").hasAttribute("data-flying") && window.__probe.snapshot().timers === 0));
+  await s.ctx.close();
+}
+
+// ---- 5. dispose --------------------------------------------------------------------------------------------
+async function disposeChecks() {
+  const s = await open({ w: 390, h: 844, touch: false }), { page } = s;
+  await act(s, "button[data-part=head]");
+  const pre = await page.evaluate(() => window.__probe.snapshot());
+  check("dispose: probe sees live timers and listeners before dispose", pre.timers >= 1 && pre.listeners >= 1, JSON.stringify(pre));
+  await page.evaluate(() => window.__h.dispose());
+  const post = await page.evaluate(() => ({ p: window.__probe.snapshot(), ele: document.querySelectorAll(".ele").length, style: document.querySelectorAll("style[data-ele-style]").length, host: document.getElementById("host").children.length }));
+  check("dispose: no timers, rAF or listeners left", post.p.timers === 0 && post.p.raf === 0 && post.p.listeners === 0, JSON.stringify(post.p));
+  check("dispose: every node removed", post.ele === 0 && post.style === 0 && post.host === 0, JSON.stringify(post));
+  const err = await page.evaluate(async () => { try { window.__h.store.dispatch({ type: "LOOK", part: "tail" }); window.__h.store.dispatch({ type: "RESET" }); await new Promise(r => setTimeout(r, 600)); return null; } catch (e) { return String(e); } });
+  check("dispose: store keeps working and nothing throws afterwards", err === null, String(err));
+  await page.evaluate(() => { window.__h.mount(); });
+  check("dispose: can mount again", (await page.locator(".ele").count()) === 1);
+  await page.evaluate(() => window.__h.dispose()); await page.evaluate(() => window.__h.dispose());
+  check("dispose: double dispose is harmless", (await page.locator(".ele").count()) === 0);
+  check("dispose: zero console errors", s.errors.length === 0, s.errors.join(" | "));
+  await s.ctx.close();
+}
+
+// ---- 6. mutation negative: a 40px control must be detected ------------------------------------------------
+async function mutationNegative() {
+  const s = await open({ w: 390, h: 844, touch: true }, { comfort: true });
+  const clean = await measure(s.page);
+  check("mutation: clean comfort page has no small control", clean.buttons.every(b => b.w >= 55.5 && b.h >= 55.5));
+  await s.page.addStyleTag({ content: ".ele button[data-act=reset]{min-width:0!important;min-height:0!important;width:40px!important;height:40px!important;flex:none!important}" });
+  const m = await measure(s.page);
+  const small = m.buttons.filter(b => b.w < 55.5 || b.h < 55.5);
+  check("mutation: a 40px control IS detected by the comfort check", small.length === 1 && small[0].h <= 40.5, JSON.stringify(small));
+  await s.page.addStyleTag({ content: "html.comfort .ele .ele-say .say-title{font-size:20px!important}" });
+  const m2 = await measure(s.page);
+  check("mutation: a 20px text IS detected by the comfort check", m2.texts.some(t => t.fs < 28));
+  await s.page.addStyleTag({ content: ".ele button[data-act=reset]{position:relative!important;left:-80px!important}" });
+  const o = await overlaps(s.page);
+  check("mutation: an overlapping control IS detected", o.bad.length > 0, JSON.stringify(o));
+  await s.ctx.close();
+}
+
+try {
+  for (const vp of VIEWPORTS) { await tapFlow(vp, false); await tapFlow(vp, true); }
+  await keyboardFlow(VIEWPORTS[1], false); await keyboardFlow(VIEWPORTS[0], true);
+  await pointerFlow();
+  await motionChecks();
+  await disposeChecks();
+  await mutationNegative();
+} finally {
+  await browser.close(); await srv.close();
+}
+console.log(`\nelephant e2e: ${passed} passed, ${failed} failed`);
+if (failed) { console.log(failures.map(f => " - " + f).join("\n")); process.exit(1); }
+console.log("screenshots:", SHOTS);

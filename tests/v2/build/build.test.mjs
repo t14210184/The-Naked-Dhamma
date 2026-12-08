@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { validateScene, renderScene, buildAll, loadRegistry, checkMerged, scanForbidden, discoverScenes, DEFAULT_ROOT, FORBIDDEN_TERMS } from "../../../scripts/build-v2.mjs";
 import drumScene from "../../../content/scenes/drum.scene.mjs";
 
@@ -125,7 +125,45 @@ test("determinism: building twice gives byte-identical files, equal to the commi
     assert.deepEqual(readFileSync(join(a, f)), readFileSync(join(ROOT, "s", f)), `${f} differs from the committed output: run node scripts/build-v2.mjs`);
   }
   assert.ok(logs.some((l) => /built drum\.html/.test(l)), "logs every scene it builds");
-  assert.ok(logs.at(-1).includes("0 skipped"));
+  // nothing is skipped silently: the only skipped scenes are the ones marked draft, each named
+  const draftIds = [];
+  for (const f of discoverScenes(join(ROOT, "content/scenes"))) {
+    const m = await import(pathToFileURL(f.file).href);
+    if (m.default.draft === true) draftIds.push(f.id);
+  }
+  const tail = logs.at(-1);
+  assert.ok(tail.includes(`${draftIds.length} skipped`), tail);
+  for (const id of draftIds) {
+    assert.ok(tail.includes(id), `draft ${id} named in the build log`);
+    assert.ok(!readdirSync(a).includes(`${id}.html`), `draft ${id} is not written`);
+    assert.ok(!existsSync(join(ROOT, "s", `${id}.html`)), `draft ${id} has no committed page`);
+  }
+});
+
+test("a draft scene is validated and scanned like a published one, but not written or linked", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "v2d-")), out = mkdtempSync(join(tmpdir(), "v2do-"));
+  const pub = clone(); pub.related = ["drumdraft"];
+  const noArt = (s) => { s.staticFrames = s.staticFrames.map(({ art, ...f }) => f); return s; }; // a draft has no assets/v2/<id>/ art yet
+  const dr = noArt(clone()); dr.id = "drumdraft"; dr.draft = true;
+  writeFileSync(join(dir, "drum.scene.mjs"), `export default ${JSON.stringify(pub)};\n`);
+  writeFileSync(join(dir, "drumdraft.scene.mjs"), `export default ${JSON.stringify(dr)};\n`);
+  const logs = [];
+  await buildAll({ root: ROOT, scenesDir: dir, outDir: out, log: (m) => logs.push(m) });
+  assert.deepEqual(readdirSync(out), ["drum.html"]);
+  assert.ok(!readFileSync(join(out, "drum.html"), "utf8").includes("drumdraft.html"), "no link to a draft");
+  assert.ok(logs.at(-1).includes("1 skipped (draft: drumdraft)"));
+  // a draft with an ineligible claim still fails the build
+  const bad = noArt(clone()); bad.id = "drumdraft"; bad.draft = true; bad.claim = "NO-SUCH-CLAIM";
+  const dirbad = mkdtempSync(join(tmpdir(), "v2dbad-")); // fresh path: ESM caches a module by URL
+  writeFileSync(join(dirbad, "drum.scene.mjs"), `export default ${JSON.stringify(pub)};\n`);
+  writeFileSync(join(dirbad, "drumdraft.scene.mjs"), `export default ${JSON.stringify(bad)};\n`);
+  await assert.rejects(buildAll({ root: ROOT, scenesDir: dirbad, outDir: mkdtempSync(join(tmpdir(), "v2dx-")), log: () => {} }), /not found in registry/);
+  // draft must be a boolean
+  const odd = noArt(clone()); odd.id = "drumdraft"; odd.draft = "yes";
+  const dirodd = mkdtempSync(join(tmpdir(), "v2dodd-")); // fresh path: ESM caches a module by URL
+  writeFileSync(join(dirodd, "drum.scene.mjs"), `export default ${JSON.stringify(pub)};\n`);
+  writeFileSync(join(dirodd, "drumdraft.scene.mjs"), `export default ${JSON.stringify(odd)};\n`);
+  await assert.rejects(buildAll({ root: ROOT, scenesDir: dirodd, outDir: mkdtempSync(join(tmpdir(), "v2dy-")), log: () => {} }), /draft must be true or false/);
 });
 
 test("every scene file in content/scenes builds (builder B's scene is picked up automatically)", () => {
@@ -148,6 +186,16 @@ test("buildAll fails (no output) on each negative mutation of the scene file", a
   await assert.rejects(buildMutant((s) => { s.closing.limits += "先用木楔，後來改纏牛皮。"; }), /one event/);
   await assert.rejects(buildMutant((s) => { s.claim = "C00-011-R9-01"; }), /witness/);
   await buildMutant(() => {}); // control: unmutated copy builds
+});
+
+test("a quote written as { claim, field, witnesses } is held to the claim, its field and the shown witnesses", async () => {
+  const q = { claim: "C02-001-R9-01", field: "differences", witnesses: ["E05-SN20.7", "E05-SA1258"], snippet: "這些版本特有細節不能合併為共有。", line: "both" };
+  await buildMutant((s) => { s.quotes.push({ ...q }); }); // control: the form is accepted
+  await assert.rejects(buildMutant((s) => { s.quotes.push({ ...q, claim: "C00-011-R9-01" }); }), /not the scene claim/);
+  await assert.rejects(buildMutant((s) => { s.quotes.push({ ...q, witnesses: ["E05-SN20.7", "E00-MN22"] }); }), /witness E00-MN22 not shown/);
+  await assert.rejects(buildMutant((s) => { s.quotes.push({ ...q, witnesses: [] }); }), /must name its witnesses/);
+  await assert.rejects(buildMutant((s) => { s.quotes.push({ ...q, snippet: "不在登錄裡的一句話" }); }), /registry/);
+  await assert.rejects(buildMutant((s) => { s.quotes.push({ ...q, field: "labPresentation" }); }), /not allowed on page/);
 });
 
 test("product vocabulary (score, badge, timer...) in a scene is refused at build time", async () => {

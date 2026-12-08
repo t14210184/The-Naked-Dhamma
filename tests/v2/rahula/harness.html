@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>rahula harness</title>
+<style>body{margin:0;background:#f4e9c9;font-family:system-ui,sans-serif}#live{position:absolute;left:-9999px}</style>
+<script>
+// Instrumentation (test only): counts live timers, rAF and window/document listeners.
+(function () {
+  const w = window, T = { timeouts: new Set(), intervals: new Set(), raf: new Set(), listeners: 0, armed: false };
+  w.__track = T;
+  const st = w.setTimeout, ct = w.clearTimeout, si = w.setInterval, ci = w.clearInterval, raf = w.requestAnimationFrame, caf = w.cancelAnimationFrame;
+  w.setTimeout = function (fn, ms, ...a) { const id = st.call(w, function () { T.timeouts.delete(id); return typeof fn === "function" ? fn.apply(this, arguments) : undefined; }, ms, ...a); if (T.armed) T.timeouts.add(id); return id; };
+  w.clearTimeout = function (id) { T.timeouts.delete(id); return ct.call(w, id); };
+  w.setInterval = function (fn, ms, ...a) { const id = si.call(w, fn, ms, ...a); if (T.armed) T.intervals.add(id); return id; };
+  w.clearInterval = function (id) { T.intervals.delete(id); return ci.call(w, id); };
+  w.requestAnimationFrame = function (fn) { const id = raf.call(w, function (t) { T.raf.delete(id); return fn(t); }); if (T.armed) T.raf.add(id); return id; };
+  w.cancelAnimationFrame = function (id) { T.raf.delete(id); return caf.call(w, id); };
+  const add = EventTarget.prototype.addEventListener, rem = EventTarget.prototype.removeEventListener, reg = new Map();
+  EventTarget.prototype.addEventListener = function (type, fn, opts) {
+    if (T.armed && (this === w || this === document || this === document.body || this === document.documentElement)) {
+      const k = type + "|" + (opts && typeof opts === "object" ? !!opts.capture : !!opts); const m = reg.get(this) || new Map(); const key = fn; const set = m.get(key) || new Set();
+      if (!set.has(k)) { set.add(k); T.listeners++;  } m.set(key, set); reg.set(this, m);
+    }
+    return add.call(this, type, fn, opts);
+  };
+  EventTarget.prototype.removeEventListener = function (type, fn, opts) {
+    const m = reg.get(this); if (m && m.get(fn)) { const k = type + "|" + (opts && typeof opts === "object" ? !!opts.capture : !!opts); if (m.get(fn).delete(k)) T.listeners--; }
+    return rem.call(this, type, fn, opts);
+  };
+})();
+</script>
+</head>
+<body>
+<div id="live" role="status" aria-live="polite"></div>
+<main><section data-stage="rahula" id="host"></section></main>
+<script type="module">
+import * as stage from "../../../runtime/stages/rahula.mjs";
+import * as view from "../../../runtime/stages/rahula.view.mjs";
+import { createStore } from "./harness-store.mjs";
+const url = new URL(location.href);
+const comfort = url.searchParams.has("comfort");
+if (comfort) document.documentElement.classList.add("comfort");
+const reducedMotion = url.searchParams.has("reduced") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+const store = createStore(stage);
+const announcements = [];
+const plays = [];
+const audio = { enabled: url.searchParams.has("sound"), play(spec) { if (audio.enabled) plays.push(spec); } };
+const ctx = {
+  dispatch: ev => store.dispatch(ev), getState: () => store.getState(), audio, comfort, reducedMotion,
+  announce: t => { announcements.push(t); document.getElementById("live").textContent = t; }, t0: 0
+};
+const host = document.getElementById("host");
+window.__track.armed = true;
+let mounted = view.mount(host, ctx);
+const unsub = store.subscribe((s, p) => mounted && mounted.update(s, p));
+window.__h = {
+  store, ctx, announcements, plays,
+  dispose() { unsub(); mounted.dispose(); mounted = null; },
+  remount() { mounted = view.mount(host, ctx); }
+};
+window.__ready = true;
+</script>
+</body>
+</html>

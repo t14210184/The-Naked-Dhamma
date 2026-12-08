@@ -1,0 +1,158 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import scene from "../../../content/scenes/tracks.scene.mjs";
+import { CLAIMS, R9_CORE_CLAIMS } from "../../../scripts/data/claims-registry.mjs";
+import { EVIDENCE_ITEMS, R9_CORE_EVIDENCE } from "../../../scripts/data/evidence-registry.mjs";
+import { CLUES } from "../../../runtime/stages/tracks.mjs";
+import { FORBIDDEN } from "./forbidden.mjs";
+
+const claim = [...R9_CORE_CLAIMS, ...CLAIMS].find(c => c.id === "C00-007-R9-01");
+const ev = id => [...R9_CORE_EVIDENCE, ...EVIDENCE_ITEMS].find(e => e.id === id);
+
+function ourText() {
+  const out = [];
+  const walk = (v, path) => {
+    if (typeof v === "string") out.push([path, v]);
+    else if (Array.isArray(v)) v.forEach((x, i) => walk(x, path + "[" + i + "]"));
+    else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) walk(x, path ? path + "." + k : k);
+  };
+  walk({ invite: scene.invite, verbLabel: scene.verbLabel, labels: scene.labels, staticFrames: scene.staticFrames, saw: scene.closing.saw, ui: scene.ui }, "");
+  return out;
+}
+
+test("scene header matches the contract and the claim", () => {
+  assert.equal(scene.id, "tracks");
+  assert.equal(scene.claim, "C00-007-R9-01");
+  assert.ok(claim, "claim exists in registry");
+  assert.equal(claim.scopeStatus, "CORE");
+  assert.deepEqual([...scene.witnessesShown].sort(), [...claim.witnessIds].sort());
+  assert.ok(scene.labels.includes("示意模型") && scene.labels.includes("藝術重建") && scene.labels.includes("現代改編／示意"));
+  assert.deepEqual(scene.related, [], "no cross reference to any other story (especially not the blind-men one)");
+});
+
+test("witnesses are CORE and list the claim", () => {
+  for (const id of scene.witnessesShown) {
+    const e = ev(id);
+    assert.ok(e, id);
+    assert.equal(e.scopeStatus, "CORE", id);
+    assert.ok(e.supportedClaimIds.includes(scene.claim), id);
+  }
+});
+
+test("every evidence quote is literally in the named registry field", () => {
+  assert.ok(scene.quotes.length >= 6);
+  for (const q of scene.quotes) {
+    const e = ev(q.witness);
+    assert.ok(e, q.witness);
+    assert.ok(["title", "locator", "support", "independence", "shortReading"].includes(q.field), q.field);
+    assert.equal(typeof e[q.field], "string");
+    assert.ok(e[q.field].includes(q.snippet), `${q.witness}.${q.field} lacks: ${q.snippet}`);
+  }
+});
+
+test("every claim-field quote is literally in the claim field; limits are the registry text", () => {
+  for (const q of scene.claimQuotes) {
+    assert.ok(["statement", "story", "differences", "limitations"].includes(q.field), q.field);
+    assert.ok(claim[q.field].includes(q.snippet), `${q.field} lacks: ${q.snippet}`);
+    for (const w of q.witnesses) assert.ok(claim.witnessIds.includes(w));
+  }
+  assert.equal(scene.closing.limits, claim.limitations, "closing.limits must be the registry limitations literally");
+});
+
+test("the differing details of the two witnesses stay separate", () => {
+  const mn = scene.claimQuotes.find(q => q.snippet.startsWith("MN27:10.1"));
+  const ma = scene.claimQuotes.find(q => q.snippet.startsWith("MA146 T01.656c12"));
+  assert.deepEqual(mn.witnesses, ["E00-MN27"]);
+  assert.deepEqual(ma.witnesses, ["E00-MA146"]);
+  // only the footprint is shared; the three marks are MN27's item list
+  const byId = Object.fromEntries(CLUES.map(c => [c.id, c.witnesses]));
+  assert.deepEqual(byId.prints, ["E00-MN27", "E00-MA146"]);
+  for (const id of ["scrape", "tusk", "branch"]) assert.deepEqual(byId[id], ["E00-MN27"], id);
+  // clue names are exactly the registry's words
+  assert.equal(scene.ui.clues.prints.name, "大足跡");
+  for (const [id, word] of [["scrape", "高處摩擦"], ["tusk", "牙痕"], ["branch", "折枝"]]) {
+    assert.equal(scene.ui.clues[id].name, word);
+    assert.ok(claim.differences.includes(word), word);
+  }
+  assert.ok(claim.differences.includes("大足跡"));
+});
+
+test("the tracker never concludes: every clue stays 還不能確定, with the registry's reason", () => {
+  assert.equal(scene.ui.sure, "還不能確定");
+  assert.ok(scene.claimQuotes.some(q => q.snippet === "線索不等於最後確認"));
+  assert.ok(scene.claimQuotes.some(q => q.snippet.includes("其他母象也可能留下這些痕跡")));
+  assert.ok(scene.claimQuotes.some(q => q.snippet === "須繼續觀察直到親見大象"));
+  for (const f of scene.staticFrames.slice(1, 3)) assert.ok(f.caption.includes("還不能確定"), f.caption);
+});
+
+test("our own text is labeled modern adaptation and contains no forbidden terms", () => {
+  for (const f of scene.staticFrames) assert.ok(f.caption.startsWith("現代改編／示意"), f.caption);
+  for (const [path, text] of ourText()) {
+    if (path === "labels[2]") continue;
+    for (const re of FORBIDDEN) assert.ok(!re.test(text), `${path}: "${text}" matches ${re}`);
+  }
+  for (const c of Object.values(scene.ui.captions)) assert.ok(c.startsWith("現代改編／示意"), c);
+  for (const c of Object.values(scene.ui.clues)) assert.ok(c.inspect.startsWith("現代改編／示意"), c.inspect);
+});
+
+// Place / name / number detection for OUR text. Anything that looks like a named place, a titled person
+// or a counted quantity must literally occur in this claim's registry text; nothing is whitelisted by hand.
+export function inventedDetails(text, registryText) {
+  const out = [];
+  for (const m of text.matchAll(/[\u4e00-\u9fff]{2,4}(?:國|城|山|河|園|寺|村|邑|池|精舍)/g)) if (!registryText.includes(m[0])) out.push(m[0]);
+  for (const m of text.matchAll(/[\u4e00-\u9fff]{1,3}(?:比丘|婆羅門|國王|長者|異學|居士|尊者)/g)) if (!registryText.includes(m[0])) out.push(m[0]);
+  for (const m of text.matchAll(/[二三四五六七八九十百千萬][個位次天里年歲人頭條根座道]/g)) if (!registryText.includes(m[0])) out.push(m[0]);
+  return out;
+}
+export function mergesWitnesses(text) {
+  // a sentence that credits BOTH transmissions with the mark list (or the other way round) merges two witnesses
+  return /(兩本|兩個傳承|兩份|雙方|漢巴|巴漢).{0,12}(列舉|逐項|高處摩擦|牙痕|折枝)/.test(text) || /(列舉|逐項|高處摩擦|牙痕|折枝).{0,12}(兩本都|兩本皆|兩本均)/.test(text);
+}
+const registryText = () => [claim.statement, claim.story, claim.differences, claim.limitations,
+  ...claim.witnessIds.flatMap(id => ["title", "locator", "support", "independence", "shortReading"].map(f => ev(id)[f] || ""))].join("\n");
+
+test("no invented names, places or counts: every such detail in our text occurs in this claim's registry text", () => {
+  const reg = registryText();
+  for (const [path, text] of ourText()) assert.deepEqual(inventedDetails(text, reg), [], `${path}: ${text}`);
+  // negative controls: the detector really fires
+  assert.ok(inventedDetails("追象者走到祇樹給孤獨園", reg).length > 0);
+  assert.ok(inventedDetails("三位比丘走過來", reg).length > 0 || inventedDetails("他走了四天", reg).length > 0);
+  assert.ok(inventedDetails("一位國王在舍衛國", reg).length > 0);
+});
+
+test("our text never merges the two witnesses' differing details", () => {
+  for (const [path, text] of ourText()) assert.ok(!mergesWitnesses(text), `${path}: ${text}`);
+  assert.ok(mergesWitnesses("兩本都有列舉高處摩擦、牙痕、折枝"), "negative control: the bad sentence is caught");
+  assert.ok(mergesWitnesses("高處摩擦、牙痕兩本均有"), "negative control 2");
+  // every static frame that mentions the marks says they are the Pali (MN27) list
+  for (const f of scene.staticFrames) if (/高處|牙痕|折枝|摩擦/.test(f.caption)) assert.ok(f.caption.includes("巴利本"), f.caption);
+});
+
+test("all three marks are described as high up; nothing sits at the roadside", () => {
+  const texts = ourText().map(([, t]) => t);
+  assert.ok(!texts.some(t => t.includes("路邊")), "no 路邊 anywhere");
+  for (const id of ["scrape", "tusk", "branch"]) assert.ok(scene.ui.clues[id].inspect.includes("高處"), id);
+  assert.ok(scene.staticFrames[2].caption.includes("高處"));
+});
+
+test("the opening line is the scene invite and the closing 'saw' does not claim a head-shake that may not have happened", () => {
+  assert.ok(scene.ui.captions.start.includes(scene.invite));
+  assert.ok(!scene.closing.saw.includes("搖頭"));
+  assert.ok(scene.ui.sawTried.includes("搖搖頭"));
+});
+
+test("static frames and closing carry the required three headings and no-JS storyboard", () => {
+  assert.ok(scene.staticFrames.length >= 3);
+  assert.deepEqual(scene.ui.closingHeadings, { saw: "你看到的", scripture: "經文說的", limits: "模型的限制" });
+  assert.ok(scene.invite && scene.verbLabel === "再往前看");
+});
+
+test("view source has no tracking, scoring or network vocabulary", async () => {
+  const { readFileSync } = await import("node:fs");
+  for (const f of ["runtime/stages/tracks.view.mjs", "runtime/stages/tracks.mjs", "runtime/stages/tracks.art.mjs", "assets/v2/tracks/tracks.style.mjs"]) {
+    const src = readFileSync(new URL("../../../" + f, import.meta.url), "utf8");
+    for (const bad of ["fetch(", "XMLHttpRequest", "sendBeacon", "localStorage", "sessionStorage", "Math.random", "setInterval", "WebSocket", "indexedDB", "document.cookie"]) {
+      assert.ok(!src.includes(bad), f + " uses " + bad);
+    }
+  }
+});
