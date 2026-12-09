@@ -1,0 +1,6 @@
+ M content/scenes/rahula.scene.mjs
+ M runtime/stages/rahula.model.mjs
+ M runtime/stages/rahula.view.mjs
+ M tests/v2/rahula/e2e.mjs
+ M tests/v2/rahula/harness.html
+ M tests/v2/rahula/scene.test.mjs

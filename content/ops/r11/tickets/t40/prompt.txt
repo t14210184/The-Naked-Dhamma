@@ -1,0 +1,15 @@
+You are working in a git worktree of a static website about early Buddhist texts. Task: TEST-COVERAGE pass for two finished scenes, raft and elephant. You may ONLY create/edit files matching tests/v2/raft/** and tests/v2/elephant/**. Do not edit product code (runtime/, content/) or any other file.
+
+Read first: content/scenes/raft.scene.mjs, content/scenes/elephant.scene.mjs, runtime/stages/raft*.mjs, runtime/stages/elephant*.mjs, every file in tests/v2/raft/ and tests/v2/elephant/, tests/v2/engine.mjs, and tests/v2/tracks/e2e.mjs + tests/v2/tracks/harness.html as the reference for a comfort-object (comfortObj=0/1) section.
+
+For each scene, map the existing tests to these 7 criteria and ADD missing checks only where the product already behaves correctly:
+1 story fidelity (quotes are literal registry substrings – the scene.test may compare against the scene's own claim fields);
+2 variant separation (each witness tagged separately);
+3 accessibility (buttons have names, keyboard path completes the flow, live region announces);
+4 mobile 320 and 390 px: no horizontal scroll, controls >= 44px;
+5 comfort object {on:true}: controls >= 56px, no animation; {on:false}: NOT comfort;
+6 no-JS: static page/harness content carries story and sources;
+7 every quote shows witness + locator.
+If a check would FAIL because the product is wrong, do NOT weaken it and do NOT change product code: leave the check out and report it as a defect.
+Rules: never delete, skip or loosen an existing assertion. Keep e2e engine-selectable via tests/v2/engine.mjs. No timers beyond existing waits, no randomness.
+Finish with a short receipt only: lines "COVER: <scene> <criterion#> -> EXISTING|ADDED|DEFECT(<what>)" and "FILES: <list>".

@@ -1,0 +1,7 @@
+ M content/scenes/raft.scene.mjs
+ M runtime/stages/raft.mjs
+ M runtime/stages/raft.text.mjs
+ M runtime/stages/raft.view.mjs
+ M tests/v2/raft/e2e.mjs
+ M tests/v2/raft/reducer.test.mjs
+ M tests/v2/raft/scene.test.mjs

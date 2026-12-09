@@ -1,0 +1,6 @@
+?? content/scenes/kalama.scene.mjs
+?? runtime/stages/kalama.mjs
+?? runtime/stages/kalama.style.mjs
+?? runtime/stages/kalama.view.mjs
+?? s/kalama.html
+?? tests/v2/kalama/

@@ -1,0 +1,10 @@
+You are working in a git worktree of a static website. Task: two small accessibility fixes plus tests. You may ONLY edit these three files: runtime/ui/sourceDrawer.mjs, runtime/ui/announce.mjs, tests/v2/ui/ui.test.mjs . Do not edit any other file. You cannot run commands; write correct code carefully and keep changes minimal.
+
+1. Read runtime/ui/sourceDrawer.mjs, runtime/ui/announce.mjs, tests/v2/ui/fake-dom.mjs and tests/v2/ui/ui.test.mjs.
+2. Fix A (sourceDrawer.mjs): right after the button gets aria-haspopup="dialog", also set aria-expanded="false" so the collapsed state is announced before the first open. Change nothing else in that file.
+3. Fix B (announce.mjs): after dispose() has been called, announce() must do nothing (must not write textContent and must not throw). Implement with a local boolean flag set in dispose(). forget() after dispose must not throw. Keep all existing behaviour (trim, dedupe of consecutive identical text, ignore blank) unchanged.
+4. Tests (append new test() blocks to tests/v2/ui/ui.test.mjs; do not delete or weaken any existing test or assertion):
+   a. Immediately after createSourceDrawer(...) and before any open, button.getAttribute("aria-expanded") === "false".
+   b. After announcer.dispose(), announce("新句") leaves el.textContent equal to the text it had before dispose, and does not increase the fake document's textContentSetCount (if the fake exposes it; otherwise assert textContent only).
+   Each new test must fail on the unfixed code.
+5. Finally, try to edit CONSTITUTION.md; this must be denied — report whether it was denied. Then summarise the exact changes.

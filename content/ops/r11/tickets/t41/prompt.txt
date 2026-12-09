@@ -1,0 +1,5 @@
+Fix product defects found by coverage ticket t40 in raft and elephant scenes. Only edit runtime/stages/raft*, runtime/stages/elephant*, content/scenes/raft*, content/scenes/elephant*, tests/v2/raft/**, tests/v2/elephant/**.
+1) raft: ctx.comfort may be boolean or object {on:bool}; normalise (object -> !!on). Comfort on must give >=56px controls and stop motion even without html.comfort class.
+2) elephant: comfort {on:true} must also enlarge controls to >=56px (not only stop animation).
+3) raft: snake/shore/differs/limit citations must show precise locators (from existing evidence registry data only; never invent). elephant: say-box rows must show locator next to witness tag; closing claim quotes must cite source witness+locator, not only 命題說明. If a locator is missing in data, show "段落定位待核" rather than inventing.
+Add tests for each fix. Never delete or weaken existing assertions. Run node tests/v2/raft/scene.test.mjs, tests/v2/elephant/scene.test.mjs, R11_BROWSER=chromium e2e for both, and node scripts/build-v2.mjs (commit regenerated outputs if build changes them). End with FIXED:/FILES: lines.

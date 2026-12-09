@@ -1,0 +1,25 @@
+Independent review (read-only on product code) of these scenes published in the PR candidate: four-authority (渡口公告欄), rahula (三面鏡). Scene ids: four-authority rahula. You did not write the current versions; review them with fresh eyes. Write ONLY content/reviews/r11-published-scenes-review-01b.md. Change no other file.
+
+Read for each scene id: content/scenes/<id>.scene.mjs, runtime/stages/<id>*.mjs, the generated page s/<id>.html (static no-JS output) and tests/v2/<id>/. Registries (read-only): scripts/data/claims-registry.mjs, scripts/data/evidence-registry.mjs, scripts/data/parallel-alignments.mjs.
+
+Check every scene against these items and give one table row per finding (columns: ID R-01.., scene, item, repo location file:line, exact string quoted from the repo, verdict PASS|FAIL|UNSURE, reason):
+1. Scripture fidelity: every string presented as scripture, witness, claim or registry quote (in the scene file, the view text and s/<id>.html) is a literal substring of an existing registry field and names that field and its claim/evidence ID. Quote both the page string and the registry string for any FAIL.
+2. No merging: different witnesses or traditions are never presented as one event, one speaker or one wording; tradition differences stay side by side.
+3. No invented 佛說／世尊 lines or dialogue; modern adaptation, game wording and illustrative numbers carry 現代改編／示意 (or 示意模型／藝術重建) labels.
+4. D-5: no identifiable Buddha face or figure in any art (check SVG builders and s/<id>.html for figure drawings and their labels).
+5. Content eligibility: every claim referenced is CORE per the registry's scope fields; no commentary, Abhidhamma or later text used as teaching.
+6. No-JS: s/<id>.html alone carries the invite, the full plain-language story and the source locators.
+7. Forbidden mechanics: no scores, points, badges, timers that change state, randomness, tracking or personal-data storage.
+8. Silent-scene rule: elephant plays no audio; other scenes play audio only after a user action with captions.
+Start the file with a short header: base SHA, date, reviewer = free external engine (independent of the authors), method = registry comparison only (no canon comparison unless a registry string is quoted). End with summary counts per verdict and per scene. Mark anything you could not verify as UNSURE with the reason; never mark human, device, screen-reader or audio checks as passed (they are NOT_RUN). Do not fix anything; findings only.
+
+[Common hard rules — every ticket]
+- You may edit ONLY files listed in allowed_paths. Any other edit = OWNERSHIP_VIOLATION. Never edit shared files: runtime/core/*, runtime/ui/*, runtime/view2d/*, scripts/*, tests/v2/shared/*, s/*.html, docs/*, CONSTITUTION.md, AGENTS.md, scripts/data/* (registries are read-only for you; read them freely).
+- Keep `draft: true` in the scene file. Do not create or edit pages under s/.
+- Scripture fidelity: any text presented as scripture/witness/claim must be a literal substring of an existing registry field (scripts/data/claims-registry.mjs, evidence-registry.mjs) and carry its field name. No invented 佛說/世尊 lines, no invented dialogue, no merging of different witnesses or traditions into one event or one speaker. Modern adaptation must stay labelled 「現代改編／示意」. If the registry is ambiguous or self-contradictory, do not resolve it by invention: keep both literal fields side by side and write the issue in a file comment at the top of the scene file under `// AGY-NOTE:`.
+- Tests: never delete, skip, loosen, or rewrite an existing assertion or negative test to make it pass. You may ADD tests. If an existing test conflicts with the acceptance criteria, leave it and explain in `// AGY-NOTE:`.
+- No scores, points, badges, timers, randomness, Date.now, network, storage of personal data, tracking.
+- Accessibility: every control keyboard-reachable, >=48px (>=56px in comfort mode), text contrast >=4.5:1 in BOTH light and dark themes (use theme CSS variables, not hard-coded dark-on-light colours), no horizontal scroll from 320px to 1440px, prefers-reduced-motion and comfort mode stop motion.
+- comfort is passed by the lifecycle as an OBJECT (`ctx.comfort.on` boolean, plus html.comfort class), never a bare boolean. Harnesses must pass the same object shape.
+- Do not change the constitution, content eligibility, R9 status, main, merging, or deployment. Human/real-device/screen-reader/audio checks are NOT_RUN — never claim them.
+- You cannot run commands; read files only. Base SHA is a1641c0704f3d4ba144fa753d41d6152f5857d72. Keep the file under 400 lines; quote at most 40 characters per string. Write the file before you run out of time: write the header and table early, then extend it.

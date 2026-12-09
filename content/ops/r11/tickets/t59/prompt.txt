@@ -1,0 +1,19 @@
+Task t59: fix tests/v2/drum-view/e2e.mjs timing ONLY. Edit no other file.
+
+Context: runtime/stages/drum.view.mjs now defers the strike reaction (strike caption, strike sound, shake, chips, react-strike class) until after the first animation frame following the event (see reactSeq and deferAfterFirstFrame around lines 160, 230, 357-370). That is intended product behaviour. Five checks in tests/v2/drum-view/e2e.mjs read the DOM or audio counters synchronously right after the click, so they now fail:
+- n "audio is played when sound is on and never when sound is off" :: "first strike increases audio starts when sound on"
+- o "strike caption depends on the sound switch on the hide line" :: sound-on hide strike caption exact (got the patch caption, the strike caption arrives one frame later)
+- q "strike feedback: shake and chips only once cracked; 6 chips on the cracking strike, 4 after" :: shake on the cracking strike
+- s "patcher strike reaction is cleared when its CSS animation ends" :: react-strike set by the strike
+- y "dispose cancels every animation still running and removes the drum UI" :: chips and a flying piece were animating (read too early)
+
+Required fix, exactly the pattern already used in tests/v2/drum/e2e.mjs line 26:
+  const settled = (page, fn, ms = 500) => page.waitForFunction(fn, null, { timeout: ms, polling: "raf" }).then(() => true, () => false);
+Add that helper (if absent) and, in those five checks only, replace each premature synchronous read of a POSITIVE expectation with a deadline wait of at most 500 ms for the exact same condition and exact same expected value, then keep the existing assertion (or assert the settled() result with the same message plus " (within 500ms)"). A miss must still FAIL.
+
+Hard rules:
+- Do not change any expected value, count, text, regex or threshold (6 chips, 4 chips, exact captions stay byte-identical).
+- Do not delete, skip or loosen any check, including negative checks (sound off => zero audio starts; no shake before cracked; peg line never shows hide wording). For a negative expectation that must hold AFTER the deferred reaction, first wait for the reaction to have happened (e.g. wait 2 animation frames via page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))) and then assert the negative, so negatives cannot pass merely by being read too early.
+- For check y, wait (<=500 ms) until the chips and flying piece are animating before calling dispose, then keep every dispose assertion as is.
+- No new dependencies, no edits outside tests/v2/drum-view/e2e.mjs.
+Output: the edited file.

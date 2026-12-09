@@ -1,0 +1,12 @@
+任務 t57：降低古鼓「敲擊」第一個畫格延遲。CI WebKit（390 寬）實測 tests/v2/drum/e2e.mjs 中「strike feedback is immediate (<100ms)」失敗：click 到下一個 requestAnimationFrame 回呼耗時 154ms。門檻 100ms 不得放寬；只可修改 runtime/stages/drum.view.mjs、runtime/stages/drum.style.mjs（若存在）、tests/v2/drum/drum.test.mjs、tests/v2/drum/art.test.mjs。禁止修改 tests/v2/drum/e2e.mjs、runtime/core/*、scripts/、content/、.github/、docs/、CONSTITUTION.md。不得刪除或放寬任何斷言。
+
+測試測法：b.click(); 立刻要求 .drum-ui .drum-main 已有 class "squash"（同步）；然後 await 下一個 rAF，總耗時須 <100ms。
+
+已知同步路徑（drum.view.mjs）：click → dispatch → render()（applyGame 改 SVG、多個 setText/style）→ react() 的 STRIKE 分支：ctx.announce、ctx.audio.play(audioSpec…)、strikeFx(g)。strikeFx 內有 restartClass(ui.main,"squash")、restartClass(ui.ripple,"go")、restartClass(ui.stage,"shake")、chips() 建立多個 DOM 粒子並以 WAAPI 動畫、以及 patcher 的 remove→getBoundingClientRect()→add 強制同步 layout。多次強制 reflow（含 restartClass 可能的 reflow）在大型 SVG 上於 WebKit 很昂貴。
+
+要求：
+1. 保持 squash class 在 click 同一個同步任務中被加上（測試要求）。
+2. 消除第一畫格前的多次強制同步 layout：同一次 strikeFx 最多一次 reflow，或改以 WAAPI（element.animate）/重新觸發動畫的方式取代 remove→reflow→add。
+3. 把不影響第一個可見回饋的工作（粒子 chips 建立、patcher react-strike、ripple/shake、音效合成排程、aria 公告）延後到第一畫格之後（例如在 requestAnimationFrame 回呼內再 setTimeout(…,0)，或 MessageChannel），但在 reducedMotion 下行為不變，且 0.6 秒內仍會出現（e2e 隨後檢查碎屑與吸附動畫，須照常通過）。延後的工作需在 scope 銷毀時取消，避免卸載後操作 DOM。
+4. 檢查 squash 動畫只動 transform/opacity（合成層友善）；如 CSS 在其他檔案則不改，只在報告中指出。
+5. 在 tests/v2/drum/drum.test.mjs 新增可在 Node 執行的測試（若現有測試架構允許模擬 DOM），否則在報告中說明無法單元化的部分。最後列出改動摘要。

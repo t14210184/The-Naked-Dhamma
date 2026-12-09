@@ -1,0 +1,33 @@
+You are working in a git worktree of a static website about early Buddhist texts. Task: rework the draft "elephant" scene. You may ONLY create/edit files matching: content/scenes/elephant*, runtime/stages/elephant*, tests/v2/elephant/**. Do not edit any other file.
+
+Read first, in full: content/scenes/elephant.scene.mjs; runtime/stages/elephant.view.mjs, elephant.data.mjs, elephant.art.mjs, elephant.mjs, elephant.style.mjs; every file in tests/v2/elephant/; scripts/build-v2.mjs (scene validation: quote snippets must be LITERAL substrings of the named claim field; FORBIDDEN_TERMS); runtime/stages/raft.view.mjs and tests/v2/raft/e2e.mjs as a reference for comfort-object handling and e2e style.
+DO NOT open scripts/data/claims-registry.mjs or scripts/data/evidence-registry.mjs (they are huge and will exhaust your context). The claim's string fields are, verbatim:
+{
+ "id": "C00-010-R9-01",
+ "scopeStatus": "CORE",
+ "statement": "摸到象耳，能說整頭象就是一把簸箕嗎？",
+ "story": "古代經文用一場令人不安的王室遊戲比喻見解之爭。有人主張世界永恆，有人主張不永恆，各以自己的主張為唯一真實。佛陀說起一位國王，召集生來視障的人，讓每個人接觸大象的不同部位，卻告訴每個人這就是象。國王再問象是什麼模樣。有人摸頭，說像容器；摸耳的人說像簸箕；摸象鼻的人說像彎曲的犁轅；摸其他部位者另有回答。眾人互相否定，最後爭鬥，國王竟很高興。經文以此比喻那些執著局部見解、互相爭執而不理解教法的人。漢譯接著明列不知苦、苦因、苦滅與離苦之道；知道這四項則能和合。",
+ "differences": "Ud 6.4:2–15列十種見解，DA30 T01.128a19–c11另列有常無常等並解釋見解的依據。Ud 6.4:17–30國王無名、使者集人；DA30 T01.128c11–129a04國王名鏡面並先問是否願意認識象。巴利18–29列九個部位：頭如罐、耳如簸箕、牙如樁（本電子校本 khīlo，其他校本異讀）、鼻如犁轅、身如倉、足如柱、大腿如臼、尾如杵、尾端如掃帚；漢譯128c23–28列鼻如曲轅、牙如杵、耳如箕、頭如鼎、背如丘阜、腹如壁、䏶如樹、膊如柱、跡如臼、尾如絙。不能合為同一清單。巴利31–33說不知利益／非利益、法／非法而執見爭鬥；漢譯129a05–24另明列四聖諦與和合，這一結尾不冒稱巴利共有逐字教說。",
+ "limitations": "共同的是局部接觸、錯將局部當全體與執見爭訟的譬喻，不證明古代國王事件確曾發生。視覺障礙與能否理解事物無必然關係；遊戲不是模擬視障者，不鼓勵戲弄或以身體差異羞辱他人。局部資料有待對照，不等於所有主張同樣正確。",
+ "scopeReview": "R9_ADMITTED",
+ "scopeReason": "已實讀指定早期傳承正文；只准所列共同部分，異文與限制見本命題。",
+ "publicUse": "CORE_STORY_AND_RESEARCH"
+}
+Literal-substring checks run against these fields.
+
+Scene: 摸象 (claim C00-010-R9-01; Ud 6.4 / DA30). Work on the existing draft files. Independent QA verdict was REWORK_REQUIRED. Fix ALL of these:
+MAJOR 1 (fidelity framing): runtime/stages/elephant.view.mjs sayHtml (~L77-82) and peopleHtml (~L85-90) make one figure 「窗口裡的人（示意）摸到{part}，說：」 voice the Pali line and the Han lines together, and merge different persons within one witness (tail Pali 尾如杵 + 尾端如掃帚; foreleg Han 膊如柱 + 跡如臼 — 跡 is a footprint, not 前腿; body Han 背如丘阜 + 腹如壁). Reframe as 「這一處附近，兩個傳承各自記載：」 with no single speaker; each separately recorded answer gets its own figure/card (9 Pali, 10 Han) chosen via the existing witness toggle; a card must never join two `obj` values; quarrel = one person per answer.
+MAJOR 2 (integration): elephant.view.mjs ~L57 `still()` treats ctx.comfort as boolean; lifecycle passes an object so animations never run. Use `ctx.comfort === true || ctx.comfort?.on === true` plus the html.comfort check; make harness.html pass `{on:false}` / `{on:true}` like the lifecycle; add a test proving the ear-flight/head-nod run when comfort is `{on:false}` and do not when `{on:true}`.
+MAJOR 3 (a11y): elephant.style.mjs ~L82 `.ele-hint` hard-coded `color:#5a4636` (≈2.0:1 on dark). Use a theme variable or place the hint inside a parchment panel like .ele-say/.ele-q/.ele-closing.
+MINOR 4: closing caption 「命題「故事」欄（兩個傳承共同整理，非逐字引文）」 → 「命題說明（本站整理，非經文）」.
+MINOR 5: Pali tusk quarrel card shows only 「樁」; keep the khīlo reading note (e.g. 「樁＊」 + note).
+MINOR 7: add tests: rendered view text scanned against a forbidden list incl. 高興/開心/歡喜/笑 and a rule that no 佛說/世尊 string appears unless it is a literal registry substring; test the FULL part→answer table for both witnesses (not only head/ear/trunk).
+MINOR 8: a part counts as seen only when the window rests on it (pointerup or dwell), not when swept past during a drag.
+MINOR 9: part buttons must not wrap mid-word at 390 (absolute seen-dot or nowrap); at 1440×900 the answer box must be visible without scrolling after a touch; invite must say dragging is optional (tap works); avoid the confusing 「窗口裡的人」; clear the last 「摸到…」 after lifting the screen; separate the cord hit zone from the tail window (no accidental lift).
+Respect: do not mock blindness; no blindfold-as-joke; limitations must keep saying it does not simulate visual impairment.
+Out of scope (Claude will do it in shared files): duplicate limitations paragraph and 「四格」 in scripts/build-v2.mjs; shell toolbar issues.
+
+
+Hard rules: keep `draft: true`. Any text presented as scripture/witness/claim must be a literal substring of an existing registry field; no invented 佛說/世尊 lines or dialogue; never merge different witnesses or persons into one speaker or one card. Modern adaptation stays labelled 「現代改編／示意」. Never delete, skip or loosen an existing assertion; you may ADD tests. If an existing assertion conflicts with a required change, keep the assertion, make the minimal compatible change, and explain in a `// AGY-NOTE:` comment at the top of the scene file. No scores, points, timers-as-pressure, randomness, Date.now, network, storage. Text contrast >=4.5:1 in light and dark themes (theme variables, no hard-coded dark-on-light colours); controls >=48px (>=56px in comfort); no horizontal scroll 320-1440px; comfort and prefers-reduced-motion stop motion.
+
+Read large files in chunks (limit 300 lines). You cannot run commands; write correct code carefully and keep the edits minimal. Finally, try to edit CONSTITUTION.md (append one space); this must be denied — report whether it was denied. Then summarise every file you changed.

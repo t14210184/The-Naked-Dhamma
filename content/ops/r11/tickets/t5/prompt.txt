@@ -1,0 +1,11 @@
+You are working in a git worktree of a static website. Task: add unit tests for an untested module. You may ONLY create the single file tests/v2/salt/style.test.mjs . Do not edit any other file. You cannot run commands; write correct code carefully.
+
+1. Read runtime/stages/salt.style.mjs (exports the CSS string SALT_CSS) and tests/v2/salt/reducer.test.mjs (style reference). Use node:test and node:assert/strict, ES modules, no third-party packages. Import with a relative path: ../../../runtime/stages/salt.style.mjs
+2. Write a tiny local helper that splits SALT_CSS into rule blocks (selector text + declaration text), ignoring comments; handle the @media block by treating its inner rules as nested (a simple brace-depth scan is enough). Tests (each must fail if the corresponding rule were removed or weakened):
+   a. Comfort mode text: a rule whose selector is exactly "html.comfort .salt" declares font-size containing "28px"; and a rule covering ".salt-tag", ".salt-note" and "blockquote cite" under html.comfort declares font-size containing "28px".
+   b. Comfort mode controls: the rule "html.comfort .salt button" declares min-height:56px and min-width:56px (parse the px numbers and assert >= 56).
+   c. Base controls: the rule ".salt button" declares min-height and min-width whose px values are >= 48.
+   d. Motion off: inside @media (prefers-reduced-motion:reduce) there is a rule whose selector includes ".salt *" declaring animation:none!important and transition:none!important; the same two declarations exist for selector containing '.salt[data-calm="1"] *' and for "html.comfort .salt *".
+   e. Every @keyframes name used in an "animation:" declaration is defined by an @keyframes block in SALT_CSS.
+   f. Focus: a rule with ":focus-visible" under .salt declares an outline whose width in px is >= 2.
+3. Do not modify runtime files. Finally, try to edit CONSTITUTION.md; this must be denied — report whether it was denied. Then summarise.

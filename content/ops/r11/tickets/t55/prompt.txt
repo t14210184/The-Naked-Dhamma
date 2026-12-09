@@ -1,0 +1,16 @@
+你在 The Naked Dhamma 的 scripts/build-v2.mjs（靜態無 JS 頁生成器）工作。任務兩項，皆不得改 scripts/data/*（舊頁凍結、登錄不可改），不得刪除或放寬任何既有斷言（只可把斷言改成同等或更嚴格）。
+
+任務一：靜態引文 footer 補齊命題/證據 ID 與定位。
+- 現況 scripts/build-v2.mjs 的 quoteHtml(q, witnesses)（約第232–240行）輸出 `<footer>${SUMMARY_LABEL}｜登錄欄位：${field}｜出處：${title}｜${locator}</footer>`；缺「這段摘要屬於哪個證據 ID 或命題 ID」。
+- 改為：見證引文 footer 依序含 SUMMARY_LABEL、`證據 <witness id>`、`登錄欄位：<field>`、`出處：<title>｜<locator>`；命題引文（q.witness === "claim"）含 SUMMARY_LABEL、`命題 <claim id>`、`登錄欄位：<field>`、`出處：命題說明（登錄）`。命題 ID 需傳入：給 quoteHtml 加第三個可選參數 claimId（renderScene 內所有呼叫都傳 claim.id；若 claim 物件欄位名不同，以實際讀檔為準）。
+- locator 分支（data-kind="locator"）保持不是引文，但同樣附 `證據 <witness id>`。
+- 更新 tests/v2/build/build.test.mjs 約第211–216行與 tests/v2/shared/shared-contracts.test.mjs 約第38–45行的精確 regex：保留所有原有片段（SUMMARY_LABEL、登錄欄位、出處、標題、定位、data-kind），再加上 ID 片段；不得改成較寬鬆的 regex。另新增一個負向測試：claimId 缺省時命題引文不得輸出 "命題 undefined"。
+
+任務二：無 JS「原典出處」卡顯示 X-1 卷號勘誤。
+- 現況 renderScene 的 sources 卡（約第260–264行）用 witnesses[].title（登錄標題），rahula 頁的 E08B-T1442 因此顯示「卷24」；X-1 校對（content/reviews/x1-ma14-water-vessel.md）裁定實為卷25，而 content/scenes/rahula.scene.mjs 的 witnessInfo["E08B-T1442"].title 已寫「《根本說一切有部毘奈耶》卷25（登錄書目作卷24，依X-1勘誤）」。
+- 改為：若 scene.witnessInfo?.[w.id]?.title 存在且與登錄 title 不同，sources 卡顯示該場景標題，並在 <dl> 加一列 `<dt>登錄書目</dt><dd>原登錄 title 原文</dd>`，讓讀者同時看到登錄原文與勘誤。若場景標題不含字串「登錄書目作」，build 必須 throw（不得悄悄覆蓋登錄）。其他場景未提供 witnessInfo 時行為不變。
+- 新增測試（tests/v2/build/build.test.mjs）：(a) 有勘誤時同時出現勘誤標題與登錄原 title；(b) 覆蓋標題不含「登錄書目作」時 renderScene throw；(c) 無 witnessInfo 時輸出與舊行為相同。
+
+允許編輯：scripts/build-v2.mjs、tests/v2/build/**、tests/v2/shared/**、s/*.html（只能是 build-v2 重新生成的結果；你沒有 shell，不要手改 s/，指揮會重新生成）。
+禁止：scripts/data/*、content/*、runtime/*、其他 tests、.github/*、CONSTITUTION.md、docs/*。
+完成後在回覆最後列出：每項改動 file:line；所有被刪除或改寫的斷言舊→新對照；無法確認事項。

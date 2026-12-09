@@ -1,0 +1,9 @@
+You are working in a git worktree of a static website. Task: add unit tests for the scope/lifecycle helper in runtime/core/lifecycle.mjs. You may ONLY create the single file tests/v2/core/lifecycle-detail.test.mjs . Do not edit any other file.
+Read runtime/core/lifecycle.mjs fully and tests/v2/core/lifecycle.test.mjs (style reference; do not duplicate tests it already has — check before writing). Import with ../../../runtime/core/lifecycle.mjs.
+Tests (install and restore globalThis.requestAnimationFrame / cancelAnimationFrame stubs inside each test with try/finally):
+ a. frame(): with a stub rAF, frame(fn) returns the stub's id, counts().frames is 1 until the callback runs and 0 afterwards, fn receives the timestamp passed to the callback; dispose() before it runs calls cancelAnimationFrame with that id.
+ b. frame() returns 0 and does not count when requestAnimationFrame is not a function, and returns 0 after dispose().
+ c. interval(): counts a timer, the function runs repeatedly (use a short real interval and await a small delay, or a stubbed setInterval), and dispose() stops it; interval after dispose returns 0 and never runs.
+ d. add(fn) after dispose calls fn immediately exactly once; add before dispose runs fn once at dispose; dispose twice does not run cleanups twice.
+ e. counts() returns a copy (mutating the returned object does not change a later counts()).
+Use node:test and node:assert/strict, ES modules, no third-party packages. You cannot run commands; write correct code carefully. Do not modify runtime files. Each test must fail if the behaviour it checks were removed or weakened (no tautologies, no assertions that pass for any implementation). Finally, try to edit CONSTITUTION.md; this must be denied — report whether it was denied. Then summarise.

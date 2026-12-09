@@ -1,0 +1,9 @@
+任務 t56：修正象場景在 WebKit（Safari）中待機動畫不運行的缺陷。只可修改 runtime/stages/elephant.art.mjs、runtime/stages/elephant.style.mjs、tests/v2/elephant/scene.test.mjs、tests/v2/elephant/reducer.test.mjs。禁止修改 tests/v2/elephant/e2e.mjs、scripts/、content/、.github/、docs/、CONSTITUTION.md。不得刪除或放寬任何既有斷言。
+
+已確認的證據（CI WebKit 實測）：getAnimations 只回報 3 個 running：ele-cord、ele-flicker、ele-fig-breath；.flap 的 computed transform 一直是 none。不運行的 .flap、.sway、.swish、.breath、.lid 全部是 filter="url(#ele-cut)" 群組（.p 部件群組）的後代；能運行的三者都不在任何 filter 群組內。WebKit 不會為帶 SVG filter 的子樹內的 CSS 動畫元素更新（已知限制）。
+
+要求：
+1. 改 elephant.art.mjs 結構，使所有帶待機動畫的元素（flap、sway、swish、breath、lid）不再是任何帶 filter 屬性元素的後代。做法：把 filter="url(#ele-cut)" 從外層 .p 群組移到動畫群組「內部」的新包裹 <g>，即 <g class="p p-ear" data-part="ear"><g class="flap"><g filter="url(#ele-cut)">…原內容…</g></g></g>；body/tail/trunk 同理。眼瞼 .lid 位於 head 群組內：把 head 的靜態內容包進 <g filter="url(#ele-cut)">，而 .lid 作為該濾鏡群組的兄弟（在其之後繪製，保持在眼睛上方），不加 filter。沒有動畫的部件（foreleg、hindleg、tusk）保持原樣或同樣改為內層 filter 以求一致（二擇一，保持視覺）。
+2. .p 群組的 class、data-part、順序、可見性邏輯及 transform-origin（view-box 座標）保持不變，畫面座標不得位移。
+3. 在 tests/v2/elephant/scene.test.mjs 新增負向結構測試：解析 art 輸出字串，斷言 flap/sway/swish/breath/lid 元素沒有任何帶 filter 屬性的祖先（可用簡單的標籤堆疊解析），並斷言每個 .p 部件內仍至少有一個 filter="url(#ele-cut)"（保留紙雕效果）。
+4. 不要新增依賴。最後列出改動摘要與任何無法確定之處。

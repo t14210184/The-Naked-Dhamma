@@ -1,0 +1,9 @@
+You are working in a git worktree of a static website. Task: add unit tests for runtime/core/input.mjs. You may ONLY create the single file tests/v2/core/input.test.mjs . Do not edit any other file.
+Read runtime/core/input.mjs, runtime/core/lifecycle.mjs (provides the scope with on/add), and tests/v2/core/services.test.mjs (style reference; it already has one bindAction test — do not duplicate it). Import with relative paths like ../../../runtime/core/input.mjs. Build tiny local fakes: a fake scope with on(el,type,fn) that records listeners and add(fn) that records cleanups, and fake elements with tagName, disabled, getAttribute/setAttribute, classList (add/remove/contains backed by a Set), and a dispatch(type, event) helper.
+Tests:
+ a. bindAction throws for null and for a non-BUTTON element (e.g. tagName "DIV").
+ b. A keydown with repeat:true and key "Enter" calls preventDefault; same for key " "; repeat:false Enter does NOT call preventDefault; repeat:true with key "a" does NOT.
+ c. click calls fn with the event; click when button.disabled is true does not call fn; click when aria-disabled="true" does not call fn; aria-disabled="false" still calls fn.
+ d. pressFeedback: pointerdown adds the class (default "is-pressed") to target; each of pointerup, pointercancel, pointerleave, blur removes it; a custom target and custom class name are honoured; the cleanup registered via scope.add removes the class when invoked.
+ e. setPressed sets aria-pressed to the strings "true"/"false" for truthy/falsy inputs (1, "x", 0, "", null, undefined).
+Use node:test and node:assert/strict, ES modules, no third-party packages. You cannot run commands; write correct code carefully. Do not modify runtime files. Each test must fail if the behaviour it checks were removed or weakened (no tautologies, no assertions that pass for any implementation). Finally, try to edit CONSTITUTION.md; this must be denied — report whether it was denied. Then summarise.

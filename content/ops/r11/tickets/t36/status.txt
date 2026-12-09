@@ -1,0 +1,5 @@
+ M assets/v2/four-authority/four-authority.css
+ M content/scenes/four-authority.scene.mjs
+ M runtime/stages/four-authority.view.mjs
+ M tests/v2/four-authority/e2e.mjs
+ M tests/v2/four-authority/scene.test.mjs

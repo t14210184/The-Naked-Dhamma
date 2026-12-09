@@ -1,0 +1,15 @@
+你是 The Naked Dhamma 的前端修正工程師。只修「elephant」場景的呈現標示缺陷，依據 content/reviews/r11-source-fidelity-01-triage.md（請先讀全文的判定規則與 elephant 段）。本票只處理下列 PRODUCT_DEFECT 列：T20 T22 T23 T29。以下是這些列的原文：
+| T20 | B1 | elephant | `elephant.scene.mjs:22` closing.saw, label ok? no, FAIL | Saw text (`content/scenes/elephant.scene.mjs:22`): "你隔著紙屏，每次只看見一處，所以每一處都像另一樣東西；紙屏升起，整頭象才一起出現。一處不是整頭象。" It contains no 示意/現代改編/模型 signal, and the view closing block adds none (`runtime/stages/elephant.view.mjs:110`): "你看到的" heading only. Scene chips at `elephant.view.mjs:24` are at the top, not in the closing block. | PRODUCT_DEFECT |
+| T22 | B3 | elephant | `elephant.scene.mjs:26` E00-UD6.4.support, tag ok? no, FAIL | Snippet (`elephant.scene.mjs:26`): "九部位與爭鬥" — exact substring of evidence support (`evidence-registry.mjs:6092`): "十見爭論、王集生盲、九部位與爭鬥、執見偈。" Rendered in the scripture section as (`runtime/stages/elephant.view.mjs:108`): "證據欄：「九部位與爭鬥」" — witness title+locator are in the same line, but neither the `support` field name nor a non-verbatim disclaimer is shown. | PRODUCT_DEFECT |
+| T23 | B3 | elephant | `elephant.scene.mjs:27` E00-DA30.support, tag ok? no, FAIL | Snippet (`elephant.scene.mjs:27`): "十部位及爭鬥" — exact substring of evidence support (`evidence-registry.mjs:6175`): "異見、鏡面王、十部位及爭鬥、四諦和合。" Same rendering as T22 (`elephant.view.mjs:108`), no `support` field name, no non-verbatim disclaimer at the block. | PRODUCT_DEFECT |
+| T29 | B4 | elephant | `elephant.view.mjs:123-127` announceFor, label partial, UNSURE | Most live-announce branches carry no modern marker (`runtime/stages/elephant.view.mjs:123`): "重新開始。紙屏放下，小窗回到中間。"; (`:124`): "這一處附近，兩個傳承各自記載。…" with quoted answers; (`:125`): "紙屏升起，整頭象一次看見。每個人原本都只摸到一處。" Only the argued branch (`:126`) says "現代改編，沒有任何打鬥。" Screen-reader announcements bypass the visible chips label. | PRODUCT_DEFECT |
+
+修正規則（全部必守）：
+1. 不得改動任何引自 scripts/data 登錄的 snippet 文字本身；不得改 scripts/data/*、CONSTITUTION.md、docs/*。
+2. 登錄 support/story/differences/limitations/independence 欄的摘要若顯示在經文區、引文區或 blockquote，必須在「同一區塊內」可見地標示來源欄位與「登錄摘要，非經文逐字」，並附該見證的 locator（從場景檔或登錄現有 locator 取，不得自造）。
+3. 現代改編或示意性文字（closing.saw、聲音字幕、即時播報 announce、想法泡泡等）在同一區塊內可見標示「現代改編／示意」；只在 aria-label 不算可見。
+4. 欄位歸屬錯誤要更正（例如把 evidence 的 independence 欄誤標為命題欄）。
+5. 不得新增經文內容、數字、人物或台詞；不得合併不同傳承。
+6. 測試：tests/v2/elephant/ 只可新增斷言以鎖住上述標示；不得刪除、放寬或跳過任何既有斷言或負向測試。若既有斷言比對的文字因加標示而改變，以「仍包含原 snippet」方式保持原檢查強度，並在報告說明。
+7. 純靜態 HTML（無 JS）路徑若有同一區塊，也須有同樣標示。
+最後輸出：逐列（T編號）說明改了哪個檔案哪一行、為何符合規則；列出未能處理的列與原因。

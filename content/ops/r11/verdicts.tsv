@@ -1,0 +1,6 @@
+t70	2026-12-09T15:16:33Z	dispatch_rc=0	files=12	GATEFAIL:
+t72	2026-12-09T15:17:23Z	dispatch_rc=0	files=13	GATEFAIL:FAIL no-js with JavaScript disabled the product page still shows the full story, quotes and sources :: quote mark without JS
+t71	2026-12-09T15:18:13Z	dispatch_rc=0	files=13	GATEFAIL:
+## ALLDONE 2026-12-09T15:18:13Z
+t72r	2026-12-09T15:20:30Z	dispatch_rc=0	files=13	PASS
+t70r	2026-12-09T15:22:07Z	dispatch_rc=0	files=12	PASS

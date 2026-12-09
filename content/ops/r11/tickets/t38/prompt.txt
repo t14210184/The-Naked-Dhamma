@@ -1,0 +1,26 @@
+You are working in a git worktree of a static website about early Buddhist texts (early shared suttas/vinaya only). Task: completion pass on the draft "rahula" scene so it is a finished, usable interactive product. You may ONLY create/edit files matching: content/scenes/rahula*, runtime/stages/rahula*, tests/v2/rahula/**. Do not edit any other file (edits elsewhere are denied).
+
+Read first, in full: content/scenes/rahula.scene.mjs; every runtime/stages/rahula*.mjs; every file in tests/v2/rahula/; scripts/build-v2.mjs (scene validation: quote snippets must be LITERAL substrings of the named claim field; FORBIDDEN_TERMS); runtime/stages/elephant.view.mjs and tests/v2/elephant/e2e.mjs as the reference for comfort handling, preview/dwell input, and engine-selectable e2e style.
+DO NOT open scripts/data/claims-registry.mjs or scripts/data/evidence-registry.mjs (huge). The claim's string fields, verbatim (JSON):
+{
+ "id": "C05-001-R9-01",
+ "scopeStatus": "CORE",
+ "statement": "不同早期經律傳本共同保存羅睺羅的水器、王象、明鏡教誡：不故意妄語，反覆省察身、口、意，停止不善行為並培養善行。",
+ "story": "佛陀以洗腳後的水器，提醒羅睺羅故意妄語而不慚愧會使出家修行失去實質；再以王象是否護住長鼻，比喻失去誠實約束的危險；以照鏡子反覆省察身、語、意，事前避免不善、進行中停止、事後檢查及防止再犯，也繼續培養善行。",
+ "differences": "MN 61、MA 14 水器次序為留少水、倒盡、倒覆、翻仰；T1442 則為留少水、倒盡、傾側、覆地，另有指錯佛陀住處的緣起。MA 14、T1442 在王象後及結尾有偈；MN 61 無這兩處偈。三本身語意的展開次序及事後處置並不逐字相同。",
+ "limitations": "共同經律記載不是逐字歷史實錄，不證明業報已由科學證實或所有傳承完全一致。漢譯《中阿含》與根本說一切有部律的系譜關係複雜，保守不計作兩個完全獨立家族；藏譯及梵文殘片尚未校勘。出家規範的發露程序與現代人際道歉須分開。",
+ "scopeReview": "R9_ADMITTED",
+ "scopeReason": "已實讀指定早期傳承正文；只准所列共同部分，異文與限制見本命題。",
+ "publicUse": "CORE_STORY_AND_RESEARCH"
+}
+
+Audit against these seven criteria and FIX every real gap you find (do not invent work where none exists):
+1 Story fidelity: every narrative sentence traceable to the claim fields above; nothing added as if scripture; modern framing labelled 現代改編／示意.
+2 Variant separation: where traditions differ (see "differences"), each witness's wording stays separate with its own tag; never merged into one event.
+3 Accessibility: every control is a real button/labelled element, keyboard-operable, visible focus, live-region announcements, no colour-only meaning.
+4 Mobile: works at 320 and 390 px wide, controls >= 44px (>= 56px in comfort), no horizontal scroll.
+5 Comfort mode (ctx.comfort.on or html.comfort): no motion/camera moves/timers, text >= 28px.
+6 No-JS reading: the static content must still carry the full story and sources.
+7 Source location: each quote shows its witness and locator; nothing locked.
+Rules: never weaken, delete or loosen an existing assertion; you may add tests. Keep draft: true. No points, badges, timers, random rewards. Keep the e2e engine-selectable through tests/v2/engine.mjs.
+Finish with a short receipt only: lines "GAP: <criterion#> <what> -> FIXED|NOT_A_GAP|LEFT(<why>)" and "FILES: <list>".

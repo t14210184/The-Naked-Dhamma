@@ -1,0 +1,10 @@
+You are working in a git worktree of a static website. Task: add tests for the remaining branches of runtime/core/lifecycle.mjs. You may ONLY create the single file tests/v2/core/lifecycle-branches.test.mjs . Do not edit any other file.
+Read runtime/core/lifecycle.mjs fully, tests/v2/core/lifecycle.test.mjs and tests/v2/core/lifecycle-detail.test.mjs (style and fakes; tests/v2/ui/fake-dom.mjs is available). Cover what those files do not yet exercise:
+ a. The ctx passed to view.mount: ctx.announce, ctx.openSources, ctx.getState and ctx.play each forward to the matching service or store (use spy services; assert the arguments reach them) and are safe when that service is absent.
+ b. view.mount returning undefined: unmount/dispose still works without throwing.
+ c. An instance.dispose that throws does not stop unmount from finishing the rest of its cleanup.
+ d. One registered cleanup that throws does not stop the others from running during dispose.
+ e. Reduced motion reads false when services.comfort is absent and true when comfort.reducedMotion is true.
+ f. Timer helpers after dispose return 0 and schedule nothing; a callback scheduled before dispose does not run after it.
+ g. The default stage-module directory: if the loader accepts an importer, call it without a base and assert the URL it requests ends with /stages/<id>... as the source builds it.
+Use node:test and node:assert/strict, ES modules, no third-party packages. You cannot run commands; write correct code carefully. Do not modify runtime or script files. Each test must fail if the behaviour it checks were removed or weakened (no tautologies, no assertions that pass for any implementation). Assert exact strings or exact values read from the source, not loose patterns. Finally, try to edit CONSTITUTION.md; this must be denied — report whether it was denied. Then summarise.

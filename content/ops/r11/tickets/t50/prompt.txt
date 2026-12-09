@@ -1,0 +1,15 @@
+你是 The Naked Dhamma 的前端修正工程師。只修「tracks」場景的呈現標示缺陷，依據 content/reviews/r11-source-fidelity-01-triage.md（請先讀全文的判定規則與 tracks 段）。本票只處理下列 PRODUCT_DEFECT 列：T30 T31 T32 T33。以下是這些列的原文：
+| T30 | C3 | tracks | `tracks.scene.mjs:29-31` E00-MN27 title/locator/support, tag partial, UNSURE | Support snippet (`content/scenes/tracks.scene.mjs:31`): "論士、象跡、戒定與漏盡。" — exact evidence support (`evidence-registry.mjs:5792`). Rendered with title+locator in the same list item (`runtime/stages/tracks.view.mjs:249`), but the item itself shows no "登錄摘要（support），不是經文原句" marking (the summary label exists only on the claim litBlocks above via `tracks.view.mjs:37`). | PRODUCT_DEFECT |
+| T31 | C3 | tracks | `tracks.scene.mjs:32-34` E00-MA146 title/locator/support, tag partial, UNSURE | Support snippet (`tracks.scene.mjs:34`): "論士、三類母象及親見、戒定與漏盡。" — exact evidence support (`evidence-registry.mjs:5885`). Same rendering as T30 (`tracks.view.mjs:249`): title+locator present in the item, non-verbatim disclaimer absent at the item. | PRODUCT_DEFECT |
+| T32 | C1 | tracks | `tracks.scene.mjs:35` independence, tag ok? no, FAIL | Snippet (`tracks.scene.mjs:35`): "兩種不同早期傳承，並非同一現代譯本；共同祖源未定，非兩份目擊記錄。" — exact E00-MN27 independence (`evidence-registry.mjs:5793`). But the view cites it as a claim field (`runtime/stages/tracks.view.mjs:37` template "命題 ${scene.claim}（${q.field}）" applied at `:254`), producing "命題 C00-007-R9-01（independence）". Claim C00-007-R9-01 has no `independence` field (`claims-registry.mjs:2959-3004`: statement/story/differences/limitations/pairedReadingRows only). Affirmative misattribution. | PRODUCT_DEFECT |
+| T33 | C2 | tracks | `tracks.scene.mjs:50-58,87` thought/sound, label ok? no, FAIL | Thought label (`tracks.scene.mjs:51`): "追象者的想法（示意）" is used only as an aria-label (`runtime/stages/tracks.view.mjs:87`); the visible bubble thoughts (`tracks.scene.mjs:52-58`, e.g. "像是大象留下的……") carry no visible modern marker, and the held sound (`tracks.scene.mjs:87`): "（搖頭時衣料的聲音）" has none either. Captions elsewhere do carry the full label, but the bubble block itself does not. | PRODUCT_DEFECT |
+
+修正規則（全部必守）：
+1. 不得改動任何引自 scripts/data 登錄的 snippet 文字本身；不得改 scripts/data/*、CONSTITUTION.md、docs/*。
+2. 登錄 support/story/differences/limitations/independence 欄的摘要若顯示在經文區、引文區或 blockquote，必須在「同一區塊內」可見地標示來源欄位與「登錄摘要，非經文逐字」，並附該見證的 locator（從場景檔或登錄現有 locator 取，不得自造）。
+3. 現代改編或示意性文字（closing.saw、聲音字幕、即時播報 announce、想法泡泡等）在同一區塊內可見標示「現代改編／示意」；只在 aria-label 不算可見。
+4. 欄位歸屬錯誤要更正（例如把 evidence 的 independence 欄誤標為命題欄）。
+5. 不得新增經文內容、數字、人物或台詞；不得合併不同傳承。
+6. 測試：tests/v2/tracks/ 只可新增斷言以鎖住上述標示；不得刪除、放寬或跳過任何既有斷言或負向測試。若既有斷言比對的文字因加標示而改變，以「仍包含原 snippet」方式保持原檢查強度，並在報告說明。
+7. 純靜態 HTML（無 JS）路徑若有同一區塊，也須有同樣標示。
+最後輸出：逐列（T編號）說明改了哪個檔案哪一行、為何符合規則；列出未能處理的列與原因。

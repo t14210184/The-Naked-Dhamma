@@ -1,0 +1,9 @@
+ M runtime/stages/elephant.data.mjs
+ M runtime/stages/elephant.style.mjs
+ M runtime/stages/elephant.view.mjs
+ M runtime/stages/raft.view.mjs
+ M tests/v2/elephant/e2e.mjs
+ M tests/v2/elephant/scene.test.mjs
+ M tests/v2/raft/e2e.mjs
+ M tests/v2/raft/harness-boot.mjs
+ M tests/v2/raft/scene.test.mjs

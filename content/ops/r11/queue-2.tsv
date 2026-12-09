@@ -1,0 +1,3 @@
+t70r	arrow	content/scenes/arrow.scene.mjs runtime/stages/arrow* assets/v2/arrow/* tests/v2/arrow/* s/arrow.html
+t71r	kalama	content/scenes/kalama.scene.mjs runtime/stages/kalama* assets/v2/kalama/* tests/v2/kalama/* s/kalama.html
+t72r	teacher	content/scenes/teacher.scene.mjs runtime/stages/teacher* assets/v2/teacher/* tests/v2/teacher/* s/teacher.html

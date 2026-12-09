@@ -1,0 +1,50 @@
+#!/bin/bash
+# R11 autopilot v2. usage: autopilot.sh <queue.tsv>
+# rows: ticket<TAB>gate-scenes<TAB>allowed globs (space-separated)<TAB>expected files (space-separated, optional)
+# Per ticket, up to 3 rounds: dispatch (45 min cap) -> delivery checks -> scoped gate (40 min cap).
+# Delivery checks run BEFORE any gate: globs well-formed, base SHA recorded, worktree changed by the engine
+# (diff hash differs from the pre-run hash), every expected file changed, no empty file, all paths allowed.
+# A ticket with no delivery is NODELIVERY and is never gated or reported complete.
+# Bounded rework: GATEFAIL in round 1-2 re-dispatches with the current diff as base.patch and the gate log tail.
+# Verdicts: muse/verdicts.tsv. Anything needing Opus: muse/escalations.tsv. Never commits product code, never merges.
+S=$SCRATCH; cd $S
+run() {
+  T0=$1; SC=$2; A=$3; E=$4; T=$T0; [ "$SC" = "-" ] && SC=""
+  case "$A" in *,*) printf "%s\t%s\tBADTICKET:comma-in-globs\n" $T0 "$(date -u +%FT%TZ)" >> muse/verdicts.tsv; return;; esac
+  for r in 1 2 3; do
+    timeout 2700 bash muse/dispatch.sh $T $A > muse/$T/dispatch.log 2>&1; drc=$?
+    W=$S/wt-$T; D=muse/$T
+    post=$(cd $W && git add -A -N . && git diff | sha1sum)
+    ch=$(git -C $W status --porcelain -uall | awk '{print $2}')
+    bad=""; for f in $ch; do ok=0; for a in $A; do case "$f" in $a) ok=1;; esac; done; [ $ok = 0 ] && bad="$bad $f"; done
+    miss=""; for f in $E; do echo "$ch" | grep -qx "$f" || miss="$miss $f"; done
+    empty=""; for f in $ch; do [ -f $W/$f ] && [ ! -s $W/$f ] && empty="$empty $f"; done
+    if [ ! -s $D/base.sha ]; then v="NODELIVERY:no-base-sha"
+    elif [ "$post" = "$(cat $D/pre.sha 2>/dev/null)" ] || [ -z "$ch" ]; then v="NODELIVERY:engine-wrote-nothing"
+    elif [ -n "$bad" ]; then v="OUTOFSCOPE:$bad"
+    elif [ -n "$miss" ]; then v="NODELIVERY:expected-missing:$miss"
+    elif [ -n "$empty" ]; then v="NODELIVERY:empty-file:$empty"
+    else timeout 2400 bash gate.sh $W $T $SC > /dev/null 2>&1
+      L=logs/gate-$T.log
+      if grep -q '## DONE' $L && ! grep -q 'rc=[1-9]' $L && ! grep -q FAIL $L; then v="PASS"; else v="GATEFAIL:$(grep -m1 -e FAIL -e 'rc=[1-9]' $L | cut -c1-160)"; fi
+    fi
+    printf "%s\t%s\tbase=%s\tround=%s\tdispatch_rc=%s\tfiles=%s\t%s\n" "$T" "$(date -u +%FT%TZ)" "$(cut -c1-12 $D/base.sha 2>/dev/null)" $r "$drc" "$(echo $ch | wc -w)" "$v" >> muse/verdicts.tsv
+    case "$v" in GATEFAIL*) ;; *) break;; esac
+    [ $r = 3 ] && break
+    N=${T0}r$r; mkdir -p muse/$N; (cd $W && git add -A && git diff --cached HEAD) > muse/$N/base.patch
+    { cat muse/$T0/prompt.txt; printf '\n\nREPAIR ROUND %s: your previous work is already applied in this worktree. The quality gate failed. Fix the cause by editing files on disk. Do not weaken, skip or delete any existing test or assertion. Gate log tail:\n' $r; tail -40 logs/gate-$T.log | cut -c1-300
+      for f in $(grep -o 'e2e-[a-z-]*-'$T'.log' logs/gate-$T.log 2>/dev/null); do :; done; } > muse/$N/prompt.txt
+    T=$N
+  done
+  case "$v" in PASS) ;; *) printf "%s\t%s\t%s\n" $T0 "$(date -u +%FT%TZ)" "$v" >> muse/escalations.tsv;; esac
+}
+while IFS=$'\t' read -r T SC A E; do
+  [ -z "$T" ] && continue; [ "${T:0:1}" = "#" ] && continue
+  mkdir -p muse/$T
+  while [ $(jobs -rp | wc -l) -ge 4 ]; do sleep 30; done
+  run $T "$SC" "$A" "$E" &
+  sleep 5
+done < "$1"
+wait
+echo "## ALLDONE $1 $(date -u +%FT%TZ)" >> muse/verdicts.tsv
+bash $S/persist.sh "autopilot $1 finished" >> logs/persist.log 2>&1
