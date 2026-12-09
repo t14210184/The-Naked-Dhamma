@@ -34,8 +34,18 @@ const ALLOWED_EVIDENCE_FIELDS = ["title", "locator", "support", "independence"];
 const SEQUENCE_WORDS = /(先|後來|然後|接著|之後|接下來|再改|改用|改纏|換成|隨後)/;
 const NEGATORS = /(不是|不表示|不等於|並非|不能|不同|沒有|另一個|另一條|各自|兩本)/;
 
+export function normalizeForScan(text) {
+  return text.normalize("NFKC").replace(/[\u00AD\u200B-\u200F\u2060-\u2064\uFEFF]/g, "").replace(/<[^>]*>/g, "");
+}
+
 export function scanForbidden(text, label, terms = FORBIDDEN_TERMS) {
-  for (const t of terms) if (text.includes(t)) throw new Error(`forbidden term 「${t}」 in ${label}`);
+  const normalized = normalizeForScan(text);
+  const lower = normalized.toLowerCase();
+  for (const t of terms) {
+    if (text.includes(t) || normalized.includes(t) || lower.includes(t.toLowerCase())) {
+      throw new Error(`forbidden term 「${t}」 in ${label}`);
+    }
+  }
 }
 
 /** N-05: two repair lines must never read as one event. */
