@@ -8,6 +8,7 @@ import scene from "../../content/scenes/raft.scene.mjs";
 // This view plays procedural sound (ctx.audio.play), so the toolbar must offer the sound toggle.
 export const usesAudio = true;
 
+const SUMMARY = "登錄摘要，不是經文原句";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const gameOf = s => (s && s.game ? s.game : s) || null;
 const quote = role => scene.quotes.find(q => q.role === role);
@@ -38,20 +39,52 @@ export function mount(el, ctx) {
   }).join("");
   const btn = (cls, act, label, extra = "") => `<button type="button" class="raft-btn ${cls}" data-act="${act}" ${extra}>${esc(label)}</button>`;
   const q = {
-    setup: quote("setup"), question: quote("question"), answer: quote("answer"), differs: quote("differs"), limit: quote("limit")
+    setup: quote("setup"), question: quote("question"), answer: quote("answer"), differs: quote("differs"), limit: quote("limit"),
+    snake: quote("snake"), snakePoint: quote("snakePoint"), snakeAsk: quote("snakeAsk"), snakeDiffers: quote("snakeDiffers"), snakeLimit: quote("snakeLimit")
   };
   const sup = id => scene.quotes.find(x => x.witness === id);
   const mn = card("E00-MN22"), ma = card("E00-MA200");
+  // Short cite on each quote keeps the raft game near the first screen; full locators appear once below.
+  const snakeCite = `${SUMMARY}｜${esc(mn.title)}／${esc(ma.title)}`;
+  const snakeQ = role => `<blockquote class="raft-snake-quote" data-kind="summary" data-role="${role}">${esc(quote(role).snippet)}<cite>${snakeCite}</cite></blockquote>`;
+  const snakeHtml = ["snake", "snakePoint", "snakeAsk"].map(snakeQ).join("") +
+    `<details class="raft-snake-more"><summary>兩本的差異與這個譬喻的限制</summary>${["snakeDiffers", "snakeLimit"].map(snakeQ).join("")}</details>` +
+    `<p class="raft-snake-loc">出處：${esc(mn.title)}，${esc(mn.locator)}；${esc(ma.title)}，${esc(ma.locator)}</p>`;
   root.innerHTML = `
 <p class="raft-invite" data-role="invite">${esc(scene.invite)}</p>
 <ul class="raft-chips" aria-label="標示">${scene.labels.map(l => `<li>${esc(l)}</li>`).join("")}</ul>
+<section class="raft-segment raft-segment-snake" data-segment="snake" aria-labelledby="raft-snake-h">
+  <h2 id="raft-snake-h">第一個譬喻：捉蛇</h2>
+  <svg class="raft-snake-svg" viewBox="0 0 360 150" role="img" aria-label="示意圖分兩格：左格一人方法不對，蛇形圖案在旁；右格一人懂得方法，站著看圖示。圖案只是示意，沒有受傷畫面，也不是操作說明。" focusable="false">
+    <rect x="6" y="6" width="168" height="138" rx="12" fill="#f3ead0"/>
+    <rect x="186" y="6" width="168" height="138" rx="12" fill="#f3ead0"/>
+    <circle cx="62" cy="40" r="12" fill="#f6ecd2" stroke="#3a2a1c" stroke-width="3"/>
+    <path d="M62 52 V94" stroke="#3a2a1c" stroke-width="4" stroke-linecap="round"/>
+    <path d="M62 64 L96 84" stroke="#3a2a1c" stroke-width="4" stroke-linecap="round"/>
+    <path d="M62 94 L46 122 M62 94 L78 122" stroke="#3a2a1c" stroke-width="4" stroke-linecap="round"/>
+    <path d="M104 124 Q118 104 134 124 T164 124" fill="none" stroke="#5b6c36" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="164" cy="118" r="6" fill="#5b6c36"/>
+    <path d="M142 58 L164 80 M164 58 L142 80" stroke="#b4573a" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="238" cy="40" r="12" fill="#f6ecd2" stroke="#3a2a1c" stroke-width="3"/>
+    <path d="M238 52 V94" stroke="#3a2a1c" stroke-width="4" stroke-linecap="round"/>
+    <path d="M238 64 L256 80 M238 64 L254 92" stroke="#3a2a1c" stroke-width="4" stroke-linecap="round"/>
+    <path d="M238 94 L222 122 M238 94 L254 122" stroke="#3a2a1c" stroke-width="4" stroke-linecap="round"/>
+    <rect x="252" y="70" width="34" height="46" rx="4" fill="#f6ecd2" stroke="#3a2a1c" stroke-width="3"/>
+    <path d="M260 84 H278 M260 96 H278 M260 108 H274" stroke="#6a5030" stroke-width="3" stroke-linecap="round"/>
+    <path d="M300 128 Q312 112 326 128 T344 128" fill="none" stroke="#5b6c36" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="344" cy="122" r="6" fill="#5b6c36"/>
+  </svg>
+  ${snakeHtml}
+</section>
+<section class="raft-segment raft-segment-raft" data-segment="raft" aria-labelledby="raft-raft-h">
+  <h2 id="raft-raft-h">第二個譬喻：筏</h2>
 <div class="raft-stage" data-role="stage">
   <svg class="raft-svg" viewBox="0 0 360 420" role="img" aria-label="${esc(ARIA.stage)}" focusable="false">${sceneSvg()}</svg>
   ${hitsHtml}
 </div>
 <p class="raft-caption" data-role="caption"></p>
 <p class="raft-sound" data-role="sound"></p>
-<blockquote class="raft-quote" data-role="shore-quote" hidden><q>${esc(q.question.snippet)}</q><cite>${esc(mn.title)}／${esc(ma.title)}（經文摘錄）</cite></blockquote>
+<blockquote class="raft-quote" data-kind="summary" data-role="shore-quote" hidden><q>${esc(q.question.snippet)}</q><cite>${SUMMARY}｜${esc(mn.title)}／${esc(ma.title)}</cite></blockquote>
 <div class="raft-actions" data-role="actions">
   ${btn("is-primary", "gather", BUTTONS.gather)}
   ${btn("is-primary", "bind", BUTTONS.bind)}
@@ -75,14 +108,17 @@ export function mount(el, ctx) {
 <section class="raft-closing" data-role="closing" aria-label="結果" hidden>
   <div class="raft-col" data-col="saw"><h3>你看到的</h3><p data-role="saw"></p></div>
   <div class="raft-col" data-col="said"><h3>經文說的</h3>
-    <blockquote>${esc(q.question.snippet)}<cite>${esc(mn.title)}，${esc(mn.locator)}；${esc(ma.title)}，${esc(ma.locator)}</cite></blockquote>
-    <blockquote>${esc(q.answer.snippet)}<cite>${esc(mn.title)}，${esc(mn.locator)}；${esc(ma.title)}，${esc(ma.locator)}</cite></blockquote>
-    <blockquote>${esc(q.differs.snippet)}<cite>${esc(mn.title)}／${esc(ma.title)}</cite></blockquote>
+    <blockquote data-kind="summary">${esc(q.snakePoint.snippet)}<cite>${SUMMARY}｜${esc(mn.title)}，${esc(mn.locator)}；${esc(ma.title)}，${esc(ma.locator)}</cite></blockquote>
+    <blockquote data-kind="summary">${esc(q.question.snippet)}<cite>${SUMMARY}｜${esc(mn.title)}，${esc(mn.locator)}；${esc(ma.title)}，${esc(ma.locator)}</cite></blockquote>
+    <blockquote data-kind="summary">${esc(q.answer.snippet)}<cite>${SUMMARY}｜${esc(mn.title)}，${esc(mn.locator)}；${esc(ma.title)}，${esc(ma.locator)}</cite></blockquote>
+    <blockquote data-kind="summary">${esc(q.differs.snippet)}<cite>${SUMMARY}｜${esc(mn.title)}／${esc(ma.title)}</cite></blockquote>
     <p class="raft-cite">${esc(mn.title)}：${esc(sup("E00-MN22").snippet)}；${esc(ma.title)}：${esc(sup("E00-MA200").snippet)}</p>
   </div>
   <div class="raft-col" data-col="limits"><h3>模型的限制</h3>
-    <blockquote>${esc(q.limit.snippet)}<cite>${esc(mn.title)}／${esc(ma.title)}</cite></blockquote>
+    <blockquote data-kind="summary">${esc(q.snakeLimit.snippet)}<cite>${SUMMARY}｜${esc(mn.title)}／${esc(ma.title)}</cite></blockquote>
+    <blockquote data-kind="summary">${esc(q.limit.snippet)}<cite>${SUMMARY}｜${esc(mn.title)}／${esc(ma.title)}</cite></blockquote>
     <p>${esc(scene.closing.limits)}</p></div>
+</section>
 </section>`;
 
   const $ = s => root.querySelector(s);

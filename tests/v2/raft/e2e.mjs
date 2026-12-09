@@ -2,6 +2,7 @@
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 import { startServer } from "./server.mjs";
+import scene from "../../../content/scenes/raft.scene.mjs";
 
 const SHOTS = process.env.SHOTS_DIR || "/tmp/claude-0/s/044939893251/scratchpad/shots-raft";
 mkdirSync(SHOTS, { recursive: true });
@@ -276,6 +277,46 @@ for (const size of SIZES) for (const comfort of [false, true]) {
   await page.evaluate(() => window.__raft.mount());
   check("remount works after dispose", (await page.locator(".raft-root .raft-stage").count()) === 1);
   check("dispose: no console errors", page.errors.length === 0, page.errors.join("|"));
+  await ctx.close();
+}
+
+// ---- two similes as separate segments: snake (observational) before raft (game) ----
+{
+  const { ctx, page } = await open([390, 844]);
+  const roles = ["snake", "snakePoint", "snakeAsk", "snakeDiffers", "snakeLimit"];
+  const expected = roles.map(role => { const found = scene.quotes.find(q => q.role === role); return found ? found.snippet : ""; });
+  const seg = await page.evaluate(exp => {
+    const snakeSec = document.querySelector('section[data-segment="snake"]');
+    const raftSec = document.querySelector('section[data-segment="raft"]');
+    const bqs = snakeSec ? [...snakeSec.querySelectorAll("blockquote")] : [];
+    const all = [...document.querySelectorAll(".raft-root blockquote")];
+    const rootEl = document.querySelector(".raft-root");
+    const snakeH2 = snakeSec ? snakeSec.querySelector("h2") : null;
+    const raftH2 = raftSec ? raftSec.querySelector("h2") : null;
+    return {
+      order: !!(snakeSec && raftSec && (snakeSec.compareDocumentPosition(raftSec) & Node.DOCUMENT_POSITION_FOLLOWING)),
+      snakeControls: snakeSec ? snakeSec.querySelectorAll("button, input").length : -1,
+      count: bqs.length,
+      roles: bqs.map(b => b.dataset.role || ""),
+      textsOk: exp.every((s, i) => !!bqs[i] && bqs[i].textContent.includes(s)),
+      snakeBy: snakeSec ? snakeSec.getAttribute("aria-labelledby") : null,
+      snakeH2: snakeH2 ? snakeH2.id : null,
+      raftBy: raftSec ? raftSec.getAttribute("aria-labelledby") : null,
+      raftH2: raftH2 ? raftH2.id : null,
+      allKind: all.length > 0 && all.every(b => b.dataset.kind === "summary"),
+      citesOk: all.length > 0 && all.every(b => { const c = b.querySelector("cite"); return !!c && c.textContent.trimStart().startsWith("登錄摘要，不是經文原句｜"); }),
+      noPhrase: !!rootEl && !rootEl.textContent.includes("經文摘錄") && !document.body.textContent.includes("經文摘錄"),
+      scrollWidth: document.documentElement.scrollWidth
+    };
+  }, expected);
+  check("segments: snake section precedes raft section in DOM order", seg.order);
+  check("segments: snake section contains zero button/input elements", seg.snakeControls === 0, String(seg.snakeControls));
+  check("segments: snake section has exactly five blockquotes with roles in order", seg.count === 5 && seg.roles.join() === roles.join(), seg.roles.join());
+  check("segments: snake blockquote texts include the scene snippets", seg.textsOk && expected.every(s => s.length > 0));
+  check("segments: each h2 id matches its section aria-labelledby", seg.snakeBy === "raft-snake-h" && seg.snakeH2 === "raft-snake-h" && seg.raftBy === "raft-raft-h" && seg.raftH2 === "raft-raft-h", JSON.stringify(seg));
+  check("segments: every blockquote has data-kind summary and a summary cite", seg.allKind && seg.citesOk, JSON.stringify(seg));
+  check("segments: the old excerpt phrase appears nowhere in the mounted view", seg.noPhrase);
+  check("segments: no horizontal scroll at 390px", seg.scrollWidth <= 390, String(seg.scrollWidth));
   await ctx.close();
 }
 

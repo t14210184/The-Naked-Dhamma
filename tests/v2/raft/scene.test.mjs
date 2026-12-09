@@ -59,7 +59,8 @@ test("witnessCards equal the registry fields literally (no paraphrase)", () => {
 });
 
 test("the limitation sentences about abandoning the raft are shown literally", () => {
-  const lim = scene.quotes.find(q => q.field === "limitations");
+  const lim = scene.quotes.find(q => q.role === "limit");
+  assert.ok(lim);
   assert.ok(lim.snippet.includes("筏譬不鼓勵尚未理解、尚未渡越就棄置方法"));
   assert.ok(lim.snippet.includes("虛構渡河模型不是水域安全指南"));
   assert.ok(claim.limitations.includes(lim.snippet));
@@ -104,7 +105,57 @@ test("abandoning-early is not offered anywhere in the UI text", () => {
 });
 
 test("snake parable stays out of the interactive scene text", () => {
-  for (const t of own()) assert.ok(!/蛇|咬|抓蛇|捉蛇/.test(t), t);
+  const interactive = JSON.stringify([T.BUTTONS, T.GROUPS, T.ARIA.stage, T.LABEL_MODERN]);
+  assert.ok(!/蛇|咬|抓蛇|捉蛇/.test(interactive), interactive);
+});
+
+test("snake quotes: five roles with exact field and snippet, each a literal substring of the registry claim field", () => {
+  const expected = [
+    { role: "snake", field: "story", snippet: "並以抓蛇作譬：求蛇者理解方法錯誤，反遭咬傷；另一人懂得方法，結果不同。" },
+    { role: "snakePoint", field: "story", snippet: "學法若只求駁倒別人、不理解文義，可能徒受苦惱；善於理解才達到學法目的。" },
+    { role: "snakeAsk", field: "story", snippet: "遇到不懂的教說，要向佛陀或有能力的同行者請教。" },
+    { role: "snakeDiffers", field: "differences", snippet: "MN 22:10–12為九類教法，MA 200 T01.764a10–b18列十二類；蛇的工具及錯抓部位不同。" },
+    { role: "snakeLimit", field: "limitations", snippet: "蛇譬是古經中正確理解教法的比方，絕非接觸或捕捉活蛇的操作教學。" }
+  ];
+  for (const e of expected) {
+    const q = scene.quotes.find(x => x.role === e.role);
+    assert.ok(q, e.role);
+    assert.equal(q.claim, claim.id);
+    assert.deepEqual([...q.witnesses].sort(), ["E00-MA200", "E00-MN22"]);
+    assert.equal(q.field, e.field, e.role);
+    assert.equal(q.snippet, e.snippet, e.role);
+    assert.ok(typeof claim[q.field] === "string" && claim[q.field].includes(q.snippet), e.role + ": " + q.snippet);
+  }
+  assert.ok(scene.quotes.findIndex(q => q.role === "snakeLimit") < scene.quotes.findIndex(q => q.role === "setup"));
+});
+
+test("snake is observational only: first static frame mentions grabbing a snake and no catching instructions appear elsewhere", () => {
+  assert.ok(scene.staticFrames[0].caption.includes("抓蛇"), scene.staticFrames[0].caption);
+  const limitQ = scene.quotes.find(q => q.role === "snakeLimit");
+  assert.ok(limitQ);
+  const allowed = [limitQ.snippet, "不示範任何接觸或捕捉蛇的動作"];
+  for (const t of allText()) {
+    let s = t;
+    for (const a of allowed) s = s.split(a).join("");
+    assert.ok(!/抓住|捕捉/.test(s), t);
+  }
+});
+
+test("closing limits states that letting go of the raft means not clinging after reaching the far shore", () => {
+  assert.ok(scene.closing.limits.includes("放下筏是指上岸以後不執取渡河的工具，不是在還沒理解、還沒渡過之前就丟掉教法。"));
+});
+
+test("negative control: altering the snakeDiffers snippet by one character breaks the literal substring check", () => {
+  const orig = scene.quotes.find(q => q.role === "snakeDiffers");
+  assert.ok(orig);
+  const copy = JSON.parse(JSON.stringify(scene));
+  const copied = copy.quotes.find(q => q.role === "snakeDiffers");
+  assert.ok(copied);
+  const altered = copied.snippet.replace("九", "十");
+  assert.notEqual(altered, copied.snippet);
+  copied.snippet = altered;
+  assert.ok(!claim[copied.field].includes(copied.snippet), copied.snippet);
+  assert.ok(claim[orig.field].includes(orig.snippet));
 });
 
 test("scripture-like claims on screen are labeled modern: static frames and limits state the model is not a safety guide", () => {
