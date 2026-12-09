@@ -122,6 +122,7 @@ jobs:
           if test -f tests/v2/run.mjs; then
             logs=qa-screenshots/r11-logs/chromium
             mkdir -p "$logs"
+            failed=""
             node scripts/build-v2.mjs
             git diff --exit-code -- s/
             test -z "$(git status --porcelain -- s/)"
@@ -129,9 +130,11 @@ jobs:
             for f in tests/v2/*/e2e.mjs; do
               test -f "$f" || continue
               echo "::group::$f"
-              timeout -k 15 420 node "$f" 2>&1 | tee "$logs/$(basename "$(dirname "$f")").log"
+              if ! timeout -k 15 420 node "$f" 2>&1 | tee "$logs/$(basename "$(dirname "$f")").log"; then failed="$failed $f"; fi
               echo "::endgroup::"
             done
+            # every scene runs even after an earlier one fails; the step still fails if any did
+            if test -n "$failed"; then echo "R11_CHROMIUM_SCENES_FAIL:$failed"; exit 1; fi
           fi
       - name: Verify R9 generated entries match committed source
         id: scoped_candidate
@@ -269,6 +272,7 @@ jobs:
           set -euo pipefail
           logs=qa-screenshots/r11-logs/webkit
           mkdir -p "$logs"
+          failed=""
           ran=0
           for f in tests/v2/*/e2e.mjs; do
             test -f "$f" || continue
@@ -277,10 +281,12 @@ jobs:
               continue
             fi
             echo "::group::webkit $f"
-            timeout -k 15 420 node "$f" 2>&1 | tee "$logs/$(basename "$(dirname "$f")").log"
+            if ! timeout -k 15 420 node "$f" 2>&1 | tee "$logs/$(basename "$(dirname "$f")").log"; then failed="$failed $f"; fi
             echo "::endgroup::"
             ran=$((ran + 1))
           done
+          # every scene runs even after an earlier one fails; the step still fails if any did
+          if test -n "$failed"; then echo "R11_WEBKIT_SCENES_FAIL:$failed"; exit 1; fi
           test "$ran" -gt 0
           echo "R11_WEBKIT_SCENES_PASS files=$ran"
       - name: Preserve exact R8 archived native regression (not current product acceptance)

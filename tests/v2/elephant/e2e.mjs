@@ -457,7 +457,8 @@ async function motionChecks() {
   const names = await s.page.evaluate(() => Object.fromEntries(["flap", "sway", "swish", "breath", "lid", "fig-breath"].map(c => [c, getComputedStyle(document.querySelector(".ele-svg ." + c)).animationName])));
   check("motion: ear flap, trunk sway, tail swish, breathing, blink, figure breathing are all animated", names.flap === "ele-ear" && names.sway === "ele-sway" && names.swish === "ele-swish" && names.breath === "ele-breath" && names.lid === "ele-blink" && names["fig-breath"] === "ele-fig-breath", JSON.stringify(names));
   const running = await s.page.evaluate(() => document.querySelector(".ele").getAnimations({ subtree: true }).filter(a => a.playState === "running").length);
-  check("motion: animations are really running", running >= 6, String(running));
+  const runDiag = await s.page.evaluate(() => JSON.stringify({ hidden: document.hidden, svgTop: Math.round(document.querySelector(".ele-svg").getBoundingClientRect().top), anims: document.querySelector(".ele").getAnimations({ subtree: true }).map(a => [a.animationName || a.id, a.playState, (a.effect && a.effect.target && a.effect.target.getAttribute("class")) || ""]) }));
+  check("motion: animations are really running", running >= 6, String(running) + " " + runDiag);
   // the ear really moves over time
   const t1 = await s.page.evaluate(() => getComputedStyle(document.querySelector(".ele-svg .flap")).transform);
   await s.page.waitForTimeout(900);

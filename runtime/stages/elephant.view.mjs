@@ -227,7 +227,8 @@ export function mount(el, ctx) {
     if (press.drag) {
       const u = toUnits(e), p = nearest(u.x, u.y);
       // the lit opening follows the finger; the part under it is the nearest one
-      const x = clampX(u.x), y = clampY(u.y);
+      // whole viewBox units: engines differ in sub-pixel client-to-SVG mapping, the opening need not
+      const x = Math.round(clampX(u.x)), y = Math.round(clampY(u.y));
       cur = { x, y }; posKey = x + "," + y;
       for (const n of moveEls) n.style.transform = `translate(${x}px,${y}px)`;
       ctx.dispatch({ type: "LOOK", part: p.id, preview: true });
