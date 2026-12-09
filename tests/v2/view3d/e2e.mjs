@@ -185,6 +185,7 @@ try {
   const s390 = await stats(phone, await snap(phone, "drum"));
   check("390: drum renders", s390.opaqueFrac > 0.08, `opaque ${(s390.opaqueFrac * 100).toFixed(1)}%, ${s390.w}x${s390.h}`);
   check("390: no horizontal overflow", await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  check("normal: every control ≥48×48", (await page.evaluate(() => window.T.small(48))) === 0 && (await phone.evaluate(() => window.T.small(48))) === 0);
 
   // 9. comfort mode ≥ 56px controls (html.comfort) + mutation negative
   await phone.evaluate(() => document.documentElement.classList.add("comfort"));
@@ -215,6 +216,53 @@ try {
   check("comfort option: strike() is a no-op", cmfStrike.r === false && cmfStrike.raf === 0 && !cmfStrike.anim, JSON.stringify(cmfStrike));
   const htmlCmf = await page.evaluate(() => { document.documentElement.classList.add("comfort"); const r = window.viewers.drum.strike(); const a = window.viewers.drum.animating; document.documentElement.classList.remove("comfort"); return { r, a }; });
   check("html.comfort: strike() is a no-op", htmlCmf.r === false && !htmlCmf.a, JSON.stringify(htmlCmf));
+
+  // 10c. comfort as lifecycle object { on: false } vs { on: true }
+  const cObjOff = await open(browser, "?comfortObj=0&only=drum", { width: 390, height: 844 });
+  const offState = await cObjOff.evaluate(() => {
+    const v = window.viewers.drum;
+    const btn = v.element.querySelector(".v3d-controls button");
+    return {
+      hasClass: v.element.classList.contains("v3d-comfort"),
+      small48: window.T.small(48),
+      fontSize: getComputedStyle(btn).fontSize,
+    };
+  });
+  check("comfort {on:false}: does not set v3d-comfort or 28px font, ≥48×48", !offState.hasClass && offState.small48 === 0 && offState.fontSize !== "28px", JSON.stringify(offState));
+  const offStrike = await cObjOff.evaluate(() => ({ ok: window.viewers.drum.strike(), anim: window.viewers.drum.animating }));
+  await idle(cObjOff);
+  check("comfort {on:false}: strike() still animates", offStrike.ok === true && offStrike.anim === true && (await cObjOff.evaluate(() => window.__pending().raf)) === 0, JSON.stringify(offStrike));
+  const offEased = await cObjOff.evaluate(() => { const v = window.viewers.drum; v.element.querySelector('[data-v3d="right"]').click(); return v.snapshot(); });
+  await idle(cObjOff);
+  const dOffEased = await diff(cObjOff, offEased, await snap(cObjOff, "drum"));
+  check("comfort {on:false}: button rotation stays eased", dOffEased > 0.005, `diff ${dOffEased.toFixed(4)}`);
+  const liveOn = await cObjOff.evaluate(() => {
+    window.__comfortObj.on = true;
+    const v = window.viewers.drum;
+    const r = v.strike();
+    return { r, anim: v.animating, hasClass: v.element.classList.contains("v3d-comfort"), small56: window.T.small(56) };
+  });
+  check("comfort {on:false}→{on:true} live: enables v3d-comfort, ≥56×56, skips strike", liveOn.r === false && !liveOn.anim && liveOn.hasClass && liveOn.small56 === 0, JSON.stringify(liveOn));
+  await cObjOff.close();
+
+  const cObjOn = await open(browser, "?comfortObj=1&only=drum", { width: 390, height: 844 });
+  const onState = await cObjOn.evaluate(() => {
+    const v = window.viewers.drum;
+    const r = v.strike();
+    return {
+      hasClass: v.element.classList.contains("v3d-comfort"),
+      small56: window.T.small(56),
+      r,
+      anim: v.animating,
+      raf: window.__pending().raf,
+    };
+  });
+  check("comfort {on:true}: sets v3d-comfort, ≥56×56, strike() is a no-op", onState.hasClass && onState.small56 === 0 && onState.r === false && !onState.anim && onState.raf === 0, JSON.stringify(onState));
+  const onInstant = await cObjOn.evaluate(() => { const v = window.viewers.drum; v.element.querySelector('[data-v3d="right"]').click(); return v.snapshot(); });
+  await idle(cObjOn);
+  const dOnInstant = await diff(cObjOn, onInstant, await snap(cObjOn, "drum"));
+  check("comfort {on:true}: button rotation is instant", dOnInstant < 0.002, `diff ${dOnInstant.toFixed(4)}`);
+  await cObjOn.close();
 
   // 11. dispose leaves nothing behind
   const disp = await page.evaluate(async () => {

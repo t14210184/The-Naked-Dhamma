@@ -159,13 +159,14 @@ const CSS = `
 .v3d-stage canvas[hidden]{display:none}
 .v3d-stage canvas:focus-visible{outline:3px solid #3e4c7a;outline-offset:-3px}
 .v3d-controls{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
-.v3d-controls button{min-width:44px;min-height:44px;padding:.35rem .85rem;border-radius:999px;border:2px solid #7a5230;background:#fff8ea;color:#3a2516;
+.v3d-controls button{min-width:48px;min-height:48px;padding:.35rem .85rem;border-radius:999px;border:2px solid #7a5230;background:#fff8ea;color:#3a2516;
  font:inherit;font-size:1rem;line-height:1.2;cursor:pointer;box-shadow:0 2px 0 #7a5230;display:inline-flex;align-items:center;gap:.35em;touch-action:manipulation}
 .v3d-controls button:hover{background:#fdeccb}
 .v3d-controls button:active{transform:translateY(2px);box-shadow:0 0 0 #7a5230}
 .v3d-controls button:focus-visible{outline:3px solid #3e4c7a;outline-offset:2px}
 .v3d-controls .v3d-ico{font-size:.85em;line-height:1}
 html.comfort .v3d-controls button,.v3d.v3d-comfort .v3d-controls button{min-width:56px;min-height:56px;font-size:28px;padding:.3rem 1rem}
+html.comfort .v3d-controls button:active,.v3d.v3d-comfort .v3d-controls button:active{transform:none}
 @media (prefers-reduced-motion:reduce){.v3d-controls button:active{transform:none}}
 `;
 const styleRefs = new WeakMap();
@@ -186,16 +187,22 @@ function releaseStyle(doc) {
  */
 export function createObjectViewer(container, options = {}) {
   if (!container || typeof container.appendChild !== "function") throw new TypeError("view3d: container must be a DOM element");
-  const doc = container.ownerDocument, win = doc.defaultView;
+  const doc = container.ownerDocument, win = doc.defaultView || globalThis;
   const opts = { label: "立體物件", comfort: false, forceFallback: false, ...options };
   if (typeof opts.reducedMotion !== "boolean") opts.reducedMotion = !!(win.matchMedia && win.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const comfortOn = () => (typeof opts.comfort === "object" && opts.comfort !== null) ? !!opts.comfort.on : !!opts.comfort;
   const strings = { ...STRINGS, ...(opts.strings || {}) };
   const listeners = [];
   const on = (t, type, fn, o) => { t.addEventListener(type, fn, o); listeners.push([t, type, fn, o]); };
 
   acquireStyle(doc);
   const root = doc.createElement("div");
-  root.className = "v3d" + (opts.comfort ? " v3d-comfort" : "");
+  root.className = "v3d" + (comfortOn() ? " v3d-comfort" : "");
+  const syncComfort = () => root.classList.toggle("v3d-comfort", comfortOn());
+  let unsubComfort = null;
+  if (typeof opts.comfort === "object" && opts.comfort !== null && typeof opts.comfort.subscribe === "function") {
+    unsubComfort = opts.comfort.subscribe(syncComfort);
+  }
   const stage = doc.createElement("div");
   stage.className = "v3d-stage";
   const glCanvas = doc.createElement("canvas");
@@ -233,7 +240,7 @@ export function createObjectViewer(container, options = {}) {
   let gl = null, contextType = null, prog = null, shadowProg = null, shadowBuf = null, uintExt = null;
   let width = 1, height = 1;
 
-  const motionOff = () => opts.reducedMotion || opts.comfort || doc.documentElement.classList.contains("comfort");
+  const motionOff = () => !!(opts.reducedMotion || comfortOn() || doc.documentElement.classList.contains("comfort"));
 
   // ----- WebGL setup -----
   function compile(type, src) {
@@ -261,7 +268,7 @@ export function createObjectViewer(container, options = {}) {
       gl = glCanvas.getContext("webgl2", attrs); if (gl) contextType = "webgl2";
       if (!gl) { gl = glCanvas.getContext("webgl", attrs) || glCanvas.getContext("experimental-webgl", attrs); if (gl) contextType = "webgl"; }
     } catch { gl = null; }
-    if (!gl) return false;
+    if (!gl || gl.isContextLost()) { gl = null; return false; }
     try {
       uintExt = contextType === "webgl2" ? true : gl.getExtension("OES_element_index_uint");
       prog = link(VS, FS, ["aPos", "aNormal", "aUv"]);
@@ -270,6 +277,7 @@ export function createObjectViewer(container, options = {}) {
       gl.bindBuffer(gl.ARRAY_BUFFER, shadowBuf);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
       for (const g of groups) uploadGroup(g);
+      if (gl.isContextLost()) { freeGL(); gl = null; return false; }
       return true;
     } catch (err) {
       freeGL();
@@ -304,6 +312,7 @@ export function createObjectViewer(container, options = {}) {
 
   // ----- camera / animation -----
   function animState(now) {
+    if (motionOff()) { ease = null; strikeT0 = null; return { yaw, pitch, sq: 0, flash: 0, active: false }; }
     let y = yaw, p = pitch, sq = 0, flash = 0, active = false;
     if (ease) {
       const t = clamp((now - ease.t0) / EASE_MS, 0, 1), k = easeOut(t);
@@ -319,7 +328,7 @@ export function createObjectViewer(container, options = {}) {
   }
   function camera(a) {
     const fov = 30 * Math.PI / 180, aspect = width / height;
-    const fit = box.radius / Math.sin(fov / 2) * 1.08;
+    const fit = Math.max(box.radius, 1e-4) / Math.sin(fov / 2) * 1.08;
     const dist = aspect < 1 ? fit / Math.min(1, aspect * 1.05) : fit;
     const c = box.center;
     const eye = [c[0] + dist * Math.cos(a.pitch) * Math.sin(a.yaw), c[1] + dist * Math.sin(a.pitch), c[2] + dist * Math.cos(a.pitch) * Math.cos(a.yaw)];
@@ -404,7 +413,8 @@ export function createObjectViewer(container, options = {}) {
     ctx.clearRect(0, 0, W, H);
     const cam = camera(a), mm = modelMatrix(a.sq).m, c = box.center;
     const R = cam.right, U = cam.up, F = cam.fwd;
-    const k = Math.min(W, H) / (2 * box.radius * 1.12);
+    const rad = Math.max(box.radius, 1e-4);
+    const k = Math.min(W, H) / (2 * rad * 1.12);
     const toScreen = (x, y, z) => {
       const dx = x - c[0], dy = y - c[1], dz = z - c[2];
       return [W / 2 + (dx * R[0] + dy * R[1] + dz * R[2]) * k, H / 2 - (dx * U[0] + dy * U[1] + dz * U[2]) * k, dx * F[0] + dy * F[1] + dz * F[2]];
@@ -423,7 +433,7 @@ export function createObjectViewer(container, options = {}) {
       if (g.hidden) continue;
       // later groups sit on top of the first (bands, pegs, cords): bias them toward the
       // viewer so centroid sorting does not saw-tooth them into the surface below
-      const bias = gi === 0 ? 0 : box.radius * 0.05;
+      const bias = gi === 0 ? 0 : rad * 0.05;
       const P = g.geometry.positions, I = g.geometry.indices, col = g.material.color;
       const sp = new Float32Array(P.length);
       for (let v = 0; v < P.length; v += 3) {
@@ -448,7 +458,7 @@ export function createObjectViewer(container, options = {}) {
     const path = t => { ctx.beginPath(); ctx.moveTo(t.sp[t.i0], t.sp[t.i0 + 1]); ctx.lineTo(t.sp[t.i1], t.sp[t.i1 + 1]); ctx.lineTo(t.sp[t.i2], t.sp[t.i2 + 1]); ctx.closePath(); };
     ctx.lineJoin = "round";
     // ink silhouette first, then flat faces over it
-    ctx.strokeStyle = PALETTE.ink; ctx.lineWidth = Math.max(2, k * box.radius * 0.03);
+    ctx.strokeStyle = PALETTE.ink; ctx.lineWidth = Math.max(2, k * rad * 0.03);
     for (const t of tris) { path(t); ctx.stroke(); }
     ctx.lineWidth = 0.75;
     for (const t of tris) {
@@ -459,6 +469,7 @@ export function createObjectViewer(container, options = {}) {
 
   function renderNow(now = win.performance.now()) {
     if (disposed) return { active: false };
+    syncComfort();
     const a = animState(now);
     if (!fallback && gl && prog && !gl.isContextLost()) drawGL(a);
     else draw2D(a);
@@ -503,6 +514,8 @@ export function createObjectViewer(container, options = {}) {
 
   // ----- interaction -----
   function rotateTo(ny, np, animate) {
+    if (disposed) return;
+    syncComfort();
     np = clamp(np, PITCH_MIN, PITCH_MAX);
     if (animate && !motionOff()) {
       const a = animState(win.performance.now());
@@ -555,7 +568,7 @@ export function createObjectViewer(container, options = {}) {
       groups = next;
       box = meshBounds(groups);
       if (gl && prog && !gl.isContextLost()) {
-        try { for (const g of groups) uploadGroup(g); } catch { setFallback(true); }
+        try { for (const g of groups) uploadGroup(g); } catch { for (const g of groups) freeGroupGL(g); setFallback(true); }
       }
       schedule();
       return api;
@@ -581,12 +594,14 @@ export function createObjectViewer(container, options = {}) {
     setRotation(y, p = pitch) { if (!Number.isFinite(y) || !Number.isFinite(p)) throw new TypeError("view3d: setRotation needs finite radians"); rotateTo(y, p, false); return api; },
     getRotation() { return { yaw, pitch }; },
     strike() {
-      if (disposed || motionOff()) return false;
+      if (disposed) return false;
+      syncComfort();
+      if (motionOff()) return false;
       strikeT0 = win.performance.now();
       schedule();
       return true;
     },
-    render() { if (rafId) { win.cancelAnimationFrame(rafId); rafId = 0; } const a = renderNow(); if (a.active) schedule(); return api; },
+    render() { if (disposed) return api; if (rafId) { win.cancelAnimationFrame(rafId); rafId = 0; } const a = renderNow(); if (a.active) schedule(); return api; },
     snapshot() { renderNow(); return (fallback ? flatCanvas : glCanvas).toDataURL("image/png"); },
     get isFallback() { return fallback; },
     get contextType() { return fallback ? null : contextType; },
@@ -597,6 +612,7 @@ export function createObjectViewer(container, options = {}) {
       if (disposed) return;
       if (rafId) win.cancelAnimationFrame(rafId);
       rafId = 0; ease = null; strikeT0 = null;
+      if (unsubComfort) { try { unsubComfort(); } catch { /* ignore */ } unsubComfort = null; }
       for (const [t, type, fn, o] of listeners) t.removeEventListener(type, fn, o);
       listeners.length = 0;
       if (ro) ro.disconnect();

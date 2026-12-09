@@ -45,7 +45,10 @@
 import { createObjectViewer } from "../../../runtime/view3d/viewer.mjs";
 import { drumGeometry, potGeometry, raftGeometry } from "../../../runtime/view3d/geometry.mjs";
 const q = new URLSearchParams(location.search);
-const common = { reducedMotion: q.has("rm"), comfort: q.has("comfort"), forceFallback: q.has("force2d") };
+const comfort = q.has("comfortObj")
+  ? (window.__comfortObj = { on: q.get("comfortObj") === "1" })
+  : q.has("comfort");
+const common = { reducedMotion: q.has("rm"), comfort, forceFallback: q.has("force2d") };
 const meshes = {
   drum: () => drumGeometry({ cracks: 5, pegs: 3, hideWraps: 2 }),
   pot: () => potGeometry({ shape: "pot" }),
