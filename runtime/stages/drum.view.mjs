@@ -3,11 +3,32 @@
 // Every sound has a caption; the caption is the shared live line (ctx.announce).
 import { initialGame, toneFor, audioSpec, patchSpec, MAX_PATCHES } from "./drum.mjs";
 import { drumSvg, backdropSvg, patcherSvg, applyGame, look, SLOTS, W, H } from "./drum.art.mjs";
+import { EARTH, PAPER, shade, mix, createParallax } from "../view2d/paper.mjs";
 import {
   NAME, inviteKey, statusFor, origLabel, origPercent, strikeCaption, patchCaption, switchCaption,
   NEED_CRACK, RESET_CAPTION, START_CAPTION,
 } from "./drum.text.mjs";
 import { bindAction, pressFeedback } from "../core/input.mjs";
+
+const DRUM_ART_CSS = `
+.drum-ui .stage{background:${mix(PAPER.cream, EARTH.ochre, 0.16)}}
+.drum-ui .pfly{margin:-19px 0 0 -17px;z-index:1;box-shadow:0 0 0 2px ${PAPER.edge},1.5px 2px 0 ${PAPER.shadow}}
+.drum-ui .pfly.peg{width:30px;height:38px;border-radius:4px;background:${mix(EARTH.straw, PAPER.cream, 0.35)};border:2px solid ${shade(EARTH.ochre, -0.45)}}
+.drum-ui .pfly.hide{width:38px;height:44px;border-radius:50%;background:${mix(PAPER.cream, EARTH.straw, 0.25)};border:2px solid ${shade(EARTH.terracotta, -0.35)}}
+.drum-ui .chip{background:${mix(EARTH.straw, EARTH.ochre, 0.45)};border-color:${PAPER.ink}}
+.drum-ui .sw-peg{background:${mix(EARTH.straw, PAPER.cream, 0.35)}}
+.drum-ui .sw-hide{background:${mix(PAPER.cream, EARTH.straw, 0.25)}}
+.drum-ui .tool[data-selected="true"]{background:var(--note);color:var(--ink);border-width:3px}
+.drum-ui .p-leg{fill:transparent}
+.drum-ui .p-apron{fill:${shade(EARTH.ochre, -0.2)}}
+.drum-ui .p-strap{stroke:${shade(EARTH.ochre, -0.42)}}
+.drum-ui .p-sleeve{stroke:${mix(PAPER.cream, EARTH.straw, 0.4)}}
+.drum-ui .p-mallet{fill:${shade(EARTH.ochre, -0.35)}}
+.drum-ui .p-band{stroke:${EARTH.terracotta}}
+.drum-ui .p-eye{fill:${PAPER.ink}}
+.drum-ui .p-mouth{stroke:${shade(EARTH.terracotta, -0.35)}}
+.drum-ui[data-calm="1"] *,.drum-ui[data-calm="1"] *::before,.drum-ui[data-calm="1"] *::after{animation:none!important;transition:none!important}
+`;
 
 // Fixed particle table: same strike, same chips (no randomness anywhere in this product).
 const CHIPS = [[-34, -26, -40], [28, -34, 55], [-18, -44, -20], [38, -18, 80], [-44, -10, -70], [14, -38, 30]];
@@ -53,17 +74,54 @@ ${SLOTS.map(([x, y], s) => `<button type="button" class="hit hit-crack" data-rol
 <div class="bench-row"><button type="button" data-role="try-other"></button><button type="button" data-role="again">重來一次</button></div>
 <div class="cols" data-role="cols"></div>
 </section>`;
+  const artStyle = h(doc, "style", "", DRUM_ART_CSS);
+  artStyle.setAttribute("data-drum-art-style", "1");
+  root.prepend(artStyle);
   el.appendChild(root);
   const q = (r) => root.querySelector(`[data-role="${r}"]`);
   const qa = (r) => [...root.querySelectorAll(`[data-role="${r}"]`)];
   const ui = {
-    invite: q("invite"), stage: q("stage"), svg: root.querySelector("svg.drum-art"), main: root.querySelector(".drum-main"),
+    invite: q("invite"), stage: q("stage"), bg: root.querySelector("svg.scene-bg"), svg: root.querySelector("svg.drum-art"), main: root.querySelector(".drum-main"),
     ripple: root.querySelector(".ripple"), fx: q("fx"), strike: q("strike"), cracks: qa("crack"),
     origLabel: q("orig-label"), origBar: q("orig-bar"), origFill: q("orig-fill"), status: q("status"),
     tray: q("tray-wrap"), tools: [...root.querySelectorAll(".tool")], reset: q("reset"),
     closing: q("closing"), closingH: root.querySelector("#drum-closing-h"), tryOther: q("try-other"), again: q("again"), cols: q("cols"),
     patcher: root.querySelector("svg.patcher"),
   };
+
+  // ---- comfort / reduced-motion + paper parallax ----
+  const html = doc.documentElement;
+  const win = doc.defaultView;
+  const mq = win && typeof win.matchMedia === "function" ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  const isCalm = () => !!(
+    ctx.reducedMotion ||
+    (ctx.comfort && ctx.comfort.on) ||
+    html.classList.contains("comfort") ||
+    (mq && mq.matches)
+  );
+  const bgLayers = [
+    { el: ui.bg && ui.bg.querySelector('[data-layer="wall"]'), depth: 0.2 },
+    { el: ui.bg && ui.bg.querySelector('[data-layer="tools"]'), depth: 0.4 },
+    { el: ui.bg && ui.bg.querySelector('[data-layer="floor"]'), depth: 0.6 },
+    { el: ui.bg && ui.bg.querySelector('[data-layer="bench"]'), depth: 0.85 },
+  ].filter((x) => x.el);
+  const parallax = ui.bg && bgLayers.length
+    ? createParallax(ui.bg, bgLayers, { maxShift: 5, reducedMotion: isCalm() })
+    : null;
+  const syncCalm = () => {
+    const calm = isCalm();
+    root.setAttribute("data-calm", calm ? "1" : "0");
+    if (parallax) parallax.setReducedMotion(calm);
+  };
+  syncCalm();
+  if (ctx.comfort && typeof ctx.comfort.subscribe === "function") scope.add(ctx.comfort.subscribe(syncCalm));
+  if (mq && typeof mq.addEventListener === "function") scope.on(mq, "change", syncCalm);
+  if (win && typeof win.MutationObserver === "function") {
+    const mo = new win.MutationObserver(syncCalm);
+    mo.observe(html, { attributes: true, attributeFilter: ["class"] });
+    scope.add(() => mo.disconnect());
+  }
+  if (parallax) scope.add(() => parallax.dispose());
   const anims = new Set();
   let pendingPrefix = "";
   let lastInvite = null;
@@ -137,7 +195,8 @@ ${SLOTS.map(([x, y], s) => `<button type="button" class="hit hit-crack" data-rol
     const box = stageBox();
     const tx = (sx / W) * box.width, ty = (sy / H) * box.height;
     const fly = h(doc, "i", `chip pfly ${g.variant}`);
-    fly.style.cssText = `left:${tx}px;top:${ty}px;width:${g.variant === "peg" ? 30 : 38}px;height:${g.variant === "peg" ? 38 : 44}px;margin:-19px 0 0 -17px;border-radius:${g.variant === "peg" ? 4 : 50}%;background:${g.variant === "peg" ? "#e6cb92" : "#ecd8ad"};z-index:1`;
+    fly.style.left = `${tx}px`;
+    fly.style.top = `${ty}px`;
     ui.fx.appendChild(fly);
     const from = `translate(${box.width / 2 - tx}px,${box.height + 30 - ty}px)`;
     const a = anim(fly, [
@@ -212,7 +271,7 @@ ${SLOTS.map(([x, y], s) => `<button type="button" class="hit hit-crack" data-rol
     if (s.history.length === prev.history.length) return; // reading / sources events: nothing to do
     const ev = s.history[s.history.length - 1];
     const g = s.game, pg = prev.game;
-    const motion = !ctx.reducedMotion;
+    const motion = !isCalm();
     switch (ev.type) {
       case "STRIKE": {
         ctx.announce(strikeCaption(pg, g, ctx.audio.enabled));

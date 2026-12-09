@@ -3,6 +3,9 @@
 // comparison lives in drum.test.mjs and is deliberately not duplicated here.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { MAX_PATCHES, fellAway } from "../../../runtime/stages/drum.mjs";
 import {
   W,
@@ -496,4 +499,68 @@ test("patcherSvg(): the patcher's face has a mouth and two eyes, one on each sid
   assert.equal(eyes.filter((x) => x < cx).length, 1, "one eye left of centre");
   assert.equal(eyes.filter((x) => x > cx).length, 1, "one eye right of centre");
   assert.match(head[1], /class="p-mouth"/, "mouth");
+});
+
+// ---- g. D-4 paper-cut workshop & motif hygiene -------------------------------
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
+
+test("D-4 (a): backdropSvg() has >= 3 paper layers with paper-piece elements and paperDefs/grain", () => {
+  const bg = backdropSvg();
+  const layers = [...bg.matchAll(/<g\b[^>]*\bdata-layer="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(layers.length >= 3, `expected >= 3 data-layer groups, got ${layers.length}: ${layers.join(", ")}`);
+  assert.ok(bg.includes('class="paper-piece"'), "expected paperPiece elements in backdrop");
+  assert.ok(bg.includes("<filter ") && bg.includes("<pattern "), "expected paperDefs filter and grainPattern");
+});
+
+test("D-4 (b): peg and hide patches use different fills from the original stave fills", () => {
+  const svg = drumSvg({ variant: "peg", patches: 3, phase: "patching", hits: 0 });
+  const plankFills = new Set([...svg.matchAll(/class="plank"[^>]*\bfill="([^"]+)"/g)].map((m) => m[1]));
+  const pegFills = new Set([...svg.matchAll(/<g class="pegp[^"]*"[^>]*><rect[^>]*\bfill="([^"]+)"/g)].map((m) => m[1]));
+  const mkPegFills = new Set([...svg.matchAll(/<g class="mk-peg"><rect[^>]*\bfill="([^"]+)"/g)].map((m) => m[1]));
+  const mkHideFills = new Set([...svg.matchAll(/<g class="mk-hide"><ellipse[^>]*\bfill="([^"]+)"/g)].map((m) => m[1]));
+  const drumCss = readFileSync(join(ROOT, "assets/v2/drum/drum.css"), "utf8");
+  const bandCssFill = drumCss.match(/\.band path\{[^}]*fill:([^;}\s]+)/)?.[1];
+
+  assert.ok(plankFills.size > 0, "stave fills present");
+  assert.ok(pegFills.size > 0, "peg fills present");
+  assert.ok(mkPegFills.size > 0, "mk-peg fills present");
+  assert.ok(mkHideFills.size > 0, "mk-hide fills present");
+  assert.ok(bandCssFill, "band CSS fill present");
+  for (const f of [...pegFills, ...mkPegFills, ...mkHideFills, bandCssFill]) {
+    assert.ok(!plankFills.has(f), `patch fill ${f} must differ from stave fills ${[...plankFills].join(",")}`);
+  }
+});
+
+test("D-4 (c): no hard-coded #e6cb92/#ecd8ad remain in drum.view.mjs", () => {
+  const src = readFileSync(join(ROOT, "runtime/stages/drum.view.mjs"), "utf8");
+  assert.doesNotMatch(src, /#e6cb92|#ecd8ad/i, "drum.view.mjs must not hard-code #e6cb92 or #ecd8ad");
+});
+
+test("D-4 (d): SVG outputs contain no forbidden motifs in ids, classes, or markup", () => {
+  const BANNED = /(halo|lotus|throne|temple|gold|buddha)/i;
+  const svgs = [
+    ["backdropSvg", backdropSvg()],
+    ["patcherSvg", patcherSvg()],
+    ...svgGames.map((g, i) => [`drumSvg[${i}]`, drumSvg(g)]),
+  ];
+  for (const [label, svg] of svgs) {
+    for (const m of svg.matchAll(/\b(?:id|class)="([^"]+)"/g)) {
+      assert.doesNotMatch(m[1], BANNED, `${label} attr ${m[0]}`);
+    }
+    assert.doesNotMatch(svg, BANNED, `${label} markup`);
+  }
+});
+
+test("D-4 (e): backdropSvg(), patcherSvg(), and drumSvg() are deterministic and <= 30 KB", () => {
+  assert.equal(backdropSvg(), backdropSvg());
+  assert.equal(patcherSvg(), patcherSvg());
+  assert.ok(Buffer.byteLength(backdropSvg(), "utf8") <= 30 * 1024);
+  assert.ok(Buffer.byteLength(patcherSvg(), "utf8") <= 30 * 1024);
+  for (const g of svgGames) {
+    const a = drumSvg(g);
+    const b = drumSvg({ ...g });
+    assert.equal(a, b);
+    assert.ok(Buffer.byteLength(a, "utf8") <= 30 * 1024);
+  }
 });

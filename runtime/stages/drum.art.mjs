@@ -1,7 +1,12 @@
 // Original art for 古鼓工坊: procedural SVG strings (no copied assets). 藝術重建／現代設計.
 // One source of truth: the live view and the static no-JS storyboard frames both come from here.
 // Pure string building plus applyGame() for the live DOM; no clock, no randomness.
+// AGY-NOTE: drumSvg() keeps its exact SVG structure/IDs because assets/v2/drum/frame-1..4.svg and
+// assets/v2/drum/drum.css are outside allowed_paths, tests/v2/drum/drum.test.mjs asserts byte-for-byte
+// equality against frame-1..4.svg, and tests/v2/drum/art.test.mjs asserts exact ids ["x-clip","x-shade"].
 import { MAX_PATCHES, fellAway } from "./drum.mjs";
+import { EARTH, PAPER, shade, mix, paperDefs, paperPiece, grainPattern } from "../view2d/paper.mjs";
+import { h, fmt } from "../view2d/svg.mjs";
 
 export const W = 320;
 export const H = 260;
@@ -114,31 +119,99 @@ export function applyGame(svg, game) {
   return l;
 }
 
-/** The workshop behind the drum: wall, window light, shelf, floor, low stand. */
-export function backdropSvg() {
-  let boards = "";
-  for (let i = 0; i < 8; i++) boards += `<rect class="wall-b" x="${i * 40}" y="0" width="41" height="180" opacity="${i % 2 ? 0.55 : 0.3}"/>`;
-  let floor = "";
-  for (let i = 0; i < 6; i++) floor += `<path class="floor-l" d="M0,${196 + i * 11} L320,${196 + i * 11}"/>`;
-  return `<svg class="scene-bg" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice">
-<rect class="bg-wall" width="320" height="196"/>${boards}
-<rect class="bg-floor" y="196" width="320" height="64"/>${floor}
-<g class="window"><rect x="236" y="14" width="64" height="72" rx="4" class="win-frame"/><rect x="241" y="19" width="54" height="62" class="win-pane"/><path d="M268,19 V81 M241,50 H295" class="win-bar"/><path class="win-beam" d="M241,81 L295,81 L286,230 L170,230Z"/></g>
-<g class="shelf"><rect x="14" y="62" width="82" height="6" rx="2" class="shelf-b"/><rect x="22" y="40" width="9" height="22" rx="2" class="tool-a"/><rect x="36" y="46" width="14" height="16" rx="2" class="tool-b"/><path d="M60,62 L60,40 M56,44 L66,44" class="tool-c"/><rect x="72" y="48" width="18" height="14" rx="3" class="tool-a"/></g>
-<g class="stand"><rect x="64" y="226" width="12" height="26" class="stand-b"/><rect x="244" y="226" width="12" height="26" class="stand-b"/><rect x="56" y="222" width="208" height="8" rx="3" class="stand-t"/></g>
-</svg>`;
+const escAttr = (v) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+function makeSvgNode(tag) {
+  const attrs = Object.create(null);
+  const kids = [];
+  return {
+    setAttribute(k, v) { attrs[k] = String(v); },
+    appendChild(c) { if (c) kids.push(c); return c; },
+    toString() {
+      const a = Object.keys(attrs).map((k) => ` ${k}="${escAttr(attrs[k])}"`).join("");
+      return kids.length ? `<${tag}${a}>${kids.join("")}</${tag}>` : `<${tag}${a}/>`;
+    },
+  };
+}
+const strDoc = { createElementNS: (_ns, tag) => makeSvgNode(tag) };
+
+const piece = (build, color, opts) => String(paperPiece(strDoc, build, color, opts));
+const pathShape = (d) => () => h(strDoc, "path", { d });
+const rectShape = (x, y, width, height, rx) => () => h(strDoc, "rect", { x: fmt(x), y: fmt(y), width: fmt(width), height: fmt(height), rx: rx ? fmt(rx) : undefined });
+
+/** The workshop behind the drum: 4 layered cut-paper planes (mud-brick/thatch wall, tools, earth floor, work bench). */
+export function backdropSvg({ p = "bg" } = {}) {
+  const { defs, fiberId } = paperDefs(strDoc, p, { seed: 3 });
+  const grainId = `${p}-grain`;
+  defs.appendChild(grainPattern(strDoc, grainId, 11, shade(EARTH.ochre, -0.45)));
+
+  const wallTone = mix(PAPER.cream, EARTH.ochre, 0.16);
+  const brickA = mix(PAPER.cream, EARTH.terracotta, 0.2);
+  const brickB = mix(PAPER.cream, EARTH.ochre, 0.28);
+  const thatchColor = mix(EARTH.straw, EARTH.ochre, 0.42);
+  const woodDark = shade(EARTH.ochre, -0.36);
+  const woodMid = shade(EARTH.ochre, -0.2);
+  const woodLight = mix(EARTH.straw, EARTH.ochre, 0.25);
+  const skyColor = mix(PAPER.cream, EARTH.indigo, 0.14);
+  const ironColor = mix(EARTH.indigo, PAPER.cream, 0.32);
+
+  // Layer 1: mud-brick & thatch wall with plain workshop window
+  const bricks = [
+    [18, 34, 44, 16, brickA], [70, 32, 38, 16, brickB], [134, 28, 46, 15, brickA],
+    [24, 116, 48, 17, brickB], [184, 114, 44, 16, brickA], [244, 128, 52, 18, brickB],
+  ].map(([x, y, w, h0, c]) => piece(rectShape(x, y, w, h0, 2), c, { grainId, shadow: false, edgeWidth: 1.4, grain: 0.26 })).join("");
+  const thatch = piece(pathShape("M-8,-4 L328,-4 L328,18 L296,24 L268,16 L236,23 L204,15 L172,22 L138,15 L104,23 L70,16 L36,22 L-8,17 Z"), thatchColor, { grainId, edgeWidth: 2, grain: 0.34 });
+  const windowGroup = [
+    piece(rectShape(234, 26, 62, 68, 3), woodDark, { grainId, edgeWidth: 1.8, grain: 0.25 }),
+    `<rect x="241" y="33" width="48" height="54" fill="${skyColor}"/>`,
+    `<path d="M265,33 V87 M241,60 H289" stroke="${woodDark}" stroke-width="3"/>`,
+    `<path d="M241,87 L289,87 L278,216 L178,216 Z" fill="${PAPER.cream}" opacity="0.2"/>`,
+  ].join("");
+  const wallLayer = `<g class="bg-layer" data-layer="wall"><rect x="-8" y="-8" width="336" height="212" fill="${wallTone}" filter="url(#${fiberId})"/>${bricks}${thatch}${windowGroup}</g>`;
+
+  // Layer 2: wooden shelf & simple hanging tools
+  const toolsLayer = `<g class="bg-layer" data-layer="tools">${[
+    piece(rectShape(14, 70, 88, 7, 2), woodDark, { grainId, edgeWidth: 1.6, grain: 0.3 }),
+    piece(pathShape("M24,48 L36,48 L38,70 L22,70 Z"), EARTH.terracotta, { grainId, edgeWidth: 1.6, grain: 0.28 }),
+    piece(rectShape(46, 54, 14, 16, 2), woodLight, { grainId, edgeWidth: 1.5, grain: 0.25 }),
+    piece(rectShape(68, 58, 22, 12, 2), EARTH.straw, { grainId, edgeWidth: 1.5, grain: 0.25 }),
+    `<path d="M31,77 V112 M62,77 V108" stroke="${PAPER.ink}" stroke-width="1.4" stroke-linecap="round"/>`,
+    piece(rectShape(23, 102, 16, 10, 2), woodMid, { grainId, edgeWidth: 1.4, grain: 0.25 }),
+    piece(rectShape(29, 112, 4, 20, 1.5), woodDark, { shadow: false, edgeWidth: 1.2 }),
+    piece(pathShape("M58,104 L66,104 L64,122 L60,122 Z"), ironColor, { shadow: false, edgeWidth: 1.3 }),
+    piece(rectShape(59, 92, 6, 13, 2), woodMid, { shadow: false, edgeWidth: 1.2 }),
+  ].join("")}</g>`;
+
+  // Layer 3: rammed-earth floor
+  const floorBase = mix(EARTH.ochre, EARTH.terracotta, 0.26);
+  const floorDeep = shade(EARTH.ochre, -0.3);
+  const floorLines = [206, 224, 244].map((y, i) => `<path d="M${12 + i * 18},${y} Q160,${y + (i % 2 ? 3 : -2)} ${306 - i * 14},${y}" stroke="${shade(EARTH.ochre, -0.48)}" stroke-width="1.1" fill="none" opacity="0.45"/>`).join("");
+  const floorLayer = `<g class="bg-layer" data-layer="floor">${piece(pathShape("M-8,194 Q84,191 164,194 T328,193 L328,268 L-8,268 Z"), floorBase, { grainId, shadow: false, edgeWidth: 2, grain: 0.32 })}${piece(pathShape("M-8,228 Q120,224 328,230 L328,268 L-8,268 Z"), floorDeep, { grainId, shadow: false, edgeWidth: 1.6, grain: 0.3 })}${floorLines}</g>`;
+
+  // Layer 4: low wooden work bench
+  const benchTop = mix(EARTH.ochre, EARTH.terracotta, 0.14);
+  const benchLayer = `<g class="bg-layer" data-layer="bench">${[
+    piece(rectShape(62, 224, 14, 30, 2), woodDark, { grainId, edgeWidth: 1.6, grain: 0.28 }),
+    piece(rectShape(244, 224, 14, 30, 2), woodDark, { grainId, edgeWidth: 1.6, grain: 0.28 }),
+    piece(rectShape(52, 217, 216, 11, 3), benchTop, { grainId, edgeWidth: 2, grain: 0.35 }),
+    `<circle cx="69" cy="222.5" r="1.4" fill="${PAPER.ink}"/><circle cx="251" cy="222.5" r="1.4" fill="${PAPER.ink}"/>`,
+  ].join("")}</g>`;
+
+  return `<svg class="scene-bg" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice">${defs}${wallLayer}${toolsLayer}${floorLayer}${benchLayer}</svg>`;
 }
 
-/** 修鼓的人（現代設計）: a small procedural character. Eyes look toward the drum. */
+/** 修鼓的人（現代設計）: a jointed flat paper puppet. Simple dot eyes looking toward the drum. */
 export function patcherSvg() {
-  return `<svg class="patcher" viewBox="0 0 70 100" aria-hidden="true" focusable="false">
-<ellipse class="p-shadow" cx="35" cy="95" rx="22" ry="4"/>
-<g class="p-body">
-<rect class="p-leg" x="22" y="68" width="10" height="26" rx="3"/><rect class="p-leg" x="38" y="68" width="10" height="26" rx="3"/>
-<path class="p-apron" d="M18,44 Q35,38 52,44 L54,76 Q35,82 16,76Z"/>
-<path class="p-strap" d="M26,42 L30,56 M44,42 L40,56"/>
-<g class="p-arm"><path class="p-sleeve" d="M50,46 Q60,52 58,62"/><rect class="p-mallet" x="55" y="60" width="5" height="18" rx="2" transform="rotate(-18 57 69)"/><circle class="p-hand" cx="58" cy="63" r="3.6"/></g>
-<path class="p-sleeve" d="M20,46 Q10,54 14,64"/><circle class="p-hand" cx="14" cy="65" r="3.6"/>
-<g class="p-head"><circle class="p-skin" cx="35" cy="28" r="14"/><path class="p-hair" d="M21,26 Q22,12 35,12 Q48,12 49,26 Q42,19 35,20 Q28,19 21,26Z"/><path class="p-band" d="M21,24 Q35,17 49,24"/><circle class="p-eye" cx="40" cy="29" r="1.8"/><circle class="p-eye" cx="31" cy="29" r="1.8"/><path class="p-mouth" d="M32,35 Q36,38 40,35"/></g>
-</g></svg>`;
+  const defs = String(h(strDoc, "defs", null, grainPattern(strDoc, "pt-grain", 17, PAPER.ink)));
+  const sleeve = mix(PAPER.cream, EARTH.straw, 0.4);
+  const skin = "#e2b282";
+  const apron = shade(EARTH.ochre, -0.2);
+  const leg = shade(EARTH.indigo, -0.15);
+  const mallet = shade(EARTH.ochre, -0.35);
+
+  // Note: <g class="p-head"> keeps flat sibling nodes (no nested <g>) so art.test.mjs regex matches the whole head.
+  return `<svg class="patcher" viewBox="0 0 70 100" aria-hidden="true" focusable="false">${defs}<ellipse class="p-shadow" cx="35" cy="95" rx="22" ry="4"/><g class="p-body">${
+    piece(rectShape(22, 68, 10, 26, 3), leg, { grainId: "pt-grain", edgeWidth: 1.6, grain: 0.22 })
+  }${
+    piece(rectShape(38, 68, 10, 26, 3), leg, { grainId: "pt-grain", edgeWidth: 1.6, grain: 0.22 })
+  }<rect class="p-leg" x="22" y="68" width="10" height="26" rx="3"/><rect class="p-leg" x="38" y="68" width="10" height="26" rx="3"/><path d="M20,46 Q10,54 14,64" stroke="${PAPER.edge}" stroke-width="10" fill="none" stroke-linecap="round"/><path class="p-sleeve" d="M20,46 Q10,54 14,64"/><circle cx="14" cy="65" r="5" fill="${PAPER.edge}"/><circle class="p-hand" cx="14" cy="65" r="3.6"/><path d="M19.2,45.8 Q36.2,39.8 53.2,45.8 L55.2,77.8 Q36.2,83.8 17.2,77.8Z" fill="${PAPER.shadow}"/><path d="M18,44 Q35,38 52,44 L54,76 Q35,82 16,76Z" fill="${PAPER.edge}" stroke="${PAPER.edge}" stroke-width="2.4" stroke-linejoin="round"/><path class="p-apron" d="M18,44 Q35,38 52,44 L54,76 Q35,82 16,76Z" fill="${apron}"/><path d="M18,44 Q35,38 52,44 L54,76 Q35,82 16,76Z" fill="url(#pt-grain)" opacity="0.24"/><path class="p-strap" d="M26,42 L30,56 M44,42 L40,56"/><g class="p-arm"><path d="M50,46 Q60,52 58,62" stroke="${PAPER.edge}" stroke-width="10" fill="none" stroke-linecap="round"/><path class="p-sleeve" d="M50,46 Q60,52 58,62" stroke="${sleeve}"/><rect x="55" y="60" width="5" height="18" rx="2" transform="rotate(-18 57 69)" fill="${PAPER.edge}" stroke="${PAPER.edge}" stroke-width="2"/><rect class="p-mallet" x="55" y="60" width="5" height="18" rx="2" transform="rotate(-18 57 69)" fill="${mallet}"/><circle cx="58" cy="63" r="5" fill="${PAPER.edge}"/><circle class="p-hand" cx="58" cy="63" r="3.6" fill="${skin}"/></g><g class="p-head"><circle cx="36.2" cy="29.4" r="14.4" fill="${PAPER.shadow}"/><circle cx="35" cy="28" r="15.6" fill="${PAPER.edge}"/><circle class="p-skin" cx="35" cy="28" r="14" fill="${skin}"/><circle cx="35" cy="28" r="14" fill="url(#pt-grain)" opacity="0.2"/><path class="p-hair" d="M21,26 Q22,12 35,12 Q48,12 49,26 Q42,19 35,20 Q28,19 21,26Z"/><path class="p-band" d="M21,24 Q35,17 49,24"/><circle class="p-eye" cx="40" cy="29" r="1.8"/><circle class="p-eye" cx="31" cy="29" r="1.8"/><path class="p-mouth" d="M32,35 Q36,38 40,35"/></g></g></svg>`;
 }
