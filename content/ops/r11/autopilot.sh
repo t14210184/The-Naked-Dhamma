@@ -15,18 +15,18 @@ run() {
     timeout 2700 bash muse/dispatch.sh $T $A > muse/$T/dispatch.log 2>&1; drc=$?
     W=$S/wt-$T; D=muse/$T
     post=$(cd $W && git add -A -N . && git diff | sha1sum)
-    ch=$(git -C $W status --porcelain -uall | awk '{print $2}')
+    ch=$(git -C $W status --porcelain -uall | sed -E 's/^.. //; s/.* -> //')  # renames: take the new path
     bad=""; for f in $ch; do ok=0; for a in $A; do case "$f" in $a) ok=1;; esac; done; [ $ok = 0 ] && bad="$bad $f"; done
-    miss=""; for f in $E; do echo "$ch" | grep -qx "$f" || miss="$miss $f"; done
+    miss=""; for f in $E; do { echo "$ch" | grep -qx "$f" && [ -f "$W/$f" ]; } || miss="$miss $f"; done  # changed AND exists (a deletion is not a delivery)
     empty=""; for f in $ch; do [ -f $W/$f ] && [ ! -s $W/$f ] && empty="$empty $f"; done
     if [ ! -s $D/base.sha ]; then v="NODELIVERY:no-base-sha"
     elif [ "$post" = "$(cat $D/pre.sha 2>/dev/null)" ] || [ -z "$ch" ]; then v="NODELIVERY:engine-wrote-nothing"
     elif [ -n "$bad" ]; then v="OUTOFSCOPE:$bad"
     elif [ -n "$miss" ]; then v="NODELIVERY:expected-missing:$miss"
     elif [ -n "$empty" ]; then v="NODELIVERY:empty-file:$empty"
-    else timeout 2400 bash gate.sh $W $T $SC > /dev/null 2>&1
+    else timeout 2400 bash gate.sh $W $T $SC > /dev/null 2>&1; grc=$?
       L=logs/gate-$T.log
-      if grep -q '## DONE' $L && ! grep -q 'rc=[1-9]' $L && ! grep -q FAIL $L; then v="PASS"; else v="GATEFAIL:$(grep -m1 -e FAIL -e 'rc=[1-9]' $L | cut -c1-160)"; fi
+      if [ $grc = 0 ] && grep -q '## DONE' $L && ! grep -q 'rc=[1-9]' $L && ! grep -q FAIL $L; then v="PASS"; else v="GATEFAIL:$(grep -m1 -e FAIL -e 'rc=[1-9]' $L | cut -c1-160)"; fi
     fi
     printf "%s\t%s\tbase=%s\tround=%s\tdispatch_rc=%s\tfiles=%s\t%s\n" "$T" "$(date -u +%FT%TZ)" "$(cut -c1-12 $D/base.sha 2>/dev/null)" $r "$drc" "$(echo $ch | wc -w)" "$v" >> muse/verdicts.tsv
     case "$v" in GATEFAIL*) ;; *) break;; esac

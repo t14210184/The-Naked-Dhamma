@@ -12,3 +12,6 @@ if [ "$1" = all ]; then set -- $(ls tests/v2/*/e2e.mjs | xargs -n1 dirname | xar
 for sc in "$@"; do echo "## e2e $sc"; R11_BROWSER=chromium NODE_PATH=$S/node_modules timeout 420 node tests/v2/$sc/e2e.mjs > $S/logs/e2e-$sc-$T.log 2>&1; echo "rc=$?"; grep -m8 "^FAIL" $S/logs/e2e-$sc-$T.log | cut -c1-400; tail -3 $S/logs/e2e-$sc-$T.log; done
 echo "## DONE"
 } > $L 2>&1
+# exit code is the verdict: 0 only when every step ran (## DONE), every rc is 0 and no FAIL line appeared
+if grep -q '^## DONE' $L && ! grep -q 'rc=[1-9]' $L && ! grep -q '^FAIL' $L; then echo "GATE_PASS" >> $L; exit 0; fi
+echo "GATE_FAIL" >> $L; exit 1
