@@ -10,6 +10,7 @@ export function createSourceDrawer({ scope, dispatch, doc = document, label = "é
   button.id = "nd-source-btn";
   button.setAttribute("data-open-sources", "");
   button.setAttribute("aria-haspopup", "dialog");
+  button.setAttribute("aria-expanded", "false");
   button.textContent = label;
 
   const dlg = doc.createElement("dialog");

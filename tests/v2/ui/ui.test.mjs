@@ -333,3 +333,38 @@ test("holdFallback: commit() hides the wrapper and marks the host while children
   assert.equal(wrap.parentNode, null);
   assert.equal(a.textContent, "一");
 });
+
+test("sourceDrawer: aria-expanded is \"false\" immediately after creation, before any open", () => {
+  const doc = createFakeDocument();
+  buildSources(doc);
+  const scope = createScope();
+  const drawer = createSourceDrawer({ scope, dispatch: () => {}, doc });
+  assert.equal(drawer.button.getAttribute("aria-expanded"), "false");
+  scope.dispose();
+});
+
+test("announcer: announce() after dispose() does nothing and does not throw", () => {
+  const doc = createFakeDocument();
+  const host = doc.createElement("div");
+  doc.body.appendChild(host);
+  const announcer = createAnnouncer(host, doc);
+  const el = announcer.el;
+
+  announcer.announce("舊句");
+  const beforeText = el.textContent;
+  const beforeCount = el.textContentSetCount;
+  const docCountBefore = doc.textContentSetCount;
+
+  announcer.dispose();
+
+  announcer.announce("新句");
+  assert.equal(el.textContent, beforeText);
+  assert.equal(el.textContentSetCount, beforeCount);
+  if (typeof docCountBefore === "number") {
+    assert.equal(doc.textContentSetCount, docCountBefore);
+  }
+  assert.doesNotThrow(() => announcer.announce("新句"));
+  assert.doesNotThrow(() => announcer.forget());
+  assert.equal(el.textContent, beforeText);
+  assert.equal(el.textContentSetCount, beforeCount);
+});

@@ -10,16 +10,18 @@ export function createAnnouncer(host, doc = document) {
   p.setAttribute("aria-atomic", "true");
   host.appendChild(p);
   let last = "";
+  let disposed = false;
   return {
     el: p,
     announce(text) {
+      if (disposed) return;
       const t = String(text || "").trim();
       if (!t || t === last) return;
       last = t;
       p.textContent = t;
     },
     /** Forget the last text so the same sentence may be said again (used after reset). */
-    forget() { last = ""; },
-    dispose() { p.remove(); },
+    forget() { if (!disposed) last = ""; },
+    dispose() { disposed = true; p.remove(); },
   };
 }
