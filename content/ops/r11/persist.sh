@@ -9,9 +9,9 @@ cp $S/muse/queue-*.tsv $O/ 2>/dev/null
 for d in $S/muse/t[0-9]*; do t=$(basename $d); [ -f $d/prompt.txt ] || continue; mkdir -p $O/tickets/$t
   cp $d/prompt.txt $O/tickets/$t/; for f in base.sha status.txt time; do [ -f $d/$f ] && cp $d/$f $O/tickets/$t/; done; done
 sed -i "s#$S#\$SCRATCH#g" $O/*.sh
-cd $W; git add content/ops/r11; git diff --cached --quiet && { echo "nothing to persist"; exit 0; }
+cd $W; git add content/ops/r11; git diff --cached --quiet -- content/ops/r11 && { echo "nothing to persist"; exit 0; }
 P=$(git rev-parse HEAD)
-git -c user.name="Claude" -c user.email="noreply@anthropic.com" commit -q -F - <<MSG
+git -c user.name="Claude" -c user.email="noreply@anthropic.com" commit -q -F - -- content/ops/r11 <<MSG
 ops(r11): persist autopilot state — $1
 
 Work-Completed: Synced R11 autopilot scripts, ticket prompts, delivery verdicts, receipts and checkpoint into content/ops/r11 so construction state is not only in /tmp.

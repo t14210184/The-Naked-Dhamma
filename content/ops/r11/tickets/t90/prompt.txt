@@ -1,0 +1,12 @@
+You are fixing one CI-only defect in the existing R11 scene "kalama" in this repository worktree (branch content already present). Work only inside: content/scenes/kalama.scene.mjs runtime/stages/kalama* assets/v2/kalama/* tests/v2/kalama/* s/kalama.html. Do not touch any other path. Do not delete, skip or weaken any existing test or assertion; you may only make tests stricter.
+
+Evidence (GitHub Actions, Chromium and WebKit, identical):
+FAIL reduced-motion prefers-reduced-motion: no sway, no transitions, tap and drag still place instantly :: drag placed at once under reduced motion: got "" want "ease"
+The same test passes locally. CI installs fonts-noto-cjk (Noto Sans CJK); the local machine renders with Noto Serif CJK, so text metrics and the page height at 390px differ.
+
+Opus diagnosis (verify it): tests/v2/kalama/e2e.mjs dragCard() calls cardLoc.scrollIntoViewIfNeeded() and then trayLoc.scrollIntoViewIfNeeded(); with the CI font the second scroll can push the card out of the viewport, so the mouse-down lands on nothing and the drag silently does nothing.
+
+Required:
+1. Product: at 390px width (touch, reduced motion, comfort and default), a real user must be able to drag the selected card to either tray without the card and the tray being more than one viewport apart. Make the layout guarantee this independent of font metrics (for example keep the two trays visible next to the card list, or sticky, or place the card list and trays in one compact block). Keep every tap/Enter/Space button alternative.
+2. Test: make dragCard() stricter — after scrolling, assert that both the card centre and the tray centre lie inside the viewport (fail with a clear message if not), and assert the drag changed state. Do not loosen anything.
+3. Prove font independence: run node tests/v2/kalama/e2e.mjs normally, and once more with a temporary local-only override that forces a wider sans font (e.g. inject a style setting font-family to "Noto Sans CJK TC", sans-serif and letter-spacing:0.05em from your own scratch script, not committed). Both runs must pass every check. Report the numbers.

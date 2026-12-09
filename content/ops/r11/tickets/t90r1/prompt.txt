@@ -1,0 +1,46 @@
+You are fixing one CI-only defect in the existing R11 scene "kalama" in this repository worktree (branch content already present). Work only inside: content/scenes/kalama.scene.mjs runtime/stages/kalama* assets/v2/kalama/* tests/v2/kalama/* s/kalama.html. Do not touch any other path. Do not delete, skip or weaken any existing test or assertion; you may only make tests stricter.
+
+Evidence (GitHub Actions, Chromium and WebKit, identical):
+FAIL reduced-motion prefers-reduced-motion: no sway, no transitions, tap and drag still place instantly :: drag placed at once under reduced motion: got "" want "ease"
+The same test passes locally. CI installs fonts-noto-cjk (Noto Sans CJK); the local machine renders with Noto Serif CJK, so text metrics and the page height at 390px differ.
+
+Opus diagnosis (verify it): tests/v2/kalama/e2e.mjs dragCard() calls cardLoc.scrollIntoViewIfNeeded() and then trayLoc.scrollIntoViewIfNeeded(); with the CI font the second scroll can push the card out of the viewport, so the mouse-down lands on nothing and the drag silently does nothing.
+
+Required:
+1. Product: at 390px width (touch, reduced motion, comfort and default), a real user must be able to drag the selected card to either tray without the card and the tray being more than one viewport apart. Make the layout guarantee this independent of font metrics (for example keep the two trays visible next to the card list, or sticky, or place the card list and trays in one compact block). Keep every tap/Enter/Space button alternative.
+2. Test: make dragCard() stricter — after scrolling, assert that both the card centre and the tray centre lie inside the viewport (fail with a clear message if not), and assert the drag changed state. Do not loosen anything.
+3. Prove font independence: run node tests/v2/kalama/e2e.mjs normally, and once more with a temporary local-only override that forces a wider sans font (e.g. inject a style setting font-family to "Noto Sans CJK TC", sans-serif and letter-spacing:0.05em from your own scratch script, not committed). Both runs must pass every check. Report the numbers.
+
+
+REPAIR ROUND 1: your previous work is already applied in this worktree. The quality gate failed. Fix the cause by editing files on disk. Do not weaken, skip or delete any existing test or assertion. Gate log tail:
+## build
+rc=0
+## tests
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2307.963574
+rc=0
+## product
+R11 product-state self-test: 2 positive state reads, 5 negative state reads, 3 tree positives, 3 tree negatives, 4 package leaks rejected.
+R11_PRODUCT_STATE_PASS: {"r9":"CANDIDATE_ACCEPTANCE","product":"R11_REBUILD","prototypeFiles":665,"package":null}
+rc=0
+## scope
+rc=0
+## yaml
+rc=0
+## e2e kalama
+rc=1
+FAIL w320 no overlapping hit targets (elementFromPoint at each centre, pairwise rects) :: w320: hit targets return and select overlap
+FAIL w320 tap flow: select then tray buttons, mismatch shown, drag completes; closing after all tried :: dragCard(steal->harm): tray centre is covered by "DIV", not the tray itself; a real mouse-down there would miss
+FAIL w320 a card and both trays are in the viewport together at narrow width :: card and both trays in viewport: {"card":{"top":379.0625,"bottom":447.859375,"left":164.046875,"right":296.109375},"harm":{"top":835.234375,"bottom":923.96875,"left":32.1875,"right":154.59375},"ease":{"top":835.234375,"b
+FAIL w320 readout lists every tried card with its tray :: steal in readout
+FAIL w320 return keeps what was tried; same-value re-select and same-tray place are no-ops with messages; reset keeps history :: still all tried: got "0" want "1"
+FAIL w390 no overlapping hit targets (elementFromPoint at each centre, pairwise rects) :: w390: hit targets return and select overlap
+FAIL w390 tap flow: select then tray buttons, mismatch shown, drag completes; closing after all tried :: dragCard(steal->harm): tray centre is covered by "DIV", not the tray itself; a real mouse-down there would miss
+FAIL w390 a card and both trays are in the viewport together at narrow width :: card and both trays in viewport: {"card":{"top":378.8125,"bottom":447.609375,"left":199.046875,"right":366.109375},"harm":{"top":834.984375,"bottom":923.71875,"left":32.1875,"right":189.59375},"ease":{"top":834.984375,"b
+PASS dispose view can be mounted again after dispose and works
+
+43/55 checks passed
+## DONE

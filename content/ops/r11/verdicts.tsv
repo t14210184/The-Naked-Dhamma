@@ -44,3 +44,6 @@ t85f	2026-12-09T16:44:07Z	base=95d3fc16cf1d	round=1	dispatch_rc=0	files=13	GATEF
 t84f	2026-12-09T16:44:44Z	base=95d3fc16cf1d	round=1	dispatch_rc=0	files=13	PASS
 t85fr1	2026-12-09T16:48:16Z	base=95d3fc16cf1d	round=2	dispatch_rc=0	files=14	PASS
 ## ALLDONE muse/queue-7.tsv 2026-12-09T16:48:16Z
+t90	2026-12-09T16:52:23Z	base=10a8a3d5f7ea	round=1	dispatch_rc=0	files=2	GATEFAIL:rc=1
+t90r1	2026-12-09T16:55:52Z	base=10a8a3d5f7ea	round=2	dispatch_rc=0	files=3	PASS
+## ALLDONE muse/queue-8.tsv 2026-12-09T16:55:52Z
