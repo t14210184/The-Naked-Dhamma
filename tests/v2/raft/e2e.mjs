@@ -13,13 +13,13 @@ const srv = await startServer();
 const browser = await pick(pwm).launch();
 const SIZES = [[320, 640], [390, 844], [1440, 900]];
 
-async function open(size, { comfort = false, reduced = false, sound = false } = {}) {
+async function open(size, { comfort = false, reduced = false, sound = false, comfortObj = null } = {}) {
   const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, reducedMotion: reduced ? "reduce" : "no-preference", deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   page.errors = [];
   page.on("console", m => { if (m.type() === "error") page.errors.push(m.text()); });
   page.on("pageerror", e => page.errors.push(e.message));
-  const q = [comfort && "comfort", reduced && "reduced", sound && "sound"].filter(Boolean).join("&");
+  const q = [comfort && "comfort", reduced && "reduced", sound && "sound", comfortObj === null ? false : "comfortObj=" + (comfortObj ? "1" : "0")].filter(Boolean).join("&");
   await page.goto(srv.url + "/tests/v2/raft/harness.html" + (q ? "?" + q : ""));
   await page.waitForFunction(() => window.__ready && document.querySelector(".raft-root.is-styled"));
   return { ctx, page };
@@ -234,6 +234,46 @@ for (const size of SIZES) for (const comfort of [false, true]) {
   const { ctx, page } = await open([390, 844], { comfort: true });
   const anim = await page.evaluate(() => [".a-torso", ".eye", ".wv1", ".cloud"].map(s => getComputedStyle(document.querySelector(s)).animationName));
   check("comfort: no loops (no camera/parallax motion)", anim.every(a => a === "none"), anim.join());
+  await ctx.close();
+}
+
+// ---- comfort as a lifecycle object {on}: boolean/object normalisation without html.comfort ----
+{
+  const on = await open([390, 844], { comfortObj: true });
+  const shapeOn = await on.page.evaluate(() => ({ comfort: window.__raft.ctx.comfort, htmlClass: document.documentElement.classList.contains("comfort"), raftComfort: document.querySelector(".raft-root").classList.contains("raft-comfort") }));
+  check("comfortObj on: ctx is {on:true} with no html comfort class, root is raft-comfort", shapeOn.comfort && shapeOn.comfort.on === true && !shapeOn.htmlClass && shapeOn.raftComfort, JSON.stringify(shapeOn));
+  let bad = await audit(on.page, true);
+  check("comfortObj on: controls >=56px and text >=28px without html class " + bad, bad.length === 0, bad);
+  const animOn = await on.page.evaluate(() => [".a-torso", ".eye", ".wv1", ".cloud"].map(s => getComputedStyle(document.querySelector(s)).animationName));
+  check("comfortObj on: loops stopped without html class", animOn.every(a => a === "none"), animOn.join());
+  await on.page.evaluate(() => { const d = window.__raft.ctx.dispatch; for (let i = 0; i < 6; i++) d({ type: "GATHER" }); for (let i = 0; i < 3; i++) d({ type: "BIND" }); d({ type: "PUSH_OFF" }); for (let i = 0; i < 6; i++) d({ type: "PADDLE" }); d({ type: "CARRY", how: "head" }); });
+  check("comfortObj on: figure never stuck walking", (await on.page.locator(".fig").getAttribute("data-pose")) === "stand");
+  check("comfortObj on: no console errors", on.page.errors.length === 0, on.page.errors.join("|"));
+  await on.ctx.close();
+  const off = await open([390, 844], { comfortObj: false });
+  const shapeOff = await off.page.evaluate(() => ({ comfort: window.__raft.ctx.comfort, htmlClass: document.documentElement.classList.contains("comfort"), raftComfort: document.querySelector(".raft-root").classList.contains("raft-comfort") }));
+  check("comfortObj off: ctx is {on:false} with no html/raft comfort class", shapeOff.comfort && shapeOff.comfort.on === false && !shapeOff.htmlClass && !shapeOff.raftComfort, JSON.stringify(shapeOff));
+  bad = await audit(off.page, false);
+  check("comfortObj off: baseline audit clean " + bad, bad.length === 0, bad);
+  const animOff = await off.page.evaluate(() => [".a-torso", ".eye", ".wv1", ".cloud"].map(s => getComputedStyle(document.querySelector(s)).animationName));
+  check("comfortObj off: loops still run", animOff.some(a => a !== "none"), animOff.join());
+  await off.ctx.close();
+}
+
+// ---- citations: snake/shore/differs/limit cites show both precise witness locators ----
+{
+  const { ctx, page } = await open([390, 844]);
+  const locs = scene.witnessCards.map(c => c.locator);
+  const cites = await page.evaluate(lc => [...document.querySelectorAll(".raft-root blockquote cite")].map(c => c.textContent), locs);
+  check("cites: every blockquote cite shows both witness locators", cites.length >= 12 && cites.every(t => locs.every(l => t.includes(l))), cites.join("|"));
+  await page.evaluate(() => { const d = window.__raft.ctx.dispatch; for (let i = 0; i < 6; i++) d({ type: "GATHER" }); for (let i = 0; i < 3; i++) d({ type: "BIND" }); d({ type: "PUSH_OFF" }); for (let i = 0; i < 6; i++) d({ type: "PADDLE" }); });
+  check("cites: shore reached via dispatch", (await game(page)).phase === "shore");
+  const shoreCite = await page.locator('[data-role="shore-quote"] cite').innerText();
+  check("cites: shore cite shows both witness locators", locs.every(l => shoreCite.includes(l)), shoreCite);
+  await click(page, '[data-act="carry-head"]');
+  const closingCites = await page.evaluate(() => [...document.querySelectorAll(".raft-closing blockquote cite")].map(c => c.textContent));
+  check("cites: closing differs/limit cites show both witness locators", closingCites.length >= 5 && closingCites.every(t => locs.every(l => t.includes(l))), closingCites.join("|"));
+  check("cites: no console errors", page.errors.length === 0, page.errors.join("|"));
   await ctx.close();
 }
 

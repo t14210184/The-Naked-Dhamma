@@ -1,7 +1,7 @@
 // View for the elephant scene. Contract: mount(el, ctx) -> { update(state, prev), dispose() }.
 // The view never mutates state; it only calls ctx.dispatch. All DOM, timers and listeners are removed by dispose().
 import scene from "../../content/scenes/elephant.scene.mjs";
-import { PARTS, partById, WITNESSES, QUARREL_MAX, MODEL_NOTE } from "./elephant.data.mjs";
+import { PARTS, partById, WITNESSES, QUARREL_MAX, MODEL_NOTE, locatorLabel } from "./elephant.data.mjs";
 import { MIN_TO_ARGUE } from "./elephant.mjs";
 import { stageSvg, figureSvg, FIGURE, CORD, W, PAPER_Y0, PAPER_Y1, HOLE_R } from "./elephant.art.mjs";
 import { CSS } from "./elephant.style.mjs";
@@ -12,7 +12,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 
 export function mount(el, ctx) {
   const doc = el.ownerDocument, win = doc.defaultView;
-  const still = () => !!(ctx.reducedMotion || ctx.comfort === true || ctx.comfort?.on === true || doc.documentElement.classList.contains("comfort") || (win.matchMedia && win.matchMedia("(prefers-reduced-motion: reduce)").matches));
+  const still = () => !!(ctx.reducedMotion || ctx.comfort === true || ctx.comfort?.on === true || !!(ctx.comfort && typeof ctx.comfort === "object" && ctx.comfort.on) || doc.documentElement.classList.contains("comfort") || (win.matchMedia && win.matchMedia("(prefers-reduced-motion: reduce)").matches));
+  const comfortOn = () => ctx.comfort === true || ctx.comfort?.on === true || !!(ctx.comfort && typeof ctx.comfort === "object" && ctx.comfort.on) || doc.documentElement.classList.contains("comfort");
   const style = doc.createElement("style");
   style.setAttribute("data-ele-style", "");
   style.textContent = CSS;
@@ -20,10 +21,10 @@ export function mount(el, ctx) {
   root.className = "ele";
   root.dataset.screen = "down";
   if (still()) root.dataset.still = "";
+  if (comfortOn()) root.dataset.comfort = "";
   root.innerHTML = `
     <ul class="ele-labels" aria-label="圖像說明">${scene.labels.map(l => `<li>${esc(l)}</li>`).join("")}</ul>
-    <div class="ele-stage" data-role="stage">${stageSvg({ label: "紙屏後有一頭大象，屏上只開一個小窗" })}</div>
-    <div class="ele-say" data-role="say"></div>
+    <div class="ele-main"><div class="ele-stage" data-role="stage">${stageSvg({ label: "紙屏後有一頭大象，屏上只開一個小窗" })}</div><div class="ele-say" data-role="say"></div></div>
     <div class="ele-parts" role="group" aria-label="${esc(scene.verbLabel)}">${PARTS.map(p => `<button type="button" data-act="look" data-part="${p.id}" aria-pressed="false" aria-label="摸${esc(p.label)}">摸${esc(p.label)}</button>`).join("")}</div>
     <div class="ele-actions">
       <button type="button" data-act="argue">讓大家各說各的</button>
@@ -85,7 +86,7 @@ export function mount(el, ctx) {
     if (up) return `<p class="who">現代改編／示意</p><p class="say-title">紙屏升起，整頭象一次看見。</p>`;
     if (!at) return `<p class="who">現代改編／示意</p><p class="say-title">${esc(scene.invite)}</p>`;
     const p = partById(at);
-    const rows = k => WITNESSES[k] && p[k].map(a => `<li data-witness="${k}" data-part="${p.id}"><span class="tag">${esc(WITNESSES[k].tag)}</span><q>「${esc(a.text)}」</q></li>`).join("");
+    const rows = k => WITNESSES[k] && p[k].map(a => `<li data-witness="${k}" data-part="${p.id}"><span class="tag">${esc(WITNESSES[k].tag)}</span><span class="ele-loc">${esc(locatorLabel(a, WITNESSES[k]))}</span><q>「${esc(a.text)}」</q></li>`).join("");
     return `<p class="who">現代改編／示意：這一處附近，兩個傳承各自記載：</p><ul>${rows("pali")}${rows("han")}</ul><p class="say-note">兩個傳承各列各的，不由一人代言；每一個回答分開看，不合併。</p>`;
   };
   const answerLine = at => { const p = partById(at); return ["pali", "han"].flatMap(k => p[k].map(a => `${WITNESSES[k].tag}記載「${a.text}」`)).join("。") + "。"; };
@@ -102,7 +103,8 @@ export function mount(el, ctx) {
   function closingHtml(g) {
     const names = g.seen.map(id => partById(id).label);
     const mine = names.length ? `你隔著紙屏摸過：${names.join("、")}。` : "你沒有隔著紙屏摸，直接拉開了它。";
-    const cq = scene.claimQuotes.map(q => `<blockquote>「${esc(q.snippet)}」<span class="src">命題說明（本站整理，非經文）</span></blockquote>`).join("");
+    const claimSrc = ["pali", "han"].map(k => { const w = WITNESSES[k]; return `${w.tag} ${w.title}，${locatorLabel(null, w)}`; }).join("；");
+    const cq = scene.claimQuotes.map(q => `<blockquote>「${esc(q.snippet)}」<span class="src">命題說明（本站整理，非經文）｜來源：${esc(claimSrc)}</span></blockquote>`).join("");
     const wit = ["pali", "han"].map(k => {
       const w = WITNESSES[k], q = scene.quotes.find(x => x.witness === w.id && x.field === "support");
       return `<p class="wit"><strong>${esc(w.tag)}</strong>${esc(w.title)}，${esc(w.locator)}${q ? `；證據欄：「${esc(q.snippet)}」` : ""}</p>`;
@@ -134,6 +136,8 @@ export function mount(el, ctx) {
     const g = state.game, pg = prev && prev.game;
     root.dataset.screen = g.screen;
     root.dataset.argued = g.argued ? "1" : "0";
+    if (comfortOn()) root.dataset.comfort = ""; else delete root.dataset.comfort;
+    if (still()) root.dataset.still = ""; else delete root.dataset.still;
     if (g.at) root.dataset.at = g.at; else delete root.dataset.at;
 
     const target = g.at ? partById(g.at) : null;

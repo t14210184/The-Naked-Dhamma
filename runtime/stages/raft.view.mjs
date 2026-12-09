@@ -9,6 +9,10 @@ import scene from "../../content/scenes/raft.scene.mjs";
 export const usesAudio = true;
 
 const SUMMARY = "登錄摘要，不是經文原句";
+// ctx.comfort may be a boolean or a lifecycle object {on: bool}; an object means !!on.
+export const normaliseComfort = v => (v && typeof v === "object" ? !!v.on : !!v);
+export const LOCATOR_PENDING = "段落定位待核";
+export const locatorOrPending = loc => (loc ? String(loc) : LOCATOR_PENDING);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const gameOf = s => (s && s.game ? s.game : s) || null;
 const quote = role => scene.quotes.find(q => q.role === role);
@@ -23,6 +27,8 @@ export function mount(el, ctx) {
   const root = doc.createElement("div");
   root.className = "raft-root";
   root.setAttribute("data-raft", "");
+  const comfortOn = () => normaliseComfort(ctx.comfort) || html.classList.contains("comfort");
+  if (comfortOn()) root.classList.add("raft-comfort");
   if (ctx.reducedMotion) root.classList.add("raft-reduced");
 
   const link = doc.createElement("link");
@@ -32,6 +38,20 @@ export function mount(el, ctx) {
   const styled = () => root.classList.add("is-styled");
   link.addEventListener("load", styled);
   link.addEventListener("error", styled);
+  // Comfort from ctx (boolean or {on}) must enlarge controls and stop motion even
+  // without the html.comfort class, so it cannot rely on the external stylesheet alone.
+  const comfortStyle = doc.createElement("style");
+  comfortStyle.setAttribute("data-raft-comfort-css", "");
+  comfortStyle.textContent = `
+.raft-root.raft-comfort,.raft-root.raft-comfort *{font-size:28px!important;line-height:1.55!important}
+.raft-root.raft-comfort .raft-svg *{font-size:inherit!important}
+.raft-root.raft-comfort,.raft-root.raft-comfort *,.raft-root.raft-comfort *::before,.raft-root.raft-comfort *::after{animation:none!important;transition:none!important}
+.raft-root.raft-comfort{max-width:640px}
+.raft-root.raft-comfort .raft-btn{min-height:56px;min-width:56px;padding:10px 20px}
+.raft-root.raft-comfort .raft-hit{width:64px;height:56px;min-width:56px;min-height:56px}
+.raft-root.raft-comfort .raft-chips li{padding:4px 12px}
+.raft-root.raft-comfort .raft-snake-more summary{min-height:56px;box-sizing:border-box}
+`;
 
   const hitsHtml = PIECES.map((p, i) => {
     const { x, y } = hitPct(i);
@@ -44,12 +64,14 @@ export function mount(el, ctx) {
   };
   const sup = id => scene.quotes.find(x => x.witness === id);
   const mn = card("E00-MN22"), ma = card("E00-MA200");
-  // Short cite on each quote keeps the raft game near the first screen; full locators appear once below.
-  const snakeCite = `${SUMMARY}｜${esc(mn.title)}／${esc(ma.title)}`;
+  // Every cite shows the precise witness locators from witnessCards (registry literals);
+  // a missing locator is shown as 段落定位待核, never invented.
+  const citeBoth = () => `${SUMMARY}｜${esc(mn.title)}，${esc(locatorOrPending(mn.locator))}；${esc(ma.title)}，${esc(locatorOrPending(ma.locator))}`;
+  const snakeCite = citeBoth();
   const snakeQ = role => `<blockquote class="raft-snake-quote" data-kind="summary" data-role="${role}">${esc(quote(role).snippet)}<cite>${snakeCite}</cite></blockquote>`;
   const snakeHtml = ["snake", "snakePoint", "snakeAsk"].map(snakeQ).join("") +
     `<details class="raft-snake-more"><summary>兩本的差異與這個譬喻的限制</summary>${["snakeDiffers", "snakeLimit"].map(snakeQ).join("")}</details>` +
-    `<p class="raft-snake-loc">出處：${esc(mn.title)}，${esc(mn.locator)}；${esc(ma.title)}，${esc(ma.locator)}</p>`;
+    `<p class="raft-snake-loc">出處：${esc(mn.title)}，${esc(locatorOrPending(mn.locator))}；${esc(ma.title)}，${esc(locatorOrPending(ma.locator))}</p>`;
   root.innerHTML = `
 <p class="raft-invite" data-role="invite">${esc(scene.invite)}</p>
 <ul class="raft-chips" aria-label="標示">${scene.labels.map(l => `<li>${esc(l)}</li>`).join("")}</ul>
@@ -84,7 +106,7 @@ export function mount(el, ctx) {
 </div>
 <p class="raft-caption" data-role="caption"></p>
 <p class="raft-sound" data-role="sound"></p>
-<blockquote class="raft-quote" data-kind="summary" data-role="shore-quote" hidden><q>${esc(q.question.snippet)}</q><cite>${SUMMARY}｜${esc(mn.title)}／${esc(ma.title)}</cite></blockquote>
+<blockquote class="raft-quote" data-kind="summary" data-role="shore-quote" hidden><q>${esc(q.question.snippet)}</q><cite>${citeBoth()}</cite></blockquote>
 <div class="raft-actions" data-role="actions">
   ${btn("is-primary", "gather", BUTTONS.gather)}
   ${btn("is-primary", "bind", BUTTONS.bind)}
@@ -102,21 +124,21 @@ export function mount(el, ctx) {
 </div>
 <section class="raft-sources" id="raft-sources" data-role="sources" aria-label="${esc(BUTTONS.sources)}" hidden>
   <h3>${esc(BUTTONS.sources)}</h3>
-  ${scene.witnessCards.map(c => `<dl class="raft-source"><dt>${esc(c.title)}</dt><dd>${esc(c.locator)}</dd><dd>${esc(c.independence)}</dd><dd><a class="raft-btn is-quiet" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">原典連結：${esc(c.title)}</a></dd></dl>`).join("")}
+  ${scene.witnessCards.map(c => `<dl class="raft-source"><dt>${esc(c.title)}</dt><dd>${esc(locatorOrPending(c.locator))}</dd><dd>${esc(c.independence)}</dd><dd><a class="raft-btn is-quiet" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">原典連結：${esc(c.title)}</a></dd></dl>`).join("")}
   <p class="raft-cite">${esc(scene.closing.limits)}</p>
 </section>
 <section class="raft-closing" data-role="closing" aria-label="結果" hidden>
   <div class="raft-col" data-col="saw"><h3>你看到的</h3><p data-role="saw"></p></div>
   <div class="raft-col" data-col="said"><h3>經文說的</h3>
-    <blockquote data-kind="summary">${esc(q.snakePoint.snippet)}<cite>${SUMMARY}｜${esc(mn.title)}，${esc(mn.locator)}；${esc(ma.title)}，${esc(ma.locator)}</cite></blockquote>
-    <blockquote data-kind="summary">${esc(q.question.snippet)}<cite>${SUMMARY}｜${esc(mn.title)}，${esc(mn.locator)}；${esc(ma.title)}，${esc(ma.locator)}</cite></blockquote>
-    <blockquote data-kind="summary">${esc(q.answer.snippet)}<cite>${SUMMARY}｜${esc(mn.title)}，${esc(mn.locator)}；${esc(ma.title)}，${esc(ma.locator)}</cite></blockquote>
-    <blockquote data-kind="summary">${esc(q.differs.snippet)}<cite>${SUMMARY}｜${esc(mn.title)}／${esc(ma.title)}</cite></blockquote>
+    <blockquote data-kind="summary">${esc(q.snakePoint.snippet)}<cite>${citeBoth()}</cite></blockquote>
+    <blockquote data-kind="summary">${esc(q.question.snippet)}<cite>${citeBoth()}</cite></blockquote>
+    <blockquote data-kind="summary">${esc(q.answer.snippet)}<cite>${citeBoth()}</cite></blockquote>
+    <blockquote data-kind="summary">${esc(q.differs.snippet)}<cite>${citeBoth()}</cite></blockquote>
     <p class="raft-cite">${esc(mn.title)}：${esc(sup("E00-MN22").snippet)}；${esc(ma.title)}：${esc(sup("E00-MA200").snippet)}</p>
   </div>
   <div class="raft-col" data-col="limits"><h3>模型的限制</h3>
-    <blockquote data-kind="summary">${esc(q.snakeLimit.snippet)}<cite>${SUMMARY}｜${esc(mn.title)}／${esc(ma.title)}</cite></blockquote>
-    <blockquote data-kind="summary">${esc(q.limit.snippet)}<cite>${SUMMARY}｜${esc(mn.title)}／${esc(ma.title)}</cite></blockquote>
+    <blockquote data-kind="summary">${esc(q.snakeLimit.snippet)}<cite>${citeBoth()}</cite></blockquote>
+    <blockquote data-kind="summary">${esc(q.limit.snippet)}<cite>${citeBoth()}</cite></blockquote>
     <p>${esc(scene.closing.limits)}</p></div>
 </section>
 </section>`;
@@ -135,7 +157,7 @@ export function mount(el, ctx) {
   const sourcesBtn = $('[data-act="sources"]'), sourcesEl = $('[data-role="sources"]');
   const act = n => $(`[data-act="${n}"]`);
 
-  const noMotion = () => ctx.reducedMotion || html.classList.contains("comfort") ||
+  const noMotion = () => ctx.reducedMotion || comfortOn() || html.classList.contains("comfort") ||
     (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
   const retrigger = (node, cls) => { node.classList.remove(cls); void node.getBoundingClientRect(); node.classList.add(cls); };
   const clearReact = () => ["react-gather", "react-bind", "react-hands", "react-feet"].forEach(c => fig.classList.remove(c));
@@ -189,6 +211,8 @@ export function mount(el, ctx) {
   }
 
   function render(g, pg) {
+    root.classList.toggle("raft-comfort", comfortOn());
+    root.classList.toggle("raft-reduced", !!ctx.reducedMotion);
     const focused = doc.activeElement && root.contains(doc.activeElement) ? doc.activeElement : null;
     const L = layoutFor(g);
     const was = pg ? layoutFor(pg) : null;
@@ -298,6 +322,7 @@ export function mount(el, ctx) {
   // Replace the static host content only after our DOM is complete.
   while (el.firstChild) stash.appendChild(el.firstChild);
   el.appendChild(link);
+  el.appendChild(comfortStyle);
   el.appendChild(root);
 
   const first = gameOf(ctx.getState && ctx.getState());
@@ -317,6 +342,7 @@ export function mount(el, ctx) {
       disposed = true;
       root.removeEventListener("click", onClick);
       link.remove();
+      comfortStyle.remove();
       root.remove();
       while (el.firstChild) el.firstChild.remove();
       el.appendChild(stash);

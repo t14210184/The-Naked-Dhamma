@@ -5,6 +5,8 @@ import * as T from "../../../runtime/stages/raft.text.mjs";
 import { R9_CORE_CLAIMS } from "../../../scripts/data/claims-registry.mjs";
 import { R9_CORE_EVIDENCE } from "../../../scripts/data/evidence-registry.mjs";
 import { validateScene, renderScene, loadRegistry, DEFAULT_ROOT } from "../../../scripts/build-v2.mjs";
+import { readFileSync } from "node:fs";
+import { normaliseComfort, locatorOrPending, LOCATOR_PENDING } from "../../../runtime/stages/raft.view.mjs";
 
 const claim = R9_CORE_CLAIMS.find(c => c.id === "C00-004-R9-01");
 const ev = id => R9_CORE_EVIDENCE.find(e => e.id === id);
@@ -179,5 +181,49 @@ test("no-JS static page carries story frames and both sources (renderScene)", ()
     assert.ok(html.includes(escH(w.locator)), w.id + " locator");
     assert.ok(html.includes(escH(w.support)), w.id + " support");
     assert.ok(html.includes('href="' + escH(w.url) + '"'), w.id + " url");
+  }
+});
+
+test("normaliseComfort: boolean passes through, object means !!on", () => {
+  assert.equal(normaliseComfort(true), true);
+  assert.equal(normaliseComfort(false), false);
+  assert.equal(normaliseComfort({ on: true }), true);
+  assert.equal(normaliseComfort({ on: false }), false);
+  assert.equal(normaliseComfort({ on: 1 }), true);
+  assert.equal(normaliseComfort({ on: 0 }), false);
+  assert.equal(normaliseComfort({}), false);
+  assert.equal(normaliseComfort(undefined), false);
+  assert.equal(normaliseComfort(null), false);
+});
+
+test("locatorOrPending: present locators are kept verbatim, missing ones show 段落定位待核", () => {
+  assert.equal(LOCATOR_PENDING, "段落定位待核");
+  assert.equal(locatorOrPending("MN 22:2–12、13.1–26、14.1"), "MN 22:2–12、13.1–26、14.1");
+  assert.equal(locatorOrPending(""), "段落定位待核");
+  assert.equal(locatorOrPending(undefined), "段落定位待核");
+  assert.equal(locatorOrPending(null), "段落定位待核");
+  for (const c of scene.witnessCards) assert.equal(locatorOrPending(c.locator), ev(c.id).locator, c.id);
+});
+
+test("comfort from ctx enlarges controls and stops motion without the html.comfort class", () => {
+  const src = readFileSync(new URL("../../../runtime/stages/raft.view.mjs", import.meta.url), "utf8");
+  assert.ok(src.includes("normaliseComfort(ctx.comfort)"), "ctx.comfort is normalised in the view");
+  assert.ok(src.includes('root.classList.add("raft-comfort")'), "comfort adds raft-comfort at mount");
+  assert.ok(src.includes('root.classList.toggle("raft-comfort", comfortOn())'), "comfort class stays in sync on render");
+  assert.ok(src.includes("const noMotion = () => ctx.reducedMotion || comfortOn()"), "motion stops on ctx comfort alone");
+  assert.match(src, /\.raft-root\.raft-comfort \.raft-btn\{min-height:56px;min-width:56px/, "raft-btn >=56px under raft-comfort");
+  assert.match(src, /\.raft-root\.raft-comfort \.raft-hit\{width:64px;height:56px;min-width:56px;min-height:56px/, "raft-hit >=56px under raft-comfort");
+  assert.match(src, /\.raft-root\.raft-comfort[^\n]*\{animation:none!important;transition:none!important\}/, "raft-comfort stops animation/transition");
+});
+
+test("snake/shore/differs/limit citations show both precise witness locators, never a title-only cite", () => {
+  const src = readFileSync(new URL("../../../runtime/stages/raft.view.mjs", import.meta.url), "utf8");
+  assert.ok(src.includes("locatorOrPending(mn.locator)"), "MN locator via locatorOrPending");
+  assert.ok(src.includes("locatorOrPending(ma.locator)"), "MA locator via locatorOrPending");
+  assert.ok((src.split("citeBoth()").length - 1) >= 8, "snake, shore, differs and limit cites all use citeBoth");
+  assert.ok(!src.includes("／${esc(ma.title)}</cite>"), "no title-only cite remains");
+  for (const c of scene.witnessCards) {
+    assert.ok(c.locator.length > 5, c.id + " locator present in scene data");
+    assert.ok(ev(c.id).locator.includes(c.locator), c.id + " locator is registry-verbatim");
   }
 });

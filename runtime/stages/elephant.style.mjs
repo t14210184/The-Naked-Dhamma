@@ -67,6 +67,7 @@ html.comfort .ele *,html.comfort .ele *::before,html.comfort .ele *::after{anima
 .ele-say ul{margin:4px 0 0;padding:0;list-style:none}
 .ele-say li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:3px 0}
 .ele-say .tag{font-size:.78em;padding:1px 9px;border-radius:999px;background:var(--indigo);color:#fff6d6;white-space:nowrap}
+.ele-say .ele-loc{font-size:.85em;color:#5a4636;overflow-wrap:anywhere}
 .ele-say q{quotes:none;font-weight:700;font-size:1.12em}
 .ele-say .say-note{margin:6px 0 0;font-size:.82em;color:#5a4636}
 /* buttons */
@@ -107,6 +108,14 @@ html.comfort .ele *,html.comfort .ele *::before,html.comfort .ele *::after{anima
 .ele-closing .wit{margin:6px 0}
 .ele-closing .wit strong{font-size:.88em;padding:1px 9px;border-radius:999px;background:var(--indigo);color:#fff6d6;margin-right:6px}
 .ele-closing .note{font-size:.88em;color:#4a3a2c}
+/* comfort from ctx ({on:true} or boolean) without the html.comfort class: same sizes and no motion */
+.ele[data-comfort],.ele[data-comfort] *{font-size:28px!important;line-height:1.5}
+.ele[data-comfort] *,.ele[data-comfort] *::before,.ele[data-comfort] *::after{animation:none!important;transition:none!important}
+.ele[data-comfort] button{min-width:56px;min-height:56px;padding:8px 14px}
+.ele[data-comfort] .ele-parts{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.ele[data-comfort] .ele-pers{flex:1 1 100%;max-width:100%}
+.ele[data-comfort] .ele-pers .ele-fig{width:56px}
+.ele[data-comfort] .ele-labels li{padding:4px 12px}
 /* comfort: text >= 28px, controls >= 56px, no motion, no hover-only things */
 html.comfort .ele,html.comfort .ele *{font-size:28px!important;line-height:1.5}
 html.comfort .ele button{min-width:56px;min-height:56px;padding:8px 14px}
@@ -114,4 +123,16 @@ html.comfort .ele-parts{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))
 html.comfort .ele-pers{flex:1 1 100%;max-width:100%}
 html.comfort .ele-pers .ele-fig{width:56px}
 html.comfort .ele-labels li{padding:4px 12px}
+/* wide screens: figure and answer side by side, so the answer box starts near the top
+   of the first viewport even in comfort mode (28px rows carrying a full
+   segment+witness locator would otherwise push the stacked box below the fold).
+   The locator stays in its row right after the witness tag; only the width grows.
+   Below this width the stacked layout is unchanged. */
+@media (min-width:960px){
+  .ele{max-width:1120px}
+  .ele-main{display:flex;gap:18px;align-items:flex-start}
+  .ele-main .ele-stage{flex:0 1 480px;min-width:0;margin:0}
+  .ele-main .ele-say{flex:1 1 560px;min-width:0;margin-top:0}
+  .ele-main .ele-say::before{display:none}
+}
 `;

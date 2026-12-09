@@ -202,6 +202,7 @@ async function tapFlow(vp, comfort) {
   check(`${tag}: closing quotes registry text + witness titles/locators`, up.text.includes("有人摸頭，說像容器") && up.text.includes("Ud 6.4:2–16、17–30、31–33") && up.text.includes("《長阿含》第30經〈世記經・龍鳥品〉") && up.text.includes("視覺障礙與能否理解事物無必然關係；遊戲不是模擬視障者"));
   check(`${tag}: closing lists the touched parts`, up.text.includes("你隔著紙屏摸過：象耳、象頭、象鼻、象牙、象尾"));
   check(`${tag}: closing caption says claim explanation, not scripture`, up.text.includes("命題說明（本站整理，非經文）") && !up.text.includes("兩個傳承共同整理，非逐字引文"));
+  check(`${tag}: closing claim quotes cite source witness+locator, not only 命題說明`, await page.evaluate(() => { const bqs = [...document.querySelectorAll(".ele-closing blockquote")]; return bqs.length === 4 && bqs.every(b => b.textContent.includes("命題說明（本站整理，非經文）") && b.textContent.includes("巴利 Ud 6.4") && b.textContent.includes("漢譯 DA30") && b.textContent.includes("Ud 6.4:2–16、17–30、31–33") && b.textContent.includes("T01 no.1, 128a19–129a24；128c11–129a04故事")); }));
   {
     const sayLifted = await page.locator(".ele-say").innerText();
     check(`${tag}: last touch wording cleared from the say box after lifting`, !sayLifted.includes("摸到象") && !sayLifted.includes("窗口裡的人"), sayLifted);
@@ -371,6 +372,9 @@ async function multiAnswerChecks() {
     const exp = table[id];
     check(`table ${id}: one row per recorded answer, witnesses separate`, lis.length === exp.length && exp.every((t, i) => lis[i].includes(t)), lis.join("|"));
   }
+  await act(s, "button[data-part=ear]"); await settle(page, 80);
+  const earLis = await page.evaluate(() => [...document.querySelectorAll(".ele-say li")].map(l => l.textContent));
+  check("table ear: say rows show segment+witness locators next to the witness tag", earLis.length === 2 && earLis[0].includes("Ud 6.4:22.2") && earLis[0].includes("Ud 6.4:2–16、17–30、31–33") && earLis[1].includes("T01.128c24–25") && earLis[1].includes("T01 no.1, 128a19–129a24；128c11–129a04故事"), earLis.join("|"));
   await act(s, "button[data-act=reset]"); await settle(page, 100);
   await act(s, "button[data-part=tail]"); await act(s, "button[data-part=foreleg]"); await act(s, "button[data-part=body]");
   await act(s, "button[data-act=argue]"); await settle(page, 120);
@@ -399,6 +403,7 @@ async function comfortObjectChecks() {
       const probe = await page.evaluate(() => ({ flying: document.querySelector(".ele").hasAttribute("data-flying"), react: document.querySelector(".ele-person .fig-head").classList.contains("react"), part: document.querySelector(".p-ear").classList.contains("on"), timers: window.__probe.snapshot().timers, flap: getComputedStyle(document.querySelector(".ele-svg .flap")).animationName }));
       check("comfort object on:true: no ear flight and no head nod, part appears at once", !probe.flying && !probe.react && probe.part && probe.timers === 0, JSON.stringify(probe));
       check("comfort object on:true: idle ear flap stopped", probe.flap === "none", probe.flap);
+      assertComfort("comfort object on:true (no html comfort class)", await measure(page));
     } else {
       const probe = await page.evaluate(() => ({ flying: document.querySelector(".ele").hasAttribute("data-flying"), react: document.querySelector(".ele-person .fig-head").classList.contains("react"), timers: window.__probe.snapshot().timers }));
       check("comfort object on:false: ear flight and head nod run", probe.flying && probe.react && probe.timers === 1, JSON.stringify(probe));

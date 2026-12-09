@@ -12,7 +12,7 @@ const ctx = {
   dispatch: e => { log.dispatched.push(e); store.dispatch(e); },
   getState: store.getState,
   audio: { enabled: params.has("sound"), play: spec => { if (ctx.audio.enabled) log.audio.push(spec); } },
-  comfort: params.has("comfort"),
+  comfort: params.has("comfortObj") ? { on: params.get("comfortObj") !== "0" } : params.has("comfort"),
   reducedMotion: params.has("reduced"),
   announce: t => { live.textContent = t; log.announces.push(t); },
   t0: 0

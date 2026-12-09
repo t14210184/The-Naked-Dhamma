@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import scene from "../../../content/scenes/elephant.scene.mjs";
-import { PARTS, WITNESSES, MODEL_NOTE } from "../../../runtime/stages/elephant.data.mjs";
+import { PARTS, WITNESSES, MODEL_NOTE, locatorLabel, LOCATOR_PENDING } from "../../../runtime/stages/elephant.data.mjs";
 import { CLAIMS, R9_CORE_CLAIMS } from "../../../scripts/data/claims-registry.mjs";
 import { EVIDENCE_ITEMS, R9_CORE_EVIDENCE } from "../../../scripts/data/evidence-registry.mjs";
 import { validateScene, renderScene, loadRegistry, DEFAULT_ROOT } from "../../../scripts/build-v2.mjs";
@@ -167,6 +167,47 @@ test("invite says tapping works and dragging is optional, with no single-speaker
   assert.ok(viewSrc.includes("ctx.comfort === true || ctx.comfort?.on === true"), "comfort object handled like the lifecycle");
   assert.ok(!viewSrc.includes("命題「故事」欄（兩個傳承共同整理"));
   assert.ok(viewSrc.includes("命題說明（本站整理，非經文）"), "closing caption");
+});
+
+test("every part answer carries the verbatim elephantReading segment locator for its witness", () => {
+  const segByWitness = { pali: evidence("E00-UD6.4").elephantReading.segments, han: evidence("E00-DA30").elephantReading.segments };
+  for (const p of PARTS) for (const k of ["pali", "han"]) for (const a of p[k]) {
+    assert.ok(a.loc, `${p.id}.${k} (${a.text}) has a segment locator`);
+    const seg = segByWitness[k].find(s => s.loc === a.loc && s.desc.includes(a.obj));
+    assert.ok(seg, `${p.id}.${k}: ${a.loc} is a registry segment for ${a.obj} (${a.text})`);
+    const label = locatorLabel(a, WITNESSES[k]);
+    assert.ok(label.includes(a.loc), `${p.id}.${k}: label shows segment locator`);
+    assert.ok(label.includes(WITNESSES[k].locator), `${p.id}.${k}: label shows witness locator`);
+  }
+});
+
+test("locatorLabel falls back to 段落定位待核 when no locator is in the data", () => {
+  assert.equal(LOCATOR_PENDING, "段落定位待核");
+  assert.equal(locatorLabel(null, null), "段落定位待核");
+  assert.equal(locatorLabel(undefined, undefined), "段落定位待核");
+  assert.equal(locatorLabel({}, {}), "段落定位待核");
+  assert.equal(locatorLabel({ loc: "Ud 6.4:22.2" }, null), "Ud 6.4:22.2");
+  assert.equal(locatorLabel(null, { locator: "Ud 6.4:2–16、17–30、31–33" }), "Ud 6.4:2–16、17–30、31–33");
+  assert.equal(locatorLabel({ loc: "Ud 6.4:22.2" }, { locator: "Ud 6.4:2–16、17–30、31–33" }), "Ud 6.4:22.2；Ud 6.4:2–16、17–30、31–33");
+});
+
+test("say-box rows show the locator next to the witness tag and closing quotes cite witness+locator", () => {
+  const viewSrc = readFileSync(new URL("../../../runtime/stages/elephant.view.mjs", import.meta.url), "utf8");
+  assert.ok(viewSrc.includes("locatorLabel(a, WITNESSES[k])"), "say-box row locator next to the tag");
+  assert.ok(viewSrc.includes('class="ele-loc"'), "say-box locator element rendered beside the tag");
+  assert.ok(viewSrc.includes("locatorLabel(null, w)"), "closing claim quotes cite witness+locator via locatorLabel");
+  assert.ok(viewSrc.includes("來源："), "closing claim quotes name their source witness");
+  assert.ok(viewSrc.includes("命題說明（本站整理，非經文）"), "closing caption kept alongside the witness citation");
+});
+
+test("comfort {on:true} enlarges controls to >=56px without the html.comfort class", () => {
+  const viewSrc = readFileSync(new URL("../../../runtime/stages/elephant.view.mjs", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../../../runtime/stages/elephant.style.mjs", import.meta.url), "utf8");
+  assert.ok(viewSrc.includes("ctx.comfort === true || ctx.comfort?.on === true"), "comfort object handled like the lifecycle");
+  assert.ok(viewSrc.includes('root.dataset.comfort = ""'), "comfort sets data-comfort at mount");
+  assert.ok(viewSrc.includes('if (comfortOn()) root.dataset.comfort = ""; else delete root.dataset.comfort;'), "data-comfort stays in sync on update");
+  assert.match(css, /\.ele\[data-comfort\] button\{min-width:56px;min-height:56px/, "data-comfort buttons >=56px");
+  assert.match(css, /\.ele\[data-comfort\][^\n]*\{animation:none!important;transition:none!important\}/, "data-comfort also stops motion");
 });
 
 test("hint sits on a parchment panel and part buttons cannot wrap mid-word", () => {
