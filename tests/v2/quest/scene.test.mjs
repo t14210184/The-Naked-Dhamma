@@ -178,9 +178,9 @@ test("scene has no executable parts", () => {
 });
 
 test("rendered no-JS output shows the full story, apparatus verbatim, and both sources", () => {
-  // The quest scene is a draft (see quest.scene.mjs), so the builder writes no s/quest.html page;
-  // assert the same complete no-JS content on the builder's rendered output instead.
-  assert.equal(scene.draft, true, "quest is a draft until the builder product scan covers verbatim story text");
+  // The quest scene is published: the builder's product scan exempts only verbatim claim.story paragraphs
+  // inside the single story section (scrubRegistryStory); assert the complete no-JS content here too.
+  assert.notEqual(scene.draft, true, "quest is published now that the builder exempts verbatim story text only");
   const v = validateScene(scene, { claims: R9_CORE_CLAIMS, evidence: R9_CORE_EVIDENCE, fileId: "quest" });
   const html = renderScene(scene, v, { scenesBuilt: ["salt"] });
   assert.ok(html.includes('data-stage="quest"'), "stage host present");

@@ -3,18 +3,16 @@
 // visible 「現代改編／示意」 label. Quotation snippets must be literal substrings of the named registry field.
 // (Checked by tests/v2/quest/scene.test.mjs against scripts/data, read-only.)
 //
-// Draft: the builder renders the claim story verbatim in full, and that registry story text contains a
-// product-scan term outside the scrubbed apparatus fields, so a published page cannot pass the builder's
-// product scan (scripts/build-v2.mjs scrubApparatus covers only the differences and limitations fields).
-// Keep this scene a draft until the builder exemption covers verbatim story text, and commit no
-// s/quest.html page while it is a draft (the builder's draft invariant requires none). The closing
-// limits are sourced from the registry claim below (verbatim by construction, no copied literal here).
+// Published: the builder renders the claim story verbatim in full. That registry story contains a
+// product-scan term in its classical wording, so scripts/build-v2.mjs scrubRegistryStory exempts only
+// exact <p> paragraphs of claim.story inside the single <section id="story"> before the product scan
+// (tests/v2/build/story-exemption.test.mjs proves the exemption is that narrow; the scan list itself is
+// unchanged). The closing limits are sourced from the registry claim below (verbatim by construction).
 import { R9_CORE_CLAIMS } from "../../scripts/data/claims-registry.mjs";
 
 const questClaim = R9_CORE_CLAIMS.find((c) => c.id === "C13-003-R9-01");
 
 export default {
-  draft: true,
   id: "quest",
   title: "求道之路",
   claim: "C13-003-R9-01",
