@@ -456,14 +456,27 @@ async function motionChecks() {
   let s = await open(vp);
   const names = await s.page.evaluate(() => Object.fromEntries(["flap", "sway", "swish", "breath", "lid", "fig-breath"].map(c => [c, getComputedStyle(document.querySelector(".ele-svg ." + c)).animationName])));
   check("motion: ear flap, trunk sway, tail swish, breathing, blink, figure breathing are all animated", names.flap === "ele-ear" && names.sway === "ele-sway" && names.swish === "ele-swish" && names.breath === "ele-breath" && names.lid === "ele-blink" && names["fig-breath"] === "ele-fig-breath", JSON.stringify(names));
+  check("motion: parts hidden behind the screen are display:none at start", await s.page.evaluate(() => document.querySelector(".ele").getAttribute("data-screen") === "down" && [...document.querySelectorAll(".ele-svg .p")].every(n => getComputedStyle(n).display === "none")));
+  await act(s, "button[data-act=lift]"); await settle(s.page, 520); await paperSettled(s.page);
+  check("motion: screen is up after lift", await s.page.evaluate(() => document.querySelector(".ele").getAttribute("data-screen") === "up" && [...document.querySelectorAll(".ele-svg .p")].every(n => getComputedStyle(n).display !== "none")));
   const running = await s.page.evaluate(() => document.querySelector(".ele").getAnimations({ subtree: true }).filter(a => a.playState === "running").length);
   const runDiag = await s.page.evaluate(() => JSON.stringify({ hidden: document.hidden, svgTop: Math.round(document.querySelector(".ele-svg").getBoundingClientRect().top), anims: document.querySelector(".ele").getAnimations({ subtree: true }).map(a => [a.animationName || a.id, a.playState, (a.effect && a.effect.target && a.effect.target.getAttribute("class")) || ""]) }));
-  check("motion: animations are really running", running >= 6, String(running) + " " + runDiag);
+  check("motion: animations are really running", running >= 8, String(running) + " " + runDiag);
+  const runningNames = await s.page.evaluate(() => [...new Set(document.querySelector(".ele").getAnimations({ subtree: true }).filter(a => a.playState === "running").map(a => a.animationName))]);
+  check("motion: each idle animation is running", ["ele-ear", "ele-sway", "ele-swish", "ele-breath", "ele-blink", "ele-fig-breath", "ele-cord", "ele-flicker"].every(n => runningNames.includes(n)), runDiag);
   // the ear really moves over time
   const t1 = await s.page.evaluate(() => getComputedStyle(document.querySelector(".ele-svg .flap")).transform);
   await s.page.waitForTimeout(900);
   const t2 = await s.page.evaluate(() => getComputedStyle(document.querySelector(".ele-svg .flap")).transform);
   check("motion: ear transform changes over time", t1 !== t2, t1 + " vs " + t2);
+  await act(s, "button[data-act=lower]"); await settle(s.page, 520); await paperSettled(s.page);
+  await act(s, "button[data-act=look][data-part=ear]"); await partOn(s.page, "ear").catch(() => {});
+  const downDiag = await s.page.evaluate(() => JSON.stringify({ screen: document.querySelector(".ele").getAttribute("data-screen"), on: [...document.querySelectorAll(".ele-svg .p.on")].map(n => n.dataset.part), ear: getComputedStyle(document.querySelector(".ele-svg .p-ear")).display }));
+  check("motion: visible ear in the window is displayed with the screen down", JSON.parse(downDiag).screen === "down" && JSON.parse(downDiag).ear !== "none", downDiag);
+  const downT1 = await s.page.evaluate(() => getComputedStyle(document.querySelector(".ele-svg .flap")).transform);
+  await s.page.waitForTimeout(900);
+  const downT2 = await s.page.evaluate(() => getComputedStyle(document.querySelector(".ele-svg .flap")).transform);
+  check("motion: visible ear in the window still moves with the screen down", downT1 !== downT2, downT1 + " vs " + downT2);
   await s.ctx.close();
 
   for (const [name, o] of [["reduced-motion", { rm: true }], ["comfort", { comfort: true }]]) {
