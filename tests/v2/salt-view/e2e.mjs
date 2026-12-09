@@ -314,6 +314,48 @@ try {
       eq(await page.locator('div.salt[data-salt="1"]').count(), 0, "no salt root remains");
     } finally { await ctx.close(); }
   });
+
+  await R.T("q cup grimace is the resting expression, not only the momentary reaction", async () => {
+    const { ctx, page } = await openPage();
+    try {
+      await click(page, SEL.cup);
+      await page.waitForFunction(() => { const n = document.querySelector(".salt [data-expression]"); return !!n && !!n.dataset.react; }, null, { timeout: 1000 });
+      // the reaction is held about 1.1 s (2.2 s when reduced); wait for it to end
+      await page.waitForFunction(() => { const n = document.querySelector(".salt [data-expression]"); return !!n && n.dataset.react === ""; }, null, { timeout: 5000 });
+      eq(await puppetAttr(page, "data-base"), "grimace", "base expression after pour-cup");
+      eq(await puppetAttr(page, "data-expression"), "grimace", "expression after the reaction ends");
+      await click(page, SEL.river);
+      await page.waitForFunction(() => { const n = document.querySelector(".salt [data-expression]"); return !!n && n.dataset.react === ""; }, null, { timeout: 5000 });
+      eq(await puppetAttr(page, "data-base"), "content", "base expression after pour-river");
+    } finally { await ctx.close(); }
+  });
+
+  await R.T("r salt grains are drawn above the person", async () => {
+    const { ctx, page } = await openPage();
+    try {
+      const order = await page.evaluate(() => {
+        const g = document.querySelector('.salt [data-part="grains"]');
+        const p = document.querySelector(".salt [data-expression]");
+        if (!g || !p) return null;
+        // DOCUMENT_POSITION_FOLLOWING (4): grains come after the person, so they paint on top
+        return (p.compareDocumentPosition(g) & 4) === 4 && g.parentNode === p.ownerSVGElement;
+      });
+      eq(order, true, "grains group follows the person in the same svg");
+    } finally { await ctx.close(); }
+  });
+
+  await R.T("s dispose stops the parallax and returns the layers to rest", async () => {
+    const { ctx, page } = await openPage();
+    try {
+      eq(await page.evaluate(() => document.querySelector("div.salt").getAttribute("data-calm")), "0", "motion allowed by default");
+      const box = await page.locator('.salt svg').first().boundingBox();
+      await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.2);
+      await page.waitForFunction(() => { const f = document.querySelector('.salt [data-layer="far"]'); return !!f && !!f.getAttribute("transform"); }, null, { timeout: 2000 });
+      await page.evaluate(() => { window.__far = document.querySelector('.salt [data-layer="far"]'); });
+      await page.evaluate(() => window.__h.disposeView());
+      eq(await page.evaluate(() => window.__far.getAttribute("transform")), null, "far layer transform cleared by dispose");
+    } finally { await ctx.close(); }
+  });
 } finally {
   await browser.close();
   await srv.close();
