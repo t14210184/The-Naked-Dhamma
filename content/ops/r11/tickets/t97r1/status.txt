@@ -1,0 +1,12 @@
+ A content/scenes/eight-thoughts.scene.mjs
+ A runtime/stages/eight-thoughts.mjs
+ A runtime/stages/eight-thoughts.style.mjs
+ A runtime/stages/eight-thoughts.view.mjs
+ A s/eight-thoughts.html
+ A tests/v2/eight-thoughts/e2e.mjs
+ A tests/v2/eight-thoughts/harness/harness.mjs
+ A tests/v2/eight-thoughts/harness/index.html
+ A tests/v2/eight-thoughts/harness/test-store.mjs
+ A tests/v2/eight-thoughts/reducer.test.mjs
+ A tests/v2/eight-thoughts/scene.test.mjs
+ A tests/v2/eight-thoughts/style.test.mjs

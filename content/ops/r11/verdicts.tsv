@@ -56,3 +56,12 @@ t93r1	2026-12-09T17:44:33Z	base=6d9c0a63243b	round=2	dispatch_rc=0	files=12	PASS
 t91r1	2026-12-09T17:45:56Z	base=6d9c0a63243b	round=2	dispatch_rc=0	files=13	PASS
 t94r2	2026-12-09T17:46:10Z	base=6d9c0a63243b	round=3	dispatch_rc=0	files=13	PASS
 ## ALLDONE muse/queue-9.tsv 2026-12-09T17:46:10Z
+t96	2026-12-09T18:03:56Z	base=06127da9b3bb	round=1	dispatch_rc=0	files=15	NODELIVERY:empty-file: tests/v2/quest/.bash-probe.txt tests/v2/quest/harness/.keep
+t95	2026-12-09T18:03:58Z	base=06127da9b3bb	round=1	dispatch_rc=0	files=14	GATEFAIL:rc=1
+t98	2026-12-09T18:05:31Z	base=06127da9b3bb	round=1	dispatch_rc=0	files=13	GATEFAIL:rc=1
+t95r1	2026-12-09T18:06:28Z	base=06127da9b3bb	round=2	dispatch_rc=0	files=14	PASS
+t97	2026-12-09T18:06:56Z	base=06127da9b3bb	round=1	dispatch_rc=0	files=12	GATEFAIL:rc=1
+t98r1	2026-12-09T18:08:04Z	base=06127da9b3bb	round=2	dispatch_rc=0	files=13	GATEFAIL:rc=1
+t97r1	2026-12-09T18:08:10Z	base=06127da9b3bb	round=2	dispatch_rc=0	files=12	PASS
+t98r2	2026-12-09T18:09:20Z	base=06127da9b3bb	round=3	dispatch_rc=0	files=13	PASS
+## ALLDONE muse/queue-10.tsv 2026-12-09T18:09:20Z

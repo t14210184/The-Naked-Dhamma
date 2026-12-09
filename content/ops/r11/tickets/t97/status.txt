@@ -1,0 +1,6 @@
+?? content/scenes/eight-thoughts.scene.mjs
+?? runtime/stages/eight-thoughts.mjs
+?? runtime/stages/eight-thoughts.style.mjs
+?? runtime/stages/eight-thoughts.view.mjs
+?? s/eight-thoughts.html
+?? tests/v2/eight-thoughts/

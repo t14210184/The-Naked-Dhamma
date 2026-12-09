@@ -1,3 +1,4 @@
 t77	2026-12-09T15:38:52Z	GATEFAIL:rc=1
 t85	2026-12-09T16:28:48Z	NODELIVERY:empty-file: s/king.html
 t84	2026-12-09T16:35:24Z	GATEFAIL:rc=1
+t96	2026-12-09T18:03:56Z	NODELIVERY:empty-file: tests/v2/quest/.bash-probe.txt tests/v2/quest/harness/.keep
