@@ -48,3 +48,5 @@ t60	c5f51e2	view3d T70 pot = pure geometry demo; harness labels + unit asserts	g
 t61	a1641c0	elephant e2e measures idle motion only while parts visible (WebKit display:none)	gate t61b 6/6 rc=0; chromium elephant 685/0; webkit CI pending
 t64	b88efd2	webkit elephant restart; tracks step caption; review 01 triage
 e2be554	drum-view dispose precondition	gate t67b 25/25
+batch1	7855a78	2026-12-09T15:54:18Z	t75 t76 t73r1 t74r1 t78 t70r t72r	full gate 20/20 rc=0
+batch2	08405c0	2026-12-09T15:54:18Z	t77 + build-v2 heading	scoped gate + rahula 552 + four-authority 590

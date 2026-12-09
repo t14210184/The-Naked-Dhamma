@@ -17,3 +17,5 @@ t77	2026-12-09T15:31:30Z	base=ca9c45950b07	round=1	dispatch_rc=0	files=4	GATEFAI
 t77r1	2026-12-09T15:35:01Z	base=ca9c45950b07	round=2	dispatch_rc=0	files=4	GATEFAIL:rc=1
 t77r2	2026-12-09T15:38:52Z	base=ca9c45950b07	round=3	dispatch_rc=0	files=4	GATEFAIL:rc=1
 ## ALLDONE muse/queue-3.tsv 2026-12-09T15:38:52Z
+t71s	2026-12-09T15:56:51Z	base=08405c0ba414	round=1	dispatch_rc=0	files=13	PASS
+## ALLDONE muse/queue-4.tsv 2026-12-09T15:56:51Z
