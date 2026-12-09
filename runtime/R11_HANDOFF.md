@@ -81,12 +81,12 @@ node scripts/build-v2.mjs && node tests/v2/run.mjs
 | WO | 授權來源 | base | 依賴 | 範圍與檔案擁有權 | 驗收條件 | 優先 | 認領 | 結果位置 |
 |---|---|---|---|---|---|---|---|---|
 | WO-M3-01 | V4.0 M2；凍結驗收 `ACCEPTANCE_WO-M3-01`（scratchpad，未入庫） | 本提交 | — | `runtime/stages/drum.*`、`content/scenes/drum.scene.mjs`、`tests/v2/drum/` | 獨立驗收者逐條對照凍結驗收；R-1～R-5、56px 負例、木楔/牛皮分線 | P1 | OPEN | — |
-| WO-R11-RAFT | V4.0 M3 | 本提交 | 共用契約 §1.1 | `*/raft*`、`assets/v2/raft/` | 收束規則：捉蛇與筏兩譬喻分段；放下筏不是捨棄法的全部；summary 標籤；e2e＋無 JS | P1 | BLOCKED_WORKER（Issue #20 `r11-raft-20261208-01`，base `08bcc32`；誤報違規 `ssets/v2/raft/raft.css`） | `agy-delivery/r11-raft-20261208-01-a`；起點 `r11-c.patch` |
-| WO-R11-TRACKS | V4.0 M3 | 本提交 | 共用契約 | `*/tracks*`、`assets/v2/tracks/` | 完成場景；不與摸象混成一場景；暫判可修正；e2e＋無 JS | P2 | BLOCKED_WORKER（Issue #19 `r11-tracks-20261208-01`，base `08bcc32`；收據誤判 `ssets/v2/tracks/tracks.style.mjs`） | `agy-delivery/r11-tracks-20261208-01-a`；起點 `r11-e.patch` |
-| WO-R11-ELEPHANT | V4.0 M3 | 本提交 | 共用契約 | `*/elephant*`、`assets/v2/elephant/` | QA MAJOR 1–3 與 minor 4/5/7/8/9 全修；不嘲弄視障；comfort 以物件 `{on}` 傳入 | P1 | BLOCKED_WORKER（Issue #18 `r11-elephant-20261208-01`，base `08bcc32`；收據誤判 `ontent/scenes/elephant.scene.mjs`；驗收時本機 1440 重置後像素檢查在 100ms settle 下穩定失敗（乾淨 HEAD 同樣失敗、CI 443/0），宜改等 transitionend） | `agy-delivery/r11-elephant-20261208-01-a`；起點 `r11-d.patch` |
-| WO-R11-FOUR | V4.0 M3 | 本提交 | 共用契約 | `*/four-authority*` | 刪重複證據卡；「四位」改「五位」須先核對原文；舒適模式首屏；1440 以下無水平捲動；AN4.180 同傳承不重算 | P1 | BLOCKED_WORKER（Issue #21；誤報違規 `ssets/v2/four-authority/four-authority.css`） | `agy-delivery/r11-four-20261208-01-a`；起點 `r11-h.patch` |
-| WO-R11-RAHULA | V4.0 M3 | 本提交 | 共用契約 | `*/rahula*` | 獨立 QA；補 claimQuotes、witnessInfo、quote.place；「瀉盡／倒盡」用詞須對原文；水器動作各本差異分存 | P1 | BLOCKED_WORKER（Issue #22；誤報違規 `ssets/v2/rahula/rahula.style.mjs`） | `agy-delivery/r11-rahula-20261208-01-a`；起點 `r11-g.patch` |
-| WO-R11-VIEW3D | V4.0 M1 | 本提交 | — | `runtime/view3d/`、`tests/v2/view3d/` | 補測試缺口；context lost 退回 2D 狀態保留；dispose 無洩漏 | P2 | BLOCKED_WORKER（Issue #23；誤報違規 `untime/view3d/README.md`） | `agy-delivery/r11-view3d-20261208-01-a`；起點 `r11-f.patch` |
+| WO-R11-RAFT | V4.0 M3 | 本提交 | 共用契約 §1.1 | `*/raft*`、`assets/v2/raft/` | 收束規則：捉蛇與筏兩譬喻分段；放下筏不是捨棄法的全部；summary 標籤；e2e＋無 JS | P1 | INFRA_BLOCKED（Issue #20 `r11-raft-20261208-01`，base `08bcc32`；誤報違規 `ssets/v2/raft/raft.css`） | `agy-delivery/r11-raft-20261208-01-a`；起點 `r11-c.patch` |
+| WO-R11-TRACKS | V4.0 M3 | 本提交 | 共用契約 | `*/tracks*`、`assets/v2/tracks/` | 完成場景；不與摸象混成一場景；暫判可修正；e2e＋無 JS | P2 | INFRA_BLOCKED（Issue #19 `r11-tracks-20261208-01`，base `08bcc32`；收據誤判 `ssets/v2/tracks/tracks.style.mjs`；V6.3 租約逾期後 Claude 收回 `runtime/stages/tracks.view.mjs` 修鍵盤焦點競態，其餘工單範圍未動） | `agy-delivery/r11-tracks-20261208-01-a`；起點 `r11-e.patch` |
+| WO-R11-ELEPHANT | V4.0 M3 | 本提交 | 共用契約 | `*/elephant*`、`assets/v2/elephant/` | QA MAJOR 1–3 與 minor 4/5/7/8/9 全修；不嘲弄視障；comfort 以物件 `{on}` 傳入 | P1 | INFRA_BLOCKED（Issue #18 `r11-elephant-20261208-01`，base `08bcc32`；收據誤判 `ontent/scenes/elephant.scene.mjs`；驗收時本機 1440 重置後像素檢查在 100ms settle 下穩定失敗（乾淨 HEAD 同樣失敗、CI 443/0），宜改等 transitionend；V6.3 租約逾期後 Claude 收回 `tests/v2/elephant/e2e.mjs` 改為等紙張轉場完成再取像素，檢查本身未放寬） | `agy-delivery/r11-elephant-20261208-01-a`；起點 `r11-d.patch` |
+| WO-R11-FOUR | V4.0 M3 | 本提交 | 共用契約 | `*/four-authority*` | 刪重複證據卡；「四位」改「五位」須先核對原文；舒適模式首屏；1440 以下無水平捲動；AN4.180 同傳承不重算 | P1 | INFRA_BLOCKED（Issue #21；誤報違規 `ssets/v2/four-authority/four-authority.css`） | `agy-delivery/r11-four-20261208-01-a`；起點 `r11-h.patch` |
+| WO-R11-RAHULA | V4.0 M3 | 本提交 | 共用契約 | `*/rahula*` | 獨立 QA；補 claimQuotes、witnessInfo、quote.place；「瀉盡／倒盡」用詞須對原文；水器動作各本差異分存 | P1 | INFRA_BLOCKED（Issue #22；誤報違規 `ssets/v2/rahula/rahula.style.mjs`） | `agy-delivery/r11-rahula-20261208-01-a`；起點 `r11-g.patch` |
+| WO-R11-VIEW3D | V4.0 M1 | 本提交 | — | `runtime/view3d/`、`tests/v2/view3d/` | 補測試缺口；context lost 退回 2D 狀態保留；dispose 無洩漏 | P2 | INFRA_BLOCKED（Issue #23；誤報違規 `untime/view3d/README.md`） | `agy-delivery/r11-view3d-20261208-01-a`；起點 `r11-f.patch` |
 | WO-R11-SHELL-1440 | 本批 QA 發現 | 本提交 | — | `runtime/ui/` | 固定來源列在 1440 不得遮住任何控制項（elementFromPoint 測） | P2 | ACCEPTED（Claude；`tests/v2/shell/e2e.mjs`：每頁 320/390/1440×一般/舒適/深色，含來源抽屜內，所有可見控制項中心 elementFromPoint 命中自身；自測遮擋條必被抓到） | 本提交 |
 | WO-R11-ADOPT | 本批共用修正 | 本提交 | 上列場景 WO | 各場景 view | 每個場景採用 usesAudio、closing 擁有權、summary 標籤；以 shared-contracts 測試擴充到新場景 | P1 | OPEN | — |
 | WO-M4-ART | V4.0 M4 | 本提交 | 場景定案 | `assets/v2/` | 紙雕/陶木風格一致；權利清冊每件登錄；佛陀不畫可辨識臉部（D-5 未裁決前維持） | P3 | OPEN | — |
@@ -94,6 +94,8 @@ node scripts/build-v2.mjs && node tests/v2/run.mjs
 派工紀錄（2026-12-08）：六張 `[AGY-TASK]` 工單 #18–#23 以 base `08bcc325` 建立；四張已見 `RUNNING` 收據且 `ticket_sha256` 經 Claude 端重算相符（#20–#23），#18、#19 於 22:50Z 領取（`ticket_sha256` 相符）。
 
 Worker 缺陷（2026-12-08，BLOCKED_WORKER）：六張工單 #18–#23 全數受影響（#18、#19 稍後同樣回報）。#20–#23 四張皆回 `OWNERSHIP_VIOLATION`，被判違規的路徑一律是 allowed_paths 內既有檔案去掉第一個字元（`ssets/…`、`untime/…`）；推論為 Worker 先 trim 整段 `git status --porcelain` 輸出再 `slice(3)`，使第一行 ` M path` 少一格。只新增檔案的 canary 不受影響。無交付分支被推送，內容未驗收亦未退件。Worker 原始碼不在本庫，須由持有人端修正解析後重跑保留的 slot 或重領；Claude 已於 #20–#23 留言裁決。狀態以 Issue 收據為準，本表只在 Claude 讀回後更新。
+
+V6.3（2026-12-09，持有人不在本機）：六張工單改標 `INFRA_BLOCKED`，工單、租約、收據與歷史全數保留，不重派、不改 allowlist。#18、#19 的 `RUNNING` 租約已於 2026-12-08T23:20Z 逾期、其後只有終局 `OWNERSHIP_VIOLATION`、無 `agy-delivery/*` 分支，依持有人授權只收回修兩項 CI 缺陷所需的兩個檔案（上表註明）。Worker 遠端維護：本庫無 Worker 原始碼，協定只有 `PAUSED_QUOTA` 自動續接與 `RECOVERED_FROM_CRASH`，沒有經授權、可驗證的遠端更新途徑 → `NOT_AVAILABLE`；不以 Issue 留言遠端執行主機指令。本機通道實查（2026-12-09，P0 指示後）：本雲端 Session 的 `list_computer_folders` 無任何已分享資料夾、無本機 CC／Remote Control Session 可達、無電腦操作工具 → 家中 Windows 本機通道 `NOT_AVAILABLE`；持有人若在 Windows 端開啟 Claude Desktop 的 Remote Control 並分享工作資料夾，後續 Session 即可依官方途徑請求連線。持有人回來修好解析後，可直接讓原 slot 重領。
 共用修正（Claude 集中）：`field: "locator"` 的引文只是段落定位，不再以 `<blockquote>`「登錄摘要」呈現，改為 `段落定位：…｜經名` 引用列（摸象、象跡兩場景會用到；shared-contracts 新增正負例）。
 
 每張 WO 的通用硬規則：不改憲法、不放寬共同早期經律資格、不刪減既有驗收與負例、不改 R9 狀態欄、不動舊四頁、不推 main、不合併、不部署；9 個 CI job 不得降級；人/機/讀屏/聲音一律 NOT_RUN 直到實測。
@@ -136,6 +138,7 @@ Worker 缺陷（2026-12-08，BLOCKED_WORKER）：六張工單 #18–#23 全數�
 | ACCEPTED | Claude 獨立驗收：抓交付分支、核對 commit 與逐檔 sha256、讀碼、對原典、重跑 unit＋e2e、整合推送後同 SHA CI 全綠 | Claude |
 | BLOCKED | `BLOCKED_SECURITY_PRECONDITION`／`OWNERSHIP_VIOLATION`（工單本身越權） | Claude 修單 |
 | BLOCKED_WORKER | 收據違規經 Claude 讀回證明為 Worker 誤報（路徑在 allowed_paths 內） | 持有人端修 Worker；工單 JSON 不改 |
+| INFRA_BLOCKED | BLOCKED_WORKER 且持有人無法操作 Worker 主機；租約逾期後 Claude 可在持有人授權範圍內收回個別檔案，須註明 | 持有人回來修 Worker；其間 Claude 以非 AGY 工作推進 |
 
 Claude 喚醒協定：讀 Issue #11 → PR HEAD → 開啟中的 `[AGY-TASK]` 收據 → 同 SHA CI → 只處理狀態有變的工單（增量）。
 

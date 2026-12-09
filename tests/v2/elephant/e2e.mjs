@@ -39,6 +39,8 @@ const state = page => page.evaluate(() => JSON.parse(JSON.stringify(window.__h.s
 const histLen = page => page.evaluate(() => window.__h.store.getState().history.length);
 const act = async (s, selector) => { const l = s.page.locator(selector).first(); await l.scrollIntoViewIfNeeded(); if (s.vp.touch) await l.tap({ force: true }); else await l.click({ force: true }); };
 const settle = (page, ms = 520) => page.waitForTimeout(ms);
+// wait until the paper has finished sliding (its CSS transition is done), so a pixel read sees the final frame
+const paperSettled = page => page.waitForFunction(() => { const w = document.querySelector(".ele-paper-wrap"); return !!w && w.getAnimations().every(x => x.playState !== "running" && x.playState !== "pending"); }, null, { timeout: 4000 });
 const visibleText = page => page.evaluate(() => document.querySelector(".ele").innerText);
 const partOn = (page, id) => page.waitForFunction(i => document.querySelector(`.p-${i}`)?.classList.contains("on"), id, { timeout: 3000 });
 async function shot(page, name) { await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true }); }
@@ -184,7 +186,7 @@ async function tapFlow(vp, comfort) {
   check(`${tag}: CALM`, (await state(page)).argued === false);
 
   // lift: whole elephant + closing
-  await act(s, "button[data-act=lift]"); await settle(page, comfort ? 60 : 1000);
+  await act(s, "button[data-act=lift]"); await settle(page, comfort ? 60 : 1000); await paperSettled(page);
   st = await state(page);
   check(`${tag}: LIFT`, st.screen === "up");
   const up = await page.evaluate(() => ({ parts: [...document.querySelectorAll(".ele-svg .p")].filter(n => getComputedStyle(n).display !== "none").length, closing: !document.querySelector("[data-role=closing]").hidden, text: document.querySelector("[data-role=closing]").innerText }));
@@ -206,7 +208,7 @@ async function tapFlow(vp, comfort) {
   check(`${tag}: LOWER`, (await state(page)).screen === "down");
 
   // retry / reset
-  await act(s, "button[data-act=reset]"); await settle(page, 100);
+  await act(s, "button[data-act=reset]"); await settle(page, 100); await paperSettled(page);
   st = await state(page);
   check(`${tag}: RESET restores the initial game`, st.screen === "down" && st.at === null && st.seen.length === 0 && !st.argued);
   check(`${tag}: after reset the elephant is hidden again`, !comfort ? isPaper(await pixel(page, 206, 106)) : true);

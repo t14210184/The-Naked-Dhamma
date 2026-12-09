@@ -229,6 +229,9 @@ export function mount(el, ctx) {
   }
 
   function render(g, prev, initial, reset) {
+    // read focus before any control is hidden or disabled: once the focused control is disabled the
+    // browser may already have dropped focus to <body> by the time we look, which loses the hand-off
+    const focusedBefore = doc.activeElement;
     const clue = clueAt(g.pos);
     setCamera(g.pos);
     person.setAttribute("data-pose", poseFor(g));
@@ -268,7 +271,7 @@ export function mount(el, ctx) {
     btn.ahead.disabled = g.pos >= LAST;
     // never leave keyboard focus on a control that just became disabled
     // (focus goes to the caption, never to another action: a further Enter must not do something new)
-    const active = doc.activeElement;
+    const active = focusedBefore;
     if ((active === btn.back && btn.back.disabled) || (active === btn.ahead && btn.ahead.disabled) || (active === clueBtn && clueBtn.hidden)) caption.focus({ preventScroll: true });
     root.classList.toggle("tk-still", still());
     root.setAttribute("data-pos", String(g.pos));
