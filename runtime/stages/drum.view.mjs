@@ -1,6 +1,9 @@
 // 古鼓工坊 view (DOM). The view never mutates state: it renders the store state and calls
 // ctx.dispatch. Motion (squash, chips, snap-in, crack growth) is skipped when ctx.reducedMotion.
 // Every sound has a caption; the caption is the shared live line (ctx.announce).
+// Strike feedback: the click task only adds the squash class (no layout reads, so the first
+// frame is not paying forced style/layout passes over the big SVG); ripple, shake, chips,
+// the patcher reaction, the caption announcement and the sound are deferred past that frame.
 import { initialGame, toneFor, audioSpec, patchSpec, MAX_PATCHES } from "./drum.mjs";
 import { drumSvg, backdropSvg, patcherSvg, applyGame, look, SLOTS, W, H } from "./drum.art.mjs";
 import { EARTH, PAPER, shade, mix, createParallax } from "../view2d/paper.mjs";
@@ -32,6 +35,36 @@ const DRUM_ART_CSS = `
 
 // Fixed particle table: same strike, same chips (no randomness anywhere in this product).
 const CHIPS = [[-34, -26, -40], [28, -34, 55], [-18, -44, -20], [38, -18, 80], [-44, -10, -70], [14, -38, 30]];
+
+// Keyframes mirror assets/v2/drum/drum.css (@keyframes squash/ripple/shake) so WAAPI can
+// replay them on every strike without a forced layout; the CSS classes are still added.
+const SQUASH_FRAMES = [
+  { transform: "scale(1,1)" },
+  { transform: "scale(1.06,.9)", offset: 0.25 },
+  { transform: "scale(.98,1.03)", offset: 0.6 },
+  { transform: "scale(1,1)" },
+];
+const RIPPLE_FRAMES = [
+  { opacity: 0.9, transform: "scale(.5)" },
+  { opacity: 0, transform: "scale(1.5)" },
+];
+const SHAKE_FRAMES = [
+  { transform: "translateX(0px)" },
+  { transform: "translateX(-2px)", offset: 0.25 },
+  { transform: "translateX(2px)", offset: 0.75 },
+  { transform: "translateX(0px)" },
+];
+
+/** Run fn after the next frame: scheduleFrame fires before paint, scheduleTask runs as a
+ *  following task (after that paint). fn is skipped if isDisposed() at any step, so work
+ *  scheduled before scope/view teardown never touches the DOM afterwards. */
+export function afterFirstFrame(scheduleFrame, scheduleTask, isDisposed, fn) {
+  if (isDisposed()) return;
+  scheduleFrame(() => {
+    if (isDisposed()) return;
+    scheduleTask(() => { if (!isDisposed()) fn(); });
+  });
+}
 
 const h = (doc, tag, cls, text) => {
   const n = doc.createElement(tag);
@@ -123,6 +156,8 @@ ${SLOTS.map(([x, y], s) => `<button type="button" class="hit hit-crack" data-rol
   }
   if (parallax) scope.add(() => parallax.dispose());
   const anims = new Set();
+  let disposed = false;
+  let reactSeq = 0; // bumped by every reacted event; a deferred strike caption/sound only plays if still latest
   let pendingPrefix = "";
   let lastInvite = null;
   const setText = (n, t) => { if (n.textContent !== t) n.textContent = t; };
@@ -167,13 +202,39 @@ ${SLOTS.map(([x, y], s) => `<button type="button" class="hit hit-crack" data-rol
   };
   const restartClass = (node, cls) => { node.classList.remove(cls); void node.getBoundingClientRect(); node.classList.add(cls); };
   const stageBox = () => ui.stage.getBoundingClientRect();
+
+  // Secondary strike work runs after the first frame paints. MessageChannel posts a task
+  // right behind the frame task (no clock delay); scope.timeout(…, 0) is the fallback.
+  // Pending frames/timeouts are cancelled by scope disposal; the disposed guards in
+  // afterFirstFrame cover the queued-task case.
+  const scheduleTask = (task) => {
+    if (typeof MessageChannel === "function") {
+      try {
+        const ch = new MessageChannel();
+        ch.port1.onmessage = () => {
+          ch.port1.onmessage = null;
+          try { ch.port1.close(); } catch { /* ignore */ }
+          try { ch.port2.close(); } catch { /* ignore */ }
+          task();
+        };
+        ch.port2.postMessage(0);
+        return;
+      } catch { /* fall back to a zero-delay task through the scope */ }
+    }
+    scope.timeout(task, 0);
+  };
+  const scheduleFrame = (cb) => {
+    if (typeof requestAnimationFrame === "function") scope.frame(cb);
+    else scope.timeout(cb, 0);
+  };
+  const deferAfterFirstFrame = (fn) => afterFirstFrame(scheduleFrame, scheduleTask, () => disposed || scope.disposed, fn);
   function chips(xPct, yPct, n) {
-    const box = stageBox();
     for (let i = 0; i < Math.min(n, CHIPS.length); i++) {
       const [dx, dy, rot] = CHIPS[i];
       const c = h(doc, "i", "chip");
-      c.style.left = `${(xPct / 100) * box.width}px`;
-      c.style.top = `${(yPct / 100) * box.height}px`;
+      // Percentage of .fx (which fills the stage): same spot, no layout read needed.
+      c.style.left = `${xPct}%`;
+      c.style.top = `${yPct}%`;
       ui.fx.appendChild(c);
       const a = anim(c, [
         { transform: "translate(0,0) rotate(0)", opacity: 1 },
@@ -183,12 +244,33 @@ ${SLOTS.map(([x, y], s) => `<button type="button" class="hit hit-crack" data-rol
       if (a) { a.addEventListener("finish", () => c.remove(), { once: true }); a.addEventListener("cancel", () => c.remove(), { once: true }); } else c.remove();
     }
   }
-  function strikeFx(g) {
-    restartClass(ui.main, "squash");
-    restartClass(ui.ripple, "go");
-    if (g.phase !== "intact") { restartClass(ui.stage, "shake"); chips(50, 30, g.hits > 0 ? 4 : 6); }
-    ui.patcher.classList.remove("react-strike"); void ui.patcher.getBoundingClientRect(); ui.patcher.classList.add("react-strike");
+  // First-frame path, same task as the click: only mark the squash. No layout reads, so
+  // the browser does not pay a forced style/layout pass over the big SVG before first paint.
+  // WAAPI replays the squash on every strike even while the CSS animation is still running
+  // (classList.add alone cannot restart it); the class stays as the synchronous marker and
+  // is dropped on animationend below so later strikes can also replay via CSS.
+  function strikeFxSync() {
+    ui.main.classList.add("squash");
+    anim(ui.main, SQUASH_FRAMES, { duration: 240, easing: "cubic-bezier(.2,.9,.3,1.3)" });
   }
+  // Secondary feedback, deferred past the first frame: ripple, shake, chips, patcher.
+  // Class adds plus WAAPI replays; no forced style/layout reads anywhere here.
+  function strikeFx(g) {
+    ui.ripple.classList.add("go");
+    anim(ui.ripple, RIPPLE_FRAMES, { duration: 500, easing: "ease-out" });
+    if (g.phase !== "intact") {
+      ui.stage.classList.add("shake");
+      anim(ui.stage, SHAKE_FRAMES, { duration: 220, easing: "linear" });
+      chips(50, 30, g.hits > 0 ? 4 : 6);
+    }
+    ui.patcher.classList.remove("react-strike");
+    ui.patcher.classList.add("react-strike");
+  }
+  // Transient CSS classes: drop each when its animation ends (guarded by animationName so
+  // bubbled events from descendants cannot clear the wrong class).
+  scope.on(ui.main, "animationend", (e) => { if (e.animationName === "squash") ui.main.classList.remove("squash"); });
+  scope.on(ui.ripple, "animationend", (e) => { if (e.animationName === "ripple") ui.ripple.classList.remove("go"); });
+  scope.on(ui.stage, "animationend", (e) => { if (e.target === ui.stage && e.animationName === "shake") ui.stage.classList.remove("shake"); });
   function patchFx(g) {
     const slot = Math.max(0, g.patches - 1);
     const [sx, sy] = SLOTS[slot];
@@ -272,11 +354,23 @@ ${SLOTS.map(([x, y], s) => `<button type="button" class="hit hit-crack" data-rol
     const ev = s.history[s.history.length - 1];
     const g = s.game, pg = prev.game;
     const motion = !isCalm();
+    reactSeq++; // any newer event supersedes a pending deferred strike caption/sound
     switch (ev.type) {
       case "STRIKE": {
-        ctx.announce(strikeCaption(pg, g, ctx.audio.enabled));
-        ctx.audio.play(audioSpec(toneFor(g), g.strikes));
-        if (motion) strikeFx(g);
+        const seq = reactSeq;
+        // Pure values are computed now (cheap, no DOM); announcing/playing/scheduling the
+        // sound node work waits until after the first frame. Under reduced motion the
+        // deferred fx stays off exactly as before; caption/sound still arrive next task.
+        const caption = strikeCaption(pg, g, ctx.audio.enabled);
+        const spec = audioSpec(toneFor(g), g.strikes);
+        if (motion) strikeFxSync();
+        deferAfterFirstFrame(() => {
+          if (seq === reactSeq) {
+            ctx.announce(caption);
+            ctx.audio.play(spec);
+          }
+          if (motion) strikeFx(g);
+        });
         break;
       }
       case "PATCH": {
@@ -296,6 +390,7 @@ ${SLOTS.map(([x, y], s) => `<button type="button" class="hit hit-crack" data-rol
   return {
     update(s, prev) { render(s, prev); if (prev && prev !== s) react(s, prev); },
     dispose() {
+      disposed = true; // pending deferred work (frame/task) checks this and stands down
       for (const a of [...anims]) { try { a.cancel(); } catch { /* ignore */ } }
       anims.clear();
       root.remove();

@@ -21,6 +21,9 @@ const tool = (v) => `.tool[data-variant="${v}"]`;
 const game = async (page) => JSON.parse(await page.getAttribute(STAGE, "data-game"));
 const hist = async (page) => +(await page.getAttribute(STAGE, "data-history"));
 const caption = (page) => page.textContent("#nd-caption");
+// Strike caption/sound and secondary fx run after the first painted frame (t57); wait for them
+// with a hard deadline instead of reading in the same instant. A miss past the deadline FAILS.
+const settled = (page, fn, ms = 500) => page.waitForFunction(fn, null, { timeout: ms, polling: "raf" }).then(() => true, () => false);
 const PEG_BANNED = /悶|聲音變|鼓聲不見/;
 const LIVE_RECORDER = () => {
   window.__live = [];
@@ -255,7 +258,7 @@ for (const width of [320, 390, 1440]) {
     eq((await game(page)).variant, "hide"); eq((await game(page)).patches, 1, "switching starts the other line afresh, then patches once");
     await act(page, "tap", tool("hide")); await act(page, "tap", tool("hide"));
     await act(page, "tap", SEL.strike);
-    ok(/悶/.test(await caption(page)), "hide strike caption describes the duller sound");
+    ok(await settled(page, () => /悶/.test(document.querySelector("#nd-caption").textContent)), "hide strike caption describes the duller sound (within 500ms)");
     shot("03-hide-mid", { fullPage: false });
     await act(page, "tap", tool("hide")); await act(page, "tap", tool("hide"));
     await page.waitForSelector(SEL.closing);
@@ -326,7 +329,7 @@ for (const width of [320, 390, 1440]) {
     ok(r.syncSquash, "squash class set synchronously"); ok(r.ms < 100, `first frame after ${r.ms}ms`);
     await page.waitForFunction(() => !document.querySelector(".fx .pfly") && !document.querySelector(".fx .chip"), null, { timeout: 3000 });
     await act(page, "tap", SEL.strike);
-    ok((await page.locator(".fx .chip").count()) > 0, "chips on a cracked-drum strike");
+    ok(await settled(page, () => document.querySelectorAll(".fx .chip").length > 0), "chips on a cracked-drum strike (within 500ms)");
     await act(page, "tap", tool("peg"));
     const snaps = await page.locator(".mark.snap").count();
     ok(snaps >= 1, `patch snaps in (snap marks: ${snaps}, game ${JSON.stringify(await game(page))})`);

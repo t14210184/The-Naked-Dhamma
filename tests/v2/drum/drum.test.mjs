@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as drum from "../../../runtime/stages/drum.mjs";
+import { afterFirstFrame } from "../../../runtime/stages/drum.view.mjs";
 import { toneFor, reduceGame, initialGame, MAX_PATCHES, originalRatio, fellAway } from "../../../runtime/stages/drum.mjs";
 import * as text from "../../../runtime/stages/drum.text.mjs";
 import { drumSvg, SLOTS, W, H, CENTER, look } from "../../../runtime/stages/drum.art.mjs";
@@ -224,4 +225,86 @@ test("no network calls, no analytics, and game state is never written to storage
   const keys = [...html.matchAll(/getItem\("([^"]+)"\)/g)].map((m) => m[1]).sort();
   assert.deepEqual(keys, ["nd-comfort", "nd-theme"]);
   assert.ok(!/setItem/.test(html), "the page script only reads preferences");
+});
+
+// ---- t57: strike feedback must not pay forced layouts before the first frame ----
+test("t57: afterFirstFrame runs fn only after the frame callback, then the task callback", () => {
+  const order = [];
+  let frameCb = null, taskCb = null;
+  afterFirstFrame(
+    (cb) => { order.push("frame"); frameCb = cb; },
+    (cb) => { order.push("task"); taskCb = cb; },
+    () => false,
+    () => order.push("fn"),
+  );
+  assert.deepEqual(order, ["frame"], "nothing runs in the scheduling task itself");
+  frameCb();
+  assert.deepEqual(order, ["frame", "task"], "the frame callback only schedules the task");
+  taskCb();
+  assert.deepEqual(order, ["frame", "task", "fn"]);
+});
+
+test("t57: afterFirstFrame never schedules or runs fn once disposed", () => {
+  let frameCb = null, taskCb = null, ran = 0;
+  const scheduleFrame = (cb) => { frameCb = cb; };
+  const scheduleTask = (cb) => { taskCb = cb; };
+  const fn = () => { ran++; };
+
+  let dead = true;
+  afterFirstFrame(scheduleFrame, scheduleTask, () => dead, fn);
+  assert.equal(frameCb, null, "already disposed: frame is not even scheduled");
+  assert.equal(ran, 0);
+
+  dead = false;
+  afterFirstFrame(scheduleFrame, scheduleTask, () => dead, fn);
+  dead = true; // disposed between scheduling and the frame
+  frameCb();
+  assert.equal(taskCb, null, "disposed before the frame: task is not scheduled");
+  assert.equal(ran, 0);
+
+  dead = false;
+  afterFirstFrame(scheduleFrame, scheduleTask, () => dead, fn);
+  frameCb();
+  assert.ok(taskCb, "task scheduled while alive");
+  dead = true; // disposed between the frame and the task
+  taskCb();
+  assert.equal(ran, 0, "disposed before the task: fn never runs and cannot touch the DOM");
+});
+
+test("t57: the strike sync path adds squash with no layout read; deferred fx and chips read no layout either", () => {
+  const src = readFileSync(join(ROOT, "runtime/stages/drum.view.mjs"), "utf8");
+  const slice = (from, to) => {
+    const a = src.indexOf(from), b = src.indexOf(to, a + from.length);
+    assert.ok(a >= 0 && b > a, `${from} … ${to}`);
+    return src.slice(a, b);
+  };
+  // Synchronous (same task as the click): squash class is added, nothing forces layout.
+  const syncBody = slice("function strikeFxSync", "function strikeFx(");
+  assert.match(syncBody, /classList\.add\("squash"\)/);
+  assert.doesNotMatch(syncBody, /getBoundingClientRect|restartClass/);
+  // The STRIKE case runs the sync marker before deferring the rest of the work.
+  const strikeCase = slice('case "STRIKE"', 'case "PATCH"');
+  assert.ok(strikeCase.indexOf("strikeFxSync()") >= 0, "sync squash in the click task");
+  assert.ok(strikeCase.indexOf("strikeFxSync()") < strikeCase.indexOf("deferAfterFirstFrame("), "deferral is scheduled after the sync marker");
+  assert.doesNotMatch(strikeCase, /getBoundingClientRect/);
+  // Deferred secondary feedback: class adds + WAAPI only, still no forced layout.
+  const deferredBody = slice("function strikeFx(", "function patchFx(");
+  assert.doesNotMatch(deferredBody, /getBoundingClientRect|restartClass/);
+  assert.match(deferredBody, /classList\.add\("shake"\)/);
+  // Chips position by percentage of the fx layer, so creating them needs no measured box.
+  const chipsBody = slice("function chips(", "function strikeFxSync");
+  assert.doesNotMatch(chipsBody, /getBoundingClientRect|stageBox\(\)/);
+  assert.match(chipsBody, /style\.left = `\$\{xPct\}%`/);
+  // Teardown stands deferred work down (scope disposal cancels frame/task; this flag
+  // covers a task already queued when dispose() runs).
+  assert.match(src, /dispose\(\) \{\s*\n\s*disposed = true;/);
+});
+
+test("t57: squash keyframes animate transform only (compositor-friendly, no layout properties)", () => {
+  const css = readFileSync(join(ROOT, "assets/v2/drum/drum.css"), "utf8");
+  const squash = css.match(/@keyframes squash\{([\s\S]*?)\}\s*@keyframes shake/);
+  assert.ok(squash, "@keyframes squash present");
+  assert.match(squash[1], /transform:/);
+  assert.match(squash[1], /scale\(1\.06,\.9\)/, "the 25% squash extreme is part of the captured block");
+  assert.doesNotMatch(squash[1], /(?:^|[{;])\s*(width|height|top|left|right|bottom|margin|padding):/);
 });
