@@ -98,7 +98,7 @@ async function vesselByTap(page) {
     await tap(page, '[data-act="reset-vessel"]'); eq((await game(page)).step, 0);
   }
 }
-const info = w => ({ MN61: "MN 61", MA14: "第14經", T1442: "卷25" }[w]);
+const info = w => ({ MN61: "MN 61", MA14: "第14經", T1442: "卷24" }[w]);
 
 async function mirrorByTap(page) {
   await tap(page, '[data-act="part"][data-v="mirror"]');
@@ -253,6 +253,48 @@ try {
     ok((await page.locator('[data-el="caption"]').innerText()).length > 5);
     await ctx.close();
   }
+  // ---- R-39: stubbed ctx.audio gate — audio requested only after a user action and only when
+  // enabled; a caption is always rendered and announced. Real hearing / real-device synchrony: NOT_RUN.
+  {
+    const { page, ctx } = await open({ width: 390, height: 844 });
+    // The stub records EVERY play() call unconditionally (it does not check `enabled` itself),
+    // so a zero count can only come from the view's own gate in audioFor (!ctx.audio.enabled).
+    await page.evaluate(() => { window.__audioCalls = []; window.__h.ctx.audio = { enabled: true, play(spec) { window.__audioCalls.push(spec); } }; });
+    const audioCalls = () => page.evaluate(() => window.__audioCalls.map(s => s.kind));
+    const announceCount = () => page.evaluate(() => window.__h.announcements.length);
+    const captionText = () => page.locator('[data-el="caption"]').innerText();
+    eq(await audioCalls(), [], "R-39: no audio requested before any user action");
+    await tap(page, '[data-act="witness"][data-v="T1442"]');
+    eq(await audioCalls(), [], "R-39: enabled but no step increase (witness select alone) requests no audio");
+    let ann = await announceCount();
+    await tap(page, '[data-act="tilt"]');
+    eq(await audioCalls(), ["water"], "R-39: enabled audio requested once, only after the tilt user action");
+    ok((await announceCount()) > ann, "R-39: caption announced after tilt (enabled)");
+    ok((await captionText()).includes("現代改編／示意") && (await captionText()).length > 5, "R-39: caption rendered after tilt (enabled)");
+    await page.evaluate(() => { window.__h.ctx.audio.enabled = false; });
+    ann = await announceCount();
+    await tap(page, '[data-act="tilt"]');
+    eq(await audioCalls(), ["water"], "R-39: disabled audio is never requested, even after a user action");
+    ok((await announceCount()) > ann, "R-39: caption announced even when audio is disabled");
+    ok((await captionText()).includes("現代改編／示意") && (await captionText()).length > 5, "R-39: caption rendered even when audio is disabled");
+    await page.evaluate(() => { window.__h.ctx.audio.enabled = true; });
+    eq(await audioCalls(), ["water"], "R-39: merely re-enabling audio (no user action) requests nothing");
+    await tap(page, '[data-act="tilt"]');
+    eq(await audioCalls(), ["water", "water"], "R-39: re-enabled audio requested again only after the next user action");
+    await tap(page, '[data-act="part"][data-v="mirror"]');
+    eq(await audioCalls(), ["water", "water"], "R-39: entering the mirror part alone requests no audio");
+    ann = await announceCount();
+    await tap(page, '[data-el="pick"]');
+    eq(await audioCalls(), ["water", "water", "glass"], "R-39: enabled glass audio requested only when the mirror is raised by a user action");
+    ok((await announceCount()) > ann, "R-39: caption announced when the mirror is raised (enabled)");
+    await page.evaluate(() => { window.__h.ctx.audio.enabled = false; });
+    ann = await announceCount();
+    await tap(page, '[data-el="mirror"]');
+    await tap(page, '[data-el="pick"]');
+    eq(await audioCalls(), ["water", "water", "glass"], "R-39: disabled audio is never requested for mirror raise either");
+    ok((await announceCount()) > ann, "R-39: caption announced for mirror raise even when audio is disabled");
+    await ctx.close();
+  }
   // ---- screenshots at 390 + dispose leaves nothing behind
   {
     const { page, ctx } = await open({ width: 390, height: 844 });
@@ -350,10 +392,10 @@ try {
         ok(oc.includes("T01, no. 26, 436a19–436b12") && oc.includes("原文"), "MA14 order cite shows original locator");
         ok(oh.includes("原文（T01, no. 26, 436a19–436b12）"), "MA14 order labelled original");
       } else {
-        ok(oc.includes("登錄摘要，非經文逐字") && oc.includes("卷25（登錄書目作卷24，依X-1勘誤）"), "T1442 order cite has non-verbatim label + vol25 erratum");
+        ok(oc.includes("登錄摘要，非經文逐字") && oc.includes("《根本說一切有部毘奈耶》卷24") && !oc.includes("卷25"), "T1442 order cite has non-verbatim label + exact registry title (R-26)");
         ok(oh.includes("證據 E08B-T1442 support 欄登錄摘要，非經文逐字"), "T1442 order labelled registry summary");
       }
-      if (w === "T1442") ok(qtxt.includes("卷25（登錄書目作卷24，依X-1勘誤）") && !qtxt.includes("《根本說一切有部毘奈耶》卷24"), "T1442 shows vol25 title with erratum, never the bare vol24 title");
+      if (w === "T1442") ok(qtxt.includes("《根本說一切有部毘奈耶》卷24") && !qtxt.includes("卷25"), "T1442 shows the exact registry title vol24, never the altered vol25 title (R-26)");
       ok(qtxt.includes("MA 14、T1442 在王象後及結尾有偈；MN 61 無這兩處偈。"), w + " shows verses difference");
       ok(await page.locator('[data-el="quote"] [data-separate-note]').isVisible(), w + " shows separateNote");
       if (w === "T1442") ok(qtxt.includes("僅見於 T1442") && qtxt.includes("指錯"), "T1442 extra origin tagged only to T1442");
@@ -399,7 +441,7 @@ try {
     const badFigs = await page.evaluate(() => [...document.querySelectorAll('[data-el="closing"] figure.rh-quote')].filter(f => { const c = f.querySelector("figcaption")?.innerText || ""; return !c.includes("登錄摘要，不是經文原句") || !(c.includes("MN 61:") || c.includes("T01") || c.includes("T23")); }).length);
     eq(badFigs, 0, "every closing quote cites witness + locator + summary label");
     const ctext = await page.locator('[data-el="closing"]').innerText();
-    ok(ctext.includes("卷25（登錄書目作卷24，依X-1勘誤）") && !ctext.includes("《根本說一切有部毘奈耶》卷24"), "closing shows vol25 title with erratum, never the bare vol24 title");
+    ok(ctext.includes("《根本說一切有部毘奈耶》卷24") && !ctext.includes("卷25"), "closing shows the exact registry title vol24, never the altered vol25 title (R-26)");
     ok(ctext.includes("登錄摘要，非經文逐字；措辭以原文為準") && !ctext.includes("傾去多水餘留少許"), "closing differences summary labelled, no invented T1442 original wording");
     ok(ctext.includes("ṭhapetvā、chaḍḍetvā、nikkujjitvā、ukkujjitvā") && ctext.includes("瀉留少水、盡瀉棄、覆著地、發令仰") && ctext.includes("留少水、瀉盡、傾側、覆地"), "closing shows MN61/MA14 originals and the T1442 registry summary, each in its place");
     ok(ctext.includes("提醒羅睺羅故意妄語而不慚愧會使出家修行失去實質"), "closing shows story vessel quote");

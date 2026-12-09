@@ -342,7 +342,7 @@ ${frames}
 <p class="lead">${esc(claim.statement)}</p>
 <h3>故事</h3>
 ${paras(claim.story)}
-<h3>兩個版本的差異</h3>
+<h3>${(scene.witnessesShown || []).length > 2 ? "傳本之間的差異" : "兩個版本的差異"}</h3>
 ${paras(claim.differences)}
 ${lineCards ? `<div class="lines">${lineCards}</div>` : ""}
 ${bothQuotes}

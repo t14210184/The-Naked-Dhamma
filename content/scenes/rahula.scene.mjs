@@ -1,7 +1,7 @@
-// AGY-NOTE: 已依 X-1 校對報告（content/reviews/x1-ma14-water-vessel.md）及 scripts/data 不得改動之裁決更正：MN 61／MA 14 水器四詞取自 scripts/data/parallel-alignments.mjs EXTRA_PARALLELS rahula-reflection 原文（w1.original／w2.original）；T1442 四詞取自登錄摘要 E08B-T1442 support（非經文逐字）；T1442 顯示卷25（登錄書目作卷24，依X-1勘誤）。
+// AGY-NOTE: 已依 X-1 校對報告（content/reviews/x1-ma14-water-vessel.md）及 scripts/data 不得改動之裁決更正：MN 61／MA 14 水器四詞取自 scripts/data/parallel-alignments.mjs EXTRA_PARALLELS rahula-reflection 原文（w1.original／w2.original）；T1442 四詞取自登錄摘要 E08B-T1442 support（非經文逐字）；T1442 標題依登錄原字顯示《根本說一切有部毘奈耶》卷24（R-26）。
 // Scene data for "rahula" (claim C05-001-R9-01). Data only.
 // quotes / claimQuotes / closing.limits are literal copies of registry fields; witnessInfo
-// locators and MN61/MA14 titles likewise, except the T1442 title display (vol-25 erratum).
+// locators and all titles likewise (T1442 title is the exact registry title field, R-26).
 // (checked by tests/v2/rahula/scene.test.mjs). Everything else is 現代改編／示意 text.
 export default {
   id: "rahula",
@@ -16,13 +16,13 @@ export default {
     { caption: "現代改編／示意　第一格：水器擺在水盆旁。佛陀只以雙手出現，不畫臉。羅睺羅的紙偶坐在一旁看著。" },
     { caption: "現代改編／示意　第二格：《中部》MN 61 這一本的水器次序（原文，巴利；mn61:3.1–6.4；字面示意：置留、棄去、倒覆、翻起）是「ṭhapetvā、chaḍḍetvā、nikkujjitvā、ukkujjitvā」。" },
     { caption: "現代改編／示意　第三格：《中阿含經》第14經這一本的水器次序（原文；T01, no. 26, 436a19–436b12）是「瀉留少水、盡瀉棄、覆著地、發令仰」。" },
-    { caption: "現代改編／示意　第四格：《根本說一切有部毘奈耶》卷25（登錄書目作卷24，依X-1勘誤）這一本的次序（證據 E08B-T1442 support 欄登錄摘要，非經文逐字；T23 no.1442, 760b16–761b17）是「留少水、瀉盡、傾側、覆地」，另有證據 E08B-T1442 support 欄登錄摘要，非經文逐字：「故意指錯路的個別緣起」，不與前兩本併成一串。" },
+    { caption: "現代改編／示意　第四格：《根本說一切有部毘奈耶》卷24這一本的次序（證據 E08B-T1442 support 欄登錄摘要，非經文逐字；T23 no.1442, 760b16–761b17）是「留少水、瀉盡、傾側、覆地」，另有證據 E08B-T1442 support 欄登錄摘要，非經文逐字：「故意指錯路的個別緣起」，不與前兩本併成一串。" },
     { caption: "現代改編／示意　第五格：王象的比喻不在遊戲裡操作；它留在下方〈經文說的〉：「王象護鼻／連鼻也用的比喻」。偈的分布見差異欄（登錄摘要，非經文逐字）：「MA 14、T1442 在王象後及結尾有偈；MN 61 無這兩處偈。」" },
     { caption: "現代改編／示意　第六格：舉起鏡子照三個時間點：事前、進行中、事後；三本的省察都落在身、語、意。" },
     { caption: "現代改編／示意　第七格：日常情境（杯子摔破）只是改編示意，沒有輸贏，也不做評判；已經發生的畫面，回頭看也不會被改寫。" }
   ],
   closing: {
-    saw: "現代改編／示意：模型裡的水器按三本經律各自的次序一步步倒空，各自標在自己的書名下，不合併成同一本；《根本說一切有部毘奈耶》卷25（登錄書目作卷24，依X-1勘誤）的水器四詞只作登錄摘要示意；鏡子則在事前、進行中、事後各照一次，回頭看時，已經發生的畫面留在原處。",
+    saw: "現代改編／示意：模型裡的水器按三本經律各自的次序一步步倒空，各自標在自己的書名下，不合併成同一本；《根本說一切有部毘奈耶》卷24的水器四詞只作登錄摘要示意；鏡子則在事前、進行中、事後各照一次，回頭看時，已經發生的畫面留在原處。",
     limits: "共同經律記載不是逐字歷史實錄，不證明業報已由科學證實或所有傳承完全一致。漢譯《中阿含》與根本說一切有部律的系譜關係複雜，保守不計作兩個完全獨立家族；藏譯及梵文殘片尚未校勘。出家規範的發露程序與現代人際道歉須分開。"
   },
   summaryLabel: "登錄摘要，不是經文原句",
@@ -61,7 +61,7 @@ export default {
   witnessInfo: {
     "E08-MN61": { title: "《中部》MN 61〈羅睺羅教誡〉", locator: "MN 61:2.1–18.5；水器3–6、王象7、明鏡8、身語意9–18", short: "MN 61" },
     "E08-MA14": { title: "《中阿含經》第14經〈羅云經〉", locator: "T01 no.26, 436a19–437b22；水器436a19–b12、王象b12–27、偈b27–c07、鏡喻及省察c07–437b10、結偈437b10–20", short: "MA 14" },
-    "E08B-T1442": { title: "《根本說一切有部毘奈耶》卷25（登錄書目作卷24，依X-1勘誤）", locator: "T23 no.1442, 760b16–761b17；前因b16–29、水器760c01–21、王象及偈760c21–761a05、鏡喻與三業761a06–b09、結偈b10–14", short: "T1442" }
+    "E08B-T1442": { title: "《根本說一切有部毘奈耶》卷24", locator: "T23 no.1442, 760b16–761b17；前因b16–29、水器760c01–21、王象及偈760c21–761a05、鏡喻與三業761a06–b09、結偈b10–14", short: "T1442" }
   },
   related: ["salt"]
 };

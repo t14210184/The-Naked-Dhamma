@@ -48,15 +48,14 @@ test("every quote snippet occurs literally in the named registry field", () => {
   }
 });
 
-test("witness title and locator shown on stage are exact registry copies (T1442 title: vol-25 erratum only)", () => {
+test("witness title and locator shown on stage are exact registry copies (R-26: T1442 title exact)", () => {
   for (const [id, w] of Object.entries(scene.witnessInfo)) {
     assert.equal(w.locator, ev(id).locator, id + " locator exact");
+    assert.equal(w.title, ev(id).title, id + " title exact registry copy");
     if (id === "E08B-T1442") {
       assert.equal(ev(id).title, "《根本說一切有部毘奈耶》卷24", "registry title still vol24 (scripts/data untouched)");
-      assert.equal(w.title, "《根本說一切有部毘奈耶》卷25（登錄書目作卷24，依X-1勘誤）", "displayed title is vol25 with erratum note at the same place");
-      assert.equal(w.title, ev(id).title.replace("卷24", "卷25") + "（登錄書目作卷24，依X-1勘誤）", "displayed title derived from registry title by the X-1(e) correction only");
-    } else {
-      assert.equal(w.title, ev(id).title, id + " title exact");
+      assert.equal(w.title, "《根本說一切有部毘奈耶》卷24", "R-26 displayed T1442 title is the exact registry title text");
+      assert.ok(ev(id).title.includes(w.title) && w.title.includes(ev(id).title), "R-26 displayed T1442 title is a literal registry substring (equal)");
     }
   }
   assert.deepEqual(Object.keys(scene.witnessInfo).sort(), [...scene.witnessesShown].sort());
@@ -96,7 +95,7 @@ test("X-1 correction and non-verbatim labelling (T52-T62, against the untouched 
   assert.equal(claim.differences, "MN 61、MA 14 水器次序為留少水、倒盡、倒覆、翻仰；T1442 則為留少水、倒盡、傾側、覆地，另有指錯佛陀住處的緣起。MA 14、T1442 在王象後及結尾有偈；MN 61 無這兩處偈。三本身語意的展開次序及事後處置並不逐字相同。", "registry differences is the untouched summary text (scripts/data not edited)");
   assert.equal(ev("E08B-T1442").title, "《根本說一切有部毘奈耶》卷24", "registry title preserved byte-for-byte");
   assert.equal(ev("E08B-T1442").textKey, "T1442-v24", "textKey unchanged");
-  assert.ok(src("scripts/data/evidence-registry.mjs").includes("義淨譯《根本說一切有部毘奈耶》卷二十四"), "R9 archived author field is preserved byte-for-byte (scope gate); the vol-25 erratum lives in the displayed title and the X-1 review");
+  assert.ok(src("scripts/data/evidence-registry.mjs").includes("義淨譯《根本說一切有部毘奈耶》卷二十四"), "R9 archived author field is preserved byte-for-byte (scope gate); the X-1 review is kept, but the displayed T1442 title is the exact registry title (R-26)");
   assert.ok(src("content/reviews/x1-ma14-water-vessel.md").includes("卷第二十五"), "X-1 review (e) grounds the vol-25 display");
   const uses = scene.claimQuotes.map(q => q.use);
   assert.equal(new Set(uses).size, uses.length, "claimQuote use keys are unique");
@@ -112,8 +111,8 @@ test("X-1 correction and non-verbatim labelling (T52-T62, against the untouched 
   assert.ok(view.includes("T01, no. 26, 436a19–436b12"), "MA14 original shows EXTRA locator");
   assert.ok(scene.staticFrames[1].caption.includes("原文") && scene.staticFrames[1].caption.includes("mn61:3.1–6.4") && scene.staticFrames[1].caption.includes("字面示意：置留、棄去、倒覆、翻起") && scene.staticFrames[1].caption.includes("ṭhapetvā、chaḍḍetvā、nikkujjitvā、ukkujjitvā"), "static MN61 frame shows the Pali original with gloss label");
   assert.ok(scene.staticFrames[2].caption.includes("原文") && scene.staticFrames[2].caption.includes("T01, no. 26, 436a19–436b12") && scene.staticFrames[2].caption.includes("瀉留少水、盡瀉棄、覆著地、發令仰") && !scene.staticFrames[2].caption.includes("登錄摘要，非經文逐字"), "static MA14 frame shows the original, not the registry summary");
-  assert.ok(scene.staticFrames[3].caption.includes("卷25（登錄書目作卷24，依X-1勘誤）") && scene.staticFrames[3].caption.includes("登錄摘要，非經文逐字") && scene.staticFrames[3].caption.includes("留少水、瀉盡、傾側、覆地") && !scene.staticFrames[3].caption.includes("傾去多水餘留少許"), "static T1442 frame shows vol25+erratum and the registry summary, no invented original");
-  assert.ok(scene.closing.saw.includes("卷25（登錄書目作卷24，依X-1勘誤）"), "closing shows vol25 with erratum note at the same place");
+  assert.ok(scene.staticFrames[3].caption.includes("《根本說一切有部毘奈耶》卷24") && !scene.staticFrames[3].caption.includes("卷25") && scene.staticFrames[3].caption.includes("登錄摘要，非經文逐字") && scene.staticFrames[3].caption.includes("留少水、瀉盡、傾側、覆地") && !scene.staticFrames[3].caption.includes("傾去多水餘留少許"), "static T1442 frame shows the exact registry title and the registry summary, no invented original");
+  assert.ok(scene.closing.saw.includes("《根本說一切有部毘奈耶》卷24") && !scene.closing.saw.includes("卷25"), "closing shows the exact registry T1442 title");
 });
 
 test("labels and modern-adaptation marking", () => {
@@ -243,4 +242,16 @@ test("GAP 7: nothing locked in reducer (direct jumps to any part, witness, or fa
   assert.equal(S.reduceGame(g0, { type: "GOTO_PART", part: "mirror" }).part, "mirror");
   assert.equal(S.reduceGame(g0, { type: "SELECT_WITNESS", witness: "T1442" }).witness, "T1442");
   assert.equal(S.reduceGame(g0, { type: "PICK_FACULTY", faculty: "body" }).faculty, "body");
+});
+
+test("R-32/R-26: static heading is neutral over three witnesses and T1442 shows the exact registry title", () => {
+  const html = src("s/rahula.html");
+  assert.equal(scene.witnessesShown.length, 3, "three witnesses shown (MN61, MA14, T1442)");
+  assert.ok(html.includes("<h3>傳本之間的差異</h3>"), "R-32 static heading uses neutral wording over three witnesses");
+  assert.ok(!html.includes("兩個版本的差異"), "R-32 static heading no longer miscounts three witnesses as two versions");
+  assert.ok(html.includes("《根本說一切有部毘奈耶》卷24"), "R-26 static page shows the exact registry T1442 title");
+  assert.ok(!html.includes("卷25"), "R-26 static page no longer alters the registry title to vol25");
+  for (const id of scene.witnessesShown) assert.equal(scene.witnessInfo[id].title, ev(id).title, id + " witnessInfo title is the exact registry title (R-26)");
+  assert.ok(scene.staticFrames[3].caption.includes(ev("E08B-T1442").title), "R-26 static T1442 frame caption contains the exact registry title");
+  assert.ok(scene.closing.saw.includes(ev("E08B-T1442").title), "R-26 closing.saw contains the exact registry title");
 });
