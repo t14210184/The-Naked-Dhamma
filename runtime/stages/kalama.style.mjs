@@ -1,5 +1,14 @@
 // Scoped styles for the kalama view, injected by the view itself (so the page needs no extra CSS file).
 // Comfort mode (html.comfort): every text >= 28px, every control >= 56x56 CSS px, no animation.
+// Narrow widths (<=560px): everything stays in normal page flow (no inner scroll region, no sticky
+// overlay). The card buttons + their return buttons form two compact rows directly above the two
+// trays, and the per-card source notes sit below the trays, so the span from the top row of cards
+// to the tray bottom is a small fixed block (~370px at 320px wide) that fits one viewport together
+// with any card centre, whatever the font metrics: the card/tray texts are CJK-only, so a wider
+// sans (or added letter-spacing) does not change their line counts at these sizes. A nested scroller
+// would also shift each control's document position as it scrolls, corrupting hit-target overlap
+// checks. scroll-margin-bottom on cards/returns/trays keeps programmatic scroll-into-view (tap,
+// focus, drag setup) from sliding a centre under the fixed source bar at the viewport bottom.
 export const KALAMA_CSS = `
 .kalama{--k-ink:var(--ink,#2a2118);--k-surface:var(--surface,#fffaf0);--k-line:var(--line,#bba98c);--k-accent:var(--accent,#7a4a1c);--k-on-accent:var(--on-accent,#fff);--k-focus:var(--focus,#0b57d0);--k-note:var(--note,#efe3cc);
   color:var(--k-ink);font-size:1rem;line-height:1.7;max-width:36rem;margin:.6em auto;overflow-wrap:anywhere}
@@ -16,6 +25,7 @@ export const KALAMA_CSS = `
 .kalama .kalama-caption{min-height:3.4em;background:var(--k-surface);border:1px solid var(--k-line);border-radius:10px;padding:.5em .8em;margin:.5em 0}
 .kalama .kalama-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6em 0}
 .kalama button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--k-ink);background:var(--k-surface);border:2px solid var(--k-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
+.kalama .kalama-card,.kalama .kalama-return,.kalama .kalama-tray{scroll-margin-bottom:4rem}
 .kalama :focus-visible{outline:3px solid var(--k-focus);outline-offset:3px}
 .kalama .kalama-cards{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.4em 0}
 .kalama .kalama-cardunit{display:flex;flex-direction:column;gap:.3rem;min-width:0}
@@ -29,13 +39,14 @@ export const KALAMA_CSS = `
 .kalama .kalama-cardsrc{font-size:.875em;line-height:1.5;margin:0;background:var(--k-note);border-radius:8px;padding:.3em .6em;overflow-wrap:anywhere}
 .kalama .kalama-cardsrc cite{display:block;font-style:normal;opacity:.85;overflow-wrap:anywhere}
 .kalama .kalama-return{width:100%}
+.kalama .kalama-srcs{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.6em 0 .2em}
 .kalama button[aria-disabled="true"]{opacity:.55}
 .kalama .kalama-trays{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.6em 0 .2em}
 .kalama .kalama-tray{flex-direction:column;gap:.15em;padding:.6em;min-width:0}
 .kalama .kalama-tray.is-over{outline:4px solid var(--k-focus);outline-offset:3px;background:var(--k-note)}
 .kalama .kalama-traylabel{font-size:1.25em;font-weight:700;line-height:1.4}
 .kalama .kalama-traysub{font-size:.875em;line-height:1.5}
-@media (max-width:560px){.kalama .kalama-panel{padding:.45em .55em .6em}.kalama .kalama-cards{gap:.45rem}.kalama .kalama-cardunit{gap:.2rem}.kalama .kalama-card{padding:.3em .5em;scroll-margin-bottom:10rem}.kalama .kalama-return{scroll-margin-bottom:10rem}.kalama .kalama-cardlabel{font-size:1.1em}.kalama .kalama-cardsrc{font-size:.8em;line-height:1.45;padding:.22em .45em}.kalama .kalama-trays{position:sticky;bottom:4rem;z-index:4;background:var(--k-surface);border:2px solid var(--k-line);border-radius:12px;padding:.35rem;margin:.5em 0 0;box-shadow:0 -2px 10px rgba(43,36,24,.18)}.kalama .kalama-tray{min-height:52px;padding:.35em .5em}.kalama .kalama-traylabel{font-size:1.1em}.kalama .kalama-traysub{font-size:.8em;line-height:1.45}}
+@media (max-width:560px){.kalama .kalama-panel{padding:.45em .55em .6em}.kalama .kalama-cards{gap:.35rem;margin:.3em 0}.kalama .kalama-cardunit{gap:.15rem}.kalama .kalama-card{padding:.25em .5em}.kalama .kalama-cardlabel{font-size:1em;line-height:1.35}.kalama .kalama-cardstate{font-size:.78em;line-height:1.4}.kalama .kalama-return{padding:.25em .5em}.kalama .kalama-cardsrc{font-size:.8em;line-height:1.45;padding:.22em .45em}.kalama .kalama-srcs{grid-template-columns:1fr;gap:.35rem}.kalama .kalama-trays{background:var(--k-surface);border:2px solid var(--k-line);border-radius:12px;padding:.35rem;margin:.35em 0 0}.kalama .kalama-tray{min-height:96px;padding:.3em .5em}.kalama .kalama-traylabel{font-size:1.05em;line-height:1.35}.kalama .kalama-traysub{font-size:.78em;line-height:1.4}}
 .kalama .kalama-readout{background:var(--k-surface);border:1px solid var(--k-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
 .kalama .kalama-readout ul{margin:.3em 0;padding-left:1.2em}
 .kalama .kalama-readout li{margin:.2em 0}

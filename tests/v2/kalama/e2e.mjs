@@ -97,14 +97,47 @@ const press = (page, mode, name, card, key) => pressSel(page, mode, selAct(name,
 async function dragCard(page, card, tray) {
   const cardLoc = page.locator(selAct("select", card));
   const trayLoc = page.locator(selAct(tray === "harm" ? "place-harm" : "place-ease"));
+  const before = await page.evaluate(() => window.__h.store.getState().history.map((h) => `${h.type}:${h.tray || h.card || ""}`));
   await cardLoc.scrollIntoViewIfNeeded();
   await trayLoc.scrollIntoViewIfNeeded();
+  // Both centres must be inside the viewport and hit-testable at once, otherwise a real drag has nowhere to go.
+  const pts = await page.evaluate(
+    ([cardSel, traySel]) => {
+      const centre = (sel) => {
+        const el = document.querySelector(sel);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const at = document.elementFromPoint(cx, cy);
+        const bar = document.getElementById("source-bar");
+        const barTop = bar ? bar.getBoundingClientRect().top : window.innerHeight;
+        return { x: cx, y: cy, left: r.left, top: r.top, right: r.right, bottom: r.bottom, w: window.innerWidth, h: window.innerHeight, barTop, hit: at === el || el.contains(at), hitName: at ? (at.dataset.act || at.className || at.tagName) : "none" };
+      };
+      return { card: centre(cardSel), tray: centre(traySel) };
+    },
+    [`[data-act="select"][data-card="${card}"]`, `[data-act="${tray === "harm" ? "place-harm" : "place-ease"}"]`],
+  );
+  for (const [name, p] of [["card", pts.card], ["tray", pts.tray]]) {
+    ok(p, `dragCard(${card}->${tray}): ${name} not found`);
+    ok(
+      p.x >= 0 && p.y >= 0 && p.x <= p.w && p.y <= p.h,
+      `dragCard(${card}->${tray}): ${name} centre (${p.x.toFixed(1)},${p.y.toFixed(1)}) is outside the viewport (${p.w}x${p.h}); ` +
+        `card rect ${JSON.stringify(pts.card)} tray rect ${JSON.stringify(pts.tray)}`,
+    );
+    ok(p.y < p.barTop, `dragCard(${card}->${tray}): ${name} centre y=${p.y.toFixed(1)} is at/under the fixed source bar top (${p.barTop.toFixed(1)}); a real drag could not land there`);
+    ok(p.hit, `dragCard(${card}->${tray}): ${name} centre is covered by "${p.hitName}", not the ${name} itself; a real mouse-down there would miss`);
+  }
   const c = await cardLoc.boundingBox();
   const t = await trayLoc.boundingBox();
+  ok(c && t, `dragCard(${card}->${tray}): boundingBox missing`);
   await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
   await page.mouse.down();
   await page.mouse.move(t.x + t.width / 2, t.y + t.height / 2, { steps: 12 });
+  eq(await attr(page, "data-dragging"), "1", `dragCard(${card}->${tray}): drag did not lift the card (data-dragging)`);
   await page.mouse.up();
+  const after = await page.evaluate(() => window.__h.store.getState().history.map((h) => `${h.type}:${h.tray || h.card || ""}`));
+  ok(after.length > before.length, `dragCard(${card}->${tray}): drag did not change state (history ${JSON.stringify(before)} -> ${JSON.stringify(after)}); card centre (${pts.card.x.toFixed(1)},${pts.card.y.toFixed(1)}) tray centre (${pts.tray.x.toFixed(1)},${pts.tray.y.toFixed(1)})`);
+  eq(await unitTray(page, card), tray, `dragCard(${card}->${tray}): card not placed on the tray after drag`);
 }
 const unitTray = (page, card) => page.locator(`[data-cardunit="${card}"]`).getAttribute("data-tray");
 const noOverflow = async (page, where) => {

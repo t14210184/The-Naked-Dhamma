@@ -43,6 +43,10 @@ export function mount(el, ctx) {
   const panelTitle = el_(doc, "p", { class: "kalama-paneltitle" }, text.panelLabel, el_(doc, "span", { class: "kalama-sway", "data-sway": "1", "aria-hidden": "true" }));
   const panel = el_(doc, "section", { class: "kalama-panel", "aria-label": text.panelLabel, style: `background:${paperBackground()}` });
   const cardsHost = el_(doc, "div", { class: "kalama-cards", role: "group", "aria-label": text.cardsLabel });
+  // Source notes live below the trays (still inside the panel, one <p> per card), so the
+  // vertical span from any card to a tray stays one compact block at narrow widths,
+  // independent of how many lines the source captions wrap to in any font.
+  const srcsHost = el_(doc, "div", { class: "kalama-srcs" });
   const units = new Map();
   for (const card of scene.cards) {
     const stateSpan = el_(doc, "span", { class: "kalama-cardstate", "data-cardstate": card.id }, text.unplacedState);
@@ -51,9 +55,10 @@ export function mount(el, ctx) {
     const src = el_(doc, "p", { class: "kalama-cardsrc", "data-cardsrc": card.id }, card.snippet,
       el_(doc, "cite", null, sourceCaption(card)));
     const returnBtn = el_(doc, "button", { type: "button", class: "kalama-return", "data-act": "return", "data-card": card.id, "aria-disabled": "true" }, text.returnCard);
-    const unit = el_(doc, "div", { class: "kalama-cardunit", "data-cardunit": card.id, "data-tray": "" }, cardBtn, src, returnBtn);
+    const unit = el_(doc, "div", { class: "kalama-cardunit", "data-cardunit": card.id, "data-tray": "" }, cardBtn, returnBtn);
     units.set(card.id, { unit, cardBtn, stateSpan, returnBtn });
     cardsHost.appendChild(unit);
+    srcsHost.appendChild(src);
   }
   const trayBtns = TRAYS.map((tray) => {
     const b = el_(doc, "button", { type: "button", class: "kalama-tray", "data-act": tray === "harm" ? "place-harm" : "place-ease", "data-tray": tray },
@@ -62,7 +67,7 @@ export function mount(el, ctx) {
     return b;
   });
   const traysHost = el_(doc, "div", { class: "kalama-trays", role: "group", "aria-label": text.traysLabel }, ...trayBtns);
-  panel.append(panelTitle, cardsHost, traysHost);
+  panel.append(panelTitle, cardsHost, traysHost, srcsHost);
   const caption = el_(doc, "p", { class: "kalama-caption", "data-caption": "1" }, text.startCaption);
   const bReset = el_(doc, "button", { type: "button", "data-act": "reset" }, text.reset);
   const actions = el_(doc, "div", { class: "kalama-actions", role: "group", "aria-label": `${scene.verbLabel}：${text.reset}` }, bReset);
