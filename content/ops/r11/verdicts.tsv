@@ -4,3 +4,16 @@ t71	2026-12-09T15:18:13Z	dispatch_rc=0	files=13	GATEFAIL:
 ## ALLDONE 2026-12-09T15:18:13Z
 t72r	2026-12-09T15:20:30Z	dispatch_rc=0	files=13	PASS
 t70r	2026-12-09T15:22:07Z	dispatch_rc=0	files=12	PASS
+t71r	2026-12-09T15:23:40Z	dispatch_rc=0	files=13	GATEFAIL:
+## ALLDONE 2026-12-09T15:23:40Z
+t73	2026-12-09T15:25:32Z	base=ca9c45950b07	round=1	dispatch_rc=0	files=2	GATEFAIL:rc=1
+t75	2026-12-09T15:26:52Z	base=ca9c45950b07	round=1	dispatch_rc=0	files=2	PASS
+t76	2026-12-09T15:27:32Z	base=ca9c45950b07	round=1	dispatch_rc=0	files=2	PASS
+t73r1	2026-12-09T15:27:42Z	base=ca9c45950b07	round=2	dispatch_rc=0	files=2	PASS
+t74	2026-12-09T15:28:01Z	base=ca9c45950b07	round=1	dispatch_rc=0	files=8	GATEFAIL:rc=1
+t78	2026-12-09T15:29:30Z	base=ca9c45950b07	round=1	dispatch_rc=0	files=1	PASS
+t74r1	2026-12-09T15:29:38Z	base=ca9c45950b07	round=2	dispatch_rc=0	files=8	PASS
+t77	2026-12-09T15:31:30Z	base=ca9c45950b07	round=1	dispatch_rc=0	files=4	GATEFAIL:rc=1
+t77r1	2026-12-09T15:35:01Z	base=ca9c45950b07	round=2	dispatch_rc=0	files=4	GATEFAIL:rc=1
+t77r2	2026-12-09T15:38:52Z	base=ca9c45950b07	round=3	dispatch_rc=0	files=4	GATEFAIL:rc=1
+## ALLDONE muse/queue-3.tsv 2026-12-09T15:38:52Z
