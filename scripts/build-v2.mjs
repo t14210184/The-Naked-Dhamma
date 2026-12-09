@@ -24,6 +24,9 @@ export class BuildError extends Error {
 // ---- content rules -----------------------------------------------------------------------
 // Names / numbers / places that are NOT in the registry fields allowed on the page.
 export const FORBIDDEN_TERMS = Object.freeze(["阿能訶", "四十里", "陀舍羅訶", "鼓士"]);
+export const TRANSLIT_CHARS = "阿訶陀舍羅迦毘闍摩婆薩梵耶尼丘伽難犍憍曇彌樓跋提耆衛祇鞞頗槃荼睺蘭鬱拘尸揵優夷那須達多波離吒奢旃檀翅鳩屠";
+// Generic early-canon titles allowed everywhere.
+export const REVIEWED_TERMS = Object.freeze(["比丘尼", "比丘", "婆羅門", "優婆塞", "優婆夷", "波羅夷"]);
 // Mechanics the product must never have (points, badges, timers, rankings, streaks, tracking).
 export const PRODUCT_FORBIDDEN = Object.freeze([
   "分數", "得分", "積分", "星等", "星星", "徽章", "成就", "排行", "排名", "連續登入", "每日任務", "倒數", "計時", "限時",
@@ -44,6 +47,40 @@ export function scanForbidden(text, label, terms = FORBIDDEN_TERMS) {
   for (const t of terms) {
     if (text.includes(t) || normalized.includes(t) || lower.includes(t.toLowerCase())) {
       throw new Error(`forbidden term 「${t}」 in ${label}`);
+    }
+  }
+}
+
+const TRANSLIT_SET = new Set(TRANSLIT_CHARS);
+
+export function properNameCandidates(text) {
+  let normalized = normalizeForScan(String(text));
+  for (const term of [...REVIEWED_TERMS].sort((a, b) => b.length - a.length)) {
+    normalized = normalized.split(term).join(" ");
+  }
+  const candidates = [];
+  const seen = new Set();
+  let run = "";
+  const flush = () => {
+    if (run.length >= 2 && !seen.has(run)) {
+      seen.add(run);
+      candidates.push(run);
+    }
+    run = "";
+  };
+  for (const ch of normalized) {
+    if (TRANSLIT_SET.has(ch)) run += ch;
+    else flush();
+  }
+  flush();
+  return candidates;
+}
+
+export function checkProperNames(text, allowedText, label) {
+  const allowed = normalizeForScan(String(allowedText));
+  for (const candidate of properNameCandidates(text)) {
+    if (!allowed.includes(candidate)) {
+      throw new Error(`proper name 「${candidate}」 in ${label} is not in this scene's allowed registry text`);
     }
   }
 }
@@ -166,8 +203,12 @@ export function validateScene(scene, { claims, evidence, root = DEFAULT_ROOT, fi
   }
 
   // Text rules over everything a builder wrote in the scene.
+  const allowedText = [
+    ...ALLOWED_CLAIM_FIELDS.map((f) => String(claim[f] ?? "")),
+    ...witnesses.flatMap((w) => ALLOWED_EVIDENCE_FIELDS.map((f) => String(w[f] ?? ""))),
+  ].join("\n");
   const own = strings({ claimQuotes: (scene.claimQuotes || []).map((q) => q.snippet), title: scene.title, invite: scene.invite, verbLabel: scene.verbLabel, labels: scene.labels, frames: scene.staticFrames.map((f) => f.caption), closing: scene.closing, lines: lines.map((l) => l.label), legacy: scene.legacy });
-  own.forEach((s, i) => { scanForbidden(s, `scene text #${i}`); checkMerged(s, `scene text #${i}`); });
+  own.forEach((s, i) => { scanForbidden(s, `scene text #${i}`); checkMerged(s, `scene text #${i}`); checkProperNames(s, allowedText, `scene text #${i}`); });
   return { claim, witnesses, lines };
 }
 
