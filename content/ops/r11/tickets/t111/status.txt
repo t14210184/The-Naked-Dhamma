@@ -1,0 +1,14 @@
+ M runtime/stages/dhamma-gift.style.mjs
+ M runtime/stages/eight-thoughts.style.mjs
+ M runtime/stages/friend.style.mjs
+ M runtime/stages/middle.style.mjs
+ M runtime/stages/sigala.style.mjs
+ M runtime/stages/sivaka.style.mjs
+ M runtime/stages/twin-sala.style.mjs
+ M tests/v2/dhamma-gift/style.test.mjs
+ M tests/v2/eight-thoughts/style.test.mjs
+ M tests/v2/friend/style.test.mjs
+ M tests/v2/middle/style.test.mjs
+ M tests/v2/sigala/style.test.mjs
+ M tests/v2/sivaka/style.test.mjs
+ M tests/v2/twin-sala/style.test.mjs
