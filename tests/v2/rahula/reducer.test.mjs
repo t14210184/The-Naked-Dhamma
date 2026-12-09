@@ -40,8 +40,8 @@ test("each witness has its own exact order; the two orders are never merged", ()
     assert.equal(g.step, 4);
     assert.ok(g.seen.includes(w));
   }
-  assert.equal(orders.MN61, "留少水、瀉盡、倒覆、翻仰");
-  assert.equal(orders.MA14, "留少水、倒盡、倒覆、翻仰");
+  assert.equal(orders.MN61, "ṭhapetvā、chaḍḍetvā、nikkujjitvā、ukkujjitvā");
+  assert.equal(orders.MA14, "瀉留少水、盡瀉棄、覆著地、發令仰");
   assert.equal(orders.T1442, "留少水、瀉盡、傾側、覆地");
   assert.notEqual(orders.MN61, orders.T1442);
   // T1442 never shows 倒覆/翻仰; MN/MA never show 傾側/覆地

@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import scene from "../../../content/scenes/rahula.scene.mjs";
 import { R9_CORE_CLAIMS } from "../../../scripts/data/claims-registry.mjs";
 import { R9_CORE_EVIDENCE } from "../../../scripts/data/evidence-registry.mjs";
+import { EXTRA_PARALLELS } from "../../../scripts/data/parallel-alignments.mjs";
 import { validateScene, renderScene, SUMMARY_LABEL, scanForbidden, PRODUCT_FORBIDDEN } from "../../../scripts/build-v2.mjs";
 import * as S from "../../../runtime/stages/rahula.mjs";
 import * as M from "../../../runtime/stages/rahula.model.mjs";
@@ -14,6 +15,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 
 const claim = R9_CORE_CLAIMS.find(c => c.id === scene.claim);
 const ev = id => R9_CORE_EVIDENCE.find(e => e.id === id);
+const extraBlock = EXTRA_PARALLELS.find(b => b.sectionId === "rahula-reflection");
+const rahulaRow = extraBlock && extraBlock.rows && extraBlock.rows[0];
 const src = f => readFileSync(new URL("../../../" + f, import.meta.url), "utf8");
 
 const FORBIDDEN = /分數|得分|積分|計分|評分|徽章|星星|星等|排名|排行|計時|倒數|連勝|成就|答對|答錯|正確答案|錯誤答案|對錯|懲罰|獎勵|解鎖|抽獎|歲|沙彌|年幼/;
@@ -45,9 +48,16 @@ test("every quote snippet occurs literally in the named registry field", () => {
   }
 });
 
-test("witness title and locator shown on stage are exact registry copies", () => {
+test("witness title and locator shown on stage are exact registry copies (T1442 title: vol-25 erratum only)", () => {
   for (const [id, w] of Object.entries(scene.witnessInfo)) {
-    assert.equal(w.title, ev(id).title); assert.equal(w.locator, ev(id).locator);
+    assert.equal(w.locator, ev(id).locator, id + " locator exact");
+    if (id === "E08B-T1442") {
+      assert.equal(ev(id).title, "《根本說一切有部毘奈耶》卷24", "registry title still vol24 (scripts/data untouched)");
+      assert.equal(w.title, "《根本說一切有部毘奈耶》卷25（登錄書目作卷24，依X-1勘誤）", "displayed title is vol25 with erratum note at the same place");
+      assert.equal(w.title, ev(id).title.replace("卷24", "卷25") + "（登錄書目作卷24，依X-1勘誤）", "displayed title derived from registry title by the X-1(e) correction only");
+    } else {
+      assert.equal(w.title, ev(id).title, id + " title exact");
+    }
   }
   assert.deepEqual(Object.keys(scene.witnessInfo).sort(), [...scene.witnessesShown].sort());
 });
@@ -59,14 +69,51 @@ test("closing.limits is the registry limitations text verbatim; the confession/a
   assert.ok(typeof scene.closing.saw === "string" && scene.closing.saw.length > 10);
 });
 
-test("step words in the reducer are exact registry wording of the field they cite (never merged)", () => {
+test("step words: MN61/MA14 are EXTRA_PARALLELS originals, T1442 is the registry summary (never merged)", () => {
   const seq = (t) => t.words.join("、");
-  assert.ok(ev("E08-MN61").support.includes(seq(S.TRACKS.MN61)));
-  assert.ok(ev("E08B-T1442").support.includes(seq(S.TRACKS.T1442)));
-  assert.ok(claim.differences.includes("MN 61、MA 14 水器次序為" + seq(S.TRACKS.MA14)));
-  assert.ok(claim.differences.includes("T1442 則為留少水、倒盡、傾側、覆地"), "differences wording for T1442 recorded");
+  assert.ok(extraBlock, "EXTRA_PARALLELS rahula-reflection block exists");
+  assert.ok(rahulaRow && rahulaRow.w1 && rahulaRow.w2, "rahula-reflection row has w1/w2");
+  assert.equal(rahulaRow.w1.sourceKind, "VERBATIM_CANON"); assert.equal(rahulaRow.w1.accessState, "PRIMARY_CHECKED");
+  assert.equal(rahulaRow.w1.locator, "mn61:3.1–6.4");
+  assert.equal(rahulaRow.w2.sourceKind, "VERBATIM_CANON"); assert.equal(rahulaRow.w2.accessState, "PRIMARY_CHECKED");
+  assert.equal(rahulaRow.w2.locator, "T01, no. 26, 436a19–436b12");
+  assert.deepEqual([...S.TRACKS.MN61.words], ["ṭhapetvā", "chaḍḍetvā", "nikkujjitvā", "ukkujjitvā"]);
+  for (const word of S.TRACKS.MN61.words) assert.ok(rahulaRow.w1.original.includes(word), "MN61 word in w1.original: " + word);
+  assert.deepEqual([...S.TRACKS.MA14.words], ["瀉留少水", "盡瀉棄", "覆著地", "發令仰"]);
+  for (const word of S.TRACKS.MA14.words) assert.ok(rahulaRow.w2.original.includes(word), "MA14 word in w2.original: " + word);
+  assert.deepEqual([...S.TRACKS.T1442.words], ["留少水", "瀉盡", "傾側", "覆地"]);
+  assert.ok(ev("E08B-T1442").support.includes(seq(S.TRACKS.T1442)), "T1442 words are the E08B-T1442 support summary verbatim");
+  assert.ok(claim.differences.includes("T1442 則為留少水、倒盡、傾側、覆地"), "differences summary wording for T1442 recorded (second word differs from support)");
+  assert.ok(claim.differences.includes("MN 61、MA 14 水器次序為留少水、倒盡、倒覆、翻仰"), "differences summary wording recorded, not presented as MA14 original (see X-1 test for its label)");
+  assert.ok(!JSON.stringify(S.TRACKS).includes("傾去多水餘留少許"), "no invented T1442 original wording in TRACKS");
+  assert.ok(!JSON.stringify(S.TRACKS).includes("總瀉于地") && !JSON.stringify(S.TRACKS).includes("傾側至地") && !JSON.stringify(S.TRACKS).includes("覆之于地"), "no invented T1442 original wording in TRACKS");
   assert.notEqual(seq(S.TRACKS.MN61), seq(S.TRACKS.T1442));
-  assert.ok(!ev("E08-MA14").support.includes(seq(S.TRACKS.MA14)), "MA 14 own support gives no order, so its order is cited from differences");
+  assert.notEqual(seq(S.TRACKS.MA14), seq(S.TRACKS.T1442));
+  assert.ok(!ev("E08-MA14").support.includes(seq(S.TRACKS.MA14)), "MA 14 own support gives no order, so its order is cited from w2.original, not from support/differences");
+});
+
+test("X-1 correction and non-verbatim labelling (T52-T62, against the untouched registry)", () => {
+  assert.equal(claim.differences, "MN 61、MA 14 水器次序為留少水、倒盡、倒覆、翻仰；T1442 則為留少水、倒盡、傾側、覆地，另有指錯佛陀住處的緣起。MA 14、T1442 在王象後及結尾有偈；MN 61 無這兩處偈。三本身語意的展開次序及事後處置並不逐字相同。", "registry differences is the untouched summary text (scripts/data not edited)");
+  assert.equal(ev("E08B-T1442").title, "《根本說一切有部毘奈耶》卷24", "registry title preserved byte-for-byte");
+  assert.equal(ev("E08B-T1442").textKey, "T1442-v24", "textKey unchanged");
+  assert.ok(src("scripts/data/evidence-registry.mjs").includes("義淨譯《根本說一切有部毘奈耶》卷二十四"), "R9 archived author field is preserved byte-for-byte (scope gate); the vol-25 erratum lives in the displayed title and the X-1 review");
+  assert.ok(src("content/reviews/x1-ma14-water-vessel.md").includes("卷第二十五"), "X-1 review (e) grounds the vol-25 display");
+  const uses = scene.claimQuotes.map(q => q.use);
+  assert.equal(new Set(uses).size, uses.length, "claimQuote use keys are unique");
+  assert.ok(scene.claimQuotes.some(q => q.use === "vessel-diff" && q.field === "differences" && q.snippet === "MN 61、MA 14 水器次序為留少水、倒盡、倒覆、翻仰；T1442 則為留少水、倒盡、傾側、覆地，另有指錯佛陀住處的緣起。"), "vessel-diff is the real registry differences sentence");
+  assert.ok(scene.claimQuotes.some(q => q.use === "vessel-ma" && q.field === "differences" && q.snippet === "MN 61、MA 14 水器次序為留少水、倒盡、倒覆、翻仰"), "vessel-ma is the real registry summary fragment, not MA14 original wording");
+  assert.ok(scene.claimQuotes.some(q => q.use === "vessel" && q.field === "story"), "story vessel quote keeps its own key, separate from vessel-diff");
+  const view = src("runtime/stages/rahula.view.mjs");
+  assert.ok(view.includes('cqObj("vessel-diff")'), "view renders differences quote under vessel-diff");
+  assert.ok(view.includes("登錄摘要，非經文逐字"), "view cites show non-verbatim label");
+  assert.ok(view.includes("登錄摘要，非經文逐字；措辭以原文為準"), "differences summary quotes are labelled summary, wording follows the original");
+  assert.ok(view.includes("登錄摘要（巴利原詞示意），非經文逐字"), "MN61 Chinese support summary labelled as Pali-indicated summary");
+  assert.ok(view.includes("mn61:3.1–6.4") && view.includes("字面示意：置留、棄去、倒覆、翻起"), "MN61 original shows EXTRA locator and literal gloss label");
+  assert.ok(view.includes("T01, no. 26, 436a19–436b12"), "MA14 original shows EXTRA locator");
+  assert.ok(scene.staticFrames[1].caption.includes("原文") && scene.staticFrames[1].caption.includes("mn61:3.1–6.4") && scene.staticFrames[1].caption.includes("字面示意：置留、棄去、倒覆、翻起") && scene.staticFrames[1].caption.includes("ṭhapetvā、chaḍḍetvā、nikkujjitvā、ukkujjitvā"), "static MN61 frame shows the Pali original with gloss label");
+  assert.ok(scene.staticFrames[2].caption.includes("原文") && scene.staticFrames[2].caption.includes("T01, no. 26, 436a19–436b12") && scene.staticFrames[2].caption.includes("瀉留少水、盡瀉棄、覆著地、發令仰") && !scene.staticFrames[2].caption.includes("登錄摘要，非經文逐字"), "static MA14 frame shows the original, not the registry summary");
+  assert.ok(scene.staticFrames[3].caption.includes("卷25（登錄書目作卷24，依X-1勘誤）") && scene.staticFrames[3].caption.includes("登錄摘要，非經文逐字") && scene.staticFrames[3].caption.includes("留少水、瀉盡、傾側、覆地") && !scene.staticFrames[3].caption.includes("傾去多水餘留少許"), "static T1442 frame shows vol25+erratum and the registry summary, no invented original");
+  assert.ok(scene.closing.saw.includes("卷25（登錄書目作卷24，依X-1勘誤）"), "closing shows vol25 with erratum note at the same place");
 });
 
 test("labels and modern-adaptation marking", () => {
@@ -160,7 +207,8 @@ test("GAP 1 & 6: build-v2 validates scene and renders complete no-JS static cont
 });
 
 test("GAP 2 & 7: variant separation, separateNote, verses difference, and full witness+locator citations in view", () => {
-  assert.ok(scene.claimQuotes.some(q => q.use === "vessel-t1442" && q.snippet === "T1442 則為留少水、倒盡、傾側、覆地"));
+  assert.ok(scene.claimQuotes.some(q => q.use === "vessel-t1442" && q.snippet === "T1442 則為留少水、倒盡、傾側、覆地"), "vessel-t1442 is the real registry differences summary fragment");
+  assert.ok(scene.claimQuotes.some(q => q.use === "vessel-ma" && q.snippet === "MN 61、MA 14 水器次序為留少水、倒盡、倒覆、翻仰"), "vessel-ma is the real registry differences summary fragment");
   assert.ok(scene.claimQuotes.some(q => q.use === "origin" && q.snippet === "另有指錯佛陀住處的緣起"));
   assert.ok(scene.claimQuotes.some(q => q.use === "static" && q.snippet === "MA 14、T1442 在王象後及結尾有偈；MN 61 無這兩處偈。"));
   const view = src("runtime/stages/rahula.view.mjs");
@@ -171,6 +219,7 @@ test("GAP 2 & 7: variant separation, separateNote, verses difference, and full w
   assert.ok(view.includes("僅見於 T1442"));
   assert.ok(view.includes('cqObj("static")'));
   assert.ok(view.includes('cqObj("vessel-t1442")'));
+  assert.ok(view.includes('cqObj("vessel-ma")'));
   assert.ok(view.includes("data-closing"), "closing element declares data-closing for boot.mjs ownership");
 });
 

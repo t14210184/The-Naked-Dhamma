@@ -26,10 +26,10 @@ const cqObj = use => scene.claimQuotes.find(q => q.use === use);
 const cq = use => cqObj(use).snippet;
 const wq = (witness, snippet) => scene.quotes.find(q => q.witness === witness && q.snippet === snippet).snippet;
 const witnessCiteText = id => `${info(id).title}｜${info(id).locator}`;
-const evidenceCite = (id, field = "support") => `出處：${witnessCiteText(id)}｜證據欄 ${field}｜${SUMMARY_LABEL}`;
-const claimCite = (field, witnessIds = ALL_WITNESSES) => `出處：命題 ${scene.claim}（${field}）｜${SUMMARY_LABEL}｜${witnessIds.map(witnessCiteText).join("；")}`;
+const evidenceCite = (id, field = "support") => `出處：${id}｜${witnessCiteText(id)}｜證據欄 ${field}｜${SUMMARY_LABEL}｜登錄摘要，非經文逐字`;
+const claimCite = (field, witnessIds = ALL_WITNESSES) => `出處：命題 ${scene.claim}（${field}）｜${SUMMARY_LABEL}｜登錄摘要，非經文逐字｜${witnessIds.map(witnessCiteText).join("；")}`;
 
-function evidenceQuoteHtml(id, snippet, field = "support", markWord = null) {
+function evidenceQuoteHtml(id, snippet, field = "support", markWord = null, extra = "") {
   const w = info(id);
   const full = wq(id, snippet);
   let body = esc(full);
@@ -37,14 +37,24 @@ function evidenceQuoteHtml(id, snippet, field = "support", markWord = null) {
     const idx = full.indexOf(markWord);
     if (idx >= 0) body = esc(full.slice(0, idx)) + `<mark>${esc(markWord)}</mark>` + esc(full.slice(idx + markWord.length));
   }
-  return `<figure class="rh-quote" data-witness="${esc(id)}"><blockquote data-literal="${esc(field)}">「${body}」</blockquote><figcaption><span class="rh-wtag">${esc(w.short)}</span>${esc(evidenceCite(id, field))}</figcaption></figure>`;
+  return `<figure class="rh-quote" data-witness="${esc(id)}"><blockquote data-literal="${esc(field)}">「${body}」</blockquote><figcaption><span class="rh-wtag">${esc(w.short)}</span>${esc(evidenceCite(id, field))}${esc(extra)}</figcaption></figure>`;
 }
 
-function claimQuoteHtml(q, witnessIds = ALL_WITNESSES, extraTag = "", markWord = null, splitT1442 = false) {
+function originalNoteHtml(short, words, citeText, currentWord = null) {
+  const joined = words.join("、");
+  let body = esc(joined);
+  if (currentWord) {
+    const idx = joined.indexOf(currentWord);
+    if (idx >= 0) body = esc(joined.slice(0, idx)) + `<mark>${esc(currentWord)}</mark>` + esc(joined.slice(idx + currentWord.length));
+  }
+  return `<p class="rh-note" data-original="${esc(short)}"><span class="rh-wtag">${esc(short)}</span>原文：「${body}」<br><span class="rh-cite">${esc(citeText)}</span></p>`;
+}
+
+function claimQuoteHtml(q, witnessIds = ALL_WITNESSES, extraTag = "", markWord = null, splitT1442 = false, extraCite = "") {
   const tag = extraTag ? `<span class="rh-wtag">${esc(extraTag)}</span>` : "";
   let body = esc(q.snippet);
   if (splitT1442) {
-    // Verbatim split: wrap only the T1442 clause (from "T1442 則為" on) in E08B-T1442.
+    // Verbatim split: wrap only the T1442 clause (from the vessel-t1442 snippet on) in E08B-T1442.
     const marker = cq("vessel-t1442");
     const idx = q.snippet.indexOf(marker);
     if (idx >= 0) body = esc(q.snippet.slice(0, idx)) + `<span data-witness="E08B-T1442">${esc(q.snippet.slice(idx))}</span>`;
@@ -52,7 +62,7 @@ function claimQuoteHtml(q, witnessIds = ALL_WITNESSES, extraTag = "", markWord =
     const idx = q.snippet.indexOf(markWord);
     if (idx >= 0) body = esc(q.snippet.slice(0, idx)) + `<mark>${esc(markWord)}</mark>` + esc(q.snippet.slice(idx + markWord.length));
   }
-  return `<figure class="rh-quote"><blockquote data-literal="${esc(q.field)}">「${body}」</blockquote><figcaption>${tag}${esc(claimCite(q.field, witnessIds))}</figcaption></figure>`;
+  return `<figure class="rh-quote"><blockquote data-literal="${esc(q.field)}">「${body}」</blockquote><figcaption>${tag}${esc(claimCite(q.field, witnessIds))}${esc(extraCite)}</figcaption></figure>`;
 }
 
 const EXTRA_CSS = `
@@ -74,6 +84,7 @@ const EXTRA_CSS = `
 .rh-order li[data-state="done"]::before{content:"✓ "}
 .rh-order li[data-state="now"]{background:var(--accent,#7a4a1c);color:var(--on-accent,#fff);border:2px solid var(--accent,#7a4a1c);font-weight:700}
 .rh-order li[data-state="now"]::before{content:"▸ "}
+.rh-order li,.rh-vessel-tag,.rh-quote blockquote{overflow-wrap:anywhere;max-width:100%}
 .rh-quote{background:var(--note,#efe3cc);color:var(--ink,#2a2118);border-left-color:var(--accent,#7a4a1c)}
 .rh-quote cite,.rh-quote figcaption,.rh-cite{color:var(--muted,#54463a);opacity:1;font-size:.875em}
 .rh-quote mark{background:#f0b84a;color:#2a2118}
@@ -143,6 +154,7 @@ export function mount(el, ctx) {
  </div>
  <p class="rh-order-head" data-el="orderhead"></p>
  <ol class="rh-order" data-el="order"></ol>
+ <p class="rh-cite" data-el="ordercite"></p>
  <div class="rh-row rh-witnesses" role="group" aria-label="選擇哪一本的水器">
   ${WITNESSES.map(w => `<button type="button" class="rh-btn" data-act="witness" data-v="${w}" aria-pressed="false">${esc(info(EV[w]).short)}<small>《${COLLECTION[w]}》</small></button>`).join("")}
  </div>
@@ -214,23 +226,26 @@ export function mount(el, ctx) {
   const endDrag = () => { drag = null; };
   on(vbtn, "pointerup", endDrag); on(vbtn, "pointercancel", endDrag); on(vbtn, "pointerleave", endDrag);
 
-  // ----- static closing text (literal registry snippets) -----
+  // ----- static closing text (literal registry snippets + EXTRA originals) -----
   function renderClosing(g) {
     const saw = sawSummary(g).map(s => `<li>${esc(s)}</li>`).join("");
     E("closing").innerHTML = `
 <h3>你看到的</h3>
 <p><span class="rh-adapt">${ADAPT}</span>${esc(scene.closing.saw)}</p><ul>${saw}</ul>
 <h3>經文說的</h3>
-${evidenceQuoteHtml("E08-MN61", "留少水、瀉盡、倒覆、翻仰", "support")}
+${originalNoteHtml("MN 61", TRACKS.MN61.words, "原文｜EXTRA_PARALLELS rahula-reflection w1.original｜mn61:3.1–6.4｜字面示意：置留、棄去、倒覆、翻起")}
+${evidenceQuoteHtml("E08-MN61", "留少水、瀉盡、倒覆、翻仰", "support", null, "｜登錄摘要（巴利原詞示意），非經文逐字")}
 ${evidenceQuoteHtml("E08-MN61", "即使戲笑也不故意妄語", "support")}
-${claimQuoteHtml(cqObj("vessel-ma"), ["E08-MN61", "E08-MA14"], "MN 61／MA 14")}
+${originalNoteHtml("MA 14", TRACKS.MA14.words, "原文｜EXTRA_PARALLELS rahula-reflection w2.original｜T01, no. 26, 436a19–436b12")}
+${claimQuoteHtml(cqObj("vessel-ma"), ["E08-MA14"], "MA 14", null, false, "｜登錄摘要，非經文逐字；措辭以原文為準")}
 ${evidenceQuoteHtml("E08-MA14", "水器、王象、戲笑妄言警告", "support")}
 ${evidenceQuoteHtml("E08B-T1442", "留少水、瀉盡、傾側、覆地", "support")}
-${claimQuoteHtml(cqObj("vessel-t1442"), ["E08B-T1442"], "T1442")}
+${claimQuoteHtml(cqObj("vessel-t1442"), ["E08B-T1442"], "T1442", null, false, "｜登錄摘要，非經文逐字；措辭以原文為準")}
 ${evidenceQuoteHtml("E08B-T1442", "故意指錯路的個別緣起", "support")}
 ${claimQuoteHtml(cqObj("origin"), ["E08B-T1442"], "僅見於 T1442")}
 ${claimQuoteHtml(cqObj("static"), ALL_WITNESSES, "三本比對")}
-${claimQuoteHtml(cqObj("vessel"), ALL_WITNESSES, "", null, true)}
+${claimQuoteHtml(cqObj("vessel-diff"), ALL_WITNESSES, "", null, true, "｜登錄摘要，非經文逐字；措辭以原文為準")}
+${claimQuoteHtml(cqObj("vessel"), ALL_WITNESSES)}
 <figure class="rh-quote"><blockquote data-literal="story">「${esc(cq("before"))}」「${esc(cq("during"))}」「${esc(cq("after"))}」「${esc(cq("cultivate"))}」</blockquote><figcaption>${esc(claimCite("story", ALL_WITNESSES))}</figcaption></figure>
 ${claimQuoteHtml(cqObj("mirror"), ALL_WITNESSES)}
 ${evidenceQuoteHtml("E08-MN61", "照鏡、逐業省察三時", "support")}
@@ -352,18 +367,21 @@ ${evidenceQuoteHtml("E08B-T1442", "另一部廣律文本見證，與《中阿含
       const w = g.witness, tr = TRACKS[w], word = stepWord(g);
       let html = "";
       if (w === "MN61") {
-        html += evidenceQuoteHtml("E08-MN61", tr.words.join("、"), "support", word);
-        html += `<p class="rh-note"><span class="rh-wtag">MN 61／MA 14</span><span data-literal="differences">「${esc(cq("vessel-ma"))}」</span><br><span class="rh-cite">${esc(claimCite("differences", ["E08-MN61", "E08-MA14"]))}</span></p>`;
+        html += originalNoteHtml("MN 61", TRACKS.MN61.words, "原文｜EXTRA_PARALLELS rahula-reflection w1.original｜mn61:3.1–6.4｜字面示意：置留、棄去、倒覆、翻起", word);
+        html += evidenceQuoteHtml("E08-MN61", "留少水、瀉盡、倒覆、翻仰", "support", null, "｜登錄摘要（巴利原詞示意），非經文逐字");
+        html += originalNoteHtml("MA 14", TRACKS.MA14.words, "原文｜EXTRA_PARALLELS rahula-reflection w2.original｜T01, no. 26, 436a19–436b12");
       } else if (w === "MA14") {
-        html += claimQuoteHtml(cqObj("vessel-ma"), ["E08-MN61", "E08-MA14"], "MA 14", word);
+        html += originalNoteHtml("MA 14", TRACKS.MA14.words, "原文｜EXTRA_PARALLELS rahula-reflection w2.original｜T01, no. 26, 436a19–436b12", word);
+        html += claimQuoteHtml(cqObj("vessel-ma"), ["E08-MA14"], "MA 14", null, false, "｜登錄摘要，非經文逐字；措辭以原文為準");
         html += `<p class="rh-note"><span class="rh-wtag">MA 14</span>此本自己的證據欄未列四步次序，僅記：<span data-literal="support">「${esc(wq("E08-MA14", "水器、王象、戲笑妄言警告"))}」</span><br><span class="rh-cite">${esc(evidenceCite("E08-MA14", "support"))}</span></p>`;
       } else {
-        html += evidenceQuoteHtml("E08B-T1442", tr.words.join("、"), "support", word);
-        html += `<p class="rh-note"><span class="rh-wtag">T1442</span><span data-literal="differences">「${esc(cq("vessel-t1442"))}」</span><br><span class="rh-cite">${esc(claimCite("differences", ["E08B-T1442"]))}</span></p>`;
+        html += evidenceQuoteHtml("E08B-T1442", "留少水、瀉盡、傾側、覆地", "support", word);
+        html += claimQuoteHtml(cqObj("vessel-t1442"), ["E08B-T1442"], "T1442", null, false, "｜登錄摘要，非經文逐字；措辭以原文為準");
         html += `<p class="rh-note" data-witness="E08B-T1442"><span class="rh-wtag">僅見於 T1442</span>另有一個個別緣起：<span data-literal="support">「${esc(wq("E08B-T1442", "故意指錯路的個別緣起"))}」</span>（${esc(evidenceCite("E08B-T1442", "support"))}）；<span data-literal="differences">「${esc(cq("origin"))}」</span>（${esc(claimCite("differences", ["E08B-T1442"]))}）。</p>`;
       }
       if (g.step === 4) {
-        html += claimQuoteHtml(cqObj("vessel"), ALL_WITNESSES, "", null, true);
+        html += claimQuoteHtml(cqObj("vessel-diff"), ALL_WITNESSES, "", null, true, "｜登錄摘要，非經文逐字；措辭以原文為準");
+        html += claimQuoteHtml(cqObj("vessel"), ALL_WITNESSES);
         html += evidenceQuoteHtml("E08-MN61", "即使戲笑也不故意妄語", "support");
         html += evidenceQuoteHtml("E08-MA14", "水器、王象、戲笑妄言警告", "support");
         html += claimQuoteHtml(cqObj("static"), ALL_WITNESSES, "三本比對");
@@ -387,7 +405,17 @@ ${evidenceQuoteHtml("E08B-T1442", "另一部廣律文本見證，與《中阿含
   function renderOrder(g) {
     const tr = TRACKS[g.witness];
     const STATE_LABEL = { todo: "未到", now: "目前", done: "已過" };
-    E("orderhead").textContent = info(EV[g.witness]).short + " 這一本的次序（不與其他本合併）：";
+    const srcLabel = g.witness === "MN61"
+      ? "原文（巴利，mn61:3.1–6.4；字面示意：置留、棄去、倒覆、翻起）"
+      : g.witness === "MA14"
+        ? "原文（T01, no. 26, 436a19–436b12）"
+        : "證據 E08B-T1442 support 欄登錄摘要，非經文逐字";
+    E("orderhead").textContent = info(EV[g.witness]).short + ` 這一本的次序（${srcLabel}；不與其他本合併）：`;
+    E("ordercite").textContent = g.witness === "MN61"
+      ? `出處：EXTRA_PARALLELS rahula-reflection w1.original｜mn61:3.1–6.4｜原文｜字面示意：置留、棄去、倒覆、翻起｜${witnessCiteText("E08-MN61")}`
+      : g.witness === "MA14"
+        ? `出處：EXTRA_PARALLELS rahula-reflection w2.original｜T01, no. 26, 436a19–436b12｜原文｜${witnessCiteText("E08-MA14")}`
+        : evidenceCite("E08B-T1442", "support");
     E("order").innerHTML = tr.words.map((x, i) => {
       const st = g.step === i + 1 ? "now" : g.step > i + 1 ? "done" : "todo";
       const cur = st === "now" ? ' aria-current="step"' : "";

@@ -10,12 +10,11 @@ export const FACULTIES = Object.freeze(["body", "speech", "mind"]);
 export const TIMES = Object.freeze(["before", "during", "after"]);
 export const AFTER_STEPS = Object.freeze(["examine", "prevent", "cultivate"]);
 
-// Step words are the exact registry wording of the field named in `source`.
-// MN61: evidence support. MA14: claim differences (its own support gives no order).
-// T1442: evidence support. Kinds drive only the drawing.
+// Step words: MN61／MA14 from EXTRA_PARALLELS rahula-reflection original（原文）；
+// T1442 from 登錄摘要 E08B-T1442.support（非經文逐字，本庫無逐字原文）. Kinds drive only the drawing.
 export const TRACKS = Object.freeze({
-  MN61: Object.freeze({ evidence: "E08-MN61", source: "support", words: Object.freeze(["留少水", "瀉盡", "倒覆", "翻仰"]), kinds: Object.freeze(["leave", "empty", "invert", "upright"]) }),
-  MA14: Object.freeze({ evidence: "E08-MA14", source: "claim.differences", words: Object.freeze(["留少水", "倒盡", "倒覆", "翻仰"]), kinds: Object.freeze(["leave", "empty", "invert", "upright"]) }),
+  MN61: Object.freeze({ evidence: "E08-MN61", source: "EXTRA_PARALLELS rahula-reflection w1.original", words: Object.freeze(["ṭhapetvā", "chaḍḍetvā", "nikkujjitvā", "ukkujjitvā"]), kinds: Object.freeze(["leave", "empty", "invert", "upright"]) }),
+  MA14: Object.freeze({ evidence: "E08-MA14", source: "EXTRA_PARALLELS rahula-reflection w2.original", words: Object.freeze(["瀉留少水", "盡瀉棄", "覆著地", "發令仰"]), kinds: Object.freeze(["leave", "empty", "invert", "upright"]) }),
   T1442: Object.freeze({ evidence: "E08B-T1442", source: "support", words: Object.freeze(["留少水", "瀉盡", "傾側", "覆地"]), kinds: Object.freeze(["leave", "empty", "side", "ground"]) })
 });
 

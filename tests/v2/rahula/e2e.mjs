@@ -79,7 +79,7 @@ async function expectClean(page, comfort, label) {
   ok(a.buttons >= 3, label + ": has controls");
 }
 
-const WORDS = { MN61: "留少水、瀉盡、倒覆、翻仰", MA14: "留少水、倒盡、倒覆、翻仰", T1442: "留少水、瀉盡、傾側、覆地" };
+const WORDS = { MN61: "ṭhapetvā、chaḍḍetvā、nikkujjitvā、ukkujjitvā", MA14: "瀉留少水、盡瀉棄、覆著地、發令仰", T1442: "留少水、瀉盡、傾側、覆地" };
 async function vesselByTap(page) {
   for (const w of ["MN61", "MA14", "T1442"]) {
     await tap(page, `[data-act="witness"][data-v="${w}"]`);
@@ -98,7 +98,7 @@ async function vesselByTap(page) {
     await tap(page, '[data-act="reset-vessel"]'); eq((await game(page)).step, 0);
   }
 }
-const info = w => ({ MN61: "MN 61", MA14: "第14經", T1442: "卷24" }[w]);
+const info = w => ({ MN61: "MN 61", MA14: "第14經", T1442: "卷25" }[w]);
 
 async function mirrorByTap(page) {
   await tap(page, '[data-act="part"][data-v="mirror"]');
@@ -336,6 +336,24 @@ try {
       for (let i = 0; i < 4; i++) await tap(page, '[data-act="tilt"]');
       const qtxt = await page.locator('[data-el="quote"]').innerText();
       ok(qtxt.includes("登錄摘要，不是經文原句"), w + " quote has summary label");
+      ok(qtxt.includes("登錄摘要，非經文逐字"), w + " quote has non-verbatim label");
+      ok(qtxt.includes("登錄摘要，非經文逐字；措辭以原文為準"), w + " differences summary labelled, wording follows the original");
+      ok(!qtxt.includes("傾去多水餘留少許") && !qtxt.includes("總瀉于地") && !qtxt.includes("傾側至地") && !qtxt.includes("覆之于地"), w + " no invented T1442 original wording");
+      ok(qtxt.includes("MN 61、MA 14 水器次序為留少水、倒盡、倒覆、翻仰；T1442 則為留少水、倒盡、傾側、覆地") && qtxt.includes("提醒羅睺羅故意妄語而不慚愧會使出家修行失去實質"), w + " shows both vessel-diff (real registry summary) and story vessel quotes");
+      const oc = await page.locator('[data-el="ordercite"]').innerText();
+      const oh = await page.locator('[data-el="orderhead"]').innerText();
+      if (w === "MN61") {
+        ok(oc.includes("mn61:3.1–6.4") && oc.includes("原文") && oc.includes("字面示意：置留、棄去、倒覆、翻起"), "MN61 order cite shows original locator + gloss label");
+        ok(oh.includes("原文（巴利，mn61:3.1–6.4；字面示意：置留、棄去、倒覆、翻起）"), "MN61 order labelled original with gloss");
+        ok(qtxt.includes("登錄摘要（巴利原詞示意），非經文逐字"), "MN61 Chinese support summary labelled Pali-indicated summary");
+      } else if (w === "MA14") {
+        ok(oc.includes("T01, no. 26, 436a19–436b12") && oc.includes("原文"), "MA14 order cite shows original locator");
+        ok(oh.includes("原文（T01, no. 26, 436a19–436b12）"), "MA14 order labelled original");
+      } else {
+        ok(oc.includes("登錄摘要，非經文逐字") && oc.includes("卷25（登錄書目作卷24，依X-1勘誤）"), "T1442 order cite has non-verbatim label + vol25 erratum");
+        ok(oh.includes("證據 E08B-T1442 support 欄登錄摘要，非經文逐字"), "T1442 order labelled registry summary");
+      }
+      if (w === "T1442") ok(qtxt.includes("卷25（登錄書目作卷24，依X-1勘誤）") && !qtxt.includes("《根本說一切有部毘奈耶》卷24"), "T1442 shows vol25 title with erratum, never the bare vol24 title");
       ok(qtxt.includes("MA 14、T1442 在王象後及結尾有偈；MN 61 無這兩處偈。"), w + " shows verses difference");
       ok(await page.locator('[data-el="quote"] [data-separate-note]').isVisible(), w + " shows separateNote");
       if (w === "T1442") ok(qtxt.includes("僅見於 T1442") && qtxt.includes("指錯"), "T1442 extra origin tagged only to T1442");
@@ -380,6 +398,11 @@ try {
     await tap(page, '[data-act="part"][data-v="closing"]');
     const badFigs = await page.evaluate(() => [...document.querySelectorAll('[data-el="closing"] figure.rh-quote')].filter(f => { const c = f.querySelector("figcaption")?.innerText || ""; return !c.includes("登錄摘要，不是經文原句") || !(c.includes("MN 61:") || c.includes("T01") || c.includes("T23")); }).length);
     eq(badFigs, 0, "every closing quote cites witness + locator + summary label");
+    const ctext = await page.locator('[data-el="closing"]').innerText();
+    ok(ctext.includes("卷25（登錄書目作卷24，依X-1勘誤）") && !ctext.includes("《根本說一切有部毘奈耶》卷24"), "closing shows vol25 title with erratum, never the bare vol24 title");
+    ok(ctext.includes("登錄摘要，非經文逐字；措辭以原文為準") && !ctext.includes("傾去多水餘留少許"), "closing differences summary labelled, no invented T1442 original wording");
+    ok(ctext.includes("ṭhapetvā、chaḍḍetvā、nikkujjitvā、ukkujjitvā") && ctext.includes("瀉留少水、盡瀉棄、覆著地、發令仰") && ctext.includes("留少水、瀉盡、傾側、覆地"), "closing shows MN61/MA14 originals and the T1442 registry summary, each in its place");
+    ok(ctext.includes("提醒羅睺羅故意妄語而不慚愧會使出家修行失去實質"), "closing shows story vessel quote");
     await ctx.close();
   }
   // ---- GAP 3: >= 4.5:1 text contrast in BOTH light and dark themes
