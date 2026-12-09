@@ -10,6 +10,9 @@ export const usesAudio = true;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const strip = (cells, cls = "") => `<span class="fa-strip ${cls}">${cells.map((g) => `<span class="fa-cell">${glyphSVG(g)}</span>`).join("")}</span>`;
 const FIELD_LABEL = { support: "欄位：支持", independence: "欄位：獨立性" };
+// Registry locators are taken from WITNESS evidence (literal registry locators, never invented).
+const locatorOf = (wid) => Object.values(WITNESS).flatMap((x) => x.evidence).find((e) => e.id === wid)?.locator || "";
+const witnessCite = (key) => WITNESS[key].evidence.map((e) => `${e.id} ${e.locator}`).join("；");
 const STATE_ICON = {
   waiting: '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="4.5" fill="none" stroke="#2b2418" stroke-width="1.6" stroke-dasharray="2.4 2"/></svg>',
   kept: '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="5" r="3.6" fill="#b5573a"/><path d="M8 8.4v5.2" stroke="#6b4a2b" stroke-width="1.8" stroke-linecap="round"/></svg>',
@@ -231,8 +234,9 @@ export function mount(el, ctx) {
     if (!done) { R.closing.innerHTML = ""; return; }
     const evs = WITNESS[w].evidence;
     const quotes = scene.quotes.filter((qq) => evs.some((e) => e.id === qq.witness));
-    const claimQ = scene.claimQuotes.map((c) => `<blockquote>${esc(c.snippet)}<cite>登錄主張欄位：${c.field === "story" ? "故事" : "差異"}</cite></blockquote>`);
-    const evQ = quotes.map((c) => `<blockquote>${esc(c.snippet)}<cite>${FIELD_LABEL[c.field]}｜見上方證據卡</cite></blockquote>`);
+    const claimLoc = evs.map((e) => `${e.id} ${e.locator}`).join("；");
+    const claimQ = scene.claimQuotes.map((c) => `<blockquote>${esc(c.snippet)}<cite>登錄主張 ${esc(scene.claim)}｜欄位：${c.field === "story" ? "故事" : "差異"}（${esc(c.field)}）｜登錄摘要，非經文逐字｜${esc(claimLoc)}</cite></blockquote>`);
+    const evQ = quotes.map((c) => `<blockquote>${esc(c.snippet)}<cite>證據 ${esc(c.witness)}｜${FIELD_LABEL[c.field]}（${esc(c.field)}）｜登錄摘要，非經文逐字｜${esc(locatorOf(c.witness))}</cite></blockquote>`);
     R.closing.innerHTML = `
 <h3>你看到的</h3><p class="fa-closing-p"><span class="fa-caplabel">現代改編／示意</span>${esc(scene.closing.saw)}</p>
 <h3>經文說的</h3>
@@ -267,7 +271,7 @@ ${claimQ.filter((_, k) => scene.claimQuotes[k].snippet.includes("身分不能代
     });
     R.tagv.textContent = tagText(g, i);
     const note = SOURCE_NOTE[w][g.claims[i]];
-    R.tagnote.textContent = note ? `此排架的原文稱呼：${note}` : "";
+    R.tagnote.textContent = note ? `此排架在登錄差異欄的摘要稱呼：${note}（命題 ${scene.claim} differences 欄，登錄摘要，非經文逐字；${witnessCite(w)}）` : "";
     renderBands(g);
     R.state.textContent = stateText(g, w, i);
     R.diffnote.hidden = !(e.outcome !== null && verdictOf(g.scrolls[i], "pali", g.shelves) !== verdictOf(g.scrolls[i], "da2", g.shelves));

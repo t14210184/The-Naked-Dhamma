@@ -5,6 +5,10 @@ import * as data from "../../../runtime/stages/four-authority.data.mjs";
 import { SCROLLS, SOURCES } from "../../../runtime/stages/four-authority.data.mjs";
 import * as claimsMod from "../../../scripts/data/claims-registry.mjs";
 import * as evMod from "../../../scripts/data/evidence-registry.mjs";
+import { readFileSync } from "node:fs";
+import { validateScene, renderScene, loadRegistry, DEFAULT_ROOT, SUMMARY_LABEL } from "../../../scripts/build-v2.mjs";
+
+const buildReg = await loadRegistry(DEFAULT_ROOT);
 
 const claim = Object.values(claimsMod).filter(Array.isArray).flat().find((c) => c && c.id === "C01-001-R9-01");
 const evid = (id) => Object.values(evMod).filter(Array.isArray).flat().find((e) => e && e.id === id);
@@ -92,6 +96,33 @@ test("traveller count in scene text matches the five scrolls; sources stay four"
   assert.ok(!textOf(scene).join("\n").includes("四位旅人"), "no scene string says 四位旅人");
   assert.ok(scene.closing.saw.includes("五位旅人"), "closing.saw says 五位旅人");
   assert.ok(scene.closing.saw.startsWith("五位旅人各自說了聽自四類來源中的哪一類。"), "closing.saw opening counts five travellers against the four source types");
+});
+
+test("T36-T44/T46: interactive view labels registry summaries at the quote, never as original wording", () => {
+  const src = readFileSync(new URL("../../../runtime/stages/four-authority.view.mjs", import.meta.url), "utf8");
+  assert.ok(src.includes("登錄摘要，非經文逐字"), "view carries the non-verbatim disclaimer at the quotes");
+  assert.ok(!src.includes("原文稱呼"), "SOURCE_NOTE (claim differences) is no longer presented as original wording (T46)");
+  assert.ok(src.includes("locatorOf(c.witness)"), "evidence cites attach the witness locator at the quote (T36-T40)");
+  assert.ok(src.includes("esc(scene.claim)"), "claim cites attach the claim ID at the quote (T41-T44)");
+});
+
+test("static (no-JS) path: quote blockquotes carry the summary label; evidence blocks also carry title+locator (renderScene)", () => {
+  const escH = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const v = validateScene(scene, { claims: buildReg.claims, evidence: buildReg.evidence, root: DEFAULT_ROOT, fileId: scene.id });
+  const html = renderScene(scene, v, { root: DEFAULT_ROOT });
+  const blockquotes = html.match(/<blockquote class="reg"[\s\S]*?<\/blockquote>/g) || [];
+  for (const q of scene.quotes) {
+    const bq = blockquotes.find((b) => b.includes(escH(q.snippet)));
+    assert.ok(bq, `${q.witness}.${q.field} snippet in a static blockquote`);
+    assert.ok(bq.includes(SUMMARY_LABEL), `${q.witness}.${q.field} static blockquote states summary-not-scripture`);
+    const w = evid(q.witness);
+    assert.ok(bq.includes(escH(w.title)) && bq.includes(escH(w.locator)), `${q.witness}.${q.field} static blockquote carries title+locator in the same block`);
+  }
+  for (const q of scene.claimQuotes) {
+    const bq = blockquotes.find((b) => b.includes(escH(q.snippet)));
+    assert.ok(bq, `claim.${q.field} snippet in a static blockquote`);
+    assert.ok(bq.includes(SUMMARY_LABEL), `claim.${q.field} static blockquote states summary-not-scripture`);
+  }
 });
 
 test("pali witness (DN16 + AN4.180) counts as ONE tradition, not two", () => {

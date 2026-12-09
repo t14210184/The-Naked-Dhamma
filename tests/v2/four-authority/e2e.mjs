@@ -100,6 +100,9 @@ for (const w of [320, 390, 1440]) {
   ok(await page.locator(".fa-labels").innerText().then((t) => t.includes("示意模型") && t.includes("現代改編／示意")), "labels visible");
   ok((await caption(page)).includes("先對照"), "arrival caption");
   ok(await page.locator(".fa-trayline").innerText().then((t) => t.includes("暫存（本作品設計）") && t.includes("不是兩經另列的第三種處置")), "tray limitation visible");
+  await tap(page, '[data-act="select"][data-i="2"]');
+  const tagNote = await page.locator(".fa-tag-note").innerText();
+  ok(tagNote.includes("明稱長老、持法、持律、持本母等") && tagNote.includes("登錄摘要，非經文逐字") && tagNote.includes("differences") && !tagNote.includes("原文稱呼"), "SOURCE_NOTE labelled as registry differences summary, not original wording (T46): " + tagNote);
 
   await playPali(page, (s) => tap(page, s));
   ok(await page.locator('[data-r="closing"]').isVisible(), "closing appears when all four have results");
@@ -107,7 +110,7 @@ for (const w of [320, 390, 1440]) {
   for (const h of ["你看到的", "經文說的", "模型的限制"]) ok(closing.includes(h), h);
   ok(closing.includes(scene.closing.limits), "limitations quoted literally");
   ok(closing.includes("身分不能代替查驗。"), "claim snippet");
-  ok(!closing.includes("DN 16:4.7–4.11") && !closing.includes("AN 4.180:1–9"), "Pali locators are not duplicated in closing (the evidence card is the single place that lists them)");
+  ok(closing.includes("DN 16:4.7–4.11") && closing.includes("AN 4.180:1–9") && closing.includes("登錄摘要，非經文逐字") && closing.includes("C01-001-R9-01") && closing.includes("E01-DN16-F"), "Pali closing quotes carry field, ID, disclaimer and locator at the quote (T36-T44)");
   ok(!closing.includes("T01 no.1"), "DA 2 locator not mixed into the Pali closing");
   eq(await page.locator('[data-items="kept"] .fa-item').count(), 3, "three pinned");
   eq(await page.locator('[data-items="dropped"] .fa-item').count(), 2, "two set aside");
@@ -131,7 +134,7 @@ for (const w of [320, 390, 1440]) {
   eq((await game(page)).boards.da2.map((e) => e.outcome), ["kept", "dropped", "kept", "dropped", "dropped"], "DA 2: same except scroll 5, which fails 法");
   ok(await page.locator(".fa-diffnote").isVisible() && (await page.locator(".fa-diffnote").innerText()).includes("示意"), "diff note labelled 示意 on the 法 scroll");
   const c2 = await page.locator('[data-r="closing"]').textContent();
-  ok(!c2.includes("T01 no.1, 17c01–18a22") && !c2.includes("DN 16:4.7") && c2.includes("見上方證據卡"), "DA 2 closing uses the short cite and duplicates no locator");
+  ok(c2.includes("T01 no.1, 17c01–18a22") && !c2.includes("DN 16:4.7") && c2.includes("登錄摘要，非經文逐字") && c2.includes("E02-DA2-F"), "DA 2 closing quotes carry own ID/disclaimer/locator at the quote and no Pali locator (T36-T44)");
   ok(c2.includes(scene.closing.limits), "DA 2 closing limits");
   await tap(page, '[data-act="witness"][data-w="pali"]');
   eq((await game(page)).boards.pali.map((e) => e.outcome), ["kept", "dropped", "kept", "dropped", "kept"], "Pali board kept");
@@ -422,7 +425,7 @@ for (const w of [320, 390, 1440]) {
   eq(m.heads, ["你看到的", "經文說的", "模型的限制"], "three closing blocks");
   await tap(page, ".fa-more > summary");
   const moreText = await page.locator(".fa-more").innerText();
-  ok(moreText.includes("見上方證據卡") && !moreText.includes("DN 16:4.7–4.11"), "details expand to the evidence quotes with short cites; locators stay only in the evidence card");
+  ok(moreText.includes("登錄摘要，非經文逐字") && moreText.includes("DN 16:4.7–4.11") && moreText.includes("E01-DN16-F") && moreText.includes("欄位：支持（support）"), "details quotes carry field, ID, disclaimer and locator at the quote (T36-T44)");
   await ctx.close();
 }
 
@@ -433,7 +436,9 @@ for (const w of [320, 390, 1440]) {
   await ctx.close();
 }
 
-// ================= 14. evidence locators listed once only (card); pali card counts one tradition =================
+// ================= 14. evidence locators at the card and at the quotes; pali card counts one tradition =================
+// (T36-T44 supersede the earlier single-place locator design: §14 now locks locator-at-the-quote
+// instead of exactly-once; the snippet-inclusion checks above are unchanged.)
 {
   const { page, ctx } = await open({ w: 390, h: 844 });
   try {
@@ -443,19 +448,39 @@ for (const w of [320, 390, 1440]) {
     const cardText = await page.locator(".fa-card").textContent();
     for (const ev of WITNESS.pali.evidence) {
       ok(cardText.includes(ev.locator), "pali card lists locator: " + ev.locator);
-      eq(countText(rootText, ev.locator), 1, "pali locator occurs exactly once in .fa: " + ev.locator);
+      ok(countText(rootText, ev.locator) >= 2, "pali locator at the card and at the closing quotes (T36-T44): " + ev.locator);
     }
     eq(countText(cardText, "合為一系，不算兩個"), 1, "pali card presents DN16 + AN4.180 as one tradition, stated exactly once");
     const closingText = await page.locator('[data-r="closing"]').textContent();
-    ok(closingText.includes("欄位：支持｜見上方證據卡") && closingText.includes("欄位：獨立性｜見上方證據卡"), "pali closing cites use the short form pointing at the evidence card");
+    ok(closingText.includes("欄位：支持（support）") && closingText.includes("欄位：獨立性（independence）") && closingText.includes("登錄摘要，非經文逐字"), "pali closing cites name the evidence field and carry the summary disclaimer at the quote (T36-T40)");
+    const cites = await page.evaluate(() => [...document.querySelectorAll('[data-r="closing"] blockquote')].map((b) => b.textContent));
+    ok(cites.length >= 7, "closing carries every claim+evidence quote block: " + cites.length);
+    for (const t of cites) ok(t.includes("登錄摘要，非經文逐字"), "every closing blockquote labels its summary at the quote: " + t.slice(0, 40));
+    const wantPali = [
+      ["不先讚同／斥責，記清文句，核對經律；相應或不相應的處理", "E01-DN16-F", "support", "DN 16:4.7–4.11"],
+      ["DN 16 與 AN 4.180 同一早期傳承，不得互算獨立部派", "E01-DN16-F", "independence", "DN 16:4.7–4.11"],
+      ["分別敘述四類的相應與不相應處置", "E01-AN4.180-F", "support", "AN 4.180:1–9"],
+      ["接收者都不應只憑來源先表示贊成或反對", "C01-001-R9-01", "story", "AN 4.180:1–9"],
+      ["巴利經文說仔細記取文句，以經與律查驗；漢譯說於諸經推究虛實，依法、依律究其本末", "C01-001-R9-01", "story", "DN 16:4.7–4.11"],
+      ["身分不能代替查驗。", "C01-001-R9-01", "story", "DN 16:4.7–4.11"],
+      ["不能把漢譯「法」抹去，也不把巴利資格強加給漢譯", "C01-001-R9-01", "differences", "AN 4.180:1–9"],
+    ];
+    for (const [snip, id, field, loc] of wantPali) {
+      const hit = cites.find((t) => t.includes(snip));
+      ok(!!hit && hit.includes(id) && hit.includes(field) && hit.includes(loc), "closing blockquote pairs snippet with ID+field+locator: " + snip.slice(0, 20));
+    }
     await tap(page, '[data-act="witness"][data-w="da2"]');
     for (const i of [0, 1, 2, 3, 4]) { await tap(page, `[data-act="select"][data-i="${i}"]`); for (const s of ["jing", "lu", "fa"]) if (!(await outcome(page))) await tap(page, `[data-shelf="${s}"]`); }
     const rootText2 = await page.locator(".fa").textContent();
     const cardText2 = await page.locator(".fa-card").textContent();
     for (const ev of WITNESS.da2.evidence) {
       ok(cardText2.includes(ev.locator), "da2 card lists locator: " + ev.locator);
-      eq(countText(rootText2, ev.locator), 1, "da2 locator occurs exactly once in .fa: " + ev.locator);
+      ok(countText(rootText2, ev.locator) >= 2, "da2 locator at the card and at the closing quotes (T36-T44): " + ev.locator);
     }
+    const cites2 = await page.evaluate(() => [...document.querySelectorAll('[data-r="closing"] blockquote')].map((b) => b.textContent));
+    for (const t of cites2) ok(t.includes("登錄摘要，非經文逐字"), "every da2 closing blockquote labels its summary at the quote: " + t.slice(0, 40));
+    ok(cites2.some((t) => t.includes("諸經推究虛實，依法依律；相應則受持廣說，不相應則捐捨") && t.includes("E02-DA2-F") && t.includes("support") && t.includes("T01 no.1, 17c01–18a22")), "T39 da2 support blockquote pairs snippet with ID+field+locator");
+    ok(cites2.some((t) => t.includes("與巴利系統屬不同早期傳承；不是同一現代譯本或兩個獨立目擊者") && t.includes("E02-DA2-F") && t.includes("independence") && t.includes("T01 no.1, 17c01–18a22")), "T40 da2 independence blockquote pairs snippet with ID+field+locator");
     eq(countText(cardText2, "合為一系，不算兩個"), 0, "the one-tradition phrase belongs to the pali card only");
   } finally {
     await ctx.close();
