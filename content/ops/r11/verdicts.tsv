@@ -83,3 +83,8 @@ t101r3r1	2026-12-09T18:48:19Z	base=eb1f1e578948	round=2	dispatch_rc=0	files=12	G
 t104r1	2026-12-09T18:50:25Z	base=eb1f1e578948	round=2	dispatch_rc=0	files=14	PASS
 t101r3r2	2026-12-09T18:51:14Z	base=eb1f1e578948	round=3	dispatch_rc=0	files=12	GATEFAIL:rc=1
 ## ALLDONE muse/queue-12.tsv 2026-12-09T18:51:14Z
+t102r1	2026-12-09T20:46:35Z	base=0e868ca90fd5	round=1	dispatch_rc=0	files=13	PASS
+t101r4	2026-12-09T20:48:34Z	base=0e868ca90fd5	round=1	dispatch_rc=0	files=12	GATEFAIL:rc=1
+t101r4r1	2026-12-09T20:51:26Z	base=286c58d99ce4	round=2	dispatch_rc=0	files=12	GATEFAIL:rc=1
+t101r4r2	2026-12-09T20:53:51Z	base=286c58d99ce4	round=3	dispatch_rc=0	files=12	GATEFAIL:rc=1
+## ALLDONE muse/queue-13.tsv 2026-12-09T20:53:52Z

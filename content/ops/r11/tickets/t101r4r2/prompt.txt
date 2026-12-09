@@ -1,0 +1,33 @@
+Task: repair the "fruit" scene (claim C00-018-R9-01). The working tree already contains the full previous delivery (scene, view, tests, built s/fruit.html). Fix runtime/stages/fruit.view.mjs only (rebuild s/fruit.html with: node scripts/build-v2.mjs). Do NOT edit, weaken, skip, reorder or delete any test; do not add probe/debug files.
+
+DIAGNOSIS (Opus, measured with a probe): in tests/v2/fruit/e2e.mjs group "drag", after "dropping a card outside every position snaps it back with a message", the servant card is NOT snapped back: its bounding box stays off-stage at x≈-94 (it keeps the drag translate). The next test "dragging the next card onto its own position asks it" then presses the mouse where nothing is (elementFromPoint at the card centre is null), so no drag starts, the caption still shows the outside-drop message, front stays "" and waitForFunction times out. The same can happen after a rejected (out-of-order / cross-position) drop.
+FIX: whenever a drag ends without a successful ASK (outside drop, rejected/no-op drop, cancel), re-place the dragged card at its logical home position (the same transform the normal render gives it), so it visibly animates back onto the stage. Do not rely on a store change to trigger that re-render (a rejected drop changes no state). Keep the existing no-pointer-capture design.
+Then run: node tests/v2/fruit/e2e.mjs  — every fruit test must pass (all widths, drag, keyboard, sound, no console errors), plus node --test tests/v2/fruit/*.test.mjs.
+
+
+REPAIR ROUND 2: your previous work is already applied in this worktree. The quality gate failed. Fix the cause by editing files on disk. Do not weaken, skip or delete any existing test or assertion. Gate log tail:
+## build
+rc=0
+ A s/fruit.html
+## tests
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3194.02532
+rc=0
+## product
+R11 product-state self-test: 2 positive state reads, 5 negative state reads, 3 tree positives, 3 tree negatives, 4 package leaks rejected.
+R11_PRODUCT_STATE_PASS: {"r9":"CANDIDATE_ACCEPTANCE","product":"R11_REBUILD","prototypeFiles":1002,"package":null}
+rc=0
+## scope
+rc=0
+## yaml
+rc=0
+## e2e fruit
+rc=1
+FAIL drag dragging the next card onto its own position asks it, exactly like the buttons :: page.waitForFunction: Timeout 30000ms exceeded.
+PASS dispose view can be mounted again after dispose and works
+
+55/56 checks passed
+## DONE
