@@ -1,0 +1,6 @@
+?? content/scenes/friend.scene.mjs
+?? runtime/stages/friend.mjs
+?? runtime/stages/friend.style.mjs
+?? runtime/stages/friend.view.mjs
+?? s/friend.html
+?? tests/v2/friend/

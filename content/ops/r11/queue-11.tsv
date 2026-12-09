@@ -1,0 +1,4 @@
+t96r1	quest	content/scenes/quest.scene.mjs runtime/stages/quest* assets/v2/quest/* tests/v2/quest/* tests/v2/quest/harness/* s/quest.html	content/scenes/quest.scene.mjs runtime/stages/quest.view.mjs tests/v2/quest/e2e.mjs s/quest.html
+t99	friend	content/scenes/friend.scene.mjs runtime/stages/friend* assets/v2/friend/* tests/v2/friend/* s/friend.html	content/scenes/friend.scene.mjs runtime/stages/friend.view.mjs tests/v2/friend/e2e.mjs s/friend.html
+t100	food	content/scenes/food.scene.mjs runtime/stages/food* assets/v2/food/* tests/v2/food/* s/food.html	content/scenes/food.scene.mjs runtime/stages/food.view.mjs tests/v2/food/e2e.mjs s/food.html
+t101	fruit	content/scenes/fruit.scene.mjs runtime/stages/fruit* assets/v2/fruit/* tests/v2/fruit/* s/fruit.html	content/scenes/fruit.scene.mjs runtime/stages/fruit.view.mjs tests/v2/fruit/e2e.mjs s/fruit.html

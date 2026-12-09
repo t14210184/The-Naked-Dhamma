@@ -1,0 +1,6 @@
+?? content/scenes/food.scene.mjs
+?? runtime/stages/food.mjs
+?? runtime/stages/food.style.mjs
+?? runtime/stages/food.view.mjs
+?? s/food.html
+?? tests/v2/food/

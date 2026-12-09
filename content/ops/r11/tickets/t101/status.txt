@@ -1,0 +1,6 @@
+?? content/scenes/fruit.scene.mjs
+?? runtime/stages/fruit.mjs
+?? runtime/stages/fruit.style.mjs
+?? runtime/stages/fruit.view.mjs
+?? s/fruit.html
+?? tests/v2/fruit/

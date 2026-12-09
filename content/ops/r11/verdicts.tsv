@@ -65,3 +65,13 @@ t98r1	2026-12-09T18:08:04Z	base=06127da9b3bb	round=2	dispatch_rc=0	files=13	GATE
 t97r1	2026-12-09T18:08:10Z	base=06127da9b3bb	round=2	dispatch_rc=0	files=12	PASS
 t98r2	2026-12-09T18:09:20Z	base=06127da9b3bb	round=3	dispatch_rc=0	files=13	PASS
 ## ALLDONE muse/queue-10.tsv 2026-12-09T18:09:20Z
+t96r1	2026-12-09T18:12:46Z	base=c633d9086950	round=1	dispatch_rc=0	files=13	GATEFAIL:rc=1
+t100	2026-12-09T18:15:41Z	base=c633d9086950	round=1	dispatch_rc=0	files=13	PASS
+t101	2026-12-09T18:15:56Z	base=c633d9086950	round=1	dispatch_rc=0	files=12	GATEFAIL:rc=1
+t96r1r1	2026-12-09T18:16:41Z	base=c633d9086950	round=2	dispatch_rc=0	files=13	GATEFAIL:rc=1
+t99	2026-12-09T18:17:40Z	base=c633d9086950	round=1	dispatch_rc=0	files=13	GATEFAIL:rc=1
+t101r1	2026-12-09T18:18:12Z	base=c633d9086950	round=2	dispatch_rc=0	files=12	GATEFAIL:rc=1
+t99r1	2026-12-09T18:18:47Z	base=c633d9086950	round=2	dispatch_rc=0	files=13	PASS
+t96r1r2	2026-12-09T18:20:25Z	base=c633d9086950	round=3	dispatch_rc=0	files=13	GATEFAIL:rc=1
+t101r2	2026-12-09T18:21:03Z	base=c633d9086950	round=3	dispatch_rc=0	files=12	GATEFAIL:rc=1
+## ALLDONE muse/queue-11.tsv 2026-12-09T18:21:03Z

@@ -1,0 +1,13 @@
+ A content/scenes/friend.scene.mjs
+ A runtime/stages/friend.mjs
+ A runtime/stages/friend.style.mjs
+ A runtime/stages/friend.view.mjs
+ A s/friend.html
+ A tests/v2/friend/e2e.mjs
+ A tests/v2/friend/friend-gaps.test.mjs
+ A tests/v2/friend/harness/harness.mjs
+ A tests/v2/friend/harness/index.html
+ A tests/v2/friend/harness/test-store.mjs
+ A tests/v2/friend/reducer.test.mjs
+ A tests/v2/friend/scene.test.mjs
+ A tests/v2/friend/style.test.mjs
