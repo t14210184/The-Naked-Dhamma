@@ -33,13 +33,15 @@
   main { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.2rem; padding: 1rem; max-width: 1400px; margin: 0 auto; }
   section { background: #fbf4e4; border-radius: 18px; padding: .8rem; box-shadow: 0 2px 0 rgba(90,60,30,.18); }
   h2 { font-size: 1rem; margin: .2rem .3rem .6rem; }
+  .cap { font-size: .9rem; line-height: 1.6; margin: .6rem .3rem .2rem; }
 </style>
 </head>
 <body>
 <main>
-  <section><h2>古鼓（示意模型）</h2><div id="drum"></div></section>
+  <section><h2>古鼓（巴利本，現代改編／示意）</h2><div id="drum"></div><p class="cap">現代改編／示意（巴利本）：一面舊鼓，木身、皮面、五處裂縫、三根木楔。數目為示意幾何參數（<code>cracks: 5, pegs: 3, hideWraps: 0</code>），非經文數字。見證 E05-SN20.7，locator SN 20.7:1.1–2.5；PTS SN II 266–267（命題 C02-001-R9-01 <code>differences</code> 欄／證據 <code>support</code> 欄，登錄摘要，非經文逐字）。</p></section>
+  <section><h2>古鼓（漢譯本，現代改編／示意）</h2><div id="drumHan"></div><p class="cap">現代改編／示意（漢譯本）：一面舊鼓，木身、皮面、五處裂縫、兩道牛皮纏縛。數目為示意幾何參數（<code>cracks: 5, pegs: 0, hideWraps: 2</code>），非經文數字。見證 E05-SA1258，locator T02 no. 99, 345b01–23；故事 b01–08（命題 C02-001-R9-01 <code>differences</code> 欄／證據 <code>support</code> 欄，登錄摘要，非經文逐字）。兩傳本補法分開呈現，不合併。</p></section>
   <section><h2>陶罐（示意模型）</h2><div id="pot"></div></section>
-  <section><h2>草筏（示意模型）</h2><div id="raft"></div></section>
+  <section><h2>草木筏（現代改編／示意）</h2><div id="raft"></div><p class="cap">現代改編／示意：草木筏，五束草以繩捆紮。五束為示意幾何參數（<code>raftGeometry(5)</code>），非經文數字。登錄 <code>story</code> 欄摘要，非經文逐字：「收集草木紮成筏，渡到對岸」（命題 C00-004-R9-01 <code>story</code> 欄；E00-MN22 locator MN 22:2–12、13.1–26、14.1；E00-MA200 locator T01 no.26, 763b01–764c14，764b18–c14 筏譬）。</p></section>
 </main>
 <script type="module">
 import { createObjectViewer } from "../../../runtime/view3d/viewer.mjs";
@@ -50,11 +52,12 @@ const comfort = q.has("comfortObj")
   : q.has("comfort");
 const common = { reducedMotion: q.has("rm"), comfort, forceFallback: q.has("force2d") };
 const meshes = {
-  drum: () => drumGeometry({ cracks: 5, pegs: 3, hideWraps: 2 }),
+  drum: () => drumGeometry({ cracks: 5, pegs: 3, hideWraps: 0 }),
+  drumHan: () => drumGeometry({ cracks: 5, pegs: 0, hideWraps: 2 }),
   pot: () => potGeometry({ shape: "pot" }),
   raft: () => raftGeometry(5),
 };
-const labels = { drum: "一面舊鼓的立體示意：木身、皮面、三根補釘與兩道皮帶", pot: "一只陶罐的立體示意", raft: "一張草筏的立體示意：五束草以繩捆紮" };
+const labels = { drum: "現代改編／示意（巴利本）：一面舊鼓的立體示意：木身、皮面、五處裂縫、三根木楔（數目為示意幾何參數，非經文數字；E05-SN20.7，SN 20.7:1.1–2.5；PTS SN II 266–267）", drumHan: "現代改編／示意（漢譯本）：一面舊鼓的立體示意：木身、皮面、五處裂縫、兩道牛皮纏縛（數目為示意幾何參數，非經文數字；E05-SA1258，T02 no. 99, 345b01–23；故事 b01–08）", pot: "一只陶罐的立體示意", raft: "現代改編／示意：一張草木筏的立體示意：五束草以繩捆紮（五束為示意幾何參數 raftGeometry(5)，非經文數字；C00-004-R9-01 story 欄，登錄摘要，非經文逐字；E00-MN22 MN 22:2–12、13.1–26、14.1；E00-MA200 T01 no.26, 763b01–764c14）" };
 window.viewers = {};
 for (const id of Object.keys(meshes)) {
   if (q.has("only") && q.get("only") !== id) continue;

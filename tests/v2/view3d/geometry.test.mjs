@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   lathe, cylinder, box, prism, merge, computeNormals, transform, bounds, assertGeometry,
   drumGeometry, potGeometry, raftGeometry, drumSlot, drumWrapY, DRUM_LIMITS, RAFT_LIMITS,
@@ -165,4 +166,42 @@ test("invalid input throws", () => {
   assert.throws(() => potGeometry({ shape: "vase" }), RangeError);
   assert.throws(() => raftGeometry(0), RangeError);
   assert.throws(() => raftGeometry(RAFT_LIMITS.bundles + 1), RangeError);
+});
+
+// R11 T65/T69/T71: presentation labels must not merge the two drum traditions,
+// invented counts must be marked as schematic geometry parameters, and the
+// visible (incl. static no-JS) block must carry 現代改編／示意 + locator +
+// 登錄摘要，非經文逐字 where a registry summary is shown.
+test("T65/T69/T71: harness and README separate drum traditions and mark schematic counts", () => {
+  const harness = readFileSync(new URL("./harness.html", import.meta.url), "utf8");
+  const readme = readFileSync(new URL("../../../runtime/view3d/README.md", import.meta.url), "utf8");
+  // Split geometries: Pali pegs only on one drum, Han hide wraps only on the other.
+  for (const src of [harness, readme]) {
+    assert.ok(!/cracks:\s*5,\s*pegs:\s*3,\s*hideWraps:\s*2/.test(src), "no merged pegs+hideWraps drum presentation");
+  }
+  assert.ok(harness.includes("drum: () => drumGeometry({ cracks: 5, pegs: 3, hideWraps: 0 })"));
+  assert.ok(harness.includes("drumHan: () => drumGeometry({ cracks: 5, pegs: 0, hideWraps: 2 })"));
+  assert.ok(readme.includes("drumGeometry({ cracks: 5, pegs: 3, hideWraps: 0 })"));
+  assert.ok(readme.includes("drumGeometry({ cracks: 5, pegs: 0, hideWraps: 2 })"));
+  // Labels match their geometry counts, name one tradition only, and carry the modern marker.
+  assert.ok(harness.includes("現代改編／示意（巴利本）：一面舊鼓的立體示意：木身、皮面、五處裂縫、三根木楔"));
+  assert.ok(harness.includes("E05-SN20.7，SN 20.7:1.1–2.5；PTS SN II 266–267"));
+  assert.ok(harness.includes("現代改編／示意（漢譯本）：一面舊鼓的立體示意：木身、皮面、五處裂縫、兩道牛皮纏縛"));
+  assert.ok(harness.includes("E05-SA1258，T02 no. 99, 345b01–23；故事 b01–08"));
+  assert.ok(readme.includes("現代改編／示意（巴利本）：古鼓，五處裂縫、三根木楔（數目為示意幾何參數，非經文數字；SN 20.7:1.1–2.5；PTS SN II 266–267）"));
+  assert.ok(readme.includes("現代改編／示意（漢譯本）：古鼓，五處裂縫、兩道牛皮纏縛（數目為示意幾何參數，非經文數字；T02 no. 99, 345b01–23；故事 b01–08）"));
+  // Raft: 草木 (not 草 only), five bundles explicitly a geometry parameter, not a scripture number.
+  assert.ok(harness.includes("現代改編／示意：一張草木筏的立體示意：五束草以繩捆紮（五束為示意幾何參數 raftGeometry(5)，非經文數字"));
+  assert.ok(harness.includes("raft: () => raftGeometry(5)"));
+  // Static (no-JS) visible captions in the same sections, before the module script.
+  const staticPart = harness.slice(0, harness.indexOf('<script type="module">'));
+  assert.ok(staticPart.includes("現代改編／示意（巴利本）") && staticPart.includes("三根木楔"));
+  assert.ok(staticPart.includes("現代改編／示意（漢譯本）") && staticPart.includes("兩道牛皮纏縛"));
+  assert.ok(staticPart.includes("登錄摘要，非經文逐字"));
+  assert.ok(staticPart.includes("收集草木紮成筏，渡到對岸"));
+  assert.ok(staticPart.includes("欄摘要，非經文逐字"));
+  assert.ok(staticPart.includes("C00-004-R9-01"));
+  assert.ok(staticPart.includes("MN 22:2–12、13.1–26、14.1"));
+  assert.ok(staticPart.includes("T01 no.26, 763b01–764c14"));
+  assert.ok(staticPart.includes("非經文數字"));
 });

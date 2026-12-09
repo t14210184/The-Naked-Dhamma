@@ -101,6 +101,17 @@ try {
       buttons: btns.map(b => b.tagName + ":" + b.type + ":" + b.textContent.replace(/[◀▶▲▼⟲]/g, "").trim()) };
   });
   check("canvas role=img with aria-label from label", a11y.role === "img" && /舊鼓/.test(a11y.label), a11y.label);
+  // R11 T69/T71: split drum traditions + visible schematic captions (aria-label alone is not visible marking).
+  const fidelity = await page.evaluate(() => {
+    const grab = id => {
+      const sec = document.querySelector(`section:has(#${id})`);
+      return { aria: window.viewers[id]?.canvas.getAttribute("aria-label") || "", visible: sec ? sec.innerText : "" };
+    };
+    return { drum: grab("drum"), drumHan: grab("drumHan"), raft: grab("raft") };
+  });
+  check("T69 Pali drum: aria+visible 現代改編／示意（巴利本）木楔五裂縫三木楔 locator, no 牛皮", /現代改編／示意（巴利本）/.test(fidelity.drum.aria) && /五處裂縫/.test(fidelity.drum.aria) && /三根木楔/.test(fidelity.drum.aria) && /SN 20\.7/.test(fidelity.drum.aria) && !/牛皮/.test(fidelity.drum.aria) && /現代改編／示意（巴利本）/.test(fidelity.drum.visible) && /登錄摘要，非經文逐字/.test(fidelity.drum.visible), fidelity.drum.aria);
+  check("T69 Han drum: separate viewer, aria+visible 現代改編／示意（漢譯本）兩道牛皮纏縛 locator, no 木楔", !!fidelity.drumHan.aria && /現代改編／示意（漢譯本）/.test(fidelity.drumHan.aria) && /兩道牛皮纏縛/.test(fidelity.drumHan.aria) && /T02 no\. 99/.test(fidelity.drumHan.aria) && !/木楔/.test(fidelity.drumHan.aria) && /現代改編／示意（漢譯本）/.test(fidelity.drumHan.visible) && /登錄摘要，非經文逐字/.test(fidelity.drumHan.visible), fidelity.drumHan.aria);
+  check("T71 raft: aria+visible 草木筏, 五束為示意幾何參數非經文數字, story 欄登錄摘要非經文逐字 + locators", /草木筏/.test(fidelity.raft.aria) && /五束草以繩捆紮/.test(fidelity.raft.aria) && /非經文數字/.test(fidelity.raft.aria) && /現代改編／示意/.test(fidelity.raft.visible) && /草木筏/.test(fidelity.raft.visible) && /非經文逐字/.test(fidelity.raft.visible) && /收集草木紮成筏，渡到對岸/.test(fidelity.raft.visible) && /MN 22:/.test(fidelity.raft.visible) && /T01 no\.26/.test(fidelity.raft.visible), fidelity.raft.aria);
   check("canvas focusable", a11y.tab === 0);
   check("rotation controls are labelled real buttons", a11y.group === "group" && !!a11y.glabel && a11y.buttons.length === 5 && a11y.buttons.every(b => /^BUTTON:button:\S+/.test(b)), a11y.buttons.join(", "));
 

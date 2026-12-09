@@ -64,16 +64,23 @@ How the slots behave:
 
 ## Viewer (`viewer.mjs`)
 
+現代改編／示意：下例的兩面古鼓分開呈現，兩傳本各自的補法不得合併成同一件鼓。巴利本以木楔修補，漢譯本以牛皮纏縛包鼓（命題 `C02-001-R9-01` 的 `differences` 欄，登錄摘要，非經文逐字）。標籤內的裂縫／木楔／牛皮纏縛數目是 `drumGeometry` 的示意幾何參數，與同處幾何一致，非經文數字。
+
 ```js
 import { createObjectViewer } from "./runtime/view3d/viewer.mjs";
 import { drumGeometry } from "./runtime/view3d/geometry.mjs";
 
-const v = createObjectViewer(document.querySelector("#drum"), { label: "古鼓：三處裂縫已補木楔", comfort: false });
-v.setMesh(drumGeometry({ cracks: 5, pegs: 3, hideWraps: 2 }));
+// 現代改編／示意（巴利本）：E05-SN20.7，locator SN 20.7:1.1–2.5；PTS SN II 266–267
+const v = createObjectViewer(document.querySelector("#drum"), { label: "現代改編／示意（巴利本）：古鼓，五處裂縫、三根木楔（數目為示意幾何參數，非經文數字；SN 20.7:1.1–2.5；PTS SN II 266–267）", comfort: false });
+v.setMesh(drumGeometry({ cracks: 5, pegs: 3, hideWraps: 0 }));
 v.setMaterial("peg", { color: "#e0b070" });
+// 現代改編／示意（漢譯本）：另開一面鼓分開呈現，不與巴利本木楔合併。E05-SA1258，locator T02 no. 99, 345b01–23；故事 b01–08
+const vHan = createObjectViewer(document.querySelector("#drum-han"), { label: "現代改編／示意（漢譯本）：古鼓，五處裂縫、兩道牛皮纏縛（數目為示意幾何參數，非經文數字；T02 no. 99, 345b01–23；故事 b01–08）", comfort: false });
+vHan.setMesh(drumGeometry({ cracks: 5, pegs: 0, hideWraps: 2 }));
 v.strike();          // a brief squash plus a light flash; returns false (no-op) when motion is disabled
 // … later
 v.dispose();
+vHan.dispose();
 ```
 
 ### Exports
