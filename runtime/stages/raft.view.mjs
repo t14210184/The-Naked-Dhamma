@@ -67,8 +67,7 @@ export function mount(el, ctx) {
   // Every cite shows the precise witness locators from witnessCards (registry literals);
   // a missing locator is shown as 段落定位待核, never invented.
   const citeBoth = () => `${SUMMARY}｜${esc(mn.title)}，${esc(locatorOrPending(mn.locator))}；${esc(ma.title)}，${esc(locatorOrPending(ma.locator))}`;
-  const snakeCite = citeBoth();
-  const snakeQ = role => `<blockquote class="raft-snake-quote" data-kind="summary" data-role="${role}">${esc(quote(role).snippet)}<cite>${snakeCite}</cite></blockquote>`;
+  const snakeQ = role => `<blockquote class="raft-snake-quote" data-kind="summary" data-role="${role}">${esc(quote(role).snippet)}<cite>${citeBoth()}｜${esc(quote(role).claim)}｜${esc(quote(role).field)}（登錄摘要，非經文逐字）</cite></blockquote>`;
   const snakeHtml = ["snake", "snakePoint", "snakeAsk"].map(snakeQ).join("") +
     `<details class="raft-snake-more"><summary>兩本的差異與這個譬喻的限制</summary>${["snakeDiffers", "snakeLimit"].map(snakeQ).join("")}</details>` +
     `<p class="raft-snake-loc">出處：${esc(mn.title)}，${esc(locatorOrPending(mn.locator))}；${esc(ma.title)}，${esc(locatorOrPending(ma.locator))}</p>`;
@@ -106,7 +105,9 @@ export function mount(el, ctx) {
 </div>
 <p class="raft-caption" data-role="caption"></p>
 <p class="raft-sound" data-role="sound"></p>
-<blockquote class="raft-quote" data-kind="summary" data-role="shore-quote" hidden><q>${esc(q.question.snippet)}</q><cite>${citeBoth()}</cite></blockquote>
+<p class="raft-paddle-note" data-role="paddle-note" hidden>現代改編／示意：手腳划水取自中部本的說法，漢譯本的渡水描述不同，這裡沒有把兩者合成同一件事。</p>
+<blockquote class="raft-snake-quote" data-kind="summary" data-role="paddle-differs" hidden><q>${esc(q.differs.snippet)}</q><cite>${citeBoth()}｜${esc(q.differs.claim)}｜${esc(q.differs.field)}（登錄摘要，非經文逐字）</cite></blockquote>
+<blockquote class="raft-quote" data-kind="summary" data-role="shore-quote" hidden><q>${esc(q.question.snippet)}</q><cite>${citeBoth()}｜${esc(q.question.claim)}｜${esc(q.question.field)}（登錄摘要，非經文逐字）</cite></blockquote>
 <div class="raft-actions" data-role="actions">
   ${btn("is-primary", "gather", BUTTONS.gather)}
   ${btn("is-primary", "bind", BUTTONS.bind)}
@@ -130,15 +131,15 @@ export function mount(el, ctx) {
 <section class="raft-closing" data-role="closing" aria-label="結果" hidden>
   <div class="raft-col" data-col="saw"><h3>你看到的</h3><p class="raft-cite">現代改編／示意</p><p data-role="saw"></p></div>
   <div class="raft-col" data-col="said"><h3>經文說的</h3>
-    <blockquote data-kind="summary">${esc(q.snakePoint.snippet)}<cite>${citeBoth()}</cite></blockquote>
-    <blockquote data-kind="summary">${esc(q.question.snippet)}<cite>${citeBoth()}</cite></blockquote>
-    <blockquote data-kind="summary">${esc(q.answer.snippet)}<cite>${citeBoth()}</cite></blockquote>
-    <blockquote data-kind="summary">${esc(q.differs.snippet)}<cite>${citeBoth()}</cite></blockquote>
-    <p class="raft-cite">登錄摘要，不是經文原句｜登錄摘要，非經文逐字（證據欄 support）｜${esc(mn.title)}：${esc(sup("E00-MN22").snippet)}（${esc(locatorOrPending(mn.locator))}）；${esc(ma.title)}：${esc(sup("E00-MA200").snippet)}（${esc(locatorOrPending(ma.locator))}）</p>
+    <blockquote data-kind="summary">${esc(q.snakePoint.snippet)}<cite>${citeBoth()}｜${esc(q.snakePoint.claim)}｜${esc(q.snakePoint.field)}（登錄摘要，非經文逐字）</cite></blockquote>
+    <blockquote data-kind="summary">${esc(q.question.snippet)}<cite>${citeBoth()}｜${esc(q.question.claim)}｜${esc(q.question.field)}（登錄摘要，非經文逐字）</cite></blockquote>
+    <blockquote data-kind="summary">${esc(q.answer.snippet)}<cite>${citeBoth()}｜${esc(q.answer.claim)}｜${esc(q.answer.field)}（登錄摘要，非經文逐字）</cite></blockquote>
+    <blockquote data-kind="summary">${esc(q.differs.snippet)}<cite>${citeBoth()}｜${esc(q.differs.claim)}｜${esc(q.differs.field)}（登錄摘要，非經文逐字）</cite></blockquote>
+    <p class="raft-cite">登錄摘要，不是經文原句｜登錄摘要，非經文逐字（證據欄 support）｜${esc(sup("E00-MN22").witness)}｜${esc(sup("E00-MN22").field)}（登錄摘要，非經文逐字）｜${esc(mn.title)}：${esc(sup("E00-MN22").snippet)}（${esc(locatorOrPending(mn.locator))}）；${esc(sup("E00-MA200").witness)}｜${esc(sup("E00-MA200").field)}（登錄摘要，非經文逐字）｜${esc(ma.title)}：${esc(sup("E00-MA200").snippet)}（${esc(locatorOrPending(ma.locator))}）</p>
   </div>
   <div class="raft-col" data-col="limits"><h3>模型的限制</h3>
-    <blockquote data-kind="summary">${esc(q.snakeLimit.snippet)}<cite>${citeBoth()}</cite></blockquote>
-    <blockquote data-kind="summary">${esc(q.limit.snippet)}<cite>${citeBoth()}</cite></blockquote>
+    <blockquote data-kind="summary">${esc(q.snakeLimit.snippet)}<cite>${citeBoth()}｜${esc(q.snakeLimit.claim)}｜${esc(q.snakeLimit.field)}（登錄摘要，非經文逐字）</cite></blockquote>
+    <blockquote data-kind="summary">${esc(q.limit.snippet)}<cite>${citeBoth()}｜${esc(q.limit.claim)}｜${esc(q.limit.field)}（登錄摘要，非經文逐字）</cite></blockquote>
     <p>${esc(scene.closing.limits)}</p></div>
 </section>
 </section>`;
@@ -271,6 +272,8 @@ export function mount(el, ctx) {
     // text + controls
     const caption = captionFor(g);
     captionEl.textContent = caption;
+    $('[data-role="paddle-note"]').hidden = g.phase !== "cross";
+    $('[data-role="paddle-differs"]').hidden = g.phase !== "cross";
     $('[data-role="shore-quote"]').hidden = g.phase !== "shore";
     const closing = $('[data-role="closing"]');
     closing.hidden = g.phase !== "walk";

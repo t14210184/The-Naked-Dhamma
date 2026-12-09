@@ -78,7 +78,8 @@ export function mount(el, ctx) {
   R.slot = root.querySelector("#fa-puppet-slot");
   R.togs = [...root.querySelectorAll('[data-act="witness"]')];
   R.items = Object.fromEntries(["kept", "dropped", "tray"].map((z) => [z, root.querySelector(`[data-items="${z}"]`)]));
-  R.trayline.innerHTML = `<strong>${esc(TRAY_LABEL)}</strong>：${esc(TRAY_LIMIT)}。`;
+  // TRAY_LIMIT is a literal snippet of the claim `limitations` field (see data.mjs); cite it here.
+  R.trayline.innerHTML = `<strong>${esc(TRAY_LABEL)}</strong>：${esc(TRAY_LIMIT)}（登錄主張 ${esc(scene.claim)}｜欄位：限制（limitations）｜登錄摘要，非經文逐字）。`;
 
   let game = null;
   let puppetFor = -1;
@@ -242,7 +243,7 @@ export function mount(el, ctx) {
 <h3>經文說的</h3>
 ${claimQ.filter((_, k) => scene.claimQuotes[k].snippet.includes("身分不能代替查驗")).join("")}
 <details class="fa-more"><summary class="fa-btn">展開其餘經文引文與出處（${WITNESS[w].toggleLabel}）</summary>${claimQ.filter((_, k) => !scene.claimQuotes[k].snippet.includes("身分不能代替查驗")).join("")}${evQ.join("")}</details>
-<h3>模型的限制</h3><p class="fa-closing-p">${esc(scene.closing.limits)}</p>`;
+<h3>模型的限制</h3><p class="fa-closing-p">${esc(scene.closing.limits)}<span class="fa-cite">（登錄主張 ${esc(scene.claim)}｜欄位：限制（limitations）｜登錄摘要，非經文逐字）</span></p>`;
     if (justDone) ctx.announce("五位旅人都有了結果。結語出現在頁面下方：你看到的、經文說的、模型的限制。");
   }
 
@@ -251,8 +252,10 @@ ${claimQ.filter((_, k) => scene.claimQuotes[k].snippet.includes("身分不能代
     if (cardKey === w) return;
     cardKey = w;
     const W = WITNESS[w];
+    // W.independence is a literal snippet of each listed evidence item's `independence` field; cite ID+field here.
+    const independenceCite = W.evidence.map((e) => `${esc(e.id)} ${FIELD_LABEL.independence}（independence）`).join("；");
     R.card.innerHTML = W.evidence.map((e) => `<p><strong>${esc(e.title)}</strong>${esc(e.locator)}</p>`).join("") +
-      `<p>${esc(W.independence)}${w === "pali" ? "（合為一系，不算兩個）" : ""}</p><p>排架：${W.shelves.map((s) => SHELF_LABEL[s]).join("、")}</p>`;
+      `<p>${esc(W.independence)}${w === "pali" ? "（合為一系，不算兩個）" : ""}<span class="fa-cite">（證據 ${independenceCite}｜登錄摘要，非經文逐字）</span></p><p>排架：${W.shelves.map((s) => SHELF_LABEL[s]).join("、")}</p>`;
   }
 
   function render(g, prev, replay) {
@@ -302,7 +305,7 @@ ${claimQ.filter((_, k) => scene.claimQuotes[k].snippet.includes("身分不能代
     render(g, prev, pe0 && e0.checked.length > pe0.checked.length ? e0.checked[e0.checked.length - 1] : null);
     const e = entryOf(g, g.selected);
     if (prev && entryOf(prev, g.selected, prev.witness) !== e && prev.witness === g.witness && e.checked.length > entryOf(prev, g.selected).checked.length) {
-      try { ctx.audio.play(toneFor(g)); } catch { /* audio is optional */ }
+      try { if (ctx.audio && ctx.audio.enabled) ctx.audio.play(toneFor(g)); } catch { /* audio is optional */ }
     }
     say(text);
   }

@@ -39,7 +39,7 @@ const live = document.getElementById("live");
 const ctx = {
   dispatch: e => store.dispatch(e),
   getState: () => store.getState(),
-  audio: { enabled: false, play() {} },
+  audio: { enabled: true, plays: [], play(spec) { this.plays.push(spec); } },
   comfort: { on: q.get("comfort") === "1" || q.get("comfortObj") === "1" },
   reducedMotion: q.get("rm") === "1" || matchMedia("(prefers-reduced-motion: reduce)").matches,
   announce: t => { announced.push(t); live.textContent = t; },
@@ -53,7 +53,7 @@ function doMount() {
   unsub = store.subscribe((s, p) => view.update(s, p));
 }
 function doDispose() { unsub && unsub(); unsub = null; view && view.dispose(); view = null; }
-window.__h = { store, ctx, announced, mount: doMount, dispose: doDispose, isMounted: () => !!view };
+window.__h = { store, ctx, announced, audioPlays: ctx.audio.plays, mount: doMount, dispose: doDispose, isMounted: () => !!view };
 if (q.get("auto") !== "0") doMount();
 document.documentElement.dataset.ready = "1";
 </script>

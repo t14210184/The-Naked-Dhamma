@@ -391,6 +391,62 @@ async function multiAnswerChecks() {
   await s.ctx.close();
 }
 
+// ---- 3c2. R-24/R-25/caption fix + R-33 silence: per-row registry-field captions, separate 巴利本/漢譯本 lines, literal support codes, no audio requested ----
+async function captionGroupingAudioChecks() {
+  const s = await open({ w: 390, h: 844, touch: true }), { page } = s;
+  const audioPlays = () => page.evaluate(() => window.__h.audioPlays.map(String));
+  check("R-33: no audio requested at start", (await audioPlays()).length === 0);
+  const sayInfo = () => page.evaluate(() => {
+    const say = document.querySelector(".ele-say");
+    const els = [...say.querySelectorAll("[data-witness-line], li[data-witness]")];
+    return {
+      headings: [...say.querySelectorAll("[data-witness-line]")].map(h => [h.dataset.witnessLine, h.textContent.trim()]),
+      order: els.map(el => el.dataset.witnessLine ? `line:${el.dataset.witnessLine}:${el.textContent.trim()}` : `row:${el.dataset.witness}:${el.textContent}`),
+      rows: [...say.querySelectorAll("li[data-witness]")].map(l => ({ witness: l.dataset.witness, text: l.textContent, src: l.querySelector(".src")?.textContent || "" })),
+      text: say.innerText,
+    };
+  });
+  // R-25 body: Pali 身如倉 must not be presented as a shared answer with Han back/belly.
+  await act(s, "button[data-part=body]"); await settle(page, 120);
+  let info = await sayInfo();
+  check("R-25/caption: body shows separate 巴利本 and 漢譯本 labelled lines", JSON.stringify(info.headings) === JSON.stringify([["pali", "巴利本"], ["han", "漢譯本"]]), JSON.stringify(info.headings));
+  check("R-25: body 巴利本 line/order precedes its Pali row and the 漢譯本 line precedes the Han rows", info.order[0].startsWith("line:pali:巴利本") && info.order[1].startsWith("row:pali:") && info.order[2].startsWith("line:han:漢譯本") && info.order.slice(3).every(o => o.startsWith("row:han:")), info.order.join("|"));
+  {
+    const pali = info.rows.filter(r => r.witness === "pali").map(r => r.text).join(" ");
+    const han = info.rows.filter(r => r.witness === "han").map(r => r.text).join(" ");
+    check("R-25: body Pali row is 身如倉 only, Han rows are 背如丘阜/腹如壁 only", pali.includes("身如倉") && !pali.includes("背如丘阜") && !pali.includes("腹如壁") && han.includes("背如丘阜") && han.includes("腹如壁") && !han.includes("身如倉"), pali + " || " + han);
+  }
+  check("caption fix: body rows caption the row's own registry field differences (登錄摘要), not a paraphrase label", info.rows.length === 3 && info.rows.every(r => r.src === "C00-010-R9-01｜differences（登錄摘要，非經文逐字）"), JSON.stringify(info.rows.map(r => r.src)));
+  // R-25 foreleg: Pali foot must not be presented as shared with Han shoulder/track.
+  await act(s, "button[data-part=foreleg]"); await settle(page, 120);
+  info = await sayInfo();
+  check("R-25: foreleg shows separate 巴利本 and 漢譯本 labelled lines", JSON.stringify(info.headings) === JSON.stringify([["pali", "巴利本"], ["han", "漢譯本"]]), JSON.stringify(info.headings));
+  {
+    const pali = info.rows.filter(r => r.witness === "pali").map(r => r.text).join(" ");
+    const han = info.rows.filter(r => r.witness === "han").map(r => r.text).join(" ");
+    check("R-25: foreleg Pali row is 足如柱 only, Han rows are 膊如柱/跡如臼 only", pali.includes("足如柱") && !pali.includes("膊如柱") && !pali.includes("跡如臼") && han.includes("膊如柱") && han.includes("跡如臼") && !han.includes("足如柱"), pali + " || " + han);
+    check("R-25: foreleg touch target is kept (摸前腿 pressed)", (await state(page)).at === "foreleg");
+  }
+  check("caption fix: foreleg rows caption differences（登錄摘要，非經文逐字） from each answer's field", info.rows.length === 3 && info.rows.every(r => r.src.includes("differences（登錄摘要，非經文逐字）") && !r.src.includes("白話改寫")), JSON.stringify(info.rows.map(r => r.src)));
+  // Caption fix on an ordinary row too: ear answers are registry differences snippets.
+  await act(s, "button[data-part=ear]"); await settle(page, 120);
+  info = await sayInfo();
+  check("caption fix: ear rows caption differences（登錄摘要，非經文逐字）, never 白話改寫 for registry text", info.rows.length === 2 && info.rows.every(r => r.src === "C00-010-R9-01｜differences（登錄摘要，非經文逐字）"), JSON.stringify(info.rows.map(r => r.src)));
+  check("R-33: no audio requested during touches", (await audioPlays()).length === 0, JSON.stringify(await audioPlays()));
+  // R-24 closing support line + R-33 through argue/lift.
+  await act(s, "button[data-part=head]"); await settle(page, 80);
+  await act(s, "button[data-act=argue]"); await settle(page, 120);
+  await act(s, "button[data-act=witness][data-w=han]"); await settle(page, 120);
+  await act(s, "button[data-act=lift]"); await settle(page, 520); await paperSettled(page);
+  const closingText = await page.evaluate(() => document.querySelector("[data-role=closing]").innerText);
+  check("R-24: closing support line prints literal 證據 E00-UD6.4 with 登錄欄位：support", closingText.includes("證據 E00-UD6.4｜登錄欄位：support"), closingText.slice(0, 400));
+  check("R-24: closing support line prints literal 證據 E00-DA30 with 登錄欄位：support", closingText.includes("證據 E00-DA30｜登錄欄位：support"), closingText.slice(0, 400));
+  check("R-33: no audio requested during argue/witness/lift play", (await audioPlays()).length === 0, JSON.stringify(await audioPlays()));
+  check("R-33: no audio file requested during play", !s.requests.some(u => /\.(mp3|wav|ogg|m4a|flac)(\?|$)/i.test(u)), s.requests.join(","));
+  check("R-24/R-25/caption: zero console errors", s.errors.length === 0, s.errors.join(" | "));
+  await s.ctx.close();
+}
+
 // ---- 3d. comfort as a lifecycle object {on:false} / {on:true} --------------------------------------------------
 async function comfortObjectChecks() {
   for (const [label, query, on] of [["off", "comfortObj=0", false], ["on", "comfortObj=1", true]]) {
@@ -542,6 +598,7 @@ try {
   await pointerFlow();
   await pointerRestFlow();
   await multiAnswerChecks();
+  await captionGroupingAudioChecks();
   await comfortObjectChecks();
   await a11yNamesLiveChecks();
   await mobileNormalChecks();

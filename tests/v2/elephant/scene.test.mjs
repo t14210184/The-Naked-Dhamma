@@ -260,6 +260,51 @@ test("T22/T23: support snippets are labelled with field, non-verbatim disclaimer
   }
 });
 
+test("caption fix: say-box rows caption each answer from its own registry field, never a hard-coded field; no-field rows are 白話改寫", () => {
+  for (const p of PARTS) for (const k of ["pali", "han"]) for (const a of p[k]) {
+    assert.ok(a.field, `${p.id}.${k} (${a.text}) records its registry field`);
+    assert.ok(ALLOWED_CLAIM_FIELDS.includes(a.field), `${p.id}.${k}: field ${a.field} is a claim field`);
+    assert.ok(claim[a.field].includes(a.text), `${p.id}.${k}: ${a.text} is a literal substring of claim.${a.field}`);
+  }
+  const viewSrc = readFileSync(new URL("../../../runtime/stages/elephant.view.mjs", import.meta.url), "utf8");
+  assert.ok(!viewSrc.includes("｜differences（登錄摘要"), "view must not hard-code the differences field on every say-box row");
+  assert.ok(viewSrc.includes("${esc(sourceCaption(a))}"), "say-box caption is interpolated from each answer via sourceCaption(a)");
+  assert.ok(viewSrc.includes("a && a.field ? `${a.field}（登錄摘要，非經文逐字）` : \"白話改寫\""), "a row with no registry field is labelled 白話改寫, not 登錄摘要");
+});
+
+test("R-24: closing support line prints the literal evidence codes E00-UD6.4 / E00-DA30 with field support", () => {
+  const viewSrc = readFileSync(new URL("../../../runtime/stages/elephant.view.mjs", import.meta.url), "utf8");
+  assert.ok(viewSrc.includes("證據 ${esc(q.witness)}｜登錄欄位：${esc(q.field)}"), "closing support line prints 證據 <code>｜登錄欄位：<field> from scene.quotes");
+  const supportQuotes = scene.quotes.filter(x => x.field === "support");
+  assert.deepEqual(supportQuotes.map(q => q.witness).sort(), ["E00-DA30", "E00-UD6.4"]);
+  for (const q of supportQuotes) {
+    assert.equal(q.field, "support", `${q.witness}: field is support`);
+    assert.ok(String(evidence(q.witness).support).includes(q.snippet), `${q.witness}.support snippet unchanged: ${q.snippet}`);
+  }
+});
+
+test("R-25: every touch result separates the Pali answer and the Han answer(s) as labelled 巴利本 / 漢譯本 lines", () => {
+  const viewSrc = readFileSync(new URL("../../../runtime/stages/elephant.view.mjs", import.meta.url), "utf8");
+  assert.ok(viewSrc.includes('data-witness-line="pali">巴利本<'), "Pali line is labelled 巴利本");
+  assert.ok(viewSrc.includes('data-witness-line="han">漢譯本<'), "Han line is labelled 漢譯本");
+  assert.ok(viewSrc.includes('data-witness-group="pali"') && viewSrc.includes('data-witness-group="han"'), "Pali and Han rows sit in separate witness groups");
+  // The two grouped targets from R-25 keep their body-part targets but never merge answers.
+  const body = PARTS.find(p => p.id === "body"), foreleg = PARTS.find(p => p.id === "foreleg");
+  assert.deepEqual(body.pali.map(a => a.text), ["身如倉"]);
+  assert.deepEqual(body.han.map(a => a.text), ["背如丘阜", "腹如壁"]);
+  assert.deepEqual(foreleg.pali.map(a => a.text), ["足如柱"]);
+  assert.deepEqual(foreleg.han.map(a => a.text), ["膊如柱", "跡如臼"]);
+  assert.ok(viewSrc.includes("不代表兩本的部位一一對應"), "say box states the grouped touch target implies no one-to-one correspondence");
+});
+
+test("R-33: elephant.mjs exports no toneFor and the view imports none", () => {
+  const stageSrc = readFileSync(new URL("../../../runtime/stages/elephant.mjs", import.meta.url), "utf8");
+  const viewSrc = readFileSync(new URL("../../../runtime/stages/elephant.view.mjs", import.meta.url), "utf8");
+  assert.ok(!stageSrc.includes("export function toneFor"), "no toneFor export remains in elephant.mjs");
+  assert.ok(!viewSrc.includes("toneFor"), "view does not import toneFor");
+  assert.ok(!viewSrc.includes("audio.play"), "view never requests audio");
+});
+
 test("T29: every announceFor branch is prefixed with 現代改編／示意", () => {
   const viewSrc = readFileSync(new URL("../../../runtime/stages/elephant.view.mjs", import.meta.url), "utf8");
   const start = viewSrc.indexOf('const MODERN_PREFIX = "現代改編／示意："');

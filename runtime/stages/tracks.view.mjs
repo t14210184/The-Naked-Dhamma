@@ -252,7 +252,7 @@ export function mount(el, ctx) {
       names.length ? `${U.sawInspected}${names.join("、")}。` : U.sawNone,
       g.attempts > 0 ? U.sawTried : U.sawTriedNot
     ];
-    const sup = id => `<li data-literal="witness">${esc(witnessLine(id))}　<span class="tk-supportlabel">${esc(U.summaryLabel)}（support）</span>：<span data-literal="support">${esc(scene.quotes.find(q => q.witness === id && q.field === "support").snippet)}</span></li>`;
+    const sup = id => `<li data-literal="witness">${esc(witnessLine(id))}　<span class="tk-supportlabel">${esc(U.summaryLabel)}｜證據 ${esc(id)}（support）</span>：<span data-literal="support">${esc(scene.quotes.find(q => q.witness === id && q.field === "support").snippet)}</span></li>`;
     closing.innerHTML = `
     <div data-col="saw"><h3>${esc(U.closingHeadings.saw)}</h3><p class="tk-cite">${esc(scene.labels[2])}</p><p>${esc(scene.closing.saw)}</p><p>${esc(dyn.join(" "))}</p></div>
     <div data-col="scripture"><h3>${esc(U.closingHeadings.scripture)}</h3>${litBlock(Q.prints)}${litBlock(Q.seeing)}${litBlock(Q.endpoint)}

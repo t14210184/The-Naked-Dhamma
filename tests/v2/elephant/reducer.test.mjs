@@ -116,11 +116,17 @@ test("reducer source has no DOM, clock or random", async () => {
   }
 });
 
-test("toneFor is pure and captions every sound", () => {
-  assert.equal(stage.toneFor(stage.initialGame()), null);
-  for (const e of [[{ type: "LOOK", part: "ear" }], [{ type: "LOOK", part: "ear" }, { type: "LOOK", part: "head" }, { type: "ARGUE" }], [{ type: "LIFT" }]]) {
-    const t = stage.toneFor(run(...e)); assert.ok(t && t.caption);
-  }
+test("R-33: silent elephant stage exports no toneFor and the view requests no audio", async () => {
+  // No production code (view, boot/lifecycle, shell) imports a toneFor from this stage:
+  // the view plays no audio, so the dead sound-spec export was removed rather than kept.
+  assert.equal(stage.toneFor, undefined, "elephant.mjs must not export toneFor");
+  const { readFileSync } = await import("node:fs");
+  const stageSrc = readFileSync(new URL("../../../runtime/stages/elephant.mjs", import.meta.url), "utf8");
+  const viewSrc = readFileSync(new URL("../../../runtime/stages/elephant.view.mjs", import.meta.url), "utf8");
+  assert.ok(!stageSrc.includes("export function toneFor") && !stageSrc.includes("export const toneFor"), "elephant.mjs source has no toneFor export");
+  assert.ok(!viewSrc.includes("toneFor"), "elephant.view.mjs does not import toneFor");
+  assert.ok(!viewSrc.includes("audio.play"), "elephant.view.mjs never calls audio.play");
+  assert.doesNotMatch(viewSrc, /usesAudio\s*=\s*true/, "elephant view does not declare usesAudio");
 });
 
 test("part data: eight parts, both witnesses answer every part", () => {

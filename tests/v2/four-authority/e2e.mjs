@@ -326,6 +326,77 @@ for (const w of [320, 390, 1440]) {
   await b.ctx.close();
 }
 
+// ================= 8b. R-20 stubbed ctx.audio: no sound before a user action, sound only when a comparison raises the checked count, never when disabled, caption always announced =================
+// The stub records every ctx.audio.play(spec) call unconditionally (it does not filter on
+// `enabled`), so these checks prove the view itself gates on ctx.audio.enabled. Real hearing,
+// caption synchrony on a real device and screen-reader behaviour remain NOT_RUN and are not claimed.
+{
+  const { page, ctx } = await open({ w: 390 });
+  try {
+    await page.evaluate(() => {
+      window.__faAudioStub = { enabled: true, calls: [], play(spec) { this.calls.push(spec); } };
+      window.__fa.ctx.audio = window.__faAudioStub;
+    });
+    const stubCalls = () => page.evaluate(() => window.__faAudioStub.calls.map((c) => c.kind));
+    const lastAnnounced = () => page.evaluate(() => window.__fa.announced.at(-1));
+    const liveText = () => page.evaluate(() => document.getElementById("live").textContent);
+    const captionAnnounced = async (msg) => {
+      const norm = (s) => String(s).replace(/\s+/g, " ").trim();
+      const cap = await caption(page);
+      ok(cap.length > 0, msg + ": caption visible");
+      eq(norm(await lastAnnounced()), norm(cap), msg + ": caption announced via ctx.announce");
+      eq(norm(await liveText()), norm(cap), msg + ": caption reaches the aria-live region");
+      return cap;
+    };
+    // No sound before a user action, even with an enabled stub installed after mount.
+    eq(await stubCalls(), [], "R-20: no sound before a user action (initial mount, enabled stub)");
+    ok((await captionAnnounced("R-20 initial")).includes("先對照"), "R-20: initial caption announced before any action");
+    // User actions that do not raise the checked count play nothing.
+    await tap(page, '[data-act="select"][data-i="1"]');
+    eq(await stubCalls(), [], "R-20: selecting a traveller (checked unchanged) plays nothing");
+    await captionAnnounced("R-20 select");
+    await tap(page, '[data-act="retag"]');
+    eq(await stubCalls(), [], "R-20: retagging (checked unchanged) plays nothing");
+    await captionAnnounced("R-20 retag");
+    await tap(page, '[data-act="witness"][data-w="da2"]');
+    eq(await stubCalls(), [], "R-20: switching arrangement (checked unchanged) plays nothing");
+    await captionAnnounced("R-20 witness da2");
+    await tap(page, '[data-act="witness"][data-w="pali"]');
+    eq(await stubCalls(), [], "R-20: switching back (checked unchanged) plays nothing");
+    await tap(page, '[data-act="park"]');
+    eq(await stubCalls(), [], "R-20: parking (checked unchanged) plays nothing");
+    await captionAnnounced("R-20 park");
+    await tap(page, '[data-act="park"]');
+    eq(await stubCalls(), [], "R-20: unparking (checked unchanged) plays nothing");
+    // A comparison that raises the checked count requests exactly one sound, with its caption.
+    await tap(page, '[data-shelf="jing"]');
+    eq((await game(page)).boards.pali[1].checked, ["jing"], "R-20: 經 comparison raised checked count 0->1");
+    eq(await stubCalls(), ["hold"], "R-20: sound requested only after the checked count rose");
+    ok((await captionAnnounced("R-20 compare jing")).includes("對照「經」"), "R-20: jing compare caption announced alongside the sound");
+    // Re-pressing an already-checked shelf raises nothing: no new sound, caption still announced.
+    await tap(page, '[data-shelf="jing"]');
+    eq(await stubCalls(), ["hold"], "R-20: re-pressing a checked shelf (checked unchanged) plays nothing new");
+    ok((await captionAnnounced("R-20 re-press jing")).includes("已經對照過"), "R-20: re-press caption announced");
+    await tap(page, '[data-shelf="lu"]');
+    eq((await game(page)).boards.pali[1].checked, ["jing", "lu"], "R-20: 律 comparison raised checked count 1->2");
+    eq(await stubCalls(), ["hold", "set-aside"], "R-20: resolving comparison requests the set-aside sound");
+    ok((await captionAnnounced("R-20 compare lu")).includes("對照「律」"), "R-20: 律 compare caption announced alongside the sound");
+    // Disabled: the view must not call the (recording) stub at all, while captions continue.
+    await page.evaluate(() => { window.__fa.ctx.audio.enabled = false; });
+    eq(await page.evaluate(() => window.__fa.ctx.audio.enabled), false, "R-20: stub disabled");
+    await tap(page, '[data-act="select"][data-i="0"]');
+    await tap(page, '[data-shelf="jing"]');
+    eq((await game(page)).boards.pali[0].checked, ["jing"], "R-20: disabled compare still raises checked count");
+    eq(await stubCalls(), ["hold", "set-aside"], "R-20: never when audio is disabled (stub play not called)");
+    ok((await captionAnnounced("R-20 disabled compare jing")).includes("對照「經」"), "R-20: caption announced even when audio is disabled");
+    await tap(page, '[data-shelf="lu"]');
+    eq(await stubCalls(), ["hold", "set-aside"], "R-20: disabled resolving compare also plays nothing");
+    ok((await captionAnnounced("R-20 disabled compare lu")).includes("全部對上"), "R-20: resolving caption announced even when audio is disabled");
+  } finally {
+    await ctx.close();
+  }
+}
+
 // ================= 9. dispose leaves nothing behind; remount works =================
 {
   const { page, ctx } = await open({ w: 390 });
@@ -548,6 +619,34 @@ for (const { w, h } of [{ w: 390, h: 844 }, { w: 320, h: 640 }]) {
     await dragShelf("fa");
     eq((await game(page)).boards.da2[0].checked, ["jing", "lu", "fa"], `da2 drag 法 @${w}x${h}`);
     eq(await outcome(page), "kept", `da2 drag completes across all three shelves @${w}x${h}`);
+  } finally {
+    await ctx.close();
+  }
+}
+
+// ================= 18. R-11: tray line, witness card and closing limits each name ID + actual registry field =================
+{
+  const { page, ctx } = await open({ w: 390 });
+  try {
+    const trayText = await page.locator(".fa-trayline").textContent();
+    ok(trayText.includes("證據不足暫存、不發布冒稱原話的現代教學第三路是本作品設計，不是兩經另列的第三種處置"), "R-11 tray line quotes the limitations snippet");
+    ok(trayText.includes(scene.claim) && trayText.includes("limitations") && trayText.includes("登錄摘要，非經文逐字"), "R-11 tray line names claim ID + limitations field at the text: " + trayText);
+    ok(!trayText.includes("independence"), "R-11 tray line does not cite some other row's field");
+    const paliCard = await page.locator(".fa-card").textContent();
+    ok(paliCard.includes(WITNESS.pali.independence), "R-11 pali card quotes the independence text");
+    ok(paliCard.includes("E01-DN16-F 欄位：獨立性（independence）") && paliCard.includes("E01-AN4.180-F 欄位：獨立性（independence）"), "R-11 pali card names each evidence ID + independence field at the text");
+    ok(!paliCard.includes("limitations"), "R-11 pali card does not cite some other row's field");
+    await tap(page, '[data-act="witness"][data-w="da2"]');
+    const da2Card = await page.locator(".fa-card").textContent();
+    ok(da2Card.includes(WITNESS.da2.independence), "R-11 da2 card quotes its own independence text");
+    ok(da2Card.includes("E02-DA2-F 欄位：獨立性（independence）"), "R-11 da2 card names E02-DA2-F + independence field at the text");
+    ok(!da2Card.includes("E01-DN16-F") && !da2Card.includes("limitations"), "R-11 da2 card cites neither the pali evidence nor another row's field");
+    await tap(page, '[data-act="witness"][data-w="pali"]');
+    await playPali(page, (s) => tap(page, s));
+    const limitsText = await page.evaluate(() => [...document.querySelectorAll('[data-r="closing"] p')].find((p) => p.textContent.includes("經文中的古代教內裁決"))?.textContent || "");
+    ok(limitsText.includes(scene.closing.limits), "R-11 closing limits quote the limitations text verbatim");
+    ok(limitsText.includes(scene.claim) && limitsText.includes("limitations") && limitsText.includes("登錄摘要，非經文逐字"), "R-11 closing limits name claim ID + limitations field at the text");
+    ok(!limitsText.includes("independence"), "R-11 closing limits does not cite some other row's field");
   } finally {
     await ctx.close();
   }

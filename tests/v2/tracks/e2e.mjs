@@ -197,6 +197,13 @@ for (const vp of VIEWPORTS) {
   check(`${L}: closing says the early try was held`, closingText.includes("還不能確定"));
   check(`${L}: closing quotes carry the summary-not-scripture label`, closingText.includes("登錄摘要，不是經文原句"));
   check(`${L}: closing statement quote includes the not-the-endpoint clause`, closingText.includes("四禪也不是修行終點"));
+  const supItems = await page.evaluate(() => [...document.querySelectorAll('[data-closing] [data-literal="support"]')].map(el => el.closest("li") ? el.closest("li").textContent : ""));
+  check(`${L}: closing support list has one item per witness`, supItems.length === scene.witnessesShown.length, JSON.stringify(supItems));
+  for (const wId of scene.witnessesShown) {
+    const supQuote = scene.quotes.find(x => x.witness === wId && x.field === "support");
+    const supItem = supItems.find(t => t.includes(supQuote.snippet));
+    check(`${L}: closing support item prints literal evidence code + support field (${wId})`, !!supItem && supItem.includes(`證據 ${wId}`) && supItem.includes(`（${supQuote.field}）`) && supItem.includes(scene.ui.summaryLabel), supItem || "");
+  }
   const limitsText = await page.locator('[data-col="limits"]').innerText();
   check(`${L}: limits column cites a witness with its locator`, limitsText.includes("《中部》第27經〈象跡喻小經〉") && limitsText.includes("MN27:2–27") && limitsText.includes("《中阿含》第146經〈象跡喻經〉"), limitsText.slice(0, 160));
   await auditText(page, `${L} closing`);

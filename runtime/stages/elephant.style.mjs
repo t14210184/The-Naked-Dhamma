@@ -70,6 +70,7 @@ html.comfort .ele *,html.comfort .ele *::before,html.comfort .ele *::after{anima
 .ele-say .ele-loc{font-size:.85em;color:#5a4636;overflow-wrap:anywhere}
 .ele-say q{quotes:none;font-weight:700;font-size:1.12em}
 .ele-say .say-note{margin:6px 0 0;font-size:.82em;color:#5a4636}
+.ele-say .witness-line{margin:6px 0 2px;font-weight:700;font-size:.9em;color:var(--indigo)}
 /* buttons */
 .ele button{font:inherit;color:var(--ink);min-width:48px;min-height:48px;padding:6px 10px;border:2px solid var(--wood);border-radius:12px;background:linear-gradient(#f8e7b2,#ecd08a);box-shadow:0 3px 0 rgba(119,69,42,.55);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;line-height:1.25}
 .ele button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(119,69,42,.55)}
@@ -130,10 +131,20 @@ html.comfort .ele-labels li{padding:4px 12px}
    The locator stays in its row right after the witness tag; only the width grows.
    Below this width the stacked layout is unchanged. */
 @media (min-width:960px){
-  .ele{max-width:1120px}
+  .ele{max-width:1280px}
   .ele-main{display:flex;gap:18px;align-items:flex-start}
-  .ele-main .ele-stage{flex:0 1 480px;min-width:0;margin:0}
-  .ele-main .ele-say{flex:1 1 560px;min-width:0;margin-top:0}
+  .ele-main .ele-stage{flex:0 1 380px;min-width:0;margin:0}
+  .ele-main .ele-say{flex:1 1 680px;min-width:0;margin-top:0}
   .ele-main .ele-say::before{display:none}
+  /* comfort at wide widths: keep 28px/1.5 text and 56px controls, tighten only the
+     say box's own spacing so the whole answer box fits the first 1440x900 viewport
+     (a narrower stage gives the box ~260px more width, so its rows wrap less). */
+  .ele[data-comfort] .ele-labels,html.comfort .ele .ele-labels{margin-bottom:4px}
+  .ele[data-comfort] .ele-say,html.comfort .ele .ele-say{padding:6px 14px 8px}
+  .ele[data-comfort] .ele-say .who,html.comfort .ele .ele-say .who{margin-bottom:2px}
+  .ele[data-comfort] .ele-say ul,html.comfort .ele .ele-say ul{margin-top:0}
+  .ele[data-comfort] .ele-say li,html.comfort .ele .ele-say li{padding:1px 0}
+  .ele[data-comfort] .ele-say .witness-line,html.comfort .ele .ele-say .witness-line{margin:2px 0 0}
+  .ele[data-comfort] .ele-say .say-note,html.comfort .ele .ele-say .say-note{margin-top:2px}
 }
 `;

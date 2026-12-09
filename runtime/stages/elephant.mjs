@@ -39,10 +39,5 @@ export function reduceGame(game, event) {
   }
 }
 
-// Optional pure audio parameters (sound is off by default; every sound has a caption in the view).
-export function toneFor(game) {
-  if (game.screen === "up") return { kind: "lift", caption: "紙屏升起的輕響" };
-  if (game.argued) return { kind: "murmur", caption: "幾個人各說各的" };
-  if (game.at) return { kind: "tap", partIndex: PART_IDS.indexOf(game.at), caption: "輕輕一點" };
-  return null;
-}
+// R-33: this is a silent scene. No production code imports a sound-spec helper from
+// this stage (the view requests no audio and exports no usesAudio), so none is exported.

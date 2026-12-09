@@ -82,14 +82,21 @@ export function mount(el, ctx) {
     (right ? armR : armL).style.transform = at || cx !== REST.cx ? `rotate(${phi.toFixed(1)}deg)` : "";
     (right ? armL : armR).style.transform = "";
   }
+  // Caption from the registry field the row's own text is taken from (answer.field);
+  // a row with no recorded registry field is a modern paraphrase, never 登錄摘要.
+  const sourceCaption = a => a && a.field ? `${a.field}（登錄摘要，非經文逐字）` : "白話改寫";
+  const witnessBen = k => (k === "pali" ? "巴利本" : "漢譯本");
   const sayHtml = (at, up) => {
     if (up) return `<p class="who">現代改編／示意</p><p class="say-title">紙屏升起，整頭象一次看見。</p>`;
     if (!at) return `<p class="who">現代改編／示意</p><p class="say-title">${esc(scene.invite)}</p>`;
     const p = partById(at);
-    const rows = k => WITNESSES[k] && p[k].map(a => `<li data-witness="${k}" data-part="${p.id}"><span class="tag">${esc(WITNESSES[k].tag)}</span><span class="ele-loc">${esc(locatorLabel(a, WITNESSES[k]))}</span><q>「${esc(a.text)}」</q></li>`).join("");
-    return `<p class="who">現代改編／示意：這一處附近，兩個傳承各自記載：</p><ul>${rows("pali")}${rows("han")}</ul><p class="say-note">兩個傳承各列各的，不由一人代言；每一個回答分開看，不合併。</p>`;
+    const rows = k => WITNESSES[k] && p[k].map(a => `<li data-witness="${k}" data-part="${p.id}"><span class="tag">${esc(WITNESSES[k].tag)}</span><span class="ele-loc">${esc(locatorLabel(a, WITNESSES[k]))}</span><q>「${esc(a.text)}」</q><span class="src">${esc(scene.claim)}｜${esc(sourceCaption(a))}</span></li>`).join("");
+    // R-25: one touch target, but the Pali answer and the Han answer(s) are shown as two
+    // separate labelled lines (巴利本 / 漢譯本); proximity of the touch target does not
+    // present any answer as shared between the two traditions.
+    return `<p class="who">現代改編／示意：這一處附近，兩個傳承各自記載：</p><p class="witness-line" data-witness-line="pali">巴利本</p><ul data-witness-group="pali">${rows("pali")}</ul><p class="witness-line" data-witness-line="han">漢譯本</p><ul data-witness-group="han">${rows("han")}</ul><p class="say-note">兩個傳承各列各的，不由一人代言；每一個回答分開看，不合併。同一觸摸位置只是就近示意，不代表兩本的部位一一對應。</p>`;
   };
-  const answerLine = at => { const p = partById(at); return ["pali", "han"].flatMap(k => p[k].map(a => `${WITNESSES[k].tag}記載「${a.text}」`)).join("。") + "。"; };
+  const answerLine = at => { const p = partById(at); return ["pali", "han"].map(k => `${witnessBen(k)}（${WITNESSES[k].tag}）記載：${p[k].map(a => `「${a.text}」`).join("、")}`).join("。") + "。"; };
   const quarrelEntries = g => { const out = []; for (const id of g.seen) { const p = partById(id); for (const a of p[g.witness]) out.push({ p, a }); } return out; };
 
   function peopleHtml(g) {
@@ -104,10 +111,10 @@ export function mount(el, ctx) {
     const names = g.seen.map(id => partById(id).label);
     const mine = names.length ? `你隔著紙屏摸過：${names.join("、")}。` : "你沒有隔著紙屏摸，直接拉開了它。";
     const claimSrc = ["pali", "han"].map(k => { const w = WITNESSES[k]; return `${w.tag} ${w.title}，${locatorLabel(null, w)}`; }).join("；");
-    const cq = scene.claimQuotes.map(q => `<blockquote>「${esc(q.snippet)}」<span class="src">命題說明（本站整理，非經文）｜來源：${esc(claimSrc)}</span></blockquote>`).join("");
+    const cq = scene.claimQuotes.map(q => `<blockquote>「${esc(q.snippet)}」<span class="src">${esc(scene.claim)}｜${esc(q.field)}（登錄摘要，非經文逐字）｜命題說明（本站整理，非經文）｜來源：${esc(claimSrc)}</span></blockquote>`).join("");
     const wit = ["pali", "han"].map(k => {
       const w = WITNESSES[k], q = scene.quotes.find(x => x.witness === w.id && x.field === "support");
-      return `<p class="wit"><strong>${esc(w.tag)}</strong>${esc(w.title)}，${esc(w.locator)}${q ? `；證據 support 欄（登錄摘要，非經文逐字）｜定位 ${esc(w.locator)}：「${esc(q.snippet)}」` : ""}</p>`;
+      return `<p class="wit"><strong>${esc(w.tag)}</strong>${esc(w.title)}，${esc(w.locator)}${q ? `；證據 ${esc(q.witness)}｜登錄欄位：${esc(q.field)}（登錄摘要，非經文逐字）｜證據 support 欄（登錄摘要，非經文逐字）｜定位 ${esc(w.locator)}：「${esc(q.snippet)}」` : ""}</p>`;
     }).join("");
     return `<h3>你看到的</h3><p class="who">現代改編／示意</p><p>${esc(scene.closing.saw)}</p><p>${esc(mine)}</p>
       <h3>經文說的</h3>${cq}${wit}

@@ -277,6 +277,14 @@ for (const size of SIZES) for (const comfort of [false, true]) {
   await ctx.close();
 }
 
+// ---- R-03: at the paddling step the stage itself separates the MN22 hands/feet detail from MA200 ----
+{
+  const { ctx, page } = await open([390, 844]);
+  await page.evaluate(() => { const d = window.__raft.ctx.dispatch; for (let i = 0; i < 6; i++) d({ type: "GATHER" }); for (let i = 0; i < 3; i++) d({ type: "BIND" }); d({ type: "PUSH_OFF" }); });
+  check("R-03 paddle step: modern note plus differs blockquote (MN22 hands/feet only, MA200 told differently, prefix-first cite)", (await game(page)).phase === "cross" && (await page.locator('[data-role="paddle-note"]').innerText()).includes("手腳划水取自中部本的說法，漢譯本的渡水描述不同") && (await page.locator('[data-role="paddle-differs"]').innerText()).includes("MN 22:13–14稱此岸危險、彼岸安全並明說以手腳努力，MA 200 T01.764b18–c14稱急流深廣且對岸有事，並不逐字相同") && (await page.locator('[data-role="paddle-differs"] cite').innerText()).startsWith("登錄摘要，不是經文原句｜") && (await page.locator('[data-role="paddle-differs"] cite').innerText()).includes("｜C00-004-R9-01｜differences"));
+  await ctx.close();
+}
+
 // ---- rapid taps, sound off/on with captions ----
 {
   const { ctx, page } = await open([390, 844]);
