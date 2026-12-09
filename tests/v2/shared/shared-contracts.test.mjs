@@ -13,7 +13,7 @@ import { createShell } from "../../../runtime/ui/shell.mjs";
 import { createScope } from "../../../runtime/core/lifecycle.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
-const SCENES = ["drum", "salt", "raft", "tracks", "elephant", "four-authority", "rahula", "arrow", "teacher", "kalama", "velama", "metta", "angulimala", "two-arrows"];
+const SCENES = ["drum", "salt", "raft", "tracks", "elephant", "four-authority", "rahula", "arrow", "teacher", "kalama", "velama", "metta", "angulimala", "two-arrows", "robe", "sigala"];
 const FRAME_COUNT = ["零", "一", "兩", "三", "四", "五", "六", "七", "八", "九", "十"];
 
 test("every registry quote in the static pages is labelled as a summary, not scripture", () => {
@@ -101,7 +101,7 @@ test("toolbar: sound toggle present when the scene uses audio", () => {
 });
 
 // Every published scene except elephant uses sound; elephant is a silent touch scene and must not play audio.
-const AUDIO_SCENES = ["drum", "salt", "raft", "tracks", "four-authority", "rahula", "arrow", "teacher", "kalama", "velama", "metta", "angulimala", "two-arrows"];
+const AUDIO_SCENES = ["drum", "salt", "raft", "tracks", "four-authority", "rahula", "arrow", "teacher", "kalama", "velama", "metta", "angulimala", "two-arrows", "robe", "sigala"];
 const SILENT_SCENES = ["elephant"];
 
 test("published scenes are split exactly into audio and silent scenes", () => {

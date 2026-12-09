@@ -40,3 +40,7 @@ t86r1	2026-12-09T16:34:51Z	base=1610f1cfa07a	round=2	dispatch_rc=0	files=14	GATE
 t84r2	2026-12-09T16:35:24Z	base=1610f1cfa07a	round=3	dispatch_rc=0	files=13	GATEFAIL:rc=1
 t86r2	2026-12-09T16:40:01Z	base=1610f1cfa07a	round=3	dispatch_rc=0	files=14	PASS
 ## ALLDONE muse/queue-6.tsv 2026-12-09T16:40:01Z
+t85f	2026-12-09T16:44:07Z	base=95d3fc16cf1d	round=1	dispatch_rc=0	files=13	GATEFAIL:rc=1
+t84f	2026-12-09T16:44:44Z	base=95d3fc16cf1d	round=1	dispatch_rc=0	files=13	PASS
+t85fr1	2026-12-09T16:48:16Z	base=95d3fc16cf1d	round=2	dispatch_rc=0	files=14	PASS
+## ALLDONE muse/queue-7.tsv 2026-12-09T16:48:16Z

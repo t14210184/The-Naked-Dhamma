@@ -1,0 +1,13 @@
+ A content/scenes/giving.scene.mjs
+ A runtime/stages/giving.mjs
+ A runtime/stages/giving.style.mjs
+ A runtime/stages/giving.view.mjs
+ A s/giving.html
+ A tests/v2/giving/e2e.mjs
+ A tests/v2/giving/giving-gaps.test.mjs
+ A tests/v2/giving/harness/harness.mjs
+ A tests/v2/giving/harness/index.html
+ A tests/v2/giving/harness/test-store.mjs
+ A tests/v2/giving/reducer.test.mjs
+ A tests/v2/giving/scene.test.mjs
+ A tests/v2/giving/style.test.mjs
