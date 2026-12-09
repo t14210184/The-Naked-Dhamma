@@ -182,3 +182,59 @@ test("view source has no tracking, scoring or network vocabulary", async () => {
     }
   }
 });
+
+test("T30/T31: each closing support item itself labels the summary field and keeps title+locator and the exact snippet", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../../../runtime/stages/tracks.view.mjs", import.meta.url), "utf8");
+  const supLine = src.split("\n").find(l => l.includes("const sup ="));
+  assert.ok(supLine, "closing support renderer exists");
+  assert.ok(supLine.includes("witnessLine(id)"), "same <li> carries title+locator via witnessLine");
+  assert.ok(supLine.includes("U.summaryLabel"), "same <li> carries the summary-not-scripture label");
+  assert.ok(supLine.includes("（support）"), "same <li> names the support field");
+  assert.ok(supLine.includes('data-literal="support"'), "snippet span kept intact inside the labelled item");
+  assert.ok(supLine.indexOf("U.summaryLabel") < supLine.indexOf('data-literal="support"'), "label precedes the snippet in the same item");
+  assert.equal(scene.quotes.find(q => q.witness === "E00-MN27" && q.field === "support").snippet, "論士、象跡、戒定與漏盡。");
+  assert.equal(scene.quotes.find(q => q.witness === "E00-MA146" && q.field === "support").snippet, "論士、三類母象及親見、戒定與漏盡。");
+});
+
+test("T32: independence is cited as evidence, never as a claim field the claim does not have", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../../../runtime/stages/tracks.view.mjs", import.meta.url), "utf8");
+  assert.equal(claim.independence, undefined, "C00-007-R9-01 has no independence field to cite");
+  const ind = scene.quotes.find(q => q.field === "independence");
+  assert.deepEqual({ witness: ind.witness, snippet: ind.snippet }, { witness: "E00-MN27", snippet: "兩種不同早期傳承，並非同一現代譯本；共同祖源未定，非兩份目擊記錄。" });
+  assert.ok(src.includes("證據 ${q.witness}（${q.field}）"), "evidence branch names witness+field");
+  assert.ok(src.includes("citeLine(independenceQuote)"), "closing cites the evidence quote object itself");
+  assert.ok(!src.includes('citeLine({ field: "independence"'), "no fabricated claim-style independence citation");
+});
+
+test("T33: the thought bubble visibly labels modern adaptation and the held sound carries the label", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../../../runtime/stages/tracks.view.mjs", import.meta.url), "utf8");
+  assert.equal(scene.ui.thoughtLabel, "追象者的想法（現代改編／示意）");
+  assert.ok(scene.ui.heldSound.includes("現代改編／示意"), "held sound is labelled: " + scene.ui.heldSound);
+  assert.ok(scene.ui.heldSound.includes("搖頭時衣料的聲音"), "held sound text preserved: " + scene.ui.heldSound);
+  const bubble = src.slice(src.indexOf("data-bubble"), src.indexOf("data-thought></p>"));
+  assert.ok(bubble.includes("data-thought-label"), "visible thought-label element inside the bubble block");
+  assert.ok(bubble.includes("${esc(U.thoughtLabel)}"), "bubble label renders the full modern-adaptation thoughtLabel, not aria-only");
+  assert.ok(!/data-thought-label[^>]*\bhidden\b/.test(bubble), "thought label is not hidden");
+});
+
+test("static (no-JS) renderScene: support/independence blockquotes carry summary label and locator in the same block", async () => {
+  const build = await import("../../../scripts/build-v2.mjs");
+  const reg = await build.loadRegistry();
+  const v = build.validateScene(scene, { claims: reg.claims, evidence: reg.evidence });
+  const html = build.renderScene(scene, v, {});
+  const blocks = html.match(/<blockquote class="reg"[\s\S]*?<\/blockquote>/g) || [];
+  const cases = [
+    ["論士、象跡、戒定與漏盡。", "MN27:2–27"],
+    ["論士、三類母象及親見、戒定與漏盡。", "T01 no.26, 656a14–658a28"],
+    ["兩種不同早期傳承，並非同一現代譯本；共同祖源未定，非兩份目擊記錄。", "MN27:2–27"]
+  ];
+  for (const [snippet, locator] of cases) {
+    const b = blocks.find(x => x.includes(snippet));
+    assert.ok(b, "static blockquote for: " + snippet);
+    assert.ok(b.includes("登錄摘要，不是經文原句"), "static block labels summary: " + snippet);
+    assert.ok(b.includes(locator), "static block carries locator " + locator + ": " + snippet);
+  }
+});

@@ -393,6 +393,30 @@ for (const size of SIZES) for (const comfort of [false, true]) {
   await ctx.close();
 }
 
+// ---- R11 triage T03/T14/T15/T16/T18: visible labels in the closing and sound blocks ----
+{
+  const { ctx, page } = await open([390, 844], { sound: true });
+  await page.evaluate(() => { const d = window.__raft.ctx.dispatch; for (let i = 0; i < 6; i++) d({ type: "GATHER" }); for (let i = 0; i < 3; i++) d({ type: "BIND" }); d({ type: "PUSH_OFF" }); for (let i = 0; i < 6; i++) d({ type: "PADDLE" }); });
+  check("triage: reached shore via dispatch", (await game(page)).phase === "shore");
+  await click(page, '[data-act="carry-head"]');
+  const sawText = await page.locator('[data-col="saw"]').innerText();
+  check("triage T03/T18: closing saw block visibly labels modern adaptation (carry)", sawText.includes("現代改編／示意") && sawText.includes("這是模型裡的樣子，不是處罰。") && sawText.includes("頂在頭上"), sawText);
+  const soundText = await page.locator(".raft-sound").innerText();
+  check("triage T16: sound block visibly labels modern adaptation", soundText.includes("（聲音：") && soundText.includes("現代改編／示意：") && soundText.includes("筏壓上來"), soundText);
+  const cite = await page.locator('[data-col="said"] .raft-cite').innerText();
+  const supMN = scene.quotes.find(q => q.witness === "E00-MN22").snippet;
+  const supMA = scene.quotes.find(q => q.witness === "E00-MA200").snippet;
+  check("triage T14/T15: support block labels field, summary-not-scripture, snippets and both locators", cite.includes("登錄摘要，不是經文原句") && cite.includes("登錄摘要，非經文逐字") && cite.includes("證據欄 support") && cite.includes(scene.witnessCards[0].title + "：" + supMN) && cite.includes(scene.witnessCards[1].title + "：" + supMA) && cite.includes(scene.witnessCards[0].locator) && cite.includes(scene.witnessCards[1].locator), cite);
+  await click(page, '[data-act="repick"]');
+  await click(page, '[data-act="setdown-water"]');
+  const saw2 = await page.locator('[data-col="saw"]').innerText();
+  check("triage T18: closing saw block visibly labels modern adaptation (setdown)", saw2.includes("現代改編／示意") && saw2.includes("肩上空了") && saw2.includes("這是模型裡的樣子，不是處罰。"), saw2);
+  const sound2 = await page.locator(".raft-sound").innerText();
+  check("triage T16: setdown sound block visibly labels modern adaptation", sound2.includes("現代改編／示意：") && sound2.includes("輕輕放下的一聲"), sound2);
+  check("triage: no console errors", page.errors.length === 0, page.errors.join("|"));
+  await ctx.close();
+}
+
 // ---- a few extra screenshots at 390 (start, gathering, crossing, shore) ----
 {
   const { ctx, page } = await open([390, 844]);

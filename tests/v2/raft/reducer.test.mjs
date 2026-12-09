@@ -209,6 +209,37 @@ test("captions: every phase has gentle text, no numerals, no danger or score voc
   assert.ok(sawFor(states.at(-4)).includes("頂在頭上") && sawFor(states.at(-1)).includes("水中"));
 });
 
+test("T03/T18: sawFor model phrase is present for carry and for every setdown variant", () => {
+  const s = crossed(initialGame());
+  for (const how of ["head", "shoulder"]) {
+    const t = sawFor(reduceGame(s, { type: "CARRY", how }));
+    assert.ok(t.includes("這是模型裡的樣子，不是處罰。"), "carry " + how + " keeps model phrase: " + t);
+  }
+  for (const where of ["shore", "water"]) {
+    const t = sawFor(reduceGame(s, { type: "SETDOWN", where }));
+    assert.ok(t.includes("肩上空了"), "setdown " + where + " keeps original wording: " + t);
+    assert.ok(t.includes("這是模型裡的樣子，不是處罰。"), "setdown " + where + " now carries model phrase: " + t);
+  }
+});
+
+test("T16: every toneFor caption is visibly labeled 現代改編／示意 and keeps its original wording", () => {
+  const g = reduceGame(initialGame(), { type: "GATHER" });
+  const cross = reduceGame(bound(initialGame()), { type: "PUSH_OFF" });
+  const cases = [
+    [R.toneFor(g, "GATHER"), "草木被拾起"],
+    [R.toneFor(g, "BIND"), "繩子勒緊的一聲輕響"],
+    [R.toneFor(cross, "PUSH_OFF"), "筏滑進水裡的聲音"],
+    [R.toneFor(g, "PUSH_OFF"), "筏碰到水面又回來了"],
+    [R.toneFor(g, "PADDLE"), "水被撥開的輕輕水聲"],
+    [R.toneFor(g, "CARRY"), "筏壓上來"],
+    [R.toneFor(g, "SETDOWN"), "輕輕放下的一聲"]
+  ];
+  for (const [spec, core] of cases) {
+    assert.ok(spec.caption.includes("現代改編／示意："), "caption labeled: " + spec.caption);
+    assert.ok(spec.caption.includes(core), "caption still includes original wording: " + spec.caption);
+  }
+});
+
 test("toneFor is pure and gives a caption for every sound", () => {
   const g = reduceGame(initialGame(), { type: "GATHER" });
   for (const t of ["GATHER", "BIND", "PUSH_OFF", "PADDLE", "CARRY", "SETDOWN"]) {

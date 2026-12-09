@@ -48,7 +48,7 @@ export default {
   // All words the stage shows, kept here so tests can scan them. Modern adaptation.
   ui: {
     stageLabel: "象跡：林間小徑",
-    thoughtLabel: "追象者的想法（示意）",
+    thoughtLabel: "追象者的想法（現代改編／示意）",
     sure: "還不能確定",
     guess: "像是大象留下的……",
     startThought: "這片林子裡，有大象走過嗎？",
@@ -84,7 +84,7 @@ export default {
       tusk: { name: "牙痕", inspect: "現代改編／示意：樹幹高處有一道道牙痕。追象者抬頭細看。這是巴利本列舉的痕跡。", sound: "（抬頭、衣料摩擦聲）", aria: "細看這個痕跡：牙痕（巴利本列舉）" },
       branch: { name: "折枝", inspect: "現代改編／示意：高處有一根折斷的樹枝。追象者抬頭細看。這是巴利本列舉的痕跡。", sound: "（樹葉輕響）", aria: "細看這個痕跡：折枝（巴利本列舉）" }
     },
-    heldSound: "（搖頭時衣料的聲音）",
+    heldSound: "現代改編／示意：（搖頭時衣料的聲音）",
     closingHeadings: { saw: "你看到的", scripture: "經文說的", limits: "模型的限制" },
     sawInspected: "你細看過的痕跡：",
     sawNone: "你沒有細看任何痕跡，直接走到了林間空地。",

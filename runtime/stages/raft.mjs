@@ -96,12 +96,12 @@ export function reduceGame(game, event) {
 export function toneFor(game, eventType) {
   const base = { wave: "sine", freq: 220, dur: 0.12, gain: 0.05, caption: "" };
   switch (eventType) {
-    case "GATHER": return { ...base, wave: "triangle", freq: 260 + 40 * game.gathered.length, dur: 0.1, caption: "輕輕的一聲：草木被拾起。" };
-    case "BIND": return { ...base, wave: "sawtooth", freq: 150 + 25 * game.lashed, dur: 0.14, gain: 0.03, caption: "繩子勒緊的一聲輕響。" };
-    case "PUSH_OFF": return { ...base, freq: 180, dur: 0.3, gain: 0.04, caption: game.phase === "cross" ? "筏滑進水裡的聲音。" : "筏碰到水面又回來了。" };
-    case "PADDLE": return { ...base, wave: "sine", freq: limbFor(game.strokes) === "hands" ? 300 : 200, dur: 0.22, gain: 0.04, caption: "水被撥開的輕輕水聲。" };
-    case "CARRY": return { ...base, freq: 110, dur: 0.35, gain: 0.05, caption: "低低的一聲：筏壓上來。" };
-    case "SETDOWN": return { ...base, freq: 330, dur: 0.25, gain: 0.04, caption: "輕輕放下的一聲。" };
+    case "GATHER": return { ...base, wave: "triangle", freq: 260 + 40 * game.gathered.length, dur: 0.1, caption: "現代改編／示意：輕輕的一聲：草木被拾起。" };
+    case "BIND": return { ...base, wave: "sawtooth", freq: 150 + 25 * game.lashed, dur: 0.14, gain: 0.03, caption: "現代改編／示意：繩子勒緊的一聲輕響。" };
+    case "PUSH_OFF": return { ...base, freq: 180, dur: 0.3, gain: 0.04, caption: game.phase === "cross" ? "現代改編／示意：筏滑進水裡的聲音。" : "現代改編／示意：筏碰到水面又回來了。" };
+    case "PADDLE": return { ...base, wave: "sine", freq: limbFor(game.strokes) === "hands" ? 300 : 200, dur: 0.22, gain: 0.04, caption: "現代改編／示意：水被撥開的輕輕水聲。" };
+    case "CARRY": return { ...base, freq: 110, dur: 0.35, gain: 0.05, caption: "現代改編／示意：低低的一聲：筏壓上來。" };
+    case "SETDOWN": return { ...base, freq: 330, dur: 0.25, gain: 0.04, caption: "現代改編／示意：輕輕放下的一聲。" };
     default: return null;
   }
 }

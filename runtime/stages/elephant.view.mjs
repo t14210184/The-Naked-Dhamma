@@ -107,9 +107,9 @@ export function mount(el, ctx) {
     const cq = scene.claimQuotes.map(q => `<blockquote>「${esc(q.snippet)}」<span class="src">命題說明（本站整理，非經文）｜來源：${esc(claimSrc)}</span></blockquote>`).join("");
     const wit = ["pali", "han"].map(k => {
       const w = WITNESSES[k], q = scene.quotes.find(x => x.witness === w.id && x.field === "support");
-      return `<p class="wit"><strong>${esc(w.tag)}</strong>${esc(w.title)}，${esc(w.locator)}${q ? `；證據欄：「${esc(q.snippet)}」` : ""}</p>`;
+      return `<p class="wit"><strong>${esc(w.tag)}</strong>${esc(w.title)}，${esc(w.locator)}${q ? `；證據 support 欄（登錄摘要，非經文逐字）｜定位 ${esc(w.locator)}：「${esc(q.snippet)}」` : ""}</p>`;
     }).join("");
-    return `<h3>你看到的</h3><p>${esc(scene.closing.saw)}</p><p>${esc(mine)}</p>
+    return `<h3>你看到的</h3><p class="who">現代改編／示意</p><p>${esc(scene.closing.saw)}</p><p>${esc(mine)}</p>
       <h3>經文說的</h3>${cq}${wit}
       <h3>模型的限制</h3><p>${esc(scene.closing.limits)}</p><p class="note">現代改編／示意：${esc(MODEL_NOTE)}</p>`;
   }
@@ -120,13 +120,14 @@ export function mount(el, ctx) {
   function renderMarks(g) {
     marks.innerHTML = g.seen.map(id => { const p = partById(id); return `<circle cx="${p.cx}" cy="${p.cy - 24}" r="4.6"></circle>`; }).join("");
   }
+  const MODERN_PREFIX = "現代改編／示意：";
   function announceFor(g, p) {
     if (!p) return "";
-    if (g.seen.length === 0 && p.seen.length > 0) return "重新開始。紙屏放下，小窗回到中間。";
-    if (g.at !== p.at && g.at) return `這一處附近，兩個傳承各自記載。${answerLine(g.at)}`;
-    if (g.screen !== p.screen) return g.screen === "up" ? "紙屏升起，整頭象一次看見。每個人原本都只摸到一處。" : "紙屏放回，小窗又只露出一小塊。";
-    if (g.argued !== p.argued) return g.argued ? "大家各說各的，每個人只說自己摸到的一處。現代改編，沒有任何打鬥。" : "回到紙屏的小窗。";
-    if (g.witness !== p.witness) return `各說各的改用${WITNESSES[g.witness].tag}的說法。`;
+    if (g.seen.length === 0 && p.seen.length > 0) return MODERN_PREFIX + "重新開始。紙屏放下，小窗回到中間。";
+    if (g.at !== p.at && g.at) return MODERN_PREFIX + `這一處附近，兩個傳承各自記載。${answerLine(g.at)}`;
+    if (g.screen !== p.screen) return MODERN_PREFIX + (g.screen === "up" ? "紙屏升起，整頭象一次看見。每個人原本都只摸到一處。" : "紙屏放回，小窗又只露出一小塊。");
+    if (g.argued !== p.argued) return MODERN_PREFIX + (g.argued ? "大家各說各的，每個人只說自己摸到的一處。沒有任何打鬥。" : "回到紙屏的小窗。");
+    if (g.witness !== p.witness) return MODERN_PREFIX + `各說各的改用${WITNESSES[g.witness].tag}的說法。`;
     return "";
   }
 
@@ -194,7 +195,7 @@ export function mount(el, ctx) {
     const a = b.dataset.act;
     if (a === "look") ctx.dispatch({ type: "LOOK", part: b.dataset.part });
     else if (a === "witness") ctx.dispatch({ type: "SET_WITNESS", witness: b.dataset.w });
-    else if (a === "argue") { if (b.getAttribute("aria-disabled") === "true") ctx.announce(`先摸到${MIN_TO_ARGUE}處以上，才有人可以各說各的。`); else ctx.dispatch({ type: "ARGUE" }); }
+    else if (a === "argue") { if (b.getAttribute("aria-disabled") === "true") ctx.announce(`現代改編／示意：先摸到${MIN_TO_ARGUE}處以上，才有人可以各說各的。`); else ctx.dispatch({ type: "ARGUE" }); }
     else if (a === "calm") ctx.dispatch({ type: "CALM" });
     else if (a === "lift") ctx.dispatch({ type: "LIFT" });
     else if (a === "lower") ctx.dispatch({ type: "LOWER" });

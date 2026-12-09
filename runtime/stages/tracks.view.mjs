@@ -33,6 +33,10 @@ const witnessLine = id => {
 };
 
 function citeFor(q) {
+  // Evidence quotes (scene.quotes) name a single witness; claim quotes (scene.claimQuotes) name the claim.
+  if (q.witness && !q.witnesses) {
+    return `${U.scriptureSource}：證據 ${q.witness}（${q.field}）；${U.summaryLabel}；${witnessLine(q.witness)}`;
+  }
   const who = q.witnesses.map(witnessLine).join("；");
   return `${U.scriptureSource}：命題 ${scene.claim}（${q.field}）；${U.summaryLabel}；${who}`;
 }
@@ -85,6 +89,7 @@ export function mount(el, ctx) {
   root.innerHTML = `
   <ul class="tk-labels" aria-label="圖像說明">${scene.labels.map(l => `<li class="tk-label">${esc(l)}</li>`).join("")}</ul>
   <div class="tk-bubblewrap"><div class="tk-bubble" data-bubble role="note" aria-label="${esc(U.thoughtLabel)}">
+    <span class="tk-thoughtlabel" data-thought-label style="flex-basis:100%;font-size:.85em;font-weight:700;color:#5a4636">${esc(U.thoughtLabel)}</span>
     <p class="tk-thought" data-thought></p>
     <span class="tk-chip" data-chip hidden>${esc(U.sure)}</span>
     <span class="tk-other-wrap" data-other hidden>${art.otherElephantsArt()}</span>
@@ -246,12 +251,12 @@ export function mount(el, ctx) {
       names.length ? `${U.sawInspected}${names.join("、")}。` : U.sawNone,
       g.attempts > 0 ? U.sawTried : U.sawTriedNot
     ];
-    const sup = id => `<li data-literal="witness">${esc(witnessLine(id))}　<span data-literal="support">${esc(scene.quotes.find(q => q.witness === id && q.field === "support").snippet)}</span></li>`;
+    const sup = id => `<li data-literal="witness">${esc(witnessLine(id))}　<span class="tk-supportlabel">${esc(U.summaryLabel)}（support）</span>：<span data-literal="support">${esc(scene.quotes.find(q => q.witness === id && q.field === "support").snippet)}</span></li>`;
     closing.innerHTML = `
     <div data-col="saw"><h3>${esc(U.closingHeadings.saw)}</h3><p class="tk-cite">${esc(scene.labels[2])}</p><p>${esc(scene.closing.saw)}</p><p>${esc(dyn.join(" "))}</p></div>
     <div data-col="scripture"><h3>${esc(U.closingHeadings.scripture)}</h3>${litBlock(Q.prints)}${litBlock(Q.seeing)}${litBlock(Q.endpoint)}
       <ul>${scene.witnessesShown.map(sup).join("")}</ul>
-      <p class="tk-cite" data-literal="independence">${esc(independenceQuote.snippet)}</p>${citeLine({ field: "independence", witnesses: [independenceQuote.witness] })}</div>
+      <p class="tk-cite" data-literal="independence">${esc(independenceQuote.snippet)}</p>${citeLine(independenceQuote)}</div>
     <div data-col="limits"><h3>${esc(U.closingHeadings.limits)}</h3><p data-literal="limitations">${esc(scene.closing.limits)}</p>${citeLine(Q.limits)}</div>`;
   }
 

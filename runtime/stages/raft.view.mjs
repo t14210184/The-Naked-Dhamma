@@ -128,13 +128,13 @@ export function mount(el, ctx) {
   <p class="raft-cite">${esc(scene.closing.limits)}</p>
 </section>
 <section class="raft-closing" data-role="closing" aria-label="結果" hidden>
-  <div class="raft-col" data-col="saw"><h3>你看到的</h3><p data-role="saw"></p></div>
+  <div class="raft-col" data-col="saw"><h3>你看到的</h3><p class="raft-cite">現代改編／示意</p><p data-role="saw"></p></div>
   <div class="raft-col" data-col="said"><h3>經文說的</h3>
     <blockquote data-kind="summary">${esc(q.snakePoint.snippet)}<cite>${citeBoth()}</cite></blockquote>
     <blockquote data-kind="summary">${esc(q.question.snippet)}<cite>${citeBoth()}</cite></blockquote>
     <blockquote data-kind="summary">${esc(q.answer.snippet)}<cite>${citeBoth()}</cite></blockquote>
     <blockquote data-kind="summary">${esc(q.differs.snippet)}<cite>${citeBoth()}</cite></blockquote>
-    <p class="raft-cite">${esc(mn.title)}：${esc(sup("E00-MN22").snippet)}；${esc(ma.title)}：${esc(sup("E00-MA200").snippet)}</p>
+    <p class="raft-cite">登錄摘要，不是經文原句｜登錄摘要，非經文逐字（證據欄 support）｜${esc(mn.title)}：${esc(sup("E00-MN22").snippet)}（${esc(locatorOrPending(mn.locator))}）；${esc(ma.title)}：${esc(sup("E00-MA200").snippet)}（${esc(locatorOrPending(ma.locator))}）</p>
   </div>
   <div class="raft-col" data-col="limits"><h3>模型的限制</h3>
     <blockquote data-kind="summary">${esc(q.snakeLimit.snippet)}<cite>${citeBoth()}</cite></blockquote>
@@ -302,7 +302,7 @@ export function mount(el, ctx) {
     else if (g.phase === "walk" && pg.phase === "shore") ev = g.choice === "carry" ? "CARRY" : "SETDOWN";
     const spec = ev && toneFor(g, ev);
     if (!spec) { soundText(""); return; }
-    if (ctx.audio && ctx.audio.enabled) { ctx.audio.play(spec); soundText("（聲音：" + spec.caption + "）"); } else soundText("");
+    if (ctx.audio && ctx.audio.enabled) { ctx.audio.play(spec); const cap = spec.caption.startsWith("現代改編／示意") ? spec.caption : "現代改編／示意：" + spec.caption; soundText("（聲音：" + cap + "）"); } else soundText("");
   }
   const soundText = t => { soundEl.textContent = t; };
 

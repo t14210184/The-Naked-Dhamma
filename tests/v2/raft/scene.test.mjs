@@ -216,6 +216,45 @@ test("comfort from ctx enlarges controls and stops motion without the html.comfo
   assert.match(src, /\.raft-root\.raft-comfort[^\n]*\{animation:none!important;transition:none!important\}/, "raft-comfort stops animation/transition");
 });
 
+test("T03/T18: closing saw is visibly labeled modern in scene data and in the interactive closing block", () => {
+  assert.ok(scene.closing.saw.includes("這是模型裡的畫面，不是處罰。"), "static saw keeps its model phrase");
+  assert.ok(scene.closing.saw.includes("現代改編／示意"), "static saw itself carries the modern label");
+  const src = readFileSync(new URL("../../../runtime/stages/raft.view.mjs", import.meta.url), "utf8");
+  assert.ok(src.includes('<div class="raft-col" data-col="saw"><h3>你看到的</h3><p class="raft-cite">現代改編／示意</p><p data-role="saw"></p></div>'), "interactive saw column shows a visible 現代改編／示意 label in the same block as sawFor");
+});
+
+test("T14/T15: interactive support snippets stay verbatim but share their block with field, summary disclaimer and each locator", () => {
+  const src = readFileSync(new URL("../../../runtime/stages/raft.view.mjs", import.meta.url), "utf8");
+  assert.ok(src.includes("登錄摘要，不是經文原句｜登錄摘要，非經文逐字（證據欄 support）｜"), "support line labels registry field support and summary-not-scripture");
+  assert.ok(src.includes('sup("E00-MN22").snippet') && src.includes('sup("E00-MA200").snippet'), "original support snippets are still rendered");
+  assert.ok(src.includes("locatorOrPending(mn.locator)") && src.includes("locatorOrPending(ma.locator)"), "each witness locator is shown in the same support block");
+  // snippet text itself is unchanged and still a literal substring of its registry support field
+  for (const q of scene.quotes.filter(x => x.field === "support")) assert.ok(ev(q.witness).support.includes(q.snippet), q.witness + " snippet unchanged");
+});
+
+test("T16: sound captions carry the modern label in toneFor and in the view sound block", () => {
+  const mjs = readFileSync(new URL("../../../runtime/stages/raft.mjs", import.meta.url), "utf8");
+  for (const core of ["草木被拾起", "繩子勒緊的一聲輕響", "筏滑進水裡的聲音", "筏碰到水面又回來了", "水被撥開的輕輕水聲", "筏壓上來", "輕輕放下的一聲"])
+    assert.ok(mjs.includes("現代改編／示意：") && mjs.includes(core), core + " caption keeps its original wording under the label");
+  const src = readFileSync(new URL("../../../runtime/stages/raft.view.mjs", import.meta.url), "utf8");
+  assert.ok(src.includes('startsWith("現代改編／示意")'), "view sound block ensures the visible 現代改編／示意 label");
+});
+
+test("T03/T14/T15 static page: saw column and support blockquotes carry visible labels with locators (renderScene)", () => {
+  const escH = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const v = validateScene(scene, { claims: buildReg.claims, evidence: buildReg.evidence, root: DEFAULT_ROOT, fileId: scene.id });
+  const html = renderScene(scene, v, { root: DEFAULT_ROOT });
+  const sawCol = html.match(/<div class="col" data-col="saw">[\s\S]*?<\/div>/)?.[0] || "";
+  assert.ok(sawCol.includes("現代改編／示意") && sawCol.includes(escH(scene.closing.saw)), "static saw column labels modern adaptation in the same block");
+  const blockquotes = html.match(/<blockquote class="reg"[\s\S]*?<\/blockquote>/g) || [];
+  for (const q of scene.quotes.filter(x => x.field === "support")) {
+    const bq = blockquotes.find(b => b.includes(escH(q.snippet)));
+    assert.ok(bq, q.witness + " support blockquote present in static html");
+    assert.ok(bq.includes("登錄摘要，不是經文原句"), q.witness + " static blockquote labels summary-not-scripture");
+    assert.ok(bq.includes(escH(ev(q.witness).title)) && bq.includes(escH(ev(q.witness).locator)), q.witness + " static blockquote shows title and locator in the same block");
+  }
+});
+
 test("snake/shore/differs/limit citations show both precise witness locators, never a title-only cite", () => {
   const src = readFileSync(new URL("../../../runtime/stages/raft.view.mjs", import.meta.url), "utf8");
   assert.ok(src.includes("locatorOrPending(mn.locator)"), "MN locator via locatorOrPending");

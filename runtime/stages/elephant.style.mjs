@@ -105,6 +105,7 @@ html.comfort .ele *,html.comfort .ele *::before,html.comfort .ele *::after{anima
 .ele-closing p{margin:4px 0}
 .ele-closing blockquote{margin:6px 0;padding:2px 0 2px 10px;border-left:4px solid var(--ochre)}
 .ele-closing .src{display:block;font-size:.82em;color:#5a4636}
+.ele-closing .who{margin:0 0 4px;font-size:.88em;font-weight:700;color:#5a4636}
 .ele-closing .wit{margin:6px 0}
 .ele-closing .wit strong{font-size:.88em;padding:1px 9px;border-radius:999px;background:var(--indigo);color:#fff6d6;margin-right:6px}
 .ele-closing .note{font-size:.88em;color:#4a3a2c}

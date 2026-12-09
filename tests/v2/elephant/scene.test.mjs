@@ -234,3 +234,56 @@ test("no-JS static page carries story frames and both sources (renderScene)", ()
     assert.ok(html.includes('href="' + escH(w.url) + '"'), w.id + " url");
   }
 });
+
+test("T20: closing saw block carries a visible 現代改編／示意 label in the same block, and its text is unchanged", () => {
+  const viewSrc = readFileSync(new URL("../../../runtime/stages/elephant.view.mjs", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../../../runtime/stages/elephant.style.mjs", import.meta.url), "utf8");
+  const closingAt = viewSrc.indexOf('<h3>你看到的</h3><p class="who">現代改編／示意</p>');
+  assert.ok(closingAt >= 0, "closing heading is immediately followed by the visible label");
+  const labelAt = viewSrc.indexOf('<p class="who">現代改編／示意</p>', closingAt);
+  const sawAt = viewSrc.indexOf("esc(scene.closing.saw)");
+  assert.ok(labelAt >= 0, "closing block renders a visible 現代改編／示意 label element");
+  assert.ok(sawAt > labelAt, "label sits in the same closing block, before the saw text");
+  assert.ok(viewSrc.slice(0, labelAt).includes("<h3>你看到的</h3>"), "label follows the 你看到的 heading inside the closing block");
+  assert.match(css, /\.ele-closing \.who\{[^}]*color:/, "closing label is styled visible text, not aria-only");
+  assert.equal(scene.closing.saw, "你隔著紙屏，每次只看見一處，所以每一處都像另一樣東西；紙屏升起，整頭象才一起出現。一處不是整頭象。", "saw text itself unchanged");
+});
+
+test("T22/T23: support snippets are labelled with field, non-verbatim disclaimer and locator in the same block", () => {
+  const viewSrc = readFileSync(new URL("../../../runtime/stages/elephant.view.mjs", import.meta.url), "utf8");
+  assert.ok(viewSrc.includes("證據 support 欄（登錄摘要，非經文逐字）｜定位 ${esc(w.locator)}：「${esc(q.snippet)}」"), "support clause names the support field, states 登錄摘要，非經文逐字 and attaches the witness locator");
+  assert.ok(!viewSrc.includes("；證據欄：「"), "old unlabelled 證據欄 rendering is gone");
+  for (const q of scene.quotes.filter(x => x.field === "support")) {
+    assert.ok(String(evidence(q.witness).support).includes(q.snippet), `${q.witness}.support snippet unchanged: ${q.snippet}`);
+    assert.ok(String(evidence(q.witness).locator).length > 0, `${q.witness} locator taken from registry`);
+  }
+});
+
+test("T29: every announceFor branch is prefixed with 現代改編／示意", () => {
+  const viewSrc = readFileSync(new URL("../../../runtime/stages/elephant.view.mjs", import.meta.url), "utf8");
+  const start = viewSrc.indexOf('const MODERN_PREFIX = "現代改編／示意："');
+  const end = viewSrc.indexOf("// ---- render", start);
+  assert.ok(start >= 0 && end > start, "announce prefix defined before announceFor");
+  const seg = viewSrc.slice(start, end);
+  const returns = seg.split("\n").filter(l => l.includes("return ") && !l.includes('return ""'));
+  assert.ok(returns.length >= 5, `announceFor non-empty branches present (${returns.length})`);
+  for (const r of returns) assert.ok(r.includes("MODERN_PREFIX"), `announce branch carries the modern label: ${r.trim()}`);
+  assert.ok(viewSrc.includes("現代改編／示意：先摸到"), "disabled-argue announcement also carries the label");
+});
+
+test("static (no-JS) path: saw column and support blockquotes carry their labels in the same block", () => {
+  const escH = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const v = validateScene(scene, { claims: buildReg.claims, evidence: buildReg.evidence, root: DEFAULT_ROOT, fileId: scene.id });
+  const html = renderScene(scene, v, { root: DEFAULT_ROOT });
+  const sawCol = html.match(/data-col="saw"[\s\S]*?<\/div>/)?.[0] || "";
+  assert.ok(sawCol.includes("現代改編／示意"), "static saw column labelled 現代改編／示意 in the same block");
+  assert.ok(sawCol.includes(escH(scene.closing.saw)), "static saw text present unchanged");
+  const blockquotes = html.match(/<blockquote class="reg"[\s\S]*?<\/blockquote>/g) || [];
+  for (const q of scene.quotes.filter(x => x.field === "support")) {
+    const bq = blockquotes.find(b => b.includes(escH(q.snippet)));
+    assert.ok(bq, `${q.witness} support snippet in a static blockquote`);
+    assert.ok(bq.includes("登錄摘要，不是經文原句"), `${q.witness} static blockquote states summary-not-scripture`);
+    const w = evidence(q.witness);
+    assert.ok(bq.includes(escH(w.title)) && bq.includes(escH(w.locator)), `${q.witness} static blockquote carries title+locator in the same block`);
+  }
+});
