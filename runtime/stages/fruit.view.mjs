@@ -233,11 +233,11 @@ export function mount(el, ctx) {
     if (ev && ev.type === "RETRY") return text.nothingToRetry;
     return text.resetCaption;
   }
-  function act(ev, noopFor) {
+  function act(ev, noopFor, { replace = true } = {}) {
     const before = ctx.getState().game;
     ctx.dispatch(ev);
     if (ctx.getState().game === before && noopFor) {
-      placeCards(before);
+      if (replace) placeCards(before);
       const msg = noopFor(before, ev);
       setCaption(msg);
       ctx.announce(msg);
@@ -271,76 +271,53 @@ export function mount(el, ctx) {
     return { x: ((ev.clientX - r.left) * SVG_W) / r.width, y: ((ev.clientY - r.top) * SVG_H) / r.height };
   }
   function slotAtPoint(clientX, clientY) {
+    if (typeof clientX !== "number" || typeof clientY !== "number") return null;
     for (const step of STEPS) {
       const r = art.slots[step].getBoundingClientRect();
-      if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) return step;
+      if (r.width > 0 && r.height > 0 && clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) return step;
     }
     return null;
   }
   let dragStep = null;
-  let dragStart = null; // { p, dx, dy, moved, id }
-  let lastSnap = null; // { step, from, to } centres (svg units) of the latest snap-back travel, for the forgiving grab below
+  let dragStart = null; // { p, press, dx, dy, moved, id }
+  const samePointer = (ev) => !ev || !dragStart || dragStart.id === undefined || ev.pointerId === undefined || ev.pointerId === dragStart.id;
   function endDrag(ev, cancelled) {
-    if (!dragStep) return;
+    if (!dragStep || !samePointer(ev)) return;
     const step = dragStep;
     const start = dragStart;
     dragStep = null;
     dragStart = null;
     const card = art.cards[step];
-    // Restore the card transition first (like the giving/kamma scenes), then dispatch and
-    // re-place: a rejected or outside drop animates back and a landed card animates on.
-    // The next grab freezes the card at its logical spot in beginDrag, so a card still
-    // travelling back can never skew the next drag's outcome.
-    if (card.style) card.style.transition = "";
     root.setAttribute("data-dragging", "0");
-    // Commit the restored transition (with the card still at its drag transform)
-    // before re-placing it. Restoring the transition and changing the transform
-    // in the same style update can coalesce with the drag's last move, so no
-    // transition ever runs and the card stays painted at the drop point — off
-    // the stage, where the next grab's pointerdown hits nothing. The flush makes
-    // the browser take the drag transform as the transition's start value, so a
-    // rejected or outside drop visibly animates back to its logical home (the
-    // same transform render() gives it); a landed card animates on likewise.
-    void card.getBoundingClientRect();
     const into = ev && !cancelled ? slotAtPoint(ev.clientX, ev.clientY) : null;
     let landed = false;
     if (into) {
+      // Flush the drag transform with the CSS transition restored only when an ASK might land,
+      // so a landed card animates onto its slot while rejected/outside drops never start a transition.
+      if (card.style) card.style.transition = "";
+      void card.getBoundingClientRect();
       const before = ctx.getState().game;
-      act({ type: "ASK", step, into }, noopMessage);
+      act({ type: "ASK", step, into }, noopMessage, { replace: false });
       landed = ctx.getState().game !== before;
     } else if (ev && !cancelled && start && start.moved) {
       setCaption(text.droppedOutside);
       ctx.announce(text.droppedOutside);
     }
     if (!landed) {
-      // No successful ASK (outside drop, rejected/no-op drop, or cancel): put the
-      // dragged card straight back at its logical home — the same transform the
-      // normal render gives it — instead of relying on a store change to trigger
-      // that re-render (a rejected drop changes no state, so update/render would
-      // never fire and the card would stay painted at the drop point, off-stage).
       const { dx, dy } = offsetsFor(step, ctx.getState().game);
-      const endP = ev ? svgPoint(ev) : null;
-      const dragDx = endP && start ? start.dx + (endP.x - start.p.x) : dx;
-      const dragDy = endP && start ? start.dy + (endP.y - start.p.y) : dy;
-      lastSnap = {
-        step,
-        from: { x: REST[step].x + CARD_W / 2 + dragDx, y: REST[step].y + CARD_H / 2 + dragDy },
-        to: { x: REST[step].x + CARD_W / 2 + dx, y: REST[step].y + CARD_H / 2 + dy },
-      };
       // Snap back instantly (no transition): the card is at its home spot, on the stage,
       // the moment the drag ends, so an immediate next grab always finds it.
       if (card.style) card.style.transition = "none";
       put(card, `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)`);
       void card.getBoundingClientRect();
       if (card.style) card.style.transition = "";
-    } else {
-      lastSnap = null;
     }
     // Unconditional: re-place every card from the current state as the final word.
     placeCards(ctx.getState().game);
   }
   function moveDrag(ev) {
-    if (!dragStep || !dragStart) return;
+    if (!dragStep || !dragStart || !samePointer(ev)) return;
+    if (ev.isTrusted && ev.pointerType === "mouse" && ev.buttons === 0) { endDrag(ev, false); return; }
     const p = svgPoint(ev);
     if (!p) return;
     if (Math.hypot(p.x - (dragStart.press || dragStart.p).x, p.y - (dragStart.press || dragStart.p).y) > 2) dragStart.moved = true;
@@ -353,12 +330,11 @@ export function mount(el, ctx) {
     const card = art.cards[step];
     // Start from the card's logical spot (its rest offset, or its placed offset once
     // revealed), like the giving/kamma scenes track their token spots. Freezing the
-    // transition here stops any snap-back travel still in flight, and the drop itself is
+    // transition here stops any travel still in flight, and the drop itself is
     // decided by the pointer position alone, so where the card was painted when grabbed
     // cannot skew the outcome. No pointer capture is taken (see the note above).
     const game = lastGame || ctx.getState().game;
     const { dx, dy } = offsetsFor(step, game);
-    if (lastSnap && lastSnap.step === step) lastSnap = null;
     dragStep = step;
     // Anchor at the card's logical centre, not the press point: the painted centre then
     // follows the pointer, so a drop leaves the card at the pointer (on the stage for
@@ -392,19 +368,12 @@ export function mount(el, ctx) {
     offs.push(onNode(win, "pointermove", (e) => moveDrag(e)));
     offs.push(onNode(win, "pointerup", (e) => endDrag(e, false)));
     offs.push(onNode(win, "pointercancel", (e) => endDrag(e, true)));
+    offs.push(onNode(win, "blur", () => endDrag(null, true)));
   }
-  // Forgiving grab: a press aimed at a card still travelling (e.g. a card animating back after
-  // a rejected/outside drop, or on after a button press) can miss the painted card by the time
-  // the press lands, because the card has moved on. A card's own pointerdown runs first
-  // (bubbling), so a direct grab is unchanged. Distances are measured in SVG units (not client
-  // px, whose reach would shrink as the stage grows) and the reach covers a card's full travel
-  // back from a far corner (~105 units) plus the grab offset. A travelling card moves in a
-  // straight line to its logical centre, so such a press lies on the line from that centre
-  // through the card's current painted centre, beyond painted (or on the remembered snap-back
-  // segment once it has arrived home); measuring to that line/segment, not only to the current
-  // centres, keeps the grab on the travelling card even when another card's home centre is now
-  // nearer the press (a dependent card travelling back from the deeper slot passes nearer the
-  // deeper home centre than its own).
+  // Forgiving grab: a press aimed at a card still sliding onto its slot after a button press
+  // or landed drop can miss the painted box by the time the press lands. A card's own
+  // pointerdown runs first (bubbling), so a direct grab is unchanged. Rejected/outside drops
+  // snap back instantaneously, so no phantom snap-back segment is kept.
   offs.push(onNode(art.svg, "pointerdown", (e) => {
     if (disposed || dragStep) return;
     const game = lastGame || ctx.getState().game;
@@ -414,12 +383,6 @@ export function mount(el, ctx) {
     if (!press) return;
     const scaleX = sr.width / SVG_W, scaleY = sr.height / SVG_H;
     const distTo = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-    const distToSeg = (p, a, b) => {
-      const vx = b.x - a.x, vy = b.y - a.y;
-      const len2 = vx * vx + vy * vy;
-      const t = len2 ? Math.min(1, Math.max(0, ((p.x - a.x) * vx + (p.y - a.y) * vy) / len2)) : 0;
-      return distTo(p, { x: a.x + vx * t, y: a.y + vy * t });
-    };
     let best = null, bestDist = Infinity;
     for (const step of STEPS) {
       const paintedRect = art.cards[step].getBoundingClientRect();
@@ -433,14 +396,13 @@ export function mount(el, ctx) {
       if (len > 1) {
         const t = ((press.x - logical.x) * vx + (press.y - logical.y) * vy) / (len * len);
         if (t >= 0) {
-          const tc = Math.min(t, 1 + 180 / len);
+          const tc = Math.min(t, 1 + 100 / len);
           dist = Math.min(dist, distTo(press, { x: logical.x + vx * tc, y: logical.y + vy * tc }));
         }
       }
-      if (lastSnap && lastSnap.step === step) dist = Math.min(dist, distToSeg(press, lastSnap.from, lastSnap.to));
       if (dist < bestDist) { bestDist = dist; best = step; }
     }
-    if (best && bestDist <= 170) beginDrag(best, e);
+    if (best && bestDist <= 55) beginDrag(best, e);
   }));
 
   applyCalm();
