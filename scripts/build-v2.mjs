@@ -236,7 +236,7 @@ export function quoteHtml(q, witnesses) {
   if (q.field === "locator") return `<p class="small loc-ref" data-kind="locator">段落定位：${esc(q.snippet)}｜${w ? esc(w.title) : "命題說明（登錄）"}</p>`;
   // Registry snippets are self-written summaries (evidence.support / claim text), never verbatim
   // scripture: say so on the quote itself so no reader takes them for the sutta's own words.
-  return `<blockquote class="reg" data-kind="summary"><p>${esc(q.snippet)}</p><footer>${SUMMARY_LABEL}｜出處：${from}</footer></blockquote>`;
+  return `<blockquote class="reg" data-kind="summary"><p>${esc(q.snippet)}</p><footer>${SUMMARY_LABEL}｜登錄欄位：${esc(q.field)}｜出處：${from}</footer></blockquote>`;
 }
 
 export function renderScene(scene0, { claim, witnesses, lines }, { root = DEFAULT_ROOT, related = [], scenesBuilt = [], cssLinks = [] } = {}) {

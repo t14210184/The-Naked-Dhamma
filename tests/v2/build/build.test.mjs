@@ -206,3 +206,13 @@ test("an empty scenes directory is an error, not a silent success", async () => 
   const dir = mkdtempSync(join(tmpdir(), "v2e-"));
   await assert.rejects(buildAll({ root: ROOT, scenesDir: dir, outDir: dir, log: () => {} }), /no scenes found/);
 });
+
+test("static registry-summary quotes name their registry field in the same footer", async () => {
+  const { quoteHtml } = await import("../../../scripts/build-v2.mjs");
+  const w = [{ id: "E-X", title: "標題", locator: "SN 1:1" }];
+  const html = quoteHtml({ witness: "E-X", field: "support", snippet: "摘要" }, w);
+  assert.match(html, /<blockquote class="reg" data-kind="summary"><p>摘要<\/p><footer>[^<]*登錄摘要[^<]*｜登錄欄位：support｜出處：標題｜SN 1:1<\/footer><\/blockquote>/);
+  const claimHtml = quoteHtml({ witness: "claim", field: "differences", snippet: "差異" }, w);
+  assert.ok(claimHtml.includes("登錄欄位：differences｜出處：命題說明（登錄）"));
+  assert.ok(quoteHtml({ witness: "E-X", field: "locator", snippet: "1:1" }, w).includes('data-kind="locator"'), "locator snippets stay citations");
+});
