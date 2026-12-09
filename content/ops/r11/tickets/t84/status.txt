@@ -1,0 +1,6 @@
+?? content/scenes/giving.scene.mjs
+?? runtime/stages/giving.mjs
+?? runtime/stages/giving.style.mjs
+?? runtime/stages/giving.view.mjs
+?? s/giving.html
+?? tests/v2/giving/

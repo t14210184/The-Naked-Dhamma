@@ -1,0 +1,6 @@
+?? content/scenes/sigala.scene.mjs
+?? runtime/stages/sigala.mjs
+?? runtime/stages/sigala.style.mjs
+?? runtime/stages/sigala.view.mjs
+?? s/sigala.html
+?? tests/v2/sigala/
