@@ -1579,16 +1579,24 @@ async function verifyIntegratedStaging(){
   // The sixteen existing topics retain native keyboard-operable entry and return routes.
   const branchNav=l("#r9-branch-nav"),branchGroups=[["four-truths","five-aggregates","dependent-origination","eightfold-path","successor-c00-025-r9-01","mindfulness-four","jhana-similes"],["vinaya-four-defeats","vinaya-uposatha-comparison","vinaya-money-comparison","vinaya-sima-comparison","vinaya-quorum-comparison"],["vinaya-retreat-comparison","vinaya-admonition-comparison","vinaya-training-comparison","vinaya-invitation-comparison"]];
   assert.deepEqual(await l("#branches [data-r9-branch-topic]").evaluateAll(nodes=>nodes.map(n=>n.id)),branchGroups.flat());
-  assert.equal(await branchNav.locator("details").count(),3);assert.equal(await branchNav.locator("a:visible").count(),0);
-  for(const [i,ids] of branchGroups.entries()){
-   const group=branchNav.locator("details").nth(i);await group.locator("summary").focus();await page.keyboard.press("Enter");
-   assert.deepEqual(await group.locator("a").evaluateAll(nodes=>nodes.map(n=>n.getAttribute("href"))),ids.map(id=>"#"+id));
-   for(const link of await group.locator("a").all()){const bounds=await link.boundingBox();assert.ok(bounds&&bounds.width>=48&&bounds.height>=48);}
-   await group.locator("a").first().focus();await page.keyboard.press("Enter");assert.equal(new URL(page.url()).hash,"#"+ids[0]);assert.equal(await page.evaluate(()=>document.activeElement.id),ids[0]);
-   await l("#"+ids[0]+" .branch-next").focus();await page.keyboard.press("Enter");assert.equal(new URL(page.url()).hash,"#"+ids[1]);assert.equal(await page.evaluate(()=>document.activeElement.id),ids[1]);
-   await l("#"+ids[1]+" .branch-back").focus();await page.keyboard.press("Enter");assert.equal(new URL(page.url()).hash,"#r9-branch-nav");assert.equal(await page.evaluate(()=>document.activeElement.id),"r9-branch-nav");
-   assert.equal(await group.locator("a:visible").count(),ids.length);await group.locator("summary").click();
-  }
+   assert.equal(await branchNav.locator("details").count(),3);assert.equal(await branchNav.locator("a:visible").count(),0);
+   const waitForBranchNavigation=async(expectedHash,expectedFocusId)=>{
+    try{
+     await page.waitForFunction(({hash,focusId})=>location.hash===hash&&document.activeElement?.id===focusId,{hash:expectedHash,focusId:expectedFocusId},{timeout:5000});
+    }catch(error){
+     const actualHash=await page.evaluate(()=>location.hash).catch(()=>"unavailable"),actualFocusId=await page.evaluate(()=>document.activeElement?.id??"").catch(()=>"unavailable");
+     throw new Error("branch-nav keyboard navigation timed out after 5000ms waiting for hash "+expectedHash+" and focus "+expectedFocusId+"; actual hash "+actualHash+", focus "+actualFocusId+": "+error.message,{cause:error});
+    }
+   };
+   for(const [i,ids] of branchGroups.entries()){
+    const group=branchNav.locator("details").nth(i);await group.locator("summary").focus();await page.keyboard.press("Enter");
+    assert.deepEqual(await group.locator("a").evaluateAll(nodes=>nodes.map(n=>n.getAttribute("href"))),ids.map(id=>"#"+id));
+    for(const link of await group.locator("a").all()){const bounds=await link.boundingBox();assert.ok(bounds&&bounds.width>=48&&bounds.height>=48);}
+    await group.locator("a").first().focus();await page.keyboard.press("Enter");await waitForBranchNavigation("#"+ids[0],ids[0]);assert.equal(new URL(page.url()).hash,"#"+ids[0]);assert.equal(await page.evaluate(()=>document.activeElement.id),ids[0]);
+    await l("#"+ids[0]+" .branch-next").focus();await page.keyboard.press("Enter");await waitForBranchNavigation("#"+ids[1],ids[1]);assert.equal(new URL(page.url()).hash,"#"+ids[1]);assert.equal(await page.evaluate(()=>document.activeElement.id),ids[1]);
+    await l("#"+ids[1]+" .branch-back").focus();await page.keyboard.press("Enter");await waitForBranchNavigation("#r9-branch-nav","r9-branch-nav");assert.equal(new URL(page.url()).hash,"#r9-branch-nav");assert.equal(await page.evaluate(()=>document.activeElement.id),"r9-branch-nav");
+    assert.equal(await group.locator("a:visible").count(),ids.length);await group.locator("summary").click();
+   }
   assert.equal(await l("#branches [data-vin-row]:visible").count(),0);
   await click('[data-vin-rule="0"]');await click('[data-vin-rule="1"]');await click('[data-vin-rule="2"]');await click('[data-vin-rule="3"]');
   assert.equal(await l("#branches [data-vin-row]:visible").count(),4);assert.match(await l("#vinaya-rule-result").textContent(),/不同古代傳承/);
