@@ -321,6 +321,38 @@ for (const size of SIZES) for (const comfort of [false, true]) {
   await ctx.close();
 }
 
+// ---- variant separation: each witness tagged separately (sources cards, snake locator line, closing support line) ----
+{
+  const { ctx, page } = await open([390, 844]);
+  const cards = scene.witnessCards;
+  await click(page, '[data-act="sources"]');
+  const src = await page.evaluate(() => [...document.querySelectorAll(".raft-source")].map(dl => ({ text: dl.innerText, href: (dl.querySelector("a") || {}).getAttribute ? dl.querySelector("a").getAttribute("href") : null })));
+  check("variants: sources panel has one separate card per witness, each with only its own title+locator", src.length === 2 && src[0].text.includes(cards[0].title) && src[0].text.includes(cards[0].locator) && !src[0].text.includes(cards[1].title) && src[1].text.includes(cards[1].title) && src[1].text.includes(cards[1].locator) && !src[1].text.includes(cards[0].title), JSON.stringify(src));
+  check("variants: each source card links to its own witness url", src[0].href === cards[0].url && src[1].href === cards[1].url, JSON.stringify(src));
+  await click(page, '[data-act="sources"]');
+  const snakeLoc = await page.locator(".raft-snake-loc").innerText();
+  check("variants: snake locator line names each witness with its own locator", snakeLoc.includes(cards[0].title) && snakeLoc.includes(cards[0].locator) && snakeLoc.includes(cards[1].title) && snakeLoc.includes(cards[1].locator), snakeLoc);
+  await page.evaluate(() => { const d = window.__raft.ctx.dispatch; for (let i = 0; i < 6; i++) d({ type: "GATHER" }); for (let i = 0; i < 3; i++) d({ type: "BIND" }); d({ type: "PUSH_OFF" }); for (let i = 0; i < 6; i++) d({ type: "PADDLE" }); d({ type: "SETDOWN", where: "shore" }); });
+  const cite = await page.locator('[data-col="said"] .raft-cite').innerText();
+  const supMN = scene.quotes.find(q => q.witness === "E00-MN22").snippet;
+  const supMA = scene.quotes.find(q => q.witness === "E00-MA200").snippet;
+  check("variants: closing support line tags each witness snippet separately", cite.includes(cards[0].title + "：" + supMN) && cite.includes(cards[1].title + "：" + supMA), cite);
+  check("variants: no console errors", page.errors.length === 0, page.errors.join("|"));
+  await ctx.close();
+}
+
+// ---- accessibility names + live region (keyboard flow itself is covered above) ----
+{
+  const { ctx, page } = await open([390, 844]);
+  const unnamed = await page.evaluate(() => [...document.querySelectorAll(".raft-root button, .raft-root a")].filter(n => !((n.getAttribute("aria-label") || n.textContent || "").trim())).map(n => n.dataset.act || n.dataset.hit || n.textContent.trim().slice(0, 8) || n.tagName));
+  check("a11y: every button/link in the raft view has an accessible name", unnamed.length === 0, unnamed.join());
+  await click(page, '[data-act="gather"]');
+  const live = await page.evaluate(() => { const el = document.getElementById("live"); return { live: el.getAttribute("aria-live"), role: el.getAttribute("role"), text: el.textContent, caption: document.querySelector(".raft-caption").textContent }; });
+  check("a11y: live region (polite/status) announces the current caption", live.live === "polite" && live.role === "status" && live.text.length > 0 && live.text === live.caption, JSON.stringify(live));
+  check("a11y: no console errors (names/live)", page.errors.length === 0, page.errors.join("|"));
+  await ctx.close();
+}
+
 // ---- a few extra screenshots at 390 (start, gathering, crossing, shore) ----
 {
   const { ctx, page } = await open([390, 844]);

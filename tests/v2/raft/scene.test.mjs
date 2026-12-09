@@ -4,9 +4,11 @@ import scene from "../../../content/scenes/raft.scene.mjs";
 import * as T from "../../../runtime/stages/raft.text.mjs";
 import { R9_CORE_CLAIMS } from "../../../scripts/data/claims-registry.mjs";
 import { R9_CORE_EVIDENCE } from "../../../scripts/data/evidence-registry.mjs";
+import { validateScene, renderScene, loadRegistry, DEFAULT_ROOT } from "../../../scripts/build-v2.mjs";
 
 const claim = R9_CORE_CLAIMS.find(c => c.id === "C00-004-R9-01");
 const ev = id => R9_CORE_EVIDENCE.find(e => e.id === id);
+const buildReg = await loadRegistry(DEFAULT_ROOT);
 
 test("claim and witnesses exist, are CORE, and the witnesses support the claim", () => {
   assert.ok(claim);
@@ -161,4 +163,21 @@ test("negative control: altering the snakeDiffers snippet by one character break
 test("scripture-like claims on screen are labeled modern: static frames and limits state the model is not a safety guide", () => {
   assert.ok(scene.closing.limits.includes("不是水域安全指南"));
   assert.ok(scene.closing.limits.includes("現代設計"));
+});
+
+test("no-JS static page carries story frames and both sources (renderScene)", () => {
+  const escH = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const firstPara = t => String(t).split("\n").map(s => s.trim()).filter(Boolean)[0] || "";
+  const v = validateScene(scene, { claims: buildReg.claims, evidence: buildReg.evidence, root: DEFAULT_ROOT, fileId: scene.id });
+  const html = renderScene(scene, v, { root: DEFAULT_ROOT });
+  for (const f of scene.staticFrames) assert.ok(html.includes(escH(f.caption)), f.caption.slice(0, 20));
+  assert.ok(firstPara(v.claim.story).length > 0 && html.includes(escH(firstPara(v.claim.story))), "story section present without JS");
+  assert.ok(html.includes(escH(firstPara(scene.closing.limits))), "closing limits present without JS");
+  assert.deepEqual(v.witnesses.map(w => w.id), [...scene.witnessesShown]);
+  for (const w of v.witnesses) {
+    assert.ok(html.includes(escH(w.title)), w.id + " title");
+    assert.ok(html.includes(escH(w.locator)), w.id + " locator");
+    assert.ok(html.includes(escH(w.support)), w.id + " support");
+    assert.ok(html.includes('href="' + escH(w.url) + '"'), w.id + " url");
+  }
 });

@@ -337,31 +337,57 @@ ${claimQ.filter((_, k) => scene.claimQuotes[k].snippet.includes("身分不能代
   // Optional accelerator: lift the scroll object and slide it onto a shelf. The shelf buttons
   // remain the real controls (tap or keyboard); this only dispatches the same COMPARE.
   const so = R.scrollobj;
+  const shelfEls = [...R.shelves.querySelectorAll("[data-shelf]")];
   let drag = null, overShelf = null;
-  const shelfAt = (x, y) => { const t = document.elementFromPoint(x, y); const b = t && t.closest && t.closest("[data-shelf]"); return b && root.contains(b) && !b.hidden ? b : null; };
+  // Hit-test visible shelves directly by bounding rect so WebKit pointer capture, dragged-element
+  // transforms, and off-screen coordinates cannot swallow or nullify drop detection.
+  const shelfAt = (x, y) => {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    for (const b of shelfEls) {
+      if (b.hidden || b.getClientRects().length === 0) continue;
+      const r = b.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return b;
+    }
+    return null;
+  };
   const setOver = (b) => { if (b === overShelf) return; if (overShelf) overShelf.classList.remove("is-over"); overShelf = b; if (b) b.classList.add("is-over"); };
+  const pageCoords = (ev) => ({ x: ev.clientX, y: ev.clientY, px: ev.clientX + window.scrollX, py: ev.clientY + window.scrollY });
   so.addEventListener("pointerdown", (ev) => {
     if (ev.button > 0 || so.classList.contains("is-gone")) return;
-    drag = { x: ev.clientX, y: ev.clientY };
-    so.setPointerCapture(ev.pointerId);
+    const p = pageCoords(ev);
+    drag = { startPX: p.px, startPY: p.py, lastX: p.x, lastY: p.y, lastPX: p.px, lastPY: p.py };
+    try { so.setPointerCapture(ev.pointerId); } catch { /* synthetic events may lack an active pointer */ }
+    so.classList.remove("handover");
     so.classList.add("is-dragging");
   }, { signal });
   so.addEventListener("pointermove", (ev) => {
     if (!drag) return;
-    so.style.transform = `translate(${ev.clientX - drag.x}px, ${ev.clientY - drag.y}px) rotate(-4deg)`;
-    so.style.pointerEvents = "none";
-    setOver(shelfAt(ev.clientX, ev.clientY));
-    so.style.pointerEvents = "";
+    const p = pageCoords(ev);
+    drag.lastX = p.x;
+    drag.lastY = p.y;
+    drag.lastPX = p.px;
+    drag.lastPY = p.py;
+    so.style.transform = `translate(${p.px - drag.startPX}px, ${p.py - drag.startPY}px) rotate(-4deg)`;
+    setOver(shelfAt(p.x, p.y));
   }, { signal });
   const endDrag = (ev, cancelled) => {
     if (!drag) return;
+    const d = drag;
     drag = null;
-    so.style.pointerEvents = "none";
-    const b = cancelled ? null : shelfAt(ev.clientX, ev.clientY);
-    so.style.pointerEvents = "";
+    try {
+      if (so.hasPointerCapture && so.hasPointerCapture(ev.pointerId)) so.releasePointerCapture(ev.pointerId);
+    } catch { /* ignore if pointerId is not captured */ }
+    const hasCoords = Number.isFinite(ev.clientX) && Number.isFinite(ev.clientY)
+      && !(ev.clientX === 0 && ev.clientY === 0 && (d.lastX !== 0 || d.lastY !== 0));
+    const dropX = hasCoords ? ev.clientX : d.lastPX - window.scrollX;
+    const dropY = hasCoords ? ev.clientY : d.lastPY - window.scrollY;
+    const b = cancelled ? null : shelfAt(dropX, dropY);
     setOver(null);
-    so.classList.remove("is-dragging");
+    // Clear transform while .is-dragging (transition: none) is still active so WebKit snaps back
+    // immediately instead of animating the scroll away under a subsequent drag.
     so.style.transform = "";
+    void so.offsetWidth;
+    so.classList.remove("is-dragging");
     if (b) doCompare(b.dataset.shelf);
   };
   so.addEventListener("pointerup", (ev) => endDrag(ev, false), { signal });

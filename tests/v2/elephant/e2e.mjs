@@ -409,6 +409,42 @@ async function comfortObjectChecks() {
   }
 }
 
+// ---- 3e. accessible names + live region DOM (keyboard flow itself is covered in section 2) ---------------------
+async function a11yNamesLiveChecks() {
+  const s = await open({ w: 390, h: 844, touch: true }), { page } = s;
+  const unnamed = await page.evaluate(() => [...document.querySelectorAll(".ele button")].filter(b => !((b.getAttribute("aria-label") || b.textContent || "").trim())).map(b => b.dataset.act || b.dataset.part || "?"));
+  check("a11y: every elephant button has an accessible name", unnamed.length === 0, unnamed.join());
+  const liveAttrs = await page.evaluate(() => { const el = document.getElementById("live"); return { live: el.getAttribute("aria-live"), role: el.getAttribute("role") }; });
+  check("a11y: elephant live region is polite/status", liveAttrs.live === "polite" && liveAttrs.role === "status", JSON.stringify(liveAttrs));
+  await act(s, "button[data-part=trunk]"); await settle(page);
+  const liveText = await page.evaluate(() => document.getElementById("live").textContent);
+  check("a11y: live region announces the touched part answers", liveText.includes("鼻如犁轅") && liveText.includes("鼻如曲轅"), liveText);
+  check("a11y: zero console errors (names/live)", s.errors.length === 0, s.errors.join(" | "));
+  await s.ctx.close();
+}
+
+// ---- 3f. mobile 320/390 in normal mode: controls >=44px and no horizontal scroll at every stage ----------------
+async function mobileNormalChecks() {
+  for (const vp of [{ w: 320, h: 640, touch: true }, { w: 390, h: 844, touch: true }]) {
+    const s = await open(vp), { page } = s;
+    const auditNow = async label => {
+      const m = await measure(page);
+      check(`mobile@${vp.w} ${label}: controls >=44px`, m.buttons.every(b => b.w >= 43.5 && b.h >= 43.5), JSON.stringify(m.buttons.filter(b => b.w < 43.5 || b.h < 43.5).slice(0, 3)));
+      check(`mobile@${vp.w} ${label}: no horizontal scroll`, m.overflowX <= 1, String(m.overflowX));
+    };
+    await auditNow("start");
+    await act(s, "button[data-part=ear]"); await settle(page, 120);
+    await auditNow("exploring");
+    await act(s, "button[data-part=head]"); await settle(page, 120);
+    await act(s, "button[data-act=argue]"); await settle(page, 120);
+    await auditNow("quarrel");
+    await act(s, "button[data-act=lift]"); await settle(page, 520); await paperSettled(page);
+    await auditNow("lifted");
+    check(`mobile@${vp.w}: zero console errors`, s.errors.length === 0, s.errors.join(" | "));
+    await s.ctx.close();
+  }
+}
+
 // ---- 4. motion: idle life in normal mode; none in comfort / reduced motion ---------------------------------
 async function motionChecks() {
   const vp = { w: 390, h: 844, touch: true };
@@ -488,6 +524,8 @@ try {
   await pointerRestFlow();
   await multiAnswerChecks();
   await comfortObjectChecks();
+  await a11yNamesLiveChecks();
+  await mobileNormalChecks();
   await motionChecks();
   await disposeChecks();
   await mutationNegative();
