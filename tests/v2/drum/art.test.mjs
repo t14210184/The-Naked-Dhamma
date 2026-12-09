@@ -484,3 +484,16 @@ test('backdropSvg() and patcherSvg(): aria-hidden, focusable="false", no script/
   }
   assert.notEqual(backdropSvg(), patcherSvg());
 });
+
+test("patcherSvg(): the patcher's face has a mouth and two eyes, one on each side of the face centre", () => {
+  const head = patcherSvg().match(/<g class="p-head">([\s\S]*?)<\/g>/);
+  assert.ok(head, "p-head group");
+  const face = head[1].match(/<circle class="p-skin" cx="([\d.]+)"/);
+  assert.ok(face, "p-skin circle");
+  const cx = Number(face[1]);
+  const eyes = [...head[1].matchAll(/<circle class="p-eye" cx="([\d.]+)"/g)].map((m) => Number(m[1]));
+  assert.equal(eyes.length, 2, "two eyes");
+  assert.equal(eyes.filter((x) => x < cx).length, 1, "one eye left of centre");
+  assert.equal(eyes.filter((x) => x > cx).length, 1, "one eye right of centre");
+  assert.match(head[1], /class="p-mouth"/, "mouth");
+});
