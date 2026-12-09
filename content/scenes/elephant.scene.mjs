@@ -4,7 +4,6 @@
 // Everything else is modern adaptation and is shown under the label 「現代改編／示意」.
 export default {
   id: "elephant",
-  draft: true, // R11: validated and scanned by build-v2, not yet published (see runtime/R11_HANDOFF.md §4.2)
   title: "紙屏後的大象",
   claim: "C00-010-R9-01",
   witnessesShown: ["E00-UD6.4", "E00-DA30"],

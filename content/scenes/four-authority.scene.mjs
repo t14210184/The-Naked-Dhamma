@@ -4,7 +4,6 @@
 // sentence is modern adaptation shown under the visible label 「現代改編／示意」.
 export default {
   id: "four-authority",
-  draft: true, // R11: validated and scanned by build-v2, not yet published (see runtime/R11_HANDOFF.md §4.2)
   title: "渡口公告欄",
   claim: "C01-001-R9-01",
   witnessesShown: ["E01-DN16-F", "E01-AN4.180-F", "E02-DA2-F"],

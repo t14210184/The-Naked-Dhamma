@@ -3,7 +3,6 @@
 // Everything else is modern adaptation (shown under the visible label 「現代改編／示意」).
 export default {
   id: "raft",
-  draft: true, // R11: validated and scanned by build-v2, not yet published (see runtime/R11_HANDOFF.md §4.2)
   title: "筏與對岸",
   claim: "C00-004-R9-01",
   witnessesShown: ["E00-MN22", "E00-MA200"],

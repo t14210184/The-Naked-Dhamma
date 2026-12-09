@@ -8,7 +8,6 @@ const LIMITS = "這是修道譬喻，不是追蹤野生動物指南；共同文�
 
 export default {
   id: "tracks",
-  draft: true, // R11: validated and scanned by build-v2, not yet published (see runtime/R11_HANDOFF.md §4.2)
   title: "象跡",
   claim: "C00-007-R9-01",
   witnessesShown: [MN, MA],

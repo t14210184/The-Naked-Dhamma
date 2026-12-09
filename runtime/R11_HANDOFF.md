@@ -13,7 +13,8 @@
 | M3 鹽喻 `s/salt.html` | 已提交 | `tests/v2/salt/e2e.mjs` 本機 54/54 |
 | 3D 物件檢視器（程序化鼓，零依賴） | 已提交 | `tests/v2/view3d/e2e.mjs` 本機 43/43（SwiftShader，**不是**實機 GPU） |
 | 紙偶 2D runtime | 已提交 | `tests/v2/view2d/e2e.mjs` 本機 12/12 |
-| 筏、象跡、摸象、羅睺羅、四大教法、view3d 後續 | **未整合**；以 patch 保存於 `runtime/handoff/wip/` | 見 §3；未經獨立驗收 |
+| 筏 `s/raft.html`、象跡 `s/tracks.html`、摸象 `s/elephant.html`、四大教法 `s/four-authority.html`、羅睺羅 `s/rahula.html` | 已提交（PR 候選內發布，**非部署**）；拿掉 `draft`，共用契約（摘要標示、分鏡格數、限制欄不重複、音效宣告）擴及七場景；摸象為無聲場景並有負向測試 | 本機 Chromium e2e：raft 300、tracks 1690、elephant 680、four-authority 520、rahula 537，全通過；WebKit 只由 CI 驗；真人／實機 NOT_RUN |
+| view3d 後續（T70 罐子對應登錄核查） | 未完成 | 見 §3 |
 
 ### 1.1 本批集中修正的共用架構缺陷（所有場景受益，不在單一場景各修一次）
 

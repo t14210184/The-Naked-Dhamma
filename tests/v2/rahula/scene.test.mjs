@@ -173,8 +173,9 @@ test("the mirror text never claims moral grading or equates apology with confess
   assert.ok(!/好孩子|壞|應該|必須|正確|錯誤|善惡/.test(all));
 });
 
-test("GAP 1 & 6: build-v2 validates scene and renders complete no-JS static content with draft:true and AGY-NOTE", () => {
-  assert.equal(scene.draft, true);
+test("GAP 1 & 6: build-v2 validates scene and renders complete no-JS static content, published (no draft flag) with AGY-NOTE", () => {
+  assert.notEqual(scene.draft, true, "rahula is published");
+  assert.ok(src("s/rahula.html").includes(claim.statement), "published page committed");
   assert.ok(src("content/scenes/rahula.scene.mjs").includes("// AGY-NOTE:"));
   const validated = validateScene(scene, { claims: R9_CORE_CLAIMS, evidence: R9_CORE_EVIDENCE, root: ROOT, fileId: "rahula" });
   assert.equal(validated.witnesses.length, 3);

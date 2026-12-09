@@ -5,7 +5,6 @@
 // (checked by tests/v2/rahula/scene.test.mjs). Everything else is 現代改編／示意 text.
 export default {
   id: "rahula",
-  draft: true, // R11: validated and scanned by build-v2, not yet published (see runtime/R11_HANDOFF.md §4.2)
   title: "羅睺羅：水器與明鏡",
   claim: "C05-001-R9-01",
   witnessesShown: ["E08-MN61", "E08-MA14", "E08B-T1442"],

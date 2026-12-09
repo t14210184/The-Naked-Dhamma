@@ -13,7 +13,7 @@ import { createShell } from "../../../runtime/ui/shell.mjs";
 import { createScope } from "../../../runtime/core/lifecycle.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
-const SCENES = ["drum", "salt"];
+const SCENES = ["drum", "salt", "raft", "tracks", "elephant", "four-authority", "rahula"];
 const FRAME_COUNT = ["零", "一", "兩", "三", "四", "五", "六", "七", "八", "九", "十"];
 
 test("every registry quote in the static pages is labelled as a summary, not scripture", () => {
@@ -100,8 +100,20 @@ test("toolbar: sound toggle present when the scene uses audio", () => {
   assert.ok(bar.children.some((c) => c.id === "nd-sound"));
 });
 
-test("drum and salt views declare usesAudio", async () => {
-  for (const id of SCENES) {
+// Every published scene except elephant uses sound; elephant is a silent touch scene and must not play audio.
+const AUDIO_SCENES = ["drum", "salt", "raft", "tracks", "four-authority", "rahula"];
+const SILENT_SCENES = ["elephant"];
+
+test("published scenes are split exactly into audio and silent scenes", () => {
+  assert.deepEqual([...AUDIO_SCENES, ...SILENT_SCENES].sort(), [...SCENES].sort());
+  for (const id of SILENT_SCENES) {
+    const src = readFileSync(resolve(ROOT, `runtime/stages/${id}.view.mjs`), "utf8");
+    assert.ok(!/audio\.play\(/.test(src), `${id}.view is silent`);
+  }
+});
+
+test("drum and salt views declare usesAudio (and every other audio scene)", async () => {
+  for (const id of AUDIO_SCENES) {
     const v = await import(pathToFileURL(resolve(ROOT, `runtime/stages/${id}.view.mjs`)).href);
     assert.equal(v.usesAudio, true, `${id}.view usesAudio`);
   }
