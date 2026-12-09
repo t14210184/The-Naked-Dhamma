@@ -33,14 +33,16 @@ function trunkRings() {
   return s;
 }
 
+// ele-cut sits on an inner <g> inside each animated group, never on an ancestor of
+// .flap/.sway/.swish/.breath/.lid: WebKit does not update CSS animations in a filtered subtree.
 export const PART_SVG = {
-  foreleg: () => `<g class="p p-foreleg" data-part="foreleg" filter="url(#ele-cut)">
+  foreleg: () => `<g class="p p-foreleg" data-part="foreleg"><g filter="url(#ele-cut)">
     <path d="M128 146H170L170 176 168 212C168 221 162 224 150 224 136 224 130 221 130 212L128 176Z" fill="url(#ele-skin)" stroke="${C.edge}" stroke-width="1.3" stroke-linejoin="round"/>
     <path d="M131 190Q149 196 168 190M131 200Q149 206 168 200M133 174Q149 179 166 173" fill="none" stroke="${C.skinDark}" stroke-width="1.1" opacity=".7"/>
     <path d="M141 160V215M158 164V214" stroke="${C.skinB}" stroke-width="1" opacity=".35" fill="none"/>
     ${[136, 146, 156, 165].map(x => `<ellipse cx="${x}" cy="220.5" rx="3.6" ry="3" fill="${C.ivory}" stroke="${C.edge}" stroke-width=".8"/>`).join("")}
-  </g>`,
-  body: () => `<g class="p p-body" data-part="body" filter="url(#ele-cut)"><g class="breath">
+  </g></g>`,
+  body: () => `<g class="p p-body" data-part="body"><g class="breath"><g filter="url(#ele-cut)">
     <path d="M176 150H200L198 212C198 220 194 224 185 224 177 224 175 220 175 214Z" fill="${C.skinB}" stroke="${C.edge}" stroke-width="1.2"/>
     <path d="M212 150H240L238 212C238 220 234 224 226 224 218 224 214 220 214 214Z" fill="${C.skinB}" stroke="${C.edge}" stroke-width="1.2"/>
     <path d="M104 78C125 56 175 54 218 60 250 64 270 82 270 116 270 148 262 166 244 168L148 168C124 168 106 146 104 118Z" fill="url(#ele-skin)" stroke="${C.edge}" stroke-width="1.4" stroke-linejoin="round"/>
@@ -48,47 +50,46 @@ export const PART_SVG = {
     <path d="M150 96C164 108 172 122 168 142M186 74C196 92 198 112 192 134M222 84C232 100 234 122 226 142M240 108C248 120 250 136 244 152M170 150C190 156 214 158 240 156" fill="none" stroke="${C.skinDark}" stroke-width="1.2" opacity=".55" stroke-linecap="round"/>
     <path d="M148 168C124 168 106 146 104 118L108 118C112 146 128 160 150 162ZM150 160H244C256 158 262 150 266 138L270 120C270 148 262 166 244 168L150 168Z" fill="${C.skinDark}" opacity=".35"/>
     ${Array.from({ length: 26 }, (_, i) => `<circle cx="${f(130 + hash(i + 200) * 130)}" cy="${f(70 + hash(i + 300) * 90)}" r=".9" fill="${C.skinDark}" opacity=".5"/>`).join("")}
-  </g></g>`,
-  hindleg: () => `<g class="p p-hindleg" data-part="hindleg" filter="url(#ele-cut)">
+  </g></g></g>`,
+  hindleg: () => `<g class="p p-hindleg" data-part="hindleg"><g filter="url(#ele-cut)">
     <path d="M224 142C222 112 272 108 268 142L268 176 266 212C266 221 260 224 248 224 236 224 230 221 230 212L224 176Z" fill="url(#ele-skin)" stroke="${C.edge}" stroke-width="1.3" stroke-linejoin="round"/>
     <path d="M232 128C244 118 260 120 266 132" fill="none" stroke="#b3a99d" stroke-width="1.6" opacity=".5" stroke-linecap="round"/>
     <path d="M226 170Q246 182 268 172M230 196Q248 203 266 196M228 150C238 158 256 160 268 152" fill="none" stroke="${C.skinDark}" stroke-width="1.1" opacity=".65"/>
     ${[236, 246, 256].map(x => `<ellipse cx="${x}" cy="220.5" rx="3.6" ry="3" fill="${C.ivory}" stroke="${C.edge}" stroke-width=".8"/>`).join("")}
-  </g>`,
-  tail: () => `<g class="p p-tail" data-part="tail" filter="url(#ele-cut)"><g class="swish">
+  </g></g>`,
+  tail: () => `<g class="p p-tail" data-part="tail"><g class="swish"><g filter="url(#ele-cut)">
     <path d="M268 92C277 108 281 128 278 150" fill="none" stroke="${C.edge}" stroke-width="6.4" stroke-linecap="round"/>
     <path d="M268 92C277 108 281 128 278 150" fill="none" stroke="${C.skinB}" stroke-width="4.4" stroke-linecap="round"/>
     <path d="M278 148L272 170M278 148L277 173M278 148L282 172M278 148L287 168M278 148L275 172" stroke="${C.edge}" stroke-width="2.2" stroke-linecap="round"/>
     <path d="M278 150L274 168M278 150L284 167" stroke="#2c2722" stroke-width="1.4" stroke-linecap="round"/>
-  </g></g>`,
-  ear: () => `<g class="p p-ear" data-part="ear" filter="url(#ele-cut)"><g class="flap">
+  </g></g></g>`,
+  ear: () => `<g class="p p-ear" data-part="ear"><g class="flap"><g filter="url(#ele-cut)">
     <path d="M110 66C146 56 182 76 178 104 175 128 156 146 138 153 122 140 110 112 110 66Z" fill="#8b7f75" stroke="${C.edge}" stroke-width="1.4" stroke-linejoin="round"/>
     <path d="M118 74C146 68 170 82 168 104 166 122 152 138 138 146 128 132 120 110 118 74Z" fill="#a8857c" opacity=".75"/>
     <path d="M122 80C142 90 154 102 158 116M126 100C138 108 146 120 146 134M138 74C150 82 160 92 164 102" fill="none" stroke="#7d5f58" stroke-width="1" opacity=".7"/>
     <path d="M112 68C146 58 182 78 178 104" fill="none" stroke="#6e655d" stroke-width="3" opacity=".6" stroke-linecap="round"/>
-  </g></g>`,
-  head: () => `<g class="p p-head" data-part="head" filter="url(#ele-cut)">
+  </g></g></g>`,
+  head: () => `<g class="p p-head" data-part="head"><g filter="url(#ele-cut)">
     <path d="M108 86C108 62 96 44 78 42 66 40 56 46 50 58 44 72 46 96 54 112 58 122 62 132 66 142 76 150 90 152 100 150 110 140 110 112 108 86Z" fill="url(#ele-skin)" stroke="${C.edge}" stroke-width="1.4" stroke-linejoin="round"/>
     <path d="M78 44C80 56 80 68 76 78" fill="none" stroke="${C.skinDark}" stroke-width="1.3" opacity=".7" stroke-linecap="round"/>
     <path d="M56 60C60 52 70 48 78 48M88 48C98 52 104 62 106 74" fill="none" stroke="#b3a99d" stroke-width="2" opacity=".5" stroke-linecap="round"/>
     <path d="M60 84C66 80 72 80 78 82M60 102C68 108 80 110 92 108M92 118C98 126 98 136 94 144" fill="none" stroke="${C.skinDark}" stroke-width="1.1" opacity=".55" stroke-linecap="round"/>
     <circle cx="92" cy="96" r="2.2" fill="${C.skinDark}" opacity=".6"/>
-    <g class="eye"><ellipse cx="72" cy="93" rx="4.4" ry="3.6" fill="#d9cfc2"/><circle cx="72" cy="93" r="2.7" fill="#241f1b"/><circle cx="71" cy="92" r=".9" fill="#fff"/>
-      <ellipse class="lid" cx="72" cy="93" rx="5" ry="4" fill="#85796f" stroke="${C.edge}" stroke-width=".8"/></g>
+    <g class="eye"><ellipse cx="72" cy="93" rx="4.4" ry="3.6" fill="#d9cfc2"/><circle cx="72" cy="93" r="2.7" fill="#241f1b"/><circle cx="71" cy="92" r=".9" fill="#fff"/></g>
     <path d="M65 88C68 85 73 85 77 87" fill="none" stroke="${C.edge}" stroke-width="1" stroke-linecap="round"/>
-  </g>`,
-  trunk: () => `<g class="p p-trunk" data-part="trunk" filter="url(#ele-cut)"><g class="sway">
+  </g><ellipse class="lid" cx="72" cy="93" rx="5" ry="4" fill="#85796f" stroke="${C.edge}" stroke-width=".8"/></g>`,
+  trunk: () => `<g class="p p-trunk" data-part="trunk"><g class="sway"><g filter="url(#ele-cut)">
     <path d="M52 116C40 140 30 172 32 200 33 212 40 218 48 217 56 216 58 208 57 198 56 176 68 154 98 148 92 134 70 118 52 116Z" fill="url(#ele-skin)" stroke="${C.edge}" stroke-width="1.4" stroke-linejoin="round"/>
     <g fill="none" stroke="${C.skinDark}" stroke-width="1.2" opacity=".6" stroke-linecap="round">${trunkRings()}</g>
     <path d="M44 128C38 148 34 172 36 196" fill="none" stroke="#b3a99d" stroke-width="2" opacity=".45" stroke-linecap="round"/>
     <path d="M34 207C36 212 42 214 48 213" fill="none" stroke="${C.skinDark}" stroke-width="1.6" opacity=".7" stroke-linecap="round"/>
     <ellipse cx="40" cy="214" rx="2" ry="1.2" fill="${C.skinDark}"/><ellipse cx="50" cy="214.5" rx="2" ry="1.2" fill="${C.skinDark}"/>
-  </g></g>`,
-  tusk: () => `<g class="p p-tusk" data-part="tusk" filter="url(#ele-cut)">
+  </g></g></g>`,
+  tusk: () => `<g class="p p-tusk" data-part="tusk"><g filter="url(#ele-cut)">
     <path d="M96 141C90 158 80 172 66 181 61 184 58 179 63 175 73 167 81 154 86 139Z" fill="${C.ivory}" stroke="#8a7d63" stroke-width="1.2" stroke-linejoin="round"/>
     <path d="M90 146C86 158 78 168 68 177" fill="none" stroke="#d6c9a8" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>
     <path d="M85 140C90 144 94 144 97 141" fill="none" stroke="${C.edge}" stroke-width="1" opacity=".6"/>
-  </g>`
+  </g></g>`
 };
 export const PART_DRAW_ORDER = ["foreleg", "body", "hindleg", "tail", "ear", "head", "trunk", "tusk"];
 

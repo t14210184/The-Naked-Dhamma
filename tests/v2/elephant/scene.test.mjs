@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import scene from "../../../content/scenes/elephant.scene.mjs";
 import { PARTS, WITNESSES, MODEL_NOTE, locatorLabel, LOCATOR_PENDING } from "../../../runtime/stages/elephant.data.mjs";
+import { stageSvg, PART_DRAW_ORDER } from "../../../runtime/stages/elephant.art.mjs";
 import { CLAIMS, R9_CORE_CLAIMS } from "../../../scripts/data/claims-registry.mjs";
 import { EVIDENCE_ITEMS, R9_CORE_EVIDENCE } from "../../../scripts/data/evidence-registry.mjs";
 import { validateScene, renderScene, loadRegistry, DEFAULT_ROOT } from "../../../scripts/build-v2.mjs";
@@ -286,4 +287,46 @@ test("static (no-JS) path: saw column and support blockquotes carry their labels
     const w = evidence(q.witness);
     assert.ok(bq.includes(escH(w.title)) && bq.includes(escH(w.locator)), `${q.witness} static blockquote carries title+locator in the same block`);
   }
+});
+
+test("WebKit idle animations: flap/sway/swish/breath/lid have no filter-carrying ancestor, each part keeps ele-cut", () => {
+  // WebKit does not update CSS animations on elements inside a filtered SVG subtree,
+  // so the animated groups must sit outside (above) every filter-carrying element.
+  const svg = stageSvg({ label: "elephant structure test" });
+  const ANIMATED = ["flap", "sway", "swish", "breath", "lid"];
+  const found = Object.fromEntries(ANIMATED.map(c => [c, []]));
+  const partOrder = [];
+  const cutByPart = new Map();
+  const stack = [];
+  const attrOf = (attrs, name) => attrs.match(new RegExp(`${name}="([^"]*)"`))?.[1] ?? null;
+  const tagRe = /<(\/?)([A-Za-z][\w-]*)((?:\s[^<>]*?)?)(\/?)>/g;
+  for (const m of svg.matchAll(tagRe)) {
+    const [, slash, tag, rawAttrs, selfSlash] = m;
+    const attrs = rawAttrs || "";
+    if (slash) {
+      assert.ok(stack.length > 0 && stack[stack.length - 1].tag === tag, `unbalanced </${tag}>`);
+      stack.pop();
+      continue;
+    }
+    const classes = (attrOf(attrs, "class") || "").split(/\s+/).filter(Boolean);
+    const part = attrOf(attrs, "data-part");
+    const hasFilter = /(?:^|\s)filter="[^"]*"/.test(attrs);
+    for (const c of ANIMATED) {
+      if (classes.includes(c)) found[c].push({ hasFilter, filteredAncestors: stack.filter(f => f.hasFilter).map(f => f.tag) });
+    }
+    if (classes.includes("p") && part) partOrder.push(part);
+    if (attrOf(attrs, "filter") === "url(#ele-cut)") {
+      if (classes.includes("p") && part) cutByPart.set(part, (cutByPart.get(part) || 0) + 1);
+      for (const f of stack) if (f.part && f.classes.includes("p")) cutByPart.set(f.part, (cutByPart.get(f.part) || 0) + 1);
+    }
+    if (!selfSlash) stack.push({ tag, classes, part, hasFilter });
+  }
+  assert.equal(stack.length, 0, "stage SVG tags are balanced");
+  assert.deepEqual(partOrder, [...PART_DRAW_ORDER], "part draw order is unchanged");
+  for (const c of ANIMATED) {
+    assert.equal(found[c].length, 1, `.${c} appears exactly once`);
+    assert.equal(found[c][0].hasFilter, false, `.${c} itself carries no filter`);
+    assert.deepEqual(found[c][0].filteredAncestors, [], `.${c} has no filter-carrying ancestor`);
+  }
+  for (const id of PART_DRAW_ORDER) assert.ok((cutByPart.get(id) || 0) >= 1, `.p-${id} still contains a filter="url(#ele-cut)"`);
 });
