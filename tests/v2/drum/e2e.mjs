@@ -4,13 +4,14 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { startServer, playwright, loadAxe, recorder, eq, ok, openPage, ROOT } from "../e2e-lib.mjs";
+import { pick } from "../engine.mjs";
 
 const SHOTS = process.env.SHOTS_DIR || "/tmp/claude-0/s/044939893251/scratchpad/shots-a";
 fs.mkdirSync(SHOTS, { recursive: true });
 const srv = await startServer();
 const URL_ = `${srv.base}/s/drum.html`;
 const pw = playwright();
-const browser = await pw.chromium.launch();
+const browser = await pick(pw).launch();
 const R = recorder();
 const { T } = R;
 

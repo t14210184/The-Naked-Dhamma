@@ -4,11 +4,12 @@
 import { startServer, loadPlaywright, makeRunner, ok, eq, ROOT } from "../view2d/static-server.mjs";
 import scene, { extras, text } from "../../../content/scenes/salt.scene.mjs";
 import { WATER_UNITS, concentration } from "../../../runtime/stages/salt.mjs";
+import { pick } from "../engine.mjs";
 
-const { chromium } = loadPlaywright();
+const engine = pick(loadPlaywright());
 const srv = await startServer(ROOT);
 const R = makeRunner();
-const browser = await chromium.launch();
+const browser = await engine.launch();
 const URL_ = (q = "") => `${srv.origin}/tests/v2/salt/harness/index.html${q}`;
 
 async function openPage(q = "") {

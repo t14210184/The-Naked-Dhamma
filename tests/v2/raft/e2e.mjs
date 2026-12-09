@@ -1,15 +1,16 @@
 // Chromium end-to-end for the raft stage. Run: node tests/v2/raft/e2e.mjs   (SHOTS_DIR overrides screenshot dir)
-import { chromium } from "playwright";
+import * as pwm from "playwright";
 import { mkdirSync } from "node:fs";
 import { startServer } from "./server.mjs";
 import scene from "../../../content/scenes/raft.scene.mjs";
+import { pick } from "../engine.mjs";
 
 const SHOTS = process.env.SHOTS_DIR || "/tmp/claude-0/s/044939893251/scratchpad/shots-raft";
 mkdirSync(SHOTS, { recursive: true });
 let pass = 0, fail = 0;
 const check = (name, cond, extra = "") => { if (cond) pass++; else { fail++; console.log("FAIL:", name, extra); } };
 const srv = await startServer();
-const browser = await chromium.launch();
+const browser = await pick(pwm).launch();
 const SIZES = [[320, 640], [390, 844], [1440, 900]];
 
 async function open(size, { comfort = false, reduced = false, sound = false } = {}) {

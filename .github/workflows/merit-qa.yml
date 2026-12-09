@@ -254,6 +254,28 @@ jobs:
         run: |
           node scripts/prepare-site.mjs --r9-internal
           node scripts/verify-content-scope.mjs --native-matrix
+      - name: Verify R11 scenes in native WebKit (R11 scenes' own acceptance, not the R9 pages)
+        # Only R11 e2e files that select their engine through tests/v2/engine.mjs can run here; any other
+        # file is listed as WEBKIT_NOT_RUN so a chromium-only test is never reported as a WebKit pass.
+        if: ${{ !cancelled() && matrix.engine == 'webkit' && matrix.batch == 0 && steps.browser_deps.outcome == 'success' }}
+        env:
+          R11_BROWSER: webkit
+        run: |
+          set -euo pipefail
+          ran=0
+          for f in tests/v2/*/e2e.mjs; do
+            test -f "$f" || continue
+            if ! grep -q 'from "../engine.mjs"' "$f"; then
+              echo "WEBKIT_NOT_RUN $f (engine not selectable)"
+              continue
+            fi
+            echo "::group::webkit $f"
+            node "$f"
+            echo "::endgroup::"
+            ran=$((ran + 1))
+          done
+          test "$ran" -gt 0
+          echo "R11_WEBKIT_SCENES_PASS files=$ran"
       - name: Preserve exact R8 archived native regression (not current product acceptance)
         # Independent regression still runs after assertion failures, but cannot run without installed dependencies.
         if: ${{ !cancelled() && steps.os_deps.outcome == 'success' && steps.browser_deps.outcome == 'success' }}

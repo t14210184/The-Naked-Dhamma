@@ -1,12 +1,13 @@
 // Browser e2e for the "tracks" stage (chromium only). Self-contained harness; no network.
 // Run: node tests/v2/tracks/e2e.mjs   (SHOTS_DIR overrides the screenshot folder)
-import { chromium } from "playwright";
+import * as pwm from "playwright";
 import { mkdirSync } from "node:fs";
 import { startServer } from "./server.mjs";
 import { FORBIDDEN } from "./forbidden.mjs";
 import scene from "../../../content/scenes/tracks.scene.mjs";
 import { CLUE_AT, VB } from "../../../runtime/stages/tracks.art.mjs";
 import { CLAIMS, R9_CORE_CLAIMS } from "../../../scripts/data/claims-registry.mjs";
+import { pick } from "../engine.mjs";
 
 const SHOTS = process.env.SHOTS_DIR || "/tmp/claude-0/s/044939893251/scratchpad/shots-tracks";
 mkdirSync(SHOTS, { recursive: true });
@@ -22,7 +23,7 @@ function check(name, ok, detail = "") {
 
 const { port, close } = await startServer();
 const URL_ = (q = "") => `http://127.0.0.1:${port}/tests/v2/tracks/harness.html${q}`;
-const browser = await chromium.launch();
+const browser = await pick(pwm).launch();
 const VIEWPORTS = [[320, 640], [390, 844], [1440, 900]];
 
 async function open(vp, { q = "", reduced = false, errors } = {}) {

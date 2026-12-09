@@ -231,3 +231,15 @@ html.comfort .fa-scrollobj { min-width: 140px; }
 html.comfort .fa-scrollobj .fa-cell { width: auto; height: auto; }
 html.comfort .fa-held.is-gap { translate: 8px 9px; }
 @media (max-width: 400px) { .fa-shelf { margin-right: 40px; } .fa-rack-reeds { width: 50px; } }
+
+/* comfort first screen: compact label chips (single row where it fits at 28px, wrapping
+   only where unavoidable), tighten the invite block and spacing above the stage.
+   Font sizes stay at the comfort sizes and no text is hidden. */
+html.comfort .fa { padding-top: 4px; padding-left: 8px; padding-right: 8px; }
+html.comfort .fa-labels { gap: 2px 4px; margin: 0 0 2px; }
+html.comfort .fa-label { padding: 0 4px; line-height: 1.15; }
+@media (min-width: 520px) { html.comfort .fa-labels { flex-wrap: nowrap; } }
+html.comfort .fa-invite { padding: 3px 8px; line-height: 1.25; }
+html.comfort .fa-stage { margin-top: 2px; }
+html.comfort .fa-rack { padding-top: 2px; gap: 4px; }
+html.comfort .fa-rack-title { line-height: 1.25; }

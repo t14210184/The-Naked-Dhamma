@@ -7,6 +7,7 @@
 // The fake view hands its mount ctx to window.__ctx so the services boot passes can be inspected.
 // Chromium 390x844, fresh page per check. Run: node tests/v2/boot/e2e.mjs
 import { startServer, playwright, recorder, ok, eq } from "../e2e-lib.mjs";
+import { pick } from "../engine.mjs";
 
 const STAGE = (audio) => `export const GAME_EVENTS = ["TAP"];
 export const initialGame = () => Object.freeze({ n: 0 });
@@ -33,8 +34,7 @@ const MODS = {
 const PAGE = "<!doctype html><html lang=\"zh-Hant\"><head><meta charset=\"utf-8\"><title>boot harness</title></head><body></body></html>";
 
 const srv = await startServer();
-const { chromium } = playwright();
-const browser = await chromium.launch();
+const browser = await pick(playwright()).launch();
 const R = recorder();
 
 /** Open the blank harness, import boot.mjs (its auto-boot finds no stage), build the fixture DOM, boot. */

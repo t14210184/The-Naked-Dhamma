@@ -8,6 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { startServer, playwright, recorder, ok, ROOT, openPage } from "../e2e-lib.mjs";
+import { pick } from "../engine.mjs";
 
 const pages = fs.readdirSync(path.join(ROOT, "s")).filter((f) => f.endsWith(".html")).sort();
 const WIDTHS = [320, 390, 1440];
@@ -49,8 +50,7 @@ const PROBE = async (page, rootSel) => page.evaluate(async ({ rootSel, CONTROLS 
 }, { rootSel, CONTROLS });
 
 const srv = await startServer();
-const { chromium } = playwright();
-const browser = await chromium.launch();
+const browser = await pick(playwright()).launch();
 const R = recorder();
 try {
   // ---- self-test: the probe must catch a real obstruction ----

@@ -1,10 +1,12 @@
-// Browser tests for the four-authority stage (chromium only; 320 / 390 / 1440).
+// Browser tests for the four-authority stage (engine via tests/v2/engine.mjs; 320 / 390 / 1440).
 // Run: node tests/v2/four-authority/e2e.mjs   (SHOTS_DIR overrides the screenshot folder)
-import { chromium } from "playwright";
+import * as pwm from "playwright";
+import { pick } from "../engine.mjs";
 import { mkdirSync } from "node:fs";
 import assert from "node:assert/strict";
 import { startServer } from "./server.mjs";
 import scene from "../../../content/scenes/four-authority.scene.mjs";
+import { WITNESS } from "../../../runtime/stages/four-authority.data.mjs";
 
 const SHOTS = process.env.SHOTS_DIR || "/tmp/claude-0/s/044939893251/scratchpad/shots-four-authority";
 mkdirSync(SHOTS, { recursive: true });
@@ -13,7 +15,7 @@ const ok = (cond, msg) => { checks++; assert.ok(cond, msg); };
 const eq = (a, b, msg) => { checks++; assert.deepEqual(a, b, msg); };
 
 const { port, close } = await startServer();
-const browser = await chromium.launch();
+const browser = await pick(pwm).launch();
 const URL0 = `http://127.0.0.1:${port}/tests/v2/four-authority/harness.html`;
 const errors = [];
 
@@ -105,7 +107,7 @@ for (const w of [320, 390, 1440]) {
   for (const h of ["你看到的", "經文說的", "模型的限制"]) ok(closing.includes(h), h);
   ok(closing.includes(scene.closing.limits), "limitations quoted literally");
   ok(closing.includes("身分不能代替查驗。"), "claim snippet");
-  ok(closing.includes("DN 16:4.7–4.11") && closing.includes("AN 4.180:1–9"), "Pali locators in closing");
+  ok(!closing.includes("DN 16:4.7–4.11") && !closing.includes("AN 4.180:1–9"), "Pali locators are not duplicated in closing (the evidence card is the single place that lists them)");
   ok(!closing.includes("T01 no.1"), "DA 2 locator not mixed into the Pali closing");
   eq(await page.locator('[data-items="kept"] .fa-item').count(), 3, "three pinned");
   eq(await page.locator('[data-items="dropped"] .fa-item').count(), 2, "two set aside");
@@ -129,7 +131,7 @@ for (const w of [320, 390, 1440]) {
   eq((await game(page)).boards.da2.map((e) => e.outcome), ["kept", "dropped", "kept", "dropped", "dropped"], "DA 2: same except scroll 5, which fails 法");
   ok(await page.locator(".fa-diffnote").isVisible() && (await page.locator(".fa-diffnote").innerText()).includes("示意"), "diff note labelled 示意 on the 法 scroll");
   const c2 = await page.locator('[data-r="closing"]').textContent();
-  ok(c2.includes("T01 no.1, 17c01–18a22") && !c2.includes("DN 16:4.7"), "DA 2 closing cites DA 2 only");
+  ok(!c2.includes("T01 no.1, 17c01–18a22") && !c2.includes("DN 16:4.7") && c2.includes("見上方證據卡"), "DA 2 closing uses the short cite and duplicates no locator");
   ok(c2.includes(scene.closing.limits), "DA 2 closing limits");
   await tap(page, '[data-act="witness"][data-w="pali"]');
   eq((await game(page)).boards.pali.map((e) => e.outcome), ["kept", "dropped", "kept", "dropped", "kept"], "Pali board kept");
@@ -419,7 +421,8 @@ for (const w of [320, 390, 1440]) {
   ok(m.vis && m.limits, "key snippet and limitations stay visible");
   eq(m.heads, ["你看到的", "經文說的", "模型的限制"], "three closing blocks");
   await tap(page, ".fa-more > summary");
-  ok((await page.locator(".fa-more").innerText()).includes("DN 16:4.7–4.11"), "details expand to the evidence with locators");
+  const moreText = await page.locator(".fa-more").innerText();
+  ok(moreText.includes("見上方證據卡") && !moreText.includes("DN 16:4.7–4.11"), "details expand to the evidence quotes with short cites; locators stay only in the evidence card");
   await ctx.close();
 }
 
@@ -428,6 +431,68 @@ for (const w of [320, 390, 1440]) {
   const { page, ctx } = await open({ w: 390, h: 844 });
   await shot(page, "00-initial");
   await ctx.close();
+}
+
+// ================= 14. evidence locators listed once only (card); pali card counts one tradition =================
+{
+  const { page, ctx } = await open({ w: 390, h: 844 });
+  try {
+    await playPali(page, (s) => tap(page, s));
+    const countText = (haystack, needle) => haystack.split(needle).length - 1;
+    const rootText = await page.locator(".fa").textContent();
+    const cardText = await page.locator(".fa-card").textContent();
+    for (const ev of WITNESS.pali.evidence) {
+      ok(cardText.includes(ev.locator), "pali card lists locator: " + ev.locator);
+      eq(countText(rootText, ev.locator), 1, "pali locator occurs exactly once in .fa: " + ev.locator);
+    }
+    eq(countText(cardText, "合為一系，不算兩個"), 1, "pali card presents DN16 + AN4.180 as one tradition, stated exactly once");
+    const closingText = await page.locator('[data-r="closing"]').textContent();
+    ok(closingText.includes("欄位：支持｜見上方證據卡") && closingText.includes("欄位：獨立性｜見上方證據卡"), "pali closing cites use the short form pointing at the evidence card");
+    await tap(page, '[data-act="witness"][data-w="da2"]');
+    for (const i of [0, 1, 2, 3, 4]) { await tap(page, `[data-act="select"][data-i="${i}"]`); for (const s of ["jing", "lu", "fa"]) if (!(await outcome(page))) await tap(page, `[data-shelf="${s}"]`); }
+    const rootText2 = await page.locator(".fa").textContent();
+    const cardText2 = await page.locator(".fa-card").textContent();
+    for (const ev of WITNESS.da2.evidence) {
+      ok(cardText2.includes(ev.locator), "da2 card lists locator: " + ev.locator);
+      eq(countText(rootText2, ev.locator), 1, "da2 locator occurs exactly once in .fa: " + ev.locator);
+    }
+    eq(countText(cardText2, "合為一系，不算兩個"), 0, "the one-tradition phrase belongs to the pali card only");
+  } finally {
+    await ctx.close();
+  }
+}
+
+// ================= 15. comfort first screen: first stage control visible at three sizes =================
+for (const { w, h } of [{ w: 320, h: 640 }, { w: 390, h: 844 }, { w: 1280, h: 800 }]) {
+  const { page, ctx } = await open({ w, h, comfort: true });
+  try {
+    const m = await page.evaluate(() => {
+      const root = document.querySelector(".fa");
+      const first = [...root.querySelectorAll("button, select")].find((el) => !el.disabled && el.getAttribute("aria-disabled") !== "true" && !el.closest("header, .fa-labels, .fa-invite") && el.getClientRects().length > 0);
+      if (!first) return null;
+      const r = first.getBoundingClientRect();
+      return { top: r.top + scrollY, vh: window.innerHeight, act: first.dataset.act || "", shelf: first.dataset.shelf || "" };
+    });
+    ok(m, `comfort first control found @${w}x${h}`);
+    ok(m.top < m.vh, `comfort first control (${m.act}${m.shelf}) top ${Math.round(m.top)} < viewport height ${m.vh} @${w}x${h}`);
+  } finally {
+    await ctx.close();
+  }
+}
+
+// ================= 16. no horizontal scroll at six widths, both modes, before and after the flow =================
+for (const comfort of [false, true]) {
+  for (const w of [320, 390, 768, 1024, 1280, 1440]) {
+    const { page, ctx } = await open({ w, h: 800, comfort });
+    try {
+      const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+      ok(await fits(), `no horizontal scroll before flow @${w} comfort=${comfort}`);
+      await playPali(page, (s) => tap(page, s));
+      ok(await fits(), `no horizontal scroll after flow @${w} comfort=${comfort}`);
+    } finally {
+      await ctx.close();
+    }
+  }
 }
 
 eq(errors, [], "zero console errors, warnings or failed requests");

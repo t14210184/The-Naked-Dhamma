@@ -5,15 +5,16 @@ import { startServer, loadPlaywright, makeRunner, ok, eq, ROOT } from "../view2d
 import { R9_CORE_CLAIMS } from "../../../scripts/data/claims-registry.mjs"; // read-only
 import { R9_CORE_EVIDENCE } from "../../../scripts/data/evidence-registry.mjs"; // read-only
 import scene, { extras, text } from "../../../content/scenes/salt.scene.mjs";
+import { pick } from "../engine.mjs";
 
 const SHOTS = process.env.SHOTS_DIR || "/tmp/claude-0/s/044939893251/scratchpad/shots-b";
 fs.mkdirSync(SHOTS, { recursive: true });
 const claim = R9_CORE_CLAIMS.find((c) => c.id === "C00-011-R9-01");
 const evidence = (id) => R9_CORE_EVIDENCE.find((e) => e.id === id);
-const { chromium } = loadPlaywright();
+const engine = pick(loadPlaywright());
 const srv = await startServer(ROOT);
 const R = makeRunner();
-const browser = await chromium.launch();
+const browser = await engine.launch();
 const URL_ = (q = "") => `${srv.origin}/tests/v2/salt/harness/index.html${q}`;
 const FORBIDDEN = ["功德點", "分數", "積分", "星等", "徽章", "排名", "金錢", "抵銷", "抵消", "計時", "倒數", "福報", "羊", "欠款", "債"];
 

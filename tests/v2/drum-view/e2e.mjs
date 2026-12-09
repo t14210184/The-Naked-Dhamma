@@ -7,11 +7,12 @@ import {
   statusFor, origLabel, origPercent,
 } from "../../../runtime/stages/drum.text.mjs";
 import { initialGame, reduceGame } from "../../../runtime/stages/drum.mjs";
+import { pick } from "../engine.mjs";
 
 const srv = await startServer();
 const URL_ = `${srv.base}/s/drum.html`;
 const pw = playwright();
-const browser = await pw.chromium.launch();
+const browser = await pick(pw).launch();
 const R = recorder();
 R.setLabel("drum-view");
 const { T } = R;

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import scene from "../../../content/scenes/four-authority.scene.mjs";
 import * as data from "../../../runtime/stages/four-authority.data.mjs";
+import { SCROLLS, SOURCES } from "../../../runtime/stages/four-authority.data.mjs";
 import * as claimsMod from "../../../scripts/data/claims-registry.mjs";
 import * as evMod from "../../../scripts/data/evidence-registry.mjs";
 
@@ -83,4 +84,19 @@ test("modern text invents no names, numbers or places", () => {
   const modern = [scene.invite, ...scene.staticFrames.map((f) => f.caption), scene.closing.saw].join("");
   assert.doesNotMatch(modern, /[0-9０-９]/, "no numerals in modern text");
   assert.doesNotMatch(modern, /阿難|舍利弗|拘尸那羅|波婆|純陀|佛陀說：|「世尊/);
+});
+
+test("traveller count in scene text matches the five scrolls; sources stay four", () => {
+  assert.equal(SCROLLS.length, 5);
+  assert.equal(SOURCES.length, 4);
+  assert.ok(!textOf(scene).join("\n").includes("四位旅人"), "no scene string says 四位旅人");
+  assert.ok(scene.closing.saw.includes("五位旅人"), "closing.saw says 五位旅人");
+  assert.ok(scene.closing.saw.startsWith("五位旅人各自說了聽自四類來源中的哪一類。"), "closing.saw opening counts five travellers against the four source types");
+});
+
+test("pali witness (DN16 + AN4.180) counts as ONE tradition, not two", () => {
+  const traditionOf = (id) => data.WITNESSES.find((w) => data.WITNESS[w].evidence.some((e) => e.id === id));
+  assert.equal(traditionOf("E01-DN16-F"), "pali");
+  assert.equal(traditionOf("E01-AN4.180-F"), traditionOf("E01-DN16-F"), "DN16 and AN4.180 share the single pali tradition");
+  assert.equal(new Set(scene.witnessesShown.map(traditionOf)).size, 2, "distinct traditions among witnessesShown: pali (once) + da2, not 3");
 });

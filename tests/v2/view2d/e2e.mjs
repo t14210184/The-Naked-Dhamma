@@ -2,13 +2,14 @@
 // verifies breathing / reduced motion / disposal in real Chromium. Run: node tests/v2/view2d/e2e.mjs
 import fs from "node:fs";
 import { startServer, loadPlaywright, makeRunner, ok, eq } from "./static-server.mjs";
+import { pick } from "../engine.mjs";
 
 const SHOTS = process.env.SHOTS_DIR || "/tmp/claude-0/s/044939893251/scratchpad/shots-b";
 fs.mkdirSync(SHOTS, { recursive: true });
-const { chromium } = loadPlaywright();
+const engine = pick(loadPlaywright());
 const srv = await startServer();
 const R = makeRunner();
-const browser = await chromium.launch();
+const browser = await engine.launch();
 
 async function open(o = {}) {
   const ctx = await browser.newContext({ viewport: { width: o.width || 1000, height: 700 }, reducedMotion: o.reducedMotion, deviceScaleFactor: 1 });

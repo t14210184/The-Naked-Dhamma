@@ -231,16 +231,15 @@ export function mount(el, ctx) {
     if (!done) { R.closing.innerHTML = ""; return; }
     const evs = WITNESS[w].evidence;
     const quotes = scene.quotes.filter((qq) => evs.some((e) => e.id === qq.witness));
-    const witName = (id) => evs.find((e) => e.id === id);
     const claimQ = scene.claimQuotes.map((c) => `<blockquote>${esc(c.snippet)}<cite>登錄主張欄位：${c.field === "story" ? "故事" : "差異"}</cite></blockquote>`);
-    const evQ = quotes.map((c) => { const e = witName(c.witness); return `<blockquote>${esc(c.snippet)}<cite>${esc(e.title)}｜${esc(e.locator)}｜${FIELD_LABEL[c.field]}</cite></blockquote>`; });
+    const evQ = quotes.map((c) => `<blockquote>${esc(c.snippet)}<cite>${FIELD_LABEL[c.field]}｜見上方證據卡</cite></blockquote>`);
     R.closing.innerHTML = `
 <h3>你看到的</h3><p class="fa-closing-p"><span class="fa-caplabel">現代改編／示意</span>${esc(scene.closing.saw)}</p>
 <h3>經文說的</h3>
 ${claimQ.filter((_, k) => scene.claimQuotes[k].snippet.includes("身分不能代替查驗")).join("")}
 <details class="fa-more"><summary class="fa-btn">展開其餘經文引文與出處（${WITNESS[w].toggleLabel}）</summary>${claimQ.filter((_, k) => !scene.claimQuotes[k].snippet.includes("身分不能代替查驗")).join("")}${evQ.join("")}</details>
 <h3>模型的限制</h3><p class="fa-closing-p">${esc(scene.closing.limits)}</p>`;
-    if (justDone) ctx.announce("四位旅人都有了結果。結語出現在頁面下方：你看到的、經文說的、模型的限制。");
+    if (justDone) ctx.announce("五位旅人都有了結果。結語出現在頁面下方：你看到的、經文說的、模型的限制。");
   }
 
   function renderCard(g) {

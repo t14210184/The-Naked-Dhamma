@@ -3,17 +3,18 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { startServer } from "./server.mjs";
+import { pick } from "../engine.mjs";
 
-let chromium;
-try { ({ chromium } = await import("playwright")); } catch {
+let pwm;
+try { pwm = await import("playwright"); } catch {
   const req = createRequire("/usr/local/lib/node_modules_global/");
-  ({ chromium } = req("playwright"));
+  pwm = req("playwright");
 }
 const SHOTS = process.env.SHOTS_DIR || "/tmp/claude-0/s/044939893251/scratchpad/shots-rahula";
 mkdirSync(SHOTS, { recursive: true });
 const { srv, port } = await startServer(0);
 const base = `http://127.0.0.1:${port}/tests/v2/rahula/harness.html`;
-const browser = await chromium.launch();
+const browser = await pick(pwm).launch();
 let checks = 0;
 const ok = (c, m) => { assert.ok(c, m); checks++; };
 const eq = (a, b, m) => { assert.deepEqual(a, b, m); checks++; };
