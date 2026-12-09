@@ -17,21 +17,105 @@ const ZOOM = { body: "122 176 168 168", speech: "128 92 220 220", mind: "96 70 1
 const EV = { MN61: "E08-MN61", MA14: "E08-MA14", T1442: "E08B-T1442" };
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ALL_WITNESSES = scene.witnessesShown;
+const SUMMARY_LABEL = scene.summaryLabel || "登錄摘要，不是經文原句";
+const SEPARATE_NOTE = scene.separateNote || "三本傳承在這裡的說法與次序不同，各自標在自己的書名下分開寫，不合併成同一本。";
+
 const info = id => scene.witnessInfo[id];
-const cq = use => scene.claimQuotes.find(q => q.use === use).snippet;
+const cqObj = use => scene.claimQuotes.find(q => q.use === use);
+const cq = use => cqObj(use).snippet;
 const wq = (witness, snippet) => scene.quotes.find(q => q.witness === witness && q.snippet === snippet).snippet;
-const cite = id => esc(info(id).title) + "｜" + esc(info(id).locator);
+const witnessCiteText = id => `${info(id).title}｜${info(id).locator}`;
+const evidenceCite = (id, field = "support") => `出處：${witnessCiteText(id)}｜證據欄 ${field}｜${SUMMARY_LABEL}`;
+const claimCite = (field, witnessIds = ALL_WITNESSES) => `出處：命題 ${scene.claim}（${field}）｜${SUMMARY_LABEL}｜${witnessIds.map(witnessCiteText).join("；")}`;
+
+function evidenceQuoteHtml(id, snippet, field = "support", markWord = null) {
+  const w = info(id);
+  const full = wq(id, snippet);
+  let body = esc(full);
+  if (markWord) {
+    const idx = full.indexOf(markWord);
+    if (idx >= 0) body = esc(full.slice(0, idx)) + `<mark>${esc(markWord)}</mark>` + esc(full.slice(idx + markWord.length));
+  }
+  return `<figure class="rh-quote" data-witness="${esc(id)}"><blockquote data-literal="${esc(field)}">「${body}」</blockquote><figcaption><span class="rh-wtag">${esc(w.short)}</span>${esc(evidenceCite(id, field))}</figcaption></figure>`;
+}
+
+function claimQuoteHtml(q, witnessIds = ALL_WITNESSES, extraTag = "", markWord = null, splitT1442 = false) {
+  const tag = extraTag ? `<span class="rh-wtag">${esc(extraTag)}</span>` : "";
+  let body = esc(q.snippet);
+  if (splitT1442) {
+    // Verbatim split: wrap only the T1442 clause (from "T1442 則為" on) in E08B-T1442.
+    const marker = cq("vessel-t1442");
+    const idx = q.snippet.indexOf(marker);
+    if (idx >= 0) body = esc(q.snippet.slice(0, idx)) + `<span data-witness="E08B-T1442">${esc(q.snippet.slice(idx))}</span>`;
+  } else if (markWord) {
+    const idx = q.snippet.indexOf(markWord);
+    if (idx >= 0) body = esc(q.snippet.slice(0, idx)) + `<mark>${esc(markWord)}</mark>` + esc(q.snippet.slice(idx + markWord.length));
+  }
+  return `<figure class="rh-quote"><blockquote data-literal="${esc(q.field)}">「${body}」</blockquote><figcaption>${tag}${esc(claimCite(q.field, witnessIds))}</figcaption></figure>`;
+}
+
+const EXTRA_CSS = `
+.rh{color:var(--ink,#2a2118);background:transparent;overflow-wrap:anywhere}
+.rh-labels li,.rh-adapt{background:var(--note,#efe3cc);color:var(--ink,#2a2118);border-color:var(--accent,#7a4a1c)}
+.rh-btn{color:var(--ink,#2a2118);background:var(--surface,#fff);border-color:var(--accent,#7a4a1c);box-shadow:0 3px 0 var(--accent,#7a4a1c),0 6px 10px rgba(0,0,0,.18)}
+.rh-btn:hover{background:var(--note,#efe3cc)}
+.rh-btn:active{box-shadow:0 1px 0 var(--accent,#7a4a1c),0 2px 6px rgba(0,0,0,.16)}
+.rh-btn:focus-visible,.rh-obj:focus-visible,.rh-mirror:focus-visible{outline:4px solid var(--focus,#0b57d0);outline-offset:3px}
+.rh-btn[aria-pressed="true"],.rh-btn[aria-current="true"]{background:var(--accent,#7a4a1c);color:var(--on-accent,#fff);border-color:var(--accent,#7a4a1c);text-shadow:none;box-shadow:inset 0 0 0 2px var(--on-accent,#fff),0 2px 0 var(--accent,#7a4a1c)}
+.rh-btn[aria-current="true"]:not([aria-pressed="true"]){background:var(--note,#efe3cc);color:var(--ink,#2a2118);border-style:double;border-width:4px;box-shadow:0 3px 0 var(--accent,#7a4a1c)}
+.rh-btn:disabled{opacity:.85;border-style:dashed;color:var(--muted,#54463a);box-shadow:none}
+.rh-chip{background:#8a3a20;color:#fff;border-color:#5e2513;text-shadow:none}
+.rh-stage{border-color:var(--accent,#7a4a1c)}
+.rh-vessel-tag{background:var(--surface,#fff);color:var(--ink,#2a2118);border-color:var(--accent,#7a4a1c)}
+.rh-order li{background:var(--surface,#fff);color:var(--ink,#2a2118);border:2px dashed var(--line,#bba98c);opacity:1;padding:2px 10px}
+.rh-order li::before{content:"○ ";font-weight:700}
+.rh-order li[data-state="done"]{background:var(--note,#efe3cc);color:var(--ink,#2a2118);border:2px solid var(--accent,#7a4a1c)}
+.rh-order li[data-state="done"]::before{content:"✓ "}
+.rh-order li[data-state="now"]{background:var(--accent,#7a4a1c);color:var(--on-accent,#fff);border:2px solid var(--accent,#7a4a1c);font-weight:700}
+.rh-order li[data-state="now"]::before{content:"▸ "}
+.rh-quote{background:var(--note,#efe3cc);color:var(--ink,#2a2118);border-left-color:var(--accent,#7a4a1c)}
+.rh-quote cite,.rh-quote figcaption,.rh-cite{color:var(--muted,#54463a);opacity:1;font-size:.875em}
+.rh-quote mark{background:#f0b84a;color:#2a2118}
+.rh-note{opacity:1;color:var(--ink,#2a2118)}
+.rh-closing h3{color:var(--accent,#7a4a1c)}
+.rh-separate{font-size:.88em;color:var(--muted,#54463a);margin:8px 0 0;border-top:1px dashed var(--line,#bba98c);padding-top:6px}
+.rh-wtag{display:inline-block;font-weight:700;border:1.5px solid var(--accent,#7a4a1c);border-radius:6px;padding:0 6px;margin-right:6px;background:var(--surface,#fff);color:var(--ink,#2a2118)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html[data-theme="dark"] .rh{--ink:#efe6d8;--muted:#cdbfa9;--surface:#26201a;--line:#6b5b47;--accent:#e0a867;--on-accent:#1b1713;--focus:#8ab4ff;--note:#33291d}
+html[data-theme="dark"] .rh-quote mark{background:#6b4a16;color:#efe6d8}
+@media (prefers-color-scheme:dark){
+  html:not([data-theme="light"]) .rh{--ink:#efe6d8;--muted:#cdbfa9;--surface:#26201a;--line:#6b5b47;--accent:#e0a867;--on-accent:#1b1713;--focus:#8ab4ff;--note:#33291d}
+  html:not([data-theme="light"]) .rh-quote mark{background:#6b4a16;color:#efe6d8}
+}
+.rh-comfort,.rh-comfort *:not(svg):not(svg *){font-size:28px!important;line-height:1.5}
+.rh-comfort .rh-btn,html.comfort .rh-btn{min-height:56px!important;min-width:56px!important;padding:10px 20px}
+.rh-comfort .rh-vessel-btn,html.comfort .rh-vessel-btn{min-width:56px!important;min-height:56px!important}
+.rh-comfort .rh-mirror-pick,html.comfort .rh-mirror-pick{min-width:56px!important;min-height:56px!important}
+.rh-comfort .rh-chip,html.comfort .rh-chip{min-width:56px!important;min-height:56px!important}
+.rh-comfort .rh-primary,html.comfort .rh-primary{min-height:72px!important;min-width:112px!important}
+.rh-comfort .rh-nav,.rh-comfort .rh-row{gap:16px}
+.rh-comfort .rh-vessel-tag{position:static;display:inline-block;margin:6px}
+.rh-comfort .rh-witnesses .rh-btn,html.comfort .rh-witnesses .rh-btn{flex:1 1 140px}
+@media (max-width:420px){
+  .rh-witnesses .rh-btn{flex:1 1 92px}
+  .rh-comfort .rh-witnesses .rh-btn,html.comfort .rh-witnesses .rh-btn{flex:1 1 100%}
+}
+`;
 
 export function mount(el, ctx) {
   const doc = el.ownerDocument;
   const styleEl = doc.createElement("style");
   styleEl.setAttribute("data-rahula-style", "");
-  styleEl.textContent = css;
+  styleEl.textContent = css + EXTRA_CSS;
   const root = doc.createElement("div");
   root.className = "rh";
   root.setAttribute("data-rahula", "");
-  const calm = !!(ctx.comfort || ctx.reducedMotion);
-  if (calm) root.classList.add("rh-calm");
+  const prefersReduced = () => !!(ctx.reducedMotion || (doc.defaultView && doc.defaultView.matchMedia && doc.defaultView.matchMedia("(prefers-reduced-motion: reduce)").matches));
+  const isComfort = () => !!(ctx.comfort === true || ctx.comfort?.on === true || doc.documentElement.classList.contains("comfort"));
+  const isCalm = () => prefersReduced() || isComfort();
+  root.classList.toggle("rh-calm", isCalm());
+  root.classList.toggle("rh-comfort", isComfort());
 
   root.innerHTML = `
 <svg class="rh-defs" width="0" height="0" aria-hidden="true" focusable="false">${sharedDefs()}</svg>
@@ -42,16 +126,16 @@ export function mount(el, ctx) {
  <button type="button" class="rh-btn" data-act="part" data-v="closing">收束</button>
 </div>
 <div class="rh-stage" data-part-box="vessel">
- <svg class="rh-scene rh-vessel" viewBox="0 0 400 420" role="img" aria-label="羅睺羅的紙偶坐在水盆旁，看著一雙手持水器的雙手；畫面不畫佛陀的臉" data-stream="0" data-drips="0">${vesselScene()}</svg>
+ <svg class="rh-scene rh-vessel" viewBox="0 0 400 420" role="img" aria-label="現代改編／示意：羅睺羅的紙偶坐在水盆旁，看著一雙手持水器的雙手；畫面不畫佛陀的臉" data-stream="0" data-drips="0">${vesselScene()}</svg>
  <div class="rh-vessel-tag" data-el="vtag"></div>
  <button type="button" class="rh-obj rh-vessel-btn" data-act="tilt" data-el="vbtn" aria-label="傾：把水器再傾一步"><span class="rh-chip">傾</span></button>
 </div>
 <div class="rh-stage" data-part-box="mirror" hidden>
- <svg class="rh-scene rh-room" viewBox="0 0 400 420" role="img" aria-label="現代改編示意：杯子摔破之後的房間" data-room>${roomScene()}</svg>
- <button type="button" class="rh-mirror" data-act="mirror" data-el="mirror" data-up="0" aria-label="放下鏡子，回到自己的視角">${mirrorFrame(roomScene())}</button>
+ <svg class="rh-scene rh-room" viewBox="0 0 400 420" role="img" aria-label="現代改編／示意：杯子摔破之後的房間" data-room>${roomScene()}</svg>
+ <button type="button" class="rh-mirror" data-act="mirror" data-el="mirror" data-up="0" tabindex="-1" aria-hidden="true" aria-label="放下鏡子，回到自己的視角">${mirrorFrame(roomScene())}</button>
  <button type="button" class="rh-obj rh-mirror-pick" data-act="mirror" data-el="pick" aria-pressed="false" aria-label="舉起鏡子，照這個時間點"><svg viewBox="0 0 60 60" aria-hidden="true" focusable="false"><circle cx="30" cy="24" r="19" fill="#cfe3ea" stroke="#c78a2e" stroke-width="5"/><rect x="27" y="42" width="6" height="16" rx="3" fill="#b4532e"/></svg><span class="rh-chip">照</span></button>
 </div>
-<p class="rh-caption" data-el="caption"></p>
+<p class="rh-caption" data-el="caption" tabindex="-1"></p>
 <div data-ctl="vessel">
  <div class="rh-row">
   <button type="button" class="rh-btn" data-act="reset-vessel">重來</button>
@@ -76,9 +160,9 @@ export function mount(el, ctx) {
  </div>
 </div>
 <div data-ctl="closing" hidden></div>
-<figure class="rh-quote" data-el="quote"></figure>
-<p class="rh-note" data-el="note"></p>
-<section class="rh-closing" data-el="closing" hidden></section>`;
+<div class="rh-quotes" data-el="quote"></div>
+<div class="rh-note" data-el="note"></div>
+<section class="rh-closing" data-el="closing" data-closing tabindex="-1" hidden></section>`;
 
   const $ = s => root.querySelector(s);
   const $$ = s => [...root.querySelectorAll(s)];
@@ -131,22 +215,34 @@ export function mount(el, ctx) {
   on(vbtn, "pointerup", endDrag); on(vbtn, "pointercancel", endDrag); on(vbtn, "pointerleave", endDrag);
 
   // ----- static closing text (literal registry snippets) -----
-  const playQuote = (w, snip) => `<figure class="rh-quote"><blockquote>「${esc(wq(EV[w] || w, snip))}」</blockquote><figcaption>${cite(EV[w] || w)}</figcaption></figure>`;
   function renderClosing(g) {
     const saw = sawSummary(g).map(s => `<li>${esc(s)}</li>`).join("");
     E("closing").innerHTML = `
 <h3>你看到的</h3>
 <p><span class="rh-adapt">${ADAPT}</span>${esc(scene.closing.saw)}</p><ul>${saw}</ul>
 <h3>經文說的</h3>
-${playQuote("MN61", "留少水、瀉盡、倒覆、翻仰")}
-${playQuote("T1442", "留少水、瀉盡、傾側、覆地")}
-<figure class="rh-quote"><blockquote>「${esc(cq("vessel-ma"))}」</blockquote><figcaption>命題差異欄（含《中阿含經》第14經）</figcaption></figure>
-<figure class="rh-quote"><blockquote>「${esc(cq("vessel"))}」</blockquote><figcaption>命題 story 欄（三本摘要）</figcaption></figure>
-${playQuote("MN61", "即使戲笑也不故意妄語")}
-<figure class="rh-quote"><blockquote>「${esc(cq("before"))}」「${esc(cq("during"))}」「${esc(cq("after"))}」「${esc(cq("cultivate"))}」</blockquote><figcaption>命題 story 欄（三本摘要）</figcaption></figure>
-<figure class="rh-quote"><blockquote>「${esc(cq("mirror"))}」</blockquote><figcaption>命題差異欄</figcaption></figure>
+${evidenceQuoteHtml("E08-MN61", "留少水、瀉盡、倒覆、翻仰", "support")}
+${evidenceQuoteHtml("E08-MN61", "即使戲笑也不故意妄語", "support")}
+${claimQuoteHtml(cqObj("vessel-ma"), ["E08-MN61", "E08-MA14"], "MN 61／MA 14")}
+${evidenceQuoteHtml("E08-MA14", "水器、王象、戲笑妄言警告", "support")}
+${evidenceQuoteHtml("E08B-T1442", "留少水、瀉盡、傾側、覆地", "support")}
+${claimQuoteHtml(cqObj("vessel-t1442"), ["E08B-T1442"], "T1442")}
+${evidenceQuoteHtml("E08B-T1442", "故意指錯路的個別緣起", "support")}
+${claimQuoteHtml(cqObj("origin"), ["E08B-T1442"], "僅見於 T1442")}
+${claimQuoteHtml(cqObj("static"), ALL_WITNESSES, "三本比對")}
+${claimQuoteHtml(cqObj("vessel"), ALL_WITNESSES, "", null, true)}
+<figure class="rh-quote"><blockquote data-literal="story">「${esc(cq("before"))}」「${esc(cq("during"))}」「${esc(cq("after"))}」「${esc(cq("cultivate"))}」</blockquote><figcaption>${esc(claimCite("story", ALL_WITNESSES))}</figcaption></figure>
+${claimQuoteHtml(cqObj("mirror"), ALL_WITNESSES)}
+${evidenceQuoteHtml("E08-MN61", "照鏡、逐業省察三時", "support")}
+${evidenceQuoteHtml("E08-MA14", "鏡喻與三業省察", "support")}
+${evidenceQuoteHtml("E08B-T1442", "王象、明鏡及三時三業", "support")}
+<p class="rh-separate" data-separate-note>${esc(SEPARATE_NOTE)}</p>
 <h3>模型的限制</h3>
-<p>${esc(scene.closing.limits)}</p>
+<p data-literal="limitations">${esc(scene.closing.limits)}</p>
+<p class="rh-cite">${esc(claimCite("limitations", ALL_WITNESSES))}</p>
+${evidenceQuoteHtml("E08-MN61", "與漢譯兩本為不同早期傳承，非同部現代譯本；共同祖源未確定。", "independence")}
+${evidenceQuoteHtml("E08-MA14", "與巴利上座部為不同早期傳承；與根本說一切有部律可能有系譜關聯，保守同組。", "independence")}
+${evidenceQuoteHtml("E08B-T1442", "另一部廣律文本見證，與《中阿含》可能有共同系譜，不以漢譯數量推定完全獨立。", "independence")}
 <p class="rh-note"><span class="rh-adapt">${ADAPT}</span>這裡的杯子情境只是日常示意，不是出家人的發露程序，也不是現代人際道歉；畫面沒有輸贏，也不做評判。</p>`;
   }
 
@@ -189,7 +285,7 @@ ${playQuote("MN61", "即使戲笑也不故意妄語")}
     if (prev && prev.part === "vessel" && (g.step !== prev.step || g.witness !== prev.witness)) react(pp);
   }
   function react(node) {
-    if (calm) return;
+    if (isCalm()) return;
     node.classList.remove("rh-react");
     void node.getBoundingClientRect();
     node.classList.add("rh-react");
@@ -216,6 +312,7 @@ ${playQuote("MN61", "即使戲笑也不故意妄語")}
     const m = E("mirror");
     m.setAttribute("data-up", g.mirrorUp ? "1" : "0");
     m.setAttribute("aria-hidden", g.mirrorUp ? "false" : "true");
+    m.tabIndex = g.mirrorUp ? 0 : -1;
     if (prev && prev.part === "mirror" && prev.mTime !== g.mTime) react(youWrap);
     if (prev && prev.part === "mirror" && prev.faculty !== g.faculty) react(youWrap);
 
@@ -226,6 +323,7 @@ ${playQuote("MN61", "即使戲笑也不故意妄語")}
       b.disabled = !reached.includes(t);
       b.setAttribute("aria-pressed", g.mirrorUp && vt === t ? "true" : "false");
       if (t === g.mTime) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+      b.innerHTML = esc(TIME_LABEL[t]) + (t === g.mTime ? `<small class="rh-cur-tag">（目前）</small>` : "");
     }
     const pick = E("pick");
     pick.hidden = g.mirrorUp;
@@ -252,20 +350,34 @@ ${playQuote("MN61", "即使戲笑也不故意妄語")}
     const card = E("quote");
     if (g.part === "vessel") {
       const w = g.witness, tr = TRACKS[w], word = stepWord(g);
-      const snippet = w === "MA14" ? cq("vessel-ma") : wq(EV[w], tr.words.join("、"));
-      const idx = snippet.indexOf(tr.words.join("、"));
-      const head = snippet.slice(0, idx), seq = tr.words.map((x, i) => (g.step === i + 1 ? `<mark>${esc(x)}</mark>` : esc(x))).join("、");
-      const label = w === "MA14" ? "命題差異欄（水器次序；此本自己的證據欄沒有列出次序）" : "證據欄 support";
-      let extra = "";
-      if (w === "T1442") extra = `<br><span class="rh-note">另有一個個別緣起：「${esc(wq("E08B-T1442", "故意指錯路的個別緣起"))}」；命題差異欄：「${esc(cq("origin"))}」。</span>`;
-      if (g.step === 2 && w !== "MA14") extra += `<br><span class="rh-note">命題差異欄對這一步寫作「倒盡」。</span>`;
-      if (g.step === 4) extra += `<br><span class="rh-note">「${esc(cq("vessel"))}」（命題 story 欄）；「${esc(wq("E08-MN61", "即使戲笑也不故意妄語"))}」（${esc(info("E08-MN61").short)}）。</span>`;
-      card.innerHTML = `<blockquote>「${esc(head)}${seq}」</blockquote><figcaption>${cite(EV[w])}｜${label}${extra}</figcaption>`;
+      let html = "";
+      if (w === "MN61") {
+        html += evidenceQuoteHtml("E08-MN61", tr.words.join("、"), "support", word);
+        html += `<p class="rh-note"><span class="rh-wtag">MN 61／MA 14</span><span data-literal="differences">「${esc(cq("vessel-ma"))}」</span><br><span class="rh-cite">${esc(claimCite("differences", ["E08-MN61", "E08-MA14"]))}</span></p>`;
+      } else if (w === "MA14") {
+        html += claimQuoteHtml(cqObj("vessel-ma"), ["E08-MN61", "E08-MA14"], "MA 14", word);
+        html += `<p class="rh-note"><span class="rh-wtag">MA 14</span>此本自己的證據欄未列四步次序，僅記：<span data-literal="support">「${esc(wq("E08-MA14", "水器、王象、戲笑妄言警告"))}」</span><br><span class="rh-cite">${esc(evidenceCite("E08-MA14", "support"))}</span></p>`;
+      } else {
+        html += evidenceQuoteHtml("E08B-T1442", tr.words.join("、"), "support", word);
+        html += `<p class="rh-note"><span class="rh-wtag">T1442</span><span data-literal="differences">「${esc(cq("vessel-t1442"))}」</span><br><span class="rh-cite">${esc(claimCite("differences", ["E08B-T1442"]))}</span></p>`;
+        html += `<p class="rh-note" data-witness="E08B-T1442"><span class="rh-wtag">僅見於 T1442</span>另有一個個別緣起：<span data-literal="support">「${esc(wq("E08B-T1442", "故意指錯路的個別緣起"))}」</span>（${esc(evidenceCite("E08B-T1442", "support"))}）；<span data-literal="differences">「${esc(cq("origin"))}」</span>（${esc(claimCite("differences", ["E08B-T1442"]))}）。</p>`;
+      }
+      if (g.step === 4) {
+        html += claimQuoteHtml(cqObj("vessel"), ALL_WITNESSES, "", null, true);
+        html += evidenceQuoteHtml("E08-MN61", "即使戲笑也不故意妄語", "support");
+        html += evidenceQuoteHtml("E08-MA14", "水器、王象、戲笑妄言警告", "support");
+        html += claimQuoteHtml(cqObj("static"), ALL_WITNESSES, "三本比對");
+      }
+      html += `<p class="rh-separate" data-separate-note>${esc(SEPARATE_NOTE)}</p>`;
+      card.innerHTML = html;
     } else if (g.part === "mirror") {
       const t = g.viewTime || g.mTime;
       const key = g.after.cultivated ? "cultivate" : t;
-      card.innerHTML = `<blockquote>「${esc(cq(key))}」</blockquote><figcaption>命題 story 欄（三本摘要）｜三本各自的說法：<br>`
-        + [["E08-MN61", "照鏡、逐業省察三時"], ["E08-MA14", "鏡喻與三業省察"], ["E08B-T1442", "王象、明鏡及三時三業"]].map(([id, s]) => `「${esc(wq(id, s))}」— ${esc(info(id).short)}｜${esc(info(id).locator)}`).join("<br>") + `</figcaption>`;
+      card.innerHTML = claimQuoteHtml(cqObj(key), ALL_WITNESSES)
+        + evidenceQuoteHtml("E08-MN61", "照鏡、逐業省察三時", "support")
+        + evidenceQuoteHtml("E08-MA14", "鏡喻與三業省察", "support")
+        + evidenceQuoteHtml("E08B-T1442", "王象、明鏡及三時三業", "support")
+        + `<p class="rh-separate" data-separate-note>${esc(SEPARATE_NOTE)}</p>`;
     } else {
       card.innerHTML = "";
     }
@@ -274,13 +386,21 @@ ${playQuote("MN61", "即使戲笑也不故意妄語")}
 
   function renderOrder(g) {
     const tr = TRACKS[g.witness];
+    const STATE_LABEL = { todo: "未到", now: "目前", done: "已過" };
     E("orderhead").textContent = info(EV[g.witness]).short + " 這一本的次序（不與其他本合併）：";
-    E("order").innerHTML = tr.words.map((x, i) => `<li data-state="${g.step === i + 1 ? "now" : g.step > i + 1 ? "done" : "todo"}">${esc(x)}</li>`).join("");
+    E("order").innerHTML = tr.words.map((x, i) => {
+      const st = g.step === i + 1 ? "now" : g.step > i + 1 ? "done" : "todo";
+      const cur = st === "now" ? ' aria-current="step"' : "";
+      return `<li data-state="${st}"${cur} aria-label="${STATE_LABEL[st]}：${esc(x)}">${esc(x)}</li>`;
+    }).join("");
   }
 
   let lastAnnounce = "";
   function render(g, prev) {
+    const focusedBefore = doc.activeElement;
     const part = g.part;
+    root.classList.toggle("rh-calm", isCalm());
+    root.classList.toggle("rh-comfort", isComfort());
     $$("[data-part-box]").forEach(b => { b.hidden = b.getAttribute("data-part-box") !== part; });
     $$("[data-ctl]").forEach(b => { b.hidden = b.getAttribute("data-ctl") !== part; });
     for (const b of $$('[data-act="part"]')) b.setAttribute("aria-pressed", b.getAttribute("data-v") === part ? "true" : "false");
@@ -299,14 +419,36 @@ ${playQuote("MN61", "即使戲笑也不故意妄語")}
     E("caption").innerHTML = part === "closing" ? "" : `<span class="rh-adapt">${ADAPT}</span>${esc(cap)}`;
     quoteCard(g);
     E("note").hidden = part !== "mirror";
-    if (part === "mirror") E("note").innerHTML = `「${esc(cq("mirror"))}」「${esc(cq("limits-mirror"))}」`;
+    if (part === "mirror") {
+      E("note").innerHTML = claimQuoteHtml(cqObj("mirror"), ALL_WITNESSES) + claimQuoteHtml(cqObj("limits-mirror"), ALL_WITNESSES);
+    } else {
+      E("note").innerHTML = "";
+    }
     const showClosing = part === "closing";
     E("closing").hidden = !showClosing;
     if (showClosing) {
       const key = JSON.stringify([g.seen, g.ran, g.choices, g.faculty, g.mTime]);
       if (key !== lastClosingKey) { renderClosing(g); lastClosingKey = key; }
     }
-    if (cap && cap !== lastAnnounce && prev) { lastAnnounce = cap; ctx.announce(ADAPT + "：" + cap); }
+    if (focusedBefore && root.contains(focusedBefore)) {
+      const lost = !focusedBefore.isConnected || focusedBefore.disabled || focusedBefore.hidden ||
+        !!focusedBefore.closest("[hidden]") || focusedBefore.getAttribute("aria-hidden") === "true";
+      if (lost) (showClosing ? E("closing") : E("caption")).focus({ preventScroll: true });
+    }
+    const announceKey = part === "vessel" ? `${g.witness}:${g.step}:${cap}` : part === "mirror" ? `${g.faculty}:${g.mTime}:${g.viewTime}:${g.mirrorUp}:${cap}` : "closing";
+    if (announceKey !== lastAnnounce && prev) {
+      lastAnnounce = announceKey;
+      if (part === "closing") ctx.announce(ADAPT + "：已進入收束，顯示你看到的、經文說的與模型的限制。");
+      else if (part === "vessel") ctx.announce(info(EV[g.witness]).short + "：" + ADAPT + "：" + cap);
+      else ctx.announce(ADAPT + "：" + cap);
+    }
+  }
+
+  if (ctx.comfort && typeof ctx.comfort.subscribe === "function") {
+    cleanups.push(ctx.comfort.subscribe(() => {
+      const g = ctx.getState().game;
+      render(g, g);
+    }));
   }
 
   el.appendChild(styleEl);

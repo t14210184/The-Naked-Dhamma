@@ -11,7 +11,7 @@ export const css = `
 .rh-nav,.rh-row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}
 .rh-btn{appearance:none;font:inherit;font-weight:600;color:var(--rh-ink);background:var(--rh-paper);border:2.5px solid var(--rh-terra-d);border-radius:16px;
  min-height:48px;min-width:48px;padding:8px 16px;cursor:pointer;box-shadow:0 3px 0 var(--rh-terra-d),0 6px 10px rgba(58,34,14,.22);touch-action:manipulation;
- transition:transform .12s,box-shadow .12s,background .2s}
+ transition:transform .12s,box-shadow .12s}
 .rh-btn:hover{background:#fff6dc}
 .rh-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--rh-terra-d),0 2px 6px rgba(58,34,14,.2)}
 .rh-btn:focus-visible{outline:4px solid var(--rh-indigo);outline-offset:3px}

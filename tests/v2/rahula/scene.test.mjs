@@ -1,11 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import scene from "../../../content/scenes/rahula.scene.mjs";
 import { R9_CORE_CLAIMS } from "../../../scripts/data/claims-registry.mjs";
 import { R9_CORE_EVIDENCE } from "../../../scripts/data/evidence-registry.mjs";
+import { validateScene, renderScene, SUMMARY_LABEL, scanForbidden, PRODUCT_FORBIDDEN } from "../../../scripts/build-v2.mjs";
 import * as S from "../../../runtime/stages/rahula.mjs";
 import * as M from "../../../runtime/stages/rahula.model.mjs";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 
 const claim = R9_CORE_CLAIMS.find(c => c.id === scene.claim);
 const ev = id => R9_CORE_EVIDENCE.find(e => e.id === id);
@@ -119,4 +124,73 @@ test("modern captions invent no scripture: they never mention the Buddha speakin
 test("the mirror text never claims moral grading or equates apology with confession", () => {
   const all = JSON.stringify(M.SITUATION);
   assert.ok(!/好孩子|壞|應該|必須|正確|錯誤|善惡/.test(all));
+});
+
+test("GAP 1 & 6: build-v2 validates scene and renders complete no-JS static content with draft:true and AGY-NOTE", () => {
+  assert.equal(scene.draft, true);
+  assert.ok(src("content/scenes/rahula.scene.mjs").includes("// AGY-NOTE:"));
+  const validated = validateScene(scene, { claims: R9_CORE_CLAIMS, evidence: R9_CORE_EVIDENCE, root: ROOT, fileId: "rahula" });
+  assert.equal(validated.witnesses.length, 3);
+  for (const f of ["content/scenes/rahula.scene.mjs", "runtime/stages/rahula.mjs", "runtime/stages/rahula.model.mjs", "runtime/stages/rahula.view.mjs", "runtime/stages/rahula.art.mjs"]) {
+    const txt = src(f);
+    scanForbidden(txt, f);
+    scanForbidden(txt, f + " (product)", PRODUCT_FORBIDDEN);
+  }
+  const html = renderScene(scene, validated, { root: ROOT });
+  assert.ok(html.includes(claim.statement));
+  assert.ok(html.includes(claim.story));
+  assert.ok(html.includes(claim.differences));
+  assert.ok(html.includes(claim.limitations));
+  assert.ok(html.includes("出家規範的發露程序與現代人際道歉須分開"));
+  for (const id of scene.witnessesShown) {
+    const w = ev(id);
+    assert.ok(html.includes(w.title), id + " title in no-JS");
+    assert.ok(html.includes(w.locator), id + " locator in no-JS");
+    assert.ok(html.includes(w.support), id + " support in no-JS");
+    assert.ok(html.includes(w.independence), id + " independence in no-JS");
+    assert.ok(html.includes(w.url), id + " url in no-JS");
+  }
+  for (const f of scene.staticFrames) assert.ok(html.includes(f.caption), "frame in no-JS");
+  const quotes = html.match(/<blockquote class="reg"[\s\S]*?<\/blockquote>/g) || [];
+  assert.ok(quotes.length > 0);
+  for (const q of quotes) {
+    assert.match(q, /data-kind="summary"/);
+    assert.ok(q.includes(SUMMARY_LABEL));
+  }
+});
+
+test("GAP 2 & 7: variant separation, separateNote, verses difference, and full witness+locator citations in view", () => {
+  assert.ok(scene.claimQuotes.some(q => q.use === "vessel-t1442" && q.snippet === "T1442 則為留少水、倒盡、傾側、覆地"));
+  assert.ok(scene.claimQuotes.some(q => q.use === "origin" && q.snippet === "另有指錯佛陀住處的緣起"));
+  assert.ok(scene.claimQuotes.some(q => q.use === "static" && q.snippet === "MA 14、T1442 在王象後及結尾有偈；MN 61 無這兩處偈。"));
+  const view = src("runtime/stages/rahula.view.mjs");
+  assert.ok(view.includes("data-separate-note"));
+  assert.ok(view.includes("SUMMARY_LABEL"));
+  assert.ok(view.includes("evidenceCite"));
+  assert.ok(view.includes("claimCite"));
+  assert.ok(view.includes("僅見於 T1442"));
+  assert.ok(view.includes('cqObj("static")'));
+  assert.ok(view.includes('cqObj("vessel-t1442")'));
+  assert.ok(view.includes("data-closing"), "closing element declares data-closing for boot.mjs ownership");
+});
+
+test("GAP 3 & 5: view handles comfort {on} object, dark/light theme variables, non-color markers, and focus hand-off", () => {
+  const view = src("runtime/stages/rahula.view.mjs");
+  assert.ok(view.includes("ctx.comfort === true || ctx.comfort?.on === true"), "comfort object check");
+  assert.ok(!/const\s+calm\s*=\s*!!\s*\(\s*ctx\.comfort\s*\|\|/.test(view), "must not coerce comfort object directly to boolean");
+  assert.ok(view.includes("rh-comfort"), "ctx-only comfort class toggled");
+  assert.ok(view.includes('html[data-theme="dark"] .rh') && view.includes("prefers-color-scheme:dark"));
+  assert.ok(view.includes("var(--ink,") && view.includes("var(--surface,") && view.includes("var(--accent,") && view.includes("var(--on-accent,"));
+  assert.ok(view.includes('aria-current="step"') && view.includes("aria-label=\"${STATE_LABEL[st]}：") && view.includes('::before{content:"▸ "}'));
+  assert.ok(view.includes('data-el="caption" tabindex="-1"') && view.includes(".focus({ preventScroll: true })"));
+  assert.ok(view.includes('aria-label="現代改編／示意：羅睺羅的紙偶'));
+  assert.ok(view.includes('aria-label="現代改編／示意：杯子摔破之後的房間'));
+});
+
+test("GAP 7: nothing locked in reducer (direct jumps to any part, witness, or faculty allowed from start)", () => {
+  const g0 = S.initialGame();
+  assert.equal(S.reduceGame(g0, { type: "GOTO_PART", part: "closing" }).part, "closing");
+  assert.equal(S.reduceGame(g0, { type: "GOTO_PART", part: "mirror" }).part, "mirror");
+  assert.equal(S.reduceGame(g0, { type: "SELECT_WITNESS", witness: "T1442" }).witness, "T1442");
+  assert.equal(S.reduceGame(g0, { type: "PICK_FACULTY", faculty: "body" }).faculty, "body");
 });

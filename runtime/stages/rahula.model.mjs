@@ -178,7 +178,7 @@ export function mirrorCaption(g) {
 
 export function sawSummary(g) {
   const out = [];
-  out.push(g.seen.length ? "你照三本各自的次序傾過水器：" + g.seen.map(w => WITNESS_SHORT[w]).join("、") + "；每一本的次序沒有被合併。" : "你還沒有把水器傾到底。");
+  out.push(g.seen.length ? "你照這幾本各自的次序傾過水器：" + g.seen.map(w => WITNESS_SHORT[w]).join("、") + "；每一本的次序沒有被合併。" : "你還沒有把水器傾到底。");
   if (g.ran.length) out.push("你用鏡子走完了：" + g.ran.map(f => FACULTY_LABEL[f]).join("、") + "。");
   else out.push("你還沒有用鏡子走完一輪。");
   const c = g.choices;

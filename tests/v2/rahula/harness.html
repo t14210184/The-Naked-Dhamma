@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>rahula harness</title>
-<style>body{margin:0;background:#f4e9c9;font-family:system-ui,sans-serif}#live{position:absolute;left:-9999px}</style>
+<style>body{margin:0;background:#f4e9c9;color:#2a2118;font-family:system-ui,sans-serif}html[data-theme="dark"] body{background:#1b1713;color:#efe6d8}#live{position:absolute;left:-9999px}</style>
 <script>
 // Instrumentation (test only): counts live timers, rAF and window/document listeners.
 (function () {
@@ -40,8 +40,11 @@ import * as stage from "../../../runtime/stages/rahula.mjs";
 import * as view from "../../../runtime/stages/rahula.view.mjs";
 import { createStore } from "./harness-store.mjs";
 const url = new URL(location.href);
-const comfort = url.searchParams.has("comfort");
-if (comfort) document.documentElement.classList.add("comfort");
+const theme = url.searchParams.get("theme");
+if (theme === "light" || theme === "dark") document.documentElement.setAttribute("data-theme", theme);
+const htmlComfort = url.searchParams.has("comfort") && url.searchParams.get("comfort") !== "0";
+if (htmlComfort) document.documentElement.classList.add("comfort");
+const comfort = { on: htmlComfort || url.searchParams.get("comfortObj") === "1" };
 const reducedMotion = url.searchParams.has("reduced") || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const store = createStore(stage);
 const announcements = [];
