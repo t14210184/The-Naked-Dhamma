@@ -193,6 +193,10 @@ test("T65/T69/T71: harness and README separate drum traditions and mark schemati
   // Raft: 草木 (not 草 only), five bundles explicitly a geometry parameter, not a scripture number.
   assert.ok(harness.includes("現代改編／示意：一張草木筏的立體示意：五束草以繩捆紮（五束為示意幾何參數 raftGeometry(5)，非經文數字"));
   assert.ok(harness.includes("raft: () => raftGeometry(5)"));
+  assert.ok(harness.includes("<h2>陶罐（純幾何示意，非經文物件）</h2>"));
+  assert.ok(harness.includes("不對應任何經文物件或命題，亦非羅睺羅經中的水器"));
+  assert.ok(harness.includes('pot: "純幾何示意：一只陶罐的立體示意（不對應任何經文物件，非羅睺羅經水器）"'));
+  assert.ok(!harness.includes("陶罐（示意模型）"));
   // Static (no-JS) visible captions in the same sections, before the module script.
   const staticPart = harness.slice(0, harness.indexOf('<script type="module">'));
   assert.ok(staticPart.includes("現代改編／示意（巴利本）") && staticPart.includes("三根木楔"));
