@@ -495,6 +495,39 @@ for (const comfort of [false, true]) {
   }
 }
 
+// ================= 17. drag onto every visible shelf completes at 390x844 and 320x640 =================
+for (const { w, h } of [{ w: 390, h: 844 }, { w: 320, h: 640 }]) {
+  const { page, ctx } = await open({ w, h });
+  try {
+    await settle(page);
+    const center = async (sel) => { const b = await page.locator(sel).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+    const dragShelf = async (shelf) => {
+      await page.locator(`[data-shelf="${shelf}"]`).scrollIntoViewIfNeeded();
+      const from = await center(".fa-scrollobj"), to = await center(`[data-shelf="${shelf}"]`);
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 5 });
+      await page.mouse.move(to.x, to.y, { steps: 5 });
+      ok(await page.evaluate((s) => document.querySelector(`[data-shelf="${s}"]`).classList.contains("is-over"), shelf), `drag hovers ${shelf} @${w}x${h}`);
+      await page.mouse.up();
+    };
+    await dragShelf("jing");
+    eq((await game(page)).boards.pali[0].checked, ["jing"], `pali drag 經 @${w}x${h}`);
+    await dragShelf("lu");
+    eq(await outcome(page), "kept", `pali drag completes via 經+律 @${w}x${h}`);
+    await tap(page, '[data-act="witness"][data-w="da2"]');
+    await settle(page);
+    await dragShelf("jing");
+    await dragShelf("lu");
+    eq(await outcome(page), "", `da2 still open before 法 @${w}x${h}`);
+    await dragShelf("fa");
+    eq((await game(page)).boards.da2[0].checked, ["jing", "lu", "fa"], `da2 drag 法 @${w}x${h}`);
+    eq(await outcome(page), "kept", `da2 drag completes across all three shelves @${w}x${h}`);
+  } finally {
+    await ctx.close();
+  }
+}
+
 eq(errors, [], "zero console errors, warnings or failed requests");
 await browser.close();
 await close();
