@@ -280,6 +280,129 @@ try {
     ok(await page.locator(".rh").count() === 1, "remount after dispose works");
     await ctx.close();
   }
+  // ---- GAP 5: comfort as lifecycle object {on} (comfortObj=0 / comfortObj=1, no html.comfort class)
+  for (const on of [false, true]) {
+    for (const vp of (on ? [{ width: 320, height: 640 }, { width: 390, height: 844 }] : [{ width: 390, height: 844 }])) {
+      const { page, ctx } = await open(vp, `?comfortObj=${on ? 1 : 0}`);
+      ok(await page.evaluate(o => { const c = window.__h.ctx.comfort; return !!c && typeof c === "object" && c.on === o; }, on), `comfortObj=${on ? 1 : 0}: comfort is {on} object`);
+      ok(!(await page.evaluate(() => document.documentElement.classList.contains("comfort"))), `comfortObj=${on ? 1 : 0}: no html.comfort class`);
+      ok((await page.locator(".rh").evaluate(e => e.classList.contains("rh-comfort"))) === on, `comfortObj=${on ? 1 : 0}: .rh-comfort toggled`);
+      ok((await page.locator(".rh").evaluate(e => e.classList.contains("rh-calm"))) === on, `comfortObj=${on ? 1 : 0}: .rh-calm toggled`);
+      ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `comfortObj=${on ? 1 : 0}@${vp.width}: no horizontal overflow`);
+      const anim = await page.evaluate(() => [getComputedStyle(document.querySelector(".pp-body")).animationName, getComputedStyle(document.querySelector(".pp-lid")).animationName]);
+      if (on) {
+        eq(anim, ["none", "none"], `comfortObj=1@${vp.width}: animations stopped`);
+        await expectClean(page, true, `comfortObj=1@${vp.width} vessel`);
+        await tap(page, '[data-act="part"][data-v="mirror"]');
+        await expectClean(page, true, `comfortObj=1@${vp.width} mirror`);
+        ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `comfortObj=1@${vp.width} mirror: no horizontal overflow`);
+        await tap(page, '[data-act="part"][data-v="closing"]');
+        await expectClean(page, true, `comfortObj=1@${vp.width} closing`);
+        ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `comfortObj=1@${vp.width} closing: no horizontal overflow`);
+      } else {
+        eq(anim, ["rh-breathe", "rh-blink"], "comfortObj=0: normal motion runs");
+      }
+      await ctx.close();
+    }
+  }
+  // ---- GAP 4: comfort at 320px + >=48px controls in normal mode across 320/390/1440
+  {
+    const { page, ctx } = await open({ width: 320, height: 640 }, "?comfort", { touch: true });
+    ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "comfort@320 vessel: no horizontal overflow");
+    await expectClean(page, true, "comfort@320 vessel");
+    await tap(page, '[data-act="part"][data-v="mirror"]');
+    ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "comfort@320 mirror: no horizontal overflow");
+    await expectClean(page, true, "comfort@320 mirror");
+    await tap(page, '[data-act="part"][data-v="closing"]');
+    ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "comfort@320 closing: no horizontal overflow");
+    await expectClean(page, true, "comfort@320 closing");
+    await ctx.close();
+  }
+  for (const vp of [{ width: 320, height: 640 }, { width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    const { page, ctx } = await open(vp, "", { touch: vp.width < 600 });
+    const small48 = await page.evaluate(() => [...document.querySelectorAll(".rh button")].filter(b => b.getClientRects().length > 0 && getComputedStyle(b).visibility !== "hidden" && !b.closest("[hidden]")).map(b => ({ act: b.getAttribute("data-act"), r: b.getBoundingClientRect() })).filter(x => x.r.width < 47.5 || x.r.height < 47.5));
+    eq(small48, [], `${vp.width}: every visible control >= 48px`);
+    await ctx.close();
+  }
+  // ---- GAP 2, 3, 7: variant separation, citations, non-color step marker, focus hand-off, nothing locked
+  {
+    const { page, ctx } = await open({ width: 390, height: 844 });
+    // nothing locked: jump straight to closing and mirror from start
+    await tap(page, '[data-act="part"][data-v="closing"]');
+    ok(await page.locator('[data-el="closing"][data-closing]').isVisible(), "nothing locked: closing reachable immediately");
+    await tap(page, '[data-act="part"][data-v="vessel"]');
+    for (const w of ["MN61", "MA14", "T1442"]) {
+      await tap(page, `[data-act="witness"][data-v="${w}"]`);
+      for (let i = 0; i < 4; i++) await tap(page, '[data-act="tilt"]');
+      const qtxt = await page.locator('[data-el="quote"]').innerText();
+      ok(qtxt.includes("登錄摘要，不是經文原句"), w + " quote has summary label");
+      ok(qtxt.includes("MA 14、T1442 在王象後及結尾有偈；MN 61 無這兩處偈。"), w + " shows verses difference");
+      ok(await page.locator('[data-el="quote"] [data-separate-note]').isVisible(), w + " shows separateNote");
+      if (w === "T1442") ok(qtxt.includes("僅見於 T1442") && qtxt.includes("指錯"), "T1442 extra origin tagged only to T1442");
+      else ok(!qtxt.includes("指錯"), w + " does not merge T1442 origin");
+      await tap(page, '[data-act="reset-vessel"]');
+    }
+    // focus hand-off + non-color step marker
+    await tap(page, '[data-act="tilt"]');
+    const nowStep = page.locator('.rh-order li[data-state="now"]');
+    eq(await nowStep.getAttribute("aria-current"), "step", "step marker has aria-current=step");
+    ok(((await nowStep.getAttribute("aria-label")) || "").startsWith("目前："), "step marker has non-color aria-label");
+    for (let i = 1; i < 4; i++) await key(page, '[data-act="tilt"]');
+    ok(await page.evaluate(() => document.activeElement && document.activeElement.matches('[data-el="caption"]')), "focus moves to caption when 4th tilt hides vbtn");
+    await tap(page, '[data-act="part"][data-v="mirror"]');
+    const mq = await page.locator('[data-el="quote"]').innerText();
+    const mn = await page.locator('[data-el="note"]').innerText();
+    ok(mq.includes("登錄摘要，不是經文原句") && mq.includes("MN 61:2.1") && mq.includes("436a19") && mq.includes("760b16"), "mirror quote cites all 3 witnesses + locators");
+    ok(mn.includes("登錄摘要，不是經文原句") && mn.includes("出家規範的發露程序與現代人際道歉須分開"), "mirror note cites limitations + summary label");
+    await tap(page, '[data-act="part"][data-v="closing"]');
+    const badFigs = await page.evaluate(() => [...document.querySelectorAll('[data-el="closing"] figure.rh-quote')].filter(f => { const c = f.querySelector("figcaption")?.innerText || ""; return !c.includes("登錄摘要，不是經文原句") || !(c.includes("MN 61:") || c.includes("T01") || c.includes("T23")); }).length);
+    eq(badFigs, 0, "every closing quote cites witness + locator + summary label");
+    await ctx.close();
+  }
+  // ---- GAP 3: >= 4.5:1 text contrast in BOTH light and dark themes
+  for (const theme of ["light", "dark"]) {
+    const { page, ctx } = await open({ width: 390, height: 844 }, `?theme=${theme}`);
+    const checkContrast = label => page.evaluate(() => {
+      const parse = s => { const m = s && s.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/); return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null; };
+      const lum = ([r, g, b]) => { const f = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+      const blend = (top, bot) => { const a = top[3]; return [top[0] * a + bot[0] * (1 - a), top[1] * a + bot[1] * (1 - a), top[2] * a + bot[2] * (1 - a), 1]; };
+      const bgOf = el => {
+        const layers = [];
+        for (let cur = el; cur; cur = cur.parentElement) {
+          const c = parse(getComputedStyle(cur).backgroundColor);
+          if (c && c[3] > 0) layers.push(c);
+          if (c && c[3] >= 0.999) break;
+        }
+        let acc = [255, 255, 255, 1];
+        for (let i = layers.length - 1; i >= 0; i--) acc = blend(layers[i], acc);
+        return acc;
+      };
+      const root = document.querySelector(".rh");
+      const vis = e => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden" && !e.closest("[hidden]");
+      const bad = [];
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let n; (n = w.nextNode());) {
+        if (!n.nodeValue.trim()) continue;
+        const e = n.parentElement;
+        if (!e || e.closest("svg") || e.closest("style") || !vis(e)) continue;
+        const fg = parse(getComputedStyle(e).color);
+        const bg = bgOf(e);
+        if (!fg) continue;
+        const l1 = lum(fg), l2 = lum(bg);
+        const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+        if (ratio < 4.5) bad.push(`${e.tagName}.${e.className}:${ratio.toFixed(2)}:${n.nodeValue.trim().slice(0, 10)}`);
+      }
+      return bad;
+    });
+    eq(await checkContrast(`${theme} vessel start`), [], `${theme} vessel start: contrast >= 4.5:1`);
+    for (let i = 0; i < 4; i++) await tap(page, '[data-act="tilt"]');
+    eq(await checkContrast(`${theme} vessel end`), [], `${theme} vessel end: contrast >= 4.5:1`);
+    await tap(page, '[data-act="part"][data-v="mirror"]');
+    eq(await checkContrast(`${theme} mirror`), [], `${theme} mirror: contrast >= 4.5:1`);
+    await tap(page, '[data-act="part"][data-v="closing"]');
+    eq(await checkContrast(`${theme} closing`), [], `${theme} closing: contrast >= 4.5:1`);
+    await ctx.close();
+  }
   eq(errors, [], "zero console / page errors");
   console.log(`RAHULA_E2E_PASS checks=${checks} shots=${SHOTS}`);
 } catch (e) {
