@@ -5,6 +5,8 @@ import { PIECES, LASHINGS, STROKES, limbFor, raftReady, allGathered, toneFor } f
 import { sceneSvg, layoutFor, hitPct, slotY, pitchFor, BED, BAR_H } from "./raft.art.mjs";
 import { BUTTONS, GROUPS, ARIA, captionFor, sawFor, itemName } from "./raft.text.mjs";
 import scene from "../../content/scenes/raft.scene.mjs";
+// This view plays procedural sound (ctx.audio.play), so the toolbar must offer the sound toggle.
+export const usesAudio = true;
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const gameOf = s => (s && s.game ? s.game : s) || null;

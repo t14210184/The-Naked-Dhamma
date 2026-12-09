@@ -4,6 +4,8 @@ import scene from "../../content/scenes/tracks.scene.mjs";
 import { STYLE } from "../../assets/v2/tracks/tracks.style.mjs";
 import { CLUES, LAST, clueAt, toneFor } from "./tracks.mjs";
 import * as art from "./tracks.art.mjs";
+// This view plays procedural sound (ctx.audio.play), so the toolbar must offer the sound toggle.
+export const usesAudio = true;
 
 const U = scene.ui;
 const WALK_MS = 950;

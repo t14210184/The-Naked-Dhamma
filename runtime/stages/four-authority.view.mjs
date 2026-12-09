@@ -4,6 +4,8 @@ import scene from "../../content/scenes/four-authority.scene.mjs";
 import { NOTE_CHECK, DIFF_NOTE, SOURCES, SOURCE_LABEL, SOURCE_NOTE, SHELF_LABEL, WITNESSES, WITNESS, LOCATOR_SHORT, TRAY_LABEL, TRAY_LIMIT, LOOKS } from "./four-authority.data.mjs";
 import { entryOf, isComplete, compareStrip, toneFor, verdictOf } from "./four-authority.mjs";
 import { puppetSVG, sceneSVG, reedsSVG, glyphSVG, miniScrollSVG, MARK_OK, MARK_GAP } from "./four-authority.art.mjs";
+// This view plays procedural sound (ctx.audio.play), so the toolbar must offer the sound toggle.
+export const usesAudio = true;
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const strip = (cells, cls = "") => `<span class="fa-strip ${cls}">${cells.map((g) => `<span class="fa-cell">${glyphSVG(g)}</span>`).join("")}</span>`;

@@ -9,6 +9,8 @@ import {
   frameFor, situationText, mirrorCaption, afterStepLabel, sawSummary
 } from "./rahula.model.mjs";
 import { sharedDefs, vesselScene, roomScene, mirrorFrame } from "./rahula.art.mjs";
+// This view plays procedural sound (ctx.audio.play), so the toolbar must offer the sound toggle.
+export const usesAudio = true;
 
 const COLLECTION = { MN61: "中部", MA14: "中阿含", T1442: "有部律" };
 const ZOOM = { body: "122 176 168 168", speech: "128 92 220 220", mind: "96 70 170 170" };

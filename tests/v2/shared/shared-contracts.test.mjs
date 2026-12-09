@@ -5,7 +5,7 @@
 //  4. the toolbar has a sound toggle only when the scene declares usesAudio.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { SUMMARY_LABEL, quoteHtml } from "../../../scripts/build-v2.mjs";
@@ -103,4 +103,18 @@ test("drum and salt views declare usesAudio", async () => {
     const v = await import(pathToFileURL(resolve(ROOT, `runtime/stages/${id}.view.mjs`)).href);
     assert.equal(v.usesAudio, true, `${id}.view usesAudio`);
   }
+});
+
+test("every view that calls ctx.audio.play declares usesAudio (otherwise no sound toggle is shown)", async () => {
+  const dir = resolve(ROOT, "runtime/stages");
+  const views = readdirSync(dir).filter((f) => f.endsWith(".view.mjs"));
+  let playing = 0;
+  for (const f of views) {
+    const src = readFileSync(resolve(dir, f), "utf8");
+    if (!/ctx\.audio\.play\(/.test(src)) continue;
+    playing++;
+    const v = await import(pathToFileURL(resolve(dir, f)).href);
+    assert.equal(v.usesAudio, true, `${f} plays sound but does not export usesAudio = true`);
+  }
+  assert.ok(playing >= 6, `found ${playing} sound-playing views`);
 });
