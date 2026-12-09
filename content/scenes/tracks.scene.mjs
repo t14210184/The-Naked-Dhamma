@@ -37,6 +37,7 @@ export default {
   // Snippets of claim-level fields (claims-registry). `witnesses` are the two witnesses the claim lists.
   claimQuotes: [
     { field: "statement", snippet: "線索不等於最後確認", witnesses: [MN, MA] },
+    { field: "statement", snippet: "四禪也不是修行終點", witnesses: [MN, MA] },
     { field: "story", snippet: "追象者看見大足跡，其他母象也可能留下這些痕跡", witnesses: [MN, MA] },
     { field: "story", snippet: "須繼續觀察直到親見大象", witnesses: [MN, MA] },
     { field: "differences", snippet: "MN27:10.1–23明列高處摩擦、牙痕、折枝與三類母象", witnesses: [MN] },
@@ -55,7 +56,7 @@ export default {
     settledThought: "這下，親眼看見了。",
     heldThought: "先別急著下結論。",
     seenThought: "眼前，是一頭大象。",
-    seenCaption: "追象者撥開樹叢，親見大象。",
+    seenCaption: "現代改編／示意：追象者撥開樹叢，親見大象。",
     seenSound: "（輕輕的腳步聲與樹葉聲）",
     back: "回頭再看",
     ahead: "再往前看",
@@ -79,9 +80,9 @@ export default {
     },
     clues: {
       prints: { name: "大足跡", inspect: "現代改編／示意：地上有很大的腳印。追象者蹲下細看。", sound: "（蹲下的窸窣聲）", aria: "細看這個痕跡：大足跡" },
-      scrape: { name: "高處摩擦", inspect: "現代改編／示意：樹幹高處有被磨過的痕跡。追象者抬頭細看。", sound: "（抬頭、衣料摩擦聲）", aria: "細看這個痕跡：高處摩擦" },
-      tusk: { name: "牙痕", inspect: "現代改編／示意：樹幹高處有一道道牙痕。追象者抬頭細看。", sound: "（抬頭、衣料摩擦聲）", aria: "細看這個痕跡：牙痕" },
-      branch: { name: "折枝", inspect: "現代改編／示意：高處有一根折斷的樹枝。追象者抬頭細看。", sound: "（樹葉輕響）", aria: "細看這個痕跡：折枝" }
+      scrape: { name: "高處摩擦", inspect: "現代改編／示意：樹幹高處有被磨過的痕跡。追象者抬頭細看。這是巴利本列舉的痕跡。", sound: "（抬頭、衣料摩擦聲）", aria: "細看這個痕跡：高處摩擦（巴利本列舉）" },
+      tusk: { name: "牙痕", inspect: "現代改編／示意：樹幹高處有一道道牙痕。追象者抬頭細看。這是巴利本列舉的痕跡。", sound: "（抬頭、衣料摩擦聲）", aria: "細看這個痕跡：牙痕（巴利本列舉）" },
+      branch: { name: "折枝", inspect: "現代改編／示意：高處有一根折斷的樹枝。追象者抬頭細看。這是巴利本列舉的痕跡。", sound: "（樹葉輕響）", aria: "細看這個痕跡：折枝（巴利本列舉）" }
     },
     heldSound: "（搖頭時衣料的聲音）",
     closingHeadings: { saw: "你看到的", scripture: "經文說的", limits: "模型的限制" },
@@ -90,6 +91,7 @@ export default {
     sawTried: "你在看見大象以前試過下結論，追象者搖搖頭，說：還不能確定。",
     sawTriedNot: "你在看見大象以前，沒有試著下結論。",
     scriptureSource: "出處",
+    summaryLabel: "登錄摘要，不是經文原句",
     separateNote: "兩本傳承在這裡的說法不同，這裡分開寫，不合併。"
   }
 };

@@ -19,10 +19,12 @@ const gameOf = s => (s && s.game) || s || null;
 const quoteBy = (field, part) => scene.claimQuotes.find(q => q.field === field && q.snippet.includes(part));
 const Q = {
   statement: quoteBy("statement", "線索不等於最後確認"),
+  endpoint: quoteBy("statement", "四禪也不是"),
   prints: quoteBy("story", "其他母象"),
   seeing: quoteBy("story", "親見大象"),
   mn: quoteBy("differences", "MN27:10.1"),
-  ma: quoteBy("differences", "MA146 T01.656c12")
+  ma: quoteBy("differences", "MA146 T01.656c12"),
+  limits: quoteBy("limitations", "修道譬喻")
 };
 const witnessLine = id => {
   const t = scene.quotes.find(q => q.witness === id && q.field === "title").snippet;
@@ -32,12 +34,35 @@ const witnessLine = id => {
 
 function citeFor(q) {
   const who = q.witnesses.map(witnessLine).join("；");
-  return `${U.scriptureSource}：命題 ${scene.claim}（${q.field}）；${who}`;
+  return `${U.scriptureSource}：命題 ${scene.claim}（${q.field}）；${U.summaryLabel}；${who}`;
+}
+
+function citeLine(q) {
+  return `<p class="tk-cite" data-literal="cite">${esc(citeFor(q))}</p>`;
 }
 
 function litBlock(q) {
-  return `<blockquote data-literal="${esc(q.field)}">「${esc(q.snippet)}」</blockquote><p class="tk-cite" data-literal="cite">${esc(citeFor(q))}</p>`;
+  return `<blockquote data-literal="${esc(q.field)}">「${esc(q.snippet)}」</blockquote>${citeLine(q)}`;
 }
+
+const independenceQuote = scene.quotes.find(q => q.field === "independence");
+
+// Same comfort sizing as the html.comfort rules in the stylesheet, scoped to the root class the
+// view toggles when comfort arrives only via ctx (ctx.comfort.on, no html class). Selectors here
+// stay lower-specificity than the html.comfort rules so a later html.comfort override still wins.
+const COMFORT_CSS = `
+.tk-comfort{font-size:28px!important;line-height:1.5}
+.tk-comfort *:not(svg):not(svg *){font-size:28px!important;line-height:1.5}
+.tk-comfort .tk-btn{min-height:56px!important;min-width:56px!important}
+.tk-comfort .tk-clue{width:64px!important;height:64px!important}
+.tk-comfort .tk-window{width:min(100%,calc(36vh*400/440));width:min(100%,calc(36svh*400/440))}
+.tk-comfort .tk-bubble{min-height:5em}
+.tk-comfort .tk-other-wrap{display:none!important}
+.tk-comfort .tk-caption{min-height:0}
+.tk-comfort .tk-controls{position:sticky;bottom:0;z-index:5;grid-template-columns:2fr 3fr;background:var(--paper2);padding:8px;border-radius:14px 14px 0 0;box-shadow:0 -6px 14px rgba(60,40,20,.28)}
+.tk-comfort .tk-controls [data-act="ahead"]{grid-column:1/-1;order:-1}
+.tk-comfort .tk-chip{padding:0 12px}
+`;
 
 const MAGNIFIER = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 15 L21 21" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`;
 const STAND_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20 V5 M5 11 L12 4 L19 11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -50,7 +75,7 @@ export function mount(el, ctx) {
 
   const style = doc.createElement("style");
   style.setAttribute("data-tracks-style", "");
-  style.textContent = STYLE;
+  style.textContent = STYLE + COMFORT_CSS;
   doc.head.appendChild(style);
 
   const root = doc.createElement("div");
@@ -102,7 +127,7 @@ export function mount(el, ctx) {
   const caption = $("[data-caption]"), litBody = $("[data-lit-body]"), closing = $("[data-closing]");
 
   const prefersReduced = () => !!(ctx.reducedMotion || (doc.defaultView && doc.defaultView.matchMedia && doc.defaultView.matchMedia("(prefers-reduced-motion: reduce)").matches));
-  const comfort = () => !!(ctx.comfort || doc.documentElement.classList.contains("comfort"));
+  const comfort = () => !!(ctx.comfort === true || ctx.comfort?.on === true || doc.documentElement.classList.contains("comfort"));
   const still = () => prefersReduced() || comfort();
 
   const onBack = () => ctx.dispatch({ type: "LOOK_BACK" });
@@ -223,11 +248,11 @@ export function mount(el, ctx) {
     ];
     const sup = id => `<li data-literal="witness">${esc(witnessLine(id))}　<span data-literal="support">${esc(scene.quotes.find(q => q.witness === id && q.field === "support").snippet)}</span></li>`;
     closing.innerHTML = `
-    <div data-col="saw"><h3>${esc(U.closingHeadings.saw)}</h3><p>${esc(scene.closing.saw)}</p><p>${esc(dyn.join(" "))}</p></div>
-    <div data-col="scripture"><h3>${esc(U.closingHeadings.scripture)}</h3>${litBlock(Q.prints)}${litBlock(Q.seeing)}
+    <div data-col="saw"><h3>${esc(U.closingHeadings.saw)}</h3><p class="tk-cite">${esc(scene.labels[2])}</p><p>${esc(scene.closing.saw)}</p><p>${esc(dyn.join(" "))}</p></div>
+    <div data-col="scripture"><h3>${esc(U.closingHeadings.scripture)}</h3>${litBlock(Q.prints)}${litBlock(Q.seeing)}${litBlock(Q.endpoint)}
       <ul>${scene.witnessesShown.map(sup).join("")}</ul>
-      <p class="tk-cite" data-literal="independence">${esc(scene.quotes.find(q => q.field === "independence").snippet)}</p></div>
-    <div data-col="limits"><h3>${esc(U.closingHeadings.limits)}</h3><p data-literal="limitations">${esc(scene.closing.limits)}</p></div>`;
+      <p class="tk-cite" data-literal="independence">${esc(independenceQuote.snippet)}</p>${citeLine({ field: "independence", witnesses: [independenceQuote.witness] })}</div>
+    <div data-col="limits"><h3>${esc(U.closingHeadings.limits)}</h3><p data-literal="limitations">${esc(scene.closing.limits)}</p>${citeLine(Q.limits)}</div>`;
   }
 
   function render(g, prev, initial, reset) {
@@ -265,7 +290,8 @@ export function mount(el, ctx) {
     caption.textContent = cap;
     if (!initial && cap !== lastCaption) ctx.announce(cap);
     lastCaption = cap;
-    litBody.innerHTML = litFor(g).map(litBlock).join("");
+    const lit = litFor(g);
+    litBody.innerHTML = lit.map(litBlock).join("") + (lit.length > 1 ? `<p class="tk-separate" data-separate-note>${esc(U.separateNote)}</p>` : "");
     renderBoard(g);
     renderClosing(g);
     // controls
@@ -276,6 +302,7 @@ export function mount(el, ctx) {
     const active = focusedBefore;
     if ((active === btn.back && btn.back.disabled) || (active === btn.ahead && btn.ahead.disabled) || (active === clueBtn && clueBtn.hidden)) caption.focus({ preventScroll: true });
     root.classList.toggle("tk-still", still());
+    root.classList.toggle("tk-comfort", comfort());
     root.setAttribute("data-pos", String(g.pos));
     root.setAttribute("data-stance", g.stance);
     root.setAttribute("data-verdict", g.verdict || "");

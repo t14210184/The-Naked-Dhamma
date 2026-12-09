@@ -132,6 +132,7 @@ for (const vp of VIEWPORTS) {
     await settle(page);
     check(`${L}: arrived at clue ${names[i]}`, (await st(page)).pos === i + 1);
     check(`${L}: clue button visible`, await page.locator(sel.clue).isVisible());
+    if (i > 0) check(`${L}: mark clue button aria-label tags the Pali list (${names[i]})`, ((await page.locator(sel.clue).getAttribute("aria-label")) || "").includes("巴利本列舉"));
     const before = await page.locator("[data-chip]").isVisible();
     check(`${L}: no chip before looking closely (${names[i]})`, !before);
     await page.locator(sel.clue).click();
@@ -151,6 +152,9 @@ for (const vp of VIEWPORTS) {
     check(`${L}: other-elephants art only at the footprints`, (await page.locator("[data-other]").isVisible()) === (i === 0));
     const cap = await page.locator("[data-caption]").innerText();
     check(`${L}: caption names the clue and is labeled`, cap.startsWith("現代改編／示意") && cap.includes("細看"), cap);
+    if (i > 0) check(`${L}: mark caption tags the Pali list (${names[i]})`, cap.includes("巴利本列舉"), cap);
+    if (i > 0) check(`${L}: separate-witnesses note shown at the marks (${names[i]})`, (await page.locator("[data-lit]").innerText()).includes(scene.ui.separateNote));
+    else check(`${L}: no separate-witnesses note at the shared footprint`, !(await page.locator("[data-lit]").innerText()).includes(scene.ui.separateNote));
     const lit = await page.locator("[data-lit-body] [data-literal]").allInnerTexts();
     check(`${L}: literal reason shown (${names[i]})`, i === 0 ? lit.some(t => t.includes("其他母象也可能留下這些痕跡")) : lit.some(t => t.includes("MN27:10.1–23明列高處摩擦、牙痕、折枝與三類母象")) && lit.some(t => t.includes("MA146 T01.656c12–26")), lit.join("|"));
     check(`${L}: notebook tag pinned with 暫`, await page.locator(`[data-note="${["prints", "scrape", "tusk", "branch"][i]}"] .stamp`).isVisible());
@@ -178,6 +182,7 @@ for (const vp of VIEWPORTS) {
   g = await st(page);
   check(`${L}: elephant reached, seen`, g.pos === 5 && g.seen === true);
   check(`${L}: clue button hidden at the clearing`, !(await page.locator(sel.clue).isVisible()));
+  check(`${L}: elephant caption is labeled modern adaptation`, (await page.locator("[data-caption]").innerText()).startsWith("現代改編／示意"));
   check(`${L}: ahead disabled and focus not lost`, await page.locator(sel.ahead).isDisabled());
   check(`${L}: elephant note on, no 暫 stamp on it`, await page.locator('[data-note="seen"] .name').isVisible() && (await page.locator('[data-note="seen"] .stamp').count()) === 0);
   if (vp[0] === 390) await page.screenshot({ path: `${SHOTS}/tap-5-elephant.png` });
@@ -190,6 +195,10 @@ for (const vp of VIEWPORTS) {
   check(`${L}: limits are the registry limitations literally`, (await page.locator('[data-closing] [data-literal="limitations"]').innerText()) === claim.limitations);
   check(`${L}: closing cites both witnesses with title/locator`, closingText.includes("《中部》第27經〈象跡喻小經〉") && closingText.includes("MN27:2–27") && closingText.includes("《中阿含》第146經〈象跡喻經〉") && closingText.includes("T01 no.26, 656a14–658a28"));
   check(`${L}: closing says the early try was held`, closingText.includes("還不能確定"));
+  check(`${L}: closing quotes carry the summary-not-scripture label`, closingText.includes("登錄摘要，不是經文原句"));
+  check(`${L}: closing statement quote includes the not-the-endpoint clause`, closingText.includes("四禪也不是修行終點"));
+  const limitsText = await page.locator('[data-col="limits"]').innerText();
+  check(`${L}: limits column cites a witness with its locator`, limitsText.includes("《中部》第27經〈象跡喻小經〉") && limitsText.includes("MN27:2–27") && limitsText.includes("《中阿含》第146經〈象跡喻經〉"), limitsText.slice(0, 160));
   await auditText(page, `${L} closing`);
   if (vp[0] === 390) await page.screenshot({ path: `${SHOTS}/tap-6-closing.png`, fullPage: true });
   await auditOverlap(page, `${L} closing`);
@@ -300,6 +309,34 @@ for (const vp of VIEWPORTS) {
 async function auditComfortQuiet(page) {
   const rects = await controlRects(page);
   return { bad: rects.filter(r => r.w < 55.5 || r.h < 55.5) };
+}
+
+// ================================================================ 3b. comfort as lifecycle object {on} (no html class), like elephant e2e
+for (const on of [false, true]) {
+  const errors = [];
+  const { ctx, page } = await open([390, 844], { q: on ? "?comfortObj=1" : "?comfortObj=0", errors });
+  const L = `comfortObj-${on ? "on" : "off"}`;
+  check(`${L}: harness passes a lifecycle-shaped comfort object`, await page.evaluate(o => { const c = window.__tk.ctx.comfort; return !!c && typeof c === "object" && c.on === o; }, on));
+  check(`${L}: no html comfort class from the object flag alone`, !(await page.evaluate(() => document.documentElement.classList.contains("comfort"))));
+  await page.locator(sel.ahead).click();
+  if (on) {
+    check(`${L}: ahead does not start walking (no walk timer)`, !(await page.evaluate(() => document.querySelector(".tk-root").hasAttribute("data-walking"))) && (await page.locator(".tk-person").getAttribute("data-walk")) === "0");
+    await auditComfort(page, L);
+    await page.locator(sel.clue).click();
+    await page.locator(sel.conclude).click();
+    check(`${L}: conclusion held with no reaction animation`, (await st(page)).verdict === "held" && (await page.locator(".tk-person").getAttribute("data-react")) === "");
+    const dur = await page.evaluate(() => getComputedStyle(document.querySelector(".tk-layer")).transitionDuration);
+    check(`${L}: no camera transition`, /^0s(, 0s)*$/.test(dur), dur);
+  } else {
+    check(`${L}: ahead really walks when comfort is off`, await page.evaluate(() => document.querySelector(".tk-root").hasAttribute("data-walking") && document.querySelector(".tk-person").getAttribute("data-walk") === "1"));
+    await settle(page);
+    await page.locator(sel.clue).click();
+    await page.locator(sel.conclude).click();
+    check(`${L}: held reaction runs when comfort is off`, (await page.locator(".tk-person").getAttribute("data-react")) === "shake");
+    await page.waitForTimeout(1000);
+  }
+  check(`${L}: zero console errors`, errors.length === 0, errors.join("|"));
+  await ctx.close();
 }
 
 // ================================================================ 4. normal mode: overlap + sizes at every station

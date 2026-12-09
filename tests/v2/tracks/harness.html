@@ -27,7 +27,7 @@ const dispatched = [];
 const ctx = {
   dispatch(e) { dispatched.push(e); return store.dispatch(e); },
   getState: store.getState, audio,
-  comfort: document.documentElement.classList.contains("comfort"),
+  comfort: { on: q.get("comfort") === "1" || q.get("comfortObj") === "1" },
   reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
   announce(t) { announced.push(t); live.textContent = t; },
   t0: 0
@@ -44,7 +44,7 @@ async function mountView(opts = {}) {
 }
 function unmountView() { if (unsub) unsub(); unsub = null; if (api) api.dispose(); api = null; }
 window.__tk = { store, stage, ctx, announced, audioPlayed, dispatched, mountView, unmountView, live,
-  setComfort(on) { document.documentElement.classList.toggle("comfort", on); ctx.comfort = on; } };
+  setComfort(on) { document.documentElement.classList.toggle("comfort", on); ctx.comfort.on = !!on; } };
 if (q.get("auto") !== "0") { await mountView(); window.__tkReady = true; } else window.__tkReady = true;
 </script>
 </body>

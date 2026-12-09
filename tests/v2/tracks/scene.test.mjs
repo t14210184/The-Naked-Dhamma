@@ -147,6 +147,32 @@ test("static frames and closing carry the required three headings and no-JS stor
   assert.ok(scene.invite && scene.verbLabel === "再往前看");
 });
 
+test("modern framing labels: elephant caption, summary label and endpoint clause are present", () => {
+  assert.ok(scene.ui.seenCaption.startsWith("現代改編／示意"), scene.ui.seenCaption);
+  assert.equal(scene.ui.summaryLabel, "登錄摘要，不是經文原句");
+  const endpoint = scene.claimQuotes.find(q => q.snippet === "四禪也不是修行終點");
+  assert.ok(endpoint, "the statement's second clause is quoted");
+  assert.deepEqual(endpoint.witnesses, ["E00-MN27", "E00-MA146"]);
+  assert.ok(claim.statement.includes(endpoint.snippet));
+});
+
+test("the three Pali-list marks are tagged in captions and aria labels; the shared footprint is not", () => {
+  for (const id of ["scrape", "tusk", "branch"]) {
+    assert.ok(scene.ui.clues[id].inspect.includes("巴利本列舉"), id);
+    assert.ok(scene.ui.clues[id].aria.includes("巴利本列舉"), id);
+  }
+  assert.ok(!scene.ui.clues.prints.inspect.includes("巴利本列舉"));
+  assert.ok(!scene.ui.clues.prints.aria.includes("巴利本列舉"));
+});
+
+test("view handles the lifecycle comfort object and renders the separate-witnesses note", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../../../runtime/stages/tracks.view.mjs", import.meta.url), "utf8");
+  assert.ok(src.includes("ctx.comfort === true || ctx.comfort?.on === true"), "comfort object shape, like elephant.view");
+  assert.ok(src.includes("U.separateNote"), "separateNote is rendered, not just defined");
+  assert.ok(src.includes("tk-comfort"), "ctx-only comfort sizing class is toggled");
+});
+
 test("view source has no tracking, scoring or network vocabulary", async () => {
   const { readFileSync } = await import("node:fs");
   for (const f of ["runtime/stages/tracks.view.mjs", "runtime/stages/tracks.mjs", "runtime/stages/tracks.art.mjs", "assets/v2/tracks/tracks.style.mjs"]) {
