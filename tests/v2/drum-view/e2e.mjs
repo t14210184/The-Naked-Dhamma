@@ -34,6 +34,9 @@ const SEL = {
 const tool = (v) => `.tool[data-variant="${v}"]`;
 const game = async (page) => JSON.parse(await page.getAttribute(STAGE, "data-game"));
 const caption = (page) => page.textContent("#nd-caption");
+// Strike caption/sound and secondary fx run after the first painted frame; wait for them
+// with a hard deadline instead of reading in the same instant. A miss past the deadline FAILS.
+const settled = (page, fn, ms = 500) => page.waitForFunction(fn, null, { timeout: ms, polling: "raf" }).then(() => true, () => false);
 const sceneOf = async (page) => page.evaluate(() => JSON.parse(document.getElementById("nd-scene").textContent));
 const rootData = async (page) => page.evaluate(() => {
   const r = document.querySelector("[data-stage] .drum-ui");
@@ -515,13 +518,17 @@ try {
       eq(await page.textContent(SEL.sound), "聲音：開", "sound on text after toggle");
       eq(await page.getAttribute(SEL.sound, "aria-pressed"), "true", "sound aria-pressed true after toggle");
       const c0 = await page.evaluate(() => window.__plays);
+      await page.evaluate((v) => { window.__playsBefore = v; }, c0);
       await page.locator(SEL.strike).click();
       await waitGame(page, { strikes: 1 });
+      ok(await settled(page, () => window.__plays > window.__playsBefore), "first strike increases audio starts when sound on (within 500ms)");
       const c1 = await page.evaluate(() => window.__plays);
       ok(c1 > c0, "first strike increases audio starts when sound on");
       eq(c1, c0 + 2, "first strike starts oscillator plus noise source");
+      await page.evaluate((v) => { window.__playsBefore = v; }, c1);
       await page.locator(SEL.strike).click();
       await waitGame(page, { strikes: 2, phase: "cracked" });
+      ok(await settled(page, () => window.__plays > window.__playsBefore), "cracking strike increases audio starts (within 500ms)");
       const c2 = await page.evaluate(() => window.__plays);
       ok(c2 > c1, "cracking strike increases audio starts");
       eq(c2, c1 + 2, "cracking strike starts oscillator plus noise source");
@@ -540,6 +547,7 @@ try {
       await page.locator(SEL.strike).click();
       await page.locator(tool("peg")).click();
       await waitGame(page, { variant: "peg", patches: 1, strikes: 2 });
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
       const d1 = await page.evaluate(() => window.__plays);
       eq(d1, d0, "audio starts unchanged while sound is off");
     } finally { if (off) await off.ctx.close(); }
@@ -558,6 +566,7 @@ try {
       await waitGame(page, { variant: "hide", patches: 1, strikes: 2 });
       await page.locator(SEL.strike).click();
       await waitGame(page, { variant: "hide", patches: 1, strikes: 3 });
+      ok(await settled(page, () => document.getElementById("nd-caption").textContent === "敲了一下。鼓聲：略悶（現代示意，非古代鼓聲重建）。"), "sound-on hide strike caption exact (within 500ms)");
       const capOn = await caption(page);
       ok(!capOn.includes("聲音關閉中"), "sound-on hide strike caption has no sound-off note");
       eq(capOn, "敲了一下。鼓聲：略悶（現代示意，非古代鼓聲重建）。", "sound-on hide strike caption exact");
@@ -572,6 +581,7 @@ try {
       await waitGame(page, { variant: "hide", patches: 1, strikes: 2 });
       await page.locator(SEL.strike).click();
       await waitGame(page, { variant: "hide", patches: 1, strikes: 3 });
+      ok(await settled(page, () => document.getElementById("nd-caption").textContent === "敲了一下。鼓聲：略悶（現代示意，非古代鼓聲重建；聲音關閉中，只顯示文字）。"), "sound-off hide strike caption exact (within 500ms)");
       const capOff = await caption(page);
       ok(capOff.includes("聲音關閉中"), "sound-off hide strike caption contains sound-off note");
       eq(capOff, "敲了一下。鼓聲：略悶（現代示意，非古代鼓聲重建；聲音關閉中，只顯示文字）。", "sound-off hide strike caption exact");
@@ -635,15 +645,19 @@ try {
       ctx = o.ctx; const page = o.page;
       await page.locator(SEL.strike).click();
       await waitGame(page, { strikes: 1, phase: "intact" });
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
       eq(await hasClass(page, ".drum-ui .stage", "shake"), false, "no shake on an intact strike");
       eq(chipCount(await fxAdds(page)), 0, "no chips on an intact strike");
       eq(await hasClass(page, ".drum-ui .drum-main", "squash"), true, "squash on any strike");
       await page.locator(SEL.strike).click();
       await waitGame(page, { strikes: 2, phase: "cracked", hits: 0 });
+      ok(await settled(page, () => document.querySelector(".drum-ui .stage").classList.contains("shake")), "shake on the cracking strike (within 500ms)");
       eq(await hasClass(page, ".drum-ui .stage", "shake"), true, "shake on the cracking strike");
+      ok(await settled(page, () => window.__fxAdds.filter((c) => c === "chip").length === 6), "6 chips on the cracking strike (hits 0) (within 500ms)");
       eq(chipCount(await fxAdds(page)), 6, "6 chips on the cracking strike (hits 0)");
       await page.locator(SEL.strike).click();
       await waitGame(page, { strikes: 3, hits: 1 });
+      ok(await settled(page, () => window.__fxAdds.filter((c) => c === "chip").length === 10), "4 more chips on a strike after the crack (hits 1) (within 500ms)");
       eq(chipCount(await fxAdds(page)), 10, "4 more chips on a strike after the crack (hits 1)");
       eq(o.errs.page.length, 0, "no page errors: " + o.errs.page.join(" | "));
     } finally { if (ctx) await ctx.close(); }
@@ -678,6 +692,7 @@ try {
       ctx = o.ctx; const page = o.page;
       await page.locator(SEL.strike).click();
       await waitGame(page, { strikes: 1 });
+      ok(await settled(page, () => document.querySelector(".drum-ui svg.patcher").classList.contains("react-strike")), "react-strike set by the strike (within 500ms)");
       eq(await hasClass(page, ".drum-ui svg.patcher", "react-strike"), true, "react-strike set by the strike");
       await page.waitForFunction(() => !document.querySelector(".drum-ui svg.patcher").classList.contains("react-strike"), null, { timeout: 3000 });
       eq(await hasClass(page, ".drum-ui svg.patcher", "react-strike"), false, "react-strike removed after animationend");
@@ -807,6 +822,12 @@ try {
         const s = window.__r.store;
         s.dispatch({ type: "STRIKE" }); s.dispatch({ type: "STRIKE" });
         s.dispatch({ type: "SWITCH_VARIANT", variant: "hide" }); s.dispatch({ type: "PATCH" });
+        const waitStart = performance.now();
+        while (performance.now() - waitStart < 500) {
+          const states = window.__anims.map((a) => a.playState);
+          if (states.length >= 7 && states.every((p) => p === "running")) break;
+          await new Promise((r) => requestAnimationFrame(r));
+        }
         const before = window.__anims.map((a) => a.playState);
         window.__r.dispose();
         return { before, after: window.__anims.map((a) => a.playState), ui: !!document.querySelector(".drum-ui") };
