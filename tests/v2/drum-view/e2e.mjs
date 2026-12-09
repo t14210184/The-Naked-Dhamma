@@ -730,6 +730,92 @@ try {
       eq(await cols(), good, "closing columns rebuilt from state");
     } finally { if (ctx) await ctx.close(); }
   });
+
+  await T("w opening the source drawer after a patch replays no sound or piece", async () => {
+    let ctx;
+    try {
+      const o = await openPage(browser, URL_, { reducedMotion: "no-preference", init: `(${audioStubInit})();(${FX_SPY})();` });
+      ctx = o.ctx; const page = o.page;
+      await page.locator(SEL.sound).click();
+      await page.locator(SEL.strike).click();
+      await page.locator(SEL.strike).click();
+      await page.locator(tool("peg")).click();
+      await waitGame(page, { variant: "peg", patches: 1, strikes: 2 });
+      const plays0 = await page.evaluate(() => window.__plays);
+      const adds0 = (await fxAdds(page)).length;
+      ok(plays0 > 0, "sound played before the source event");
+      ok(adds0 > 0, "pieces flew before the source event");
+      const hist0 = await page.getAttribute(STAGE, "data-history");
+      await page.locator(SEL.source).click();
+      await page.waitForFunction(() => document.getElementById("nd-source-dialog").open === true, null, { timeout: 5000 });
+      await page.keyboard.press("Escape");
+      await page.waitForFunction(() => document.getElementById("nd-source-dialog").open === false, null, { timeout: 5000 });
+      ok((await page.getAttribute(STAGE, "data-sources")).length > 0, "the source view was recorded");
+      eq(await page.getAttribute(STAGE, "data-history"), hist0, "history length unchanged by the source event");
+      eq(await page.evaluate(() => window.__plays), plays0, "no sound replayed by the source event");
+      eq((await fxAdds(page)).length, adds0, "no piece or chip replayed by the source event");
+      eq(o.errs.page.length, 0, "no page errors: " + o.errs.page.join(" | "));
+    } finally { if (ctx) await ctx.close(); }
+  });
+
+  await T("x scene data without a closing keeps the static page and reports the view guard", async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    try {
+      const page = await ctx.newPage();
+      await page.route("**/s/drum.html", async (r) => {
+        const res = await r.fetch();
+        const html = (await res.text()).replace(/(<script type="application\/json" id="nd-scene">)([\s\S]*?)(<\/script>)/, (m, a, json, c) => {
+          const d = JSON.parse(json); delete d.closing; return a + JSON.stringify(d) + c;
+        });
+        await r.fulfill({ response: res, body: html, headers: { ...res.headers(), "content-type": "text/html;charset=utf-8" } });
+      });
+      await page.goto(URL_);
+      await page.waitForSelector("[data-stage][data-boot-error]", { timeout: 8000 });
+      const st = await page.evaluate(() => {
+        const h = document.querySelector("[data-stage]");
+        return { err: h.getAttribute("data-boot-error"), enhanced: h.hasAttribute("data-enhanced"), ready: h.dataset.ready || "", ui: !!h.querySelector(".drum-ui") };
+      });
+      eq(st.err, "drum view needs the scene data (nd-scene)", "boot error is the view's scene guard");
+      eq(st.enhanced, false, "page not enhanced");
+      eq(st.ready, "", "page not marked ready");
+      eq(st.ui, false, "no drum UI left behind");
+    } finally { await ctx.close(); }
+  });
+
+  await T("y dispose cancels every animation still running and removes the drum UI", async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "no-preference" });
+    try {
+      const page = await ctx.newPage();
+      await page.addInitScript(() => {
+        window.__anims = [];
+        const orig = Element.prototype.animate;
+        Element.prototype.animate = function (...a) { const x = orig.apply(this, a); window.__anims.push(x); return x; };
+      });
+      await page.route("**/s/drum.html", async (r) => {
+        const res = await r.fetch();
+        const html = (await res.text()).replace('<script type="module" src="../runtime/boot.mjs"></script>', "")
+          .replace('data-stage="drum"', 'data-held-stage="drum"');
+        await r.fulfill({ response: res, body: html, headers: { ...res.headers(), "content-type": "text/html;charset=utf-8" } });
+      });
+      await page.goto(URL_);
+      const out = await page.evaluate(async () => {
+        const m = await import("/runtime/boot.mjs");
+        const h = document.querySelector("[data-held-stage]");
+        h.setAttribute("data-stage", h.getAttribute("data-held-stage"));
+        window.__r = await m.boot(document, window);
+        const s = window.__r.store;
+        s.dispatch({ type: "STRIKE" }); s.dispatch({ type: "STRIKE" });
+        s.dispatch({ type: "SWITCH_VARIANT", variant: "hide" }); s.dispatch({ type: "PATCH" });
+        const before = window.__anims.map((a) => a.playState);
+        window.__r.dispose();
+        return { before, after: window.__anims.map((a) => a.playState), ui: !!document.querySelector(".drum-ui") };
+      });
+      ok(out.before.length >= 7, "chips and a flying piece were animating: " + out.before.length);
+      ok(out.before.every((p) => p === "running"), "all animating before dispose: " + out.before.join(","));
+      eq(out.after.filter((p) => p === "running").length, 0, "no animation left running after dispose: " + out.after.join(","));
+      eq(out.ui, false, "drum UI removed by dispose");
+    } finally { await ctx.close(); }
+  });
 } finally {
   await browser.close().catch(() => {});
   await srv.close().catch(() => {});
