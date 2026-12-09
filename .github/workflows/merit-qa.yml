@@ -115,17 +115,21 @@ jobs:
       - name: Verify R11 product state stays separate from R9 content phase
         run: node scripts/verify-product-state.mjs
       - name: Verify R11 prototype build, unit and browser tests
+        # A hang fails the step (per-file and step limits) instead of stalling the job; every log is kept in the uploaded screenshots artifact.
+        timeout-minutes: 25
         run: |
           set -euo pipefail
           if test -f tests/v2/run.mjs; then
+            logs=qa-screenshots/r11-logs/chromium
+            mkdir -p "$logs"
             node scripts/build-v2.mjs
             git diff --exit-code -- s/
             test -z "$(git status --porcelain -- s/)"
-            node tests/v2/run.mjs
+            timeout -k 15 600 node tests/v2/run.mjs 2>&1 | tee "$logs/unit.log"
             for f in tests/v2/*/e2e.mjs; do
               test -f "$f" || continue
               echo "::group::$f"
-              node "$f"
+              timeout -k 15 420 node "$f" 2>&1 | tee "$logs/$(basename "$(dirname "$f")").log"
               echo "::endgroup::"
             done
           fi
@@ -258,10 +262,13 @@ jobs:
         # Only R11 e2e files that select their engine through tests/v2/engine.mjs can run here; any other
         # file is listed as WEBKIT_NOT_RUN so a chromium-only test is never reported as a WebKit pass.
         if: ${{ !cancelled() && matrix.engine == 'webkit' && matrix.batch == 0 && steps.browser_deps.outcome == 'success' }}
+        timeout-minutes: 25
         env:
           R11_BROWSER: webkit
         run: |
           set -euo pipefail
+          logs=qa-screenshots/r11-logs/webkit
+          mkdir -p "$logs"
           ran=0
           for f in tests/v2/*/e2e.mjs; do
             test -f "$f" || continue
@@ -270,7 +277,7 @@ jobs:
               continue
             fi
             echo "::group::webkit $f"
-            node "$f"
+            timeout -k 15 420 node "$f" 2>&1 | tee "$logs/$(basename "$(dirname "$f")").log"
             echo "::endgroup::"
             ran=$((ran + 1))
           done
