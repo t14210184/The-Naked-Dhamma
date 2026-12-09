@@ -1,0 +1,6 @@
+?? content/scenes/life.scene.mjs
+?? runtime/stages/life.mjs
+?? runtime/stages/life.style.mjs
+?? runtime/stages/life.view.mjs
+?? s/life.html
+?? tests/v2/life/

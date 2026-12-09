@@ -1,0 +1,12 @@
+ A content/scenes/life.scene.mjs
+ A runtime/stages/life.mjs
+ A runtime/stages/life.style.mjs
+ A runtime/stages/life.view.mjs
+ A s/life.html
+ A tests/v2/life/e2e.mjs
+ A tests/v2/life/harness/harness.mjs
+ A tests/v2/life/harness/index.html
+ A tests/v2/life/harness/test-store.mjs
+ A tests/v2/life/reducer.test.mjs
+ A tests/v2/life/scene.test.mjs
+ A tests/v2/life/style.test.mjs

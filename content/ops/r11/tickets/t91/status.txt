@@ -1,0 +1,6 @@
+?? content/scenes/dead.scene.mjs
+?? runtime/stages/dead.mjs
+?? runtime/stages/dead.style.mjs
+?? runtime/stages/dead.view.mjs
+?? s/dead.html
+?? tests/v2/dead/

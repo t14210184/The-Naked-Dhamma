@@ -47,3 +47,12 @@ t85fr1	2026-12-09T16:48:16Z	base=95d3fc16cf1d	round=2	dispatch_rc=0	files=14	PAS
 t90	2026-12-09T16:52:23Z	base=10a8a3d5f7ea	round=1	dispatch_rc=0	files=2	GATEFAIL:rc=1
 t90r1	2026-12-09T16:55:52Z	base=10a8a3d5f7ea	round=2	dispatch_rc=0	files=3	PASS
 ## ALLDONE muse/queue-8.tsv 2026-12-09T16:55:52Z
+t94	2026-12-09T17:41:52Z	base=6d9c0a63243b	round=1	dispatch_rc=0	files=13	GATEFAIL:rc=1
+t91	2026-12-09T17:42:20Z	base=6d9c0a63243b	round=1	dispatch_rc=0	files=13	GATEFAIL:rc=1
+t93	2026-12-09T17:43:09Z	base=6d9c0a63243b	round=1	dispatch_rc=0	files=12	GATEFAIL:rc=1
+t92	2026-12-09T17:44:00Z	base=6d9c0a63243b	round=1	dispatch_rc=0	files=14	PASS
+t94r1	2026-12-09T17:44:30Z	base=6d9c0a63243b	round=2	dispatch_rc=0	files=13	GATEFAIL:rc=1
+t93r1	2026-12-09T17:44:33Z	base=6d9c0a63243b	round=2	dispatch_rc=0	files=12	PASS
+t91r1	2026-12-09T17:45:56Z	base=6d9c0a63243b	round=2	dispatch_rc=0	files=13	PASS
+t94r2	2026-12-09T17:46:10Z	base=6d9c0a63243b	round=3	dispatch_rc=0	files=13	PASS
+## ALLDONE muse/queue-9.tsv 2026-12-09T17:46:10Z
