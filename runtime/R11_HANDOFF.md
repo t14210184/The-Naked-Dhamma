@@ -80,7 +80,7 @@ node scripts/build-v2.mjs && node tests/v2/run.mjs
 
 | WO | 授權來源 | base | 依賴 | 範圍與檔案擁有權 | 驗收條件 | 優先 | 認領 | 結果位置 |
 |---|---|---|---|---|---|---|---|---|
-| WO-M3-01 | V4.0 M2；凍結驗收 `ACCEPTANCE_WO-M3-01`（scratchpad，未入庫） | 本提交 | — | `runtime/stages/drum.*`、`content/scenes/drum.scene.mjs`、`tests/v2/drum/` | 獨立驗收者逐條對照凍結驗收；R-1～R-5、56px 負例、木楔/牛皮分線 | P1 | OPEN | — |
+| WO-M3-01 | V4.0 M2；凍結驗收 `ACCEPTANCE_WO-M3-01`（scratchpad，未入庫） | 本提交 | — | `runtime/stages/drum.*`、`content/scenes/drum.scene.mjs`、`tests/v2/drum/` | 獨立驗收者逐條對照凍結驗收；R-1～R-5、56px 負例、木楔/牛皮分線 | P1 | ACCEPTED（工程，僅 L-T/L-C）；**產品未驗收**——2026-12-09 不同代理於 `3c4c994` 獨立驗收：L-T PASS（T-01～T-17、N-01～N-14 逐項突變皆被抓到後還原；265/265；drum e2e Chromium 320/390/1440 66/66；axe 0 critical/serious；首載 gzip 34.1 KB；節流 390px 可點擊 1557 ms 單次）、L-C PASS；缺口：T-02 WebKit `BLOCKED`（CI 的 v2 e2e 只跑 Chromium）；L-S（含 S-08 原文重讀）、L-A、L-D、L-H、L-P 皆 `NOT_RUN` | 驗收書於 scratchpad（未入庫） |
 | WO-R11-RAFT | V4.0 M3 | 本提交 | 共用契約 §1.1 | `*/raft*`、`assets/v2/raft/` | 收束規則：捉蛇與筏兩譬喻分段；放下筏不是捨棄法的全部；summary 標籤；e2e＋無 JS | P1 | INFRA_BLOCKED（Issue #20 `r11-raft-20261208-01`，base `08bcc32`；誤報違規 `ssets/v2/raft/raft.css`） | `agy-delivery/r11-raft-20261208-01-a`；起點 `r11-c.patch` |
 | WO-R11-TRACKS | V4.0 M3 | 本提交 | 共用契約 | `*/tracks*`、`assets/v2/tracks/` | 完成場景；不與摸象混成一場景；暫判可修正；e2e＋無 JS | P2 | INFRA_BLOCKED（Issue #19 `r11-tracks-20261208-01`，base `08bcc32`；收據誤判 `ssets/v2/tracks/tracks.style.mjs`；V6.3 租約逾期後 Claude 收回 `runtime/stages/tracks.view.mjs` 修鍵盤焦點競態，其餘工單範圍未動） | `agy-delivery/r11-tracks-20261208-01-a`；起點 `r11-e.patch` |
 | WO-R11-ELEPHANT | V4.0 M3 | 本提交 | 共用契約 | `*/elephant*`、`assets/v2/elephant/` | QA MAJOR 1–3 與 minor 4/5/7/8/9 全修；不嘲弄視障；comfort 以物件 `{on}` 傳入 | P1 | INFRA_BLOCKED（Issue #18 `r11-elephant-20261208-01`，base `08bcc32`；收據誤判 `ontent/scenes/elephant.scene.mjs`；驗收時本機 1440 重置後像素檢查在 100ms settle 下穩定失敗（乾淨 HEAD 同樣失敗、CI 443/0），宜改等 transitionend；V6.3 租約逾期後 Claude 收回 `tests/v2/elephant/e2e.mjs` 改為等紙張轉場完成再取像素，檢查本身未放寬） | `agy-delivery/r11-elephant-20261208-01-a`；起點 `r11-d.patch` |
@@ -88,7 +88,9 @@ node scripts/build-v2.mjs && node tests/v2/run.mjs
 | WO-R11-RAHULA | V4.0 M3 | 本提交 | 共用契約 | `*/rahula*` | 獨立 QA；補 claimQuotes、witnessInfo、quote.place；「瀉盡／倒盡」用詞須對原文；水器動作各本差異分存 | P1 | INFRA_BLOCKED（Issue #22；誤報違規 `ssets/v2/rahula/rahula.style.mjs`） | `agy-delivery/r11-rahula-20261208-01-a`；起點 `r11-g.patch` |
 | WO-R11-VIEW3D | V4.0 M1 | 本提交 | — | `runtime/view3d/`、`tests/v2/view3d/` | 補測試缺口；context lost 退回 2D 狀態保留；dispose 無洩漏 | P2 | INFRA_BLOCKED（Issue #23；誤報違規 `untime/view3d/README.md`） | `agy-delivery/r11-view3d-20261208-01-a`；起點 `r11-f.patch` |
 | WO-R11-SHELL-1440 | 本批 QA 發現 | 本提交 | — | `runtime/ui/` | 固定來源列在 1440 不得遮住任何控制項（elementFromPoint 測） | P2 | ACCEPTED（Claude；`tests/v2/shell/e2e.mjs`：每頁 320/390/1440×一般/舒適/深色，含來源抽屜內，所有可見控制項中心 elementFromPoint 命中自身；自測遮擋條必被抓到） | 本提交 |
-| WO-R11-ADOPT | 本批共用修正 | 本提交 | 上列場景 WO | 各場景 view | 每個場景採用 usesAudio、closing 擁有權、summary 標籤；以 shared-contracts 測試擴充到新場景 | P1 | OPEN | — |
+| WO-R11-ADOPT | 本批共用修正 | 本提交 | 上列場景 WO | 各場景 view | 每個場景採用 usesAudio、closing 擁有權、summary 標籤；以 shared-contracts 測試擴充到新場景 | P1 | PARTIAL：drum、salt 已涵蓋（shared-contracts `SCENES`）；其餘 `CONFLICT_BLOCKED`——2026-12-09 實查 four-authority、raft、rahula、tracks 四個 view 會呼叫 `ctx.audio.play` 卻未匯出 `usesAudio`，工具列因而沒有聲音開關（真缺陷）；四檔屬 INFRA_BLOCKED 工單 #19–#22 範圍，未收回不改，待工單恢復或持有人裁決後一併採用並把 `SCENES` 擴到該場景 | — |
+| WO-R11-E2E-WEBKIT | WO-M3-01 驗收缺口 | 本提交 | — | `.github/workflows/merit-qa.yml`（只增不減） | v2 場景 e2e 增跑 WebKit；不得刪減既有 9 job 或其內容 | P2 | OPEN | — |
+| WO-R11-ALLOWLIST | WO-M3-01 驗收附註 | 本提交 | — | `scripts/build-v2.mjs`、`tests/v2/build/` | 場景自撰文字中的專名改為允許清單（現為 `FORBIDDEN_TERMS` 黑名單，只擋已知捏造名）；保留現有負例 | P2 | OPEN | — |
 | WO-M4-ART | V4.0 M4 | 本提交 | 場景定案 | `assets/v2/` | 紙雕/陶木風格一致；權利清冊每件登錄；佛陀不畫可辨識臉部（D-5 未裁決前維持） | P3 | OPEN | — |
 
 派工紀錄（2026-12-08）：六張 `[AGY-TASK]` 工單 #18–#23 以 base `08bcc325` 建立；四張已見 `RUNNING` 收據且 `ticket_sha256` 經 Claude 端重算相符（#20–#23），#18、#19 於 22:50Z 領取（`ticket_sha256` 相符）。
