@@ -824,16 +824,17 @@ try {
         s.dispatch({ type: "SWITCH_VARIANT", variant: "hide" }); s.dispatch({ type: "PATCH" });
         const waitStart = performance.now();
         while (performance.now() - waitStart < 500) {
-          const states = window.__anims.map((a) => a.playState);
-          if (states.length >= 7 && states.every((p) => p === "running")) break;
+          // WebKit may already have finished the short strike animations; what matters is that
+          // a burst is still live when dispose runs.
+          if (window.__anims.filter((a) => a.playState === "running").length >= 7) break;
           await new Promise((r) => requestAnimationFrame(r));
         }
         const before = window.__anims.map((a) => a.playState);
         window.__r.dispose();
         return { before, after: window.__anims.map((a) => a.playState), ui: !!document.querySelector(".drum-ui") };
       });
-      ok(out.before.length >= 7, "chips and a flying piece were animating: " + out.before.length);
-      ok(out.before.every((p) => p === "running"), "all animating before dispose: " + out.before.join(","));
+      const liveBefore = out.before.filter((p) => p === "running").length;
+      ok(liveBefore >= 7, "chips and a flying piece still running before dispose: " + out.before.join(","));
       eq(out.after.filter((p) => p === "running").length, 0, "no animation left running after dispose: " + out.after.join(","));
       eq(out.ui, false, "drum UI removed by dispose");
     } finally { await ctx.close(); }
