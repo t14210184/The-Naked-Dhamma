@@ -1,0 +1,14 @@
+ A content/scenes/empty-world.scene.mjs
+ A runtime/stages/empty-world.mjs
+ A runtime/stages/empty-world.style.mjs
+ A runtime/stages/empty-world.view.mjs
+ A s/empty-world.html
+ A tests/v2/empty-world/apparatus-verbatim.test.mjs
+ A tests/v2/empty-world/e2e.mjs
+ A tests/v2/empty-world/empty-world-gaps.test.mjs
+ A tests/v2/empty-world/harness/harness.mjs
+ A tests/v2/empty-world/harness/index.html
+ A tests/v2/empty-world/harness/test-store.mjs
+ A tests/v2/empty-world/reducer.test.mjs
+ A tests/v2/empty-world/scene.test.mjs
+ A tests/v2/empty-world/style.test.mjs

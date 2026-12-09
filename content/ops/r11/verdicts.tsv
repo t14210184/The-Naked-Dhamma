@@ -75,3 +75,11 @@ t99r1	2026-12-09T18:18:47Z	base=c633d9086950	round=2	dispatch_rc=0	files=13	PASS
 t96r1r2	2026-12-09T18:20:25Z	base=c633d9086950	round=3	dispatch_rc=0	files=13	GATEFAIL:rc=1
 t101r2	2026-12-09T18:21:03Z	base=c633d9086950	round=3	dispatch_rc=0	files=12	GATEFAIL:rc=1
 ## ALLDONE muse/queue-11.tsv 2026-12-09T18:21:03Z
+t102	2026-12-09T18:45:43Z	base=eb1f1e578948	round=1	dispatch_rc=0	files=12	NODELIVERY:expected-missing: s/sivaka.html
+t101r3	2026-12-09T18:45:46Z	base=eb1f1e578948	round=1	dispatch_rc=0	files=12	GATEFAIL:rc=1
+t103	2026-12-09T18:47:45Z	base=eb1f1e578948	round=1	dispatch_rc=0	files=13	PASS
+t104	2026-12-09T18:48:00Z	base=eb1f1e578948	round=1	dispatch_rc=0	files=14	GATEFAIL:rc=1
+t101r3r1	2026-12-09T18:48:19Z	base=eb1f1e578948	round=2	dispatch_rc=0	files=12	GATEFAIL:rc=1
+t104r1	2026-12-09T18:50:25Z	base=eb1f1e578948	round=2	dispatch_rc=0	files=14	PASS
+t101r3r2	2026-12-09T18:51:14Z	base=eb1f1e578948	round=3	dispatch_rc=0	files=12	GATEFAIL:rc=1
+## ALLDONE muse/queue-12.tsv 2026-12-09T18:51:14Z

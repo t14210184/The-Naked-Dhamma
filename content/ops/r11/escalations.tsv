@@ -4,3 +4,6 @@ t84	2026-12-09T16:35:24Z	GATEFAIL:rc=1
 t96	2026-12-09T18:03:56Z	NODELIVERY:empty-file: tests/v2/quest/.bash-probe.txt tests/v2/quest/harness/.keep
 t96r1	2026-12-09T18:20:25Z	GATEFAIL:rc=1
 t101	2026-12-09T18:21:03Z	GATEFAIL:rc=1
+t96r1r2	quest	RULED	Opus: product scan unchanged; quest lands as draft:true with no s/quest.html (build skips it). Open question for later ruling: registry story of C13-003-R9-01 contains 成就 (欝陀羅說出羅摩的成就, scripture sense); a scan exemption for verbatim registry story text is NOT granted now.
+t102	2026-12-09T18:45:43Z	NODELIVERY:expected-missing: s/sivaka.html
+t101r3	2026-12-09T18:51:14Z	GATEFAIL:rc=1
