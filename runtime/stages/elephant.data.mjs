@@ -24,7 +24,7 @@ export const PARTS = Object.freeze([
 
 export const PART_IDS = Object.freeze(PARTS.map(p => p.id));
 export const partById = id => PARTS.find(p => p.id === id) || null;
-// Most the quarrel panel draws (screen space): the first four parts the player touched.
+// Most the quarrel panel draws (screen space): the first four recorded answers, one figure per answer.
 export const QUARREL_MAX = 4;
 
 // Modern adaptation notes (always shown under 「現代改編／示意」).

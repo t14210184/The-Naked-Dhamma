@@ -26,6 +26,20 @@ test("LOOK moves the window and records the part once, in touch order", () => {
   assert.equal(g.at, "ear"); assert.deepEqual(g.seen, ["ear", "head"]);
 });
 
+test("preview LOOK sweeps without counting seen; settled LOOK counts the rested part", () => {
+  let g = run({ type: "LOOK", part: "ear", preview: true });
+  assert.equal(g.at, "ear"); assert.deepEqual(g.seen, []);
+  g = stage.reduceGame(g, { type: "LOOK", part: "head", preview: true });
+  assert.equal(g.at, "head"); assert.deepEqual(g.seen, [], "swept past head does not count yet");
+  g = stage.reduceGame(g, { type: "LOOK", part: "head" });
+  assert.deepEqual(g.seen, ["head"], "settled LOOK on the rested part counts it");
+  assert.equal(stage.reduceGame(g, { type: "LOOK", part: "head", preview: true }), g, "preview on the same seen part is a no-op");
+  let q = run({ type: "LOOK", part: "ear" }, { type: "LOOK", part: "head" }, { type: "ARGUE" });
+  q = stage.reduceGame(q, { type: "LOOK", part: "ear", preview: true });
+  assert.equal(q.argued, false, "preview still leaves the quarrel");
+  assert.deepEqual(q.seen, ["ear", "head"]);
+});
+
 test("no-ops return the SAME object", () => {
   const g0 = stage.initialGame();
   assert.equal(stage.reduceGame(g0, { type: "LOOK", part: "wing" }), g0);

@@ -581,7 +581,7 @@ export function createObjectViewer(container, options = {}) {
     setRotation(y, p = pitch) { if (!Number.isFinite(y) || !Number.isFinite(p)) throw new TypeError("view3d: setRotation needs finite radians"); rotateTo(y, p, false); return api; },
     getRotation() { return { yaw, pitch }; },
     strike() {
-      if (disposed || opts.reducedMotion) return false;
+      if (disposed || motionOff()) return false;
       strikeT0 = win.performance.now();
       schedule();
       return true;

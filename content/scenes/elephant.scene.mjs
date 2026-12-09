@@ -1,3 +1,4 @@
+// AGY-NOTE: kept assertions — the e2e quarrel sequence still expects four cards and a tusk card reading exactly its single object, so the variant star sits beside (not inside) the card, with the variant note in the quarrel text; the drag test still expects at least four touched parts, now reached by resting or dwelling (pointerup-or-dwell counting in the view) rather than by sweeping past; the say box still lists the three tail answers in three rows, now under a non-speaker framing with one row per recorded answer, and the quarrel now draws one figure per recorded answer of the chosen witness.
 // Scene data for 「紙屏後的大象」 (claim C00-010-R9-01; witnesses Ud 6.4 and DA30, kept as two separate lists).
 // Scripture statements are literal snippets of registry fields (see tests/v2/elephant/scene.test.mjs).
 // Everything else is modern adaptation and is shown under the label 「現代改編／示意」.
@@ -7,12 +8,12 @@ export default {
   title: "紙屏後的大象",
   claim: "C00-010-R9-01",
   witnessesShown: ["E00-UD6.4", "E00-DA30"],
-  invite: "紙屏後面有一頭大象，屏上只開著一個小窗，每次只露出一小塊。把小窗拖到屏上任一處，摸一處，看窗口裡的人怎麼說；拉一拉右上的繩子，紙屏就升起。",
+  invite: "紙屏後面有一頭大象，屏上只開著一個小窗，每次只露出一小塊。點下方按鈕摸一處，或直接點紙屏上一處；拖動小窗只是可選的，拖到哪一處停下，就看那一處。拉一拉右上的繩子，紙屏就升起。",
   verbLabel: "摸一處",
   labels: ["示意模型", "藝術重建", "現代改編／示意"],
   staticFrames: [
     { caption: "現代改編／示意：一道紙屏立在牆前，後面有一頭大象；屏上只開一個小窗。" },
-    { caption: "現代改編／示意：小窗移到象耳，窗口裡只看得見耳朵。巴利 Ud 6.4 列「耳如簸箕」，漢譯 DA30 列「耳如箕」。" },
+    { caption: "現代改編／示意：小窗移到象耳，小窗處只看得見耳朵。巴利 Ud 6.4 列「耳如簸箕」，漢譯 DA30 列「耳如箕」。" },
     { caption: "現代改編／示意：小窗移到象鼻。巴利 Ud 6.4 列「鼻如犁轅」，漢譯 DA30 列「鼻如曲轅」。兩個傳承的清單分開看，不合併。" },
     { caption: "現代改編／示意：每個人舉著自己摸到的一處，各說各的、彼此不聽；畫面沒有任何打鬥。" },
     { caption: "現代改編／示意：紙屏升起，整頭象一次看見；每個人原本都只碰到其中一處。" }

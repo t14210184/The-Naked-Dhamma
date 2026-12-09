@@ -17,8 +17,10 @@ export function reduceGame(game, event) {
   switch (event.type) {
     case "LOOK": {
       if (!PART_IDS.includes(event.part)) return game;
+      // A preview LOOK (window swept past during a drag) moves the window only; a part
+      // counts as seen when a settled LOOK rests on it (pointerup, dwell, tap or button).
       // Touching is exploration, never scored: the order is kept only so the closing can name what was touched.
-      const seen = game.screen === "down" && !game.seen.includes(event.part) ? Object.freeze([...game.seen, event.part]) : game.seen;
+      const seen = event.preview !== true && game.screen === "down" && !game.seen.includes(event.part) ? Object.freeze([...game.seen, event.part]) : game.seen;
       if (game.at === event.part && !game.argued && seen === game.seen) return game;
       return next(game, { at: event.part, seen, argued: false });
     }

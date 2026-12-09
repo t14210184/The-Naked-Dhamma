@@ -1,15 +1,16 @@
-// Browser tests for runtime/view3d (chromium via Playwright, preinstalled; never installs browsers).
+// Browser tests for runtime/view3d (Playwright, preinstalled; never installs browsers). R11_BROWSER=webkit selects WebKit.
 // Usage: node tests/v2/view3d/e2e.mjs      (SHOTS_DIR overrides the screenshot folder)
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { startServer } from "./server.mjs";
+import { ENGINE, pick } from "../engine.mjs";
 
 async function loadPlaywright() {
   try { return await import("playwright"); }
   catch { return createRequire(import.meta.url)("playwright"); } // global install reached through NODE_PATH
 }
-const { chromium } = await loadPlaywright();
+const browserType = pick(await loadPlaywright());
 const SHOTS = process.env.SHOTS_DIR || "/tmp/claude-0/s/044939893251/scratchpad/shots-view3d";
 mkdirSync(SHOTS, { recursive: true });
 
@@ -23,7 +24,7 @@ function check(name, ok, detail = "") {
 const server = await startServer();
 const HARNESS = server.url + "/tests/v2/view3d/harness.html";
 const browsers = [];
-async function launch(args = []) { const b = await chromium.launch({ args }); browsers.push(b); return b; }
+async function launch(args = []) { const b = await browserType.launch({ args }); browsers.push(b); return b; }
 async function open(browser, query = "", viewport = { width: 1440, height: 900 }) {
   const page = await browser.newPage({ viewport });
   page.on("console", m => { if (m.type() === "error") consoleErrors.push(`[${query || "default"}] ${m.text()}`); });
@@ -208,6 +209,12 @@ try {
   const rm = await open(browser, "?rm&only=drum", { width: 390, height: 844 });
   const rmStrike = await rm.evaluate(() => ({ r: window.viewers.drum.strike(), raf: window.__pending().raf, anim: window.viewers.drum.animating }));
   check("reducedMotion: strike() is a no-op", rmStrike.r === false && rmStrike.raf === 0 && !rmStrike.anim, JSON.stringify(rmStrike));
+  // 10b. comfort mode also skips the strike squash/flash (comfort = calm motion, same as reduced motion)
+  const cmf = await open(browser, "?comfort&only=drum", { width: 390, height: 844 });
+  const cmfStrike = await cmf.evaluate(() => ({ r: window.viewers.drum.strike(), raf: window.__pending().raf, anim: window.viewers.drum.animating }));
+  check("comfort option: strike() is a no-op", cmfStrike.r === false && cmfStrike.raf === 0 && !cmfStrike.anim, JSON.stringify(cmfStrike));
+  const htmlCmf = await page.evaluate(() => { document.documentElement.classList.add("comfort"); const r = window.viewers.drum.strike(); const a = window.viewers.drum.animating; document.documentElement.classList.remove("comfort"); return { r, a }; });
+  check("html.comfort: strike() is a no-op", htmlCmf.r === false && !htmlCmf.a, JSON.stringify(htmlCmf));
 
   // 11. dispose leaves nothing behind
   const disp = await page.evaluate(async () => {
@@ -239,7 +246,9 @@ try {
   check("getContext → null: controls present and working", (await nogl.locator("#pot .v3d-controls button").count()) === 5 && (await diff(nogl, nfBefore, await snap(nogl, "pot"))) > 0.005);
   await nogl.screenshot({ path: join(SHOTS, "view3d-390-fallback.png"), fullPage: true });
 
-  // 13. forced fallback: chromium launched with --disable-webgl
+  // 13. forced fallback: chromium launched with --disable-webgl (chromium-only flag)
+  if (ENGINE !== "chromium") console.log(`NOT_RUN --disable-webgl fallback checks: chromium-only launch flag (engine ${ENGINE}); getContext→null fallback above still ran`);
+  else {
   const noWebgl = await launch(["--disable-webgl"]);
   const dw = await open(noWebgl, "?only=drum", { width: 1440, height: 900 });
   const dwInfo = await dw.evaluate(() => ({ fb: window.viewers.drum.isFallback, role: window.viewers.drum.canvas.getAttribute("role"), label: window.viewers.drum.canvas.getAttribute("aria-label") }));
@@ -250,6 +259,7 @@ try {
   await dw.focus("#drum canvas:not([hidden])"); await dw.keyboard.press("ArrowRight"); await idle(dw);
   check("--disable-webgl: keyboard rotate works", (await diff(dw, dwB, await snap(dw, "drum"))) > 0.005);
   await dw.screenshot({ path: join(SHOTS, "view3d-1440-disable-webgl.png"), fullPage: true });
+  }
 } catch (err) {
   check("e2e run completed without exceptions", false, err.stack || String(err));
 } finally {

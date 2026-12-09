@@ -40,7 +40,7 @@ const ctx = {
   dispatch: e => store.dispatch(e),
   getState: () => store.getState(),
   audio: { enabled: false, play() {} },
-  comfort: q.get("comfort") === "1",
+  comfort: { on: q.get("comfort") === "1" || q.get("comfortObj") === "1" },
   reducedMotion: q.get("rm") === "1" || matchMedia("(prefers-reduced-motion: reduce)").matches,
   announce: t => { announced.push(t); live.textContent = t; },
   t0: 0

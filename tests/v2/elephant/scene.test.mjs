@@ -13,7 +13,7 @@ const ALLOWED_CLAIM_FIELDS = ["statement", "story", "differences", "limitations"
 
 const strings = (v, out = []) => { if (typeof v === "string") out.push(v); else if (Array.isArray(v)) v.forEach(x => strings(x, out)); else if (v && typeof v === "object") Object.values(v).forEach(x => strings(x, out)); return out; };
 // Terms that must never appear in scene text: mockery of people, scoring/quiz language, the king's amusement (L2 static text only).
-const FORBIDDEN = ["瞎", "盲", "蒙眼", "蒙上眼", "矇", "失明", "殘", "笑話", "愚蠢", "笨", "蠢", "分數", "得分", "積分", "星星", "勳章", "徽章", "排名", "排行", "計時", "倒數", "答對", "答錯", "正確答案", "錯誤答案", "測驗", "猜對", "猜錯", "高興", "好笑", "取笑", "戲弄他"];
+const FORBIDDEN = ["瞎", "盲", "蒙眼", "蒙上眼", "矇", "失明", "殘", "笑話", "愚蠢", "笨", "蠢", "分數", "得分", "積分", "星星", "勳章", "徽章", "排名", "排行", "計時", "倒數", "答對", "答錯", "正確答案", "錯誤答案", "測驗", "猜對", "猜錯", "高興", "開心", "歡喜", "笑", "好笑", "取笑", "戲弄他"];
 
 test("scene metadata matches the contract and the claim", () => {
   assert.equal(scene.id, "elephant");
@@ -99,7 +99,7 @@ test("view and art sources contain no scoring, network or storage code and no fo
   for (const f of ["elephant.view.mjs", "elephant.art.mjs", "elephant.style.mjs", "elephant.data.mjs"]) {
     const src = readFileSync(new URL("../../../runtime/stages/" + f, import.meta.url), "utf8");
     assert.doesNotMatch(src, /fetch\(|XMLHttpRequest|WebSocket|sendBeacon|localStorage|sessionStorage|Math\.random|Date\.now|setInterval|requestAnimationFrame/, f);
-    for (const w of ["盲", "瞎", "分數", "得分", "排名", "計時", "答對", "答錯", "高興"]) assert.ok(!src.includes(w), `${w} in ${f}`);
+    for (const w of ["盲", "瞎", "分數", "得分", "排名", "計時", "答對", "答錯", "高興", "開心", "歡喜", "笑"]) assert.ok(!src.includes(w), `${w} in ${f}`);
   }
 });
 
@@ -116,4 +116,61 @@ test("the king's amusement stays out of the game: no 高興 and no king in the s
 
 test("quarrel is labeled modern adaptation and says there is no fighting", () => {
   assert.ok(scene.staticFrames.some(f => f.caption.includes("各說各的") && f.caption.includes("沒有任何打鬥") && f.caption.includes("現代改編")));
+});
+
+test("FULL part-to-answer table for both witnesses (all nine Pali and ten Han answers)", () => {
+  const expected = [
+    ["trunk", ["鼻如犁轅"], ["鼻如曲轅"]],
+    ["tusk", ["牙如樁（本電子校本 khīlo，其他校本異讀）"], ["牙如杵"]],
+    ["head", ["頭如罐"], ["頭如鼎"]],
+    ["ear", ["耳如簸箕"], ["耳如箕"]],
+    ["body", ["身如倉"], ["背如丘阜", "腹如壁"]],
+    ["foreleg", ["足如柱"], ["膊如柱", "跡如臼"]],
+    ["hindleg", ["大腿如臼"], ["䏶如樹"]],
+    ["tail", ["尾如杵", "尾端如掃帚"], ["尾如絙"]],
+  ];
+  assert.deepEqual(PARTS.map(p => [p.id, p.pali.map(a => a.text), p.han.map(a => a.text)]), expected);
+  for (const p of PARTS) for (const k of ["pali", "han"]) for (const a of p[k]) {
+    assert.ok(!a.obj.includes("、"), `${p.id}.${k}: one card carries exactly one object`);
+    assert.ok(claim.differences.includes(a.text), `${p.id}.${k}: ${a.text}`);
+  }
+});
+
+test("no invented speaker wording: 佛說 / 世尊 only as a literal registry substring", () => {
+  const allowed = [
+    claim.statement, claim.story, claim.differences, claim.limitations,
+    ...scene.witnessesShown.flatMap(id => { const e = evidence(id); return [e.title, e.locator, e.support, e.independence]; }),
+  ];
+  const rendered = [
+    scene.invite, scene.closing.saw, scene.closing.limits,
+    ...scene.staticFrames.map(f => f.caption), MODEL_NOTE,
+    ...PARTS.flatMap(p => [p.label, ...p.pali.map(a => a.text), ...p.han.map(a => a.text)]),
+  ];
+  for (const s of rendered) for (const term of ["佛說", "世尊"]) {
+    if (s.includes(term)) assert.ok(allowed.some(a => a.includes(s)), `${term} in non-literal rendered text: ${s}`);
+  }
+  const srcs = ["elephant.view.mjs", "elephant.art.mjs", "elephant.style.mjs", "elephant.data.mjs", "elephant.mjs"]
+    .map(f => readFileSync(new URL("../../../runtime/stages/" + f, import.meta.url), "utf8")).join("\n");
+  for (const term of ["佛說", "世尊"]) assert.ok(!srcs.includes(term), `${term} introduced in runtime source`);
+});
+
+test("invite says tapping works and dragging is optional, with no single-speaker framing", () => {
+  assert.ok(scene.invite.includes("點"), "tap a button");
+  assert.ok(scene.invite.includes("直接點紙屏"), "tap the paper");
+  assert.ok(scene.invite.includes("拖動") && scene.invite.includes("可選"), "dragging is optional");
+  assert.ok(!scene.invite.includes("窗口裡的人"));
+  const viewSrc = readFileSync(new URL("../../../runtime/stages/elephant.view.mjs", import.meta.url), "utf8");
+  assert.ok(viewSrc.includes("這一處附近，兩個傳承各自記載："), "non-speaker framing for the two traditions");
+  assert.ok(!viewSrc.includes("窗口裡的人"), "no single figure voices both traditions");
+  assert.ok(viewSrc.includes("ctx.comfort === true || ctx.comfort?.on === true"), "comfort object handled like the lifecycle");
+  assert.ok(!viewSrc.includes("命題「故事」欄（兩個傳承共同整理"));
+  assert.ok(viewSrc.includes("命題說明（本站整理，非經文）"), "closing caption");
+});
+
+test("hint sits on a parchment panel and part buttons cannot wrap mid-word", () => {
+  const css = readFileSync(new URL("../../../runtime/stages/elephant.style.mjs", import.meta.url), "utf8");
+  assert.doesNotMatch(css, /\.ele-hint\{[^}]*color:#5a4636/);
+  assert.match(css, /\.ele-hint\{[^}]*background:var\(--paper\)[^}]*color:var\(--ink\)/);
+  assert.match(css, /\.ele-parts button\{[^}]*white-space:nowrap/);
+  assert.match(css, /\.ele \.seen::after\{[^}]*position:absolute/);
 });

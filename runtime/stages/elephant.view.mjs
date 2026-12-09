@@ -7,18 +7,19 @@ import { stageSvg, figureSvg, FIGURE, CORD, W, PAPER_Y0, PAPER_Y1, HOLE_R } from
 import { CSS } from "./elephant.style.mjs";
 
 const REST = Object.freeze({ cx: 150, cy: 124 });
-const FIELD_LABEL = Object.freeze({ story: "命題「故事」欄", differences: "命題「差異」欄", support: "證據「支持」欄" });
+const DWELL_MS = 250;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 export function mount(el, ctx) {
   const doc = el.ownerDocument, win = doc.defaultView;
+  const still = () => !!(ctx.reducedMotion || ctx.comfort === true || ctx.comfort?.on === true || doc.documentElement.classList.contains("comfort") || (win.matchMedia && win.matchMedia("(prefers-reduced-motion: reduce)").matches));
   const style = doc.createElement("style");
   style.setAttribute("data-ele-style", "");
   style.textContent = CSS;
   const root = doc.createElement("div");
   root.className = "ele";
   root.dataset.screen = "down";
-  if (ctx.reducedMotion) root.dataset.still = "";
+  if (still()) root.dataset.still = "";
   root.innerHTML = `
     <ul class="ele-labels" aria-label="圖像說明">${scene.labels.map(l => `<li>${esc(l)}</li>`).join("")}</ul>
     <div class="ele-stage" data-role="stage">${stageSvg({ label: "紙屏後有一頭大象，屏上只開一個小窗" })}</div>
@@ -54,7 +55,13 @@ export function mount(el, ctx) {
   let disposed = false, shown = null, posKey = "", dragging = false, cur = { x: REST.cx, y: REST.cy };
   const on = (t, type, fn, opts) => { t.addEventListener(type, fn, opts); offs.push(() => t.removeEventListener(type, fn, opts)); };
   const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); if (!disposed) fn(); }, ms); timers.add(id); return id; };
-  const still = () => !!(ctx.reducedMotion || ctx.comfort || doc.documentElement.classList.contains("comfort") || (win.matchMedia && win.matchMedia("(prefers-reduced-motion: reduce)").matches));
+  let dwellTimer = null, dwellPart = null;
+  const clearDwell = () => { if (dwellTimer !== null) { clearTimeout(dwellTimer); dwellTimer = null; } dwellPart = null; };
+  const scheduleDwell = part => {
+    if (dwellPart === part && dwellTimer !== null) return;
+    clearDwell(); dwellPart = part;
+    dwellTimer = setTimeout(() => { dwellTimer = null; const p = dwellPart; dwellPart = null; if (!disposed && p) ctx.dispatch({ type: "LOOK", part: p }); }, DWELL_MS);
+  };
 
   // ---- helpers ---------------------------------------------------------------------------------------
   function setWindow(cx, cy) {
@@ -74,25 +81,28 @@ export function mount(el, ctx) {
     (right ? armR : armL).style.transform = at || cx !== REST.cx ? `rotate(${phi.toFixed(1)}deg)` : "";
     (right ? armL : armR).style.transform = "";
   }
-  const sayHtml = at => {
+  const sayHtml = (at, up) => {
+    if (up) return `<p class="who">現代改編／示意</p><p class="say-title">紙屏升起，整頭象一次看見。</p>`;
     if (!at) return `<p class="who">現代改編／示意</p><p class="say-title">${esc(scene.invite)}</p>`;
     const p = partById(at);
-    const rows = k => WITNESSES[k] && p[k].map(a => `<li><span class="tag">${esc(WITNESSES[k].tag)}</span><q>「${esc(a.text)}」</q></li>`).join("");
-    return `<p class="who">窗口裡的人（示意）摸到${esc(p.label)}，說：</p><ul>${rows("pali")}${rows("han")}</ul><p class="say-note">兩個傳承各列各的，不合併。</p>`;
+    const rows = k => WITNESSES[k] && p[k].map(a => `<li data-witness="${k}" data-part="${p.id}"><span class="tag">${esc(WITNESSES[k].tag)}</span><q>「${esc(a.text)}」</q></li>`).join("");
+    return `<p class="who">現代改編／示意：這一處附近，兩個傳承各自記載：</p><ul>${rows("pali")}${rows("han")}</ul><p class="say-note">兩個傳承各列各的，不由一人代言；每一個回答分開看，不合併。</p>`;
   };
-  const answerLine = at => { const p = partById(at); return `${WITNESSES.pali.tag}：${p.pali.map(a => a.text).join("、")}。${WITNESSES.han.tag}：${p.han.map(a => a.text).join("、")}。`; };
+  const answerLine = at => { const p = partById(at); return ["pali", "han"].flatMap(k => p[k].map(a => `${WITNESSES[k].tag}記載「${a.text}」`)).join("。") + "。"; };
+  const quarrelEntries = g => { const out = []; for (const id of g.seen) { const p = partById(id); for (const a of p[g.witness]) out.push({ p, a }); } return out; };
 
   function peopleHtml(g) {
-    const w = g.witness;
-    return g.seen.slice(0, QUARREL_MAX).map((id, i) => {
-      const p = partById(id), objs = p[w].map(a => a.obj).join("、");
-      return `<figure class="ele-pers ${i % 2 ? "flip" : ""}"><div class="ele-card">${esc(objs)}</div><div class="ele-turnaway">${figureSvg()}</div><figcaption>摸${esc(p.label)}</figcaption></figure>`;
+    return quarrelEntries(g).slice(0, QUARREL_MAX).map((e, i) => {
+      const { p, a } = e;
+      const star = g.witness === "pali" && p.id === "tusk" ? `<span class="ele-card-star">＊</span>` : "";
+      const caption = p[g.witness].length > 1 ? a.text.split("如")[0] : p.label;
+      return `<figure class="ele-pers ${i % 2 ? "flip" : ""}"><div class="ele-card">${esc(a.obj)}</div>${star}<div class="ele-turnaway">${figureSvg()}</div><figcaption>摸${esc(caption)}</figcaption></figure>`;
     }).join("");
   }
   function closingHtml(g) {
     const names = g.seen.map(id => partById(id).label);
     const mine = names.length ? `你隔著紙屏摸過：${names.join("、")}。` : "你沒有隔著紙屏摸，直接拉開了它。";
-    const cq = scene.claimQuotes.map(q => `<blockquote>「${esc(q.snippet)}」<span class="src">${esc(FIELD_LABEL[q.field])}（兩個傳承共同整理，非逐字引文）</span></blockquote>`).join("");
+    const cq = scene.claimQuotes.map(q => `<blockquote>「${esc(q.snippet)}」<span class="src">命題說明（本站整理，非經文）</span></blockquote>`).join("");
     const wit = ["pali", "han"].map(k => {
       const w = WITNESSES[k], q = scene.quotes.find(x => x.witness === w.id && x.field === "support");
       return `<p class="wit"><strong>${esc(w.tag)}</strong>${esc(w.title)}，${esc(w.locator)}${q ? `；證據欄：「${esc(q.snippet)}」` : ""}</p>`;
@@ -111,7 +121,7 @@ export function mount(el, ctx) {
   function announceFor(g, p) {
     if (!p) return "";
     if (g.seen.length === 0 && p.seen.length > 0) return "重新開始。紙屏放下，小窗回到中間。";
-    if (g.at !== p.at && g.at) return `摸到${partById(g.at).label}。${answerLine(g.at)}`;
+    if (g.at !== p.at && g.at) return `這一處附近，兩個傳承各自記載。${answerLine(g.at)}`;
     if (g.screen !== p.screen) return g.screen === "up" ? "紙屏升起，整頭象一次看見。每個人原本都只摸到一處。" : "紙屏放回，小窗又只露出一小塊。";
     if (g.argued !== p.argued) return g.argued ? "大家各說各的，每個人只說自己摸到的一處。現代改編，沒有任何打鬥。" : "回到紙屏的小窗。";
     if (g.witness !== p.witness) return `各說各的改用${WITNESSES[g.witness].tag}的說法。`;
@@ -144,7 +154,7 @@ export function mount(el, ctx) {
     if (moved && figHead && !still()) { figHead.classList.remove("react"); void root.offsetWidth; figHead.classList.add("react"); }
     svg.setAttribute("aria-label", target ? `紙屏後有一頭大象，小窗現在露出${target.label}` + (g.screen === "up" ? "；紙屏已升起" : "") : "紙屏後有一頭大象，屏上只開一個小窗");
 
-    say.innerHTML = sayHtml(g.at);
+    say.innerHTML = sayHtml(g.at, g.screen === "up");
     for (const p of PARTS) {
       const b = btn("look", p.id);
       b.setAttribute("aria-pressed", String(g.at === p.id));
@@ -163,7 +173,7 @@ export function mount(el, ctx) {
     quarrel.hidden = !g.argued;
     if (g.argued) {
       people.innerHTML = peopleHtml(g);
-      qtext.textContent = `每個人舉著自己摸到的一處（${WITNESSES[g.witness].tag}的說法），各說各的、彼此不聽。畫面沒有打鬥。` + (g.seen.length > QUARREL_MAX ? `畫面只畫最先摸的${QUARREL_MAX}位。` : "");
+      qtext.textContent = `每個人舉著自己摸到的一處（${WITNESSES[g.witness].tag}的說法，一個回答一位人物、一張卡），各說各的、彼此不聽。畫面沒有打鬥。` + (quarrelEntries(g).length > QUARREL_MAX ? `畫面只畫最先的${QUARREL_MAX}個回答。` : "") + (g.witness === "pali" && g.seen.includes("tusk") ? "＊樁（本電子校本 khīlo，其他校本異讀）。" : "");
       for (const b of root.querySelectorAll('button[data-act="witness"]')) b.setAttribute("aria-pressed", String(b.dataset.w === g.witness));
     }
     closing.hidden = g.screen !== "up";
@@ -192,13 +202,16 @@ export function mount(el, ctx) {
   let press = null;
   const inCord = u => u.x >= CORD.x0 && u.x <= CORD.x1 && u.y >= CORD.y0 && u.y <= CORD.y1;
   const clampX = x => Math.max(HOLE_R + 14, Math.min(W - HOLE_R - 14, x)), clampY = y => Math.max(PAPER_Y0 + HOLE_R + 2, Math.min(PAPER_Y1 - HOLE_R - 2, y));
-  const endDrag = () => { if (!dragging) return; dragging = false; svg.removeAttribute("data-dragging"); const g = ctx.getState().game, t = g.at && partById(g.at); posKey = ""; setWindow(t ? t.cx : REST.cx, t ? t.cy : REST.cy); showPart(g.at); root.removeAttribute("data-flying"); };
+  const endDrag = () => { if (!dragging) return; clearDwell(); dragging = false; svg.removeAttribute("data-dragging"); const g = ctx.getState().game, t = g.at && partById(g.at); posKey = ""; setWindow(t ? t.cx : REST.cx, t ? t.cy : REST.cy); showPart(g.at); root.removeAttribute("data-flying"); };
   on(stage, "pointerdown", e => {
     if (e.button > 0) return;
+    clearDwell();
     const u = toUnits(e);
     if (u.y < PAPER_Y0 - 14 || u.y > PAPER_Y1 + 6) return;
-    const grab = Math.hypot(u.x - cur.x, u.y - cur.y) <= HOLE_R + 8 && !inCord(u);
-    press = { id: e.pointerId, sx: e.clientX, sy: e.clientY, drag: false, cord: inCord(u), grab };
+    const distWin = Math.hypot(u.x - cur.x, u.y - cur.y);
+    const cordHit = inCord(u) && distWin > HOLE_R + 8;
+    const grab = distWin <= HOLE_R + 8 && !cordHit;
+    press = { id: e.pointerId, sx: e.clientX, sy: e.clientY, drag: false, cord: cordHit, grab };
   });
   on(stage, "pointermove", e => {
     if (!press || press.id !== e.pointerId || press.cord) return;
@@ -213,15 +226,16 @@ export function mount(el, ctx) {
       const x = clampX(u.x), y = clampY(u.y);
       cur = { x, y }; posKey = x + "," + y;
       for (const n of moveEls) n.style.transform = `translate(${x}px,${y}px)`;
-      ctx.dispatch({ type: "LOOK", part: p.id });
+      ctx.dispatch({ type: "LOOK", part: p.id, preview: true });
       showPart(ctx.getState().game.at);
+      scheduleDwell(p.id);
     }
   });
   on(stage, "pointerup", e => {
     if (!press || press.id !== e.pointerId) return;
     const was = press; press = null;
     try { stage.releasePointerCapture(e.pointerId); } catch {}
-    if (was.drag) { endDrag(); return; }
+    if (was.drag) { const u2 = toUnits(e); ctx.dispatch({ type: "LOOK", part: nearest(u2.x, u2.y).id }); endDrag(); return; }
     const u = toUnits(e);
     if (was.cord) { ctx.dispatch({ type: ctx.getState().game.screen === "up" ? "LOWER" : "LIFT" }); return; }
     ctx.dispatch({ type: "LOOK", part: nearest(u.x, u.y).id });
@@ -235,6 +249,7 @@ export function mount(el, ctx) {
     dispose() {
       if (disposed) return;
       disposed = true;
+      clearDwell();
       for (const t of timers) clearTimeout(t);
       timers.clear();
       while (offs.length) offs.pop()();

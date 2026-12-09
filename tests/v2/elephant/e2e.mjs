@@ -1,15 +1,16 @@
-// Browser tests for the elephant scene (chromium only). Run: node tests/v2/elephant/e2e.mjs
+// Browser tests for the elephant scene (chromium by default; R11_BROWSER=webkit for WebKit). Run: node tests/v2/elephant/e2e.mjs
 // Env: SHOTS_DIR overrides the screenshot folder (default lives in the session scratchpad, never inside the repo).
 import { mkdirSync } from "node:fs";
 import { startServer } from "./server.mjs";
 
-let chromium;
-try { ({ chromium } = await import("playwright")); } catch { ({ chromium } = await import("/usr/local/lib/node_modules_global/playwright/index.mjs")); }
+import { pick } from "../engine.mjs";
+let pwm;
+try { pwm = await import("playwright"); } catch { pwm = await import("/usr/local/lib/node_modules_global/playwright/index.mjs"); }
 
 const SHOTS = process.env.SHOTS_DIR || "/tmp/claude-0/s/044939893251/scratchpad/shots-elephant";
 mkdirSync(SHOTS, { recursive: true });
 const VIEWPORTS = [{ w: 320, h: 640, touch: true }, { w: 390, h: 844, touch: true }, { w: 1440, h: 900, touch: false }];
-const FORBIDDEN = ["盲", "瞎", "蒙眼", "分數", "得分", "排名", "計時", "倒數", "答對", "答錯", "正確答案", "測驗", "高興", "好笑"];
+const FORBIDDEN = ["盲", "瞎", "蒙眼", "分數", "得分", "排名", "計時", "倒數", "答對", "答錯", "正確答案", "測驗", "高興", "開心", "歡喜", "笑", "好笑"];
 const PART_LABELS = ["摸象鼻", "摸象牙", "摸象頭", "摸象耳", "摸身側", "摸前腿", "摸後腿", "摸象尾"];
 
 let passed = 0, failed = 0;
@@ -21,7 +22,7 @@ function check(name, cond, detail = "") {
 
 const srv = await startServer();
 const BASE = `http://127.0.0.1:${srv.port}/tests/v2/elephant/harness.html`;
-const browser = await chromium.launch();
+const browser = await pick(pwm).launch();
 
 async function open(vp, { comfort = false, rm = false, query = "" } = {}) {
   const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, hasTouch: !!vp.touch, deviceScaleFactor: 2, reducedMotion: rm ? "reduce" : "no-preference" });
@@ -135,6 +136,11 @@ async function tapFlow(vp, comfort) {
   check(`${tag}: LOOK ear`, st.at === "ear" && st.seen.join() === "ear");
   let txt = await visibleText(page);
   check(`${tag}: ear answers labeled by witness`, txt.includes("巴利 Ud 6.4") && txt.includes("「耳如簸箕」") && txt.includes("漢譯 DA30") && txt.includes("「耳如箕」"));
+  check(`${tag}: say box uses non-speaker framing, no single figure voices both traditions`, txt.includes("這一處附近，兩個傳承各自記載：") && !txt.includes("窗口裡的人"), txt.slice(0, 120));
+  if (vp.w === 1440) {
+    const sayRect = await page.evaluate(() => { const r = document.querySelector(".ele-say").getBoundingClientRect(); return { top: r.top, bottom: r.bottom, h: innerHeight }; });
+    check(`${tag}: answer box visible without scrolling after a touch at 1440x900`, sayRect.top >= 0 && sayRect.bottom <= sayRect.h, JSON.stringify(sayRect));
+  }
   const shown = await page.evaluate(() => [...document.querySelectorAll(".ele-svg .p")].filter(n => getComputedStyle(n).display !== "none").map(n => n.dataset.part));
   check(`${tag}: only the touched part exists behind the paper`, shown.join() === "ear", shown.join());
   if (!comfort) {
@@ -174,6 +180,7 @@ async function tapFlow(vp, comfort) {
   const q = await page.evaluate(() => { const q = document.querySelector("[data-role=quarrel]"); return { vis: !q.hidden, n: q.querySelectorAll(".ele-pers").length, cards: [...q.querySelectorAll(".ele-card")].map(c => c.textContent), label: q.querySelector(".q-label").textContent, text: q.innerText }; });
   check(`${tag}: quarrel visible, labeled, at most four persons`, q.vis && q.n === 4 && q.label === "現代改編／示意", JSON.stringify(q));
   check(`${tag}: quarrel cards are Ud 6.4 objects by default`, q.cards.join() === "簸箕,罐,犁轅,樁", q.cards.join());
+  check(`${tag}: pali tusk card keeps the variant note beside the card`, q.text.includes("樁（本電子校本 khīlo，其他校本異讀）") && await page.evaluate(() => !!document.querySelector(".ele-card-star")), q.text.slice(0, 200));
   check(`${tag}: quarrel says there is no fighting`, q.text.includes("沒有打鬥"));
   if (vp.w === 390 && !comfort) await shot(page, "04-quarrel-pali");
   await act(s, "button[data-act=witness][data-w=han]"); await settle(page, 120);
@@ -194,6 +201,12 @@ async function tapFlow(vp, comfort) {
   check(`${tag}: closing has the three headings`, up.closing && ["你看到的", "經文說的", "模型的限制"].every(h => up.text.includes(h)));
   check(`${tag}: closing quotes registry text + witness titles/locators`, up.text.includes("有人摸頭，說像容器") && up.text.includes("Ud 6.4:2–16、17–30、31–33") && up.text.includes("《長阿含》第30經〈世記經・龍鳥品〉") && up.text.includes("視覺障礙與能否理解事物無必然關係；遊戲不是模擬視障者"));
   check(`${tag}: closing lists the touched parts`, up.text.includes("你隔著紙屏摸過：象耳、象頭、象鼻、象牙、象尾"));
+  check(`${tag}: closing caption says claim explanation, not scripture`, up.text.includes("命題說明（本站整理，非經文）") && !up.text.includes("兩個傳承共同整理，非逐字引文"));
+  {
+    const sayLifted = await page.locator(".ele-say").innerText();
+    check(`${tag}: last touch wording cleared from the say box after lifting`, !sayLifted.includes("摸到象") && !sayLifted.includes("窗口裡的人"), sayLifted);
+    for (const w of [...FORBIDDEN, "佛說", "世尊"]) check(`${tag}: lifted rendered text has no ${w}`, !up.text.includes(w) && !sayLifted.includes(w));
+  }
   if (!comfort) check(`${tag}: elephant is really visible after lift`, !isPaper(await pixel(page, 206, 106)) && !isPaper(await pixel(page, 146, 104)));
   if (vp.w === 390 && !comfort) await shot(page, "06-lifted-closing");
   if (comfort) assertComfort(`${tag} [lifted]`, await measure(page));
@@ -274,7 +287,8 @@ async function pointerFlow() {
   check("pointer: tap on the floor does nothing", (await state(page)).at === "body");
   const h0 = await histLen(page);
   await page.mouse.move(...at(48, 170)); await page.mouse.down();
-  for (let i = 0; i <= 12; i++) await page.mouse.move(...at(48 + i * 18, 150), { steps: 2 });
+  // Rest/dwell at a few points along the way: only a rested part counts as seen (see AGY-NOTE in the scene file).
+  for (let i = 0; i <= 12; i++) { await page.mouse.move(...at(48 + i * 18, 150), { steps: 2 }); if ([0, 3, 6, 9].includes(i)) await page.waitForTimeout(380); }
   await page.mouse.up();
   const st = await state(page);
   check("pointer: dragging scrubs across parts and ends on the tail side", st.at === "tail" || st.at === "hindleg", st.at);
@@ -295,6 +309,104 @@ async function pointerFlow() {
   check("pointer: releasing settles the window on the part's rest position", !after.drag && after.t === "translate(80px, 90px)" && after.on.join() === "head" && (await state(page)).at === "head", JSON.stringify(after));
   check("pointer: zero console errors", s.errors.length === 0, s.errors.join(" | "));
   await s.ctx.close();
+}
+
+// ---- 3b. resting counts as seen: fast sweep, dwell, and the cord zone apart from the tail window -------------
+async function pointerRestFlow() {
+  const s = await open({ w: 390, h: 844, touch: false }), { page } = s;
+  await act(s, "button[data-part=body]"); await settle(page, 120);
+  check("rest: body counted from the button tap", (await state(page)).seen.join() === "body");
+  await page.evaluate(() => {
+    const stage = document.querySelector(".ele-stage"), r = document.querySelector(".ele-svg").getBoundingClientRect(), k = r.width / 300;
+    const ev = (t, x, y, pid) => stage.dispatchEvent(new PointerEvent(t, { pointerId: pid, button: 0, buttons: t === "pointerup" ? 0 : 1, clientX: r.left + x * k, clientY: r.top + y * k, bubbles: true, cancelable: true }));
+    ev("pointerdown", 48, 166, 77);
+    for (let i = 0; i <= 10; i++) ev("pointermove", 48 + i * 22, 150, 77);
+    ev("pointerup", 268, 124, 77);
+  });
+  let st = await state(page);
+  check("rest: fast sweep counts only the part rested on at release", st.at === "tail" && st.seen.join() === "body,tail", JSON.stringify(st));
+  await page.evaluate(() => {
+    const stage = document.querySelector(".ele-stage"), r = document.querySelector(".ele-svg").getBoundingClientRect(), k = r.width / 300;
+    const ev = (t, x, y, pid) => stage.dispatchEvent(new PointerEvent(t, { pointerId: pid, button: 0, buttons: t === "pointerup" ? 0 : 1, clientX: r.left + x * k, clientY: r.top + y * k, bubbles: true, cancelable: true }));
+    ev("pointerdown", 120, 104, 78);
+    ev("pointermove", 146, 104, 78);
+  });
+  await page.waitForTimeout(380);
+  st = await state(page);
+  check("rest: dwelling on a part counts it before release", st.at === "ear" && st.seen.includes("ear"), JSON.stringify(st));
+  await page.evaluate(() => {
+    const stage = document.querySelector(".ele-stage"), r = document.querySelector(".ele-svg").getBoundingClientRect(), k = r.width / 300;
+    stage.dispatchEvent(new PointerEvent("pointerup", { pointerId: 78, button: 0, buttons: 0, clientX: r.left + 146 * k, clientY: r.top + 104 * k, bubbles: true, cancelable: true }));
+  });
+  check("rest: release after dwell keeps the ear current", (await state(page)).at === "ear");
+  await act(s, "button[data-part=tail]"); await settle(page, 120);
+  const svgPt = async (ux, uy) => { await page.locator(".ele-svg").scrollIntoViewIfNeeded(); await page.waitForTimeout(40); const b = await page.locator(".ele-svg").boundingBox(); return [b.x + b.width * ux / 300, b.y + b.height * uy / 330]; };
+  await page.mouse.click(...(await svgPt(268, 92)));
+  st = await state(page);
+  check("rest: tapping the tail window edge near the cord does not lift", st.screen === "down" && st.at === "tail", JSON.stringify(st));
+  await page.mouse.click(...(await svgPt(272, 60)));
+  check("rest: tapping the cord clear of the window lifts", (await state(page)).screen === "up");
+  await page.mouse.click(...(await svgPt(272, 60)));
+  check("rest: tapping the cord again lowers", (await state(page)).screen === "down");
+  check("rest: zero console errors", s.errors.length === 0, s.errors.join(" | "));
+  await s.ctx.close();
+}
+
+// ---- 3c. full part table in the say box, and one quarrel figure per recorded answer ---------------------------
+async function multiAnswerChecks() {
+  const s = await open({ w: 390, h: 844, touch: true }), { page } = s;
+  const table = {
+    trunk: ["鼻如犁轅", "鼻如曲轅"],
+    tusk: ["牙如樁（本電子校本 khīlo，其他校本異讀）", "牙如杵"],
+    head: ["頭如罐", "頭如鼎"],
+    ear: ["耳如簸箕", "耳如箕"],
+    body: ["身如倉", "背如丘阜", "腹如壁"],
+    foreleg: ["足如柱", "膊如柱", "跡如臼"],
+    hindleg: ["大腿如臼", "䏶如樹"],
+    tail: ["尾如杵", "尾端如掃帚", "尾如絙"],
+  };
+  for (const id of Object.keys(table)) {
+    await act(s, `button[data-part=${id}]`); await settle(page, 80);
+    const lis = await page.evaluate(() => [...document.querySelectorAll(".ele-say li")].map(l => l.textContent));
+    const exp = table[id];
+    check(`table ${id}: one row per recorded answer, witnesses separate`, lis.length === exp.length && exp.every((t, i) => lis[i].includes(t)), lis.join("|"));
+  }
+  await act(s, "button[data-act=reset]"); await settle(page, 100);
+  await act(s, "button[data-part=tail]"); await act(s, "button[data-part=foreleg]"); await act(s, "button[data-part=body]");
+  await act(s, "button[data-act=argue]"); await settle(page, 120);
+  const readQ = () => page.evaluate(() => { const q = document.querySelector("[data-role=quarrel]"); return { cards: [...q.querySelectorAll(".ele-card")].map(c => c.textContent), caps: [...q.querySelectorAll("figcaption")].map(c => c.textContent), n: q.querySelectorAll(".ele-pers").length }; });
+  const q1 = await readQ();
+  check("quarrel pali: one figure per recorded answer (tail is two persons)", q1.n === 4 && q1.cards.join() === "杵,掃帚,柱,倉" && q1.caps.join() === "摸尾,摸尾端,摸前腿,摸身側", JSON.stringify(q1));
+  await act(s, "button[data-act=witness][data-w=han]"); await settle(page, 120);
+  const q2 = await readQ();
+  check("quarrel han: separate persons per answer, footprint not labelled as a leg", q2.cards.join() === "絙,柱,臼,丘阜" && q2.caps.join() === "摸象尾,摸膊,摸跡,摸背" && !q2.caps.includes("摸前腿"), JSON.stringify(q2));
+  check("quarrel: no card joins two objects", !q1.cards.concat(q2.cards).some(c => c.includes("、")), q1.cards.concat(q2.cards).join());
+  const txt = await visibleText(page);
+  for (const w of FORBIDDEN) check(`table: rendered text has no ${w}`, !txt.includes(w));
+  for (const w of ["佛說", "世尊"]) check(`table: rendered text has no ${w}`, !txt.includes(w));
+  await s.ctx.close();
+}
+
+// ---- 3d. comfort as a lifecycle object {on:false} / {on:true} --------------------------------------------------
+async function comfortObjectChecks() {
+  for (const [label, query, on] of [["off", "comfortObj=0", false], ["on", "comfortObj=1", true]]) {
+    const s = await open({ w: 390, h: 844, touch: true }, { query }), { page } = s;
+    const shape = await page.evaluate(() => window.__h.ctx.comfort);
+    check(`comfort object ${label}: harness passes a lifecycle-shaped object`, !!shape && shape.on === on, JSON.stringify(shape));
+    check(`comfort object ${label}: no html comfort class from the object flag alone`, !(await page.evaluate(() => document.documentElement.classList.contains("comfort"))));
+    await act(s, "button[data-part=ear]");
+    if (on) {
+      const probe = await page.evaluate(() => ({ flying: document.querySelector(".ele").hasAttribute("data-flying"), react: document.querySelector(".ele-person .fig-head").classList.contains("react"), part: document.querySelector(".p-ear").classList.contains("on"), timers: window.__probe.snapshot().timers, flap: getComputedStyle(document.querySelector(".ele-svg .flap")).animationName }));
+      check("comfort object on:true: no ear flight and no head nod, part appears at once", !probe.flying && !probe.react && probe.part && probe.timers === 0, JSON.stringify(probe));
+      check("comfort object on:true: idle ear flap stopped", probe.flap === "none", probe.flap);
+    } else {
+      const probe = await page.evaluate(() => ({ flying: document.querySelector(".ele").hasAttribute("data-flying"), react: document.querySelector(".ele-person .fig-head").classList.contains("react"), timers: window.__probe.snapshot().timers }));
+      check("comfort object on:false: ear flight and head nod run", probe.flying && probe.react && probe.timers === 1, JSON.stringify(probe));
+      await partOn(page, "ear");
+    }
+    check(`comfort object ${label}: zero console errors`, s.errors.length === 0, s.errors.join(" | "));
+    await s.ctx.close();
+  }
 }
 
 // ---- 4. motion: idle life in normal mode; none in comfort / reduced motion ---------------------------------
@@ -373,6 +485,9 @@ try {
   for (const vp of VIEWPORTS) { await tapFlow(vp, false); await tapFlow(vp, true); }
   await keyboardFlow(VIEWPORTS[1], false); await keyboardFlow(VIEWPORTS[0], true);
   await pointerFlow();
+  await pointerRestFlow();
+  await multiAnswerChecks();
+  await comfortObjectChecks();
   await motionChecks();
   await disposeChecks();
   await mutationNegative();

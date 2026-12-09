@@ -6,7 +6,7 @@ export const CSS = `
 .ele[hidden],.ele [hidden]{display:none!important}
 .ele-labels{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;padding:0;list-style:none}
 .ele-labels li{font-size:13px;line-height:1.3;padding:2px 9px;border:1.5px solid var(--wood);border-radius:999px;background:var(--paper2);color:var(--ink)}
-.ele-stage{position:relative;width:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:grab;border-radius:12px;overflow:hidden;box-shadow:0 3px 14px rgba(43,33,24,.28)}
+.ele-stage{position:relative;width:100%;max-width:480px;margin:0 auto;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:grab;border-radius:12px;overflow:hidden;box-shadow:0 3px 14px rgba(43,33,24,.28)}
 .ele-svg{display:block;width:100%;height:auto}
 /* parts: only the part under the window exists behind the paper; lifting shows all of them */
 .ele[data-screen=down] .p{display:none}
@@ -75,11 +75,15 @@ html.comfort .ele *,html.comfort .ele *::before,html.comfort .ele *::after{anima
 .ele button:focus-visible{outline:4px solid var(--indigo);outline-offset:2px}
 .ele button[aria-pressed=true]{background:var(--terra);color:#fff;border-color:#7d3420}
 .ele button[aria-disabled=true]{opacity:.55;cursor:not-allowed}
-.ele .seen::after{content:"";display:inline-block;width:.45em;height:.45em;margin-left:.35em;border-radius:50%;background:var(--indigo);vertical-align:.08em}
-.ele-parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px;margin:10px 0}
+.ele .seen{position:relative}
+.ele .seen::after{content:"";position:absolute;top:5px;right:5px;width:.45em;height:.45em;border-radius:50%;background:var(--indigo)}
+.ele button[aria-pressed=true].seen::after{background:#fff6d6}
+.ele-parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px;margin:10px 0}
+.ele-parts button{white-space:nowrap;padding-left:6px;padding-right:6px}
 .ele-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .ele-actions button{flex:1 1 auto}
-.ele-hint{margin:2px 0 0;font-size:.85em;color:#5a4636}
+.ele-hint{margin:2px 0 0;font-size:.85em;background:var(--paper);color:var(--ink);border:1.5px solid var(--wood);border-radius:10px;padding:6px 10px}
+.ele-hint:empty{display:none}
 .ele-q{margin:12px 0;padding:10px 12px 12px;border:2px dashed var(--wood);border-radius:12px;background:#f3e3b8}
 .ele-q h3{margin:0 0 4px;font-size:1.02em}
 .ele-q .q-label{display:inline-block;margin:0 0 6px;font-size:.8em;padding:1px 9px;border:1.5px solid var(--wood);border-radius:999px;background:var(--paper2)}
@@ -91,6 +95,7 @@ html.comfort .ele *,html.comfort .ele *::before,html.comfort .ele *::after{anima
 .ele-pers .ele-fig{width:44px;height:auto;margin:0 auto}
 .ele-pers.flip .ele-fig{transform:scaleX(-1)}
 .ele-card{--r:-3deg;display:inline-block;max-width:100%;margin:0 0 6px;padding:2px 10px;border:2px solid var(--terra);border-radius:8px;background:var(--paper);font-weight:700;transform:rotate(var(--r));overflow-wrap:anywhere}
+.ele-card-star{color:#7d3420;font-weight:700;margin-left:2px}
 .ele-pers.flip .ele-card{--r:3deg}
 .ele-pers figcaption{font-size:.85em;color:#4a3a2c}
 .ele-closing{margin:14px 0 4px;padding:12px 14px;border:2px solid var(--indigo);border-radius:12px;background:#f7efd8}
