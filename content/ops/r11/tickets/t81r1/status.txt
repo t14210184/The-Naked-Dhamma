@@ -1,0 +1,13 @@
+ A content/scenes/angulimala.scene.mjs
+ A runtime/stages/angulimala.mjs
+ A runtime/stages/angulimala.style.mjs
+ A runtime/stages/angulimala.view.mjs
+ A s/angulimala.html
+ A tests/v2/angulimala/angulimala-gaps.test.mjs
+ A tests/v2/angulimala/e2e.mjs
+ A tests/v2/angulimala/harness/harness.mjs
+ A tests/v2/angulimala/harness/index.html
+ A tests/v2/angulimala/harness/test-store.mjs
+ A tests/v2/angulimala/reducer.test.mjs
+ A tests/v2/angulimala/scene.test.mjs
+ A tests/v2/angulimala/style.test.mjs

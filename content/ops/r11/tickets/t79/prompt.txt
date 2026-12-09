@@ -1,0 +1,12 @@
+Task (new scene, vertical slice): build the "velama" scene for claim C00-002-R9-01, following the salt scene exactly as a pattern.
+
+Pattern to copy (read first): content/scenes/salt.scene.mjs, runtime/stages/salt*.mjs, tests/v2/salt/*. Also read CONSTITUTION.md (do not edit it) and the claim C00-002-R9-01 plus its evidence entries in scripts/data/claims-registry.mjs and scripts/data/evidence-registry.mjs (read only).
+
+Files you may create or edit: content/scenes/velama.scene.mjs, runtime/stages/velama*.mjs, assets/v2/velama/*, tests/v2/velama/*, s/velama.html. Nothing else.
+
+Rules (hard):
+1. Every quoted or summarised text must come from the registry fields of C00-002-R9-01 or its evidence entries; caption each quote with its claim/evidence ID and field, marked （登錄摘要，非經文逐字）. Invent no dialogue, no Buddha speech, no merged variant readings. Modern-adaptation text must be labelled 現代改編／示意.
+2. One verb taken from the parable itself: lay out the gifts of the great donation as item-and-person frames, then place the registry-described comparisons beside them (no merit numbers, no scores, no ranking of donors). No points, badges, timers, random rewards, or locked sources. Every drag has a tap alternative; keyboard full flow; works with reduced motion; no-JS page shows the full story and sources.
+3. State via a pure reducer like salt (reading/source events never change game state; same-value re-select is a no-op; reset keeps history).
+4. Tests: reducer, scene and e2e in tests/v2/velama/ mirroring salt, including negative cases (a quote bound to a wrong witness must fail).
+5. Write the files to disk with your edit tool; do not paste file contents in chat. End with a 3-line summary.

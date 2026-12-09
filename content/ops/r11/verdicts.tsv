@@ -19,3 +19,12 @@ t77r2	2026-12-09T15:38:52Z	base=ca9c45950b07	round=3	dispatch_rc=0	files=4	GATEF
 ## ALLDONE muse/queue-3.tsv 2026-12-09T15:38:52Z
 t71s	2026-12-09T15:56:51Z	base=08405c0ba414	round=1	dispatch_rc=0	files=13	PASS
 ## ALLDONE muse/queue-4.tsv 2026-12-09T15:56:51Z
+t79	2026-12-09T16:03:02Z	base=30a3576f0762	round=1	dispatch_rc=0	files=13	GATEFAIL:rc=1
+t80	2026-12-09T16:03:33Z	base=30a3576f0762	round=1	dispatch_rc=0	files=13	PASS
+t82	2026-12-09T16:03:53Z	base=30a3576f0762	round=1	dispatch_rc=0	files=13	GATEFAIL:rc=1
+t81	2026-12-09T16:04:13Z	base=30a3576f0762	round=1	dispatch_rc=0	files=13	GATEFAIL:rc=1
+t79r1	2026-12-09T16:05:04Z	base=30a3576f0762	round=2	dispatch_rc=0	files=13	PASS
+t81r1	2026-12-09T16:05:31Z	base=30a3576f0762	round=2	dispatch_rc=0	files=13	PASS
+t82r1	2026-12-09T16:06:02Z	base=30a3576f0762	round=2	dispatch_rc=0	files=13	GATEFAIL:rc=1
+t82r2	2026-12-09T16:07:38Z	base=30a3576f0762	round=3	dispatch_rc=0	files=13	PASS
+## ALLDONE muse/queue-5.tsv 2026-12-09T16:07:38Z

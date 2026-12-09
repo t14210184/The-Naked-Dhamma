@@ -1,0 +1,4 @@
+t79	velama	content/scenes/velama.scene.mjs runtime/stages/velama* assets/v2/velama/* tests/v2/velama/* s/velama.html	runtime/stages/velama.view.mjs
+t80	metta	content/scenes/metta.scene.mjs runtime/stages/metta* assets/v2/metta/* tests/v2/metta/* s/metta.html	runtime/stages/metta.view.mjs
+t81	angulimala	content/scenes/angulimala.scene.mjs runtime/stages/angulimala* assets/v2/angulimala/* tests/v2/angulimala/* s/angulimala.html	runtime/stages/angulimala.view.mjs
+t82	two-arrows	content/scenes/two-arrows.scene.mjs runtime/stages/two-arrows* assets/v2/two-arrows/* tests/v2/two-arrows/* s/two-arrows.html	runtime/stages/two-arrows.view.mjs
