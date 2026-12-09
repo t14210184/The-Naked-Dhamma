@@ -229,14 +229,22 @@ function frameHtml(scene, f, i, root) {
 const FRAME_COUNT = ["零", "一", "兩", "三", "四", "五", "六", "七", "八", "九", "十"];
 export const SUMMARY_LABEL = "登錄摘要，不是經文原句";
 
-export function quoteHtml(q, witnesses) {
-  const w = q.witness === "claim" ? null : witnesses.find((x) => x.id === q.witness);
+export function quoteHtml(q, witnesses, claimId) {
+  const isClaim = q.witness === "claim";
+  const w = isClaim ? null : witnesses.find((x) => x.id === q.witness);
   const from = w ? `${esc(w.title)}｜${esc(w.locator)}` : "命題說明（登錄）";
+  // Provenance identity: witness quotes name their evidence id, claim quotes name the claim id
+  // (passed by renderScene). A missing claimId omits the segment entirely — never "命題 undefined".
+  const witnessId = w?.id ?? (isClaim ? null : q.witness);
+  const identity = isClaim
+    ? (claimId ? `命題 ${esc(claimId)}` : null)
+    : (witnessId ? `證據 ${esc(witnessId)}` : null);
+  const identitySuffix = identity ? `｜${identity}` : "";
   // A locator snippet is a citation, not content: never dress it up as a quotation.
-  if (q.field === "locator") return `<p class="small loc-ref" data-kind="locator">段落定位：${esc(q.snippet)}｜${w ? esc(w.title) : "命題說明（登錄）"}</p>`;
+  if (q.field === "locator") return `<p class="small loc-ref" data-kind="locator">段落定位：${esc(q.snippet)}｜${w ? esc(w.title) : "命題說明（登錄）"}${identitySuffix}</p>`;
   // Registry snippets are self-written summaries (evidence.support / claim text), never verbatim
   // scripture: say so on the quote itself so no reader takes them for the sutta's own words.
-  return `<blockquote class="reg" data-kind="summary"><p>${esc(q.snippet)}</p><footer>${SUMMARY_LABEL}｜登錄欄位：${esc(q.field)}｜出處：${from}</footer></blockquote>`;
+  return `<blockquote class="reg" data-kind="summary"><p>${esc(q.snippet)}</p><footer>${SUMMARY_LABEL}${identitySuffix}｜登錄欄位：${esc(q.field)}｜出處：${from}</footer></blockquote>`;
 }
 
 export function renderScene(scene0, { claim, witnesses, lines }, { root = DEFAULT_ROOT, related = [], scenesBuilt = [], cssLinks = [] } = {}) {
@@ -247,27 +255,39 @@ export function renderScene(scene0, { claim, witnesses, lines }, { root = DEFAUL
   const lineCards = lines.map((ln) => {
     const w = witnesses.find((x) => x.id === ln.witness);
     const qs = scene.quotes.filter((q) => q.line === ln.id);
-    return `<div class="card line" data-line="${esc(ln.id)}"><h4>${esc(ln.label)}｜${esc(w.title)}</h4>${qs.map((q) => quoteHtml(q, witnesses)).join("\n")}<p class="small">定位：${esc(w.locator)}</p></div>`;
+    return `<div class="card line" data-line="${esc(ln.id)}"><h4>${esc(ln.label)}｜${esc(w.title)}</h4>${qs.map((q) => quoteHtml(q, witnesses, claim.id)).join("\n")}<p class="small">定位：${esc(w.locator)}</p></div>`;
   }).join("\n");
-  const bothQuotes = scene.quotes.filter((q) => q.line === "both").map((q) => quoteHtml(q, witnesses)).join("\n");
-  const otherQuotes = scene.quotes.filter((q) => !q.line).map((q) => quoteHtml(q, witnesses)).join("\n");
+  const bothQuotes = scene.quotes.filter((q) => q.line === "both").map((q) => quoteHtml(q, witnesses, claim.id)).join("\n");
+  const otherQuotes = scene.quotes.filter((q) => !q.line).map((q) => quoteHtml(q, witnesses, claim.id)).join("\n");
 
   const lab = claim.labPresentation;
   const labHtml = lab
     ? `<h3>研究界線</h3><ul class="plain">${["boundaries", "historical", "doctrinal", "revisions"].filter((k) => lab[k]).map((k) => `<li>${esc(lab[k])}</li>`).join("")}</ul>`
     : "";
 
-  const sources = witnesses.map((w) => `<article class="card" data-source-id="${esc(w.id)}">
-<h3>${esc(w.title)}</h3>
-<dl><dt>定位</dt><dd class="loc">${esc(w.locator)}</dd><dt>經文支持</dt><dd>${esc(w.support)}</dd><dt>與另一本的關係</dt><dd>${esc(w.independence)}</dd></dl>
+  const sources = witnesses.map((w) => {
+    // A scene may override a registry title only as an explicit erratum (e.g. X-1: registry
+    // vol24 shown as vol25): the override must say so via 「登錄書目作」, and the registry
+    // title stays visible in its own 登錄書目 row — never silently replaced.
+    const overrideTitle = scene.witnessInfo?.[w.id]?.title;
+    const hasOverride = overrideTitle !== undefined && overrideTitle !== null && overrideTitle !== w.title;
+    if (hasOverride && !String(overrideTitle).includes("登錄書目作")) {
+      throw new BuildError(scene.id, `witnessInfo title for ${w.id} differs from the registry title but does not contain 「登錄書目作」; refusing to silently override the registry title`);
+    }
+    const displayTitle = hasOverride ? overrideTitle : w.title;
+    const registryRow = hasOverride ? `<dt>登錄書目</dt><dd>${esc(w.title)}</dd>` : "";
+    return `<article class="card" data-source-id="${esc(w.id)}">
+<h3>${esc(displayTitle)}</h3>
+<dl>${registryRow}<dt>定位</dt><dd class="loc">${esc(w.locator)}</dd><dt>經文支持</dt><dd>${esc(w.support)}</dd><dt>與另一本的關係</dt><dd>${esc(w.independence)}</dd></dl>
 <p><a class="btn" href="${esc(w.url)}" rel="noopener" lang="en">開啟原典（外部網站）</a></p>
-</article>`).join("\n");
+</article>`;
+  }).join("\n");
 
   const sawStatic = sawByLine
     ? lines.map((ln) => `<h4>${esc(ln.label)}</h4>${paras(sawByLine[ln.id] || "")}`).join("\n")
     : paras(scene.closing.saw);
   const quotesByLine = lines.length
-    ? lines.map((ln) => `<h4>${esc(ln.label)}</h4>${scene.quotes.filter((q) => q.line === ln.id).map((q) => quoteHtml(q, witnesses)).join("")}`).join("\n")
+    ? lines.map((ln) => `<h4>${esc(ln.label)}</h4>${scene.quotes.filter((q) => q.line === ln.id).map((q) => quoteHtml(q, witnesses, claim.id)).join("")}`).join("\n")
     : otherQuotes;
 
   const nav = [];

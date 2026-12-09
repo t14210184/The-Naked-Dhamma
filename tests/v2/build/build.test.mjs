@@ -211,8 +211,64 @@ test("static registry-summary quotes name their registry field in the same foote
   const { quoteHtml } = await import("../../../scripts/build-v2.mjs");
   const w = [{ id: "E-X", title: "標題", locator: "SN 1:1" }];
   const html = quoteHtml({ witness: "E-X", field: "support", snippet: "摘要" }, w);
-  assert.match(html, /<blockquote class="reg" data-kind="summary"><p>摘要<\/p><footer>[^<]*登錄摘要[^<]*｜登錄欄位：support｜出處：標題｜SN 1:1<\/footer><\/blockquote>/);
-  const claimHtml = quoteHtml({ witness: "claim", field: "differences", snippet: "差異" }, w);
+  assert.match(html, /<blockquote class="reg" data-kind="summary"><p>摘要<\/p><footer>[^<]*登錄摘要[^<]*｜證據 E-X｜登錄欄位：support｜出處：標題｜SN 1:1<\/footer><\/blockquote>/);
+  const claimHtml = quoteHtml({ witness: "claim", field: "differences", snippet: "差異" }, w, "C-TEST-1");
+  assert.match(claimHtml, /<blockquote class="reg" data-kind="summary"><p>差異<\/p><footer>[^<]*登錄摘要[^<]*｜命題 C-TEST-1｜登錄欄位：differences｜出處：命題說明（登錄）<\/footer><\/blockquote>/);
   assert.ok(claimHtml.includes("登錄欄位：differences｜出處：命題說明（登錄）"));
-  assert.ok(quoteHtml({ witness: "E-X", field: "locator", snippet: "1:1" }, w).includes('data-kind="locator"'), "locator snippets stay citations");
+  const locHtml = quoteHtml({ witness: "E-X", field: "locator", snippet: "1:1" }, w);
+  assert.ok(locHtml.includes('data-kind="locator"'), "locator snippets stay citations");
+  assert.match(locHtml, /data-kind="locator">段落定位：1:1｜標題｜證據 E-X<\/p>/);
+  assert.ok(!locHtml.includes("<blockquote"), "locator is not a blockquote");
+});
+
+test("negative: a claim quote without claimId never renders 命題 undefined", async () => {
+  const { quoteHtml } = await import("../../../scripts/build-v2.mjs");
+  const w = [{ id: "E-X", title: "標題", locator: "SN 1:1" }];
+  const html = quoteHtml({ witness: "claim", field: "differences", snippet: "差異" }, w);
+  assert.ok(!html.includes("命題 undefined"), "missing claimId must not render 命題 undefined");
+  assert.ok(!html.includes("命題 "), "missing claimId omits the 命題 segment entirely");
+  assert.ok(html.includes("登錄欄位：differences｜出處：命題說明（登錄）"), "field + source wording still present without claimId");
+});
+
+test("sources card: a witnessInfo erratum title is shown alongside the registry title (X-1)", () => {
+  const w = reg.evidence.find((e) => e.id === "E05-SN20.7");
+  const overrideTitle = "《勘誤後的標題》卷25（登錄書目作卷24，依X-1勘誤）";
+  const scene = clone();
+  scene.witnessInfo = { [w.id]: { title: overrideTitle } };
+  const out = renderScene(scene, ok(scene), { root: ROOT, scenesBuilt: ["drum"] });
+  assert.ok(out.includes(overrideTitle), "erratum title shown");
+  assert.ok(out.includes(w.title), "registry title still shown");
+  assert.ok(out.includes(`<dt>登錄書目</dt><dd>${w.title}</dd>`), "registry title kept in its own 登錄書目 row");
+  const cardStart = out.indexOf(`data-source-id="${w.id}"`);
+  const card = out.slice(cardStart, out.indexOf("</article>", cardStart));
+  assert.ok(card.includes(`<h3>${overrideTitle}</h3>`), "sources card heading is the erratum title");
+  assert.ok(card.includes(`<dt>登錄書目</dt><dd>${w.title}</dd>`), "登錄書目 row is inside the same card");
+  assert.ok(card.includes(`<dl><dt>登錄書目</dt><dd>${w.title}</dd><dt>定位</dt>`), "登錄書目 row is the first row of the dl");
+});
+
+test("sources card: a witnessInfo title without 登錄書目作 is refused by renderScene", () => {
+  const scene = clone();
+  scene.witnessInfo = { "E05-SN20.7": { title: "未經勘誤宣告的覆蓋標題" } };
+  assert.throws(() => renderScene(scene, ok(scene), { root: ROOT, scenesBuilt: ["drum"] }), /登錄書目作/);
+});
+
+test("sources card: without witnessInfo the registry title is shown with no 登錄書目 row (old behaviour)", () => {
+  const scene = clone();
+  delete scene.witnessInfo;
+  const v = ok(scene);
+  const out = renderScene(scene, v, { root: ROOT, scenesBuilt: ["drum"] });
+  for (const w of v.witnesses) {
+    const cardStart = out.indexOf(`data-source-id="${w.id}"`);
+    const card = out.slice(cardStart, out.indexOf("</article>", cardStart));
+    assert.ok(card.includes(`<h3>${w.title}</h3>`), `${w.id} heading is the registry title`);
+    assert.ok(card.includes(`<dl><dt>定位</dt><dd class="loc">${w.locator}</dd><dt>經文支持</dt><dd>${w.support}</dd><dt>與另一本的關係</dt><dd>${w.independence}</dd></dl>`), `${w.id} dl is the old registry-only dl`);
+    assert.ok(!card.includes("<dt>登錄書目</dt>"), `${w.id} has no 登錄書目 row`);
+  }
+  assert.ok(!out.includes("<dt>登錄書目</dt>"), "no 登錄書目 row anywhere without an erratum override");
+  // equal-to-registry witnessInfo titles are not overrides: no row, no throw
+  const equal = clone();
+  const w0 = reg.evidence.find((e) => e.id === "E05-SN20.7");
+  equal.witnessInfo = { [w0.id]: { title: w0.title } };
+  const equalOut = renderScene(equal, ok(equal), { root: ROOT, scenesBuilt: ["drum"] });
+  assert.ok(!equalOut.includes("<dt>登錄書目</dt>"), "a witnessInfo title equal to the registry title adds no row");
 });

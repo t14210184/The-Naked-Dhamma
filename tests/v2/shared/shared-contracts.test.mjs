@@ -40,10 +40,12 @@ test("a locator-only snippet renders as a citation line, never as a quotation", 
   assert.ok(!loc.includes(SUMMARY_LABEL), "locator is not called a summary");
   assert.match(loc, /data-kind="locator"/);
   assert.ok(loc.includes("段落定位：X 1.1:2–16"));
+  assert.match(loc, /<p class="small loc-ref" data-kind="locator">段落定位：X 1\.1:2–16｜某經｜證據 W1<\/p>/);
   // negative control: a support snippet still renders as a labelled summary quote
   const sup = quoteHtml({ witness: "W1", field: "support", snippet: "摘要" }, ws);
   assert.match(sup, /<blockquote class="reg" data-kind="summary">/);
   assert.ok(sup.includes(SUMMARY_LABEL));
+  assert.match(sup, /<blockquote class="reg" data-kind="summary"><p>摘要<\/p><footer>登錄摘要，不是經文原句｜證據 W1｜登錄欄位：support｜出處：某經｜X 1\.1<\/footer><\/blockquote>/);
 });
 
 test("static frame count sentence matches the scene's frames", async () => {
