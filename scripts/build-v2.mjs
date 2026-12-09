@@ -268,18 +268,28 @@ export function quoteHtml(q, witnesses, claimId) {
   return `<blockquote class="reg" data-kind="summary"><p>${esc(q.snippet)}</p><footer>${SUMMARY_LABEL}${identitySuffix}｜登錄欄位：${esc(q.field)}｜出處：${from}</footer></blockquote>`;
 }
 
+// The title a reader sees for a witness: the registry title, or a declared erratum override
+// (it must say 「登錄書目作」; the registry title is still shown in the 登錄書目 row of the source card).
+function shownTitle(scene, w) {
+  const o = scene.witnessInfo?.[w.id]?.title;
+  if (o === undefined || o === null || o === w.title) return w.title;
+  if (!String(o).includes("登錄書目作")) throw new BuildError(scene.id, `witnessInfo title for ${w.id} differs from the registry title but does not contain 「登錄書目作」; refusing to silently override the registry title`);
+  return String(o);
+}
+
 export function renderScene(scene0, { claim, witnesses, lines }, { root = DEFAULT_ROOT, related = [], scenesBuilt = [], cssLinks = [] } = {}) {
   const scene = { ...scene0, quotes: quotesOf(scene0) };
   const sawByLine = scene.closing.sawByLine || null;
+  const shown = witnesses.map((w) => ({ ...w, title: shownTitle(scene, w) }));
   const frames = scene.staticFrames.map((f, i) => frameHtml(scene, f, i, root)).join("\n");
 
   const lineCards = lines.map((ln) => {
-    const w = witnesses.find((x) => x.id === ln.witness);
+    const w = shown.find((x) => x.id === ln.witness);
     const qs = scene.quotes.filter((q) => q.line === ln.id);
-    return `<div class="card line" data-line="${esc(ln.id)}"><h4>${esc(ln.label)}｜${esc(w.title)}</h4>${qs.map((q) => quoteHtml(q, witnesses, claim.id)).join("\n")}<p class="small">定位：${esc(w.locator)}</p></div>`;
+    return `<div class="card line" data-line="${esc(ln.id)}"><h4>${esc(ln.label)}｜${esc(w.title)}</h4>${qs.map((q) => quoteHtml(q, shown, claim.id)).join("\n")}<p class="small">定位：${esc(w.locator)}</p></div>`;
   }).join("\n");
-  const bothQuotes = scene.quotes.filter((q) => q.line === "both").map((q) => quoteHtml(q, witnesses, claim.id)).join("\n");
-  const otherQuotes = scene.quotes.filter((q) => !q.line).map((q) => quoteHtml(q, witnesses, claim.id)).join("\n");
+  const bothQuotes = scene.quotes.filter((q) => q.line === "both").map((q) => quoteHtml(q, shown, claim.id)).join("\n");
+  const otherQuotes = scene.quotes.filter((q) => !q.line).map((q) => quoteHtml(q, shown, claim.id)).join("\n");
 
   const lab = claim.labPresentation;
   const labHtml = lab
@@ -308,7 +318,7 @@ export function renderScene(scene0, { claim, witnesses, lines }, { root = DEFAUL
     ? lines.map((ln) => `<h4>${esc(ln.label)}</h4>${paras(sawByLine[ln.id] || "")}`).join("\n")
     : paras(scene.closing.saw);
   const quotesByLine = lines.length
-    ? lines.map((ln) => `<h4>${esc(ln.label)}</h4>${scene.quotes.filter((q) => q.line === ln.id).map((q) => quoteHtml(q, witnesses, claim.id)).join("")}`).join("\n")
+    ? lines.map((ln) => `<h4>${esc(ln.label)}</h4>${scene.quotes.filter((q) => q.line === ln.id).map((q) => quoteHtml(q, shown, claim.id)).join("")}`).join("\n")
     : otherQuotes;
 
   const nav = [];

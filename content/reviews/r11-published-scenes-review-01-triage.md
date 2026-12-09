@@ -12,3 +12,5 @@
 | UNSURE rows (12) | NOT_RUN | Audio, screen-reader and device behaviour need real hearing or devices. They are never marked passed. |
 
 Also in this commit (not from the review): WebKit did not restart CSS idle animations inside `.p` groups that were display:none. The elephant view now restarts the idle motion when the screen lifts or a part is shown (unless reduced motion or comfort is on). The tests are unchanged.
+
+Superseding note (2026-12-09, holder audit ruling): an intermediate change had put the registry 卷24 back on the rahula T1442 title to satisfy a test. That reversion is withdrawn. Batch 11 shows 「《根本說一切有部毘奈耶》卷25（登錄書目作卷24，依X-1勘誤）」 on every displayed title, keeps the registry title visible in the sources card, and leaves scripts/data unchanged. The builder now refuses any witness title that differs from the registry without declaring 「登錄書目作」. The R-26 row above is kept as history.

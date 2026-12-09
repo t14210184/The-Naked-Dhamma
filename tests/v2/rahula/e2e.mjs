@@ -98,7 +98,9 @@ async function vesselByTap(page) {
     await tap(page, '[data-act="reset-vessel"]'); eq((await game(page)).step, 0);
   }
 }
-const info = w => ({ MN61: "MN 61", MA14: "第14經", T1442: "卷24" }[w]);
+// X-1 (content/reviews/x1-ma14-water-vessel.md): the T1442 water-vessel passage is in 卷25; the frozen registry says 卷24.
+const T1442_ERRATUM = "《根本說一切有部毘奈耶》卷25（登錄書目作卷24，依X-1勘誤）";
+const info = w => ({ MN61: "MN 61", MA14: "第14經", T1442: "卷25（登錄書目作卷24" }[w]);
 
 async function mirrorByTap(page) {
   await tap(page, '[data-act="part"][data-v="mirror"]');
@@ -392,10 +394,10 @@ try {
         ok(oc.includes("T01, no. 26, 436a19–436b12") && oc.includes("原文"), "MA14 order cite shows original locator");
         ok(oh.includes("原文（T01, no. 26, 436a19–436b12）"), "MA14 order labelled original");
       } else {
-        ok(oc.includes("登錄摘要，非經文逐字") && oc.includes("《根本說一切有部毘奈耶》卷24") && !oc.includes("卷25"), "T1442 order cite has non-verbatim label + exact registry title (R-26)");
+        ok(oc.includes("登錄摘要，非經文逐字") && oc.includes(T1442_ERRATUM) && !oc.includes("《根本說一切有部毘奈耶》卷24"), "T1442 order cite has non-verbatim label + X-1 erratum title vol25 with registry vol24 noted");
         ok(oh.includes("證據 E08B-T1442 support 欄登錄摘要，非經文逐字"), "T1442 order labelled registry summary");
       }
-      if (w === "T1442") ok(qtxt.includes("《根本說一切有部毘奈耶》卷24") && !qtxt.includes("卷25"), "T1442 shows the exact registry title vol24, never the altered vol25 title (R-26)");
+      if (w === "T1442") ok(qtxt.includes(T1442_ERRATUM) && !qtxt.includes("《根本說一切有部毘奈耶》卷24"), "T1442 shows vol25 per X-1 with the registry vol24 noted, never the uncorrected vol24 title alone");
       ok(qtxt.includes("MA 14、T1442 在王象後及結尾有偈；MN 61 無這兩處偈。"), w + " shows verses difference");
       ok(await page.locator('[data-el="quote"] [data-separate-note]').isVisible(), w + " shows separateNote");
       if (w === "T1442") ok(qtxt.includes("僅見於 T1442") && qtxt.includes("指錯"), "T1442 extra origin tagged only to T1442");
@@ -441,7 +443,7 @@ try {
     const badFigs = await page.evaluate(() => [...document.querySelectorAll('[data-el="closing"] figure.rh-quote')].filter(f => { const c = f.querySelector("figcaption")?.innerText || ""; return !c.includes("登錄摘要，不是經文原句") || !(c.includes("MN 61:") || c.includes("T01") || c.includes("T23")); }).length);
     eq(badFigs, 0, "every closing quote cites witness + locator + summary label");
     const ctext = await page.locator('[data-el="closing"]').innerText();
-    ok(ctext.includes("《根本說一切有部毘奈耶》卷24") && !ctext.includes("卷25"), "closing shows the exact registry title vol24, never the altered vol25 title (R-26)");
+    ok(ctext.includes(T1442_ERRATUM) && !ctext.includes("《根本說一切有部毘奈耶》卷24"), "closing shows vol25 per X-1 erratum with registry vol24 noted");
     ok(ctext.includes("登錄摘要，非經文逐字；措辭以原文為準") && !ctext.includes("傾去多水餘留少許"), "closing differences summary labelled, no invented T1442 original wording");
     ok(ctext.includes("ṭhapetvā、chaḍḍetvā、nikkujjitvā、ukkujjitvā") && ctext.includes("瀉留少水、盡瀉棄、覆著地、發令仰") && ctext.includes("留少水、瀉盡、傾側、覆地"), "closing shows MN61/MA14 originals and the T1442 registry summary, each in its place");
     ok(ctext.includes("提醒羅睺羅故意妄語而不慚愧會使出家修行失去實質"), "closing shows story vessel quote");
