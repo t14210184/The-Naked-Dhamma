@@ -114,8 +114,21 @@ export function mount(el, ctx) {
       <h3>模型的限制</h3><p>${esc(scene.closing.limits)}</p><p class="note">現代改編／示意：${esc(MODEL_NOTE)}</p>`;
   }
 
+  // WebKit does not (re)start CSS animations on SVG descendants of a group that was display:none
+  // when styles resolved, even after the group is shown again. Restart idle motion whenever a part
+  // becomes visible (screen lifted or a part shown) so Safari/iPhone moves like other engines.
+  const IDLE_SEL = ".p .flap,.p .sway,.p .swish,.p .breath,.p .lid";
+  function kickIdle() {
+    if (still()) return;
+    for (const el of root.querySelectorAll(IDLE_SEL)) {
+      el.style.animation = "none";
+      void el.getBoundingClientRect();
+      el.style.animation = "";
+    }
+  }
   function showPart(at) {
     for (const [id, n] of partEls) n.classList.toggle("on", id === at);
+    if (at) kickIdle();
   }
   function renderMarks(g) {
     marks.innerHTML = g.seen.map(id => { const p = partById(id); return `<circle cx="${p.cx}" cy="${p.cy - 24}" r="4.6"></circle>`; }).join("");
@@ -135,6 +148,7 @@ export function mount(el, ctx) {
   function update(state, prev) {
     if (disposed) return;
     const g = state.game, pg = prev && prev.game;
+    const screenChanged = root.dataset.screen !== g.screen;
     root.dataset.screen = g.screen;
     root.dataset.argued = g.argued ? "1" : "0";
     if (comfortOn()) root.dataset.comfort = ""; else delete root.dataset.comfort;
@@ -156,6 +170,7 @@ export function mount(el, ctx) {
       root.removeAttribute("data-flying");
       showPart(g.at);
     }
+    if (screenChanged && g.screen === "up") kickIdle();
     if (moved && figHead && !still()) { figHead.classList.remove("react"); void root.offsetWidth; figHead.classList.add("react"); }
     svg.setAttribute("aria-label", target ? `紙屏後有一頭大象，小窗現在露出${target.label}` + (g.screen === "up" ? "；紙屏已升起" : "") : "紙屏後有一頭大象，屏上只開一個小窗");
 

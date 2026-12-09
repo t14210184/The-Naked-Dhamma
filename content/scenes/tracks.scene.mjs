@@ -84,6 +84,7 @@ export default {
       branch: { name: "折枝", inspect: "現代改編／示意：高處有一根折斷的樹枝。追象者抬頭細看。這是巴利本列舉的痕跡。", sound: "（樹葉輕響）", aria: "細看這個痕跡：折枝（巴利本列舉）" }
     },
     heldSound: "現代改編／示意：（搖頭時衣料的聲音）",
+    stepSound: "現代改編／示意：（踩過落葉的腳步聲）",
     closingHeadings: { saw: "你看到的", scripture: "經文說的", limits: "模型的限制" },
     sawInspected: "你細看過的痕跡：",
     sawNone: "你沒有細看任何痕跡，直接走到了林間空地。",

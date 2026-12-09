@@ -219,6 +219,7 @@ export function mount(el, ctx) {
     if (g.verdict === "held") return U.heldSound;
     if (g.stance === "inspect" && c) return U.clues[c.id].sound;
     if (g.pos === LAST) return U.seenSound;
+    if (prev && prev.pos !== g.pos) return U.stepSound;
     return "";
   }
 
