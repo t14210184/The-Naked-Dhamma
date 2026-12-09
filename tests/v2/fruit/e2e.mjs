@@ -107,12 +107,19 @@ async function dragCardTo(page, step, slotStep) {
   await page.mouse.up();
 }
 async function dragCardOutside(page, step) {
+  await page.locator(".fruit-stage").scrollIntoViewIfNeeded();
   const card = await page.locator(`[data-part="card-${step}"]`).evaluate((n) => { const b = n.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
   const stage = await page.locator(".fruit-stage").evaluate((n) => { const b = n.getBoundingClientRect(); return { x: b.x, y: b.y }; });
   await page.mouse.move(card.x, card.y);
   await page.mouse.down();
   await page.mouse.move(stage.x + 8, stage.y + 8, { steps: 12 });
   await page.mouse.up();
+}
+async function svgClientPoint(page, sx, sy) {
+  return page.locator(".fruit-stage svg").evaluate((svg, [x, y]) => {
+    const r = svg.getBoundingClientRect();
+    return { x: r.left + (x / 320) * r.width, y: r.top + (y / 240) * r.height };
+  }, [sx, sy]);
 }
 const noOverflow = async (page, where) => {
   const o = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, win: window.innerWidth }));
@@ -345,6 +352,87 @@ try {
       await page.locator(act("reset")).scrollIntoViewIfNeeded();
       await press(page, "click", "reset");
       eq(await attr(page, "data-complete"), "0", "buttons still work after dragging");
+    });
+    await R.T("repeated outside/rejected drags do not hijack adjacent forgiving-grab cards", async () => {
+      for (let i = 0; i < 4; i++) {
+        await dragCardOutside(page, "servant");
+        await dragCardTo(page, "servant", "dependent");
+      }
+      await dragCardTo(page, "servant", "servant");
+      await page.waitForFunction(() => document.querySelector(".fruit").dataset.front === "servant");
+      await dragCardTo(page, "dependent", "dependent");
+      await page.waitForFunction(() => document.querySelector(".fruit").dataset.front === "dependent");
+      // Cross-slot drop of confession onto dependent slot previously left a phantom snap-back
+      // hit line passing beneath card-deeper and hijacking grabs just below card-deeper.
+      await dragCardTo(page, "confession", "dependent");
+      eq(await attr(page, "data-revealed-deeper"), "0");
+      const grabBelowDeeper = await svgClientPoint(page, 197, 138);
+      const deeperSlot = await svgClientPoint(page, 197, 191);
+      await page.mouse.move(grabBelowDeeper.x, grabBelowDeeper.y);
+      await page.mouse.down();
+      await page.mouse.move(deeperSlot.x, deeperSlot.y, { steps: 12 });
+      await page.mouse.up();
+      await page.waitForFunction(() => document.querySelector(".fruit").dataset.front === "deeper");
+      eq(await attr(page, "data-revealed-deeper"), "1", "forgiving grab picks deeper, not old confession snap path");
+    });
+    await R.T("stray pointerId and scroll during drag do not abort or mis-hit an active drag", async () => {
+      await page.locator(".fruit-stage").scrollIntoViewIfNeeded();
+      const from = await svgClientPoint(page, 271, 99);
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      await page.mouse.move(from.x, from.y + 30, { steps: 4 });
+      await page.evaluate(() => {
+        window.dispatchEvent(new PointerEvent("pointermove", { pointerId: 99, clientX: 10, clientY: 10, bubbles: true }));
+        window.dispatchEvent(new PointerEvent("pointerup", { pointerId: 99, clientX: 10, clientY: 10, bubbles: true }));
+        window.dispatchEvent(new PointerEvent("pointercancel", { pointerId: 99, clientX: 10, clientY: 10, bubbles: true }));
+        window.scrollBy(0, 24);
+      });
+      const to = await svgClientPoint(page, 271, 191);
+      await page.mouse.move(to.x, to.y, { steps: 8 });
+      await page.mouse.up();
+      await page.waitForFunction(() => document.querySelector(".fruit").dataset.complete === "1");
+    });
+    await R.T("stage partly off-screen still allows dragging visible card onto visible slot", async () => {
+      await page.locator(act("reset")).scrollIntoViewIfNeeded();
+      await press(page, "click", "reset");
+      await page.evaluate(() => {
+        const r = document.querySelector(".fruit-stage").getBoundingClientRect();
+        window.scrollTo(0, window.scrollY + r.top + r.height * 0.3);
+      });
+      const visibleCardLower = await svgClientPoint(page, 49, 108);
+      const slot = await svgClientPoint(page, 49, 191);
+      await page.mouse.move(visibleCardLower.x, visibleCardLower.y);
+      await page.mouse.down();
+      await page.mouse.move(slot.x, slot.y, { steps: 10 });
+      await page.mouse.up();
+      await page.waitForFunction(() => document.querySelector(".fruit").dataset.front === "servant");
+    });
+    await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
+    await ctx.close();
+  }
+
+  R.group("drag-touch");
+  {
+    const { ctx, page, errs } = await open(390, { touch: true });
+    await R.T("touch context: stage svg has touch-action:none and touch pointer drag + tap buttons work", async () => {
+      const ta = await page.evaluate(() => ({
+        svg: getComputedStyle(document.querySelector(".fruit-stage svg")).touchAction,
+        card: getComputedStyle(document.querySelector('[data-part="card-servant"]')).touchAction,
+      }));
+      eq(ta.svg, "none", "stage svg touch-action must be none");
+      eq(ta.card, "none", "card touch-action must be none");
+      await page.locator(".fruit-stage").scrollIntoViewIfNeeded();
+      const from = await svgClientPoint(page, 49, 99);
+      const to = await svgClientPoint(page, 49, 191);
+      await page.evaluate(([f, t]) => {
+        const card = document.querySelector('[data-part="card-servant"]');
+        card.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 2, pointerType: "touch", clientX: f.x, clientY: f.y, bubbles: true }));
+        window.dispatchEvent(new PointerEvent("pointermove", { pointerId: 2, pointerType: "touch", clientX: (f.x + t.x) / 2, clientY: (f.y + t.y) / 2, bubbles: true }));
+        window.dispatchEvent(new PointerEvent("pointerup", { pointerId: 2, pointerType: "touch", clientX: t.x, clientY: t.y, bubbles: true }));
+      }, [from, to]);
+      await page.waitForFunction(() => document.querySelector(".fruit").dataset.front === "servant");
+      await press(page, "tap", "ask-dependent");
+      eq(await attr(page, "data-front"), "dependent");
     });
     await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();

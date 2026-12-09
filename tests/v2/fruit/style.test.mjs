@@ -206,3 +206,9 @@ test("focus: .fruit :focus-visible outline is at least 2px wide", () => {
   const width = pxValue(declValue(rule, "outline"), ".fruit :focus-visible outline");
   assert.ok(width >= 2, `.fruit :focus-visible outline width must be >= 2px, got ${width}px`);
 });
+
+test("stage svg disables browser touch scrolling so vertical card drags do not pointercancel", () => {
+  const rule = findExactRule(".fruit .fruit-stage svg");
+  assert.ok(rule, 'missing rule with selector exactly ".fruit .fruit-stage svg"');
+  assert.equal(declValue(rule, "touch-action"), "none");
+});

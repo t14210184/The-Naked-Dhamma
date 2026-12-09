@@ -12,7 +12,7 @@ export const FRUIT_CSS = `
 .fruit .fruit-tag{display:inline-block;background:var(--f-note);border-radius:8px;padding:.1em .7em;font-size:.875em;line-height:1.6;margin:.2em 0}
 .fruit .fruit-invite{font-size:1.25em;font-weight:700;margin:.3em 0 .5em}
 .fruit .fruit-stage{position:relative;border:2px solid var(--f-line);border-radius:14px;overflow:hidden;aspect-ratio:320/240;touch-action:manipulation}
-.fruit .fruit-stage svg{display:block;width:100%;height:100%}
+.fruit .fruit-stage svg{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
 .fruit .fruit-caption{min-height:3.4em;background:var(--f-surface);border:1px solid var(--f-line);border-radius:10px;padding:.5em .8em;margin:.5em 0}
 .fruit .fruit-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6em 0}
 .fruit button{-webkit-tap-highlight-color:transparent;font:inherit;line-height:1.35;color:var(--f-ink);background:var(--f-surface);border:2px solid var(--f-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
