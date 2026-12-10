@@ -157,7 +157,36 @@ async function scrollEndpointsAboveBar(page, cardSel, targetSel) {
     if (desired !== cur) window.scrollTo(0, desired);
   }, [cardSel, targetSel]);
 }
+// Wait for a settled layout before measuring or hit-testing: document fonts finished
+// loading, no card is mid-glide, and the measured boxes + scroll position are identical
+// across two consecutive animation frames (bounded timeout). A completed drag's card
+// glides back to its slot (transition:transform .35s) still covering the board centre it
+// was dropped on, and on WebKit the scroll-into-view / a font swap can still be moving
+// boxes when they are sampled between two evaluates -- both leave the settled layout
+// correct yet make a centre hit test report the gliding card (or a stale box) instead of
+// the board. This only waits for the settled state a user pauses in; every assertion and
+// guard below still applies unchanged to that settled layout.
+async function waitLayoutSettled(page, sels) {
+  await page.waitForFunction((list) => {
+    if (document.fonts && document.fonts.status !== "loaded") { window.__dgSettledPrev = null; return false; }
+    const identity = (n) => {
+      const t = getComputedStyle(n).transform;
+      if (t === "none") return true;
+      const m = /^matrix\(([^)]+)\)$/.exec(t);
+      if (!m) return false;
+      const v = m[1].split(",").map(Number);
+      return v[0] === 1 && v[1] === 0 && v[2] === 0 && v[3] === 1 && Math.abs(v[4]) < 0.5 && Math.abs(v[5]) < 0.5;
+    };
+    if (![...document.querySelectorAll(".dhamma-gift-card")].every(identity)) { window.__dgSettledPrev = null; return false; }
+    const snap = (sel) => { const r = document.querySelector(sel)?.getBoundingClientRect(); return r ? [r.left, r.top, r.width, r.height].join(",") : "missing"; };
+    const cur = [...list.map(snap), window.scrollX, window.scrollY].join("|");
+    const same = window.__dgSettledPrev === cur;
+    window.__dgSettledPrev = cur;
+    return same;
+  }, sels, { timeout: 5000, polling: "raf" });
+}
 async function dragCard(page, card) {
+  await waitLayoutSettled(page, [`[data-act="place"][data-card="${card}"]`, `[data-act="board"]`]);
   const cardLoc = page.locator(selAct("place", card));
   const boardLoc = page.locator(selAct("board"));
   const before = await page.evaluate(() => window.__h.store.getState().history.map((h) => `${h.type}:${h.card || ""}`));
@@ -324,10 +353,15 @@ try {
 
     if (width < 1000) {
       await R.T("a card and the board are in the viewport together at narrow width", async () => {
+        // Settle first (fonts, any drag glide-back, in-progress scroll) so the scroll
+        // computation and the measurement below see the same final layout, then settle
+        // again after scrolling before asserting. Assertions are unchanged.
+        await waitLayoutSettled(page, [`[data-act="place"][data-card="uv-craving"]`, `[data-act="board"]`]);
         await page.locator(selAct("place", "uv-craving")).evaluate((n) => n.scrollIntoView({ block: "center" }));
         // Centring the card alone can leave the board's centre under the fixed source bar on
         // WebKit; a user scrolls a little further so both are visible above the bar.
         await scrollEndpointsAboveBar(page, `[data-act="place"][data-card="uv-craving"]`, `[data-act="board"]`);
+        await waitLayoutSettled(page, [`[data-act="place"][data-card="uv-craving"]`, `[data-act="board"]`]);
         const v = await page.evaluate(() => {
           const box = (sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }; };
           const inside = (r) => r.top >= 0 && r.left >= 0 && r.bottom <= window.innerHeight && r.right <= window.innerWidth;
