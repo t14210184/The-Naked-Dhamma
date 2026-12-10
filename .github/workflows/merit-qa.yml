@@ -115,8 +115,8 @@ jobs:
       - name: Verify R11 product state stays separate from R9 content phase
         run: node scripts/verify-product-state.mjs
       - name: Verify R11 prototype build, unit and browser tests
-        # A hang fails the step (per-file and step limits) instead of stalling the job; every log is kept in the uploaded screenshots artifact.
-        timeout-minutes: 25
+        # A hang fails the step (per-file and step limits) instead of stalling the job; every log is kept in the uploaded screenshots artifact. Limit raised 25->40 in batch 29: the suite grew with the scenes and timed out while still passing; no test was removed.
+        timeout-minutes: 40
         run: |
           set -euo pipefail
           if test -f tests/v2/run.mjs; then

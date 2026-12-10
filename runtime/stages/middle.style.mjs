@@ -6,16 +6,19 @@
 // scroll-margin-bottom on buttons keeps programmatic scroll-into-view from sliding a centre
 // under the fixed source bar at the viewport bottom.
 // Wrapping fallback: engines without overflow-wrap:anywhere drop that value, so every
-// breakable text rule declares overflow-wrap:break-word (and word-break:break-word) BEFORE
-// the anywhere declaration. Supporting engines still end at anywhere (unchanged cascade);
-// others keep break-word, which breaks the long citation identifiers (claim/evidence ids
-// and witness titles such as Kaccānagottasutta) instead of overflowing the closing panel.
-// Grid tracks are minmax(0,1fr) and grid/flex items carry min-width:0 so a track can
-// shrink below its content's min-content and let the text wrap.
+// breakable text rule declares overflow-wrap:break-word BEFORE the anywhere declaration
+// and word-break:break-all between them. Supporting engines still end at anywhere
+// (unchanged cascade); others keep break-word plus break-all, which WebKit has always
+// honoured between any two characters, so the long citation identifiers (claim/evidence
+// ids and witness titles such as Kaccānagottasutta) break instead of overflowing.
+// The .middle * rule carries the same declarations on every descendant, so no closing
+// text depends on WebKit inheriting overflow-wrap/word-break/text-size-adjust from an
+// ancestor, and max-width:100%/min-width:0 caps every box at its container on every
+// descendant. Grid tracks are minmax(0,1fr) so a track can shrink below min-content.
 export const MIDDLE_CSS = `
 .middle{--m-ink:var(--ink,#2a2118);--m-surface:var(--surface,#fffaf0);--m-line:var(--line,#bba98c);--m-accent:var(--accent,#7a4a1c);--m-on-accent:var(--on-accent,#fff);--m-focus:var(--focus,#0b57d0);--m-note:var(--note,#efe3cc);
-  color:var(--m-ink);font-size:1rem;line-height:1.7;max-width:36rem;margin:.6em auto;min-width:0;overflow-wrap:break-word;word-break:break-word;overflow-wrap:anywhere;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-.middle *{box-sizing:border-box}
+  color:var(--m-ink);font-size:1rem;line-height:1.7;max-width:min(36rem,100%);margin:.6em auto;min-width:0;overflow-wrap:break-word;word-break:break-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.middle *{box-sizing:border-box;max-width:100%;min-width:0;overflow-wrap:break-word;word-break:break-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .middle [hidden]{display:none!important}
 .middle h2,.middle h3{margin:.9em 0 .3em;line-height:1.35}
 .middle h2{font-size:1.3em}
@@ -46,18 +49,18 @@ export const MIDDLE_CSS = `
 .middle .middle-stationbtn.is-over{outline:4px solid var(--m-focus);outline-offset:3px;background:var(--m-note)}
 .middle .middle-stationlabel{font-size:1.25em;font-weight:700;line-height:1.4}
 .middle .middle-stationstate{font-size:.875em;line-height:1.5}
-.middle .middle-stationsrc{font-size:.875em;line-height:1.5;margin:0;background:var(--m-note);border-radius:8px;padding:.3em .6em;min-width:0;overflow-wrap:break-word;word-break:break-word;overflow-wrap:anywhere}
-.middle .middle-stationsrc cite{display:block;font-style:normal;opacity:.85;min-width:0;overflow-wrap:break-word;word-break:break-word;overflow-wrap:anywhere}
+.middle .middle-stationsrc{font-size:.875em;line-height:1.5;margin:0;background:var(--m-note);border-radius:8px;padding:.3em .6em;min-width:0;overflow-wrap:break-word;word-break:break-all;overflow-wrap:anywhere}
+.middle .middle-stationsrc cite{display:block;font-style:normal;opacity:.85;min-width:0;overflow-wrap:break-word;word-break:break-all;overflow-wrap:anywhere}
 .middle button[data-idle="true"]{border-style:dashed}
 .middle .middle-srcs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem;margin:.6em 0 .2em}
 .middle .middle-readout{background:var(--m-surface);border:1px solid var(--m-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
 .middle .middle-readout ul{margin:.3em 0;padding-left:1.2em}
 .middle .middle-readout li{margin:.2em 0}
 .middle .middle-note{font-size:.875em;color:inherit;opacity:.85}
-.middle .middle-closing{border:2px solid var(--m-accent);border-radius:14px;background:var(--m-surface);padding:.3em 1em 1em;margin:1em 0;min-width:0;overflow-wrap:break-word;word-break:break-word;overflow-wrap:anywhere}
+.middle .middle-closing{border:2px solid var(--m-accent);border-radius:14px;background:var(--m-surface);padding:.3em 1em 1em;margin:1em 0;min-width:0;overflow-wrap:break-word;word-break:break-all;overflow-wrap:anywhere}
 .middle .middle-closing h2:focus{outline:none}
-.middle blockquote{margin:.6em 0;margin-inline:0;padding:.2em .9em;border-left:4px solid var(--m-accent);background:var(--m-note);border-radius:0 8px 8px 0;min-width:0;overflow-wrap:break-word;word-break:break-word;overflow-wrap:anywhere}
-.middle blockquote cite{display:block;font-style:normal;font-size:.875em;opacity:.85;min-width:0;overflow-wrap:break-word;word-break:break-word;overflow-wrap:anywhere}
+.middle blockquote{margin:.6em 0;margin-inline:0;padding:.2em .9em;border-left:4px solid var(--m-accent);background:var(--m-note);border-radius:0 8px 8px 0;min-width:0;overflow-wrap:break-word;word-break:break-all;overflow-wrap:anywhere}
+.middle blockquote cite{display:block;font-style:normal;font-size:.875em;opacity:.85;min-width:0;overflow-wrap:break-word;word-break:break-all;overflow-wrap:anywhere}
 @keyframes middle-sway{from{transform:translateY(0)}to{transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){.middle *,.middle *::before,.middle *::after{animation:none!important;transition:none!important}}
 .middle[data-calm="1"] *,.middle[data-calm="1"] *::before,.middle[data-calm="1"] *::after{animation:none!important;transition:none!important}
