@@ -263,9 +263,9 @@ jobs:
           node scripts/verify-content-scope.mjs --native-matrix
       - name: Verify R11 scenes in native WebKit (R11 scenes' own acceptance, not the R9 pages)
         # Only R11 e2e files that select their engine through tests/v2/engine.mjs can run here; any other
-        # file is listed as WEBKIT_NOT_RUN so a chromium-only test is never reported as a WebKit pass.
+        # file is listed as WEBKIT_NOT_RUN so a chromium-only test is never reported as a WebKit pass. Limit raised 25->40 in batch 32: every scene passed but the step timed out as scenes grew; no test removed.
         if: ${{ !cancelled() && matrix.engine == 'webkit' && matrix.batch == 0 && steps.browser_deps.outcome == 'success' }}
-        timeout-minutes: 25
+        timeout-minutes: 40
         env:
           R11_BROWSER: webkit
         run: |
