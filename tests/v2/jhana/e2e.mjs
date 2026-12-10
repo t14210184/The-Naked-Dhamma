@@ -98,12 +98,72 @@ async function pressSel(page, mode, sel, key = "Enter") {
 const press = (page, mode, name, card, key) => pressSel(page, mode, selAct(name, card), key);
 const pressShelf = (page, mode, shelf, key) => pressSel(page, mode, selShelf(shelf), key);
 const unitOnShelf = (page, card) => page.locator(`[data-cardunit="${card}"]`).getAttribute("data-onshelf");
+// scrollIntoViewIfNeeded scrolls the MINIMUM amount: on WebKit that puts the drop target's
+// bottom flush with the viewport bottom (its minimal scroll does not honour
+// scroll-margin-bottom the way Chromium's does), so a 96px-tall shelf's centre lands at
+// y~796, under the fixed source bar (top 783). A real user simply scrolls a little further
+// until the card and the shelf are visible above the bar; this does that same extra scroll
+// in ONE computed step. (The previous version looped between "shelf bottom 12px above the
+// bar" and "card centre back below the top edge": for the topmost card, formula-first, the
+// shelf-bottom-to-card-centre span is ~771px, wider than the 771px that combination leaves,
+// so it oscillated and stopped (iteration cap) with the card centre at y=-0.3. The tiers
+// below relax only this helper's own preferences -- shelf-bottom clearance first, then the
+// card-top requirement -- never the guard in dragCard, which still refuses any centre
+// outside the viewport or at/under barTop and any centre not hit-testable.
+async function scrollEndpointsAboveBar(page, cardSel, targetSel) {
+  await page.evaluate(([cSel, tSel]) => {
+    const bar = document.getElementById("source-bar");
+    const card = document.querySelector(cSel);
+    const target = document.querySelector(tSel);
+    if (!card || !target) return;
+    const cur = window.scrollY;
+    const barTop = bar ? bar.getBoundingClientRect().top : window.innerHeight;
+    const cRect = card.getBoundingClientRect();
+    const tRect = target.getBoundingClientRect();
+    // Document coordinates (scroll-invariant): final rect = doc coordinate - new scrollY.
+    const cTop = cRect.top + cur;
+    const cCentre = cTop + cRect.height / 2;
+    const tBottom = tRect.bottom + cur;
+    const tCentre = tRect.top + cur + tRect.height / 2;
+    const EPS = 1; // fallback tiers keep centres >=1px inside the hard edges
+    // Feasible scrollY interval for one preference tier: lo = scroll at least this far,
+    // hi = scroll at most this far. Every tier keeps both centres inside the viewport and
+    // strictly above barTop (the guard's hard criteria, with EPS to spare).
+    const interval = (bottomLimit, centreTopMin, needCardTop) => {
+      let lo = Math.max(cCentre - (barTop - EPS), tCentre - (barTop - EPS));
+      if (bottomLimit !== null) lo = Math.max(lo, tBottom - bottomLimit);
+      let hi = Math.min(cCentre - centreTopMin, tCentre);
+      if (needCardTop) hi = Math.min(hi, cTop);
+      return [lo, hi];
+    };
+    const tiers = [
+      interval(barTop - 12, 12, true), // shelf bottom clears the bar by 12px, card fully on screen
+      interval(barTop, EPS, true), // shelf bottom at the bar top, card fully on screen
+      interval(barTop, 8, false), // shelf bottom at the bar top, card centre >=8px from the top
+      interval(barTop, EPS, false), // shelf bottom at the bar top, card centre >=1px from the top
+      interval(null, EPS, false), // centres only: shelf bottom may pass under the bar, its centre cannot
+    ];
+    let desired = null;
+    for (let i = 0; i < tiers.length; i++) {
+      const [lo, hi] = tiers[i];
+      if (lo > hi) continue;
+      // Tier 1: smallest move that satisfies it (keeps positions engines already got right).
+      // Fallback tiers: midpoint, balancing the margins to both hard edges.
+      desired = i === 0 ? Math.min(Math.max(cur, lo), hi) : (lo + hi) / 2;
+      break;
+    }
+    if (desired === null) return; // no scroll position satisfies even the centres; the guard reports it
+    desired = Math.max(0, desired);
+    if (desired !== cur) window.scrollTo(0, desired);
+  }, [cardSel, targetSel]);
+}
 async function dragCard(page, card, shelf) {
   const cardLoc = page.locator(selAct("set-on", card));
   const shelfLoc = page.locator(selShelf(shelf));
   const before = await page.evaluate(() => window.__h.store.getState().history.map((h) => `${h.type}:${h.card || ""}:${h.shelf || ""}`));
   await cardLoc.scrollIntoViewIfNeeded();
   await shelfLoc.scrollIntoViewIfNeeded();
+  await scrollEndpointsAboveBar(page, `[data-act="set-on"][data-card="${card}"]`, `[data-act="shelf"][data-shelf="${shelf}"]`);
   // Both centres must be inside the viewport and hit-testable at once, otherwise a real drag has nowhere to go.
   const pts = await page.evaluate(
     ([cardSel, shelfSel]) => {

@@ -214,8 +214,13 @@ async function assertClosing(page, scene, variant) {
   for (let i = 0; i < expectedQuotes.length; i++) {
     const q = expectedQuotes[i];
     eq(data.blockquotes[i].snippet, q.snippet, `blockquote ${i} snippet`);
-    const src = q.witness === "claim" ? scene.witnesses[line.witness] : scene.witnesses[q.witness];
-    const expectedFooter = `登錄摘要，不是經文原句｜出處：${src ? src.title + "｜" + src.locator : "命題說明（登錄）"}`;
+    const claimId = typeof scene.claim === "string" ? scene.claim : scene.claim && scene.claim.id;
+    const isClaim = q.witness === "claim";
+    const src = isClaim ? null : scene.witnesses[q.witness];
+    const identity = isClaim ? (claimId ? `｜命題 ${claimId}` : "") : `｜證據 ${q.witness}`;
+    const fieldSeg = q.field ? `｜登錄欄位：${q.field}` : "";
+    const from = src ? `${src.title}｜${src.locator}` : "命題說明（登錄）";
+    const expectedFooter = `登錄摘要，不是經文原句${identity}${fieldSeg}｜出處：${from}`;
     eq(data.blockquotes[i].footer, expectedFooter, `blockquote ${i} footer`);
   }
 
