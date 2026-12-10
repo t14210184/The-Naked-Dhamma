@@ -310,9 +310,20 @@ export function mount(el, ctx) {
     return inside ? { kind: "table" } : null;
   }
   let dragStart = null;
+  let dragPointerId = null;
+  let dragOffs = [];
+  // Only the pointer that started the drag may move or end it; a synthetic event without a
+  // pointerId (or before any id was recorded) is treated as that pointer, never as another one.
+  const samePointer = (ev) => !ev || dragPointerId == null || typeof ev.pointerId !== "number" || ev.pointerId === dragPointerId;
+  function endDragListeners() {
+    for (const off of dragOffs) off();
+    dragOffs = [];
+  }
   function endDrag(ev, cancelled) {
     if (!dragging) return;
     dragging = false;
+    dragPointerId = null;
+    endDragListeners();
     const { gx, gy } = art.parts[0];
     for (const n of [gx, gy]) { if (n.style) { n.style.transition = ""; n.style.transitionDelay = ""; } }
     void dragStart; dragStart = null;
@@ -320,6 +331,26 @@ export function mount(el, ctx) {
     if (zone && zone.kind === "table") act({ type: "CHECK" }, complete(ctx.getState().game) ? checkNoop() : null);
     else if (ev && !cancelled) { setCaption(text.droppedOff); ctx.announce(text.droppedOff); }
     placeToken(ctx.getState().game);
+  }
+  // Capture loss alone is not a release (the vinaya-money guard): while a button is still
+  // pressed the window move/up tracking below still owns the drag, so a mid-press
+  // lostpointercapture (WebKit can fire one without an up) must not cancel a live lift.
+  // With no button pressed the up was missed; cancel then.
+  function onLostPointerCapture(ev) {
+    if (!dragging || !samePointer(ev)) return;
+    if (ev && ev.buttons) return;
+    endDrag(ev, true);
+  }
+  // Move/up/cancel are also tracked on the window while a drag is live, so the drop is still
+  // seen if pointer capture is unavailable or the pointer is released outside the svg.
+  // Removed in endDrag and dispose.
+  function attachDragListeners() {
+    if (!win || typeof win.addEventListener !== "function") return;
+    endDragListeners();
+    const add = (type, fn) => { win.addEventListener(type, fn); dragOffs.push(() => win.removeEventListener(type, fn)); };
+    add("pointermove", (ev) => { if (dragging && samePointer(ev)) moveDrag(ev); });
+    add("pointerup", (ev) => { if (dragging && samePointer(ev)) endDrag(ev, false); });
+    add("pointercancel", (ev) => { if (dragging && samePointer(ev)) endDrag(ev, true); });
   }
   function moveDrag(ev) {
     if (!dragging || !dragStart) return;
@@ -336,17 +367,19 @@ export function mount(el, ctx) {
     const p = svgPoint(ev);
     if (!p) return;
     dragging = true;
+    dragPointerId = ev && typeof ev.pointerId === "number" ? ev.pointerId : null;
     dragStart = { p, spot: { ...currentSpot } };
-    try { art.parts[0].gx.setPointerCapture(ev.pointerId); } catch { /* capture is best-effort; the svg-level handlers below still finish the drag */ }
+    attachDragListeners();
+    try { art.parts[0].gx.setPointerCapture(ev.pointerId); } catch { /* capture is best-effort; the window tracking above still finishes the drag */ }
     for (const n of [art.parts[0].gx, art.parts[0].gy]) { if (n.style) n.style.transition = "none"; }
     ev.preventDefault();
   }
   const gx = art.parts[0].gx;
   offs.push(on(gx, "pointerdown", (ev) => beginDrag(ev)));
-  offs.push(on(gx, "pointermove", (ev) => moveDrag(ev)));
-  offs.push(on(gx, "pointerup", (ev) => endDrag(ev, false)));
-  offs.push(on(gx, "pointercancel", (ev) => endDrag(ev, true)));
-  offs.push(on(gx, "lostpointercapture", (ev) => endDrag(ev, true)));
+  offs.push(on(gx, "pointermove", (ev) => { if (samePointer(ev)) moveDrag(ev); }));
+  offs.push(on(gx, "pointerup", (ev) => { if (samePointer(ev)) endDrag(ev, false); }));
+  offs.push(on(gx, "pointercancel", (ev) => { if (samePointer(ev)) endDrag(ev, true); }));
+  offs.push(on(gx, "lostpointercapture", (ev) => onLostPointerCapture(ev)));
   // Forgiving grab: a stage press that lands on no token (e.g. the token is still travelling
   // back after a retry) grabs the token when it is within reach instead of missing it entirely.
   offs.push(on(art.svg, "pointerdown", (ev) => {
@@ -355,9 +388,10 @@ export function mount(el, ctx) {
     if (!p) return;
     if (Math.hypot(p.x - currentSpot.x, p.y - currentSpot.y) < 30) beginDrag(ev);
   }));
-  offs.push(on(art.svg, "pointermove", (ev) => moveDrag(ev)));
-  offs.push(on(art.svg, "pointerup", (ev) => endDrag(ev, false)));
-  offs.push(on(art.svg, "pointercancel", (ev) => endDrag(ev, true)));
+  offs.push(on(art.svg, "pointermove", (ev) => { if (samePointer(ev)) moveDrag(ev); }));
+  offs.push(on(art.svg, "pointerup", (ev) => { if (samePointer(ev)) endDrag(ev, false); }));
+  offs.push(on(art.svg, "pointercancel", (ev) => { if (samePointer(ev)) endDrag(ev, true); }));
+  offs.push(on(art.svg, "lostpointercapture", (ev) => onLostPointerCapture(ev)));
 
   applyCalm();
   update(ctx.getState());
@@ -367,6 +401,9 @@ export function mount(el, ctx) {
     dispose() {
       if (disposed) return;
       disposed = true;
+      dragging = false;
+      dragPointerId = null;
+      endDragListeners();
       for (const off of offs) off();
       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
       if (unsubComfort) unsubComfort();

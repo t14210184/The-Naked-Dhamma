@@ -401,6 +401,29 @@ try {
       eq((await page.locator("[data-limits]").innerText()).trim(), claim.limitations, "limits verbatim in closing");
     });
 
+    await R.T("every witness <cite> renders 證據登錄 exactly once (table, readout, closing); claim cites render it zero times", async () => {
+      const cites = await page.evaluate(() => [...document.querySelectorAll(".vinaya-money blockquote")].map((b) => {
+        const cite = b.querySelector("cite");
+        const t = cite ? cite.textContent : "";
+        return { table: b.dataset.tableQuote || "", witness: b.dataset.witnessQuote || "", statement: b.dataset.statementQuote || "", quote: b.dataset.quote || "", count: (t.match(/證據登錄/g) || []).length, labelCount: (t.match(/證據登錄：/g) || []).length, text: t };
+      }));
+      const table = cites.filter((c) => c.table);
+      const witness = cites.filter((c) => c.witness);
+      const statement = cites.filter((c) => c.statement);
+      const closingWitness = cites.filter((c) => c.quote && c.quote !== "claim");
+      const closingClaim = cites.filter((c) => c.quote === "claim");
+      eq(table.length, 6, "six table cites");
+      eq(witness.length, 6, "six readout witness cites");
+      eq(statement.length, 1, "one statement cite");
+      eq(closingWitness.length, 6, "six closing witness cites");
+      eq(closingClaim.length, 1, "one closing claim cite");
+      for (const c of [...table, ...witness, ...closingWitness]) {
+        eq(c.count, 1, `證據登錄 exactly once in cite: ${c.text.slice(0, 80)}`);
+        eq(c.labelCount, 1, `證據登錄：label exactly once in cite: ${c.text.slice(0, 80)}`);
+      }
+      for (const c of [...statement, ...closingClaim]) eq(c.count, 0, `claim cite must not render 證據登錄: ${c.text.slice(0, 80)}`);
+    });
+
     await R.T("visible modern text has no points, money counter, rewards or timers anywhere", async () => {
       const t = modernOnly(await visibleText(page));
       for (const w of FORBIDDEN) ok(!t.includes(w), `forbidden "${w}"`);
@@ -548,13 +571,71 @@ try {
     const { ctx, page, errs } = await open(390, { touch: true });
     await R.T("toggling comfort at runtime calms the scene and toggling back restores it", async () => {
       eq(await attr(page, "data-calm"), "0");
+      eq(await attr(page, "data-comfort"), "0");
+      eq(await page.evaluate(() => window.__h.comfort.on), false, "harness comfort.on live getter is false before toggling");
       eq(await page.locator(".vs-sway").first().evaluate((n) => getComputedStyle(n).animationName), "vinaya-money-sway");
       await page.locator("#comfort-toggle").tap();
       await page.waitForFunction(() => document.querySelector(".vinaya-money").dataset.calm === "1");
+      eq(await attr(page, "data-comfort"), "1");
+      eq(await page.evaluate(() => window.__h.comfort.on), true, "harness comfort.on live getter follows the toggle");
       eq(await page.locator(".vs-sway").first().evaluate((n) => getComputedStyle(n).animationName), "none");
       await page.locator("#comfort-toggle").tap();
       await page.waitForFunction(() => document.querySelector(".vinaya-money").dataset.calm === "0");
+      eq(await attr(page, "data-comfort"), "0");
+      eq(await page.evaluate(() => window.__h.comfort.on), false, "harness comfort.on live getter follows toggling back");
       eq(await page.locator(".vs-sway").first().evaluate((n) => getComputedStyle(n).animationName), "vinaya-money-sway");
+    });
+    await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
+    await ctx.close();
+  }
+
+  // Comfort arriving only via ctx.comfort.on/subscribe (harness ?comfortObj=1 sets the
+  // object state with NO html.comfort class) must still resize and calm the scene. The harness
+  // chrome buttons are out of scope here: their 56px rule keys on html.comfort only.
+  R.group("comfort-object");
+  {
+    const { ctx, page, errs } = await open(390, { touch: true, query: "?comfortObj=1" });
+    await R.T("harness ctx.comfort is a live {on, subscribe} object and ctx-only comfort gives scene controls >= 56px, text >= 28px, no animation", async () => {
+      const c = await page.evaluate(() => ({ type: typeof window.__h.comfort, isObj: !!window.__h.comfort && typeof window.__h.comfort === "object", on: window.__h.comfort && window.__h.comfort.on, sub: window.__h.comfort && typeof window.__h.comfort.subscribe, setComfort: window.__h.comfort && typeof window.__h.comfort.setComfort, hasClass: document.documentElement.classList.contains("comfort") }));
+      eq(c.type, "object", "ctx.comfort must be an object, not a boolean (lifecycle.mjs)");
+      eq(c.isObj, true, "ctx.comfort is an object");
+      eq(c.on, true, "ctx-only comfort object is on (live getter)");
+      eq(c.hasClass, false, "no html.comfort class in this scenario: comfort arrives only via ctx");
+      eq(c.sub, "function", "ctx.comfort.subscribe exists");
+      eq(c.setComfort, "function", "ctx.comfort.setComfort exists");
+      eq(await attr(page, "data-comfort"), "1", "view honours ctx.comfort.on without the html class");
+      eq(await attr(page, "data-calm"), "1", "ctx-only comfort calms the scene");
+      for (const caseKey of CASES) await page.locator(selAct("place", caseKey)).tap();
+      eq(await attr(page, "data-all"), "1");
+      const badBtns = await page.evaluate(() => [...document.querySelectorAll(".vinaya-money button")].filter((n) => { const r = n.getBoundingClientRect(); return r.width && (r.width < 56 - 0.01 || r.height < 56 - 0.01); }).map((n) => n.textContent.trim().slice(0, 12)));
+      eq(badBtns.length, 0, "scene buttons < 56px under ctx-only comfort: " + JSON.stringify(badBtns));
+      const smallText = await page.evaluate(() => {
+        const bad = [];
+        for (const n of document.querySelectorAll(".vinaya-money *")) {
+          if (n.closest("svg") || n.closest("[hidden]") || n.tagName === "STYLE") continue;
+          const own = [...n.childNodes].some((ch) => ch.nodeType === 3 && ch.textContent.trim());
+          if (!own) continue;
+          const fs = parseFloat(getComputedStyle(n).fontSize);
+          if (fs < 28 - 0.01) bad.push(`${n.tagName}.${n.className} ${fs}px "${n.textContent.trim().slice(0, 10)}"`);
+        }
+        return bad;
+      });
+      eq(smallText.length, 0, "scene text < 28px under ctx-only comfort: " + smallText.join(" ; "));
+      const anim = await page.evaluate(() => ({ sway: getComputedStyle(document.querySelector(".vs-sway")).animationName, slipTr: getComputedStyle(document.querySelector('[data-part="table-slip"]')).transitionDuration }));
+      eq(anim.sway, "none", "ctx-only comfort stops the sway");
+      eq(anim.slipTr, "0s", "ctx-only comfort stops transitions");
+      await noOverflow(page, "comfort-object");
+    });
+    await R.T("ctx-only comfort toggled live via subscribe (html class never changes) calms, restores, and re-calms the scene", async () => {
+      await page.evaluate(() => window.__h.comfort.setObjectOnly(false));
+      await page.waitForFunction(() => document.querySelector(".vinaya-money").dataset.comfort === "0" && document.querySelector(".vinaya-money").dataset.calm === "0");
+      eq(await page.evaluate(() => document.documentElement.classList.contains("comfort")), false, "html class untouched by ctx-only toggle");
+      eq(await page.evaluate(() => window.__h.comfort.on), false, "live getter reflects ctx-only off");
+      eq(await page.locator(".vs-sway").first().evaluate((n) => getComputedStyle(n).animationName), "vinaya-money-sway", "sway restored when ctx comfort goes off");
+      await page.evaluate(() => window.__h.comfort.setObjectOnly(true));
+      await page.waitForFunction(() => document.querySelector(".vinaya-money").dataset.comfort === "1" && document.querySelector(".vinaya-money").dataset.calm === "1");
+      eq(await page.evaluate(() => window.__h.comfort.on), true, "live getter reflects ctx-only on again");
+      eq(await page.locator(".vs-sway").first().evaluate((n) => getComputedStyle(n).animationName), "none", "sway stops again when ctx comfort returns via subscribe");
     });
     await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();

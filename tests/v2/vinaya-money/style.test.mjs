@@ -229,3 +229,26 @@ test("theme variables: text colours come from --ink/--surface/--accent/--focus v
   assert.ok(VINAYA_MONEY_CSS.includes("--vm-surface:var(--surface"), "surface variable must fall back to the theme --surface");
   assert.ok(VINAYA_MONEY_CSS.includes("--vm-focus:var(--focus"), "focus variable must fall back to the theme --focus");
 });
+
+test("comfort via ctx: [data-comfort=\"1\"] (set from ctx.comfort.on) carries the same 28px/56px/no-motion rules as html.comfort", () => {
+  const main = findExactRule('.vinaya-money[data-comfort="1"]');
+  assert.ok(main, 'missing rule with selector exactly ".vinaya-money[data-comfort=\\"1\\"]"');
+  assert.ok((declValue(main, "font-size") || "").includes("28px"), "data-comfort root font-size must contain 28px");
+  const covered = rules.find(
+    (rule) =>
+      rule.selector.includes('[data-comfort="1"]') &&
+      rule.selector.includes(".vinaya-money-tag") &&
+      rule.selector.includes(".vinaya-money-note") &&
+      rule.selector.includes("blockquote cite"),
+  );
+  assert.ok(covered, "missing [data-comfort=\"1\"] rule covering .vinaya-money-tag, .vinaya-money-note and blockquote cite");
+  assert.ok((declValue(covered, "font-size") || "").includes("28px"), "[data-comfort=\"1\"] tag/note/cite font-size must contain 28px");
+  const btn = findExactRule('.vinaya-money[data-comfort="1"] button');
+  assert.ok(btn, 'missing rule with selector exactly ".vinaya-money[data-comfort=\\"1\\"] button"');
+  assert.ok(pxValue(declValue(btn, "min-height"), "data-comfort button min-height") >= 56, "data-comfort button min-height must be >= 56px");
+  assert.ok(pxValue(declValue(btn, "min-width"), "data-comfort button min-width") >= 56, "data-comfort button min-width must be >= 56px");
+  assertMotionOff(
+    rules.find((rule) => selectorList(rule).includes('.vinaya-money[data-comfort="1"] *')),
+    '.vinaya-money[data-comfort="1"] *',
+  );
+});

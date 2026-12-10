@@ -162,7 +162,7 @@ export function mount(el, ctx) {
     const block = el_(doc, "div", { class: "vinaya-retreat-witness", "data-witness-block": wid, hidden: "" },
       el_(doc, "h4", null, text.witnessHeading(extras.witnessLabels[wid])),
       el_(doc, "blockquote", { "data-witness-quote": wid }, entry.snippet,
-        el_(doc, "cite", null, `${sourceCaption({ witness: wid, field: entry.field })}｜${text.witnessSource(extras.witnessLabels[wid])}`)));
+        el_(doc, "cite", null, sourceCaption({ witness: wid, field: entry.field }))));
     witnessBlocks[wid] = block;
     witnessNodes.push(block);
   }
@@ -296,7 +296,37 @@ export function mount(el, ctx) {
     act({ type: "PLACE", into: place }, place === "near" ? text.alreadyNear : text.alreadyFar);
   }
 
-  let drag = null, dragOffs = [], swallowClick = false;
+  let drag = null, dragOffs = [], swallowClick = false, swallowBtn = null, swallowTimer = null, keyboardClickPending = false;
+  // A drag-up swallow must only suppress the click that the same drag generates on the same
+  // button. It is cleared on any new press, on an activation keydown, when consumed, on a
+  // cancelled (non-click) completion, and by a short timer as a backstop, so it can never stay
+  // stale and swallow a later keyboard (Enter/Space) or pointer activation on another control.
+  // (No focusin clear: completing a drag can focus the closing heading inside the drag's own
+  // place, before its trailing click arrives; clearing there would let that click place again
+  // and overwrite the placed caption -- the vinaya-training pattern.)
+  function clearSwallowClick() {
+    swallowClick = false;
+    swallowBtn = null;
+    if (swallowTimer !== null) { if (win) win.clearTimeout(swallowTimer); swallowTimer = null; }
+  }
+  function armSwallowClick(btn) {
+    clearSwallowClick();
+    swallowClick = true;
+    swallowBtn = btn;
+    if (win && win.setTimeout) swallowTimer = win.setTimeout(() => { swallowClick = false; swallowBtn = null; swallowTimer = null; }, 350);
+  }
+  // Returns true when this click is the dragged button's own trailing click and must be
+  // suppressed. A keyboard-made click (keydown seen on this view, detail 0) never consults
+  // the flag: it proceeds and clears it. A pointer click on another control supersedes a
+  // stale flag (clears it and proceeds) instead of being swallowed by it.
+  function consumeSwallow(ev, btn) {
+    const fromKeyboard = keyboardClickPending && ev && ev.detail === 0;
+    keyboardClickPending = false;
+    if (fromKeyboard) { clearSwallowClick(); return false; }
+    if (swallowClick && swallowBtn === btn) { clearSwallowClick(); return true; }
+    if (swallowClick) clearSwallowClick();
+    return false;
+  }
   // The drop target is the visible plot on the map itself: hit-test its own bounding box.
   const overZone = (place, x, y) => {
     if (!Number.isFinite(x) || !Number.isFinite(y) || !art.zones[place]) return false;
@@ -340,9 +370,12 @@ export function mount(el, ctx) {
     drag = null;
     endDragListeners();
     clearDragVisual(d);
-    if (!d.active) return; // a plain tap: the click handler places the marker
-    swallowClick = true;
-    if (cancelled) return;
+    if (!d.active) { clearSwallowClick(); return; } // a plain tap: the click handler places the marker
+    // A cancelled completion (pointercancel / lost-capture cancel) generates no click, so
+    // there is nothing to swallow: reset the flag instead of arming it, lest it swallow the
+    // next real keyboard or pointer activation.
+    if (cancelled) { clearSwallowClick(); return; }
+    armSwallowClick(d.btn);
     if (overZone(d.place, ev.clientX, ev.clientY)) placeAt(d.place);
     else { setCaption(text.droppedAway); ctx.announce(text.droppedAway); }
   }
@@ -379,7 +412,8 @@ export function mount(el, ctx) {
   }
   function startDrag(place, btn, ev, kind) {
     if (disposed || drag) return;
-    swallowClick = false; // a fresh press supersedes any stale drag-up swallow
+    keyboardClickPending = false;
+    clearSwallowClick(); // a fresh press supersedes any stale drag-up swallow
     drag = { kind, place, btn, id: kind === "pointer" ? ev.pointerId : null, sx: ev.clientX, sy: ev.clientY, active: false };
     if (kind === "pointer") { try { btn.setPointerCapture(ev.pointerId); } catch { /* synthetic events may lack an active pointer */ } }
     attachDragListeners();
@@ -387,8 +421,8 @@ export function mount(el, ctx) {
 
   for (const place of PLACES) {
     const btn = placeButtons[place];
-    on(btn, "click", () => {
-      if (swallowClick) { swallowClick = false; return; }
+    on(btn, "click", (ev) => {
+      if (consumeSwallow(ev, btn)) return;
       placeAt(place);
     });
     on(btn, "pointerdown", (ev) => { if (ev.button > 0) return; startDrag(place, btn, ev, "pointer"); });
@@ -403,12 +437,28 @@ export function mount(el, ctx) {
       if (ev.buttons) return;
       endDrag(ev, true);
     });
-    // Tapping the visible plot on the map itself places the marker on that plot.
-    on(art.zones[place], "click", () => {
-      if (swallowClick) { swallowClick = false; return; }
+    // Tapping the visible plot on the map itself places the marker on that plot. A plot
+    // click is never keyboard-made (the plot is not focusable), but it still consumes a
+    // still-armed drag-up swallow exactly once if the drag's trailing click lands here
+    // instead of on the button; every other path (keydown, new press, timer) has already
+    // cleared a stale flag by the time a real tap on the plot arrives.
+    on(art.zones[place], "click", (ev) => {
+      const fromKeyboard = keyboardClickPending && ev && ev.detail === 0;
+      keyboardClickPending = false;
+      if (fromKeyboard) clearSwallowClick();
+      else if (swallowClick) { clearSwallowClick(); return; }
       placeAt(place);
     });
   }
+  // Any new press or activation keydown inside the view supersedes a stale drag-up swallow,
+  // so a keyboard or pointer activation after a completed or cancelled drag (including a
+  // drag-up that generated no click on either target) is never swallowed. The keydown also
+  // marks the click it is about to produce (detail 0) as keyboard-made.
+  on(root, "keydown", (ev) => {
+    if (ev.key === "Enter" || ev.key === " " || ev.key === "Spacebar") { keyboardClickPending = true; clearSwallowClick(); }
+  });
+  on(root, "pointerdown", () => { keyboardClickPending = false; clearSwallowClick(); });
+  on(root, "mousedown", () => { keyboardClickPending = false; clearSwallowClick(); });
   on(bRetry, "click", () => act({ type: "RETRY" }, text.nothingToRetry));
   on(bReset, "click", () => act({ type: "RESET" }, text.resetCaption));
   on(bAgain, "click", () => {
@@ -424,6 +474,7 @@ export function mount(el, ctx) {
     dispose() {
       if (disposed) return;
       disposed = true;
+      clearSwallowClick();
       endDragListeners();
       for (const off of offs) off();
       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);

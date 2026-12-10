@@ -39,8 +39,9 @@ export const extras = {
     "E56-T1428-SECOND": "《四分律》卷54〈七百集法毘尼〉",
     "E56-T1421-SECOND": "《五分律》卷30〈七百集法〉",
   },
-  // One registry summary per disputed point, kept in its own column and never merged with the other
-  // columns. Every snippet is a literal substring of that witness's `support` field.
+  // Ten sequential walkthrough steps over the registry summaries (labelled 步 in the view, not ten
+  // one-to-one numbered rules), one snippet per witness kept in its own column and never merged with
+  // the other columns. Every snippet is a literal substring of that witness's `support` field.
   points: [
     { "E56-KD22": "毘舍離十事", "E56-T1428-SECOND": "十事次序", "E56-T1421-SECOND": "十事及盛鉢水求施" },
     { "E56-KD22": "布薩集金錢", "E56-T1428-SECOND": "布薩日供養及分金銀", "E56-T1421-SECOND": "盛鉢水求施" },
@@ -90,10 +91,10 @@ export const text = {
   tryNext: "再查下一項，三欄分開看。",
   readoutTitle: "逐項核查的紀錄",
   readoutEmpty: "查下去之後，這裡會一項一項列出三欄字句和出處。",
-  pointHeading: (n) => `第${n}項`,
+  pointHeading: (n) => `第${n}步`,
   limitTitle: "限制卡（一直看得到）",
   diffTitle: "三本怎麼對照",
-  readoutNote: "每欄字句分開列，不併成一句。核查也可以用拖曳，按鈕的效果相同。",
+  readoutNote: "十步依序走過三本的登錄摘要，步次只是核查順序，不是十條一對一的現代規則。每欄字句分開列，不併成一句。核查也可以用拖曳，按鈕的效果相同。",
   citeQuote: (witness, field) => `（登錄摘要，非經文逐字）｜證據 ${witness}｜登錄欄位：${field}`,
   citeClaim: (field) => `（登錄摘要，非經文逐字）｜命題 C10-003-R9-02｜登錄欄位：${field}`,
   closingTitle: "收束",

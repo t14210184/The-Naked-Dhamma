@@ -100,7 +100,7 @@ export function mount(el, ctx) {
   const on = (node, type, fn) => { node.addEventListener(type, fn); offs.push(() => node.removeEventListener(type, fn)); };
 
   // ---- DOM ----
-  const root = el_(doc, "div", { class: "vinaya-money", "data-vinaya-money": "1", "data-front": "", "data-outcome": "", "data-tried-count": "0", "data-all": "0", "data-calm": "0", "data-dragging": "0", "data-drag-over": "" });
+  const root = el_(doc, "div", { class: "vinaya-money", "data-vinaya-money": "1", "data-front": "", "data-outcome": "", "data-tried-count": "0", "data-all": "0", "data-calm": "0", "data-comfort": "0", "data-dragging": "0", "data-drag-over": "" });
   const style = el_(doc, "style", { "data-vinaya-money-style": "1" });
   style.textContent = VINAYA_MONEY_CSS;
   const tag = el_(doc, "p", { class: "vinaya-money-tag" }, `${text.tag}　·　${text.modelTag}`);
@@ -121,7 +121,7 @@ export function mount(el, ctx) {
     const block = el_(doc, "div", { "data-table-block": key, hidden: "" },
       el_(doc, "h4", null, text.witnessHeading(extras.witnessLabels[wid])),
       el_(doc, "blockquote", { "data-table-quote": key }, entry.snippet,
-        el_(doc, "cite", null, `${sourceCaption({ witness: wid, field: entry.field })}｜${text.witnessSource(extras.witnessLabels[wid])}`)));
+        el_(doc, "cite", null, sourceCaption({ witness: wid, field: entry.field }))));
     tableBlocks[key] = block;
     tableCard.appendChild(block);
   }
@@ -153,7 +153,7 @@ export function mount(el, ctx) {
     const block = el_(doc, "div", { class: "vinaya-money-witness", "data-witness-block": wid, hidden: "" },
       el_(doc, "h4", null, text.witnessHeading(extras.witnessLabels[wid])),
       el_(doc, "blockquote", { "data-witness-quote": wid }, entry.snippet,
-        el_(doc, "cite", null, `${sourceCaption({ witness: wid, field: entry.field })}｜${text.witnessSource(extras.witnessLabels[wid])}`)));
+        el_(doc, "cite", null, sourceCaption({ witness: wid, field: entry.field }))));
     witnessBlocks[wid] = block;
     witnessNodes.push(block);
   }
@@ -190,13 +190,25 @@ export function mount(el, ctx) {
   root.append(style, tag, invite, stage, dragHint, caption, actions, tableCard, readout, closing);
   el.appendChild(root);
 
-  // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
+  // ---- motion preference (reduced-motion media, comfort object/class, ctx flag) ----
+  // ctx.comfort is the lifecycle object { on, subscribe } (runtime/core/lifecycle.mjs,
+  // runtime/core/comfort.mjs); a bare boolean is tolerated. Comfort arriving only via
+  // ctx.comfort.on (no html.comfort class) must calm and resize this scene too, live:
+  // subscribe() drives applyCalm, and [data-comfort="1"] carries the same sizes as html.comfort.
   const mq = win && win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  const calm = () => !!(ctx.reducedMotion || html.classList.contains("comfort") || (mq && mq.matches));
+  const isComfort = () => !!(
+    (ctx.comfort && typeof ctx.comfort === "object" ? ctx.comfort.on : ctx.comfort) ||
+    html.classList.contains("comfort")
+  );
+  const calm = () => !!(ctx.reducedMotion || isComfort() || (mq && mq.matches));
   let disposed = false;
-  const applyCalm = () => { root.setAttribute("data-calm", calm() ? "1" : "0"); };
+  const applyCalm = () => {
+    root.setAttribute("data-calm", calm() ? "1" : "0");
+    root.setAttribute("data-comfort", isComfort() ? "1" : "0");
+  };
   const onMq = () => applyCalm();
   if (mq && mq.addEventListener) mq.addEventListener("change", onMq);
+  const unsubComfort = ctx.comfort && typeof ctx.comfort.subscribe === "function" ? ctx.comfort.subscribe(applyCalm) : null;
   const mo = win && win.MutationObserver ? new win.MutationObserver(applyCalm) : null;
   if (mo) mo.observe(html, { attributes: true, attributeFilter: ["class"] });
 
@@ -395,6 +407,7 @@ export function mount(el, ctx) {
       endDragListeners();
       for (const off of offs) off();
       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
+      if (unsubComfort) unsubComfort();
       if (mo) mo.disconnect();
       root.remove();
     },

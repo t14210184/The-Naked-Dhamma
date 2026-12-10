@@ -179,6 +179,35 @@ test("comfort mode controls: html.comfort .vinaya-parajika button is at least 56
   assert.ok(minWidth >= 56, `html.comfort .vinaya-parajika button min-width must be >= 56px, got ${minWidth}px`);
 });
 
+test("comfort via ctx only: [data-comfort] selectors carry the same 28px text, 56px controls and motion-off as html.comfort", () => {
+  const main = findExactRule('.vinaya-parajika[data-comfort="1"]');
+  assert.ok(main, 'missing rule with selector exactly ".vinaya-parajika[data-comfort=\\"1\\"]"');
+  assert.ok(declValue(main, "font-size")?.includes("28px"), "data-comfort font-size must contain 28px");
+
+  const covered = rules.find(
+    (rule) =>
+      rule.selector.includes('[data-comfort="1"]') &&
+      rule.selector.includes(".vinaya-parajika-tag") &&
+      rule.selector.includes(".vinaya-parajika-note") &&
+      rule.selector.includes(".vinaya-parajika-tokenstate") &&
+      rule.selector.includes(".vinaya-parajika-boardsub") &&
+      rule.selector.includes(".vinaya-parajika-rowcite") &&
+      rule.selector.includes("blockquote cite"),
+  );
+  assert.ok(covered, "missing [data-comfort] rule covering tag/note/tokenstate/boardsub/rowcite/cite");
+  assert.ok(declValue(covered, "font-size")?.includes("28px"), "data-comfort tag/note/cite font-size must contain 28px");
+
+  const button = findExactRule('.vinaya-parajika[data-comfort="1"] button');
+  assert.ok(button, 'missing rule with selector exactly ".vinaya-parajika[data-comfort=\\"1\\"] button"');
+  assert.ok(pxValue(declValue(button, "min-height"), "data-comfort button min-height") >= 56, "data-comfort button min-height must be >= 56px");
+  assert.ok(pxValue(declValue(button, "min-width"), "data-comfort button min-width") >= 56, "data-comfort button min-width must be >= 56px");
+
+  assertMotionOff(
+    rules.find((rule) => selectorList(rule).includes('.vinaya-parajika[data-comfort="1"] *')),
+    '.vinaya-parajika[data-comfort="1"] *',
+  );
+});
+
 test("base controls: .vinaya-parajika button is at least 48x48px", () => {
   const rule = findExactRule(".vinaya-parajika button");
   assert.ok(rule, 'missing rule with selector exactly ".vinaya-parajika button"');

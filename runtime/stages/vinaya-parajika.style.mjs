@@ -1,5 +1,5 @@
 // Scoped styles for the vinaya-parajika view, injected by the view itself (so the page needs no extra CSS file).
-// Comfort mode (html.comfort): every text >= 28px, every control >= 56x56 CSS px, no animation.
+// Comfort mode (html.comfort or [data-comfort="1"]): every text >= 28px, every control >= 56x56 CSS px, no animation.
 // Text colours come from the shared theme variables, so contrast follows the light and dark themes.
 // Narrow widths (<=560px): everything stays in normal page flow (no inner scroll region, no sticky
 // overlay). The card buttons form compact rows directly above the reading table, so the span from
@@ -57,9 +57,9 @@ export const VINAYA_PARAJIKA_CSS = `
 @keyframes vp-sway{from{transform:translateY(0)}to{transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){.vinaya-parajika *,.vinaya-parajika *::before,.vinaya-parajika *::after{animation:none!important;transition:none!important}}
 .vinaya-parajika[data-calm="1"] *,.vinaya-parajika[data-calm="1"] *::before,.vinaya-parajika[data-calm="1"] *::after{animation:none!important;transition:none!important}
-html.comfort .vinaya-parajika{font-size:max(28px,1rem)}
-html.comfort .vinaya-parajika *{animation:none!important;transition:none!important}
-html.comfort .vinaya-parajika .vinaya-parajika-tag,html.comfort .vinaya-parajika .vinaya-parajika-note,html.comfort .vinaya-parajika .vinaya-parajika-tokenstate,html.comfort .vinaya-parajika .vinaya-parajika-boardsub,html.comfort .vinaya-parajika .vinaya-parajika-rowcite,html.comfort .vinaya-parajika blockquote cite{font-size:max(28px,1em)}
-html.comfort .vinaya-parajika button{min-height:56px;min-width:56px}
+html.comfort .vinaya-parajika,.vinaya-parajika[data-comfort="1"]{font-size:max(28px,1rem)}
+html.comfort .vinaya-parajika *,.vinaya-parajika[data-comfort="1"] *{animation:none!important;transition:none!important}
+html.comfort .vinaya-parajika .vinaya-parajika-tag,html.comfort .vinaya-parajika .vinaya-parajika-note,html.comfort .vinaya-parajika .vinaya-parajika-tokenstate,html.comfort .vinaya-parajika .vinaya-parajika-boardsub,html.comfort .vinaya-parajika .vinaya-parajika-rowcite,html.comfort .vinaya-parajika blockquote cite,.vinaya-parajika[data-comfort="1"] .vinaya-parajika-tag,.vinaya-parajika[data-comfort="1"] .vinaya-parajika-note,.vinaya-parajika[data-comfort="1"] .vinaya-parajika-tokenstate,.vinaya-parajika[data-comfort="1"] .vinaya-parajika-boardsub,.vinaya-parajika[data-comfort="1"] .vinaya-parajika-rowcite,.vinaya-parajika[data-comfort="1"] blockquote cite{font-size:max(28px,1em)}
+html.comfort .vinaya-parajika button,.vinaya-parajika[data-comfort="1"] button{min-height:56px;min-width:56px}
 @media (max-width:560px){.vinaya-parajika .vinaya-parajika-panel{padding:.45em .55em .6em}.vinaya-parajika .vinaya-parajika-tokens{gap:.35rem;margin:.3em 0}.vinaya-parajika .vinaya-parajika-token{padding:.25em .5em}.vinaya-parajika .vinaya-parajika-tokenlabel{font-size:1em;line-height:1.35}.vinaya-parajika .vinaya-parajika-tokenstate{font-size:.78em;line-height:1.4}.vinaya-parajika .vinaya-parajika-board{min-height:96px;padding:.3em .5em}.vinaya-parajika .vinaya-parajika-boardlabel{font-size:1.05em;line-height:1.35}.vinaya-parajika .vinaya-parajika-boardsub{font-size:.78em;line-height:1.4}}
 `;

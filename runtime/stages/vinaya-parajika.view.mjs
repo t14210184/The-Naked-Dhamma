@@ -54,7 +54,7 @@ export function mount(el, ctx) {
   const on = (node, type, fn) => { node.addEventListener(type, fn); offs.push(() => node.removeEventListener(type, fn)); };
 
   // ---- DOM ----
-  const root = el_(doc, "div", { class: "vinaya-parajika", "data-vinaya-parajika": "1", "data-front": "", "data-outcome": "", "data-tried-count": "0", "data-all-tried": "0", "data-calm": "0", "data-dragging": "0", "data-drag-over": "" });
+  const root = el_(doc, "div", { class: "vinaya-parajika", "data-vinaya-parajika": "1", "data-front": "", "data-outcome": "", "data-tried-count": "0", "data-all-tried": "0", "data-calm": "0", "data-comfort": "0", "data-dragging": "0", "data-drag-over": "" });
   const style = el_(doc, "style", { "data-vinaya-parajika-style": "1" });
   style.textContent = VINAYA_PARAJIKA_CSS;
   const tag = el_(doc, "p", { class: "vinaya-parajika-tag" }, `${text.tag}　·　${text.modelTag}`);
@@ -116,13 +116,21 @@ export function mount(el, ctx) {
   root.append(style, tag, invite, panel, caption, actions, readout, closing);
   el.appendChild(root);
 
-  // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
+  // ---- motion preference (reduced-motion media, comfort object/class, ctx flag) ----
   const mq = win && win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  const calm = () => !!(ctx.reducedMotion || html.classList.contains("comfort") || (mq && mq.matches));
+  const isComfort = () => !!(
+    (ctx.comfort && typeof ctx.comfort === "object" ? ctx.comfort.on : ctx.comfort) ||
+    html.classList.contains("comfort")
+  );
+  const calm = () => !!(ctx.reducedMotion || isComfort() || (mq && mq.matches));
   let disposed = false;
-  const applyCalm = () => { root.setAttribute("data-calm", calm() ? "1" : "0"); };
+  const applyCalm = () => {
+    root.setAttribute("data-calm", calm() ? "1" : "0");
+    root.setAttribute("data-comfort", isComfort() ? "1" : "0");
+  };
   const onMq = () => applyCalm();
   if (mq && mq.addEventListener) mq.addEventListener("change", onMq);
+  const unsubComfort = ctx.comfort && typeof ctx.comfort.subscribe === "function" ? ctx.comfort.subscribe(applyCalm) : null;
   const mo = win && win.MutationObserver ? new win.MutationObserver(applyCalm) : null;
   if (mo) mo.observe(html, { attributes: true, attributeFilter: ["class"] });
 
@@ -302,7 +310,15 @@ export function mount(el, ctx) {
     });
     on(u.tokenBtn, "pointerdown", (ev) => { if (ev.button > 0) return; startDrag(id, u.tokenBtn, ev, "pointer"); });
     on(u.tokenBtn, "mousedown", (ev) => { if (ev.button > 0) return; startDrag(id, u.tokenBtn, ev, "mouse"); });
-    on(u.tokenBtn, "lostpointercapture", (ev) => { if (drag && drag.kind === "pointer" && ev.pointerId === drag.id) endDrag(ev, true); });
+    on(u.tokenBtn, "lostpointercapture", (ev) => {
+      if (!drag || drag.kind !== "pointer" || ev.pointerId !== drag.id) return;
+      // Capture loss alone is not a release: while a button is still pressed the window
+      // move/up tracking above still owns the drag, so a mid-press lostpointercapture
+      // (WebKit can fire one without an up) must not cancel a live lift and reset
+      // data-dragging to "0". With no button pressed the up was missed; cancel then.
+      if (ev.buttons) return;
+      endDrag(ev, true);
+    });
   }
   on(boardBtn, "click", () => {
     if (swallowClick) { swallowClick = false; return; }
@@ -328,6 +344,7 @@ export function mount(el, ctx) {
       endDragListeners();
       for (const off of offs) off();
       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
+      if (unsubComfort) unsubComfort();
       if (mo) mo.disconnect();
       root.remove();
     },

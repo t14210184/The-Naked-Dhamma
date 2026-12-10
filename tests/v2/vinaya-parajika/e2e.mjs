@@ -512,6 +512,163 @@ try {
       await page.waitForFunction(() => document.querySelector(".vinaya-parajika").dataset.calm === "0");
       eq(await page.locator("[data-sway]").evaluate((n) => getComputedStyle(n).animationName), "vp-sway");
     });
+    await R.T("harness ctx.comfort is a live { on } object with subscribe/setComfort, matching lifecycle.mjs + comfort.mjs", async () => {
+      const shape = await page.evaluate(() => {
+        const c = window.__h.comfort;
+        const onDesc = c ? Object.getOwnPropertyDescriptor(c, "on") : null;
+        const rmDesc = c ? Object.getOwnPropertyDescriptor(c, "reducedMotion") : null;
+        let unsubType = null;
+        if (c && typeof c.subscribe === "function") { const u = c.subscribe(() => {}); unsubType = typeof u; if (typeof u === "function") u(); }
+        return {
+          type: typeof c, isObj: !!c && typeof c === "object", onType: typeof (c && c.on), on: c && c.on,
+          onIsGetter: !!(onDesc && typeof onDesc.get === "function"), rmIsGetter: !!(rmDesc && typeof rmDesc.get === "function"),
+          reducedMotion: c && c.reducedMotion,
+          hasSubscribe: !!(c && typeof c.subscribe === "function"), hasSetComfort: !!(c && typeof c.setComfort === "function"),
+          hasSetObjectOnly: !!(c && typeof c.setObjectOnly === "function"), unsubType,
+          htmlComfort: document.documentElement.classList.contains("comfort"),
+        };
+      });
+      eq(shape.type, "object", "ctx.comfort is an object, not a bare boolean snapshot (lifecycle.mjs passes services.comfort)");
+      eq(shape.isObj, true, "ctx.comfort is an object");
+      eq(shape.onType, "boolean", "ctx.comfort.on is a live boolean");
+      eq(shape.on, false, "ctx.comfort.on is false after the toggle-back test");
+      eq(shape.onIsGetter, true, "ctx.comfort.on is a live getter, not a mount-time snapshot");
+      eq(shape.rmIsGetter, true, "ctx.comfort.reducedMotion is a live getter");
+      eq(shape.reducedMotion, false, "ctx.comfort.reducedMotion tracks on/matchMedia (both off here)");
+      eq(shape.hasSubscribe, true, "ctx.comfort.subscribe exists");
+      eq(shape.hasSetComfort, true, "ctx.comfort.setComfort exists");
+      eq(shape.hasSetObjectOnly, true, "ctx.comfort.setObjectOnly exists for ctx-only toggling");
+      eq(shape.unsubType, "function", "ctx.comfort.subscribe returns an unsubscribe function");
+      eq(shape.htmlComfort, false, "html.comfort off here, so on=false is not inherited from the class");
+    });
+    await R.T("ctx.comfort as { on: true } (no html.comfort, no reducedMotion) calms the view and applies comfort sizing", async () => {
+      const res = await page.evaluate(async () => {
+        const { mount } = await import("/runtime/stages/vinaya-parajika.view.mjs");
+        const host = document.createElement("div");
+        document.body.appendChild(host);
+        const v = mount(host, {
+          dispatch: (e) => window.__h.store.dispatch(e),
+          getState: () => window.__h.store.getState(),
+          audio: { enabled: false, play() {} },
+          comfort: { on: true },
+          reducedMotion: false,
+          announce: () => {},
+          t0: 0,
+        });
+        const rootEl = host.querySelector(".vinaya-parajika");
+        const btn = rootEl.querySelector('[data-act="lay"]');
+        const out = {
+          calm: rootEl.dataset.calm,
+          comfort: rootEl.dataset.comfort,
+          sway: getComputedStyle(rootEl.querySelector("[data-sway]")).animationName,
+          tr: getComputedStyle(btn).transitionDuration,
+          fontSize: parseFloat(getComputedStyle(rootEl).fontSize),
+          btnMinH: getComputedStyle(btn).minHeight,
+          btnMinW: getComputedStyle(btn).minWidth,
+          htmlComfort: document.documentElement.classList.contains("comfort"),
+        };
+        v.dispose();
+        host.remove();
+        return out;
+      });
+      eq(res.calm, "1", "ctx.comfort.on sets data-calm=1");
+      eq(res.comfort, "1", "ctx.comfort.on sets data-comfort=1");
+      eq(res.sway, "none", "ctx.comfort.on stops the sway animation");
+      eq(res.tr, "0s", "ctx.comfort.on stops transitions");
+      ok(res.fontSize >= 28, `ctx.comfort.on gives >= 28px root text: ${res.fontSize}px`);
+      eq(res.btnMinH, "56px", "ctx.comfort.on gives 56px min-height via [data-comfort] button rule");
+      eq(res.btnMinW, "56px", "ctx.comfort.on gives 56px min-width via [data-comfort] button rule");
+      eq(res.htmlComfort, false, "no html.comfort class involved");
+    });
+    await R.T("live ctx.comfort.subscribe flips calm/comfort both ways without html.comfort, and dispose unsubscribes", async () => {
+      const res = await page.evaluate(async () => {
+        const { mount } = await import("/runtime/stages/vinaya-parajika.view.mjs");
+        const host = document.createElement("div");
+        document.body.appendChild(host);
+        let notifyFn = null;
+        const comfortObj = { on: false, subscribe(fn) { notifyFn = fn; return () => { notifyFn = null; }; } };
+        const v = mount(host, {
+          dispatch: (e) => window.__h.store.dispatch(e),
+          getState: () => window.__h.store.getState(),
+          audio: { enabled: false, play() {} },
+          comfort: comfortObj,
+          reducedMotion: false,
+          announce: () => {},
+          t0: 0,
+        });
+        const rootEl = host.querySelector(".vinaya-parajika");
+        const snap = () => ({ calm: rootEl.dataset.calm, comfort: rootEl.dataset.comfort, sway: getComputedStyle(rootEl.querySelector("[data-sway]")).animationName, htmlComfort: document.documentElement.classList.contains("comfort") });
+        const off = snap();
+        comfortObj.on = true; if (notifyFn) notifyFn(comfortObj);
+        const onSnap = snap();
+        comfortObj.on = false; if (notifyFn) notifyFn(comfortObj);
+        const offAgain = snap();
+        v.dispose();
+        const unsubscribed = notifyFn === null;
+        host.remove();
+        return { off, onSnap, offAgain, unsubscribed };
+      });
+      eq(res.off.calm, "0", "comfort off: not calm");
+      eq(res.off.comfort, "0", "comfort off: data-comfort=0");
+      eq(res.off.sway, "vp-sway", "comfort off: sway runs");
+      eq(res.onSnap.calm, "1", "subscribe notify with on=true calms the view");
+      eq(res.onSnap.comfort, "1", "subscribe notify sets data-comfort=1");
+      eq(res.onSnap.sway, "none", "subscribe notify stops the sway");
+      eq(res.onSnap.htmlComfort, false, "no html.comfort class involved");
+      eq(res.offAgain.calm, "0", "subscribe notify with on=false restores motion");
+      eq(res.offAgain.comfort, "0", "subscribe notify with on=false clears data-comfort");
+      eq(res.offAgain.sway, "vp-sway", "sway runs again");
+      eq(res.unsubscribed, true, "dispose unsubscribes from ctx.comfort");
+    });
+    await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
+    await ctx.close();
+  }
+
+  // Comfort arriving only via ctx.comfort.on/subscribe (?comfortObj=1 sets the object state
+  // with NO html.comfort class) must still resize and calm the scene. Harness chrome buttons
+  // are out of scope here: their 56px rule keys on html.comfort only.
+  R.group("comfort-object");
+  {
+    const { ctx, page, errs } = await open(390, { touch: true, query: "?comfortObj=1" });
+    await R.T("harness ctx.comfort alone (no html class) gives scene controls >= 56px, text >= 28px, no animation", async () => {
+      const c = await page.evaluate(() => ({ type: typeof window.__h.comfort, on: window.__h.comfort && window.__h.comfort.on, sub: window.__h.comfort && typeof window.__h.comfort.subscribe, hasClass: document.documentElement.classList.contains("comfort") }));
+      eq(c.type, "object", "ctx.comfort must be an object, not a boolean (lifecycle.mjs)");
+      eq(c.on, true, "ctx-only comfort object is on");
+      eq(c.hasClass, false, "no html.comfort class in this scenario: comfort arrives only via ctx");
+      eq(c.sub, "function", "ctx.comfort.subscribe exists");
+      eq(await attr(page, "data-comfort"), "1", "view honours ctx.comfort.on without the html class");
+      eq(await attr(page, "data-calm"), "1", "ctx-only comfort calms the scene");
+      await placeAll(page, "tap");
+      eq(await attr(page, "data-all-tried"), "1");
+      const badBtns = await page.evaluate(() => [...document.querySelectorAll(".vinaya-parajika button")].filter((n) => { const r = n.getBoundingClientRect(); return r.width && (r.width < 56 - 0.01 || r.height < 56 - 0.01); }).map((n) => n.textContent.trim().slice(0, 12) + " " + n.getBoundingClientRect().width.toFixed(0) + "x" + n.getBoundingClientRect().height.toFixed(0)));
+      eq(badBtns.length, 0, "scene buttons < 56px under ctx-only comfort: " + JSON.stringify(badBtns));
+      const smallText = await page.evaluate(() => {
+        const bad = [];
+        for (const n of document.querySelectorAll(".vinaya-parajika *")) {
+          if (n.closest("svg") || n.closest("[hidden]") || n.tagName === "STYLE") continue;
+          const own = [...n.childNodes].some((c2) => c2.nodeType === 3 && c2.textContent.trim());
+          if (!own) continue;
+          const fs = parseFloat(getComputedStyle(n).fontSize);
+          if (fs < 28 - 0.01) bad.push(`${n.tagName}.${n.className} ${fs}px "${n.textContent.trim().slice(0, 10)}"`);
+        }
+        return bad;
+      });
+      eq(smallText.length, 0, "scene text < 28px under ctx-only comfort: " + smallText.join(" ; "));
+      const anim = await page.evaluate(() => ({ sway: getComputedStyle(document.querySelector("[data-sway]")).animationName, tr: getComputedStyle(document.querySelector(".vinaya-parajika-token")).transitionDuration }));
+      eq(anim.sway, "none", "ctx-only comfort stops the sway");
+      eq(anim.tr, "0s", "ctx-only comfort stops transitions");
+      await noOverflow(page, "comfort-object");
+    });
+    await R.T("ctx-only comfort toggled live via subscribe (html class never changes) calms, restores, and re-calms the scene", async () => {
+      await page.evaluate(() => window.__h.comfort.setObjectOnly(false));
+      await page.waitForFunction(() => document.querySelector(".vinaya-parajika").dataset.comfort === "0" && document.querySelector(".vinaya-parajika").dataset.calm === "0");
+      eq(await page.evaluate(() => document.documentElement.classList.contains("comfort")), false, "html class untouched by ctx-only toggle");
+      eq(await page.locator("[data-sway]").evaluate((n) => getComputedStyle(n).animationName), "vp-sway", "sway restored when ctx comfort goes off");
+      await page.evaluate(() => window.__h.comfort.setObjectOnly(true));
+      await page.waitForFunction(() => document.querySelector(".vinaya-parajika").dataset.comfort === "1" && document.querySelector(".vinaya-parajika").dataset.calm === "1");
+      eq(await page.locator("[data-sway]").evaluate((n) => getComputedStyle(n).animationName), "none", "sway stops again when ctx comfort returns via subscribe");
+      eq(await page.evaluate(() => document.documentElement.classList.contains("comfort")), false, "html class still untouched");
+    });
     await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();
   }
@@ -551,6 +708,100 @@ try {
       eq(await unitOnBoard(page, "E11-PM-dharm"), "", "release away from the table laid nothing");
       ok((await page.locator(".vinaya-parajika-caption").innerText()).includes("還在等候區"), "dropped-away caption");
     });
+    await ctx.close();
+  }
+
+  R.group("drag-lostpointercapture");
+  {
+    const { ctx, page, errs } = await open(1440, { touch: false });
+    await R.T("mid-press lostpointercapture (buttons=1) keeps the live drag and the drop still lays; buttons=0 cancels", async () => {
+      const tokenLoc = page.locator(selAct("lay", "E11-PM-dharm"));
+      const boardLoc = page.locator(selAct("board"));
+      await tokenLoc.scrollIntoViewIfNeeded();
+      await boardLoc.scrollIntoViewIfNeeded();
+      const pts = await page.evaluate(
+        ([tokenSel, boardSel]) => {
+          const centre = (sel) => {
+            const el = document.querySelector(sel);
+            if (!el) return null;
+            const r = el.getBoundingClientRect();
+            const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+            const at = document.elementFromPoint(cx, cy);
+            const bar = document.getElementById("source-bar");
+            const barTop = bar ? bar.getBoundingClientRect().top : window.innerHeight;
+            return { x: cx, y: cy, w: window.innerWidth, h: window.innerHeight, barTop, hit: at === el || el.contains(at) };
+          };
+          return { token: centre(tokenSel), board: centre(boardSel) };
+        },
+        [`[data-act="lay"][data-witness="E11-PM-dharm"]`, `[data-act="board"]`],
+      );
+      for (const [name, p] of [["token", pts.token], ["board", pts.board]]) {
+        ok(p, `lostpointercapture drag: ${name} not found`);
+        ok(p.x >= 0 && p.y >= 0 && p.x <= p.w && p.y <= p.h && p.y < p.barTop, `lostpointercapture drag: ${name} centre (${p.x.toFixed(1)},${p.y.toFixed(1)}) not in viewport above the source bar (${p.w}x${p.h}, barTop ${p.barTop.toFixed(1)})`);
+        ok(p.hit, `lostpointercapture drag: ${name} centre is not hit-testable`);
+      }
+      // Synthetic pointer drag (pinned pointerId 77): lift the card, fire a mid-press
+      // lostpointercapture with buttons=1 (WebKit can do this without an up), then keep
+      // moving over the table and release there. The window move/up tracking must still
+      // own the drag, exactly as in vinaya-money.view.mjs.
+      const mid = await page.evaluate(
+        ([tokenSel, boardSel, pid]) => {
+          const btn = document.querySelector(tokenSel);
+          const board = document.querySelector(boardSel);
+          const b = btn.getBoundingClientRect(), bd = board.getBoundingClientRect();
+          const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+          const bx = bd.left + bd.width / 2, by = bd.top + bd.height / 2;
+          const ev = (type, x, y, buttons) => new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: pid, pointerType: "mouse", button: 0, buttons, clientX: x, clientY: y });
+          const snap = () => ({ dragging: document.querySelector(".vinaya-parajika").dataset.dragging, lifted: btn.classList.contains("is-dragging"), over: board.classList.contains("is-over"), front: document.querySelector(".vinaya-parajika").dataset.front });
+          const mx = cx + (bx - cx) / 2, my = cy + (by - cy) / 2;
+          btn.dispatchEvent(ev("pointerdown", cx, cy, 1));
+          window.dispatchEvent(ev("pointermove", mx, my, 1));
+          const lifted = snap();
+          btn.dispatchEvent(ev("lostpointercapture", mx, my, 1));
+          const afterLost = snap();
+          window.dispatchEvent(ev("pointermove", bx, by, 1));
+          const atBoard = snap();
+          window.dispatchEvent(ev("pointerup", bx, by, 0));
+          const afterUp = snap();
+          return { lifted, afterLost, atBoard, afterUp };
+        },
+        [`[data-act="lay"][data-witness="E11-PM-dharm"]`, `[data-act="board"]`, 77],
+      );
+      eq(mid.lifted.dragging, "1", "synthetic drag lifted the card");
+      eq(mid.lifted.lifted, true, "card button is-dragging while lifted");
+      eq(mid.afterLost.dragging, "1", "mid-press lostpointercapture (buttons=1) must not end the drag / reset data-dragging");
+      eq(mid.afterLost.lifted, true, "mid-press lostpointercapture keeps the lifted visual");
+      eq(mid.atBoard.over, true, "drag still tracks over the table after the mid-press capture loss");
+      eq(mid.atBoard.dragging, "1", "drag still live over the table after the mid-press capture loss");
+      eq(mid.afterUp.dragging, "0", "pointerup after the mid-press capture loss ends the drag");
+      eq(mid.afterUp.front, "E11-PM-dharm", "drop on the table after a mid-press lostpointercapture lays the card");
+      eq(await unitOnBoard(page, "E11-PM-dharm"), "1", "dharm card on the table after the guarded drag");
+      // With no button pressed the up really was missed: buttons=0 must still cancel.
+      const mahaLoc = page.locator(selAct("lay", "E11-PM-maha"));
+      await mahaLoc.scrollIntoViewIfNeeded();
+      const cancel = await page.evaluate(
+        ([tokenSel, pid]) => {
+          const btn = document.querySelector(tokenSel);
+          const b = btn.getBoundingClientRect();
+          const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+          const ev = (type, x, y, buttons) => new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: pid, pointerType: "mouse", button: 0, buttons, clientX: x, clientY: y });
+          const snap = () => ({ dragging: document.querySelector(".vinaya-parajika").dataset.dragging, lifted: btn.classList.contains("is-dragging"), front: document.querySelector(".vinaya-parajika").dataset.front });
+          btn.dispatchEvent(ev("pointerdown", cx, cy, 1));
+          window.dispatchEvent(ev("pointermove", cx + 80, cy + 50, 1));
+          const lifted = snap();
+          btn.dispatchEvent(ev("lostpointercapture", cx + 80, cy + 50, 0));
+          const afterLost = snap();
+          return { lifted, afterLost };
+        },
+        [`[data-act="lay"][data-witness="E11-PM-maha"]`, 78],
+      );
+      eq(cancel.lifted.dragging, "1", "second synthetic drag lifted");
+      eq(cancel.afterLost.dragging, "0", "lostpointercapture with buttons=0 (release missed) cancels the drag");
+      eq(cancel.afterLost.lifted, false, "cancelled drag clears the lifted visual");
+      eq(cancel.afterLost.front, "E11-PM-dharm", "cancelled drag lays nothing (previous card stays)");
+      eq(await unitOnBoard(page, "E11-PM-maha"), "", "maha was not laid by the cancelled drag");
+    });
+    await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();
   }
 

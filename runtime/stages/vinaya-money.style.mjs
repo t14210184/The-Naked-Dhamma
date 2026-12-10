@@ -1,5 +1,5 @@
 // Scoped styles for the vinaya-money view, injected by the view itself (so the page needs no extra CSS file).
-// Comfort mode (html.comfort): every text >= 28px, every control >= 56x56 CSS px, no animation.
+// Comfort mode (html.comfort or [data-comfort="1"] from ctx.comfort.on): every text >= 28px, every control >= 56x56 CSS px, no animation.
 // Buttons carry scroll-margin-bottom:120px (above the fixed source bar's ~61px height) so programmatic
 // scroll-into-view stops clear of that bar on engines that honour scroll-margin; WebKit's minimal
 // scroll may ignore it, so a real user (and the e2e) scrolls a little further.
@@ -40,8 +40,8 @@ export const VINAYA_MONEY_CSS = `
 @keyframes vinaya-money-sway{from{transform:translateY(0)}to{transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.vinaya-money *,.vinaya-money *::before,.vinaya-money *::after{animation:none!important;transition:none!important}}
 .vinaya-money[data-calm="1"] *,.vinaya-money[data-calm="1"] *::before,.vinaya-money[data-calm="1"] *::after{animation:none!important;transition:none!important}
-html.comfort .vinaya-money{font-size:max(28px,1rem)}
-html.comfort .vinaya-money *{animation:none!important;transition:none!important}
-html.comfort .vinaya-money .vinaya-money-tag,html.comfort .vinaya-money .vinaya-money-note,html.comfort .vinaya-money blockquote cite{font-size:max(28px,1em)}
-html.comfort .vinaya-money button{min-height:56px;min-width:56px}
+html.comfort .vinaya-money,.vinaya-money[data-comfort="1"]{font-size:max(28px,1rem)}
+html.comfort .vinaya-money *,.vinaya-money[data-comfort="1"] *{animation:none!important;transition:none!important}
+html.comfort .vinaya-money .vinaya-money-tag,html.comfort .vinaya-money .vinaya-money-note,html.comfort .vinaya-money blockquote cite,.vinaya-money[data-comfort="1"] .vinaya-money-tag,.vinaya-money[data-comfort="1"] .vinaya-money-note,.vinaya-money[data-comfort="1"] blockquote cite{font-size:max(28px,1em)}
+html.comfort .vinaya-money button,.vinaya-money[data-comfort="1"] button{min-height:56px;min-width:56px}
 `;

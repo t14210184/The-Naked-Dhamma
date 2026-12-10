@@ -242,8 +242,12 @@ try {
 
     await R.T("readout and closing carry literal registry text with claim/evidence id and field captions", async () => {
       const readout = await page.locator("[data-readout]").innerText();
+      ok(readout.replace(/\s+/g, "").includes(text.readoutNote.replace(/\s+/g, "")), "readout note clarifies the ten steps are a checking order, not ten one-to-one modern rules");
+      const NUM_ZH = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
       for (let i = 0; i < extras.points.length; i++) {
         const rowText = await page.locator(`[data-row="point-${i + 1}"]`).innerText();
+        ok(rowText.includes(text.pointHeading(NUM_ZH[i + 1])), `point ${i + 1} is labelled as a walkthrough step`);
+        ok(!rowText.includes(`第${NUM_ZH[i + 1]}項`), `point ${i + 1} is not labelled as a numbered rule`);
         for (const id of scene.witnessesShown) {
           ok(rowText.includes(extras.points[i][id]), `point ${i + 1} shows the snippet for ${id}`);
           ok(rowText.includes(`證據 ${id}`) && rowText.includes("登錄欄位：support"), `point ${i + 1} cites id and field for ${id}`);
@@ -346,6 +350,39 @@ try {
       await checkTimes(page, "click", 9);
       eq(await attr(page, "data-complete"), "1", "full flow completes after drags plus buttons");
     });
+    await R.T("drag still ends when pointer capture is unavailable and the pointer is released outside the stage", async () => {
+      await press(page, "click", "reset");
+      eq(await attr(page, "data-step"), "0");
+      await settle(page);
+      await page.locator(".council700-stage").evaluate((n) => n.scrollIntoView());
+      await page.evaluate(() => { document.querySelector('[data-token="0"]').setPointerCapture = () => { throw new Error("capture unavailable"); }; });
+      const box = await page.locator(".council700-stage").boundingBox();
+      await dragTo(page, '[data-token="0"]', `@[${Math.max(1, box.x - 24)},${Math.max(1, box.y - 24)}]`);
+      eq(await attr(page, "data-step"), "0", "release outside the stage checks nothing");
+      ok((await page.locator(".council700-caption").innerText()).includes("還沒有放到桌上"), "missed-drop message from the window pointerup");
+      await page.evaluate(() => { delete document.querySelector('[data-token="0"]').setPointerCapture; });
+      await dragTo(page, '[data-token="0"]', '[data-part="table"]');
+      eq(await attr(page, "data-step"), "1", "a fresh drag works after the missed release (dragging was cleared)");
+    });
+    await R.T("a mid-press lostpointercapture does not cancel a live drag (buttons still pressed)", async () => {
+      await press(page, "click", "reset");
+      eq(await attr(page, "data-step"), "0");
+      await settle(page);
+      await page.evaluate(() => {
+        document.querySelector('[data-token="0"]').addEventListener("pointerdown", (ev) => { window.__dragPid = ev.pointerId; }, { once: true });
+      });
+      const centreOf = async (sel) => page.locator(sel).evaluate((n) => { const b = n.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
+      const from = await centreOf('[data-token="0"]');
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      await page.evaluate(() => {
+        document.querySelector('[data-token="0"]').dispatchEvent(new PointerEvent("lostpointercapture", { pointerId: window.__dragPid, buttons: 1, bubbles: true }));
+      });
+      const to = await centreOf('[data-part="table"]');
+      await page.mouse.move(to.x, to.y, { steps: 12 });
+      await page.mouse.up();
+      eq(await attr(page, "data-step"), "1", "drag survived the mid-press capture loss and checked on the table");
+    });
     await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();
   }
@@ -426,6 +463,33 @@ try {
       });
     }
     await R.T(`w${width}: zero console errors`, async () => { eq(errs.length, 0, errs.join(" | ")); });
+    await ctx.close();
+  }
+
+  R.group("harness-contract");
+  {
+    const { ctx, page, errs } = await open(390, { touch: true });
+    await R.T("harness passes comfort as a live object (getter on), not a bare boolean snapshot", async () => {
+      const snap = () => page.evaluate(() => ({
+        type: typeof window.__h.comfort,
+        isObject: !!window.__h.comfort && typeof window.__h.comfort === "object",
+        on: window.__h.comfort ? window.__h.comfort.on : null,
+        cls: document.documentElement.classList.contains("comfort"),
+      }));
+      const before = await snap();
+      eq(before.type, "object", "ctx.comfort is an object");
+      eq(before.isObject, true, "ctx.comfort is a non-null object");
+      eq(before.on, before.cls, "comfort.on reflects the live html.comfort class at mount");
+      await page.locator("#comfort-toggle").tap();
+      const during = await snap();
+      eq(during.on, true, "comfort.on follows the class toggle without a remount");
+      eq(during.cls, true, "html.comfort is set after the toggle");
+      await page.locator("#comfort-toggle").tap();
+      const after = await snap();
+      eq(after.on, false, "comfort.on turns off again with the class");
+      eq(after.cls, false, "html.comfort is cleared after the second toggle");
+    });
+    await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();
   }
 
@@ -551,6 +615,131 @@ try {
       eq(await attr(page, "data-step"), "2", "state survives in the store and the new view shows it");
       eq(errs.length, 0, errs.join(" | "));
     });
+    await ctx.close();
+  }
+
+  R.group("dark-theme");
+  for (const width of [320, 1440]) {
+    const { ctx, page, errs } = await open(width, { touch: width < 1000 });
+    await page.evaluate(() => new Promise((res, rej) => {
+      const l = document.createElement("link");
+      l.rel = "stylesheet";
+      l.href = "/runtime/ui/v2.css";
+      l.onload = res;
+      l.onerror = () => rej(new Error("failed to load /runtime/ui/v2.css"));
+      document.head.appendChild(l);
+    }));
+    const checkContrast = () => page.evaluate(() => {
+      const parseRgb = (str) => {
+        const m = String(str).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+        return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])] : null;
+      };
+      const blend = (fg, bg) => [
+        fg[0] * fg[3] + bg[0] * (1 - fg[3]),
+        fg[1] * fg[3] + bg[1] * (1 - fg[3]),
+        fg[2] * fg[3] + bg[2] * (1 - fg[3]),
+        1,
+      ];
+      const effectiveBg = (el) => {
+        const chain = [];
+        for (let cur = el; cur; cur = cur.parentElement) chain.push(cur);
+        let acc = [255, 255, 255, 1];
+        for (let i = chain.length - 1; i >= 0; i--) {
+          const c = parseRgb(getComputedStyle(chain[i]).backgroundColor);
+          if (c && c[3] > 0) acc = c[3] >= 1 ? c : blend(c, acc);
+        }
+        return acc;
+      };
+      const lum = ([r, g, b]) => {
+        const f = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      };
+      const ratio = (c1, c2) => {
+        const l1 = lum(c1), l2 = lum(c2);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      };
+      const bad = [];
+      for (const n of document.querySelectorAll(".council700 *")) {
+        if (n.closest("svg, style, [hidden]")) continue;
+        const own = [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+        if (!own) continue;
+        const cs = getComputedStyle(n);
+        if (cs.display === "none" || cs.visibility === "hidden") continue;
+        const fg = parseRgb(cs.color);
+        const bg = effectiveBg(n);
+        if (!fg || !bg) continue;
+        const cr = ratio(fg[3] < 1 ? blend(fg, bg) : fg, bg);
+        if (cr < 4.5) bad.push(`${n.tagName}.${n.className} ${cr.toFixed(2)}:1 "${n.textContent.trim().slice(0, 12)}"`);
+      }
+      return bad;
+    });
+    const minRatioFor = (sel) => page.evaluate((s) => {
+      const parseRgb = (str) => {
+        const m = String(str).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+        return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])] : null;
+      };
+      const blend = (fg, bg) => [
+        fg[0] * fg[3] + bg[0] * (1 - fg[3]),
+        fg[1] * fg[3] + bg[1] * (1 - fg[3]),
+        fg[2] * fg[3] + bg[2] * (1 - fg[3]),
+        1,
+      ];
+      const effectiveBg = (el) => {
+        const chain = [];
+        for (let cur = el; cur; cur = cur.parentElement) chain.push(cur);
+        let acc = [255, 255, 255, 1];
+        for (let i = chain.length - 1; i >= 0; i--) {
+          const c = parseRgb(getComputedStyle(chain[i]).backgroundColor);
+          if (c && c[3] > 0) acc = c[3] >= 1 ? c : blend(c, acc);
+        }
+        return acc;
+      };
+      const lum = ([r, g, b]) => {
+        const f = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      };
+      let min = null, count = 0;
+      for (const n of document.querySelectorAll(s)) {
+        if (n.closest("svg, style, [hidden]")) continue;
+        const own = [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+        if (!own) continue;
+        const cs = getComputedStyle(n);
+        if (cs.display === "none" || cs.visibility === "hidden") continue;
+        const fg = parseRgb(cs.color);
+        const bg = effectiveBg(n);
+        if (!fg || !bg) continue;
+        const cr = (Math.max(lum(fg[3] < 1 ? blend(fg, bg) : fg), lum(bg)) + 0.05) / (Math.min(lum(fg[3] < 1 ? blend(fg, bg) : fg), lum(bg)) + 0.05);
+        count += 1;
+        if (min === null || cr < min) min = cr;
+      }
+      return { count, min };
+    }, sel);
+    for (const theme of ["light", "dark"]) {
+      await R.T(`w${width} ${theme}-theme: all text pairs >= 4.5:1 across states and no horizontal overflow`, async () => {
+        await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+        await press(page, "click", "reset");
+        let bad = await checkContrast();
+        eq(bad.length, 0, `${theme} start contrast: ${JSON.stringify(bad)}`);
+        const idleStart = await minRatioFor('.council700 button[data-idle="true"]');
+        ok(idleStart.count >= 1 && idleStart.min >= 4.5, `${theme} button[data-idle="true"] at start: ${JSON.stringify(idleStart)}`);
+        const alwaysStart = await minRatioFor(".council700-always p");
+        ok(alwaysStart.count >= 6 && alwaysStart.min >= 4.5, `${theme} .council700-always text at start: ${JSON.stringify(alwaysStart)}`);
+        await noOverflow(page, `${theme}-theme-start-${width}`);
+        await press(page, "click", "check-next");
+        bad = await checkContrast();
+        eq(bad.length, 0, `${theme} one-step contrast: ${JSON.stringify(bad)}`);
+        await checkTimes(page, "click", 9);
+        eq(await attr(page, "data-complete"), "1", `${theme} flow completes in the theme group`);
+        bad = await checkContrast();
+        eq(bad.length, 0, `${theme} closing contrast: ${JSON.stringify(bad)}`);
+        const idleClosing = await minRatioFor('.council700 button[data-idle="true"]');
+        ok(idleClosing.count >= 1 && idleClosing.min >= 4.5, `${theme} button[data-idle="true"] at closing: ${JSON.stringify(idleClosing)}`);
+        const alwaysClosing = await minRatioFor(".council700-always p");
+        ok(alwaysClosing.count >= 6 && alwaysClosing.min >= 4.5, `${theme} .council700-always text at closing: ${JSON.stringify(alwaysClosing)}`);
+        await noOverflow(page, `${theme}-theme-closing-${width}`);
+      });
+    }
+    await R.T(`w${width}: zero console errors in dark-theme`, async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();
   }
 } finally {

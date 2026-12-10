@@ -15,12 +15,19 @@ const store = createStore(stage);
 let view = null;
 let unsub = null;
 
+// Matches the runtime comfort service (runtime/core/comfort.mjs, passed through
+// runtime/core/lifecycle.mjs as ctx.comfort): an object whose `on` reads the
+// live html.comfort class, not a bare boolean snapshot taken at mount time.
+const comfort = {
+  get on() { return html.classList.contains("comfort"); },
+};
+
 function ctx() {
   return {
     dispatch: (ev) => store.dispatch(ev),
     getState: () => store.getState(),
     audio,
-    comfort: html.classList.contains("comfort"),
+    comfort,
     reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
     announce(text) { announced.push(text); live.textContent = text; },
     t0: 0,
@@ -42,5 +49,5 @@ function disposeView() {
 document.getElementById("comfort-toggle").addEventListener("click", () => html.classList.toggle("comfort"));
 document.getElementById("source-stub").addEventListener("click", () => store.dispatch({ type: "SOURCE_VIEW", id: "E56-KD22" }));
 
-window.__h = { store, mountView, disposeView, announced, audioLog, audio, isMounted: () => !!view };
+window.__h = { store, mountView, disposeView, announced, audioLog, audio, comfort, isMounted: () => !!view };
 try { await mountView(); window.__ready = true; } catch (e) { window.__mountError = String(e && e.stack || e); window.__ready = true; }

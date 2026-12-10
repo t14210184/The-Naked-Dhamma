@@ -369,17 +369,20 @@ try {
         ok(bt.includes(card.snippet), `${wid} card snippet literal`);
         ok(bt.includes(wid) && bt.includes(card.field) && bt.includes("C11-014-R9-01") && bt.includes("登錄摘要，非經文逐字"), `${wid} caption bound`);
         ok(bt.includes(extras.witnessLabels[wid]), `${wid} heading is its registry title`);
+        const citeText = await page.locator(`[data-witness-block="${wid}"] cite`).innerText();
+        eq(citeText.split("證據登錄：").length - 1, 1, `${wid} witness cite carries 證據登錄： exactly once (sourceCaption already appends it): ${citeText}`);
         for (const other of scene.witnessesShown.filter((x) => x !== wid)) {
           ok(!bt.includes(extras.witnessCards[other].snippet), `${wid} block must not carry ${other} wording`);
         }
       }
       const c = await page.locator(".vinaya-retreat-closing").innerText();
       for (const hd of [text.sawHeading, text.saidHeading, text.limitsHeading]) ok(c.includes(hd), "missing heading " + hd);
-      const quotes = await page.locator(".vinaya-retreat-closing blockquote[data-quote]").evaluateAll((n) => n.map((b) => ({ who: b.dataset.quote, field: b.dataset.field, t: b.firstChild.textContent })));
+      const quotes = await page.locator(".vinaya-retreat-closing blockquote[data-quote]").evaluateAll((n) => n.map((b) => ({ who: b.dataset.quote, field: b.dataset.field, t: b.firstChild.textContent, cite: b.querySelector("cite") ? b.querySelector("cite").textContent : "" })));
       eq(quotes.length, scene.quotes.length + 1, "closing shows the six witness quotes plus the statement");
       for (const q of quotes) {
         const field = q.who === "claim" ? claim[q.field] : evidence(q.who)[q.field];
         ok(field && field.includes(q.t), "closing quote not literal: " + q.t);
+        if (q.who !== "claim") eq(q.cite.split("證據登錄：").length - 1, 1, `closing ${q.who} witness cite carries 證據登錄： exactly once: ${q.cite}`);
       }
       eq((await page.locator("[data-differences]").innerText()).trim(), claim.differences, "differences verbatim in closing");
       eq((await page.locator("[data-limits]").innerText()).trim(), claim.limitations, "limits verbatim in closing");
@@ -527,13 +530,17 @@ try {
   {
     const { ctx, page, errs } = await open(390, { touch: true });
     await R.T("toggling comfort at runtime calms the scene, and toggling back restores it", async () => {
+      eq(await page.evaluate(() => typeof window.__h.comfort), "object", "harness comfort is an object {on}, not a boolean (lifecycle.mjs contract)");
+      eq(await page.evaluate(() => window.__h.comfort.on), false, "harness comfort.on is live and false at start");
       eq(await attr(page, "data-calm"), "0");
       eq(await page.locator(".vr-sway").first().evaluate((n) => getComputedStyle(n).animationName), "vinaya-retreat-sway");
       await page.locator("#comfort-toggle").tap();
       await page.waitForFunction(() => document.querySelector(".vinaya-retreat").dataset.calm === "1");
+      eq(await page.evaluate(() => window.__h.comfort.on), true, "harness comfort.on follows the live comfort class");
       eq(await page.locator(".vr-sway").first().evaluate((n) => getComputedStyle(n).animationName), "none");
       await page.locator("#comfort-toggle").tap();
       await page.waitForFunction(() => document.querySelector(".vinaya-retreat").dataset.calm === "0");
+      eq(await page.evaluate(() => window.__h.comfort.on), false, "harness comfort.on follows the comfort class back off");
       eq(await page.locator(".vr-sway").first().evaluate((n) => getComputedStyle(n).animationName), "vinaya-retreat-sway");
     });
     await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
@@ -592,6 +599,88 @@ try {
       await dragPlace(page, "near");
       eq(await attr(page, "data-place"), "near");
     });
+    await ctx.close();
+  }
+
+  R.group("drag-then-keyboard");
+  {
+    const { ctx, page, errs } = await open(390, { touch: false });
+    await R.T("a real pointer drag released off the plots places nothing, and the following keyboard and click activations both register", async () => {
+      const btn = page.locator(selAct("place", "near"));
+      await btn.scrollIntoViewIfNeeded();
+      await scrollBtnCentreAboveBar(page, `[data-act="place"][data-place="near"]`);
+      const c = await btn.boundingBox();
+      ok(c, "near button boundingBox");
+      const centre = await page.evaluate((s) => {
+        const n = document.querySelector(s);
+        const b = n.getBoundingClientRect();
+        const bar = document.getElementById("source-bar");
+        const t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+        return { y: b.top + b.height / 2, barTop: bar ? bar.getBoundingClientRect().top : window.innerHeight, hit: t === n || n.contains(t) };
+      }, `[data-act="place"][data-place="near"]`);
+      ok(centre.y < centre.barTop && centre.hit, `drag-then-keyboard: near button centre y=${centre.y.toFixed(1)} must be above the fixed source bar top (${centre.barTop.toFixed(1)}) and hit-testable, so a real mouse-down lands on the button`);
+      await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(c.x + c.width / 2 + 70, c.y + c.height / 2 + 50, { steps: 8 });
+      eq(await attr(page, "data-dragging"), "1", "drag lifted");
+      await page.mouse.up();
+      eq(await attr(page, "data-dragging"), "0", "drag ended");
+      eq(await attr(page, "data-place"), "", "drop away from the plots places nothing");
+      ok((await page.locator(".vinaya-retreat-caption").innerText()).includes("還沒有拖到"), "dropped-away message");
+      await press(page, "kbd", "place", "far", "Enter");
+      eq(await attr(page, "data-place"), "far", "keyboard Enter immediately after the drag registers (a stale swallow would eat it)");
+      await press(page, "click", "place", "near");
+      eq(await attr(page, "data-place"), "near", "a real click after the drag + keyboard still registers");
+      eq(await attr(page, "data-both"), "1");
+    });
+    await R.T("a completed pointer drag that generated no click leaves no stale swallow: keyboard Space and a following click both register", async () => {
+      await press(page, "click", "reset");
+      eq(await attr(page, "data-place"), "");
+      await page.locator(selAct("place", "far")).scrollIntoViewIfNeeded();
+      const pt = await page.evaluate(() => {
+        const btn = document.querySelector('[data-act="place"][data-place="far"]');
+        const b = btn.getBoundingClientRect();
+        const x = b.left + b.width / 2, y = b.top + b.height / 2;
+        // A completed pointer drag with no following click (synthetic events generate
+        // none): this used to leave swallowClick armed forever, so the next keyboard
+        // activation was swallowed.
+        btn.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 77, button: 0, buttons: 1, clientX: x, clientY: y }));
+        window.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 77, buttons: 1, clientX: x + 80, clientY: y + 40 }));
+        return { x, y };
+      });
+      eq(await attr(page, "data-dragging"), "1", "synthetic drag lifted");
+      await page.evaluate((p) => window.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 77, button: 0, buttons: 0, clientX: p.x + 80, clientY: p.y + 40 })), pt);
+      eq(await attr(page, "data-dragging"), "0", "synthetic drag ended");
+      eq(await attr(page, "data-place"), "", "synthetic drag dropped away from the plots: nothing placed");
+      ok((await page.locator(".vinaya-retreat-caption").innerText()).includes("還沒有拖到"), "dropped-away message");
+      await press(page, "kbd", "place", "near", "Space");
+      eq(await attr(page, "data-place"), "near", "keyboard Space after the click-less drag registers (swallow was reset, not stale)");
+      await press(page, "click", "place", "far");
+      eq(await attr(page, "data-place"), "far", "a real click after the click-less drag + keyboard still registers");
+      eq(await attr(page, "data-both"), "1");
+    });
+    await R.T("a cancelled pointer drag (pointercancel, a non-click completion) resets the swallow: keyboard and click both register after it", async () => {
+      await press(page, "click", "reset");
+      eq(await attr(page, "data-place"), "");
+      const pt = await page.evaluate(() => {
+        const btn = document.querySelector('[data-act="place"][data-place="near"]');
+        const b = btn.getBoundingClientRect();
+        const x = b.left + b.width / 2, y = b.top + b.height / 2;
+        btn.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 78, button: 0, buttons: 1, clientX: x, clientY: y }));
+        window.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 78, buttons: 1, clientX: x + 70, clientY: y + 30 }));
+        return { x, y };
+      });
+      eq(await attr(page, "data-dragging"), "1", "synthetic drag lifted before cancel");
+      await page.evaluate((p) => window.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true, pointerId: 78, buttons: 0, clientX: p.x + 70, clientY: p.y + 30 })), pt);
+      eq(await attr(page, "data-dragging"), "0", "cancelled drag ended");
+      eq(await attr(page, "data-place"), "", "cancelled drag places nothing");
+      await press(page, "kbd", "place", "far", "Enter");
+      eq(await attr(page, "data-place"), "far", "keyboard Enter after the cancelled drag registers (swallow reset on cancel, not stale)");
+      await press(page, "click", "place", "near");
+      eq(await attr(page, "data-place"), "near", "a real click after the cancelled drag + keyboard still registers");
+      eq(await attr(page, "data-both"), "1");
+    });
+    await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();
   }
 
@@ -701,19 +790,73 @@ try {
         const l1 = lum(c1), l2 = lum(c2);
         return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
       };
+      // Rendered SVG <text> is measured too (it used to be excluded wholesale): its
+      // foreground is its actual computed fill, and its background is what is actually
+      // painted under sampled points of the text -- the hit-tested layers below the text
+      // in paint order (document order), composited over the HTML ancestor background.
+      // Layers painted over the text are occluders, not its background, and are excluded.
+      const paintOf = (el) => {
+        const cs = getComputedStyle(el);
+        const isSvgShape = el instanceof SVGElement && /^(rect|circle|ellipse|path|polygon|polyline|line)$/i.test(el.tagName);
+        if (isSvgShape) {
+          const fill = parseRgb(cs.fill);
+          const col = fill && fill[3] > 0 ? fill : parseRgb(cs.stroke);
+          if (!col || col[3] <= 0) return null;
+          const op = parseFloat(cs.opacity);
+          return [col[0], col[1], col[2], col[3] * (Number.isFinite(op) ? op : 1)];
+        }
+        if (el instanceof SVGElement) return null; // svg root / g / defs / text: no own painted area
+        const bgc = parseRgb(cs.backgroundColor);
+        return bgc && bgc[3] > 0 ? bgc : null;
+      };
+      const svgBgAt = (textEl, x, y) => {
+        const layers = [];
+        let covered = 0;
+        for (const cand of document.elementsFromPoint(x, y)) {
+          if (cand === textEl) continue;
+          if (!(textEl.compareDocumentPosition(cand) & Node.DOCUMENT_POSITION_PRECEDING)) continue;
+          const p = paintOf(cand);
+          if (!p) continue;
+          layers.push(p);
+          covered = covered + p[3] * (1 - covered);
+          if (covered >= 1) break;
+        }
+        let bg = effectiveBg(textEl);
+        for (let i = layers.length - 1; i >= 0; i--) bg = blend(layers[i], bg);
+        return bg;
+      };
       const bad = [];
+      let svgTextChecked = 0;
       for (const n of document.querySelectorAll(".vinaya-retreat *")) {
-        if (n.closest("svg, style, [hidden]")) continue;
+        if (n.closest("style") || n.closest("[hidden]")) continue;
+        const inSvg = !!n.closest("svg");
+        const isSvgText = inSvg && String(n.tagName).toLowerCase() === "text";
+        if (inSvg && !isSvgText) continue;
         const own = [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
         if (!own) continue;
         const cs = getComputedStyle(n);
         if (cs.display === "none" || cs.visibility === "hidden") continue;
+        if (isSvgText) {
+          svgTextChecked++;
+          const fg = parseRgb(cs.fill);
+          if (!fg || fg[3] <= 0) { bad.push(`svg text unmeasurable fill "${cs.fill}" "${n.textContent.trim().slice(0, 12)}"`); continue; }
+          try { n.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }); } catch { /* sampling below still uses the live box */ }
+          const r = n.getBoundingClientRect();
+          if (!r.width || !r.height) { bad.push(`svg text has no rendered box "${n.textContent.trim().slice(0, 12)}"`); continue; }
+          for (const frac of [0.3, 0.5, 0.7]) {
+            const bg = svgBgAt(n, r.left + r.width * frac, r.top + r.height / 2);
+            const cr = ratio(fg[3] < 1 ? blend(fg, bg) : fg, bg);
+            if (cr < 4.5) bad.push(`svg text ${cr.toFixed(2)}:1 fill=rgb(${fg.slice(0, 3).join(",")}) bg=rgb(${bg.slice(0, 3).map((v) => Math.round(v)).join(",")}) @${frac} "${n.textContent.trim().slice(0, 12)}"`);
+          }
+          continue;
+        }
         const fg = parseRgb(cs.color);
         const bg = effectiveBg(n);
         if (!fg || !bg) continue;
         const cr = ratio(fg[3] < 1 ? blend(fg, bg) : fg, bg);
         if (cr < 4.5) bad.push(`${n.tagName}.${n.className} ${cr.toFixed(2)}:1 "${n.textContent.trim().slice(0, 12)}"`);
       }
+      if (svgTextChecked === 0) bad.push("no rendered svg text was contrast-checked");
       return bad;
     });
     for (const theme of ["light", "dark"]) {
