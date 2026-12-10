@@ -204,3 +204,6 @@ t302	2026-12-10T14:45:18Z	base=422b48654516	round=1	dispatch_rc=0	files=5	PASS
 t303	2026-12-10T14:45:34Z	base=422b48654516	round=1	dispatch_rc=0	files=5	PASS
 t301	2026-12-10T14:45:57Z	base=422b48654516	round=1	dispatch_rc=0	files=5	PASS
 ## ALLDONE muse/pending/q01.tsv 2026-12-10T14:45:57Z
+ci7019d9ajhana	2026-12-10T16:11:18Z	base=efd27623b635	round=1	dispatch_rc=0	files=2	PASS
+ci7019d9aanatta	2026-12-10T16:12:18Z	base=efd27623b635	round=1	dispatch_rc=0	files=5	PASS
+## ALLDONE muse/pending/a00-ci7019d9a.tsv 2026-12-10T16:12:18Z

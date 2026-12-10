@@ -1,0 +1,208 @@
+diff --git a/content/reviews/muse-ci7019d9aanatta.md b/content/reviews/muse-ci7019d9aanatta.md
+new file mode 100644
+index 0000000..fdbc138
+--- /dev/null
++++ b/content/reviews/muse-ci7019d9aanatta.md
+@@ -0,0 +1,91 @@
++# CI 7019d9a9 — anatta fix06 drag-then-keyboard: root cause and fix
++
++Failing line (Chromium and WebKit runs, `content/ops/r11/ci-logs/7019d9a9/`):
++
++```
++FAIL fix06-drag-then-keyboard fix06: drag a tile away, then press Enter on another
++tile — the second activation registers (no stale swallow) ::
++drag lifted the formation tile: got "0" want "1"
++```
++
++## Root cause
++
++The assertion is correct; the drag never starts. Two defects in the product
++code combine at 390px:
++
++1. **Layout / hit area (primary).** At narrow widths the tall decorative
++   stage (aspect-ratio 320/210, ~240px at 390) plus the invite/panel text
++   pushed the second tile row (perception/formation) so low that the
++   formation tile's centre sat at/under the fixed `#source-bar` at the
++   initial scroll position. The test's `scrollIntoViewIfNeeded()` does not
++   rescue this: a tile already inside the viewport (even under the fixed
++   bar) is not scrolled at all, and where a minimal scroll does happen,
++   WebKit ignores `scroll-margin-bottom`. The real `mouse.down()` therefore
++   lands on the source bar, never on the tile — no `pointerdown`, no drag,
++   `data-dragging` stays `"0"`. This is the same mechanism documented in the
++   kalama/vinaya-money/vinaya-sima e2e suites ("a real mouse-down there hits
++   the bar, not the button, no drag starts"). The other anatta drags were
++   unaffected for structural reasons: `dragTile()` also scrolls the window
++   button into view (which scrolls the page further, lifting the tile clear
++   of the bar, and then asserts both centres hit-testable), and the
++   normal-motion drag runs at 1440px where the tile is well above the bar.
++
++2. **Drag state (secondary, WebKit).** `anatta.view.mjs` ended any drag on
++   `lostpointercapture`. WebKit can fire that mid-press without an up;
++   capture loss alone is not a release while a button is still pressed and
++   the window move/up tracking still owns the drag. Sibling views
++   (kalama, vinaya-money, vinaya-sima, vinaya-parajika, …) already guard
++   this with `if (ev.buttons) return;`; anatta did not, so a mid-press
++   capture loss could cancel a live lift and reset `data-dragging` to "0".
++
++## Change (product code first)
++
++- `runtime/stages/anatta.style.mjs` — at `<=560px`: cap the decorative stage
++  height at `34vw`, drop the invite to `1em` (still 28px under comfort's
++  `max(28px, 1rem)` root), and trim stage/invite/panel-title margins. Tile
++  rows now start high enough that even the second row's centre is above the
++  fixed source bar at the initial scroll position. Stage art is
++  `preserveAspectRatio="meet"` inside the capped box, so all art parts stay
++  inside the stage; no text or control sizes change, comfort minima
++  (28px text / 56px controls) unaffected.
++- `runtime/stages/anatta.view.mjs` — `lostpointercapture` handler: ignore
++  the event while `ev.buttons` is pressed (window tracking owns the drag);
++  cancel only when no button is pressed (the up was genuinely missed).
++  `pointercancel` handling is unchanged.
++- `tests/v2/anatta/e2e.mjs` — fix06 test setup only: centre-scroll the
++  formation tile (the scroll `hitTargetCheck` already uses in this file)
++  instead of a minimal `scrollIntoViewIfNeeded`, then assert — before the
++  drag — that the centre is in the viewport, strictly above the source-bar
++  top, and hit-testable via `elementFromPoint`. No assertion was deleted,
++  skipped, loosened or browser-exempted: the real `mouse.down/move/up` on
++  the visible tile and every original `eq` (lift, release, no-open,
++  Enter-on-feeling registers) are byte-for-byte unchanged, and the setup
++  guard is strictly stronger, mirroring `dragTile`'s existing guard.
++- `tests/v2/anatta/fix06.test.mjs` — pin all three fixes in the node suite
++  so removing any of them fails unit tests (buttons guard, `34vw` cap,
++  e2e hit guard).
++
++No scene/content text changed (content stays within
++`anatta.scene.mjs` and its registry claims); no dialogue invented;
++`s/anatta.html` untouched (the view injects this CSS at runtime, so no
++rebuild is needed); no version directories touched.
++
++## Local checks
++
++- Static verification only in this session (no execution tool available
++  here, so no browser run is claimed): re-read all edited regions;
++  cross-checked the mechanism and both fixes against the sibling
++  precedents in-tree (`tests/v2/kalama/e2e.mjs`,
++  `tests/v2/vinaya-money/e2e.mjs` scroll-above-bar notes;
++  `runtime/stages/kalama.view.mjs` / `vinaya-money.view.mjs`
++  lostpointercapture guard); confirmed no unit test pins the old stage
++  aspect or invite size (`style.test.mjs` pins only comfort/base/motion/
++  focus rules, all untouched); confirmed other anatta e2e paths
++  (centre-scrolled hit checks, dragTile, 1440 normal-motion, comfort,
++  reduced-motion, screenshots) do not depend on the uncapped narrow stage
++  height — stage parts are checked by overlap inside the stage box, and
++  the art letterboxes under `meet`.
++- NOT_RUN locally: Chromium e2e and node unit suite (no runner in this
++  environment); WebKit is CI-only per the R11 contract. CI on the new SHA
++  must confirm `fix06-drag-then-keyboard` passes under both engines at
++  320/390/1440, with the original drag-lift assertion unchanged.
+diff --git a/runtime/stages/anatta.style.mjs b/runtime/stages/anatta.style.mjs
+index c395e39..a3f2403 100644
+--- a/runtime/stages/anatta.style.mjs
++++ b/runtime/stages/anatta.style.mjs
+@@ -5,9 +5,14 @@
+ // Narrow widths (<=560px): everything stays in normal page flow (no inner scroll region, no sticky
+ // overlay). The tile buttons form compact rows directly above the window, and the per-tile
+ // window text sits below the window button, so the span from the top row of tiles to the window
+-// stays one compact block. scroll-margin-bottom on buttons (tiles/window and the action row)
+-// keeps programmatic scroll-into-view (tap, focus, drag setup) from sliding a centre under the
+-// fixed source bar at the viewport bottom.
++// stays one compact block. The decorative stage is height-capped (34vw) and the invite/panel
++// margins are trimmed, so at phone widths the tile rows start high enough that even the second
++// tile row's centre sits above the fixed source bar at the initial scroll position: a centre
++// that starts under that bar receives no scroll-into-view at all (already "visible" in the
++// viewport) and a real mouse-down there hits the bar, not the tile. scroll-margin-bottom on
++// buttons (tiles/window and the action row) additionally keeps programmatic scroll-into-view
++// (tap, focus, drag setup) from sliding a centre under the fixed source bar at the viewport
++// bottom on engines that honour scroll-margin.
+ export const ANATTA_CSS = `
+ .anatta{--an-ink:var(--ink,#2a2118);--an-muted:var(--muted,#54463a);--an-surface:var(--surface,#fffaf0);--an-line:var(--line,#bba98c);--an-accent:var(--accent,#7a4a1c);--an-on-accent:var(--on-accent,#fff);--an-focus:var(--focus,#0b57d0);--an-note:var(--note,#efe3cc);
+   color:var(--an-ink);font-size:1rem;line-height:1.7;max-width:36rem;width:100%;margin:.6em auto;overflow-wrap:anywhere}
+@@ -67,5 +72,5 @@ html.comfort .anatta,.anatta[data-comfort="1"]{font-size:max(28px,1rem)}
+ html.comfort .anatta *,.anatta[data-comfort="1"] *{animation:none!important;transition:none!important}
+ html.comfort .anatta .anatta-tag,html.comfort .anatta .anatta-note,html.comfort .anatta .anatta-windowempty,html.comfort .anatta .anatta-tilestate,html.comfort .anatta .anatta-windowsub,html.comfort .anatta blockquote cite,.anatta[data-comfort="1"] .anatta-tag,.anatta[data-comfort="1"] .anatta-note,.anatta[data-comfort="1"] .anatta-windowempty,.anatta[data-comfort="1"] .anatta-tilestate,.anatta[data-comfort="1"] .anatta-windowsub,.anatta[data-comfort="1"] blockquote cite{font-size:max(28px,1em)}
+ html.comfort .anatta button,.anatta[data-comfort="1"] button{min-height:56px;min-width:56px}
+-@media (max-width:560px){.anatta .anatta-panel{padding:.45em .55em .6em}.anatta .anatta-tiles{gap:.35rem;margin:.3em 0}.anatta .anatta-tile{padding:.25em .5em}.anatta .anatta-tilelabel{font-size:1em;line-height:1.35}.anatta .anatta-tilestate{font-size:.78em;line-height:1.4}.anatta .anatta-windowhost{background:var(--an-surface);border:2px solid var(--an-line);border-radius:12px;padding:.35rem;margin:.35em 0 0}.anatta .anatta-windowbtn{min-height:96px;padding:.3em .5em}.anatta .anatta-windowlabel{font-size:1.05em;line-height:1.35}.anatta .anatta-windowsub{font-size:.78em;line-height:1.4}}
++@media (max-width:560px){.anatta .anatta-stage{max-height:34vw;margin:.2em 0}.anatta .anatta-invite{font-size:1em;margin:.15em 0}.anatta .anatta-paneltitle{margin:.2em 0}.anatta .anatta-panel{padding:.45em .55em .6em}.anatta .anatta-tiles{gap:.35rem;margin:.15em 0}.anatta .anatta-tile{padding:.25em .5em}.anatta .anatta-tilelabel{font-size:1em;line-height:1.35}.anatta .anatta-tilestate{font-size:.78em;line-height:1.4}.anatta .anatta-windowhost{background:var(--an-surface);border:2px solid var(--an-line);border-radius:12px;padding:.35rem;margin:.35em 0 0}.anatta .anatta-windowbtn{min-height:96px;padding:.3em .5em}.anatta .anatta-windowlabel{font-size:1.05em;line-height:1.35}.anatta .anatta-windowsub{font-size:.78em;line-height:1.4}}
+ `;
+diff --git a/runtime/stages/anatta.view.mjs b/runtime/stages/anatta.view.mjs
+index c3da6a4..75b83d3 100644
+--- a/runtime/stages/anatta.view.mjs
++++ b/runtime/stages/anatta.view.mjs
+@@ -345,7 +345,15 @@ export function mount(el, ctx) {
+     });
+     on(u.tileBtn, "pointerdown", (ev) => { if (ev.button > 0) return; startDrag(id, u.tileBtn, ev, "pointer"); });
+     on(u.tileBtn, "mousedown", (ev) => { if (ev.button > 0) return; startDrag(id, u.tileBtn, ev, "mouse"); });
+-    on(u.tileBtn, "lostpointercapture", (ev) => { if (drag && drag.kind === "pointer" && ev.pointerId === drag.id) endDrag(ev, true); });
++    on(u.tileBtn, "lostpointercapture", (ev) => {
++      if (!drag || drag.kind !== "pointer" || ev.pointerId !== drag.id) return;
++      // Capture loss alone is not a release: while a button is still pressed the window
++      // move/up tracking above still owns the drag, so a mid-press lostpointercapture
++      // (WebKit can fire one without an up) must not cancel a live lift and reset
++      // data-dragging to "0". With no button pressed the up was missed; cancel then.
++      if (ev.buttons) return;
++      endDrag(ev, true);
++    });
+   }
+   on(windowBtn, "click", (ev) => {
+     const fromKeyboard = keyboardClickPending && ev && ev.detail === 0;
+diff --git a/tests/v2/anatta/e2e.mjs b/tests/v2/anatta/e2e.mjs
+index 46c3621..32bcdc6 100644
+--- a/tests/v2/anatta/e2e.mjs
++++ b/tests/v2/anatta/e2e.mjs
+@@ -492,7 +492,29 @@ try {
+     const { ctx, page, errs } = await open(390, { touch: false, track: true });
+     await R.T("fix06: drag a tile away, then press Enter on another tile — the second activation registers (no stale swallow)", async () => {
+       const tileLoc = page.locator(selAct("open", "formation"));
+-      await tileLoc.scrollIntoViewIfNeeded();
++      // Centre the tile (the scroll hitTargetCheck uses) instead of a minimal
++      // scrollIntoViewIfNeeded: a minimal scroll can leave this tile's centre under the
++      // fixed source bar at 390 -- an already-"visible" tile is not scrolled at all, and
++      // WebKit's minimal scroll ignores scroll-margin -- so the real mouse-down would hit
++      // the bar, not the tile, no drag would start, and data-dragging would stay "0"
++      // (the kalama/vinaya-money precedent). The guard refuses a centre that is still
++      // under the bar or covered; the real mouse drag below and every assertion are
++      // unchanged, and the elementFromPoint hit-test stays exactly as strict.
++      await tileLoc.evaluate((n) => n.scrollIntoView({ block: "center" }));
++      const placed = await page.evaluate(() => {
++        const el = document.querySelector('[data-act="open"][data-aggregate="formation"]');
++        const r = el.getBoundingClientRect();
++        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
++        const at = document.elementFromPoint(cx, cy);
++        const bar = document.getElementById("source-bar");
++        return {
++          hit: at === el || el.contains(at),
++          aboveBar: cy < (bar ? bar.getBoundingClientRect().top : window.innerHeight),
++          inView: cx >= 0 && cy >= 0 && cx <= window.innerWidth && cy <= window.innerHeight,
++        };
++      });
++      ok(placed.inView && placed.aboveBar, "fix06: formation centre is in the viewport above the fixed source bar");
++      ok(placed.hit, "fix06: formation centre is hit-testable (elementFromPoint is the tile itself)");
+       const c = await tileLoc.boundingBox();
+       ok(c, "formation tile has a bounding box");
+       await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
+diff --git a/tests/v2/anatta/fix06.test.mjs b/tests/v2/anatta/fix06.test.mjs
+index 8396ce9..d479db5 100644
+--- a/tests/v2/anatta/fix06.test.mjs
++++ b/tests/v2/anatta/fix06.test.mjs
+@@ -10,6 +10,8 @@ const claim = R9_CORE_CLAIMS.find((c) => c.id === "C11-002-R9-02");
+ // The behavioural drag/keyboard/focus checks live in e2e.mjs; these pin the view wiring so the
+ // unit suite still fails if the fixes are removed.
+ const viewSrc = readFileSync(new URL("../../../runtime/stages/anatta.view.mjs", import.meta.url), "utf8");
++const styleSrc = readFileSync(new URL("../../../runtime/stages/anatta.style.mjs", import.meta.url), "utf8");
++const e2eSrc = readFileSync(new URL("./e2e.mjs", import.meta.url), "utf8");
+ 
+ test("fix06: a stale drag-up swallow is cleared on keydown, focus change and any new press, and keyboard clicks never consult it", () => {
+   assert.ok(viewSrc.includes('"keydown"'), "view clears the swallow on keydown");
+@@ -21,6 +23,12 @@ test("fix06: a stale drag-up swallow is cleared on keydown, focus change and any
+   assert.ok(viewSrc.includes("armSwallowClick()"), "endDrag arms the swallow via the centralised helper");
+ });
+ 
++test("fix06(ci7019d9a): a mid-press lostpointercapture does not cancel a live drag, and the narrow stage stays capped above the source bar", () => {
++  assert.ok(viewSrc.includes("if (ev.buttons) return;"), "lostpointercapture with a button still pressed must not end the drag (WebKit can fire one mid-press)");
++  assert.ok(styleSrc.includes("max-height:34vw"), "narrow stage height is capped so tile centres start above the fixed source bar");
++  assert.ok(e2eSrc.includes("formation centre is hit-testable"), "fix06 drag setup refuses a covered formation centre (elementFromPoint guard, unchanged drag assertions)");
++});
++
+ test("fix06: completion does not jump focus to the closing heading; a 看收束 control does that on activation", () => {
+   assert.ok(!viewSrc.includes("if (closingJustShown) closeHead.focus()"), "no immediate focus jump on completion");
+   assert.ok(viewSrc.includes('"see-closing"'), "view has a 看收束 control");

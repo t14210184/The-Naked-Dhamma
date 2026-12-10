@@ -109,3 +109,6 @@ CI product failures on 7019d9a: anatta jhana -> Muse tickets a00-ci7019d9a
 - ops CI triage 7019d9a 7eeb4e2
 - ops v2.1.1 audit fixes (SCRATCH env, full state sync, exact-9 CI, single integrator, pause/orig-id, restore+drill) ddf9b29
 - ops v2.1.1 exact ops mirror + synthetic patch round-trip drill 879f30b
+- ops v2.1.1 drill receipts (44/44 from pushed 879f30b, offline) efd2762
+CI product failures on efd2762: quest -> Muse tickets a00-ciefd2762
+- efd2762 browser-check job 149303146221 FAIL fix06-drag-then-keyboard (anatta): no new ticket; already fixed by preserved Muse PASS patch ci7019d9aanatta (staged via muse-finish, not re-run). Raw log kept: cilogs/efd27623/job-149303146221.log.gz

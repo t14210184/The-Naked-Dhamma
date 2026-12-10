@@ -1,0 +1,6 @@
+kind=muse
+id=ci7019d9aanatta
+ticket=ci7019d9aanatta
+scenes=anatta
+globs=assets/v2/anatta/* runtime/stages/anatta.* s/anatta.html tests/v2/anatta/** content/reviews/muse-ci7019d9aanatta.md
+expected=content/reviews/muse-ci7019d9aanatta.md

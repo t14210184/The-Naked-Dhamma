@@ -23,7 +23,7 @@
 | Muse（OpenCode） | 標準場景施工（D-4 美術、e2e 圖層檢查、審查紀錄） | 改 `scripts/data/*`、`scripts/build-v2.mjs`、刪斷言 |
 | Antigravity（AGY） | 複雜缺陷根因、Muse 三次失敗後的中央診斷、獨立內容忠實度／互動／對比稽核、高品質美術 | 與 Muse 同時寫同一路徑 |
 
-## 2. 監督迴圈（`content/ops/r11/r11d.sh` v2.1.1）
+## 2. 監督迴圈（`content/ops/r11/r11d.sh` v2.2）
 
 監督程式本身不呼叫任何模型。
 
@@ -35,6 +35,7 @@
    - 週期滿 4 小時後不再派新 AGY 工單。
    - **週期結束不丟棄未完成 AGY 成果**：仍在執行的工單留在 `agy/open.tsv` 跨週期續收；基準過期而無法套用的 AGY 交付移入 `ready/held/`（留言標 HELD，非丟棄、非成功），下個 epoch 以新基準重試，至多 2 次後升級 minor。
    - 週期中若 HEAD 只因持久化提交（僅 `content/ops/r11/`、本手冊）前進，基準自動前移，不視為他人移動。
+   - **基準同步（v2.2）**：每輪迴圈先執行 `epoch_sync`。`ready/` 為空時，只要基準不是 HEAD 或週期已滿 4 小時，就以 HEAD 開新 epoch；過期週期不會永久卡住派工。
 2. **AGY 收件**：只看最後收據狀態。
    - RUNNING／CLAIMED／QUEUED／PENDING／LEASED 與暫停狀態（PAUSED_QUOTA、HOST_PAUSED、`PAUSED*`、`*_PAUSED`、SUSPENDED）算有效並行，佔名額；暫停只記入 `agy/paused.log` 並升級 minor 一次，**不判失敗、不關閉**。GitHub API 讀取失敗時工單維持原狀。
    - 終態非 COMPLETED（OWNERSHIP_VIOLATION、NODELIVERY、EMPTY、FAILED、REJECTED），或驗證失敗、diff 為空、刪除斷言：
@@ -44,11 +45,13 @@
    - agy-post.sh 讀取開放工單失敗時一律不派工（`ERR:api-failure`），不以未知數量當 0。
    - **絕不標成功。**
 3. **AGY 派工**：
-   - 上限 3 張有效工單，派工時持有 `agy-dispatch.lock`（<1200 秒）。
+   - 上限 3 張有效工單，派工時持有 `agy-dispatch.lock`（<1200 秒）。監督程式另以 `AGY_MAX_OPEN`（預設 1）限制：先完成一張工單的完整閉環（領取、施工、交付、遠端 SHA、收件、整合、CI），再由裁決者調高。
+   - **task_id（v2.2）**：取自原始工單檔名（去除 `r1-` 重派前綴，以 `-r1` 標記層級），加基準 SHA 前 8 碼，例如 `r11-agy-a0-infra-efd27623`；絕不取自標題。派發前必須符合 Worker 安全 slug `[a-z0-9]+(-[a-z0-9]+)*`、長度 ≤64，且不與 `agy/task_ids.txt`（本地紀錄＋全部 `[AGY-TASK]` issue 本文）重複；重複時加 `-n2`…；不合格則不派發，移入 `agy/blocked/` 並升級 minor。不放寬 Worker 檢查。
    - **R3-A**：AGY 不得自主修改 `tests/v2/run.mjs`、`tests/v2/shared/`、`scripts/`。任何允許路徑觸及上述者，監督程式不派發，移入 `agy/blocked/` 並升級 minor。基礎設施問題只派「限定範圍根因診斷＋修復方案」（只寫 `content/reviews/`），由具權限的整合者實作。不得解除 R3-A。
    - 模型只能是 `gemini-4-hydrogen-high`，effort 只能是 `high`；禁止其他模型、其他等級、自動備援與付費模式。工單本文明載此限制。
 4. **Muse**：
-   - 逐佇列（每佇列 4 場景）在週期基準上施工。
+   - 逐佇列（每佇列 4 場景）在週期基準上施工。autopilot 以分離程序執行（`muse/running/<佇列>.tsv/.pid/.rc`），監督迴圈每輪只輪詢，**AGY 收件、裁決與摘要不等待 Muse**。程序無結束碼即消失（容器回收）時，已有判定者照常進 gate，未完成票只重新排入一次（`<佇列>-resume`）。
+   - 已執行過的佇列可用 `r11d.sh 0 muse-finish <佇列>` 只做 gate 與入 `ready/`，不重新施工。
    - PASS 且刪除斷言 0 的票，在獨立 worktree 跑該場景＋深淺主題對比 gate，通過才進 `ready/`。
    - 失敗帶失敗行返工，最多 2 次，然後轉 AGY 中央診斷。
 5. **週期整合**：
@@ -64,7 +67,7 @@
    - 只有無法歸屬場景的失敗或超過 3 輪才停機喚醒裁決者。
    - **持久化不等待 CI**：`ops_commit` 只提交 `content/ops/r11/`＋本手冊，不等 CI，紅燈不阻斷。
 7. **稽核閉環**：整合後自動為新美術場景排 AGY 稽核。稽核檔中的 `FIX <scene>: …` 行自動變成 Muse 修正票，同場景最多 3 輪，之後排 AGY 診斷。不喚醒裁決者。
-8. **摘要**：每 2 小時由腳本寫入 `logs/summary-*.md`，同步到 `content/ops/r11/summaries/`。
+8. **摘要**：每 2 小時由腳本寫入 `logs/summary-*.md`，同步到 `content/ops/r11/summaries/`。推送失敗時保留 `cycle/summary-unpushed`，每輪重試 `ops_commit`，直到摘要確實在 PR 分支上。
 
 ## 3. 何時喚醒裁決者
 
