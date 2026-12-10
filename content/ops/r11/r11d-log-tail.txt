@@ -36,3 +36,6 @@
 2026-12-10T22:28:15Z Muse ci7019d9aanatta staged in ready
 2026-12-10T22:32:36Z Muse ci7019d9ajhana staged in ready
 2026-12-10T22:32:37Z Muse a00-ci7019d9a finished
+2026-12-10T22:33:06Z PUSHED ops 2d43f9bb4c642c2683e2da4bb9f2a90a8ab1ce45 (v2.2 supervisor: safe task_id from ticket id + ledger, epoch_sync, detached Muse, summary retry, AGY_MAX_OPEN=1; #65 ruled; preserved Muse patches staged; quest CI ticket)
+2026-12-10T22:33:12Z start pid 19964 head 2d43f9bb4c642c2683e2da4bb9f2a90a8ab1ce45 base efd27623
+2026-12-10T22:33:13Z summary logs/summary-20261210T2233Z.md
