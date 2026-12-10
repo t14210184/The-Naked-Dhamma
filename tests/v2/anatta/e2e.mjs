@@ -217,6 +217,79 @@ try {
       await noOverflow(page, "start");
     });
 
+    await R.T("D-4 paper-cut layers and clay/wood props present, aria-hidden, state unobstructed, no overflow", async () => {
+      const mode = touch ? "tap" : "click";
+      const bg = page.locator(".anatta-stage svg.anatta-bg");
+      eq(await bg.count(), 1, "backdrop svg present");
+      eq(await bg.getAttribute("aria-hidden"), "true", "backdrop svg aria-hidden");
+      eq(await bg.getAttribute("focusable"), "false", "backdrop svg focusable=false");
+      const bgBox = await bg.boundingBox();
+      ok(bgBox && bgBox.width > 100 && bgBox.height > 60, "backdrop svg has non-zero box");
+      const artSvg = page.locator(".anatta-stage svg.anatta-art");
+      eq(await artSvg.count(), 1, "stage art svg present");
+      eq(await artSvg.getAttribute("aria-hidden"), "true", "stage art svg aria-hidden (decorative; state stays in the HTML controls)");
+      eq(await artSvg.getAttribute("focusable"), "false", "stage art svg focusable=false");
+      eq(await artSvg.getAttribute("role"), null, "stage art svg carries no role");
+      const artBox = await artSvg.boundingBox();
+      ok(artBox && artBox.width > 100 && artBox.height > 60, "stage art svg has non-zero box");
+      const layerCheck = await page.evaluate(() => {
+        const bgLayers = [...document.querySelectorAll(".anatta-stage svg.anatta-bg [data-layer]")];
+        const artLayers = [...document.querySelectorAll(".anatta-stage svg.anatta-art [data-layer]")];
+        const stageEl = document.querySelector(".anatta-stage");
+        const stageBox = stageEl.getBoundingClientRect();
+        const inside = (sel) => {
+          const n = document.querySelector(`.anatta-stage ${sel}`);
+          const r = n ? n.getBoundingClientRect() : null;
+          return !!(r && r.width > 0 && r.height > 0 && r.right > stageBox.left && r.left < stageBox.right && r.bottom > stageBox.top && r.top < stageBox.bottom);
+        };
+        const minis = [...document.querySelectorAll(".anatta-stage [data-mini-tile]")];
+        return {
+          bgNames: bgLayers.map((n) => n.dataset.layer),
+          bgHidden: bgLayers.every((n) => n.getAttribute("aria-hidden") === "true"),
+          artNames: artLayers.map((n) => n.dataset.layer),
+          artHidden: artLayers.every((n) => n.getAttribute("aria-hidden") === "true"),
+          paperPieces: document.querySelectorAll(".anatta-stage .paper-piece").length,
+          filters: document.querySelectorAll(".anatta-stage filter").length,
+          patterns: document.querySelectorAll(".anatta-stage pattern").length,
+          svgText: document.querySelectorAll(".anatta-stage svg text").length,
+          minis: minis.map((n) => n.getAttribute("data-mini-tile")),
+          minisHidden: minis.every((n) => n.getAttribute("aria-hidden") === "true"),
+          banned: /(halo|lotus|throne|temple|gold|buddha|wheel)/i.test(stageEl.innerHTML),
+          parts: {
+            board: inside('[data-part="board"]'),
+            windowFrame: inside('[data-part="window-frame"]'),
+            shutter: inside('[data-part="window-shutter"]'),
+            firstMini: inside('[data-mini-tile="form"]'),
+          },
+          formMiniT: document.querySelector('[data-mini-tile="form"]')?.getAttribute("data-t") || "",
+        };
+      });
+      ok(layerCheck.bgNames.length >= 4, "expected >= 4 backdrop layers: " + layerCheck.bgNames.join(","));
+      for (const name of ["paper-back", "wood-planks", "clay-ledge", "cotton-runner"]) ok(layerCheck.bgNames.includes(name), "backdrop layer " + name);
+      ok(layerCheck.bgHidden, "every backdrop layer carries aria-hidden=true");
+      ok(layerCheck.artNames.length >= 3, "expected >= 3 stage art layers: " + layerCheck.artNames.join(","));
+      for (const name of ["far", "mid", "front"]) ok(layerCheck.artNames.includes(name), "stage art layer " + name);
+      ok(layerCheck.artHidden, "every decorative art layer carries aria-hidden=true");
+      ok(layerCheck.paperPieces >= 12, "paper-piece elements present: " + layerCheck.paperPieces);
+      ok(layerCheck.filters >= 2 && layerCheck.patterns >= 2, "paperDefs filters and grain patterns present");
+      eq(layerCheck.svgText, 0, "stage art carries no svg text (no text fill can fail contrast)");
+      eq(layerCheck.banned, false, "no forbidden or anachronistic motifs in stage art");
+      eq(JSON.stringify(layerCheck.minis), JSON.stringify(["form", "feeling", "perception", "formation", "consciousness"]), "five miniature slabs in aggregate order");
+      ok(layerCheck.minisHidden, "every miniature slab is aria-hidden");
+      for (const [name, visible] of Object.entries(layerCheck.parts)) ok(visible, "state part visible in stage: " + name);
+      eq(layerCheck.formMiniT, "translate(0px,0px)", "form miniature rests on the board at start");
+      await press(page, mode, "open", "form");
+      eq(await page.locator('[data-mini-tile="form"]').getAttribute("data-t"), "translate(212px,-24px)", "form miniature slides into the window (242-30, 92-116)");
+      await page.waitForFunction(() => +getComputedStyle(document.querySelector(".a-shutter")).opacity > 0.9, null, { timeout: 4000 });
+      await press(page, mode, "retry");
+      eq(await page.locator('[data-mini-tile="form"]').getAttribute("data-t"), "translate(0px,0px)", "retry sends the miniature back to the board");
+      eq(await page.locator('[data-mini-tile="feeling"]').getAttribute("data-t"), "translate(0px,0px)", "other miniatures stay on the board");
+      await page.locator(selAct("reset")).scrollIntoViewIfNeeded();
+      await press(page, "click", "reset");
+      eq(await attr(page, "data-viewed-count"), "0", "layer test restores the start state for the flow below");
+      await noOverflow(page, "layers");
+    });
+
     await R.T("every action is a real <button> (no div/span with click handlers on the panel)", async () => {
       const bad = await page.evaluate(() => [...document.querySelectorAll(".anatta [data-act]")].filter((n) => n.tagName !== "BUTTON").length);
       eq(bad, 0, "non-button actions");
@@ -524,6 +597,18 @@ try {
       await dragTile(page, "feeling");
       eq(await unitOnWindow(page, "feeling"), "1", "drag opened the window at once under reduced motion");
     });
+    await R.T("D-4 stage under reduced motion: parallax off, miniature and shutter change at once", async () => {
+      await page.locator(".anatta-stage").evaluate((n) => n.scrollIntoView({ block: "center" }));
+      const box = await page.locator(".anatta-stage").boundingBox();
+      ok(box, "stage has a bounding box");
+      await page.mouse.move(box.x + 5, box.y + box.height / 2);
+      await page.mouse.move(box.x + box.width - 5, box.y + box.height / 2);
+      eq(await page.locator('[data-layer="far"]').getAttribute("transform"), null, "far layer not parallaxed");
+      eq(await page.locator('svg.anatta-bg [data-layer="wood-planks"]').getAttribute("transform"), null, "backdrop layer not parallaxed");
+      eq(await page.locator('[data-mini-tile="feeling"]').getAttribute("data-t"), "translate(180px,-22px)", "dragged feeling miniature is in the window at once (242-62, 92-114)");
+      eq(+(await page.locator(".a-shutter").evaluate((n) => getComputedStyle(n).opacity)) > 0.9, true, "shutter shown without waiting");
+      eq(await page.locator(".a-curtain").evaluate((n) => getComputedStyle(n).animationName), "none", "curtain animation off");
+    });
     await R.T("screenshot: reduced motion at 390", async () => { await page.screenshot({ path: `${SHOTS}/anatta-390-reduced.png`, fullPage: true }); });
     await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();
@@ -546,6 +631,23 @@ try {
       eq(await attr(page, "data-dragging"), "0", "drag ended on release");
       eq(await unitOnWindow(page, "formation"), "", "release away from the window opened nothing");
       ok((await page.locator(".anatta-caption").innerText()).includes("還在板上"), "dropped-away caption");
+    });
+    await R.T("D-4 stage in normal motion: parallax moves layers with the pointer; miniature slides into the window", async () => {
+      await page.locator(".anatta-stage").evaluate((n) => n.scrollIntoView({ block: "center" }));
+      const box = await page.locator(".anatta-stage").boundingBox();
+      ok(box, "stage has a bounding box");
+      await page.mouse.move(box.x + 4, box.y + box.height / 2);
+      await page.mouse.move(box.x + 6, box.y + box.height / 2);
+      const t = await page.locator('[data-layer="mid"]').getAttribute("transform");
+      ok(t && t.startsWith("translate(-"), "mid layer moved: " + t);
+      const bt = await page.locator('svg.anatta-bg [data-layer="cotton-runner"]').getAttribute("transform");
+      ok(bt && bt.startsWith("translate(-"), "backdrop runner layer moved: " + bt);
+      await press(page, "click", "open", "perception");
+      eq(await page.locator('[data-mini-tile="perception"]').getAttribute("data-t"), "translate(148px,-24px)", "perception miniature target is the window (242-94, 92-116)");
+      await page.waitForFunction(() => +getComputedStyle(document.querySelector(".a-shutter")).opacity > 0.9, null, { timeout: 4000 });
+      eq(await page.locator(".a-curtain").evaluate((n) => getComputedStyle(n).animationName), "anatta-curtain", "curtain animation runs in normal motion");
+      await page.mouse.move(box.x + box.width + 40, box.y + box.height + 40);
+      await page.waitForTimeout(50);
     });
     await ctx.close();
   }
@@ -613,6 +715,83 @@ try {
       eq(await unitOnWindow(page, "form"), "1", "state survives in the store and the new view shows it");
       eq(errs.length, 0, errs.join(" | "));
     });
+    await ctx.close();
+  }
+
+  R.group("theme-contrast");
+  for (const width of [320, 1440]) {
+    const { ctx, page, errs } = await open(width, { touch: width < 1000 });
+    await page.evaluate(() => new Promise((res, rej) => {
+      const l = document.createElement("link");
+      l.rel = "stylesheet";
+      l.href = "/runtime/ui/v2.css";
+      l.onload = res;
+      l.onerror = () => rej(new Error("failed to load /runtime/ui/v2.css"));
+      document.head.appendChild(l);
+    }));
+    const checkContrast = () => page.evaluate(() => {
+      const parseRgb = (str) => {
+        const m = String(str).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+        return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])] : null;
+      };
+      const blend = (fg, bg) => [
+        fg[0] * fg[3] + bg[0] * (1 - fg[3]),
+        fg[1] * fg[3] + bg[1] * (1 - fg[3]),
+        fg[2] * fg[3] + bg[2] * (1 - fg[3]),
+        1,
+      ];
+      const effectiveBg = (el) => {
+        const chain = [];
+        for (let cur = el; cur; cur = cur.parentElement) chain.push(cur);
+        let acc = [255, 255, 255, 1];
+        for (let i = chain.length - 1; i >= 0; i--) {
+          const c = parseRgb(getComputedStyle(chain[i]).backgroundColor);
+          if (c && c[3] > 0) acc = c[3] >= 1 ? c : blend(c, acc);
+        }
+        return acc;
+      };
+      const lum = ([r, g, b]) => {
+        const f = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      };
+      const ratio = (c1, c2) => {
+        const l1 = lum(c1), l2 = lum(c2);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      };
+      const bad = [];
+      for (const n of document.querySelectorAll(".anatta *")) {
+        if (n.closest("style, [hidden]")) continue;
+        const own = [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+        if (!own) continue;
+        const cs = getComputedStyle(n);
+        if (cs.display === "none" || cs.visibility === "hidden") continue;
+        // SVG text (if any is ever added) paints with fill, not color: measure the rendered fill.
+        const isSvgText = n instanceof SVGElement && n.tagName === "text";
+        const fg = parseRgb(isSvgText ? cs.fill : cs.color);
+        const bg = effectiveBg(n);
+        if (!fg || !bg) continue;
+        const cr = ratio(fg[3] < 1 ? blend(fg, bg) : fg, bg);
+        if (cr < 4.5) bad.push(`${n.tagName}.${n.className.baseVal ?? n.className} ${cr.toFixed(2)}:1 "${n.textContent.trim().slice(0, 12)}"`);
+      }
+      return bad;
+    });
+    for (const theme of ["light", "dark"]) {
+      await R.T(`w${width} ${theme}: all text pairs >= 4.5:1 across states (including any svg text fills) and no horizontal overflow`, async () => {
+        await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+        await press(page, "click", "reset");
+        let bad = await checkContrast();
+        eq(bad.length, 0, `${theme} start contrast: ${JSON.stringify(bad)}`);
+        await noOverflow(page, `${theme}-start-${width}`);
+        await press(page, "click", "open", "form");
+        bad = await checkContrast();
+        eq(bad.length, 0, `${theme} form-open contrast: ${JSON.stringify(bad)}`);
+        for (const agg of ["feeling", "perception", "formation", "consciousness"]) await press(page, "click", "open", agg);
+        bad = await checkContrast();
+        eq(bad.length, 0, `${theme} closing contrast: ${JSON.stringify(bad)}`);
+        await noOverflow(page, `${theme}-closing-${width}`);
+      });
+    }
+    await R.T(`w${width}: zero console errors in theme-contrast`, async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();
   }
 } finally {

@@ -4,10 +4,15 @@
 // button opens its window; dragging a tile onto the window (the visible window button
 // itself, hit-tested by its own bounding box) dispatches exactly the same OPEN event.
 // The panel is a modern adaptation（現代改編／示意）: not a reconstruction of any historical scene.
+// Above the panel, a decorative paper-cut/clay/wood miniature of the same modern model (wooden
+// board, five blank tile slabs, one timber window) mirrors the open window: aria-hidden, carrying
+// no text of its own, so all state stays in the real buttons, captions, and lists below it.
 import scene, { extras, text } from "../../content/scenes/anatta.scene.mjs";
 import { ANATTA_CSS } from "./anatta.style.mjs";
 import { AGGREGATE_IDS, allViewed, isViewed, outcome, toneFor, viewedCount } from "./anatta.mjs";
-import { paperBackground } from "../view2d/paper.mjs";
+import { buildBackdrop, buildStageArt, miniDelta } from "./anatta.art.mjs";
+import { createParallax, paperBackground, resolvePalette } from "../view2d/paper.mjs";
+import { put } from "../view2d/svg.mjs";
 
 const el_ = (doc, tag, attrs, ...kids) => {
   const n = doc.createElement(tag);
@@ -31,15 +36,20 @@ export function mount(el, ctx) {
   const win = doc.defaultView;
   const html = doc.documentElement;
   const uid = "anatta" + (mount.count = (mount.count || 0) + 1);
+  const palette = resolvePalette("adult");
   const offs = [];
   const on = (node, type, fn) => { node.addEventListener(type, fn); offs.push(() => node.removeEventListener(type, fn)); };
 
   // ---- DOM ----
-  const root = el_(doc, "div", { class: "anatta", "data-anatta": "1", "data-front": "", "data-outcome": "", "data-viewed-count": "0", "data-all-viewed": "0", "data-calm": "0", "data-dragging": "0", "data-drag-over": "" });
+  const root = el_(doc, "div", { class: "anatta", "data-anatta": "1", "data-front": "", "data-outcome": "", "data-viewed-count": "0", "data-all-viewed": "0", "data-calm": "0", "data-comfort": "0", "data-dragging": "0", "data-drag-over": "" });
   const style = el_(doc, "style", { "data-anatta-style": "1" });
   style.textContent = ANATTA_CSS;
   const tag = el_(doc, "p", { class: "anatta-tag" }, `${text.tag}　·　${text.modelTag}`);
   const invite = el_(doc, "p", { class: "anatta-invite" }, scene.invite);
+  const stage = el_(doc, "div", { class: "anatta-stage", style: `background:${paperBackground()}` });
+  const artBg = buildBackdrop(doc, uid);
+  const art = buildStageArt(doc, uid, palette);
+  stage.append(artBg, art.svg);
   const panelTitle = el_(doc, "p", { class: "anatta-paneltitle" }, text.panelLabel, el_(doc, "span", { class: "anatta-sway", "data-sway": "1", "aria-hidden": "true" }));
   const panel = el_(doc, "section", { class: "anatta-panel", "aria-label": text.panelLabel, style: `background:${paperBackground("var(--note,#f1e6cc)")}` });
   const tilesHost = el_(doc, "div", { class: "anatta-tiles", role: "group", "aria-label": text.tilesLabel });
@@ -105,16 +115,37 @@ export function mount(el, ctx) {
     el_(doc, "h3", null, text.limitsHeading), el_(doc, "p", { "data-limits": "1" }, scene.closing.limits),
     el_(doc, "p", null, bAgain));
   closeHead.setAttribute("id", uid + "-ct");
-  root.append(style, tag, invite, panel, caption, actions, readout, bSeeClosing, closing);
+  root.append(style, tag, invite, stage, panel, caption, actions, readout, bSeeClosing, closing);
   el.appendChild(root);
 
-  // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
+  // ---- motion preference (reduced-motion media, comfort object/class, ctx flag) ----
   const mq = win && win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  const calm = () => !!(ctx.reducedMotion || html.classList.contains("comfort") || (mq && mq.matches));
+  const isComfort = () => !!(
+    (ctx.comfort && typeof ctx.comfort === "object" ? ctx.comfort.on : ctx.comfort) ||
+    html.classList.contains("comfort")
+  );
+  const calm = () => !!(ctx.reducedMotion || isComfort() || (mq && mq.matches));
   let disposed = false;
-  const applyCalm = () => { root.setAttribute("data-calm", calm() ? "1" : "0"); };
+
+  const bgLayers = [
+    { el: artBg.querySelector('[data-layer="paper-back"]'), depth: 0.16 },
+    { el: artBg.querySelector('[data-layer="wood-planks"]'), depth: 0.28 },
+    { el: artBg.querySelector('[data-layer="clay-ledge"]'), depth: 0.42 },
+    { el: artBg.querySelector('[data-layer="cotton-runner"]'), depth: 0.55 },
+    { el: art.far, depth: 0.3 },
+    { el: art.mid, depth: 0.6 },
+  ].filter((x) => x.el);
+  const parallax = createParallax(stage, bgLayers, { maxShift: 5, reducedMotion: calm() });
+
+  const applyCalm = () => {
+    const c = calm();
+    root.setAttribute("data-calm", c ? "1" : "0");
+    root.setAttribute("data-comfort", isComfort() ? "1" : "0");
+    parallax.setReducedMotion(c);
+  };
   const onMq = () => applyCalm();
   if (mq && mq.addEventListener) mq.addEventListener("change", onMq);
+  const unsubComfort = ctx.comfort && typeof ctx.comfort.subscribe === "function" ? ctx.comfort.subscribe(applyCalm) : null;
   const mo = win && win.MutationObserver ? new win.MutationObserver(applyCalm) : null;
   if (mo) mo.observe(html, { attributes: true, attributeFilter: ["class"] });
 
@@ -149,8 +180,17 @@ export function mount(el, ctx) {
     return text.retryCaption;
   }
 
+  // The miniature slabs mirror the real tiles: the slab in front slides into the window.
+  function placeMinis(front) {
+    for (const m of art.minis) {
+      const d = front === m.id ? miniDelta(m) : { dx: 0, dy: 0 };
+      put(m.node, `translate(${d.dx}px,${d.dy}px)`);
+    }
+  }
+
   function render(game) {
     root.setAttribute("data-front", game.front || "");
+    placeMinis(game.front);
     root.setAttribute("data-outcome", outcome(game) || "");
     root.setAttribute("data-viewed-count", String(viewedCount(game)));
     root.setAttribute("data-all-viewed", allViewed(game) ? "1" : "0");
@@ -344,7 +384,9 @@ export function mount(el, ctx) {
       endDragListeners();
       for (const off of offs) off();
       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
+      if (unsubComfort) unsubComfort();
       if (mo) mo.disconnect();
+      parallax.dispose();
       root.remove();
     },
   };

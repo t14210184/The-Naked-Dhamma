@@ -165,6 +165,64 @@ try {
       await noOverflow(page, "start");
     });
 
+    await R.T("D-4 paper-cut layers and clay/wood props present, aria-hidden, state unobstructed, no overflow", async () => {
+      const bg = page.locator(".brahma-stage svg.brahma-bg");
+      eq(await bg.count(), 1, "backdrop svg present");
+      eq(await bg.getAttribute("aria-hidden"), "true", "backdrop svg aria-hidden");
+      eq(await bg.getAttribute("focusable"), "false", "backdrop svg focusable=false");
+      const bgBox = await bg.boundingBox();
+      ok(bgBox && bgBox.width > 100 && bgBox.height > 80, "backdrop svg has non-zero box");
+      const layerCheck = await page.evaluate(() => {
+        document.querySelector(".brahma-stage").scrollIntoView({ block: "center" });
+        const bgLayers = [...document.querySelectorAll(".brahma-stage svg.brahma-bg [data-layer]")];
+        const artLayers = [...document.querySelectorAll(".brahma-stage svg.brahma-art [data-layer]")];
+        const stageHtml = document.querySelector(".brahma-stage").innerHTML;
+        const stageBox = document.querySelector(".brahma-stage").getBoundingClientRect();
+        const inside = (sel) => {
+          const n = document.querySelector(`.brahma-stage ${sel}`);
+          const r = n ? n.getBoundingClientRect() : null;
+          return !!(r && r.width > 0 && r.height > 0 && r.left >= stageBox.left - 1 && r.right <= stageBox.right + 1 && r.top >= stageBox.top - 1 && r.bottom <= stageBox.bottom + 1);
+        };
+        const nodeHits = [...document.querySelectorAll('.brahma-stage [data-part^="node-dot-"]')].map((dot) => {
+          const r = dot.getBoundingClientRect();
+          const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          const node = dot.closest("[data-step-node]");
+          return !!(top && (top === dot || (node && node.contains(top))));
+        });
+        return {
+          bgNames: bgLayers.map((n) => n.dataset.layer),
+          bgHidden: bgLayers.every((n) => n.getAttribute("aria-hidden") === "true"),
+          artNames: artLayers.map((n) => n.dataset.layer),
+          artHidden: artLayers.every((n) => n.getAttribute("aria-hidden") === "true"),
+          paperPieces: document.querySelectorAll(".brahma-stage .paper-piece").length,
+          filters: document.querySelectorAll(".brahma-stage filter").length,
+          patterns: document.querySelectorAll(".brahma-stage pattern").length,
+          svgText: document.querySelectorAll(".brahma-stage svg text").length,
+          banned: /(halo|lotus|throne|temple|buddha)/i.test(stageHtml),
+          bgPointerEvents: getComputedStyle(document.querySelector(".brahma-stage svg.brahma-bg")).pointerEvents,
+          markerInside: inside('[data-part="marker"]'),
+          netInside: inside('[data-part="net"]'),
+          nodesInside: ["first", "wish", "creator", "followers", "memory", "net", "release"].every((s) => inside(`[data-part="node-${s}"]`)),
+          nodeHits,
+        };
+      });
+      ok(layerCheck.bgNames.length >= 4, "expected >= 4 backdrop layers: " + layerCheck.bgNames.join(","));
+      ok(layerCheck.bgHidden, "every backdrop layer carries aria-hidden=true");
+      ok(layerCheck.artNames.length >= 2, "expected >= 2 stage art layers: " + layerCheck.artNames.join(","));
+      ok(layerCheck.artHidden, "every decorative art layer carries aria-hidden=true");
+      ok(layerCheck.paperPieces >= 12, "paper-piece elements present: " + layerCheck.paperPieces);
+      ok(layerCheck.filters >= 2 && layerCheck.patterns >= 2, "paperDefs filters and grain patterns present");
+      eq(layerCheck.svgText, 0, "no svg text elements (no svg text-fill pairs to measure)");
+      eq(layerCheck.banned, false, "no forbidden motifs in stage art");
+      eq(layerCheck.bgPointerEvents, "none", "backdrop never intercepts pointer input");
+      ok(layerCheck.markerInside, "marker inside the stage");
+      ok(layerCheck.netInside, "net motif inside the stage");
+      ok(layerCheck.nodesInside, "every step node inside the stage");
+      eq(layerCheck.nodeHits.length, 7, "seven node dots measured");
+      ok(layerCheck.nodeHits.every(Boolean), "every node dot centre is hittable (art does not cover state)");
+      await noOverflow(page, "layers");
+    });
+
     await R.T("every action is a real <button> (no div/span with click handlers on the stage)", async () => {
       const bad = await page.evaluate(() => [...document.querySelectorAll(".brahma [data-act], .brahma .brahma-actions *")].filter((n) => n.tagName !== "BUTTON" && n.tagName !== "DIV").length);
       eq(bad, 0, "non-button actions");
@@ -413,6 +471,8 @@ try {
       const mt = await page.locator('[data-part="marker"]').getAttribute("data-t");
       ok(mt && mt.includes("translate(0.0px,94.0px)"), "marker transform set at once: " + mt);
       eq(await page.locator('[data-part="node-dot-first"]').getAttribute("fill"), "#7a4a1c");
+      const bgT = await page.evaluate(() => document.querySelector('.brahma-stage svg.brahma-bg [data-layer="shelter"]').getAttribute("transform"));
+      eq(bgT, null, "backdrop parallax off under reduced motion");
     });
     await R.T("screenshot: reduced motion at 390", async () => { await page.screenshot({ path: `${SHOTS}/brahma-390-reduced.png`, fullPage: true }); });
     await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
@@ -425,11 +485,57 @@ try {
     await R.T("the net motif animates in normal motion; nothing is timed by the player", async () => {
       eq(await page.locator(".b-net").evaluate((n) => getComputedStyle(n).animationName), "brahma-net");
     });
+    await R.T("backdrop scenery parallaxes under normal motion; the fixed model layer never moves", async () => {
+      const box = await page.locator(".brahma-stage").boundingBox();
+      await page.mouse.move(box.x + box.width * 0.85, box.y + box.height * 0.3);
+      await page.waitForFunction(() => {
+        const n = document.querySelector('.brahma-stage svg.brahma-bg [data-layer="shelter"]');
+        return !!n && (n.getAttribute("transform") || "").includes("translate(");
+      });
+      eq(await page.locator('[data-layer="mid"]').getAttribute("transform"), null, "model plank layer never parallaxes (state geometry fixed)");
+    });
     await R.T("the marker travels to its node in normal motion (transition runs) and settles", async () => {
       await page.locator(act("view-wish")).click();
       await page.waitForFunction(() => { const g = document.querySelector('[data-part="marker"]'); return g && /translate\(40\.0px,94\.0px\)/.test(g.getAttribute("data-t") || ""); });
       await page.waitForTimeout(850);
     });
+    await ctx.close();
+  }
+
+  R.group("theme-contrast");
+  {
+    const { ctx, page, errs } = await open(390, { touch: false });
+    await R.T("every rendered text pair >= 4.5:1 in light and dark themes (v2.css vars; no svg text)", async () => {
+      await page.addStyleTag({ url: `${srv.origin}/runtime/ui/v2.css` });
+      await press(page, "click", "view-first");
+      const measure = () => page.evaluate(() => {
+        const parse = (s) => { const m = /rgba?\(([^)]+)\)/.exec(s || ""); if (!m) return null; const p = m[1].split(",").map(Number); return { r: p[0], g: p[1], b: p[2], a: p[3] === undefined ? 1 : p[3] }; };
+        const lum = ({ r, g, b }) => { const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+        const bgOf = (n) => { for (let e = n; e; e = e.parentElement) { const c = parse(getComputedStyle(e).backgroundColor); if (c && c.a > 0) return c; } return { r: 255, g: 255, b: 255, a: 1 }; };
+        const out = [];
+        for (const n of document.querySelectorAll(".brahma *")) {
+          if (n.closest("svg") || n.closest("[hidden]") || n.tagName === "STYLE") continue;
+          if (![...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) continue;
+          const cs = getComputedStyle(n);
+          if (cs.display === "none" || cs.visibility === "hidden") continue;
+          const fg = parse(cs.color); if (!fg) continue;
+          const L1 = lum(fg), L2 = lum(bgOf(n));
+          out.push({ sel: n.tagName + "." + n.className, ratio: Math.round(((Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05)) * 100) / 100 });
+        }
+        return out;
+      });
+      const light = await measure();
+      ok(light.length >= 10, "measured text pairs in light: " + light.length);
+      for (const p of light) ok(p.ratio >= 4.5, `light ${p.sel} ${p.ratio}:1`);
+      await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+      await page.waitForTimeout(150);
+      const dark = await measure();
+      ok(dark.length >= 10, "measured text pairs in dark: " + dark.length);
+      for (const p of dark) ok(p.ratio >= 4.5, `dark ${p.sel} ${p.ratio}:1`);
+      eq(await page.locator(".brahma svg text").count(), 0, "no svg text elements");
+      await noOverflow(page, "theme-contrast");
+    });
+    await R.T("zero console errors (theme-contrast)", async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();
   }
 

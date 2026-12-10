@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="council700-bg" viewBox="0 0 320 240" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <filter id="council700-asset-fiber" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9 0.55" numOctaves="2" seed="6" result="noise"/>
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.12  0 0 0 0.5 -0.17" result="speck"/>
+      <feComposite in="speck" in2="SourceGraphic" operator="in" result="grain"/>
+      <feMerge>
+        <feMergeNode in="SourceGraphic"/>
+        <feMergeNode in="grain"/>
+      </feMerge>
+    </filter>
+    <pattern id="council700-asset-grain" width="14" height="14" patternUnits="userSpaceOnUse">
+      <line x1="2.4" y1="3.1" x2="4.6" y2="4.5" stroke="#6c4f1a" stroke-width="0.5" stroke-linecap="round" opacity="0.5"/>
+      <line x1="9.1" y1="2.1" x2="11.3" y2="3.8" stroke="#6c4f1a" stroke-width="0.5" stroke-linecap="round" opacity="0.45"/>
+      <line x1="5.1" y1="9.3" x2="7.5" y2="10.2" stroke="#6c4f1a" stroke-width="0.5" stroke-linecap="round" opacity="0.55"/>
+      <line x1="11.4" y1="8.4" x2="12.8" y2="10.6" stroke="#6c4f1a" stroke-width="0.5" stroke-linecap="round" opacity="0.4"/>
+      <line x1="1.3" y1="12.2" x2="3.6" y2="11.5" stroke="#6c4f1a" stroke-width="0.5" stroke-linecap="round" opacity="0.5"/>
+    </pattern>
+  </defs>
+  <rect x="-8" y="-8" width="336" height="256" fill="#efdcae" filter="url(#council700-asset-fiber)"/>
+  <rect x="-8" y="-8" width="336" height="62" fill="#f4e6bf" opacity="0.68"/>
+  <g class="bg-layer" data-layer="sky-hills" aria-hidden="true">
+    <g class="paper-piece">
+      <circle cx="288" cy="36" r="12.5" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.5"/>
+      <circle cx="288" cy="36" r="12.5" fill="#f6e9bf" stroke="#948c73" stroke-width="0.4"/>
+      <circle cx="288" cy="36" r="12.5" fill="url(#council700-asset-grain)" opacity="0.12"/>
+    </g>
+    <g class="c7-clouds" data-part="clouds">
+      <g class="paper-piece">
+        <ellipse cx="64" cy="22" rx="19" ry="5.5" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.2"/>
+        <ellipse cx="64" cy="22" rx="19" ry="5.5" fill="#fffaf0" stroke="#999690" stroke-width="0.35"/>
+      </g>
+      <g class="paper-piece">
+        <ellipse cx="150" cy="16" rx="15" ry="4.8" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.2"/>
+        <ellipse cx="150" cy="16" rx="15" ry="4.8" fill="#fffaf0" stroke="#999690" stroke-width="0.35"/>
+      </g>
+      <g class="paper-piece">
+        <ellipse cx="224" cy="24" rx="17" ry="5" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.2"/>
+        <ellipse cx="224" cy="24" rx="17" ry="5" fill="#fffaf0" stroke="#999690" stroke-width="0.35"/>
+      </g>
+    </g>
+    <g class="paper-piece">
+      <path d="M-10 130 Q48 88 108 116 Q156 94 208 122 L208 152 L-10 152 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M-10 130 Q48 88 108 116 Q156 94 208 122 L208 152 L-10 152 Z" fill="#8aa071" stroke="#607050" stroke-width="0.6" stroke-linejoin="round"/>
+      <path d="M-10 130 Q48 88 108 116 Q156 94 208 122 L208 152 L-10 152 Z" fill="url(#council700-asset-grain)" opacity="0.24"/>
+    </g>
+    <g class="paper-piece">
+      <path transform="translate(1.2 1.8)" d="M132 136 Q196 94 258 120 Q296 104 334 128 L334 152 L132 152 Z" fill="rgba(58,36,14,0.22)"/>
+      <path d="M132 136 Q196 94 258 120 Q296 104 334 128 L334 152 L132 152 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M132 136 Q196 94 258 120 Q296 104 334 128 L334 152 L132 152 Z" fill="#6d874e" stroke="#4c5e36" stroke-width="0.6" stroke-linejoin="round"/>
+      <path d="M132 136 Q196 94 258 120 Q296 104 334 128 L334 152 L132 152 Z" fill="url(#council700-asset-grain)" opacity="0.26"/>
+    </g>
+  </g>
+  <g class="bg-layer" data-layer="shelter" aria-hidden="true">
+    <g class="paper-piece">
+      <rect transform="translate(1.2 1.8)" x="6" y="20" width="6.5" height="132" rx="2" fill="rgba(58,36,14,0.22)"/>
+      <rect x="6" y="20" width="6.5" height="132" rx="2" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.5" stroke-linejoin="round"/>
+      <rect x="6" y="20" width="6.5" height="132" rx="2" fill="#7a591d" stroke="#553e14" stroke-width="0.6" stroke-linejoin="round"/>
+      <rect x="6" y="20" width="6.5" height="132" rx="2" fill="url(#council700-asset-grain)" opacity="0.28"/>
+    </g>
+    <g class="paper-piece">
+      <rect transform="translate(1.2 1.8)" x="-8" y="17" width="112" height="7" rx="2" fill="rgba(58,36,14,0.22)"/>
+      <rect x="-8" y="17" width="112" height="7" rx="2" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.5" stroke-linejoin="round"/>
+      <rect x="-8" y="17" width="112" height="7" rx="2" fill="#966d24" stroke="#694c19" stroke-width="0.6" stroke-linejoin="round"/>
+      <rect x="-8" y="17" width="112" height="7" rx="2" fill="url(#council700-asset-grain)" opacity="0.3"/>
+    </g>
+    <g class="paper-piece">
+      <path transform="translate(1.2 1.8)" d="M-2 24 L15 24 L13 70 Q5 73 -2 69 Z" fill="rgba(58,36,14,0.22)"/>
+      <path d="M-2 24 L15 24 L13 70 Q5 73 -2 69 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M-2 24 L15 24 L13 70 Q5 73 -2 69 Z" fill="#f1e6cc" stroke="#a9a18f" stroke-width="0.6" stroke-linejoin="round"/>
+      <path d="M-2 24 L15 24 L13 70 Q5 73 -2 69 Z" fill="url(#council700-asset-grain)" opacity="0.2"/>
+    </g>
+    <path d="M-2 60 H14 M-2 65 H13" stroke="#5f6689" stroke-width="1.5" fill="none" opacity="0.75"/>
+    <g class="paper-piece">
+      <path transform="translate(1.2 1.8)" d="M-8 -4 L112 -4 L106 22 L88 16 L70 23 L54 16 L38 23 L22 16 L6 22 L-8 18 Z" fill="rgba(58,36,14,0.22)"/>
+      <path d="M-8 -4 L112 -4 L106 22 L88 16 L70 23 L54 16 L38 23 L22 16 L6 22 L-8 18 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M-8 -4 L112 -4 L106 22 L88 16 L70 23 L54 16 L38 23 L22 16 L6 22 L-8 18 Z" fill="#d2a94a" stroke="#937634" stroke-width="0.6" stroke-linejoin="round"/>
+      <path d="M-8 -4 L112 -4 L106 22 L88 16 L70 23 L54 16 L38 23 L22 16 L6 22 L-8 18 Z" fill="url(#council700-asset-grain)" opacity="0.34"/>
+    </g>
+    <g class="paper-piece">
+      <path transform="translate(1.2 1.8)" d="M-8 -4 L102 -4 L96 14 L80 10 L64 15 L48 10 L32 15 L16 10 L-8 14 Z" fill="rgba(58,36,14,0.22)"/>
+      <path d="M-8 -4 L102 -4 L96 14 L80 10 L64 15 L48 10 L32 15 L16 10 L-8 14 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M-8 -4 L102 -4 L96 14 L80 10 L64 15 L48 10 L32 15 L16 10 L-8 14 Z" fill="#d9b658" stroke="#987f3e" stroke-width="0.6" stroke-linejoin="round"/>
+      <path d="M-8 -4 L102 -4 L96 14 L80 10 L64 15 L48 10 L32 15 L16 10 L-8 14 Z" fill="url(#council700-asset-grain)" opacity="0.3"/>
+    </g>
+    <path d="M14 2 L12 17 M30 2 L28 17 M46 2 L44 17 M62 2 L60 17 M78 2 L76 17 M94 2 L92 17" stroke="#72531b" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+    <path d="M5 17.5 L13 23.5 M13 17.5 L5 23.5" stroke="#b5573a" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+  <g class="bg-layer" data-layer="far-edge" aria-hidden="true">
+    <g class="paper-piece">
+      <rect x="212" y="130" width="102" height="4" rx="1.5" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.2"/>
+      <rect x="212" y="130" width="102" height="4" rx="1.5" fill="#966d24" stroke="#694c19" stroke-width="0.6"/>
+    </g>
+    <g class="paper-piece">
+      <rect x="212" y="140" width="102" height="4" rx="1.5" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.2"/>
+      <rect x="212" y="140" width="102" height="4" rx="1.5" fill="#966d24" stroke="#694c19" stroke-width="0.6"/>
+    </g>
+    <g class="paper-piece">
+      <rect x="218" y="124" width="5" height="27" rx="1.5" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.2"/>
+      <rect x="218" y="124" width="5" height="27" rx="1.5" fill="#7a591d" stroke="#553e14" stroke-width="0.6"/>
+    </g>
+    <g class="paper-piece">
+      <rect x="256" y="124" width="5" height="27" rx="1.5" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.2"/>
+      <rect x="256" y="124" width="5" height="27" rx="1.5" fill="#7a591d" stroke="#553e14" stroke-width="0.6"/>
+    </g>
+    <g class="paper-piece">
+      <rect x="294" y="124" width="5" height="27" rx="1.5" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.2"/>
+      <rect x="294" y="124" width="5" height="27" rx="1.5" fill="#7a591d" stroke="#553e14" stroke-width="0.6"/>
+    </g>
+    <g class="paper-piece">
+      <path d="M22.5 150 Q24 137.2 25.5 128.2 Q26.2 138.2 25.8 150 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.1" stroke-linejoin="round"/>
+      <path d="M22.5 150 Q24 137.2 25.5 128.2 Q26.2 138.2 25.8 150 Z" fill="#5d7a3a" stroke="#415529" stroke-width="0.4" stroke-linejoin="round"/>
+    </g>
+    <g class="paper-piece">
+      <path d="M196.5 150 Q198 136.6 199.5 127.1 Q200.2 137.6 199.8 150 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.1" stroke-linejoin="round"/>
+      <path d="M196.5 150 Q198 136.6 199.5 127.1 Q200.2 137.6 199.8 150 Z" fill="#5d7a3a" stroke="#415529" stroke-width="0.4" stroke-linejoin="round"/>
+    </g>
+    <g class="paper-piece">
+      <path d="M304.5 150 Q306 135.4 307.5 124.9 Q308.2 136.4 307.8 150 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.1" stroke-linejoin="round"/>
+      <path d="M304.5 150 Q306 135.4 307.5 124.9 Q308.2 136.4 307.8 150 Z" fill="#5d7a3a" stroke="#415529" stroke-width="0.4" stroke-linejoin="round"/>
+    </g>
+  </g>
+  <g class="bg-layer" data-layer="earth-ground" aria-hidden="true">
+    <g class="paper-piece">
+      <path d="M-8 144 Q88 140 176 144 Q256 141 332 145 L332 164 L-8 164 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M-8 144 Q88 140 176 144 Q256 141 332 145 L332 164 L-8 164 Z" fill="#cb9c3c" stroke="#8e6d2a" stroke-width="0.6" stroke-linejoin="round"/>
+      <path d="M-8 144 Q88 140 176 144 Q256 141 332 145 L332 164 L-8 164 Z" fill="url(#council700-asset-grain)" opacity="0.28"/>
+    </g>
+    <g class="paper-piece">
+      <path d="M-8 156 L332 156 L332 248 L-8 248 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M-8 156 L332 156 L332 248 L-8 248 Z" fill="#c58f2f" stroke="#8a6421" stroke-width="0.6" stroke-linejoin="round"/>
+      <path d="M-8 156 L332 156 L332 248 L-8 248 Z" fill="url(#council700-asset-grain)" opacity="0.32"/>
+    </g>
+    <g class="paper-piece">
+      <path d="M-8 218 Q160 214 332 220 L332 248 L-8 248 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M-8 218 Q160 214 332 220 L332 248 L-8 248 Z" fill="#a97b28" stroke="#76561c" stroke-width="0.6" stroke-linejoin="round"/>
+      <path d="M-8 218 Q160 214 332 220 L332 248 L-8 248 Z" fill="url(#council700-asset-grain)" opacity="0.3"/>
+    </g>
+    <path d="M12 178 Q94 174 176 180 M184 192 Q248 188 308 194" stroke="#966d24" stroke-width="1.1" fill="none" opacity="0.48"/>
+    <g class="paper-piece">
+      <ellipse transform="translate(1.2 1.8)" cx="196" cy="224" rx="5" ry="2.8" fill="rgba(58,36,14,0.22)"/>
+      <ellipse cx="196" cy="224" rx="5" ry="2.8" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.1"/>
+      <ellipse cx="196" cy="224" rx="5" ry="2.8" fill="#9d8c73" stroke="#6e6251" stroke-width="0.6"/>
+    </g>
+    <g class="paper-piece">
+      <ellipse transform="translate(1.2 1.8)" cx="116" cy="226" rx="4.5" ry="2.5" fill="rgba(58,36,14,0.22)"/>
+      <ellipse cx="116" cy="226" rx="4.5" ry="2.5" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.1"/>
+      <ellipse cx="116" cy="226" rx="4.5" ry="2.5" fill="#9d8c73" stroke="#6e6251" stroke-width="0.6"/>
+    </g>
+  </g>
+</svg>

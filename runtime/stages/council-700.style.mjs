@@ -11,8 +11,10 @@ export const COUNCIL700_CSS = `
 .council700 p{margin:.4em 0}
 .council700 .council700-tag{display:inline-block;background:var(--c7-note);color:var(--c7-ink);border:1px solid var(--c7-line);border-radius:8px;padding:.1em .7em;font-size:.875em;line-height:1.6;margin:.2em 0}
 .council700 .council700-invite{font-size:1.25em;font-weight:700;margin:.3em 0 .5em}
-.council700 .council700-stage{position:relative;width:100%;max-width:100%;border:2px solid var(--c7-line);border-radius:14px;overflow:hidden;aspect-ratio:320/240;touch-action:manipulation}
+.council700 .council700-stage{position:relative;width:100%;max-width:100%;border:2px solid var(--c7-line);border-radius:14px;overflow:hidden;aspect-ratio:320/240;touch-action:manipulation;box-shadow:0 4px 14px rgba(58,42,28,.16)}
 .council700 .council700-stage svg{display:block;width:100%;height:100%}
+.council700 .council700-stage .council700-bg{position:absolute;inset:0;z-index:0;pointer-events:none}
+.council700 .council700-stage .council700-art{position:relative;z-index:1}
 .council700 .council700-caption{min-height:3.4em;background:var(--c7-surface);color:var(--c7-ink);border:1px solid var(--c7-line);border-radius:10px;padding:.5em .8em;margin:.5em 0}
 .council700 .council700-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6em 0}
 .council700 button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--c7-ink);background:var(--c7-surface);border:2px solid var(--c7-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
@@ -40,10 +42,12 @@ export const COUNCIL700_CSS = `
 .council700 .council700-token:active{cursor:grabbing}
 .council700 .c7-sway{animation:council700-sway 6s ease-in-out infinite alternate}
 @keyframes council700-sway{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
+.council700 .c7-clouds{animation:council700-drift 16s linear infinite}
+@keyframes council700-drift{from{transform:translateX(0)}to{transform:translateX(-24px)}}
 @media (prefers-reduced-motion:reduce){.council700 *,.council700 *::before,.council700 *::after{animation:none!important;transition:none!important}}
 .council700[data-calm="1"] *,.council700[data-calm="1"] *::before,.council700[data-calm="1"] *::after{animation:none!important;transition:none!important}
-html.comfort .council700{font-size:max(28px,1rem)}
-html.comfort .council700 *{animation:none!important;transition:none!important}
-html.comfort .council700 .council700-tag,html.comfort .council700 .council700-note,html.comfort .council700 blockquote cite{font-size:max(28px,1em)}
-html.comfort .council700 button{min-height:56px;min-width:56px}
+html.comfort .council700,.council700[data-comfort="1"]{font-size:max(28px,1rem)}
+html.comfort .council700 *,.council700[data-comfort="1"] *{animation:none!important;transition:none!important}
+html.comfort .council700 .council700-tag,html.comfort .council700 .council700-note,html.comfort .council700 blockquote cite,.council700[data-comfort="1"] .council700-tag,.council700[data-comfort="1"] .council700-note,.council700[data-comfort="1"] blockquote cite{font-size:max(28px,1em)}
+html.comfort .council700 button,.council700[data-comfort="1"] button{min-height:56px;min-width:56px}
 `;

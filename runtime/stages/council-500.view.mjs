@@ -5,14 +5,11 @@
 import scene, { extras, text } from "../../content/scenes/council-500.scene.mjs";
 import { COUNCIL_CSS } from "./council-500.style.mjs";
 import { CARDS, allLaid, anyTried, complete, laidCount, outcome, toneFor } from "./council-500.mjs";
+import { SLOT_NAMES, SLOT_X, SVG_H, SVG_W, buildBackdrop, buildStageArt } from "./council-500.art.mjs";
 import { createPuppet } from "../view2d/puppet.mjs";
-import { createParallax, grainPattern, paperBackground, paperDefs, paperPiece, resolvePalette, shade } from "../view2d/paper.mjs";
-import { h, put } from "../view2d/svg.mjs";
+import { createParallax, paperBackground, resolvePalette } from "../view2d/paper.mjs";
+import { put } from "../view2d/svg.mjs";
 import { hashSeed } from "../view2d/rng.mjs";
-
-const SVG_W = 320, SVG_H = 240;
-const SLOT_NAMES = ["first", "second", "third"];
-const SLOT_X = [115, 160, 205];
 const tokenSpots = CARDS.map((c, i) => ({
   home: { x: 84 + i * 40, y: 216 },
   onTable: { x: SLOT_X[i], y: 170 },
@@ -27,81 +24,6 @@ const el_ = (doc, tag, attrs, ...kids) => {
   return n;
 };
 
-function buildArt(doc, uid, palette) {
-  const svg = h(doc, "svg", { viewBox: `0 0 ${SVG_W} ${SVG_H}`, role: "img", "aria-label": text.stageLabel, preserveAspectRatio: "xMidYMid meet", focusable: "false" });
-  const { defs, fiberId } = paperDefs(doc, uid, { seed: 11 });
-  defs.appendChild(grainPattern(doc, uid + "-grain", 21));
-  svg.appendChild(defs);
-  const grainId = uid + "-grain";
-  const piece = (build, color, o) => paperPiece(doc, build, color, { grainId, ...o });
-  const path = (d) => () => h(doc, "path", { d });
-
-  // fixed back: sky, sun, hills and two small pennants that sway gently
-  svg.appendChild(h(doc, "rect", { x: 0, y: 0, width: SVG_W, height: SVG_H, fill: "#efdcae", filter: `url(#${fiberId})` }));
-  const far = h(doc, "g", { "data-layer": "far" });
-  far.appendChild(h(doc, "circle", { cx: 292, cy: 40, r: 15, fill: "#f6e9bf" }));
-  far.appendChild(piece(path("M-10 122 Q60 84 120 114 Q170 90 230 116 L230 136 L-10 136 Z"), shade(palette.moss, 0.25), { shadow: false }));
-  far.appendChild(piece(path("M150 124 Q220 88 290 112 Q320 100 332 116 L332 136 L150 136 Z"), shade(palette.moss, 0.1), { shadow: false }));
-  for (const [x, flip] of [[96, 1], [224, -1]]) {
-    far.appendChild(h(doc, "line", { x1: x, y1: 138, x2: x, y2: 104, stroke: "#6b4a2a", "stroke-width": "2.4", "stroke-linecap": "round" }));
-    const flag = h(doc, "g", { class: "c-sway" });
-    flag.appendChild(h(doc, "path", { d: `M${x} 104 q${20 * flip} 3 ${28 * flip} 10 q${-12 * flip} 3 ${-28 * flip} 8 Z`, fill: palette.terracotta }));
-    far.appendChild(flag);
-  }
-  svg.appendChild(far);
-
-  // ground
-  svg.appendChild(h(doc, "path", { d: "M0 138 L332 138 L332 240 L0 240 Z", fill: palette.ochre, filter: `url(#${fiberId})` }));
-  svg.appendChild(h(doc, "path", { d: "M0 138 L332 138 L332 156 L0 156 Z", fill: shade(palette.ochre, 0.14), opacity: "0.55" }));
-
-  const mid = h(doc, "g", { "data-layer": "mid" });
-  svg.appendChild(mid);
-
-  // the council table: the visible drop target for every witness card
-  const table = h(doc, "g", { "data-part": "table" });
-  table.appendChild(piece(path("M86 206 L96 206 L98 182 L84 182 Z"), shade(palette.terracotta, -0.22)));
-  table.appendChild(piece(path("M224 206 L234 206 L236 182 L222 182 Z"), shade(palette.terracotta, -0.22)));
-  table.appendChild(piece(path("M64 164 L256 164 L248 184 L72 184 Z"), shade(palette.terracotta, -0.08)));
-  table.appendChild(h(doc, "path", { d: "M64 164 L256 164 L254 170 L66 170 Z", fill: shade(palette.terracotta, 0.12), opacity: "0.8" }));
-  const slots = {};
-  CARDS.forEach((c, i) => {
-    const slot = h(doc, "ellipse", { class: `c-slot c-slot-${SLOT_NAMES[i]}`, "data-part": `slot-${SLOT_NAMES[i]}`, cx: SLOT_X[i], cy: 176, rx: 17, ry: 4 });
-    slots[c] = slot;
-    table.appendChild(slot);
-  });
-  svg.appendChild(table);
-
-  // the limitation card, standing at the right end of the table; it turns once every witness card is laid
-  const limitCard = h(doc, "g", { class: "c-limitcard", "data-part": "limit-card" });
-  limitCard.appendChild(piece(path("M268 126 L300 126 L300 166 L268 166 Z"), "#fff6dd"));
-  limitCard.appendChild(h(doc, "path", { d: "M274 136 L294 136 M274 144 L294 144 M274 152 L288 152", stroke: shade(palette.terracotta, -0.1), "stroke-width": "2", fill: "none", "stroke-linecap": "round" }));
-  limitCard.appendChild(piece(path("M262 166 L306 166 L302 174 L266 174 Z"), shade(palette.terracotta, -0.15)));
-  svg.appendChild(limitCard);
-
-  // tray at the front edge holding the three cards before they are laid
-  const tray = h(doc, "g", { "data-part": "tray" });
-  tray.appendChild(piece(() => h(doc, "path", { d: "M48 220 L204 220 Q198 234 126 234 Q54 234 48 220 Z" }), shade(palette.terracotta, -0.08)));
-  svg.appendChild(tray);
-
-  // the three witness cards; token i flies to slot i when that card is laid on the table
-  const tokens = h(doc, "g", { "data-part": "tokens" });
-  const parts = [];
-  for (let i = 0; i < CARDS.length; i++) {
-    const home = tokenSpots[i].home; // shapes are baked at the tray home, like giving's portions; put() moves them by (target-home)
-    const gx = h(doc, "g", { class: "c-tx council-token", "data-token": i });
-    const gy = h(doc, "g", { class: "c-ty" });
-    // invisible hit area: the whole token grabs reliably, wherever inside its box the pointer lands
-    gy.appendChild(h(doc, "rect", { x: home.x - 16, y: home.y - 12, width: 32, height: 26, fill: "#000000", "fill-opacity": "0", "pointer-events": "all" }));
-    gy.appendChild(h(doc, "path", { d: `M${home.x - 11} ${home.y - 10} L${home.x + 11} ${home.y - 10} L${home.x + 11} ${home.y + 10} L${home.x - 11} ${home.y + 10} Z`, fill: "#fff6dd", stroke: shade(palette.terracotta, -0.25), "stroke-width": "1.2" }));
-    gy.appendChild(h(doc, "path", { d: `M${home.x - 7} ${home.y - 4} L${home.x + 7} ${home.y - 4} M${home.x - 7} ${home.y + 1} L${home.x + 7} ${home.y + 1} M${home.x - 7} ${home.y + 6} L${home.x + 3} ${home.y + 6}`, stroke: shade(palette.terracotta, -0.1), "stroke-width": "1.6", fill: "none", "stroke-linecap": "round" }));
-    gx.appendChild(gy);
-    tokens.appendChild(gx);
-    parts.push({ gx, gy });
-  }
-  svg.appendChild(tokens);
-  return { svg, far, mid, table, limitCard, tokens, parts, slots };
-}
-
 // This scene plays sound (always captioned), so the shell shows the sound toggle.
 export const usesAudio = true;
 
@@ -113,15 +35,16 @@ export function mount(el, ctx) {
   const palette = resolvePalette("adult");
 
   // ---- DOM ----
-  const root = el_(doc, "div", { class: "council", "data-council": "1", "data-laid-first": "0", "data-laid-second": "0", "data-laid-third": "0", "data-limit": "0", "data-all": "0", "data-complete": "0", "data-outcome": "", "data-calm": "0" });
+  const root = el_(doc, "div", { class: "council", "data-council": "1", "data-laid-first": "0", "data-laid-second": "0", "data-laid-third": "0", "data-limit": "0", "data-all": "0", "data-complete": "0", "data-outcome": "", "data-calm": "0", "data-comfort": "0" });
   const style = el_(doc, "style", { "data-council-style": "1" });
   style.textContent = COUNCIL_CSS;
   const tag = el_(doc, "p", { class: "council-tag" }, `${text.tag}　·　${text.modelTag}`);
   const invite = el_(doc, "p", { class: "council-invite" }, scene.invite);
   const dragHint = el_(doc, "p", { class: "council-note" }, text.dragHint);
   const stage = el_(doc, "div", { class: "council-stage", style: `background:${paperBackground()}` });
-  const art = buildArt(doc, uid, palette);
-  stage.appendChild(art.svg);
+  const artBg = buildBackdrop(doc, uid);
+  const art = buildStageArt(doc, uid, palette, text.stageLabel, tokenSpots);
+  stage.append(artBg, art.svg);
   const caption = el_(doc, "p", { class: "council-caption", "data-caption": "1" }, text.startCaption);
   const mk = (act, label, cls) => el_(doc, "button", { type: "button", class: cls || "council-act", "data-act": act }, label);
   const bFirst = mk("lay-first", text.layFirst, "council-lay");
@@ -159,21 +82,35 @@ export function mount(el, ctx) {
   root.append(style, tag, invite, dragHint, stage, caption, actions, readout, closing);
   el.appendChild(root);
 
-  // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
+  // ---- motion preference (reduced-motion media, comfort class/object, ctx flag) ----
   const mq = win && win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  const calm = () => !!(ctx.reducedMotion || html.classList.contains("comfort") || (mq && mq.matches));
+  const isComfort = () => !!(
+    (ctx.comfort && typeof ctx.comfort === "object" ? ctx.comfort.on : ctx.comfort) ||
+    html.classList.contains("comfort")
+  );
+  const calm = () => !!(ctx.reducedMotion || isComfort() || (mq && mq.matches));
 
   const puppet = createPuppet(art.svg, { kind: "adult", palette: {}, scale: 1.05, x: 44, y: 210, seed: hashSeed("council-500"), reducedMotion: calm(), doc });
   art.svg.appendChild(art.tokens); // cards in flight are drawn above the person
-  const parallax = createParallax(art.svg, [{ el: art.far, depth: 0.3 }, { el: art.mid, depth: 0.6 }], { maxShift: 5, reducedMotion: calm() });
+  const bgLayers = [
+    { el: artBg.querySelector('[data-layer="sky-hills"]'), depth: 0.16 },
+    { el: artBg.querySelector('[data-layer="shelter"]'), depth: 0.28 },
+    { el: artBg.querySelector('[data-layer="far-reeds"]'), depth: 0.42 },
+    { el: artBg.querySelector('[data-layer="earth-ground"]'), depth: 0.55 },
+    { el: art.far, depth: 0.3 },
+    { el: art.mid, depth: 0.6 },
+  ].filter((x) => x.el);
+  const parallax = createParallax(stage, bgLayers, { maxShift: 5, reducedMotion: calm() });
   const applyCalm = () => {
     const c = calm();
     root.setAttribute("data-calm", c ? "1" : "0");
+    root.setAttribute("data-comfort", isComfort() ? "1" : "0");
     puppet.setReducedMotion(c);
     parallax.setReducedMotion(c);
   };
   const onMq = () => applyCalm();
   if (mq && mq.addEventListener) mq.addEventListener("change", onMq);
+  const unsubComfort = ctx.comfort && typeof ctx.comfort.subscribe === "function" ? ctx.comfort.subscribe(applyCalm) : null;
   const mo = win && win.MutationObserver ? new win.MutationObserver(applyCalm) : null;
   if (mo) mo.observe(html, { attributes: true, attributeFilter: ["class"] });
 
@@ -405,6 +342,7 @@ export function mount(el, ctx) {
       disposed = true;
       for (const off of offs) off();
       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
+      if (unsubComfort) unsubComfort();
       if (mo) mo.disconnect();
       parallax.dispose();
       puppet.dispose();

@@ -186,6 +186,53 @@ try {
       await noOverflow(page, "start");
     });
 
+    await R.T("D-4 paper-cut layers and clay/wood props present, aria-hidden, state unobstructed, no overflow", async () => {
+      const bg = page.locator(".council700-stage svg.council700-bg");
+      eq(await bg.count(), 1, "backdrop svg present");
+      eq(await bg.getAttribute("aria-hidden"), "true", "backdrop svg aria-hidden");
+      eq(await bg.getAttribute("focusable"), "false", "backdrop svg focusable=false");
+      const bgBox = await bg.boundingBox();
+      ok(bgBox && bgBox.width > 100 && bgBox.height > 80, "backdrop svg has non-zero box");
+
+      const layerCheck = await page.evaluate(() => {
+        const bgLayers = [...document.querySelectorAll(".council700-stage svg.council700-bg [data-layer]")];
+        const artLayers = [...document.querySelectorAll(".council700-stage svg.council700-art [data-layer]")];
+        const stageHtml = document.querySelector(".council700-stage").innerHTML;
+        const stageBox = document.querySelector(".council700-stage").getBoundingClientRect();
+        const visibleParts = ["[data-part='table']", "[data-part='slot-0']", "[data-part='slot-9']", "[data-part='limit-card']", "[data-part='tray']", "[data-token='0']", ".pp"]
+          .map((sel) => {
+            const n = document.querySelector(`.council700-stage ${sel}`);
+            const r = n ? n.getBoundingClientRect() : null;
+            return { sel, ok: !!(r && r.width > 0 && r.height > 0 && r.right > stageBox.left && r.left < stageBox.right) };
+          });
+        return {
+          bgNames: bgLayers.map((n) => n.dataset.layer),
+          bgHidden: bgLayers.every((n) => n.getAttribute("aria-hidden") === "true"),
+          artNames: artLayers.map((n) => n.dataset.layer),
+          artHidden: artLayers.every((n) => n.getAttribute("aria-hidden") === "true"),
+          paperPieces: document.querySelectorAll(".council700-stage .paper-piece").length,
+          filters: document.querySelectorAll(".council700-stage filter").length,
+          patterns: document.querySelectorAll(".council700-stage pattern").length,
+          svgTexts: document.querySelectorAll(".council700-stage svg text").length,
+          slots: document.querySelectorAll(".council700-stage [data-part^='slot-']").length,
+          banned: /(halo|lotus|throne|temple|gold|buddha)/i.test(stageHtml),
+          visibleParts,
+        };
+      });
+      ok(layerCheck.bgNames.length >= 4, "expected >= 4 backdrop layers: " + layerCheck.bgNames.join(","));
+      for (const name of ["sky-hills", "shelter", "far-edge", "earth-ground"]) ok(layerCheck.bgNames.includes(name), "backdrop layer present: " + name);
+      ok(layerCheck.bgHidden, "every backdrop layer carries aria-hidden=true");
+      ok(layerCheck.artNames.includes("far") && layerCheck.artNames.includes("mid"), "expected far+mid stage art layers: " + layerCheck.artNames.join(","));
+      ok(layerCheck.artHidden, "every decorative art layer carries aria-hidden=true");
+      ok(layerCheck.paperPieces >= 12, "paper-piece elements present: " + layerCheck.paperPieces);
+      ok(layerCheck.filters >= 2 && layerCheck.patterns >= 2, "paperDefs filters and grain patterns present");
+      eq(layerCheck.svgTexts, 0, "no svg text elements (no writing in the illustration)");
+      eq(layerCheck.slots, 10, "ten table spaces present");
+      eq(layerCheck.banned, false, "no forbidden motifs in stage art");
+      for (const vp of layerCheck.visibleParts) ok(vp.ok, `state part visible: ${vp.sel}`);
+      await noOverflow(page, "layers");
+    });
+
     await R.T("restriction card and comparison warning are readable before anything is checked", async () => {
       const lim = page.locator('[data-always="limit"]');
       ok(await lim.isVisible(), "limitation card visible at step zero");
@@ -521,6 +568,7 @@ try {
       await page.mouse.move(box.x + 5, box.y + box.height / 2);
       await page.mouse.move(box.x + box.width - 5, box.y + box.height / 2);
       eq(await page.locator('[data-layer="far"]').getAttribute("transform"), null, "parallax off");
+      eq(await page.locator('svg.council700-bg [data-layer="shelter"]').getAttribute("transform"), null, "backdrop parallax off");
       await page.locator(act("check-next")).tap();
       eq(await attr(page, "data-step"), "1", "point checked at once");
       eq(await page.locator(".pp").evaluate((n) => n.dataset.react), "", "no body animation");
@@ -539,6 +587,8 @@ try {
       await page.mouse.move(box.x + 6, box.y + box.height / 2);
       const t = await page.locator('[data-layer="mid"]').getAttribute("transform");
       ok(t && t.startsWith("translate(-"), "mid layer moved: " + t);
+      const bt = await page.locator('svg.council700-bg [data-layer="shelter"]').getAttribute("transform");
+      ok(bt && bt.startsWith("translate(-"), "backdrop shelter layer moved: " + bt);
       await page.mouse.move(box.x + box.width + 40, box.y + box.height + 40);
       await page.waitForTimeout(50);
     });

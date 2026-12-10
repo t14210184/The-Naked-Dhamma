@@ -3,17 +3,14 @@
 // The viewpoint marker can also be dragged onto a timeline node; dropping dispatches the same
 // VIEW event as the buttons, so the tap buttons are a full alternative to dragging. Replay
 // only moves the viewpoint: it never rewrites the words beside a node.
-// The scene is a modern paper-cut illustration (現代改編／示意) with no faces: not a reconstruction.
+// The scene is a modern paper-cut illustration (現代改編／示意) with no faces and no figures: layered
+// backdrop scenery behind a clay-and-wood timeline model; not a reconstruction.
 import scene, { extras, text } from "../../content/scenes/brahma.scene.mjs";
 import { BRAHMA_CSS } from "./brahma.style.mjs";
 import { STEPS, allSeen, outcome, toneFor } from "./brahma.mjs";
-import { grainPattern, paperBackground, paperDefs, paperPiece, resolvePalette, shade } from "../view2d/paper.mjs";
-import { h, put } from "../view2d/svg.mjs";
-
-const SVG_W = 320, SVG_H = 240;
-const HOME = { x: 40, y: 96 };
-const NODE_Y = 190;
-const NODE_X = Object.freeze({ first: 40, wish: 80, creator: 120, followers: 160, memory: 200, net: 240, release: 280 });
+import { HOME, NODE_X, NODE_Y, SVG_H, SVG_W, buildBackdrop, buildStageArt } from "./brahma.art.mjs";
+import { createParallax, paperBackground, resolvePalette } from "../view2d/paper.mjs";
+import { put } from "../view2d/svg.mjs";
 const NODE_LABEL = {
   first: text.viewFirst, wish: text.viewWish, creator: text.viewCreator, followers: text.viewFollowers,
   memory: text.viewMemory, net: text.viewNet, release: text.viewRelease,
@@ -31,65 +28,6 @@ const el_ = (doc, tag, attrs, ...kids) => {
   return n;
 };
 
-function buildArt(doc, uid, palette) {
-  const svg = h(doc, "svg", { viewBox: `0 0 ${SVG_W} ${SVG_H}`, role: "img", "aria-label": text.stageLabel, preserveAspectRatio: "xMidYMid meet", focusable: "false" });
-  const { defs, fiberId } = paperDefs(doc, uid, { seed: 17 });
-  const grainId = uid + "-grain";
-  defs.appendChild(grainPattern(doc, grainId, 23));
-  svg.appendChild(defs);
-  const piece = (build, color, o) => paperPiece(doc, build, color, { grainId, ...o });
-  const path = (d) => () => h(doc, "path", { d });
-
-  // fixed back: sky and low hills (flat shapes, no glow), an empty open shelter at the left
-  svg.appendChild(h(doc, "rect", { x: 0, y: 0, width: SVG_W, height: SVG_H, fill: "#efdcae", filter: `url(#${fiberId})` }));
-  const far = h(doc, "g", { "data-layer": "far" });
-  far.appendChild(piece(path("M-10 122 Q50 82 110 108 Q150 88 200 112 L200 136 L-10 136 Z"), shade(palette.moss, 0.25), { shadow: false }));
-  far.appendChild(piece(path("M140 126 Q210 90 270 112 Q300 100 332 120 L332 138 L140 138 Z"), shade(palette.moss, 0.1), { shadow: false }));
-  svg.appendChild(far);
-  svg.appendChild(h(doc, "rect", { x: 0, y: 150, width: SVG_W, height: SVG_H - 150, fill: shade(palette.ochre, 0.16) }));
-  const shelter = h(doc, "g", { "data-part": "shelter" });
-  shelter.appendChild(piece(path("M18 108 L78 108 L72 142 L24 142 Z"), shade(palette.ochre, -0.05), { shadow: false }));
-  shelter.appendChild(h(doc, "path", { d: "M14 106 Q48 92 82 106", stroke: shade(palette.ochre, -0.35), "stroke-width": "3", fill: "none", "stroke-linecap": "round" }));
-  shelter.appendChild(h(doc, "rect", { x: 40, y: 116, width: 16, height: 26, fill: shade(palette.ochre, 0.3), opacity: "0.7" }));
-  svg.appendChild(shelter);
-
-  // the fixed timeline axis and its seven step nodes, in arrival order, never joined to words
-  svg.appendChild(h(doc, "path", { d: `M24 ${NODE_Y + 28} L296 ${NODE_Y + 28}`, stroke: shade(palette.moss, -0.25), "stroke-width": "2", "stroke-dasharray": "5 4", "stroke-linecap": "round" }));
-  const axis = h(doc, "g", { "data-part": "axis" });
-  axis.appendChild(h(doc, "path", { d: `M24 ${NODE_Y} L296 ${NODE_Y}`, stroke: shade(palette.moss, -0.15), "stroke-width": "4", "stroke-linecap": "round" }));
-  for (const step of STEPS) {
-    axis.appendChild(h(doc, "path", { d: `M${NODE_X[step]} ${NODE_Y + 6} v10`, stroke: shade(palette.moss, -0.3), "stroke-width": "2.4", "stroke-linecap": "round" }));
-  }
-  svg.appendChild(axis);
-  const nodes = {};
-  const dots = {};
-  for (const step of STEPS) {
-    const g = h(doc, "g", { class: "b-node", "data-part": `node-${step}`, "data-step-node": step });
-    const dot = h(doc, "circle", { class: "b-node-dot", "data-part": `node-dot-${step}`, cx: NODE_X[step], cy: NODE_Y, r: 16, fill: NODE_CLEAR, stroke: shade(palette.ochre, -0.35), "stroke-width": "2.4" });
-    g.appendChild(dot);
-    g.appendChild(h(doc, "circle", { cx: NODE_X[step], cy: NODE_Y, r: 5, fill: shade(palette.moss, -0.2) }));
-    svg.appendChild(g);
-    nodes[step] = g;
-    dots[step] = dot;
-  }
-
-  // fine net motif near the later nodes (變化 only; modern 示意, not a reconstruction)
-  const net = h(doc, "g", { class: "b-net", "data-part": "net" });
-  for (let i = 0; i < 5; i++) {
-    net.appendChild(h(doc, "path", { d: `M${206 + i * 14} 138 q7 10 0 20`, stroke: shade(palette.moss, -0.1), "stroke-width": "1.4", fill: "none", "stroke-linecap": "round" }));
-  }
-  net.appendChild(h(doc, "path", { d: "M204 148 q34 10 68 0", stroke: shade(palette.moss, -0.1), "stroke-width": "1.4", fill: "none", "stroke-linecap": "round" }));
-  svg.appendChild(net);
-
-  // the viewpoint marker, resting beside the axis until it is moved onto a node
-  const marker = h(doc, "g", { class: "b-marker", "data-part": "marker", "data-drag-marker": "1" });
-  marker.appendChild(piece(() => h(doc, "rect", { x: HOME.x - 17, y: HOME.y - 17, width: 34, height: 34, rx: 8, fill: "#fffaf0", stroke: shade(palette.ochre, -0.35), "stroke-width": "2.2" }), "#fffaf0", { shadow: false }));
-  marker.appendChild(h(doc, "path", { d: `M${HOME.x - 10} ${HOME.y + 24} L${HOME.x} ${HOME.y + 36} L${HOME.x + 10} ${HOME.y + 24} Z`, fill: shade(palette.ochre, -0.2) }));
-  marker.appendChild(h(doc, "circle", { cx: HOME.x, cy: HOME.y, r: 6, fill: shade(palette.moss, -0.2) }));
-  svg.appendChild(marker);
-  return { svg, nodes, dots, marker };
-}
-
 // This scene plays sound (always captioned), so the shell shows the sound toggle.
 export const usesAudio = true;
 
@@ -101,14 +39,15 @@ export function mount(el, ctx) {
   const palette = resolvePalette("adult");
 
   // ---- DOM ----
-  const root = el_(doc, "div", { class: "brahma", "data-brahma": "1", "data-viewing": "", "data-outcome": "", "data-all": "0", "data-calm": "0", "data-dragging": "0" });
+  const root = el_(doc, "div", { class: "brahma", "data-brahma": "1", "data-viewing": "", "data-outcome": "", "data-all": "0", "data-calm": "0", "data-comfort": "0", "data-dragging": "0" });
   const style = el_(doc, "style", { "data-brahma-style": "1" });
   style.textContent = BRAHMA_CSS;
   const tag = el_(doc, "p", { class: "brahma-tag" }, `${text.tag}　·　${text.modelTag}`);
   const invite = el_(doc, "p", { class: "brahma-invite" }, scene.invite);
   const stage = el_(doc, "div", { class: "brahma-stage", style: `background:${paperBackground()}` });
-  const art = buildArt(doc, uid, palette);
-  stage.appendChild(art.svg);
+  const artBg = buildBackdrop(doc, uid);
+  const art = buildStageArt(doc, uid, palette, text.stageLabel);
+  stage.append(artBg, art.svg);
   const caption = el_(doc, "p", { class: "brahma-caption", "data-caption": "1" }, text.startCaption);
   const dragHint = el_(doc, "p", { class: "brahma-note" }, text.dragHint);
   const mk = (act, label, cls) => el_(doc, "button", { type: "button", class: cls || "brahma-act", "data-act": act }, label);
@@ -148,12 +87,29 @@ export function mount(el, ctx) {
   root.append(style, tag, invite, stage, caption, dragHint, actions, readout, closing);
   el.appendChild(root);
 
-  // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
+  // ---- motion preference (reduced-motion media, comfort class/object, ctx flag) ----
   const mq = win && win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  const calm = () => !!(ctx.reducedMotion || html.classList.contains("comfort") || (mq && mq.matches));
-  const applyCalm = () => { root.setAttribute("data-calm", calm() ? "1" : "0"); };
+  const isComfort = () => !!((ctx.comfort && typeof ctx.comfort === "object" ? ctx.comfort.on : ctx.comfort) || html.classList.contains("comfort"));
+  const calm = () => !!(ctx.reducedMotion || isComfort() || (mq && mq.matches));
+  // Decorative depth only: backdrop planes and the far tufts drift; the axis, nodes, marker
+  // and model plank never move, so parallax can never shift or cover state.
+  const bgLayers = [
+    { el: artBg.querySelector('[data-layer="sky-hills"]'), depth: 0.16 },
+    { el: artBg.querySelector('[data-layer="shelter"]'), depth: 0.28 },
+    { el: artBg.querySelector('[data-layer="far-bank"]'), depth: 0.42 },
+    { el: artBg.querySelector('[data-layer="earth-ground"]'), depth: 0.55 },
+    { el: art.far, depth: 0.3 },
+  ].filter((x) => x.el);
+  const parallax = createParallax(stage, bgLayers, { maxShift: 5, reducedMotion: calm() });
+  const applyCalm = () => {
+    const c = calm();
+    root.setAttribute("data-calm", c ? "1" : "0");
+    root.setAttribute("data-comfort", isComfort() ? "1" : "0");
+    parallax.setReducedMotion(c);
+  };
   const onMq = () => applyCalm();
   if (mq && mq.addEventListener) mq.addEventListener("change", onMq);
+  const unsubComfort = ctx.comfort && typeof ctx.comfort.subscribe === "function" ? ctx.comfort.subscribe(applyCalm) : null;
   const mo = win && win.MutationObserver ? new win.MutationObserver(applyCalm) : null;
   if (mo) mo.observe(html, { attributes: true, attributeFilter: ["class"] });
 
@@ -331,7 +287,9 @@ export function mount(el, ctx) {
       endDrag(false);
       for (const off of offs) off();
       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
+      if (unsubComfort) unsubComfort();
       if (mo) mo.disconnect();
+      parallax.dispose();
       root.remove();
     },
   };
