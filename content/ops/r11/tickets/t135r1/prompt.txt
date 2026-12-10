@@ -22,7 +22,7 @@ rc=0
 ✖ failing tests:
 
 test at tests/v2/vinaya-retreat/scene.test.mjs:1:1
-✖ /tmp/claude-0/s/044939893251/scratchpad/wt-t135/tests/v2/vinaya-retreat/scene.test.mjs (38.689757ms)
+✖ $SCRATCH/wt-t135/tests/v2/vinaya-retreat/scene.test.mjs (38.689757ms)
   'test failed'
 rc=1
 ## product

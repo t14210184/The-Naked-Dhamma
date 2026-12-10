@@ -7,7 +7,7 @@
 # A ticket with no delivery is NODELIVERY and is never gated or reported complete.
 # Bounded rework: GATEFAIL in round 1-2 re-dispatches with the current diff as base.patch and the gate log tail.
 # Verdicts: muse/verdicts.tsv. Anything needing Opus: muse/escalations.tsv. Never commits product code, never merges.
-S=$SCRATCH; cd $S
+S=${SCRATCH:-$(cd "$(dirname "$0")" && pwd)}; export SCRATCH=$S; cd $S
 run() {
   T0=$1; SC=$2; A=$3; E=$4; T=$T0; [ "$SC" = "-" ] && SC=""
   case "$A" in *,*) printf "%s\t%s\tBADTICKET:comma-in-globs\n" $T0 "$(date -u +%FT%TZ)" >> muse/verdicts.tsv; return;; esac
@@ -31,7 +31,7 @@ run() {
     printf "%s\t%s\tbase=%s\tround=%s\tdispatch_rc=%s\tfiles=%s\t%s\n" "$T" "$(date -u +%FT%TZ)" "$(cut -c1-12 $D/base.sha 2>/dev/null)" $r "$drc" "$(echo $ch | wc -w)" "$v" >> muse/verdicts.tsv
     case "$v" in GATEFAIL*) ;; *) break;; esac
     [ $r = 3 ] && break
-    N=${T0}r$r; mkdir -p muse/$N; (cd $W && git add -A && git diff --cached HEAD) > muse/$N/base.patch
+    N=${T0}r$r; mkdir -p muse/$N; { [ -s muse/$T0/orig ] && cat muse/$T0/orig || echo $T0; } > muse/$N/orig; (cd $W && git add -A && git diff --cached HEAD) > muse/$N/base.patch
     { cat muse/$T0/prompt.txt; printf '\n\nREPAIR ROUND %s: your previous work is already applied in this worktree. The quality gate failed. Fix the cause by editing files on disk. Do not weaken, skip or delete any existing test or assertion. Gate log tail:\n' $r; tail -40 logs/gate-$T.log | cut -c1-300
       for f in $(grep -o 'e2e-[a-z-]*-'$T'.log' logs/gate-$T.log 2>/dev/null); do :; done; } > muse/$N/prompt.txt
     T=$N
@@ -47,4 +47,4 @@ while IFS=$'\t' read -r T SC A E; do
 done < "$1"
 wait
 echo "## ALLDONE $1 $(date -u +%FT%TZ)" >> muse/verdicts.tsv
-bash $S/persist.sh "autopilot $1 finished" >> logs/persist.log 2>&1
+# v2.1.1: no persistence push here. r11d.sh is the single integrator; it alone moves HEAD (common-base cycle).

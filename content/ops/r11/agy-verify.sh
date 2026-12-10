@@ -1,6 +1,6 @@
 #!/bin/bash
 # usage: agy-verify.sh <issue> <allowed-glob>...   -> one-line verdict; writes $S/agy/v-<issue>.txt
-S=$SCRATCH; R=t14210184/The-Naked-Dhamma; N=$1; shift
+S=${SCRATCH:-$(cd "$(dirname "$0")" && pwd)}; export SCRATCH=$S; R=t14210184/The-Naked-Dhamma; N=$1; shift
 B=$(gh api repos/$R/issues/$N/comments --jq '.[-1].body'); echo "$B" > $S/agy/r-$N.md
 br=$(grep -oE 'agy-delivery/[A-Za-z0-9._-]+` @ `[0-9a-f]{40}' <<<"$B" | head -1 | tr -d '`')
 ref=${br%% @ *}; sha=${br##* @ }; base=$(grep -oE '"base_sha":"[0-9a-f]{40}"' <<<"$B" | head -1 | cut -d'"' -f4)

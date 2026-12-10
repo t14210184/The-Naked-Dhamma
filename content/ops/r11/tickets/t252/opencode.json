@@ -1,0 +1,25 @@
+{
+ "$schema": "https://opencode.ai/config.json",
+ "model": "opencode/muse-ember-1.1-free",
+ "small_model": "opencode/muse-ember-1.1-free",
+ "enabled_providers": [
+  "opencode"
+ ],
+ "share": "disabled",
+ "autoupdate": false,
+ "permission": {
+  "edit": {
+   "*": "deny",
+   "runtime/stages/council-700.*": "allow",
+   "content/scenes/council-700.scene.mjs": "allow",
+   "s/council-700.html": "allow",
+   "tests/v2/council-700/**": "allow",
+   "content/reviews/muse-t252.md": "allow"
+  },
+  "bash": "deny",
+  "webfetch": "deny",
+  "websearch": "deny",
+  "external_directory": "deny",
+  "task": "deny"
+ }
+}

@@ -19,3 +19,9 @@
 2026-12-10T15:39:05Z CI ci-7019d9a try1 SCENES 32 tests/v2/view 26 tests/v2/core 22 tests/v2/build 20 tests/v2/council- 16 tests/v2/anatta 14 tests/v2/twin-sala 14 tests/v2/sigala 14 tests/v2/saw
 2026-12-10T15:39:06Z CI product job 149275637606: jhana 
 2026-12-10T15:39:06Z CI product job 149275539706: anatta 
+2026-12-10T15:39:12Z PUSHED ops 7eeb4e210bde719247fd355176251c00b9c3195f (CI triage 7019d9a)
+2026-12-10T15:39:12Z queued AGY audit-7019d9a
+2026-12-10T15:39:12Z epoch base 7eeb4e21
+2026-12-10T15:39:12Z start pid 5179 head 7eeb4e210bde719247fd355176251c00b9c3195f base 7eeb4e21
+2026-12-10T15:39:12Z stop requested
+2026-12-10T15:39:12Z exit

@@ -20,7 +20,7 @@ rc=0
 ✖ failing tests:
 
 test at tests/v2/dead/dead-gaps.test.mjs:1:1
-✖ /tmp/claude-0/s/044939893251/scratchpad/wt-t91/tests/v2/dead/dead-gaps.test.mjs (25.340723ms)
+✖ $SCRATCH/wt-t91/tests/v2/dead/dead-gaps.test.mjs (25.340723ms)
   'test failed'
 rc=1
 ## product
@@ -33,7 +33,7 @@ rc=0
 rc=0
 ## e2e dead
 rc=1
-    at async file:///tmp/claude-0/s/044939893251/scratchpad/wt-t91/tests/v2/dead/e2e.mjs:169:33
+    at async file://$SCRATCH/wt-t91/tests/v2/dead/e2e.mjs:169:33
 
 Node.js v22.23.5
 ## DONE

@@ -1,20 +1,39 @@
 #!/bin/bash
-# usage: ci-chain.sh <sha> <ticket>  — wait CI; if red, auto Muse fix ticket + full gate; print 3-line summary only
-S=$SCRATCH; R=t14210184/The-Naked-Dhamma; SHA=$1; T=$2; cd $S
-q(){ gh api "repos/$R/commits/$SHA/check-runs?per_page=100" --jq "$1" 2>/dev/null; }
-sleep 120; until [ "$(q '[.check_runs[]|select(.status!="completed")]|length')" = "0" ] && [ "$(q .total_count)" -ge 9 ]; do sleep 180; done
-BAD=$(q '[.check_runs[]|select(.conclusion!="success" and (.name|test("progress")|not))|"\(.id)|\(.name|gsub(" ";"_"))"]|join(" ")')
-if [ -z "$BAD" ]; then echo "CI_GREEN $SHA"; printf '\nCI green on %s\n' "$SHA" >> CHECKPOINT.md; exit 0; fi
-mkdir -p muse/$T; : > muse/$T/fails.txt
-for b in $BAD; do id=${b%%|*}; gh api repos/$R/actions/jobs/$id/logs > muse/$T/job-$id.log 2>/dev/null; echo "${b#*|} -> job-$id.log" >> muse/$T/fails.txt; grep -h "FAIL " muse/$T/job-$id.log | cut -c30-330 >> muse/$T/fails.txt; done
-cat > muse/$T/prompt.txt <<P
-Task: make CI green on the base commit. Failed jobs and their FAIL lines are in fails.txt; full logs job-*.log are next to this prompt. Diagnose each root cause from the logs and code, fix the product code or a stale test expectation. Rules: never delete, skip or loosen an assertion or guard; no browser-specific exemptions; if a test expectation is stale, align it exactly with the intended shared contract and say why. Never edit scripts/data/*, scripts/build-v2.mjs, CONSTITUTION.md, docs/*. Regenerate s/*.html only via scripts/build-v2.mjs. Content rules unchanged (no new Buddha speech, no merged variants, snippets exact registry substrings). Write content/reviews/muse-$T.md: root cause per failure, change, local checks (WebKit is CI-only).
-P
-cp muse/$T/fails.txt muse/$T/fails-ref.txt
-# disabled (broad scope rejected t160,t170): printf '%s\tall\truntime/** tests/v2/** content/scenes/** content/reviews/muse-%s.md s/*.html assets/v2/**\tcontent/reviews/muse-%s.md\n' $T $T $T > muse/queue-$T.tsv
-# disabled (broad scope rejected t160,t170): bash autopilot.sh muse/queue-$T.tsv > muse/autopilot-$T.log 2>&1
-echo "SCENES $(cat muse/$T/job-*.log 2>/dev/null | grep -o "tests/v2/[a-z-]*" | sort | uniq -c | sort -rn | head -8 | tr "\n" " ")"; exit 0
-V=$(grep "^$T" muse/verdicts.tsv | tail -1 | awk '{print $1, $NF}')
-P=$(ls -d muse/$T* | tail -1)/patch.diff
-DEL=$(awk '/^diff --git/{f=$3} /^-[^-]/ && f ~ /tests\// && /(ok\(|eq\(|assert|FAIL|throw)/' $P 2>/dev/null | wc -l)
-echo "CI_RED $SHA: $(grep -c . muse/$T/fails.txt) fail lines"; echo "MUSE $V patch=$P removed_assert_lines=$DEL"
+# usage: ci-chain.sh <sha> [tag]  ->  exactly one line:  CI_GREEN|CI_RED|CI_UNKNOWN <sha> <detail>
+# Same rule as scripts/sync-history-progress.mjs (EXPECTED/currentRun/qaState): the nine product QA jobs
+# browser-check + history-browser (chromium|webkit, 0..3) of the latest pull_request run of PR 10 on this exact SHA,
+# latest job per name (highest id). GREEN only if all nine are success. RED only if all nine are completed and at least
+# one is not success. API failure, missing run, missing job name, incomplete data or timeout -> UNKNOWN (never green).
+S=${SCRATCH:-$(cd "$(dirname "$0")" && pwd)}; export SCRATCH=$S
+R=repos/t14210184/The-Naked-Dhamma; SHA=$1; PR=${CI_PR:-10}; POLL=${CI_POLL:-180}; MAX=${CI_MAXWAIT:-7200}; t0=$(date +%s)
+[[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "CI_UNKNOWN $SHA bad-sha"; exit 0; }
+once(){ runs=$(gh api "$R/actions/runs?head_sha=$SHA&event=pull_request&per_page=100" 2>/dev/null) || { echo "UNKNOWN api-failure:runs"; return; }
+  rid=$(python3 -c '
+import json,sys
+try: d=json.load(sys.stdin)
+except Exception: print("ERR"); sys.exit()
+h,pr=sys.argv[1],int(sys.argv[2])
+rs=[r for r in d.get("workflow_runs",[]) if r.get("head_sha")==h and r.get("event")=="pull_request" and any(p.get("number")==pr for p in (r.get("pull_requests") or []))]
+rs.sort(key=lambda r:(int(r.get("run_number",0)),int(r.get("run_attempt",0))),reverse=True)
+print(rs[0]["id"] if rs else "NONE")' $SHA $PR <<<"$runs")
+  case "$rid" in ERR) echo "UNKNOWN api-failure:runs-json"; return;; NONE) echo "UNKNOWN no-pull_request-run"; return;; esac
+  jobs=$(gh api "$R/actions/runs/$rid/jobs?filter=latest&per_page=100" 2>/dev/null) || { echo "UNKNOWN api-failure:jobs run=$rid"; return; }
+  python3 -c '
+import json,sys
+try: d=json.load(sys.stdin); jobs=d["jobs"]
+except Exception: print("UNKNOWN api-failure:jobs-json"); sys.exit()
+E=["browser-check"]+["history-browser (%s, %d)"%(e,b) for e in ("chromium","webkit") for b in range(4)]
+res=[]
+for n in E:
+  js=sorted([j for j in jobs if j.get("name")==n],key=lambda j:int(j["id"]),reverse=True)
+  j=js[0] if js else None
+  st="unknown" if not j else ((j.get("conclusion") or "unknown") if j.get("status")=="completed" else "pending")
+  res.append((n,j["id"] if j else None,st))
+run=sys.argv[1]
+if all(s=="success" for _,_,s in res): print("GREEN run=%s 9/9"%run)
+elif any(s=="unknown" for _,_,s in res): print("UNKNOWN run=%s missing:%s"%(run,";".join(n for n,_,s in res if s=="unknown")))
+elif any(s=="pending" for _,_,s in res): print("PENDING run=%s"%run)
+else: print("RED run=%s "%run+" ".join("%s:%s=%s"%(i,n.replace(" ","_"),s) for n,i,s in res if s!="success"))' $rid <<<"$jobs"; }
+while :; do r=$(once); case "$r" in GREEN*) echo "CI_GREEN $SHA ${r#GREEN }"; exit 0;; RED*) echo "CI_RED $SHA ${r#RED }"; exit 0;; esac
+  [ $(( $(date +%s) - t0 )) -ge $MAX ] && { echo "CI_UNKNOWN $SHA ${r} (waited ${MAX}s)"; exit 0; }
+  sleep $POLL; done

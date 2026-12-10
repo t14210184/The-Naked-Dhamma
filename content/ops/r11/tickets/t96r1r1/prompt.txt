@@ -28,9 +28,9 @@ forbidden term 「成就」 in quest.html (product)
 rc=1
  A s/quest.html
 ## tests
-      at scanForbidden (file:///tmp/claude-0/s/044939893251/scratchpad/wt-t96r1/scripts/build-v2.mjs:49:13)
-      at buildAll (file:///tmp/claude-0/s/044939893251/scratchpad/wt-t96r1/scripts/build-v2.mjs:438:5)
-      at async TestContext.<anonymous> (file:///tmp/claude-0/s/044939893251/scratchpad/wt-t96r1/tests/v2/build/build.test.mjs:120:3)
+      at scanForbidden (file://$SCRATCH/wt-t96r1/scripts/build-v2.mjs:49:13)
+      at buildAll (file://$SCRATCH/wt-t96r1/scripts/build-v2.mjs:438:5)
+      at async TestContext.<anonymous> (file://$SCRATCH/wt-t96r1/tests/v2/build/build.test.mjs:120:3)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
 rc=1

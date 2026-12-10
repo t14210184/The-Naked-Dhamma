@@ -1,6 +1,0 @@
-?? content/scenes/empty-world.scene.mjs
-?? runtime/stages/empty-world.mjs
-?? runtime/stages/empty-world.style.mjs
-?? runtime/stages/empty-world.view.mjs
-?? s/empty-world.html
-?? tests/v2/empty-world/

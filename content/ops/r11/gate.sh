@@ -1,6 +1,6 @@
 #!/bin/bash
 # usage: gate.sh <worktree> <logtag> [e2e scenes...]
-S=$SCRATCH; W=$1; T=$2; shift 2
+S=${SCRATCH:-$(cd "$(dirname "$0")" && pwd)}; export SCRATCH=$S; W=$1; T=$2; shift 2
 L=$S/logs/gate-$T.log; mkdir -p $S/logs; cd $W || exit 9
 {
 echo "## build"; NODE_PATH=$S/node_modules timeout 300 node scripts/build-v2.mjs >/dev/null; echo "rc=$?"; if ! git diff --quiet -- s/; then git diff --stat -- s/; echo "BUILD_STALE s/ differs from committed/staged pages"; echo GATE_FAIL; exit 1; fi

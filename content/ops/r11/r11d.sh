@@ -26,11 +26,16 @@
 #   commit. AGY R3-A: tickets touching tests/v2/run.mjs, tests/v2/shared/ or scripts/ are never posted (they go
 #   to agy/blocked/ for a diagnosis-only rewrite). An AGY delivery that does not apply on a newer base is held in
 #   ready/held/ (issue commented, retried next epoch), never discarded; open AGY tickets survive cycle ends.
+# v2.1.1: SCRATCH from env (restore.sh rebuilds a scratch from content/ops/r11); CI verdict = ci-chain.sh exact nine-job
+#   rule (GREEN/RED/UNKNOWN; UNKNOWN never green, never red); r11d.sh is the only integrator (commit-push.sh refuses
+#   otherwise, flock); AGY issues close as completed only after CI green (else agy/ci-wait.tsv); PAUSED_QUOTA/host
+#   pause keep their slot; one requeue per original AGY job and 3 integration rounds per original Muse ticket.
 # Escalation levels: minor -> r11d.escalate + 2-hourly summary (no wake). major -> r11d.major + r11d.halt
 #   (wakes Opus): CI red after retries, remote moved, push error, unknown integration error, IDLE.
 # usage: setsid nohup bash r11d.sh <hours> > logs/r11d.out 2>&1 < /dev/null &     stop: touch r11d.stop
 #        bash r11d.sh 0 seed-audit <sha> "<scenes>"   |   bash r11d.sh 0 ops-sync <abs-worktree>   |   bash r11d.sh 0 summary
-S=${SCRATCH:-$(cd "$(dirname "$0")" && pwd)}; cd $S; R=repos/t14210184/The-Naked-Dhamma
+S=${SCRATCH:-$(cd "$(dirname "$0")" && pwd)}; export SCRATCH=$S; export R11_INTEGRATOR=1; cd $S; R=repos/t14210184/The-Naked-Dhamma
+AGY_LIVE='^(|RUNNING|CLAIMED|QUEUED|PENDING|LEASED|PAUSED.*|.*_PAUSED|SUSPENDED)$'   # paused (quota/host) = live: holds a slot, never failed
 CYCLE_MAX=${CYCLE_MAX:-21600}; POST_MAX=${POST_MAX:-14400}; CI_RETRY=${CI_RETRY:-2}; SUMMARY_EVERY=${SUMMARY_EVERY:-7200}
 END=$(( $(date +%s) + ${1:-24}*3600 )); mkdir -p muse/pending muse/done agy/queue agy/done logs cycle ready/done ready/rejected
 log(){ echo "$(date -u +%FT%TZ) $*" >> logs/r11d.log; }
@@ -53,10 +58,10 @@ meta(){ grep "^$2=" "$1" | head -1 | cut -d= -f2-; }
 apply_build(){ w=$S/$1; shift; for p in "$@"; do git -C $w apply --index -3 --exclude='s/*.html' "$S/$p" 2>>logs/apply.err || { echo "$p"; return 1; }; done
   (cd $w && NODE_PATH=$S/node_modules timeout 300 node scripts/build-v2.mjs >/dev/null 2>>$S/logs/apply.err; git add -A s/); return 0; }
 # ---------- CI with bounded infra retry ----------
-ci_classify(){ # one line per failed job: "infra <job>" or "product <job> <step>"
-  ids=$(gh api "$R/commits/$1/check-runs?per_page=100" --jq '.check_runs[]|select(.app.slug=="github-actions" and .conclusion!="success" and .conclusion!="skipped" and (.name|test("progress")|not))|.id' 2>/dev/null)
+ci_classify(){ # $1 sha $2 failed job ids from ci-chain (exact nine-job rule) -> "infra <job>" | "product <job> <step>" | "unknown <job>"
+  ids=$2
   for j in $ids; do info=$(gh api $R/actions/jobs/$j --jq '[.conclusion, ([.steps[]|select(.conclusion=="failure" or .conclusion=="cancelled" or .conclusion=="timed_out")|.name][0] // "")]|@tsv' 2>/dev/null)
-    IFS=$'\t' read jc step <<<"$info"
+    [ -z "$info" ] && { echo "unknown $j"; continue; }; IFS=$'\t' read jc step <<<"$info"
     if grep -qiE 'install|set ?up|setup|font|cache|checkout|download|dependenc|apt|pip' <<<"$step" && ! grep -qiE 'test|verify|check|e2e|build-v2|unit|scope|playwright run' <<<"$step"; then echo "infra $j"
     elif [ -z "$step" ] && grep -qE 'cancelled|timed_out' <<<"$jc"; then echo "infra $j"
     else echo "product $j ${step:-unknown}"; fi; done; }
@@ -78,16 +83,23 @@ ci_product(){ # $1 sha $2 ci tag $3 product job ids — keep raw logs, one Muse 
       printf '\nFix the product code (stage layout/z-order/hit areas/state) so these pass in Chromium AND WebKit at 320/390/1440. Rules: edit only %s. Never delete, skip, loosen or browser-exempt an assertion; the elementFromPoint hit-test and the real mouse drag (mouse.down/move/up on the visible target) must stay exactly as strict. If a test expectation is provably stale, align it with the shared contract and justify it. Content stays within content/scenes/%s.scene.mjs and its registry claims; versions not merged; no invented dialogue. s/*.html only via scripts/build-v2.mjs. Write content/reviews/muse-%s.md: root cause, change, local checks (WebKit is CI-only).\n' "$g" $sc $T; } > muse/$T/prompt.txt
     printf '%s\t%s\t%s\t%s\n' $T $sc "$g" "content/reviews/muse-$T.md" >> muse/pending/a00-ci${sha:0:7}.tsv; log "CI fix ticket $T"; done
   echo "CI product failures on ${sha:0:7}: $(cat $L/fails-*.tsv 2>/dev/null | cut -f1 | sort -u | tr '\n' ' ')-> Muse tickets a00-ci${sha:0:7}" >> CHECKPOINT.md; return $rc; }
-ci(){ sha=$1; n=0 # 0 green; 1 red (infra exhausted -> minor; product -> Muse tickets); major only if unattributable
-  while :; do out=$(bash ci-chain.sh $sha $2 2>&1 | tail -3); log "CI $2 try$n $(echo $out | cut -c1-160)"
-    if echo "$out" | grep -q CI_GREEN; then echo "CI green on $sha (infra reruns $n)" >> CHECKPOINT.md; return 0; fi
-    cls=$(ci_classify $sha); inf=$(awk '$1=="infra"{print $2}' <<<"$cls"); prod=$(awk '$1=="product"{print $2}' <<<"$cls")
+ci(){ sha=$1; n=0; u=0 # 0 green (exact 9/9); 1 red (infra exhausted -> minor; product -> Muse tickets); 2 unknown (never green)
+  while :; do out=$(bash ci-chain.sh $sha $2 2>&1 | grep -E '^CI_(GREEN|RED|UNKNOWN) ' | tail -1); log "CI $2 try$n ${out:0:200}"
+    case "$out" in
+      "CI_GREEN $sha "*) echo "CI green on $sha (exact nine product QA jobs; infra reruns $n)" >> CHECKPOINT.md; return 0;;
+      "CI_RED $sha "*) ;;
+      *) u=$((u+1)); [ $u -le ${CI_UNKNOWN_MAX:-2} ] && { sleep ${CI_UNKNOWN_SLEEP:-600}; continue; }
+         esc "CI UNKNOWN on ${sha:0:8} after $u checks (API failure or incomplete data): ${out:-no ci-chain verdict}"
+         echo "CI UNKNOWN on $sha: ${out:0:160}" >> CHECKPOINT.md; return 2;;
+    esac
+    fids=$(grep -oE ' [0-9]+:' <<<"${out#CI_RED $sha }" | tr -d ' :' | tr '\n' ' ')
+    cls=$(ci_classify $sha "$fids"); unk=$(awk '$1=="unknown"{print $2}' <<<"$cls"); inf=$(awk '$1=="infra"{print $2}' <<<"$cls"); prod=$(awk '$1=="product"{print $2}' <<<"$cls")
+    [ -z "$inf$prod" ] && { esc "CI red on ${sha:0:8} but the failed jobs could not be read (${fids:-none}${unk:+, unreadable $unk}): UNKNOWN"; return 2; }
     [ -n "$prod" ] && { ci_product $sha $2 "$prod" || halt "CI red on ${sha:0:8}: product failure not attributable to a scene or scene cap exceeded (see r11d.escalate)"; }
     if [ -n "$inf" ] && [ $n -lt $CI_RETRY ]; then n=$((n+1))
       for j in $inf; do gh api -X POST $R/actions/jobs/$j/rerun >/dev/null 2>&1 && log "CI infra job $j re-run ($n/$CI_RETRY) on ${sha:0:8}" || esc "CI infra job $j re-run request failed"; done
       echo "CI infra job rerun $n/$CI_RETRY on $sha (jobs $(echo $inf))" >> CHECKPOINT.md; continue; fi
     [ -n "$inf" ] && esc "CI infra jobs still red on ${sha:0:8} after $n reruns: $(echo $inf)"
-    [ -z "$inf$prod" ] && esc "CI red on ${sha:0:8} but no failed job found"
     return 1; done; }
 msg(){ printf '%s\n\nWork-Completed: %s\nValidation: %s\nBlockers: X-3 closing.limits legacy-prop wording and registry limitations for anatta/eightfold/mindfulness/jhana await data owner; human, child, 60+ and device acceptance NOT_RUN.\nNext: %s\n' "$2" "$3" "$4" "$5" > $1; }
 ops_commit(){ # $1 tag — push content/ops/r11 (+ handbook) alone; never waits for CI; never halts
@@ -105,7 +117,7 @@ ops_only_since(){ # true iff every path changed between $1 and HEAD is ops persi
   ! git -C wt-int2 diff --name-only $1 HEAD | grep -vE '^(content/ops/r11/|docs/R11_OPS_HANDBOOK\.md$)' | grep -q .; }
 commit(){ SHA=$(bash commit-push.sh $S/$1 $S/$2)
   case "$SHA" in ERR:remote-moved*|ERR:push*|ERR:commit*|ERR:forbidden*|ERR:worktree*) halt "commit $3: $SHA";; ERR:*) log "commit $3 skipped: $SHA"; SHA=""; return 1;; esac
-  echo "- $3 ${SHA:0:7}" >> CHECKPOINT.md; log "PUSHED $3 $SHA"; ci $SHA ci-${SHA:0:7}; }
+  echo "- $3 ${SHA:0:7}" >> CHECKPOINT.md; log "PUSHED $3 $SHA"; CIRC=0; ci $SHA ci-${SHA:0:7} || CIRC=$?; return 0; }
 # ---------- AGY ----------
 agy_audit(){ id=audit-${1:0:8}; f=content/reviews/agy-audit-${1:0:8}.md
   python3 - "$id" "$f" "$2" > agy/queue/$id.json <<'PY'
@@ -117,7 +129,9 @@ print(json.dumps([{"title":"[AGY-TASK] R11 audit "+i,"kind":"audit","paths":[f],
 PY
   log "queued AGY $id"; }
 agy_status(){ gh api $R/issues/$1/comments --jq '.[].body' 2>/dev/null | grep -oE '"status":"[A-Z_]+"' | tail -1 | cut -d'"' -f4; }
-agy_effective(){ c=0; for n in $(cat agy/open.tsv 2>/dev/null); do case "$(agy_status $n)" in ""|RUNNING|CLAIMED|QUEUED|PENDING|LEASED) c=$((c+1));; esac; done; echo $c; }
+agy_live(){ [[ "$1" =~ $AGY_LIVE ]]; }
+agy_effective(){ c=0; for n in $(cat agy/open.tsv 2>/dev/null); do agy_live "$(agy_status $n)" && c=$((c+1)); done; echo $c; }
+agy_orig(){ o=$1; while [ "${o#r1-}" != "$o" ]; do o=${o#r1-}; done; echo $o; }   # requeue identity = original job file
 agy_comment(){ printf '%s\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n' "$2" > logs/agy-comment.txt
   gh api $R/issues/$1/comments -F body=@logs/agy-comment.txt >/dev/null 2>&1; }
 agy_fail(){ # $1 issue $2 status $3 detail — failure ruling: never success; keep receipts/branches; release slot; requeue once
@@ -125,13 +139,19 @@ agy_fail(){ # $1 issue $2 status $3 detail — failure ruling: never success; ke
   gh api -X PATCH $R/issues/$1 -f state=closed -f state_reason=not_planned >/dev/null 2>&1
   printf '%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$1" "$2" "$3" >> agy/rulings.tsv
   j=$(awk -v n=$1 '$1==n{print $2}' agy/map.tsv 2>/dev/null | tail -1)
-  if [ -n "$j" ] && [ -f agy/done/$j ] && ! grep -qx "$j" agy/requeued 2>/dev/null; then
-    python3 -c 'import json,sys;T=json.load(open(sys.argv[1]));[t.__setitem__("title",t["title"]+"-r1") for t in T];print(json.dumps(T))' agy/done/$j > agy/queue/r1-$j
-    echo "$j" >> agy/requeued; log "AGY #$1 $2: requeued $j once"
+  o=$(agy_orig "$j")
+  if [ -n "$j" ] && [ -f agy/done/$j ] && ! grep -qx "$o" agy/requeued 2>/dev/null; then
+    python3 -c 'import json,re,sys;T=json.load(open(sys.argv[1]));[t.__setitem__("title",re.sub(r"(-r1)+$","",t["title"])+"-r1") for t in T];print(json.dumps(T))' agy/done/$j > agy/queue/r1-$o
+    echo "$o" >> agy/requeued; log "AGY #$1 $2: requeued original $o once"
   else esc "AGY #$1 ended $2 ($3); no further requeue"; fi; }
+agy_ci_release(){ # $1 green SHA — close AGY issues integrated earlier while CI was red/unknown (the green SHA contains them)
+  [ -s agy/ci-wait.tsv ] || return 0
+  while IFS=$'\t' read n s; do git -C wt-int2 merge-base --is-ancestor $s $1 2>/dev/null || continue
+    agy_comment $n "R11: integrated in \`$s\`; descendant \`$1\` is green on the exact nine product QA jobs. Closing as completed."
+    gh api -X PATCH $R/issues/$n -f state=closed -f state_reason=completed >/dev/null 2>&1; sed -i "/^$n\t/d" agy/ci-wait.tsv; done < <(cat agy/ci-wait.tsv); }
 agy_check(){ for n in $(cat agy/open.tsv 2>/dev/null); do
     st=$(agy_status $n)
-    case "${st:-PENDING}" in RUNNING|CLAIMED|QUEUED|PENDING|LEASED) continue;; esac
+    if agy_live "$st"; then case "$st" in *PAUSE*|SUSPENDED) grep -qx "$n $st" agy/paused.log 2>/dev/null || { echo "$n $st" >> agy/paused.log; esc "AGY #$n is $st (quota/host pause): slot held, not failed, not closed"; };; esac; continue; fi
     sed -i "/^$n$/d" agy/open.tsv; echo "$n $st" >> agy/done/log
     [ "$st" != COMPLETED ] && { agy_fail $n $st "worker terminal status"; continue; }
     body=$(gh api $R/issues/$n --jq .body); globs=$(python3 -c 'import sys,json,re;b=sys.stdin.read();j=json.loads(re.search(r"```json\n(.*?)\n```",b,re.S).group(1));print(" ".join(p for s in j["subtasks"] for p in s["allowed_paths"]))' <<<"$body")
@@ -162,8 +182,9 @@ PY
   ns=$(grep -oE "'[0-9]+'" <<<"$r" | tr -d "'"); [ -z "$ns" ] && return
   for n in $ns; do echo $n >> agy/open.tsv; printf '%s\t%s\n' $n $(basename $j) >> agy/map.tsv; done; mv $j agy/done/; }
 # ---------- Muse ----------
-muse_rework(){ # $1 ticket $2 scene $3 globs $4 expected $5 gatetag
-  base=${1%%[ri][0-9a-z]*}
+muse_orig(){ [ -s muse/$1/orig ] && { cat muse/$1/orig; return; }; sed -E 's/((r[0-9])|(i[ab]))+$//' <<<"$1"; }
+muse_rework(){ # $1 ticket $2 scene $3 globs $4 expected $5 gatetag — budget counted on the original ticket id
+  base=$(muse_orig $1)
   if [ -f muse/$base.integ2 ]; then esc "Muse $base ($2) failed integration 3 times; AGY diagnosis queued"
     python3 - "$base" "$2" "$3" "$(failtail $5 | tr '\n' '|')" > agy/queue/diag-$base.json <<'PY'
 import json,sys
@@ -173,7 +194,7 @@ print(json.dumps([{"title":"[AGY-TASK] R11 diagnose "+sc,"kind":"art","paths":g.
 PY
     return; fi
   if [ -f muse/$base.integ1 ]; then touch muse/$base.integ2; k=b; else touch muse/$base.integ1; k=a; fi
-  N=${base}i$k; mkdir -p muse/$N
+  N=${base}i$k; mkdir -p muse/$N; echo $base > muse/$N/orig
   { cat muse/$base/prompt.txt; printf '\n\nINTEGRATION FAILURE: a previous delivery passed its own checks but failed the full gate (scene + theme contrast) on the live branch. Start from base and fix the cause; do not weaken, skip or delete any assertion. Failure lines:\n'; failtail $5; } | sed "s/muse-$base\.md/muse-$N.md/g" > muse/$N/prompt.txt
   printf '%s\t%s\t%s\t%s\n' $N $2 "$(sed "s/muse-$base\.md/muse-$N.md/g" <<<"$3")" "content/reviews/muse-$N.md" > muse/pending/zz-$N.tsv; log "rework $N queued"; }
 muse_fix_from_audit(){ # $1 review file in worktree, $2 sha8 — FIX lines become Muse fix tickets (no Opus)
@@ -224,10 +245,14 @@ cycle_close(){ ls ready/*.diff >/dev/null 2>&1 || return 0; wt=wt-cyc; B=$(cat c
   commit $wt logs/msg-cyc.txt "cycle ${B:0:8} ($ids)" || { dropwt $wt; return 0; }
   mkdir -p ready/done/${SHA:0:8}; art=""
   for p in $ps; do m=${p%.diff}.meta
-    if [ "$(meta $m kind)" = agy ]; then n=$(meta $m id); agy_comment $n "R11: delivery $(meta $m sha | cut -c1-8) verified, gated on the common base and integrated in \`$SHA\` (CI green). Closing as completed."
-      gh api -X PATCH $R/issues/$n -f state=closed -f state_reason=completed >/dev/null 2>&1
+    if [ "$(meta $m kind)" = agy ]; then n=$(meta $m id)
+      if [ "$CIRC" = 0 ]; then agy_comment $n "R11: delivery $(meta $m sha | cut -c1-8) verified, gated on the common base and integrated in \`$SHA\`; exact nine product QA jobs green. Closing as completed."
+        gh api -X PATCH $R/issues/$n -f state=closed -f state_reason=completed >/dev/null 2>&1
+      else agy_comment $n "R11: delivery $(meta $m sha | cut -c1-8) verified and integrated in \`$SHA\`; CI is $( [ "$CIRC" = 2 ] && echo UNKNOWN || echo red) on that SHA, so this is NOT closed as completed yet. It closes when a later integrator SHA is green on the exact nine product QA jobs."
+        printf '%s\t%s\n' $n $SHA >> agy/ci-wait.tsv; fi
       for f in $(meta $m files); do case $f in content/reviews/agy-audit-*) muse_fix_from_audit $S/$wt/$f ${SHA:0:8};; esac; done; fi
     art="$art $(meta $m scenes)"; mv $p $m ready/done/${SHA:0:8}/; done
+  [ "$CIRC" = 0 ] && agy_ci_release $SHA
   art=$(tr ' ' '\n' <<<"$art" | sort -u | grep . | tr '\n' ' '); [ -n "$art" ] && agy_audit $SHA "$art"
   dropwt $wt; new_epoch; }
 hold(){ # AGY delivery that no longer applies: keep it (never discard), comment, retry next epoch; 2 holds -> stays held + minor
@@ -238,18 +263,36 @@ hold(){ # AGY delivery that no longer applies: keep it (never discard), comment,
 new_epoch(){ head_ > cycle/base; now > cycle/start; log "epoch base $(cut -c1-8 cycle/base)"
   for m in ready/held/*.meta; do [ -f "$m" ] || continue; [ "$(meta $m held)" -lt 2 ] && mv ${m%.meta}.diff $m ready/ && log "held $(basename $m .meta) back to ready"; done; }
 # ---------- persistence and summary ----------
-ops_sync(){ O=$1/content/ops/r11; mkdir -p $O/muse $O/queues/pending $O/queues/done $O/tickets $O/agy/queue $O/agy/done $O/summaries $O/cycle
-  cp r11d.sh commit-push.sh ci-chain.sh gate.sh autopilot.sh agy-post.sh agy-verify.sh persist.sh integ.sh $O/ 2>/dev/null
-  cp muse/dispatch.sh muse/oc.sh muse/ocenv.sh muse/mkticket.sh $O/muse/ 2>/dev/null
+ops_sync(){ O=$1/content/ops/r11; mkdir -p $O   # mirror of the real work state; restore.sh is the exact inverse
+  for d in muse queues tickets agy ready ready-held summaries cycle ci-logs drill; do [ -d $O/$d ] && find $O/$d -type f -delete; done
+  rm -f $O/persist.sh $O/verdicts.tsv
+  mkdir -p $O/muse/oc $O/muse/state $O/queues/pending $O/queues/done $O/tickets $O/agy/queue $O/agy/done $O/agy/blocked \
+    $O/ready/held $O/ready/rejected $O/ready/done $O/summaries $O/cycle $O/ci-logs $O/drill
+  cp r11d.sh commit-push.sh ci-chain.sh gate.sh autopilot.sh agy-post.sh agy-verify.sh integ.sh restore.sh DEPS.md $O/ 2>/dev/null
+  cp drill/*.sh drill/*.py drill/*.md drill/*.txt $O/drill/ 2>/dev/null
+  cp muse/dispatch.sh muse/oc.sh muse/oc1.sh muse/ocenv.sh muse/mkticket.sh muse/opencode.json $O/muse/ 2>/dev/null
+  cp muse/oc/package.json muse/oc/package-lock.json $O/muse/oc/ 2>/dev/null
+  cp muse/verdicts.tsv muse/escalations.tsv muse/ledger.tsv muse/fixcount-* muse/*.integ1 muse/*.integ2 $O/muse/state/ 2>/dev/null
   cp muse/pending/*.tsv $O/queues/pending/ 2>/dev/null; cp muse/done/*.tsv $O/queues/done/ 2>/dev/null
-  for d in muse/t[0-9]* muse/fx*; do [ -f $d/prompt.txt ] || continue; t=$(basename $d); mkdir -p $O/tickets/$t; cp $d/prompt.txt $O/tickets/$t/
-    for f in base.sha status.txt; do [ -f $d/$f ] && cp $d/$f $O/tickets/$t/; done; done
-  mkdir -p $O/ci-logs $O/agy/blocked $O/ready-held; cp -r cilogs/. $O/ci-logs/ 2>/dev/null; cp agy/blocked/*.json $O/agy/blocked/ 2>/dev/null; cp ready/held/* $O/ready-held/ 2>/dev/null
-  cp agy/queue/*.json $O/agy/queue/ 2>/dev/null; cp agy/done/*.json agy/done/log $O/agy/done/ 2>/dev/null
-  cp agy/rulings.tsv agy/open.tsv agy/map.tsv agy/requeued $O/agy/ 2>/dev/null; cp cycle/base cycle/start $O/cycle/ 2>/dev/null
-  cp CHECKPOINT.md muse/verdicts.tsv r11d.escalate $O/ 2>/dev/null; cp logs/summary-*.md $O/summaries/ 2>/dev/null
+  live=$(cat muse/pending/*.tsv 2>/dev/null | cut -f1 | grep . | while read t; do muse_orig $t; done | sort -u)
+  for m in ready/*.meta ready/held/*.meta ready/rejected/*.meta; do [ -f $m ] && meta $m ticket && meta $m id; done 2>/dev/null | grep . > logs/ops-live.txt
+  live="$live $(cat logs/ops-live.txt)"; pat=$(tr ' ' '\n' <<<"$live" | grep . | sort -u | tr '\n' '|'); pat=${pat%|}
+  for d in muse/*/; do d=${d%/}; [ -f $d/prompt.txt ] || continue; t=$(basename $d); mkdir -p $O/tickets/$t
+    for f in prompt.txt base.sha pre.sha status.txt orig opencode.json; do [ -f $d/$f ] && cp $d/$f $O/tickets/$t/; done
+    cp $d/fails* $O/tickets/$t/ 2>/dev/null
+    # unintegrated work: patches of tickets still queued, in rework, staged, held or rejected (integrated ones live in git)
+    if [ -n "$pat" ] && grep -qxE "($pat)((r[0-9])|(i[ab]))*" <<<"$t"; then for f in patch.diff base.patch; do
+      [ -f $d/$f ] || continue; [ $(stat -c %s $d/$f) -le 2097152 ] && cp $d/$f $O/tickets/$t/ || esc "ops_sync: $d/$f over 2 MiB, not persisted"; done; fi; done
+  cp ready/*.diff ready/*.meta $O/ready/ 2>/dev/null; cp ready/held/* $O/ready/held/ 2>/dev/null; cp ready/rejected/* $O/ready/rejected/ 2>/dev/null
+  for x in ready/done/*/; do [ -d "$x" ] || continue; mkdir -p $O/ready/done/$(basename $x); cp $x*.meta $O/ready/done/$(basename $x)/ 2>/dev/null; done  # integrated diffs are in git
+  cp -r cilogs/. $O/ci-logs/ 2>/dev/null; cp agy/blocked/*.json $O/agy/blocked/ 2>/dev/null
+  cp agy/queue/*.json $O/agy/queue/ 2>/dev/null; cp agy/done/* $O/agy/done/ 2>/dev/null
+  cp agy/rulings.tsv agy/open.tsv agy/map.tsv agy/requeued agy/ci-wait.tsv agy/paused.log agy/v-*.txt $O/agy/ 2>/dev/null
+  cp cycle/base cycle/start cycle/last-summary $O/cycle/ 2>/dev/null
+  cp CHECKPOINT.md r11d.escalate r11d.major $O/ 2>/dev/null; cp logs/summary-*.md $O/summaries/ 2>/dev/null
   tail -400 logs/r11d.log > $O/r11d-log-tail.txt 2>/dev/null
-  find $O -name '*.sh' -exec sed -i "s#$S#\$SCRATCH#g" {} +
+  find $O -type f ! -name '*.diff' ! -name '*.patch' ! -name '*.gz' -exec sed -i "s#$S#\$SCRATCH#g" {} +
+  grep -rlI "$S" $O >/dev/null 2>&1 && esc "ops_sync: a persisted patch mentions the scratch path (kept byte-exact)"
   if grep -rlIE '(sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|xox[abp]-|-----BEGIN [A-Z ]*PRIVATE KEY|Authorization: *(Bearer|token) [A-Za-z0-9])' $O; then
     git -C $1 checkout -q -- content/ops/r11 2>/dev/null; git -C $1 clean -fdq -- content/ops/r11; esc "ops_sync secret scan hit; nothing persisted"; return 1; fi; }
 summary(){ f=logs/summary-$(date -u +%Y%m%dT%H%MZ).md; since=$(date -u -d '-2 hours' +%FT%TZ)
@@ -263,6 +306,7 @@ summary(){ f=logs/summary-$(date -u +%Y%m%dT%H%MZ).md; since=$(date -u -d '-2 ho
     grep -E 'PUSHED|staged|rejected|rework|MINOR|MAJOR|CI ' logs/r11d.log 2>/dev/null | awk -v s="$since" '$1 >= s' | tail -40 | cut -c1-220
     echo; echo "Human, child, 60+ and device acceptance: NOT_RUN."; } > $f; now > cycle/last-summary; log "summary $f"; }
 # ---------- entry points ----------
+[ "${R11_LIB:-}" = 1 ] && return 0   # sourced by drill/drill.sh: functions only
 [ "$2" = seed-audit ] && { agy_audit $3 "$4"; exit 0; }
 [ "$2" = ops-sync ] && { ops_sync $3; exit $?; }
 [ "$2" = ops-commit ] && { ops_commit "${3:-manual}"; exit $?; }

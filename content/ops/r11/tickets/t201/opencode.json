@@ -1,0 +1,25 @@
+{
+ "$schema": "https://opencode.ai/config.json",
+ "model": "opencode/muse-ember-1.1-free",
+ "small_model": "opencode/muse-ember-1.1-free",
+ "enabled_providers": [
+  "opencode"
+ ],
+ "share": "disabled",
+ "autoupdate": false,
+ "permission": {
+  "edit": {
+   "*": "deny",
+   "runtime/stages/dhamma-gift.*": "allow",
+   "content/scenes/dhamma-gift.scene.mjs": "allow",
+   "s/dhamma-gift.html": "allow",
+   "tests/v2/dhamma-gift/**": "allow",
+   "content/reviews/muse-t201.md": "allow"
+  },
+  "bash": "deny",
+  "webfetch": "deny",
+  "websearch": "deny",
+  "external_directory": "deny",
+  "task": "deny"
+ }
+}

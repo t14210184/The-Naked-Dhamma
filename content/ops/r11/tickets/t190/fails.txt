@@ -1,0 +1,3 @@
+history-browser_(webkit,_0) -> job-148986896337.log
+FAIL w320 tap flow: exists end, drag to arising step, ceasing step, nothing end; closing after all :: horizontal overflow at closing: {"doc":342,"win":320}
+FAIL w390 tap flow: exists end, drag to arising step, ceasing step, nothing end; closing after all :: horizontal overflow at closing: {"doc":425,"win":390}

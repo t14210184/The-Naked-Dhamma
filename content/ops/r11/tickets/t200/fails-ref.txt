@@ -1,0 +1,3 @@
+history-browser_(webkit,_0) -> job-149013330207.log
+FAIL w320 a card and the board are in the viewport together at narrow width :: board centre is a reachable hit target (its own bounding box)
+FAIL w390 a card and the board are in the viewport together at narrow width :: board centre is a reachable hit target (its own bounding box)

@@ -1,6 +1,6 @@
 #!/bin/bash
 # usage: mkticket.sh <ticket> <scene-id> <claim-id> "<verb sentence>"  -> writes muse/<ticket>/prompt.txt, prints queue row
-S=$SCRATCH; T=$1; id=$2; CL=$3; verb=$4; mkdir -p $S/muse/$T
+S=${SCRATCH:-$(cd "$(dirname "$0")/.." && pwd)}; export SCRATCH=$S; T=$1; id=$2; CL=$3; verb=$4; mkdir -p $S/muse/$T
 cat > $S/muse/$T/prompt.txt <<EOF
 Task (new scene, vertical slice): build the "$id" scene for claim $CL, following the salt scene exactly as a pattern.
 

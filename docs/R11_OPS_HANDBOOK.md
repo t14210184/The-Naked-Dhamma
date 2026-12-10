@@ -23,9 +23,12 @@
 | Muse（OpenCode） | 標準場景施工（D-4 美術、e2e 圖層檢查、審查紀錄） | 改 `scripts/data/*`、`scripts/build-v2.mjs`、刪斷言 |
 | Antigravity（AGY） | 複雜缺陷根因、Muse 三次失敗後的中央診斷、獨立內容忠實度／互動／對比稽核、高品質美術 | 與 Muse 同時寫同一路徑 |
 
-## 2. 監督迴圈（`content/ops/r11/r11d.sh` v2.1）
+## 2. 監督迴圈（`content/ops/r11/r11d.sh` v2.1.1）
 
 監督程式本身不呼叫任何模型。
+
+- **唯一整合者**：只有 r11d.sh（`R11_INTEGRATOR=1`，持 `integrator.lock`）可經 `commit-push.sh` 推送；其他呼叫者 exit 7（`ERR:not-integrator`）。autopilot.sh 不再呼叫舊 persist.sh。共同基準只由整合者前移。
+- **路徑**：所有腳本以環境變數 `SCRATCH` 定位（未設時取腳本所在目錄）；agy-post.sh 的 Python 以 `os.environ["SCRATCH"]` 讀取。
 
 1. **共同基準週期**：每個 epoch 以當時 PR HEAD 為 `cycle/base`。AGY 工單一律以此為 `base_sha`。Muse 通過的補丁與已驗證的 AGY 交付先放入 `ready/`，**週期中不推送**，所以 Muse 不會讓施工中的 AGY 工單過期。
    - 週期在 `ready/` 非空，且「AGY 有效工單為 0」或「週期 ≥6 小時」時結束。
@@ -33,11 +36,12 @@
    - **週期結束不丟棄未完成 AGY 成果**：仍在執行的工單留在 `agy/open.tsv` 跨週期續收；基準過期而無法套用的 AGY 交付移入 `ready/held/`（留言標 HELD，非丟棄、非成功），下個 epoch 以新基準重試，至多 2 次後升級 minor。
    - 週期中若 HEAD 只因持久化提交（僅 `content/ops/r11/`、本手冊）前進，基準自動前移，不視為他人移動。
 2. **AGY 收件**：只看最後收據狀態。
-   - RUNNING／CLAIMED／QUEUED／PENDING／LEASED 才算有效並行。
+   - RUNNING／CLAIMED／QUEUED／PENDING／LEASED 與暫停狀態（PAUSED_QUOTA、HOST_PAUSED、`PAUSED*`、`*_PAUSED`、SUSPENDED）算有效並行，佔名額；暫停只記入 `agy/paused.log` 並升級 minor 一次，**不判失敗、不關閉**。GitHub API 讀取失敗時工單維持原狀。
    - 終態非 COMPLETED（OWNERSHIP_VIOLATION、NODELIVERY、EMPTY、FAILED、REJECTED），或驗證失敗、diff 為空、刪除斷言：
      - 發布失敗裁決留言，以 not_planned 關閉，保留收據與分支；
      - 寫入 `agy/rulings.tsv`，釋放名額；
-     - 原工單只重派一次（`-r1`），第二次失敗寫入摘要。
+     - 原工單只重派一次（`r1-<原檔名>`，標題只帶一個 `-r1`）；重派額度以**原始工單身份**記於 `agy/requeued`，r1 工單再失敗不再重派，寫入摘要。Muse 返工同理以 `muse/<票>/orig` 的原始票號計算，`-r1`、`ia` 等新名稱不重新取得額度。
+   - agy-post.sh 讀取開放工單失敗時一律不派工（`ERR:api-failure`），不以未知數量當 0。
    - **絕不標成功。**
 3. **AGY 派工**：
    - 上限 3 張有效工單，派工時持有 `agy-dispatch.lock`（<1200 秒）。
@@ -53,6 +57,8 @@
    - 失敗則逐補丁累積隔離，只退回失敗者。
    - 然後一次提交（四欄）並推送，同提交同步 `content/ops/r11`。
 6. **CI（逐 job 分流）**：
+   - 判定沿用 `ci-chain.sh` 的精確九產品 QA 規則：該 SHA 的 pull_request run 中，`browser-check` 與 `history-browser (chromium|webkit, 0..3)` 九個名稱各取最新 job 皆 success 才是 `CI_GREEN`。API 失敗、JSON 不完整、缺任一 job、無 PR run 一律 `CI_UNKNOWN`（重查 `CI_UNKNOWN_MAX` 次後升級，**絕不當綠**）；紅燈但讀不到失敗 job 亦為 UNKNOWN。
+   - 週期整合後只有 CI_GREEN 才以 completed 關閉 AGY 工單；否則留言說明、不關閉，記入 `agy/ci-wait.tsv`，待後續綠燈 SHA（含該 SHA 為祖先）自動釋放。
    - 基礎設施 job（install／setup／fonts／cache／checkout 步驟失敗，或測試前取消／逾時）：同 SHA 單 job 重跑，最多 2 次；**不派 Muse**。重試用盡升級 minor。
    - 產品 job（測試步驟失敗）：原始日誌 gzip 保存於 `content/ops/r11/ci-logs/<sha8>/`；以 `##[group]` 段落把 FAIL 行歸屬到場景，每場景開 Muse 修正票（同場景上限 3 輪），票文引用原 FAIL 行並**禁止刪除或弱化 hit-test（elementFromPoint）與真實滑鼠拖曳斷言**。
    - 只有無法歸屬場景的失敗或超過 3 輪才停機喚醒裁決者。
@@ -114,19 +120,15 @@
 
 ## 7. 恢復程序
 
-1. 依 §0 初始化。
-2. 選一個暫存目錄作為 `SCRATCH`，把 `content/ops/r11/` 的腳本複製進去，並將 `muse/*.sh` 放到 `$SCRATCH/muse/`。
-3. 建立整合 worktree `$SCRATCH/wt-int2`，指向 PR HEAD。
-4. 安裝 `node_modules`（playwright、@axe-core/playwright，與 CI 版本相同）。
-5. 從 `content/ops/r11/` 還原狀態：
-   - `queues/pending` → `muse/pending`
-   - `tickets/*` → `muse/*`
-   - `agy/*` → `agy/`
-   - `cycle/` 不還原，由新 epoch 重設。
-6. 若 `agy/open.tsv` 中的工單仍在執行，保留不動。
-7. 啟動：`SCRATCH=$SCRATCH setsid nohup bash $SCRATCH/r11d.sh 24 > $SCRATCH/logs/r11d.out 2>&1 < /dev/null &`
+1. 依 §0 初始化（憲法、R9、Issue #11、PR HEAD、同 SHA CI 均須讀）。
+2. 依 `content/ops/r11/DEPS.md` 準備工具（node、gh、python3、flock；`npm --prefix $SCRATCH/muse/oc ci` 重建 OpenCode；playwright 與 @axe-core/playwright 版本同 CI）。
+3. `bash content/ops/r11/restore.sh content/ops/r11 <新SCRATCH>`：為 ops_sync 的精確反向，還原腳本、Muse 佇列與票（含未整合補丁 `patch.diff`/`base.patch`、返工計數、orig）、`ready/` diff 與 meta、held/rejected、AGY 狀態、CI 日誌、摘要；並建立 `r11d.stop`，不會自動啟動。
+4. 建立整合 worktree `$SCRATCH/wt-int2` 指向 PR HEAD。
+5. 可先跑離線演練：`bash content/ops/r11/drill/drill.sh content/ops/r11`（stub gh／opencode，不連網、不耗模型額度；涵蓋還原、AGY 派工、API 失敗、額度暫停、原始身份重派、CI 精確九項／UNKNOWN、唯一整合者、容器中斷）。收據見 `content/ops/r11/drill/`。
+6. 若 `agy/open.tsv` 中的工單仍在執行或暫停，保留不動。
+7. 啟動：刪除 `r11d.stop` 後 `SCRATCH=$SCRATCH setsid nohup bash $SCRATCH/r11d.sh 24 > $SCRATCH/logs/r11d.out 2>&1 < /dev/null &`
    - 停止：`touch $SCRATCH/r11d.stop`
-   - 單次指令：`r11d.sh 0 summary`、`r11d.sh 0 ci <sha>`（分流後自動 ops 提交）、`r11d.sh 0 ops-sync <worktree>`、`r11d.sh 0 ops-commit [tag]`（只持久化，不等 CI）
+   - 單次指令：`r11d.sh 0 summary`、`r11d.sh 0 ci <sha>`、`r11d.sh 0 ops-sync <worktree>`、`r11d.sh 0 ops-commit [tag]`（只持久化，不等 CI）
 8. 若 `r11d.major` 存在：讀其內容與 PR #10 最新停機留言，處置後將其移入 `logs/` 再啟動。
 
 ## 8. 不可違反

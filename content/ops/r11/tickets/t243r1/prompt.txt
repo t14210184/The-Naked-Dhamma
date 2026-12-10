@@ -24,7 +24,7 @@ rc=0
 rc=0
 ## e2e vinaya-training
 rc=1
-    at async file:///tmp/claude-0/s/044939893251/scratchpad/wt-t243/tests/v2/vinaya-training/e2e.mjs:315:33
+    at async file://$SCRATCH/wt-t243/tests/v2/vinaya-training/e2e.mjs:315:33
 
 Node.js v22.23.5
 ## DONE

@@ -1,7 +1,7 @@
 #!/bin/bash
 # usage: dispatch.sh <ticket> <allowed-glob> [<allowed-glob>...]
 set -euo pipefail
-S=$SCRATCH
+S=${SCRATCH:-$(cd "$(dirname "$0")/.." && pwd)}; export SCRATCH=$S
 T=$1; shift
 D=$S/muse/$T; WT=$S/wt-$T
 cd $S/wt-int2

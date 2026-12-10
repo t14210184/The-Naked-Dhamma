@@ -30,5 +30,5 @@ rc=0
 ## e2e rahula
 rc=0
 R11_ENGINE chromium
-RAHULA_E2E_PASS checks=552 shots=/tmp/claude-0/s/044939893251/scratchpad/shots-rahula
+RAHULA_E2E_PASS checks=552 shots=$SCRATCH/shots-rahula
 ## DONE

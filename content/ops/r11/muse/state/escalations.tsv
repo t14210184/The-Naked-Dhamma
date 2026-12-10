@@ -1,0 +1,34 @@
+t77	2026-12-09T15:38:52Z	GATEFAIL:rc=1
+t85	2026-12-09T16:28:48Z	NODELIVERY:empty-file: s/king.html
+t84	2026-12-09T16:35:24Z	GATEFAIL:rc=1
+t96	2026-12-09T18:03:56Z	NODELIVERY:empty-file: tests/v2/quest/.bash-probe.txt tests/v2/quest/harness/.keep
+t96r1	2026-12-09T18:20:25Z	GATEFAIL:rc=1
+t101	2026-12-09T18:21:03Z	GATEFAIL:rc=1
+t96r1r2	quest	RULED	Opus: product scan unchanged; quest lands as draft:true with no s/quest.html (build skips it). Open question for later ruling: registry story of C13-003-R9-01 contains 成就 (欝陀羅說出羅摩的成就, scripture sense); a scan exemption for verbatim registry story text is NOT granted now.
+t102	2026-12-09T18:45:43Z	NODELIVERY:expected-missing: s/sivaka.html
+t101r3	2026-12-09T18:51:14Z	GATEFAIL:rc=1
+t101r4	2026-12-09T20:53:51Z	GATEFAIL:rc=1
+t118	2026-12-10T00:26:15Z	GATEFAIL:rc=1
+t116	2026-12-10T00:28:53Z	NODELIVERY:empty-file: tests/v2/vaccha/probe-delete-check.txt
+t123	2026-12-10T01:19:19Z	GATEFAIL:rc=1
+t126	2026-12-10T01:21:32Z	NODELIVERY:expected-missing: s/council-700.html
+persist	2026-12-10T01:21:34Z	remote-moved
+t136	2026-12-10T01:52:15Z	NODELIVERY:expected-missing: s/vinaya-pavarana.html
+t138	2026-12-10T01:53:56Z	GATEFAIL:rc=1
+persist	2026-12-10T02:41:51Z	remote-moved
+persist	2026-12-10T03:03:59Z	remote-moved
+persist	2026-12-10T03:58:59Z	remote-moved
+t160	2026-12-10T06:12:27Z	GATEFAIL:rc=1
+persist	2026-12-10T06:12:29Z	remote-moved
+persist	2026-12-10T06:18:55Z	remote-moved
+persist	2026-12-10T07:37:47Z	remote-moved
+persist	2026-12-10T07:42:08Z	remote-moved
+persist	2026-12-10T08:28:19Z	remote-moved
+persist	2026-12-10T09:17:55Z	remote-moved
+persist	2026-12-10T10:46:24Z	remote-moved
+persist	2026-12-10T12:41:49Z	remote-moved
+persist	2026-12-10T12:53:41Z	remote-moved
+persist	2026-12-10T13:59:47Z	remote-moved
+persist	2026-12-10T14:14:54Z	remote-moved
+persist	2026-12-10T14:25:19Z	remote-moved
+persist	2026-12-10T14:46:00Z	remote-moved

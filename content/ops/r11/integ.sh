@@ -1,6 +1,6 @@
 #!/bin/bash
 # usage: integ.sh <queue.tsv> <wt-name> — run queue, apply PASS patches on wt-int2 HEAD, gate, print summary
-S=$SCRATCH; cd $S; Q=$1; W=$S/$2
+S=${SCRATCH:-$(cd "$(dirname "$0")" && pwd)}; export SCRATCH=$S; cd $S; Q=$1; W=$S/$2
 bash autopilot.sh $Q > muse/autopilot-$(basename $Q .tsv).log 2>&1
 git -C $S/wt-int2 worktree add -f --detach $W HEAD >/dev/null 2>&1; SC=""
 for t in $(cut -f1 $Q); do r=$(grep "^$t" muse/verdicts.tsv | tail -1); id=$(echo "$r"|cut -f1); v=${r##*	}

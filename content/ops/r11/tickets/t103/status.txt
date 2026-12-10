@@ -1,6 +1,0 @@
-?? content/scenes/ten-deeds.scene.mjs
-?? runtime/stages/ten-deeds.mjs
-?? runtime/stages/ten-deeds.style.mjs
-?? runtime/stages/ten-deeds.view.mjs
-?? s/ten-deeds.html
-?? tests/v2/ten-deeds/

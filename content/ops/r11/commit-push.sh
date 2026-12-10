@@ -1,6 +1,8 @@
 #!/bin/bash
 # usage: commit-push.sh <worktree> <msgfile>  — commit staged index in worktree, safety-check, push, ff wt-int2. prints SHA or ERR:<reason>
-S=$SCRATCH; W=$1; M=$2; BR=feature/history-v2-evidence-museum
+S=${SCRATCH:-$(cd "$(dirname "$0")" && pwd)}; export SCRATCH=$S; W=$1; M=$2; BR=feature/history-v2-evidence-museum
+[ "${R11_INTEGRATOR:-}" = 1 ] || { echo "ERR:not-integrator (only r11d.sh may move HEAD)"; exit 7; }
+exec 9>$S/integrator.lock; flock -w 3600 9 || { echo "ERR:integrator-lock-timeout"; exit 7; }
 for i in $(seq 1 12); do [ -f $S/agy-dispatch.lock ] && [ $(( $(date +%s) - $(stat -c %Y $S/agy-dispatch.lock) )) -lt 1200 ] || break; sleep 120; done
 base=$(git -C $S/wt-int2 rev-parse HEAD); rem=$(git -C $S/wt-int2 ls-remote origin refs/heads/$BR | cut -f1)
 [ "$rem" = "$base" ] || { echo "ERR:remote-moved $rem!=$base"; exit 2; }
