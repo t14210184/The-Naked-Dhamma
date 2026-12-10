@@ -492,7 +492,29 @@ try {
     const { ctx, page, errs } = await open(390, { touch: false, track: true });
     await R.T("fix06: drag a tile away, then press Enter on another tile — the second activation registers (no stale swallow)", async () => {
       const tileLoc = page.locator(selAct("open", "formation"));
-      await tileLoc.scrollIntoViewIfNeeded();
+      // Centre the tile (the scroll hitTargetCheck uses) instead of a minimal
+      // scrollIntoViewIfNeeded: a minimal scroll can leave this tile's centre under the
+      // fixed source bar at 390 -- an already-"visible" tile is not scrolled at all, and
+      // WebKit's minimal scroll ignores scroll-margin -- so the real mouse-down would hit
+      // the bar, not the tile, no drag would start, and data-dragging would stay "0"
+      // (the kalama/vinaya-money precedent). The guard refuses a centre that is still
+      // under the bar or covered; the real mouse drag below and every assertion are
+      // unchanged, and the elementFromPoint hit-test stays exactly as strict.
+      await tileLoc.evaluate((n) => n.scrollIntoView({ block: "center" }));
+      const placed = await page.evaluate(() => {
+        const el = document.querySelector('[data-act="open"][data-aggregate="formation"]');
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const at = document.elementFromPoint(cx, cy);
+        const bar = document.getElementById("source-bar");
+        return {
+          hit: at === el || el.contains(at),
+          aboveBar: cy < (bar ? bar.getBoundingClientRect().top : window.innerHeight),
+          inView: cx >= 0 && cy >= 0 && cx <= window.innerWidth && cy <= window.innerHeight,
+        };
+      });
+      ok(placed.inView && placed.aboveBar, "fix06: formation centre is in the viewport above the fixed source bar");
+      ok(placed.hit, "fix06: formation centre is hit-testable (elementFromPoint is the tile itself)");
       const c = await tileLoc.boundingBox();
       ok(c, "formation tile has a bounding box");
       await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);

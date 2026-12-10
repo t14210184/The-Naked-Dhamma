@@ -265,8 +265,15 @@ export function mount(el, ctx) {
     root.setAttribute("data-drag-over", shelf || "");
   };
   const clearDragVisual = (d) => {
-    d.btn.classList.remove("is-dragging");
+    // Clear the transform while .is-dragging (transition: none) is still active, then
+    // commit it with a forced reflow before removing the class -- the retreat/ovada
+    // pattern. Removing the class first would let the .35s snap-back transition run
+    // from the drop point: while it runs, the gliding card can sit over a shelf centre
+    // the next drag must hit-test (at w320 the shelves stack, so the card dropped on
+    // the simile shelf glides back across the formula shelf centre).
     d.btn.style.transform = "";
+    void d.btn.offsetWidth;
+    d.btn.classList.remove("is-dragging");
     setOver(null);
     root.setAttribute("data-dragging", "0");
   };

@@ -10,6 +10,8 @@ const claim = R9_CORE_CLAIMS.find((c) => c.id === "C11-002-R9-02");
 // The behavioural drag/keyboard/focus checks live in e2e.mjs; these pin the view wiring so the
 // unit suite still fails if the fixes are removed.
 const viewSrc = readFileSync(new URL("../../../runtime/stages/anatta.view.mjs", import.meta.url), "utf8");
+const styleSrc = readFileSync(new URL("../../../runtime/stages/anatta.style.mjs", import.meta.url), "utf8");
+const e2eSrc = readFileSync(new URL("./e2e.mjs", import.meta.url), "utf8");
 
 test("fix06: a stale drag-up swallow is cleared on keydown, focus change and any new press, and keyboard clicks never consult it", () => {
   assert.ok(viewSrc.includes('"keydown"'), "view clears the swallow on keydown");
@@ -19,6 +21,12 @@ test("fix06: a stale drag-up swallow is cleared on keydown, focus change and any
   assert.ok(viewSrc.includes("clearSwallowClick"), "swallow clearing is centralised (incl. dispose backstop)");
   // negative sensitivity: the old code had no keydown/focusin clearing paths at all
   assert.ok(viewSrc.includes("armSwallowClick()"), "endDrag arms the swallow via the centralised helper");
+});
+
+test("fix06(ci7019d9a): a mid-press lostpointercapture does not cancel a live drag, and the narrow stage stays capped above the source bar", () => {
+  assert.ok(viewSrc.includes("if (ev.buttons) return;"), "lostpointercapture with a button still pressed must not end the drag (WebKit can fire one mid-press)");
+  assert.ok(styleSrc.includes("max-height:34vw"), "narrow stage height is capped so tile centres start above the fixed source bar");
+  assert.ok(e2eSrc.includes("formation centre is hit-testable"), "fix06 drag setup refuses a covered formation centre (elementFromPoint guard, unchanged drag assertions)");
 });
 
 test("fix06: completion does not jump focus to the closing heading; a 看收束 control does that on activation", () => {

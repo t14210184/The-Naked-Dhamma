@@ -39,3 +39,6 @@
 2026-12-10T22:33:06Z PUSHED ops 2d43f9bb4c642c2683e2da4bb9f2a90a8ab1ce45 (v2.2 supervisor: safe task_id from ticket id + ledger, epoch_sync, detached Muse, summary retry, AGY_MAX_OPEN=1; #65 ruled; preserved Muse patches staged; quest CI ticket)
 2026-12-10T22:33:12Z start pid 19964 head 2d43f9bb4c642c2683e2da4bb9f2a90a8ab1ce45 base efd27623
 2026-12-10T22:33:13Z summary logs/summary-20261210T2233Z.md
+2026-12-10T22:33:20Z PUSHED ops 360bb947cf11a74a3e5377d322d7f69653908cac (summary)
+2026-12-10T22:33:20Z epoch_sync: base efd27623 -> 360bb947 (ops-only)
+2026-12-10T22:37:54Z summary logs/summary-20261210T2237Z.md

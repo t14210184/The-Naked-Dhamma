@@ -5,9 +5,14 @@
 // Narrow widths (<=560px): everything stays in normal page flow (no inner scroll region, no sticky
 // overlay). The tile buttons form compact rows directly above the window, and the per-tile
 // window text sits below the window button, so the span from the top row of tiles to the window
-// stays one compact block. scroll-margin-bottom on buttons (tiles/window and the action row)
-// keeps programmatic scroll-into-view (tap, focus, drag setup) from sliding a centre under the
-// fixed source bar at the viewport bottom.
+// stays one compact block. The decorative stage is height-capped (34vw) and the invite/panel
+// margins are trimmed, so at phone widths the tile rows start high enough that even the second
+// tile row's centre sits above the fixed source bar at the initial scroll position: a centre
+// that starts under that bar receives no scroll-into-view at all (already "visible" in the
+// viewport) and a real mouse-down there hits the bar, not the tile. scroll-margin-bottom on
+// buttons (tiles/window and the action row) additionally keeps programmatic scroll-into-view
+// (tap, focus, drag setup) from sliding a centre under the fixed source bar at the viewport
+// bottom on engines that honour scroll-margin.
 export const ANATTA_CSS = `
 .anatta{--an-ink:var(--ink,#2a2118);--an-muted:var(--muted,#54463a);--an-surface:var(--surface,#fffaf0);--an-line:var(--line,#bba98c);--an-accent:var(--accent,#7a4a1c);--an-on-accent:var(--on-accent,#fff);--an-focus:var(--focus,#0b57d0);--an-note:var(--note,#efe3cc);
   color:var(--an-ink);font-size:1rem;line-height:1.7;max-width:36rem;width:100%;margin:.6em auto;overflow-wrap:anywhere}
@@ -67,5 +72,5 @@ html.comfort .anatta,.anatta[data-comfort="1"]{font-size:max(28px,1rem)}
 html.comfort .anatta *,.anatta[data-comfort="1"] *{animation:none!important;transition:none!important}
 html.comfort .anatta .anatta-tag,html.comfort .anatta .anatta-note,html.comfort .anatta .anatta-windowempty,html.comfort .anatta .anatta-tilestate,html.comfort .anatta .anatta-windowsub,html.comfort .anatta blockquote cite,.anatta[data-comfort="1"] .anatta-tag,.anatta[data-comfort="1"] .anatta-note,.anatta[data-comfort="1"] .anatta-windowempty,.anatta[data-comfort="1"] .anatta-tilestate,.anatta[data-comfort="1"] .anatta-windowsub,.anatta[data-comfort="1"] blockquote cite{font-size:max(28px,1em)}
 html.comfort .anatta button,.anatta[data-comfort="1"] button{min-height:56px;min-width:56px}
-@media (max-width:560px){.anatta .anatta-panel{padding:.45em .55em .6em}.anatta .anatta-tiles{gap:.35rem;margin:.3em 0}.anatta .anatta-tile{padding:.25em .5em}.anatta .anatta-tilelabel{font-size:1em;line-height:1.35}.anatta .anatta-tilestate{font-size:.78em;line-height:1.4}.anatta .anatta-windowhost{background:var(--an-surface);border:2px solid var(--an-line);border-radius:12px;padding:.35rem;margin:.35em 0 0}.anatta .anatta-windowbtn{min-height:96px;padding:.3em .5em}.anatta .anatta-windowlabel{font-size:1.05em;line-height:1.35}.anatta .anatta-windowsub{font-size:.78em;line-height:1.4}}
+@media (max-width:560px){.anatta .anatta-stage{max-height:34vw;margin:.2em 0}.anatta .anatta-invite{font-size:1em;margin:.15em 0}.anatta .anatta-paneltitle{margin:.2em 0}.anatta .anatta-panel{padding:.45em .55em .6em}.anatta .anatta-tiles{gap:.35rem;margin:.15em 0}.anatta .anatta-tile{padding:.25em .5em}.anatta .anatta-tilelabel{font-size:1em;line-height:1.35}.anatta .anatta-tilestate{font-size:.78em;line-height:1.4}.anatta .anatta-windowhost{background:var(--an-surface);border:2px solid var(--an-line);border-radius:12px;padding:.35rem;margin:.35em 0 0}.anatta .anatta-windowbtn{min-height:96px;padding:.3em .5em}.anatta .anatta-windowlabel{font-size:1.05em;line-height:1.35}.anatta .anatta-windowsub{font-size:.78em;line-height:1.4}}
 `;
