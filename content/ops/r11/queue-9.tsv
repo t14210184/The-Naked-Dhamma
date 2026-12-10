@@ -1,4 +1,0 @@
-t91	dead	content/scenes/dead.scene.mjs runtime/stages/dead* assets/v2/dead/* tests/v2/dead/* s/dead.html	content/scenes/dead.scene.mjs runtime/stages/dead.view.mjs tests/v2/dead/e2e.mjs s/dead.html
-t92	kamma	content/scenes/kamma.scene.mjs runtime/stages/kamma* assets/v2/kamma/* tests/v2/kamma/* s/kamma.html	content/scenes/kamma.scene.mjs runtime/stages/kamma.view.mjs tests/v2/kamma/e2e.mjs s/kamma.html
-t93	life	content/scenes/life.scene.mjs runtime/stages/life* assets/v2/life/* tests/v2/life/* s/life.html	content/scenes/life.scene.mjs runtime/stages/life.view.mjs tests/v2/life/e2e.mjs s/life.html
-t94	brahma	content/scenes/brahma.scene.mjs runtime/stages/brahma* assets/v2/brahma/* tests/v2/brahma/* s/brahma.html	content/scenes/brahma.scene.mjs runtime/stages/brahma.view.mjs tests/v2/brahma/e2e.mjs s/brahma.html

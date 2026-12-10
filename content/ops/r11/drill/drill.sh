@@ -71,6 +71,19 @@ if [ -n "$LIVE" ]; then m=0; c=0
   echo "  compared $c files/tickets against the live scratch"; t "Muse patches, ready/, rework counters and queued tickets recovered ($c items)" test $m = 0
 fi
 t "every queued Muse ticket has its prompt after restore" bash -c "for q in muse/pending/*.tsv; do for tk in \$(cut -f1 \$q); do [ -s muse/\$tk/prompt.txt ] || exit 1; done; done"
+# synthetic unintegrated work (independent of what happens to be queued today): sync -> restore -> byte-exact
+mkdir -p muse/pending muse/zzq muse/zzqr1 muse/zzold ready/held logs
+printf 'zzqr1\tdrill\n' > muse/pending/queue-99.tsv; echo zzq > muse/zzqr1/orig
+for t in zzq zzqr1 zzold; do echo "prompt $t" > muse/$t/prompt.txt; head -c 4096 /dev/urandom | base64 > muse/$t/patch.diff; head -c 2048 /dev/urandom | base64 > muse/$t/base.patch; done
+echo 3 > muse/fixcount-zzscene; head -c 3000 /dev/urandom | base64 > ready/zzr.diff; printf 'kind=muse\nticket=zzq\nscenes=zz\n' > ready/zzr.meta
+head -c 900 /dev/urandom | base64 > ready/held/zzh.diff; printf 'kind=agy\nid=zzagy\n' > ready/held/zzh.meta
+mkdir -p $D/w; ops_sync $D/w >/dev/null 2>&1; bash $D/w/content/ops/r11/restore.sh $D/w/content/ops/r11 $D/s2 >/dev/null 2>&1
+m=0; for p in muse/zzq/patch.diff muse/zzq/base.patch muse/zzqr1/patch.diff muse/zzqr1/base.patch muse/zzqr1/orig muse/fixcount-zzscene \
+  muse/pending/queue-99.tsv ready/zzr.diff ready/zzr.meta ready/held/zzh.diff ready/held/zzh.meta; do cmp -s $p $D/s2/$p || { m=$((m+1)); echo "  lost $p"; }; done
+t "unintegrated Muse patches (queued + rework r1), ready/, held/, counters survive sync->restore byte-exact" test $m = 0
+t "integrated/old ticket patch is not re-persisted (it lives in git); prompt kept" bash -c "[ ! -f $D/s2/muse/zzold/patch.diff ] && [ -s $D/s2/muse/zzold/prompt.txt ]"
+t "ops mirror has no stale top-level files" bash -c "[ -z \"\$(ls $D/w/content/ops/r11/*.tsv 2>/dev/null)\" ] && [ ! -f $D/w/content/ops/r11/dispatch.sh ]"
+rm -rf --one-file-system $D/w $D/s2 muse/zzq muse/zzqr1 muse/zzold muse/pending/queue-99.tsv muse/fixcount-zzscene ready/zzr.* ready/held/zzh.*
 # --- 5 CI verdicts (stub API)
 run(){ printf '{"workflow_runs":[{"id":77,"head_sha":"%s","event":"pull_request","run_number":5,"run_attempt":%s,"pull_requests":[{"number":10}]}]}' $H ${1:-1} > $FX/runs.json; }
 jobs(){ python3 - "$@" > $FX/jobs.json <<'PY'

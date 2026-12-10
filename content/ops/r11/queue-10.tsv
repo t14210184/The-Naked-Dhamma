@@ -1,4 +1,0 @@
-t95	saw	content/scenes/saw.scene.mjs runtime/stages/saw* assets/v2/saw/* tests/v2/saw/* s/saw.html	content/scenes/saw.scene.mjs runtime/stages/saw.view.mjs tests/v2/saw/e2e.mjs s/saw.html
-t96	quest	content/scenes/quest.scene.mjs runtime/stages/quest* assets/v2/quest/* tests/v2/quest/* s/quest.html	content/scenes/quest.scene.mjs runtime/stages/quest.view.mjs tests/v2/quest/e2e.mjs s/quest.html
-t97	eight-thoughts	content/scenes/eight-thoughts.scene.mjs runtime/stages/eight-thoughts* assets/v2/eight-thoughts/* tests/v2/eight-thoughts/* s/eight-thoughts.html	content/scenes/eight-thoughts.scene.mjs runtime/stages/eight-thoughts.view.mjs tests/v2/eight-thoughts/e2e.mjs s/eight-thoughts.html
-t98	leaks	content/scenes/leaks.scene.mjs runtime/stages/leaks* assets/v2/leaks/* tests/v2/leaks/* s/leaks.html	content/scenes/leaks.scene.mjs runtime/stages/leaks.view.mjs tests/v2/leaks/e2e.mjs s/leaks.html

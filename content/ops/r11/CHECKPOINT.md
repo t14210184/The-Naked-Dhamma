@@ -107,3 +107,4 @@ CI product failures on 7019d9a: anatta jhana -> Muse tickets a00-ci7019d9a
 CI infra job rerun 1/2 on 7019d9a94ea42a1efff09acd4a70650cdd5e5124 (jobs 149245372217)
 CI product failures on 7019d9a: anatta jhana -> Muse tickets a00-ci7019d9a
 - ops CI triage 7019d9a 7eeb4e2
+- ops v2.1.1 audit fixes (SCRATCH env, full state sync, exact-9 CI, single integrator, pause/orig-id, restore+drill) ddf9b29

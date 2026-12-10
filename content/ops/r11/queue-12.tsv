@@ -1,4 +1,0 @@
-t101r3	fruit	content/scenes/fruit.scene.mjs runtime/stages/fruit* assets/v2/fruit/* tests/v2/fruit/* s/fruit.html	content/scenes/fruit.scene.mjs runtime/stages/fruit.view.mjs tests/v2/fruit/e2e.mjs s/fruit.html
-t102	sivaka	content/scenes/sivaka.scene.mjs runtime/stages/sivaka* assets/v2/sivaka/* tests/v2/sivaka/* s/sivaka.html	content/scenes/sivaka.scene.mjs runtime/stages/sivaka.view.mjs tests/v2/sivaka/e2e.mjs s/sivaka.html
-t103	ten-deeds	content/scenes/ten-deeds.scene.mjs runtime/stages/ten-deeds* assets/v2/ten-deeds/* tests/v2/ten-deeds/* s/ten-deeds.html	content/scenes/ten-deeds.scene.mjs runtime/stages/ten-deeds.view.mjs tests/v2/ten-deeds/e2e.mjs s/ten-deeds.html
-t104	empty-world	content/scenes/empty-world.scene.mjs runtime/stages/empty-world* assets/v2/empty-world/* tests/v2/empty-world/* s/empty-world.html	content/scenes/empty-world.scene.mjs runtime/stages/empty-world.view.mjs tests/v2/empty-world/e2e.mjs s/empty-world.html

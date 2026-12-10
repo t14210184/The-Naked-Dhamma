@@ -265,7 +265,7 @@ new_epoch(){ head_ > cycle/base; now > cycle/start; log "epoch base $(cut -c1-8 
 # ---------- persistence and summary ----------
 ops_sync(){ O=$1/content/ops/r11; mkdir -p $O   # mirror of the real work state; restore.sh is the exact inverse
   for d in muse queues tickets agy ready ready-held summaries cycle ci-logs drill; do [ -d $O/$d ] && find $O/$d -type f -delete; done
-  rm -f $O/persist.sh $O/verdicts.tsv
+  find $O -maxdepth 1 -type f -delete   # top level is an exact mirror too (no stale files from older layouts)
   mkdir -p $O/muse/oc $O/muse/state $O/queues/pending $O/queues/done $O/tickets $O/agy/queue $O/agy/done $O/agy/blocked \
     $O/ready/held $O/ready/rejected $O/ready/done $O/summaries $O/cycle $O/ci-logs $O/drill
   cp r11d.sh commit-push.sh ci-chain.sh gate.sh autopilot.sh agy-post.sh agy-verify.sh integ.sh restore.sh DEPS.md $O/ 2>/dev/null

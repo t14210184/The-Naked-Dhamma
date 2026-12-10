@@ -1,6 +1,0 @@
-t73	raft	content/scenes/raft.scene.mjs runtime/stages/raft* assets/v2/raft/* tests/v2/raft/* s/raft.html	runtime/stages/raft.view.mjs
-t74	elephant	content/scenes/elephant.scene.mjs runtime/stages/elephant* assets/v2/elephant/* tests/v2/elephant/* s/elephant.html	runtime/stages/elephant.view.mjs
-t75	tracks	content/scenes/tracks.scene.mjs runtime/stages/tracks* assets/v2/tracks/* tests/v2/tracks/* s/tracks.html	runtime/stages/tracks.view.mjs
-t76	four-authority	content/scenes/four-authority.scene.mjs runtime/stages/four-authority* assets/v2/four-authority/* tests/v2/four-authority/* s/four-authority.html
-t77	rahula	content/scenes/rahula.scene.mjs runtime/stages/rahula* assets/v2/rahula/* tests/v2/rahula/* s/rahula.html
-t78	-	tests/v2/shell-storage/*	tests/v2/shell-storage/shell-storage.test.mjs
