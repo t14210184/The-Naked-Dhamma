@@ -1,0 +1,6 @@
+kind=muse
+id=ciefd2762quest
+ticket=ciefd2762quest
+scenes=quest
+globs=assets/v2/quest/* runtime/stages/quest.* s/quest.html tests/v2/quest/** content/reviews/muse-ciefd2762quest.md
+expected=content/reviews/muse-ciefd2762quest.md

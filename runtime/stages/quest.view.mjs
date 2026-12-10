@@ -244,13 +244,21 @@ export function mount(el, ctx) {
     if (dragStart && dragStart.id != null && ev && ev.pointerId != null && ev.pointerId !== dragStart.id) return;
     dragIdx = -1;
     endDragListeners();
-    for (const n of [art.token.gx, art.token.gy]) { if (n.style) { n.style.transition = ""; n.style.transitionDelay = ""; } }
     dragStart = null;
     const zone = ev && !cancelled ? zoneAt(ev) : null;
-    if (zone) walk(zone.to);
-    else if (ev && !cancelled) { setCaption(text.droppedElsewhere); ctx.announce(text.droppedElsewhere); }
-    // snap back (also after a successful dispatch the store update re-places the traveller)
-    placeToken(ctx.getState().game);
+    if (zone) {
+      for (const n of [art.token.gx, art.token.gy]) { if (n.style) { n.style.transition = ""; n.style.transitionDelay = ""; } }
+      walk(zone.to);
+      // after a successful dispatch the store update re-places the traveller
+      placeToken(ctx.getState().game);
+    } else {
+      if (ev && !cancelled) { setCaption(text.droppedElsewhere); ctx.announce(text.droppedElsewhere); }
+      // Snap back instantly (no transition): the traveller is at its home spot the moment
+      // the drag ends, so an immediate next grab always finds it where state says it is.
+      for (const n of [art.token.gx, art.token.gy]) { if (n.style) n.style.transition = "none"; }
+      placeToken(ctx.getState().game);
+      for (const n of [art.token.gx, art.token.gy]) { if (n.getBoundingClientRect) void n.getBoundingClientRect(); if (n.style) n.style.transition = ""; }
+    }
   }
   function moveDrag(ev) {
     if (dragIdx < 0 || !dragStart) return;
@@ -262,8 +270,11 @@ export function mount(el, ctx) {
     put(art.token.gx, `translate(${(nx - START.x).toFixed(1)}px,0px)`);
     put(art.token.gy, `translate(0px,${(ny - START.y).toFixed(1)}px)`);
   }
-  // Track move/up/cancel on window while a drag is live so release outside the SVG still
-  // finishes the drag if setPointerCapture is unavailable or fails.
+  // No pointer capture is taken for a drag. Capture state (and the lostpointercapture that
+  // follows a finished drag, with the mouse pointerId reused by the next drag) can leak into
+  // the NEXT drag and cancel it. Instead move/up/cancel are tracked on the window while a
+  // drag is live, so release outside the SVG still finishes the drag wherever it happens;
+  // the drop is decided by pointer position alone, exactly like the buttons.
   function attachDragListeners() {
     if (!win) return;
     endDragListeners();
@@ -278,7 +289,6 @@ export function mount(el, ctx) {
     if (!p) return;
     dragIdx = 0;
     dragStart = { p, spot: { ...currentSpot }, id: ev.pointerId };
-    try { art.token.gx.setPointerCapture(ev.pointerId); } catch { /* capture is best-effort; window and svg handlers still finish the drag */ }
     attachDragListeners();
     for (const n of [art.token.gx, art.token.gy]) { if (n.style) n.style.transition = "none"; }
     ev.preventDefault();
@@ -287,7 +297,6 @@ export function mount(el, ctx) {
   offs.push(on(art.token.gx, "pointermove", (ev) => moveDrag(ev)));
   offs.push(on(art.token.gx, "pointerup", (ev) => endDrag(ev, false)));
   offs.push(on(art.token.gx, "pointercancel", (ev) => endDrag(ev, true)));
-  offs.push(on(art.token.gx, "lostpointercapture", (ev) => endDrag(ev, true)));
   // Forgiving grab: a stage press that lands on no traveller (e.g. it is still travelling
   // back after a reset) grabs the traveller within reach instead of missing entirely.
   offs.push(on(art.svg, "pointerdown", (ev) => {
