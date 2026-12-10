@@ -130,7 +130,7 @@ export function mount(el, ctx) {
     el_(doc, "span", { class: "twin-sala-groundlabel" }, text.groundLabel),
     el_(doc, "span", { class: "twin-sala-groundsub" }, text.groundSub));
   const groundHost = el_(doc, "div", { class: "twin-sala-groundhost", role: "group", "aria-label": text.groundLabel }, groundBtn);
-  const panel = el_(doc, "section", { class: "twin-sala-panel", "aria-label": text.panelLabel, style: `background:${paperBackground()}` },
+  const panel = el_(doc, "section", { class: "twin-sala-panel", "aria-label": text.panelLabel, style: `background:${paperBackground("var(--note,#f1e6cc)")}` },
     panelTitle, el_(doc, "p", { class: "twin-sala-note", "data-drag-hint": "1" }, text.dragHint), cardsHost, groundHost);
 
   const caption = el_(doc, "p", { class: "twin-sala-caption", "data-caption": "1" }, text.startCaption);

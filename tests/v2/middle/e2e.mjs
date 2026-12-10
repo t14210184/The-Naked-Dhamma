@@ -257,6 +257,12 @@ try {
     if (width < 1000) {
       await R.T("the marker and a place button are in the viewport together at narrow width", async () => {
         await page.locator(selMove("ceases")).evaluate((n) => n.scrollIntoView({ block: "center" }));
+        // The previous flow ends with a drag; the marker's snap-back transition (.35s) may still be running.
+        // Measure only once the marker is at rest (no inline transform, no running transition/animation).
+        await page.waitForFunction(() => {
+          const m = document.querySelector('[data-act="marker"]');
+          return m && !m.style.transform && m.getAnimations().every((a) => a.playState !== "running");
+        }, null, { timeout: 5000 });
         const v = await page.evaluate(() => {
           const box = (sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }; };
           const inside = (r) => r.top >= 0 && r.left >= 0 && r.bottom <= window.innerHeight && r.right <= window.innerWidth;

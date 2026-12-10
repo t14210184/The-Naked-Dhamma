@@ -41,7 +41,7 @@ export function mount(el, ctx) {
   const tag = el_(doc, "p", { class: "sivaka-tag" }, `${text.tag}　·　${text.modelTag}`);
   const invite = el_(doc, "p", { class: "sivaka-invite" }, scene.invite);
   const panelTitle = el_(doc, "p", { class: "sivaka-paneltitle" }, text.panelLabel, el_(doc, "span", { class: "sivaka-sway", "data-sway": "1", "aria-hidden": "true" }));
-  const panel = el_(doc, "section", { class: "sivaka-panel", "aria-label": text.panelLabel, style: `background:${paperBackground()}` });
+  const panel = el_(doc, "section", { class: "sivaka-panel", "aria-label": text.panelLabel, style: `background:${paperBackground("var(--note,#f1e6cc)")}` });
   const cardsHost = el_(doc, "div", { class: "sivaka-cards", role: "group", "aria-label": text.cardsLabel });
   // Source notes live below the board (still inside the panel, one <p> per card), so the
   // vertical span from any card to the board stays one compact block at narrow widths.

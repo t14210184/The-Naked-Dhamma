@@ -223,10 +223,14 @@ const MODERN = "現代改編／示意";
 // paragraph) from the copy that the product scan reads; FORBIDDEN_TERMS still scan the full HTML and
 // every source file; for the product scan only the published scene descriptor gets the same exact-copy scrub, while
 // stage/view files and draft scenes are product-scanned unscrubbed.
-export function scrubApparatus(html, { claim }) {
+// Holder-delegated ruling (2026-12-10): an evidence entry's verbatim `support` field (rendered as 經文支持, the
+// locator-by-locator content note) is apparatus of the same kind. Only the support field of the scene's own shown
+// witnesses is scrubbed; every other evidence field (title, locator, excerpt, summary) stays product-scanned in full.
+export function scrubApparatus(html, { claim, witnesses }) {
   const vals = [];
   // apparatus only: the claim statement and every other field stay product-scanned in full
   for (const f of ["differences", "limitations"]) if (claim && claim[f]) vals.push(String(claim[f]));
+  for (const w of Array.isArray(witnesses) ? witnesses : []) if (w && w.support) vals.push(String(w.support));
   const frags = new Set();
   for (const v of vals) for (const p of [v, ...v.split(/\n+/)]) {
     if (p.trim().length < 6) continue; // never scrub short fragments that could hide unrelated text

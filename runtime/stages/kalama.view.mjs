@@ -41,7 +41,7 @@ export function mount(el, ctx) {
   const tag = el_(doc, "p", { class: "kalama-tag" }, `${text.tag}　·　${text.modelTag}`);
   const invite = el_(doc, "p", { class: "kalama-invite" }, scene.invite);
   const panelTitle = el_(doc, "p", { class: "kalama-paneltitle" }, text.panelLabel, el_(doc, "span", { class: "kalama-sway", "data-sway": "1", "aria-hidden": "true" }));
-  const panel = el_(doc, "section", { class: "kalama-panel", "aria-label": text.panelLabel, style: `background:${paperBackground()}` });
+  const panel = el_(doc, "section", { class: "kalama-panel", "aria-label": text.panelLabel, style: `background:${paperBackground("var(--note,#f1e6cc)")}` });
   const cardsHost = el_(doc, "div", { class: "kalama-cards", role: "group", "aria-label": text.cardsLabel });
   // Source notes live below the trays (still inside the panel, one <p> per card), so the
   // vertical span from any card to a tray stays one compact block at narrow widths,

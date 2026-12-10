@@ -57,7 +57,7 @@ function buildArt(doc, uid, palette) {
     const card = h(doc, "g", { class: "a-qcard", "data-card": i, transform: `rotate(${rot} ${x + 38} ${y + 13})` });
     card.style.transitionDelay = `${i * 160}ms`;
     const rect = h(doc, "rect", { x, y, width: 76, height: 26, rx: 7, fill: "#fffaf0", stroke: shade(palette.terracotta, -0.25), "stroke-width": "1.4" });
-    const mark = h(doc, "text", { x: x + 38, y: y + 19, "text-anchor": "middle", "font-size": "17", fill: palette.terracotta, "font-family": "inherit" }, doc.createTextNode("？"));
+    const mark = h(doc, "text", { x: x + 38, y: y + 19, "text-anchor": "middle", "font-size": "17", fill: shade(palette.terracotta, -0.25), "font-family": "inherit" }, doc.createTextNode("？"));
     card.appendChild(rect); card.appendChild(mark);
     questions.appendChild(card);
   });

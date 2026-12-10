@@ -42,7 +42,7 @@ export function mount(el, ctx) {
   const tag = el_(doc, "p", { class: "middle-tag" }, `${text.tag}　·　${text.modelTag}`);
   const invite = el_(doc, "p", { class: "middle-invite" }, scene.invite);
   const panelTitle = el_(doc, "p", { class: "middle-paneltitle" }, text.panelLabel, el_(doc, "span", { class: "middle-sway", "data-sway": "1", "aria-hidden": "true" }));
-  const panel = el_(doc, "section", { class: "middle-panel", "aria-label": text.panelLabel, style: `background:${paperBackground()}` });
+  const panel = el_(doc, "section", { class: "middle-panel", "aria-label": text.panelLabel, style: `background:${paperBackground("var(--note,#f1e6cc)")}` });
   const lampText = el_(doc, "span", { class: "middle-lamptext", "data-lamp-text": "1" }, text.lampIdle);
   const lamp = el_(doc, "p", { class: "middle-lamp", "data-lamp-box": "1" },
     el_(doc, "span", { class: "middle-lampdot", "aria-hidden": "true" }), lampText);

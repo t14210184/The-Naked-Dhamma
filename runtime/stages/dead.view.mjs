@@ -59,7 +59,7 @@ function buildArt(doc, uid, palette) {
     human: (x, y) => h(doc, "rect", { x: x - 9, y: y - 9, width: 18, height: 18, rx: 2, fill: shade(palette.terracotta, -0.15) }),
     hungry: (x, y) => h(doc, "path", { d: `M${x - 9} ${y + 10} L${x - 9} ${y - 3} Q${x} ${y - 12} ${x + 9} ${y - 3} L${x + 9} ${y + 10} Z`, fill: "none", stroke: palette.moss, "stroke-width": "2.4" }),
     heaven: (x, y) => {
-      const t = h(doc, "text", { x, y: y + 8, "text-anchor": "middle", "font-size": "20", fill: palette.terracotta, "font-family": "inherit" });
+      const t = h(doc, "text", { x, y: y + 8, "text-anchor": "middle", "font-size": "20", fill: shade(palette.terracotta, -0.25), "font-family": "inherit" });
       t.appendChild(doc.createTextNode("?"));
       return t;
     },
