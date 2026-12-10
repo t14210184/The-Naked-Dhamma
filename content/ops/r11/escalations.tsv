@@ -8,3 +8,5 @@ t96r1r2	quest	RULED	Opus: product scan unchanged; quest lands as draft:true with
 t102	2026-12-09T18:45:43Z	NODELIVERY:expected-missing: s/sivaka.html
 t101r3	2026-12-09T18:51:14Z	GATEFAIL:rc=1
 t101r4	2026-12-09T20:53:51Z	GATEFAIL:rc=1
+t118	2026-12-10T00:26:15Z	GATEFAIL:rc=1
+t116	2026-12-10T00:28:53Z	NODELIVERY:empty-file: tests/v2/vaccha/probe-delete-check.txt

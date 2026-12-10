@@ -1,0 +1,14 @@
+ A content/scenes/vaccha.scene.mjs
+ A runtime/stages/vaccha.mjs
+ A runtime/stages/vaccha.style.mjs
+ A runtime/stages/vaccha.view.mjs
+ A s/vaccha.html
+ A tests/v2/vaccha/e2e.mjs
+ A tests/v2/vaccha/harness/harness.mjs
+ A tests/v2/vaccha/harness/index.html
+ A tests/v2/vaccha/harness/test-store.mjs
+ A tests/v2/vaccha/reducer.test.mjs
+ A tests/v2/vaccha/scene.test.mjs
+ A tests/v2/vaccha/style.test.mjs
+ A tests/v2/vaccha/vaccha-gaps.test.mjs
+?? tests/v2/vaccha/probe-delete-check.txt

@@ -1,0 +1,6 @@
+?? content/scenes/vinaya-sima.scene.mjs
+?? runtime/stages/vinaya-sima.mjs
+?? runtime/stages/vinaya-sima.style.mjs
+?? runtime/stages/vinaya-sima.view.mjs
+?? s/vinaya-sima.html
+?? tests/v2/vinaya-sima/

@@ -1,0 +1,14 @@
+ A assets/v2/vinaya-uposatha/figures.svg
+ A content/scenes/vinaya-uposatha.scene.mjs
+ A runtime/stages/vinaya-uposatha.mjs
+ A runtime/stages/vinaya-uposatha.style.mjs
+ A runtime/stages/vinaya-uposatha.view.mjs
+ A s/vinaya-uposatha.html
+ A tests/v2/vinaya-uposatha/e2e.mjs
+ A tests/v2/vinaya-uposatha/harness/harness.mjs
+ A tests/v2/vinaya-uposatha/harness/index.html
+ A tests/v2/vinaya-uposatha/harness/test-store.mjs
+ A tests/v2/vinaya-uposatha/reducer.test.mjs
+ A tests/v2/vinaya-uposatha/scene.test.mjs
+ A tests/v2/vinaya-uposatha/style.test.mjs
+ A tests/v2/vinaya-uposatha/vinaya-uposatha-gaps.test.mjs

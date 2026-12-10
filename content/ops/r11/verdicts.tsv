@@ -98,3 +98,17 @@ t112	2026-12-09T23:22:34Z	base=1a7d7b32d7e7	round=1	dispatch_rc=0	files=2	PASS
 t114	2026-12-09T23:23:20Z	base=1a7d7b32d7e7	round=1	dispatch_rc=0	files=2	PASS
 t113	2026-12-09T23:24:09Z	base=1a7d7b32d7e7	round=1	dispatch_rc=0	files=3	PASS
 ## ALLDONE muse/queue-15.tsv 2026-12-09T23:24:09Z
+t115	2026-12-10T00:14:37Z	base=a78ab8e801c0	round=1	dispatch_rc=0	files=13	GATEFAIL:rc=1
+t115r1	2026-12-10T00:15:46Z	base=a78ab8e801c0	round=2	dispatch_rc=0	files=13	PASS
+t118	2026-12-10T00:16:05Z	base=a78ab8e801c0	round=1	dispatch_rc=0	files=12	GATEFAIL:rc=1
+t117	2026-12-10T00:16:44Z	base=a78ab8e801c0	round=1	dispatch_rc=0	files=14	GATEFAIL:rc=1
+t116	2026-12-10T00:17:07Z	base=a78ab8e801c0	round=1	dispatch_rc=0	files=13	GATEFAIL:rc=1
+t117r1	2026-12-10T00:18:24Z	base=a78ab8e801c0	round=2	dispatch_rc=0	files=14	PASS
+t119	2026-12-10T00:21:12Z	base=a78ab8e801c0	round=1	dispatch_rc=0	files=12	GATEFAIL:rc=1
+t118r1	2026-12-10T00:21:19Z	base=a78ab8e801c0	round=2	dispatch_rc=0	files=12	GATEFAIL:rc=1
+t120	2026-12-10T00:22:35Z	base=a78ab8e801c0	round=1	dispatch_rc=0	files=13	GATEFAIL:rc=1
+t120r1	2026-12-10T00:24:39Z	base=a78ab8e801c0	round=2	dispatch_rc=0	files=13	PASS
+t119r1	2026-12-10T00:24:40Z	base=a78ab8e801c0	round=2	dispatch_rc=0	files=12	PASS
+t118r2	2026-12-10T00:26:15Z	base=a78ab8e801c0	round=3	dispatch_rc=0	files=12	GATEFAIL:rc=1
+t116r1	2026-12-10T00:28:53Z	base=a78ab8e801c0	round=2	dispatch_rc=0	files=14	NODELIVERY:empty-file: tests/v2/vaccha/probe-delete-check.txt
+## ALLDONE muse/queue-16.tsv 2026-12-10T00:28:53Z
