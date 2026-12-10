@@ -265,22 +265,27 @@ jobs:
       - name: Verify R11 scenes in native WebKit (R11 scenes' own acceptance, not the R9 pages)
         # Only R11 e2e files that select their engine through tests/v2/engine.mjs can run here; any other
         # file is listed as WEBKIT_NOT_RUN so a chromium-only test is never reported as a WebKit pass. Limit raised 25->40 in batch 32: every scene passed but the step timed out as scenes grew; no test removed.
-        if: ${{ !cancelled() && matrix.engine == 'webkit' && matrix.batch == 0 && steps.browser_deps.outcome == 'success' }}
+        # Batch 33: batch 0 alone hit 40 min with every scene passing, so engine-selectable files are now sharded by index mod 4 across the four existing webkit jobs; every file still runs in exactly one shard, no test removed.
+        if: ${{ !cancelled() && matrix.engine == 'webkit' && steps.browser_deps.outcome == 'success' }}
         timeout-minutes: 40
         env:
           R11_BROWSER: webkit
+          MATRIX_BATCH: ${{ matrix.batch }}
         run: |
           set -euo pipefail
           logs=qa-screenshots/r11-logs/webkit
           mkdir -p "$logs"
           failed=""
           ran=0
+          idx=0
           for f in tests/v2/*/e2e.mjs; do
             test -f "$f" || continue
             if ! grep -q 'from "../engine.mjs"' "$f"; then
               echo "WEBKIT_NOT_RUN $f (engine not selectable)"
               continue
             fi
+            shard=$((idx % 4)); idx=$((idx + 1))
+            if test "$shard" != "$MATRIX_BATCH"; then echo "WEBKIT_SHARD $shard $f"; continue; fi
             echo "::group::webkit $f"
             # per-file limit 900s: shell e2e iterates every scene and exceeded 420s on CI (batch 32); still bounded by step timeout
             if ! timeout -k 15 900 node "$f" 2>&1 | tee "$logs/$(basename "$(dirname "$f")").log"; then failed="$failed $f"; fi
@@ -290,7 +295,7 @@ jobs:
           # every scene runs even after an earlier one fails; the step still fails if any did
           if test -n "$failed"; then echo "R11_WEBKIT_SCENES_FAIL:$failed"; exit 1; fi
           test "$ran" -gt 0
-          echo "R11_WEBKIT_SCENES_PASS files=$ran"
+          echo "R11_WEBKIT_SCENES_PASS shard=$MATRIX_BATCH files=$ran of=$idx"
       - name: Preserve exact R8 archived native regression (not current product acceptance)
         # Independent regression still runs after assertion failures, but cannot run without installed dependencies.
         if: ${{ !cancelled() && steps.os_deps.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
