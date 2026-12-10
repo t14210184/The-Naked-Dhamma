@@ -397,6 +397,26 @@ try {
       await page.addStyleTag({ content: "html.comfort body .intention, html.comfort body .intention *{font-size:16px !important}" });
       eq((await small(page, 56)).length, 0, "controls must still be >= 56 with 16px text: " + JSON.stringify(await small(page, 56)));
     });
+    await R.T(`w${width}: comfort mode keeps min-width >= 56px and min-height >= 56px on every button (including .intention-point)`, async () => {
+      const mins = await page.evaluate(() => [...document.querySelectorAll(".intention button")]
+        .filter((n) => !n.closest("[hidden]") && getComputedStyle(n).display !== "none")
+        .map((n) => ({
+          cls: n.className || n.dataset.act,
+          minW: parseFloat(getComputedStyle(n).minWidth),
+          minH: parseFloat(getComputedStyle(n).minHeight),
+        })));
+      ok(mins.length >= 8, "checked buttons: " + mins.length);
+      for (const m of mins) {
+        ok(Number.isFinite(m.minW) && m.minW >= 56 - 0.01, `${m.cls} min-width ${m.minW} < 56`);
+        ok(Number.isFinite(m.minH) && m.minH >= 56 - 0.01, `${m.cls} min-height ${m.minH} < 56`);
+      }
+      const sTag = await page.addStyleTag({ content: "html.comfort body .intention button{width:auto !important;padding:0 !important}" });
+      try {
+        eq((await small(page, 56)).length, 0, "controls stay >= 56x56 with width:auto and padding:0: " + JSON.stringify(await small(page, 56)));
+      } finally {
+        await sTag.evaluate((n) => n.remove());
+      }
+    });
     await R.T(`w${width}: mutation - a 40px control and a removed min-height are both detected`, async () => {
       const m1 = await page.addStyleTag({ content: "html.comfort body .intention button{min-height:0 !important;height:40px !important}" });
       const bad = await small(page, 56);
@@ -423,6 +443,31 @@ try {
       await page.locator("#comfort-toggle").tap();
       await page.waitForFunction(() => document.querySelector(".intention").dataset.calm === "0");
       eq(await page.locator("[data-sway]").evaluate((n) => getComputedStyle(n).animationName), "intention-sway");
+    });
+    await R.T("calm() reads ctx.comfort.on when comfort is passed as { on: true } without html.comfort", async () => {
+      const res = await page.evaluate(async () => {
+        const { mount } = await import("/runtime/stages/intention.view.mjs");
+        const host = document.createElement("div");
+        document.body.appendChild(host);
+        const state = window.__h.store.getState();
+        const v = mount(host, {
+          dispatch: () => {},
+          getState: () => state,
+          audio: { enabled: false, play() {} },
+          comfort: { on: true },
+          reducedMotion: false,
+          announce: () => {},
+          t0: 0,
+        });
+        const rootEl = host.querySelector(".intention");
+        const calm = rootEl ? rootEl.dataset.calm : null;
+        const sway = rootEl ? getComputedStyle(rootEl.querySelector("[data-sway]")).animationName : null;
+        v.dispose();
+        host.remove();
+        return { calm, sway };
+      });
+      eq(res.calm, "1", "ctx.comfort.on sets data-calm=1");
+      eq(res.sway, "none", "ctx.comfort.on stops sway animation");
     });
     await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();

@@ -18,7 +18,7 @@ export const QUEST_CSS = `
 .quest button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--q-ink);background:var(--q-surface);border:2px solid var(--q-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
 .quest .quest-walk{flex:1 1 9em}
 .quest button[aria-pressed=true]{background:var(--q-accent);color:var(--q-on-accent)}
-.quest button[aria-disabled=true]{opacity:.55}
+.quest button[data-idle="true"]{border-style:dashed}
 .quest :focus-visible{outline:3px solid var(--q-focus);outline-offset:3px}
 .quest .quest-readout{background:var(--q-surface);border:1px solid var(--q-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
 .quest .quest-readout ul{margin:.3em 0;padding-left:1.2em}
