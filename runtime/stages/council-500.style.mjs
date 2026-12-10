@@ -18,7 +18,7 @@ export const COUNCIL_CSS = `
 .council button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--c-ink);background:var(--c-surface);border:2px solid var(--c-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
 .council .council-lay{flex:1 1 9em}
 .council button[aria-pressed=true]{background:var(--c-accent);color:var(--c-on-accent)}
-.council button[aria-disabled=true]{opacity:.55}
+.council button[data-idle="true"]{border-style:dashed}
 .council :focus-visible{outline:3px solid var(--c-focus);outline-offset:3px}
 .council .council-readout{background:var(--c-surface);border:1px solid var(--c-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
 .council .council-readout ul{margin:.3em 0;padding-left:1.2em}

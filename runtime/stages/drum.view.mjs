@@ -305,11 +305,16 @@ ${SLOTS.map(([x, y], s) => `<button type="button" class="hit hit-crack" data-rol
       h(doc, "p", "", (scene.closing.sawByLine && scene.closing.sawByLine[v]) || scene.closing.saw));
     const c2 = h(doc, "div", "col");
     c2.append(h(doc, "h3", "", "經文說的"), h(doc, "p", "", scene.claim.statement));
+    const claimId = typeof scene.claim === "string" ? scene.claim : scene.claim && scene.claim.id;
     for (const qt of scene.quotes.filter((x) => x.line === v || x.line === "both")) {
       const bq = h(doc, "blockquote", "reg");
       bq.append(h(doc, "p", "", qt.snippet));
-      const src = qt.witness === "claim" ? wit : scene.witnesses[qt.witness];
-      bq.append(h(doc, "footer", "", `登錄摘要，不是經文原句｜出處：${src ? `${src.title}｜${src.locator}` : "命題說明（登錄）"}`));
+      const isClaim = qt.witness === "claim";
+      const src = isClaim ? null : scene.witnesses[qt.witness];
+      const identity = isClaim ? (claimId ? `｜命題 ${claimId}` : "") : `｜證據 ${qt.witness}`;
+      const field = qt.field ? `｜登錄欄位：${qt.field}` : "";
+      const from = src ? `${src.title}｜${src.locator}` : "命題說明（登錄）";
+      bq.append(h(doc, "footer", "", `登錄摘要，不是經文原句${identity}${field}｜出處：${from}`));
       c2.append(bq);
     }
     if (wit) {

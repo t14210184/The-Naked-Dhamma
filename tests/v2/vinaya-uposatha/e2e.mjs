@@ -349,6 +349,9 @@ try {
         ok(q.who === "claim" || q.cite.includes(q.who), "evidence id in cite: " + q.cite);
         ok(q.cite.includes(q.field), "field in cite: " + q.cite);
       }
+      const storyClaimQuote = quotes.find((q) => q.who === "claim" && q.field === "story");
+      ok(storyClaimQuote && storyClaimQuote.t.startsWith("巴利律及四分律另明說："), "standalone story claimQuote keeps tradition attribution: " + JSON.stringify(storyClaimQuote));
+      ok(claim.story.includes(storyClaimQuote.t), "story claimQuote remains literal substring of claim.story");
       eq((await page.locator("[data-limits]").innerText()).trim(), claim.limitations, "limits verbatim");
       for (const id of scene.witnessesShown) ok(c.includes(extras.witnessLabels[id]), "witness title " + id);
     });

@@ -268,6 +268,9 @@ try {
         ok(bt.includes(card.snippet), `${wid} card snippet literal`);
         ok(bt.includes(wid) && bt.includes(card.field) && bt.includes("C11-011-R9-01") && bt.includes("登錄摘要，非經文逐字"), `${wid} caption bound`);
         ok(bt.includes(extras.witnessLabels[wid]), `${wid} heading is its registry title`);
+        const citeText = await block.locator("cite").innerText();
+        eq(citeText.split("證據登錄：").length - 1, 1, `${wid} citation must show 證據登錄： once: ${citeText}`);
+        eq(citeText.split(extras.witnessLabels[wid]).length - 1, 1, `${wid} citation must show witness label once: ${citeText}`);
         for (const other of scene.witnessesShown.filter((x) => x !== wid)) {
           ok(!bt.includes(extras.witnessCards[other].snippet), `${wid} block must not carry ${other} wording`);
         }

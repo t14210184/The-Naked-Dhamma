@@ -257,8 +257,10 @@ export function mount(el, ctx) {
     root.setAttribute("data-complete", complete(game) ? "1" : "0");
     root.setAttribute("data-outcome", outcome(game) || "");
     bTurn.setAttribute("aria-pressed", String(game.limitTurned));
-    bTurn.setAttribute("aria-disabled", String(game.limitTurned));
-    bRetry.setAttribute("aria-disabled", String(laidCount(game) === 0 && !game.limitTurned));
+    // bTurn and bRetry remain operable in every state (announcing why an action cannot proceed),
+    // so they must not carry aria-disabled; indicate idle/completed state via data-idle instead.
+    bTurn.setAttribute("data-idle", String(game.limitTurned));
+    bRetry.setAttribute("data-idle", String(laidCount(game) === 0 && !game.limitTurned));
     placeTokens(game);
     // the person: looks at the table, at the limitation card once it turns, else at the tray
     let target = TRAY;

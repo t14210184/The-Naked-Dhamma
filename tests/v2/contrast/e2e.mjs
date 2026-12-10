@@ -17,28 +17,68 @@ try { axeSource = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8"
 
 // axe reports text drawn over a background IMAGE (the paper grain from view2d/paper.mjs) as "incomplete",
 // never as a violation, so a fixed cream paper under dark-theme ink (1.00:1) passed the axe check above.
-// This measures directly: for every element with a background image AND an opaque background colour,
-// each visible text element inside it (up to the nearest own opaque background) must reach 4.5:1.
+// axe also skips controls carrying aria-disabled="true", so an operable button dimmed with opacity:.55
+// slipped past the axe check too.
+// This measures directly:
+// 1) every visible text element inside an element with a background image AND an opaque background colour,
+// 2) every visible text element on or inside a control carrying aria-disabled="true",
+// compositing element and ancestor opacity + backgrounds into fg/bg, and failing below 4.5:1.
 const PAPER_PROBE = () => {
-  const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
-  const lum = (c) => { const m = rgb(c); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
-  const clear = (c) => !c || /rgba\(0, 0, 0, 0\)|transparent/.test(c) || (rgb(c).length === 4 && rgb(c)[3] === 0);
+  const parse = (c) => {
+    if (!c || c === "transparent") return [0, 0, 0, 0];
+    const m = c.match(/[\d.]+/g);
+    if (!m || m.length < 3) return [0, 0, 0, 0];
+    return [Number(m[0]), Number(m[1]), Number(m[2]), m.length >= 4 ? Number(m[3]) : 1];
+  };
+  const clear = (c) => !c || /rgba\(0,\s*0,\s*0,\s*0\)|transparent/.test(c) || parse(c)[3] === 0;
+  const lum = ([r, g, b]) => {
+    const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  };
+  const over = (top, bot) => {
+    const k = 1 - top.a;
+    return { r: top.r + bot.r * k, g: top.g + bot.g * k, b: top.b + bot.b * k, a: top.a + bot.a * k };
+  };
+  const composite = (node, leaf) => {
+    let cur = leaf;
+    for (let n = node; n && n.nodeType === 1; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      const bg = parse(cs.backgroundColor);
+      const bgP = { r: bg[0] * bg[3], g: bg[1] * bg[3], b: bg[2] * bg[3], a: bg[3] };
+      const inside = over(cur, bgP);
+      const rawOp = parseFloat(cs.opacity);
+      const op = Number.isFinite(rawOp) ? Math.max(0, Math.min(1, rawOp)) : 1;
+      cur = { r: inside.r * op, g: inside.g * op, b: inside.b * op, a: inside.a * op };
+    }
+    const res = over(cur, { r: 255, g: 255, b: 255, a: 1 });
+    return [res.r, res.g, res.b];
+  };
+  const seen = new Set();
   const out = [];
+  const checkNode = (scopeEl, t) => {
+    if (seen.has(t)) return;
+    if (![...t.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return;
+    const r = t.getBoundingClientRect();
+    const tcs = getComputedStyle(t);
+    if (!r.width || !r.height || tcs.visibility === "hidden" || t.closest("[hidden]")) return;
+    seen.add(t);
+    // SVG text paints with fill, not color; a solid fill is the real foreground
+    const rawFg = parse(t instanceof SVGElement && /^rgb/.test(tcs.fill) ? tcs.fill : tcs.color);
+    const fg = composite(t, { r: rawFg[0] * rawFg[3], g: rawFg[1] * rawFg[3], b: rawFg[2] * rawFg[3], a: rawFg[3] });
+    const bg = composite(t, { r: 0, g: 0, b: 0, a: 0 });
+    const L1 = lum(fg), L2 = lum(bg);
+    const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+    if (ratio < 4.5) out.push(`${scopeEl.getAttribute("class") || scopeEl.tagName} > ${t.tagName.toLowerCase()}.${t.getAttribute("class") || ""} ${ratio.toFixed(2)}:1 "${t.textContent.trim().slice(0, 16)}"`);
+  };
   for (const el of document.querySelectorAll("body *")) {
     const cs = getComputedStyle(el);
-    if (cs.backgroundImage === "none" || clear(cs.backgroundColor)) continue;
-    for (const t of el.querySelectorAll("*")) {
-      if (![...t.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
-      const r = t.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(t).visibility === "hidden") continue;
-      let back = cs.backgroundColor;
-      for (let a = t; a && a !== el; a = a.parentElement) { const b = getComputedStyle(a).backgroundColor; if (!clear(b)) { back = b; break; } }
-      // SVG text paints with fill, not color; a solid fill is the real foreground
-      const tcs = getComputedStyle(t);
-      const fg = t instanceof SVGElement && /^rgb/.test(tcs.fill) ? tcs.fill : tcs.color;
-      const L1 = lum(fg), L2 = lum(back);
-      const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
-      if (ratio < 4.5) out.push(`${el.getAttribute("class") || el.tagName} > ${t.tagName.toLowerCase()}.${t.getAttribute("class") || ""} ${ratio.toFixed(2)}:1 "${t.textContent.trim().slice(0, 16)}"`);
+    if (cs.backgroundImage !== "none" && !clear(cs.backgroundColor)) {
+      for (const t of el.querySelectorAll("*")) checkNode(el, t);
     }
+  }
+  for (const ctl of document.querySelectorAll('[aria-disabled="true"]')) {
+    checkNode(ctl, ctl);
+    for (const t of ctl.querySelectorAll("*")) checkNode(ctl, t);
   }
   return out;
 };
@@ -63,6 +103,15 @@ if (axeSource && scenes.length) {
       ok(v.length === 2 && v.some((x) => x.includes('"lamp"')) && v.some((x) => x.includes('"svglamp"')), `expected exactly the light HTML ink and the light SVG fill flagged, got ${JSON.stringify(v)}`);
     } finally { await ctx.close(); }
   });
+  await R.T("probe flags an operable aria-disabled button at opacity .55 (element and ancestor opacity, negative case)", async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 600 } });
+    const page = await ctx.newPage();
+    try {
+      await page.setContent(`<button type="button" aria-disabled="true" style="opacity:.55;color:#2a2118;background:#fff">dimbtn</button><div style="opacity:.55"><button type="button" aria-disabled="true" style="color:#2a2118;background:#fff">nestbtn</button></div><button type="button" aria-disabled="true" style="opacity:1;color:#2a2118;background:#fff">fullbtn</button>`);
+      const v = await page.evaluate(PAPER_PROBE);
+      ok(v.length === 2 && v.some((x) => x.includes('"dimbtn"')) && v.some((x) => x.includes('"nestbtn"')) && !v.some((x) => x.includes('"fullbtn"')), `expected both dimmed aria-disabled buttons flagged and full-opacity passed, got ${JSON.stringify(v)}`);
+    } finally { await ctx.close(); }
+  });
     for (const scheme of ["light", "dark"]) {
       for (const width of [390, 1440]) {
         const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme });
@@ -81,7 +130,7 @@ if (axeSource && scenes.length) {
               ok(v.length === 0, `${v.length} violation(s): ${v.slice(0, 4).join(" ; ")}`);
             } finally { await page.close(); }
           });
-          await R.T(`${id}: text over paper backgrounds reaches 4.5:1`, async () => {
+          await R.T(`${id}: text over paper backgrounds and aria-disabled controls reaches 4.5:1`, async () => {
             const page = await ctx.newPage();
             try {
               await page.goto(`${srv.origin}/s/${id}.html`, { waitUntil: "load" });
