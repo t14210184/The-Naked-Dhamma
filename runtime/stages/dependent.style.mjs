@@ -58,6 +58,8 @@ html.comfort .dependent{font-size:max(28px,1rem)}
 html.comfort .dependent *{animation:none!important;transition:none!important}
 html.comfort .dependent .dependent-tag,html.comfort .dependent .dependent-note,html.comfort .dependent .dependent-cardsrc,html.comfort .dependent .dependent-cardstate,html.comfort .dependent .dependent-boardsub,html.comfort .dependent .dependent-chain,html.comfort .dependent blockquote cite{font-size:max(28px,1em)}
 html.comfort .dependent button{min-height:56px;min-width:56px}
+@media (max-width:560px){html.comfort .dependent .dependent-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:360px){html.comfort .dependent .dependent-cards{grid-template-columns:1fr}}
 @media (min-width:560px){.dependent .dependent-cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:560px){.dependent .dependent-panel{padding:.45em .55em .6em}.dependent .dependent-cards{gap:.35rem;margin:.3em 0}.dependent .dependent-card{padding:.25em .5em}.dependent .dependent-cardlabel{font-size:1em;line-height:1.35}.dependent .dependent-cardstate{font-size:.78em;line-height:1.4}.dependent .dependent-cardsrc{font-size:.8em;line-height:1.45;padding:.22em .45em}.dependent .dependent-srcs{grid-template-columns:1fr;gap:.35rem}.dependent .dependent-boardhost{background:var(--dp-surface);border:2px solid var(--dp-line);border-radius:12px;padding:.35rem;margin:.35em 0 0}.dependent .dependent-board{min-height:96px;padding:.3em .5em}.dependent .dependent-boardlabel{font-size:1.05em;line-height:1.35}.dependent .dependent-boardsub{font-size:.78em;line-height:1.4}.dependent .dependent-chain{font-size:.78em;line-height:1.45}}
 `;

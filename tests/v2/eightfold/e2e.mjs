@@ -233,6 +233,8 @@ try {
       eq(await page.locator(selAct("place", "view")).getAttribute("aria-pressed"), "true");
       ok((await page.locator(".eightfold-caption").innerText()).includes("正見"), "caption: view card");
       ok((await page.locator(".eightfold-caption").innerText()).includes("放到圓環上了"), "caption: placed on ring");
+      eq(await page.locator('[data-cardreadings="view"]').getAttribute("data-active"), "1", "fix06: placing view highlights view's readings block");
+      eq(await page.locator('[data-cardreadings="speech"]').getAttribute("data-active"), "", "fix06: speech readings not highlighted while view is active");
       eq(await page.locator('[data-row="view"]').count(), 1, "view readout row");
       ok(await page.locator(".eightfold-closing").isHidden(), "closing hidden after one placed");
       const histBeforeRing = (await history(page)).length;
@@ -242,6 +244,8 @@ try {
       ok((await page.locator(".eightfold-caption").innerText()).includes("拖到這個圓環"), "ring hint caption");
       await dragCard(page, "speech");
       ok((await page.locator(".eightfold-caption").innerText()).includes("正語"), "caption: dragged speech card");
+      eq(await page.locator('[data-cardreadings="speech"]').getAttribute("data-active"), "1", "fix06: dragging speech highlights speech's readings block");
+      eq(await page.locator('[data-cardreadings="view"]').getAttribute("data-active"), "", "fix06: highlight moved off view to the active speech card");
       await press(page, mode, "place", "concentration");
       ok((await page.locator(".eightfold-caption").innerText()).includes("正定"), "caption: concentration card on the same ring");
       await press(page, mode, "retry");
@@ -249,11 +253,14 @@ try {
       eq(await unitOnRing(page, "concentration"), "", "retry took the front (concentration) card back");
       eq(await page.locator('[data-row="concentration"]').count(), 1, "concentration still in readout after retry");
       ok((await page.locator(".eightfold-caption").innerText()).includes("收回桌邊了"), "retry caption");
+      eq(await page.locator('[data-cardreadings="concentration"]').getAttribute("data-active"), "", "fix06: no readings block highlighted after retry takes the active card back");
       for (const card of ["concentration", "intention", "action", "livelihood", "effort", "mindfulness"]) await press(page, mode, "place", card);
       eq(await attr(page, "data-all-tried"), "1");
       eq(await attr(page, "data-placed-count"), "8");
       ok(await page.locator(".eightfold-closing").isVisible(), "closing visible after all tried");
-      ok(await page.evaluate(() => document.activeElement && document.activeElement.dataset.closingTitle === "1"), "focus moved to the closing heading");
+      ok(await page.evaluate(() => { const ae = document.activeElement; return ae && ae !== document.body && ae.dataset.closingTitle !== "1"; }), "fix06: focus stays on the activated control (or the 看收束 fallback), never body and not jumped to the closing heading");
+      await press(page, mode, "see-closing");
+      ok(await page.evaluate(() => document.activeElement && document.activeElement.dataset.closingTitle === "1"), "fix06: activating 看收束 moves focus to the closing heading");
       await noOverflow(page, "closing");
     });
 
@@ -370,7 +377,9 @@ try {
         await pressSel(page, "kbd", selAct("place", card), "Enter");
       }
       eq(await attr(page, "data-all-tried"), "1");
-      ok(await page.evaluate(() => document.activeElement.dataset.closingTitle === "1"), "focus on closing heading");
+      ok(await page.evaluate(() => document.activeElement && document.activeElement.dataset.act === "place" && document.activeElement.dataset.card === "concentration"), "fix06: focus stays on the last activated card after completion, never body");
+      await pressSel(page, "kbd", selAct("see-closing"), "Enter");
+      ok(await page.evaluate(() => document.activeElement.dataset.closingTitle === "1"), "fix06: activating 看收束 by keyboard moves focus to the closing heading");
       await pressSel(page, "kbd", selAct("again"), "Enter");
       eq(await attr(page, "data-tried-count"), "0");
       ok(await page.evaluate(() => document.activeElement.dataset.act === "place" && document.activeElement.dataset.card === "view"), "focus returns to the first card after 'again'");
@@ -382,6 +391,42 @@ try {
       eq(await unitOnRing(page, "view"), "1", "game untouched by source view");
       const r = await page.locator("#source-stub").evaluate((n) => { const b = n.getBoundingClientRect(); const t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return n === t; });
       ok(r, "source control not covered");
+    });
+    await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
+    await ctx.close();
+  }
+
+  R.group("fix06-drag-then-keyboard");
+  {
+    const { ctx, page, errs } = await open(390, { touch: false, track: true });
+    await R.T("fix06: drag a card away, then press Enter on another card — the second activation registers (no stale swallow)", async () => {
+      const cardLoc = page.locator(selAct("place", "intention"));
+      await cardLoc.scrollIntoViewIfNeeded();
+      const c = await cardLoc.boundingBox();
+      ok(c, "intention card has a bounding box");
+      await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(c.x + c.width / 2 + 70, c.y + c.height / 2 + 35, { steps: 8 });
+      eq(await attr(page, "data-dragging"), "1", "drag lifted the intention card");
+      await page.mouse.up();
+      eq(await attr(page, "data-dragging"), "0", "drag ended on release");
+      eq(await unitOnRing(page, "intention"), "", "release away from the ring placed nothing");
+      await pressSel(page, "kbd", selAct("place", "speech"), "Enter");
+      eq(await unitOnRing(page, "speech"), "1", "Enter on speech after a completed drag registers");
+      eq(await page.locator('[data-cardreadings="speech"]').getAttribute("data-active"), "1", "speech readings highlighted after keyboard placement");
+    });
+    await R.T("fix06: a cancelled press does not swallow the next keyboard activation", async () => {
+      await page.evaluate(() => {
+        const b = document.querySelector('[data-act="place"][data-card="action"]');
+        const r = b.getBoundingClientRect();
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        b.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 77, clientX: cx, clientY: cy, button: 0 }));
+        window.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 77, clientX: cx + 70, clientY: cy + 35 }));
+        b.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true, pointerId: 77, clientX: cx + 70, clientY: cy + 35 }));
+      });
+      await pressSel(page, "kbd", selAct("place", "action"), "Enter");
+      eq(await unitOnRing(page, "action"), "1", "Enter after a cancelled press registers");
+      eq(await page.locator('[data-cardreadings="action"]').getAttribute("data-active"), "1", "action readings highlighted after keyboard placement");
     });
     await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();

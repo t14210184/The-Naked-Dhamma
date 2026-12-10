@@ -35,7 +35,7 @@ export default {
       label: "受",
       witness: "claim",
       field: "statement",
-      snippet: "受、想、行、識五類身心經驗，經文共同教導",
+      snippet: "受、想、行、識五類身心經驗，經文共同教導以無常、苦、變易與非我來觀察。",
       witnessQuotes: [
         { witness: "E17-SA34", field: "support", snippet: "五受陰如實觀察與解脫" },
         { witness: "E17-DG-VIN", field: "support", snippet: "色無我、不能隨意令色如此，受想行識同" },
@@ -47,7 +47,7 @@ export default {
       label: "想",
       witness: "claim",
       field: "statement",
-      snippet: "想、行、識五類身心經驗，經文共同教導以無常",
+      snippet: "想、行、識五類身心經驗，經文共同教導以無常、苦、變易與非我來觀察。",
       witnessQuotes: [
         { witness: "E17-DG-VIN", field: "support", snippet: "色無我、不能隨意令色如此，受想行識同" },
         { witness: "E17-MAHI-VIN", field: "support", snippet: "無常苦非我三問，受想行識亦如是" },
@@ -58,7 +58,7 @@ export default {
       label: "行",
       witness: "claim",
       field: "statement",
-      snippet: "行、識五類身心經驗，經文共同教導以無常、苦",
+      snippet: "行、識五類身心經驗，經文共同教導以無常、苦、變易與非我來觀察。",
       witnessQuotes: [
         { witness: "E17-DG-VIN", field: "support", snippet: "色無我、不能隨意令色如此，受想行識同" },
         { witness: "E17-MAHI-VIN", field: "support", snippet: "無常苦非我三問，受想行識亦如是" },
@@ -69,7 +69,7 @@ export default {
       label: "識",
       witness: "claim",
       field: "statement",
-      snippet: "識五類身心經驗，經文共同教導以無常、苦、變易與非我來觀察",
+      snippet: "識五類身心經驗，經文共同教導以無常、苦、變易與非我來觀察。",
       witnessQuotes: [
         { witness: "E17-DG-VIN", field: "support", snippet: "色無我、不能隨意令色如此，受想行識同" },
         { witness: "E17-MAHI-VIN", field: "support", snippet: "無常苦非我三問，受想行識亦如是" },
@@ -144,6 +144,7 @@ export const text = {
   windowHeading: (label) => `「${label}」這一格`,
   windowNote: "這裡只放登錄文字裡寫到這一格的傳本摘要，寫不到這一格的傳本不在這裡出現；全部傳本的出處見下方原典出處。",
   closingTitle: "收束",
+  seeClosing: "看收束",
   sawHeading: "你看到的",
   saidHeading: "經文說的",
   limitsHeading: "模型的限制",

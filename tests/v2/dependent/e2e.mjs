@@ -275,7 +275,9 @@ try {
       ok(cease.includes("（登錄摘要，非經文逐字）") && cease.includes("C11-004-R9-01") && cease.includes("story"), "cessation cite carries mark, claim id and field");
       ok(await page.locator("[data-cease-block]").isVisible(), "cessation block visible after take-away");
       ok(await page.locator(".dependent-closing").isVisible(), "closing visible after take-away");
-      ok(await page.evaluate(() => document.activeElement && document.activeElement.dataset.closingTitle === "1"), "focus moved to the closing heading");
+      ok(await page.evaluate(() => { const ae = document.activeElement; return ae && ae !== document.body && ae.dataset.closingTitle !== "1"; }), "fix06: focus stays on the activated control (or the 看收束 fallback), never body and not jumped past the cessation block to the closing heading");
+      await press(page, mode, "see-closing");
+      ok(await page.evaluate(() => document.activeElement && document.activeElement.dataset.closingTitle === "1"), "fix06: activating 看收束 moves focus to the closing heading");
       await noOverflow(page, "closing");
       histLen = (await history(page)).length;
       await press(page, mode, "unlink");
@@ -400,7 +402,9 @@ try {
       eq(await attr(page, "data-linked-count"), "12");
       await pressSel(page, "kbd", selAct("unlink"), "Space");
       eq(await attr(page, "data-ceased"), "1");
-      ok(await page.evaluate(() => document.activeElement.dataset.closingTitle === "1"), "focus on closing heading");
+      ok(await page.evaluate(() => document.activeElement && document.activeElement.dataset.act === "unlink"), "fix06: focus stays on the activated take-away control after completion, never body");
+      await pressSel(page, "kbd", selAct("see-closing"), "Enter");
+      ok(await page.evaluate(() => document.activeElement.dataset.closingTitle === "1"), "fix06: activating 看收束 by keyboard moves focus to the closing heading");
       await pressSel(page, "kbd", selAct("again"), "Enter");
       eq(await attr(page, "data-tried-count"), "0");
       ok(await page.evaluate(() => document.activeElement.dataset.act === "link" && document.activeElement.dataset.card === "ignorance"), "focus returns to the first card after 'again'");
@@ -412,6 +416,42 @@ try {
       eq(await page.evaluate(() => window.__h.store.getState().game.front), "ignorance", "game untouched by source view");
       const r = await page.locator("#source-stub").evaluate((n) => { const b = n.getBoundingClientRect(); const t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return n === t; });
       ok(r, "source control not covered");
+    });
+    await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
+    await ctx.close();
+  }
+
+  R.group("fix06-drag-then-keyboard");
+  {
+    const { ctx, page, errs } = await open(390, { touch: false, track: true });
+    await R.T("fix06: drag a card away, then press Enter on another card — the second activation registers (no stale swallow)", async () => {
+      const cardLoc = page.locator(selAct("link", "volition"));
+      await cardLoc.scrollIntoViewIfNeeded();
+      const c = await cardLoc.boundingBox();
+      ok(c, "volition card has a bounding box");
+      await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(c.x + c.width / 2 + 70, c.y + c.height / 2 + 35, { steps: 8 });
+      eq(await attr(page, "data-dragging"), "1", "drag lifted the volition card");
+      await page.mouse.up();
+      eq(await attr(page, "data-dragging"), "0", "drag ended on release");
+      eq(await unitLinked(page, "volition"), "", "release away from the board linked nothing");
+      await pressSel(page, "kbd", selAct("link", "ignorance"), "Enter");
+      eq(await attr(page, "data-linked-count"), "1", "Enter on ignorance after a completed drag registers");
+      eq(await unitLinked(page, "ignorance"), "1", "ignorance is linked after Enter");
+    });
+    await R.T("fix06: a cancelled press does not swallow the next keyboard activation", async () => {
+      await page.evaluate(() => {
+        const b = document.querySelector('[data-act="link"][data-card="volition"]');
+        const r = b.getBoundingClientRect();
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        b.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 77, clientX: cx, clientY: cy, button: 0 }));
+        window.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 77, clientX: cx + 70, clientY: cy + 35 }));
+        b.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true, pointerId: 77, clientX: cx + 70, clientY: cy + 35 }));
+      });
+      await pressSel(page, "kbd", selAct("link", "volition"), "Enter");
+      eq(await attr(page, "data-linked-count"), "2", "Enter after a cancelled press registers");
+      eq(await unitLinked(page, "volition"), "1", "volition is linked after Enter");
     });
     await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();
@@ -437,6 +477,9 @@ try {
       eq(smallText.length, 0, smallText.join(" ; "));
       const anim = await page.evaluate(() => ({ sway: getComputedStyle(document.querySelector("[data-sway]")).animationName, tr: getComputedStyle(document.querySelector(".dependent-card")).transitionDuration, calm: document.querySelector(".dependent").dataset.calm }));
       eq(anim.sway, "none"); eq(anim.tr, "0s"); eq(anim.calm, "1");
+      const cols = await page.evaluate(() => getComputedStyle(document.querySelector(".dependent-cards")).gridTemplateColumns.trim().split(/\s+/).filter(Boolean).length);
+      if (width === 320) eq(cols, 1, "fix06: at 320px in comfort mode the card grid is 1 column (no single-CJK-character wrapping)");
+      if (width === 390) eq(cols, 2, "fix06: at 390px in comfort mode the card grid falls back to 2 columns");
       await noOverflow(page, "comfort " + width);
     });
     await R.T(`w${width}: min-height rule is what gives 56px (text forced to 16px)`, async () => {

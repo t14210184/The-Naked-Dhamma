@@ -90,6 +90,7 @@ export function mount(el, ctx) {
     el_(doc, "h3", null, text.readoutTitle), readoutEmpty, readoutList,
     el_(doc, "p", { class: "anatta-note" }, text.readoutNote));
 
+  const bSeeClosing = el_(doc, "button", { type: "button", "data-act": "see-closing", hidden: "" }, text.seeClosing);
   const closeHead = el_(doc, "h2", { tabindex: "-1", "data-closing-title": "1" }, text.closingTitle);
   const said = [];
   for (const q of scene.quotes) {
@@ -104,7 +105,7 @@ export function mount(el, ctx) {
     el_(doc, "h3", null, text.limitsHeading), el_(doc, "p", { "data-limits": "1" }, scene.closing.limits),
     el_(doc, "p", null, bAgain));
   closeHead.setAttribute("id", uid + "-ct");
-  root.append(style, tag, invite, panel, caption, actions, readout, closing);
+  root.append(style, tag, invite, panel, caption, actions, readout, bSeeClosing, closing);
   el.appendChild(root);
 
   // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
@@ -172,6 +173,7 @@ export function mount(el, ctx) {
     const done = allViewed(game);
     const wasHidden = closing.hidden;
     closing.hidden = !done;
+    bSeeClosing.hidden = !done;
     return { closingJustShown: done && wasHidden };
   }
 
@@ -183,14 +185,21 @@ export function mount(el, ctx) {
     lastGame = game;
     const { closingJustShown } = render(game);
     if (prev === null) { setCaption(messageFor(null, game)); return; } // first paint: no announcement, no sound
-    const msg = messageFor(prev, game);
+    let msg = messageFor(prev, game);
+    if (closingJustShown) msg += `可以按「${text.seeClosing}」看收束。`;
     setCaption(msg);
     ctx.announce(msg);
     if (game.front && game.front !== prev.front) {
       const tone = toneFor(game);
       if (tone && ctx.audio && ctx.audio.enabled) ctx.audio.play(tone);
     }
-    if (closingJustShown) closeHead.focus();
+    // Completion must not jump focus away from the activated control (audit-06). Focus moves
+    // to the closing heading only when the user activates bSeeClosing, or when focus would
+    // otherwise be lost (nowhere / body), in which case it lands on bSeeClosing instead.
+    if (closingJustShown) {
+      const ae = doc.activeElement;
+      if (!ae || ae === doc.body || ae === html || !ae.isConnected) bSeeClosing.focus();
+    }
   }
 
   // ---- actions (one tap / Enter / Space on a real button; drag dispatches the same event) ----
@@ -203,7 +212,20 @@ export function mount(el, ctx) {
     act({ type: "OPEN", aggregate: agg }, text.alreadyOpen(labelOf(agg)));
   }
 
-  let drag = null, dragOffs = [], swallowClick = false;
+  let drag = null, dragOffs = [], swallowClick = false, swallowTimer = null, keyboardClickPending = false;
+  // A drag-up swallow must only suppress the click that the same drag generates. It is armed in
+  // endDrag and cleared on any new press, on keydown, on focus change, when consumed by a
+  // pointer click, and by a short timer as a backstop, so it can never stay stale and swallow a
+  // later keyboard (Enter/Space) or pointer activation on another control (audit-06).
+  function clearSwallowClick() {
+    swallowClick = false;
+    if (swallowTimer !== null) { if (win) win.clearTimeout(swallowTimer); swallowTimer = null; }
+  }
+  function armSwallowClick() {
+    clearSwallowClick();
+    swallowClick = true;
+    if (win && win.setTimeout) swallowTimer = win.setTimeout(() => { swallowClick = false; swallowTimer = null; }, 350);
+  }
   // The drop target is the visible window button itself: hit-test its own bounding box.
   const overWindow = (x, y) => {
     if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
@@ -231,7 +253,7 @@ export function mount(el, ctx) {
     endDragListeners();
     clearDragVisual(d);
     if (!d.active) return; // a plain tap: the click handler opens the window
-    swallowClick = true;
+    armSwallowClick();
     if (cancelled) return;
     if (overWindow(ev.clientX, ev.clientY)) openTile(d.aggregate);
     else { setCaption(text.droppedAway); ctx.announce(text.droppedAway); }
@@ -263,7 +285,7 @@ export function mount(el, ctx) {
   }
   function startDrag(aggId, btn, ev, kind) {
     if (disposed || drag) return;
-    swallowClick = false; // a fresh press supersedes any stale drag-up swallow
+    clearSwallowClick(); // a fresh press supersedes any stale drag-up swallow
     drag = { kind, aggregate: aggId, btn, id: kind === "pointer" ? ev.pointerId : null, sx: ev.clientX, sy: ev.clientY, active: false };
     if (kind === "pointer") { try { btn.setPointerCapture(ev.pointerId); } catch { /* synthetic events may lack an active pointer */ } }
     attachDragListeners();
@@ -271,19 +293,37 @@ export function mount(el, ctx) {
 
   for (const id of AGGREGATE_IDS) {
     const u = units.get(id);
-    on(u.tileBtn, "click", () => {
-      if (swallowClick) { swallowClick = false; return; }
+    on(u.tileBtn, "click", (ev) => {
+      // Keyboard Enter/Space never consults the swallow flag: a keydown-made click
+      // (keyboardClickPending, detail 0) proceeds and clears it. A pointer click consumes
+      // a still-armed flag exactly once.
+      const fromKeyboard = keyboardClickPending && ev && ev.detail === 0;
+      keyboardClickPending = false;
+      if (fromKeyboard) clearSwallowClick();
+      else if (swallowClick) { clearSwallowClick(); return; }
       openTile(id);
     });
     on(u.tileBtn, "pointerdown", (ev) => { if (ev.button > 0) return; startDrag(id, u.tileBtn, ev, "pointer"); });
     on(u.tileBtn, "mousedown", (ev) => { if (ev.button > 0) return; startDrag(id, u.tileBtn, ev, "mouse"); });
     on(u.tileBtn, "lostpointercapture", (ev) => { if (drag && drag.kind === "pointer" && ev.pointerId === drag.id) endDrag(ev, true); });
   }
-  on(windowBtn, "click", () => {
-    if (swallowClick) { swallowClick = false; return; }
+  on(windowBtn, "click", (ev) => {
+    const fromKeyboard = keyboardClickPending && ev && ev.detail === 0;
+    keyboardClickPending = false;
+    if (fromKeyboard) clearSwallowClick();
+    else if (swallowClick) { clearSwallowClick(); return; }
     setCaption(text.windowHint);
     ctx.announce(text.windowHint);
   });
+  // Any new press, keydown or focus change inside the view supersedes a stale drag-up swallow,
+  // so a keyboard or pointer activation after a completed/cancelled drag is never swallowed.
+  on(root, "keydown", (ev) => {
+    if (ev.key === "Enter" || ev.key === " " || ev.key === "Spacebar") { keyboardClickPending = true; clearSwallowClick(); }
+  });
+  on(root, "focusin", () => clearSwallowClick());
+  on(root, "pointerdown", () => { keyboardClickPending = false; clearSwallowClick(); });
+  on(root, "mousedown", () => { keyboardClickPending = false; clearSwallowClick(); });
+  on(bSeeClosing, "click", () => { closeHead.focus(); });
   on(bRetry, "click", () => act({ type: "RETRY" }, text.nothingToRetry));
   on(bReset, "click", () => act({ type: "RESET" }, text.resetCaption));
   on(bAgain, "click", () => {
@@ -300,6 +340,7 @@ export function mount(el, ctx) {
     dispose() {
       if (disposed) return;
       disposed = true;
+      clearSwallowClick();
       endDragListeners();
       for (const off of offs) off();
       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);

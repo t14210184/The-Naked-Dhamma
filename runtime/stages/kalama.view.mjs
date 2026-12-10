@@ -2,11 +2,15 @@
 // Every action is a real <button>; the view never touches state, it only calls ctx.dispatch.
 // One verb: select a card and place it on a tray. Dragging a card onto a tray is an optional
 // shortcut that dispatches exactly the same PLACE event as the tray buttons.
-// The panel is a modern adaptation（現代改編／示意）: not a reconstruction of any historical scene.
+// The panel and cut-paper village gathering stage are modern adaptations（現代改編／示意）:
+// not a reconstruction of any historical scene.
 import scene, { extras, text } from "../../content/scenes/kalama.scene.mjs";
 import { KALAMA_CSS } from "./kalama.style.mjs";
 import { CARD_IDS, TRAYS, allTried, outcomeFor, placedCount, toneFor, triedCount } from "./kalama.mjs";
-import { paperBackground } from "../view2d/paper.mjs";
+import { RACK_SPOTS, TRAY_CARD_SPOTS, TRAY_SPOTS, buildBackdrop, buildStageArt, updateTokens } from "./kalama.art.mjs";
+import { createPuppet } from "../view2d/puppet.mjs";
+import { createParallax, paperBackground, resolvePalette } from "../view2d/paper.mjs";
+import { hashSeed } from "../view2d/rng.mjs";
 
 const el_ = (doc, tag, attrs, ...kids) => {
   const n = doc.createElement(tag);
@@ -31,17 +35,23 @@ export function mount(el, ctx) {
   const win = doc.defaultView;
   const html = doc.documentElement;
   const uid = "kalama" + (mount.count = (mount.count || 0) + 1);
+  const palette = resolvePalette("adult");
   const offs = [];
   const on = (node, type, fn) => { node.addEventListener(type, fn); offs.push(() => node.removeEventListener(type, fn)); };
 
   // ---- DOM ----
-  const root = el_(doc, "div", { class: "kalama", "data-kalama": "1", "data-selected": "", "data-placed-count": "0", "data-tried-count": "0", "data-all-tried": "0", "data-calm": "0", "data-dragging": "0" });
+  const root = el_(doc, "div", { class: "kalama", "data-kalama": "1", "data-selected": "", "data-placed-count": "0", "data-tried-count": "0", "data-all-tried": "0", "data-calm": "0", "data-comfort": "0", "data-dragging": "0" });
   const style = el_(doc, "style", { "data-kalama-style": "1" });
   style.textContent = KALAMA_CSS;
   const tag = el_(doc, "p", { class: "kalama-tag" }, `${text.tag}　·　${text.modelTag}`);
   const invite = el_(doc, "p", { class: "kalama-invite" }, scene.invite);
   const panelTitle = el_(doc, "p", { class: "kalama-paneltitle" }, text.panelLabel, el_(doc, "span", { class: "kalama-sway", "data-sway": "1", "aria-hidden": "true" }));
-  const panel = el_(doc, "section", { class: "kalama-panel", "aria-label": text.panelLabel, style: `background:${paperBackground("var(--note,#f1e6cc)")}` });
+  const panel = el_(doc, "section", { class: "kalama-panel", "aria-label": text.panelLabel, style: `background:${paperBackground("var(--note,#efe3cc)")}` });
+  const stage = el_(doc, "div", { class: "kalama-stage", "aria-hidden": "true", style: `background:${paperBackground()}` });
+  const artBg = buildBackdrop(doc, uid);
+  const art = buildStageArt(doc, uid, palette);
+  stage.append(artBg, art.svg);
+
   const cardsHost = el_(doc, "div", { class: "kalama-cards", role: "group", "aria-label": text.cardsLabel });
   // Source notes live below the trays (still inside the panel, one <p> per card), so the
   // vertical span from any card to a tray stays one compact block at narrow widths,
@@ -67,7 +77,7 @@ export function mount(el, ctx) {
     return b;
   });
   const traysHost = el_(doc, "div", { class: "kalama-trays", role: "group", "aria-label": text.traysLabel }, ...trayBtns);
-  panel.append(panelTitle, cardsHost, traysHost, srcsHost);
+  panel.append(panelTitle, stage, cardsHost, traysHost, srcsHost);
   const caption = el_(doc, "p", { class: "kalama-caption", "data-caption": "1" }, text.startCaption);
   const bReset = el_(doc, "button", { type: "button", "data-act": "reset" }, text.reset);
   const actions = el_(doc, "div", { class: "kalama-actions", role: "group", "aria-label": `${scene.verbLabel}：${text.reset}` }, bReset);
@@ -95,13 +105,59 @@ export function mount(el, ctx) {
   root.append(style, tag, invite, panel, caption, actions, readout, closing);
   el.appendChild(root);
 
-  // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
+  // ---- motion preference (reduced-motion media, comfort object/class, ctx flag) ----
   const mq = win && win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  const calm = () => !!(ctx.reducedMotion || html.classList.contains("comfort") || (mq && mq.matches));
+  const isComfort = () => !!(
+    (ctx.comfort && typeof ctx.comfort === "object" ? ctx.comfort.on : ctx.comfort) ||
+    html.classList.contains("comfort")
+  );
+  const calm = () => !!(ctx.reducedMotion || isComfort() || (mq && mq.matches));
   let disposed = false;
-  const applyCalm = () => { root.setAttribute("data-calm", calm() ? "1" : "0"); };
+
+  const elder = createPuppet(art.villagersHost, {
+    kind: "elder",
+    palette: { cloth: "#5d7a3a", wrap: "#c58f2f" },
+    scale: 0.72,
+    x: 38,
+    y: 192,
+    seed: hashSeed("kalama-elder"),
+    reducedMotion: calm(),
+    doc,
+  });
+  const adult = createPuppet(art.villagersHost, {
+    kind: "adult",
+    palette: { cloth: "#2e3b73", wrap: "#e2c96b" },
+    scale: 0.74,
+    x: 282,
+    y: 192,
+    seed: hashSeed("kalama-adult"),
+    reducedMotion: calm(),
+    doc,
+  });
+
+  const bgLayers = [
+    { el: artBg.querySelector('[data-layer="sky-hills"]'), depth: 0.16 },
+    { el: artBg.querySelector('[data-layer="village-shelters"]'), depth: 0.28 },
+    { el: artBg.querySelector('[data-layer="earth-ground"]'), depth: 0.4 },
+    { el: artBg.querySelector('[data-layer="gathering-mats"]'), depth: 0.52 },
+    { el: art.gathering, depth: 0.34 },
+    { el: art.villagersHost, depth: 0.54 },
+    { el: art.bench, depth: 0.58 },
+    { el: art.tokensLayer, depth: 0.58 },
+  ].filter((x) => x.el);
+  const parallax = createParallax(stage, bgLayers, { maxShift: 5, reducedMotion: calm() });
+
+  const applyCalm = () => {
+    const c = calm();
+    root.setAttribute("data-calm", c ? "1" : "0");
+    root.setAttribute("data-comfort", isComfort() ? "1" : "0");
+    elder.setReducedMotion(c);
+    adult.setReducedMotion(c);
+    parallax.setReducedMotion(c);
+  };
   const onMq = () => applyCalm();
   if (mq && mq.addEventListener) mq.addEventListener("change", onMq);
+  const unsubComfort = ctx.comfort && typeof ctx.comfort.subscribe === "function" ? ctx.comfort.subscribe(applyCalm) : null;
   const mo = win && win.MutationObserver ? new win.MutationObserver(applyCalm) : null;
   if (mo) mo.observe(html, { attributes: true, attributeFilter: ["class"] });
 
@@ -141,6 +197,33 @@ export function mount(el, ctx) {
     if (caption.textContent !== msg) caption.textContent = msg;
   }
 
+  function renderVillagers(game) {
+    if (game.last && game.last.tray) {
+      const spot = TRAY_SPOTS[game.last.tray];
+      elder.lookAt(spot.x, spot.y - 6);
+      adult.lookAt(spot.x, spot.y - 6);
+      const out = outcomeFor(game, game.last.card);
+      const expr = out && out.matches && game.last.tray === "ease" ? "content" : "curious";
+      elder.setExpression(expr);
+      adult.setExpression(expr);
+    } else if (game.selected) {
+      const placedTray = game.placed[game.selected];
+      const spot = placedTray && TRAY_CARD_SPOTS[placedTray]
+        ? TRAY_CARD_SPOTS[placedTray][game.selected]
+        : (RACK_SPOTS[game.selected] || { x: 160, y: 155 });
+      elder.lookAt(spot.x, spot.y - 4);
+      adult.lookAt(spot.x, spot.y - 4);
+      elder.setExpression("curious");
+      adult.setExpression("curious");
+    } else {
+      elder.lookAt(160, 124);
+      adult.lookAt(160, 124);
+      const expr = allTried(game) ? "content" : "neutral";
+      elder.setExpression(expr);
+      adult.setExpression(expr);
+    }
+  }
+
   function render(game) {
     root.setAttribute("data-selected", game.selected || "");
     root.setAttribute("data-placed-count", String(placedCount(game)));
@@ -157,6 +240,8 @@ export function mount(el, ctx) {
       u.stateSpan.textContent = tray ? text.placedState(trayLabelOf(tray)) : text.unplacedState;
       u.returnBtn.setAttribute("aria-disabled", String(!tray));
     }
+    updateTokens(art.tokens, game);
+    renderVillagers(game);
     renderReadout(game);
     const done = allTried(game);
     const wasHidden = closing.hidden;
@@ -178,6 +263,10 @@ export function mount(el, ctx) {
     if (game.last && game.last !== prev.last && game.last.tray) {
       const tone = toneFor(game);
       if (tone && ctx.audio && ctx.audio.enabled) ctx.audio.play(tone);
+      const out = outcomeFor(game, game.last.card);
+      const reactName = out && out.matches && game.last.tray === "ease" ? "content" : "curious";
+      elder.react(reactName);
+      adult.react(reactName);
     }
     if (closingJustShown) closeHead.focus();
   }
@@ -304,7 +393,11 @@ export function mount(el, ctx) {
       endDragListeners();
       for (const off of offs) off();
       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
+      if (unsubComfort) unsubComfort();
       if (mo) mo.disconnect();
+      parallax.dispose();
+      elder.dispose();
+      adult.dispose();
       root.remove();
     },
   };

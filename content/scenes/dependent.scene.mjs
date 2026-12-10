@@ -26,8 +26,8 @@ export default {
     { id: "craving", label: "愛", witness: "claim", field: "story", snippet: "觸、受、愛、取、有、生、老死，說明整體苦聚" },
     { id: "clinging", label: "取", witness: "claim", field: "story", snippet: "受、愛、取、有、生、老死，說明整體苦" },
     { id: "becoming", label: "有", witness: "claim", field: "story", snippet: "愛、取、有、生、老死，說明整體苦聚的集起" },
-    { id: "birth", label: "生", witness: "claim", field: "story", snippet: "取、有、生、老死，說明整體苦聚的集起。巴利" },
-    { id: "agingdeath", label: "老死", witness: "claim", field: "story", snippet: "有、生、老死，說明整體苦聚的集起。巴利分析經" },
+    { id: "birth", label: "生", witness: "claim", field: "story", snippet: "取、有、生、老死，說明整體苦聚的集起" },
+    { id: "agingdeath", label: "老死", witness: "claim", field: "story", snippet: "有、生、老死，說明整體苦聚的集起" },
   ],
   staticFrames: [
     { caption: "一塊板前放著十二張條件卡，卡還沒有連上，畫面是現代改編。（示意）" },
@@ -102,6 +102,7 @@ export const text = {
   ceaseHeading: "止息字句",
   readoutNote: "板和卡是現代改編的示意擺法。這是示意模型，不是機械式的因果公式，也不是用來逐環推算的工具。拿走一環只讓登錄的止息字句出現；次序只是登錄列出的看圖次序，不讀成必然按時間發生的機關。",
   closingTitle: "收束",
+  seeClosing: "看收束",
   sawHeading: "你看到的",
   saidHeading: "經文說的",
   limitsHeading: "模型的限制",

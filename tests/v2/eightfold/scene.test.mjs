@@ -173,6 +173,12 @@ test("closing.limits is the registry limitations field, verbatim", () => {
   assert.equal(scene.closing.limits, claim.limitations);
 });
 
+test("placed caption ties the readings to the placed card's highlighted block below (audit-06)", () => {
+  assert.ok(text.placedCaption("正見").includes("下方出處列表中"), text.placedCaption("正見"));
+  assert.ok(text.placedCaption("正見").includes("標出來"), text.placedCaption("正見"));
+  assert.equal(text.seeClosing, "看收束");
+});
+
 test("mutation check: the literal-substring test really rejects a changed snippet", () => {
   const q = scene.quotes[0];
   const altered = q.snippet.replace("四諦", "四聖諦");

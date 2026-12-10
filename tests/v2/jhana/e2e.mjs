@@ -210,6 +210,24 @@ try {
       }
       eq(await page.locator('.jhana [data-act="shelf"][data-shelf="formula"]').count(), 1, "formula shelf button");
       eq(await page.locator('.jhana [data-act="shelf"][data-shelf="simile"]').count(), 1, "simile shelf button");
+      {
+        const order = await page.evaluate(() => {
+          const nodes = [...document.querySelectorAll(".jhana-srcs [data-srcshead], .jhana-srcs [data-cardsrc]")];
+          return nodes.map((n) => n.dataset.srcshead ? `head:${n.dataset.srcshead}:${n.textContent.trim()}` : `src:${n.dataset.cardsrc}`);
+        });
+        eq(order.filter((x) => x.startsWith("head:")).length, 2, "two layer headings in .jhana-srcs: " + JSON.stringify(order));
+        ok(order.includes("head:formula:公式層") && order.includes("head:simile:譬喻層"), "headings are 公式層 / 譬喻層: " + JSON.stringify(order));
+        const fi = order.indexOf("head:formula:公式層"), si = order.indexOf("head:simile:譬喻層");
+        for (const card of scene.cards.filter((c) => c.shelf === "formula")) {
+          const at = order.indexOf(`src:${card.id}`);
+          ok(at > fi && at < si, `formula card ${card.id} grouped under 公式層`);
+        }
+        for (const card of scene.cards.filter((c) => c.shelf === "simile")) {
+          const at = order.indexOf(`src:${card.id}`);
+          ok(at > si, `simile card ${card.id} grouped under 譬喻層`);
+        }
+        eq(await page.locator(".jhana-srcs [data-srcsgroup]").count(), 2, "two separate source groups");
+      }
       await noOverflow(page, "start");
     });
 
@@ -264,7 +282,16 @@ try {
       eq(await attr(page, "data-formula-count"), "4");
       eq(await attr(page, "data-simile-count"), "4");
       ok(await page.locator(".jhana-closing").isVisible(), "closing visible after all tried");
-      ok(await page.evaluate(() => document.activeElement && document.activeElement.dataset.closingTitle === "1"), "focus moved to the closing heading");
+      {
+        const ae = await page.evaluate(() => { const a = document.activeElement; return { tag: a && a.tagName, card: a && a.dataset.card, act: a && a.dataset.act, closingTitle: a && a.dataset.closingTitle }; });
+        ok(ae.tag !== "BODY", "focus did not fall to body on completion: " + JSON.stringify(ae));
+        ok(ae.closingTitle !== "1", "focus did not jump to the closing heading on completion");
+        ok(ae.card === "simile-lotus" || ae.act === "to-closing", "focus stayed on the activated card or the 看收束 control: " + JSON.stringify(ae));
+        const ann = await page.evaluate(() => window.__h.announced);
+        ok(ann.length > 0 && ann[ann.length - 1].includes("擺過一遍了"), "completion announced through the live region: " + JSON.stringify(ann[ann.length - 1]));
+      }
+      await press(page, mode, "to-closing");
+      ok(await page.evaluate(() => document.activeElement && document.activeElement.dataset.closingTitle === "1"), "看收束 control moves focus to the closing heading");
       await noOverflow(page, "closing");
     });
 
@@ -295,7 +322,7 @@ try {
     });
 
     await R.T("visible text has no points, money or reward wording outside the verbatim limits", async () => {
-      const t = (await visibleText(page)).replace(claim.limitations, "");
+      const t = (await visibleText(page)).replace(scene.closing.limits, "").replace(claim.limitations, "");
       for (const w of FORBIDDEN) ok(!t.includes(w), `forbidden "${w}"`);
     });
 
@@ -362,7 +389,12 @@ try {
         await pressSel(page, "kbd", selAct("set-on", card), "Enter");
       }
       eq(await attr(page, "data-all-tried"), "1");
-      ok(await page.evaluate(() => document.activeElement.dataset.closingTitle === "1"), "focus on closing heading");
+      {
+        const ae = await page.evaluate(() => { const a = document.activeElement; return { tag: a && a.tagName, card: a && a.dataset.card, act: a && a.dataset.act, closingTitle: a && a.dataset.closingTitle }; });
+        ok(ae.tag !== "BODY", "focus did not fall to body on keyboard completion: " + JSON.stringify(ae));
+        ok(ae.closingTitle !== "1", "focus did not jump to the closing heading on keyboard completion");
+        ok(ae.card === "simile-cloth" || ae.act === "to-closing", "focus stayed on the activated card or the 看收束 control: " + JSON.stringify(ae));
+      }
       await pressSel(page, "kbd", selAct("again"), "Enter");
       eq(await attr(page, "data-tried-count"), "0");
       ok(await page.evaluate(() => document.activeElement.dataset.act === "set-on" && document.activeElement.dataset.card === "formula-first"), "focus returns to the first card after 'again'");
@@ -374,6 +406,31 @@ try {
       eq(await unitOnShelf(page, "formula-first"), "1", "game untouched by source view");
       const r = await page.locator("#source-stub").evaluate((n) => { const b = n.getBoundingClientRect(); const t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return n === t; });
       ok(r, "source control not covered");
+    });
+    await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
+    await ctx.close();
+  }
+
+  R.group("drag-then-keyboard");
+  {
+    const { ctx, page, errs } = await open(390, { touch: false });
+    await R.T("a completed drag does not swallow a following Enter on another card", async () => {
+      await dragCard(page, "formula-first", "formula");
+      eq(await unitOnShelf(page, "formula-first"), "1", "drag placed the first card");
+      await pressSel(page, "kbd", selAct("set-on", "formula-second"), "Enter");
+      eq(await attr(page, "data-front"), "formula-second", "Enter on another card registers after the completed drag");
+      eq(await unitOnShelf(page, "formula-second"), "1", "second card placed by keyboard");
+    });
+    await R.T("a cancelled press does not swallow a following Space on another card", async () => {
+      await page.evaluate(() => {
+        const btn = document.querySelector('[data-act="set-on"][data-card="simile-bath"]');
+        btn.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 77, clientX: 10, clientY: 10, bubbles: true }));
+        window.dispatchEvent(new PointerEvent("pointermove", { pointerId: 77, clientX: 60, clientY: 60, bubbles: true }));
+        window.dispatchEvent(new PointerEvent("pointercancel", { pointerId: 77, clientX: 60, clientY: 60, bubbles: true }));
+      });
+      await pressSel(page, "kbd", selAct("set-on", "simile-spring"), "Space");
+      eq(await unitOnShelf(page, "simile-spring"), "1", "Space on another card registers after the cancelled press");
+      eq(await unitOnShelf(page, "simile-bath"), "", "cancelled press placed nothing");
     });
     await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();

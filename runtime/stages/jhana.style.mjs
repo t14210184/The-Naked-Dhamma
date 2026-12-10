@@ -2,8 +2,8 @@
 // Comfort mode (html.comfort): every text >= 28px, every control >= 56x56 CSS px, no animation.
 // Narrow widths (<=560px): everything stays in normal page flow (no inner scroll region, no sticky
 // overlay). The card buttons form compact rows directly above the shelves, and the per-card
-// source notes sit below the shelves, so the span from the top row of cards to the shelves stays
-// one compact block. scroll-margin-bottom on buttons (cards/shelves and the action row) keeps
+// source notes sit below the shelves in separate 公式層 / 譬喻層 groups, so the span from the top
+// row of cards to the shelves stays one compact block. scroll-margin-bottom on buttons (cards/shelves and the action row) keeps
 // programmatic scroll-into-view (tap, focus, drag setup) from sliding a centre under the fixed
 // source bar at the viewport bottom.
 export const JHANA_CSS = `
@@ -41,7 +41,9 @@ export const JHANA_CSS = `
 .jhana .jhana-shelflabel{font-size:1.25em;font-weight:700;line-height:1.4}
 .jhana .jhana-shelfsub{font-size:.875em;line-height:1.5}
 .jhana .jhana-shelfcount{font-size:.875em;line-height:1.5}
-.jhana .jhana-srcs{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.6em 0 .2em}
+.jhana .jhana-srcs{display:grid;grid-template-columns:1fr;gap:.6rem;margin:.6em 0 .2em}
+.jhana .jhana-srcshead{font-weight:700;margin:.2em 0}
+.jhana .jhana-srcsgrid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 .jhana .jhana-readout{background:var(--j-surface);border:1px solid var(--j-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
 .jhana .jhana-readout ul{margin:.3em 0;padding-left:1.2em}
 .jhana .jhana-readout li{margin:.2em 0}
@@ -57,5 +59,5 @@ html.comfort .jhana{font-size:max(28px,1rem)}
 html.comfort .jhana *{animation:none!important;transition:none!important}
 html.comfort .jhana .jhana-tag,html.comfort .jhana .jhana-note,html.comfort .jhana .jhana-cardsrc,html.comfort .jhana .jhana-cardstate,html.comfort .jhana .jhana-shelfsub,html.comfort .jhana .jhana-shelfcount,html.comfort .jhana blockquote cite{font-size:max(28px,1em)}
 html.comfort .jhana button{min-height:56px;min-width:56px}
-@media (max-width:560px){.jhana .jhana-panel{padding:.45em .55em .6em}.jhana .jhana-cardgroup{gap:.35rem;margin:.2em 0 .4em}.jhana .jhana-card{padding:.25em .5em}.jhana .jhana-cardlabel{font-size:1em;line-height:1.35}.jhana .jhana-cardstate{font-size:.78em;line-height:1.4}.jhana .jhana-cardsrc{font-size:.8em;line-height:1.45;padding:.22em .45em}.jhana .jhana-srcs{grid-template-columns:1fr;gap:.35rem}.jhana .jhana-shelves{grid-template-columns:1fr;gap:.35rem}.jhana .jhana-shelf{min-height:96px;padding:.3em .5em}.jhana .jhana-shelflabel{font-size:1.05em;line-height:1.35}.jhana .jhana-shelfsub{font-size:.78em;line-height:1.4}}
+@media (max-width:560px){.jhana .jhana-panel{padding:.45em .55em .6em}.jhana .jhana-cardgroup{gap:.35rem;margin:.2em 0 .4em}.jhana .jhana-card{padding:.25em .5em}.jhana .jhana-cardlabel{font-size:1em;line-height:1.35}.jhana .jhana-cardstate{font-size:.78em;line-height:1.4}.jhana .jhana-cardsrc{font-size:.8em;line-height:1.45;padding:.22em .45em}.jhana .jhana-srcs{grid-template-columns:1fr;gap:.35rem}.jhana .jhana-srcsgrid{grid-template-columns:1fr;gap:.35rem}.jhana .jhana-shelves{grid-template-columns:1fr;gap:.35rem}.jhana .jhana-shelf{min-height:96px;padding:.3em .5em}.jhana .jhana-shelflabel{font-size:1.05em;line-height:1.35}.jhana .jhana-shelfsub{font-size:.78em;line-height:1.4}}
 `;

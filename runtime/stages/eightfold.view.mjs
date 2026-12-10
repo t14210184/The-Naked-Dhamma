@@ -57,10 +57,10 @@ export function mount(el, ctx) {
     const readingBlocks = card.readings.map((r) =>
       el_(doc, "blockquote", { class: "eightfold-reading", "data-reading": r.witness, "data-field": r.field }, r.snippet,
         el_(doc, "cite", null, sourceCaption(r))));
-    const readings = el_(doc, "div", { class: "eightfold-cardreadings", "data-cardreadings": card.id },
+    const readings = el_(doc, "div", { class: "eightfold-cardreadings", "data-cardreadings": card.id, "data-active": "" },
       el_(doc, "h4", null, card.label), ...readingBlocks);
     const unit = el_(doc, "div", { class: "eightfold-cardunit", "data-cardunit": card.id, "data-onboard": "" }, cardBtn);
-    units.set(card.id, { unit, cardBtn, stateSpan });
+    units.set(card.id, { unit, cardBtn, stateSpan, readings });
     cardsHost.appendChild(unit);
     srcsHost.appendChild(readings);
   }
@@ -80,6 +80,7 @@ export function mount(el, ctx) {
     el_(doc, "h3", null, text.readoutTitle), readoutEmpty, readoutList,
     el_(doc, "p", { class: "eightfold-note" }, text.readoutNote));
 
+  const bSeeClosing = el_(doc, "button", { type: "button", "data-act": "see-closing", hidden: "" }, text.seeClosing);
   const closeHead = el_(doc, "h2", { tabindex: "-1", "data-closing-title": "1" }, text.closingTitle);
   const said = [];
   for (const q of [...scene.quotes, ...(scene.claimQuotes || [])]) {
@@ -94,7 +95,7 @@ export function mount(el, ctx) {
     el_(doc, "h3", null, text.limitsHeading), el_(doc, "p", { "data-limits": "1" }, scene.closing.limits),
     el_(doc, "p", null, bAgain));
   closeHead.setAttribute("id", uid + "-ct");
-  root.append(style, tag, invite, panel, caption, actions, readout, closing);
+  root.append(style, tag, invite, panel, caption, actions, readout, bSeeClosing, closing);
   el.appendChild(root);
 
   // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
@@ -149,6 +150,9 @@ export function mount(el, ctx) {
       u.unit.setAttribute("data-onboard", on ? "1" : "");
       u.cardBtn.setAttribute("aria-pressed", String(on));
       u.stateSpan.textContent = on ? text.cardOnRing : text.cardInPool;
+      // Tie the per-card witness readings to the active (most recently placed, still on the
+      // ring) card: its readings block is highlighted in the list below the ring (audit-06).
+      if (u.readings) u.readings.setAttribute("data-active", game.front === id ? "1" : "");
     }
     // Retry stays operable in every state (with nothing in front it only announces why there is
     // nothing to take back), so it must not carry aria-disabled: that state is treated as
@@ -158,6 +162,7 @@ export function mount(el, ctx) {
     const done = allTried(game);
     const wasHidden = closing.hidden;
     closing.hidden = !done;
+    bSeeClosing.hidden = !done;
     return { closingJustShown: done && wasHidden };
   }
 
@@ -169,14 +174,21 @@ export function mount(el, ctx) {
     lastGame = game;
     const { closingJustShown } = render(game);
     if (prev === null) { setCaption(messageFor(null, game)); return; } // first paint: no announcement, no sound
-    const msg = messageFor(prev, game);
+    let msg = messageFor(prev, game);
+    if (closingJustShown) msg += `可以按「${text.seeClosing}」看收束。`;
     setCaption(msg);
     ctx.announce(msg);
     if (game.front && game.front !== prev.front) {
       const tone = toneFor(game);
       if (tone && ctx.audio && ctx.audio.enabled) ctx.audio.play(tone);
     }
-    if (closingJustShown) closeHead.focus();
+    // Completion must not jump focus away from the activated control (audit-06). Focus moves
+    // to the closing heading only when the user activates bSeeClosing, or when focus would
+    // otherwise be lost (nowhere / body), in which case it lands on bSeeClosing instead.
+    if (closingJustShown) {
+      const ae = doc.activeElement;
+      if (!ae || ae === doc.body || ae === html || !ae.isConnected) bSeeClosing.focus();
+    }
   }
 
   // ---- actions (one tap / Enter / Space on a real button; drag dispatches the same event) ----
@@ -189,7 +201,20 @@ export function mount(el, ctx) {
     act({ type: "PLACE", card }, text.alreadyPlaced(labelOf(card)));
   }
 
-  let drag = null, dragOffs = [], swallowClick = false;
+  let drag = null, dragOffs = [], swallowClick = false, swallowTimer = null, keyboardClickPending = false;
+  // A drag-up swallow must only suppress the click that the same drag generates. It is armed in
+  // endDrag and cleared on any new press, on keydown, on focus change, when consumed by a
+  // pointer click, and by a short timer as a backstop, so it can never stay stale and swallow a
+  // later keyboard (Enter/Space) or pointer activation on another control (audit-06).
+  function clearSwallowClick() {
+    swallowClick = false;
+    if (swallowTimer !== null) { if (win) win.clearTimeout(swallowTimer); swallowTimer = null; }
+  }
+  function armSwallowClick() {
+    clearSwallowClick();
+    swallowClick = true;
+    if (win && win.setTimeout) swallowTimer = win.setTimeout(() => { swallowClick = false; swallowTimer = null; }, 350);
+  }
   // The drop target is the visible ring button itself: hit-test its own bounding box.
   const overRing = (x, y) => {
     if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
@@ -217,7 +242,7 @@ export function mount(el, ctx) {
     endDragListeners();
     clearDragVisual(d);
     if (!d.active) return; // a plain tap: the click handler places the card
-    swallowClick = true;
+    armSwallowClick();
     if (cancelled) return;
     if (overRing(ev.clientX, ev.clientY)) placeCard(d.card);
     else { setCaption(text.droppedAway); ctx.announce(text.droppedAway); }
@@ -249,7 +274,7 @@ export function mount(el, ctx) {
   }
   function startDrag(cardId, btn, ev, kind) {
     if (disposed || drag) return;
-    swallowClick = false; // a fresh press supersedes any stale drag-up swallow
+    clearSwallowClick(); // a fresh press supersedes any stale drag-up swallow
     drag = { kind, card: cardId, btn, id: kind === "pointer" ? ev.pointerId : null, sx: ev.clientX, sy: ev.clientY, active: false };
     if (kind === "pointer") { try { btn.setPointerCapture(ev.pointerId); } catch { /* synthetic events may lack an active pointer */ } }
     attachDragListeners();
@@ -257,19 +282,37 @@ export function mount(el, ctx) {
 
   for (const id of CARD_IDS) {
     const u = units.get(id);
-    on(u.cardBtn, "click", () => {
-      if (swallowClick) { swallowClick = false; return; }
+    on(u.cardBtn, "click", (ev) => {
+      // Keyboard Enter/Space never consults the swallow flag: a keydown-made click
+      // (keyboardClickPending, detail 0) proceeds and clears it. A pointer click consumes
+      // a still-armed flag exactly once.
+      const fromKeyboard = keyboardClickPending && ev && ev.detail === 0;
+      keyboardClickPending = false;
+      if (fromKeyboard) clearSwallowClick();
+      else if (swallowClick) { clearSwallowClick(); return; }
       placeCard(id);
     });
     on(u.cardBtn, "pointerdown", (ev) => { if (ev.button > 0) return; startDrag(id, u.cardBtn, ev, "pointer"); });
     on(u.cardBtn, "mousedown", (ev) => { if (ev.button > 0) return; startDrag(id, u.cardBtn, ev, "mouse"); });
     on(u.cardBtn, "lostpointercapture", (ev) => { if (drag && drag.kind === "pointer" && ev.pointerId === drag.id) endDrag(ev, true); });
   }
-  on(ringBtn, "click", () => {
-    if (swallowClick) { swallowClick = false; return; }
+  on(ringBtn, "click", (ev) => {
+    const fromKeyboard = keyboardClickPending && ev && ev.detail === 0;
+    keyboardClickPending = false;
+    if (fromKeyboard) clearSwallowClick();
+    else if (swallowClick) { clearSwallowClick(); return; }
     setCaption(text.ringHint);
     ctx.announce(text.ringHint);
   });
+  // Any new press, keydown or focus change inside the view supersedes a stale drag-up swallow,
+  // so a keyboard or pointer activation after a completed/cancelled drag is never swallowed.
+  on(root, "keydown", (ev) => {
+    if (ev.key === "Enter" || ev.key === " " || ev.key === "Spacebar") { keyboardClickPending = true; clearSwallowClick(); }
+  });
+  on(root, "focusin", () => clearSwallowClick());
+  on(root, "pointerdown", () => { keyboardClickPending = false; clearSwallowClick(); });
+  on(root, "mousedown", () => { keyboardClickPending = false; clearSwallowClick(); });
+  on(bSeeClosing, "click", () => { closeHead.focus(); });
   on(bRetry, "click", () => act({ type: "RETRY" }, text.nothingToRetry));
   on(bReset, "click", () => act({ type: "RESET" }, text.resetCaption));
   on(bAgain, "click", () => {
@@ -286,6 +329,7 @@ export function mount(el, ctx) {
     dispose() {
       if (disposed) return;
       disposed = true;
+      clearSwallowClick();
       endDragListeners();
       for (const off of offs) off();
       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);

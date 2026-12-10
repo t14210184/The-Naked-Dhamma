@@ -228,6 +228,7 @@ test("no-JS page s/mindfulness.html shows the full story, the differences verbat
   assert.ok(html.includes(claim.story), "full story present");
   assert.ok(html.includes(claim.differences), "differences present verbatim");
   assert.ok(html.includes(claim.limitations), "limitations present verbatim");
+  assert.ok(html.includes(scene.closing.limits), "scene limits present");
   assert.ok(html.includes(scene.closing.saw), "what-you-saw present");
   for (const f of scene.staticFrames) assert.ok(html.includes(f.caption), `frame caption present: ${f.caption}`);
   for (const q of scene.quotes) {

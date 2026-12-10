@@ -197,6 +197,7 @@ test("no-JS page s/jhana.html shows the full story, both layers in the story, an
   assert.ok(html.includes(claim.story), "full story present");
   assert.ok(html.includes(claim.differences), "differences present");
   assert.ok(html.includes(claim.limitations), "limitations present");
+  assert.ok(html.includes(scene.closing.limits), "scene limits present");
   assert.ok(html.includes(scene.closing.saw), "what-you-saw present");
   for (const f of scene.staticFrames) assert.ok(html.includes(f.caption), `frame caption present: ${f.caption}`);
   for (const q of scene.quotes) {

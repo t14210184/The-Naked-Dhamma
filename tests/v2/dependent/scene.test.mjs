@@ -120,6 +120,18 @@ test("cards: one card per link, in the registry order, each snippet literal in i
   }
 });
 
+test("cards[10..11] snippets end at the sentence boundary and do not spill into the next sentence (audit-06)", () => {
+  for (const card of scene.cards.slice(10)) {
+    assert.ok(!card.snippet.includes("。巴"), `${card.id} snippet spills past the sentence boundary: ${card.snippet}`);
+    assert.ok(card.snippet.endsWith("說明整體苦聚的集起"), `${card.id} snippet ends at the clause before the period: ${card.snippet}`);
+    const idx = claim.story.indexOf(card.snippet);
+    assert.ok(idx >= 0, `${card.id} snippet literal in story`);
+    assert.equal(claim.story[idx + card.snippet.length], "。", `${card.id} snippet is immediately before the sentence period in story`);
+  }
+  // sensitivity: the old spilling snippets cross the period into the 巴利 sentence
+  assert.ok("取、有、生、老死，說明整體苦聚的集起。巴利".includes("。巴"), "old snippet spilled");
+});
+
 test("negative: a card bound to a wrong witness must fail the literal check", () => {
   for (const card of scene.cards) {
     for (const id of scene.witnessesShown) {
@@ -180,7 +192,7 @@ test("the view carries no copy of the claim story; witness labels equal the regi
   assert.deepEqual(Object.keys(extras.witnessLabels).sort(), [...scene.witnessesShown].sort());
 });
 
-test("closing.limits is the registry limitations field, verbatim (apparatus never reworded)", () => {
+test("closing.limits is the registry limitations field, verbatim", () => {
   assert.equal(scene.closing.limits, claim.limitations);
 });
 

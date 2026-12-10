@@ -107,6 +107,20 @@ test("aggregates: every tile word is a registry aggregate name and its snippet i
   }
 });
 
+test("aggregates[1..4] snippets end on a clause or sentence boundary in the registry statement (audit-06)", () => {
+  for (const agg of scene.aggregates.slice(1)) {
+    const idx = claim.statement.indexOf(agg.snippet);
+    assert.ok(idx >= 0, `${agg.id} snippet literal in statement: ${agg.snippet}`);
+    const next = claim.statement[idx + agg.snippet.length] || "";
+    assert.ok(agg.snippet.endsWith("。") || agg.snippet.endsWith("，") || next === "。" || next === "，",
+      `${agg.id} snippet must end at a clause/sentence boundary, got end "${agg.snippet.slice(-6)}" next "${next}"`);
+  }
+  // sensitivity: the old mid-clause endings would fail the boundary check above
+  const stale = "想、行、識五類身心經驗，經文共同教導以無常";
+  const staleNext = claim.statement[claim.statement.indexOf(stale) + stale.length] || "";
+  assert.ok(!stale.endsWith("。") && !stale.endsWith("，") && staleNext !== "。" && staleNext !== "，", "stale mid-clause snippet is mid-clause");
+});
+
 test("negative: an aggregate snippet bound to a wrong aggregate must fail", () => {
   for (const agg of scene.aggregates) {
     assert.ok(agg.snippet.startsWith(agg.label), `${agg.id} snippet must start with its own label`);

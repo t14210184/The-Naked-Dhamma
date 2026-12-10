@@ -35,7 +35,6 @@ export default {
   ],
   closing: {
     saw: "你把公式卡放到公式架，把譬喻卡放到譬喻架，兩層分開看。收回剛才那張之後，已擺過的卡還留在下面的清單裡。卡片放下之後，卡旁邊會出現登錄摘要的字句和出處，公式那層和譬喻那層的字句不併在一起。",
-    // Verbatim copy of the registry limitations field.
     limits: "四禪公式與四個譬喻分別核定共同性：公式依巴利與DA9，譬喻依MN39與MA98。不得用MA98證明四禪名目、尋伺或固定配對。MN39、DN33、SN45.8同屬巴利，不重算家族；中阿含與長阿含不表示各自全然獨立。譬喻是古代教學文學，不是操作指令或腦科學模型；圖形覆蓋程度不測量禪定，不以點擊、時間或感受給修證評級。",
   },
   quotes: [
@@ -91,6 +90,9 @@ export const text = {
   nothingToRetry: "現在沒有剛放上的那張可以收回。按一張卡放上架，或把卡拖到對的那層架。",
   tryOther: "再放一張卡上架，一張一張看。",
   allCaption: "卡都擺過一遍了。往下看收束。",
+  toClosing: "看收束",
+  srcsFormulaHeading: "公式層",
+  srcsSimileHeading: "譬喻層",
   cardOnShelf: "在架上",
   cardOnTable: "還在桌面",
   readoutTitle: "擺過的卡",

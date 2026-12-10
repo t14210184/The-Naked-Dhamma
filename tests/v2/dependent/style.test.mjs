@@ -213,6 +213,32 @@ test("every @keyframes name used by an animation declaration is defined", () => 
   }
 });
 
+test("comfort at narrow width: card grid falls back to 2 columns at <=560px and 1 column at <=360px, never 3 (audit-06)", () => {
+  const twoCol = rules.find(
+    (rule) =>
+      typeof rule.context === "string" &&
+      rule.context.replace(/\s+/g, "").includes("@media(max-width:560px)") &&
+      selectorList(rule).includes("html.comfort .dependent .dependent-cards"),
+  );
+  assert.ok(twoCol, "missing html.comfort .dependent-cards rule inside @media (max-width:560px)");
+  assert.ok(
+    declValue(twoCol, "grid-template-columns").includes("repeat(2"),
+    `comfort <=560px cards must use 2 columns, got "${declValue(twoCol, "grid-template-columns")}"`,
+  );
+  const oneCol = rules.find(
+    (rule) =>
+      typeof rule.context === "string" &&
+      rule.context.replace(/\s+/g, "").includes("@media(max-width:360px)") &&
+      selectorList(rule).includes("html.comfort .dependent .dependent-cards"),
+  );
+  assert.ok(oneCol, "missing html.comfort .dependent-cards rule inside @media (max-width:360px)");
+  assert.equal(
+    declValue(oneCol, "grid-template-columns").trim(),
+    "1fr",
+    `comfort <=360px (incl. 320px) cards must use 1 column so CJK labels never wrap one character per line, got "${declValue(oneCol, "grid-template-columns")}"`,
+  );
+});
+
 test("focus: .dependent :focus-visible outline is at least 2px wide", () => {
   const rule = rules.find(
     (rule) => rule.selector.includes(".dependent") && rule.selector.includes(":focus-visible"),

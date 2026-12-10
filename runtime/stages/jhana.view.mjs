@@ -45,16 +45,24 @@ export function mount(el, ctx) {
   const panelTitle = el_(doc, "p", { class: "jhana-paneltitle" }, text.panelLabel, el_(doc, "span", { class: "jhana-sway", "data-sway": "1", "aria-hidden": "true" }));
   const panel = el_(doc, "section", { class: "jhana-panel", "aria-label": text.panelLabel, style: `background:${paperBackground("var(--note,#f1e6cc)")}` });
   const cardsHost = el_(doc, "div", { class: "jhana-cardgroup", role: "group", "aria-label": text.cardsLabel });
-  // Source notes live below the shelves (still inside the panel, one <p> per card), so the
-  // vertical span from any card to its shelf stays one compact block at narrow widths.
+  // Source notes live below the shelves (still inside the panel, one <p> per card), grouped
+  // under 公式層 / 譬喻層 headings that mirror the two data layers, so the vertical span from
+  // any card to its shelf stays one compact block at narrow widths and the layers stay separate.
   const srcsHost = el_(doc, "div", { class: "jhana-srcs" });
   const units = new Map();
   const groupHeads = { formula: text.formulaCardsLabel, simile: text.simileCardsLabel };
+  const srcsHeads = { formula: text.srcsFormulaHeading, simile: text.srcsSimileHeading };
   let lastShelf = null;
+  let srcsGrid = null;
   for (const card of scene.cards) {
     if (card.shelf !== lastShelf) {
       lastShelf = card.shelf;
       cardsHost.appendChild(el_(doc, "p", { class: "jhana-grouphead", "data-grouphead": card.shelf }, groupHeads[card.shelf]));
+      const srcsGroup = el_(doc, "div", { class: "jhana-srcsgroup", "data-srcsgroup": card.shelf },
+        el_(doc, "p", { class: "jhana-srcshead", "data-srcshead": card.shelf }, srcsHeads[card.shelf]));
+      srcsGrid = el_(doc, "div", { class: "jhana-srcsgrid" });
+      srcsGroup.appendChild(srcsGrid);
+      srcsHost.appendChild(srcsGroup);
     }
     const stateSpan = el_(doc, "span", { class: "jhana-cardstate", "data-cardstate": card.id }, text.cardOnTable);
     const cardBtn = el_(doc, "button", { type: "button", class: "jhana-card", "data-act": "set-on", "data-card": card.id, "aria-pressed": "false" },
@@ -64,7 +72,7 @@ export function mount(el, ctx) {
     const unit = el_(doc, "div", { class: "jhana-cardunit", "data-cardunit": card.id, "data-onshelf": "" }, cardBtn);
     units.set(card.id, { unit, cardBtn, stateSpan });
     cardsHost.appendChild(unit);
-    srcsHost.appendChild(src);
+    srcsGrid.appendChild(src);
   }
   const shelfBtns = new Map();
   const shelfCountSpans = {};
@@ -83,7 +91,11 @@ export function mount(el, ctx) {
   const caption = el_(doc, "p", { class: "jhana-caption", "data-caption": "1" }, text.startCaption);
   const bRetry = el_(doc, "button", { type: "button", "data-act": "retry" }, text.retry);
   const bReset = el_(doc, "button", { type: "button", "data-act": "reset" }, text.reset);
-  const actions = el_(doc, "div", { class: "jhana-actions", role: "group", "aria-label": `${scene.verbLabel}：${text.retry}、${text.reset}` }, bRetry, bReset);
+  // Shown only once every card has been tried. Completion itself never moves focus; the
+  // user reaches the closing heading by activating this control (or focus lands here when
+  // it would otherwise be lost).
+  const bToClosing = el_(doc, "button", { type: "button", "data-act": "to-closing", hidden: "" }, text.toClosing);
+  const actions = el_(doc, "div", { class: "jhana-actions", role: "group", "aria-label": `${scene.verbLabel}：${text.retry}、${text.reset}、${text.toClosing}` }, bRetry, bReset, bToClosing);
 
   const readoutEmpty = el_(doc, "p", { "data-readout-empty": "1" }, text.readoutEmpty);
   const readoutList = el_(doc, "ul", { "data-readout-list": "1" });
@@ -173,6 +185,7 @@ export function mount(el, ctx) {
     const done = allTried(game);
     const wasHidden = closing.hidden;
     closing.hidden = !done;
+    bToClosing.hidden = !done;
     return { closingJustShown: done && wasHidden };
   }
 
@@ -191,7 +204,13 @@ export function mount(el, ctx) {
       const tone = toneFor(game);
       if (tone && ctx.audio && ctx.audio.enabled) ctx.audio.play(tone);
     }
-    if (closingJustShown) closeHead.focus();
+    // Completion is announced above (caption + ctx.announce); focus stays on the control
+    // the user activated. Only if focus would otherwise be lost (nowhere inside this
+    // view) does it land on the visible 「看收束」 control, never straight on the heading.
+    if (closingJustShown) {
+      const ae = doc.activeElement;
+      if (!ae || ae === doc.body || ae === html || !root.contains(ae)) bToClosing.focus();
+    }
   }
 
   // ---- actions (one tap / Enter / Space on a real button; drag dispatches the same event) ----
@@ -212,7 +231,26 @@ export function mount(el, ctx) {
     });
   }
 
-  let drag = null, dragOffs = [], swallowClick = false;
+  let drag = null, dragOffs = [], swallowClick = false, swallowBtn = null, keyboardArmed = false;
+  // The post-drag click swallow is bound to the dragged button and is cleared on any
+  // keydown, on any focus change inside the view, and on any new press, so it can never
+  // eat a later activation. A keyboard Enter/Space activation never consults it at all:
+  // keydown clears it and arms the bypass checked in shouldSwallow().
+  const clearSwallow = () => { swallowClick = false; swallowBtn = null; };
+  const shouldSwallow = (btn) => {
+    if (keyboardArmed) { keyboardArmed = false; clearSwallow(); return false; }
+    if (swallowClick && swallowBtn === btn) { clearSwallow(); return true; }
+    clearSwallow();
+    return false;
+  };
+  const isActivationKey = (ev) => ev.key === "Enter" || ev.key === " " || ev.key === "Spacebar";
+  on(root, "keydown", (ev) => {
+    if (!isActivationKey(ev)) return;
+    clearSwallow();
+    keyboardArmed = true;
+  });
+  on(root, "keyup", (ev) => { if (isActivationKey(ev)) keyboardArmed = false; });
+  on(root, "focusin", () => { clearSwallow(); keyboardArmed = false; });
   // The drop target is the visible shelf button itself: hit-test its own bounding box.
   const shelfAt = (x, y) => {
     if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
@@ -243,8 +281,9 @@ export function mount(el, ctx) {
     endDragListeners();
     clearDragVisual(d);
     if (!d.active) return; // a plain tap: the click handler sets the card on its shelf
+    if (cancelled) { clearSwallow(); return; } // a cancelled press dispatches no click: arm nothing
     swallowClick = true;
-    if (cancelled) return;
+    swallowBtn = d.btn;
     const shelf = shelfAt(ev.clientX, ev.clientY);
     if (shelf) setOnCard(d.card, shelf);
     else { setCaption(text.droppedAway); ctx.announce(text.droppedAway); }
@@ -275,8 +314,9 @@ export function mount(el, ctx) {
     add("mouseup", (ev) => { if (drag && drag.kind === "mouse") endDrag(ev, false); });
   }
   function startDrag(cardId, btn, ev, kind) {
+    clearSwallow(); // any new press supersedes any stale drag-up swallow
+    keyboardArmed = false;
     if (disposed || drag) return;
-    swallowClick = false; // a fresh press supersedes any stale drag-up swallow
     drag = { kind, card: cardId, btn, id: kind === "pointer" ? ev.pointerId : null, sx: ev.clientX, sy: ev.clientY, active: false };
     if (kind === "pointer") { try { btn.setPointerCapture(ev.pointerId); } catch { /* synthetic events may lack an active pointer */ } }
     attachDragListeners();
@@ -285,7 +325,7 @@ export function mount(el, ctx) {
   for (const id of CARD_IDS) {
     const u = units.get(id);
     on(u.cardBtn, "click", () => {
-      if (swallowClick) { swallowClick = false; return; }
+      if (shouldSwallow(u.cardBtn)) return;
       setOnCard(id);
     });
     on(u.cardBtn, "pointerdown", (ev) => { if (ev.button > 0) return; startDrag(id, u.cardBtn, ev, "pointer"); });
@@ -294,12 +334,16 @@ export function mount(el, ctx) {
   }
   for (const shelf of SHELVES) {
     on(shelfBtns.get(shelf), "click", () => {
-      if (swallowClick) { swallowClick = false; return; }
+      if (shouldSwallow(shelfBtns.get(shelf))) return;
       const msg = shelf === "formula" ? text.shelfHintFormula : text.shelfHintSimile;
       setCaption(msg);
       ctx.announce(msg);
     });
   }
+  on(bToClosing, "click", () => {
+    clearSwallow();
+    closeHead.focus();
+  });
   on(bRetry, "click", () => act({ type: "RETRY" }, () => text.nothingToRetry));
   on(bReset, "click", () => act({ type: "RESET" }, () => text.resetCaption));
   on(bAgain, "click", () => {

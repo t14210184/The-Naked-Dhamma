@@ -201,6 +201,16 @@ try {
       ok(rp.includes(cardOf("body").snippet), "read panel shows the body registry summary");
       ok(rp.includes("（登錄摘要，非經文逐字）") && rp.includes("C11-003-R9-01") && rp.includes("mindfulnessRows"), "read panel captioned with claim and field");
       ok(!rp.includes(cardOf("mind").snippet), "read panel shows only the front card");
+      eq(await page.locator('[data-cardsrc="body"]').count(), 0, "no duplicate per-card source copy below the panel");
+      eq((await page.locator(".mindfulness-panel").innerText()).split(cardOf("body").snippet).length - 1, 1, "active snippet rendered exactly once in the panel");
+      eq(await page.locator(".mindfulness-readpanel").evaluate((n) => n.tagName), "DIV", "reading panel is a passive region, not a fake control");
+      {
+        const capBefore = await page.locator(".mindfulness-caption").innerText();
+        const histBefore = (await history(page)).length;
+        await page.locator(".mindfulness-readpanel").click();
+        eq(await page.locator(".mindfulness-caption").innerText(), capBefore, "clicking the passive reading panel announces nothing");
+        eq((await history(page)).length, histBefore, "clicking the passive reading panel dispatches nothing");
+      }
       ok(await page.locator(".mindfulness-closing").isHidden(), "closing hidden after one card");
       eq(await page.locator('[data-row="body"]').count(), 1, "readout row for body");
       await press(page, mode, "turn-feeling");
@@ -213,7 +223,16 @@ try {
       await press(page, mode, "turn-dhamma");
       eq(await attr(page, "data-all-turned"), "1");
       ok(await page.locator(".mindfulness-closing").isVisible(), "closing visible after all four turned");
-      ok(await page.evaluate(() => document.activeElement && document.activeElement.dataset.closingTitle === "1"), "focus moved to the closing heading");
+      {
+        const ae = await page.evaluate(() => { const a = document.activeElement; return { tag: a && a.tagName, card: a && a.dataset.card, act: a && a.dataset.act, closingTitle: a && a.dataset.closingTitle }; });
+        ok(ae.tag !== "BODY", "focus did not fall to body on completion: " + JSON.stringify(ae));
+        ok(ae.closingTitle !== "1", "focus did not jump to the closing heading on completion");
+        ok(ae.card === "dhamma" || ae.act === "to-closing", "focus stayed on the activated card or the 看收束 control: " + JSON.stringify(ae));
+        const ann = await page.evaluate(() => window.__h.announced);
+        ok(ann.length > 0 && ann[ann.length - 1].includes("翻開讀過了"), "completion announced through the live region: " + JSON.stringify(ann[ann.length - 1]));
+      }
+      await press(page, mode, "to-closing");
+      ok(await page.evaluate(() => document.activeElement && document.activeElement.dataset.closingTitle === "1"), "看收束 control moves focus to the closing heading");
       await noOverflow(page, "closing");
     });
 
@@ -232,7 +251,7 @@ try {
     });
 
     await R.T("visible text has no points/rankings/attainment wording and no progress meter outside the verbatim limits", async () => {
-      const t = (await visibleText(page)).replace(claim.limitations, "");
+      const t = (await visibleText(page)).replace(scene.closing.limits, "").replace(claim.limitations, "");
       for (const w of FORBIDDEN) ok(!t.includes(w), `forbidden "${w}"`);
       ok(!/\d+\s*\/\s*\d+/.test(t), "no fractional progress meter");
       ok(!t.includes("%") && !t.includes("％"), "no percentage progress meter");
@@ -295,7 +314,12 @@ try {
       await press(page, "kbd", "turn-mind", "Enter");
       await press(page, "kbd", "turn-dhamma", "Enter");
       eq(await attr(page, "data-all-turned"), "1");
-      ok(await page.evaluate(() => document.activeElement.dataset.closingTitle === "1"), "focus on closing heading");
+      {
+        const ae = await page.evaluate(() => { const a = document.activeElement; return { tag: a && a.tagName, card: a && a.dataset.card, act: a && a.dataset.act, closingTitle: a && a.dataset.closingTitle }; });
+        ok(ae.tag !== "BODY", "focus did not fall to body on keyboard completion: " + JSON.stringify(ae));
+        ok(ae.closingTitle !== "1", "focus did not jump to the closing heading on keyboard completion");
+        ok(ae.card === "dhamma" || ae.act === "to-closing", "focus stayed on the activated card or the 看收束 control: " + JSON.stringify(ae));
+      }
       await press(page, "kbd", "turn-body", "Enter");
       eq(await attr(page, "data-front"), "body", "directly re-turning a card works from the keyboard");
       await press(page, "kbd", "again", "Enter");
@@ -341,9 +365,38 @@ try {
       }
       eq(await attr(page, "data-all-turned"), "1");
       ok(await page.locator(".mindfulness-closing").isVisible(), "closing visible after drag completes all four");
+      {
+        const ae = await page.evaluate(() => { const a = document.activeElement; return { tag: a && a.tagName, card: a && a.dataset.card, act: a && a.dataset.act, closingTitle: a && a.dataset.closingTitle }; });
+        ok(ae.tag !== "BODY", "focus did not fall to body after drag completion: " + JSON.stringify(ae));
+        ok(ae.closingTitle !== "1", "focus did not jump to the closing heading after drag completion");
+        ok(ae.card === "dhamma" || ae.act === "to-closing", "focus stayed on the dragged card or the 看收束 control: " + JSON.stringify(ae));
+      }
       await page.locator(act("reset")).scrollIntoViewIfNeeded();
       await press(page, "click", "reset");
       eq(await attr(page, "data-all-turned"), "0", "buttons still work after dragging");
+    });
+    await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
+    await ctx.close();
+  }
+
+  R.group("drag-then-keyboard");
+  {
+    const { ctx, page, errs } = await open(390, { touch: false });
+    await R.T("a completed drag drop-away does not swallow a following Enter on another card", async () => {
+      await dragCard(page, "body", "away");
+      eq(await attr(page, "data-front"), "", "drop-away turned nothing");
+      await press(page, "kbd", "turn-feeling", "Enter");
+      eq(await attr(page, "data-front"), "feeling", "Enter on another card registers after the completed drag");
+    });
+    await R.T("a cancelled press does not swallow a following Space on another card", async () => {
+      await page.evaluate(() => {
+        const btn = document.querySelector('[data-act="turn"][data-card="mind"]');
+        btn.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 77, clientX: 10, clientY: 10, bubbles: true }));
+        window.dispatchEvent(new PointerEvent("pointermove", { pointerId: 77, clientX: 60, clientY: 60, bubbles: true }));
+        window.dispatchEvent(new PointerEvent("pointercancel", { pointerId: 77, clientX: 60, clientY: 60, bubbles: true }));
+      });
+      await press(page, "kbd", "turn-dhamma", "Space");
+      eq(await attr(page, "data-front"), "dhamma", "Space on another card registers after the cancelled press");
     });
     await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();

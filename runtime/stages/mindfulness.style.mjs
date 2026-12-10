@@ -2,9 +2,9 @@
 // Comfort mode (html.comfort): every text >= 28px, every control >= 56x56 CSS px, no animation.
 // Colours come from theme variables only, so text stays >= 4.5:1 in light and dark themes.
 // Narrow widths (<=560px): everything stays in normal page flow (no inner scroll region, no sticky
-// overlay). The card buttons form two compact rows directly above the reading panel, and the
-// per-card source notes sit below the panel, so the span from the top row of cards to the panel
-// stays one compact block and turning a card never moves the panel.
+// overlay). The card buttons form two compact rows directly above the reading panel, so the span
+// from the top row of cards to the panel stays one compact block and turning a card never moves
+// the panel. The active snippet is rendered only inside the reading panel.
 export const MINDFULNESS_CSS = `
 .mindfulness{--mf-ink:var(--ink,#2a2118);--mf-surface:var(--surface,#fffaf0);--mf-line:var(--line,#bba98c);--mf-accent:var(--accent,#7a4a1c);--mf-on-accent:var(--on-accent,#fff);--mf-focus:var(--focus,#0b57d0);--mf-note:var(--note,#efe3cc);
   color:var(--mf-ink);font-size:1rem;line-height:1.7;max-width:36rem;margin:.6em auto;overflow-wrap:anywhere}

@@ -277,7 +277,9 @@ try {
       eq(await attr(page, "data-all-viewed"), "1");
       eq(await attr(page, "data-viewed-count"), "5");
       ok(await page.locator(".anatta-closing").isVisible(), "closing visible after all viewed");
-      ok(await page.evaluate(() => document.activeElement && document.activeElement.dataset.closingTitle === "1"), "focus moved to the closing heading");
+      ok(await page.evaluate(() => { const ae = document.activeElement; return ae && ae !== document.body && ae.dataset.closingTitle !== "1"; }), "fix06: focus stays on the activated control (or the 看收束 fallback), never body and not jumped to the closing heading");
+      await press(page, mode, "see-closing");
+      ok(await page.evaluate(() => document.activeElement && document.activeElement.dataset.closingTitle === "1"), "fix06: activating 看收束 moves focus to the closing heading");
       await noOverflow(page, "closing");
     });
 
@@ -393,7 +395,9 @@ try {
         await pressSel(page, "kbd", selAct("open", agg), "Enter");
       }
       eq(await attr(page, "data-all-viewed"), "1");
-      ok(await page.evaluate(() => document.activeElement.dataset.closingTitle === "1"), "focus on closing heading");
+      ok(await page.evaluate(() => document.activeElement && document.activeElement.dataset.act === "open" && document.activeElement.dataset.aggregate === "consciousness"), "fix06: focus stays on the last activated tile after completion, never body");
+      await pressSel(page, "kbd", selAct("see-closing"), "Enter");
+      ok(await page.evaluate(() => document.activeElement.dataset.closingTitle === "1"), "fix06: activating 看收束 by keyboard moves focus to the closing heading");
       await pressSel(page, "kbd", selAct("again"), "Enter");
       eq(await attr(page, "data-viewed-count"), "0");
       ok(await page.evaluate(() => document.activeElement.dataset.act === "open" && document.activeElement.dataset.aggregate === "form"), "focus returns to the first tile after 'again'");
@@ -405,6 +409,41 @@ try {
       eq(await unitOnWindow(page, "form"), "1", "game untouched by source view");
       const r = await page.locator("#source-stub").evaluate((n) => { const b = n.getBoundingClientRect(); const t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return n === t; });
       ok(r, "source control not covered");
+    });
+    await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
+    await ctx.close();
+  }
+
+  R.group("fix06-drag-then-keyboard");
+  {
+    const { ctx, page, errs } = await open(390, { touch: false, track: true });
+    await R.T("fix06: drag a tile away, then press Enter on another tile — the second activation registers (no stale swallow)", async () => {
+      const tileLoc = page.locator(selAct("open", "formation"));
+      await tileLoc.scrollIntoViewIfNeeded();
+      const c = await tileLoc.boundingBox();
+      ok(c, "formation tile has a bounding box");
+      await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(c.x + c.width / 2 + 90, c.y + c.height / 2 + 30, { steps: 8 });
+      eq(await attr(page, "data-dragging"), "1", "drag lifted the formation tile");
+      await page.mouse.up();
+      eq(await attr(page, "data-dragging"), "0", "drag ended on release");
+      eq(await unitOnWindow(page, "formation"), "", "release away from the window opened nothing");
+      await pressSel(page, "kbd", selAct("open", "feeling"), "Enter");
+      eq(await attr(page, "data-front"), "feeling", "Enter on feeling after a completed drag registers");
+      eq(await unitOnWindow(page, "feeling"), "1", "feeling tile is in the window after Enter");
+    });
+    await R.T("fix06: a cancelled press does not swallow the next keyboard activation", async () => {
+      await page.evaluate(() => {
+        const b = document.querySelector('[data-act="open"][data-aggregate="perception"]');
+        const r = b.getBoundingClientRect();
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        b.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 77, clientX: cx, clientY: cy, button: 0 }));
+        window.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 77, clientX: cx + 90, clientY: cy + 30 }));
+        b.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true, pointerId: 77, clientX: cx + 90, clientY: cy + 30 }));
+      });
+      await pressSel(page, "kbd", selAct("open", "consciousness"), "Enter");
+      eq(await unitOnWindow(page, "consciousness"), "1", "Enter after a cancelled press registers");
     });
     await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();

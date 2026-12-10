@@ -35,6 +35,7 @@ export const EIGHTFOLD_CSS = `
 .eightfold .eightfold-cardgloss,.eightfold .eightfold-cardstate{font-size:.875em;line-height:1.5}
 .eightfold .eightfold-srcs{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.6em 0 .2em}
 .eightfold .eightfold-cardreadings{margin:0;background:var(--ef-note);border-radius:8px;padding:.35em .6em .5em;overflow-wrap:anywhere;min-width:0}
+.eightfold .eightfold-cardreadings[data-active="1"]{outline:3px solid var(--ef-focus);outline-offset:2px;background:var(--ef-surface)}
 .eightfold .eightfold-cardreadings h4{margin:.15em 0 .25em}
 .eightfold .eightfold-reading{margin:.35em 0;padding:.15em .5em;border-left:4px solid var(--ef-accent)}
 .eightfold .eightfold-cardreadings cite{display:block;font-style:normal;font-size:.875em;opacity:.85;overflow-wrap:anywhere}

@@ -210,6 +210,59 @@ try {
       await noOverflow(page, "start");
     });
 
+    await R.T("D-4 paper-cut layers and clay/wood props present, aria-hidden, state unobstructed, no overflow", async () => {
+      const stageLoc = page.locator(".kalama-stage");
+      eq(await stageLoc.getAttribute("aria-hidden"), "true", "stage wrapper aria-hidden");
+      const bg = page.locator(".kalama-stage svg.kalama-bg");
+      eq(await bg.count(), 1, "backdrop svg present");
+      eq(await bg.getAttribute("aria-hidden"), "true", "backdrop svg aria-hidden");
+      eq(await bg.getAttribute("focusable"), "false", "backdrop svg focusable=false");
+      const bgBox = await bg.boundingBox();
+      ok(bgBox && bgBox.width > 100 && bgBox.height > 80, "backdrop svg has non-zero box");
+
+      const artSvg = page.locator(".kalama-stage svg.kalama-art");
+      eq(await artSvg.count(), 1, "stage art svg present");
+      eq(await artSvg.getAttribute("aria-hidden"), "true", "stage art svg aria-hidden");
+      eq(await artSvg.getAttribute("focusable"), "false", "stage art svg focusable=false");
+      const artBox = await artSvg.boundingBox();
+      ok(artBox && artBox.width > 100 && artBox.height > 80, "stage art svg has non-zero box");
+
+      const layerCheck = await page.evaluate(() => {
+        const bgLayers = [...document.querySelectorAll(".kalama-stage svg.kalama-bg [data-layer]")];
+        const artLayers = [...document.querySelectorAll(".kalama-stage svg.kalama-art [data-layer]")];
+        const stageHtml = document.querySelector(".kalama-stage").innerHTML;
+        const stageBox = document.querySelector(".kalama-stage").getBoundingClientRect();
+        const visibleParts = ["[data-part='tray-harm']", "[data-part='tray-ease']", ".pp", "[data-token='kill']", "[data-token='kind']"]
+          .map((sel) => {
+            const n = document.querySelector(`.kalama-stage ${sel}`);
+            const r = n ? n.getBoundingClientRect() : null;
+            return { sel, ok: !!(r && r.width > 0 && r.height > 0 && r.right > stageBox.left && r.left < stageBox.right) };
+          });
+        return {
+          bgNames: bgLayers.map((n) => n.dataset.layer),
+          bgHidden: bgLayers.every((n) => n.getAttribute("aria-hidden") === "true"),
+          artNames: artLayers.map((n) => n.dataset.layer),
+          artHidden: artLayers.every((n) => n.getAttribute("aria-hidden") === "true"),
+          puppets: document.querySelectorAll(".kalama-stage .pp").length,
+          paperPieces: document.querySelectorAll(".kalama-stage .paper-piece").length,
+          filters: document.querySelectorAll(".kalama-stage filter").length,
+          patterns: document.querySelectorAll(".kalama-stage pattern").length,
+          banned: /(halo|lotus|throne|temple|gold|buddha)/i.test(stageHtml),
+          visibleParts,
+        };
+      });
+      ok(layerCheck.bgNames.length >= 4, "expected >= 4 backdrop layers: " + layerCheck.bgNames.join(","));
+      ok(layerCheck.bgHidden, "every backdrop layer carries aria-hidden=true");
+      ok(layerCheck.artNames.length >= 3, "expected >= 3 stage art layers: " + layerCheck.artNames.join(","));
+      ok(layerCheck.artHidden, "every decorative art layer carries aria-hidden=true");
+      eq(layerCheck.puppets, 2, "two villager puppets present");
+      ok(layerCheck.paperPieces >= 12, "paper-piece elements present: " + layerCheck.paperPieces);
+      ok(layerCheck.filters >= 2 && layerCheck.patterns >= 2, "paperDefs filters and grain patterns present");
+      eq(layerCheck.banned, false, "no forbidden motifs in stage art");
+      for (const vp of layerCheck.visibleParts) ok(vp.ok, `state part visible: ${vp.sel}`);
+      await noOverflow(page, "layers");
+    });
+
     await R.T("every action is a real <button> (no div/span with click handlers on the panel)", async () => {
       const bad = await page.evaluate(() => [...document.querySelectorAll(".kalama [data-act]")].filter((n) => n.tagName !== "BUTTON").length);
       eq(bad, 0, "non-button actions");
@@ -247,6 +300,13 @@ try {
       ok(await page.locator(".kalama-closing").isVisible(), "closing visible after all tried");
       ok(await page.evaluate(() => document.activeElement && document.activeElement.dataset.closingTitle === "1"), "focus moved to the closing heading");
       await noOverflow(page, "closing");
+    });
+
+    await R.T("D-4 stage tokens mirror card placements", async () => {
+      eq(await page.locator('[data-token="kill"]').getAttribute("data-placed"), "harm");
+      eq(await page.locator('[data-token="steal"]').getAttribute("data-placed"), "harm");
+      eq(await page.locator('[data-token="lie"]').getAttribute("data-placed"), "harm");
+      eq(await page.locator('[data-token="kind"]').getAttribute("data-placed"), "ease");
     });
 
     if (width < 1000) {
@@ -408,6 +468,16 @@ try {
       eq(anim.sway, "none"); eq(anim.tr, "0s"); eq(anim.calm, "1");
       await noOverflow(page, "comfort " + width);
     });
+    await R.T(`w${width}: D-4 puppet breathing and token transitions stop in comfort mode`, async () => {
+      const a = await page.evaluate(() => ({
+        breath: getComputedStyle(document.querySelector(".pp-breath")).animationName,
+        tokenTr: getComputedStyle(document.querySelector(".k-tx")).transitionDuration,
+        puppetsReduced: [...document.querySelectorAll(".pp")].every((n) => n.dataset.reduced === "1"),
+      }));
+      eq(a.breath, "none");
+      eq(a.tokenTr, "0s");
+      eq(a.puppetsReduced, true, "all villager puppets in reduced mode");
+    });
     await R.T(`w${width}: min-height rule is what gives 56px (text forced to 16px)`, async () => {
       await page.addStyleTag({ content: "html.comfort body .kalama, html.comfort body .kalama *{font-size:16px !important}" });
       eq((await small(page, 56)).length, 0, "controls must still be >= 56 with 16px text: " + JSON.stringify(await small(page, 56)));
@@ -446,6 +516,16 @@ try {
       await page.waitForFunction(() => document.querySelector(".kalama").dataset.calm === "0");
       eq(await page.locator("[data-sway]").evaluate((n) => getComputedStyle(n).animationName), "kalama-sway");
     });
+    await R.T("toggling comfort at runtime calms villager puppets and restores them", async () => {
+      eq(await page.locator(".pp-breath").first().evaluate((n) => getComputedStyle(n).animationName), "pp-breathe");
+      await page.locator("#comfort-toggle").tap();
+      await page.waitForFunction(() => document.querySelector(".kalama").dataset.calm === "1");
+      eq(await page.locator(".pp").first().getAttribute("data-reduced"), "1");
+      eq(await page.locator(".pp-breath").first().evaluate((n) => getComputedStyle(n).animationName), "none");
+      await page.locator("#comfort-toggle").tap();
+      await page.waitForFunction(() => document.querySelector(".kalama").dataset.calm === "0");
+      eq(await page.locator(".pp").first().getAttribute("data-reduced"), "0");
+    });
     await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();
   }
@@ -461,6 +541,21 @@ try {
       eq(await unitTray(page, "kill"), "harm", "tap placed at once under reduced motion");
       await dragCard(page, "kind", "ease");
       eq(await unitTray(page, "kind"), "ease", "drag placed at once under reduced motion");
+    });
+    await R.T("prefers-reduced-motion: no puppet breathing, no token transitions, no parallax", async () => {
+      const a = await page.evaluate(() => ({
+        breath: getComputedStyle(document.querySelector(".pp-breath")).animationName,
+        tokenTr: getComputedStyle(document.querySelector(".k-tx")).transitionDuration,
+        puppetsReduced: [...document.querySelectorAll(".pp")].every((n) => n.dataset.reduced === "1"),
+      }));
+      eq(a.breath, "none");
+      eq(a.tokenTr, "0s");
+      eq(a.puppetsReduced, true, "puppets reduced");
+      const box = await page.locator(".kalama-stage").boundingBox();
+      await page.mouse.move(box.x + 5, box.y + box.height / 2);
+      await page.mouse.move(box.x + box.width - 5, box.y + box.height / 2);
+      eq(await page.locator('svg.kalama-bg [data-layer="sky-hills"]').getAttribute("transform"), null, "backdrop parallax off");
+      eq(await page.locator('svg.kalama-art [data-layer="bench"]').getAttribute("transform"), null, "bench parallax off");
     });
     await R.T("screenshot: reduced motion at 390", async () => { await page.screenshot({ path: `${SHOTS}/kalama-390-reduced.png`, fullPage: true }); });
     await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
@@ -483,6 +578,17 @@ try {
       await page.mouse.up();
       eq(await attr(page, "data-dragging"), "0", "drag ended on release");
       eq(await attr(page, "data-selected"), "lie", "release away from a tray selects the card");
+    });
+    await R.T("parallax moves cut-paper stage layers with the pointer in normal motion", async () => {
+      const box = await page.locator(".kalama-stage").boundingBox();
+      await page.mouse.move(box.x + 4, box.y + box.height / 2);
+      await page.mouse.move(box.x + 6, box.y + box.height / 2);
+      const bt = await page.locator('svg.kalama-bg [data-layer="village-shelters"]').getAttribute("transform");
+      ok(bt && bt.startsWith("translate(-"), "backdrop shelter layer moved: " + bt);
+      const ft = await page.locator('svg.kalama-art [data-layer="bench"]').getAttribute("transform");
+      ok(ft && ft.startsWith("translate(-"), "bench layer moved: " + ft);
+      await page.mouse.move(box.x + box.width + 40, box.y + box.height + 40);
+      await page.waitForTimeout(50);
     });
     await ctx.close();
   }
@@ -553,6 +659,81 @@ try {
       eq(await unitTray(page, "kill"), "harm", "state survives in the store and the new view shows it");
       eq(errs.length, 0, errs.join(" | "));
     });
+    await ctx.close();
+  }
+
+  R.group("theme-contrast");
+  for (const width of [320, 1440]) {
+    const { ctx, page, errs } = await open(width, { touch: width < 1000 });
+    await page.evaluate(() => new Promise((res, rej) => {
+      const l = document.createElement("link");
+      l.rel = "stylesheet";
+      l.href = "/runtime/ui/v2.css";
+      l.onload = res;
+      l.onerror = () => rej(new Error("failed to load /runtime/ui/v2.css"));
+      document.head.appendChild(l);
+    }));
+    const checkContrast = () => page.evaluate(() => {
+      const parseRgb = (str) => {
+        const m = String(str).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+        return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])] : null;
+      };
+      const blend = (fg, bg) => [
+        fg[0] * fg[3] + bg[0] * (1 - fg[3]),
+        fg[1] * fg[3] + bg[1] * (1 - fg[3]),
+        fg[2] * fg[3] + bg[2] * (1 - fg[3]),
+        1,
+      ];
+      const effectiveBg = (el) => {
+        const chain = [];
+        for (let cur = el; cur; cur = cur.parentElement) chain.push(cur);
+        let acc = [255, 255, 255, 1];
+        for (let i = chain.length - 1; i >= 0; i--) {
+          const c = parseRgb(getComputedStyle(chain[i]).backgroundColor);
+          if (c && c[3] > 0) acc = c[3] >= 1 ? c : blend(c, acc);
+        }
+        return acc;
+      };
+      const lum = ([r, g, b]) => {
+        const f = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      };
+      const ratio = (c1, c2) => {
+        const l1 = lum(c1), l2 = lum(c2);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      };
+      const bad = [];
+      for (const n of document.querySelectorAll(".kalama *")) {
+        if (n.closest("svg, style, [hidden]")) continue;
+        const own = [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+        if (!own) continue;
+        const cs = getComputedStyle(n);
+        if (cs.display === "none" || cs.visibility === "hidden") continue;
+        const fg = parseRgb(cs.color);
+        const bg = effectiveBg(n);
+        if (!fg || !bg) continue;
+        const cr = ratio(fg[3] < 1 ? blend(fg, bg) : fg, bg);
+        if (cr < 4.5) bad.push(`${n.tagName}.${n.className} ${cr.toFixed(2)}:1 "${n.textContent.trim().slice(0, 12)}"`);
+      }
+      return bad;
+    });
+    for (const theme of ["light", "dark"]) {
+      await R.T(`w${width} ${theme}: all text pairs >= 4.5:1 across states and no horizontal overflow`, async () => {
+        await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+        await press(page, "click", "reset");
+        let bad = await checkContrast();
+        eq(bad.length, 0, `${theme} start contrast: ${JSON.stringify(bad)}`);
+        await noOverflow(page, `${theme}-start-${width}`);
+        await press(page, "click", "select", "kill");
+        bad = await checkContrast();
+        eq(bad.length, 0, `${theme} selected contrast: ${JSON.stringify(bad)}`);
+        await placeAll(page, "click");
+        bad = await checkContrast();
+        eq(bad.length, 0, `${theme} closing contrast: ${JSON.stringify(bad)}`);
+        await noOverflow(page, `${theme}-closing-${width}`);
+      });
+    }
+    await R.T(`w${width}: zero console errors in theme-contrast`, async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();
   }
 } finally {
