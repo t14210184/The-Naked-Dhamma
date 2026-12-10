@@ -87,7 +87,7 @@ export default {
   ],
   claimQuotes: [
     { field: "statement", snippet: "布薩不是湊人頭：一人、二三人、四人有不同的共同作法骨架" },
-    { field: "story", snippet: "若實有四位比丘，三人不能只靠第四人傳達清淨來補足誦戒的人數" },
+    { field: "story", snippet: "巴利律及四分律另明說：若實有四位比丘，三人不能只靠第四人傳達清淨來補足誦戒的人數" },
   ],
   related: ["salt"],
 };

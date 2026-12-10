@@ -182,6 +182,25 @@ try {
       ok((await visibleText(page)).includes("示意模型"), "model label visible");
       ok((await visibleText(page)).includes("拖"), "drag hint visible (tap alternative is named)");
       eq(await page.locator(".council button").count() >= 6, true, "buttons");
+      eq(await page.locator(".council [aria-disabled]").count(), 0, "no aria-disabled on operable controls");
+      eq(await page.locator(act("retry")).getAttribute("data-idle"), "true", "bRetry marks idle via data-idle");
+      eq(await page.locator(act("turn-limit")).getAttribute("data-idle"), "false", "bTurn data-idle=false before turn");
+      const idleStyles = await page.evaluate(() => {
+        const parse = (c) => c.match(/[\d.]+/g).map(Number);
+        const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+        const bgOf = (n) => { let e = n; while (e) { const bc = getComputedStyle(e).backgroundColor; if (bc && bc !== "rgba(0, 0, 0, 0)" && bc !== "transparent") return bc; e = e.parentElement; } return "rgb(255, 255, 255)"; };
+        return ["retry", "turn-limit"].map((a) => {
+          const b = document.querySelector(`.council [data-act="${a}"]`);
+          const cs = getComputedStyle(b);
+          const L1 = lum(parse(cs.color)), L2 = lum(parse(bgOf(b)));
+          const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+          return { act: a, opacity: cs.opacity, ratio };
+        });
+      });
+      for (const s of idleStyles) {
+        eq(s.opacity, "1", `${s.act} keeps full opacity`);
+        ok(s.ratio >= 4.5, `${s.act} contrast >= 4.5:1 (got ${s.ratio.toFixed(2)})`);
+      }
       await noOverflow(page, "start");
     });
 
@@ -216,6 +235,10 @@ try {
       ok(await page.locator(".council-closing").isHidden(), "closing still hidden before the turn");
       await press(page, mode, "turn-limit");
       eq(await attr(page, "data-limit"), "1");
+      eq(await page.locator(".council [aria-disabled]").count(), 0, "no aria-disabled after turn-limit");
+      eq(await page.locator(act("turn-limit")).getAttribute("data-idle"), "true", "bTurn uses data-idle when turned");
+      eq(await page.locator(act("retry")).getAttribute("data-idle"), "false", "bRetry active when cards are laid");
+      eq(await page.locator(act("turn-limit")).evaluate((n) => getComputedStyle(n).opacity), "1", "turned bTurn keeps full opacity");
       eq(await attr(page, "data-complete"), "1");
       eq(await attr(page, "data-outcome"), "turned");
       eq(await page.locator('[data-row="limit"]').count(), 1, "limitation readout row");

@@ -358,6 +358,27 @@ try {
       eq(smallText.length, 0, smallText.join(" ; "));
       const anim = await page.evaluate(() => ({ sway: getComputedStyle(document.querySelector(".merits-sway")).animationName, tr: getComputedStyle(document.querySelector('[data-act="place"]')).transitionDuration, calm: document.querySelector(".merits").dataset.calm }));
       eq(anim.sway, "none"); eq(anim.tr, "0s"); eq(anim.calm, "1");
+      const cardFlow = await page.evaluate(() => {
+        const cards = [...document.querySelectorAll(".merits-card")];
+        const boxes = cards.map((c) => {
+          const cs = getComputedStyle(c);
+          const innerW = c.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+          const lbl = c.querySelector(".merits-cardlabel");
+          const st = c.querySelector(".merits-cardstate");
+          const lblH = lbl ? lbl.getBoundingClientRect().height : 0;
+          const lblLh = lbl ? (parseFloat(getComputedStyle(lbl).lineHeight) || parseFloat(getComputedStyle(lbl).fontSize) * 1.5) : 0;
+          const stH = st ? st.getBoundingClientRect().height : 0;
+          const stLh = st ? (parseFloat(getComputedStyle(st).lineHeight) || parseFloat(getComputedStyle(st).fontSize) * 1.5) : 0;
+          return { top: c.getBoundingClientRect().top, innerW, lblLines: lblLh ? lblH / lblLh : 0, stLines: stLh ? stH / stLh : 0 };
+        });
+        return { boxes };
+      });
+      ok(cardFlow.boxes.length === 3, "three merit cards measured");
+      for (const b of cardFlow.boxes) {
+        ok(b.innerW >= 28 * 4, `comfort w${width} card inner width ${b.innerW.toFixed(1)}px too narrow (would wrap per char)`);
+        ok(b.lblLines < 1.6 && b.stLines < 1.6, `comfort w${width} card text wrapped to multiple lines: ${JSON.stringify(b)}`);
+      }
+      ok(cardFlow.boxes[1].top > cardFlow.boxes[0].top + 10 && cardFlow.boxes[2].top > cardFlow.boxes[1].top + 10, `comfort w${width} cards must stack instead of squeezing 3 columns: ${JSON.stringify(cardFlow.boxes)}`);
       await noOverflow(page, "comfort " + width);
     });
     await R.T(`w${width}: min-height rule is what gives 56px (text forced to 16px)`, async () => {

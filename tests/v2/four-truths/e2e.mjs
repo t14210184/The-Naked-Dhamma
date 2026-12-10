@@ -171,6 +171,21 @@ try {
       ok((await visibleText(page)).includes("現代改編／示意"), "modern-adaptation label visible");
       ok((await visibleText(page)).includes("示意模型"), "model label visible");
       eq(await page.locator(".four-truths button").count() >= 11, true, "buttons");
+      eq(await page.locator(".four-truths [aria-disabled]").count(), 0, "no aria-disabled on operable controls");
+      eq(await page.locator(act("retry")).getAttribute("data-idle"), "true", "bRetry marks idle via data-idle");
+      const retryStyle = await page.evaluate(() => {
+        const parse = (c) => c.match(/[\d.]+/g).map(Number);
+        const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+        const bgOf = (n) => { let e = n; while (e) { const bc = getComputedStyle(e).backgroundColor; if (bc && bc !== "rgba(0, 0, 0, 0)" && bc !== "transparent") return bc; e = e.parentElement; } return "rgb(255, 255, 255)"; };
+        const b = document.querySelector('.four-truths [data-act="retry"]');
+        const cs = getComputedStyle(b);
+        const L1 = lum(parse(cs.color)), L2 = lum(parse(bgOf(b)));
+        return { opacity: cs.opacity, ratio: (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05) };
+      });
+      eq(retryStyle.opacity, "1", "bRetry keeps full opacity");
+      ok(retryStyle.ratio >= 4.5, `bRetry contrast >= 4.5:1 (got ${retryStyle.ratio.toFixed(2)})`);
+      const vt = await visibleText(page);
+      ok(vt.includes("專案登錄中的摘要") && !vt.includes("原句"), "quoteNote labels registry text as 摘要, not 原句");
       await noOverflow(page, "start");
     });
 
@@ -190,6 +205,8 @@ try {
       const mode = touch ? "tap" : "click";
       await pair(page, mode, "suffering", "suffering");
       eq((await game(page)).placed.suffering, "suffering");
+      eq(await page.locator(act("retry")).getAttribute("data-idle"), "false", "bRetry active when a tile is placed");
+      eq(await page.locator(".four-truths [aria-disabled]").count(), 0, "still no aria-disabled after placement");
       eq(await page.locator('[data-row="suffering"]').getAttribute("data-status"), "own");
       const rowText = await page.locator('[data-row="suffering"]').innerText();
       ok(rowText.includes("苦應充分認識"), "row shows registry text: " + rowText);
@@ -228,6 +245,7 @@ try {
       eq((await page.locator("[data-limits]").innerText()).trim(), claim.limitations, "limits verbatim");
       ok(c.includes(extras.witnessLabels["E17-SN5611"]) && c.includes(extras.witnessLabels["E17-SA379"]), "witness titles");
       ok(c.includes("登錄摘要，非經文逐字") && c.includes("登錄欄位：support"), "quote captions name field and status");
+      ok(c.includes("專案登錄中的摘要") && !c.includes("原句"), "saidNote labels registry text as 摘要, not 原句");
     });
 
     await R.T("retry keeps what was tried; place without selecting and same-value re-select are no-ops with a message", async () => {
@@ -268,6 +286,15 @@ try {
         await page.waitForFunction(() => window.__h.store.getState().game.placed.origin === "suffering");
         eq(await page.locator('[data-row="origin"]').getAttribute("data-status"), "other");
         ok((await page.locator('[data-row="origin"]').innerText()).includes("登錄寫苦的集起是：苦的集起應斷除"), "dragged mismatch shows the position registry text");
+        const beforeDrop = (await history(page)).length;
+        const box = await page.locator(".four-truths-stage").boundingBox();
+        const tok2 = await settleRect(page, '[data-token="path"]');
+        await page.mouse.move(tok2.x + tok2.width / 2, tok2.y + tok2.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(box.x + 14, box.y + 14, { steps: 10 });
+        await page.mouse.up();
+        eq((await history(page)).length, beforeDrop, "off-target drag leaves game history unchanged");
+        ok((await page.locator(".four-truths-caption").innerText()).includes("還沒有放到空位上"), "off-target drag shows visible caption");
       });
       await R.T("screenshots at 390 (start, placed, closing)", async () => {
         await press(page, "click", "reset");

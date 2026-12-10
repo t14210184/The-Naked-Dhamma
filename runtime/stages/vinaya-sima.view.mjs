@@ -146,7 +146,7 @@ export function mount(el, ctx) {
     const block = el_(doc, "div", { class: "vinaya-sima-witness", "data-witness-block": wid, hidden: "" },
       el_(doc, "h4", null, text.witnessHeading(extras.witnessLabels[wid])),
       el_(doc, "blockquote", { "data-witness-quote": wid }, entry.snippet,
-        el_(doc, "cite", null, `${sourceCaption({ witness: wid, field: entry.field })}｜${text.witnessSource(extras.witnessLabels[wid])}`)));
+        el_(doc, "cite", null, sourceCaption({ witness: wid, field: entry.field }))));
     witnessBlocks[wid] = block;
     witnessNodes.push(block);
   }

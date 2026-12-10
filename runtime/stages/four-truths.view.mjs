@@ -265,7 +265,9 @@ export function mount(el, ctx) {
       selectButtons[k].setAttribute("aria-pressed", String(game.selectedTask === k));
       placeButtons[k].setAttribute("aria-pressed", String(!!game.placed[k]));
     }
-    bRetry.setAttribute("aria-disabled", String(placedCount(game) === 0 && !game.selectedTask));
+    // Retry stays operable in every state (when nothing is placed/selected it explains why),
+    // so it must not carry aria-disabled. Mark it with data-idle instead.
+    bRetry.setAttribute("data-idle", String(placedCount(game) === 0 && !game.selectedTask));
     placeTokens(game);
     renderReadout(game);
     const all = allPlaced(game);
@@ -343,6 +345,7 @@ export function mount(el, ctx) {
     void dragStart; dragStart = null;
     const truth = ev && !cancelled ? zoneAt(ev) : null;
     if (truth) dragPlace(truth, TASKS[i]);
+    else if (ev && !cancelled) { setCaption(text.droppedOff); ctx.announce(text.droppedOff); }
     // snap back (also after a successful dispatch the store update re-places every tile)
     placeTokens(ctx.getState().game);
   }

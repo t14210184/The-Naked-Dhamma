@@ -237,6 +237,16 @@ for (const width of [320, 390, 1440]) {
     ok(cols[0].t.includes(PEG_SENTENCE), "R-5 closing sentence");
     ok(cols[1].t.includes(SN.locator) && cols[1].t.includes(SN.title), "witness + locator");
     ok(cols[1].links.includes(SN.url), "source link");
+    const pegQuotes = await page.locator('[data-role="cols"] .col').nth(1).locator("blockquote.reg").evaluateAll((bs) => bs.map((b) => ({ p: b.querySelector("p")?.textContent || "", footer: b.querySelector("footer")?.textContent || "" })));
+    ok(pegQuotes.length >= 2, "peg closing quotes rendered");
+    const pegWitQ = pegQuotes.find((q) => q.p.includes("敘述鼓與木楔"));
+    ok(pegWitQ && pegWitQ.footer.includes("證據 E05-SN20.7") && pegWitQ.footer.includes("登錄欄位：support") && pegWitQ.footer.includes(SN.title) && pegWitQ.footer.includes(SN.locator), "peg witness footer: " + JSON.stringify(pegWitQ));
+    const pegClaimQs = pegQuotes.filter((q) => !q.p.includes("敘述鼓與木楔"));
+    ok(pegClaimQs.length >= 2, "peg claim differences quotes present");
+    for (const cq of pegClaimQs) {
+      ok(cq.footer.includes("命題 C02-001-R9-01") && cq.footer.includes("登錄欄位：differences") && cq.footer.includes("出處：命題說明（登錄）"), "claim quote footer: " + JSON.stringify(cq));
+      ok(!cq.footer.includes(SN.title) && !cq.footer.includes(SN.locator), "claim quote must not be attributed to witness: " + JSON.stringify(cq));
+    }
     ok(!cols[1].t.includes("牛皮") && !cols[0].t.slice(0, 200).includes("牛皮線"), "peg closing does not mix in the hide line");
     ok(cols[2].t.includes("不表示它們記的是同一件事") && cols[2].t.includes("現代示意"), "limits column");
     eq(await page.evaluate(() => document.activeElement.id), "drum-closing-h", "focus moves to the closing heading");
@@ -267,6 +277,16 @@ for (const width of [320, 390, 1440]) {
     ok(cols[0].t.includes("鼓聲"), "hide closing mentions the sound");
     ok(!cols[0].t.includes(PEG_SENTENCE) && !cols[0].t.includes("木楔"), "hide closing does not contain the peg line");
     ok(cols[1].t.includes(SA.locator) && cols[1].links.includes(SA.url), "SA 1258 locator and link");
+    const hideQuotes = await page.locator('[data-role="cols"] .col').nth(1).locator("blockquote.reg").evaluateAll((bs) => bs.map((b) => ({ p: b.querySelector("p")?.textContent || "", footer: b.querySelector("footer")?.textContent || "" })));
+    ok(hideQuotes.length >= 2, "hide closing quotes rendered");
+    const hideWitQ = hideQuotes.find((q) => q.p.includes("古鼓裂壞"));
+    ok(hideWitQ && hideWitQ.footer.includes("證據 E05-SA1258") && hideWitQ.footer.includes("登錄欄位：support") && hideWitQ.footer.includes(SA.title) && hideWitQ.footer.includes(SA.locator), "hide witness footer: " + JSON.stringify(hideWitQ));
+    const hideClaimQs = hideQuotes.filter((q) => !q.p.includes("古鼓裂壞"));
+    ok(hideClaimQs.length >= 2, "hide claim differences quotes present");
+    for (const cq of hideClaimQs) {
+      ok(cq.footer.includes("命題 C02-001-R9-01") && cq.footer.includes("登錄欄位：differences") && cq.footer.includes("出處：命題說明（登錄）"), "claim quote footer: " + JSON.stringify(cq));
+      ok(!cq.footer.includes(SA.title) && !cq.footer.includes(SA.locator), "claim quote must not be attributed to witness: " + JSON.stringify(cq));
+    }
     ok(!cols[1].t.includes("木楔"), "hide closing does not mix in the peg line");
     ok((await liveTexts(page)).some((t) => /悶/.test(t)), "recorder sees the hide-line decline (so the peg check above is meaningful)");
     // retry both ways

@@ -18,7 +18,7 @@ export const FOUR_TRUTHS_CSS = `
 .four-truths button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--ft-ink);background:var(--ft-surface);border:2px solid var(--ft-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
 .four-truths .four-truths-place,.four-truths .four-truths-select{flex:1 1 9em}
 .four-truths button[aria-pressed=true]{background:var(--ft-accent);color:var(--ft-on-accent)}
-.four-truths button[aria-disabled=true]{opacity:.55}
+.four-truths button[data-idle="true"]{border-style:dashed}
 .four-truths :focus-visible{outline:3px solid var(--ft-focus);outline-offset:3px}
 .four-truths .four-truths-readout{background:var(--ft-surface);border:1px solid var(--ft-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
 .four-truths .four-truths-readout ul{margin:.3em 0;padding-left:1.2em}
