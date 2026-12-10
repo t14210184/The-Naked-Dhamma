@@ -27,7 +27,7 @@ export const TWIN_SALA_CSS = `
 .twin-sala .twin-sala-card[aria-pressed="true"]{background:var(--t-accent);color:var(--t-on-accent)}
 .twin-sala .twin-sala-cardlabel{font-size:1.25em;font-weight:700;line-height:1.4}
 .twin-sala .twin-sala-cardstate{font-size:.875em;line-height:1.5}
-.twin-sala button[data-idle="true"]{opacity:.55}
+.twin-sala button[data-idle="true"]{border-style:dashed}
 .twin-sala .twin-sala-groundhost{display:grid;grid-template-columns:1fr;margin:.6em 0 .2em}
 .twin-sala .twin-sala-ground{flex-direction:column;gap:.15em;padding:.6em;min-width:0;min-height:96px}
 .twin-sala .twin-sala-ground.is-over{outline:4px solid var(--t-focus);outline-offset:3px;background:var(--t-note)}

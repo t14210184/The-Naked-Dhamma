@@ -18,7 +18,7 @@ export const FRIEND_CSS = `
 .friend button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--f-ink);background:var(--f-surface);border:2px solid var(--f-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
 .friend .friend-walk{flex:1 1 9em}
 .friend button[aria-pressed=true]{background:var(--f-accent);color:var(--f-on-accent)}
-.friend button[data-idle=true]{opacity:.55}
+.friend button[data-idle="true"]{border-style:dashed}
 .friend :focus-visible{outline:3px solid var(--f-focus);outline-offset:3px}
 .friend .friend-readout{background:var(--f-surface);border:1px solid var(--f-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
 .friend .friend-readout ul{margin:.3em 0;padding-left:1.2em}

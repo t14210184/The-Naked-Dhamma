@@ -32,7 +32,7 @@ export const SIVAKA_CSS = `
 .sivaka .sivaka-cardstate{font-size:.875em;line-height:1.5}
 .sivaka .sivaka-cardsrc{font-size:.875em;line-height:1.5;margin:0;background:var(--sv-note);border-radius:8px;padding:.3em .6em;overflow-wrap:anywhere}
 .sivaka .sivaka-cardsrc cite{display:block;font-style:normal;opacity:.85;overflow-wrap:anywhere}
-.sivaka button[data-idle="true"]{opacity:.55}
+.sivaka button[data-idle="true"]{border-style:dashed}
 .sivaka .sivaka-boardhost{display:grid;grid-template-columns:1fr;margin:.6em 0 .2em}
 .sivaka .sivaka-board{flex-direction:column;gap:.15em;padding:.6em;min-width:0;min-height:96px}
 .sivaka .sivaka-board.is-over{outline:4px solid var(--sv-focus);outline-offset:3px;background:var(--sv-note)}

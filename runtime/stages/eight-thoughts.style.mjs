@@ -19,7 +19,7 @@ export const EIGHT_THOUGHTS_CSS = `
 .eight-thoughts .eight-thoughts-pack{flex:1 1 9em}
 .eight-thoughts button[aria-pressed=true]{background:var(--et-accent);color:var(--et-on-accent)}
 .eight-thoughts button[aria-disabled=true]{opacity:.55}
-.eight-thoughts button[data-idle="true"]{opacity:.55}
+.eight-thoughts button[data-idle="true"]{border-style:dashed}
 .eight-thoughts :focus-visible{outline:3px solid var(--et-focus);outline-offset:3px}
 .eight-thoughts .eight-thoughts-readout{background:var(--et-surface);border:1px solid var(--et-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
 .eight-thoughts .eight-thoughts-readout ul{margin:.3em 0;padding-left:1.2em}

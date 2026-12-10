@@ -74,3 +74,8 @@ test("style module source is the same text the view injects (no external stylesh
   const src = readFileSync(new URL("../../../runtime/stages/sigala.view.mjs", import.meta.url), "utf8");
   assert.ok(src.includes("SIGALA_CSS"), "view imports the scoped stylesheet");
 });
+
+test("idle buttons: no opacity inside a data-idle rule", () => {
+  const idleBodies = [...noComments.matchAll(/\[data-idle[^\]]*\]\{([^}]*)\}/g)].map((m) => m[1]);
+  assert.ok(idleBodies.length > 0 && idleBodies.every((b) => !b.includes("opacity")), "data-idle rule must contain no opacity (idle buttons keep full text contrast)");
+});

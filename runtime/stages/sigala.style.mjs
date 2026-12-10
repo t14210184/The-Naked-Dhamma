@@ -21,7 +21,7 @@ export const SIGALA_CSS = `
 .sigala .sigala-witness{flex:1 1 12em}
 .sigala button[aria-pressed=true]{background:var(--s-accent);color:var(--s-on-accent)}
 .sigala button[aria-disabled=true]{opacity:.55}
-.sigala button[data-idle="true"]{opacity:.55}
+.sigala button[data-idle="true"]{border-style:dashed}
 .sigala :focus-visible{outline:3px solid var(--s-focus);outline-offset:3px}
 .sigala .sigala-duties{background:var(--s-surface);border:1px solid var(--s-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
 .sigala .sigala-duties ul{margin:.3em 0;padding-left:1.2em}

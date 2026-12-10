@@ -44,6 +44,24 @@ const settle = (page, ms = 520) => page.waitForTimeout(ms);
 const paperSettled = page => page.waitForFunction(() => { const w = document.querySelector(".ele-paper-wrap"); return !!w && w.getAnimations().every(x => x.playState !== "running" && x.playState !== "pending"); }, null, { timeout: 4000 });
 const visibleText = page => page.evaluate(() => document.querySelector(".ele").innerText);
 const partOn = (page, id) => page.waitForFunction(i => document.querySelector(`.p-${i}`)?.classList.contains("on"), id, { timeout: 3000 });
+const partSettled = (page, id) => page.waitForFunction(i => {
+  const ele = document.querySelector(".ele");
+  const part = document.querySelector(`.p-${i}`);
+  const hole = document.querySelector(".ele-hole");
+  if (!ele || !part || !part.classList.contains("on") || ele.hasAttribute("data-flying")) return false;
+  const done = el => !el || el.getAnimations().every(x => x.playState !== "running" && x.playState !== "pending");
+  return done(part) && done(hole);
+}, id, { timeout: 4000 });
+const flightProbe = async page => (await page.waitForFunction(() => {
+  if (window.__h.store.getState().game.at !== "ear") return null;
+  return {
+    flying: document.querySelector(".ele").hasAttribute("data-flying"),
+    react: document.querySelector(".ele-person .fig-head").classList.contains("react"),
+    part: document.querySelector(".p-ear").classList.contains("on"),
+    timers: window.__probe.snapshot().timers,
+    flap: getComputedStyle(document.querySelector(".ele-svg .flap")).animationName,
+  };
+}, null, { timeout: 3000 })).jsonValue();
 async function shot(page, name) { await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true }); }
 
 // ---- measurement helpers (run in page) --------------------------------------------------------------------
@@ -129,9 +147,10 @@ async function tapFlow(vp, comfort) {
     await (vp.touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
     check(`${tag}: pulling it again lowers the screen`, (await state(page)).screen === "down" && (await state(page)).seen.length === 0);
   }
+  await paperSettled(page);
   check(`${tag}: elephant hidden behind paper at start`, isPaper(await pixel(page, 206, 106)) && isPaper(await pixel(page, 50, 170)) && isPaper(await pixel(page, 266, 190)));
 
-  await act(s, "button[data-part=ear]"); await settle(page, wait); await partOn(page, "ear");
+  await act(s, "button[data-part=ear]"); await partSettled(page, "ear");
   st = await state(page);
   check(`${tag}: LOOK ear`, st.at === "ear" && st.seen.join() === "ear");
   let txt = await visibleText(page);
@@ -190,6 +209,7 @@ async function tapFlow(vp, comfort) {
   if (comfort) assertComfort(`${tag} [quarrel]`, await measure(page));
   const ov1 = await overlaps(page); check(`${tag}: no overlapping controls [quarrel]`, ov1.bad.length === 0, ov1.bad.join(","));
   await act(s, "button[data-act=calm]");
+  await page.waitForFunction(() => !window.__h.store.getState().game.argued, null, { timeout: 3000 });
   check(`${tag}: CALM`, (await state(page)).argued === false);
 
   // lift: whole elephant + closing
@@ -375,13 +395,19 @@ async function multiAnswerChecks() {
   await act(s, "button[data-part=ear]"); await settle(page, 80);
   const earLis = await page.evaluate(() => [...document.querySelectorAll(".ele-say li")].map(l => l.textContent));
   check("table ear: say rows show segment+witness locators next to the witness tag", earLis.length === 2 && earLis[0].includes("Ud 6.4:22.2") && earLis[0].includes("Ud 6.4:2–16、17–30、31–33") && earLis[1].includes("T01.128c24–25") && earLis[1].includes("T01 no.1, 128a19–129a24；128c11–129a04故事"), earLis.join("|"));
-  await act(s, "button[data-act=reset]"); await settle(page, 100);
-  await act(s, "button[data-part=tail]"); await act(s, "button[data-part=foreleg]"); await act(s, "button[data-part=body]");
-  await act(s, "button[data-act=argue]"); await settle(page, 120);
+  await act(s, "button[data-act=reset]");
+  await page.waitForFunction(() => window.__h.store.getState().game.at === null && window.__h.store.getState().game.seen.length === 0, null, { timeout: 3000 });
+  for (const id of ["tail", "foreleg", "body"]) {
+    await act(s, `button[data-part=${id}]`);
+    await page.waitForFunction(p => window.__h.store.getState().game.at === p, id, { timeout: 3000 });
+  }
+  await act(s, "button[data-act=argue]");
+  await page.waitForFunction(() => window.__h.store.getState().game.argued === true, null, { timeout: 3000 });
   const readQ = () => page.evaluate(() => { const q = document.querySelector("[data-role=quarrel]"); return { cards: [...q.querySelectorAll(".ele-card")].map(c => c.textContent), caps: [...q.querySelectorAll("figcaption")].map(c => c.textContent), n: q.querySelectorAll(".ele-pers").length }; });
   const q1 = await readQ();
   check("quarrel pali: one figure per recorded answer (tail is two persons)", q1.n === 4 && q1.cards.join() === "杵,掃帚,柱,倉" && q1.caps.join() === "摸尾,摸尾端,摸前腿,摸身側", JSON.stringify(q1));
-  await act(s, "button[data-act=witness][data-w=han]"); await settle(page, 120);
+  await act(s, "button[data-act=witness][data-w=han]");
+  await page.waitForFunction(() => window.__h.store.getState().game.witness === "han", null, { timeout: 3000 });
   const q2 = await readQ();
   check("quarrel han: separate persons per answer, footprint not labelled as a leg", q2.cards.join() === "絙,柱,臼,丘阜" && q2.caps.join() === "摸象尾,摸膊,摸跡,摸背" && !q2.caps.includes("摸前腿"), JSON.stringify(q2));
   check("quarrel: no card joins two objects", !q1.cards.concat(q2.cards).some(c => c.includes("、")), q1.cards.concat(q2.cards).join());
@@ -455,13 +481,12 @@ async function comfortObjectChecks() {
     check(`comfort object ${label}: harness passes a lifecycle-shaped object`, !!shape && shape.on === on, JSON.stringify(shape));
     check(`comfort object ${label}: no html comfort class from the object flag alone`, !(await page.evaluate(() => document.documentElement.classList.contains("comfort"))));
     await act(s, "button[data-part=ear]");
+    const probe = await flightProbe(page);
     if (on) {
-      const probe = await page.evaluate(() => ({ flying: document.querySelector(".ele").hasAttribute("data-flying"), react: document.querySelector(".ele-person .fig-head").classList.contains("react"), part: document.querySelector(".p-ear").classList.contains("on"), timers: window.__probe.snapshot().timers, flap: getComputedStyle(document.querySelector(".ele-svg .flap")).animationName }));
       check("comfort object on:true: no ear flight and no head nod, part appears at once", !probe.flying && !probe.react && probe.part && probe.timers === 0, JSON.stringify(probe));
       check("comfort object on:true: idle ear flap stopped", probe.flap === "none", probe.flap);
       assertComfort("comfort object on:true (no html comfort class)", await measure(page));
     } else {
-      const probe = await page.evaluate(() => ({ flying: document.querySelector(".ele").hasAttribute("data-flying"), react: document.querySelector(".ele-person .fig-head").classList.contains("react"), timers: window.__probe.snapshot().timers }));
       check("comfort object on:false: ear flight and head nod run", probe.flying && probe.react && probe.timers === 1, JSON.stringify(probe));
       await partOn(page, "ear");
     }
@@ -548,7 +573,8 @@ async function motionChecks() {
   // normal mode: window flight uses exactly one short timer
   s = await open(vp);
   await act(s, "button[data-part=ear]");
-  check("motion: normal mode has a flight in progress right after the tap", await s.page.evaluate(() => document.querySelector(".ele").hasAttribute("data-flying") && window.__probe.snapshot().timers === 1));
+  const fly = await flightProbe(s.page);
+  check("motion: normal mode has a flight in progress right after the tap", fly.flying && fly.timers === 1, JSON.stringify(fly));
   await partOn(s.page, "ear");
   check("motion: flight ends and timer is gone", await s.page.evaluate(() => !document.querySelector(".ele").hasAttribute("data-flying") && window.__probe.snapshot().timers === 0));
   await s.ctx.close();

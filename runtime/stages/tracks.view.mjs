@@ -89,7 +89,7 @@ export function mount(el, ctx) {
   root.innerHTML = `
   <ul class="tk-labels" aria-label="圖像說明">${scene.labels.map(l => `<li class="tk-label">${esc(l)}</li>`).join("")}</ul>
   <div class="tk-bubblewrap"><div class="tk-bubble" data-bubble role="note" aria-label="${esc(U.thoughtLabel)}">
-    <span class="tk-thoughtlabel" data-thought-label style="flex-basis:100%;font-size:.85em;font-weight:700;color:#5a4636">${esc(U.thoughtLabel)}</span>
+    <span class="tk-thoughtlabel" data-thought-label style="flex-basis:100%;font-size:.85em;font-weight:700;color:var(--muted,#54463a)">${esc(U.thoughtLabel)}</span>
     <p class="tk-thought" data-thought></p>
     <span class="tk-chip" data-chip hidden>${esc(U.sure)}</span>
     <span class="tk-other-wrap" data-other hidden>${art.otherElephantsArt()}</span>

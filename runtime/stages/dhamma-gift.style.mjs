@@ -31,7 +31,7 @@ export const DHAMMA_GIFT_CSS = `
 .dhamma-gift .dhamma-gift-card[aria-pressed="true"]{background:var(--dg-accent);color:var(--dg-on-accent)}
 .dhamma-gift .dhamma-gift-cardlabel{font-size:1.25em;font-weight:700;line-height:1.4}
 .dhamma-gift .dhamma-gift-cardstate{font-size:.875em;line-height:1.5}
-.dhamma-gift button[data-idle="true"]{opacity:.55}
+.dhamma-gift button[data-idle="true"]{border-style:dashed}
 .dhamma-gift .dhamma-gift-boardhost{display:grid;grid-template-columns:1fr;margin:.6em 0 .2em}
 .dhamma-gift .dhamma-gift-board{flex-direction:column;gap:.15em;padding:.6em;min-width:0;min-height:96px}
 .dhamma-gift .dhamma-gift-board.is-over{outline:4px solid var(--dg-focus);outline-offset:3px;background:var(--dg-note)}

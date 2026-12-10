@@ -1,60 +1,64 @@
-/* Raft stage (R11, scene "raft"). Paper-cut diorama: ochre, terracotta, straw yellow, indigo cloth, moss green. */
-.raft-root{--ink:#3a2a1c;--paper:#f6ecd2;--paper2:#efe0b8;--straw:#e6c867;--terra:#b4573a;--indigo:#2d3b6b;--moss:#5b6c36;
-  box-sizing:border-box;max-width:560px;margin:0 auto;padding:0 0 24px;color:var(--ink);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;opacity:0;transition:opacity .25s}
+/* Raft stage (R11, scene "raft"). Paper-cut diorama: ochre, terracotta, straw yellow, indigo cloth, moss green.
+   All text colours and the panels they sit on use the shared theme variables
+   (--ink/--muted on --bg/--surface/--note, --accent/--on-accent, --focus) so every
+   pair passes WCAG AA in both light and dark themes. Only .raft-stage/.raft-hit
+   (the SVG art and its transparent-text hit areas; no text is drawn on them) keep art colours. */
+.raft-root{
+  box-sizing:border-box;max-width:560px;margin:0 auto;padding:0 0 24px;color:var(--ink);background:var(--bg);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;opacity:0;transition:opacity .25s}
 .raft-root.is-styled{opacity:1}
 .raft-root *{box-sizing:border-box}
-.raft-invite{margin:0 0 8px;font-size:1.06em;font-weight:600;line-height:1.55}
+.raft-invite{margin:0 0 8px;font-size:1.06em;font-weight:600;line-height:1.55;color:var(--ink)}
 .raft-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:0;list-style:none}
-.raft-chips li{font-size:12.5px;line-height:1.4;padding:2px 9px;border-radius:999px;background:var(--paper2);border:1px solid #cdb27a;color:#5c4526}
+.raft-chips li{font-size:12.5px;line-height:1.4;padding:2px 9px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink)}
 .raft-segment{margin:0 0 14px}
-.raft-segment-snake{padding:12px 14px;border:2px solid #cdb27a;border-radius:14px;background:var(--paper);animation:none!important;transition:none!important}
+.raft-segment-snake{padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);animation:none!important;transition:none!important}
 .raft-segment-snake *{animation:none!important;transition:none!important}
-.raft-segment h2{margin:0 0 8px;font-size:1.28em;line-height:1.4;color:var(--terra)}
+.raft-segment h2{margin:0 0 8px;font-size:1.28em;line-height:1.4;color:var(--accent)}
 .raft-snake-svg{display:block;width:100%;height:auto;max-width:100%;margin:0 0 10px}
-.raft-snake-quote{margin:0 0 8px;padding:6px 10px;border-left:3px solid var(--moss);background:#f3ead0;overflow-wrap:anywhere}
-.raft-snake-quote cite{display:block;margin-top:4px;font-size:.84em;font-style:normal;color:#6a5030}
+.raft-snake-quote{margin:0 0 8px;padding:6px 10px;border-left:3px solid var(--accent);background:var(--note);color:var(--ink);overflow-wrap:anywhere}
+.raft-snake-quote cite{display:block;margin-top:4px;font-size:.84em;font-style:normal;color:var(--muted)}
 .raft-snake-more{margin:0 0 8px}
-.raft-snake-more summary{min-height:44px;padding:10px 0;box-sizing:border-box;cursor:pointer;font-weight:600;color:#5c4526}
-.raft-snake-loc{margin:4px 0 0;font-size:.84em;line-height:1.5;color:#6a5030;overflow-wrap:anywhere}
-.raft-stage{position:relative;width:100%;aspect-ratio:360/420;border-radius:18px;overflow:hidden;background:#f0d98f;box-shadow:0 6px 18px rgba(58,42,28,.28),inset 0 0 0 2px var(--paper)}
+.raft-snake-more summary{min-height:48px;padding:10px 0;box-sizing:border-box;cursor:pointer;font-weight:600;color:var(--ink)}
+.raft-snake-loc{margin:4px 0 0;font-size:.84em;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.raft-stage{position:relative;width:100%;aspect-ratio:360/420;border-radius:18px;overflow:hidden;background:#f0d98f;box-shadow:0 6px 18px rgba(58,42,28,.28),inset 0 0 0 2px var(--line)}
 .raft-svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .raft-hit{position:absolute;left:calc(var(--x) * 1%);top:calc(var(--y) * 1%);width:64px;height:56px;transform:translate(-50%,-50%);padding:0;margin:0;cursor:pointer;
   background:rgba(246,236,210,.14);border:2px dashed rgba(246,236,210,.9);border-radius:16px;color:transparent;font-size:1px;-webkit-tap-highlight-color:transparent}
 .raft-hit:hover{background:rgba(246,236,210,.34)}
 .raft-hit[hidden]{display:none}
-.raft-caption{margin:12px 2px 6px;min-height:4.9em;font-size:1.02em;line-height:1.6}
-.raft-sound{margin:0 2px 6px;font-size:.88em;color:#6a5030}
+.raft-caption{margin:12px 2px 6px;min-height:4.9em;font-size:1.02em;line-height:1.6;color:var(--ink)}
+.raft-sound{margin:0 2px 6px;font-size:.88em;color:var(--muted)}
 .raft-sound:empty{display:none}
-.raft-quote{margin:0 0 10px;padding:8px 12px;border-left:4px solid var(--terra);background:var(--paper2);border-radius:0 10px 10px 0}
+.raft-quote{margin:0 0 10px;padding:8px 12px;border-left:4px solid var(--accent);background:var(--note);color:var(--ink);border-radius:0 10px 10px 0}
 .raft-quote[hidden]{display:none}
 .raft-quote q{quotes:"「" "」";font-weight:600}
-.raft-quote cite{display:block;margin-top:4px;font-size:.84em;font-style:normal;color:#6a5030}
+.raft-quote cite{display:block;margin-top:4px;font-size:.84em;font-style:normal;color:var(--muted)}
 .raft-actions,.raft-tools{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
 .raft-choice{margin:8px 0}
 .raft-choice[hidden],.raft-actions [hidden],.raft-sources[hidden],.raft-closing[hidden]{display:none}
 .raft-choice-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 0}
-.raft-choice-label{flex:0 0 100%;font-size:.88em;font-weight:700;color:#5c4526}
-.raft-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:48px;padding:8px 18px;font:inherit;font-weight:700;color:var(--ink);background:var(--straw);
-  border:2px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 rgba(58,42,28,.55);cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
-.raft-btn:hover{background:#efd57c}
-.raft-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(58,42,28,.55)}
-.raft-btn.is-primary{background:var(--terra);color:#fff8e8}
-.raft-btn.is-primary:hover{background:#c4664a}
-.raft-btn.is-quiet{background:var(--paper);box-shadow:none}
+.raft-choice-label{flex:0 0 100%;font-size:.88em;font-weight:700;color:var(--ink)}
+.raft-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:48px;padding:8px 18px;font:inherit;font-weight:700;color:var(--ink);background:var(--note);
+  border:2px solid var(--accent);border-radius:14px;box-shadow:0 3px 0 var(--line);cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.raft-btn:hover{background:var(--surface)}
+.raft-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.raft-btn.is-primary{background:var(--accent);color:var(--on-accent)}
+.raft-btn.is-primary:hover{background:var(--accent)}
+.raft-btn.is-quiet{background:var(--surface);color:var(--ink);box-shadow:none}
 .raft-btn[data-ready="false"]{opacity:.8}
-.raft-root button:focus-visible,.raft-root a:focus-visible{outline:4px solid #1b6fd1;outline-offset:3px}
-.raft-sources,.raft-closing{margin:10px 0;padding:12px 14px;border-radius:14px;background:var(--paper);border:2px solid #cdb27a}
+.raft-root button:focus-visible,.raft-root a:focus-visible,.raft-root summary:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.raft-sources,.raft-closing{margin:10px 0;padding:12px 14px;border-radius:14px;background:var(--surface);border:2px solid var(--line);color:var(--ink)}
 .raft-sources h3,.raft-closing h3{margin:0 0 6px;font-size:1.02em}
 .raft-source{margin:0 0 12px;padding:0}
 .raft-source dt{font-weight:700}
 .raft-source dd{margin:2px 0 6px}
 .raft-closing{display:grid;gap:10px}
-.raft-col{padding:10px 12px;border-radius:12px;background:#fff8e6;border:1px solid #d8c08a}
-.raft-col h3{color:var(--terra)}
+.raft-col{padding:10px 12px;border-radius:12px;background:var(--note);border:1px solid var(--line);color:var(--ink)}
+.raft-col h3{color:var(--accent)}
 .raft-col p{margin:0 0 8px}
-.raft-col blockquote{margin:0 0 8px;padding:6px 10px;border-left:3px solid var(--moss);background:#f3ead0}
-.raft-col blockquote cite{display:block;font-size:.84em;font-style:normal;color:#6a5030}
-.raft-col .raft-cite{font-size:.84em;color:#6a5030}
+.raft-col blockquote{margin:0 0 8px;padding:6px 10px;border-left:3px solid var(--accent);background:var(--surface);color:var(--ink)}
+.raft-col blockquote cite{display:block;font-size:.84em;font-style:normal;color:var(--muted)}
+.raft-col .raft-cite{font-size:.84em;color:var(--muted)}
 @media (min-width:640px){.raft-closing{grid-template-columns:1fr}}
 
 /* ---- animation of the puppet and the scene (all disabled in reduced motion and comfort) ---- */

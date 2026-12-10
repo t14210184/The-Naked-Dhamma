@@ -98,7 +98,7 @@ jobs:
         if: ${{ !cancelled() && steps.os_deps.outcome == 'success' }}
         timeout-minutes: 20
         run: |
-          npm install --no-save --no-package-lock --ignore-scripts playwright@1.57.0
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.57.0 axe-core@4.10.3
           # GitHub runner Ubuntu package mirrors can time out; retry installation only.
           if ! npx playwright install --with-deps chromium; then
             echo '::warning::Browser dependency installation failed; retrying once after 15 seconds.'

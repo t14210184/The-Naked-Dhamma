@@ -222,3 +222,8 @@ test("focus: .eight-thoughts :focus-visible outline is at least 2px wide", () =>
   const width = pxValue(declValue(rule, "outline"), ".eight-thoughts :focus-visible outline");
   assert.ok(width >= 2, `.eight-thoughts :focus-visible outline width must be >= 2px, got ${width}px`);
 });
+
+test("idle buttons: no opacity inside a data-idle rule", () => {
+  const idleRules = rules.filter((rule) => rule.selector.includes("data-idle"));
+  assert.ok(idleRules.length > 0 && idleRules.every((rule) => !rule.body.includes("opacity")), "data-idle rule must contain no opacity (idle buttons keep full text contrast)");
+});

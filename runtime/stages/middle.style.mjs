@@ -40,7 +40,7 @@ export const MIDDLE_CSS = `
 .middle .middle-stationstate{font-size:.875em;line-height:1.5}
 .middle .middle-stationsrc{font-size:.875em;line-height:1.5;margin:0;background:var(--m-note);border-radius:8px;padding:.3em .6em;overflow-wrap:anywhere}
 .middle .middle-stationsrc cite{display:block;font-style:normal;opacity:.85;overflow-wrap:anywhere}
-.middle button[data-idle="true"]{opacity:.55}
+.middle button[data-idle="true"]{border-style:dashed}
 .middle .middle-srcs{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.6em 0 .2em}
 .middle .middle-readout{background:var(--m-surface);border:1px solid var(--m-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
 .middle .middle-readout ul{margin:.3em 0;padding-left:1.2em}
