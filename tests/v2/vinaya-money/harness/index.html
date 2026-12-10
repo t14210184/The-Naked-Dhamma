@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>vinaya-money harness (test page, not the product page)</title>
+<style>
+:root{--bg:#faf6ee;--ink:#2a2118;--surface:#fffaf0;--line:#bba98c;--accent:#7a4a1c;--on-accent:#fff;--focus:#0b57d0;--note:#efe3cc}
+html{font-size:18px}
+html.comfort{font-size:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Noto Sans TC",sans-serif;line-height:1.7;padding:0 12px 120px}
+main{max-width:44rem;margin:0 auto}
+.shared-bar{display:flex;gap:8px;margin:8px 0}
+.shared-bar button,#source-stub{font:inherit;min-height:48px;min-width:48px;border:2px solid var(--accent);background:var(--surface);color:var(--ink);border-radius:12px;padding:.3em .8em}
+html.comfort .shared-bar button,html.comfort #source-stub{min-height:56px;min-width:56px}
+#source-bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:6px 12px;display:flex;justify-content:flex-end}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<main>
+  <div class="shared-bar"><button id="comfort-toggle" type="button">舒適模式</button></div>
+  <h1>金銀戒條</h1>
+  <section data-stage="vinaya-money"></section>
+</main>
+<div id="source-bar"><button id="source-stub" type="button">這段出自哪裡</button></div>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
+<script type="module" src="./harness.mjs"></script>
+</body>
+</html>
