@@ -2,6 +2,9 @@
 // Uses runtime/ui/v2.css theme variables (--ink, --muted, --bg, --surface, --line, --accent, --on-accent, --focus, --note)
 // so every text pair keeps >= 4.5:1 contrast in both light and dark themes.
 // Comfort mode (html.comfort or [data-comfort="1"]): every text >= 28px, every control >= 56x56 CSS px, no animation.
+// scroll-margin-bottom (120px, above the fixed source bar's ~61px / ~69px-in-comfort height) on buttons
+// keeps programmatic scroll-into-view from sliding a centre under that bar on engines that honour
+// scroll-margin; WebKit's minimal scroll may ignore it, so a real user (and the e2e) scrolls a little further.
 export const VINAYA_RETREAT_CSS = `
 .vinaya-retreat{--vr-ink:var(--ink,#2a2118);--vr-muted:var(--muted,#54463a);--vr-surface:var(--surface,#fffaf0);--vr-line:var(--line,#bba98c);--vr-accent:var(--accent,#7a4a1c);--vr-on-accent:var(--on-accent,#fff);--vr-focus:var(--focus,#0b57d0);--vr-note:var(--note,#efe3cc);
   color:var(--vr-ink);font-size:1rem;line-height:1.7;max-width:36rem;width:100%;margin:.6em auto;overflow-wrap:anywhere}
@@ -19,7 +22,7 @@ export const VINAYA_RETREAT_CSS = `
 .vinaya-retreat .vinaya-retreat-stage svg text{fill:#3a2a1c}
 .vinaya-retreat .vinaya-retreat-caption{min-height:3.4em;background:var(--vr-surface);color:var(--vr-ink);border:1px solid var(--vr-line);border-radius:10px;padding:.5em .8em;margin:.5em 0}
 .vinaya-retreat .vinaya-retreat-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6em 0}
-.vinaya-retreat button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--vr-ink);background:var(--vr-surface);border:2px solid var(--vr-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation;scroll-margin-bottom:96px}
+.vinaya-retreat button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--vr-ink);background:var(--vr-surface);border:2px solid var(--vr-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation;scroll-margin-bottom:120px}
 .vinaya-retreat .vinaya-retreat-place{flex:1 1 9em;touch-action:none;transition:transform .35s ease}
 .vinaya-retreat .vinaya-retreat-place.is-dragging{position:relative;transition:none;box-shadow:0 10px 14px rgba(43,36,24,.35);z-index:6}
 .vinaya-retreat button[aria-pressed="true"]{background:var(--vr-accent);color:var(--vr-on-accent)}
@@ -41,6 +44,7 @@ export const VINAYA_RETREAT_CSS = `
 .vinaya-retreat .vr-marker-gy{transition:transform .8s ease}
 .vinaya-retreat .vr-sway{animation:vinaya-retreat-sway 3.4s ease-in-out infinite alternate}
 @keyframes vinaya-retreat-sway{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+.vinaya-retreat[data-dragging="1"] .vr-sway{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.vinaya-retreat *,.vinaya-retreat *::before,.vinaya-retreat *::after{animation:none!important;transition:none!important}}
 .vinaya-retreat[data-calm="1"] *,.vinaya-retreat[data-calm="1"] *::before,.vinaya-retreat[data-calm="1"] *::after{animation:none!important;transition:none!important}
 html.comfort .vinaya-retreat{font-size:max(28px,1rem)}

@@ -1,5 +1,9 @@
 // Scoped styles for the vinaya-sima view, injected by the view itself (so the page needs no extra CSS file).
 // Comfort mode (html.comfort): every text >= 28px, every control >= 56x56 CSS px, no animation.
+// scroll-margin-bottom (120px, above the fixed source bar's ~61px / ~69px-in-comfort height)
+// on buttons keeps programmatic scroll-into-view from sliding a centre under that bar on
+// engines that honour scroll-margin; WebKit's minimal scroll may ignore it, so a real user
+// (and the e2e) scrolls a little further (the kalama/dependent/jhana precedent).
 export const VINAYA_SIMA_CSS = `
 .vinaya-sima{--vs-ink:var(--ink,#2a2118);--vs-surface:var(--surface,#fffaf0);--vs-line:var(--line,#bba98c);--vs-accent:var(--accent,#7a4a1c);--vs-on-accent:var(--on-accent,#fff);--vs-focus:var(--focus,#0b57d0);--vs-note:var(--note,#efe3cc);
   color:var(--vs-ink);font-size:1rem;line-height:1.7;max-width:36rem;margin:.6em auto;overflow-wrap:anywhere}
@@ -16,7 +20,7 @@ export const VINAYA_SIMA_CSS = `
 .vinaya-sima .vinaya-sima-stage svg{display:block;width:100%;height:100%}
 .vinaya-sima .vinaya-sima-caption{min-height:3.4em;background:var(--vs-surface);border:1px solid var(--vs-line);border-radius:10px;padding:.5em .8em;margin:.5em 0}
 .vinaya-sima .vinaya-sima-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6em 0}
-.vinaya-sima button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--vs-ink);background:var(--vs-surface);border:2px solid var(--vs-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation;scroll-margin-bottom:96px}
+.vinaya-sima button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--vs-ink);background:var(--vs-surface);border:2px solid var(--vs-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation;scroll-margin-bottom:120px}
 .vinaya-sima .vinaya-sima-post{flex:1 1 9em;touch-action:none;transition:transform .35s ease}
 .vinaya-sima .vinaya-sima-post.is-dragging{position:relative;transition:none;box-shadow:0 10px 14px rgba(43,36,24,.35);z-index:6}
 .vinaya-sima button[aria-pressed=true]{background:var(--vs-accent);color:var(--vs-on-accent)}

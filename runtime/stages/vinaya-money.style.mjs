@@ -1,5 +1,8 @@
 // Scoped styles for the vinaya-money view, injected by the view itself (so the page needs no extra CSS file).
 // Comfort mode (html.comfort): every text >= 28px, every control >= 56x56 CSS px, no animation.
+// Buttons carry scroll-margin-bottom:120px (above the fixed source bar's ~61px height) so programmatic
+// scroll-into-view stops clear of that bar on engines that honour scroll-margin; WebKit's minimal
+// scroll may ignore it, so a real user (and the e2e) scrolls a little further.
 export const VINAYA_MONEY_CSS = `
 .vinaya-money{--vm-ink:var(--ink,#2a2118);--vm-surface:var(--surface,#fffaf0);--vm-line:var(--line,#bba98c);--vm-accent:var(--accent,#7a4a1c);--vm-on-accent:var(--on-accent,#fff);--vm-focus:var(--focus,#0b57d0);--vm-note:var(--note,#efe3cc);
   color:var(--vm-ink);font-size:1rem;line-height:1.7;max-width:36rem;margin:.6em auto;overflow-wrap:anywhere}
@@ -17,7 +20,7 @@ export const VINAYA_MONEY_CSS = `
 .vinaya-money .vinaya-money-caption{min-height:3.4em;background:var(--vm-surface);border:1px solid var(--vm-line);border-radius:10px;padding:.5em .8em;margin:.5em 0}
 .vinaya-money .vinaya-money-tablecard{background:var(--vm-surface);border:2px solid var(--vm-accent);border-radius:12px;padding:.2em .9em .6em;margin:.5em 0}
 .vinaya-money .vinaya-money-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6em 0}
-.vinaya-money button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--vm-ink);background:var(--vm-surface);border:2px solid var(--vm-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation;scroll-margin-bottom:96px}
+.vinaya-money button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--vm-ink);background:var(--vm-surface);border:2px solid var(--vm-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation;scroll-margin-bottom:120px}
 .vinaya-money .vinaya-money-case{flex:1 1 9em;touch-action:none;transition:transform .35s ease}
 .vinaya-money .vinaya-money-case.is-dragging{position:relative;transition:none;box-shadow:0 10px 14px rgba(43,36,24,.35);z-index:6}
 .vinaya-money button[aria-pressed="true"]{background:var(--vm-accent);color:var(--vm-on-accent)}

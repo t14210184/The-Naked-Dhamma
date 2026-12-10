@@ -130,7 +130,8 @@ jobs:
             for f in tests/v2/*/e2e.mjs; do
               test -f "$f" || continue
               echo "::group::$f"
-              if ! timeout -k 15 420 node "$f" 2>&1 | tee "$logs/$(basename "$(dirname "$f")").log"; then failed="$failed $f"; fi
+              # per-file limit 900s: shell e2e iterates every scene and exceeded 420s on CI (batch 32); still bounded by step timeout
+              if ! timeout -k 15 900 node "$f" 2>&1 | tee "$logs/$(basename "$(dirname "$f")").log"; then failed="$failed $f"; fi
               echo "::endgroup::"
             done
             # every scene runs even after an earlier one fails; the step still fails if any did
@@ -281,7 +282,8 @@ jobs:
               continue
             fi
             echo "::group::webkit $f"
-            if ! timeout -k 15 420 node "$f" 2>&1 | tee "$logs/$(basename "$(dirname "$f")").log"; then failed="$failed $f"; fi
+            # per-file limit 900s: shell e2e iterates every scene and exceeded 420s on CI (batch 32); still bounded by step timeout
+            if ! timeout -k 15 900 node "$f" 2>&1 | tee "$logs/$(basename "$(dirname "$f")").log"; then failed="$failed $f"; fi
             echo "::endgroup::"
             ran=$((ran + 1))
           done

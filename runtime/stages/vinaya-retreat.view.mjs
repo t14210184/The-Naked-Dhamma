@@ -316,8 +316,17 @@ export function mount(el, ctx) {
     }
   };
   const clearDragVisual = (d) => {
-    d.btn.classList.remove("is-dragging");
+    // Clear the transform while .is-dragging (transition: none) is still active, then
+    // commit it with a forced reflow before removing the class -- the middle/uposatha
+    // pattern. Removing the class first would let the .35s snap-back transition run
+    // from the drop point: while it runs, a residual +x translate can push the button
+    // past the viewport and widen the document at the closing check (middle.view), and
+    // the gliding button can sit over a plot the next drag must hit-test. Clearing
+    // without a transition covers the outside-viewport case and keeps the settled
+    // layout the very next assertion measures.
     d.btn.style.transform = "";
+    void d.btn.offsetWidth;
+    d.btn.classList.remove("is-dragging");
     setOver(null);
     root.setAttribute("data-dragging", "0");
   };
@@ -337,9 +346,9 @@ export function mount(el, ctx) {
     if (overZone(d.place, ev.clientX, ev.clientY)) placeAt(d.place);
     else { setCaption(text.droppedAway); ctx.announce(text.droppedAway); }
   }
-  function moveDrag(ev) {
+  function moveDrag(ev, fromMouse) {
     if (!drag) return;
-    if (drag.kind === "pointer" && ev.pointerId !== drag.id) return;
+    if (!fromMouse && drag.kind === "pointer" && ev.pointerId !== drag.id) return;
     const dx = ev.clientX - drag.sx, dy = ev.clientY - drag.sy;
     if (!drag.active) {
       if (Math.hypot(dx, dy) < 6) return;
@@ -352,15 +361,21 @@ export function mount(el, ctx) {
   }
   // Move/up are tracked on the window while a drag is live, so the drop is still seen if
   // pointer capture is unavailable or the pointer leaves the button's (lagging) rect mid-drag.
+  // Both event families are accepted while a drag is live, whichever won the press: engines
+  // differ in whether a mouse drag arrives as pointer events, mouse events, or both (and in
+  // their order), so locking the drag to the press's family could ignore every move and leave
+  // data-dragging at "0" while lifted (kalama/mindfulness WebKit pattern). A second family
+  // event for the same physical move just recomputes the same transform/drop; the first up
+  // ends the drag and removes these listeners.
   function attachDragListeners() {
     if (!win) return;
     endDragListeners();
     const add = (type, fn) => { win.addEventListener(type, fn); dragOffs.push(() => win.removeEventListener(type, fn)); };
-    add("pointermove", (ev) => { if (drag && drag.kind === "pointer") moveDrag(ev); });
-    add("pointerup", (ev) => { if (drag && drag.kind === "pointer" && ev.pointerId === drag.id) endDrag(ev, false); });
+    add("pointermove", (ev) => { if (drag) moveDrag(ev, false); });
+    add("pointerup", (ev) => { if (drag && ev.pointerId === drag.id) endDrag(ev, false); });
     add("pointercancel", (ev) => { if (drag && drag.kind === "pointer" && ev.pointerId === drag.id) endDrag(ev, true); });
-    add("mousemove", (ev) => { if (drag && drag.kind === "mouse") moveDrag(ev); });
-    add("mouseup", (ev) => { if (drag && drag.kind === "mouse") endDrag(ev, false); });
+    add("mousemove", (ev) => { if (drag) moveDrag(ev, true); });
+    add("mouseup", (ev) => { if (drag) endDrag(ev, false); });
   }
   function startDrag(place, btn, ev, kind) {
     if (disposed || drag) return;
@@ -378,7 +393,16 @@ export function mount(el, ctx) {
     });
     on(btn, "pointerdown", (ev) => { if (ev.button > 0) return; startDrag(place, btn, ev, "pointer"); });
     on(btn, "mousedown", (ev) => { if (ev.button > 0) return; startDrag(place, btn, ev, "mouse"); });
-    on(btn, "lostpointercapture", (ev) => { if (drag && drag.kind === "pointer" && ev.pointerId === drag.id) endDrag(ev, true); });
+    on(btn, "lostpointercapture", (ev) => {
+      if (!drag || drag.kind !== "pointer" || ev.pointerId !== drag.id) return;
+      // Capture loss alone is not a release: while a button is still pressed the window
+      // move/up tracking above still owns the drag, so a mid-press lostpointercapture
+      // (WebKit can fire one without an up) must not cancel a live lift, clear the
+      // highlighted plot and reset data-dragging to "0". With no button pressed the
+      // up was missed; cancel then.
+      if (ev.buttons) return;
+      endDrag(ev, true);
+    });
     // Tapping the visible plot on the map itself places the marker on that plot.
     on(art.zones[place], "click", () => {
       if (swallowClick) { swallowClick = false; return; }

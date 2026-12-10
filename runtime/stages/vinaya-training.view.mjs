@@ -285,7 +285,19 @@ export function mount(el, ctx) {
   };
   const clearDragVisual = (d) => {
     d.btn.classList.remove("is-dragging");
+    // Snap-back must not expand the page: on release the .35s transform transition animates
+    // any residual +x translate back to 0, and at narrow widths the dragged button's rect
+    // at the drop point (the disc sits right of the button's resting centre) already lies
+    // past innerWidth, so that transition inflates documentElement.scrollWidth and the
+    // closing overflow check can land inside it. If the rect is outside the viewport
+    // horizontally, clear the transform without a transition (forced reflow commits it)
+    // and restore the CSS transition for later; drops inside keep the animated snap-back.
+    const r = d.btn.getBoundingClientRect();
+    const outside = r.width > 0 && win && (r.right > win.innerWidth || r.left < 0);
+    if (outside) d.btn.style.transition = "none";
     d.btn.style.transform = "";
+    if (outside) { void d.btn.offsetWidth; d.btn.style.transition = ""; }
+    root.removeAttribute("data-pressing"); // sway animation resumes (see style: paused while pressing)
     setOver(null);
     root.setAttribute("data-dragging", "0");
   };
@@ -305,9 +317,9 @@ export function mount(el, ctx) {
     if (overStation(d.stop, ev.clientX, ev.clientY)) slideTo(d.stop);
     else { setCaption(text.droppedAway); ctx.announce(text.droppedAway); }
   }
-  function moveDrag(ev) {
+  function moveDrag(ev, fromMouse) {
     if (!drag) return;
-    if (drag.kind === "pointer" && ev.pointerId !== drag.id) return;
+    if (!fromMouse && drag.kind === "pointer" && ev.pointerId !== drag.id) return;
     const dx = ev.clientX - drag.sx, dy = ev.clientY - drag.sy;
     if (!drag.active) {
       if (Math.hypot(dx, dy) < 6) return;
@@ -320,20 +332,28 @@ export function mount(el, ctx) {
   }
   // Move/up are tracked on the window while a drag is live, so the drop is still seen if
   // pointer capture is unavailable or the pointer leaves the button's (lagging) rect mid-drag.
+  // Both event families are accepted while a drag is live, whichever won the press: engines
+  // differ in whether a mouse drag arrives as pointer events, mouse events, or both (and in
+  // their order), so locking the drag to the press's family could ignore every move and leave
+  // data-dragging at "0" while lifted. A second family event for the same physical move just
+  // recomputes the same transform/drop; the first up ends the drag and removes these listeners.
   function attachDragListeners() {
     if (!win) return;
     endDragListeners();
     const add = (type, fn) => { win.addEventListener(type, fn); dragOffs.push(() => win.removeEventListener(type, fn)); };
-    add("pointermove", (ev) => { if (drag && drag.kind === "pointer") moveDrag(ev); });
-    add("pointerup", (ev) => { if (drag && drag.kind === "pointer" && ev.pointerId === drag.id) endDrag(ev, false); });
+    add("pointermove", (ev) => { if (drag) moveDrag(ev, false); });
+    add("pointerup", (ev) => { if (drag && ev.pointerId === drag.id) endDrag(ev, false); });
     add("pointercancel", (ev) => { if (drag && drag.kind === "pointer" && ev.pointerId === drag.id) endDrag(ev, true); });
-    add("mousemove", (ev) => { if (drag && drag.kind === "mouse") moveDrag(ev); });
-    add("mouseup", (ev) => { if (drag && drag.kind === "mouse") endDrag(ev, false); });
+    add("mousemove", (ev) => { if (drag) moveDrag(ev, true); });
+    add("mouseup", (ev) => { if (drag) endDrag(ev, false); });
   }
   function startDrag(stop, btn, ev, kind) {
     if (disposed || drag) return;
     swallowClick = false; // a fresh press supersedes any stale drag-up swallow
     drag = { kind, stop, btn, id: kind === "pointer" ? ev.pointerId : null, sx: ev.clientX, sy: ev.clientY, active: false };
+    // Pause the decorative sway while a press is live (CSS keys on data-pressing, cleared in
+    // clearDragVisual): the running SVG animation must not contend with the drag's moves.
+    root.setAttribute("data-pressing", "1");
     if (kind === "pointer") { try { btn.setPointerCapture(ev.pointerId); } catch { /* synthetic events may lack an active pointer */ } }
     attachDragListeners();
   }
@@ -346,7 +366,15 @@ export function mount(el, ctx) {
     });
     on(btn, "pointerdown", (ev) => { if (ev.button > 0) return; startDrag(id, btn, ev, "pointer"); });
     on(btn, "mousedown", (ev) => { if (ev.button > 0) return; startDrag(id, btn, ev, "mouse"); });
-    on(btn, "lostpointercapture", (ev) => { if (drag && drag.kind === "pointer" && ev.pointerId === drag.id) endDrag(ev, true); });
+    on(btn, "lostpointercapture", (ev) => {
+      if (!drag || drag.kind !== "pointer" || ev.pointerId !== drag.id) return;
+      // Capture loss alone is not a release: while a button is still pressed the window
+      // move/up tracking above still owns the drag, so a mid-press lostpointercapture
+      // (WebKit can fire one without an up) must not cancel a live lift and reset
+      // data-dragging to "0". With no button pressed the up was missed; cancel then.
+      if (ev.buttons) return;
+      endDrag(ev, true);
+    });
     // Tapping the visible disc on the board itself slides the marker to the same position.
     on(art.stations[id], "click", () => slideTo(id));
   }

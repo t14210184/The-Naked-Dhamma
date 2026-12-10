@@ -148,6 +148,58 @@ async function dragStop(page, stop) {
   eq(await page.locator('[data-part="marker"]').getAttribute("data-marker-on"), stop, `dragStop(${stop}): wooden marker not slid to the disc`);
 }
 
+// scrollIntoViewIfNeeded scrolls the MINIMUM amount. Chromium's protocol scroll honours
+// scroll-margin-bottom, but WebKit's minimal scroll leaves the element bottom flush with the
+// viewport bottom, so a button pushed below the fold by the tall stage ends with its centre
+// at/under the fixed source-bar top: a real mouse-down there hits the bar, not the button,
+// no drag starts, and data-dragging stays "0". A real user simply scrolls a little further
+// until the button centre is above the bar; this does that same extra scroll in ONE computed
+// step. It changes no assertion: the drag assertions still require the lift, and the check
+// added at the call site refuses a centre that is still at/under the bar.
+async function scrollBtnCentreAboveBar(page, sel) {
+  await page.evaluate((s) => {
+    const bar = document.getElementById("source-bar");
+    const el = document.querySelector(s);
+    if (!el) return;
+    const cur = window.scrollY;
+    const barTop = bar ? bar.getBoundingClientRect().top : window.innerHeight;
+    const r = el.getBoundingClientRect();
+    // Document coordinates (scroll-invariant): final rect = doc coordinate - new scrollY.
+    const cTop = r.top + cur;
+    const cCentre = cTop + r.height / 2;
+    const cBottom = r.bottom + cur;
+    const EPS = 1; // fallback tiers keep the centre >=1px inside the hard edges
+    // Feasible scrollY interval for one preference tier: [lo, hi]. Every tier keeps the
+    // centre inside the viewport and strictly above barTop (the dragStop guard's criteria).
+    const interval = (bottomLimit, centreTopMin, needTop) => {
+      let lo = cCentre - (barTop - EPS);
+      if (bottomLimit !== null) lo = Math.max(lo, cBottom - bottomLimit);
+      let hi = cCentre - centreTopMin;
+      if (needTop) hi = Math.min(hi, cTop);
+      return [lo, hi];
+    };
+    const tiers = [
+      interval(barTop - 12, 12, true), // button bottom clears the bar by 12px, button fully on screen
+      interval(barTop, EPS, true), // button bottom at the bar top, button fully on screen
+      interval(barTop, 8, false), // button bottom at the bar top, button centre >=8px from the top
+      interval(barTop, EPS, false), // button bottom at the bar top, button centre >=1px from the top
+      interval(null, EPS, false), // centre only: button bottom may pass under the bar, its centre cannot
+    ];
+    let desired = null;
+    for (let i = 0; i < tiers.length; i++) {
+      const [lo, hi] = tiers[i];
+      if (lo > hi) continue;
+      // Tier 1: smallest move that satisfies it (keeps positions engines already got right).
+      // Fallback tiers: midpoint, balancing the margins to both hard edges.
+      desired = i === 0 ? Math.min(Math.max(cur, lo), hi) : (lo + hi) / 2;
+      break;
+    }
+    if (desired === null) return; // no scroll position satisfies even the centre; the call-site check reports it
+    desired = Math.max(0, desired);
+    if (desired !== cur) window.scrollTo(0, desired);
+  }, sel);
+}
+
 // The readout block for one stop: claim row plus one row per witness, each bound to its own
 // witness and field; no row carries another witness's wording for the same stop.
 async function checkStopBlock(page, stopId) {
@@ -171,8 +223,49 @@ async function checkStopBlock(page, stopId) {
 }
 
 const noOverflow = async (page, where) => {
-  const o = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, win: window.innerWidth }));
-  ok(o.doc <= o.win, `horizontal overflow at ${where}: ${JSON.stringify(o)}`);
+  // Self-diagnosing failure message (the check itself is unchanged): on overflow,
+  // name the elements whose rect.right sticks out past innerWidth the most, so the
+  // next failure identifies the culprit instead of just the excess in px.
+  const o = await page.evaluate(() => {
+    const win = window.innerWidth;
+    const pseudo = (el, which) => {
+      try {
+        const c = getComputedStyle(el, which).content;
+        return c && c !== "none" ? String(c).slice(0, 24) : "";
+      } catch {
+        return "";
+      }
+    };
+    const offenders = [];
+    for (const el of document.querySelectorAll("*")) {
+      const r = el.getBoundingClientRect();
+      const excess = r.right - win;
+      if (excess <= 0) continue;
+      const cs = getComputedStyle(el);
+      offenders.push({
+        tag: el.tagName,
+        id: el.id || "",
+        cls: el.getAttribute("class") || "",
+        right: +r.right.toFixed(1),
+        width: +r.width.toFixed(1),
+        excess: +excess.toFixed(1),
+        position: cs.position,
+        transform: cs.transform,
+        marginRight: cs.marginRight,
+        computedWidth: cs.width,
+        pseudoBefore: pseudo(el, "::before"),
+        pseudoAfter: pseudo(el, "::after"),
+      });
+    }
+    offenders.sort((a, b) => b.excess - a.excess);
+    return {
+      doc: document.documentElement.scrollWidth,
+      body: document.body ? document.body.scrollWidth : null,
+      win,
+      top: offenders.slice(0, 6),
+    };
+  });
+  ok(o.doc <= o.win, `horizontal overflow at ${where}: doc=${o.doc} body=${o.body} win=${o.win} top6=${JSON.stringify(o.top)}`);
 };
 const history = (page) => page.evaluate(() => window.__h.store.getState().history.map((h) => h.type));
 
@@ -508,8 +601,17 @@ try {
       eq(await page.locator(".vt-sway").first().evaluate((n) => getComputedStyle(n).animationName), "vinaya-training-sway");
       const btn = page.locator(selAct("slide", "elapsed"));
       await btn.scrollIntoViewIfNeeded();
+      await scrollBtnCentreAboveBar(page, `[data-act="slide"][data-stop="elapsed"]`);
       const c = await btn.boundingBox();
       ok(c, "button bounding box");
+      const centre = await page.evaluate((s) => {
+        const n = document.querySelector(s);
+        const b = n.getBoundingClientRect();
+        const bar = document.getElementById("source-bar");
+        const t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+        return { y: b.top + b.height / 2, barTop: bar ? bar.getBoundingClientRect().top : window.innerHeight, hit: t === n || n.contains(t) };
+      }, `[data-act="slide"][data-stop="elapsed"]`);
+      ok(centre.y < centre.barTop && centre.hit, `normal-motion drag: elapsed button centre y=${centre.y.toFixed(1)} must be above the fixed source bar top (${centre.barTop.toFixed(1)}) and hit-testable, so a real mouse-down lands on the button`);
       await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
       await page.mouse.down();
       await page.mouse.move(c.x + c.width / 2 + 70, c.y + c.height / 2 + 50, { steps: 8 });

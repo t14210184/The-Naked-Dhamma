@@ -36,6 +36,7 @@ export const VINAYA_TRAINING_CSS = `
 .vinaya-training .vt-disc{transition:fill .6s ease}
 .vinaya-training .vt-station{cursor:pointer}
 .vinaya-training .vt-sway{animation:vinaya-training-sway 3.4s ease-in-out infinite alternate}
+.vinaya-training[data-pressing="1"] .vt-sway{animation-play-state:paused}
 @keyframes vinaya-training-sway{from{transform:translateY(0)}to{transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.vinaya-training *,.vinaya-training *::before,.vinaya-training *::after{animation:none!important;transition:none!important}}
 .vinaya-training[data-calm="1"] *,.vinaya-training[data-calm="1"] *::before,.vinaya-training[data-calm="1"] *::after{animation:none!important;transition:none!important}
