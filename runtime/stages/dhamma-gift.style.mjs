@@ -3,9 +3,10 @@
 // Narrow widths (<=560px): everything stays in normal page flow (no inner scroll region, no sticky
 // overlay). The card buttons form compact rows directly above the board, and the side-by-side
 // comparison rows sit below the board in normal flow, so the span from the top row of cards to the
-// board stays one compact block. scroll-margin-bottom on buttons (cards/board and the action row)
-// keeps programmatic scroll-into-view (tap, focus, drag setup) from sliding a centre under the
-// fixed source bar at the viewport bottom.
+// board stays one compact block. scroll-margin-bottom on buttons (cards/board and the action row) keeps programmatic
+// scroll-into-view (tap, focus, drag setup) from sliding a centre under the fixed source bar where the
+// engine honours it (Chromium does; WebKit's minimal scroll may not, so a user scrolls a little further
+// and the page reserves bottom room for the bar — see the e2e drag helper).
 export const DHAMMA_GIFT_CSS = `
 .dhamma-gift{--dg-ink:var(--ink,#2a2118);--dg-surface:var(--surface,#fffaf0);--dg-line:var(--line,#bba98c);--dg-accent:var(--accent,#7a4a1c);--dg-on-accent:var(--on-accent,#fff);--dg-focus:var(--focus,#0b57d0);--dg-note:var(--note,#efe3cc);
   color:var(--dg-ink);font-size:1rem;line-height:1.7;max-width:36rem;margin:.6em auto;overflow-wrap:anywhere}
@@ -22,7 +23,7 @@ export const DHAMMA_GIFT_CSS = `
 .dhamma-gift .dhamma-gift-caption{min-height:3.4em;background:var(--dg-surface);border:1px solid var(--dg-line);border-radius:10px;padding:.5em .8em;margin:.5em 0}
 .dhamma-gift .dhamma-gift-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6em 0}
 .dhamma-gift button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--dg-ink);background:var(--dg-surface);border:2px solid var(--dg-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation;scroll-margin-bottom:96px}
-.dhamma-gift .dhamma-gift-card,.dhamma-gift .dhamma-gift-board{scroll-margin-bottom:4rem}
+.dhamma-gift .dhamma-gift-card,.dhamma-gift .dhamma-gift-board{scroll-margin-bottom:120px}
 .dhamma-gift :focus-visible{outline:3px solid var(--dg-focus);outline-offset:3px}
 .dhamma-gift .dhamma-gift-cards{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.4em 0}
 .dhamma-gift .dhamma-gift-cardunit{display:flex;flex-direction:column;gap:.3rem;min-width:0}

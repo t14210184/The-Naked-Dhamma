@@ -96,11 +96,118 @@ async function press(page, mode, name, key = "Enter") {
   else if (mode === "tap") await page.locator(sel).tap();
   else await page.locator(sel).click();
 }
+// scrollIntoViewIfNeeded scrolls the MINIMUM amount: on WebKit that puts the drop target's
+// bottom flush with the viewport bottom (its minimal scroll does not honour
+// scroll-margin-bottom the way Chromium's does), so the reading panel's centre lands at
+// y~790, at/under the fixed source bar (top 783) — a real pointer release there hits the
+// bar, not the panel, and the drop is never registered. A real user simply scrolls a little
+// further until the card and the panel are visible above the bar; this does that same extra
+// scroll in ONE computed, settled step. The tiers below relax only this helper's own
+// preferences -- panel-bottom clearance first, then the card-top requirement -- never the
+// guard in dragCard, which still refuses any centre outside the viewport or at/under
+// barTop and any centre not hit-testable.
+async function scrollEndpointsAboveBar(page, cardSel, targetSel) {
+  await page.evaluate(([cSel, tSel]) => {
+    const bar = document.getElementById("source-bar");
+    const card = document.querySelector(cSel);
+    const target = document.querySelector(tSel);
+    if (!card || !target) return;
+    const cur = window.scrollY;
+    const barTop = bar ? bar.getBoundingClientRect().top : window.innerHeight;
+    const cRect = card.getBoundingClientRect();
+    const tRect = target.getBoundingClientRect();
+    // Document coordinates (scroll-invariant): final rect = doc coordinate - new scrollY.
+    const cTop = cRect.top + cur;
+    const cCentre = cTop + cRect.height / 2;
+    const tBottom = tRect.bottom + cur;
+    const tCentre = tRect.top + cur + tRect.height / 2;
+    const EPS = 1; // fallback tiers keep centres >=1px inside the hard edges
+    // Feasible scrollY interval for one preference tier: lo = scroll at least this far,
+    // hi = scroll at most this far. Every tier keeps both centres inside the viewport and
+    // strictly above barTop (the guard's hard criteria, with EPS to spare).
+    const interval = (bottomLimit, centreTopMin, needCardTop) => {
+      let lo = Math.max(cCentre - (barTop - EPS), tCentre - (barTop - EPS));
+      if (bottomLimit !== null) lo = Math.max(lo, tBottom - bottomLimit);
+      let hi = Math.min(cCentre - centreTopMin, tCentre);
+      if (needCardTop) hi = Math.min(hi, cTop);
+      return [lo, hi];
+    };
+    const tiers = [
+      interval(barTop - 12, 12, true), // panel bottom clears the bar by 12px, card fully on screen
+      interval(barTop, EPS, true), // panel bottom at the bar top, card fully on screen
+      interval(barTop, 8, false), // panel bottom at the bar top, card centre >=8px from the top
+      interval(barTop, EPS, false), // panel bottom at the bar top, card centre >=1px from the top
+      interval(null, EPS, false), // centres only: panel bottom may pass under the bar, its centre cannot
+    ];
+    let desired = null;
+    for (let i = 0; i < tiers.length; i++) {
+      const [lo, hi] = tiers[i];
+      if (lo > hi) continue;
+      // Tier 1: smallest move that satisfies it (keeps positions engines already got right).
+      // Fallback tiers: midpoint, balancing the margins to both hard edges.
+      desired = i === 0 ? Math.min(Math.max(cur, lo), hi) : (lo + hi) / 2;
+      break;
+    }
+    if (desired === null) return; // no scroll position satisfies even the centres; the guard reports it
+    desired = Math.max(0, desired);
+    if (desired !== cur) window.scrollTo(0, desired);
+  }, [cardSel, targetSel]);
+}
 async function dragCard(page, card, drop = "panel") {
+  // A completed drag's card glides back to its slot (transition:transform .35s on
+  // .mindfulness-card; the inline transform is cleared on release and the transition
+  // animates it home). Mid-glide that card still covers the panel centre it was dropped
+  // on, so a hit test taken then reports panel covered by "turn" even though nothing is
+  // wrong with the settled layout — the immediately following dragCard in a sequence
+  // (e.g. mind after feeling) samples exactly that window. Wait for the glide to land
+  // (computed transform back to none/identity on every card) before scrolling or
+  // guarding, the same settled-state precondition the scroll helper below provides.
+  // The guard after this wait is unchanged and still refuses any centre at/under
+  // barTop or not hit-testable in the settled layout.
+  await page.waitForFunction(() => {
+    const settled = (n) => {
+      const t = getComputedStyle(n).transform;
+      if (t === "none") return true;
+      const m = /^matrix\(([^)]+)\)$/.exec(t);
+      if (!m) return false;
+      const v = m[1].split(",").map(Number);
+      return v[0] === 1 && v[1] === 0 && v[2] === 0 && v[3] === 1 && Math.abs(v[4]) < 0.5 && Math.abs(v[5]) < 0.5;
+    };
+    const cards = document.querySelectorAll(".mindfulness-card");
+    return cards.length > 0 && [...cards].every(settled);
+  }, null, { timeout: 5000 });
   const cardLoc = page.locator(turnSel(card));
   const panelLoc = page.locator(".mindfulness-readpanel");
   await cardLoc.scrollIntoViewIfNeeded();
   await panelLoc.scrollIntoViewIfNeeded();
+  await scrollEndpointsAboveBar(page, turnSel(card), `[data-readpanel="1"]`);
+  // Both centres must be inside the viewport and hit-testable at once, otherwise a real drag has nowhere to go.
+  const pts = await page.evaluate(
+    ([cardSel, panelSel]) => {
+      const centre = (sel) => {
+        const el = document.querySelector(sel);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const at = document.elementFromPoint(cx, cy);
+        const bar = document.getElementById("source-bar");
+        const barTop = bar ? bar.getBoundingClientRect().top : window.innerHeight;
+        return { x: cx, y: cy, left: r.left, top: r.top, right: r.right, bottom: r.bottom, w: window.innerWidth, h: window.innerHeight, barTop, hit: at === el || el.contains(at), hitName: at ? (at.dataset.act || at.className || at.tagName) : "none" };
+      };
+      return { card: centre(cardSel), panel: centre(panelSel) };
+    },
+    [turnSel(card), `[data-readpanel="1"]`],
+  );
+  for (const [name, p] of [["card", pts.card], ["panel", pts.panel]]) {
+    ok(p, `dragCard(${card}): ${name} not found`);
+    ok(
+      p.x >= 0 && p.y >= 0 && p.x <= p.w && p.y <= p.h,
+      `dragCard(${card}): ${name} centre (${p.x.toFixed(1)},${p.y.toFixed(1)}) is outside the viewport (${p.w}x${p.h}); ` +
+        `card rect ${JSON.stringify(pts.card)} panel rect ${JSON.stringify(pts.panel)}`,
+    );
+    ok(p.y < p.barTop, `dragCard(${card}): ${name} centre y=${p.y.toFixed(1)} is at/under the fixed source bar top (${p.barTop.toFixed(1)}); a real drag could not land there`);
+    ok(p.hit, `dragCard(${card}): ${name} centre is covered by "${p.hitName}", not the ${name} itself; a real mouse-down there would miss`);
+  }
   const c = await cardLoc.boundingBox();
   const t = await panelLoc.boundingBox();
   ok(c && t, `dragCard(${card}): boundingBox missing`);

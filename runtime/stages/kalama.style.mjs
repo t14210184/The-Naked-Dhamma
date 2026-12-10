@@ -5,8 +5,10 @@
 // Narrow widths (<=560px): everything stays in normal page flow (no inner scroll region, no sticky
 // overlay). The card buttons + their return buttons form two compact rows directly above the two
 // trays, and the per-card source notes sit below the trays, so the span from the top row of cards
-// to the tray bottom stays compact at 320px wide. scroll-margin-bottom on cards/returns/trays keeps
-// programmatic scroll-into-view from sliding a centre under the fixed source bar at the viewport bottom.
+// to the tray bottom stays compact at 320px wide. scroll-margin-bottom (120px, above the fixed
+// source bar's ~61px / ~69px-in-comfort height) on cards/returns/trays keeps programmatic
+// scroll-into-view from sliding a centre under that bar on engines that honour scroll-margin;
+// WebKit's minimal scroll may ignore it, so a real user (and the e2e) scrolls a little further.
 export const KALAMA_CSS = `
 .kalama{--k-bg:var(--bg,#faf6ee);--k-ink:var(--ink,#2a2118);--k-muted:var(--muted,#54463a);--k-surface:var(--surface,#fffaf0);--k-line:var(--line,#bba98c);--k-accent:var(--accent,#7a4a1c);--k-on-accent:var(--on-accent,#fff);--k-focus:var(--focus,#0b57d0);--k-note:var(--note,#efe3cc);--k-harm:#8a4a2b;--k-ease:#4a7a3a;
   color:var(--k-ink);font-size:1rem;line-height:1.7;max-width:36rem;width:100%;margin:.6em auto;overflow-wrap:anywhere}
@@ -32,7 +34,7 @@ html[data-theme=dark] .kalama{--k-harm:#d98a63;--k-ease:#8cc278}
 .kalama .kalama-caption{min-height:3.4em;background:var(--k-surface);color:var(--k-ink);border:1px solid var(--k-line);border-radius:10px;padding:.5em .8em;margin:.5em 0}
 .kalama .kalama-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6em 0}
 .kalama button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--k-ink);background:var(--k-surface);border:2px solid var(--k-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
-.kalama .kalama-card,.kalama .kalama-return,.kalama .kalama-tray{scroll-margin-bottom:4rem}
+.kalama .kalama-card,.kalama .kalama-return,.kalama .kalama-tray{scroll-margin-bottom:120px}
 .kalama :focus-visible{outline:3px solid var(--k-focus);outline-offset:3px}
 .kalama .kalama-cards{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.4em 0}
 .kalama .kalama-cardunit{display:flex;flex-direction:column;gap:.3rem;min-width:0}

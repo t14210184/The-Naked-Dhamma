@@ -272,6 +272,11 @@ export function mount(el, ctx) {
   }
   // Move/up are tracked on the window while a drag is live, so the drop is still seen if
   // pointer capture is unavailable or the pointer leaves the card's (lagging) rect mid-drag.
+  // The window pointerup/pointercancel listeners own the drag lifecycle: capture (best-effort,
+  // in startDrag) only retargets move/up to the card. No lostpointercapture handler ends a drag:
+  // cancelling on it can discard a real drop when an engine delivers it ahead of pointerup
+  // (its ordering against pointerup, and any leak into the next drag reusing the pointerId,
+  // is engine-dependent), whereas pointerup's position alone decides the drop, like a button.
   function attachDragListeners() {
     if (!win) return;
     endDragListeners();
@@ -299,7 +304,6 @@ export function mount(el, ctx) {
     });
     on(u.cardBtn, "pointerdown", (ev) => { if (ev.button > 0) return; startDrag(id, u.cardBtn, ev, "pointer"); });
     on(u.cardBtn, "mousedown", (ev) => { if (ev.button > 0) return; startDrag(id, u.cardBtn, ev, "mouse"); });
-    on(u.cardBtn, "lostpointercapture", (ev) => { if (drag && drag.kind === "pointer" && ev.pointerId === drag.id) endDrag(ev, true); });
   }
   // No click handler on the reading panel: it is a passive drop target and reading
   // region, not an action. Every action is a real <button> above.

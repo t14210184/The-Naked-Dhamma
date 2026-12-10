@@ -4,7 +4,11 @@
 // Narrow widths (<=560px): everything stays in normal page flow (no inner scroll region, no sticky
 // overlay). The card buttons form two compact rows directly above the reading panel, so the span
 // from the top row of cards to the panel stays one compact block and turning a card never moves
-// the panel. The active snippet is rendered only inside the reading panel.
+// the panel. The active snippet is rendered only inside the reading panel. scroll-margin-bottom
+// on the cards/reading panel keeps programmatic scroll-into-view (tap, focus, drag setup) from
+// sliding a centre under the fixed source bar where the engine honours it (Chromium does;
+// WebKit's minimal scroll may not, so a user scrolls a little further and the page reserves
+// bottom room for the bar — see the e2e drag helper).
 export const MINDFULNESS_CSS = `
 .mindfulness{--mf-ink:var(--ink,#2a2118);--mf-surface:var(--surface,#fffaf0);--mf-line:var(--line,#bba98c);--mf-accent:var(--accent,#7a4a1c);--mf-on-accent:var(--on-accent,#fff);--mf-focus:var(--focus,#0b57d0);--mf-note:var(--note,#efe3cc);
   color:var(--mf-ink);font-size:1rem;line-height:1.7;max-width:36rem;margin:.6em auto;overflow-wrap:anywhere}
@@ -21,7 +25,7 @@ export const MINDFULNESS_CSS = `
 .mindfulness .mindfulness-caption{min-height:3.4em;background:var(--mf-surface);border:1px solid var(--mf-line);border-radius:10px;padding:.5em .8em;margin:.5em 0}
 .mindfulness .mindfulness-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6em 0}
 .mindfulness button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--mf-ink);background:var(--mf-surface);border:2px solid var(--mf-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation;scroll-margin-bottom:96px}
-.mindfulness .mindfulness-card,.mindfulness .mindfulness-readpanel{scroll-margin-bottom:4rem}
+.mindfulness .mindfulness-card,.mindfulness .mindfulness-readpanel{scroll-margin-bottom:120px}
 .mindfulness :focus-visible{outline:3px solid var(--mf-focus);outline-offset:3px}
 .mindfulness .mindfulness-cards{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.4em 0}
 .mindfulness .mindfulness-cardunit{display:flex;flex-direction:column;gap:.3rem;min-width:0}

@@ -139,6 +139,58 @@ async function dragCard(page, card, tray) {
   ok(after.length > before.length, `dragCard(${card}->${tray}): drag did not change state (history ${JSON.stringify(before)} -> ${JSON.stringify(after)}); card centre (${pts.card.x.toFixed(1)},${pts.card.y.toFixed(1)}) tray centre (${pts.tray.x.toFixed(1)},${pts.tray.y.toFixed(1)})`);
   eq(await unitTray(page, card), tray, `dragCard(${card}->${tray}): card not placed on the tray after drag`);
 }
+// scrollIntoViewIfNeeded scrolls the MINIMUM amount. Chromium's protocol scroll honours
+// scroll-margin-bottom, but WebKit's minimal scroll leaves the element bottom flush with the
+// viewport bottom, so a card pushed below the fold by the tall stage (the "lie" card in the
+// normal-motion drag below, the only kalama drag that does not first scroll a tray into view)
+// ends with its centre at/under the fixed source-bar top: a real mouse-down there hits the bar,
+// not the card, no drag starts, and data-dragging stays "0". A real user simply scrolls a
+// little further until the card centre is above the bar; this does that same extra scroll in
+// ONE computed step. It changes no assertion: the drag assertions still require the lift, and
+// the check added at the call site refuses a centre that is still at/under the bar.
+async function scrollCardCentreAboveBar(page, sel) {
+  await page.evaluate((s) => {
+    const bar = document.getElementById("source-bar");
+    const el = document.querySelector(s);
+    if (!el) return;
+    const cur = window.scrollY;
+    const barTop = bar ? bar.getBoundingClientRect().top : window.innerHeight;
+    const r = el.getBoundingClientRect();
+    // Document coordinates (scroll-invariant): final rect = doc coordinate - new scrollY.
+    const cTop = r.top + cur;
+    const cCentre = cTop + r.height / 2;
+    const cBottom = r.bottom + cur;
+    const EPS = 1; // fallback tiers keep the centre >=1px inside the hard edges
+    // Feasible scrollY interval for one preference tier: [lo, hi]. Every tier keeps the
+    // centre inside the viewport and strictly above barTop (the dragCard guard's criteria).
+    const interval = (bottomLimit, centreTopMin, needCardTop) => {
+      let lo = cCentre - (barTop - EPS);
+      if (bottomLimit !== null) lo = Math.max(lo, cBottom - bottomLimit);
+      let hi = cCentre - centreTopMin;
+      if (needCardTop) hi = Math.min(hi, cTop);
+      return [lo, hi];
+    };
+    const tiers = [
+      interval(barTop - 12, 12, true), // card bottom clears the bar by 12px, card fully on screen
+      interval(barTop, EPS, true), // card bottom at the bar top, card fully on screen
+      interval(barTop, 8, false), // card bottom at the bar top, card centre >=8px from the top
+      interval(barTop, EPS, false), // card bottom at the bar top, card centre >=1px from the top
+      interval(null, EPS, false), // centre only: card bottom may pass under the bar, its centre cannot
+    ];
+    let desired = null;
+    for (let i = 0; i < tiers.length; i++) {
+      const [lo, hi] = tiers[i];
+      if (lo > hi) continue;
+      // Tier 1: smallest move that satisfies it (keeps positions engines already got right).
+      // Fallback tiers: midpoint, balancing the margins to both hard edges.
+      desired = i === 0 ? Math.min(Math.max(cur, lo), hi) : (lo + hi) / 2;
+      break;
+    }
+    if (desired === null) return; // no scroll position satisfies even the centre; the call-site check reports it
+    desired = Math.max(0, desired);
+    if (desired !== cur) window.scrollTo(0, desired);
+  }, sel);
+}
 const unitTray = (page, card) => page.locator(`[data-cardunit="${card}"]`).getAttribute("data-tray");
 const noOverflow = async (page, where) => {
   const o = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, win: window.innerWidth }));
@@ -569,7 +621,16 @@ try {
       eq(await page.locator("[data-sway]").evaluate((n) => getComputedStyle(n).animationName), "kalama-sway");
       const cardLoc = page.locator(selAct("select", "lie"));
       await cardLoc.scrollIntoViewIfNeeded();
+      await scrollCardCentreAboveBar(page, `[data-act="select"][data-card="lie"]`);
       const c = await cardLoc.boundingBox();
+      const centre = await page.evaluate((s) => {
+        const n = document.querySelector(s);
+        const b = n.getBoundingClientRect();
+        const bar = document.getElementById("source-bar");
+        const t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+        return { y: b.top + b.height / 2, barTop: bar ? bar.getBoundingClientRect().top : window.innerHeight, hit: t === n || n.contains(t) };
+      }, `[data-act="select"][data-card="lie"]`);
+      ok(centre.y < centre.barTop && centre.hit, `normal-motion drag: lie card centre y=${centre.y.toFixed(1)} must be above the fixed source bar top (${centre.barTop.toFixed(1)}) and hit-testable, so a real mouse-down lands on the card`);
       await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
       await page.mouse.down();
       await page.mouse.move(c.x + c.width / 2 + 60, c.y + c.height / 2 + 40, { steps: 6 });
