@@ -101,7 +101,7 @@ export function mount(el, ctx) {
 
   // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
   const mq = win && win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  const calm = () => !!(ctx.reducedMotion || html.classList.contains("comfort") || (mq && mq.matches));
+  const calm = () => !!(ctx.reducedMotion || (ctx.comfort && ctx.comfort.on) || html.classList.contains("comfort") || (mq && mq.matches));
   let disposed = false;
   const applyCalm = () => { root.setAttribute("data-calm", calm() ? "1" : "0"); };
   const onMq = () => applyCalm();

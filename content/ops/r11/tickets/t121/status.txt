@@ -1,0 +1,6 @@
+?? content/scenes/anatta.scene.mjs
+?? runtime/stages/anatta.mjs
+?? runtime/stages/anatta.style.mjs
+?? runtime/stages/anatta.view.mjs
+?? s/anatta.html
+?? tests/v2/anatta/

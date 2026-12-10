@@ -59,6 +59,5 @@ html.comfort .intention{font-size:max(28px,1rem)}
 html.comfort .intention *{animation:none!important;transition:none!important}
 html.comfort .intention .intention-tag,html.comfort .intention .intention-note,html.comfort .intention .intention-pointsrc,html.comfort .intention .intention-nothingopen,html.comfort .intention .intention-pointstate,html.comfort .intention .intention-boardsub,html.comfort .intention blockquote cite{font-size:max(28px,1em)}
 html.comfort .intention button{min-height:56px;min-width:56px}
-html.comfort .intention .intention-point{min-width:0}
 @media (max-width:560px){.intention .intention-panel{padding:.45em .55em .6em}.intention .intention-points{gap:.35rem;margin:.3em 0}.intention .intention-point{padding:.25em .5em}.intention .intention-pointlabel{font-size:1em;line-height:1.35}.intention .intention-pointstate{font-size:.78em;line-height:1.4}.intention .intention-pointsrc,.intention .intention-nothingopen{font-size:.8em;line-height:1.45;padding:.22em .45em}.intention .intention-boardhost{background:var(--it-surface);border:2px solid var(--it-line);border-radius:12px;padding:.35rem;margin:.35em 0 0}.intention .intention-board{min-height:96px;padding:.3em .5em}.intention .intention-boardlabel{font-size:1.05em;line-height:1.35}.intention .intention-boardsub{font-size:.78em;line-height:1.4}}
 `;

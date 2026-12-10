@@ -201,6 +201,22 @@ try {
       await noOverflow(page, "start");
     });
 
+    await R.T("return-start button has no aria-disabled, uses data-idle, and announces when already at start", async () => {
+      const mode = touch ? "tap" : "click";
+      const ret = page.locator(act("return-start"));
+      eq(await ret.getAttribute("aria-disabled"), null, "no aria-disabled at start");
+      eq(await ret.getAttribute("data-idle"), "true", "data-idle=true at start");
+      await press(page, mode, "return-start");
+      ok((await page.locator(".quest-caption").innerText()).includes("還在路起點"), "operable return-start announces start state");
+      eq(await ret.getAttribute("aria-disabled"), null, "still no aria-disabled after start press");
+      await press(page, mode, "walk-door");
+      eq(await ret.getAttribute("data-idle"), "false", "data-idle=false away from start");
+      eq(await ret.getAttribute("aria-disabled"), null, "no aria-disabled away from start");
+      await press(page, mode, "return-start");
+      eq(await ret.getAttribute("data-idle"), "true", "data-idle=true after returning");
+      await press(page, mode, "reset");
+    });
+
     await R.T("every action is a real <button> (no div/span with click handlers on the stage)", async () => {
       const bad = await page.evaluate(() => [...document.querySelectorAll(".quest [data-act], .quest .quest-actions *")].filter((n) => n.tagName !== "BUTTON" && n.tagName !== "DIV").length);
       eq(bad, 0, "non-button actions");
@@ -315,6 +331,45 @@ try {
       eq(await attr(page, "data-at"), "deer", "still standing at the deer marker");
       ok((await page.locator(".quest-caption").innerText()).includes("沒有停靠"), "dropped-elsewhere message");
     });
+    await R.T("drag without pointer capture still tracks outside the stage and ends cleanly on release", async () => {
+      await press(page, "click", "reset");
+      await page.locator(".quest-stage").evaluate((n) => n.scrollIntoView({ block: "center" }));
+      let prevTok = null;
+      for (let k = 0; k < 40; k++) {
+        const cur = await page.locator('[data-part="token"]').evaluate((n) => { const b = n.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; });
+        if (prevTok && Math.abs(cur.x - prevTok.x) < 0.5 && Math.abs(cur.y - prevTok.y) < 0.5) break;
+        prevTok = cur;
+        await page.waitForTimeout(60);
+      }
+      await page.evaluate(() => {
+        const tok = document.querySelector('[data-part="token"]');
+        window.__origSetCapture = tok.setPointerCapture;
+        tok.setPointerCapture = () => { throw new DOMException("unsupported", "NotSupportedError"); };
+      });
+      try {
+        const tokBox = await page.locator('[data-part="token"]').evaluate((n) => {
+          const b = n.getBoundingClientRect();
+          return { x: b.x, y: b.y, width: b.width, height: b.height };
+        });
+        const stageBox = await page.locator(".quest-stage").boundingBox();
+        await page.mouse.move(tokBox.x + tokBox.width / 2, tokBox.y + tokBox.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(stageBox.x + stageBox.width / 2, stageBox.y + stageBox.height + 40, { steps: 8 });
+        const movedT = await page.locator('[data-part="token"]').getAttribute("data-t");
+        ok(movedT && movedT !== "translate(0.0px,0px)", `token moved while outside stage without pointer capture: ${movedT}`);
+        await page.mouse.up();
+        ok((await page.locator(".quest-caption").innerText()).includes("沒有停靠"), "release outside stage ended drag and announced dropped-elsewhere");
+        eq(await page.locator('[data-part="token"]').getAttribute("data-t"), "translate(0.0px,0px)", "token snapped back after release outside stage");
+        await dragTo(page, '[data-part="token"]', '[data-part="stop-first"]');
+        eq(await attr(page, "data-at"), "first", "drag without pointer capture to stop-first still views it");
+      } finally {
+        await page.evaluate(() => {
+          const tok = document.querySelector('[data-part="token"]');
+          if (tok && window.__origSetCapture) tok.setPointerCapture = window.__origSetCapture;
+          delete window.__origSetCapture;
+        });
+      }
+    });
     await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();
   }
@@ -413,6 +468,36 @@ try {
       await page.locator("#comfort-toggle").tap();
       await page.waitForFunction(() => document.querySelector(".quest").dataset.calm === "0");
       await expectSway(page, "quest-sway");
+    });
+    await R.T("calm() reads ctx.comfort.on when comfort is passed as { on: true } without html.comfort", async () => {
+      const res = await page.evaluate(async () => {
+        const { mount } = await import("/runtime/stages/quest.view.mjs");
+        const host = document.createElement("div");
+        document.body.appendChild(host);
+        const state = window.__h.store.getState();
+        const v = mount(host, {
+          dispatch: () => {},
+          getState: () => state,
+          audio: { enabled: false, play() {} },
+          comfort: { on: true },
+          reducedMotion: false,
+          announce: () => {},
+          t0: 0,
+        });
+        const rootEl = host.querySelector(".quest");
+        const calm = rootEl ? rootEl.dataset.calm : null;
+        const sways = rootEl ? [...rootEl.querySelectorAll(".q-sway")].map((n) => getComputedStyle(n).animationName) : [];
+        const svg = rootEl ? rootEl.querySelector("svg") : null;
+        if (svg) svg.dispatchEvent(new PointerEvent("pointermove", { clientX: 200, clientY: 100, bubbles: true }));
+        const farTransform = rootEl ? rootEl.querySelector('[data-layer="far"]').getAttribute("transform") : "missing";
+        v.dispose();
+        host.remove();
+        return { calm, sways, farTransform };
+      });
+      eq(res.calm, "1", "ctx.comfort.on sets data-calm=1");
+      eq(res.sways.length, 4, "four sway trees");
+      for (const s of res.sways) eq(s, "none", "ctx.comfort.on stops sway");
+      eq(res.farTransform, null, "ctx.comfort.on disables parallax");
     });
     await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();

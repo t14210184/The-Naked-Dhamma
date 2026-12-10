@@ -1,0 +1,6 @@
+?? content/scenes/dependent.scene.mjs
+?? runtime/stages/dependent.mjs
+?? runtime/stages/dependent.style.mjs
+?? runtime/stages/dependent.view.mjs
+?? s/dependent.html
+?? tests/v2/dependent/

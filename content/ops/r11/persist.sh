@@ -3,10 +3,17 @@
 # integration worktree, commit ONLY that folder, and push to the work branch after an expected-SHA check.
 # Contains no credentials: the engine config, home dir and opencode database are never copied.
 S=$SCRATCH; W=${PERSIST_WT:-$S/wt-b15}; O=$W/content/ops/r11; B=feature/history-v2-evidence-museum
-# AGY workers reject a ticket whose base_sha is no longer the live PR HEAD, so while AGY tickets are pending
-# ($S/agy-hold exists) the autopilot does not push ops-only commits; the ops state rides in the next integration batch.
-[ -f $S/agy-hold ] && [ "$PERSIST_COPY_ONLY" != 1 ] && { echo "AGY tickets pending: persist deferred to next integration batch"; exit 0; }
-mkdir -p $O/tickets; cp $S/autopilot.sh $S/gate.sh $S/persist.sh $S/muse/dispatch.sh $O/
+# AGY workers reject a ticket whose base_sha is no longer the live PR HEAD. agy-post.sh writes
+# $S/agy-dispatch.lock (issue numbers) before posting; persist defers ONLY until every listed ticket shows a
+# worker receipt (claimed on that base) or the lock is 20 min old, then removes the lock. Never an indefinite hold.
+L=$S/agy-dispatch.lock
+if [ -f $L ] && [ "$PERSIST_COPY_ONLY" != 1 ]; then
+  age=$(( $(date +%s) - $(stat -c %Y $L) )); pend=0
+  for n in $(cat $L); do gh api repos/t14210184/The-Naked-Dhamma/issues/$n/comments --jq '.[].body' 2>/dev/null | grep -q AGY_RECEIPT_BEGIN || pend=1; done
+  if [ $pend = 1 ] && [ $age -lt 1200 ]; then echo "AGY dispatch lock (${age}s): persist deferred until worker claim"; exit 0; fi
+  rm -f $L
+fi
+mkdir -p $O/tickets; cp $S/autopilot.sh $S/gate.sh $S/persist.sh $S/agy-post.sh $S/agy-verify.sh $S/muse/dispatch.sh $O/
 cp $S/muse/verdicts.tsv $S/muse/ledger.tsv $S/CHECKPOINT.md $O/ 2>/dev/null; cp $S/muse/escalations.tsv $O/ 2>/dev/null
 cp $S/muse/queue-*.tsv $O/ 2>/dev/null
 for d in $S/muse/t[0-9]*; do t=$(basename $d); [ -f $d/prompt.txt ] || continue; mkdir -p $O/tickets/$t

@@ -25,3 +25,10 @@ STATE 2026-12-09 V7: base e2be554; autopilot v2 (delivery checks before gate, 3-
 - a78ab8e batch 14 (remote HEAD): Muse t111-t114 contrast (central fixes: tracks moss/terra hues kept distinct; four-authority disabled = dashed outline), permanent axe contrast e2e (tests/v2/contrast/e2e.mjs, 146/146, negative injection fails), browser-check installs axe-core@4.10.3; AGY #32 elephant WebKit race fix (151 assertions kept). Gate b14 PASS. Same-SHA CI: all in progress at last read; close #32 only after WebKit green.
 - AGY open: #33 audit group a, #34 salt art, #35 audit batch-12 + quest (base a78ab8e). Quota UNCONFIRMED; serial capacity ~3. Muse must not touch salt or content/reviews while #34/#33/#35 open.
 - Muse queue-16 running from a78ab8e: t115 three-merits, t116 vaccha, t117 vinaya-uposatha, t118 vinaya-sima, t119 council-500, t120 four-truths. Remaining free CORE claims after this: anatta, dependent, eightfold, mindfulness, jhana, council-700, vinaya parajika/money/quorum/pavarana/retreat/ovada/training (13).
+
+## 2026-12-10 batch 15 pushed
+- HEAD 26eca8d (parent 399477e) "R11 batch 15": six scenes, contrast probe (HTML+SVG fill), arrow/dead terracotta -0.25, AGY 04b audit integrated (hash-verified).
+- Local gate PASS (b15-full1 + b15b). Same-SHA CI was in progress at push; read once when next woken; close #32 only if WebKit green.
+- AGY tickets on 26eca8d: #36 audit 05a (group a), #37 audit 05b (batch-15 scenes), #38 salt art, #39 04b minors (intention/quest). #33/#34 closed superseded; #35 accepted comment.
+- Muse queue-17 (t121-t126 anatta,dependent,eightfold,mindfulness,jhana,council-700) launched from wt-int2 @26eca8d, task bohx0reyf, log logs/autopilot-q17.log.
+- On AGY delivery: fetch agy-delivery/<task>, diff vs base allowed paths only, sha256 vs receipt, then gate.

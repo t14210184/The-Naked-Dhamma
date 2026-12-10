@@ -193,7 +193,7 @@ export function mount(el, ctx) {
 
   // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
   const mq = win && win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  const calm = () => !!(ctx.reducedMotion || html.classList.contains("comfort") || (mq && mq.matches));
+  const calm = () => !!(ctx.reducedMotion || (ctx.comfort && ctx.comfort.on) || html.classList.contains("comfort") || (mq && mq.matches));
 
   const parallax = createParallax(art.svg, [{ el: art.far, depth: 0.3 }, { el: art.mid, depth: 0.6 }], { maxShift: 5, reducedMotion: calm() });
   const applyCalm = () => {
@@ -267,7 +267,9 @@ export function mount(el, ctx) {
       root.setAttribute(`data-viewed-${k}`, isViewed(game, k) ? "1" : "0");
       walkButtons[k].setAttribute("aria-pressed", String(game.at === k));
     }
-    bReturn.setAttribute("aria-disabled", String(game.at === null));
+    // Return-start stays operable in every state (at the start it only announces why there
+    // is nothing to return from), so it must not carry aria-disabled: dim it with data-idle.
+    bReturn.setAttribute("data-idle", String(game.at === null));
     placeToken(game);
     renderReadout(game);
     const all = allViewed(game);
@@ -330,11 +332,18 @@ export function mount(el, ctx) {
     return null;
   }
   let dragStart = null;
+  let dragOffs = [];
+  function endDragListeners() {
+    for (const off of dragOffs) off();
+    dragOffs = [];
+  }
   function endDrag(ev, cancelled) {
     if (dragIdx < 0) return;
+    if (dragStart && dragStart.id != null && ev && ev.pointerId != null && ev.pointerId !== dragStart.id) return;
     dragIdx = -1;
+    endDragListeners();
     for (const n of [art.token.gx, art.token.gy]) { if (n.style) { n.style.transition = ""; n.style.transitionDelay = ""; } }
-    void dragStart; dragStart = null;
+    dragStart = null;
     const zone = ev && !cancelled ? zoneAt(ev) : null;
     if (zone) walk(zone.to);
     else if (ev && !cancelled) { setCaption(text.droppedElsewhere); ctx.announce(text.droppedElsewhere); }
@@ -343,6 +352,7 @@ export function mount(el, ctx) {
   }
   function moveDrag(ev) {
     if (dragIdx < 0 || !dragStart) return;
+    if (dragStart.id != null && ev.pointerId != null && ev.pointerId !== dragStart.id) return;
     const p = svgPoint(ev);
     if (!p) return;
     const nx = dragStart.spot.x + (p.x - dragStart.p.x);
@@ -350,13 +360,24 @@ export function mount(el, ctx) {
     put(art.token.gx, `translate(${(nx - START.x).toFixed(1)}px,0px)`);
     put(art.token.gy, `translate(0px,${(ny - START.y).toFixed(1)}px)`);
   }
+  // Track move/up/cancel on window while a drag is live so release outside the SVG still
+  // finishes the drag if setPointerCapture is unavailable or fails.
+  function attachDragListeners() {
+    if (!win) return;
+    endDragListeners();
+    const add = (type, fn) => { win.addEventListener(type, fn); dragOffs.push(() => win.removeEventListener(type, fn)); };
+    add("pointermove", (ev) => { if (dragIdx >= 0) moveDrag(ev); });
+    add("pointerup", (ev) => { if (dragIdx >= 0) endDrag(ev, false); });
+    add("pointercancel", (ev) => { if (dragIdx >= 0) endDrag(ev, true); });
+  }
   function beginDrag(ev) {
     if (disposed || dragIdx >= 0) return;
     const p = svgPoint(ev);
     if (!p) return;
     dragIdx = 0;
-    dragStart = { p, spot: { ...currentSpot } };
-    try { art.token.gx.setPointerCapture(ev.pointerId); } catch { /* capture is best-effort; the svg-level handlers below still finish the drag */ }
+    dragStart = { p, spot: { ...currentSpot }, id: ev.pointerId };
+    try { art.token.gx.setPointerCapture(ev.pointerId); } catch { /* capture is best-effort; window and svg handlers still finish the drag */ }
+    attachDragListeners();
     for (const n of [art.token.gx, art.token.gy]) { if (n.style) n.style.transition = "none"; }
     ev.preventDefault();
   }
@@ -385,6 +406,9 @@ export function mount(el, ctx) {
     dispose() {
       if (disposed) return;
       disposed = true;
+      dragIdx = -1;
+      dragStart = null;
+      endDragListeners();
       for (const off of offs) off();
       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
       if (mo) mo.disconnect();

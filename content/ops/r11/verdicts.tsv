@@ -112,3 +112,9 @@ t119r1	2026-12-10T00:24:40Z	base=a78ab8e801c0	round=2	dispatch_rc=0	files=12	PAS
 t118r2	2026-12-10T00:26:15Z	base=a78ab8e801c0	round=3	dispatch_rc=0	files=12	GATEFAIL:rc=1
 t116r1	2026-12-10T00:28:53Z	base=a78ab8e801c0	round=2	dispatch_rc=0	files=14	NODELIVERY:empty-file: tests/v2/vaccha/probe-delete-check.txt
 ## ALLDONE muse/queue-16.tsv 2026-12-10T00:28:53Z
+t121	2026-12-10T01:14:49Z	base=26eca8d4b261	round=1	dispatch_rc=0	files=13	PASS
+t124	2026-12-10T01:14:51Z	base=26eca8d4b261	round=1	dispatch_rc=0	files=13	GATEFAIL:rc=1
+t123	2026-12-10T01:15:04Z	base=26eca8d4b261	round=1	dispatch_rc=0	files=13	GATEFAIL:rc=1
+t122	2026-12-10T01:16:57Z	base=26eca8d4b261	round=1	dispatch_rc=0	files=12	PASS
+t123r1	2026-12-10T01:17:09Z	base=26eca8d4b261	round=2	dispatch_rc=0	files=13	GATEFAIL:rc=1
+t124r1	2026-12-10T01:17:19Z	base=26eca8d4b261	round=2	dispatch_rc=0	files=13	GATEFAIL:rc=1
