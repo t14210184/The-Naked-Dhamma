@@ -153,6 +153,58 @@ try {
       await noOverflow(page, "start");
     });
 
+    await R.T("D-4 art: layered backdrop + foreground props present, decorative layers aria-hidden, state parts inside the stage, no overflow", async () => {
+      const d4 = await page.evaluate(() => {
+        const stage = document.querySelector(".two-arrows-stage");
+        const sr = stage.getBoundingClientRect();
+        const bg = stage.querySelector(".two-arrows-bg");
+        const fg = stage.querySelector(".two-arrows-art");
+        const inside = (n) => { const r = n.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.left >= sr.left - 1 && r.right <= sr.right + 1 && r.top >= sr.top - 1 && r.bottom <= sr.bottom + 1; };
+        const layers = (root) => [...root.querySelectorAll("[data-layer]")].map((n) => ({ layer: n.dataset.layer, hidden: n.getAttribute("aria-hidden") === "true" }));
+        const pp = document.querySelector(".pp");
+        return {
+          bgCount: stage.querySelectorAll(".two-arrows-bg").length,
+          bgHidden: bg ? bg.getAttribute("aria-hidden") : null,
+          bgFocusable: bg ? bg.getAttribute("focusable") : null,
+          bgInside: bg ? inside(bg) : false,
+          fgRole: fg ? fg.getAttribute("role") : null,
+          fgLabel: fg ? fg.getAttribute("aria-label") : null,
+          bgLayers: bg ? layers(bg) : [],
+          fgLayers: fg ? layers(fg) : [],
+          paperPieces: stage.querySelectorAll(".paper-piece").length,
+          filters: stage.querySelectorAll("filter").length,
+          patterns: stage.querySelectorAll("pattern").length,
+          bgTexts: bg ? bg.querySelectorAll("text").length : -1,
+          cards: stage.querySelectorAll('[data-part="table-card"]').length,
+          arrows: [...stage.querySelectorAll(".t-arrow")].map((n) => n.dataset.part),
+          arrowLabels: [...stage.querySelectorAll(".t-arrow text")].map((n) => n.dataset.part),
+          sway: !!stage.querySelector(".t-sway"),
+          puppetInside: pp ? inside(pp) : false,
+          propsHidden: fg ? (fg.querySelector('[data-layer="props"]') || {}).getAttribute?.("aria-hidden") : null,
+          markup: stage.innerHTML.slice(0, 400000),
+        };
+      });
+      eq(d4.bgCount, 1, "one backdrop svg");
+      eq(d4.bgHidden, "true", "backdrop aria-hidden");
+      eq(d4.bgFocusable, "false", "backdrop focusable false");
+      ok(d4.bgInside, "backdrop fills the stage box");
+      eq(d4.fgRole, "img", "foreground svg role img");
+      ok(!!d4.fgLabel && d4.fgLabel.includes("現代改編"), "foreground label: " + d4.fgLabel);
+      ok(d4.bgLayers.length >= 4 && d4.bgLayers.every((l) => l.hidden), "backdrop layers aria-hidden: " + JSON.stringify(d4.bgLayers));
+      ok(d4.fgLayers.length >= 3 && d4.fgLayers.every((l) => l.hidden), "foreground layers aria-hidden: " + JSON.stringify(d4.fgLayers));
+      ok(d4.paperPieces >= 12, "paper pieces: " + d4.paperPieces);
+      ok(d4.filters >= 2 && d4.patterns >= 2, "filters/patterns: " + d4.filters + "/" + d4.patterns);
+      eq(d4.bgTexts, 0, "no backdrop svg text");
+      eq(d4.cards, 2, "two table cards");
+      eq(d4.arrows.join(","), "arrow-first,arrow-second", "both arrow groups present");
+      ok(d4.arrowLabels.includes("arrow-first-label") && d4.arrowLabels.includes("arrow-second-label"), "arrow labels: " + d4.arrowLabels.join(","));
+      ok(d4.sway, "sway reeds wrapper present");
+      ok(d4.puppetInside, "puppet inside stage (art hides no state)");
+      eq(d4.propsHidden, "true", "props layer aria-hidden");
+      ok(!/halo|lotus|throne|temple|buddha|blood|wound/i.test(d4.markup), "no halo/lotus/throne/temple/buddha/blood/wound motifs in stage markup");
+      await noOverflow(page, "d4-art");
+    });
+
     await R.T("every action is a real <button> (no div/span with click handlers on the stage)", async () => {
       const bad = await page.evaluate(() => [...document.querySelectorAll(".two-arrows [data-act]")].filter((n) => n.tagName !== "BUTTON").length);
       eq(bad, 0, "non-button actions");
@@ -401,6 +453,116 @@ try {
     await R.T("the first arrow fades in over its transition in normal motion and settles", async () => {
       await page.locator(act("place-body-first")).click();
       await page.waitForFunction(() => +getComputedStyle(document.querySelector(".t-arrow-first")).opacity > 0.9, null, { timeout: 4000 });
+    });
+    await ctx.close();
+  }
+
+  R.group("d4-parallax");
+  {
+    const { ctx, page, errs } = await open(1440, { touch: false });
+    await R.T("D-4: pointer parallax moves backdrop and foreground layers (never the arrows, cards or puppet)", async () => {
+      const box = await page.locator(".two-arrows-stage").boundingBox();
+      await page.mouse.move(box.x + 4, box.y + box.height / 2);
+      await page.mouse.move(box.x + 6, box.y + box.height / 2);
+      for (const sel of ['.two-arrows-bg [data-layer="sky-hills"]', '.two-arrows-bg [data-layer="earth-ground"]', '[data-layer="far"]', '[data-layer="mid"]']) {
+        const t = await page.locator(sel).first().getAttribute("transform");
+        ok(!!t && t.startsWith("translate(-"), sel + " moved: " + t);
+      }
+      eq(await page.locator(".t-arrow-first").getAttribute("transform"), null, "arrows are not parallax layers");
+      eq(await page.locator('[data-part="table-card"]').first().getAttribute("transform"), null, "table cards are not parallax layers");
+      eq(errs.length, 0, errs.join(" | "));
+    });
+    await ctx.close();
+    const r = await open(390, { touch: true, reducedMotion: "reduce" });
+    await R.T("D-4: reduced motion leaves every backdrop/foreground layer untransformed", async () => {
+      const box = await r.page.locator(".two-arrows-stage").boundingBox();
+      await r.page.mouse.move(box.x + 5, box.y + box.height / 2);
+      await r.page.mouse.move(box.x + box.width - 5, box.y + box.height / 2);
+      for (const sel of ['.two-arrows-bg [data-layer="sky-hills"]', '.two-arrows-bg [data-layer="earth-ground"]', '[data-layer="mid"]']) {
+        eq(await r.page.locator(sel).first().getAttribute("transform"), null, sel + " still");
+      }
+      eq(r.errs.length, 0, r.errs.join(" | "));
+    });
+    await r.ctx.close();
+  }
+
+  R.group("theme-contrast");
+  for (const width of [320, 1440]) {
+    const { ctx, page, errs } = await open(width, { touch: width < 1000 });
+    await R.T(`w${width}: every HTML text pair >= 4.5:1 and every svg text pair >= 4.5:1 in light and dark themes (v2.css vars)`, async () => {
+      const mode = width < 1000 ? "tap" : "click";
+      await press(page, mode, "place-body-first");
+      await press(page, mode, "place-mind-second");
+      await page.waitForTimeout(1100); // arrows settled at full opacity
+      await page.evaluate(() => new Promise((res, rej) => {
+        const l = document.createElement("link");
+        l.rel = "stylesheet"; l.href = "/runtime/ui/v2.css";
+        l.onload = () => res(null); l.onerror = () => rej(new Error("v2.css load failed"));
+        document.head.appendChild(l);
+      }));
+      const measure = () => page.evaluate(() => {
+        const lum = (rgb) => {
+          const m = /rgba?\(([^)]+)\)/.exec(rgb); if (!m) return null;
+          const p = m[1].split(",").map((s) => parseFloat(s));
+          const lin = p.slice(0, 3).map((v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+          return { L: 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2], a: p[3] === undefined ? 1 : p[3] };
+        };
+        const ratio = (f, b) => (Math.max(f, b) + 0.05) / (Math.min(f, b) + 0.05);
+        const bgOf = (n) => {
+          for (let e = n; e && e !== document.documentElement; e = e.parentElement) {
+            const c = lum(getComputedStyle(e).backgroundColor);
+            if (c && c.a > 0) return c.L;
+          }
+          return lum(getComputedStyle(document.body).backgroundColor).L;
+        };
+        const bad = [];
+        let checked = 0;
+        for (const n of document.querySelectorAll(".two-arrows *")) {
+          if (n.closest("svg") || n.closest("[hidden]") || n.tagName === "STYLE") continue;
+          if (![...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) continue;
+          const cs = getComputedStyle(n);
+          if (cs.display === "none" || cs.visibility === "hidden") continue;
+          const r = n.getBoundingClientRect();
+          if (!r.width || !r.height) continue;
+          const fg = lum(cs.color); if (!fg) continue;
+          const cr = ratio(fg.L, bgOf(n));
+          checked++;
+          if (cr < 4.5) bad.push(`${n.tagName}.${String(n.className)} "${n.textContent.trim().slice(0, 12)}" ${cr.toFixed(2)}:1 fg=${cs.color}`);
+        }
+        const hexLum = (hex) => {
+          const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)));
+          return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+        };
+        const svgBad = [];
+        let svgChecked = 0;
+        for (const t of document.querySelectorAll(".two-arrows-stage svg text")) {
+          if (!t.textContent.trim()) continue;
+          const g = t.closest("g");
+          const backing = g ? [...g.querySelectorAll("rect")].find((x) => x.getAttribute("fill") === "#fffaf0") : null;
+          if (!backing) { svgBad.push("no #fffaf0 backing for " + (t.getAttribute("data-part") || t.textContent)); continue; }
+          const cr = ratio(hexLum(t.getAttribute("fill")), hexLum("#fffaf0"));
+          svgChecked++;
+          if (cr < 4.5) svgBad.push(`${t.textContent} ${cr.toFixed(2)}:1`);
+        }
+        return { bad, checked, svgBad, svgChecked };
+      });
+      await page.evaluate(() => document.documentElement.removeAttribute("data-theme"));
+      await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === "rgb(250, 246, 238)");
+      let m = await measure();
+      eq(m.bad.length, 0, "light HTML pairs: " + m.bad.join(" ; "));
+      ok(m.checked >= 10, "light HTML pairs checked: " + m.checked);
+      eq(m.svgBad.length, 0, "light svg pairs: " + m.svgBad.join(" ; "));
+      ok(m.svgChecked >= 2, "svg texts checked: " + m.svgChecked);
+      await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+      await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === "rgb(27, 23, 19)");
+      m = await measure();
+      eq(m.bad.length, 0, "dark HTML pairs: " + m.bad.join(" ; "));
+      ok(m.checked >= 10, "dark HTML pairs checked: " + m.checked);
+      eq(m.svgBad.length, 0, "dark svg pairs: " + m.svgBad.join(" ; "));
+      ok(m.svgChecked >= 2, "dark svg texts checked: " + m.svgChecked);
+      await noOverflow(page, "theme-contrast dark " + width);
+      await page.evaluate(() => document.documentElement.removeAttribute("data-theme"));
+      eq(errs.length, 0, errs.join(" | "));
     });
     await ctx.close();
   }

@@ -531,6 +531,101 @@ async function mobileNormalChecks() {
   }
 }
 
+// ---- 3g. D-4 art upgrade: hand-made paper-cut layers + clay/wood material look ---------------------------------
+// The new backdrop layers (wall/floor) and material overlays (pale cut edges, clay shade, fibre
+// grain, wood grain) must be present, decorative (aria-hidden, no focusable/interactive content,
+// no animation of their own), and must never hide state: all 8 parts still show when lifted.
+// Text pairs are measured from rendered colours in BOTH themes across start/touched/quarrel/lifted
+// states; the harness does not load runtime/ui/v2.css, so its exact :root/dark variable values
+// (v2.css lines 2-3) are injected and the stage's html-level --ele-* capture resolves through them.
+async function artLayerChecks() {
+  const contrastBad = page => page.evaluate(() => {
+    const parseRgb = s => { const m = /^rgba?\(([^)]+)\)$/.exec(s || ""); if (!m) return null; const p = m[1].split(",").map(v => parseFloat(v)); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };
+    const blend = (fg, bg) => [fg[0] * fg[3] + bg[0] * (1 - fg[3]), fg[1] * fg[3] + bg[1] * (1 - fg[3]), fg[2] * fg[3] + bg[2] * (1 - fg[3]), 1];
+    const effectiveBg = el => { const chain = []; for (let cur = el; cur; cur = cur.parentElement) chain.push(cur); let acc = [255, 255, 255, 1]; for (let i = chain.length - 1; i >= 0; i--) { const c = parseRgb(getComputedStyle(chain[i]).backgroundColor); if (c && c[3] > 0) acc = c[3] >= 1 ? c : blend(c, acc); } return acc; };
+    const lum = ([r, g, b]) => { const f = v => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+    const ratio = (c1, c2) => { const l1 = lum(c1), l2 = lum(c2); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); };
+    const bad = [];
+    for (const n of document.querySelectorAll(".ele *")) {
+      if (n.closest("svg, style, [hidden]")) continue;
+      const own = [...n.childNodes].some(c => c.nodeType === 3 && c.textContent.trim());
+      if (!own) continue;
+      const cs = getComputedStyle(n);
+      if (cs.display === "none" || cs.visibility === "hidden") continue;
+      const fg = parseRgb(cs.color), bg = effectiveBg(n);
+      if (!fg || !bg) continue;
+      const cr = ratio(fg[3] < 1 ? blend(fg, bg) : fg, bg);
+      if (cr < 4.5) bad.push(`${n.tagName}.${n.className} ${cr.toFixed(2)}:1 "${n.textContent.trim().slice(0, 12)}"`);
+    }
+    return bad;
+  });
+  for (const vp of VIEWPORTS) {
+    const tag = `D-4 art@${vp.w}`;
+    const s = await open(vp), { page } = s;
+    await page.addStyleTag({ content: ":root{--bg:#faf6ee;--ink:#2a2118;--muted:#54463a;--surface:#fff;--line:#bba98c;--accent:#7a4a1c;--on-accent:#fff;--focus:#0b57d0;--note:#efe3cc;color-scheme:light}html[data-theme=dark]{--bg:#1b1713;--ink:#efe6d8;--muted:#cdbfa9;--surface:#26201a;--line:#6b5b47;--accent:#e0a867;--on-accent:#1b1713;--focus:#8ab4ff;--note:#33291d;color-scheme:dark}" });
+    const info = await page.evaluate(() => {
+      const svg = document.querySelector(".ele-svg");
+      const layers = [...svg.querySelectorAll("[data-layer]")];
+      const stageBox = document.querySelector(".ele-stage").getBoundingClientRect();
+      return {
+        names: layers.map(n => n.dataset.layer),
+        hidden: layers.every(n => n.getAttribute("aria-hidden") === "true"),
+        interactive: svg.querySelectorAll("[data-layer] button, [data-layer] a, [data-layer] [tabindex]").length,
+        overlays: svg.querySelectorAll(".ele-mat-overlay").length,
+        grainFills: svg.querySelectorAll('[fill="url(#ele-grain)"]').length,
+        clayFills: svg.querySelectorAll('[fill="url(#ele-clayshade)"]').length,
+        woodFills: svg.querySelectorAll('[fill="url(#ele-woodgrain)"]').length,
+        cutEdges: [...svg.querySelectorAll(".p path")].filter(p => p.getAttribute("fill") === "#f4ecd8").length,
+        svgText: svg.querySelectorAll("text").length,
+        banned: /(halo|lotus|throne|temple|buddha|gauge|score|rank)/i.test(svg.innerHTML),
+        layerAnimations: layers.reduce((n, l) => n + l.getAnimations({ subtree: true }).length, 0),
+        stageW: stageBox.width, stageH: stageBox.height,
+      };
+    });
+    check(`${tag}: wall and floor paper layers present`, info.names.includes("wall") && info.names.includes("floor"), info.names.join(","));
+    check(`${tag}: every backdrop layer is aria-hidden`, info.hidden);
+    check(`${tag}: backdrop layers hold no interactive or focusable element`, info.interactive === 0, String(info.interactive));
+    check(`${tag}: wood/paper material overlays present`, info.overlays >= 5 && info.woodFills >= 4, JSON.stringify(info));
+    check(`${tag}: clay shade and fibre grain fills present`, info.clayFills >= 6 && info.grainFills >= 8, JSON.stringify(info));
+    check(`${tag}: pale cut edges on elephant parts`, info.cutEdges >= 6, String(info.cutEdges));
+    check(`${tag}: no svg text (shape fills only)`, info.svgText === 0, String(info.svgText));
+    check(`${tag}: no forbidden motifs in stage art`, !info.banned);
+    check(`${tag}: backdrop layers carry no animation`, info.layerAnimations === 0, String(info.layerAnimations));
+    check(`${tag}: stage has a non-zero box`, info.stageW > 100 && info.stageH > 80, `${info.stageW}x${info.stageH}`);
+    check(`${tag}: no horizontal scroll at start`, (await measure(page)).overflowX <= 1);
+    for (const theme of ["light", "dark"]) {
+      await page.evaluate(t => document.documentElement.setAttribute("data-theme", t), theme);
+      await act(s, "button[data-act=reset]"); await settle(page, 80);
+      let bad = await contrastBad(page);
+      check(`${tag} ${theme}: start text contrast >=4.5:1`, bad.length === 0, bad.join(" | "));
+      await act(s, "button[data-part=ear]"); await settle(page, 120);
+      bad = await contrastBad(page);
+      check(`${tag} ${theme}: touched text contrast >=4.5:1`, bad.length === 0, bad.join(" | "));
+      await act(s, "button[data-part=head]"); await settle(page, 80);
+      await act(s, "button[data-act=argue]"); await settle(page, 120);
+      bad = await contrastBad(page);
+      check(`${tag} ${theme}: quarrel text contrast >=4.5:1`, bad.length === 0, bad.join(" | "));
+      await act(s, "button[data-act=lift]"); await settle(page, 520); await paperSettled(page);
+      bad = await contrastBad(page);
+      check(`${tag} ${theme}: lifted/closing text contrast >=4.5:1`, bad.length === 0, bad.join(" | "));
+      check(`${tag} ${theme}: no horizontal scroll when lifted`, (await measure(page)).overflowX <= 1);
+      const upParts = await page.evaluate(() => [...document.querySelectorAll(".ele-svg .p")].filter(n => getComputedStyle(n).display !== "none").length);
+      check(`${tag} ${theme}: all 8 elephant parts still visible under the new layers`, upParts === 8, String(upParts));
+    }
+    check(`${tag}: zero console errors`, s.errors.length === 0, s.errors.join(" | "));
+    await s.ctx.close();
+  }
+  {
+    const s = await open({ w: 390, h: 844, touch: true }, { rm: true }), { page } = s;
+    const info = await page.evaluate(() => {
+      const layers = [...document.querySelectorAll(".ele-svg [data-layer]")];
+      return { names: layers.map(n => n.dataset.layer), anims: document.querySelector(".ele").getAnimations({ subtree: true }).length };
+    });
+    check("D-4 art reduced-motion: layers present with zero animations", info.names.includes("wall") && info.names.includes("floor") && info.anims === 0, JSON.stringify(info));
+    await s.ctx.close();
+  }
+}
+
 // ---- 4. motion: idle life in normal mode; none in comfort / reduced motion ---------------------------------
 async function motionChecks() {
   const vp = { w: 390, h: 844, touch: true };
@@ -629,6 +724,7 @@ try {
   await a11yNamesLiveChecks();
   await mobileNormalChecks();
   await motionChecks();
+  await artLayerChecks();
   await disposeChecks();
   await mutationNegative();
 } finally {

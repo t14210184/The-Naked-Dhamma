@@ -5,16 +5,14 @@
 import scene, { extras, text } from "../../content/scenes/two-arrows.scene.mjs";
 import { TWO_ARROWS_CSS } from "./two-arrows.style.mjs";
 import { SLOTS, TILES, bothPlaced, bothTried, outcome, sortedAsDescribed, toneFor } from "./two-arrows.mjs";
+import { ARROW_TIP, buildBackdrop, buildStageArt } from "./two-arrows.art.mjs";
 import { createPuppet } from "../view2d/puppet.mjs";
-import { createParallax, paperBackground, paperDefs, paperPiece, resolvePalette, shade } from "../view2d/paper.mjs";
-import { h } from "../view2d/svg.mjs";
+import { createParallax, paperBackground, resolvePalette } from "../view2d/paper.mjs";
 import { hashSeed } from "../view2d/rng.mjs";
 
-const SVG_W = 320, SVG_H = 240;
 const TILE_LABEL = { body: text.tileBody, mind: text.tileMind };
 const TILE_SHORT = { body: "身體苦受", mind: "心苦" };
 const SLOT_LABEL = { first: text.slotFirst, second: text.slotSecond };
-const ARROW_TIP = { first: { x: 184, y: 140 }, second: { x: 140, y: 116 } };
 
 const el_ = (doc, tag, attrs, ...kids) => {
   const n = doc.createElement(tag);
@@ -22,65 +20,6 @@ const el_ = (doc, tag, attrs, ...kids) => {
   for (const k of kids.flat()) if (k) n.appendChild(typeof k === "string" ? doc.createTextNode(k) : k);
   return n;
 };
-
-function arrowGroup(doc, part, cls, tip, tail, labelX, labelY) {
-  const g = h(doc, "g", { class: `t-arrow ${cls}`, "data-part": part });
-  const dx = tip.x - tail.x, dy = tip.y - tail.y;
-  const len = Math.hypot(dx, dy) || 1;
-  const ux = dx / len, uy = dy / len;
-  const px = -uy, py = ux;
-  const bx = tip.x - ux * 17, by = tip.y - uy * 17;
-  const headPts = `${tip.x},${tip.y} ${(bx + px * 9).toFixed(1)},${(by + py * 9).toFixed(1)} ${(bx - px * 9).toFixed(1)},${(by - py * 9).toFixed(1)}`;
-  g.appendChild(h(doc, "path", { d: `M${tail.x} ${tail.y} L${bx.toFixed(1)} ${by.toFixed(1)}`, stroke: "#8a5a33", "stroke-width": "3.4", "stroke-linecap": "round", fill: "none" }));
-  g.appendChild(h(doc, "polygon", { points: headPts, fill: "#a84a3a", stroke: "#6e2f26", "stroke-width": "0.8", "stroke-linejoin": "round" }));
-  // fletching at the tail
-  const f1 = `${tail.x},${tail.y} ${(tail.x - ux * 13 + px * 8).toFixed(1)},${(tail.y - uy * 13 + py * 8).toFixed(1)} ${(tail.x - ux * 4 + px * 3).toFixed(1)},${(tail.y - uy * 4 + py * 3).toFixed(1)}`;
-  const f2 = `${tail.x},${tail.y} ${(tail.x - ux * 13 - px * 8).toFixed(1)},${(tail.y - uy * 13 - py * 8).toFixed(1)} ${(tail.x - ux * 4 - px * 3).toFixed(1)},${(tail.y - uy * 4 - py * 3).toFixed(1)}`;
-  g.appendChild(h(doc, "polygon", { points: f1, fill: "#e7dcbf", stroke: "#bba98c", "stroke-width": "0.7", "stroke-linejoin": "round" }));
-  g.appendChild(h(doc, "polygon", { points: f2, fill: "#e7dcbf", stroke: "#bba98c", "stroke-width": "0.7", "stroke-linejoin": "round" }));
-  const label = h(doc, "text", { x: labelX, y: labelY, "text-anchor": "middle", "font-size": "12", "font-weight": "700", fill: "#2a2118", "data-part": part + "-label" });
-  g.appendChild(label);
-  return { g, label };
-}
-
-function buildArt(doc, uid, palette) {
-  const svg = h(doc, "svg", { viewBox: `0 0 ${SVG_W} ${SVG_H}`, role: "img", "aria-label": text.stageLabel, preserveAspectRatio: "xMidYMid meet", focusable: "false" });
-  const { defs, fiberId } = paperDefs(doc, uid, { seed: 5 });
-  svg.appendChild(defs);
-  const piece = (build, color, o) => paperPiece(doc, build, color, { ...o });
-  const path = (d) => () => h(doc, "path", { d });
-
-  // fixed back: sky and sun (a flat disk, no glow)
-  svg.appendChild(h(doc, "rect", { x: 0, y: 0, width: SVG_W, height: SVG_H, fill: "#efdcae", filter: `url(#${fiberId})` }));
-  const far = h(doc, "g", { "data-layer": "far" });
-  far.appendChild(h(doc, "circle", { cx: 262, cy: 46, r: 16, fill: "#f6e9bf" }));
-  far.appendChild(piece(path("M-10 128 Q40 76 92 112 Q130 84 176 118 L176 140 L-10 140 Z"), shade(palette.moss, 0.25), { shadow: false }));
-  far.appendChild(piece(path("M110 130 Q180 86 250 114 Q290 96 332 124 L332 142 L110 142 Z"), shade(palette.moss, 0.1), { shadow: false }));
-  svg.appendChild(far);
-  const mid = h(doc, "g", { "data-layer": "mid" });
-  const sway = h(doc, "g", { class: "t-sway" });
-  for (const [x, s] of [[20, 1], [58, 0.8], [96, 1.1], [222, 0.9], [296, 1.1]]) { // reeds on the far bank
-    for (let k = -1; k <= 1; k++) sway.appendChild(h(doc, "path", { d: `M${x + k * 4} 142 Q${x + k * 6 + 3} ${142 - 20 * s} ${x + k * 9} ${142 - 28 * s}`, stroke: palette.moss, "stroke-width": "2", fill: "none", "stroke-linecap": "round" }));
-  }
-  mid.appendChild(sway);
-  svg.appendChild(mid);
-
-  // ground
-  svg.appendChild(h(doc, "path", { d: `M0 138 L${SVG_W} 138 L${SVG_W} ${SVG_H} L0 ${SVG_H} Z`, fill: palette.ochre, filter: `url(#${fiberId})` }));
-  svg.appendChild(h(doc, "path", { d: "M0 138 L320 138 L320 156 L0 156 Z", fill: shade(palette.ochre, 0.14), opacity: "0.55" }));
-
-  // table cards showing the two tiles waiting to be sorted (decorative; the real controls are the buttons below)
-  for (const [x, label] of [[44, TILE_SHORT.body], [268, TILE_SHORT.mind]]) {
-    const card = h(doc, "g", { "data-part": "table-card" });
-    card.appendChild(h(doc, "rect", { x: x - 26, y: 196, width: 52, height: 26, rx: 5, fill: "#fffaf0", stroke: "#bba98c", "stroke-width": "1.4" }));
-    card.appendChild(h(doc, "text", { x, y: 214, "text-anchor": "middle", "font-size": "12", "font-weight": "700", fill: "#2a2118" }, doc.createTextNode(label)));
-    svg.appendChild(card);
-  }
-
-  const first = arrowGroup(doc, "arrow-first", "t-arrow-first", ARROW_TIP.first, { x: 254, y: 70 }, 236, 56);
-  const second = arrowGroup(doc, "arrow-second", "t-arrow-second", ARROW_TIP.second, { x: 72, y: 52 }, 84, 40);
-  return { svg, far, mid, arrowFirst: first.g, arrowFirstLabel: first.label, arrowSecond: second.g, arrowSecondLabel: second.label };
-}
 
 // This scene plays sound (always captioned), so the shell shows the sound toggle.
 export const usesAudio = true;
@@ -93,14 +32,18 @@ export function mount(el, ctx) {
   const palette = resolvePalette("adult");
 
   // ---- DOM ----
-  const root = el_(doc, "div", { class: "two-arrows", "data-two-arrows": "1", "data-placed-body": "", "data-placed-mind": "", "data-first": "0", "data-second": "0", "data-both-placed": "0", "data-both-tried": "0", "data-sorted": "0", "data-outcome": "", "data-calm": "0" });
+  const root = el_(doc, "div", { class: "two-arrows", "data-two-arrows": "1", "data-placed-body": "", "data-placed-mind": "", "data-first": "0", "data-second": "0", "data-both-placed": "0", "data-both-tried": "0", "data-sorted": "0", "data-outcome": "", "data-calm": "0", "data-comfort": "0" });
   const style = el_(doc, "style", { "data-two-arrows-style": "1" });
   style.textContent = TWO_ARROWS_CSS;
   const tag = el_(doc, "p", { class: "two-arrows-tag" }, text.tag);
   const invite = el_(doc, "p", { class: "two-arrows-invite" }, scene.invite);
   const stage = el_(doc, "div", { class: "two-arrows-stage", style: `background:${paperBackground()}` });
-  const art = buildArt(doc, uid, palette);
-  stage.appendChild(art.svg);
+  const artBg = buildBackdrop(doc, uid);
+  const art = buildStageArt(doc, uid, palette, text.stageLabel, [
+    { x: 44, label: TILE_SHORT.body },
+    { x: 268, label: TILE_SHORT.mind },
+  ]);
+  stage.append(artBg, art.svg);
   const caption = el_(doc, "p", { class: "two-arrows-caption", "data-caption": "1" }, text.startCaption);
   const mk = (act, label, cls) => el_(doc, "button", { type: "button", class: cls || "two-arrows-act", "data-act": act }, label);
   const placeButtons = {};
@@ -148,22 +91,39 @@ export function mount(el, ctx) {
   root.append(style, tag, invite, stage, caption, actions, readout, closing);
   el.appendChild(root);
 
-  // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
+  // ---- motion preference (reduced-motion media, comfort object/class, ctx flag) ----
+  // ctx.comfort is an object with a live .on in the product shell and a bare boolean in the
+  // test harness; the boolean form is stale after mount, so it is not read here — the
+  // html.comfort class (toggled by both) plus the object form cover every live path.
   const mq = win && win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  const calm = () => !!(ctx.reducedMotion || html.classList.contains("comfort") || (mq && mq.matches));
+  const isComfort = () => !!(
+    (ctx.comfort && typeof ctx.comfort === "object" ? ctx.comfort.on : false) ||
+    html.classList.contains("comfort")
+  );
+  const calm = () => !!(ctx.reducedMotion || isComfort() || (mq && mq.matches));
 
   const puppet = createPuppet(art.svg, { kind: "adult", palette: {}, scale: 1.1, x: 160, y: 207, seed: hashSeed("two-arrows"), reducedMotion: calm(), doc });
   art.svg.appendChild(art.arrowFirst); // the arrows are drawn above the person
   art.svg.appendChild(art.arrowSecond);
-  const parallax = createParallax(art.svg, [{ el: art.far, depth: 0.3 }, { el: art.mid, depth: 0.6 }], { maxShift: 5, reducedMotion: calm() });
+  const bgLayers = [
+    { el: artBg.querySelector('[data-layer="sky-hills"]'), depth: 0.16 },
+    { el: artBg.querySelector('[data-layer="shelter"]'), depth: 0.28 },
+    { el: artBg.querySelector('[data-layer="far-reeds"]'), depth: 0.42 },
+    { el: artBg.querySelector('[data-layer="earth-ground"]'), depth: 0.55 },
+    { el: art.far, depth: 0.3 },
+    { el: art.mid, depth: 0.6 },
+  ].filter((x) => x.el);
+  const parallax = createParallax(stage, bgLayers, { maxShift: 5, reducedMotion: calm() });
   const applyCalm = () => {
     const c = calm();
     root.setAttribute("data-calm", c ? "1" : "0");
+    root.setAttribute("data-comfort", isComfort() ? "1" : "0");
     puppet.setReducedMotion(c);
     parallax.setReducedMotion(c);
   };
   const onMq = () => applyCalm();
   if (mq && mq.addEventListener) mq.addEventListener("change", onMq);
+  const unsubComfort = ctx.comfort && typeof ctx.comfort.subscribe === "function" ? ctx.comfort.subscribe(applyCalm) : null;
   const mo = win && win.MutationObserver ? new win.MutationObserver(applyCalm) : null;
   if (mo) mo.observe(html, { attributes: true, attributeFilter: ["class"] });
 
@@ -280,6 +240,7 @@ export function mount(el, ctx) {
       disposed = true;
       for (const off of offs) off();
       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
+      if (unsubComfort) unsubComfort();
       if (mo) mo.disconnect();
       parallax.dispose();
       puppet.dispose();

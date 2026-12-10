@@ -1,6 +1,12 @@
 // Stylesheet for the elephant stage (injected as one <style> inside the stage host, removed on dispose).
+// Text colours come from the runtime/ui/v2.css theme variables (--ink/--muted/--surface/--line/
+// --accent/--on-accent/--focus/--note), captured on <html> as --ele-* so the local --ink/--paper
+// aliases below never reference themselves. Every text pair keeps >=4.5:1 in light AND dark
+// themes (the same mapping the accepted metta/salt styles use). The SVG art itself carries no
+// text, so its earth/paper fills stay fixed in both themes, like the accepted scenes.
 export const CSS = `
-.ele{--ink:#2b2118;--paper:#f6ead0;--paper2:#ecd9a8;--wood:#77452a;--terra:#b9573a;--indigo:#27325c;--moss:#4d5d2b;--ochre:#c58a2b;
+html{--ele-ink:var(--ink,#2a2118);--ele-muted:var(--muted,#54463a);--ele-surface:var(--surface,#fffaf0);--ele-line:var(--line,#bba98c);--ele-accent:var(--accent,#7a4a1c);--ele-on-accent:var(--on-accent,#fff);--ele-focus:var(--focus,#0b57d0);--ele-note:var(--note,#efe3cc);--ele-bg:var(--bg,#faf6ee)}
+.ele{--s-ink:var(--ele-ink);--s-muted:var(--ele-muted);--s-surface:var(--ele-surface);--s-line:var(--ele-line);--s-accent:var(--ele-accent);--s-on-accent:var(--ele-on-accent);--s-focus:var(--ele-focus);--s-note:var(--ele-note);--ink:var(--s-ink);--paper:var(--s-surface);--paper2:var(--s-note);--wood:var(--s-accent);--terra:var(--s-accent);--indigo:var(--s-accent);--moss:var(--s-muted);--ochre:var(--s-accent);
   box-sizing:border-box;max-width:560px;margin:0 auto;padding:6px 8px 18px;color:var(--ink);font:17px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;text-align:left}
 .ele *,.ele *::before,.ele *::after{box-sizing:border-box}
 .ele[hidden],.ele [hidden]{display:none!important}
@@ -20,7 +26,7 @@ export const CSS = `
 .ele[data-screen=down] .ele-pointer,.ele[data-screen=down] .ele-lifted-marks{opacity:0}
 .ele[data-screen=up] .ele-pointer{opacity:1}
 .ele[data-flying] .p.on{opacity:0}
-.ele-lifted-marks circle{fill:var(--indigo);stroke:#fff6d6;stroke-width:1.6}
+.ele-lifted-marks circle{fill:var(--s-accent);stroke:var(--s-surface);stroke-width:1.6}
 .ele-fig{display:block;overflow:visible}
 .ele-svg .ele-cord{transform-box:view-box;transform-origin:272px 22px}
 .ele-svg .fig-arm{transform-box:view-box;transition:transform .4s cubic-bezier(.3,.7,.2,1)}
@@ -62,31 +68,31 @@ html.comfort .ele *,html.comfort .ele *::before,html.comfort .ele *::after{anima
 /* speech card */
 .ele-say{position:relative;margin:12px 0 8px;padding:10px 14px 12px;border:2px solid var(--wood);border-radius:12px;background:var(--paper);box-shadow:0 2px 0 rgba(119,69,42,.35)}
 .ele-say::before{content:"";position:absolute;left:46%;top:-9px;width:14px;height:14px;background:var(--paper);border-left:2px solid var(--wood);border-top:2px solid var(--wood);transform:rotate(45deg)}
-.ele-say .who{margin:0 0 4px;font-size:.88em;color:#5a4636}
+.ele-say .who{margin:0 0 4px;font-size:.88em;color:var(--s-muted)}
 .ele-say .say-title{margin:0;font-weight:700}
 .ele-say ul{margin:4px 0 0;padding:0;list-style:none}
 .ele-say li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:3px 0}
-.ele-say .tag{font-size:.78em;padding:1px 9px;border-radius:999px;background:var(--indigo);color:#fff6d6;white-space:nowrap}
-.ele-say .ele-loc{font-size:.85em;color:#5a4636;overflow-wrap:anywhere}
+.ele-say .tag{font-size:.78em;padding:1px 9px;border-radius:999px;background:var(--s-accent);color:var(--s-on-accent);white-space:nowrap}
+.ele-say .ele-loc{font-size:.85em;color:var(--s-muted);overflow-wrap:anywhere}
 .ele-say q{quotes:none;font-weight:700;font-size:1.12em}
-.ele-say .say-note{margin:6px 0 0;font-size:.82em;color:#5a4636}
+.ele-say .say-note{margin:6px 0 0;font-size:.82em;color:var(--s-muted)}
 .ele-say .witness-line{margin:6px 0 2px;font-weight:700;font-size:.9em;color:var(--indigo)}
 /* buttons */
-.ele button{font:inherit;color:var(--ink);min-width:48px;min-height:48px;padding:6px 10px;border:2px solid var(--wood);border-radius:12px;background:linear-gradient(#f8e7b2,#ecd08a);box-shadow:0 3px 0 rgba(119,69,42,.55);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;line-height:1.25}
+.ele button{font:inherit;color:var(--ink);min-width:48px;min-height:48px;padding:6px 10px;border:2px solid var(--wood);border-radius:12px;background:var(--paper);box-shadow:0 3px 0 rgba(119,69,42,.55);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;line-height:1.25}
 .ele button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(119,69,42,.55)}
-.ele button:focus-visible{outline:4px solid var(--indigo);outline-offset:2px}
-.ele button[aria-pressed=true]{background:var(--terra);color:#fff;border-color:#7d3420}
+.ele button:focus-visible{outline:4px solid var(--s-focus);outline-offset:2px}
+.ele button[aria-pressed=true]{background:var(--s-accent);color:var(--s-on-accent);border-color:var(--s-accent)}
 .ele button[aria-disabled=true]{border-style:dashed;background:var(--paper);color:var(--ink);cursor:not-allowed}
 .ele .seen{position:relative}
 .ele .seen::after{content:"";position:absolute;top:5px;right:5px;width:.45em;height:.45em;border-radius:50%;background:var(--indigo)}
-.ele button[aria-pressed=true].seen::after{background:#fff6d6}
+.ele button[aria-pressed=true].seen::after{background:var(--s-on-accent)}
 .ele-parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px;margin:10px 0}
 .ele-parts button{white-space:nowrap;padding-left:6px;padding-right:6px}
 .ele-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .ele-actions button{flex:1 1 auto}
 .ele-hint{margin:2px 0 0;font-size:.85em;background:var(--paper);color:var(--ink);border:1.5px solid var(--wood);border-radius:10px;padding:6px 10px}
 .ele-hint:empty{display:none}
-.ele-q{margin:12px 0;padding:10px 12px 12px;border:2px dashed var(--wood);border-radius:12px;background:#f3e3b8}
+.ele-q{margin:12px 0;padding:10px 12px 12px;border:2px dashed var(--wood);border-radius:12px;background:var(--s-note)}
 .ele-q h3{margin:0 0 4px;font-size:1.02em}
 .ele-q .q-label{display:inline-block;margin:0 0 6px;font-size:.8em;padding:1px 9px;border:1.5px solid var(--wood);border-radius:999px;background:var(--paper2)}
 .ele-q p{margin:6px 0}
@@ -97,19 +103,19 @@ html.comfort .ele *,html.comfort .ele *::before,html.comfort .ele *::after{anima
 .ele-pers .ele-fig{width:44px;height:auto;margin:0 auto}
 .ele-pers.flip .ele-fig{transform:scaleX(-1)}
 .ele-card{--r:-3deg;display:inline-block;max-width:100%;margin:0 0 6px;padding:2px 10px;border:2px solid var(--terra);border-radius:8px;background:var(--paper);font-weight:700;transform:rotate(var(--r));overflow-wrap:anywhere}
-.ele-card-star{color:#7d3420;font-weight:700;margin-left:2px}
+.ele-card-star{color:var(--s-accent);font-weight:700;margin-left:2px}
 .ele-pers.flip .ele-card{--r:3deg}
-.ele-pers figcaption{font-size:.85em;color:#4a3a2c}
-.ele-closing{margin:14px 0 4px;padding:12px 14px;border:2px solid var(--indigo);border-radius:12px;background:#f7efd8}
+.ele-pers figcaption{font-size:.85em;color:var(--s-muted)}
+.ele-closing{margin:14px 0 4px;padding:12px 14px;border:2px solid var(--indigo);border-radius:12px;background:var(--paper)}
 .ele-closing h3{margin:12px 0 4px;font-size:1.05em;color:var(--indigo)}
 .ele-closing h3:first-child{margin-top:0}
 .ele-closing p{margin:4px 0}
 .ele-closing blockquote{margin:6px 0;padding:2px 0 2px 10px;border-left:4px solid var(--ochre)}
-.ele-closing .src{display:block;font-size:.82em;color:#5a4636}
-.ele-closing .who{margin:0 0 4px;font-size:.88em;font-weight:700;color:#5a4636}
+.ele-closing .src{display:block;font-size:.82em;color:var(--s-muted)}
+.ele-closing .who{margin:0 0 4px;font-size:.88em;font-weight:700;color:var(--s-muted)}
 .ele-closing .wit{margin:6px 0}
-.ele-closing .wit strong{font-size:.88em;padding:1px 9px;border-radius:999px;background:var(--indigo);color:#fff6d6;margin-right:6px}
-.ele-closing .note{font-size:.88em;color:#4a3a2c}
+.ele-closing .wit strong{font-size:.88em;padding:1px 9px;border-radius:999px;background:var(--s-accent);color:var(--s-on-accent);margin-right:6px}
+.ele-closing .note{font-size:.88em;color:var(--s-muted)}
 /* comfort from ctx ({on:true} or boolean) without the html.comfort class: same sizes and no motion */
 .ele[data-comfort],.ele[data-comfort] *{font-size:28px!important;line-height:1.5}
 .ele[data-comfort] *,.ele[data-comfort] *::before,.ele[data-comfort] *::after{animation:none!important;transition:none!important}
