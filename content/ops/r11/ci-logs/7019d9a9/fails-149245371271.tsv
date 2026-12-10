@@ -1,0 +1,1 @@
+anatta	FAIL fix06-drag-then-keyboard fix06: drag a tile away, then press Enter on another tile — the second activation registers (no stale swallow) :: drag lifted the formation tile: got "0" want "1"

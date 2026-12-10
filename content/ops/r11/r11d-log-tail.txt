@@ -9,3 +9,13 @@
 2026-12-10T15:23:38Z CI job 149245371977 failed at non-infra step 'Verify R11 scenes in native WebKit (R11 scenes' own acceptance, not the R9 pages)'
 2026-12-10T15:23:38Z MAJOR CI red on 7019d9a94ea42a1efff09acd4a70650cdd5e5124 (ci-7019d9a) after 0 infra reruns; non-infra failure or retries exhausted: SCENES 16 tests/v2/view 13 tests/v2/core 11 tests/v2/build 10 tests/v2/council- 8 tests/v2/anatta 7 tests/v2/twin-sala 7 tests/v2/sigala 7 tests/v2/saw
 2026-12-10T15:23:38Z summary logs/summary-20261210T1523Z.md
+2026-12-10T15:28:53Z PUSHED ops ab46f6a0d33da11cd9e23e3bfe9ec124eb03880c (v2.1 scripts, queues, state, recovery)
+2026-12-10T15:30:57Z CI ci-7019d9a try0 SCENES 16 tests/v2/view 13 tests/v2/core 11 tests/v2/build 10 tests/v2/council- 8 tests/v2/anatta 7 tests/v2/twin-sala 7 tests/v2/sigala 7 tests/v2/saw
+2026-12-10T15:30:59Z CI product job 149245371977: jhana 
+2026-12-10T15:30:59Z CI product job 149245371271: anatta 
+2026-12-10T15:30:59Z CI fix ticket ci7019d9aanatta
+2026-12-10T15:30:59Z CI fix ticket ci7019d9ajhana
+2026-12-10T15:31:00Z CI infra job 149245372217 re-run (1/2) on 7019d9a9
+2026-12-10T15:39:05Z CI ci-7019d9a try1 SCENES 32 tests/v2/view 26 tests/v2/core 22 tests/v2/build 20 tests/v2/council- 16 tests/v2/anatta 14 tests/v2/twin-sala 14 tests/v2/sigala 14 tests/v2/saw
+2026-12-10T15:39:06Z CI product job 149275637606: jhana 
+2026-12-10T15:39:06Z CI product job 149275539706: anatta 

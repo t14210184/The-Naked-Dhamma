@@ -1,0 +1,2 @@
+jhana	FAIL w320 readout lists every tried card on its own shelf layer :: formula-second in readout
+jhana	FAIL w320 tap flow: formula card, shelf hint, drag simile to its shelf, wrong-shelf drag refused, retry, then all tried :: dragCard(simile-lotus): shelf centre is covered by "set-on", not the shelf itself; a real mouse-down there would miss
