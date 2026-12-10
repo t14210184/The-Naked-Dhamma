@@ -180,6 +180,29 @@ test("comfort mode controls: html.comfort .vinaya-training button is at least 56
   assert.ok(minWidth >= 56, `html.comfort .vinaya-training button min-width must be >= 56px, got ${minWidth}px`);
 });
 
+test("comfort via ctx only: [data-comfort] selectors carry the same 28px text, 56px controls and motion-off as html.comfort", () => {
+  const main = findExactRule('.vinaya-training[data-comfort="1"]');
+  assert.ok(main, 'missing rule with selector exactly ".vinaya-training[data-comfort=\\"1\\"]"');
+  assert.ok(declValue(main, "font-size")?.includes("28px"), "data-comfort font-size must contain 28px");
+  const covered = rules.find(
+    (rule) =>
+      rule.selector.includes('.vinaya-training[data-comfort="1"]') &&
+      rule.selector.includes(".vinaya-training-tag") &&
+      rule.selector.includes(".vinaya-training-note") &&
+      rule.selector.includes("blockquote cite"),
+  );
+  assert.ok(covered, "missing [data-comfort] rule covering tag/note/cite");
+  assert.ok(declValue(covered, "font-size")?.includes("28px"), "data-comfort tag/note/cite font-size must contain 28px");
+  const button = findExactRule('.vinaya-training[data-comfort="1"] button');
+  assert.ok(button, 'missing rule with selector exactly ".vinaya-training[data-comfort=\\"1\\"] button"');
+  assert.ok(pxValue(declValue(button, "min-height"), "data-comfort button min-height") >= 56, "data-comfort button min-height must be >= 56px");
+  assert.ok(pxValue(declValue(button, "min-width"), "data-comfort button min-width") >= 56, "data-comfort button min-width must be >= 56px");
+  assertMotionOff(
+    rules.find((rule) => selectorList(rule).includes('.vinaya-training[data-comfort="1"] *')),
+    '.vinaya-training[data-comfort="1"] *',
+  );
+});
+
 test("base controls: .vinaya-training button is at least 48x48px", () => {
   const rule = findExactRule(".vinaya-training button");
   assert.ok(rule, 'missing rule with selector exactly ".vinaya-training button"');

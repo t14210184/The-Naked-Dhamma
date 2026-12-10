@@ -11,6 +11,13 @@ const audioLog = [];
 const audio = { enabled: params.get("audio") === "1", play(spec) { if (audio.enabled) audioLog.push(spec); } };
 const live = document.getElementById("live");
 
+// Matches the runtime comfort service (runtime/core/comfort.mjs, passed through
+// runtime/core/lifecycle.mjs as ctx.comfort): an object whose `on` reads the
+// live html.comfort class, not a bare boolean snapshot taken at mount time.
+const comfort = {
+  get on() { return html.classList.contains("comfort"); },
+};
+
 const store = createStore(stage);
 let view = null;
 let unsub = null;
@@ -20,7 +27,7 @@ function ctx() {
     dispatch: (ev) => store.dispatch(ev),
     getState: () => store.getState(),
     audio,
-    comfort: html.classList.contains("comfort"),
+    comfort,
     reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
     announce(text) { announced.push(text); live.textContent = text; },
     t0: 0,

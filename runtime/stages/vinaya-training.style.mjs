@@ -1,5 +1,5 @@
 // Scoped styles for the vinaya-training view, injected by the view itself (so the page needs no extra CSS file).
-// Comfort mode (html.comfort): every text >= 28px, every control >= 56x56 CSS px, no animation.
+// Comfort mode (html.comfort or [data-comfort="1"] from ctx.comfort.on): every text >= 28px, every control >= 56x56 CSS px, no animation.
 export const VINAYA_TRAINING_CSS = `
 .vinaya-training{--vt-ink:var(--ink,#2a2118);--vt-surface:var(--surface,#fffaf0);--vt-line:var(--line,#bba98c);--vt-accent:var(--accent,#7a4a1c);--vt-on-accent:var(--on-accent,#fff);--vt-focus:var(--focus,#0b57d0);--vt-note:var(--note,#efe3cc);
   color:var(--vt-ink);font-size:1rem;line-height:1.7;max-width:36rem;margin:.6em auto;overflow-wrap:anywhere}
@@ -40,8 +40,8 @@ export const VINAYA_TRAINING_CSS = `
 @keyframes vinaya-training-sway{from{transform:translateY(0)}to{transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.vinaya-training *,.vinaya-training *::before,.vinaya-training *::after{animation:none!important;transition:none!important}}
 .vinaya-training[data-calm="1"] *,.vinaya-training[data-calm="1"] *::before,.vinaya-training[data-calm="1"] *::after{animation:none!important;transition:none!important}
-html.comfort .vinaya-training{font-size:max(28px,1rem)}
-html.comfort .vinaya-training *{animation:none!important;transition:none!important}
-html.comfort .vinaya-training .vinaya-training-tag,html.comfort .vinaya-training .vinaya-training-note,html.comfort .vinaya-training blockquote cite{font-size:max(28px,1em)}
-html.comfort .vinaya-training button{min-height:56px;min-width:56px}
+html.comfort .vinaya-training,.vinaya-training[data-comfort="1"]{font-size:max(28px,1rem)}
+html.comfort .vinaya-training *,.vinaya-training[data-comfort="1"] *{animation:none!important;transition:none!important}
+html.comfort .vinaya-training .vinaya-training-tag,html.comfort .vinaya-training .vinaya-training-note,html.comfort .vinaya-training blockquote cite,.vinaya-training[data-comfort="1"] .vinaya-training-tag,.vinaya-training[data-comfort="1"] .vinaya-training-note,.vinaya-training[data-comfort="1"] blockquote cite{font-size:max(28px,1em)}
+html.comfort .vinaya-training button,.vinaya-training[data-comfort="1"] button{min-height:56px;min-width:56px}
 `;

@@ -314,7 +314,15 @@ export function mount(el, ctx) {
     });
     on(u.cardBtn, "pointerdown", (ev) => { if (ev.button > 0) return; startDrag(id, u.cardBtn, ev, "pointer"); });
     on(u.cardBtn, "mousedown", (ev) => { if (ev.button > 0) return; startDrag(id, u.cardBtn, ev, "mouse"); });
-    on(u.cardBtn, "lostpointercapture", (ev) => { if (drag && drag.kind === "pointer" && ev.pointerId === drag.id) endDrag(ev, true); });
+    on(u.cardBtn, "lostpointercapture", (ev) => {
+      if (!drag || drag.kind !== "pointer" || ev.pointerId !== drag.id) return;
+      // Capture loss alone is not a release: while a button is still pressed the window
+      // move/up tracking above still owns the drag, so a mid-press lostpointercapture
+      // (WebKit can fire one without an up) must not cancel a live lift and reset
+      // data-dragging to "0". With no button pressed the up was missed; cancel then.
+      if (ev.buttons) return;
+      endDrag(ev, true);
+    });
     const s = slots.get(id);
     on(s.slotBtn, "click", () => {
       if (swallowClick) { swallowClick = false; return; }

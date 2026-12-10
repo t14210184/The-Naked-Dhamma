@@ -55,7 +55,7 @@ export function mount(el, ctx) {
   const on = (node, type, fn) => { node.addEventListener(type, fn); offs.push(() => node.removeEventListener(type, fn)); };
 
   // ---- DOM ----
-  const root = el_(doc, "div", { class: "vinaya-quorum", "data-vinaya-quorum": "1", "data-seated": "0", "data-outcome": "", "data-skeleton": "", "data-tried-count": "0", "data-all-tried": "0", "data-calm": "0", "data-dragging": "0", "data-drag-over": "" });
+  const root = el_(doc, "div", { class: "vinaya-quorum", "data-vinaya-quorum": "1", "data-seated": "0", "data-outcome": "", "data-skeleton": "", "data-tried-count": "0", "data-all-tried": "0", "data-calm": "0", "data-comfort": "0", "data-dragging": "0", "data-drag-over": "" });
   const style = el_(doc, "style", { "data-vinaya-quorum-style": "1" });
   style.textContent = VINAYA_QUORUM_CSS;
   const tag = el_(doc, "p", { class: "vinaya-quorum-tag" }, `${text.tag}　·　${text.modelTag}`);
@@ -116,11 +116,19 @@ export function mount(el, ctx) {
 
   // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
   const mq = win && win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  const calm = () => !!(ctx.reducedMotion || html.classList.contains("comfort") || (mq && mq.matches));
+  const isComfort = () => !!(
+    (ctx.comfort && typeof ctx.comfort === "object" ? ctx.comfort.on : ctx.comfort) ||
+    html.classList.contains("comfort")
+  );
+  const calm = () => !!(ctx.reducedMotion || isComfort() || (mq && mq.matches));
   let disposed = false;
-  const applyCalm = () => { root.setAttribute("data-calm", calm() ? "1" : "0"); };
+  const applyCalm = () => {
+    root.setAttribute("data-calm", calm() ? "1" : "0");
+    root.setAttribute("data-comfort", isComfort() ? "1" : "0");
+  };
   const onMq = () => applyCalm();
   if (mq && mq.addEventListener) mq.addEventListener("change", onMq);
+  const unsubComfort = ctx.comfort && typeof ctx.comfort.subscribe === "function" ? ctx.comfort.subscribe(applyCalm) : null;
   const mo = win && win.MutationObserver ? new win.MutationObserver(applyCalm) : null;
   if (mo) mo.observe(html, { attributes: true, attributeFilter: ["class"] });
 
@@ -173,7 +181,7 @@ export function mount(el, ctx) {
       if (n >= MAX_SEATED) return base + sound + text.fullCaption;
       return base + sound + text.betweenCaption;
     }
-    if (triedCount(game) === 0) return prev && prev.seated > 0 ? text.resetCaption : text.startCaption;
+    if (triedCount(game) === 0) return prev && (prev.seated > 0 || triedCount(prev) > 0) ? text.resetCaption : text.startCaption;
     return text.retryCaption;
   }
 
@@ -227,7 +235,30 @@ export function mount(el, ctx) {
     act({ type: "SEAT" }, text.alreadyFull);
   }
 
-  let drag = null, dragOffs = [], swallowClick = false;
+  let drag = null, dragOffs = [], swallowClick = false, swallowTimer = null, keyboardClickPending = false;
+  // A drag-up swallow must only suppress the click that same drag generates. It is armed in
+  // endDrag and cleared on any new press, on keydown, on focus change, when consumed by a
+  // pointer click, and by a short timer backstop, so a drag released off seatBtn (no click
+  // reaches seatBtn/boardBtn) or cancelled can never leave it stale to swallow a later
+  // keyboard or pointer activation on another control.
+  function clearSwallowClick() {
+    swallowClick = false;
+    if (swallowTimer !== null) { if (win) win.clearTimeout(swallowTimer); swallowTimer = null; }
+  }
+  function armSwallowClick() {
+    clearSwallowClick();
+    swallowClick = true;
+    if (win && win.setTimeout) swallowTimer = win.setTimeout(() => { swallowClick = false; swallowTimer = null; }, 350);
+  }
+  function consumeSwallow(ev) {
+    // A keyboard-made click (Enter/Space: keydown seen on this view, detail 0) never
+    // consults the flag. A pointer click consumes a still-armed flag exactly once.
+    const fromKeyboard = keyboardClickPending && ev && ev.detail === 0;
+    keyboardClickPending = false;
+    if (fromKeyboard) { clearSwallowClick(); return false; }
+    if (swallowClick) { clearSwallowClick(); return true; }
+    return false;
+  }
   // The drop target is the visible mat board button itself: hit-test its own bounding box.
   const overBoard = (x, y) => {
     if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
@@ -256,7 +287,7 @@ export function mount(el, ctx) {
     endDragListeners();
     clearDragVisual(d);
     if (!d.active) return; // a plain tap: the click handler seats the figure
-    swallowClick = true;
+    armSwallowClick();
     if (cancelled) return;
     if (overBoard(ev.clientX, ev.clientY)) seatOne();
     else { setCaption(text.droppedAway); ctx.announce(text.droppedAway); }
@@ -288,24 +319,33 @@ export function mount(el, ctx) {
   }
   function startDrag(ev, kind) {
     if (disposed || drag) return;
-    swallowClick = false; // a fresh press supersedes any stale drag-up swallow
+    clearSwallowClick(); // a fresh press supersedes any stale drag-up swallow
     drag = { kind, btn: seatBtn, id: kind === "pointer" ? ev.pointerId : null, sx: ev.clientX, sy: ev.clientY, active: false };
     if (kind === "pointer") { try { seatBtn.setPointerCapture(ev.pointerId); } catch { /* synthetic events may lack an active pointer */ } }
     attachDragListeners();
   }
 
-  on(seatBtn, "click", () => {
-    if (swallowClick) { swallowClick = false; return; }
+  on(seatBtn, "click", (ev) => {
+    if (consumeSwallow(ev)) return;
     seatOne();
   });
   on(seatBtn, "pointerdown", (ev) => { if (ev.button > 0) return; startDrag(ev, "pointer"); });
   on(seatBtn, "mousedown", (ev) => { if (ev.button > 0) return; startDrag(ev, "mouse"); });
   on(seatBtn, "lostpointercapture", (ev) => { if (drag && drag.kind === "pointer" && ev.pointerId === drag.id) endDrag(ev, true); });
-  on(boardBtn, "click", () => {
-    if (swallowClick) { swallowClick = false; return; }
+  on(boardBtn, "click", (ev) => {
+    if (consumeSwallow(ev)) return;
     setCaption(text.boardHint);
     ctx.announce(text.boardHint);
   });
+  // Any new press, keydown or focus change inside the view supersedes a stale drag-up
+  // swallow, so a keyboard or pointer activation after a completed, cancelled or
+  // off-target drag is never swallowed.
+  on(root, "keydown", (ev) => {
+    if (ev.key === "Enter" || ev.key === " " || ev.key === "Spacebar") { keyboardClickPending = true; clearSwallowClick(); }
+  });
+  on(root, "focusin", () => clearSwallowClick());
+  on(root, "pointerdown", () => { keyboardClickPending = false; clearSwallowClick(); });
+  on(root, "mousedown", () => { keyboardClickPending = false; clearSwallowClick(); });
   on(bUnseat, "click", () => act({ type: "UNSEAT" }, text.nothingToUnseat));
   on(bReset, "click", () => act({ type: "RESET" }, text.resetCaption));
   on(bAgain, "click", () => {
@@ -321,9 +361,11 @@ export function mount(el, ctx) {
     dispose() {
       if (disposed) return;
       disposed = true;
+      clearSwallowClick();
       endDragListeners();
       for (const off of offs) off();
       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
+      if (unsubComfort) unsubComfort();
       if (mo) mo.disconnect();
       root.remove();
     },

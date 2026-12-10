@@ -235,6 +235,14 @@ test("focus: .vinaya-ovada :focus-visible outline is at least 2px wide", () => {
   assert.ok(width >= 2, `.vinaya-ovada :focus-visible outline width must be >= 2px, got ${width}px`);
 });
 
+test("placed slot note text uses on-accent ink, not muted ink on the accent background", () => {
+  const rule = findExactRule('.vinaya-ovada .vinaya-ovada-slot[aria-pressed="true"] .vinaya-ovada-note');
+  assert.ok(rule, 'missing rule with selector exactly ".vinaya-ovada .vinaya-ovada-slot[aria-pressed=\\"true\\"] .vinaya-ovada-note"');
+  const color = declValue(rule, "color");
+  assert.ok(color && color.includes("var(--vo-on-accent)"), `placed slot note colour must use var(--vo-on-accent), got "${color}"`);
+  assert.ok(!color.includes("var(--vo-muted)"), `placed slot note colour must not use var(--vo-muted) on the accent background, got "${color}"`);
+});
+
 test("text colours come from the shared theme variables, not hard-coded ink", () => {
   const root = findExactRule(".vinaya-ovada");
   assert.ok(root, "missing .vinaya-ovada rule");

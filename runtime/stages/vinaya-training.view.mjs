@@ -2,7 +2,8 @@
 // Every action is a real <button>; the view never touches state, it only calls ctx.dispatch.
 // One verb: slide the wooden marker to a position on the board. Pressing a position button slides
 // the marker there; clicking a disc on the board does the same; dragging a position button onto
-// the matching visible disc on the board (hit-tested by that disc's own bounding box) dispatches
+// the matching visible station on the board (hit-tested by that station group's own bounding
+// box, the same element that listens for clicks) dispatches
 // exactly the same SLIDE event. The board is a modern adaptation（現代改編／示意）: not a reconstruction
 // of any historical scene, and no figure or face is drawn.
 import scene, { extras, text } from "../../content/scenes/vinaya-training.scene.mjs";
@@ -110,7 +111,7 @@ export function mount(el, ctx) {
   const on = (node, type, fn) => { node.addEventListener(type, fn); offs.push(() => node.removeEventListener(type, fn)); };
 
   // ---- DOM ----
-  const root = el_(doc, "div", { class: "vinaya-training", "data-vinaya-training": "1", "data-marker": "", "data-outcome": "", "data-tried-count": "0", "data-all": "0", "data-calm": "0", "data-dragging": "0", "data-drag-over": "" });
+  const root = el_(doc, "div", { class: "vinaya-training", "data-vinaya-training": "1", "data-marker": "", "data-outcome": "", "data-tried-count": "0", "data-all": "0", "data-calm": "0", "data-comfort": "0", "data-dragging": "0", "data-drag-over": "" });
   const style = el_(doc, "style", { "data-vinaya-training-style": "1" });
   style.textContent = VINAYA_TRAINING_CSS;
   const tag = el_(doc, "p", { class: "vinaya-training-tag" }, `${text.tag}　·　${text.modelTag}`);
@@ -144,10 +145,10 @@ export function mount(el, ctx) {
       el_(doc, "cite", null, sourceCaption({ witness: "claim", field: stop.claimField })));
     const rows = [];
     for (const row of stop.witnesses) {
+      const cite = el_(doc, "cite", null, sourceCaption({ witness: row.witness, field: row.field }));
+      const quote = el_(doc, "blockquote", { "data-witness-quote": `${stop.id}:${row.witness}` }, row.snippet, cite);
       rows.push(el_(doc, "div", { class: "vinaya-training-witness", "data-witness-row": `${stop.id}:${row.witness}` },
-        el_(doc, "h4", null, extras.witnessLabels[row.witness]),
-        el_(doc, "blockquote", { "data-witness-quote": `${stop.id}:${row.witness}` }, row.snippet,
-          el_(doc, "cite", null, `${sourceCaption({ witness: row.witness, field: row.field })}｜${text.witnessSource(extras.witnessLabels[row.witness])}`))));
+        el_(doc, "h4", null, extras.witnessLabels[row.witness]), quote));
     }
     const block = el_(doc, "div", { class: "vinaya-training-stopblock", "data-stop-block": stop.id, hidden: "" },
       el_(doc, "h4", null, text.stopTitle(labelOf(stop.id))), claimBlock, ...rows);
@@ -181,13 +182,31 @@ export function mount(el, ctx) {
   root.append(style, tag, invite, stage, dragHint, caption, actions, readout, closing);
   el.appendChild(root);
 
-  // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
+  // ---- motion preference (reduced-motion media, comfort object/class, ctx flag) ----
+  // ctx.comfort is the lifecycle object { on, subscribe } (runtime/core/lifecycle.mjs,
+  // runtime/core/comfort.mjs); a bare boolean is tolerated. Comfort arriving only via
+  // ctx.comfort.on (no html.comfort class) must calm and resize this scene too, live:
+  // subscribe() drives applyCalm, and [data-comfort="1"] carries the same sizes as html.comfort.
   const mq = win && win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  const calm = () => !!(ctx.reducedMotion || html.classList.contains("comfort") || (mq && mq.matches));
+  const isComfort = () => !!(
+    (ctx.comfort && typeof ctx.comfort === "object" ? ctx.comfort.on : ctx.comfort) ||
+    html.classList.contains("comfort")
+  );
+  const calm = () => !!(ctx.reducedMotion || isComfort() || (mq && mq.matches));
   let disposed = false;
-  const applyCalm = () => { root.setAttribute("data-calm", calm() ? "1" : "0"); };
+  const applyCalm = () => {
+    root.setAttribute("data-calm", calm() ? "1" : "0");
+    root.setAttribute("data-comfort", isComfort() ? "1" : "0");
+  };
   const onMq = () => applyCalm();
   if (mq && mq.addEventListener) mq.addEventListener("change", onMq);
+  // The comfort subscription is live-update plumbing only: the initial isComfort() read above
+  // and the html-class MutationObserver below already cover mount, so a subscribe that throws
+  // (or returns no unsubscribe) must never fail the mount itself.
+  let unsubComfort = null;
+  try {
+    if (ctx.comfort && typeof ctx.comfort.subscribe === "function") unsubComfort = ctx.comfort.subscribe(applyCalm);
+  } catch { unsubComfort = null; }
   const mo = win && win.MutationObserver ? new win.MutationObserver(applyCalm) : null;
   if (mo) mo.observe(html, { attributes: true, attributeFilter: ["class"] });
 
@@ -268,11 +287,31 @@ export function mount(el, ctx) {
     act({ type: "SLIDE", to: stop }, text.alreadyThere(labelOf(stop)));
   }
 
-  let drag = null, dragOffs = [], swallowClick = false;
-  // The drop target is the visible disc on the board itself: hit-test its own bounding box.
+  let drag = null, dragOffs = [], swallowClick = false, swallowBtn = null, swallowTimer = null, keyboardClickPending = false;
+  // A drag-up swallow must only suppress the click that the same drag generates on the same
+  // button. It is cleared on any new press, on an activation keydown, when consumed, and by a
+  // short timer as a backstop, so it can never stay stale and swallow a later keyboard
+  // (Enter/Space) or pointer activation on another control. (No focusin clear: completing a
+  // drag focuses the closing heading inside the drag's own slide, before its click arrives;
+  // clearing there would let that click slide again and overwrite the placed caption.)
+  function clearSwallowClick() {
+    swallowClick = false;
+    swallowBtn = null;
+    if (swallowTimer !== null) { if (win) win.clearTimeout(swallowTimer); swallowTimer = null; }
+  }
+  function armSwallowClick(btn) {
+    clearSwallowClick();
+    swallowClick = true;
+    swallowBtn = btn;
+    if (win && win.setTimeout) swallowTimer = win.setTimeout(() => { swallowClick = false; swallowBtn = null; swallowTimer = null; }, 350);
+  }
+  // The drop target is the station group on the board itself: hit-test its own bounding box.
+  // This is the same element the click handler below listens on (art.stations), so the ring and
+  // shadow area that accept a click also accept a drop; the inner disc alone must not define
+  // only one of the two.
   const overStation = (stop, x, y) => {
-    if (!Number.isFinite(x) || !Number.isFinite(y) || !art.discs[stop]) return false;
-    const r = art.discs[stop].getBoundingClientRect();
+    if (!Number.isFinite(x) || !Number.isFinite(y) || !art.stations[stop]) return false;
+    const r = art.stations[stop].getBoundingClientRect();
     return r.width > 0 && r.height > 0 && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
   };
   const setOver = (stop) => {
@@ -312,7 +351,7 @@ export function mount(el, ctx) {
     endDragListeners();
     clearDragVisual(d);
     if (!d.active) return; // a plain tap: the click handler slides the marker
-    swallowClick = true;
+    armSwallowClick(d.btn);
     if (cancelled) return;
     if (overStation(d.stop, ev.clientX, ev.clientY)) slideTo(d.stop);
     else { setCaption(text.droppedAway); ctx.announce(text.droppedAway); }
@@ -349,7 +388,8 @@ export function mount(el, ctx) {
   }
   function startDrag(stop, btn, ev, kind) {
     if (disposed || drag) return;
-    swallowClick = false; // a fresh press supersedes any stale drag-up swallow
+    keyboardClickPending = false;
+    clearSwallowClick(); // a fresh press supersedes any stale drag-up swallow
     drag = { kind, stop, btn, id: kind === "pointer" ? ev.pointerId : null, sx: ev.clientX, sy: ev.clientY, active: false };
     // Pause the decorative sway while a press is live (CSS keys on data-pressing, cleared in
     // clearDragVisual): the running SVG animation must not contend with the drag's moves.
@@ -360,8 +400,15 @@ export function mount(el, ctx) {
 
   for (const id of STOPS) {
     const btn = stopButtons[id];
-    on(btn, "click", () => {
-      if (swallowClick) { swallowClick = false; return; }
+    on(btn, "click", (ev) => {
+      // Keyboard Enter/Space never consults the swallow flag: a keydown-made click
+      // (keyboardClickPending, detail 0) proceeds and clears it. A pointer click consumes
+      // a still-armed flag exactly once, and only on the button that was dragged.
+      const fromKeyboard = keyboardClickPending && ev && ev.detail === 0;
+      keyboardClickPending = false;
+      if (fromKeyboard) clearSwallowClick();
+      else if (swallowClick && swallowBtn === btn) { clearSwallowClick(); return; }
+      else if (swallowClick) clearSwallowClick();
       slideTo(id);
     });
     on(btn, "pointerdown", (ev) => { if (ev.button > 0) return; startDrag(id, btn, ev, "pointer"); });
@@ -378,6 +425,13 @@ export function mount(el, ctx) {
     // Tapping the visible disc on the board itself slides the marker to the same position.
     on(art.stations[id], "click", () => slideTo(id));
   }
+  // Any new press or activation keydown inside the view supersedes a stale drag-up swallow,
+  // so a keyboard or pointer activation after a completed/cancelled drag is never swallowed.
+  on(root, "keydown", (ev) => {
+    if (ev.key === "Enter" || ev.key === " " || ev.key === "Spacebar") { keyboardClickPending = true; clearSwallowClick(); }
+  });
+  on(root, "pointerdown", () => { keyboardClickPending = false; clearSwallowClick(); });
+  on(root, "mousedown", () => { keyboardClickPending = false; clearSwallowClick(); });
   on(bRetry, "click", () => act({ type: "RETRY" }, text.nothingToRetry));
   on(bReset, "click", () => act({ type: "RESET" }, text.resetCaption));
   on(bAgain, "click", () => {
@@ -393,8 +447,10 @@ export function mount(el, ctx) {
     dispose() {
       if (disposed) return;
       disposed = true;
+      clearSwallowClick();
       endDragListeners();
       for (const off of offs) off();
+      if (typeof unsubComfort === "function") { try { unsubComfort(); } catch { /* already gone */ } }
       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
       if (mo) mo.disconnect();
       root.remove();

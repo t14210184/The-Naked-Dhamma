@@ -165,6 +165,13 @@ try {
       eq(await bg.getAttribute("focusable"), "false", "backdrop svg focusable=false");
       const bgBox = await bg.boundingBox();
       ok(bgBox && bgBox.width > 100 && bgBox.height > 80, "backdrop svg has non-zero box");
+      const artSvg = page.locator(".pavarana-stage svg.pavarana-art");
+      eq(await artSvg.getAttribute("aria-hidden"), "true", "stage art svg aria-hidden (decorative; state is given as text)");
+      eq(await artSvg.getAttribute("focusable"), "false", "stage art svg focusable=false");
+      eq(await artSvg.getAttribute("role"), null, "stage art svg has no role=img wrapper around the interactive token");
+      eq(await page.locator('[data-part="token"]').getAttribute("aria-hidden"), "true", "drag token aria-hidden (panel buttons are the operable alternative)");
+      eq(await page.locator(`[data-part="slip-${PANELS[0]}"]`).getAttribute("aria-hidden"), "true", "panel slip aria-hidden");
+      eq(await page.locator(`[data-part="shutter-${PANELS[0]}"]`).getAttribute("aria-hidden"), "true", "panel shutter aria-hidden");
 
       const layerCheck = await page.evaluate(() => {
         const bgLayers = [...document.querySelectorAll(".pavarana-stage svg.pavarana-bg [data-layer]")];
@@ -239,15 +246,16 @@ try {
       await noOverflow(page, "closing");
     });
 
-    await R.T("closing has 你看到的 / 經文說的 / 模型的限制; quotes and limits are literal registry text", async () => {
+    await R.T("closing has 你看到的 / 經文說的 / 傳本之間的差異 / 模型的限制; quotes, differences and limits are literal registry text", async () => {
       const c = await page.locator(".pavarana-closing").innerText();
-      for (const hd of ["你看到的", "經文說的", "模型的限制"]) ok(c.includes(hd), "missing " + hd);
+      for (const hd of ["你看到的", "經文說的", "傳本之間的差異", "模型的限制"]) ok(c.includes(hd), "missing " + hd);
       const quotes = await page.locator(".pavarana-closing blockquote").evaluateAll((n) => n.map((b) => ({ who: b.dataset.quote, t: b.firstChild.textContent })));
       eq(quotes.length, scene.quotes.length, "only the scene quotes are shown, no story copy");
       for (const q of quotes) {
         const field = q.who === "claim" ? claim.story : (scene.quotes.find((s) => s.witness === q.who) && evidence(q.who)[scene.quotes.find((s) => s.witness === q.who).field]);
         ok(field && field.includes(q.t), "not literal: " + q.t);
       }
+      eq((await page.locator("[data-differences]").innerText()).trim(), claim.differences, "differences verbatim from the registry in the interactive closing");
       eq((await page.locator("[data-limits]").innerText()).trim(), claim.limitations, "limits verbatim");
       for (const id of PANELS) ok(c.includes(extras.witnessLabels[id]), "witness title " + id);
     });
@@ -277,6 +285,17 @@ try {
       await page.locator("#source-stub").click();
       eq(await attr(page, "data-front"), PANELS[1], "game untouched by source view");
       eq((await history(page)).length, before, "no game history entry for a source view");
+    });
+
+    await R.T("retry idle state is data-idle, never aria-disabled, and stays operable", async () => {
+      const retry = page.locator(act("retry"));
+      eq(await retry.getAttribute("aria-disabled"), null, "retry carries no aria-disabled while a panel is in front");
+      eq(await retry.getAttribute("data-idle"), "false", "retry data-idle=false with a panel in front");
+      await press(page, "click", "reset");
+      eq(await retry.getAttribute("data-idle"), "true", "retry data-idle=true with nothing in front");
+      eq(await retry.getAttribute("aria-disabled"), null, "idle retry still carries no aria-disabled");
+      await press(page, "click", "retry");
+      ok((await page.locator(".pavarana-caption").innerText()).includes("不用收"), "idle retry still announces why nothing closed");
     });
 
     await R.T("zero console errors and page errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
@@ -425,9 +444,12 @@ try {
   {
     const { ctx, page, errs } = await open(390, { touch: true });
     await R.T("toggling comfort at runtime calms the scene, and toggling back restores it", async () => {
+      eq(await page.evaluate(() => typeof window.__h.comfort), "object", "harness comfort is an object {on}, not a boolean");
+      eq(await page.evaluate(() => window.__h.comfort.on), false, "harness comfort.on is live and false at start");
       eq(await attr(page, "data-calm"), "0");
       eq(await page.locator('[data-layer="far"]').evaluate((n) => getComputedStyle(n).animationName), "pavarana-sway");
       await page.locator("#comfort-toggle").tap();
+      eq(await page.evaluate(() => window.__h.comfort.on), true, "harness comfort.on follows the live comfort class");
       await page.waitForFunction(() => document.querySelector(".pavarana").dataset.calm === "1");
       eq(await page.locator('[data-layer="far"]').evaluate((n) => getComputedStyle(n).animationName), "none");
       await page.locator("#comfort-toggle").tap();

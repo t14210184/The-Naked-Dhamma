@@ -360,6 +360,63 @@ try {
     await ctx.close();
   }
 
+  R.group("reset-announcement");
+  {
+    const { ctx, page, errs } = await open(390, { touch: false });
+    await R.T("unseating everyone then reset announces the reset, not the start caption", async () => {
+      eq((await page.locator(".vinaya-quorum-caption").innerText()).trim(), text.startCaption, "fresh page shows the start caption");
+      await seatN(page, "click", 4);
+      eq(await attr(page, "data-outcome"), "four");
+      for (let i = 0; i < 4; i++) await press(page, "click", "unseat");
+      eq(await attr(page, "data-seated"), "0");
+      ok((await page.locator(".vinaya-quorum-caption").innerText()).includes("墊子上的人都離座了"), "retry caption after unseating everyone");
+      await press(page, "click", "reset");
+      eq((await page.locator(".vinaya-quorum-caption").innerText()).trim(), text.resetCaption, "reset after unseating everyone announces resetCaption");
+      const ann = await page.evaluate(() => window.__h.announced);
+      eq(ann[ann.length - 1].trim(), text.resetCaption, "live region received resetCaption");
+      eq(await attr(page, "data-tried-count"), "0");
+    });
+    await R.T("reset directly from seated figures also announces the reset", async () => {
+      await seatN(page, "click", 2);
+      await press(page, "click", "reset");
+      eq((await page.locator(".vinaya-quorum-caption").innerText()).trim(), text.resetCaption);
+      eq(await attr(page, "data-seated"), "0");
+    });
+    await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
+    await ctx.close();
+  }
+
+  R.group("drag-then-keyboard");
+  {
+    const { ctx, page, errs } = await open(390, { touch: false });
+    const dragAway = async () => {
+      await page.evaluate(() => document.querySelector(".vinaya-quorum-panel").scrollIntoView({ block: "start" }));
+      const c = await page.locator(act("seat")).boundingBox();
+      ok(c, "seat token boundingBox");
+      await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(c.x + c.width / 2, c.y - 120, { steps: 8 });
+      eq(await attr(page, "data-dragging"), "1", "drag lifted the token");
+      await page.mouse.up();
+    };
+    await R.T("a drag released off the board seats nothing, and the first keyboard activation after it still registers", async () => {
+      await dragAway();
+      eq(await attr(page, "data-seated"), "0", "drop away from the board seats nothing");
+      ok((await page.locator(".vinaya-quorum-caption").innerText()).includes("沒有坐到墊子上"), "dropped-away message");
+      await press(page, "kbd", "seat", "Enter");
+      eq(await attr(page, "data-seated"), "1", "Enter on seat registers immediately after the off-target drag (a stale swallow would eat it)");
+    });
+    await R.T("a board activation after another off-target drag is not swallowed either", async () => {
+      await dragAway();
+      eq(await attr(page, "data-seated"), "1", "second drop away still seats nothing");
+      await press(page, "kbd", "board", "Space");
+      eq((await page.locator(".vinaya-quorum-caption").innerText()).trim(), text.boardHint, "Space on the board shows the board hint after the drag");
+      eq(await attr(page, "data-seated"), "1", "board hint seats nothing");
+    });
+    await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
+    await ctx.close();
+  }
+
   R.group("comfort");
   for (const width of [320, 390]) {
     const { ctx, page, errs } = await open(width, { touch: true, query: "?comfort=1" });
@@ -418,6 +475,87 @@ try {
       eq(await page.locator("[data-sway]").evaluate((n) => getComputedStyle(n).animationName), "none");
       await page.locator("#comfort-toggle").tap();
       await page.waitForFunction(() => document.querySelector(".vinaya-quorum").dataset.calm === "0");
+    });
+    await R.T("harness ctx.comfort is a live { on } object with subscribe/setComfort, matching lifecycle.mjs", async () => {
+      const shape = await page.evaluate(() => {
+        const c = window.__h.comfort;
+        return { type: typeof c, onType: typeof (c && c.on), hasSubscribe: !!(c && typeof c.subscribe === "function"), hasSetComfort: !!(c && typeof c.setComfort === "function"), on: c && c.on };
+      });
+      eq(shape.type, "object", "comfort is an object, not a boolean");
+      eq(shape.onType, "boolean", "comfort.on is a boolean");
+      eq(shape.hasSubscribe, true, "comfort.subscribe exists");
+      eq(shape.hasSetComfort, true, "comfort.setComfort exists");
+      eq(shape.on, false, "comfort off after the toggle-back test");
+    });
+    await R.T("ctx.comfort as { on: true } (no html.comfort, no reducedMotion) calms the view", async () => {
+      const res = await page.evaluate(async () => {
+        const { mount } = await import("/runtime/stages/vinaya-quorum.view.mjs");
+        const host = document.createElement("div");
+        document.body.appendChild(host);
+        const v = mount(host, {
+          dispatch: (e) => window.__h.store.dispatch(e),
+          getState: () => window.__h.store.getState(),
+          audio: { enabled: false, play() {} },
+          comfort: { on: true },
+          reducedMotion: false,
+          announce: () => {},
+          t0: 0,
+        });
+        const rootEl = host.querySelector(".vinaya-quorum");
+        const out = {
+          calm: rootEl.dataset.calm,
+          comfort: rootEl.dataset.comfort,
+          sway: getComputedStyle(rootEl.querySelector("[data-sway]")).animationName,
+          tr: getComputedStyle(rootEl.querySelector('[data-act="seat"]')).transitionDuration,
+          htmlComfort: document.documentElement.classList.contains("comfort"),
+        };
+        v.dispose();
+        host.remove();
+        return out;
+      });
+      eq(res.calm, "1", "ctx.comfort.on sets data-calm=1");
+      eq(res.comfort, "1", "ctx.comfort.on sets data-comfort=1");
+      eq(res.sway, "none", "ctx.comfort.on stops the sway animation");
+      eq(res.tr, "0s", "ctx.comfort.on stops transitions");
+      eq(res.htmlComfort, false, "no html.comfort class involved");
+    });
+    await R.T("live ctx.comfort.subscribe flips calm both ways without html.comfort, and dispose unsubscribes", async () => {
+      const res = await page.evaluate(async () => {
+        const { mount } = await import("/runtime/stages/vinaya-quorum.view.mjs");
+        const host = document.createElement("div");
+        document.body.appendChild(host);
+        let notifyFn = null;
+        const comfortObj = { on: false, subscribe(fn) { notifyFn = fn; return () => { notifyFn = null; }; } };
+        const v = mount(host, {
+          dispatch: (e) => window.__h.store.dispatch(e),
+          getState: () => window.__h.store.getState(),
+          audio: { enabled: false, play() {} },
+          comfort: comfortObj,
+          reducedMotion: false,
+          announce: () => {},
+          t0: 0,
+        });
+        const rootEl = host.querySelector(".vinaya-quorum");
+        const snap = () => ({ calm: rootEl.dataset.calm, comfort: rootEl.dataset.comfort, sway: getComputedStyle(rootEl.querySelector("[data-sway]")).animationName, htmlComfort: document.documentElement.classList.contains("comfort") });
+        const off = snap();
+        comfortObj.on = true; if (notifyFn) notifyFn(comfortObj);
+        const onSnap = snap();
+        comfortObj.on = false; if (notifyFn) notifyFn(comfortObj);
+        const offAgain = snap();
+        v.dispose();
+        const unsubscribed = notifyFn === null;
+        host.remove();
+        return { off, onSnap, offAgain, unsubscribed };
+      });
+      eq(res.off.calm, "0", "comfort off: not calm");
+      eq(res.off.sway, "vq-sway", "comfort off: sway runs");
+      eq(res.onSnap.calm, "1", "subscribe notify with on=true calms the view");
+      eq(res.onSnap.comfort, "1", "subscribe notify sets data-comfort=1");
+      eq(res.onSnap.sway, "none", "subscribe notify stops the sway");
+      eq(res.onSnap.htmlComfort, false, "no html.comfort class involved");
+      eq(res.offAgain.calm, "0", "subscribe notify with on=false restores motion");
+      eq(res.offAgain.sway, "vq-sway", "sway runs again");
+      eq(res.unsubscribed, true, "dispose unsubscribes from ctx.comfort");
     });
     await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();

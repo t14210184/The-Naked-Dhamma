@@ -11,6 +11,28 @@ const audioLog = [];
 const audio = { enabled: params.get("audio") === "1", play(spec) { if (audio.enabled) audioLog.push(spec); } };
 const live = document.getElementById("live");
 
+// Comfort service matching runtime/core/lifecycle.mjs + runtime/core/comfort.mjs: ctx.comfort is an
+// object { on, reducedMotion, subscribe(fn) -> unsubscribe, setComfort(v) }, never a bare boolean.
+// Mirrors createComfort in runtime/core/comfort.mjs.
+// `on` reads the html.comfort class, or the ctx-only object state set by ?comfortObj=1 /
+// setObjectOnly (no html class), so the e2e can prove the view honours ctx.comfort.on/subscribe.
+const comfortSubs = new Set();
+let comfortObjOn = params.get("comfortObj") === "1";
+const comfort = {
+  get on() { return comfortObjOn || html.classList.contains("comfort"); },
+  get reducedMotion() { return comfort.on || matchMedia("(prefers-reduced-motion: reduce)").matches; },
+  subscribe(fn) { comfortSubs.add(fn); return () => comfortSubs.delete(fn); },
+  setComfort(v) {
+    comfortObjOn = !!v;
+    html.classList.toggle("comfort", !!v);
+    for (const fn of [...comfortSubs]) { try { fn(comfort); } catch { /* ignore */ } }
+  },
+  setObjectOnly(v) {
+    comfortObjOn = !!v;
+    for (const fn of [...comfortSubs]) { try { fn(comfort); } catch { /* ignore */ } }
+  },
+};
+
 const store = createStore(stage);
 let view = null;
 let unsub = null;
@@ -20,8 +42,8 @@ function ctx() {
     dispatch: (ev) => store.dispatch(ev),
     getState: () => store.getState(),
     audio,
-    comfort: html.classList.contains("comfort"),
-    reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
+    comfort,
+    get reducedMotion() { return comfort.reducedMotion; },
     announce(text) { announced.push(text); live.textContent = text; },
     t0: 0,
   };
@@ -39,8 +61,8 @@ function disposeView() {
   unsub = null; view = null;
 }
 
-document.getElementById("comfort-toggle").addEventListener("click", () => html.classList.toggle("comfort"));
+document.getElementById("comfort-toggle").addEventListener("click", () => comfort.setComfort(!comfort.on));
 document.getElementById("source-stub").addEventListener("click", () => store.dispatch({ type: "SOURCE_VIEW", id: "E52-PALI" }));
 
-window.__h = { store, mountView, disposeView, announced, audioLog, audio, isMounted: () => !!view };
+window.__h = { store, mountView, disposeView, announced, audioLog, audio, comfort, isMounted: () => !!view };
 try { await mountView(); window.__ready = true; } catch (e) { window.__mountError = String(e && e.stack || e); window.__ready = true; }

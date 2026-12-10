@@ -22,7 +22,7 @@ export const PAVARANA_CSS = `
 .pavarana button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--s-ink);background:var(--s-surface);border:2px solid var(--s-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
 .pavarana .pavarana-open{flex:1 1 12em}
 .pavarana button[aria-pressed=true]{background:var(--s-accent);color:var(--s-on-accent)}
-.pavarana button[aria-disabled=true]{color:var(--s-muted);border-color:var(--s-line);cursor:not-allowed}
+.pavarana button[data-idle="true"]{border-style:dashed}
 .pavarana :focus-visible{outline:3px solid var(--s-focus);outline-offset:3px}
 .pavarana .pavarana-readout{background:var(--s-surface);color:var(--s-ink);border:1px solid var(--s-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
 .pavarana .pavarana-panel{border-top:1px solid var(--s-line);padding-top:.3em}

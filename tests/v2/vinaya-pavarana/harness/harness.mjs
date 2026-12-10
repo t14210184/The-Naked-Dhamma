@@ -15,12 +15,16 @@ const store = createStore(stage);
 let view = null;
 let unsub = null;
 
+// Contract shape (runtime/core/comfort.mjs): comfort is an object with a live
+// `on` getter, never a boolean snapshot taken at mount time.
+const comfort = { get on() { return html.classList.contains("comfort"); } };
+
 function ctx() {
   return {
     dispatch: (ev) => store.dispatch(ev),
     getState: () => store.getState(),
     audio,
-    comfort: html.classList.contains("comfort"),
+    comfort,
     reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
     announce(text) { announced.push(text); live.textContent = text; },
     t0: 0,
@@ -42,5 +46,5 @@ function disposeView() {
 document.getElementById("comfort-toggle").addEventListener("click", () => html.classList.toggle("comfort"));
 document.getElementById("source-stub").addEventListener("click", () => store.dispatch({ type: "SOURCE_VIEW", id: "E50-PALI" }));
 
-window.__h = { store, mountView, disposeView, announced, audioLog, audio, isMounted: () => !!view };
+window.__h = { store, mountView, disposeView, announced, audioLog, audio, comfort, isMounted: () => !!view };
 try { await mountView(); window.__ready = true; } catch (e) { window.__mountError = String(e && e.stack || e); window.__ready = true; }

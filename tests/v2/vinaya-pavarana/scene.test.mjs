@@ -43,7 +43,7 @@ test("scene follows the frozen schema", () => {
   assert.equal(scene.verbLabel, "開");
   assert.ok(scene.labels.includes("現代改編"));
   assert.ok(scene.staticFrames.length >= 3 && scene.staticFrames.every((f) => typeof f.caption === "string" && f.caption.length > 8));
-  assert.deepEqual(Object.keys(scene.closing).sort(), ["limits", "saw"]);
+  assert.deepEqual(Object.keys(scene.closing).sort(), ["differences", "limits", "saw"]);
   assert.deepEqual(scene.related, ["salt"]);
   for (const f of scene.staticFrames) assert.ok(f.caption.endsWith("（示意）"), `static frame caption must end with （示意）: ${f.caption}`);
 });
@@ -83,6 +83,12 @@ test("the view carries no copy of the claim story; witness labels equal the regi
 
 test("closing.limits is the registry limitations field, verbatim", () => {
   assert.equal(scene.closing.limits, claim.limitations);
+});
+
+test("closing.differences is the registry differences field, verbatim", () => {
+  assert.equal(scene.closing.differences, claim.differences);
+  assert.ok(scene.closing.differences.includes("不能合成一套共同日期與罪責"), "differences apparatus keeps its no-merge sentence");
+  assert.notEqual(scene.closing.differences.replace("不能合成", "不要合成"), claim.differences);
 });
 
 test("mutation check: the literal-substring test really rejects a changed snippet", () => {

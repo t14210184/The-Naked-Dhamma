@@ -49,7 +49,6 @@ export function mount(el, ctx) {
   }
   const bRetry = mk("retry", text.retry);
   const bReset = mk("reset", text.reset);
-  bRetry.setAttribute("aria-disabled", "true");
   const actions = el_(doc, "div", { class: "pavarana-actions", role: "group", "aria-label": `${scene.verbLabel}：${PANEL_IDS.map((id) => extras.witnessLabels[id]).join("、")}` },
     ...PANEL_IDS.map((id) => panelButtons[id]), bRetry, bReset);
 
@@ -73,6 +72,9 @@ export function mount(el, ctx) {
     closeHead,
     el_(doc, "h3", null, text.sawHeading), el_(doc, "p", { "data-saw": "1" }, scene.closing.saw),
     el_(doc, "h3", null, text.saidHeading), el_(doc, "p", { class: "pavarana-note" }, text.saidNote), ...said,
+    el_(doc, "h3", null, text.diffHeading),
+    el_(doc, "p", { "data-differences": "1" }, scene.closing.differences),
+    el_(doc, "p", { class: "pavarana-note" }, text.citeClaim(scene.claim, "differences")),
     el_(doc, "h3", null, text.limitsHeading), el_(doc, "p", { "data-limits": "1" }, scene.closing.limits),
     el_(doc, "p", null, bAgain));
   closeHead.setAttribute("id", uid + "-ct");
@@ -112,8 +114,9 @@ export function mount(el, ctx) {
   }
 
   function setCaption(msg) {
+    // The stage SVG is aria-hidden decorative art; the caption text (also sent to
+    // ctx.announce) is the single accessible source for state changes.
     if (caption.textContent !== msg) caption.textContent = msg;
-    art.svg.setAttribute("aria-label", `${text.stageLabel}${msg}`);
   }
 
   function messageFor(prev, game) {
@@ -136,7 +139,9 @@ export function mount(el, ctx) {
       panelButtons[id].setAttribute("aria-pressed", String(game.front === id));
       panelBlocks[id].hidden = !isOpen(game, id);
     }
-    bRetry.setAttribute("aria-disabled", String(game.front === null));
+    // Retry stays operable in every state (with nothing in front it only announces why
+    // there is nothing to close), so it must not carry aria-disabled: dim it with data-idle.
+    bRetry.setAttribute("data-idle", String(game.front === null));
     placePanels(game);
     readoutEmpty.hidden = PANEL_IDS.some((id) => isOpen(game, id));
     const all = allOpened(game);

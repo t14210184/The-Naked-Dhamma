@@ -20,6 +20,8 @@ export default {
   ],
   closing: {
     saw: "六格面板一格一格打開，每格裡的紙條各自寫著一位傳承在登錄摘要中的說法，標明證據編號與登錄欄位。格與格的字句分開，不併成一句；全部打開後往下看收束。",
+    // Verbatim copy of the registry differences field.
+    differences: "巴利、十誦及根本說一切有部指定戒條明列二部僧；四分、五分指定戒條著重向比丘僧請求三事；摩訶僧祇律指定第八敬法段明列二眾及代表作法，不是相同的獨立波逸提條。四分律的代表、同行、十四／十五日、遣信與危難例外，摩訶僧祇律的翌日、十六／十七日及越敬法，不能合成一套共同日期與罪責。",
     // Verbatim copy of the registry limitations field.
     limits: "只准入安居後邀請見聞疑的共同制度；不宣稱創立故事、規範日期、罪級或全部例外皆共有。見聞疑是原典所列的請舉事項，不等於現代事實認定或每一項都已證明過失；下方圖書室是明示虛構的查證練習，不是自恣儀式或當代律學裁決。未讀完根有回指釋罪、僧祇獨立相應戒條及梵藏平行本。",
   },
@@ -70,9 +72,11 @@ export const text = {
   panelHeading: (label) => `這一格｜${label}`,
   readoutNote: "每格的字句分開列，不併成一句。紙條也可以用拖曳放到面板上，按鈕的效果相同。",
   citeQuote: (claimId, sourceId, field) => `（登錄摘要，非經文逐字）｜命題 ${claimId}｜證據 ${sourceId}｜欄位：${field}`,
+  citeClaim: (claimId, field) => `（登錄摘要，非經文逐字）｜命題 ${claimId}｜欄位：${field}`,
   closingTitle: "收束",
   sawHeading: "你看到的",
   saidHeading: "經文說的",
+  diffHeading: "傳本之間的差異",
   limitsHeading: "模型的限制",
   saidNote: "以下是專案登錄中的摘要字句，不是現代改編。完整故事與出處按「這段出自哪裡」。",
   witnessSource: (label) => `證據登錄：${label}`,

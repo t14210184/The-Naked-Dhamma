@@ -213,6 +213,7 @@ async function checkStopBlock(page, stopId) {
     ok(bt.includes(row.snippet), `${stopId}:${row.witness} row snippet literal`);
     ok(bt.includes(row.witness) && bt.includes(row.field) && bt.includes("C11-017-R9-01") && bt.includes("登錄摘要，非經文逐字"), `${stopId}:${row.witness} caption bound`);
     ok(bt.includes(extras.witnessLabels[row.witness]), `${stopId}:${row.witness} heading is its registry title`);
+    eq(bt.split("證據登錄：").length - 1, 1, `${stopId}:${row.witness} cite carries 證據登錄 exactly once (sourceCaption already appends it): ` + bt.slice(0, 160));
     for (const other of stop.witnesses.filter((x) => x.witness !== row.witness)) {
       ok(!bt.includes(other.snippet), `${stopId}:${row.witness} row must not carry ${other.witness} wording`);
     }
@@ -575,6 +576,55 @@ try {
     await ctx.close();
   }
 
+  // X-2: comfort arriving only via ctx.comfort.on/subscribe (harness ?comfortObj=1 sets the
+  // object state with NO html.comfort class) must still resize and calm the scene. The harness
+  // chrome buttons are out of scope here: their 56px rule keys on html.comfort only.
+  R.group("comfort-object");
+  {
+    const { ctx, page, errs } = await open(390, { touch: true, query: "?comfortObj=1" });
+    await R.T("harness ctx.comfort is an object {on, subscribe} and ctx-only comfort gives scene controls >= 56px, text >= 28px, no animation", async () => {
+      const c = await page.evaluate(() => ({ type: typeof window.__h.comfort, isObj: !!window.__h.comfort && typeof window.__h.comfort === "object", on: window.__h.comfort && window.__h.comfort.on, sub: window.__h.comfort && typeof window.__h.comfort.subscribe, hasClass: document.documentElement.classList.contains("comfort") }));
+      eq(c.type, "object", "ctx.comfort must be an object, not a boolean (lifecycle.mjs)");
+      eq(c.isObj, true, "ctx.comfort is an object");
+      eq(c.on, true, "ctx-only comfort object is on");
+      eq(c.hasClass, false, "no html.comfort class in this scenario: comfort arrives only via ctx");
+      eq(c.sub, "function", "ctx.comfort.subscribe exists");
+      eq(await attr(page, "data-comfort"), "1", "view honours ctx.comfort.on without the html class");
+      eq(await attr(page, "data-calm"), "1", "ctx-only comfort calms the scene");
+      for (const s of STOPS) await page.locator(selAct("slide", s)).tap();
+      eq(await attr(page, "data-all"), "1");
+      const badBtns = await page.evaluate(() => [...document.querySelectorAll(".vinaya-training button")].filter((n) => { const r = n.getBoundingClientRect(); return r.width && (r.width < 56 - 0.01 || r.height < 56 - 0.01); }).map((n) => n.textContent.trim().slice(0, 12)));
+      eq(badBtns.length, 0, "scene buttons < 56px under ctx-only comfort: " + JSON.stringify(badBtns));
+      const smallText = await page.evaluate(() => {
+        const bad = [];
+        for (const n of document.querySelectorAll(".vinaya-training *")) {
+          if (n.closest("svg") || n.closest("[hidden]") || n.tagName === "STYLE") continue;
+          const own = [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+          if (!own) continue;
+          const fs = parseFloat(getComputedStyle(n).fontSize);
+          if (fs < 28 - 0.01) bad.push(`${n.tagName}.${n.className} ${fs}px "${n.textContent.trim().slice(0, 10)}"`);
+        }
+        return bad;
+      });
+      eq(smallText.length, 0, "scene text < 28px under ctx-only comfort: " + smallText.join(" ; "));
+      const anim = await page.evaluate(() => ({ sway: getComputedStyle(document.querySelector(".vt-sway")).animationName, markerTr: getComputedStyle(document.querySelector(".vt-marker")).transitionDuration }));
+      eq(anim.sway, "none", "ctx-only comfort stops the sway");
+      eq(anim.markerTr, "0s", "ctx-only comfort stops transitions");
+      await noOverflow(page, "comfort-object");
+    });
+    await R.T("ctx-only comfort toggled live via subscribe (html class never changes) calms, restores, and re-calms the scene", async () => {
+      await page.evaluate(() => window.__h.comfort.setObjectOnly(false));
+      await page.waitForFunction(() => document.querySelector(".vinaya-training").dataset.comfort === "0" && document.querySelector(".vinaya-training").dataset.calm === "0");
+      eq(await page.evaluate(() => document.documentElement.classList.contains("comfort")), false, "html class untouched by ctx-only toggle");
+      eq(await page.locator(".vt-sway").first().evaluate((n) => getComputedStyle(n).animationName), "vinaya-training-sway", "sway restored when ctx comfort goes off");
+      await page.evaluate(() => window.__h.comfort.setObjectOnly(true));
+      await page.waitForFunction(() => document.querySelector(".vinaya-training").dataset.comfort === "1" && document.querySelector(".vinaya-training").dataset.calm === "1");
+      eq(await page.locator(".vt-sway").first().evaluate((n) => getComputedStyle(n).animationName), "none", "sway stops again when ctx comfort returns via subscribe");
+    });
+    await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
+    await ctx.close();
+  }
+
   R.group("reduced-motion");
   {
     const { ctx, page, errs } = await open(390, { touch: true, reducedMotion: "reduce" });
@@ -628,6 +678,76 @@ try {
       await dragStop(page, "elapsed");
       eq(await attr(page, "data-marker"), "elapsed");
     });
+    await ctx.close();
+  }
+
+  // T-2: the drag drop target and the station click target are the same element (the station
+  // group). A drop on the station ring -- inside the station bbox but outside the inner disc
+  // bbox -- must highlight the station and slide, exactly like clicking the station there.
+  R.group("drag-station-target");
+  {
+    const { ctx, page, errs } = await open(1440, { touch: false });
+    await R.T("dropping on the station ring (inside station bbox, outside disc bbox) slides like clicking the station", async () => {
+      await page.locator(".vinaya-training-stage").evaluate((n) => {
+        const r = n.getBoundingClientRect();
+        window.scrollTo(0, window.scrollY + r.top - 16);
+      });
+      await page.waitForTimeout(60);
+      await scrollBtnCentreAboveBar(page, `[data-act="slide"][data-stop="elapsed"]`);
+      const pts = await page.evaluate((s) => {
+        const btn = document.querySelector(`[data-act="slide"][data-stop="${s}"]`);
+        const station = document.querySelector(`[data-part="station-${s}"]`);
+        const disc = document.querySelector(`[data-part="disc-${s}"]`);
+        const b = btn.getBoundingClientRect(), st = station.getBoundingClientRect(), di = disc.getBoundingClientRect();
+        const atBtn = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+        const bar = document.getElementById("source-bar");
+        return {
+          btn: { x: b.left + b.width / 2, y: b.top + b.height / 2 },
+          target: { x: st.right - 2, y: st.top + st.height / 2 },
+          station: { left: st.left, right: st.right, top: st.top, bottom: st.bottom },
+          disc: { left: di.left, right: di.right, top: di.top, bottom: di.bottom },
+          vw: window.innerWidth, vh: window.innerHeight,
+          barTop: bar ? bar.getBoundingClientRect().top : window.innerHeight,
+          btnHit: atBtn === btn || btn.contains(atBtn),
+        };
+      }, "elapsed");
+      const inStation = pts.target.x >= pts.station.left && pts.target.x <= pts.station.right && pts.target.y >= pts.station.top && pts.target.y <= pts.station.bottom;
+      const inDisc = pts.target.x >= pts.disc.left && pts.target.x <= pts.disc.right && pts.target.y >= pts.disc.top && pts.target.y <= pts.disc.bottom;
+      ok(inStation, "drop point is inside the station bounding box");
+      ok(!inDisc, "drop point is genuinely outside the inner disc bounding box (ring area only)");
+      ok(pts.btn.x >= 0 && pts.btn.y >= 0 && pts.btn.x <= pts.vw && pts.btn.y <= pts.vh && pts.btn.y < pts.barTop, "elapsed button centre in viewport and above the source bar");
+      ok(pts.btnHit, "elapsed button centre is hit-testable (not covered, e.g. by the fixed source bar)");
+      ok(pts.target.x >= 0 && pts.target.x <= pts.vw && pts.target.y >= 0 && pts.target.y <= pts.vh && pts.target.y < pts.barTop, "ring drop point in viewport and above the source bar");
+      const before = (await history(page)).length;
+      await page.mouse.move(pts.btn.x, pts.btn.y);
+      await page.mouse.down();
+      await page.mouse.move(pts.target.x, pts.target.y, { steps: 14 });
+      eq(await attr(page, "data-dragging"), "1", "drag lifted");
+      eq(await attr(page, "data-drag-over"), "elapsed", "station (not just the inner disc) is the highlighted drop target");
+      await page.mouse.up();
+      ok((await history(page)).length > before, "ring drop dispatched");
+      eq(await attr(page, "data-marker"), "elapsed", "marker rests on elapsed after a ring-area drop");
+    });
+    await R.T("keyboard activation after a synthetic mouse drag that generated no click is not swallowed", async () => {
+      await page.locator(selAct("slide", "learned")).scrollIntoViewIfNeeded();
+      await scrollBtnCentreAboveBar(page, `[data-act="slide"][data-stop="learned"]`);
+      await page.evaluate(() => {
+        const btn = document.querySelector('[data-act="slide"][data-stop="learned"]');
+        const b = btn.getBoundingClientRect();
+        const x = b.left + b.width / 2, y = b.top + b.height / 2;
+        // A completed mouse drag with no following click (no pointer capture on the mouse
+        // path, up away from the button): this used to leave swallowClick armed forever.
+        btn.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0, buttons: 1, clientX: x, clientY: y }));
+        window.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, button: 0, buttons: 1, clientX: x + 80, clientY: y + 40 }));
+        window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, button: 0, buttons: 0, clientX: x + 80, clientY: y + 40 }));
+      });
+      eq(await attr(page, "data-dragging"), "0", "synthetic drag ended");
+      eq(await attr(page, "data-marker"), "elapsed", "synthetic drag dropped away from its disc: nothing slid");
+      ok((await page.locator(".vinaya-training-caption").innerText()).includes("還沒有滑到"), "dropped-away message");
+      await press(page, "kbd", "slide", "learned", "Enter");
+      eq(await attr(page, "data-marker"), "learned", "keyboard Enter after the click-less drag slides (swallow was reset, not stale)");
+    });
+    await R.T("zero console errors in drag-station-target", async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();
   }
 

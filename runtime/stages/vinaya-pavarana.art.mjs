@@ -140,11 +140,16 @@ export function buildBackdrop(doc, uid) {
  * and one movable paper token resting on the table below the board.
  */
 export function buildStageArt(doc, uid, palette, stageLabel) {
+  // Decorative to assistive tech: the stage illustration (including the draggable
+  // paper token) duplicates state that is already given as text by the caption,
+  // the panel buttons (aria-pressed) and the readout blocks. It must not be
+  // role="img" while it contains the interactive token, and its label must not
+  // duplicate the caption. stageLabel is kept in the signature for callers.
+  void stageLabel;
   const svg = h(doc, "svg", {
     class: "pavarana-art",
     viewBox: `0 0 ${SVG_W} ${SVG_H}`,
-    role: "img",
-    "aria-label": stageLabel,
+    "aria-hidden": "true",
     preserveAspectRatio: "xMidYMid meet",
     focusable: "false",
   });
@@ -189,7 +194,7 @@ export function buildStageArt(doc, uid, palette, stageLabel) {
     const slot = h(doc, "g", { class: "vp-slot", "data-part": `panel-${id}`, "data-slot": id, "aria-hidden": "true" });
 
     // paper slip inside the panel (revealed when the shutter lifts)
-    const slip = h(doc, "g", { class: "vp-slip", "data-part": `slip-${id}` });
+    const slip = h(doc, "g", { class: "vp-slip", "data-part": `slip-${id}`, "aria-hidden": "true" });
     slip.appendChild(piece(rectBuild(doc, x + 7, y + 7, PANEL_W - 14, PANEL_H - 14, 3), "#fffaf0", { shadow: false, edgeWidth: 1.4, grain: 0.18 }));
     for (let i = 0; i < 3; i++) {
       slip.appendChild(h(doc, "path", { d: `M${x + 16} ${y + 22 + i * 11} h${PANEL_W - 32}`, stroke: shade(palette.ochre, -0.05), "stroke-width": "3.4", "stroke-linecap": "round", opacity: "0.8" }));
@@ -199,7 +204,7 @@ export function buildStageArt(doc, uid, palette, stageLabel) {
     slips[id] = slip;
 
     // sliding wooden shutter covering the slip
-    const shutter = h(doc, "g", { class: "vp-shutter", "data-part": `shutter-${id}` });
+    const shutter = h(doc, "g", { class: "vp-shutter", "data-part": `shutter-${id}`, "aria-hidden": "true" });
     shutter.appendChild(woodPiece(rectBuild(doc, x + 2, y + 2, PANEL_W - 4, PANEL_H - 4, 3), shade(palette.ochre, -0.08), { edgeWidth: 1.8, grain: 0.3 }));
     for (const yy of [y + 20, y + 38]) {
       shutter.appendChild(h(doc, "path", { d: `M${x + 6} ${yy} H${x + PANEL_W - 6}`, stroke: woodDark, "stroke-width": "1.2", fill: "none", opacity: "0.55" }));

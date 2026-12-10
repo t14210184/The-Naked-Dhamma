@@ -38,6 +38,7 @@ export const VINAYA_OVADA_CSS = `
 .vinaya-ovada .vinaya-ovada-slot{flex-direction:column;gap:.15em;padding:.6em;min-width:0;min-height:96px}
 .vinaya-ovada .vinaya-ovada-slot.is-over{outline:4px solid var(--vo-focus);outline-offset:3px;background:var(--vo-note)}
 .vinaya-ovada .vinaya-ovada-slot[aria-pressed="true"]{background:var(--vo-accent);color:var(--vo-on-accent)}
+.vinaya-ovada .vinaya-ovada-slot[aria-pressed="true"] .vinaya-ovada-note{color:var(--vo-on-accent)}
 .vinaya-ovada .vinaya-ovada-slotlabel{font-size:1.25em;font-weight:700;line-height:1.4}
 .vinaya-ovada .vinaya-ovada-slotstate{font-size:.875em;line-height:1.5}
 .vinaya-ovada .vinaya-ovada-readout{background:var(--vo-surface);border:1px solid var(--vo-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}

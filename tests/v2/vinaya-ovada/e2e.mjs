@@ -310,7 +310,7 @@ try {
       }
       ok(!acc.some((r) => r.t.includes("第151事")), "the request rule never appears on the acceptance card");
       ok(!req.some((r) => r.t.includes("第152事")), "the acceptance rule never appears on the request card");
-      const ratios = await contrastRatios(page, [".vinaya-ovada-tag", ".vinaya-ovada-invite", ".vinaya-ovada-caption", ".vinaya-ovada-paneltitle", '[data-cardblock="request"] blockquote', '[data-cardblock="request"] blockquote cite', ".vinaya-ovada-cardlabel", ".vinaya-ovada-slotlabel"]);
+      const ratios = await contrastRatios(page, [".vinaya-ovada-tag", ".vinaya-ovada-invite", ".vinaya-ovada-caption", ".vinaya-ovada-paneltitle", '[data-cardblock="request"] blockquote', '[data-cardblock="request"] blockquote cite', ".vinaya-ovada-cardlabel", ".vinaya-ovada-slotlabel", '.vinaya-ovada-slot[aria-pressed="true"]', '.vinaya-ovada-slot[aria-pressed="true"] .vinaya-ovada-note']);
       for (const c of ratios) ok(c.ratio >= 4.5, `light-theme contrast ${c.sel}: ${c.ratio}`);
     });
 
@@ -432,7 +432,7 @@ try {
     await R.T("dark theme variables with the themed paper panel: text contrast stays at least 4.5:1", async () => {
       await page.addStyleTag({ content: ":root{--bg:#1b1713;--ink:#efe6d8;--muted:#cdbfa9;--surface:#26201a;--line:#6b5b47;--accent:#e0a867;--on-accent:#1b1713;--focus:#8ab4ff;--note:#33291d}" });
       await placeBoth(page, "click");
-      const ratios = await contrastRatios(page, [".vinaya-ovada-tag", ".vinaya-ovada-invite", ".vinaya-ovada-caption", ".vinaya-ovada-paneltitle", '[data-cardblock="request"] blockquote', '[data-cardblock="request"] blockquote cite', ".vinaya-ovada-cardlabel", ".vinaya-ovada-slotlabel"]);
+      const ratios = await contrastRatios(page, [".vinaya-ovada-tag", ".vinaya-ovada-invite", ".vinaya-ovada-caption", ".vinaya-ovada-paneltitle", '[data-cardblock="request"] blockquote', '[data-cardblock="request"] blockquote cite', ".vinaya-ovada-cardlabel", ".vinaya-ovada-slotlabel", '.vinaya-ovada-slot[aria-pressed="true"]', '.vinaya-ovada-slot[aria-pressed="true"] .vinaya-ovada-note']);
       for (const c of ratios) ok(c.ratio >= 4.5, `dark-theme contrast ${c.sel}: ${c.ratio}`);
       await noOverflow(page, "dark theme");
     });
