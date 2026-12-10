@@ -1,0 +1,8 @@
+ A content/reviews/muse-fix-07.md
+ M runtime/stages/dependent.style.mjs
+ M runtime/stages/jhana.style.mjs
+ M tests/v2/dependent/e2e.mjs
+ M tests/v2/dependent/harness/index.html
+ M tests/v2/drum-view/e2e.mjs
+ M tests/v2/jhana/e2e.mjs
+ M tests/v2/jhana/harness/index.html

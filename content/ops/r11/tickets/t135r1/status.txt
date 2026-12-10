@@ -1,0 +1,12 @@
+ A content/scenes/vinaya-retreat.scene.mjs
+ A runtime/stages/vinaya-retreat.mjs
+ A runtime/stages/vinaya-retreat.style.mjs
+ A runtime/stages/vinaya-retreat.view.mjs
+ A s/vinaya-retreat.html
+ A tests/v2/vinaya-retreat/e2e.mjs
+ A tests/v2/vinaya-retreat/harness/harness.mjs
+ A tests/v2/vinaya-retreat/harness/index.html
+ A tests/v2/vinaya-retreat/harness/test-store.mjs
+ A tests/v2/vinaya-retreat/reducer.test.mjs
+ A tests/v2/vinaya-retreat/scene.test.mjs
+ A tests/v2/vinaya-retreat/style.test.mjs

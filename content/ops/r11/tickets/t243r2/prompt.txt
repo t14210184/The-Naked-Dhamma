@@ -1,0 +1,31 @@
+Task: scene vinaya-training. Fix findings from an independent audit (audit.md next to this prompt, section for vinaya-training and cross-scene items listed here).
+Findings to fix: X-1 harness comfort must be an object {on} matching runtime/core/lifecycle.mjs. X-2 view and style ignore ctx.comfort.on/subscribe: honour comfort mode like other scenes and add an e2e check. T-1 duplicated '｜證據登錄：' in witness cite rows (sourceCaption already appends it). T-2 drag hit-tests art.discs while click listens on art.stations; swallowClick not reset - make hit targets consistent.
+Rules: change only the scope files; never delete, skip or loosen an assertion or guard; you may ADD assertions; no browser-specific exemptions; keep this scene Chromium e2e green. Never edit scripts/data/*, scripts/build-v2.mjs. Regenerate s/ pages only with node scripts/build-v2.mjs if needed. Before fixing, confirm each finding against the current code; if a finding is wrong, say so in the review and do not change code for it.
+Write content/reviews/muse-t243.md: per finding confirmed/refuted, root cause, change, checks run.
+
+
+REPAIR ROUND 2: your previous work is already applied in this worktree. The quality gate failed. Fix the cause by editing files on disk. Do not weaken, skip or delete any existing test or assertion. Gate log tail:
+## build
+rc=0
+## tests
+      at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:617:12)
+      at #createModuleJob (node:internal/modules/esm/loader:640:36)
+      at #getJobFromResolveResult (node:internal/modules/esm/loader:353:34)
+      at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:321:41)
+      at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:680:25)
+rc=1
+## product
+R11 product-state self-test: 2 positive state reads, 5 negative state reads, 3 tree positives, 3 tree negatives, 4 package leaks rejected.
+R11_PRODUCT_STATE_PASS: {"r9":"CANDIDATE_ACCEPTANCE","product":"R11_REBUILD","prototypeFiles":1505,"package":null}
+rc=0
+## scope
+rc=0
+## yaml
+rc=0
+## e2e vinaya-training
+rc=1
+    at async file:///tmp/claude-0/s/044939893251/scratchpad/wt-t243r1/tests/v2/vinaya-training/e2e.mjs:315:33
+
+Node.js v22.23.5
+## DONE
+GATE_FAIL

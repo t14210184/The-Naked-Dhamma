@@ -1,0 +1,31 @@
+Task: fix ONE WebKit-only CI failure in scene mindfulness (it passes on Chromium). The full WebKit CI log is webkit0.log next to this prompt; search it for: completes all four
+On WebKit dragging the remaining cards onto the panel times out; find why the drop is not registered (hit target under the fixed source bar, pointer capture, scroll) and fix so a real drag works; keep the test waiting for the same completion state.
+Rules: change only the scope files; never delete, skip or loosen an assertion or guard (including the guard refusing drop targets at/under the fixed source bar); no browser-specific test exemptions; WebKit is not available locally, so reason from the log and code, and keep Chromium e2e for mindfulness green. Never edit scripts/data/*, scripts/build-v2.mjs. Regenerate s/mindfulness.html only with scripts/build-v2.mjs if needed. Write content/reviews/muse-t164.md: root cause, change, checks run.
+
+
+REPAIR ROUND 1: your previous work is already applied in this worktree. The quality gate failed. Fix the cause by editing files on disk. Do not weaken, skip or delete any existing test or assertion. Gate log tail:
+## build
+rc=0
+## tests
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4845.609591
+rc=0
+## product
+R11 product-state self-test: 2 positive state reads, 5 negative state reads, 3 tree positives, 3 tree negatives, 4 package leaks rejected.
+R11_PRODUCT_STATE_PASS: {"r9":"CANDIDATE_ACCEPTANCE","product":"R11_REBUILD","prototypeFiles":1494,"package":null}
+rc=0
+## scope
+rc=0
+## yaml
+rc=0
+## e2e mindfulness
+rc=1
+FAIL drag dragging the remaining cards onto the panel completes all four; buttons still work after :: dragCard(mind): panel centre is covered by "turn", not the panel itself; a real mouse-down there would miss
+PASS dispose view can be mounted again after dispose and works
+
+56/57 checks passed
+## DONE
+GATE_FAIL

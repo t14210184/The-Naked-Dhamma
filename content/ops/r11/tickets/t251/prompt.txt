@@ -1,0 +1,46 @@
+Task: scene vinaya-retreat. Fix findings from an independent audit (the full audit text is reproduced below the rules; only the vinaya-retreat items apply).
+Findings to fix: MAJOR X-1: harness passes comfort as bare boolean; pass an object with live getter on (match runtime/core/lifecycle.mjs) and add e2e asserting typeof comfort is object and comfort.on follows the comfort class. MINOR R-1: witness <cite> rows duplicate "｜證據登錄：" (sourceCaption already appends it; view line ~165 appends witnessSource again) - render it once and add an assertion that each cite contains it exactly once. MINOR R-2: swallowClick not reset on non-click completion / keyboard path - reset it so a later real click is not swallowed, add an e2e for pointer-drag completion followed by keyboard and click; and the e2e contrast check excludes svg text - include rendered svg text in light+dark contrast checks (>=4.5:1, measure actual fill on its actual background).
+Rules: change only the scope files; never delete, skip or loosen an assertion or guard; you may ADD assertions; no browser-specific exemptions; keep this scene Chromium e2e green. Never edit scripts/data/*, scripts/build-v2.mjs. Regenerate s/ pages only with node scripts/build-v2.mjs if needed. Before fixing, confirm each finding against the current code; if a finding is wrong, say so in the review and do not change code for it.
+Write content/reviews/muse-t251.md: per finding confirmed/refuted, root cause, change, checks run.
+
+--- audit excerpt ---
+- **Scenes Audited**: `vinaya-quorum`, `vinaya-retreat`, `vinaya-pavarana`, `vinaya-training`
+- **Method**: Static source inspection across `content/scenes/*.scene.mjs`, `runtime/stages/*.{mjs,view.mjs,art.mjs,style.mjs}`, `runtime/ui/*`, `runtime/core/*`, `s/*.html`, `scripts/data/{claims-registry,evidence-registry,parallel-alignments}.mjs`, `tests/v2/run.mjs`, and `tests/v2/vinaya-*/*`.
+> **Verification Status (`NOT_RUN`)**:
+> Because shell commands, URL execution, MCP tools, and browser/runtime execution are disabled by task policy, all runtime checks are **NOT_RUN**:
+> - Unit & runner checks (`tests/v2/run.mjs`, `tests/v2/vinaya-*/scene.test.mjs`, `reducer.test.mjs`): `NOT_RUN` (also note `tests/v2/vinaya-*/stage.test.mjs` and `tests/v2/vinaya-quorum/view.test.mjs` do not exist in the repository).
+> - Playwright / headless browser E2E checks (`tests/v2/vinaya-*/e2e.mjs`), live rendered 320px–1440px scrollWidth checks, computed contrast checks, live reduced-motion/comfort checks: `NOT_RUN`.
+> - Human, real-device, screen-reader, and audio checks: `NOT_RUN`.
+---
+## Executive Summary
+- **BLOCKER**: 0
+- **MAJOR**: 4 (1 cross-scene harness contract bug + 2 view `ctx.comfort.on` lifecycle omissions + 1 scene omitting `closing.differences` in interactive closing)
+- **MINOR**: 10 (cross-scene `closing.limits` wording mismatch vs R11 props; static HTML `經文說的` heading mismatch; scene-specific interaction, SVG layout/capture, duplicate witness citation, and E2E test-coverage gaps)
+No fabricated 佛說/世尊 speech, invented dialogue, attainment claims, merged tradition readings, or forbidden score/badge/timer/ranking mechanics were found in any of the four scenes.
+---
+## Findings Summary Table
+| ID | Scene(s) | Severity | Category | File:Line Evidence | Summary |
+|---|---|---|---|---|---|
+| X-1 | All 4 (`quorum`, `retreat`, `pavarana`, `training`) | MAJOR | Interaction / Contract | `tests/v2/vinaya-*/harness/harness.mjs:23` vs `runtime/core/lifecycle.mjs:92` | Test harnesses pass `comfort` as a bare boolean instead of `{ on: boolean }`. |
+| X-2 | `vinaya-quorum`, `vinaya-training` | MAJOR | Interaction / Comfort | `runtime/stages/vinaya-quorum.view.mjs:119`; `runtime/stages/vinaya-training.view.mjs:186`; `runtime/stages/vinaya-training.style.mjs:43-46` | Views ignore `ctx.comfort.on` / `ctx.comfort.subscribe`, checking only `html.comfort` class & `ctx.reducedMotion`; `vinaya-training.style.mjs` checks `html.comfort` without `[data-comfort="1"]`. |
+| P-1 | `vinaya-pavarana` | MAJOR | Fidelity / Closing | `content/scenes/vinaya-pavarana.scene.mjs:21-25,75,77`; `runtime/stages/vinaya-pavarana.view.mjs:68-77`; `s/vinaya-pavarana.html:44` | Interactive closing omits `claim.differences` (from `C11-015-R9-01`, present in `s/vinaya-pavarana.html:44`); `saidHeading` is `"經文說的"` instead of `"登錄說的"`, and `saidNote` omits `"不是經文逐字"`. |
+| X-3 | All 4 | MINOR | Fidelity (`closing.limits`) | `content/scenes/vinaya-quorum.scene.mjs:77`; `vinaya-retreat.scene.mjs:29`; `vinaya-pavarana.scene.mjs:24`; `vinaya-training.scene.mjs:70` | `closing.limits` copies `claim.limitations` verbatim, referencing legacy stage props (`人數桌`, `社區共學路線模型`, `圖書室`, `志工培訓模型`) rather than the R11 props rendered on page. |
+| X-4 | All 4 | MINOR | Fidelity / Copy | `s/vinaya-{quorum,retreat,pavarana,training}.html:54` | Static HTML `#after` sections use `<h3>經文說的</h3>` while interactive views for `quorum`, `retreat`, and `training` use `"登錄說的"`. |
+| Q-1 | `vinaya-quorum` | MINOR | Interaction / Live Region | `runtime/stages/vinaya-quorum.view.mjs:176` | `messageFor` checks `prev.seated > 0` instead of `triedCount(prev) > 0`; resetting after unseating all figures to `0` announces `startCaption` instead of `resetCaption`. |
+| Q-2 | `vinaya-quorum` | MINOR | Interaction / Input & Tests | `runtime/stages/vinaya-quorum.view.mjs:259,283-287,298,305`; `tests/v2/vinaya-quorum/e2e.mjs:353` | `swallowClick` is not cleared when a drag ends off `seatBtn` without a subsequent click (potentially swallowing the next keyboard activation); `moveDrag` locks to `drag.kind`; `e2e.mjs` tests `#source-stub` only and omits `READ_OPEN` and `bAgain` focus-return checks. |
+| R-1 | `vinaya-retreat` | MINOR | Fidelity / UI Copy | `runtime/stages/vinaya-retreat.view.mjs:31-34,165` | `sourceCaption(...)` already appends `｜證據登錄：${label}`, and line 165 appends `text.witnessSource(...)` again, duplicating `證據登錄：...` in every witness row `<cite>`. |
+| R-2 | `vinaya-retreat` | MINOR | Interaction & A11y Test | `runtime/stages/vinaya-retreat.view.mjs:344,391,407-410`; `tests/v2/vinaya-retreat/e2e.mjs:706` | `swallowClick` is not reset on non-click completion or cleared in keyboard path; `e2e.mjs:706` excludes `<svg>` text from automated contrast checks. |
+| P-2 | `vinaya-pavarana` | MINOR | Interaction / SVG & A11y | `runtime/stages/vinaya-pavarana.view.mjs:52,139,183,204-207,231-249`; `runtime/stages/vinaya-pavarana.art.mjs:14,18,203`; `tests/v2/vinaya-pavarana/e2e.mjs:277-279` | `bRetry` sets `aria-disabled="true"` when `front === null` yet keeps an active click handler for `nothingToRetry` (and misleadingly disables when earlier panels remain open after closing `front`); open shutters (`SHUTTER_OPEN_DY = -48`) clip 10 SVG units above row 0 and overlap row 0 from row 1 (inflating `art.slots[id].getBoundingClientRect()`); SVG token drag lacks `setPointerCapture` and mouse fallback; `e2e.mjs` omits `READ_OPEN`. |
+| T-1 | `vinaya-training` | MINOR | Fidelity / UI Copy | `runtime/stages/vinaya-training.view.mjs:32-35,150` | Same duplicate `｜證據登錄：...｜證據登錄：...` string in witness `<cite>` rows as `vinaya-retreat`. |
+| T-2 | `vinaya-training` | MINOR | Interaction / Drag & Comfort | `runtime/stages/vinaya-training.view.mjs:218,274,315,364,379` | Drag hit-tests `art.discs[stop]` (`274`) whereas click listens on `art.stations[id]` (`379`); `swallowClick` is set at `315,364` but `art.stations` click at `379` never checks/clears it (and keyboard activation can be swallowed); `art.marker` sets inline transform directly (`218`) without `data-t`. |
+---
+## Cross-Scene Findings
+### X-1 [MAJOR] Test harnesses pass `comfort` as a bare boolean instead of `{ on: boolean }`
+- **Evidence**:
+  - `runtime/core/lifecycle.mjs:92`: `comfort: services.comfort || { on: false },`
+  - `tests/v2/vinaya-quorum/harness/harness.mjs:23`: `comfort: html.classList.contains("comfort"),`
+  - `tests/v2/vinaya-retreat/harness/harness.mjs:23`: `comfort: html.classList.contains("comfort"),`
+  - `tests/v2/vinaya-pavarana/harness/harness.mjs:23`: `comfort: html.classList.contains("comfort"),`
+  - `tests/v2/vinaya-training/harness/harness.mjs:23`: `comfort: html.classList.contains("comfort"),`
+- **Impact**: Harnesses pass a bare boolean (`true`/`false`) instead of `{ on: boolean }` matching `lifecycle.mjs:92`. In scenes that read `ctx.comfort.on` (`vinaya-retreat.view.mjs:197-200`, `vinaya-pavarana.view.mjs:84-96`), `ctx.comfort.on` evaluates to `undefined` under the standalone test harness, forcing fallback to `html.classList.contains("comfort")` and failing to exercise the real lifecycle object contract.
+- **Concrete Fix**: Update line 23 of all four `tests/v2/vinaya-*/harness/harness.mjs` files to pass `comfort: { on: html.classList.contains("comfort"), subscribe: () => () => {} }` (or wire to the actual comfort service in the harness).

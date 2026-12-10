@@ -1,0 +1,12 @@
+ A content/scenes/vinaya-training.scene.mjs
+ A runtime/stages/vinaya-training.mjs
+ A runtime/stages/vinaya-training.style.mjs
+ A runtime/stages/vinaya-training.view.mjs
+ A s/vinaya-training.html
+ A tests/v2/vinaya-training/e2e.mjs
+ A tests/v2/vinaya-training/harness/harness.mjs
+ A tests/v2/vinaya-training/harness/index.html
+ A tests/v2/vinaya-training/harness/test-store.mjs
+ A tests/v2/vinaya-training/reducer.test.mjs
+ A tests/v2/vinaya-training/scene.test.mjs
+ A tests/v2/vinaya-training/style.test.mjs

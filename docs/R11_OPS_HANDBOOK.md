@@ -2,6 +2,18 @@
 
 本檔是 R11_REBUILD 施工的**營運規格**：誰做什麼、何時喚醒裁決者、遇到什麼狀況如何處理。內容資格以 [CONSTITUTION.md](../CONSTITUTION.md) 與 [CONSTRUCTION_R9.md](CONSTRUCTION_R9.md) 為最高依據，本檔不放寬任何一條。
 
+## 0. 新 Session 初始化（不得略過）
+
+只讀 Issue #11 與本手冊**不足以**開工。依序：
+
+1. `AGENTS.md`（固定入口）。
+2. 永久 Issue #11 唯一 JSON：active.pr、head_ref、base_ref、profile。
+3. 該 PR 實際 HEAD、base、state（OPEN、同 repo、分支一致）。
+4. **同 SHA** 的 `CONSTITUTION.md` 與 `docs/CONSTRUCTION_R9.md`（唯一狀態欄），之後才讀其他文件。
+5. 同 SHA 的 `docs/HISTORY_REDESIGN.md`、`docs/HISTORY_COVERAGE.tsv`、`docs/WORK_PROGRESS.md`、最新提交四欄。
+6. 同 SHA 的 CI 實際逐 job 結果（不是 PR 文字快照）。
+7. 最後才讀本手冊與 `content/ops/r11/`（監督系統實體與狀態）。
+
 ## 1. 角色分工
 
 | 角色 | 職責 | 不做 |
@@ -11,32 +23,51 @@
 | Muse（OpenCode） | 標準場景施工（D-4 美術、e2e 圖層檢查、審查紀錄） | 改 `scripts/data/*`、`scripts/build-v2.mjs`、刪斷言 |
 | Antigravity（AGY） | 複雜缺陷根因、Muse 三次失敗後的中央診斷、獨立內容忠實度／互動／對比稽核、高品質美術 | 與 Muse 同時寫同一路徑 |
 
-## 2. 監督迴圈
+## 2. 監督迴圈（`content/ops/r11/r11d.sh` v2.1）
 
-1. **AGY 收件**：讀每張開啟工單的最終狀態。只有 `COMPLETED` 且通過交付驗證（交付分支 SHA、允許路徑、manifest 雜湊）才套用。空交付、未驗證、刪除斷言、套用衝突或 gate 失敗，一律不計完成並升級。
-2. **AGY 派工**：佇列中的工單以**當下即時 HEAD** 為 `base_sha` 發出。同時開啟的 AGY 工單上限為 3。派工期間持有短期互斥鎖（逾 1200 秒自動失效），推送前必須確認鎖不存在或已逾時，且遠端 HEAD 等於本地 base。
-3. **Muse 佇列**：每佇列 4 個場景，每場景 1 張票，最多 3 輪返工。
-   - 只有 `PASS` 且未刪除任何斷言行的票，才進入整合。
-   - 整合後跑完整 gate：build（不得有過期的 `s/`）、unit、product、scope、yaml、各場景 chromium e2e，以及深淺主題對比。
-   - 若整合失敗，逐票隔離重跑：通過者保留，失敗者帶失敗行重新派給 Muse，最多 2 次；之後轉為 AGY 中央診斷。
-4. **提交**：每批提交都寫 Work-Completed／Validation／Blockers／Next 四欄，推送到候選分支，然後等同 SHA 的 CI。CI 不綠即**停機**。
-5. **獨立稽核**：每批 Muse 美術推送後，自動排一張 AGY 稽核票。稽核內容：
-   - 內容忠實度；
-   - D-5、D-6、歷史道具；
-   - 尊嚴與兒童安全；
-   - 互動、鍵盤、減少動態、對比（含 SVG 文字填色與背景圖）；
-   - 人體與動物解剖。
+監督程式本身不呼叫任何模型。
 
-   稽核結果中的 `FIX` 行會升級給裁決者。
+1. **共同基準週期**：每個 epoch 以當時 PR HEAD 為 `cycle/base`。AGY 工單一律以此為 `base_sha`。Muse 通過的補丁與已驗證的 AGY 交付先放入 `ready/`，**週期中不推送**，所以 Muse 不會讓施工中的 AGY 工單過期。
+   - 週期在 `ready/` 非空，且「AGY 有效工單為 0」或「週期 ≥6 小時」時結束。
+   - 週期滿 4 小時後不再派新 AGY 工單。
+   - **週期結束不丟棄未完成 AGY 成果**：仍在執行的工單留在 `agy/open.tsv` 跨週期續收；基準過期而無法套用的 AGY 交付移入 `ready/held/`（留言標 HELD，非丟棄、非成功），下個 epoch 以新基準重試，至多 2 次後升級 minor。
+   - 週期中若 HEAD 只因持久化提交（僅 `content/ops/r11/`、本手冊）前進，基準自動前移，不視為他人移動。
+2. **AGY 收件**：只看最後收據狀態。
+   - RUNNING／CLAIMED／QUEUED／PENDING／LEASED 才算有效並行。
+   - 終態非 COMPLETED（OWNERSHIP_VIOLATION、NODELIVERY、EMPTY、FAILED、REJECTED），或驗證失敗、diff 為空、刪除斷言：
+     - 發布失敗裁決留言，以 not_planned 關閉，保留收據與分支；
+     - 寫入 `agy/rulings.tsv`，釋放名額；
+     - 原工單只重派一次（`-r1`），第二次失敗寫入摘要。
+   - **絕不標成功。**
+3. **AGY 派工**：
+   - 上限 3 張有效工單，派工時持有 `agy-dispatch.lock`（<1200 秒）。
+   - **R3-A**：AGY 不得自主修改 `tests/v2/run.mjs`、`tests/v2/shared/`、`scripts/`。任何允許路徑觸及上述者，監督程式不派發，移入 `agy/blocked/` 並升級 minor。基礎設施問題只派「限定範圍根因診斷＋修復方案」（只寫 `content/reviews/`），由具權限的整合者實作。不得解除 R3-A。
+   - 模型只能是 `gemini-4-hydrogen-high`，effort 只能是 `high`；禁止其他模型、其他等級、自動備援與付費模式。工單本文明載此限制。
+4. **Muse**：
+   - 逐佇列（每佇列 4 場景）在週期基準上施工。
+   - PASS 且刪除斷言 0 的票，在獨立 worktree 跑該場景＋深淺主題對比 gate，通過才進 `ready/`。
+   - 失敗帶失敗行返工，最多 2 次，然後轉 AGY 中央診斷。
+5. **週期整合**：
+   - 在同一基準上先套 AGY、再套 Muse 補丁（`s/*.html` 不套，改由 `scripts/build-v2.mjs` 重生）。
+   - 跑一次全 gate：build 無過期 `s/`、unit、product、scope、yaml、所有觸及場景 chromium e2e 與 contrast。
+   - 失敗則逐補丁累積隔離，只退回失敗者。
+   - 然後一次提交（四欄）並推送，同提交同步 `content/ops/r11`。
+6. **CI（逐 job 分流）**：
+   - 基礎設施 job（install／setup／fonts／cache／checkout 步驟失敗，或測試前取消／逾時）：同 SHA 單 job 重跑，最多 2 次；**不派 Muse**。重試用盡升級 minor。
+   - 產品 job（測試步驟失敗）：原始日誌 gzip 保存於 `content/ops/r11/ci-logs/<sha8>/`；以 `##[group]` 段落把 FAIL 行歸屬到場景，每場景開 Muse 修正票（同場景上限 3 輪），票文引用原 FAIL 行並**禁止刪除或弱化 hit-test（elementFromPoint）與真實滑鼠拖曳斷言**。
+   - 只有無法歸屬場景的失敗或超過 3 輪才停機喚醒裁決者。
+   - **持久化不等待 CI**：`ops_commit` 只提交 `content/ops/r11/`＋本手冊，不等 CI，紅燈不阻斷。
+7. **稽核閉環**：整合後自動為新美術場景排 AGY 稽核。稽核檔中的 `FIX <scene>: …` 行自動變成 Muse 修正票，同場景最多 3 輪，之後排 AGY 診斷。不喚醒裁決者。
+8. **摘要**：每 2 小時由腳本寫入 `logs/summary-*.md`，同步到 `content/ops/r11/summaries/`。
 
 ## 3. 何時喚醒裁決者
 
-| 事件 | 檔案 | 監督程式的動作 |
-|---|---|---|
-| 需裁決（三次失敗、斷言被刪、AGY 空交付或未驗證、稽核 FIX、IDLE） | `r11d.escalate` | 繼續其他工作 |
-| 必須停機（CI 紅、遠端被他人移動、推送／提交失敗、禁止路徑） | `r11d.halt` | 立即停止，不覆寫他人成果 |
+| 等級 | 檔案 | 例子 | 動作 |
+|---|---|---|---|
+| minor | `r11d.escalate` | 重派後仍失敗、斷言被刪的票、FIX 超過 3 輪 | 只寫入摘要，**不喚醒** |
+| major | `r11d.major` + `r11d.halt` | 無法歸屬場景的 CI 失敗或同場景超過 3 輪、遠端被他人移動、整合推送失敗、整合後組合 gate 仍失敗、憑證掃描命中、IDLE | 停機並喚醒裁決者；**同時留持久收據**：PR #10 留言（原因、HEAD、NOT_RUN），分支未變時另做 ops 提交 |
 
-此外不定期喚醒：裁決者約每 2 小時看一次摘要即可，**不讀完整日誌**；完整日誌留給免費代理分析。
+裁決者不固定喚醒、不讀完整日誌。
 
 ## 4. 風險登錄與應對
 
@@ -49,15 +80,19 @@
 | WebKit 間歇性競態 | 只在 CI 跑；本地不模擬；交給 AGY 診斷 |
 | 同一路徑多重寫入 | Muse 票與 AGY 票的允許路徑必須互斥；AGY 美術票所涵蓋的場景，不排入 Muse |
 | 額度耗盡 | AGY 開單上限 3；Muse 依序施工；裁決者不輪詢 |
-| 監督腳本不持久 | 本機暫存目錄中的腳本會隨容器回收而消失；本檔是可重建的規格，續接時依本檔重寫 |
+| 監督腳本不持久 | 獨立於 CI 的 `ops_commit`；每次週期提交也都把實際腳本、佇列、票、AGY 狀態、裁決、CHECKPOINT、摘要同步到 `content/ops/r11/`（路徑改寫為 `$SCRATCH`，提交前掃描憑證） |
+| Windows 長命令列／生成頁越權（#62／#63） | AGY `a0-infra` 僅作診斷（R3-A），交付 `content/reviews/agy-infra-diag.md`；整合者實作。整合時 `s/*.html` 一律由 build 重生 |
+| CI 基礎設施失敗被誤當產品缺陷 | 逐 job 分類；基礎設施只重跑、不派 Muse |
+| 停機只寫 /tmp | 停機必留 PR 留言與 ops 提交收據 |
 
 ## 5. 剩餘工作（截至本檔提交）
 
 | 類別 | 項目 |
 |---|---|
 | Muse D-4 美術（29 場景，8 佇列） | anatta、brahma、council-500、council-700、dead、dependent、dhamma-gift、eight-thoughts、eightfold、empty-world、food、friend、fruit、intention、jhana、kamma、leaks、life、mindfulness、sivaka、ten-deeds、three-merits、twin-sala、vaccha、vinaya-money、vinaya-pavarana、vinaya-retreat、vinaya-sima、vinaya-training |
-| AGY 進行中 | velama、angulimala 美術；king／giving／saw／quest 稽核 |
-| AGY 待派 | elephant／two-arrows／teacher／sigala 稽核 |
+| 已裁決失敗（非成功） | #62、#63 OWNERSHIP_VIOLATION（velama、angulimala 美術改交 Muse q09）；#64 NODELIVERY（king／giving／saw／quest 稽核重派） |
+| CI 7019d9a | chromium shard 0：字型／PIL 安裝逾時＝基礎設施，單 job 重跑；WebKit shard 0 jhana（320px simile-lotus 被 set-on 遮擋、formula-second readout）與 browser-check anatta fix06（拖曳後 Enter）＝產品缺陷，交 Muse，不降斷言 |
+| AGY 待派 | a0-infra 診斷（R3-A，只寫 review：Windows 長命令列、生成頁越權根因、共用契約測試 36→55 修復方案）；elephant／two-arrows／teacher／sigala 稽核；king／giving／saw／quest 稽核；anatta／brahma／council-500／council-700 稽核 |
 | 阻擋 | X-3 舊道具用語、anatta／eightfold／mindfulness／jhana 的登錄限制（待資料擁有者）、robe 美術（保留） |
 | 未執行（NOT_RUN，不阻擋） | 真人、兒童、60+ 與實體裝置驗收 |
 
@@ -77,9 +112,27 @@
 | sivaka | 不見血 |
 | anatta、dependent、eightfold | 不用生死輪等時代錯置符號 |
 
-## 7. 不可違反
+## 7. 恢復程序
+
+1. 依 §0 初始化。
+2. 選一個暫存目錄作為 `SCRATCH`，把 `content/ops/r11/` 的腳本複製進去，並將 `muse/*.sh` 放到 `$SCRATCH/muse/`。
+3. 建立整合 worktree `$SCRATCH/wt-int2`，指向 PR HEAD。
+4. 安裝 `node_modules`（playwright、@axe-core/playwright，與 CI 版本相同）。
+5. 從 `content/ops/r11/` 還原狀態：
+   - `queues/pending` → `muse/pending`
+   - `tickets/*` → `muse/*`
+   - `agy/*` → `agy/`
+   - `cycle/` 不還原，由新 epoch 重設。
+6. 若 `agy/open.tsv` 中的工單仍在執行，保留不動。
+7. 啟動：`SCRATCH=$SCRATCH setsid nohup bash $SCRATCH/r11d.sh 24 > $SCRATCH/logs/r11d.out 2>&1 < /dev/null &`
+   - 停止：`touch $SCRATCH/r11d.stop`
+   - 單次指令：`r11d.sh 0 summary`、`r11d.sh 0 ci <sha>`（分流後自動 ops 提交）、`r11d.sh 0 ops-sync <worktree>`、`r11d.sh 0 ops-commit [tag]`（只持久化，不等 CI）
+8. 若 `r11d.major` 存在：讀其內容與 PR #10 最新停機留言，處置後將其移入 `logs/` 再啟動。
+
+## 8. 不可違反
 
 - 不改最高憲法；不放寬共同早期經律資格；不刪除或降低既有驗收與負向測試。
 - 不覆寫他人成果；不 force push；不推 main；不合併；不正式發布或部署。
 - 不使用付費 API 或額外點數；不外流任何憑證。
+- 不解除 AGY R3-A；AGY 唯一自主模型為 `gemini-4-hydrogen-high`（high）。
 - 未執行的真人、實機或學術驗收，一律標 NOT_RUN。

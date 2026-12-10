@@ -1,0 +1,46 @@
+Task: fix the two CI failures on the base commit. Full CI logs are next to this prompt: webkit0.log (history-browser webkit shard 0) and browser-check.log. Read the FAIL lines and their context yourself.
+
+1) drum-view footer (browser-check and webkit): tests/v2/drum-view/e2e.mjs (around line 218) expects the closing blockquote footer "登錄摘要，不是經文原句｜出處：…". The view runtime/stages/drum.view.mjs intentionally renders "登錄摘要，不是經文原句｜證據 <witness>｜登錄欄位：<field>｜出處：…" (claim quotes use "｜命題 <claim id>" instead of "｜證據 …"; the field segment only when the quote has a field). RULING: the view is correct; this format is the shared attribution contract (see tests/v2/shared/shared-contracts.test.mjs line 48). Update ONLY the expected footer in the drum-view e2e so it is built exactly the same way (identity + optional field + 出處) and still compared with eq() for every blockquote. Do not delete or loosen any assertion. Do not change drum.view.mjs.
+
+2) WebKit drag reachability (webkit0.log): dependent ("w320 … board centre is a reachable hit target", "reduced-motion … dragCard(uv-craving): board centre y=787.6 is at/under the fixed source bar top (783.0)") and jhana ("dragCard(simile-cloth)/dragCard(formula-first): shelf centre y≈795 is at/under the fixed source bar top (783.0)" at w320 and w390). Diagnose why on WebKit the drop target sits under the fixed source bar while Chromium passes. Fix it so a real user can drag onto the target: e.g. the page leaves enough bottom padding/scroll room for the fixed source bar so the target can be scrolled above it, and/or the e2e drag helper scrolls the target into the visible area above the bar the way a user would before dragging. The guard that refuses a drop target at/under the fixed bar must stay exactly as strict. Do not skip tests, do not add browser-specific test exemptions.
+
+Scope: tests/v2/drum-view/**, runtime/stages/dependent.*, runtime/stages/jhana.*, content/scenes/dependent.scene.mjs, content/scenes/jhana.scene.mjs, s/dependent.html, s/jhana.html, tests/v2/dependent/**, tests/v2/jhana/**, runtime/core/** or runtime/ui/** ONLY if the fixed source bar layout itself needs bottom room (then all scenes must still pass), content/reviews/muse-fix-07.md. Regenerate s/*.html with scripts/build-v2.mjs; never hand-edit generated pages; never edit scripts/data/* or scripts/build-v2.mjs.
+Write content/reviews/muse-fix-07.md: root cause of each failure, what changed, and which local checks you ran (Chromium only is available locally; WebKit is confirmed later in CI).
+
+
+REPAIR ROUND 1: your previous work is already applied in this worktree. The quality gate failed. Fix the cause by editing files on disk. Do not weaken, skip or delete any existing test or assertion. Gate log tail:
+## build
+rc=0
+## tests
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4144.845818
+rc=0
+## product
+R11 product-state self-test: 2 positive state reads, 5 negative state reads, 3 tree positives, 3 tree negatives, 4 package leaks rejected.
+R11_PRODUCT_STATE_PASS: {"r9":"CANDIDATE_ACCEPTANCE","product":"R11_REBUILD","prototypeFiles":1493,"package":null}
+rc=0
+## scope
+rc=0
+## yaml
+rc=0
+## e2e drum-view
+rc=0
+PASS drum-view y dispose cancels every animation still running and removes the drum UI
+
+25/25 checks passed
+## e2e dependent
+rc=0
+PASS dispose view can be mounted again after dispose and works
+
+58/58 checks passed
+## e2e jhana
+rc=1
+FAIL drag-then-keyboard a completed drag does not swallow a following Enter on another card :: dragCard(formula-first): card centre (107.9,-0.3) is outside the viewport (390x844)
+PASS dispose view can be mounted again after dispose and works
+
+55/56 checks passed
+## DONE
+GATE_FAIL

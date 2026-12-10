@@ -123,3 +123,84 @@ t123r2	2026-12-10T01:19:19Z	base=26eca8d4b261	round=3	dispatch_rc=0	files=13	GAT
 t125	2026-12-10T01:19:42Z	base=26eca8d4b261	round=1	dispatch_rc=0	files=12	PASS
 t126	2026-12-10T01:21:32Z	base=26eca8d4b261	round=1	dispatch_rc=0	files=11	NODELIVERY:expected-missing: s/council-700.html
 ## ALLDONE muse/queue-17.tsv 2026-12-10T01:21:32Z
+t132	2026-12-10T01:36:17Z	base=8c1aabb12381	round=1	dispatch_rc=0	files=14	PASS
+t133	2026-12-10T01:36:42Z	base=8c1aabb12381	round=1	dispatch_rc=0	files=12	GATEFAIL:rc=1
+t134	2026-12-10T01:37:07Z	base=8c1aabb12381	round=1	dispatch_rc=0	files=14	PASS
+t131	2026-12-10T01:38:31Z	base=8c1aabb12381	round=1	dispatch_rc=0	files=12	GATEFAIL:rc=1
+t133r1	2026-12-10T01:38:59Z	base=8c1aabb12381	round=2	dispatch_rc=0	files=12	PASS
+t131r1	2026-12-10T01:39:35Z	base=8c1aabb12381	round=2	dispatch_rc=0	files=12	PASS
+t135	2026-12-10T01:41:37Z	base=8c1aabb12381	round=1	dispatch_rc=0	files=12	GATEFAIL:rc=1
+t135r1	2026-12-10T01:44:18Z	base=8c1aabb12381	round=2	dispatch_rc=0	files=12	PASS
+t137	2026-12-10T01:45:17Z	base=8c1aabb12381	round=1	dispatch_rc=0	files=13	PASS
+t138	2026-12-10T01:45:24Z	base=8c1aabb12381	round=1	dispatch_rc=0	files=12	GATEFAIL:rc=1
+t138r1	2026-12-10T01:46:35Z	base=8c1aabb12381	round=2	dispatch_rc=0	files=12	GATEFAIL:rc=1
+t136	2026-12-10T01:52:15Z	base=8c1aabb12381	round=1	dispatch_rc=0	files=12	NODELIVERY:expected-missing: s/vinaya-pavarana.html
+t138r2	2026-12-10T01:53:56Z	base=8c1aabb12381	round=3	dispatch_rc=0	files=12	GATEFAIL:rc=1
+## ALLDONE /tmp/claude-0/s/044939893251/scratchpad/muse/queue-18.tsv 2026-12-10T01:53:56Z
+t139b	2026-12-10T02:38:09Z	base=cf7660141175	round=1	dispatch_rc=0	files=10	PASS
+t139a	2026-12-10T02:41:48Z	base=cf7660141175	round=1	dispatch_rc=0	files=13	PASS
+## ALLDONE /tmp/claude-0/s/044939893251/scratchpad/muse/queue-19.tsv 2026-12-10T02:41:48Z
+t140b	2026-12-10T02:54:39Z	base=cf7660141175	round=1	dispatch_rc=0	files=11	PASS
+t140a	2026-12-10T02:55:52Z	base=cf7660141175	round=1	dispatch_rc=0	files=19	PASS
+## ALLDONE muse/queue-20.tsv 2026-12-10T02:55:52Z
+t140br2	2026-12-10T03:03:15Z	base=8ea6825ac570	round=1	dispatch_rc=0	files=11	PASS
+t140ar2	2026-12-10T03:03:56Z	base=8ea6825ac570	round=1	dispatch_rc=0	files=19	PASS
+## ALLDONE muse/queue-21.tsv 2026-12-10T03:03:56Z
+t150	2026-12-10T03:56:12Z	base=9342802f0ee6	round=1	dispatch_rc=0	files=8	GATEFAIL:rc=1
+t150r1	2026-12-10T03:58:45Z	base=9342802f0ee6	round=2	dispatch_rc=0	files=8	PASS
+## ALLDONE muse/queue-22.tsv 2026-12-10T03:58:45Z
+t160	2026-12-10T05:13:17Z	base=122409fd731b	round=1	dispatch_rc=0	files=49	GATEFAIL:rc=1
+t160r1	2026-12-10T05:41:51Z	base=122409fd731b	round=2	dispatch_rc=0	files=49	GATEFAIL:rc=1
+t160r2	2026-12-10T06:12:27Z	base=122409fd731b	round=3	dispatch_rc=0	files=49	GATEFAIL:rc=1
+## ALLDONE muse/queue-t160.tsv 2026-12-10T06:12:27Z
+t161	2026-12-10T06:15:10Z	base=122409fd731b	round=1	dispatch_rc=0	files=4	PASS
+t162	2026-12-10T06:16:17Z	base=122409fd731b	round=1	dispatch_rc=0	files=4	PASS
+t163	2026-12-10T06:16:33Z	base=122409fd731b	round=1	dispatch_rc=0	files=2	PASS
+t164	2026-12-10T06:17:01Z	base=122409fd731b	round=1	dispatch_rc=0	files=5	GATEFAIL:rc=1
+t164r1	2026-12-10T06:18:53Z	base=122409fd731b	round=2	dispatch_rc=0	files=5	PASS
+## ALLDONE muse/queue-23.tsv 2026-12-10T06:18:53Z
+t170	2026-12-10T07:37:45Z	base=cd4f165277d3	round=1	dispatch_rc=0	files=127	PASS
+## ALLDONE muse/queue-t170.tsv 2026-12-10T07:37:45Z
+t170 REJECTED excessive scope 127 files
+t180	2026-12-10T07:42:06Z	base=cd4f165277d3	round=1	dispatch_rc=0	files=2	PASS
+## ALLDONE muse/queue-24.tsv 2026-12-10T07:42:06Z
+t191	2026-12-10T08:28:17Z	base=cd4f165277d3	round=1	dispatch_rc=0	files=3	PASS
+## ALLDONE muse/queue-25.tsv 2026-12-10T08:28:17Z
+t201	2026-12-10T09:17:52Z	base=d712b59c14d0	round=1	dispatch_rc=0	files=2	PASS
+## ALLDONE muse/queue-26.tsv 2026-12-10T09:17:52Z
+t221	2026-12-10T10:45:56Z	base=405ca5141f82	round=1	dispatch_rc=0	files=4	PASS
+t224	2026-12-10T10:46:01Z	base=405ca5141f82	round=1	dispatch_rc=0	files=4	PASS
+t223	2026-12-10T10:46:05Z	base=405ca5141f82	round=1	dispatch_rc=0	files=4	PASS
+t222	2026-12-10T10:46:22Z	base=405ca5141f82	round=1	dispatch_rc=0	files=5	PASS
+## ALLDONE muse/queue-27.tsv 2026-12-10T10:46:22Z
+t241	2026-12-10T12:29:38Z	base=ce0c5f3080b4	round=1	dispatch_rc=0	files=6	PASS
+t242	2026-12-10T12:31:10Z	base=ce0c5f3080b4	round=1	dispatch_rc=0	files=4	GATEFAIL:rc=1
+t244	2026-12-10T12:32:16Z	base=ce0c5f3080b4	round=1	dispatch_rc=0	files=8	PASS
+t243	2026-12-10T12:32:17Z	base=ce0c5f3080b4	round=1	dispatch_rc=0	files=6	GATEFAIL:rc=1
+t242r1	2026-12-10T12:33:10Z	base=ce0c5f3080b4	round=2	dispatch_rc=0	files=4	PASS
+t243r1	2026-12-10T12:38:22Z	base=ce0c5f3080b4	round=2	dispatch_rc=0	files=6	GATEFAIL:rc=1
+t243r2	2026-12-10T12:41:45Z	base=ce0c5f3080b4	round=3	dispatch_rc=0	files=6	PASS
+## ALLDONE muse/queue-28.tsv 2026-12-10T12:41:45Z
+t253	2026-12-10T12:51:21Z	base=8d1e3c49886f	round=1	dispatch_rc=0	files=6	PASS
+t252	2026-12-10T12:52:18Z	base=8d1e3c49886f	round=1	dispatch_rc=0	files=5	PASS
+t254	2026-12-10T12:52:36Z	base=8d1e3c49886f	round=1	dispatch_rc=0	files=6	PASS
+t251	2026-12-10T12:53:38Z	base=8d1e3c49886f	round=1	dispatch_rc=0	files=4	PASS
+## ALLDONE muse/queue-29.tsv 2026-12-10T12:53:38Z
+t261	2026-12-10T13:58:24Z	base=fe7b126db5a1	round=1	dispatch_rc=0	files=5	PASS
+t264	2026-12-10T13:59:08Z	base=fe7b126db5a1	round=1	dispatch_rc=0	files=6	PASS
+t263	2026-12-10T13:59:39Z	base=fe7b126db5a1	round=1	dispatch_rc=0	files=7	PASS
+t262	2026-12-10T13:59:44Z	base=fe7b126db5a1	round=1	dispatch_rc=0	files=7	PASS
+## ALLDONE muse/queue-30.tsv 2026-12-10T13:59:44Z
+t274	2026-12-10T14:10:26Z	base=ad835192cef2	round=1	dispatch_rc=0	files=6	PASS
+t272	2026-12-10T14:11:23Z	base=ad835192cef2	round=1	dispatch_rc=0	files=5	PASS
+t273	2026-12-10T14:11:29Z	base=ad835192cef2	round=1	dispatch_rc=0	files=8	GATEFAIL:rc=1
+t271	2026-12-10T14:13:02Z	base=ad835192cef2	round=1	dispatch_rc=0	files=4	PASS
+t273r1	2026-12-10T14:14:51Z	base=ad835192cef2	round=2	dispatch_rc=0	files=8	PASS
+## ALLDONE muse/queue-31.tsv 2026-12-10T14:14:51Z
+t273r2	2026-12-10T14:25:16Z	base=ad835192cef2	round=1	dispatch_rc=0	files=4	PASS
+## ALLDONE muse/queue-32.tsv 2026-12-10T14:25:16Z
+t304	2026-12-10T14:44:09Z	base=422b48654516	round=1	dispatch_rc=0	files=7	PASS
+t302	2026-12-10T14:45:18Z	base=422b48654516	round=1	dispatch_rc=0	files=5	PASS
+t303	2026-12-10T14:45:34Z	base=422b48654516	round=1	dispatch_rc=0	files=5	PASS
+t301	2026-12-10T14:45:57Z	base=422b48654516	round=1	dispatch_rc=0	files=5	PASS
+## ALLDONE muse/pending/q01.tsv 2026-12-10T14:45:57Z

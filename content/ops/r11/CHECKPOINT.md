@@ -39,3 +39,66 @@ STATE 2026-12-09 V7: base e2be554; autopilot v2 (delivery checks before gate, 3-
 - Race fix: agy-hold removed; agy-post.sh writes agy-dispatch.lock; persist.sh defers only until all listed tickets show a worker receipt or 20 min, then removes lock.
 - Open AGY: #36 audit 05a (running), #38 salt art (running), #40 05b fixes + aria-disabled contrast gate (posted on fadd8c6). #32 waits for same-SHA WebKit green (26eca8d run superseded; read fadd8c6 run).
 - Muse queue-17 running (bohx0reyf). Next on wake: verify AGY deliveries with agy-verify.sh, gate, integrate.
+
+## 2026-12-10 batches 19-21 pushed
+- b19 2c633d3: AGY #42 negated-statement exemption (scrubNegatedStatement) + eightfold scene (t123r2).
+- b20 87306c5: AGY #41 drum quote footer / uposatha + four-truths 摘要 fixes (audit 05a 5.1 MAJOR closed).
+- b21 87d3721 (live PR #10 HEAD): AGY #44 arrow art (backdrop.svg, arrow.art.mjs).
+- #43 empty delivery -> closed, reissued #45 (audit-06 doctrinal scenes, report mandatory). #46 metta art (gen10.py) posted on 87d3721.
+- Muse queue-18 (b85tct1zk): t131r1,t132,t133r1,t134,t135r1 PASS; t136-t138 pending. Integrate PASS patches from passing-round wt onto live HEAD in one batch.
+- Waiters: b8mtvy30q (#45), bb704gyqn (#46), b8ttk1hzi (CI 8c1aabb). Close #32 only on same-SHA WebKit green.
+- b22 513bdbe (live HEAD): audit-06 review integrated (all 5 doctrinal scenes MINOR only). #45 closed accepted? -> comment pending; #46 empty (6.7s) closed.
+- Open AGY on 513bdbe: #47 fix audit-06 MINORs (gen11.py, 5 doctrinal scenes), #48 metta art reissue (new10r.json). Waiter berpbabdm.
+- Note: swallowClick stale-flag pattern exists in 15 views; only 5 doctrinal ones in #47. Others = future ticket after #47 lands.
+
+## 2026-12-10 batches 23-24
+- b23 3bebaaf (council-700 + 5 vinaya). b24 cf76601 (vinaya-pavarana + vinaya-training): CORE 55/55 scenes built.
+- t136 central fixes: page.evaluate arg bug in test; drag re-grab during return transition (start from drawn transform, CTM scale).
+- AGY #47 OWNERSHIP_VIOLATION (glob tests/v2/<s>/* missed harness/ subdir -> use **), #48 REJECTED (stale base). Both closed; reissue.sh posts 06b + 07s on cf76601.
+- CI b18 8c1aabb: webkit shard 0 FAIL dhamma-gift reduced-motion dragCard(uv-craving) board under fixed source bar. Waiting b23 CI (bvqbn6pcg).
+- Rule: push only after agy-dispatch.lock gone or >1200s old.
+
+## 2026-12-10 AGY round after cf76601
+- #49 (audit-06 fix): FAILED, v2-unit failed in the worker env, no branch. #50 (metta art): empty COMPLETED. Both closed as not complete.
+- Reissued on cf76601: #51 (fix-06c anatta/dependent/eightfold, report agy-fix-06-01.md), #52 (fix-06d mindfulness/jhana, report agy-fix-06-02.md), #53 (metta art 07t).
+- Waiter b38bnc0v1 runs agy-verify on #51 and #52. #53 needs a manual verify against the metta art globs.
+- bvqbn6pcg is still waiting on 3bebaaf CI. Close #32 only if WebKit is green. dhamma-gift WebKit reduced-motion is a candidate defect ticket.
+- CI blocker found: since batch 20 (87306c5), browser-check and webkit-0 fail the contrast gate for 21 scenes. Causes: disabled-button opacity .55 (3.73:1), kalama-return 3.88, arrow SVG "？" 1.32, vinaya-retreat SVG labels 1.04 (dark), elephant button 3.57/1.07.
+- Muse queue-19: t139a (11 scenes) and t139b (10 scenes) cover the fixes. Metta was left out because AGY #53 owns its paths; metta contrast must be checked when #53 is verified. Waiter b85rhd71e. Log: logs/ci-3bebaaf-bc.log.
+## 2026-12-10 batch 25
+- Pushed 8ea6825 = AGY #53 metta art + Muse t139a/b contrast (21 scenes). Local gate PASS, contrast e2e 444/444. CI waiter bmbzhy26o.
+- #51/#52 closed not-complete. Muse queue-20 (t140a anatta/dependent/eightfold, t140b mindfulness/jhana, audit-06 fixes) running from cf76601 (waiter b22omnq7i); integrate via git apply onto live HEAD (disjoint paths).
+- AGY #54 audit-07a, #55 audit-07b (vinaya/council, read-only report), #56 kalama art; base 8ea6825. Receipt waiter bm375bidr. gen13.py.
+- Deferred: dhamma-gift WebKit reduced-motion ticket (check CI first); robe art; close #32 only on WebKit green.
+
+## 2026-12-10 batch 26
+- Pushed 9342802: Muse t140a/b round 2 (audit-06 fixes, verbatim registry limits + verbatim tests restored; round 1 rejected for deleting tests) + AGY #56 kalama art. Gate PASS incl. contrast 444/444.
+- AGY: #55 empty delivery closed not_planned; #56 integrated + closed; #54 audit 07a PAUSED_QUOTA (open); posted #57 audit 07b re-issue, #58 robe art on 9342802.
+- Blocker: registry limitations wording stale for anatta/eightfold/mindfulness/jhana (data-owner ruling).
+- Waiters: b1rpw7nzc CI on 9342802; by9cxewrf AGY 57/58 receipt.
+
+## 2026-12-10 batch 27
+122409f pushed: Muse t150r1 (drum-view footer per shared contract; dependent/jhana WebKit drag reachability). Gate PASS chromium. Await CI webkit0/browser-check.
+
+## batch 28 cd4f165277d3 pushed (t161-t164), gate PASS
+## batch29 b4a43f4 CI: 8/9 green incl browser-check (40min ok); only middle webkit overflow 342/425 -> t191 (diag+fix)
+## batch30 d712b59 CI: middle webkit overflow FIXED; dhamma-gift webkit intermittent hit-target -> t201
+## batch32 CI: WebKit reached vinaya-* first time; t221-t224 dispatched; shell per-file 420s kill -> raise 900
+- batch 33 94c8e662212b10a9f4bb27e73299fd7fa324dc60 pushed: t221-t224 + per-file 900s; CI pending (t230)
+- batch 34 ce0c5f3080b4591a97537ff095ba48bdaa50e754 pushed: webkit R11 sharded mod 4; CI pending (t240)
+
+CI green on ce0c5f3080b4591a97537ff095ba48bdaa50e754
+- batch 34 ce0c5f3 CI_GREEN 11/11
+- AGY #54/#57/#58 closed superseded (rejected/no-delivery/failed); reissued #59 07a3, #60 07b3, #61 09r2 on ce0c5f3
+- batch 35 8d1e3c4 (CI red: stale s/vinaya-pavarana.html) / batch 36 fe7b126: retreat/council-700/money/parajika audit fixes + regenerated page; gate now fails on stale s/; AGY #62 velama #63 angulimala art open; robe art held
+
+CI green on fe7b126db5a19b9a89cea1b9e7b4a5b98f86b72e
+- batch 37 ad83519: Muse art king/giving/saw/quest; AGY audit of it to post
+- batch 38 44d653f: elephant/two-arrows/teacher art; sigala → t273r2
+
+CI green on ad835192cef2cfe516695f67dd6396a12c92eb12
+- ops handbook 422b486
+- muse q01 (anatta brahma council-500 council-700 ) 7019d9a
+
+CI green on 44d653f70eff4f5b01bd5310b7eb445153c0f7bc
+CI green on 44d653f70eff4f5b01bd5310b7eb445153c0f7bc
