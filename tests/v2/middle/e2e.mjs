@@ -145,8 +145,49 @@ async function dragMarkerTo(page, to) {
   eq(await attr(page, "data-at"), to, `dragMarkerTo(${to}): marker not at the place after drag`);
 }
 const noOverflow = async (page, where) => {
-  const o = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, win: window.innerWidth }));
-  ok(o.doc <= o.win, `horizontal overflow at ${where}: ${JSON.stringify(o)}`);
+  // Self-diagnosing failure message (the check itself is unchanged): on overflow,
+  // name the elements whose rect.right sticks out past innerWidth the most, so the
+  // next failure identifies the culprit instead of just the excess in px.
+  const o = await page.evaluate(() => {
+    const win = window.innerWidth;
+    const pseudo = (el, which) => {
+      try {
+        const c = getComputedStyle(el, which).content;
+        return c && c !== "none" ? String(c).slice(0, 24) : "";
+      } catch {
+        return "";
+      }
+    };
+    const offenders = [];
+    for (const el of document.querySelectorAll("*")) {
+      const r = el.getBoundingClientRect();
+      const excess = r.right - win;
+      if (excess <= 0) continue;
+      const cs = getComputedStyle(el);
+      offenders.push({
+        tag: el.tagName,
+        id: el.id || "",
+        cls: el.getAttribute("class") || "",
+        right: +r.right.toFixed(1),
+        width: +r.width.toFixed(1),
+        excess: +excess.toFixed(1),
+        position: cs.position,
+        transform: cs.transform,
+        marginRight: cs.marginRight,
+        computedWidth: cs.width,
+        pseudoBefore: pseudo(el, "::before"),
+        pseudoAfter: pseudo(el, "::after"),
+      });
+    }
+    offenders.sort((a, b) => b.excess - a.excess);
+    return {
+      doc: document.documentElement.scrollWidth,
+      body: document.body ? document.body.scrollWidth : null,
+      win,
+      top: offenders.slice(0, 6),
+    };
+  });
+  ok(o.doc <= o.win, `horizontal overflow at ${where}: doc=${o.doc} body=${o.body} win=${o.win} top6=${JSON.stringify(o.top)}`);
 };
 const history = (page) => page.evaluate(() => window.__h.store.getState().history.map((h) => h.type));
 

@@ -227,7 +227,19 @@ export function mount(el, ctx) {
   };
   const clearDragVisual = () => {
     markerBtn.classList.remove("is-dragging");
+    // Snap-back must not expand the page: the marker bar is width:100%, so while the
+    // .35s transform transition runs after a drop, any residual +x translate (the drag
+    // target sits right of the marker's resting centre, by an amount that grows with
+    // viewport width) pushes its rect past innerWidth and inflates
+    // document.documentElement.scrollWidth — seen as a horizontal overflow at narrow
+    // widths when the closing check runs inside that window. If the dragged rect is
+    // already outside the viewport horizontally, clear the transform without a
+    // transition (forced reflow commits it) and restore the CSS transition for later.
+    const r = markerBtn.getBoundingClientRect();
+    const outside = r.width > 0 && win && (r.right > win.innerWidth || r.left < 0);
+    if (outside) markerBtn.style.transition = "none";
     markerBtn.style.transform = "";
+    if (outside) { void markerBtn.offsetWidth; markerBtn.style.transition = ""; }
     setOver("");
     root.setAttribute("data-dragging", "0");
   };
