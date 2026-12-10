@@ -1,4 +1,5 @@
 // Scoped styles for the sigala view, injected by the view itself (so the page needs no extra CSS file).
+/* Fixed-paper island: the stage keeps a cream paper backdrop in both themes, so its SVG labels use fixed paper ink (central diagnosis after t273r1/r2 dark 1.00:1). */
 // Comfort mode (html.comfort): every text >= 28px, every control >= 56x56 CSS px, no animation.
 export const SIGALA_CSS = `
 .sigala{--s-ink:var(--ink,#2a2118);--s-surface:var(--surface,#fffaf0);--s-line:var(--line,#bba98c);--s-accent:var(--accent,#7a4a1c);--s-on-accent:var(--on-accent,#fff);--s-focus:var(--focus,#0b57d0);--s-note:var(--note,#efe3cc);
@@ -11,7 +12,7 @@ export const SIGALA_CSS = `
 .sigala p{margin:.4em 0}
 .sigala .sigala-tag{display:inline-block;background:var(--s-note);border-radius:8px;padding:.1em .7em;font-size:.875em;line-height:1.6;margin:.2em 0}
 .sigala .sigala-invite{font-size:1.25em;font-weight:700;margin:.3em 0 .5em}
-.sigala .sigala-stage{position:relative;border:2px solid var(--s-line);border-radius:14px;overflow:hidden;aspect-ratio:320/240;touch-action:manipulation}
+.sigala .sigala-stage{position:relative;border:2px solid var(--s-line);border-radius:14px;overflow:hidden;aspect-ratio:320/240;touch-action:manipulation;--s-ink:#2a2118;--s-surface:#fffaf0;--s-accent:#7a4a1c;--s-on-accent:#fff}
 .sigala .sigala-stage svg{display:block;width:100%;height:100%}
 .sigala .sigala-caption{min-height:3.4em;background:var(--s-surface);border:1px solid var(--s-line);border-radius:10px;padding:.5em .8em;margin:.5em 0}
 .sigala .sigala-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6em 0}
@@ -36,8 +37,10 @@ export const SIGALA_CSS = `
 .sigala .s-link[data-active="1"]{opacity:.95}
 .sigala .s-seen-dot{opacity:0;transition:opacity .6s ease}
 .sigala [data-seen="1"] .s-seen-dot{opacity:1}
-.sigala .s-marker-dot{transition:fill .6s ease}
-.sigala [data-active="1"] .s-marker-dot{fill:var(--s-accent)}
+.sigala .s-marker-dot{fill:var(--s-surface);fill-opacity:1}
+.sigala .s-marker-text{fill:var(--s-ink)}
+.sigala [data-active="1"] .s-marker-dot{fill:var(--s-accent);fill-opacity:1}
+.sigala [data-active="1"] .s-marker-text{fill:var(--s-on-accent)}
 .sigala .s-drift{animation:sigala-drift 15s linear infinite}
 @keyframes sigala-drift{from{transform:translateX(0)}to{transform:translateX(-16px)}}
 @media (prefers-reduced-motion:reduce){.sigala *,.sigala *::before,.sigala *::after{animation:none!important;transition:none!important}}

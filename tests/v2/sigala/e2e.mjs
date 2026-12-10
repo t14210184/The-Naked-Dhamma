@@ -503,6 +503,189 @@ try {
     });
     await ctx.close();
   }
+
+  R.group("paper-cut-art");
+  for (const width of [320, 390, 1440]) {
+    const { ctx, page, errs } = await open(width, { touch: width < 1000 });
+    await R.T(`w${width}: hand-made paper-cut layers are present, decorative layers are aria-hidden, marker labels sit on opaque dots, no horizontal overflow`, async () => {
+      const res = await page.evaluate(() => {
+        const hidden = (n) => n.getAttribute("aria-hidden") === "true" || !!n.closest('[aria-hidden="true"]');
+        const layers = [...document.querySelectorAll(".sigala svg [data-layer]")].map((n) => ({ layer: n.dataset.layer, hidden: hidden(n) }));
+        const parts = [...document.querySelectorAll(".sigala svg [data-part]")].map((n) => ({ part: n.dataset.part, hidden: hidden(n) }));
+        const markerTexts = [...document.querySelectorAll(".sigala svg text.s-marker-text")].map((n) => n.textContent.trim());
+        const dots = [...document.querySelectorAll(".sigala svg .s-marker-dot")].map((n) => {
+          const cs = getComputedStyle(n);
+          return { fillOpacity: cs.fillOpacity, opacity: cs.opacity };
+        });
+        return {
+          svgClass: document.querySelector(".sigala svg")?.getAttribute("class") || "",
+          svgCount: document.querySelectorAll(".sigala svg").length,
+          layers, parts, markerTexts, dots,
+          embedded: document.querySelectorAll(".sigala svg image, .sigala svg a, .sigala svg use").length,
+        };
+      });
+      eq(res.svgCount, 1, "one stage svg");
+      for (const layer of ["far", "mid", "ground"]) {
+        const found = res.layers.filter((l) => l.layer === layer);
+        eq(found.length, 1, `layer ${layer} present once: ${JSON.stringify(res.layers)}`);
+        ok(found[0].hidden, `layer ${layer} is aria-hidden`);
+      }
+      for (const part of ["clouds", "thatch-shelter", "trees-fence", "earth-ground", "ring"]) {
+        const found = res.parts.filter((p) => p.part === part);
+        ok(found.length >= 1, `part ${part} present: ${JSON.stringify(res.parts)}`);
+        if (part !== "ring") ok(found.every((p) => p.hidden), `part ${part} is aria-hidden`);
+      }
+      eq(res.markerTexts.length, 6, "six marker labels: " + JSON.stringify(res.markerTexts));
+      for (const w of ["上方", "東方", "南方", "下方", "西方", "北方"]) ok(res.markerTexts.includes(w), "marker label present: " + w);
+      eq(res.dots.length, 6, "six marker dots");
+      for (const d of res.dots) { eq(d.fillOpacity, "1", "marker dot fill is opaque"); eq(d.opacity, "1", "marker dot opacity is 1"); }
+      eq(res.embedded, 0, "no embedded raster/link/use art in the stage svg");
+      await noOverflow(page, `paper-cut-art w${width}`);
+    });
+    await R.T(`w${width}: zero console errors in paper-cut-art`, async () => { eq(errs.length, 0, errs.join(" | ")); });
+    await ctx.close();
+  }
+
+  R.group("theme-contrast");
+  for (const width of [390, 1440]) {
+    const { ctx, page, errs } = await open(width, { touch: width < 1000 });
+    await page.evaluate(() => new Promise((res, rej) => {
+      const l = document.createElement("link");
+      l.rel = "stylesheet";
+      l.href = "/runtime/ui/v2.css";
+      l.onload = res;
+      l.onerror = () => rej(new Error("failed to load /runtime/ui/v2.css"));
+      document.head.appendChild(l);
+    }));
+    const checkContrast = () => page.evaluate(() => {
+      const parseRgb = (str) => {
+        const m = String(str).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+        return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])] : null;
+      };
+      const blend = (fg, bg) => [
+        fg[0] * fg[3] + bg[0] * (1 - fg[3]),
+        fg[1] * fg[3] + bg[1] * (1 - fg[3]),
+        fg[2] * fg[3] + bg[2] * (1 - fg[3]),
+        1,
+      ];
+      const effectiveBg = (el) => {
+        const chain = [];
+        for (let cur = el; cur; cur = cur.parentElement) chain.push(cur);
+        let acc = [255, 255, 255, 1];
+        for (let i = chain.length - 1; i >= 0; i--) {
+          const c = parseRgb(getComputedStyle(chain[i]).backgroundColor);
+          if (c && c[3] > 0) acc = c[3] >= 1 ? c : blend(c, acc);
+        }
+        return acc;
+      };
+      const lum = ([r, g, b]) => {
+        const f = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      };
+      const ratio = (c1, c2) => {
+        const l1 = lum(c1), l2 = lum(c2);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      };
+      // Rendered SVG <text> is measured against what is actually painted under sampled
+      // points of the text: the hit-tested layers below the text in paint order (the
+      // opaque marker dot first), composited over the HTML ancestor background. Layers
+      // painted over the text are occluders, not its background, and are excluded.
+      const paintOf = (el) => {
+        const cs = getComputedStyle(el);
+        const isSvgShape = el instanceof SVGElement && /^(rect|circle|ellipse|path|polygon|polyline|line)$/i.test(el.tagName);
+        if (isSvgShape) {
+          const fill = parseRgb(cs.fill);
+          const col = fill && fill[3] > 0 ? fill : parseRgb(cs.stroke);
+          if (!col || col[3] <= 0) return null;
+          const op = parseFloat(cs.opacity) * parseFloat(cs.fillOpacity || "1");
+          return [col[0], col[1], col[2], col[3] * (Number.isFinite(op) ? op : 1)];
+        }
+        if (el instanceof SVGElement) return null;
+        const bgc = parseRgb(cs.backgroundColor);
+        return bgc && bgc[3] > 0 ? bgc : null;
+      };
+      const svgBgAt = (textEl, x, y) => {
+        const layers = [];
+        let covered = 0;
+        for (const cand of document.elementsFromPoint(x, y)) {
+          if (cand === textEl) continue;
+          if (!(textEl.compareDocumentPosition(cand) & Node.DOCUMENT_POSITION_PRECEDING)) continue;
+          const p = paintOf(cand);
+          if (!p) continue;
+          layers.push(p);
+          covered = covered + p[3] * (1 - covered);
+          if (covered >= 1) break;
+        }
+        let bg = effectiveBg(textEl);
+        for (let i = layers.length - 1; i >= 0; i--) bg = blend(layers[i], bg);
+        return bg;
+      };
+      const bad = [];
+      let svgTextChecked = 0;
+      for (const n of document.querySelectorAll(".sigala *")) {
+        if (n.closest("style") || n.closest("[hidden]")) continue;
+        const inSvg = !!n.closest("svg");
+        const isSvgText = inSvg && String(n.tagName).toLowerCase() === "text";
+        if (inSvg && !isSvgText) continue;
+        const own = [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+        if (!own) continue;
+        const cs = getComputedStyle(n);
+        if (cs.display === "none" || cs.visibility === "hidden") continue;
+        if (isSvgText) {
+          svgTextChecked++;
+          const fg = parseRgb(cs.fill);
+          if (!fg || fg[3] <= 0) { bad.push(`svg text unmeasurable fill "${cs.fill}" "${n.textContent.trim().slice(0, 12)}"`); continue; }
+          try { n.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }); } catch { /* sampling below still uses the live box */ }
+          const r = n.getBoundingClientRect();
+          if (!r.width || !r.height) { bad.push(`svg text has no rendered box "${n.textContent.trim().slice(0, 12)}"`); continue; }
+          for (const frac of [0.3, 0.5, 0.7]) {
+            const bg = svgBgAt(n, r.left + r.width * frac, r.top + r.height / 2);
+            const cr = ratio(fg[3] < 1 ? blend(fg, bg) : fg, bg);
+            if (cr < 4.5) bad.push(`svg text ${cr.toFixed(2)}:1 fill=rgb(${fg.slice(0, 3).join(",")}) bg=rgb(${bg.slice(0, 3).map((v) => Math.round(v)).join(",")}) @${frac} "${n.textContent.trim().slice(0, 12)}"`);
+          }
+          continue;
+        }
+        const fg = parseRgb(cs.color);
+        const bg = effectiveBg(n);
+        if (!fg || !bg) continue;
+        const cr = ratio(fg[3] < 1 ? blend(fg, bg) : fg, bg);
+        if (cr < 4.5) bad.push(`${n.tagName}.${n.className} ${cr.toFixed(2)}:1 "${n.textContent.trim().slice(0, 12)}"`);
+      }
+      if (svgTextChecked === 0) bad.push("no rendered svg text was contrast-checked");
+      return { bad, svgTextChecked };
+    });
+    for (const theme of ["light", "dark"]) {
+      await R.T(`w${width} ${theme}: all text pairs (HTML and SVG marker labels, inactive and active) >= 4.5:1 across states, no horizontal overflow`, async () => {
+        await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+        await press(page, "click", "reset");
+        let res = await checkContrast();
+        eq(res.bad.length, 0, `${theme} start contrast: ${JSON.stringify(res.bad)}`);
+        eq(res.svgTextChecked, 6, `${theme} start: six marker labels measured`);
+        await noOverflow(page, `${theme}-start-${width}`);
+        await press(page, "click", "bow-parent");
+        await settle(page, "東方");
+        await page.waitForTimeout(650);
+        res = await checkContrast();
+        eq(res.bad.length, 0, `${theme} bowed-parent (active 東方) contrast: ${JSON.stringify(res.bad)}`);
+        eq(res.svgTextChecked, 6, `${theme} bowed: six marker labels measured`);
+        await press(page, "click", "bow-practitioner");
+        await settle(page, "上方");
+        await page.waitForTimeout(650);
+        res = await checkContrast();
+        eq(res.bad.length, 0, `${theme} bowed-practitioner (active 上方) contrast: ${JSON.stringify(res.bad)}`);
+        eq(res.svgTextChecked, 6, `${theme} bowed-practitioner: six marker labels measured`);
+        for (const k of ["teacher", "spouse", "friend", "worker"]) await press(page, "click", `bow-${k}`);
+        eq(await attr(page, "data-all"), "1", `${theme} closing state reached`);
+        await page.waitForTimeout(650);
+        res = await checkContrast();
+        eq(res.bad.length, 0, `${theme} closing contrast: ${JSON.stringify(res.bad)}`);
+        eq(res.svgTextChecked, 6, `${theme} closing: six marker labels measured`);
+        await noOverflow(page, `${theme}-closing-${width}`);
+      });
+    }
+    await R.T(`w${width}: zero console errors in theme-contrast`, async () => { eq(errs.length, 0, errs.join(" | ")); });
+    await ctx.close();
+  }
 } finally {
   await browser.close();
   await srv.close();
