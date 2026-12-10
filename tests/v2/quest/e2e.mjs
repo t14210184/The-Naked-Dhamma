@@ -201,6 +201,50 @@ try {
       await noOverflow(page, "start");
     });
 
+    await R.T("D-4 paper-cut layers and clay/wood props present, aria-hidden, state unobstructed, no overflow", async () => {
+      const bg = page.locator(".quest-stage svg.quest-bg");
+      eq(await bg.count(), 1, "backdrop svg present");
+      eq(await bg.getAttribute("aria-hidden"), "true", "backdrop svg aria-hidden");
+      eq(await bg.getAttribute("focusable"), "false", "backdrop svg focusable=false");
+      const bgBox = await bg.boundingBox();
+      ok(bgBox && bgBox.width > 100 && bgBox.height > 80, "backdrop svg has non-zero box");
+
+      const layerCheck = await page.evaluate(() => {
+        const bgLayers = [...document.querySelectorAll(".quest-stage svg.quest-bg [data-layer]")];
+        const artLayers = [...document.querySelectorAll(".quest-stage svg.quest-art [data-layer]")];
+        const stageHtml = document.querySelector(".quest-stage").innerHTML;
+        const stageBox = document.querySelector(".quest-stage").getBoundingClientRect();
+        const visibleParts = ["[data-part='token']", "[data-part='stop-door']", "[data-part='stop-first']", "[data-part='stop-second']", "[data-part='stop-forest']", "[data-part='stop-five']", "[data-part='stop-deer']", "[data-part='river']", "[data-part='start-pad']"]
+          .map((sel) => {
+            const n = document.querySelector(`.quest-stage ${sel}`);
+            const r = n ? n.getBoundingClientRect() : null;
+            return { sel, ok: !!(r && r.width > 0 && r.height > 0 && r.right > stageBox.left && r.left < stageBox.right) };
+          });
+        return {
+          bgNames: bgLayers.map((n) => n.dataset.layer),
+          bgHidden: bgLayers.every((n) => n.getAttribute("aria-hidden") === "true"),
+          artNames: artLayers.map((n) => n.dataset.layer),
+          artHidden: artLayers.every((n) => n.getAttribute("aria-hidden") === "true"),
+          paperPieces: document.querySelectorAll(".quest-stage .paper-piece").length,
+          filters: document.querySelectorAll(".quest-stage filter").length,
+          patterns: document.querySelectorAll(".quest-stage pattern").length,
+          svgText: document.querySelectorAll(".quest-stage svg text").length,
+          banned: /(halo|lotus|throne|temple|gold|buddha|gauge|score|rank)/i.test(stageHtml),
+          visibleParts,
+        };
+      });
+      ok(layerCheck.bgNames.length >= 4, "expected >= 4 backdrop layers: " + layerCheck.bgNames.join(","));
+      ok(layerCheck.bgHidden, "every backdrop layer carries aria-hidden=true");
+      ok(layerCheck.artNames.length >= 2, "expected >= 2 stage art layers: " + layerCheck.artNames.join(","));
+      ok(layerCheck.artHidden, "every decorative art layer carries aria-hidden=true");
+      ok(layerCheck.paperPieces >= 12, "paper-piece elements present: " + layerCheck.paperPieces);
+      ok(layerCheck.filters >= 2 && layerCheck.patterns >= 2, "paperDefs filters and grain patterns present");
+      eq(layerCheck.svgText, 0, "no SVG text elements (no SVG text-fill contrast pair exists)");
+      eq(layerCheck.banned, false, "no forbidden motifs in stage art");
+      for (const vp of layerCheck.visibleParts) ok(vp.ok, `state part visible: ${vp.sel}`);
+      await noOverflow(page, "layers");
+    });
+
     await R.T("return-start button has no aria-disabled, uses data-idle, and announces when already at start", async () => {
       const mode = touch ? "tap" : "click";
       const ret = page.locator(act("return-start"));
@@ -513,6 +557,7 @@ try {
       await page.mouse.move(box.x + 5, box.y + box.height / 2);
       await page.mouse.move(box.x + box.width - 5, box.y + box.height / 2);
       eq(await page.locator('[data-layer="far"]').getAttribute("transform"), null, "parallax off");
+      eq(await page.locator('svg.quest-bg [data-layer="tree-line"]').getAttribute("transform"), null, "backdrop parallax off");
       await page.locator(walkAct("door")).tap();
       eq(await attr(page, "data-viewed-door"), "1");
       const fill = await page.evaluate(() => getComputedStyle(document.querySelector('[data-part="stop-door"] .q-stop-disc')).fill);
@@ -533,6 +578,8 @@ try {
       await page.mouse.move(box.x + 6, box.y + box.height / 2);
       const t = await page.locator('[data-layer="mid"]').getAttribute("transform");
       ok(t && t.startsWith("translate(-"), "mid layer moved: " + t);
+      const bt = await page.locator('svg.quest-bg [data-layer="tree-line"]').getAttribute("transform");
+      ok(bt && bt.startsWith("translate(-"), "backdrop tree-line layer moved: " + bt);
       await page.mouse.move(box.x + box.width + 40, box.y + box.height + 40);
       await page.waitForTimeout(50);
     });
@@ -608,6 +655,81 @@ try {
       eq(await attr(page, "data-at"), "door", "state survives in the store and the new view shows it");
       eq(errs.length, 0, errs.join(" | "));
     });
+    await ctx.close();
+  }
+  R.group("theme-contrast");
+  for (const width of [320, 1440]) {
+    const { ctx, page, errs } = await open(width, { touch: width < 1000 });
+    await page.evaluate(() => new Promise((res, rej) => {
+      const l = document.createElement("link");
+      l.rel = "stylesheet";
+      l.href = "/runtime/ui/v2.css";
+      l.onload = res;
+      l.onerror = () => rej(new Error("failed to load /runtime/ui/v2.css"));
+      document.head.appendChild(l);
+    }));
+    const checkContrast = () => page.evaluate(() => {
+      const parseRgb = (str) => {
+        const m = String(str).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+        return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])] : null;
+      };
+      const blend = (fg, bg) => [
+        fg[0] * fg[3] + bg[0] * (1 - fg[3]),
+        fg[1] * fg[3] + bg[1] * (1 - fg[3]),
+        fg[2] * fg[3] + bg[2] * (1 - fg[3]),
+        1,
+      ];
+      const effectiveBg = (el) => {
+        const chain = [];
+        for (let cur = el; cur; cur = cur.parentElement) chain.push(cur);
+        let acc = [255, 255, 255, 1];
+        for (let i = chain.length - 1; i >= 0; i--) {
+          const c = parseRgb(getComputedStyle(chain[i]).backgroundColor);
+          if (c && c[3] > 0) acc = c[3] >= 1 ? c : blend(c, acc);
+        }
+        return acc;
+      };
+      const lum = ([r, g, b]) => {
+        const f = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      };
+      const ratio = (c1, c2) => {
+        const l1 = lum(c1), l2 = lum(c2);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      };
+      const bad = [];
+      for (const n of document.querySelectorAll(".quest *")) {
+        if (n.closest("svg, style, [hidden]")) continue;
+        const own = [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+        if (!own) continue;
+        const cs = getComputedStyle(n);
+        if (cs.display === "none" || cs.visibility === "hidden") continue;
+        const fg = parseRgb(cs.color);
+        const bg = effectiveBg(n);
+        if (!fg || !bg) continue;
+        const cr = ratio(fg[3] < 1 ? blend(fg, bg) : fg, bg);
+        if (cr < 4.5) bad.push(`${n.tagName}.${n.className} ${cr.toFixed(2)}:1 "${n.textContent.trim().slice(0, 12)}"`);
+      }
+      return bad;
+    });
+    for (const theme of ["light", "dark"]) {
+      await R.T(`w${width} ${theme}: all text pairs >= 4.5:1 across states and no horizontal overflow`, async () => {
+        await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+        eq(await page.evaluate(() => document.querySelectorAll(".quest-stage svg text").length), 0, "no SVG text elements to measure (no SVG text fills)");
+        await press(page, "click", "reset");
+        let bad = await checkContrast();
+        eq(bad.length, 0, `${theme} start contrast: ${JSON.stringify(bad)}`);
+        await noOverflow(page, `${theme}-start-${width}`);
+        await press(page, "click", "walk-door");
+        bad = await checkContrast();
+        eq(bad.length, 0, `${theme} door contrast: ${JSON.stringify(bad)}`);
+        for (const key of ["first", "second", "forest", "five", "deer"]) await press(page, "click", `walk-${key}`);
+        bad = await checkContrast();
+        eq(bad.length, 0, `${theme} closing contrast: ${JSON.stringify(bad)}`);
+        await noOverflow(page, `${theme}-closing-${width}`);
+      });
+    }
+    await R.T(`w${width}: zero console errors in theme-contrast`, async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();
   }
 } finally {

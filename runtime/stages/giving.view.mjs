@@ -5,14 +5,11 @@
 import scene, { extras, text } from "../../content/scenes/giving.scene.mjs";
 import { GIVING_CSS } from "./giving.style.mjs";
 import { RECIPIENTS, allGiven, bothTried, givenCount, outcome, toneFor } from "./giving.mjs";
+import { PEOPLE_X, SVG_H, SVG_W, buildBackdrop, buildStageArt } from "./giving.art.mjs";
 import { createPuppet } from "../view2d/puppet.mjs";
-import { createParallax, grainPattern, paperBackground, paperDefs, paperPiece, resolvePalette, shade } from "../view2d/paper.mjs";
-import { h, put } from "../view2d/svg.mjs";
+import { createParallax, paperBackground, resolvePalette } from "../view2d/paper.mjs";
+import { put } from "../view2d/svg.mjs";
 import { hashSeed } from "../view2d/rng.mjs";
-
-const SVG_W = 320, SVG_H = 240;
-const PEOPLE_X = { first: 44, second: 160, third: 276 };
-const MAT_Y = 176;
 const tokenSpots = RECIPIENTS.map((r, i) => ({
   home: { x: 176 + i * 18, y: 204 - (i === 1 ? 4 : 0) },
   given: { x: PEOPLE_X[r], y: 170 },
@@ -28,82 +25,6 @@ const el_ = (doc, tag, attrs, ...kids) => {
   return n;
 };
 
-function buildArt(doc, uid, palette) {
-  const svg = h(doc, "svg", { viewBox: `0 0 ${SVG_W} ${SVG_H}`, role: "img", "aria-label": text.stageLabel, preserveAspectRatio: "xMidYMid meet", focusable: "false" });
-  const { defs, fiberId } = paperDefs(doc, uid, { seed: 7 });
-  defs.appendChild(grainPattern(doc, uid + "-grain", 21));
-  svg.appendChild(defs);
-  const grainId = uid + "-grain";
-  const piece = (build, color, o) => paperPiece(doc, build, color, { grainId, ...o });
-  const path = (d) => () => h(doc, "path", { d });
-
-  // fixed back: sky, sun, hills and two small pennants that sway gently
-  svg.appendChild(h(doc, "rect", { x: 0, y: 0, width: SVG_W, height: SVG_H, fill: "#efdcae", filter: `url(#${fiberId})` }));
-  const far = h(doc, "g", { "data-layer": "far" });
-  far.appendChild(h(doc, "circle", { cx: 292, cy: 40, r: 15, fill: "#f6e9bf" }));
-  far.appendChild(piece(path("M-10 122 Q60 84 120 114 Q170 90 230 116 L230 136 L-10 136 Z"), shade(palette.moss, 0.25), { shadow: false }));
-  far.appendChild(piece(path("M150 124 Q220 88 290 112 Q320 100 332 116 L332 136 L150 136 Z"), shade(palette.moss, 0.1), { shadow: false }));
-  for (const [x, flip] of [[96, 1], [224, -1]]) {
-    far.appendChild(h(doc, "line", { x1: x, y1: 138, x2: x, y2: 104, stroke: "#6b4a2a", "stroke-width": "2.4", "stroke-linecap": "round" }));
-    const flag = h(doc, "g", { class: "g-sway" });
-    flag.appendChild(h(doc, "path", { d: `M${x} 104 q${20 * flip} 3 ${28 * flip} 10 q${-12 * flip} 3 ${-28 * flip} 8 Z`, fill: palette.terracotta }));
-    far.appendChild(flag);
-  }
-  svg.appendChild(far);
-
-  // ground
-  svg.appendChild(h(doc, "path", { d: "M0 138 L332 138 L332 240 L0 240 Z", fill: palette.ochre, filter: `url(#${fiberId})` }));
-  svg.appendChild(h(doc, "path", { d: "M0 138 L332 138 L332 156 L0 156 Z", fill: shade(palette.ochre, 0.14), opacity: "0.55" }));
-
-  // three people in a row, each with a mat in front; gentle sway on the inner group
-  const mid = h(doc, "g", { "data-layer": "mid" });
-  const robeColors = [palette.terracotta, palette.moss, shade(palette.terracotta, -0.18)];
-  const mats = {};
-  RECIPIENTS.forEach((r, i) => {
-    const x = PEOPLE_X[r];
-    const matEl = h(doc, "ellipse", { class: `g-mat g-mat-${r}`, "data-part": `mat-${r}`, cx: x, cy: MAT_Y, rx: 21, ry: 5.5 });
-    mats[r] = matEl;
-    mid.appendChild(matEl);
-    const fig = h(doc, "g", { transform: `translate(${x} 158)` });
-    const sway = h(doc, "g", { class: "g-sway" });
-    sway.appendChild(piece(() => h(doc, "path", { d: "M-11 0 L-8 -30 Q0 -37 8 -30 L11 0 Z" }), robeColors[i]));
-    sway.appendChild(h(doc, "path", { d: "M-7 -26 Q0 -20 7 -26", stroke: shade(robeColors[i], -0.35), "stroke-width": "2", fill: "none", "stroke-linecap": "round" }));
-    sway.appendChild(h(doc, "circle", { cx: 0, cy: -43, r: 8, fill: "#eac9a3" }));
-    sway.appendChild(h(doc, "path", { d: "M-8 -46 Q0 -54 8 -46 Q4 -50 0 -50 Q-4 -50 -8 -46 Z", fill: "#4a3421" }));
-    fig.appendChild(sway);
-    mid.appendChild(fig);
-  });
-  svg.appendChild(mid);
-
-  // tray (centre-front) and the own bowl (right)
-  const tray = h(doc, "g", { "data-part": "tray" });
-  tray.appendChild(piece(() => h(doc, "path", { d: "M158 212 L230 212 Q224 226 194 226 Q164 226 158 212 Z" }), shade(palette.terracotta, -0.08)));
-  svg.appendChild(tray);
-  const bowl = h(doc, "g", { "data-part": "own-bowl" });
-  bowl.appendChild(piece(() => h(doc, "path", { d: "M252 206 L292 206 L286 222 Q272 228 258 222 Z" }), palette.moss));
-  svg.appendChild(bowl);
-
-  // the three portions on the tray; token i flies to recipient i when that person is given a portion
-  const tokens = h(doc, "g", { "data-part": "tokens" });
-  const parts = [];
-  for (let i = 0; i < RECIPIENTS.length; i++) {
-    const home = tokenSpots[i].home; // shapes are baked at the tray home, like salt's pile; put() moves them by (target-home)
-    const gx = h(doc, "g", { class: "g-tx giving-token", "data-token": i });
-    const gy = h(doc, "g", { class: "g-ty" });
-    // invisible hit area: the whole token grabs reliably, wherever inside its box the pointer lands
-    gy.appendChild(h(doc, "rect", { x: home.x - 16, y: home.y - 12, width: 32, height: 26, fill: "#000000", "fill-opacity": "0", "pointer-events": "all" }));
-    gy.appendChild(h(doc, "path", { d: `M${home.x - 9} ${home.y + 2} L${home.x + 9} ${home.y + 2} Q${home.x + 7} ${home.y + 8} ${home.x} ${home.y + 8} Q${home.x - 7} ${home.y + 8} ${home.x - 9} ${home.y + 2} Z`, fill: palette.terracotta }));
-    gy.appendChild(h(doc, "ellipse", { cx: home.x, cy: home.y - 1, rx: 8, ry: 4, fill: "#f7ead0" }));
-    gy.appendChild(h(doc, "circle", { cx: home.x - 3, cy: home.y - 3, r: 1.4, fill: "#a97a3f" }));
-    gy.appendChild(h(doc, "circle", { cx: home.x + 3, cy: home.y - 2, r: 1.4, fill: "#a97a3f" }));
-    gx.appendChild(gy);
-    tokens.appendChild(gx);
-    parts.push({ gx, gy });
-  }
-  svg.appendChild(tokens);
-  return { svg, far, mid, tokens, parts, mats, bowl };
-}
-
 // This scene plays sound (always captioned), so the shell shows the sound toggle.
 export const usesAudio = true;
 
@@ -115,15 +36,16 @@ export function mount(el, ctx) {
   const palette = resolvePalette("adult");
 
   // ---- DOM ----
-  const root = el_(doc, "div", { class: "giving", "data-giving": "1", "data-mode": "", "data-outcome": "", "data-both": "0", "data-all": "0", "data-given-first": "0", "data-given-second": "0", "data-given-third": "0", "data-calm": "0" });
+  const root = el_(doc, "div", { class: "giving", "data-giving": "1", "data-mode": "", "data-outcome": "", "data-both": "0", "data-all": "0", "data-given-first": "0", "data-given-second": "0", "data-given-third": "0", "data-calm": "0", "data-comfort": "0" });
   const style = el_(doc, "style", { "data-giving-style": "1" });
   style.textContent = GIVING_CSS;
   const tag = el_(doc, "p", { class: "giving-tag" }, `${text.tag}　·　${text.modelTag}`);
   const invite = el_(doc, "p", { class: "giving-invite" }, scene.invite);
   const dragHint = el_(doc, "p", { class: "giving-note" }, text.dragHint);
   const stage = el_(doc, "div", { class: "giving-stage", style: `background:${paperBackground()}` });
-  const art = buildArt(doc, uid, palette);
-  stage.appendChild(art.svg);
+  const artBg = buildBackdrop(doc, uid);
+  const art = buildStageArt(doc, uid, palette, text.stageLabel);
+  stage.append(artBg, art.svg);
   const caption = el_(doc, "p", { class: "giving-caption", "data-caption": "1" }, text.startCaption);
   const mk = (act, label, cls) => el_(doc, "button", { type: "button", class: cls || "giving-act", "data-act": act }, label);
   const bFirst = mk("give-first", text.giveFirst, "giving-give");
@@ -160,21 +82,35 @@ export function mount(el, ctx) {
   root.append(style, tag, invite, dragHint, stage, caption, actions, readout, closing);
   el.appendChild(root);
 
-  // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
+  // ---- motion preference (reduced-motion media, comfort object/class, ctx flag) ----
   const mq = win && win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  const calm = () => !!(ctx.reducedMotion || html.classList.contains("comfort") || (mq && mq.matches));
+  const isComfort = () => !!(
+    (ctx.comfort && typeof ctx.comfort === "object" ? ctx.comfort.on : ctx.comfort) ||
+    html.classList.contains("comfort")
+  );
+  const calm = () => !!(ctx.reducedMotion || isComfort() || (mq && mq.matches));
 
   const puppet = createPuppet(art.svg, { kind: "adult", palette: {}, scale: 1.05, x: 100, y: 210, seed: hashSeed("giving"), reducedMotion: calm(), doc });
   art.svg.appendChild(art.tokens); // portions in flight are drawn above the person
-  const parallax = createParallax(art.svg, [{ el: art.far, depth: 0.3 }, { el: art.mid, depth: 0.6 }], { maxShift: 5, reducedMotion: calm() });
+  const bgLayers = [
+    { el: artBg.querySelector('[data-layer="sky-hills"]'), depth: 0.16 },
+    { el: artBg.querySelector('[data-layer="shelter"]'), depth: 0.28 },
+    { el: artBg.querySelector('[data-layer="far-yard"]'), depth: 0.42 },
+    { el: artBg.querySelector('[data-layer="earth-ground"]'), depth: 0.55 },
+    { el: art.far, depth: 0.3 },
+    { el: art.mid, depth: 0.6 },
+  ].filter((x) => x.el);
+  const parallax = createParallax(stage, bgLayers, { maxShift: 5, reducedMotion: calm() });
   const applyCalm = () => {
     const c = calm();
     root.setAttribute("data-calm", c ? "1" : "0");
+    root.setAttribute("data-comfort", isComfort() ? "1" : "0");
     puppet.setReducedMotion(c);
     parallax.setReducedMotion(c);
   };
   const onMq = () => applyCalm();
   if (mq && mq.addEventListener) mq.addEventListener("change", onMq);
+  const unsubComfort = ctx.comfort && typeof ctx.comfort.subscribe === "function" ? ctx.comfort.subscribe(applyCalm) : null;
   const mo = win && win.MutationObserver ? new win.MutationObserver(applyCalm) : null;
   if (mo) mo.observe(html, { attributes: true, attributeFilter: ["class"] });
 
@@ -399,6 +335,7 @@ export function mount(el, ctx) {
       disposed = true;
       for (const off of offs) off();
       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
+      if (unsubComfort) unsubComfort();
       if (mo) mo.disconnect();
       parallax.dispose();
       puppet.dispose();

@@ -183,6 +183,58 @@ try {
       await noOverflow(page, "start");
     });
 
+    await R.T("D-4 paper-cut layers and clay/wood props present, aria-hidden, state unobstructed, no overflow", async () => {
+      const bg = page.locator(".giving-stage svg.giving-bg");
+      eq(await bg.count(), 1, "backdrop svg present");
+      eq(await bg.getAttribute("aria-hidden"), "true", "backdrop svg aria-hidden");
+      eq(await bg.getAttribute("focusable"), "false", "backdrop svg focusable=false");
+      const bgBox = await bg.boundingBox();
+      ok(bgBox && bgBox.width > 100 && bgBox.height > 80, "backdrop svg has non-zero box");
+
+      const layerCheck = await page.evaluate(() => {
+        const bgLayers = [...document.querySelectorAll(".giving-stage svg.giving-bg [data-layer]")];
+        const artLayers = [...document.querySelectorAll(".giving-stage svg.giving-art [data-layer]")];
+        const stageHtml = document.querySelector(".giving-stage").innerHTML;
+        const stageBox = document.querySelector(".giving-stage").getBoundingClientRect();
+        const visibleParts = ["[data-part='tray']", "[data-part='own-bowl']", "[data-part='tokens']", "[data-part='people']", "[data-part='mat-first']", "[data-part='mat-second']", "[data-part='mat-third']", "[data-token='0']", ".pp"]
+          .map((sel) => {
+            const n = document.querySelector(`.giving-stage ${sel}`);
+            const r = n ? n.getBoundingClientRect() : null;
+            return { sel, ok: !!(r && r.width > 0 && r.height > 0 && r.right > stageBox.left && r.left < stageBox.right) };
+          });
+        return {
+          bgNames: bgLayers.map((n) => n.dataset.layer),
+          bgHidden: bgLayers.every((n) => n.getAttribute("aria-hidden") === "true"),
+          bgPointerEvents: getComputedStyle(document.querySelector(".giving-stage svg.giving-bg")).pointerEvents,
+          artNames: artLayers.map((n) => n.dataset.layer),
+          artHidden: artLayers.every((n) => n.getAttribute("aria-hidden") === "true"),
+          paperPieces: document.querySelectorAll(".giving-stage .paper-piece").length,
+          filters: document.querySelectorAll(".giving-stage filter").length,
+          patterns: document.querySelectorAll(".giving-stage pattern").length,
+          trayWood: document.querySelectorAll("[data-part='tray'] .paper-piece").length,
+          midWood: document.querySelectorAll("[data-layer='mid'] .paper-piece").length,
+          bowlClayShade: !!document.querySelector("[data-part='own-bowl'] [fill*='clayshade']"),
+          svgTextCount: document.querySelectorAll(".giving-stage svg text").length,
+          banned: /(halo|lotus|throne|temple|gold|buddha|gauge|score|rank)/i.test(stageHtml),
+          visibleParts,
+        };
+      });
+      ok(layerCheck.bgNames.length >= 4, "expected >= 4 backdrop layers: " + layerCheck.bgNames.join(","));
+      ok(layerCheck.bgHidden, "every backdrop layer carries aria-hidden=true");
+      eq(layerCheck.bgPointerEvents, "none", "backdrop never intercepts pointer events");
+      ok(layerCheck.artNames.length >= 2, "expected >= 2 stage art layers: " + layerCheck.artNames.join(","));
+      ok(layerCheck.artHidden, "every decorative art layer carries aria-hidden=true");
+      ok(layerCheck.paperPieces >= 12, "paper-piece elements present: " + layerCheck.paperPieces);
+      ok(layerCheck.filters >= 2 && layerCheck.patterns >= 3, "paperDefs filters and grain patterns present");
+      ok(layerCheck.trayWood >= 1, "wooden tray paper piece present");
+      ok(layerCheck.midWood >= 2, "wooden serving board paper pieces present");
+      ok(layerCheck.bowlClayShade, "clay own bowl carries the clay shade gradient");
+      eq(layerCheck.svgTextCount, 0, "no svg text elements (no svg text fills to contrast-check)");
+      eq(layerCheck.banned, false, "no forbidden motifs in stage art");
+      for (const vp of layerCheck.visibleParts) ok(vp.ok, `state part visible: ${vp.sel}`);
+      await noOverflow(page, "layers");
+    });
+
     await R.T("every action is a real <button> (no div/span with click handlers on the stage)", async () => {
       const bad = await page.evaluate(() => [...document.querySelectorAll(".giving [data-act], .giving .giving-actions *")].filter((n) => n.tagName !== "BUTTON" && n.tagName !== "DIV").length);
       eq(bad, 0, "non-button actions");
@@ -432,6 +484,7 @@ try {
       await page.mouse.move(box.x + 5, box.y + box.height / 2);
       await page.mouse.move(box.x + box.width - 5, box.y + box.height / 2);
       eq(await page.locator('[data-layer="mid"]').getAttribute("transform"), null, "parallax off");
+      eq(await page.locator('svg.giving-bg [data-layer="shelter"]').getAttribute("transform"), null, "backdrop parallax off");
       const fill0 = await page.locator('[data-part="mat-first"]').evaluate((n) => getComputedStyle(n).fill);
       await page.locator(act("give-first")).tap();
       eq(await attr(page, "data-given-first"), "1");
@@ -453,6 +506,8 @@ try {
       await page.mouse.move(box.x + 6, box.y + box.height / 2);
       const t = await page.locator('[data-layer="mid"]').getAttribute("transform");
       ok(t && t.startsWith("translate(-"), "mid layer moved: " + t);
+      const bt = await page.locator('svg.giving-bg [data-layer="shelter"]').getAttribute("transform");
+      ok(bt && bt.startsWith("translate(-"), "backdrop shelter layer moved: " + bt);
       await page.mouse.move(box.x + box.width + 40, box.y + box.height + 40);
       await page.waitForTimeout(50);
     });
@@ -460,6 +515,95 @@ try {
       await page.locator(act("give-first")).click();
       await page.waitForFunction(() => { const g = document.querySelector('[data-token="0"]'); return g && /translate\(-/.test(g.getAttribute("data-t") || ""); });
     });
+    await ctx.close();
+  }
+
+  R.group("theme-contrast");
+  for (const width of [320, 1440]) {
+    const { ctx, page, errs } = await open(width, { touch: width < 1000 });
+    await page.evaluate(() => new Promise((res, rej) => {
+      const l = document.createElement("link");
+      l.rel = "stylesheet";
+      l.href = "/runtime/ui/v2.css";
+      l.onload = res;
+      l.onerror = () => rej(new Error("failed to load /runtime/ui/v2.css"));
+      document.head.appendChild(l);
+    }));
+    const checkContrast = () => page.evaluate(() => {
+      const parseRgb = (str) => {
+        const m = String(str).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+        return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])] : null;
+      };
+      const blend = (fg, bg) => [
+        fg[0] * fg[3] + bg[0] * (1 - fg[3]),
+        fg[1] * fg[3] + bg[1] * (1 - fg[3]),
+        fg[2] * fg[3] + bg[2] * (1 - fg[3]),
+        1,
+      ];
+      const effectiveBg = (el) => {
+        const chain = [];
+        for (let cur = el; cur; cur = cur.parentElement) chain.push(cur);
+        let acc = [255, 255, 255, 1];
+        for (let i = chain.length - 1; i >= 0; i--) {
+          const c = parseRgb(getComputedStyle(chain[i]).backgroundColor);
+          if (c && c[3] > 0) acc = c[3] >= 1 ? c : blend(c, acc);
+        }
+        return acc;
+      };
+      const lum = ([r, g, b]) => {
+        const f = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      };
+      const ratio = (c1, c2) => {
+        const l1 = lum(c1), l2 = lum(c2);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      };
+      const bad = [];
+      for (const n of document.querySelectorAll(".giving *")) {
+        if (n.closest("svg, style, [hidden]")) continue;
+        const own = [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+        if (!own) continue;
+        const cs = getComputedStyle(n);
+        if (cs.display === "none" || cs.visibility === "hidden") continue;
+        const fg = parseRgb(cs.color);
+        const bg = effectiveBg(n);
+        if (!fg || !bg) continue;
+        const cr = ratio(fg[3] < 1 ? blend(fg, bg) : fg, bg);
+        if (cr < 4.5) bad.push(`${n.tagName}.${n.className} ${cr.toFixed(2)}:1 "${n.textContent.trim().slice(0, 12)}"`);
+      }
+      // SVG text fills, if any ever appear, are measured too (against the stage backdrop colour chain).
+      // The giving art contains no <text> by design, so this stays empty; the count is asserted separately.
+      const svgTexts = [...document.querySelectorAll(".giving svg text")];
+      const svgBad = [];
+      for (const n of svgTexts) {
+        const fg = parseRgb(getComputedStyle(n).fill);
+        const bg = effectiveBg(n.closest(".giving-stage") || n);
+        if (!fg || !bg) continue;
+        const cr = ratio(fg[3] < 1 ? blend(fg, bg) : fg, bg);
+        if (cr < 4.5) svgBad.push(`svg text ${cr.toFixed(2)}:1 "${n.textContent.trim().slice(0, 12)}"`);
+      }
+      return { bad, svgTextCount: svgTexts.length, svgBad };
+    });
+    for (const theme of ["light", "dark"]) {
+      await R.T(`w${width} ${theme}: all text pairs >= 4.5:1 across states and no horizontal overflow`, async () => {
+        await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+        await press(page, "click", "reset");
+        let res = await checkContrast();
+        eq(res.bad.length, 0, `${theme} start contrast: ${JSON.stringify(res.bad)}`);
+        eq(res.svgTextCount, 0, `${theme} start: no svg text fills`);
+        eq(res.svgBad.length, 0, `${theme} start svg text contrast: ${JSON.stringify(res.svgBad)}`);
+        await noOverflow(page, `${theme}-start-${width}`);
+        await press(page, "click", "give-first");
+        res = await checkContrast();
+        eq(res.bad.length, 0, `${theme} shared contrast: ${JSON.stringify(res.bad)}`);
+        await press(page, "click", "retry");
+        await press(page, "click", "hoard");
+        res = await checkContrast();
+        eq(res.bad.length, 0, `${theme} hoarded/closing contrast: ${JSON.stringify(res.bad)}`);
+        await noOverflow(page, `${theme}-closing-${width}`);
+      });
+    }
+    await R.T(`w${width}: zero console errors in theme-contrast`, async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();
   }
 

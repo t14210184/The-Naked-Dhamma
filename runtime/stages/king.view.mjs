@@ -6,14 +6,9 @@
 import scene, { extras, text } from "../../content/scenes/king.scene.mjs";
 import { KING_CSS } from "./king.style.mjs";
 import { TRACKS, bothSeparated, outcome, toneFor } from "./king.mjs";
-import { grainPattern, paperBackground, paperDefs, paperPiece, resolvePalette, shade } from "../view2d/paper.mjs";
-import { h, put } from "../view2d/svg.mjs";
-
-const SVG_W = 320, SVG_H = 240;
-const CARD_W = 54, CARD_H = 70;
-// Resting (middle of the table) top-left corner of each card, and its x-shift once separated onto its track.
-const REST = { wish: { x: 118, y: 124 }, fruit: { x: 148, y: 124 } };
-const PLACED_DX = { wish: -78, fruit: 78 };
+import { CARD_H, CARD_W, PLACED_DX, REST, SVG_W, buildBackdrop, buildStageArt } from "./king.art.mjs";
+import { createParallax, paperBackground, resolvePalette } from "../view2d/paper.mjs";
+import { put } from "../view2d/svg.mjs";
 const HEADING = { wish: text.headingWish, fruit: text.headingFruit };
 const TRACK_CAPTION = { wish: text.wishCaption, fruit: text.fruitCaption };
 
@@ -23,64 +18,6 @@ const el_ = (doc, tag, attrs, ...kids) => {
   for (const k of kids.flat()) if (k) n.appendChild(typeof k === "string" ? doc.createTextNode(k) : k);
   return n;
 };
-
-function buildCard(doc, piece, palette, track) {
-  const { x, y } = REST[track];
-  const g = h(doc, "g", { class: "k-card", "data-part": `card-${track}`, "data-drag-card": track });
-  const body = () => h(doc, "rect", { x, y, width: CARD_W, height: CARD_H, rx: 7, fill: "#fffaf0", stroke: shade(palette.ochre, -0.3), "stroke-width": "2" });
-  g.appendChild(piece(body, "#fffaf0", { shadow: false }));
-  for (let i = 0; i < 3; i++) {
-    g.appendChild(h(doc, "path", { d: `M${x + 9} ${y + 22 + i * 14} h36`, stroke: shade(palette.ochre, -0.1), "stroke-width": "4", "stroke-linecap": "round" }));
-  }
-  g.appendChild(h(doc, "path", { d: `M${x + 9} ${y + 10} h18`, stroke: shade(palette.moss, -0.05), "stroke-width": "4", "stroke-linecap": "round" }));
-  return g;
-}
-
-function buildArt(doc, uid, palette) {
-  const svg = h(doc, "svg", { viewBox: `0 0 ${SVG_W} ${SVG_H}`, role: "img", "aria-label": text.stageLabel, preserveAspectRatio: "xMidYMid meet", focusable: "false" });
-  const { defs, fiberId } = paperDefs(doc, uid, { seed: 9 });
-  const grainId = uid + "-grain";
-  defs.appendChild(grainPattern(doc, grainId, 22));
-  svg.appendChild(defs);
-  const piece = (build, color, o) => paperPiece(doc, build, color, { grainId, ...o });
-  const path = (d) => () => h(doc, "path", { d });
-
-  // fixed back: sky and low hills (flat shapes, no glow)
-  svg.appendChild(h(doc, "rect", { x: 0, y: 0, width: SVG_W, height: SVG_H, fill: "#efdcae", filter: `url(#${fiberId})` }));
-  const far = h(doc, "g", { "data-layer": "far" });
-  far.appendChild(piece(path("M-10 122 Q50 82 110 108 Q150 88 200 112 L200 136 L-10 136 Z"), shade(palette.moss, 0.25), { shadow: false }));
-  far.appendChild(piece(path("M140 126 Q210 90 270 112 Q300 100 332 120 L332 138 L140 138 Z"), shade(palette.moss, 0.1), { shadow: false }));
-  svg.appendChild(far);
-
-  // rain motif (modern 示意 only: the closing image in the registry summaries)
-  const rain = h(doc, "g", { class: "k-rain", "data-part": "rain" });
-  for (const cx of [62, 258]) {
-    rain.appendChild(h(doc, "ellipse", { cx, cy: 30, rx: 34, ry: 11, fill: "#fffaf0" }));
-    rain.appendChild(h(doc, "ellipse", { cx: cx - 18, cy: 36, rx: 20, ry: 8, fill: "#fffaf0" }));
-    for (const lx of [cx - 22, cx - 8, cx + 6, cx + 20]) {
-      rain.appendChild(h(doc, "path", { d: `M${lx} 48 l-4 12`, stroke: "#9cc3c0", "stroke-width": "2", "stroke-linecap": "round" }));
-    }
-  }
-  svg.appendChild(rain);
-
-  // table and the two tracks, side by side and never joined
-  svg.appendChild(h(doc, "rect", { x: 0, y: 150, width: SVG_W, height: SVG_H - 150, fill: shade(palette.ochre, 0.16) }));
-  svg.appendChild(piece(path("M8 196 L312 196 L306 216 L14 216 Z"), shade(palette.ochre, -0.05)));
-  for (const [track, x] of [["wish", 14], ["fruit", 174]]) {
-    const rail = h(doc, "g", { class: `k-track k-track-${track}`, "data-part": `track-${track}` });
-    rail.appendChild(h(doc, "rect", { x, y: 204, width: 132, height: 12, rx: 6, fill: shade(palette.moss, 0.05), stroke: shade(palette.moss, -0.25), "stroke-width": "1.4" }));
-    rail.appendChild(h(doc, "path", { d: `M${x + 10} 210 h112`, stroke: shade(palette.moss, -0.3), "stroke-width": "2.4", "stroke-linecap": "round" }));
-    rail.appendChild(h(doc, "circle", { cx: x + 12, cy: 210, r: 3.4, fill: shade(palette.moss, -0.3) }));
-    rail.appendChild(h(doc, "circle", { cx: x + 120, cy: 210, r: 3.4, fill: shade(palette.moss, -0.3) }));
-    svg.appendChild(rail);
-  }
-
-  // the two question cards, resting in the middle until separated onto their own track
-  const cards = { wish: buildCard(doc, piece, palette, "wish"), fruit: buildCard(doc, piece, palette, "fruit") };
-  svg.appendChild(cards.wish);
-  svg.appendChild(cards.fruit);
-  return { svg, cards };
-}
 
 // This scene plays sound (always captioned), so the shell shows the sound toggle.
 export const usesAudio = true;
@@ -93,14 +30,15 @@ export function mount(el, ctx) {
   const palette = resolvePalette("adult");
 
   // ---- DOM ----
-  const root = el_(doc, "div", { class: "king", "data-king": "1", "data-front": "", "data-outcome": "", "data-both": "0", "data-separated-wish": "0", "data-separated-fruit": "0", "data-calm": "0", "data-dragging": "0" });
+  const root = el_(doc, "div", { class: "king", "data-king": "1", "data-front": "", "data-outcome": "", "data-both": "0", "data-separated-wish": "0", "data-separated-fruit": "0", "data-calm": "0", "data-comfort": "0", "data-dragging": "0" });
   const style = el_(doc, "style", { "data-king-style": "1" });
   style.textContent = KING_CSS;
   const tag = el_(doc, "p", { class: "king-tag" }, `${text.tag}　·　${text.modelTag}`);
   const invite = el_(doc, "p", { class: "king-invite" }, scene.invite);
   const stage = el_(doc, "div", { class: "king-stage", style: `background:${paperBackground()}` });
-  const art = buildArt(doc, uid, palette);
-  stage.appendChild(art.svg);
+  const artBg = buildBackdrop(doc, uid);
+  const art = buildStageArt(doc, uid, palette, text.stageLabel);
+  stage.append(artBg, art.svg);
   const caption = el_(doc, "p", { class: "king-caption", "data-caption": "1" }, text.startCaption);
   const mk = (act, label, cls) => el_(doc, "button", { type: "button", class: cls || "king-act", "data-act": act }, label);
   const bWish = mk("separate-wish", text.separateWish, "king-separate");
@@ -137,12 +75,32 @@ export function mount(el, ctx) {
   root.append(style, tag, invite, stage, caption, actions, readout, closing);
   el.appendChild(root);
 
-  // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
+  // ---- motion preference (reduced-motion media, comfort object/class, ctx flag) ----
   const mq = win && win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  const calm = () => !!(ctx.reducedMotion || html.classList.contains("comfort") || (mq && mq.matches));
-  const applyCalm = () => { root.setAttribute("data-calm", calm() ? "1" : "0"); };
+  const isComfort = () => !!(
+    (ctx.comfort && typeof ctx.comfort === "object" ? ctx.comfort.on : ctx.comfort) ||
+    html.classList.contains("comfort")
+  );
+  const calm = () => !!(ctx.reducedMotion || isComfort() || (mq && mq.matches));
+
+  const bgLayers = [
+    { el: artBg.querySelector('[data-layer="sky-hills"]'), depth: 0.16 },
+    { el: artBg.querySelector('[data-layer="shelter"]'), depth: 0.28 },
+    { el: artBg.querySelector('[data-layer="far-fence"]'), depth: 0.42 },
+    { el: artBg.querySelector('[data-layer="earth-ground"]'), depth: 0.55 },
+    { el: art.far, depth: 0.3 },
+  ].filter((x) => x.el);
+  const parallax = createParallax(stage, bgLayers, { maxShift: 5, reducedMotion: calm() });
+
+  const applyCalm = () => {
+    const c = calm();
+    root.setAttribute("data-calm", c ? "1" : "0");
+    root.setAttribute("data-comfort", isComfort() ? "1" : "0");
+    parallax.setReducedMotion(c);
+  };
   const onMq = () => applyCalm();
   if (mq && mq.addEventListener) mq.addEventListener("change", onMq);
+  const unsubComfort = ctx.comfort && typeof ctx.comfort.subscribe === "function" ? ctx.comfort.subscribe(applyCalm) : null;
   const mo = win && win.MutationObserver ? new win.MutationObserver(applyCalm) : null;
   if (mo) mo.observe(html, { attributes: true, attributeFilter: ["class"] });
 
@@ -281,7 +239,9 @@ export function mount(el, ctx) {
       endDrag(false);
       for (const off of offs) off();
       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
+      if (unsubComfort) unsubComfort();
       if (mo) mo.disconnect();
+      parallax.dispose();
       root.remove();
     },
   };
