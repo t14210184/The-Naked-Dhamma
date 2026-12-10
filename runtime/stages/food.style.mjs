@@ -18,7 +18,7 @@ export const FOOD_CSS = `
 .food button{-webkit-tap-highlight-color:transparent;font:inherit;line-height:1.35;color:var(--f-ink);background:var(--f-surface);border:2px solid var(--f-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
 .food .food-check{flex:1 1 9em}
 .food button[aria-pressed=true]{background:var(--f-accent);color:var(--f-on-accent)}
-.food button[aria-disabled=true]{opacity:.55}
+.food button[aria-disabled=true]{border-style:dashed;background:var(--f-note);color:var(--f-ink)}
 .food :focus-visible{outline:3px solid var(--f-focus);outline-offset:3px}
 .food .food-readout{background:var(--f-surface);border:1px solid var(--f-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
 .food .food-card-block{border-top:1px solid var(--f-line);padding-top:.3em}

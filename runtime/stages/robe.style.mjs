@@ -19,7 +19,7 @@ export const ROBE_CSS = `
 .robe button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--r-ink);background:var(--r-surface);border:2px solid var(--r-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
 .robe .robe-offer{flex:1 1 9em}
 .robe button[aria-pressed=true]{background:var(--r-accent);color:var(--r-on-accent)}
-.robe button[aria-disabled=true]{opacity:.55}
+.robe button[aria-disabled=true]{color:var(--r-ink);background:var(--r-note);border-style:dashed;border-color:var(--r-line);cursor:not-allowed}
 .robe :focus-visible{outline:3px solid var(--r-focus);outline-offset:3px}
 .robe .robe-readout{background:var(--r-surface);border:1px solid var(--r-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
 .robe .robe-readout ul{margin:.3em 0;padding-left:1.2em}

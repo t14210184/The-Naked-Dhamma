@@ -18,7 +18,7 @@ export const TEACHER_CSS = `
 .teacher button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--t-ink);background:var(--t-surface);border:2px solid var(--t-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
 .teacher .teacher-observe{flex:1 1 9em}
 .teacher button[aria-pressed=true]{background:var(--t-accent);color:var(--t-on-accent)}
-.teacher button[aria-disabled=true]{opacity:.55}
+.teacher button[aria-disabled=true]{color:var(--t-ink);background:var(--t-note);border-style:dashed;border-color:var(--t-line);cursor:not-allowed}
 .teacher :focus-visible{outline:3px solid var(--t-focus);outline-offset:3px}
 .teacher .teacher-notebook{background:var(--t-surface);border:1px solid var(--t-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
 .teacher .teacher-notebook ul{margin:.3em 0;padding-left:1.2em}

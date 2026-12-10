@@ -124,7 +124,9 @@ export function mount(el, ctx) {
   style.textContent = VINAYA_RETREAT_CSS;
   const tag = el_(doc, "p", { class: "vinaya-retreat-tag" }, `${text.tag}　·　${text.modelTag}`);
   const invite = el_(doc, "p", { class: "vinaya-retreat-invite" }, scene.invite);
-  const stage = el_(doc, "div", { class: "vinaya-retreat-stage", style: `background:${paperBackground("var(--note,#f1e6cc)")}` });
+  // The map art is fixed light paper in both themes, so the stage paper stays cream:
+  // the dark SVG label ink (#3a2a1c) then keeps >= 4.5:1 against it in light and dark.
+  const stage = el_(doc, "div", { class: "vinaya-retreat-stage", style: `background:${paperBackground()}` });
   const art = buildArt(doc, uid, palette);
   stage.appendChild(art.svg);
   const caption = el_(doc, "p", { class: "vinaya-retreat-caption", "data-caption": "1" }, text.startCaption);

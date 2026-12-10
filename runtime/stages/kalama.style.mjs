@@ -40,7 +40,7 @@ export const KALAMA_CSS = `
 .kalama .kalama-cardsrc cite{display:block;font-style:normal;opacity:.85;overflow-wrap:anywhere}
 .kalama .kalama-return{width:100%}
 .kalama .kalama-srcs{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.6em 0 .2em}
-.kalama button[aria-disabled="true"]{opacity:.55}
+.kalama button[aria-disabled="true"]{border-style:dashed;background:var(--k-note);color:var(--k-ink)}
 .kalama .kalama-trays{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.6em 0 .2em}
 .kalama .kalama-tray{flex-direction:column;gap:.15em;padding:.6em;min-width:0}
 .kalama .kalama-tray.is-over{outline:4px solid var(--k-focus);outline-offset:3px;background:var(--k-note)}

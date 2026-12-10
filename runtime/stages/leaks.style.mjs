@@ -21,7 +21,7 @@ export const LEAKS_CSS = `
 .leaks button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--s-ink);background:var(--s-surface);border:2px solid var(--s-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
 .leaks .leaks-tool,.leaks .leaks-sit{flex:1 1 9em}
 .leaks button[aria-pressed=true]{background:var(--s-accent);color:var(--s-on-accent)}
-.leaks button[aria-disabled=true]{opacity:.55}
+.leaks button[aria-disabled=true]{color:var(--s-ink);background:var(--s-note);border-style:dashed;border-color:var(--s-line);cursor:not-allowed}
 .leaks :focus-visible{outline:3px solid var(--s-focus);outline-offset:3px}
 .leaks .leaks-readout{background:var(--s-surface);border:1px solid var(--s-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
 .leaks .leaks-readout ul{margin:.3em 0;padding-left:1.2em}

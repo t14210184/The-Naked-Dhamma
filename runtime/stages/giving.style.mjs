@@ -18,7 +18,7 @@ export const GIVING_CSS = `
 .giving button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--g-ink);background:var(--g-surface);border:2px solid var(--g-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
 .giving .giving-give{flex:1 1 9em}
 .giving button[aria-pressed=true]{background:var(--g-accent);color:var(--g-on-accent)}
-.giving button[aria-disabled=true]{opacity:.55}
+.giving button[aria-disabled=true]{border-style:dashed;background:var(--g-note);color:var(--g-ink)}
 .giving :focus-visible{outline:3px solid var(--g-focus);outline-offset:3px}
 .giving .giving-readout{background:var(--g-surface);border:1px solid var(--g-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
 .giving .giving-readout ul{margin:.3em 0;padding-left:1.2em}

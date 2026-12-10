@@ -18,7 +18,7 @@ export const KING_CSS = `
 .king button{-webkit-tap-highlight-color:transparent;font:inherit;line-height:1.35;color:var(--k-ink);background:var(--k-surface);border:2px solid var(--k-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
 .king .king-separate{flex:1 1 9em}
 .king button[aria-pressed=true]{background:var(--k-accent);color:var(--k-on-accent)}
-.king button[aria-disabled=true]{opacity:.55}
+.king button[aria-disabled=true]{color:var(--k-ink);background:var(--k-note);border-style:dashed;border-color:var(--k-line);cursor:not-allowed}
 .king :focus-visible{outline:3px solid var(--k-focus);outline-offset:3px}
 .king .king-readout{background:var(--k-surface);border:1px solid var(--k-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
 .king .king-track{border-top:1px solid var(--k-line);padding-top:.3em}

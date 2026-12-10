@@ -19,7 +19,7 @@ export const VELAMA_CSS = `
 .velama button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--v-ink);background:var(--v-surface);border:2px solid var(--v-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
 .velama .velama-lay,.velama .velama-place{flex:1 1 9em}
 .velama button[aria-pressed=true]{background:var(--v-accent);color:var(--v-on-accent)}
-.velama button[aria-disabled=true]{opacity:.55}
+.velama button[aria-disabled=true]{color:var(--v-ink);background:var(--v-note);border-style:dashed;border-color:var(--v-line);cursor:not-allowed}
 .velama :focus-visible{outline:3px solid var(--v-focus);outline-offset:3px}
 .velama .velama-readout{background:var(--v-surface);border:1px solid var(--v-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
 .velama .velama-side{border-top:1px solid var(--v-line);padding-top:.3em;margin-top:.5em}

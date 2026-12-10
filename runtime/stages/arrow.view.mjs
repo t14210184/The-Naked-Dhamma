@@ -41,6 +41,19 @@ export function mount(el, ctx) {
   const stage = el_(doc, "div", { class: "arrow-stage", style: `background:${paperBackground()}` });
   const artBg = buildBackdrop(doc, uid);
   const art = buildStageArt(doc, uid, palette, text.stageLabel);
+  // Keep each "？" glyph at full strength while its card waits dimmed (the card
+  // group's opacity would wash the glyph to ~1.3:1): move the glyph into its own
+  // wrapper carrying the card's transform, still inside the bobbing questions
+  // group. The card paper and stage are fixed light cream in both themes, and
+  // the glyph fill (#7b3b27, see .a-qmark text) reaches >= 4.5:1 on them.
+  for (const card of art.questions.querySelectorAll(".a-qcard")) {
+    const glyph = card.querySelector("text");
+    if (!glyph) continue;
+    const wrap = h(doc, "g", { class: "a-qmark", transform: card.getAttribute("transform") || "" });
+    glyph.remove();
+    wrap.appendChild(glyph);
+    art.questions.appendChild(wrap);
+  }
   stage.append(artBg, art.svg);
   const caption = el_(doc, "p", { class: "arrow-caption", "data-caption": "1" }, text.startCaption);
   const mk = (act, label, cls) => el_(doc, "button", { type: "button", class: cls || "arrow-act", "data-act": act }, label);

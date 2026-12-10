@@ -18,7 +18,7 @@ export const TEN_DEEDS_CSS = `
 .ten-deeds button{-webkit-tap-highlight-color:transparent;font:inherit;line-height:1.35;color:var(--td-ink);background:var(--td-surface);border:2px solid var(--td-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
 .ten-deeds .ten-deeds-place{flex:1 1 9em}
 .ten-deeds button[aria-pressed=true]{background:var(--td-accent);color:var(--td-on-accent)}
-.ten-deeds button[aria-disabled=true]{opacity:.55}
+.ten-deeds button[aria-disabled=true]{color:var(--td-ink);background:var(--td-note);border-style:dashed;border-color:var(--td-line);cursor:not-allowed}
 .ten-deeds :focus-visible{outline:3px solid var(--td-focus);outline-offset:3px}
 .ten-deeds .ten-deeds-readout{background:var(--td-surface);border:1px solid var(--td-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
 .ten-deeds .ten-deeds-feedback{background:var(--td-surface);border:2px solid var(--td-accent);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}

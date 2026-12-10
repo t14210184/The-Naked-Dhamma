@@ -18,7 +18,7 @@ export const BRAHMA_CSS = `
 .brahma button{-webkit-tap-highlight-color:transparent;font:inherit;line-height:1.35;color:var(--b-ink);background:var(--b-surface);border:2px solid var(--b-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
 .brahma .brahma-view{flex:1 1 9em}
 .brahma button[aria-pressed=true]{background:var(--b-accent);color:var(--b-on-accent)}
-.brahma button[aria-disabled=true]{opacity:.55}
+.brahma button[aria-disabled=true]{border-style:dashed;background:var(--b-note);color:var(--b-ink)}
 .brahma :focus-visible{outline:3px solid var(--b-focus);outline-offset:3px}
 .brahma .brahma-readout{background:var(--b-surface);border:1px solid var(--b-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
 .brahma .brahma-step{border-top:1px solid var(--b-line);padding-top:.3em}

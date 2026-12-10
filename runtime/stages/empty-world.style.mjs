@@ -18,7 +18,7 @@ export const EMPTY_WORLD_CSS = `
 .empty-world button{-webkit-tap-highlight-color:transparent;font:inherit;line-height:1.35;color:var(--e-ink);background:var(--e-surface);border:2px solid var(--e-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
 .empty-world .empty-world-open{flex:1 1 8em}
 .empty-world button[aria-pressed=true]{background:var(--e-accent);color:var(--e-on-accent)}
-.empty-world button[aria-disabled=true]{opacity:.55}
+.empty-world button[aria-disabled=true]{border-style:dashed;background:var(--e-note);color:var(--e-ink)}
 .empty-world :focus-visible{outline:3px solid var(--e-focus);outline-offset:3px}
 .empty-world .empty-world-readout{background:var(--e-surface);border:1px solid var(--e-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
 .empty-world .empty-world-windowcard{border-top:1px solid var(--e-line);padding-top:.3em}

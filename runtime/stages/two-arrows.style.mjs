@@ -22,7 +22,7 @@ export const TWO_ARROWS_CSS = `
 .two-arrows .two-arrows-row{display:flex;flex-wrap:wrap;gap:.6rem}
 .two-arrows .two-arrows-row button{flex:1 1 8em}
 .two-arrows button[aria-pressed=true]{background:var(--t-accent);color:var(--t-on-accent)}
-.two-arrows button[aria-disabled=true]{opacity:.55}
+.two-arrows button[aria-disabled=true]{color:var(--t-ink);background:var(--t-note);border-style:dashed;border-color:var(--t-line);cursor:not-allowed}
 .two-arrows :focus-visible{outline:3px solid var(--t-focus);outline-offset:3px}
 .two-arrows .two-arrows-readout{background:var(--t-surface);border:1px solid var(--t-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
 .two-arrows .two-arrows-readout ul{margin:.3em 0;padding-left:1.2em}

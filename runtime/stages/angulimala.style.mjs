@@ -18,7 +18,7 @@ export const ANGULIMALA_CSS = `
 .angulimala button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--a-ink);background:var(--a-surface);border:2px solid var(--a-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
 .angulimala .angulimala-move{flex:1 1 9em}
 .angulimala button[aria-pressed=true]{background:var(--a-accent);color:var(--a-on-accent)}
-.angulimala button[aria-disabled=true]{opacity:.55}
+.angulimala button[aria-disabled=true]{border-style:dashed;background:var(--a-note);color:var(--a-ink)}
 .angulimala :focus-visible{outline:3px solid var(--a-focus);outline-offset:3px}
 .angulimala .angulimala-timeline{background:var(--a-surface);border:1px solid var(--a-line);border-radius:10px;padding:.4em .9em .6em;margin:.5em 0}
 .angulimala .angulimala-timeline label{font-weight:700}

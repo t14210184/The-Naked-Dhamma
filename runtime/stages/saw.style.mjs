@@ -18,7 +18,7 @@ export const SAW_CSS = `
 .saw button{-webkit-tap-highlight-color:transparent;font:inherit;line-height:1.35;color:var(--w-ink);background:var(--w-surface);border:2px solid var(--w-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
 .saw .saw-show{flex:1 1 9em}
 .saw button[aria-pressed=true]{background:var(--w-accent);color:var(--w-on-accent)}
-.saw button[aria-disabled=true]{opacity:.55}
+.saw button[aria-disabled=true]{color:var(--w-ink);background:var(--w-note);border-style:dashed;border-color:var(--w-line);cursor:not-allowed}
 .saw :focus-visible{outline:3px solid var(--w-focus);outline-offset:3px}
 .saw .saw-readout{background:var(--w-surface);border:1px solid var(--w-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
 .saw .saw-panel{border-top:1px solid var(--w-line);padding-top:.3em}

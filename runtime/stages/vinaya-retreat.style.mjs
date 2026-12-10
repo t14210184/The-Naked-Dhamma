@@ -16,6 +16,7 @@ export const VINAYA_RETREAT_CSS = `
 .vinaya-retreat .vinaya-retreat-invite{font-size:1.25em;font-weight:700;margin:.3em 0 .5em}
 .vinaya-retreat .vinaya-retreat-stage{position:relative;width:100%;max-width:100%;border:2px solid var(--vr-line);border-radius:14px;overflow:hidden;aspect-ratio:320/240;touch-action:manipulation;box-shadow:0 4px 14px rgba(58,42,28,.16)}
 .vinaya-retreat .vinaya-retreat-stage svg{display:block;width:100%;height:100%}
+.vinaya-retreat .vinaya-retreat-stage svg text{fill:#3a2a1c}
 .vinaya-retreat .vinaya-retreat-caption{min-height:3.4em;background:var(--vr-surface);color:var(--vr-ink);border:1px solid var(--vr-line);border-radius:10px;padding:.5em .8em;margin:.5em 0}
 .vinaya-retreat .vinaya-retreat-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6em 0}
 .vinaya-retreat button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--vr-ink);background:var(--vr-surface);border:2px solid var(--vr-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation;scroll-margin-bottom:96px}

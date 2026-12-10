@@ -18,7 +18,7 @@ export const DEAD_CSS = `
 .dead button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--d-ink);background:var(--d-surface);border:2px solid var(--d-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
 .dead .dead-place{flex:1 1 9em}
 .dead button[aria-pressed=true]{background:var(--d-accent);color:var(--d-on-accent)}
-.dead button[aria-disabled=true]{opacity:.55}
+.dead button[aria-disabled=true]{border-style:dashed;background:var(--d-note);color:var(--d-ink)}
 .dead :focus-visible{outline:3px solid var(--d-focus);outline-offset:3px}
 .dead .dead-readout{background:var(--d-surface);border:1px solid var(--d-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
 .dead .dead-readout ul{margin:.3em 0;padding-left:1.2em}

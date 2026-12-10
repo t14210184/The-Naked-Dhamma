@@ -39,6 +39,7 @@ export const ARROW_CSS = `
 .arrow[data-first="care"] .a-caremark{opacity:1}
 .arrow[data-first="care"] .a-qcard{opacity:.3}
 .arrow[data-first="ask"] .a-qcard{opacity:1}
+.arrow .a-qmark text{fill:#7b3b27}
 .arrow .a-arrowprop{animation:a-sway 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:0% 50%}
 .arrow .a-qbob{animation:a-bob 5s ease-in-out infinite}
 @keyframes a-sway{0%,100%{transform:rotate(0deg)}50%{transform:rotate(2.2deg)}}

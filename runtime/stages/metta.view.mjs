@@ -1,21 +1,17 @@
 // 慈心片刻 view (DOM). Contract: mount(el, ctx) -> { update(state, prev), dispose() }.
 // Every action is a real <button> (tap, Enter and Space all work; there is no drag-only step);
 // the view never touches state, it only calls ctx.dispatch.
-// The scene is a modern paper-cut illustration (現代改編／示意): a long three-segment bar for the
-// repeated giving of food, and one tiny bar for a single milking-moment of loving-kindness, set side
+// The scene is a modern paper-cut illustration (現代改編／示意): a long three-segment bar with clay cooking pots
+// for the repeated giving of food, and one tiny bar beside a milking moment for loving-kindness, set side
 // by side so their lengths can be compared with the eyes. The lengths are a labelled model only.
 import scene, { extras, text } from "../../content/scenes/metta.scene.mjs";
 import { METTA_CSS } from "./metta.style.mjs";
 import { LENGTH_UNITS, VIEWS, bothSeen, lengthOf, outcome, toneFor } from "./metta.mjs";
+import { LOOK, buildBackdrop, buildStageArt } from "./metta.art.mjs";
 import { createPuppet } from "../view2d/puppet.mjs";
-import { createParallax, grainPattern, paperBackground, paperDefs, paperPiece, resolvePalette, shade } from "../view2d/paper.mjs";
-import { h, put } from "../view2d/svg.mjs";
+import { createParallax, paperBackground, resolvePalette } from "../view2d/paper.mjs";
+import { put } from "../view2d/svg.mjs";
 import { hashSeed } from "../view2d/rng.mjs";
-
-const SVG_W = 320, SVG_H = 240;
-const GIFT_TRACK = { x: 20, y: 44, w: 240, h: 24 };
-const METTA_TRACK = { x: 20, y: 92, w: 240, h: 16 };
-const LOOK = { gift: { x: 140, y: 56 }, metta: { x: 44, y: 100 }, rest: { x: 160, y: 120 } };
 
 const el_ = (doc, tag, attrs, ...kids) => {
   const n = doc.createElement(tag);
@@ -23,86 +19,6 @@ const el_ = (doc, tag, attrs, ...kids) => {
   for (const k of kids.flat()) if (k) n.appendChild(typeof k === "string" ? doc.createTextNode(k) : k);
   return n;
 };
-
-function pot(doc, x, y) {
-  const g = h(doc, "g", { transform: `translate(${x} ${y})` });
-  g.appendChild(h(doc, "path", { d: "M-8 -6 L8 -6 L6 5 Q0 8 -6 5 Z", fill: "#fff3d6", stroke: "#a97a3f", "stroke-width": "1.4" }));
-  g.appendChild(h(doc, "path", { d: "M-6 -9 L6 -9", stroke: "#a97a3f", "stroke-width": "2", "stroke-linecap": "round" }));
-  return g;
-}
-
-function buildArt(doc, uid, palette) {
-  const svg = h(doc, "svg", { viewBox: `0 0 ${SVG_W} ${SVG_H}`, role: "img", "aria-label": text.stageLabel, preserveAspectRatio: "xMidYMid meet", focusable: "false" });
-  const { defs, fiberId } = paperDefs(doc, uid, { seed: 5 });
-  const grainId = uid + "-grain";
-  defs.appendChild(grainPattern(doc, grainId, 23));
-  svg.appendChild(defs);
-  const piece = (build, color, o) => paperPiece(doc, build, color, { grainId, ...o });
-  const path = (d) => () => h(doc, "path", { d });
-
-  // fixed back: sky, sun (a flat disk, no glow), drifting clouds and hills
-  svg.appendChild(h(doc, "rect", { x: 0, y: 0, width: SVG_W, height: SVG_H, fill: "#efdcae", filter: `url(#${fiberId})` }));
-  const far = h(doc, "g", { "data-layer": "far" });
-  far.appendChild(h(doc, "circle", { cx: 272, cy: 40, r: 15, fill: "#f6e9bf" }));
-  const clouds = h(doc, "g", { class: "m-clouds", "data-part": "clouds" });
-  for (const [x, y, rx] of [[44, 24, 22], [128, 16, 16], [206, 28, 19]]) {
-    clouds.appendChild(h(doc, "ellipse", { cx: x, cy: y, rx, ry: 6, fill: "#fffaf0", opacity: "0.85" }));
-  }
-  far.appendChild(clouds);
-  far.appendChild(piece(path("M-10 150 Q60 108 120 138 Q180 112 240 140 Q290 122 332 146 L332 168 L-10 168 Z"), shade(palette.moss, 0.25), { shadow: false }));
-  svg.appendChild(far);
-  const mid = h(doc, "g", { "data-layer": "mid" });
-  for (const [x, s] of [[18, 1], [52, 0.8], [88, 1.1], [282, 0.9], [304, 1.1]]) { // reeds on the far bank
-    for (let k = -1; k <= 1; k++) mid.appendChild(h(doc, "path", { d: `M${x + k * 4} 168 Q${x + k * 6 + 3} ${168 - 18 * s} ${x + k * 9} ${168 - 26 * s}`, stroke: palette.moss, "stroke-width": "2", fill: "none", "stroke-linecap": "round" }));
-  }
-  svg.appendChild(mid);
-
-  // ground
-  svg.appendChild(h(doc, "path", { d: "M0 164 L332 164 L330 240 L0 240 Z", fill: palette.ochre, filter: `url(#${fiberId})` }));
-
-  // gift track: one long bar in three segments (morning, midday, evening), each segment with pots.
-  // The segment count follows the wording (three times); the pots are illustrative marks, not a count.
-  const giftTrack = h(doc, "g", { "data-part": "gift-track" });
-  giftTrack.appendChild(h(doc, "rect", { x: GIFT_TRACK.x, y: GIFT_TRACK.y, width: GIFT_TRACK.w, height: GIFT_TRACK.h, rx: 10, fill: "none", stroke: "#8a6a3b", "stroke-width": "2", "stroke-dasharray": "5 4" }));
-  svg.appendChild(giftTrack);
-  const giftBar = h(doc, "g", { "data-part": "gift-bar" });
-  const segs = [];
-  const segFills = [shade(palette.terracotta, 0.12), palette.terracotta, shade(palette.terracotta, -0.12)];
-  for (let i = 0; i < 3; i++) {
-    const g = h(doc, "g", { class: "m-seg", "data-seg": i, opacity: "0" });
-    g.appendChild(h(doc, "rect", { x: GIFT_TRACK.x + 2 + i * 80, y: GIFT_TRACK.y + 2, width: 76, height: GIFT_TRACK.h - 4, rx: 8, fill: segFills[i] }));
-    for (let j = 0; j < 3; j++) g.appendChild(pot(doc, GIFT_TRACK.x + 22 + i * 80 + j * 22, GIFT_TRACK.y + GIFT_TRACK.h / 2 + 1));
-    giftBar.appendChild(g);
-    segs.push(g);
-  }
-  svg.appendChild(giftBar);
-
-  // metta track: the same outline, but the filled bar is one tiny slice at the left end.
-  const mettaTrack = h(doc, "g", { "data-part": "metta-track" });
-  mettaTrack.appendChild(h(doc, "rect", { x: METTA_TRACK.x, y: METTA_TRACK.y, width: METTA_TRACK.w, height: METTA_TRACK.h, rx: 8, fill: "none", stroke: "#8a6a3b", "stroke-width": "2", "stroke-dasharray": "5 4" }));
-  svg.appendChild(mettaTrack);
-  const mettaBar = h(doc, "rect", { class: "m-barfill", "data-part": "metta-bar", x: METTA_TRACK.x + 2, y: METTA_TRACK.y + 2, width: Math.max(4, Math.round((LENGTH_UNITS.metta / LENGTH_UNITS.gift) * GIFT_TRACK.w)), height: METTA_TRACK.h - 4, rx: 4, fill: shade(palette.moss, -0.15), opacity: "0" });
-  svg.appendChild(mettaBar);
-  // tick marks along the empty metta track so the eye can travel the full length it is being compared with
-  const ticks = h(doc, "g", { "data-part": "metta-ticks" });
-  for (let i = 1; i < 6; i++) ticks.appendChild(h(doc, "path", { d: `M${METTA_TRACK.x + (METTA_TRACK.w / 6) * i} ${METTA_TRACK.y + 3} L${METTA_TRACK.x + (METTA_TRACK.w / 6) * i} ${METTA_TRACK.y + METTA_TRACK.h - 3}`, stroke: "#8a6a3b", "stroke-width": "1.4", opacity: "0.6" }));
-  svg.appendChild(ticks);
-
-  // a cow with a bucket at the right of the ground (the milking-moment illustration)
-  const cow = h(doc, "g", { "data-part": "cow", transform: "translate(262 196)" });
-  cow.appendChild(h(doc, "rect", { x: -18, y: 8, width: 6, height: 18, rx: 3, fill: "#d9c9a3" }));
-  cow.appendChild(h(doc, "rect", { x: 12, y: 8, width: 6, height: 18, rx: 3, fill: "#d9c9a3" }));
-  cow.appendChild(h(doc, "ellipse", { cx: 0, cy: 0, rx: 27, ry: 14, fill: "#efe6d0", stroke: "#b8a888", "stroke-width": "1.4" }));
-  cow.appendChild(h(doc, "circle", { cx: -8, cy: -3, r: 5, fill: "#b08954" }));
-  cow.appendChild(h(doc, "circle", { cx: 10, cy: 4, r: 4, fill: "#b08954" }));
-  cow.appendChild(h(doc, "ellipse", { cx: -26, cy: -6, rx: 10, ry: 8, fill: "#efe6d0", stroke: "#b8a888", "stroke-width": "1.4" }));
-  cow.appendChild(h(doc, "ellipse", { cx: 14, cy: 12, rx: 7, ry: 5, fill: "#e5b8a2" }));
-  cow.appendChild(h(doc, "path", { d: "M8 18 L24 18 L21 32 Q16 34 11 32 Z", fill: "#9db8b4", stroke: "#6d8a86", "stroke-width": "1.2" }));
-  cow.appendChild(h(doc, "path", { d: "M16 17 L16 8", stroke: "#e8ddc2", "stroke-width": "2", "stroke-linecap": "round" }));
-  svg.appendChild(cow);
-
-  return { svg, far, mid, segs, mettaBar };
-}
 
 // This scene plays sound (always captioned), so the shell shows the sound toggle.
 export const usesAudio = true;
@@ -115,14 +31,15 @@ export function mount(el, ctx) {
   const palette = resolvePalette("adult");
 
   // ---- DOM ----
-  const root = el_(doc, "div", { class: "metta", "data-metta": "1", "data-view": "", "data-outcome": "", "data-both": "0", "data-calm": "0" });
+  const root = el_(doc, "div", { class: "metta", "data-metta": "1", "data-view": "", "data-outcome": "", "data-both": "0", "data-calm": "0", "data-comfort": "0" });
   const style = el_(doc, "style", { "data-metta-style": "1" });
   style.textContent = METTA_CSS;
   const tag = el_(doc, "p", { class: "metta-tag" }, `${text.tag}　·　${text.modelTag}`);
   const invite = el_(doc, "p", { class: "metta-invite" }, scene.invite);
   const stage = el_(doc, "div", { class: "metta-stage", style: `background:${paperBackground()}` });
-  const art = buildArt(doc, uid, palette);
-  stage.appendChild(art.svg);
+  const artBg = buildBackdrop(doc, uid);
+  const art = buildStageArt(doc, uid, palette, text.stageLabel, LENGTH_UNITS);
+  stage.append(artBg, art.svg);
   const caption = el_(doc, "p", { class: "metta-caption", "data-caption": "1" }, text.startCaption);
   const mk = (act, label, cls) => el_(doc, "button", { type: "button", class: cls || "metta-act", "data-act": act }, label);
   const bGift = mk("show-gift", text.showGift, "metta-show");
@@ -155,20 +72,35 @@ export function mount(el, ctx) {
   root.append(style, tag, invite, stage, caption, actions, readout, closing);
   el.appendChild(root);
 
-  // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
+  // ---- motion preference (reduced-motion media, comfort object/class, ctx flag) ----
   const mq = win && win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  const calm = () => !!(ctx.reducedMotion || html.classList.contains("comfort") || (mq && mq.matches));
+  const isComfort = () => !!(
+    (ctx.comfort && typeof ctx.comfort === "object" ? ctx.comfort.on : ctx.comfort) ||
+    html.classList.contains("comfort")
+  );
+  const calm = () => !!(ctx.reducedMotion || isComfort() || (mq && mq.matches));
 
-  const puppet = createPuppet(art.svg, { kind: "adult", palette: {}, scale: 1.1, x: 160, y: 224, seed: hashSeed("metta"), reducedMotion: calm(), doc });
-  const parallax = createParallax(art.svg, [{ el: art.far, depth: 0.3 }, { el: art.mid, depth: 0.6 }], { maxShift: 5, reducedMotion: calm() });
+  const puppet = createPuppet(art.svg, { kind: "adult", palette: {}, scale: 0.96, x: 156, y: 226, seed: hashSeed("metta"), reducedMotion: calm(), doc });
+  const bgLayers = [
+    { el: artBg.querySelector('[data-layer="sky-hills"]'), depth: 0.16 },
+    { el: artBg.querySelector('[data-layer="shelter"]'), depth: 0.28 },
+    { el: artBg.querySelector('[data-layer="far-pasture"]'), depth: 0.42 },
+    { el: artBg.querySelector('[data-layer="earth-ground"]'), depth: 0.55 },
+    { el: art.far, depth: 0.3 },
+    { el: art.mid, depth: 0.6 },
+  ].filter((x) => x.el);
+  const parallax = createParallax(stage, bgLayers, { maxShift: 5, reducedMotion: calm() });
+
   const applyCalm = () => {
     const c = calm();
     root.setAttribute("data-calm", c ? "1" : "0");
+    root.setAttribute("data-comfort", isComfort() ? "1" : "0");
     puppet.setReducedMotion(c);
     parallax.setReducedMotion(c);
   };
   const onMq = () => applyCalm();
   if (mq && mq.addEventListener) mq.addEventListener("change", onMq);
+  const unsubComfort = ctx.comfort && typeof ctx.comfort.subscribe === "function" ? ctx.comfort.subscribe(applyCalm) : null;
   const mo = win && win.MutationObserver ? new win.MutationObserver(applyCalm) : null;
   if (mo) mo.observe(html, { attributes: true, attributeFilter: ["class"] });
 
@@ -284,6 +216,7 @@ export function mount(el, ctx) {
       disposed = true;
       for (const off of offs) off();
       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
+      if (unsubComfort) unsubComfort();
       if (mo) mo.disconnect();
       parallax.dispose();
       puppet.dispose();

@@ -76,7 +76,7 @@ html.comfort .ele *,html.comfort .ele *::before,html.comfort .ele *::after{anima
 .ele button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(119,69,42,.55)}
 .ele button:focus-visible{outline:4px solid var(--indigo);outline-offset:2px}
 .ele button[aria-pressed=true]{background:var(--terra);color:#fff;border-color:#7d3420}
-.ele button[aria-disabled=true]{opacity:.55;cursor:not-allowed}
+.ele button[aria-disabled=true]{border-style:dashed;background:var(--paper);color:var(--ink);cursor:not-allowed}
 .ele .seen{position:relative}
 .ele .seen::after{content:"";position:absolute;top:5px;right:5px;width:.45em;height:.45em;border-radius:50%;background:var(--indigo)}
 .ele button[aria-pressed=true].seen::after{background:#fff6d6}

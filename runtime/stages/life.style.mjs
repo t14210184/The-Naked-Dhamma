@@ -19,7 +19,7 @@ export const LIFE_CSS = `
 .life button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--l-ink);background:var(--l-surface);border:2px solid var(--l-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
 .life .life-view{flex:1 1 9em}
 .life button[aria-pressed=true]{background:var(--l-accent);color:var(--l-on-accent)}
-.life button[aria-disabled=true]{opacity:.55}
+.life button[aria-disabled=true]{color:var(--l-ink);background:var(--l-note);border-style:dashed;border-color:var(--l-line);cursor:not-allowed}
 .life :focus-visible{outline:3px solid var(--l-focus);outline-offset:3px}
 .life .life-readout{background:var(--l-surface);border:1px solid var(--l-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
 .life .life-note{font-size:.875em;color:inherit;opacity:.85}
