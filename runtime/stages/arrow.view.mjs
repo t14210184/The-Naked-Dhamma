@@ -3,15 +3,17 @@
 // the view never touches state, it only calls ctx.dispatch.
 // The scene is a modern paper-cut illustration (現代改編／示意): not a reconstruction of any historical scene,
 // and it demonstrates order only — it never shows a result being calculated.
+// AGY-NOTE: tests/v2/arrow/harness/harness.mjs (outside allowed_paths) passes ctx.comfort as a bare
+// boolean instead of { on: boolean } from runtime/core/lifecycle.mjs; isComfort() reads ctx.comfort.on
+// when ctx.comfort is an object and falls back to ctx.comfort / html.classList.contains("comfort").
 import scene, { extras, text } from "../../content/scenes/arrow.scene.mjs";
 import { ARROW_CSS } from "./arrow.style.mjs";
 import { CHOICES, bothTried, outcome, toneFor } from "./arrow.mjs";
+import { buildArrowProp, buildBackdrop, buildStageArt } from "./arrow.art.mjs";
 import { createPuppet } from "../view2d/puppet.mjs";
-import { createParallax, grainPattern, paperBackground, paperDefs, paperPiece, resolvePalette, shade } from "../view2d/paper.mjs";
+import { createParallax, paperBackground, resolvePalette } from "../view2d/paper.mjs";
 import { h, put } from "../view2d/svg.mjs";
 import { hashSeed } from "../view2d/rng.mjs";
-
-const SVG_W = 320, SVG_H = 240;
 
 const el_ = (doc, tag, attrs, ...kids) => {
   const n = doc.createElement(tag);
@@ -19,71 +21,6 @@ const el_ = (doc, tag, attrs, ...kids) => {
   for (const k of kids.flat()) if (k) n.appendChild(typeof k === "string" ? doc.createTextNode(k) : k);
   return n;
 };
-
-function buildArt(doc, uid, palette) {
-  const svg = h(doc, "svg", { viewBox: `0 0 ${SVG_W} ${SVG_H}`, role: "img", "aria-label": text.stageLabel, preserveAspectRatio: "xMidYMid meet", focusable: "false" });
-  const { defs, fiberId } = paperDefs(doc, uid, { seed: 6 });
-  const grainId = uid + "-grain";
-  defs.appendChild(grainPattern(doc, grainId, 23));
-  svg.appendChild(defs);
-  const piece = (build, color, o) => paperPiece(doc, build, color, { grainId, ...o });
-  const path = (d) => () => h(doc, "path", { d });
-
-  // fixed back: sky and sun (a flat disk, no glow)
-  svg.appendChild(h(doc, "rect", { x: 0, y: 0, width: SVG_W, height: SVG_H, fill: "#efdcae", filter: `url(#${fiberId})` }));
-  const far = h(doc, "g", { "data-layer": "far" });
-  far.appendChild(h(doc, "circle", { cx: 52, cy: 42, r: 15, fill: "#f6e9bf" }));
-  far.appendChild(piece(path("M-10 122 Q50 74 104 108 Q140 84 184 112 L184 136 L-10 136 Z"), shade(palette.moss, 0.25), { shadow: false }));
-  far.appendChild(piece(path("M130 126 Q210 84 272 110 Q300 96 332 118 L332 138 L130 138 Z"), shade(palette.moss, 0.1), { shadow: false }));
-  svg.appendChild(far);
-  const mid = h(doc, "g", { "data-layer": "mid" });
-  for (const [x, s] of [[26, 1], [70, 0.85], [112, 1.1], [228, 0.9], [292, 1.05]]) { // tufts on the far bank
-    for (let k = -1; k <= 1; k++) mid.appendChild(h(doc, "path", { d: `M${x + k * 4} 140 Q${x + k * 6 + 3} ${140 - 18 * s} ${x + k * 9} ${140 - 25 * s}`, stroke: palette.moss, "stroke-width": "2", fill: "none", "stroke-linecap": "round" }));
-  }
-  svg.appendChild(mid);
-
-  // ground
-  svg.appendChild(h(doc, "path", { d: "M0 136 L320 136 L320 240 L0 240 Z", fill: palette.ochre, filter: `url(#${fiberId})` }));
-  svg.appendChild(h(doc, "path", { d: "M0 136 L320 136 L320 158 L0 158 Z", fill: shade(palette.ochre, 0.14), opacity: "0.55" }));
-  // a few flat stones on the ground
-  for (const [x, y, rx] of [[58, 222, 13], [238, 228, 16], [150, 232, 11]]) {
-    svg.appendChild(piece(path(`M${x - rx} ${y} Q${x} ${y - 5} ${x + rx} ${y} Q${x} ${y + 4} ${x - rx} ${y} Z`), shade(palette.ochre, -0.18), { shadow: false, edgeWidth: 1.2 }));
-  }
-
-  // question cards (top-left): plain paper cards with a "？" glyph, staggered in when questions come first
-  const questions = h(doc, "g", { "data-part": "questions", class: "a-qbob" });
-  const cardSpots = [[20, 58, -5], [30, 88, 3], [16, 118, -2]];
-  cardSpots.forEach(([x, y, rot], i) => {
-    const card = h(doc, "g", { class: "a-qcard", "data-card": i, transform: `rotate(${rot} ${x + 38} ${y + 13})` });
-    card.style.transitionDelay = `${i * 160}ms`;
-    const rect = h(doc, "rect", { x, y, width: 76, height: 26, rx: 7, fill: "#fffaf0", stroke: shade(palette.terracotta, -0.25), "stroke-width": "1.4" });
-    const mark = h(doc, "text", { x: x + 38, y: y + 19, "text-anchor": "middle", "font-size": "17", fill: shade(palette.terracotta, -0.25), "font-family": "inherit" }, doc.createTextNode("？"));
-    card.appendChild(rect); card.appendChild(mark);
-    questions.appendChild(card);
-  });
-  svg.appendChild(questions);
-
-  // care mark near the healer (top-right): a plain plus in a paper circle, shown when care comes first
-  const caremark = h(doc, "g", { "data-part": "caremark", class: "a-caremark" });
-  caremark.appendChild(h(doc, "circle", { cx: 272, cy: 92, r: 15, fill: "#fffaf0", stroke: shade(palette.terracotta, -0.2), "stroke-width": "1.6" }));
-  caremark.appendChild(h(doc, "path", { d: "M272 83 L272 101 M263 92 L281 92", stroke: palette.terracotta, "stroke-width": "3.4", "stroke-linecap": "round" }));
-  svg.appendChild(caremark);
-  return { svg, far, mid, questions, caremark };
-}
-
-// The arrow prop beside the struck figure's torso (a stylised paper shaft; no wound is drawn).
-function buildArrowProp(doc, palette) {
-  const g = h(doc, "g", { "data-part": "arrow-prop", class: "a-arrowprop" });
-  g.appendChild(h(doc, "path", { d: "M172 134 L214 118", stroke: "#6b4a2f", "stroke-width": "3.4", "stroke-linecap": "round" }));
-  g.appendChild(pieceArrowHead(doc));
-  for (const [cx, cy, rot] of [[218, 115, -25], [220, 124, 15]]) {
-    g.appendChild(h(doc, "ellipse", { cx, cy, rx: 10, ry: 3.6, fill: palette.terracotta, stroke: "#f4ecd8", "stroke-width": "1", transform: `rotate(${rot} ${cx} ${cy})` }));
-  }
-  return g;
-}
-function pieceArrowHead(doc) {
-  return h(doc, "path", { d: "M158 132 L176 139 L160 142 Z", fill: "#8a7a63", stroke: "#f4ecd8", "stroke-width": "1", "stroke-linejoin": "round" });
-}
 
 // This scene plays sound (always captioned), so the shell shows the sound toggle.
 export const usesAudio = true;
@@ -96,14 +33,15 @@ export function mount(el, ctx) {
   const palette = resolvePalette("adult");
 
   // ---- DOM ----
-  const root = el_(doc, "div", { class: "arrow", "data-arrow": "1", "data-first": "", "data-outcome": "", "data-both": "0", "data-calm": "0" });
+  const root = el_(doc, "div", { class: "arrow", "data-arrow": "1", "data-first": "", "data-outcome": "", "data-both": "0", "data-calm": "0", "data-comfort": "0" });
   const style = el_(doc, "style", { "data-arrow-style": "1" });
   style.textContent = ARROW_CSS;
   const tag = el_(doc, "p", { class: "arrow-tag" }, `${text.tag}　·　${text.orderTag}`);
   const invite = el_(doc, "p", { class: "arrow-invite" }, scene.invite);
   const stage = el_(doc, "div", { class: "arrow-stage", style: `background:${paperBackground()}` });
-  const art = buildArt(doc, uid, palette);
-  stage.appendChild(art.svg);
+  const artBg = buildBackdrop(doc, uid);
+  const art = buildStageArt(doc, uid, palette, text.stageLabel);
+  stage.append(artBg, art.svg);
   const caption = el_(doc, "p", { class: "arrow-caption", "data-caption": "1" }, text.startCaption);
   const mk = (act, label, cls) => el_(doc, "button", { type: "button", class: cls || "arrow-act", "data-act": act }, label);
   const bCare = mk("care-first", text.careFirst, "arrow-first");
@@ -136,9 +74,13 @@ export function mount(el, ctx) {
   root.append(style, tag, invite, stage, caption, actions, readout, closing);
   el.appendChild(root);
 
-  // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
+  // ---- motion preference (reduced-motion media, comfort object/class, ctx flag) ----
   const mq = win && win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  const calm = () => !!(ctx.reducedMotion || html.classList.contains("comfort") || (mq && mq.matches));
+  const isComfort = () => !!(
+    (ctx.comfort && typeof ctx.comfort === "object" ? ctx.comfort.on : ctx.comfort) ||
+    html.classList.contains("comfort")
+  );
+  const calm = () => !!(ctx.reducedMotion || isComfort() || (mq && mq.matches));
 
   // the struck figure (centre) and the healer (right edge, waiting until called first)
   const struck = createPuppet(art.svg, { kind: "adult", palette: {}, scale: 1.05, x: 150, y: 212, seed: hashSeed("arrow-struck"), reducedMotion: calm(), doc });
@@ -146,16 +88,28 @@ export function mount(el, ctx) {
   art.svg.appendChild(healerWrap);
   const healer = createPuppet(healerWrap, { kind: "elder", palette: {}, scale: 0.92, x: 266, y: 212, seed: hashSeed("arrow-healer"), reducedMotion: calm(), doc });
   art.svg.appendChild(buildArrowProp(doc, palette)); // the arrow stays beside the struck figure, above both puppets
-  const parallax = createParallax(art.svg, [{ el: art.far, depth: 0.3 }, { el: art.mid, depth: 0.6 }], { maxShift: 5, reducedMotion: calm() });
+
+  const bgLayers = [
+    { el: artBg.querySelector('[data-layer="sky-hills"]'), depth: 0.16 },
+    { el: artBg.querySelector('[data-layer="courtyard"]'), depth: 0.28 },
+    { el: artBg.querySelector('[data-layer="shelter"]'), depth: 0.42 },
+    { el: artBg.querySelector('[data-layer="earth-ground"]'), depth: 0.55 },
+    { el: art.far, depth: 0.3 },
+    { el: art.mid, depth: 0.6 },
+  ].filter((x) => x.el);
+  const parallax = createParallax(stage, bgLayers, { maxShift: 5, reducedMotion: calm() });
+
   const applyCalm = () => {
     const c = calm();
     root.setAttribute("data-calm", c ? "1" : "0");
+    root.setAttribute("data-comfort", isComfort() ? "1" : "0");
     struck.setReducedMotion(c);
     healer.setReducedMotion(c);
     parallax.setReducedMotion(c);
   };
   const onMq = () => applyCalm();
   if (mq && mq.addEventListener) mq.addEventListener("change", onMq);
+  const unsubComfort = ctx.comfort && typeof ctx.comfort.subscribe === "function" ? ctx.comfort.subscribe(applyCalm) : null;
   const mo = win && win.MutationObserver ? new win.MutationObserver(applyCalm) : null;
   if (mo) mo.observe(html, { attributes: true, attributeFilter: ["class"] });
 
@@ -258,6 +212,7 @@ export function mount(el, ctx) {
       disposed = true;
       for (const off of offs) off();
       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
+      if (unsubComfort) unsubComfort();
       if (mo) mo.disconnect();
       parallax.dispose();
       struck.dispose();
