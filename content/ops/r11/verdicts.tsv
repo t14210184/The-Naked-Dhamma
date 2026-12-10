@@ -118,3 +118,8 @@ t123	2026-12-10T01:15:04Z	base=26eca8d4b261	round=1	dispatch_rc=0	files=13	GATEF
 t122	2026-12-10T01:16:57Z	base=26eca8d4b261	round=1	dispatch_rc=0	files=12	PASS
 t123r1	2026-12-10T01:17:09Z	base=26eca8d4b261	round=2	dispatch_rc=0	files=13	GATEFAIL:rc=1
 t124r1	2026-12-10T01:17:19Z	base=26eca8d4b261	round=2	dispatch_rc=0	files=13	GATEFAIL:rc=1
+t124r2	2026-12-10T01:19:14Z	base=26eca8d4b261	round=3	dispatch_rc=0	files=13	PASS
+t123r2	2026-12-10T01:19:19Z	base=26eca8d4b261	round=3	dispatch_rc=0	files=13	GATEFAIL:rc=1
+t125	2026-12-10T01:19:42Z	base=26eca8d4b261	round=1	dispatch_rc=0	files=12	PASS
+t126	2026-12-10T01:21:32Z	base=26eca8d4b261	round=1	dispatch_rc=0	files=11	NODELIVERY:expected-missing: s/council-700.html
+## ALLDONE muse/queue-17.tsv 2026-12-10T01:21:32Z

@@ -32,3 +32,10 @@ STATE 2026-12-09 V7: base e2be554; autopilot v2 (delivery checks before gate, 3-
 - AGY tickets on 26eca8d: #36 audit 05a (group a), #37 audit 05b (batch-15 scenes), #38 salt art, #39 04b minors (intention/quest). #33/#34 closed superseded; #35 accepted comment.
 - Muse queue-17 (t121-t126 anatta,dependent,eightfold,mindfulness,jhana,council-700) launched from wt-int2 @26eca8d, task bohx0reyf, log logs/autopilot-q17.log.
 - On AGY delivery: fetch agy-delivery/<task>, diff vs base allowed paths only, sha256 vs receipt, then gate.
+
+## 2026-12-10 batch 16 pushed (fadd8c6, parent 26eca8d)
+- AGY #39 fix (intention/quest) + #37 audit 05b integrated; gate PASS; #35/#37/#39 closed accepted.
+- Resource rules (holder 12-10): Opus ~0.25 pt/h; AGY unfinished work cap 3 (agy-post.sh); empty delivery never complete (agy-verify.sh: EMPTY/REJECT/VERIFIED one-liner).
+- Race fix: agy-hold removed; agy-post.sh writes agy-dispatch.lock; persist.sh defers only until all listed tickets show a worker receipt or 20 min, then removes lock.
+- Open AGY: #36 audit 05a (running), #38 salt art (running), #40 05b fixes + aria-disabled contrast gate (posted on fadd8c6). #32 waits for same-SHA WebKit green (26eca8d run superseded; read fadd8c6 run).
+- Muse queue-17 running (bohx0reyf). Next on wake: verify AGY deliveries with agy-verify.sh, gate, integrate.
