@@ -156,3 +156,6 @@
 2026-12-11T05:14:12Z agy-post audit-b9d42cff.json [r11-agy-audit-b9d42cff-aa192cb5 ]: posted ['72'] deferred 0
 2026-12-11T05:19:12Z stop requested
 2026-12-11T05:19:12Z exit
+2026-12-11T15:00:31Z PUSHED ops dc90d730c45ea6001c7b0d1223b3a31830316031 (v2.3-neon-takeover-ready)
+2026-12-11T15:00:55Z start pid 34877 controller 'Antigravity Gemini 4 Neon HIGH' pr #10 branch feature/history-v2-evidence-museum head dc90d730c45ea6001c7b0d1223b3a31830316031 base aa192cb5 no_new_agy=1
+2026-12-11T15:00:56Z summary logs/summary-20261211T1500Z.md

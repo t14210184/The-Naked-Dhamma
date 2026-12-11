@@ -142,3 +142,4 @@ CI green on 643ab2e23f6319359bc327e31679ee5c4089f9ab (exact nine product QA jobs
 - cycle 643ab2e2 (m-t309 m-t310 m-t311 m-t312 ) aa192cb
 CI green on aa192cb500b386606ad44f4102997fadb7c07064 (exact nine product QA jobs; infra reruns 0)
 - 2026-12-11T05:2xZ Claude 停機交接：v2.2.8（ops_sync 鏡像 muse/running），r11d.stop；q04 完成未整合、a-71 staged、#72 租約有效；新總控 Gemini 4 Neon
+- ops v2.3-neon-takeover-ready dc90d73
