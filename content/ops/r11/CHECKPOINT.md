@@ -135,3 +135,7 @@ CI product failures on 3e7d8ac: dead quest -> Muse tickets a00-ci3e7d8ac
 CI product failures on ca235a0: quest -> Muse tickets a00-cica235a0
 - cycle ca235a02 (m-cica235a0quest ) b9d42cf
 CI green on b9d42cff628408d0a9670f4a9bae92cc227c4469 (exact nine product QA jobs; infra reruns 0)
+- cycle b9d42cff (m-runwin01 ) 643ab2e
+CI green on 643ab2e23f6319359bc327e31679ee5c4089f9ab (exact nine product QA jobs; infra reruns 0)
+- 2026-12-11T04:13Z v2.2.6: #70 empty_diff = supervisor ticket defect (audit scene "contrast" is a test suite, not a scene); cycle_close audits real scenes only; audit prompt writes the file first; #70 closed not_planned, not requeued; runwin01 measured 2939/2939 locally
+- 2026-12-11T04:40Z v2.2.7: muse_finish serial gating starved agy_check/agy_post (audit-b9d42cff unposted); AGY intake+post now run before each gate

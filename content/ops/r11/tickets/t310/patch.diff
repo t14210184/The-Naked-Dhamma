@@ -1,0 +1,809 @@
+diff --git a/content/reviews/muse-t310.md b/content/reviews/muse-t310.md
+new file mode 100644
+index 0000000..e3a25b5
+--- /dev/null
++++ b/content/reviews/muse-t310.md
+@@ -0,0 +1,133 @@
++# D-4 Art Upgrade Review — `empty-world` (`muse-t310`)
++
++## What changed
++
++Scope honoured: reducer (`runtime/stages/empty-world.mjs`), events, labels, scripture/registry text
++(`content/scenes/empty-world.scene.mjs`, claim `C13-004-R9-01`, witnesses E77-SN35.85 / E77-SA232),
++the harness, and every existing e2e assertion are unchanged. `scripts/data/*` and
++`scripts/build-v2.mjs` were not edited. `s/empty-world.html` is unchanged (scene data untouched, no
++`assets/v2/empty-world/` CSS/art added, and the build embeds only scene/registry/static-frame content
++plus `assets/v2/<id>/*.css` links — `scripts/build-v2.mjs:200,300,495-496` — none of which changed),
++so no rebuild output was required; the build itself is listed NOT_RUN below.
++
++1. **`runtime/stages/empty-world.art.mjs` (new, 258 lines)** — original procedural inline SVG built
++   with the shared `runtime/view2d/paper.mjs` helpers (`paperDefs`, `grainPattern`, `paperPiece`,
++   `EARTH`, `PAPER`, `shade`, `mix`), following the accepted `salt`/`metta`/`drum` pattern. No
++   three.js, no esbuild, no external fonts/network, no external or traced art (D-6). No separate
++   `.svg` asset files were added — the art is inline in this module, as permitted.
++   - `populateBackdrop` / `backdropSvg` / `buildBackdrop` (`:50-119`): a separate
++     `<svg class="empty-world-bg" aria-hidden="true" focusable="false">` with 3 cut-paper depth
++     planes, each `aria-hidden`: `board` (paper mounting board with panel seams and corner pegs),
++     `ledge` (wooden ledge rails with grain curves and peg heads under each row of cover plates),
++     and `base` (the board's bottom paper trim). These are presentation furniture for the labelled
++     model itself （現代改編／示意 `text.stageLabel`), in the same way the accepted `dhamma-gift`
++     upgrade puts its named model on a wooden board/cotton mat — no place, landscape, building,
++     person or prop beyond the model's own mounting board/ledges is depicted.
++   - `buildStageArt` (`:164-258`): the foreground `<svg class="empty-world-art" role="img">` keeping
++     the exact `[data-part="window-{sense}"]`, `curtain-{sense}`, `inside-{sense}`,
++     `window-{sense}-frame`, `cover-{sense}` / `[data-drag-cover]` selectors, the window/frame
++     geometry (84×78 at the base positions), the curtain clip and the 50×30 cover hit areas, so
++     button flow, the curtain lift (`put()` + `-66px`), the forgiving grab and the frame
++     bounding-box drop test are unchanged. Clay/wood material look added, per window: a layered
++     paper backing ply and interior paper panel, the abstract mark, a woven-cotton curtain (pleated
++     paper strips, indigo stripe, stitched hem over the moss cloth panel), carved wooden frame
++     rails (wood-grain pattern) with peg heads and a sill. The six cover plates are now terracotta
++     clay (paper-cut body, cylindrical clay-shade gradient, throwing lines, raised knob) resting on
++     the ledge rails. The `.ew-drift` dust motes are kept exactly as before.
++   - **Text-only depiction**: the picture shows only what the scene text names — six windows side
++     by side, a curtain in each, a cover plate before each window, and inside each window the one
++     abstract mark the closing text names (`buildInterior`, `:123-153`): eye = one layered mass of
++     colour, ear = sound-wave arcs, nose = scent curves, tongue = taste-steam curls over a low
++     paper mound, body = touch circles, mind = thought coils. No mark is given an object identity,
++     anatomy, person, place or event the text does not name; nothing from either witness's differing
++     details (Ānanda vs. 三彌離提， …pe… abbreviation, 常恒不變易法空， etc.) is depicted or merged
++     into the picture — each window keeps only its own mark, exactly as each readout card keeps only
++     its own registry snippet. The SVG contains no text at all. Nothing depicts merit or karma as a
++     quantity, coin or score.
++   - **D-5**: no person at all appears — no Buddha figure or face, front, back or at a distance,
++     and no human or animal anatomy to get wrong. No halos, lotus thrones, temple architecture,
++     gold or later-period props. Historical materials only: wood, clay, cotton, paper, earth tones.
++2. **`runtime/stages/empty-world.view.mjs` (updated, 288 lines was 356)** — the old inline
++   `buildArt`/`buildInterior` moved into the art module; the view now mounts both `buildBackdrop`
++   and `buildStageArt` into `.empty-world-stage` (`:41-44`), binds `createParallax` across the 3
++   backdrop layers only (`:94-99` — the interactive window/svg and its frame boxes never move, so
++   drag hit-testing cannot shift mid-drag), and supports `ctx.comfort` as object or boolean (with
++   unsubscribe in `dispose()`, `:106`, `:282-284`, alongside `parallax.dispose()`). Rendering, drag,
++   readout, captions, audio and closing logic are unchanged; `placeCurtains`/`placeCovers`,
++   `data-calm` handling and all dispatch paths are byte-identical in behaviour.
++3. **`runtime/stages/empty-world.style.mjs` (updated, 47 lines)** — text colours now come from
++   `runtime/ui/v2.css` theme variables (new `--e-muted:var(--muted,#54463a)`, `:6`); notes and
++   blockquote cites use `--muted` at full opacity instead of the old `opacity:.85` ink blending
++   (`:30`, `:34`), and tag/caption/readout/closing/blockquote carry explicit themed ink, so every
++   HTML text pair keeps ≥ 4.5:1 in light and dark themes (hand luminance check from the v2.css
++   values: weakest pairs are muted-on-note ≈ 7.1:1 light / ≈ 7.9:1 dark and pressed-button
++   accent/on-accent ≈ 7.5:1 light / ≈ 8.6:1 dark). The SVG contains no text, so there are no SVG
++   text fills to contrast-check (asserted in e2e; the contrast group also measures any `svg text`
++   fill if one ever appears). `.empty-world-bg` is layered absolutely behind `.empty-world-art`
++   with `pointer-events:none` on the backdrop (`:18-19`), so the art can never cover a control.
++   All unit-tested rules are kept in selector and effect: comfort 28px text, 56px/48px control
++   minima, the three motion-off rules, the `empty-world-drift` keyframes, and the focus outline.
++   Reduced-motion, `data-calm` and `html.comfort` stop the drift, curtain/cover transitions and
++   parallax.
++4. **`tests/v2/empty-world/e2e.mjs` (updated, additions only; 659 lines was 506)** — every existing
++   assertion kept. Added:
++   - `:171-224` (runs at 320/390/1440 before the existing flow): backdrop + art svgs present and
++     correctly attributed, ≥3 backdrop layers all `aria-hidden="true"` with no interactive
++     descendants, backdrop box covering the stage, ≥20 paper pieces, ≥2 grain patterns and ≥2 paper
++     filters, zero SVG `<text>` and zero raster `<image>` elements, no halo/lotus/throne/temple/
++     buddha substrings in the stage markup, all six window/curtain/interior/frame/cover parts
++     present with frames and covers inside the stage box (art hides no state), and no horizontal
++     overflow at 320–1440.
++   - `:478-487` (reduced-motion context): backdrop layers present, no layer carries a parallax
++     transform, cover transition duration `0s`.
++   - `:535-621` (`theme-contrast` group at 320/1440 × light/dark, loading the real
++     `/runtime/ui/v2.css`): measures every rendered `.empty-world` text pair (opacity-blended
++     foregrounds included, plus any SVG text fills — currently none) across start/one-open/
++     full-closing states, asserts ≥ 4.5:1, and no horizontal overflow.
++
++## Asset list (sizes & authorship)
++
++All art is original and hand-authored in this session (Muse Spark) as procedural inline SVG using
++the repo's shared paper helpers; nothing was traced, copied, or generated from external artwork.
++No separate `.svg`/`.css` asset files were added.
++
++| File | Authorship | Size / extent | Notes |
++|---|---|---|---|
++| `runtime/stages/empty-world.art.mjs` | Original procedural SVG module (this task) | 258 lines, ≈14–17 KB estimated (exact disk bytes **NOT_RUN** — no shell in this environment; well under the ≤60 KB per-asset limit) | `populateBackdrop`, `backdropSvg`, `buildBackdrop`, `buildStageArt`, `WIN_POS`, `COVER_CENTRE` |
++| `runtime/stages/empty-world.view.mjs` | Edited (this task) | 288 lines (was 356) | Imports art builders; mounts backdrop + stage art; backdrop-only parallax/comfort wiring; drag/render logic unchanged |
++| `runtime/stages/empty-world.style.mjs` | Edited (this task) | 47 lines | Theme-variable muted text, layered stage positioning |
++| `tests/v2/empty-world/e2e.mjs` | Edited, additions only (this task) | 659 lines (was 506) | D-4 layer checks, reduced-motion parallax check, theme-contrast group |
++
++Total new inline art ≈14–17 KB (the art module) — well under the ≤150 KB total limit.
++`s/empty-world.html` unchanged (no scene/content change; regenerate with `node scripts/build-v2.mjs`
++only if it changes).
++
++## Checks NOT_RUN
++
++No shell/browser execution is available in this workspace session, so the following were **not
++executed** and must be run by the integrator:
++
++- `NOT_RUN`: `node tests/v2/empty-world/e2e.mjs` (includes the new D-4 layer checks, theme-contrast
++  groups, reduced-motion parallax check, and the existing tap/keyboard/drag/comfort/sound/dispose
++  flows at 320–1440)
++- `NOT_RUN`: `node --test tests/v2/empty-world/scene.test.mjs tests/v2/empty-world/reducer.test.mjs tests/v2/empty-world/style.test.mjs tests/v2/empty-world/empty-world-gaps.test.mjs tests/v2/empty-world/apparatus-verbatim.test.mjs`
++- `NOT_RUN`: `node scripts/build-v2.mjs` (expected: `s/empty-world.html` byte-identical, since no
++  scene/registry/static-frame/CSS-asset input changed; if it does change, include the regenerated file)
++- `NOT_RUN`: exact byte-size measurement (`wc -c` / `fs.statSync`)
++- `NOT_RUN`: rendered-colour contrast measurement in a browser (the added e2e `theme-contrast`
++  group performs this; ratios above are hand-computed from `runtime/ui/v2.css`)
++- `NOT_RUN`: screenshot/visual inspection, screen-reader, real-device and human checks
++
++Static verification performed instead: full re-reads of the new art module, the updated view and
++style, and both inserted e2e sections in context; selector/coordinate compatibility traced against
++the existing e2e expectations (window/frame/cover geometry, curtain `data-t` lift, `.ew-drift`
++locator, comfort/reduced-motion/dispose hooks, style-test exact selectors); greps confirming no
++three.js/esbuild/network URLs or SVG `<text>` in the new art; hand contrast computation from
++`runtime/ui/v2.css` light/dark variables for every text pair used.
++
++## Four-field summary
++
++- Work-Completed: empty-world D-4 paper-cut/clay/wood upgrade (new `empty-world.art.mjs` with aria-hidden paper-board/wood-ledge/paper-trim backdrop layers and wooden-framed cotton-curtained windows with terracotta clay cover plates; backdrop-only parallax + ctx.comfort wiring in the view; theme-variable muted text and layered stage CSS in the style; additive e2e layer/reduced-motion/light+dark contrast/no-overflow checks). Reducer, events, labels, and scripture text unchanged.
++- Validation: static re-reads, greps, hand geometry/selector trace, and hand contrast arithmetic as above; browser/unit/build runs NOT_RUN (no shell tool here).
++- Blockers: none in scope; verification is NOT_RUN until run with a shell/Chromium.
++- Next: run `node tests/v2/empty-world/e2e.mjs` and the empty-world unit tests, then `node scripts/build-v2.mjs` to confirm `s/empty-world.html` is unchanged, and `wc -c` the new files to replace the estimated sizes.
+diff --git a/runtime/stages/empty-world.art.mjs b/runtime/stages/empty-world.art.mjs
+new file mode 100644
+index 0000000..1fce0fa
+--- /dev/null
++++ b/runtime/stages/empty-world.art.mjs
+@@ -0,0 +1,258 @@
++// Original paper-cut, clay, and wood art for 世間空 (現代改編／示意).
++// Procedural SVG layers built with the shared view2d paper helpers (no external art, no Buddha face,
++// no person at all). The picture shows only what the scene text names: six windows side by side, a cotton
++// curtain in each, a cover plate before each window, and inside each window the one abstract mark the
++// closing text names (a mass of colour, sound-wave lines, scent curves, taste steam, touch circles,
++// thought coils). Historical materials only: wood, clay, cotton, paper. Pure DOM/string builders.
++import { EARTH, PAPER, grainPattern, mix, paperDefs, paperPiece, shade } from "../view2d/paper.mjs";
++import { fmt, h } from "../view2d/svg.mjs";
++import { WINDOWS } from "./empty-world.mjs";
++
++export const SVG_W = 320;
++export const SVG_H = 240;
++export const WIN_W = 84;
++export const WIN_H = 78;
++export const CURTAIN_LIFT = 66;
++export const WIN_POS = Object.freeze({
++  eye: Object.freeze({ x: 10, y: 12 }), ear: Object.freeze({ x: 118, y: 12 }), nose: Object.freeze({ x: 226, y: 12 }),
++  tongue: Object.freeze({ x: 10, y: 120 }), body: Object.freeze({ x: 118, y: 120 }), mind: Object.freeze({ x: 226, y: 120 }),
++});
++// Resting centre of each cover plate (used by the forgiving grab on the stage).
++export const COVER_CENTRE = Object.freeze(Object.fromEntries(WINDOWS.map((s) => [s, Object.freeze({ x: WIN_POS[s].x + WIN_W / 2, y: WIN_POS[s].y + WIN_H + 12 })])));
++
++const escAttr = (v) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
++function makeSvgNode(tag) {
++  const attrs = Object.create(null);
++  const kids = [];
++  return {
++    setAttribute(k, v) { attrs[k] = String(v); },
++    appendChild(c) { if (c) kids.push(c); return c; },
++    toString() {
++      const a = Object.keys(attrs).map((k) => ` ${k}="${escAttr(attrs[k])}"`).join("");
++      return kids.length ? `<${tag}${a}>${kids.join("")}</${tag}>` : `<${tag}${a}/>`;
++    },
++  };
++}
++const strDoc = { createElementNS: (_ns, tag) => makeSvgNode(tag) };
++const pathBuild = (doc, d) => () => h(doc, "path", { d });
++const rectBuild = (doc, x, y, width, height, rx) => () => h(doc, "rect", {
++  x: fmt(x), y: fmt(y), width: fmt(width), height: fmt(height), rx: rx !== undefined ? fmt(rx) : undefined,
++});
++const circleBuild = (doc, cx, cy, r) => () => h(doc, "circle", { cx: fmt(cx), cy: fmt(cy), r: fmt(r) });
++
++/**
++ * Populate a <svg class="empty-world-bg"> backdrop with 3 cut-paper depth planes, all pure
++ * presentation furniture for the labelled six-window model (現代改編／示意, not a place):
++ * a paper mounting board the six windows are set into, wooden ledge rails the cover plates
++ * rest against, and the board's bottom paper trim. No landscape, building, person or prop
++ * beyond the model's own board/ledges is depicted.
++ */
++export function populateBackdrop(doc, svg, uid) {
++  const { defs, fiberId } = paperDefs(doc, uid, { seed: 14 });
++  const grainId = `${uid}-grain`;
++  const woodGrainId = `${uid}-woodgrain`;
++  defs.appendChild(grainPattern(doc, grainId, 29, shade(EARTH.ochre, -0.45)));
++  defs.appendChild(grainPattern(doc, woodGrainId, 37, shade(EARTH.ochre, -0.52)));
++  svg.appendChild(defs);
++
++  const piece = (build, color, opts) => paperPiece(doc, build, color, { grainId, ...opts });
++  const woodPiece = (build, color, opts) => paperPiece(doc, build, color, { grainId: woodGrainId, ...opts });
++  const skyMain = "#efdcae";
++  const boardTone = mix(EARTH.ochre, PAPER.cream, 0.62);
++  const seamTone = shade(EARTH.ochre, -0.18);
++  const woodDark = shade(EARTH.ochre, -0.4);
++  const woodMid = shade(EARTH.ochre, -0.22);
++  const trimTone = mix(EARTH.ochre, EARTH.straw, 0.22);
++
++  // Paper sheet (fixed behind the parallax layers)
++  svg.appendChild(h(doc, "rect", { x: -8, y: -8, width: SVG_W + 16, height: SVG_H + 16, fill: skyMain, filter: `url(#${fiberId})` }));
++
++  // Layer 1: the paper mounting board the six windows are set into, with panel seams and corner pegs
++  const board = h(doc, "g", { class: "bg-layer", "data-layer": "board", "aria-hidden": "true" });
++  board.appendChild(piece(rectBuild(doc, 6, 4, 308, 222, 10), boardTone, { edgeWidth: 1.8, grain: 0.24 }));
++  board.appendChild(h(doc, "path", { d: "M112 10 V220 M214 10 V220 M12 108 H308", stroke: seamTone, "stroke-width": "1.2", fill: "none", opacity: "0.45" }));
++  for (const [cx, cy] of [[14, 12], [306, 12], [14, 218], [306, 218]]) {
++    board.appendChild(h(doc, "circle", { cx, cy, r: "2", fill: woodDark }));
++  }
++  svg.appendChild(board);
++
++  // Layer 2: wooden ledge rails under each row of cover plates (grain curves + peg heads)
++  const ledge = h(doc, "g", { class: "bg-layer", "data-layer": "ledge", "aria-hidden": "true" });
++  for (const ry of [110, 218]) {
++    ledge.appendChild(woodPiece(rectBuild(doc, 16, ry, 288, 7, 3), woodMid, { edgeWidth: 1.6, grain: 0.34 }));
++    ledge.appendChild(h(doc, "path", { d: `M24 ${ry + 3.5} Q160 ${ry + 1.8} 296 ${ry + 3.8}`, stroke: woodDark, "stroke-width": "0.9", fill: "none", opacity: "0.45" }));
++    for (const px of [24, 160, 296]) ledge.appendChild(h(doc, "circle", { cx: px, cy: ry + 3.5, r: "1.6", fill: PAPER.ink }));
++  }
++  svg.appendChild(ledge);
++
++  // Layer 3: the mounting board's bottom paper trim with one contour line
++  const base = h(doc, "g", { class: "bg-layer", "data-layer": "base", "aria-hidden": "true" });
++  base.appendChild(piece(pathBuild(doc, "M-8 226 L328 226 L328 248 L-8 248 Z"), trimTone, { shadow: false, edgeWidth: 1.6, grain: 0.3 }));
++  base.appendChild(h(doc, "path", { d: "M12 234 Q160 231 308 235", stroke: shade(EARTH.ochre, -0.24), "stroke-width": "1.1", fill: "none", opacity: "0.5" }));
++  svg.appendChild(base);
++}
++
++/** Build the standalone decorative backdrop SVG string (aria-hidden, focusable="false"). */
++export function backdropSvg({ p = "empty-world-bg" } = {}) {
++  const svg = h(strDoc, "svg", {
++    class: "empty-world-bg",
++    viewBox: `0 0 ${SVG_W} ${SVG_H}`,
++    "aria-hidden": "true",
++    focusable: "false",
++    preserveAspectRatio: "xMidYMid slice",
++  });
++  populateBackdrop(strDoc, svg, p);
++  return String(svg);
++}
++
++/** Build the DOM backdrop SVG element for mounting inside .empty-world-stage. */
++export function buildBackdrop(doc, uid) {
++  const svg = h(doc, "svg", {
++    class: "empty-world-bg",
++    viewBox: `0 0 ${SVG_W} ${SVG_H}`,
++    "aria-hidden": "true",
++    focusable: "false",
++    preserveAspectRatio: "xMidYMid slice",
++  });
++  populateBackdrop(doc, svg, `${uid}-bg`);
++  return svg;
++}
++
++// Abstract modern marks behind each curtain (示意 only: exactly the marks the closing text names,
++// no object, person or anatomy is claimed to look like this).
++function buildInterior(doc, sense, cx, cy, palette, piece) {
++  const g = h(doc, "g", { "data-part": `inside-${sense}` });
++  if (sense === "eye") {
++    // 一團顏色: one layered mass of colour
++    g.appendChild(piece(circleBuild(doc, cx, cy, 17), "#c97b4a", { edgeWidth: 1.8, grain: 0.26 }));
++    g.appendChild(piece(circleBuild(doc, cx, cy, 9), "#efdcae", { shadow: false, edgeWidth: 1.4, grain: 0.2 }));
++    g.appendChild(h(doc, "path", { d: `M${cx - 13} ${cy + 6} a15 15 0 0 0 17 10`, fill: "none", stroke: shade("#c97b4a", -0.25), "stroke-width": "2", "stroke-linecap": "round" }));
++    g.appendChild(h(doc, "circle", { cx: cx + 5, cy: cy - 5, r: 3, fill: "#fffaf0" }));
++  } else if (sense === "ear") {
++    // 聲波的線條
++    for (const r of [7, 13, 19]) g.appendChild(h(doc, "path", { d: `M${cx - r} ${cy} a${r} ${r} 0 0 1 ${2 * r} 0`, fill: "none", stroke: shade(palette.moss, -0.1), "stroke-width": "3", "stroke-linecap": "round" }));
++    g.appendChild(h(doc, "circle", { cx, cy: cy + 8, r: 4, fill: shade(palette.moss, -0.1) }));
++  } else if (sense === "nose") {
++    // 氣味的曲線
++    for (const dx of [-8, 8]) {
++      g.appendChild(h(doc, "path", { d: `M${cx + dx} ${cy - 18} q6 9 0 18 q-6 9 0 18`, fill: "none", stroke: "#9cc3c0", "stroke-width": "3", "stroke-linecap": "round" }));
++    }
++  } else if (sense === "tongue") {
++    // 味道的熱氣: steam curls over one low paper mound (abstract mark, not an object or organ)
++    g.appendChild(piece(pathBuild(doc, `M${cx - 18} ${cy + 2} a18 14 0 0 0 36 0 Z`), "#c96a5a", { edgeWidth: 1.6, grain: 0.24 }));
++    for (const dx of [-9, 0, 9]) g.appendChild(h(doc, "path", { d: `M${cx + dx} ${cy - 10} q4 -6 0 -12`, fill: "none", stroke: "#9cc3c0", "stroke-width": "2.4", "stroke-linecap": "round" }));
++  } else if (sense === "body") {
++    // 觸感的圓圈
++    for (const r of [19, 13, 7]) g.appendChild(h(doc, "circle", { cx, cy, r, fill: "none", stroke: "#c97b4a", "stroke-width": "3" }));
++  } else {
++    // 思緒的線圈
++    for (const [dx, dy, r] of [[-11, 6, 9], [8, -8, 7], [13, 10, 5]]) g.appendChild(h(doc, "circle", { cx: cx + dx, cy: cy + dy, r, fill: "none", stroke: shade(palette.moss, -0.15), "stroke-width": "2.6" }));
++    g.appendChild(h(doc, "path", { d: `M${cx - 8} ${cy + 2} q9 -7 17 -3`, fill: "none", stroke: shade(palette.moss, -0.15), "stroke-width": "2.2", "stroke-linecap": "round" }));
++  }
++  return g;
++}
++
++/**
++ * Build the foreground interactive SVG for the empty-world stage:
++ * six wooden-framed cotton-curtained windows (paper backing ply, paper interior panel,
++ * painted abstract mark, pleated woven cotton curtain, carved wood frame rails with peg
++ * heads and a sill), drifting dust motes, and six terracotta clay cover plates with a
++ * raised knob resting before their windows. Keeps the exact [data-part] selectors,
++ * window/frame geometry and cover hit areas of the base view, so button and drag
++ * behaviour (curtain lift via put(), frame bounding-box drop test) are unchanged.
++ */
++export function buildStageArt(doc, uid, palette, stageLabel) {
++  const svg = h(doc, "svg", {
++    class: "empty-world-art",
++    viewBox: `0 0 ${SVG_W} ${SVG_H}`,
++    role: "img",
++    "aria-label": stageLabel,
++    preserveAspectRatio: "xMidYMid meet",
++    focusable: "false",
++  });
++  const { defs } = paperDefs(doc, uid, { seed: 13 });
++  const grainId = `${uid}-grain`;
++  const woodGrainId = `${uid}-woodgrain`;
++  const clayShadeId = `${uid}-clayshade`;
++  defs.appendChild(grainPattern(doc, grainId, 23, shade(EARTH.ochre, -0.45)));
++  defs.appendChild(grainPattern(doc, woodGrainId, 31, shade(EARTH.ochre, -0.52)));
++  const clayGrad = h(doc, "linearGradient", { id: clayShadeId, x1: "0", x2: "1" },
++    h(doc, "stop", { offset: "0", "stop-color": "#ffffff", "stop-opacity": "0.14" }),
++    h(doc, "stop", { offset: "0.35", "stop-color": "#000000", "stop-opacity": "0" }),
++    h(doc, "stop", { offset: "1", "stop-color": "#000000", "stop-opacity": "0.26" }),
++  );
++  defs.appendChild(clayGrad);
++  for (const sense of WINDOWS) {
++    const { x, y } = WIN_POS[sense];
++    defs.appendChild(h(doc, "clipPath", { id: `${uid}-clip-${sense}` }, h(doc, "rect", { x: x + 5, y: y + 5, width: WIN_W - 10, height: WIN_H - 10 })));
++  }
++  svg.appendChild(defs);
++
++  const piece = (build, color, opts) => paperPiece(doc, build, color, { grainId, ...opts });
++  const woodPiece = (build, color, opts) => paperPiece(doc, build, color, { grainId: woodGrainId, ...opts });
++  const woodMid = shade(palette.ochre, -0.22);
++  const woodDark = shade(palette.ochre, -0.4);
++  const cottonStripe = mix(EARTH.indigo, PAPER.cream, 0.25);
++
++  // One drift element carrying the class (the motes move together); locators for .ew-drift stay unique.
++  const dust = h(doc, "g", { class: "ew-drift", "data-part": "dust" });
++  for (const cx of [36, 96, 160, 224, 288]) dust.appendChild(h(doc, "circle", { cx, cy: 228, r: 3, fill: "#fffaf0", opacity: "0.85" }));
++  svg.appendChild(dust);
++
++  const frames = {}, curtains = {}, covers = {};
++  for (const sense of WINDOWS) {
++    const { x, y } = WIN_POS[sense];
++    const cx = x + WIN_W / 2, cy = y + WIN_H / 2;
++    const grp = h(doc, "g", { "data-part": `window-${sense}` });
++    // layered paper backing ply + interior paper panel
++    grp.appendChild(piece(rectBuild(doc, x - 3, y - 3, WIN_W + 6, WIN_H + 6, 10), shade(PAPER.cream, -0.08), { edgeWidth: 1.6, grain: 0.2 }));
++    grp.appendChild(piece(rectBuild(doc, x, y, WIN_W, WIN_H, 8), "#fffaf0", { shadow: false, edgeWidth: 1.4, grain: 0.18 }));
++    grp.appendChild(buildInterior(doc, sense, cx, cy, palette, piece));
++    // woven cotton curtain: pleated paper strips over the cloth panel, indigo stripe, stitched hem
++    const curtain = h(doc, "g", { class: "ew-curtain", "data-part": `curtain-${sense}`, "clip-path": `url(#${uid}-clip-${sense})` });
++    curtain.appendChild(piece(rectBuild(doc, x + 5, y + 5, WIN_W - 10, WIN_H - 10, 2), shade(palette.moss, 0.08), { shadow: false, edgeWidth: 1.4, grain: 0.3 }));
++    curtain.appendChild(piece(rectBuild(doc, x + 16, y + 5, 10, WIN_H - 10, 2), shade(palette.moss, -0.1), { shadow: false, edgeWidth: 1.2, grain: 0.28 }));
++    curtain.appendChild(piece(rectBuild(doc, x + 38, y + 5, 10, WIN_H - 10, 2), shade(palette.moss, 0.16), { shadow: false, edgeWidth: 1.2, grain: 0.28 }));
++    curtain.appendChild(piece(rectBuild(doc, x + 60, y + 5, 10, WIN_H - 10, 2), shade(palette.moss, -0.1), { shadow: false, edgeWidth: 1.2, grain: 0.28 }));
++    for (const lx of [x + 28, x + 52]) {
++      curtain.appendChild(h(doc, "line", { x1: lx, y1: y + 5, x2: lx, y2: y + WIN_H - 5, stroke: shade(palette.moss, -0.18), "stroke-width": "1.6", opacity: "0.6" }));
++    }
++    curtain.appendChild(h(doc, "line", { x1: x + 7, y1: y + WIN_H - 17, x2: x + WIN_W - 7, y2: y + WIN_H - 17, stroke: cottonStripe, "stroke-width": "2", opacity: "0.75" }));
++    curtain.appendChild(piece(rectBuild(doc, x + 5, y + WIN_H - 13, WIN_W - 10, 8, 2), shade(palette.moss, -0.12), { shadow: false, edgeWidth: 1.2, grain: 0.28 }));
++    curtain.appendChild(h(doc, "path", { d: `M${x + 9} ${y + WIN_H - 9} H${x + WIN_W - 9}`, stroke: shade(palette.moss, -0.3), "stroke-width": "1.4", "stroke-dasharray": "3 3", fill: "none", opacity: "0.8" }));
++    grp.appendChild(curtain);
++    curtains[sense] = curtain;
++    // carved wooden frame rails, peg heads and sill over the interior edge
++    grp.appendChild(woodPiece(rectBuild(doc, x - 2, y - 2, WIN_W + 4, 7, 3), woodMid, { edgeWidth: 1.5, grain: 0.34 }));
++    grp.appendChild(woodPiece(rectBuild(doc, x - 2, y + WIN_H - 5, WIN_W + 4, 7, 3), woodMid, { edgeWidth: 1.5, grain: 0.34 }));
++    grp.appendChild(woodPiece(rectBuild(doc, x - 2, y + 5, 7, WIN_H - 10, 3), woodMid, { edgeWidth: 1.5, grain: 0.34 }));
++    grp.appendChild(woodPiece(rectBuild(doc, x + WIN_W - 5, y + 5, 7, WIN_H - 10, 3), woodMid, { edgeWidth: 1.5, grain: 0.34 }));
++    grp.appendChild(woodPiece(rectBuild(doc, x - 7, y + WIN_H + 2, WIN_W + 14, 6, 3), woodDark, { edgeWidth: 1.5, grain: 0.32 }));
++    for (const [px, py] of [[x + 2, y + 1.5], [x + WIN_W - 2, y + 1.5], [x + 2, y + WIN_H - 1.5], [x + WIN_W - 2, y + WIN_H - 1.5]]) {
++      grp.appendChild(h(doc, "circle", { cx: px, cy: py, r: "1.5", fill: PAPER.ink }));
++    }
++    // the visible frame element itself: the drop target, hit-tested by its own bounding box
++    const frame = h(doc, "rect", { "data-part": `window-${sense}-frame`, x, y, width: WIN_W, height: WIN_H, rx: 8, fill: "none", stroke: shade(palette.ochre, -0.35), "stroke-width": "3" });
++    grp.appendChild(frame);
++    frames[sense] = frame;
++    svg.appendChild(grp);
++  }
++  // the six clay cover plates resting on the ledge under their windows (draggable onto the frame above)
++  const clayDark = shade(palette.terracotta, -0.3);
++  for (const sense of WINDOWS) {
++    const { x, y } = WIN_POS[sense];
++    const tx = x + WIN_W / 2 - 17, ty = y + WIN_H + 4;
++    const cover = h(doc, "g", { class: "ew-cover", "data-part": `cover-${sense}`, "data-drag-cover": sense });
++    cover.appendChild(piece(rectBuild(doc, tx, ty, 34, 16, 4), palette.terracotta, { shadow: false, edgeWidth: 1.4, grain: 0.32 }));
++    cover.appendChild(h(doc, "rect", { x: tx, y: ty, width: 34, height: 16, rx: "4", fill: `url(#${clayShadeId})` }));
++    cover.appendChild(h(doc, "path", { d: `M${tx + 4} ${ty + 5} Q${tx + 17} ${ty + 7} ${tx + 30} ${ty + 5} M${tx + 4} ${ty + 11} Q${tx + 17} ${ty + 13} ${tx + 30} ${ty + 11}`, stroke: clayDark, "stroke-width": "0.8", fill: "none", opacity: "0.45" }));
++    cover.appendChild(piece(circleBuild(doc, tx + 17, ty + 8, 4.5), shade(palette.terracotta, -0.18), { shadow: false, edgeWidth: 1.2, grain: 0.24 }));
++    cover.appendChild(h(doc, "circle", { cx: tx + 15.5, cy: ty + 6.5, r: "1.4", fill: "#fffaf0", opacity: "0.9" }));
++    // Invisible hit area centred on the visible plate (same centre, 50x30 vs the plate's 34x16):
++    // the plate alone is an easy press to miss.
++    cover.appendChild(h(doc, "rect", { x: tx - 8, y: ty - 7, width: 50, height: 30, fill: "#000000", "fill-opacity": "0", "pointer-events": "all" }));
++    svg.appendChild(cover);
++    covers[sense] = cover;
++  }
++  return { svg, frames, curtains, covers };
++}
+diff --git a/runtime/stages/empty-world.style.mjs b/runtime/stages/empty-world.style.mjs
+index 8acbff6..c8a0728 100644
+--- a/runtime/stages/empty-world.style.mjs
++++ b/runtime/stages/empty-world.style.mjs
+@@ -1,33 +1,37 @@
+ // Scoped styles for the empty-world view, injected by the view itself (so the page needs no extra CSS file).
++// Uses runtime/ui/v2.css theme variables (--ink, --muted, --bg, --surface, --line, --accent, --on-accent, --focus, --note)
++// so every text pair keeps >= 4.5:1 contrast in both light and dark themes.
+ // Comfort mode (html.comfort): every text >= 28px, every control >= 56x56 CSS px, no animation.
+ export const EMPTY_WORLD_CSS = `
+-.empty-world{--e-ink:var(--ink,#2a2118);--e-surface:var(--surface,#fffaf0);--e-line:var(--line,#bba98c);--e-accent:var(--accent,#7a4a1c);--e-on-accent:var(--on-accent,#fff);--e-focus:var(--focus,#0b57d0);--e-note:var(--note,#efe3cc);
+-  color:var(--e-ink);font-size:1rem;line-height:1.7;max-width:36rem;margin:.6em auto;overflow-wrap:anywhere}
++.empty-world{--e-ink:var(--ink,#2a2118);--e-muted:var(--muted,#54463a);--e-surface:var(--surface,#fffaf0);--e-line:var(--line,#bba98c);--e-accent:var(--accent,#7a4a1c);--e-on-accent:var(--on-accent,#fff);--e-focus:var(--focus,#0b57d0);--e-note:var(--note,#efe3cc);
++  color:var(--e-ink);font-size:1rem;line-height:1.7;max-width:36rem;width:100%;margin:.6em auto;overflow-wrap:anywhere}
+ .empty-world *{box-sizing:border-box}
+ .empty-world [hidden]{display:none!important}
+ .empty-world h2,.empty-world h3,.empty-world h4{margin:.9em 0 .3em;line-height:1.35}
+ .empty-world h2{font-size:1.3em}
+ .empty-world h3{font-size:1.1em}
+ .empty-world p{margin:.4em 0}
+-.empty-world .empty-world-tag{display:inline-block;background:var(--e-note);border-radius:8px;padding:.1em .7em;font-size:.875em;line-height:1.6;margin:.2em 0}
++.empty-world .empty-world-tag{display:inline-block;background:var(--e-note);color:var(--e-ink);border:1px solid var(--e-line);border-radius:8px;padding:.1em .7em;font-size:.875em;line-height:1.6;margin:.2em 0}
+ .empty-world .empty-world-invite{font-size:1.25em;font-weight:700;margin:.3em 0 .5em}
+-.empty-world .empty-world-stage{position:relative;border:2px solid var(--e-line);border-radius:14px;overflow:hidden;aspect-ratio:320/240;touch-action:manipulation}
++.empty-world .empty-world-stage{position:relative;width:100%;max-width:100%;border:2px solid var(--e-line);border-radius:14px;overflow:hidden;aspect-ratio:320/240;touch-action:manipulation;box-shadow:0 4px 14px rgba(58,42,28,.16)}
+ .empty-world .empty-world-stage svg{display:block;width:100%;height:100%}
+-.empty-world .empty-world-caption{min-height:3.4em;background:var(--e-surface);border:1px solid var(--e-line);border-radius:10px;padding:.5em .8em;margin:.5em 0}
++.empty-world .empty-world-stage .empty-world-bg{position:absolute;inset:0;z-index:0;pointer-events:none}
++.empty-world .empty-world-stage .empty-world-art{position:relative;z-index:1}
++.empty-world .empty-world-caption{min-height:3.4em;background:var(--e-surface);color:var(--e-ink);border:1px solid var(--e-line);border-radius:10px;padding:.5em .8em;margin:.5em 0}
+ .empty-world .empty-world-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6em 0}
+ .empty-world button{-webkit-tap-highlight-color:transparent;font:inherit;line-height:1.35;color:var(--e-ink);background:var(--e-surface);border:2px solid var(--e-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
+ .empty-world .empty-world-open{flex:1 1 8em}
+ .empty-world button[aria-pressed=true]{background:var(--e-accent);color:var(--e-on-accent)}
+ .empty-world button[aria-disabled=true]{border-style:dashed;background:var(--e-note);color:var(--e-ink)}
+ .empty-world :focus-visible{outline:3px solid var(--e-focus);outline-offset:3px}
+-.empty-world .empty-world-readout{background:var(--e-surface);border:1px solid var(--e-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
++.empty-world .empty-world-readout{background:var(--e-surface);color:var(--e-ink);border:1px solid var(--e-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
+ .empty-world .empty-world-windowcard{border-top:1px solid var(--e-line);padding-top:.3em}
+ .empty-world .empty-world-windowcard:first-of-type{border-top:none;padding-top:0}
+-.empty-world .empty-world-note{font-size:.875em;color:inherit;opacity:.85}
+-.empty-world .empty-world-closing{border:2px solid var(--e-accent);border-radius:14px;background:var(--e-surface);padding:.3em 1em 1em;margin:1em 0}
++.empty-world .empty-world-note{font-size:.875em;color:var(--e-muted)}
++.empty-world .empty-world-closing{border:2px solid var(--e-accent);border-radius:14px;background:var(--e-surface);color:var(--e-ink);padding:.3em 1em 1em;margin:1em 0}
+ .empty-world .empty-world-closing h2:focus{outline:none}
+-.empty-world blockquote{margin:.6em 0;padding:.2em .9em;border-left:4px solid var(--e-accent);background:var(--e-note);border-radius:0 8px 8px 0}
+-.empty-world blockquote cite{display:block;font-style:normal;font-size:.875em;opacity:.85}
++.empty-world blockquote{margin:.6em 0;padding:.2em .9em;border-left:4px solid var(--e-accent);background:var(--e-note);color:var(--e-ink);border-radius:0 8px 8px 0}
++.empty-world blockquote cite{display:block;font-style:normal;font-size:.875em;color:var(--e-muted)}
+ /* scene art */
+ .empty-world .ew-curtain{transition:transform .7s ease}
+ .empty-world .ew-cover{transition:transform .35s ease;cursor:grab;touch-action:none}
+diff --git a/runtime/stages/empty-world.view.mjs b/runtime/stages/empty-world.view.mjs
+index 65c248e..160099d 100644
+--- a/runtime/stages/empty-world.view.mjs
++++ b/runtime/stages/empty-world.view.mjs
+@@ -3,22 +3,15 @@
+ // Covers can also be dragged onto a window frame; the drop point must lie inside that visible
+ // frame element's own bounding box (getBoundingClientRect), and a drop dispatches the same OPEN
+ // event as the buttons, so the tap buttons are a full alternative to dragging.
+-// The scene is a modern paper-cut illustration (現代改編／示意): not a reconstruction of any historical scene,
+-// and it shows no person at all — only shuttered windows with abstract marks behind the curtains.
++// The scene is a modern hand-made paper-cut illustration (現代改編／示意) with a clay/wood material look:
++// not a reconstruction of any historical scene, and it shows no person at all — only the six named
++// windows with cotton curtains, clay cover plates and the abstract marks behind the curtains.
+ import scene, { extras, text } from "../../content/scenes/empty-world.scene.mjs";
+ import { EMPTY_WORLD_CSS } from "./empty-world.style.mjs";
+ import { WINDOWS, allOpened, outcome, toneFor } from "./empty-world.mjs";
+-import { grainPattern, paperBackground, paperDefs, paperPiece, resolvePalette, shade } from "../view2d/paper.mjs";
+-import { h, put } from "../view2d/svg.mjs";
+-
+-const SVG_W = 320, SVG_H = 240;
+-const WIN_W = 84, WIN_H = 78, CURTAIN_LIFT = 66;
+-const WIN_POS = {
+-  eye: { x: 10, y: 12 }, ear: { x: 118, y: 12 }, nose: { x: 226, y: 12 },
+-  tongue: { x: 10, y: 120 }, body: { x: 118, y: 120 }, mind: { x: 226, y: 120 },
+-};
+-// Resting centre of each cover plate (used by the forgiving grab on the stage).
+-const COVER_CENTRE = Object.fromEntries(WINDOWS.map((s) => [s, { x: WIN_POS[s].x + WIN_W / 2, y: WIN_POS[s].y + WIN_H + 12 }]));
++import { SVG_W, SVG_H, CURTAIN_LIFT, COVER_CENTRE, buildBackdrop, buildStageArt } from "./empty-world.art.mjs";
++import { createParallax, paperBackground, resolvePalette } from "../view2d/paper.mjs";
++import { put } from "../view2d/svg.mjs";
+ 
+ const el_ = (doc, tag, attrs, ...kids) => {
+   const n = doc.createElement(tag);
+@@ -27,87 +20,7 @@ const el_ = (doc, tag, attrs, ...kids) => {
+   return n;
+ };
+ 
+-// Abstract modern marks behind each curtain (示意 only: no object is claimed to look like this).
+-function buildInterior(doc, sense, cx, cy, palette) {
+-  const g = h(doc, "g", { "data-part": `inside-${sense}` });
+-  if (sense === "eye") {
+-    g.appendChild(h(doc, "circle", { cx, cy, r: 17, fill: "#c97b4a" }));
+-    g.appendChild(h(doc, "circle", { cx, cy, r: 9, fill: "#efdcae" }));
+-    g.appendChild(h(doc, "circle", { cx: cx + 5, cy: cy - 5, r: 3, fill: "#fffaf0" }));
+-  } else if (sense === "ear") {
+-    for (const r of [7, 13, 19]) g.appendChild(h(doc, "path", { d: `M${cx - r} ${cy} a${r} ${r} 0 0 1 ${2 * r} 0`, fill: "none", stroke: shade(palette.moss, -0.1), "stroke-width": "3", "stroke-linecap": "round" }));
+-    g.appendChild(h(doc, "circle", { cx, cy: cy + 8, r: 4, fill: shade(palette.moss, -0.1) }));
+-  } else if (sense === "nose") {
+-    for (const dx of [-8, 8]) {
+-      g.appendChild(h(doc, "path", { d: `M${cx + dx} ${cy - 18} q6 9 0 18 q-6 9 0 18`, fill: "none", stroke: "#9cc3c0", "stroke-width": "3", "stroke-linecap": "round" }));
+-    }
+-  } else if (sense === "tongue") {
+-    g.appendChild(h(doc, "path", { d: `M${cx - 18} ${cy + 2} a18 14 0 0 0 36 0 Z`, fill: "#c96a5a" }));
+-    for (const dx of [-9, 0, 9]) g.appendChild(h(doc, "path", { d: `M${cx + dx} ${cy - 10} q4 -6 0 -12`, fill: "none", stroke: "#9cc3c0", "stroke-width": "2.4", "stroke-linecap": "round" }));
+-  } else if (sense === "body") {
+-    for (const r of [19, 13, 7]) g.appendChild(h(doc, "circle", { cx, cy, r, fill: "none", stroke: "#c97b4a", "stroke-width": "3" }));
+-  } else {
+-    for (const [dx, dy, r] of [[-11, 6, 9], [8, -8, 7], [13, 10, 5]]) g.appendChild(h(doc, "circle", { cx: cx + dx, cy: cy + dy, r, fill: "none", stroke: shade(palette.moss, -0.15), "stroke-width": "2.6" }));
+-    g.appendChild(h(doc, "path", { d: `M${cx - 8} ${cy + 2} q9 -7 17 -3`, fill: "none", stroke: shade(palette.moss, -0.15), "stroke-width": "2.2", "stroke-linecap": "round" }));
+-  }
+-  return g;
+-}
+-
+-function buildArt(doc, uid, palette) {
+-  const svg = h(doc, "svg", { viewBox: `0 0 ${SVG_W} ${SVG_H}`, role: "img", "aria-label": text.stageLabel, preserveAspectRatio: "xMidYMid meet", focusable: "false" });
+-  const { defs, fiberId } = paperDefs(doc, uid, { seed: 13 });
+-  const grainId = uid + "-grain";
+-  defs.appendChild(grainPattern(doc, grainId, 23));
+-  for (const sense of WINDOWS) {
+-    const { x, y } = WIN_POS[sense];
+-    defs.appendChild(h(doc, "clipPath", { id: `${uid}-clip-${sense}` }, h(doc, "rect", { x: x + 5, y: y + 5, width: WIN_W - 10, height: WIN_H - 10 })));
+-  }
+-  svg.appendChild(defs);
+-  const piece = (build, color, o) => paperPiece(doc, build, color, { grainId, ...o });
+-  const path = (d) => () => h(doc, "path", { d });
+-
+-  // fixed back: sky and ground (flat shapes, no glow)
+-  svg.appendChild(h(doc, "rect", { x: 0, y: 0, width: SVG_W, height: SVG_H, fill: "#efdcae", filter: `url(#${fiberId})` }));
+-  svg.appendChild(h(doc, "rect", { x: 0, y: 206, width: SVG_W, height: SVG_H - 206, fill: shade(palette.ochre, 0.16) }));
+-  // One drift element carrying the class (the motes move together); locators for .ew-drift stay unique.
+-  const dust = h(doc, "g", { class: "ew-drift", "data-part": "dust" });
+-  for (const cx of [36, 96, 160, 224, 288]) dust.appendChild(h(doc, "circle", { cx, cy: 228, r: 3, fill: "#fffaf0", opacity: "0.85" }));
+-  svg.appendChild(dust);
+-
+-  const frames = {}, curtains = {}, covers = {};
+-  for (const sense of WINDOWS) {
+-    const { x, y } = WIN_POS[sense];
+-    const cx = x + WIN_W / 2, cy = y + WIN_H / 2;
+-    const grp = h(doc, "g", { "data-part": `window-${sense}` });
+-    grp.appendChild(h(doc, "rect", { x, y, width: WIN_W, height: WIN_H, rx: 8, fill: "#fffaf0" }));
+-    grp.appendChild(buildInterior(doc, sense, cx, cy, palette));
+-    const curtain = h(doc, "g", { class: "ew-curtain", "data-part": `curtain-${sense}`, "clip-path": `url(#${uid}-clip-${sense})` });
+-    curtain.appendChild(h(doc, "rect", { x: x + 5, y: y + 5, width: WIN_W - 10, height: WIN_H - 10, fill: shade(palette.moss, 0.08) }));
+-    for (let i = 1; i <= 4; i++) curtain.appendChild(h(doc, "line", { x1: x + 5 + i * 15, y1: y + 5, x2: x + 5 + i * 15, y2: y + WIN_H - 5, stroke: shade(palette.moss, -0.18), "stroke-width": "2.4" }));
+-    curtain.appendChild(h(doc, "rect", { x: x + 5, y: y + WIN_H - 13, width: WIN_W - 10, height: 8, fill: shade(palette.moss, -0.12) }));
+-    grp.appendChild(curtain);
+-    curtains[sense] = curtain;
+-    // the visible frame element itself: the drop target, hit-tested by its own bounding box
+-    const frame = h(doc, "rect", { "data-part": `window-${sense}-frame`, x, y, width: WIN_W, height: WIN_H, rx: 8, fill: "none", stroke: shade(palette.ochre, -0.35), "stroke-width": "3" });
+-    grp.appendChild(frame);
+-    frames[sense] = frame;
+-    svg.appendChild(grp);
+-  }
+-  // the six covers resting on the ledge under their windows (draggable onto the frame above)
+-  for (const sense of WINDOWS) {
+-    const { x, y } = WIN_POS[sense];
+-    const tx = x + WIN_W / 2 - 17, ty = y + WIN_H + 4;
+-    const cover = h(doc, "g", { class: "ew-cover", "data-part": `cover-${sense}`, "data-drag-cover": sense });
+-    cover.appendChild(piece(() => h(doc, "rect", { x: tx, y: ty, width: 34, height: 16, rx: 4, fill: palette.terracotta, stroke: shade(palette.terracotta, -0.3), "stroke-width": "1.4" }), palette.terracotta, { shadow: false }));
+-    cover.appendChild(h(doc, "path", { d: `M${tx + 8} ${ty + 8} h18`, stroke: "#fffaf0", "stroke-width": "2.4", "stroke-linecap": "round" }));
+-    // Invisible hit area centred on the visible plate (same centre, 50x30 vs the plate's 34x16):
+-    // the plate alone is an easy press to miss.
+-    cover.appendChild(h(doc, "rect", { x: tx - 8, y: ty - 7, width: 50, height: 30, fill: "#000000", "fill-opacity": "0", "pointer-events": "all" }));
+-    svg.appendChild(cover);
+-    covers[sense] = cover;
+-  }
+-  return { svg, frames, curtains, covers };
+-}
++// (Art lives in empty-world.art.mjs: layered paper-cut backdrop + wood/cotton/clay stage art.)
+ 
+ // This scene plays sound (always captioned), so the shell shows the sound toggle.
+ export const usesAudio = true;
+@@ -126,8 +39,9 @@ export function mount(el, ctx) {
+   const tag = el_(doc, "p", { class: "empty-world-tag" }, `${text.tag}　·　${text.modelTag}`);
+   const invite = el_(doc, "p", { class: "empty-world-invite" }, scene.invite);
+   const stage = el_(doc, "div", { class: "empty-world-stage", style: `background:${paperBackground()}` });
+-  const art = buildArt(doc, uid, palette);
+-  stage.appendChild(art.svg);
++  const artBg = buildBackdrop(doc, uid);
++  const art = buildStageArt(doc, uid, palette, text.stageLabel);
++  stage.append(artBg, art.svg);
+   const caption = el_(doc, "p", { class: "empty-world-caption", "data-caption": "1" }, text.startCaption);
+   const dragHint = el_(doc, "p", { class: "empty-world-note" }, text.dragHint);
+   const mk = (act, label, cls) => el_(doc, "button", { type: "button", class: cls || "empty-world-act", "data-act": act }, label);
+@@ -168,12 +82,28 @@ export function mount(el, ctx) {
+   root.append(style, tag, invite, stage, caption, dragHint, actions, readout, closing);
+   el.appendChild(root);
+ 
+-  // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
++  // ---- motion preference (reduced-motion media, comfort object/class, ctx flag) ----
+   const mq = win && win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
+-  const calm = () => !!(ctx.reducedMotion || html.classList.contains("comfort") || (mq && mq.matches));
+-  const applyCalm = () => { root.setAttribute("data-calm", calm() ? "1" : "0"); };
++  const isComfort = () => !!(
++    (ctx.comfort && typeof ctx.comfort === "object" ? ctx.comfort.on : ctx.comfort) ||
++    html.classList.contains("comfort")
++  );
++  const calm = () => !!(ctx.reducedMotion || isComfort() || (mq && mq.matches));
++  // Parallax moves only the decorative backdrop layers (board / ledge / base), never the
++  // interactive window svg, so drag hit-testing against the frame boxes cannot shift mid-drag.
++  const bgLayers = [
++    { el: artBg.querySelector('[data-layer="board"]'), depth: 0.18 },
++    { el: artBg.querySelector('[data-layer="ledge"]'), depth: 0.38 },
++    { el: artBg.querySelector('[data-layer="base"]'), depth: 0.55 },
++  ].filter((x) => x.el);
++  const parallax = createParallax(stage, bgLayers, { maxShift: 5, reducedMotion: calm() });
++  const applyCalm = () => {
++    root.setAttribute("data-calm", calm() ? "1" : "0");
++    parallax.setReducedMotion(calm());
++  };
+   const onMq = () => applyCalm();
+   if (mq && mq.addEventListener) mq.addEventListener("change", onMq);
++  const unsubComfort = ctx.comfort && typeof ctx.comfort === "object" && typeof ctx.comfort.subscribe === "function" ? ctx.comfort.subscribe(applyCalm) : null;
+   const mo = win && win.MutationObserver ? new win.MutationObserver(applyCalm) : null;
+   if (mo) mo.observe(html, { attributes: true, attributeFilter: ["class"] });
+ 
+@@ -349,7 +279,9 @@ export function mount(el, ctx) {
+       endDrag(false);
+       for (const off of offs) off();
+       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
++      if (unsubComfort) unsubComfort();
+       if (mo) mo.disconnect();
++      parallax.dispose();
+       root.remove();
+     },
+   };
+diff --git a/tests/v2/empty-world/e2e.mjs b/tests/v2/empty-world/e2e.mjs
+index f6b40e5..1ee41c9 100644
+--- a/tests/v2/empty-world/e2e.mjs
++++ b/tests/v2/empty-world/e2e.mjs
+@@ -168,6 +168,61 @@ try {
+       await noOverflow(page, "start");
+     });
+ 
++    await R.T("D-4 art: layered paper-cut backdrop + clay/wood windows present and aria-hidden, no svg text or forbidden motifs, nothing hides state, no overflow", async () => {
++      const bg = page.locator(".empty-world-stage svg.empty-world-bg");
++      eq(await bg.count(), 1, "backdrop svg present");
++      eq(await bg.getAttribute("aria-hidden"), "true", "backdrop aria-hidden");
++      eq(await bg.getAttribute("focusable"), "false", "backdrop not focusable");
++      const artSvg = page.locator(".empty-world-stage svg.empty-world-art");
++      eq(await artSvg.count(), 1, "stage art svg present");
++      eq(await artSvg.getAttribute("role"), "img", "stage art role");
++      const info = await page.evaluate(() => {
++        const stage = document.querySelector(".empty-world-stage");
++        const sr = stage.getBoundingClientRect();
++        const bgEl = document.querySelector(".empty-world-stage svg.empty-world-bg");
++        const br = bgEl.getBoundingClientRect();
++        const inside = (sel) => {
++          const n = document.querySelector(sel);
++          if (!n) return false;
++          const r = n.getBoundingClientRect();
++          return r.width > 0 && r.left >= sr.left - 1 && r.top >= sr.top - 1 && r.right <= sr.right + 1 && r.bottom <= sr.bottom + 1;
++        };
++        const layers = [...document.querySelectorAll(".empty-world-bg [data-layer]")];
++        return {
++          layerCount: layers.length,
++          layersAriaHidden: layers.every((n) => n.getAttribute("aria-hidden") === "true"),
++          layersInteractive: layers.reduce((a, n) => a + n.querySelectorAll("button, a[href], [tabindex]").length, 0),
++          bgMatchesStage: Math.abs(br.width - sr.width) < 6 && Math.abs(br.height - sr.height) < 6 && Math.abs(br.left - sr.left) < 3 && Math.abs(br.top - sr.top) < 3,
++          pieces: document.querySelectorAll(".empty-world-stage .paper-piece").length,
++          patterns: document.querySelectorAll(".empty-world-stage svg pattern").length,
++          filters: document.querySelectorAll(".empty-world-stage svg filter").length,
++          svgText: document.querySelectorAll(".empty-world-stage svg text").length,
++          images: document.querySelectorAll(".empty-world-stage svg image").length,
++          windowsInside: ["eye", "ear", "nose", "tongue", "body", "mind"].every((s) => inside(`[data-part="window-${s}-frame"]`) && inside(`[data-drag-cover="${s}"]`)),
++          markup: stage.outerHTML.toLowerCase(),
++        };
++      });
++      ok(info.layerCount >= 3, "backdrop layers >= 3: " + info.layerCount);
++      ok(info.layersAriaHidden, "every backdrop layer aria-hidden");
++      eq(info.layersInteractive, 0, "no interactive elements inside backdrop layers");
++      ok(info.bgMatchesStage, "backdrop svg covers the stage box exactly");
++      ok(info.pieces >= 20, "paper-cut pieces present: " + info.pieces);
++      ok(info.patterns >= 2, "grain patterns present: " + info.patterns);
++      ok(info.filters >= 2, "paper filters present: " + info.filters);
++      eq(info.svgText, 0, "no svg <text> elements (no svg text fills to contrast)");
++      eq(info.images, 0, "no raster/external images in the stage");
++      ok(info.windowsInside, "all six frames and covers sit inside the stage box (art hides no state)");
++      for (const motif of ["halo", "lotus", "throne", "temple", "buddha"]) ok(!info.markup.includes(motif), "forbidden motif absent: " + motif);
++      for (const sense of WINDOWS) {
++        eq(await page.locator(`[data-part="window-${sense}"]`).count(), 1, `${sense} window group`);
++        eq(await page.locator(`[data-part="curtain-${sense}"]`).count(), 1, `${sense} curtain`);
++        eq(await page.locator(`[data-part="inside-${sense}"]`).count(), 1, `${sense} interior mark`);
++        eq(await page.locator(`[data-part="window-${sense}-frame"]`).count(), 1, `${sense} frame`);
++        eq(await page.locator(`[data-drag-cover="${sense}"]`).count(), 1, `${sense} cover`);
++      }
++      await noOverflow(page, "D-4 layers");
++    });
++
+     await R.T("every action is a real <button> (no div/span with click handlers on the stage)", async () => {
+       const bad = await page.evaluate(() => [...document.querySelectorAll(".empty-world [data-act], .empty-world .empty-world-actions *")].filter((n) => n.tagName !== "BUTTON" && n.tagName !== "DIV").length);
+       eq(bad, 0, "non-button actions");
+@@ -420,6 +475,16 @@ try {
+       ok((await curtainT(page, "eye")).includes("-66px"), "curtain lifted at once");
+     });
+     await R.T("screenshot: reduced motion at 390", async () => { await page.screenshot({ path: `${SHOTS}/empty-world-390-reduced.png`, fullPage: true }); });
++    await R.T("reduced motion: D-4 backdrop layers present, parallax off (no layer transform), covers do not animate", async () => {
++      const info = await page.evaluate(() => ({
++        layers: document.querySelectorAll(".empty-world-bg [data-layer]").length,
++        transformed: [...document.querySelectorAll(".empty-world-bg [data-layer]")].filter((n) => n.getAttribute("transform")).length,
++        coverTr: getComputedStyle(document.querySelector('[data-drag-cover="eye"]')).transitionDuration,
++      }));
++      ok(info.layers >= 3, "backdrop layers present under reduced motion: " + info.layers);
++      eq(info.transformed, 0, "no backdrop layer carries a parallax transform under reduced motion");
++      eq(info.coverTr, "0s", "cover transition stopped under reduced motion");
++    });
+     await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
+     await ctx.close();
+   }
+@@ -467,6 +532,94 @@ try {
+     await s.ctx.close();
+   }
+ 
++  R.group("theme-contrast");
++  for (const width of [320, 1440]) {
++    const { ctx, page, errs } = await open(width, { touch: width < 1000 });
++    await page.evaluate(() => new Promise((res, rej) => {
++      const l = document.createElement("link");
++      l.rel = "stylesheet";
++      l.href = "/runtime/ui/v2.css";
++      l.onload = res;
++      l.onerror = () => rej(new Error("failed to load /runtime/ui/v2.css"));
++      document.head.appendChild(l);
++    }));
++    const checkContrast = () => page.evaluate(() => {
++      const parseRgb = (str) => {
++        const m = String(str).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
++        return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])] : null;
++      };
++      const blend = (fg, bg) => [
++        fg[0] * fg[3] + bg[0] * (1 - fg[3]),
++        fg[1] * fg[3] + bg[1] * (1 - fg[3]),
++        fg[2] * fg[3] + bg[2] * (1 - fg[3]),
++        1,
++      ];
++      const effectiveBg = (el) => {
++        const chain = [];
++        for (let cur = el; cur; cur = cur.parentElement) chain.push(cur);
++        let acc = [255, 255, 255, 1];
++        for (let i = chain.length - 1; i >= 0; i--) {
++          const c = parseRgb(getComputedStyle(chain[i]).backgroundColor);
++          if (c && c[3] > 0) acc = c[3] >= 1 ? c : blend(c, acc);
++        }
++        return acc;
++      };
++      const lum = ([r, g, b]) => {
++        const f = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
++        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
++      };
++      const ratio = (c1, c2) => {
++        const l1 = lum(c1), l2 = lum(c2);
++        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
++      };
++      const bad = [];
++      for (const n of document.querySelectorAll(".empty-world *")) {
++        if (n.closest("svg, style, [hidden]")) continue;
++        const own = [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
++        if (!own) continue;
++        const cs = getComputedStyle(n);
++        if (cs.display === "none" || cs.visibility === "hidden") continue;
++        const fg = parseRgb(cs.color);
++        const bg = effectiveBg(n);
++        if (!fg || !bg) continue;
++        const cr = ratio(fg[3] < 1 ? blend(fg, bg) : fg, bg);
++        if (cr < 4.5) bad.push(`${n.tagName}.${n.className} ${cr.toFixed(2)}:1 "${n.textContent.trim().slice(0, 12)}"`);
++      }
++      // svg text fills, if any ever appear, are measured the same way (fill vs effective background)
++      const svgBad = [];
++      for (const n of document.querySelectorAll(".empty-world-stage svg text")) {
++        const fg = parseRgb(getComputedStyle(n).fill);
++        const bg = effectiveBg(n);
++        if (!fg || !bg) continue;
++        const cr = ratio(fg[3] < 1 ? blend(fg, bg) : fg, bg);
++        if (cr < 4.5) svgBad.push(`svg text ${cr.toFixed(2)}:1 "${n.textContent.trim().slice(0, 12)}"`);
++      }
++      return { bad, svgBad, svgTextCount: document.querySelectorAll(".empty-world-stage svg text").length };
++    });
++    for (const theme of ["light", "dark"]) {
++      await R.T(`w${width} ${theme}: all text pairs >= 4.5:1 across states and no horizontal overflow`, async () => {
++        await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
++        await press(page, "click", "reset");
++        let res = await checkContrast();
++        eq(res.bad.length, 0, `${theme} start contrast: ${JSON.stringify(res.bad)}`);
++        eq(res.svgBad.length, 0, `${theme} start svg text contrast: ${JSON.stringify(res.svgBad)}`);
++        eq(res.svgTextCount, 0, "no svg text elements in either theme");
++        await noOverflow(page, `${theme}-start-${width}`);
++        await press(page, "click", "open-eye");
++        res = await checkContrast();
++        eq(res.bad.length, 0, `${theme} one-open contrast: ${JSON.stringify(res.bad)}`);
++        eq(res.svgBad.length, 0, `${theme} one-open svg text contrast: ${JSON.stringify(res.svgBad)}`);
++        for (const sense of ["ear", "nose", "tongue", "body", "mind"]) await press(page, "click", `open-${sense}`);
++        res = await checkContrast();
++        eq(res.bad.length, 0, `${theme} full/closing contrast: ${JSON.stringify(res.bad)}`);
++        eq(res.svgBad.length, 0, `${theme} closing svg text contrast: ${JSON.stringify(res.svgBad)}`);
++        await noOverflow(page, `${theme}-closing-${width}`);
++      });
++    }
++    await R.T(`w${width}: zero console errors in theme-contrast`, async () => { eq(errs.length, 0, errs.join(" | ")); });
++    await ctx.close();
++  }
++
+   R.group("dispose");
+   {
+     const { ctx, page, errs } = await open(390, { touch: false, track: true });

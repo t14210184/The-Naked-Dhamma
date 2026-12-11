@@ -1,0 +1,6 @@
+kind=muse
+id=t311
+ticket=t311
+scenes=food
+globs=assets/v2/food/* runtime/stages/food.* s/food.html tests/v2/food/** content/reviews/muse-t311.md
+expected=content/reviews/muse-t311.md

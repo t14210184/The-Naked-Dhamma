@@ -1,0 +1,6 @@
+kind=muse
+id=t310
+ticket=t310
+scenes=empty-world
+globs=assets/v2/empty-world/* runtime/stages/empty-world.* s/empty-world.html tests/v2/empty-world/** content/reviews/muse-t310.md
+expected=content/reviews/muse-t310.md

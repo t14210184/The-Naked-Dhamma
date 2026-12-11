@@ -168,6 +168,61 @@ try {
       await noOverflow(page, "start");
     });
 
+    await R.T("D-4 art: layered paper-cut backdrop + clay/wood windows present and aria-hidden, no svg text or forbidden motifs, nothing hides state, no overflow", async () => {
+      const bg = page.locator(".empty-world-stage svg.empty-world-bg");
+      eq(await bg.count(), 1, "backdrop svg present");
+      eq(await bg.getAttribute("aria-hidden"), "true", "backdrop aria-hidden");
+      eq(await bg.getAttribute("focusable"), "false", "backdrop not focusable");
+      const artSvg = page.locator(".empty-world-stage svg.empty-world-art");
+      eq(await artSvg.count(), 1, "stage art svg present");
+      eq(await artSvg.getAttribute("role"), "img", "stage art role");
+      const info = await page.evaluate(() => {
+        const stage = document.querySelector(".empty-world-stage");
+        const sr = stage.getBoundingClientRect();
+        const bgEl = document.querySelector(".empty-world-stage svg.empty-world-bg");
+        const br = bgEl.getBoundingClientRect();
+        const inside = (sel) => {
+          const n = document.querySelector(sel);
+          if (!n) return false;
+          const r = n.getBoundingClientRect();
+          return r.width > 0 && r.left >= sr.left - 1 && r.top >= sr.top - 1 && r.right <= sr.right + 1 && r.bottom <= sr.bottom + 1;
+        };
+        const layers = [...document.querySelectorAll(".empty-world-bg [data-layer]")];
+        return {
+          layerCount: layers.length,
+          layersAriaHidden: layers.every((n) => n.getAttribute("aria-hidden") === "true"),
+          layersInteractive: layers.reduce((a, n) => a + n.querySelectorAll("button, a[href], [tabindex]").length, 0),
+          bgMatchesStage: Math.abs(br.width - sr.width) < 6 && Math.abs(br.height - sr.height) < 6 && Math.abs(br.left - sr.left) < 3 && Math.abs(br.top - sr.top) < 3,
+          pieces: document.querySelectorAll(".empty-world-stage .paper-piece").length,
+          patterns: document.querySelectorAll(".empty-world-stage svg pattern").length,
+          filters: document.querySelectorAll(".empty-world-stage svg filter").length,
+          svgText: document.querySelectorAll(".empty-world-stage svg text").length,
+          images: document.querySelectorAll(".empty-world-stage svg image").length,
+          windowsInside: ["eye", "ear", "nose", "tongue", "body", "mind"].every((s) => inside(`[data-part="window-${s}-frame"]`) && inside(`[data-drag-cover="${s}"]`)),
+          markup: stage.outerHTML.toLowerCase(),
+        };
+      });
+      ok(info.layerCount >= 3, "backdrop layers >= 3: " + info.layerCount);
+      ok(info.layersAriaHidden, "every backdrop layer aria-hidden");
+      eq(info.layersInteractive, 0, "no interactive elements inside backdrop layers");
+      ok(info.bgMatchesStage, "backdrop svg covers the stage box exactly");
+      ok(info.pieces >= 20, "paper-cut pieces present: " + info.pieces);
+      ok(info.patterns >= 2, "grain patterns present: " + info.patterns);
+      ok(info.filters >= 2, "paper filters present: " + info.filters);
+      eq(info.svgText, 0, "no svg <text> elements (no svg text fills to contrast)");
+      eq(info.images, 0, "no raster/external images in the stage");
+      ok(info.windowsInside, "all six frames and covers sit inside the stage box (art hides no state)");
+      for (const motif of ["halo", "lotus", "throne", "temple", "buddha"]) ok(!info.markup.includes(motif), "forbidden motif absent: " + motif);
+      for (const sense of WINDOWS) {
+        eq(await page.locator(`[data-part="window-${sense}"]`).count(), 1, `${sense} window group`);
+        eq(await page.locator(`[data-part="curtain-${sense}"]`).count(), 1, `${sense} curtain`);
+        eq(await page.locator(`[data-part="inside-${sense}"]`).count(), 1, `${sense} interior mark`);
+        eq(await page.locator(`[data-part="window-${sense}-frame"]`).count(), 1, `${sense} frame`);
+        eq(await page.locator(`[data-drag-cover="${sense}"]`).count(), 1, `${sense} cover`);
+      }
+      await noOverflow(page, "D-4 layers");
+    });
+
     await R.T("every action is a real <button> (no div/span with click handlers on the stage)", async () => {
       const bad = await page.evaluate(() => [...document.querySelectorAll(".empty-world [data-act], .empty-world .empty-world-actions *")].filter((n) => n.tagName !== "BUTTON" && n.tagName !== "DIV").length);
       eq(bad, 0, "non-button actions");
@@ -420,6 +475,16 @@ try {
       ok((await curtainT(page, "eye")).includes("-66px"), "curtain lifted at once");
     });
     await R.T("screenshot: reduced motion at 390", async () => { await page.screenshot({ path: `${SHOTS}/empty-world-390-reduced.png`, fullPage: true }); });
+    await R.T("reduced motion: D-4 backdrop layers present, parallax off (no layer transform), covers do not animate", async () => {
+      const info = await page.evaluate(() => ({
+        layers: document.querySelectorAll(".empty-world-bg [data-layer]").length,
+        transformed: [...document.querySelectorAll(".empty-world-bg [data-layer]")].filter((n) => n.getAttribute("transform")).length,
+        coverTr: getComputedStyle(document.querySelector('[data-drag-cover="eye"]')).transitionDuration,
+      }));
+      ok(info.layers >= 3, "backdrop layers present under reduced motion: " + info.layers);
+      eq(info.transformed, 0, "no backdrop layer carries a parallax transform under reduced motion");
+      eq(info.coverTr, "0s", "cover transition stopped under reduced motion");
+    });
     await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();
   }
@@ -465,6 +530,94 @@ try {
       eq(s.errs.length, 0, s.errs.join(" | "));
     });
     await s.ctx.close();
+  }
+
+  R.group("theme-contrast");
+  for (const width of [320, 1440]) {
+    const { ctx, page, errs } = await open(width, { touch: width < 1000 });
+    await page.evaluate(() => new Promise((res, rej) => {
+      const l = document.createElement("link");
+      l.rel = "stylesheet";
+      l.href = "/runtime/ui/v2.css";
+      l.onload = res;
+      l.onerror = () => rej(new Error("failed to load /runtime/ui/v2.css"));
+      document.head.appendChild(l);
+    }));
+    const checkContrast = () => page.evaluate(() => {
+      const parseRgb = (str) => {
+        const m = String(str).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+        return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])] : null;
+      };
+      const blend = (fg, bg) => [
+        fg[0] * fg[3] + bg[0] * (1 - fg[3]),
+        fg[1] * fg[3] + bg[1] * (1 - fg[3]),
+        fg[2] * fg[3] + bg[2] * (1 - fg[3]),
+        1,
+      ];
+      const effectiveBg = (el) => {
+        const chain = [];
+        for (let cur = el; cur; cur = cur.parentElement) chain.push(cur);
+        let acc = [255, 255, 255, 1];
+        for (let i = chain.length - 1; i >= 0; i--) {
+          const c = parseRgb(getComputedStyle(chain[i]).backgroundColor);
+          if (c && c[3] > 0) acc = c[3] >= 1 ? c : blend(c, acc);
+        }
+        return acc;
+      };
+      const lum = ([r, g, b]) => {
+        const f = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      };
+      const ratio = (c1, c2) => {
+        const l1 = lum(c1), l2 = lum(c2);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      };
+      const bad = [];
+      for (const n of document.querySelectorAll(".empty-world *")) {
+        if (n.closest("svg, style, [hidden]")) continue;
+        const own = [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+        if (!own) continue;
+        const cs = getComputedStyle(n);
+        if (cs.display === "none" || cs.visibility === "hidden") continue;
+        const fg = parseRgb(cs.color);
+        const bg = effectiveBg(n);
+        if (!fg || !bg) continue;
+        const cr = ratio(fg[3] < 1 ? blend(fg, bg) : fg, bg);
+        if (cr < 4.5) bad.push(`${n.tagName}.${n.className} ${cr.toFixed(2)}:1 "${n.textContent.trim().slice(0, 12)}"`);
+      }
+      // svg text fills, if any ever appear, are measured the same way (fill vs effective background)
+      const svgBad = [];
+      for (const n of document.querySelectorAll(".empty-world-stage svg text")) {
+        const fg = parseRgb(getComputedStyle(n).fill);
+        const bg = effectiveBg(n);
+        if (!fg || !bg) continue;
+        const cr = ratio(fg[3] < 1 ? blend(fg, bg) : fg, bg);
+        if (cr < 4.5) svgBad.push(`svg text ${cr.toFixed(2)}:1 "${n.textContent.trim().slice(0, 12)}"`);
+      }
+      return { bad, svgBad, svgTextCount: document.querySelectorAll(".empty-world-stage svg text").length };
+    });
+    for (const theme of ["light", "dark"]) {
+      await R.T(`w${width} ${theme}: all text pairs >= 4.5:1 across states and no horizontal overflow`, async () => {
+        await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+        await press(page, "click", "reset");
+        let res = await checkContrast();
+        eq(res.bad.length, 0, `${theme} start contrast: ${JSON.stringify(res.bad)}`);
+        eq(res.svgBad.length, 0, `${theme} start svg text contrast: ${JSON.stringify(res.svgBad)}`);
+        eq(res.svgTextCount, 0, "no svg text elements in either theme");
+        await noOverflow(page, `${theme}-start-${width}`);
+        await press(page, "click", "open-eye");
+        res = await checkContrast();
+        eq(res.bad.length, 0, `${theme} one-open contrast: ${JSON.stringify(res.bad)}`);
+        eq(res.svgBad.length, 0, `${theme} one-open svg text contrast: ${JSON.stringify(res.svgBad)}`);
+        for (const sense of ["ear", "nose", "tongue", "body", "mind"]) await press(page, "click", `open-${sense}`);
+        res = await checkContrast();
+        eq(res.bad.length, 0, `${theme} full/closing contrast: ${JSON.stringify(res.bad)}`);
+        eq(res.svgBad.length, 0, `${theme} closing svg text contrast: ${JSON.stringify(res.svgBad)}`);
+        await noOverflow(page, `${theme}-closing-${width}`);
+      });
+    }
+    await R.T(`w${width}: zero console errors in theme-contrast`, async () => { eq(errs.length, 0, errs.join(" | ")); });
+    await ctx.close();
   }
 
   R.group("dispose");

@@ -3,22 +3,15 @@
 // Covers can also be dragged onto a window frame; the drop point must lie inside that visible
 // frame element's own bounding box (getBoundingClientRect), and a drop dispatches the same OPEN
 // event as the buttons, so the tap buttons are a full alternative to dragging.
-// The scene is a modern paper-cut illustration (現代改編／示意): not a reconstruction of any historical scene,
-// and it shows no person at all — only shuttered windows with abstract marks behind the curtains.
+// The scene is a modern hand-made paper-cut illustration (現代改編／示意) with a clay/wood material look:
+// not a reconstruction of any historical scene, and it shows no person at all — only the six named
+// windows with cotton curtains, clay cover plates and the abstract marks behind the curtains.
 import scene, { extras, text } from "../../content/scenes/empty-world.scene.mjs";
 import { EMPTY_WORLD_CSS } from "./empty-world.style.mjs";
 import { WINDOWS, allOpened, outcome, toneFor } from "./empty-world.mjs";
-import { grainPattern, paperBackground, paperDefs, paperPiece, resolvePalette, shade } from "../view2d/paper.mjs";
-import { h, put } from "../view2d/svg.mjs";
-
-const SVG_W = 320, SVG_H = 240;
-const WIN_W = 84, WIN_H = 78, CURTAIN_LIFT = 66;
-const WIN_POS = {
-  eye: { x: 10, y: 12 }, ear: { x: 118, y: 12 }, nose: { x: 226, y: 12 },
-  tongue: { x: 10, y: 120 }, body: { x: 118, y: 120 }, mind: { x: 226, y: 120 },
-};
-// Resting centre of each cover plate (used by the forgiving grab on the stage).
-const COVER_CENTRE = Object.fromEntries(WINDOWS.map((s) => [s, { x: WIN_POS[s].x + WIN_W / 2, y: WIN_POS[s].y + WIN_H + 12 }]));
+import { SVG_W, SVG_H, CURTAIN_LIFT, COVER_CENTRE, buildBackdrop, buildStageArt } from "./empty-world.art.mjs";
+import { createParallax, paperBackground, resolvePalette } from "../view2d/paper.mjs";
+import { put } from "../view2d/svg.mjs";
 
 const el_ = (doc, tag, attrs, ...kids) => {
   const n = doc.createElement(tag);
@@ -27,87 +20,7 @@ const el_ = (doc, tag, attrs, ...kids) => {
   return n;
 };
 
-// Abstract modern marks behind each curtain (示意 only: no object is claimed to look like this).
-function buildInterior(doc, sense, cx, cy, palette) {
-  const g = h(doc, "g", { "data-part": `inside-${sense}` });
-  if (sense === "eye") {
-    g.appendChild(h(doc, "circle", { cx, cy, r: 17, fill: "#c97b4a" }));
-    g.appendChild(h(doc, "circle", { cx, cy, r: 9, fill: "#efdcae" }));
-    g.appendChild(h(doc, "circle", { cx: cx + 5, cy: cy - 5, r: 3, fill: "#fffaf0" }));
-  } else if (sense === "ear") {
-    for (const r of [7, 13, 19]) g.appendChild(h(doc, "path", { d: `M${cx - r} ${cy} a${r} ${r} 0 0 1 ${2 * r} 0`, fill: "none", stroke: shade(palette.moss, -0.1), "stroke-width": "3", "stroke-linecap": "round" }));
-    g.appendChild(h(doc, "circle", { cx, cy: cy + 8, r: 4, fill: shade(palette.moss, -0.1) }));
-  } else if (sense === "nose") {
-    for (const dx of [-8, 8]) {
-      g.appendChild(h(doc, "path", { d: `M${cx + dx} ${cy - 18} q6 9 0 18 q-6 9 0 18`, fill: "none", stroke: "#9cc3c0", "stroke-width": "3", "stroke-linecap": "round" }));
-    }
-  } else if (sense === "tongue") {
-    g.appendChild(h(doc, "path", { d: `M${cx - 18} ${cy + 2} a18 14 0 0 0 36 0 Z`, fill: "#c96a5a" }));
-    for (const dx of [-9, 0, 9]) g.appendChild(h(doc, "path", { d: `M${cx + dx} ${cy - 10} q4 -6 0 -12`, fill: "none", stroke: "#9cc3c0", "stroke-width": "2.4", "stroke-linecap": "round" }));
-  } else if (sense === "body") {
-    for (const r of [19, 13, 7]) g.appendChild(h(doc, "circle", { cx, cy, r, fill: "none", stroke: "#c97b4a", "stroke-width": "3" }));
-  } else {
-    for (const [dx, dy, r] of [[-11, 6, 9], [8, -8, 7], [13, 10, 5]]) g.appendChild(h(doc, "circle", { cx: cx + dx, cy: cy + dy, r, fill: "none", stroke: shade(palette.moss, -0.15), "stroke-width": "2.6" }));
-    g.appendChild(h(doc, "path", { d: `M${cx - 8} ${cy + 2} q9 -7 17 -3`, fill: "none", stroke: shade(palette.moss, -0.15), "stroke-width": "2.2", "stroke-linecap": "round" }));
-  }
-  return g;
-}
-
-function buildArt(doc, uid, palette) {
-  const svg = h(doc, "svg", { viewBox: `0 0 ${SVG_W} ${SVG_H}`, role: "img", "aria-label": text.stageLabel, preserveAspectRatio: "xMidYMid meet", focusable: "false" });
-  const { defs, fiberId } = paperDefs(doc, uid, { seed: 13 });
-  const grainId = uid + "-grain";
-  defs.appendChild(grainPattern(doc, grainId, 23));
-  for (const sense of WINDOWS) {
-    const { x, y } = WIN_POS[sense];
-    defs.appendChild(h(doc, "clipPath", { id: `${uid}-clip-${sense}` }, h(doc, "rect", { x: x + 5, y: y + 5, width: WIN_W - 10, height: WIN_H - 10 })));
-  }
-  svg.appendChild(defs);
-  const piece = (build, color, o) => paperPiece(doc, build, color, { grainId, ...o });
-  const path = (d) => () => h(doc, "path", { d });
-
-  // fixed back: sky and ground (flat shapes, no glow)
-  svg.appendChild(h(doc, "rect", { x: 0, y: 0, width: SVG_W, height: SVG_H, fill: "#efdcae", filter: `url(#${fiberId})` }));
-  svg.appendChild(h(doc, "rect", { x: 0, y: 206, width: SVG_W, height: SVG_H - 206, fill: shade(palette.ochre, 0.16) }));
-  // One drift element carrying the class (the motes move together); locators for .ew-drift stay unique.
-  const dust = h(doc, "g", { class: "ew-drift", "data-part": "dust" });
-  for (const cx of [36, 96, 160, 224, 288]) dust.appendChild(h(doc, "circle", { cx, cy: 228, r: 3, fill: "#fffaf0", opacity: "0.85" }));
-  svg.appendChild(dust);
-
-  const frames = {}, curtains = {}, covers = {};
-  for (const sense of WINDOWS) {
-    const { x, y } = WIN_POS[sense];
-    const cx = x + WIN_W / 2, cy = y + WIN_H / 2;
-    const grp = h(doc, "g", { "data-part": `window-${sense}` });
-    grp.appendChild(h(doc, "rect", { x, y, width: WIN_W, height: WIN_H, rx: 8, fill: "#fffaf0" }));
-    grp.appendChild(buildInterior(doc, sense, cx, cy, palette));
-    const curtain = h(doc, "g", { class: "ew-curtain", "data-part": `curtain-${sense}`, "clip-path": `url(#${uid}-clip-${sense})` });
-    curtain.appendChild(h(doc, "rect", { x: x + 5, y: y + 5, width: WIN_W - 10, height: WIN_H - 10, fill: shade(palette.moss, 0.08) }));
-    for (let i = 1; i <= 4; i++) curtain.appendChild(h(doc, "line", { x1: x + 5 + i * 15, y1: y + 5, x2: x + 5 + i * 15, y2: y + WIN_H - 5, stroke: shade(palette.moss, -0.18), "stroke-width": "2.4" }));
-    curtain.appendChild(h(doc, "rect", { x: x + 5, y: y + WIN_H - 13, width: WIN_W - 10, height: 8, fill: shade(palette.moss, -0.12) }));
-    grp.appendChild(curtain);
-    curtains[sense] = curtain;
-    // the visible frame element itself: the drop target, hit-tested by its own bounding box
-    const frame = h(doc, "rect", { "data-part": `window-${sense}-frame`, x, y, width: WIN_W, height: WIN_H, rx: 8, fill: "none", stroke: shade(palette.ochre, -0.35), "stroke-width": "3" });
-    grp.appendChild(frame);
-    frames[sense] = frame;
-    svg.appendChild(grp);
-  }
-  // the six covers resting on the ledge under their windows (draggable onto the frame above)
-  for (const sense of WINDOWS) {
-    const { x, y } = WIN_POS[sense];
-    const tx = x + WIN_W / 2 - 17, ty = y + WIN_H + 4;
-    const cover = h(doc, "g", { class: "ew-cover", "data-part": `cover-${sense}`, "data-drag-cover": sense });
-    cover.appendChild(piece(() => h(doc, "rect", { x: tx, y: ty, width: 34, height: 16, rx: 4, fill: palette.terracotta, stroke: shade(palette.terracotta, -0.3), "stroke-width": "1.4" }), palette.terracotta, { shadow: false }));
-    cover.appendChild(h(doc, "path", { d: `M${tx + 8} ${ty + 8} h18`, stroke: "#fffaf0", "stroke-width": "2.4", "stroke-linecap": "round" }));
-    // Invisible hit area centred on the visible plate (same centre, 50x30 vs the plate's 34x16):
-    // the plate alone is an easy press to miss.
-    cover.appendChild(h(doc, "rect", { x: tx - 8, y: ty - 7, width: 50, height: 30, fill: "#000000", "fill-opacity": "0", "pointer-events": "all" }));
-    svg.appendChild(cover);
-    covers[sense] = cover;
-  }
-  return { svg, frames, curtains, covers };
-}
+// (Art lives in empty-world.art.mjs: layered paper-cut backdrop + wood/cotton/clay stage art.)
 
 // This scene plays sound (always captioned), so the shell shows the sound toggle.
 export const usesAudio = true;
@@ -126,8 +39,9 @@ export function mount(el, ctx) {
   const tag = el_(doc, "p", { class: "empty-world-tag" }, `${text.tag}　·　${text.modelTag}`);
   const invite = el_(doc, "p", { class: "empty-world-invite" }, scene.invite);
   const stage = el_(doc, "div", { class: "empty-world-stage", style: `background:${paperBackground()}` });
-  const art = buildArt(doc, uid, palette);
-  stage.appendChild(art.svg);
+  const artBg = buildBackdrop(doc, uid);
+  const art = buildStageArt(doc, uid, palette, text.stageLabel);
+  stage.append(artBg, art.svg);
   const caption = el_(doc, "p", { class: "empty-world-caption", "data-caption": "1" }, text.startCaption);
   const dragHint = el_(doc, "p", { class: "empty-world-note" }, text.dragHint);
   const mk = (act, label, cls) => el_(doc, "button", { type: "button", class: cls || "empty-world-act", "data-act": act }, label);
@@ -168,12 +82,28 @@ export function mount(el, ctx) {
   root.append(style, tag, invite, stage, caption, dragHint, actions, readout, closing);
   el.appendChild(root);
 
-  // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
+  // ---- motion preference (reduced-motion media, comfort object/class, ctx flag) ----
   const mq = win && win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  const calm = () => !!(ctx.reducedMotion || html.classList.contains("comfort") || (mq && mq.matches));
-  const applyCalm = () => { root.setAttribute("data-calm", calm() ? "1" : "0"); };
+  const isComfort = () => !!(
+    (ctx.comfort && typeof ctx.comfort === "object" ? ctx.comfort.on : ctx.comfort) ||
+    html.classList.contains("comfort")
+  );
+  const calm = () => !!(ctx.reducedMotion || isComfort() || (mq && mq.matches));
+  // Parallax moves only the decorative backdrop layers (board / ledge / base), never the
+  // interactive window svg, so drag hit-testing against the frame boxes cannot shift mid-drag.
+  const bgLayers = [
+    { el: artBg.querySelector('[data-layer="board"]'), depth: 0.18 },
+    { el: artBg.querySelector('[data-layer="ledge"]'), depth: 0.38 },
+    { el: artBg.querySelector('[data-layer="base"]'), depth: 0.55 },
+  ].filter((x) => x.el);
+  const parallax = createParallax(stage, bgLayers, { maxShift: 5, reducedMotion: calm() });
+  const applyCalm = () => {
+    root.setAttribute("data-calm", calm() ? "1" : "0");
+    parallax.setReducedMotion(calm());
+  };
   const onMq = () => applyCalm();
   if (mq && mq.addEventListener) mq.addEventListener("change", onMq);
+  const unsubComfort = ctx.comfort && typeof ctx.comfort === "object" && typeof ctx.comfort.subscribe === "function" ? ctx.comfort.subscribe(applyCalm) : null;
   const mo = win && win.MutationObserver ? new win.MutationObserver(applyCalm) : null;
   if (mo) mo.observe(html, { attributes: true, attributeFilter: ["class"] });
 
@@ -349,7 +279,9 @@ export function mount(el, ctx) {
       endDrag(false);
       for (const off of offs) off();
       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
+      if (unsubComfort) unsubComfort();
       if (mo) mo.disconnect();
+      parallax.dispose();
       root.remove();
     },
   };

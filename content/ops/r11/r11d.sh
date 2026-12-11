@@ -126,6 +126,7 @@ agy_audit(){ id=audit-${1:0:8}; f=content/reviews/agy-audit-${1:0:8}.md
 import json,sys
 i,f,sc=sys.argv[1:4]
 p=("Independent audit (read-only except the review file) of the art/interaction just integrated for scenes: "+sc+". For each scene <s> read content/scenes/<s>.scene.mjs, runtime/stages/<s>.view.mjs and <s>.style.mjs, assets/v2/<s>/ (if present), s/<s>.html, tests/v2/<s>/e2e.mjs and the scene's claim and witness records in scripts/data (claims-registry.mjs, evidence-registry.mjs). Then check: (1) content fidelity: art depicts only what content/scenes/<scene>.scene.mjs and its registry claims say, no invented events/dialogue, versions not merged, no merit/karma as quantity; (2) D-5 no identifiable Buddha face, D-6 nothing traced/copied, historical props only, no halos/lotus thrones/later temple architecture; (3) dignity: no caricature of disabled, poor, sick or suffering people, nothing frightening for children; (4) interaction quality at 390 and 1440 px, keyboard path, reduced motion, light and dark contrast incl. SVG text fills and background images; (5) anatomy of humans/animals. "
+   "FIRST, before reading anything else, create "+f+" with a heading and an empty results table, so the delivery is never empty; then fill it in as you read. If a listed scene file is missing, keep its rows as NOT_RUN with the reason. "
    "Write "+f+": one table row per scene x check with PASS/FAIL/NOT_RUN and exact file:line evidence; then a section 'Required fixes' listing each FAIL as one line starting 'FIX <scene>: <concrete change>'. Do not edit any other file. Human/device checks stay NOT_RUN.")
 print(json.dumps([{"title":"[AGY-TASK] R11 audit "+i,"kind":"audit","paths":[f],"expected":[f],"prompt":p}]))
 PY
@@ -296,7 +297,7 @@ cycle_close(){ ls ready/*.diff >/dev/null 2>&1 || return 0; wt=wt-cyc; B=$(cat c
       for f in $(meta $m files); do case $f in content/reviews/agy-audit-*) muse_fix_from_audit $S/$wt/$f ${SHA:0:8};; esac; done; fi
     art="$art $(meta $m scenes)"; mv $p $m ready/done/${SHA:0:8}/; done
   [ "$CIRC" = 0 ] && agy_ci_release $SHA
-  art=$(tr ' ' '\n' <<<"$art" | sort -u | grep . | tr '\n' ' '); [ -n "$art" ] && agy_audit $SHA "$art"
+  art=$(for a in $(tr ' ' '\n' <<<"$art" | sort -u); do [ -f $S/$wt/content/scenes/$a.scene.mjs ] && echo $a; done | tr '\n' ' '); [ -n "${art// }" ] && agy_audit $SHA "$art"   # v2.2.6: real scenes only
   dropwt $wt; new_epoch; [ -n "$CI_HALT" ] && { h=$CI_HALT; CI_HALT=; halt "$h"; }; }
 hold(){ # AGY delivery that no longer applies: keep it (never discard), comment, retry next epoch; 2 holds -> stays held + minor
   m=${1%.diff}.meta; mkdir -p ready/held; h=$(( $(meta $m held 2>/dev/null || echo 0) + 0 + 1 )); sed -i '/^held=/d' $m; echo "held=$h" >> $m

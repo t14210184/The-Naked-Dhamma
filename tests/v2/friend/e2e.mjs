@@ -277,6 +277,68 @@ try {
     await ctx.close();
   }
 
+  R.group("D-4 art");
+  for (const width of [320, 1440]) {
+    const { ctx, page, errs } = await open(width, { touch: width < 1000 });
+    await R.T(`w${width}: D-4 paper-cut layers present and aria-hidden, state parts visible, no overflow, no SVG text`, async () => {
+      const bg = page.locator(".friend-stage svg.friend-bg");
+      eq(await bg.count(), 1, "backdrop svg present");
+      eq(await bg.getAttribute("aria-hidden"), "true", "backdrop svg aria-hidden");
+      eq(await bg.getAttribute("focusable"), "false", "backdrop svg focusable=false");
+      const bgBox = await bg.boundingBox();
+      ok(bgBox && bgBox.width > 100 && bgBox.height > 80, "backdrop svg has non-zero box");
+      const check = () => page.evaluate(() => {
+        const stage = document.querySelector(".friend-stage");
+        const stageBox = stage.getBoundingClientRect();
+        const stageHtml = stage.innerHTML;
+        const inside = (sel) => {
+          const n = document.querySelector(`.friend-stage ${sel}`);
+          const r = n ? n.getBoundingClientRect() : null;
+          return !!(r && r.width > 0 && r.height > 0 && r.left >= stageBox.left - 26 && r.right <= stageBox.right + 26 && r.top >= stageBox.top - 2 && r.bottom <= stageBox.bottom + 2);
+        };
+        return {
+          bgNames: [...document.querySelectorAll(".friend-stage svg.friend-bg [data-layer]")].map((n) => n.dataset.layer),
+          bgHidden: [...document.querySelectorAll(".friend-stage svg.friend-bg [data-layer]")].every((n) => n.getAttribute("aria-hidden") === "true"),
+          artNames: [...document.querySelectorAll(".friend-stage svg.friend-art [data-layer]")].map((n) => n.dataset.layer),
+          artHidden: [...document.querySelectorAll(".friend-stage svg.friend-art [data-layer]")].every((n) => n.getAttribute("aria-hidden") === "true"),
+          paperPieces: document.querySelectorAll(".friend-stage .paper-piece").length,
+          filters: document.querySelectorAll(".friend-stage filter").length,
+          patterns: document.querySelectorAll(".friend-stage pattern").length,
+          svgTexts: document.querySelectorAll(".friend-stage svg text").length,
+          faces: document.querySelectorAll(".friend-stage .f-eye, .friend-stage .f-mouth").length,
+          hairs: document.querySelectorAll(".friend-stage .f-hair").length,
+          banned: /(halo|lotus|throne|temple|buddha|coin|score|rank|gauge)/i.test(stageHtml),
+          parts: ["[data-part='path']", "[data-part='learner']", "[data-part='friend']", "[data-part='beside-spot']", "[data-part='station-0']", "[data-part='station-1']", "[data-part='station-2']", "[data-part='station-3']", "[data-part='pointing-arm']"].map((sel) => ({ sel, ok: inside(sel) })),
+        };
+      });
+      let c = await check();
+      ok(c.bgNames.length >= 4, "expected >= 4 backdrop layers: " + c.bgNames.join(","));
+      ok(c.bgHidden, "every backdrop layer carries aria-hidden=true");
+      ok(c.artNames.length >= 2, "expected >= 2 stage art layers: " + c.artNames.join(","));
+      ok(c.artHidden, "every decorative art layer carries aria-hidden=true");
+      ok(c.paperPieces >= 20, "paper-piece elements present: " + c.paperPieces);
+      ok(c.filters >= 2 && c.patterns >= 2, `paper filters/patterns present: filters=${c.filters} patterns=${c.patterns}`);
+      eq(c.svgTexts, 0, "no SVG text elements (no unmeasured svg text fills)");
+      eq(c.faces, 0, "no face features drawn (figures seen from behind)");
+      ok(c.hairs >= 4, "hair caps/buns from behind present: " + c.hairs);
+      eq(c.banned, false, "no forbidden motifs in stage art");
+      for (const p of c.parts) ok(p.ok, `state part visible: ${p.sel}`);
+      eq(await page.locator(".friend-stage svg.friend-art").getAttribute("role"), "img", "main art carries the stage description");
+      await noOverflow(page, `D-4 w${width} start`);
+      const mode = width < 1000 ? "tap" : "click";
+      await press(page, mode, "step");
+      await press(page, mode, "join");
+      await press(page, mode, "step");
+      c = await check();
+      for (const p of c.parts) ok(p.ok, `state part still visible after stepping: ${p.sel}`);
+      const pointOpacity = await page.locator('[data-part="pointing-arm"]').evaluate((n) => getComputedStyle(n).opacity);
+      ok(pointOpacity !== "0", "pointing arm shown once joined: " + pointOpacity);
+      await noOverflow(page, `D-4 w${width} joined`);
+      eq(errs.length, 0, errs.join(" | "));
+    });
+    await ctx.close();
+  }
+
   R.group("drag");
   {
     const { ctx, page, errs } = await open(390, { touch: true });
@@ -445,6 +507,82 @@ try {
       await page.locator(act("step")).click();
       await page.waitForFunction(() => { const n = document.querySelector('[data-part="learner"]'); return n && /translate\(72(\.0)?px/.test(n.getAttribute("data-t") || ""); });
     });
+    await ctx.close();
+  }
+
+  R.group("theme-contrast");
+  for (const width of [320, 1440]) {
+    const { ctx, page, errs } = await open(width, { touch: width < 1000 });
+    await page.evaluate(() => new Promise((res, rej) => {
+      const l = document.createElement("link");
+      l.rel = "stylesheet";
+      l.href = "/runtime/ui/v2.css";
+      l.onload = res;
+      l.onerror = () => rej(new Error("failed to load /runtime/ui/v2.css"));
+      document.head.appendChild(l);
+    }));
+    const checkContrast = () => page.evaluate(() => {
+      const parseRgb = (str) => {
+        const m = String(str).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+        return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])] : null;
+      };
+      const blend = (fg, bg) => [
+        fg[0] * fg[3] + bg[0] * (1 - fg[3]),
+        fg[1] * fg[3] + bg[1] * (1 - fg[3]),
+        fg[2] * fg[3] + bg[2] * (1 - fg[3]),
+        1,
+      ];
+      const effectiveBg = (el) => {
+        const chain = [];
+        for (let cur = el; cur; cur = cur.parentElement) chain.push(cur);
+        let acc = [255, 255, 255, 1];
+        for (let i = chain.length - 1; i >= 0; i--) {
+          const c = parseRgb(getComputedStyle(chain[i]).backgroundColor);
+          if (c && c[3] > 0) acc = c[3] >= 1 ? c : blend(c, acc);
+        }
+        return acc;
+      };
+      const lum = ([r, g, b]) => {
+        const f = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      };
+      const ratio = (c1, c2) => {
+        const l1 = lum(c1), l2 = lum(c2);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      };
+      const bad = [];
+      for (const n of document.querySelectorAll(".friend *")) {
+        if (n.closest("svg, style, [hidden]")) continue;
+        const own = [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+        if (!own) continue;
+        const cs = getComputedStyle(n);
+        if (cs.display === "none" || cs.visibility === "hidden") continue;
+        const fg = parseRgb(cs.color);
+        const bg = effectiveBg(n);
+        if (!fg || !bg) continue;
+        const cr = ratio(fg[3] < 1 ? blend(fg, bg) : fg, bg);
+        if (cr < 4.5) bad.push(`${n.tagName}.${n.className} ${cr.toFixed(2)}:1 "${n.textContent.trim().slice(0, 12)}"`);
+      }
+      return bad;
+    });
+    for (const theme of ["light", "dark"]) {
+      await R.T(`w${width} ${theme}: all text pairs >= 4.5:1 across states and no horizontal overflow`, async () => {
+        await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+        await press(page, "click", "reset");
+        let bad = await checkContrast();
+        eq(bad.length, 0, `${theme} start contrast: ${JSON.stringify(bad)}`);
+        await noOverflow(page, `${theme}-start-${width}`);
+        await press(page, "click", "step");
+        bad = await checkContrast();
+        eq(bad.length, 0, `${theme} alone contrast: ${JSON.stringify(bad)}`);
+        await press(page, "click", "join");
+        await press(page, "click", "step");
+        bad = await checkContrast();
+        eq(bad.length, 0, `${theme} together/closing contrast: ${JSON.stringify(bad)}`);
+        await noOverflow(page, `${theme}-joined-${width}`);
+      });
+    }
+    await R.T(`w${width}: zero console errors in theme-contrast`, async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();
   }
 

@@ -1,0 +1,936 @@
+diff --git a/content/reviews/muse-t312.md b/content/reviews/muse-t312.md
+new file mode 100644
+index 0000000..10570a7
+--- /dev/null
++++ b/content/reviews/muse-t312.md
+@@ -0,0 +1,146 @@
++# D-4 Art Upgrade Review — `friend` (`muse-t312`)
++
++## What changed
++
++Scope honoured: reducer (`runtime/stages/friend.mjs`), events, labels, scripture/registry text
++(`content/scenes/friend.scene.mjs`, claim `C00-025-R9-01`, witnesses `E00-FRIEND-SN452` /
++`E00-FRIEND-SA768` / `E00-FRIEND-SA726`), and every existing e2e assertion are unchanged.
++`scripts/data/*` and `scripts/build-v2.mjs` were not edited. `s/friend.html` is unchanged (scene
++data untouched; the page loads the view dynamically and the static storyboard frames carry captions
++only, same pattern as the accepted `salt`/`metta` upgrades), so no rebuilt output is included — see
++NOT_RUN below.
++
++1. **`runtime/stages/friend.art.mjs` (new)** — original procedural inline SVG built with the shared
++   `runtime/view2d/paper.mjs` helpers (`paperDefs`, `grainPattern`, `paperPiece`, `EARTH`, `PAPER`,
++   `shade`, `mix`), following the accepted `salt`/`metta` pattern. No three.js, no esbuild, no
++   external fonts/network, no traced or copied art (D-6).
++   - `populateBackdrop` / `backdropSvg` / `buildBackdrop`: a separate
++     `<svg class="friend-bg" aria-hidden="true" focusable="false">` with 4 cut-paper depth planes,
++     each `aria-hidden`: `sky-hills` (flat paper sun disk, drifting cut-paper clouds, two moss
++     hill ridges carried over from the base art), `verge-grass` (grass tufts and pebbles along the
++     horizon), `earth-ground` (rammed-earth bands with contour lines), and `foreground-verge`
++     (darker foreground earth strip with corner tufts/pebbles).
++   - `buildStageArt`: the foreground `<svg class="friend-art" role="img">` (aria-label still set
++     from the caption by the view), keeping the exact hooks the existing tests rely on:
++     `[data-layer="far"]`, `[data-part="path"]`, `[data-part="station-0..3"]`,
++     `[data-part="beside-spot"]`, `[data-part="learner"]`, `[data-part="friend"]`,
++     `[data-part="pointing-arm"]`, `.f-mover`, `.f-drift`, and the frozen geometry
++     (`STATION_X=[52,124,196,268]`, `FEET_Y=208`, beside at station+32/+14, waiting spot (34,214)).
++     Clay/wood material look: the named path is a layered rammed-clay band (clay-shading gradient,
++     wood-grain pattern at low opacity, worn lighter centre, contour strokes, pebbles between the
++     stones); each stepping stone is an irregular hand-authored clay-paper blob (soft shadow, pale
++     cut edge, clay-shaded face whose fill the view recolours as stones are walked past, fibre
++     grain, specks); the beside stone is the same construction in moss rim.
++   - **Figures, from behind (D-5)**: both people are plain paper-cut figures seen from behind —
++     hair cap and bun covering the back of the head, neck/ears/hands/feet only, no facial
++     features, no halo, no raised seat. The walker has a stepping pose (feet below a woven cotton
++     hem band, centre back seam, shoulder yoke). The friend has the same body with standing feet
++     and a resting right arm while waiting at the roadside; once joined, CSS cross-fades to
++     stepping feet and the raised pointing arm (`data-part="pointing-arm"`, sleeve + hand +
++     index finger toward the path ahead) — exactly the "抬手指出前面的路" the captions name, and
++     nothing more. Anatomy is kept simple and correct: head/neck, torso robe to the knees, two
++     arms with hands, two legs/feet.
++   - **Text-only depiction**: the picture shows only what the scene text names — a small path,
++     stepping stones on it, the person in the picture, and a good friend standing off to the side
++     of the path who walks beside the walker only after JOIN. No buildings, shelters, fences,
++     vehicles, animals or named places are drawn: the witnesses disagree on location (SN 45.2 in a
++     Sakya town; SA 768/726 at Rājagṛha), so no single place is depicted and no witness details are
++     merged into one picture. Background is generic paper landscape only (sky/hills/earth/grass).
++     The friend never walks for the walker and nothing is shown as a quantity, coin or score.
++     Historical materials only: paper, clay-toned earth/stone, wood-tone grain, plain woven cotton
++     robe hems.
++2. **`runtime/stages/friend.view.mjs` (updated)** — the old inline `buildFigure`/`buildArt` moved
++   into the art module (same coordinates, same `role="img"` + caption aria-label behaviour). The
++   view now mounts `buildBackdrop` + `buildStageArt` into `.friend-stage` and binds
++   `createParallax` over the stage across the 4 backdrop layers plus stage `far`/`mid`.
++   `placeFigures` now moves the beside stone with `put()` relative to its home spot instead of
++   setting `cx`/`cy` (the stone is a `<g>` now; its bounding box — the drag drop target — is
++   unchanged in meaning). Drag, buttons, readout, captions, audio, closing, calm/comfort handling
++   and `dispose()` are unchanged.
++3. **`runtime/stages/friend.style.mjs` (updated)** — text colours now come explicitly from
++   `runtime/ui/v2.css` theme variables (`--ink`, `--muted`, `--surface`, `--line`, `--accent`,
++   `--on-accent`, `--focus`, `--note`); notes and blockquote cites use `--muted` at full opacity
++   instead of opacity-blended ink. `.friend-bg` is layered behind `.friend-art`
++   (pointer-events none on the backdrop, so dragging still targets the friend figure/stone).
++   Added joined-state cross-fades for the friend's resting/pointing right arm and standing/stepping
++   feet. All previously tested rules are kept byte-compatible (comfort ≥28px text / ≥56px controls,
++   base buttons ≥48px, motion-off selectors, `@keyframes friend-drift`, focus outline, idle rule).
++   Reduced-motion media, `data-calm` and `html.comfort` stop the cloud drift, all transitions and
++   parallax, as before.
++4. **`tests/v2/friend/e2e.mjs` (updated, additions only)** — every existing assertion kept; two
++   groups inserted:
++   - `D-4 art` at 320 and 1440: backdrop present/`aria-hidden`/`focusable`/non-zero box, ≥4
++     backdrop layers and ≥2 stage layers all `aria-hidden`, paper-pieces/filters/patterns present,
++     zero SVG `<text>`, zero face features, hair caps present, forbidden motifs absent, all state
++     parts (path, both figures, beside stone, four station stones, pointing arm) visible inside the
++     stage before and after step+join+step, pointing arm visible once joined, and no horizontal
++     overflow at 320 or 1440 in either state.
++   - `theme-contrast` at 320/1440 × light/dark: loads the real `/runtime/ui/v2.css`, applies
++     `data-theme`, and measures every rendered `.friend` text pair across
++     start/alone/together-closing states (≥4.5:1), plus no-overflow checks.
++5. **`tests/v2/friend/art.test.mjs` (new)** — unit checks: `backdropSvg()` deterministic,
++   ≥4 named layers, aria-hidden/focusable, no text/script/image/href, no banned motifs,
++   ≤60 KB string; geometry constants match the frozen view model (beside spot beside, never ahead
++   of, each station); art source has no SVG text, no network/three/esbuild references, and stays
++   within the ≤60 KB per-file budget.
++
++## Contrast (hand-checked from `runtime/ui/v2.css`, to be re-measured rendered by the e2e group)
++
++The SVG contains no text elements (asserted in e2e and unit tests), so there are no SVG text fills
++to measure. For HTML text, pairs use the v2.css variables in both themes. Approximate WCAG ratios
++from the token values (light: ink `#2a2118`, muted `#54463a`, surface `#fff`, note `#efe3cc`,
++accent `#7a4a1c`, on-accent `#fff`, bg `#faf6ee`; dark: ink `#efe6d8`, muted `#cdbfa9`,
++surface `#26201a`, note `#33291d`, accent `#e0a867`, on-accent `#1b1713`, bg `#1b1713`):
++ink-on-bg/surface/note ≈ 13–17:1 light, ≈ 12–15:1 dark; muted-on-surface ≈ 9.3:1 light / 9.7:1
++dark; muted-on-note (blockquote cites) ≈ 7.4:1 light / 8.4:1 dark (weakest pair); muted-on-bg
++≈ 8.7:1 / 10.6:1; on-accent-on-accent (pressed join button) ≈ 7.6:1 light / 9.1:1 dark.
++All pairs are comfortably ≥ 4.5:1 in both themes by this calculation; the browser measurement is
++NOT_RUN below.
++
++## Asset list (sizes & authorship)
++
++All art is original and hand-authored in this session (Muse Spark) as procedural inline SVG using
++the repo's shared paper helpers; nothing was traced, copied, or generated from external artwork.
++No separate `.svg` asset files were added — the art is inline in the module below, as permitted.
++(`runtime/view2d/paper.mjs` and `runtime/view2d/svg.mjs` are pre-existing shared helpers, reused
++unchanged; they are not new assets.)
++
++| File | Authorship | Size / extent | Notes |
++|---|---|---|---|
++| `runtime/stages/friend.art.mjs` | Original procedural SVG module (this task) | 344 lines, ≈19 KB (exact disk bytes `NOT_RUN` — shell disabled; asserted ≤60 KB by `art.test.mjs` when run) | `populateBackdrop`, `backdropSvg`, `buildBackdrop`, `buildStageArt`, stone/figure builders, geometry constants |
++| `runtime/stages/friend.view.mjs` | Edited (this task) | 276 lines (was 346) | Imports art builders; mounts backdrop + stage art; parallax over stage; beside stone via `put()`; all interaction logic unchanged |
++| `runtime/stages/friend.style.mjs` | Edited (this task) | 56 lines (was 45) | Theme-variable text colours, layered stage, joined-state arm/feet cross-fades |
++| `tests/v2/friend/e2e.mjs` | Edited, additions only (this task) | 661 lines (was 523) | New `D-4 art` and `theme-contrast` groups; no existing assertion altered |
++| `tests/v2/friend/art.test.mjs` | New (this task) | 52 lines | Backdrop determinism/layers/size, geometry, source scans |
++
++Total new inline art ≈19 KB — well under the ≤150 KB total limit, each file well under 60 KB.
++`s/friend.html` unchanged (no scene/content change; regenerate with `node scripts/build-v2.mjs`
++only if it changes — see NOT_RUN).
++
++## Checks NOT_RUN
++
++No shell/browser execution is available in this workspace session, so the following were **not
++executed** and must be run by the integrator:
++
++- `NOT_RUN`: `node tests/v2/friend/e2e.mjs` (includes the new D-4 layer checks and theme-contrast
++  groups, plus the existing click/tap/keyboard/drag/comfort/reduced-motion/sound/dispose flows at
++  320–1440)
++- `NOT_RUN`: `node --test tests/v2/friend/scene.test.mjs tests/v2/friend/reducer.test.mjs tests/v2/friend/friend-gaps.test.mjs tests/v2/friend/style.test.mjs tests/v2/friend/art.test.mjs`
++- `NOT_RUN`: `node scripts/build-v2.mjs` (expected: `s/friend.html` byte-identical, since no
++  scene/registry text changed and no `assets/v2/friend/` CSS was added; if it does change, include
++  the regenerated file only — never hand-edit it, and never edit `scripts/data/*` or
++  `scripts/build-v2.mjs`)
++- `NOT_RUN`: exact byte-size measurement (`wc -c`)
++- `NOT_RUN`: rendered-colour contrast measurement in a browser (the added e2e `theme-contrast`
++  group performs this; ratios above are hand-computed from `runtime/ui/v2.css`)
++- `NOT_RUN`: screenshot/visual inspection, screen-reader, real-device and human checks
++
++Static verification performed instead: full re-read of the new art module, view, style, e2e
++additions and unit test; selector/geometry compatibility against the existing e2e and style-test
++expectations (`[data-layer="far"]` parallax under normal/reduced motion, `.f-drift` name, learner
++`data-t` translate, beside-stone drag hit-testing, pointing-arm opacity hook, comfort/calm motion
++rules, style-test exact selectors); forbidden-term scans of all `friend.*` stage sources (product
++terms and registry forbidden terms: no matches); banned-motif scans of the art source and backdrop
++string (no matches); hand contrast computation from `runtime/ui/v2.css` light/dark variables for
++every text pair used; confirmation that `friend.mjs`, `friend.scene.mjs`, `s/friend.html`,
++`scripts/data/*` and `scripts/build-v2.mjs` were not modified.
+diff --git a/runtime/stages/friend.art.mjs b/runtime/stages/friend.art.mjs
+new file mode 100644
+index 0000000..eecf14f
+--- /dev/null
++++ b/runtime/stages/friend.art.mjs
+@@ -0,0 +1,344 @@
++// Original hand-made paper-cut art for 善友同行 (現代改編／示意).
++// Procedural SVG layers built with the shared view2d paper helpers (no external art, no traced image).
++// The picture shows only what the scene text names: a small path with stepping stones, the person in
++// the picture walking the stones, and a good friend standing off to the side who, once beside the
++// walker, points the way ahead. No buildings or named places are drawn (the witnesses place the
++// conversation in different locations, so no single place is shown). Both figures are seen from
++// behind, with no facial features. Materials are plain paper, clay tones and woven cotton hems.
++// Pure DOM/string builders; no clock, no randomness.
++import { EARTH, PAPER, grainPattern, mix, paperDefs, paperPiece, shade } from "../view2d/paper.mjs";
++import { fmt, h } from "../view2d/svg.mjs";
++
++export const SVG_W = 320;
++export const SVG_H = 240;
++export const FEET_Y = 208;
++export const STATION_X = Object.freeze([52, 124, 196, 268]);
++export const BESIDE_DX = 32;
++export const BESIDE_DY = 10;
++export const WAITING = Object.freeze({ x: 34, y: 214 });
++
++export const besideSpotFor = (steps) => ({ x: STATION_X[steps] + BESIDE_DX, y: FEET_Y + BESIDE_DY + 4 });
++
++const escAttr = (v) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
++function makeSvgNode(tag) {
++  const attrs = Object.create(null);
++  const kids = [];
++  return {
++    setAttribute(k, v) { attrs[k] = String(v); },
++    appendChild(c) { if (c) kids.push(c); return c; },
++    toString() {
++      const a = Object.keys(attrs).map((k) => ` ${k}="${escAttr(attrs[k])}"`).join("");
++      return kids.length ? `<${tag}${a}>${kids.join("")}</${tag}>` : `<${tag}${a}/>`;
++    },
++  };
++}
++const strDoc = { createElementNS: (_ns, tag) => makeSvgNode(tag) };
++const pathBuild = (doc, d) => () => h(doc, "path", { d });
++const ellipseBuild = (doc, cx, cy, rx, ry) => () => h(doc, "ellipse", { cx: fmt(cx), cy: fmt(cy), rx: fmt(rx), ry: fmt(ry) });
++
++// Deterministic irregular stepping-stone outline: a flattened blob around (cx, cy).
++const STONE_WOBBLE = [
++  [1, 0.96, 1.03, 0.92, 1.05, 0.98, 1.02, 0.95],
++  [0.97, 1.04, 0.94, 1.02, 0.96, 1.05, 0.93, 1.01],
++  [1.03, 0.93, 1.01, 0.97, 1.04, 0.95, 1.0, 0.99],
++  [0.95, 1.02, 0.98, 1.05, 0.93, 1.01, 0.97, 1.03],
++  [1.01, 0.98, 1.04, 0.95, 1.0, 0.96, 1.05, 0.94],
++];
++function stonePath(cx, cy, rx, ry, w) {
++  return `M${fmt(cx - rx * w[0])} ${fmt(cy)}`
++    + ` Q${fmt(cx - rx * 0.6 * w[1])} ${fmt(cy - ry * 1.18)} ${fmt(cx - rx * 0.22 * w[2])} ${fmt(cy - ry * w[3])}`
++    + ` Q${fmt(cx + rx * 0.32 * w[4])} ${fmt(cy - ry * 1.12)} ${fmt(cx + rx * w[5])} ${fmt(cy - ry * 0.12)}`
++    + ` Q${fmt(cx + rx * 1.04 * w[6])} ${fmt(cy + ry * 0.55)} ${fmt(cx + rx * 0.34 * w[7])} ${fmt(cy + ry)}`
++    + ` Q${fmt(cx - rx * 0.2 * w[1])} ${fmt(cy + ry * 1.1)} ${fmt(cx - rx * w[2])} ${fmt(cy + ry * 0.22)}`
++    + ` Q${fmt(cx - rx * 1.03 * w[4])} ${fmt(cy - ry * 0.42)} ${fmt(cx - rx * w[0])} ${fmt(cy)} Z`;
++}
++
++function tuft(doc, piece, x, baseY, s, dark) {
++  const g = h(doc, "g", {});
++  for (let k = -1; k <= 1; k++) {
++    const bx = x + k * 3.4;
++    const tx = x + k * 7 + 1.2;
++    const ty = baseY - 17 * s + Math.abs(k) * 2.5;
++    g.appendChild(piece(
++      pathBuild(doc, `M${fmt(bx - 1.4)} ${fmt(baseY)} Q${fmt(bx + k * 2.2)} ${fmt(baseY - 10 * s)} ${fmt(tx)} ${fmt(ty)} Q${fmt(bx + k * 2.2 + 2)} ${fmt(baseY - 9 * s)} ${fmt(bx + 1.6)} ${fmt(baseY)} Z`),
++      k === 0 ? EARTH.moss : dark, { shadow: false, edgeWidth: 1.1, rim: 0.4, grain: 0.18 },
++    ));
++  }
++  return g;
++}
++
++/**
++ * Populate a <svg class="friend-bg"> backdrop with 4 cut-paper depth planes:
++ * sky-hills (flat sun, drifting clouds, distant hills), horizon grass verge,
++ * rammed-earth ground, and a foreground earth strip. No buildings are drawn.
++ */
++export function populateBackdrop(doc, svg, uid) {
++  const { defs, fiberId } = paperDefs(doc, uid, { seed: 12 });
++  const grainId = `${uid}-grain`;
++  defs.appendChild(grainPattern(doc, grainId, 21, shade(EARTH.ochre, -0.45)));
++  svg.appendChild(defs);
++
++  const piece = (build, color, opts) => paperPiece(doc, build, color, { grainId, ...opts });
++
++  // Sky paper sheet (fixed behind parallax layers)
++  svg.appendChild(h(doc, "rect", { x: -8, y: -8, width: SVG_W + 16, height: SVG_H + 16, fill: "#efdcae", filter: `url(#${fiberId})` }));
++  svg.appendChild(h(doc, "rect", { x: -8, y: -8, width: SVG_W + 16, height: 62, fill: "#f4e6bf", opacity: "0.68" }));
++
++  // Layer 1: flat cut-paper sun disk (no glow), drifting clouds, and distant hills
++  const skyHills = h(doc, "g", { class: "bg-layer", "data-layer": "sky-hills", "aria-hidden": "true" });
++  skyHills.appendChild(piece(ellipseBuild(doc, 272, 42, 15, 15), "#f6e9bf", { shadow: false, edgeWidth: 1.6, rim: 0.4, grain: 0.12 }));
++  const clouds = h(doc, "g", { class: "f-drift", "data-part": "clouds" });
++  for (const [cx, cy, rx, ry, ox2, rx2] of [[62, 32, 26, 8, -14, 15], [150, 24, 20, 6, -11, 12], [224, 34, 22, 7, -12, 13]]) {
++    clouds.appendChild(piece(ellipseBuild(doc, cx, cy, rx, ry), "#fffaf0", { shadow: false, edgeWidth: 1.2, rim: 0.35, grain: 0.1 }));
++    clouds.appendChild(piece(ellipseBuild(doc, cx + ox2, cy + 4, rx2, ry * 0.75), "#fffaf0", { shadow: false, edgeWidth: 1.2, rim: 0.35, grain: 0.1 }));
++  }
++  skyHills.appendChild(clouds);
++  skyHills.appendChild(piece(pathBuild(doc, "M-10 126 Q50 90 110 114 Q160 94 210 118 L210 138 L-10 138 Z"), shade(EARTH.moss, 0.25), { shadow: false, edgeWidth: 1.8, grain: 0.24 }));
++  skyHills.appendChild(piece(pathBuild(doc, "M150 128 Q220 96 282 116 Q310 104 332 120 L332 140 L150 140 Z"), shade(EARTH.moss, 0.1), { edgeWidth: 2, grain: 0.26 }));
++  svg.appendChild(skyHills);
++
++  // Layer 2: grass tufts along the horizon line (the far side of the path)
++  const verge = h(doc, "g", { class: "bg-layer", "data-layer": "verge-grass", "aria-hidden": "true" });
++  const reedDark = shade(EARTH.moss, -0.22);
++  for (const [x, s] of [[30, 0.9], [104, 1.05], [178, 0.85], [248, 1.1], [306, 0.95]]) {
++    verge.appendChild(tuft(doc, piece, x, 150, s, reedDark));
++  }
++  for (const [cx, cy, rx, ry] of [[72, 148, 4.6, 2.6], [214, 150, 4, 2.3], [282, 146, 5, 2.8]]) {
++    verge.appendChild(piece(ellipseBuild(doc, cx, cy, rx, ry), "#9d8c73", { shadow: false, edgeWidth: 1.1, grain: 0.2 }));
++  }
++  svg.appendChild(verge);
++
++  // Layer 3: rammed-earth ground with contour lines
++  const earthGround = h(doc, "g", { class: "bg-layer", "data-layer": "earth-ground", "aria-hidden": "true" });
++  earthGround.appendChild(piece(pathBuild(doc, "M-8 138 Q88 134 176 138 Q256 135 332 139 L332 162 L-8 162 Z"), mix(EARTH.ochre, EARTH.straw, 0.22), { shadow: false, edgeWidth: 1.8, grain: 0.28 }));
++  earthGround.appendChild(piece(pathBuild(doc, "M-8 156 L332 156 L332 248 L-8 248 Z"), EARTH.ochre, { shadow: false, edgeWidth: 1.8, grain: 0.32 }));
++  earthGround.appendChild(piece(pathBuild(doc, "M-8 222 Q160 218 332 224 L332 248 L-8 248 Z"), shade(EARTH.ochre, -0.14), { shadow: false, edgeWidth: 1.5, grain: 0.3 }));
++  earthGround.appendChild(h(doc, "path", { d: "M12 176 Q94 172 176 178 M184 192 Q248 188 308 194", stroke: shade(EARTH.ochre, -0.24), "stroke-width": "1.1", fill: "none", opacity: "0.48" }));
++  svg.appendChild(earthGround);
++
++  // Layer 4: darker foreground earth strip along the bottom edge
++  const foreground = h(doc, "g", { class: "bg-layer", "data-layer": "foreground-verge", "aria-hidden": "true" });
++  foreground.appendChild(piece(pathBuild(doc, "M-8 228 Q120 224 332 230 L332 248 L-8 248 Z"), shade(EARTH.ochre, -0.22), { shadow: false, edgeWidth: 1.5, grain: 0.3 }));
++  foreground.appendChild(tuft(doc, piece, 16, 242, 0.8, reedDark));
++  foreground.appendChild(tuft(doc, piece, 306, 242, 0.85, reedDark));
++  for (const [cx, cy, rx, ry] of [[58, 238, 4.5, 2.4], [262, 240, 5, 2.6]]) {
++    foreground.appendChild(piece(ellipseBuild(doc, cx, cy, rx, ry), "#9d8c73", { shadow: false, edgeWidth: 1.1, grain: 0.2 }));
++  }
++  svg.appendChild(foreground);
++}
++
++/** Build the standalone decorative backdrop SVG string (aria-hidden, focusable="false"). */
++export function backdropSvg({ p = "friend-bg" } = {}) {
++  const svg = h(strDoc, "svg", {
++    class: "friend-bg",
++    viewBox: `0 0 ${SVG_W} ${SVG_H}`,
++    "aria-hidden": "true",
++    focusable: "false",
++    preserveAspectRatio: "xMidYMid slice",
++  });
++  populateBackdrop(strDoc, svg, p);
++  return String(svg);
++}
++
++/** Build the DOM backdrop SVG element for mounting inside .friend-stage. */
++export function buildBackdrop(doc, uid) {
++  const svg = h(doc, "svg", {
++    class: "friend-bg",
++    viewBox: `0 0 ${SVG_W} ${SVG_H}`,
++    "aria-hidden": "true",
++    focusable: "false",
++    preserveAspectRatio: "xMidYMid slice",
++  });
++  populateBackdrop(doc, svg, `${uid}-bg`);
++  return svg;
++}
++
++// One stepping stone: soft shadow, pale cut edge, clay-shaded face (its fill is inherited from the
++// group so the view can mark stones already walked past by changing the group fill), fibre grain, specks.
++function buildStone(doc, piece, uid, cx, cy, rx, ry, wobble, rimColor) {
++  const d = stonePath(cx, cy, rx, ry, wobble);
++  const g = h(doc, "g", {});
++  g.appendChild(h(doc, "path", { d, transform: "translate(1.2 1.8)", fill: PAPER.shadow, stroke: "none" }));
++  g.appendChild(h(doc, "path", { d, fill: PAPER.edge, stroke: PAPER.edge, "stroke-width": "1.6", "stroke-linejoin": "round" }));
++  // Face carries no fill of its own: it inherits the group fill set by the view / here.
++  g.appendChild(h(doc, "path", { class: "f-stone-face", d, stroke: rimColor, "stroke-width": "0.8", "stroke-linejoin": "round" }));
++  g.appendChild(h(doc, "path", { d, fill: `url(#${uid}-clayshade)`, stroke: "none" }));
++  g.appendChild(h(doc, "path", { d, fill: `url(#${uid}-grain)`, opacity: "0.3", stroke: "none" }));
++  return g;
++}
++
++/**
++ * A plain paper-cut person seen from behind, standing at (ox, oy) feet point: hair-covered back of
++ * the head (no facial features), woven cotton robe with a hem band, arms at the sides, bare feet.
++ * The learner gets a stepping pose. The friend additionally gets a raised pointing arm (class
++ * f-point, shown only when joined) over a resting right arm, and standing feet that swap for
++ * stepping feet while joined.
++ */
++function buildFigure(doc, piece, ox, oy, robe, skin, hair, mode) {
++  const g = h(doc, "g", {});
++  const skinDark = shade(skin, -0.28);
++  const robeDark = shade(robe, -0.3);
++
++  g.appendChild(h(doc, "ellipse", { cx: ox, cy: oy + 3, rx: 17, ry: 3.6, fill: "rgba(58,36,14,0.18)" }));
++
++  // Feet and lower legs (below the robe hem). Friend: standing set and stepping set, cross-faded by CSS.
++  const feet = (cls, forward) => {
++    const fg = h(doc, "g", { class: cls });
++    const fy = forward ? oy - 2 : oy - 1;
++    fg.appendChild(h(doc, "rect", { x: ox - 8.5, y: oy - 14, width: 5.5, height: 13, rx: 2.5, fill: skin, stroke: skinDark, "stroke-width": "0.7" }));
++    fg.appendChild(h(doc, "ellipse", { cx: ox - 6, cy: oy - 1.5, rx: 5.5, ry: 2.4, fill: skin, stroke: skinDark, "stroke-width": "0.7" }));
++    fg.appendChild(h(doc, "rect", { x: ox + 3, y: oy - 15, width: 5.5, height: 14, rx: 2.5, fill: skin, stroke: skinDark, "stroke-width": "0.7" }));
++    fg.appendChild(h(doc, "ellipse", { cx: forward ? ox + 9 : ox + 6, cy: fy, rx: forward ? 6 : 5.5, ry: 2.5, fill: skin, stroke: skinDark, "stroke-width": "0.7" }));
++    return fg;
++  };
++  if (mode === "friend") {
++    g.appendChild(feet("f-feet-stand", false));
++    g.appendChild(feet("f-feet-step", true));
++  } else {
++    g.appendChild(feet("f-feet-step", true));
++  }
++
++  // Robe, seen from the back: body sheet, centre back seam, shoulder yoke, woven hem band.
++  const robeD = `M${fmt(ox - 12)} ${fmt(oy - 13)} L${fmt(ox - 10)} ${fmt(oy - 40)} Q${fmt(ox - 6)} ${fmt(oy - 45)} ${fmt(ox)} ${fmt(oy - 45)} Q${fmt(ox + 6)} ${fmt(oy - 45)} ${fmt(ox + 10)} ${fmt(oy - 40)} L${fmt(ox + 12)} ${fmt(oy - 13)} Q${fmt(ox)} ${fmt(oy - 9)} ${fmt(ox - 12)} ${fmt(oy - 13)} Z`;
++  g.appendChild(piece(pathBuild(doc, robeD), robe, { edgeWidth: 1.8, grain: 0.26 }));
++  g.appendChild(h(doc, "path", { d: `M${fmt(ox)} ${fmt(oy - 44)} L${fmt(ox)} ${fmt(oy - 15)}`, stroke: robeDark, "stroke-width": "1.2", "stroke-dasharray": "3 3", fill: "none", "stroke-linecap": "round", opacity: "0.6" }));
++  g.appendChild(h(doc, "path", { d: `M${fmt(ox - 10)} ${fmt(oy - 39)} Q${fmt(ox)} ${fmt(oy - 34)} ${fmt(ox + 10)} ${fmt(oy - 39)}`, stroke: robeDark, "stroke-width": "2", fill: "none", "stroke-linecap": "round", opacity: "0.5" }));
++  g.appendChild(h(doc, "path", {
++    d: `M${fmt(ox - 11.4)} ${fmt(oy - 19)} L${fmt(ox + 11.4)} ${fmt(oy - 19)} L${fmt(ox + 12)} ${fmt(oy - 13.4)} Q${fmt(ox)} ${fmt(oy - 9.6)} ${fmt(ox - 12)} ${fmt(oy - 13.4)} Z`,
++    fill: shade(robe, 0.18), stroke: robeDark, "stroke-width": "0.7", "stroke-linejoin": "round",
++  }));
++  g.appendChild(h(doc, "path", {
++    d: `M${fmt(ox - 11)} ${fmt(oy - 16.6)} Q${fmt(ox)} ${fmt(oy - 14.6)} ${fmt(ox + 11)} ${fmt(oy - 16.6)} M${fmt(ox - 11.1)} ${fmt(oy - 14.8)} Q${fmt(ox)} ${fmt(oy - 12.9)} ${fmt(ox + 11.1)} ${fmt(oy - 14.8)}`,
++    stroke: PAPER.cream, "stroke-width": "0.9", fill: "none", opacity: "0.65",
++  }));
++
++  // Left arm at the side (sleeve + hand).
++  g.appendChild(h(doc, "path", { d: `M${fmt(ox - 10)} ${fmt(oy - 38)} Q${fmt(ox - 16)} ${fmt(oy - 28)} ${fmt(ox - 15)} ${fmt(oy - 18)}`, stroke: robe, "stroke-width": "5.5", fill: "none", "stroke-linecap": "round" }));
++  g.appendChild(h(doc, "circle", { cx: ox - 15, cy: oy - 15.5, r: 3.2, fill: skin, stroke: skinDark, "stroke-width": "0.7" }));
++
++  // Right arm: resting at the side, except the friend's raised pointing arm while joined.
++  const restArm = h(doc, "g", mode === "friend" ? { class: "f-restright" } : {});
++  restArm.appendChild(h(doc, "path", { d: `M${fmt(ox + 10)} ${fmt(oy - 38)} Q${fmt(ox + 16)} ${fmt(oy - 30)} ${fmt(ox + 15)} ${fmt(oy - 19)}`, stroke: robe, "stroke-width": "5.5", fill: "none", "stroke-linecap": "round" }));
++  restArm.appendChild(h(doc, "circle", { cx: ox + 15, cy: oy - 16.5, r: 3.2, fill: skin, stroke: skinDark, "stroke-width": "0.7" }));
++  g.appendChild(restArm);
++
++  if (mode === "friend") {
++    const arm = h(doc, "g", { class: "f-point", "data-part": "pointing-arm" });
++    arm.appendChild(h(doc, "path", { d: `M${fmt(ox + 10)} ${fmt(oy - 38)} Q${fmt(ox + 18)} ${fmt(oy - 42)} ${fmt(ox + 22)} ${fmt(oy - 43)}`, stroke: robe, "stroke-width": "5.5", fill: "none", "stroke-linecap": "round" }));
++    arm.appendChild(h(doc, "circle", { cx: ox + 24, cy: oy - 43.5, r: 3.3, fill: skin, stroke: skinDark, "stroke-width": "0.7" }));
++    arm.appendChild(h(doc, "path", { d: `M${fmt(ox + 26)} ${fmt(oy - 44.5)} L${fmt(ox + 31)} ${fmt(oy - 46.5)}`, stroke: skin, "stroke-width": "1.8", fill: "none", "stroke-linecap": "round" }));
++    g.appendChild(arm);
++  }
++
++  // Neck, ears, and the back of the head covered by a hair cap and bun (no face is shown).
++  g.appendChild(h(doc, "rect", { x: ox - 3, y: oy - 51, width: 6, height: 8, rx: 2.5, fill: skin, stroke: skinDark, "stroke-width": "0.7" }));
++  g.appendChild(h(doc, "circle", { cx: ox - 9, cy: oy - 53, r: 2.4, fill: skin, stroke: skinDark, "stroke-width": "0.6" }));
++  g.appendChild(h(doc, "circle", { cx: ox + 9, cy: oy - 53, r: 2.4, fill: skin, stroke: skinDark, "stroke-width": "0.6" }));
++  g.appendChild(h(doc, "circle", { cx: ox, cy: oy - 54, r: 9.5, fill: skin, stroke: skinDark, "stroke-width": "0.8" }));
++  g.appendChild(h(doc, "path", {
++    class: "f-hair",
++    d: `M${fmt(ox - 9.5)} ${fmt(oy - 52)} Q${fmt(ox - 10)} ${fmt(oy - 64)} ${fmt(ox)} ${fmt(oy - 64.5)} Q${fmt(ox + 10)} ${fmt(oy - 64)} ${fmt(ox + 9.5)} ${fmt(oy - 52)} Q${fmt(ox + 5)} ${fmt(oy - 57)} ${fmt(ox)} ${fmt(oy - 56.5)} Q${fmt(ox - 5)} ${fmt(oy - 57)} ${fmt(ox - 9.5)} ${fmt(oy - 52)} Z`,
++    fill: hair, stroke: "#4a3421", "stroke-width": "0.8", "stroke-linejoin": "round",
++  }));
++  g.appendChild(h(doc, "circle", { class: "f-hair", cx: ox, cy: oy - 65, r: 3.6, fill: hair, stroke: "#4a3421", "stroke-width": "0.8" }));
++  g.appendChild(h(doc, "path", { d: `M${fmt(ox - 3.4)} ${fmt(oy - 63.4)} Q${fmt(ox)} ${fmt(oy - 61.4)} ${fmt(ox + 3.4)} ${fmt(oy - 63.4)}`, stroke: shade(robe, 0.35), "stroke-width": "2", fill: "none", "stroke-linecap": "round" }));
++  return g;
++}
++
++/**
++ * Build the foreground interactive SVG for the friend stage: a far grass layer, the named path
++ * (layered earth band with clay shading) and its stepping stones, a foreground corner layer, the
++ * walker, and the good friend baked at the waiting spot by the path (draggable).
++ * Returns the svg plus the parts the view moves or recolours.
++ */
++export function buildStageArt(doc, uid, palette, stageLabel) {
++  const svg = h(doc, "svg", {
++    class: "friend-art",
++    viewBox: `0 0 ${SVG_W} ${SVG_H}`,
++    role: "img",
++    "aria-label": stageLabel,
++    preserveAspectRatio: "xMidYMid meet",
++    focusable: "false",
++  });
++  const { defs } = paperDefs(doc, uid, { seed: 12 });
++  const grainId = `${uid}-grain`;
++  const woodGrainId = `${uid}-woodgrain`;
++  const clayShadeId = `${uid}-clayshade`;
++  defs.appendChild(grainPattern(doc, grainId, 21, shade(EARTH.ochre, -0.45)));
++  defs.appendChild(grainPattern(doc, woodGrainId, 31, shade(EARTH.ochre, -0.52)));
++  defs.appendChild(h(doc, "linearGradient", { id: clayShadeId, x1: "0", x2: "1" },
++    h(doc, "stop", { offset: "0", "stop-color": "#ffffff", "stop-opacity": "0.14" }),
++    h(doc, "stop", { offset: "0.35", "stop-color": "#000000", "stop-opacity": "0" }),
++    h(doc, "stop", { offset: "1", "stop-color": "#000000", "stop-opacity": "0.26" }),
++  ));
++  svg.appendChild(defs);
++
++  const piece = (build, color, opts) => paperPiece(doc, build, color, { grainId, ...opts });
++  const stoneRim = shade(palette.ochre, -0.25);
++
++  // Far foreground layer: grass tufts along the back edge of the path (parallax depth kept for tests)
++  const far = h(doc, "g", { class: "friend-layer", "data-layer": "far", "aria-hidden": "true" });
++  const farDark = shade(palette.moss, -0.18);
++  for (const [x, s] of [[20, 0.85], [150, 0.95], [240, 0.8], [308, 1.0]]) {
++    far.appendChild(tuft(doc, (b, c, o) => piece(b, c, o), x, 190, s, farDark));
++  }
++  svg.appendChild(far);
++
++  // The named path: a layered rammed-clay band running left to right, with a worn lighter centre,
++  // fine grain strokes and small pebbles between the stepping stones.
++  const pathGroup = h(doc, "g", { "data-part": "path", "aria-hidden": "true" });
++  const bandD = "M-8 196 Q90 182 180 192 Q250 200 332 190 L332 224 Q240 234 160 226 Q70 218 -8 228 Z";
++  pathGroup.appendChild(piece(pathBuild(doc, bandD), mix(palette.ochre, EARTH.straw, 0.2), { edgeWidth: 2, grain: 0.3 }));
++  pathGroup.appendChild(h(doc, "path", { d: bandD, fill: `url(#${clayShadeId})`, stroke: "none" }));
++  pathGroup.appendChild(h(doc, "path", { d: bandD, fill: `url(#${woodGrainId})`, opacity: "0.16", stroke: "none" }));
++  pathGroup.appendChild(piece(pathBuild(doc, "M-8 204 Q100 192 190 200 Q260 206 332 198 L332 216 Q250 224 160 218 Q70 212 -8 220 Z"), mix(PAPER.cream, palette.ochre, 0.35), { shadow: false, edgeWidth: 1.4, grain: 0.22 }));
++  pathGroup.appendChild(h(doc, "path", { d: "M4 200 Q96 188 186 197 M16 222 Q110 214 200 220", stroke: shade(palette.ochre, -0.3), "stroke-width": "1.1", fill: "none", opacity: "0.45" }));
++  for (const [cx, cy, rx, ry] of [[88, 215, 5, 2.7], [160, 207, 4.2, 2.3], [232, 219, 5.4, 2.9], [300, 209, 4.4, 2.4], [30, 220, 3.8, 2.1]]) {
++    pathGroup.appendChild(piece(ellipseBuild(doc, cx, cy, rx, ry), "#9d8c73", { edgeWidth: 1.1, grain: 0.2 }));
++  }
++  svg.appendChild(pathGroup);
++
++  // Stepping stones along the path, one per station (the view recolours the group as they are walked past)
++  const stones = [];
++  STATION_X.forEach((x, i) => {
++    const s = buildStone(doc, piece, uid, x, FEET_Y + 6, 21, 5.5, STONE_WOBBLE[i], stoneRim);
++    s.setAttribute("class", "f-stone");
++    s.setAttribute("data-part", `station-${i}`);
++    s.setAttribute("fill", "#efe3cc");
++    for (const [dx, dy] of [[-8, -1], [6, 1.2]]) {
++      s.appendChild(h(doc, "circle", { cx: x + dx + (i % 2) * 2, cy: FEET_Y + 6 + dy, r: 0.9, fill: shade(palette.ochre, -0.35), opacity: "0.5", stroke: "none" }));
++    }
++    stones.push(s);
++    svg.appendChild(s);
++  });
++
++  // The beside stone: the friend's place next to the walker; also the drag drop target.
++  const b0 = besideSpotFor(0);
++  const beside = buildStone(doc, piece, uid, b0.x, b0.y, 22, 6, STONE_WOBBLE[4], shade(palette.moss, -0.1));
++  beside.setAttribute("class", "f-beside");
++  beside.setAttribute("data-part", "beside-spot");
++  beside.setAttribute("fill", "#e9d9ae");
++  svg.appendChild(beside);
++
++  // The walker, baked at the first station; the view moves the group by station delta.
++  const learner = h(doc, "g", { class: "f-mover f-learner", "data-part": "learner" });
++  learner.appendChild(buildFigure(doc, piece, STATION_X[0], FEET_Y, palette.terracotta, palette.skin, palette.hair, "learner"));
++  svg.appendChild(learner);
++
++  // The good friend, baked at the waiting spot by the path; draggable, with a generous hit area.
++  const friend = h(doc, "g", { class: "f-mover f-friend", "data-part": "friend" });
++  friend.appendChild(h(doc, "rect", { x: WAITING.x - 28, y: WAITING.y - 72, width: 58, height: 82, fill: "#000000", "fill-opacity": "0", "pointer-events": "all" }));
++  friend.appendChild(buildFigure(doc, piece, WAITING.x, WAITING.y, palette.moss, palette.skin, palette.hair, "friend"));
++  svg.appendChild(friend);
++
++  // Near foreground layer: corner tufts and pebbles along the bottom edge (below the path, never over the figures)
++  const mid = h(doc, "g", { class: "friend-layer", "data-layer": "mid", "aria-hidden": "true" });
++  mid.appendChild(tuft(doc, (b, c, o) => piece(b, c, o), 8, 240, 0.9, farDark));
++  mid.appendChild(tuft(doc, (b, c, o) => piece(b, c, o), 314, 240, 0.95, farDark));
++  for (const [cx, cy, rx, ry] of [[44, 235, 5, 2.6], [284, 237, 4.4, 2.4]]) {
++    mid.appendChild(piece(ellipseBuild(doc, cx, cy, rx, ry), "#9d8c73", { shadow: false, edgeWidth: 1.1, grain: 0.2 }));
++  }
++  svg.appendChild(mid);
++
++  return { svg, far, mid, stones, beside, learner, friend };
++}
+diff --git a/runtime/stages/friend.style.mjs b/runtime/stages/friend.style.mjs
+index d6c8010..7de0d46 100644
+--- a/runtime/stages/friend.style.mjs
++++ b/runtime/stages/friend.style.mjs
+@@ -1,39 +1,50 @@
+ // Scoped styles for the friend view, injected by the view itself (so the page needs no extra CSS file).
++// Uses runtime/ui/v2.css theme variables (--ink, --muted, --bg, --surface, --line, --accent, --on-accent, --focus, --note)
++// so every text pair keeps >= 4.5:1 contrast in both light and dark themes.
+ // Comfort mode (html.comfort): every text >= 28px, every control >= 56x56 CSS px, no animation.
+ export const FRIEND_CSS = `
+-.friend{--f-ink:var(--ink,#2a2118);--f-surface:var(--surface,#fffaf0);--f-line:var(--line,#bba98c);--f-accent:var(--accent,#7a4a1c);--f-on-accent:var(--on-accent,#fff);--f-focus:var(--focus,#0b57d0);--f-note:var(--note,#efe3cc);
+-  color:var(--f-ink);font-size:1rem;line-height:1.7;max-width:36rem;margin:.6em auto;overflow-wrap:anywhere}
++.friend{--f-ink:var(--ink,#2a2118);--f-muted:var(--muted,#54463a);--f-surface:var(--surface,#fff);--f-line:var(--line,#bba98c);--f-accent:var(--accent,#7a4a1c);--f-on-accent:var(--on-accent,#fff);--f-focus:var(--focus,#0b57d0);--f-note:var(--note,#efe3cc);
++  color:var(--f-ink);font-size:1rem;line-height:1.7;max-width:36rem;width:100%;margin:.6em auto;overflow-wrap:anywhere}
+ .friend *{box-sizing:border-box}
+ .friend [hidden]{display:none!important}
+ .friend h2,.friend h3{margin:.9em 0 .3em;line-height:1.35}
+ .friend h2{font-size:1.3em}
+ .friend h3{font-size:1.1em}
+ .friend p{margin:.4em 0}
+-.friend .friend-tag{display:inline-block;background:var(--f-note);border-radius:8px;padding:.1em .7em;font-size:.875em;line-height:1.6;margin:.2em 0}
++.friend .friend-tag{display:inline-block;background:var(--f-note);color:var(--f-ink);border:1px solid var(--f-line);border-radius:8px;padding:.1em .7em;font-size:.875em;line-height:1.6;margin:.2em 0}
+ .friend .friend-invite{font-size:1.25em;font-weight:700;margin:.3em 0 .5em}
+-.friend .friend-stage{position:relative;border:2px solid var(--f-line);border-radius:14px;overflow:hidden;aspect-ratio:320/240;touch-action:manipulation}
++.friend .friend-stage{position:relative;width:100%;max-width:100%;border:2px solid var(--f-line);border-radius:14px;overflow:hidden;aspect-ratio:320/240;touch-action:manipulation;box-shadow:0 4px 14px rgba(58,42,28,.16)}
+ .friend .friend-stage svg{display:block;width:100%;height:100%}
+-.friend .friend-caption{min-height:3.4em;background:var(--f-surface);border:1px solid var(--f-line);border-radius:10px;padding:.5em .8em;margin:.5em 0}
++.friend .friend-stage .friend-bg{position:absolute;inset:0;z-index:0;pointer-events:none}
++.friend .friend-stage .friend-art{position:relative;z-index:1}
++.friend .friend-caption{min-height:3.4em;background:var(--f-surface);color:var(--f-ink);border:1px solid var(--f-line);border-radius:10px;padding:.5em .8em;margin:.5em 0}
+ .friend .friend-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6em 0}
+ .friend button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--f-ink);background:var(--f-surface);border:2px solid var(--f-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
+ .friend .friend-walk{flex:1 1 9em}
+ .friend button[aria-pressed=true]{background:var(--f-accent);color:var(--f-on-accent)}
+ .friend button[data-idle="true"]{border-style:dashed}
+ .friend :focus-visible{outline:3px solid var(--f-focus);outline-offset:3px}
+-.friend .friend-readout{background:var(--f-surface);border:1px solid var(--f-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
++.friend .friend-readout{background:var(--f-surface);color:var(--f-ink);border:1px solid var(--f-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
+ .friend .friend-readout ul{margin:.3em 0;padding-left:1.2em}
+ .friend .friend-readout li{margin:.2em 0}
+-.friend .friend-note{font-size:.875em;color:inherit;opacity:.85}
+-.friend .friend-closing{border:2px solid var(--f-accent);border-radius:14px;background:var(--f-surface);padding:.3em 1em 1em;margin:1em 0}
++.friend .friend-note{font-size:.875em;color:var(--f-muted)}
++.friend .friend-closing{border:2px solid var(--f-accent);border-radius:14px;background:var(--f-surface);color:var(--f-ink);padding:.3em 1em 1em;margin:1em 0}
+ .friend .friend-closing h2:focus{outline:none}
+-.friend blockquote{margin:.6em 0;padding:.2em .9em;border-left:4px solid var(--f-accent);background:var(--f-note);border-radius:0 8px 8px 0}
+-.friend blockquote cite{display:block;font-style:normal;font-size:.875em;opacity:.85}
++.friend blockquote{margin:.6em 0;padding:.2em .9em;border-left:4px solid var(--f-accent);background:var(--f-note);color:var(--f-ink);border-radius:0 8px 8px 0}
++.friend blockquote cite{display:block;font-style:normal;font-size:.875em;color:var(--f-muted)}
+ /* scene art */
+ .friend .f-mover{transition:transform .7s ease}
+ .friend[data-dragging="1"] .f-friend{transition:none;cursor:grabbing}
+ .friend .f-friend{cursor:grab;touch-action:none}
+ .friend .f-point{opacity:0;transition:opacity .6s ease}
+ .friend[data-joined="1"] .f-point{opacity:1}
++.friend .f-restright{opacity:1;transition:opacity .3s ease}
++.friend[data-joined="1"] .f-restright{opacity:0}
++.friend .f-feet-stand{opacity:1;transition:opacity .3s ease}
++.friend[data-joined="1"] .f-feet-stand{opacity:0}
++.friend .f-feet-step{opacity:0;transition:opacity .3s ease}
++.friend[data-joined="1"] .f-feet-step{opacity:1}
++.friend .f-learner .f-feet-step{opacity:1}
+ .friend .f-drift{animation:friend-drift 11s linear infinite}
+ @keyframes friend-drift{from{transform:translateX(0)}to{transform:translateX(-18px)}}
+ @media (prefers-reduced-motion:reduce){.friend *,.friend *::before,.friend *::after{animation:none!important;transition:none!important}}
+diff --git a/runtime/stages/friend.view.mjs b/runtime/stages/friend.view.mjs
+index 1f11489..363aade 100644
+--- a/runtime/stages/friend.view.mjs
++++ b/runtime/stages/friend.view.mjs
+@@ -4,18 +4,13 @@
+ // The learner takes every step: STEP is the only way anyone moves forward, and the friend, once beside
+ // the learner, only points the way and follows the learner's own steps.
+ // The scene is a modern paper-cut illustration (現代改編／示意): not a reconstruction of any historical scene,
+-// and no figure has facial features.
++// and both figures are seen from behind with no facial features. The layered art lives in friend.art.mjs.
+ import scene, { extras, text } from "../../content/scenes/friend.scene.mjs";
+ import { FRIEND_CSS } from "./friend.style.mjs";
+ import { STEP_COUNT, bothTried, friendSteps, outcome, toneFor } from "./friend.mjs";
+-import { createParallax, grainPattern, paperBackground, paperDefs, paperPiece, resolvePalette, shade } from "../view2d/paper.mjs";
+-import { h, put } from "../view2d/svg.mjs";
+-
+-const SVG_W = 320, SVG_H = 240;
+-const FEET_Y = 208;
+-const STATION_X = [52, 124, 196, 268];
+-const BESIDE_DX = 32, BESIDE_DY = 10;
+-const WAITING = { x: 34, y: 214 };
++import { SVG_H, SVG_W, STATION_X, WAITING, besideSpotFor, buildBackdrop, buildStageArt } from "./friend.art.mjs";
++import { createParallax, paperBackground, resolvePalette } from "../view2d/paper.mjs";
++import { put } from "../view2d/svg.mjs";
+ 
+ const el_ = (doc, tag, attrs, ...kids) => {
+   const n = doc.createElement(tag);
+@@ -24,79 +19,6 @@ const el_ = (doc, tag, attrs, ...kids) => {
+   return n;
+ };
+ 
+-// A plain paper figure standing at (ox, oy) feet point: robe, head, hair cap, one resting arm.
+-// No facial features. The friend gets an extra pointing arm (class f-point), shown only when joined.
+-function buildFigure(doc, piece, ox, oy, robe, pointing) {
+-  const g = h(doc, "g", {});
+-  g.appendChild(h(doc, "ellipse", { cx: ox, cy: oy + 3, rx: 17, ry: 3.6, fill: "rgba(58,36,14,0.18)" }));
+-  g.appendChild(piece(() => h(doc, "path", { d: `M${ox - 12} ${oy} L${ox - 8} ${oy - 32} Q${ox} ${oy - 38} ${ox + 8} ${oy - 32} L${ox + 12} ${oy} Z` }), robe));
+-  g.appendChild(h(doc, "path", { d: `M${ox - 8} ${oy - 30} Q${ox} ${oy - 24} ${ox + 8} ${oy - 30}`, stroke: "#4a3421", "stroke-width": "2", fill: "none", "stroke-linecap": "round", opacity: "0.6" }));
+-  g.appendChild(h(doc, "path", { d: `M${ox - 9} ${oy - 34} Q${ox - 12} ${oy - 18} ${ox - 11} ${oy - 6}`, stroke: robe, "stroke-width": "4", fill: "none", "stroke-linecap": "round" }));
+-  g.appendChild(h(doc, "circle", { cx: ox, cy: oy - 47, r: 9, fill: "#eac9a3" }));
+-  g.appendChild(h(doc, "path", { d: `M${ox - 9} ${oy - 49} Q${ox} ${oy - 59} ${ox + 9} ${oy - 49} Q${ox + 4} ${oy - 54} ${ox} ${oy - 54} Q${ox - 4} ${oy - 54} ${ox - 9} ${oy - 49} Z`, fill: "#4a3421" }));
+-  if (pointing) {
+-    const arm = h(doc, "g", { class: "f-point", "data-part": "pointing-arm" });
+-    arm.appendChild(h(doc, "path", { d: `M${ox + 8} ${oy - 30} Q${ox + 22} ${oy - 36} ${ox + 29} ${oy - 41}`, stroke: robe, "stroke-width": "4.5", fill: "none", "stroke-linecap": "round" }));
+-    arm.appendChild(h(doc, "circle", { cx: ox + 30, cy: oy - 42, r: 3.4, fill: "#eac9a3" }));
+-    g.appendChild(arm);
+-  } else {
+-    g.appendChild(h(doc, "path", { d: `M${ox + 9} ${oy - 32} Q${ox + 12} ${oy - 18} ${ox + 11} ${oy - 6}`, stroke: robe, "stroke-width": "4", fill: "none", "stroke-linecap": "round" }));
+-  }
+-  return g;
+-}
+-
+-function buildArt(doc, uid, palette) {
+-  const svg = h(doc, "svg", { viewBox: `0 0 ${SVG_W} ${SVG_H}`, role: "img", "aria-label": text.stageLabel, preserveAspectRatio: "xMidYMid meet", focusable: "false" });
+-  const { defs, fiberId } = paperDefs(doc, uid, { seed: 12 });
+-  const grainId = uid + "-grain";
+-  defs.appendChild(grainPattern(doc, grainId, 21));
+-  svg.appendChild(defs);
+-  const piece = (build, color, o) => paperPiece(doc, build, color, { grainId, ...o });
+-  const path = (d) => () => h(doc, "path", { d });
+-
+-  // fixed back: sky, sun, hills and drifting clouds (modern 示意 only)
+-  svg.appendChild(h(doc, "rect", { x: 0, y: 0, width: SVG_W, height: SVG_H, fill: "#efdcae", filter: `url(#${fiberId})` }));
+-  const far = h(doc, "g", { "data-layer": "far" });
+-  far.appendChild(h(doc, "circle", { cx: 272, cy: 42, r: 15, fill: "#f6e9bf" }));
+-  far.appendChild(piece(path("M-10 126 Q50 90 110 114 Q160 94 210 118 L210 138 L-10 138 Z"), shade(palette.moss, 0.25), { shadow: false }));
+-  far.appendChild(piece(path("M150 128 Q220 96 282 116 Q310 104 332 120 L332 140 L150 140 Z"), shade(palette.moss, 0.1), { shadow: false }));
+-  const drift = h(doc, "g", { class: "f-drift", "data-part": "clouds" });
+-  for (const cx of [70, 230]) {
+-    drift.appendChild(h(doc, "ellipse", { cx, cy: 34, rx: 30, ry: 10, fill: "#fffaf0" }));
+-    drift.appendChild(h(doc, "ellipse", { cx: cx - 16, cy: 39, rx: 18, ry: 7, fill: "#fffaf0" }));
+-  }
+-  far.appendChild(drift);
+-  svg.appendChild(far);
+-
+-  // ground and the path band running left to right
+-  svg.appendChild(h(doc, "path", { d: "M0 140 L332 140 L332 240 L0 240 Z", fill: palette.ochre, filter: `url(#${fiberId})` }));
+-  svg.appendChild(h(doc, "path", { d: "M-6 196 Q90 182 180 192 Q250 200 326 190 L326 222 Q240 232 160 224 Q70 216 -6 226 Z", fill: shade(palette.ochre, 0.22), opacity: "0.8" }));
+-
+-  // stepping stones along the path, one per station
+-  const stones = [];
+-  STATION_X.forEach((x, i) => {
+-    const s = h(doc, "ellipse", { class: "f-stone", "data-part": `station-${i}`, cx: x, cy: FEET_Y + 6, rx: 21, ry: 5.5, fill: "#efe3cc", stroke: shade(palette.ochre, -0.2), "stroke-width": "1" });
+-    stones.push(s);
+-    svg.appendChild(s);
+-  });
+-  // the visible beside stone: the friend's place next to the learner; the drag drop target.
+-  const beside = h(doc, "ellipse", { class: "f-beside", "data-part": "beside-spot", cx: STATION_X[0] + BESIDE_DX, cy: FEET_Y + BESIDE_DY, rx: 22, ry: 6, fill: "#e9d9ae", stroke: shade(palette.moss, -0.1), "stroke-width": "1.4" });
+-  svg.appendChild(beside);
+-
+-  // the learner, baked at the first station; put() moves the group by station delta
+-  const learner = h(doc, "g", { class: "f-mover f-learner", "data-part": "learner" });
+-  learner.appendChild(buildFigure(doc, piece, STATION_X[0], FEET_Y, palette.terracotta, false));
+-  svg.appendChild(learner);
+-
+-  // the good friend, baked at the waiting spot by the path; draggable, with a generous hit area
+-  const friend = h(doc, "g", { class: "f-mover f-friend", "data-part": "friend" });
+-  friend.appendChild(h(doc, "rect", { x: WAITING.x - 28, y: WAITING.y - 62, width: 58, height: 72, fill: "#000000", "fill-opacity": "0", "pointer-events": "all" }));
+-  friend.appendChild(buildFigure(doc, piece, WAITING.x, WAITING.y, palette.moss, true));
+-  svg.appendChild(friend);
+-
+-  return { svg, far, stones, beside, learner, friend };
+-}
+-
+ // This scene plays sound (always captioned), so the shell shows the sound toggle.
+ export const usesAudio = true;
+ 
+@@ -115,8 +37,9 @@ export function mount(el, ctx) {
+   const invite = el_(doc, "p", { class: "friend-invite" }, scene.invite);
+   const dragHint = el_(doc, "p", { class: "friend-note" }, text.dragHint);
+   const stage = el_(doc, "div", { class: "friend-stage", style: `background:${paperBackground()}` });
+-  const art = buildArt(doc, uid, palette);
+-  stage.appendChild(art.svg);
++  const artBg = buildBackdrop(doc, uid);
++  const art = buildStageArt(doc, uid, palette, text.stageLabel);
++  stage.append(artBg, art.svg);
+   const caption = el_(doc, "p", { class: "friend-caption", "data-caption": "1" }, text.startCaption);
+   const mk = (act, label, cls) => el_(doc, "button", { type: "button", class: cls || "friend-act", "data-act": act }, label);
+   const bJoin = mk("join", text.join, "friend-walk");
+@@ -152,7 +75,15 @@ export function mount(el, ctx) {
+   const mq = win && win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
+   const calm = () => !!(ctx.reducedMotion || html.classList.contains("comfort") || (mq && mq.matches));
+ 
+-  const parallax = createParallax(art.svg, [{ el: art.far, depth: 0.4 }], { maxShift: 5, reducedMotion: calm() });
++  const bgLayers = [
++    { el: artBg.querySelector('[data-layer="sky-hills"]'), depth: 0.16 },
++    { el: artBg.querySelector('[data-layer="verge-grass"]'), depth: 0.28 },
++    { el: artBg.querySelector('[data-layer="earth-ground"]'), depth: 0.4 },
++    { el: artBg.querySelector('[data-layer="foreground-verge"]'), depth: 0.55 },
++    { el: art.far, depth: 0.3 },
++    { el: art.mid, depth: 0.65 },
++  ].filter((x) => x.el);
++  const parallax = createParallax(stage, bgLayers, { maxShift: 5, reducedMotion: calm() });
+   const applyCalm = () => {
+     const c = calm();
+     root.setAttribute("data-calm", c ? "1" : "0");
+@@ -168,7 +99,7 @@ export function mount(el, ctx) {
+   let disposed = false;
+   let dragging = false;
+   let friendSpot = { ...WAITING };
+-  const besideSpotFor = (steps) => ({ x: STATION_X[steps] + BESIDE_DX, y: FEET_Y + BESIDE_DY + 4 });
++  const besideHome = besideSpotFor(0);
+ 
+   function placeFigures(game) {
+     const lx = STATION_X[game.steps];
+@@ -177,8 +108,7 @@ export function mount(el, ctx) {
+     friendSpot = { ...spot };
+     put(art.friend, `translate(${(spot.x - WAITING.x).toFixed(1)}px,${(spot.y - WAITING.y).toFixed(1)}px)`);
+     const b = besideSpotFor(game.steps);
+-    art.beside.setAttribute("cx", String(b.x));
+-    art.beside.setAttribute("cy", String(b.y));
++    put(art.beside, `translate(${(b.x - besideHome.x).toFixed(1)}px,${(b.y - besideHome.y).toFixed(1)}px)`);
+     art.stones.forEach((s, i) => s.setAttribute("fill", i <= game.steps ? "#e9d9ae" : "#efe3cc"));
+   }
+ 
+diff --git a/tests/v2/friend/art.test.mjs b/tests/v2/friend/art.test.mjs
+new file mode 100644
+index 0000000..39c61ca
+--- /dev/null
++++ b/tests/v2/friend/art.test.mjs
+@@ -0,0 +1,52 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync, statSync } from "node:fs";
++import { SVG_H, SVG_W, STATION_X, FEET_Y, WAITING, besideSpotFor, backdropSvg } from "../../../runtime/stages/friend.art.mjs";
++
++const artSrc = readFileSync(new URL("../../../runtime/stages/friend.art.mjs", import.meta.url), "utf8");
++const BANNED = /(halo|lotus|throne|temple|buddha|coin|merit\s*score|rank)/i;
++
++test("D-4 backdropSvg(): deterministic, layered, aria-hidden, no text/script/image/href, no banned motifs", () => {
++  const a = backdropSvg();
++  const b = backdropSvg();
++  assert.equal(a, b, "backdropSvg must be deterministic");
++  assert.ok(a.startsWith("<svg"), "returns an svg string");
++  assert.ok(a.includes('aria-hidden="true"'), "backdrop is aria-hidden");
++  assert.ok(a.includes('focusable="false"'), "backdrop is focusable=false");
++  const layers = a.match(/data-layer="[^"]+"/g) || [];
++  assert.ok(layers.length >= 4, `expected >= 4 backdrop layers, got ${layers.length}: ${layers.join(",")}`);
++  for (const name of ["sky-hills", "verge-grass", "earth-ground", "foreground-verge"]) {
++    assert.ok(a.includes(`data-layer="${name}"`), `missing backdrop layer ${name}`);
++  }
++  assert.ok(!/<text[\s>]/.test(a), "no svg text elements (so no unmeasured svg text fills)");
++  assert.ok(!/<script|<image|href=/.test(a), "no script, image or external href");
++  assert.ok(!BANNED.test(a), "no halo/lotus/throne/temple/Buddha-face/coin motifs");
++  const bytes = Buffer.byteLength(a, "utf8");
++  assert.ok(bytes <= 60 * 1024, `backdropSvg string must be <= 60 KB, got ${bytes}`);
++  assert.ok(bytes > 1000, "backdropSvg string is non-trivial");
++});
++
++test("D-4 art geometry: stations, feet line and beside spot match the frozen view model", () => {
++  assert.deepEqual([...STATION_X], [52, 124, 196, 268]);
++  assert.equal(FEET_Y, 208);
++  assert.equal(SVG_W, 320);
++  assert.equal(SVG_H, 240);
++  assert.deepEqual({ ...WAITING }, { x: 34, y: 214 });
++  for (let i = 0; i < STATION_X.length; i++) {
++    const s = besideSpotFor(i);
++    assert.equal(s.x - STATION_X[i], 32, `beside spot stays beside station ${i}, never ahead of it`);
++    assert.equal(s.y - FEET_Y, 14, `beside spot sits just below the station line at ${i}`);
++  }
++});
++
++test("D-4 art source: inline procedural SVG only, hand-authored size budget, no banned motifs", () => {
++  const bytes = statSync(new URL("../../../runtime/stages/friend.art.mjs", import.meta.url)).size;
++  assert.ok(bytes <= 60 * 1024, `friend.art.mjs must be <= 60 KB, got ${bytes}`);
++  assert.ok(!/<text[\s>]/.test(artSrc), "art module draws no svg text");
++  assert.ok(!BANNED.test(artSrc), "art module names no banned motif");
++  assert.ok(!/https?:\/\//.test(artSrc), "no external/network references");
++  assert.ok(!/three|esbuild/.test(artSrc), "no three.js / esbuild");
++  assert.ok(artSrc.includes("paperPiece"), "art is built from the shared paper-cut pieces");
++  assert.ok(artSrc.includes("f-point"), "friend pointing arm is part of the art");
++  assert.ok(artSrc.includes("f-hair"), "figures are drawn from behind (hair cap, no face)");
++});
+diff --git a/tests/v2/friend/e2e.mjs b/tests/v2/friend/e2e.mjs
+index 42d9e80..09c5316 100644
+--- a/tests/v2/friend/e2e.mjs
++++ b/tests/v2/friend/e2e.mjs
+@@ -277,6 +277,68 @@ try {
+     await ctx.close();
+   }
+ 
++  R.group("D-4 art");
++  for (const width of [320, 1440]) {
++    const { ctx, page, errs } = await open(width, { touch: width < 1000 });
++    await R.T(`w${width}: D-4 paper-cut layers present and aria-hidden, state parts visible, no overflow, no SVG text`, async () => {
++      const bg = page.locator(".friend-stage svg.friend-bg");
++      eq(await bg.count(), 1, "backdrop svg present");
++      eq(await bg.getAttribute("aria-hidden"), "true", "backdrop svg aria-hidden");
++      eq(await bg.getAttribute("focusable"), "false", "backdrop svg focusable=false");
++      const bgBox = await bg.boundingBox();
++      ok(bgBox && bgBox.width > 100 && bgBox.height > 80, "backdrop svg has non-zero box");
++      const check = () => page.evaluate(() => {
++        const stage = document.querySelector(".friend-stage");
++        const stageBox = stage.getBoundingClientRect();
++        const stageHtml = stage.innerHTML;
++        const inside = (sel) => {
++          const n = document.querySelector(`.friend-stage ${sel}`);
++          const r = n ? n.getBoundingClientRect() : null;
++          return !!(r && r.width > 0 && r.height > 0 && r.left >= stageBox.left - 26 && r.right <= stageBox.right + 26 && r.top >= stageBox.top - 2 && r.bottom <= stageBox.bottom + 2);
++        };
++        return {
++          bgNames: [...document.querySelectorAll(".friend-stage svg.friend-bg [data-layer]")].map((n) => n.dataset.layer),
++          bgHidden: [...document.querySelectorAll(".friend-stage svg.friend-bg [data-layer]")].every((n) => n.getAttribute("aria-hidden") === "true"),
++          artNames: [...document.querySelectorAll(".friend-stage svg.friend-art [data-layer]")].map((n) => n.dataset.layer),
++          artHidden: [...document.querySelectorAll(".friend-stage svg.friend-art [data-layer]")].every((n) => n.getAttribute("aria-hidden") === "true"),
++          paperPieces: document.querySelectorAll(".friend-stage .paper-piece").length,
++          filters: document.querySelectorAll(".friend-stage filter").length,
++          patterns: document.querySelectorAll(".friend-stage pattern").length,
++          svgTexts: document.querySelectorAll(".friend-stage svg text").length,
++          faces: document.querySelectorAll(".friend-stage .f-eye, .friend-stage .f-mouth").length,
++          hairs: document.querySelectorAll(".friend-stage .f-hair").length,
++          banned: /(halo|lotus|throne|temple|buddha|coin|score|rank|gauge)/i.test(stageHtml),
++          parts: ["[data-part='path']", "[data-part='learner']", "[data-part='friend']", "[data-part='beside-spot']", "[data-part='station-0']", "[data-part='station-1']", "[data-part='station-2']", "[data-part='station-3']", "[data-part='pointing-arm']"].map((sel) => ({ sel, ok: inside(sel) })),
++        };
++      });
++      let c = await check();
++      ok(c.bgNames.length >= 4, "expected >= 4 backdrop layers: " + c.bgNames.join(","));
++      ok(c.bgHidden, "every backdrop layer carries aria-hidden=true");
++      ok(c.artNames.length >= 2, "expected >= 2 stage art layers: " + c.artNames.join(","));
++      ok(c.artHidden, "every decorative art layer carries aria-hidden=true");
++      ok(c.paperPieces >= 20, "paper-piece elements present: " + c.paperPieces);
++      ok(c.filters >= 2 && c.patterns >= 2, `paper filters/patterns present: filters=${c.filters} patterns=${c.patterns}`);
++      eq(c.svgTexts, 0, "no SVG text elements (no unmeasured svg text fills)");
++      eq(c.faces, 0, "no face features drawn (figures seen from behind)");
++      ok(c.hairs >= 4, "hair caps/buns from behind present: " + c.hairs);
++      eq(c.banned, false, "no forbidden motifs in stage art");
++      for (const p of c.parts) ok(p.ok, `state part visible: ${p.sel}`);
++      eq(await page.locator(".friend-stage svg.friend-art").getAttribute("role"), "img", "main art carries the stage description");
++      await noOverflow(page, `D-4 w${width} start`);
++      const mode = width < 1000 ? "tap" : "click";
++      await press(page, mode, "step");
++      await press(page, mode, "join");
++      await press(page, mode, "step");
++      c = await check();
++      for (const p of c.parts) ok(p.ok, `state part still visible after stepping: ${p.sel}`);
++      const pointOpacity = await page.locator('[data-part="pointing-arm"]').evaluate((n) => getComputedStyle(n).opacity);
++      ok(pointOpacity !== "0", "pointing arm shown once joined: " + pointOpacity);
++      await noOverflow(page, `D-4 w${width} joined`);
++      eq(errs.length, 0, errs.join(" | "));
++    });
++    await ctx.close();
++  }
++
+   R.group("drag");
+   {
+     const { ctx, page, errs } = await open(390, { touch: true });
+@@ -448,6 +510,82 @@ try {
+     await ctx.close();
+   }
+ 
++  R.group("theme-contrast");
++  for (const width of [320, 1440]) {
++    const { ctx, page, errs } = await open(width, { touch: width < 1000 });
++    await page.evaluate(() => new Promise((res, rej) => {
++      const l = document.createElement("link");
++      l.rel = "stylesheet";
++      l.href = "/runtime/ui/v2.css";
++      l.onload = res;
++      l.onerror = () => rej(new Error("failed to load /runtime/ui/v2.css"));
++      document.head.appendChild(l);
++    }));
++    const checkContrast = () => page.evaluate(() => {
++      const parseRgb = (str) => {
++        const m = String(str).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
++        return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])] : null;
++      };
++      const blend = (fg, bg) => [
++        fg[0] * fg[3] + bg[0] * (1 - fg[3]),
++        fg[1] * fg[3] + bg[1] * (1 - fg[3]),
++        fg[2] * fg[3] + bg[2] * (1 - fg[3]),
++        1,
++      ];
++      const effectiveBg = (el) => {
++        const chain = [];
++        for (let cur = el; cur; cur = cur.parentElement) chain.push(cur);
++        let acc = [255, 255, 255, 1];
++        for (let i = chain.length - 1; i >= 0; i--) {
++          const c = parseRgb(getComputedStyle(chain[i]).backgroundColor);
++          if (c && c[3] > 0) acc = c[3] >= 1 ? c : blend(c, acc);
++        }
++        return acc;
++      };
++      const lum = ([r, g, b]) => {
++        const f = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
++        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
++      };
++      const ratio = (c1, c2) => {
++        const l1 = lum(c1), l2 = lum(c2);
++        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
++      };
++      const bad = [];
++      for (const n of document.querySelectorAll(".friend *")) {
++        if (n.closest("svg, style, [hidden]")) continue;
++        const own = [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
++        if (!own) continue;
++        const cs = getComputedStyle(n);
++        if (cs.display === "none" || cs.visibility === "hidden") continue;
++        const fg = parseRgb(cs.color);
++        const bg = effectiveBg(n);
++        if (!fg || !bg) continue;
++        const cr = ratio(fg[3] < 1 ? blend(fg, bg) : fg, bg);
++        if (cr < 4.5) bad.push(`${n.tagName}.${n.className} ${cr.toFixed(2)}:1 "${n.textContent.trim().slice(0, 12)}"`);
++      }
++      return bad;
++    });
++    for (const theme of ["light", "dark"]) {
++      await R.T(`w${width} ${theme}: all text pairs >= 4.5:1 across states and no horizontal overflow`, async () => {
++        await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
++        await press(page, "click", "reset");
++        let bad = await checkContrast();
++        eq(bad.length, 0, `${theme} start contrast: ${JSON.stringify(bad)}`);
++        await noOverflow(page, `${theme}-start-${width}`);
++        await press(page, "click", "step");
++        bad = await checkContrast();
++        eq(bad.length, 0, `${theme} alone contrast: ${JSON.stringify(bad)}`);
++        await press(page, "click", "join");
++        await press(page, "click", "step");
++        bad = await checkContrast();
++        eq(bad.length, 0, `${theme} together/closing contrast: ${JSON.stringify(bad)}`);
++        await noOverflow(page, `${theme}-joined-${width}`);
++      });
++    }
++    await R.T(`w${width}: zero console errors in theme-contrast`, async () => { eq(errs.length, 0, errs.join(" | ")); });
++    await ctx.close();
++  }
++
+   R.group("sound");
+   {
+     const { ctx, page, errs } = await open(390, { touch: false });

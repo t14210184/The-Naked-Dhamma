@@ -172,6 +172,60 @@ try {
       await noOverflow(page, "start");
     });
 
+    await R.T("D-4 paper-cut layers and clay/wood props present, aria-hidden, state unobstructed, no overflow", async () => {
+      const bg = page.locator(".food-stage svg.food-bg");
+      eq(await bg.count(), 1, "backdrop svg present");
+      eq(await bg.getAttribute("aria-hidden"), "true", "backdrop svg aria-hidden");
+      eq(await bg.getAttribute("focusable"), "false", "backdrop svg focusable=false");
+      const bgBox = await bg.boundingBox();
+      ok(bgBox && bgBox.width > 100 && bgBox.height > 80, "backdrop svg has non-zero box");
+      const art = page.locator(".food-stage svg.food-art");
+      eq(await art.count(), 1, "stage art svg present");
+      eq((await art.getAttribute("aria-label") || "").includes("畫面是現代改編的示意圖"), true, "stage art labelled with the modern-adaptation stage label");
+
+      const layerCheck = await page.evaluate(() => {
+        const bgLayers = [...document.querySelectorAll(".food-stage svg.food-bg [data-layer]")];
+        const artLayers = [...document.querySelectorAll(".food-stage svg.food-art [data-layer]")];
+        const stageHtml = document.querySelector(".food-stage").innerHTML;
+        const stageBox = document.querySelector(".food-stage").getBoundingClientRect();
+        const visibleParts = ["[data-drop='bowl']", "[data-part='bowl-food']", "[data-part='card-seen']", "[data-part='card-heard']", "[data-part='card-suspected']", "[data-part='steam']", "[data-layer='wood-table']"]
+          .map((sel) => {
+            const n = document.querySelector(`.food-stage ${sel}`);
+            const r = n ? n.getBoundingClientRect() : null;
+            return { sel, ok: !!(r && r.width > 0 && r.height > 0 && r.right > stageBox.left && r.left < stageBox.right && r.bottom > stageBox.top && r.top < stageBox.bottom) };
+          });
+        const hiddenLayers = [...bgLayers, ...artLayers];
+        return {
+          bgNames: bgLayers.map((n) => n.dataset.layer),
+          bgHidden: bgLayers.every((n) => n.getAttribute("aria-hidden") === "true"),
+          artNames: artLayers.map((n) => n.dataset.layer),
+          artHidden: artLayers.every((n) => n.getAttribute("aria-hidden") === "true"),
+          interactiveInHidden: hiddenLayers.filter((n) => n.querySelector("button, a[href], [tabindex], [data-drag-card], [data-drop]")).length,
+          paperPieces: document.querySelectorAll(".food-stage .paper-piece").length,
+          filters: document.querySelectorAll(".food-stage filter").length,
+          patterns: document.querySelectorAll(".food-stage pattern").length,
+          banned: /(halo|lotus|throne|temple|gold|buddha)/i.test(stageHtml),
+          svgTexts: document.querySelectorAll(".food-stage svg text").length,
+          puppets: document.querySelectorAll(".food-stage .pp").length,
+          visibleParts,
+        };
+      });
+      ok(layerCheck.bgNames.length >= 4, "expected >= 4 backdrop layers: " + layerCheck.bgNames.join(","));
+      for (const name of ["sky-hills", "shelter", "far-field", "earth-ground"]) ok(layerCheck.bgNames.includes(name), "backdrop layer present: " + name);
+      ok(layerCheck.bgHidden, "every backdrop layer carries aria-hidden=true");
+      ok(layerCheck.artNames.length >= 3, "expected >= 3 stage art layers: " + layerCheck.artNames.join(","));
+      for (const name of ["far", "mid", "wood-table"]) ok(layerCheck.artNames.includes(name), "stage art layer present: " + name);
+      ok(layerCheck.artHidden, "every decorative art layer carries aria-hidden=true");
+      eq(layerCheck.interactiveInHidden, 0, "aria-hidden layers contain no interactive elements");
+      ok(layerCheck.paperPieces >= 12, "paper-piece elements present: " + layerCheck.paperPieces);
+      ok(layerCheck.filters >= 2 && layerCheck.patterns >= 2, "paperDefs filters and grain patterns present");
+      eq(layerCheck.banned, false, "no forbidden motifs in stage art");
+      eq(layerCheck.svgTexts, 0, "no svg text elements in the picture (icon-only art)");
+      eq(layerCheck.puppets, 0, "no puppet/person figure in the art");
+      for (const vp of layerCheck.visibleParts) ok(vp.ok, `state part visible: ${vp.sel}`);
+      await noOverflow(page, "layers");
+    });
+
     await R.T("every action is a real <button> (no div/span with click handlers on the stage)", async () => {
       const bad = await page.evaluate(() => [...document.querySelectorAll(".food [data-act], .food .food-actions *")].filter((n) => n.tagName !== "BUTTON" && n.tagName !== "DIV").length);
       eq(bad, 0, "non-button actions");
@@ -410,6 +464,17 @@ try {
       eq(await attr(page, "data-checked-seen"), "1", "checked at once with no waiting");
       eq(await page.locator('[data-part="card-seen"]').evaluate((n) => n.dataset.checked), "1");
     });
+    await R.T("reduced-motion: D-4 layers present and parallax layers do not move", async () => {
+      eq(await page.locator(".food-stage svg.food-bg").count(), 1, "backdrop svg present under reduced motion");
+      eq(await page.locator(".food-stage svg.food-art").count(), 1, "stage art svg present under reduced motion");
+      const box = await page.locator(".food-stage").boundingBox();
+      await page.mouse.move(box.x + 5, box.y + box.height / 2);
+      await page.mouse.move(box.x + box.width - 5, box.y + box.height / 2);
+      eq(await page.locator('[data-layer="far"]').getAttribute("transform"), null, "far parallax off");
+      eq(await page.locator('[data-layer="mid"]').getAttribute("transform"), null, "mid parallax off");
+      eq(await page.locator('svg.food-bg [data-layer="shelter"]').getAttribute("transform"), null, "backdrop parallax off");
+      await noOverflow(page, "reduced-motion layers");
+    });
     await R.T("screenshot: reduced motion at 390", async () => { await page.screenshot({ path: `${SHOTS}/food-390-reduced.png`, fullPage: true }); });
     await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();
@@ -422,6 +487,18 @@ try {
       await page.locator(act("check-seen")).click();
       await page.waitForFunction(() => { const c = document.querySelector('[data-part="card-seen"]'); return c && /translate\(0px,28/.test(c.getAttribute("data-t") || ""); });
       await settleCard(page, "seen");
+    });
+    await R.T("parallax moves the decorative layers with the pointer in normal motion", async () => {
+      await page.locator(".food-stage").scrollIntoViewIfNeeded();
+      const box = await page.locator(".food-stage").boundingBox();
+      await page.mouse.move(box.x + 4, box.y + box.height / 2);
+      await page.mouse.move(box.x + 6, box.y + box.height / 2);
+      const t = await page.locator('[data-layer="mid"]').getAttribute("transform");
+      ok(t && t.startsWith("translate(-"), "mid layer moved: " + t);
+      const bt = await page.locator('svg.food-bg [data-layer="shelter"]').getAttribute("transform");
+      ok(bt && bt.startsWith("translate(-"), "backdrop shelter layer moved: " + bt);
+      await page.mouse.move(box.x + box.width + 40, box.y + box.height + 40);
+      await page.waitForTimeout(50);
     });
     await ctx.close();
   }
@@ -487,6 +564,92 @@ try {
       eq(await attr(page, "data-checked-suspected"), "1", "state survives in the store and the new view shows it");
       eq(errs.length, 0, errs.join(" | "));
     });
+    await ctx.close();
+  }
+
+  R.group("theme-contrast");
+  for (const width of [320, 1440]) {
+    const { ctx, page, errs } = await open(width, { touch: false });
+    await page.evaluate(() => new Promise((res, rej) => {
+      const l = document.createElement("link");
+      l.rel = "stylesheet";
+      l.href = "/runtime/ui/v2.css";
+      l.onload = res;
+      l.onerror = () => rej(new Error("failed to load /runtime/ui/v2.css"));
+      document.head.appendChild(l);
+    }));
+    const checkContrast = () => page.evaluate(() => {
+      const parseRgb = (str) => {
+        const m = String(str).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+        return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])] : null;
+      };
+      const blend = (fg, bg) => [
+        fg[0] * fg[3] + bg[0] * (1 - fg[3]),
+        fg[1] * fg[3] + bg[1] * (1 - fg[3]),
+        fg[2] * fg[3] + bg[2] * (1 - fg[3]),
+        1,
+      ];
+      const effectiveBg = (el) => {
+        const chain = [];
+        for (let cur = el; cur; cur = cur.parentElement) chain.push(cur);
+        let acc = [255, 255, 255, 1];
+        for (let i = chain.length - 1; i >= 0; i--) {
+          const c = parseRgb(getComputedStyle(chain[i]).backgroundColor);
+          if (c && c[3] > 0) acc = c[3] >= 1 ? c : blend(c, acc);
+        }
+        return acc;
+      };
+      const lum = ([r, g, b]) => {
+        const f = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      };
+      const ratio = (c1, c2) => {
+        const l1 = lum(c1), l2 = lum(c2);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      };
+      const bad = [];
+      for (const n of document.querySelectorAll(".food *")) {
+        if (n.closest("svg, style, [hidden]")) continue;
+        const own = [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+        if (!own) continue;
+        const cs = getComputedStyle(n);
+        if (cs.display === "none" || cs.visibility === "hidden") continue;
+        const fg = parseRgb(cs.color);
+        const bg = effectiveBg(n);
+        if (!fg || !bg) continue;
+        const cr = ratio(fg[3] < 1 ? blend(fg, bg) : fg, bg);
+        if (cr < 4.5) bad.push(`${n.tagName}.${n.className} ${cr.toFixed(2)}:1 "${n.textContent.trim().slice(0, 12)}"`);
+      }
+      // SVG text (there is none in the icon-only art): measure its rendered fill against the same backdrop.
+      for (const n of document.querySelectorAll(".food svg text")) {
+        const cs = getComputedStyle(n);
+        const fg = parseRgb(cs.fill) || parseRgb(cs.color);
+        const bg = effectiveBg(n);
+        if (!fg || !bg || !n.textContent.trim()) continue;
+        const cr = ratio(fg[3] < 1 ? blend(fg, bg) : fg, bg);
+        if (cr < 4.5) bad.push(`SVGTEXT ${cr.toFixed(2)}:1 "${n.textContent.trim().slice(0, 12)}"`);
+      }
+      return bad;
+    });
+    for (const theme of ["light", "dark"]) {
+      await R.T(`w${width} ${theme}: all text pairs >= 4.5:1 across states and no horizontal overflow`, async () => {
+        await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+        eq(await page.evaluate(() => document.querySelectorAll(".food svg text").length), 0, "no svg text elements (icon-only art, so no svg text fills to contrast)");
+        await press(page, "click", "reset");
+        let bad = await checkContrast();
+        eq(bad.length, 0, `${theme} start contrast: ${JSON.stringify(bad)}`);
+        await noOverflow(page, `${theme}-start-${width}`);
+        await press(page, "click", "check-seen");
+        bad = await checkContrast();
+        eq(bad.length, 0, `${theme} seen contrast: ${JSON.stringify(bad)}`);
+        await press(page, "click", "check-heard");
+        await press(page, "click", "check-suspected");
+        bad = await checkContrast();
+        eq(bad.length, 0, `${theme} all/closing contrast: ${JSON.stringify(bad)}`);
+        await noOverflow(page, `${theme}-closing-${width}`);
+      });
+    }
+    await R.T(`w${width}: zero console errors in theme-contrast`, async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();
   }
 } finally {

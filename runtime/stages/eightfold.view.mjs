@@ -4,10 +4,15 @@
 // ring; dragging a card onto the ring (the visible ring button itself, hit-tested by its own
 // bounding box) dispatches exactly the same PLACE event.
 // The panel is a modern adaptation（現代改編／示意）: not a reconstruction of any historical scene.
+// Above the panel sits the hand-made paper-cut stage (eightfold.art.mjs): cut-paper backdrop layers,
+// a wooden table with a cotton mat, eight equal card tiles, cotton threads, and the empty ring loop.
+// The stage is decorative and aria-hidden; it mirrors placed state onto the tiles in render() and
+// never replaces the buttons, the readout, or the captions, which stay the visible source of state.
 import scene, { extras, text } from "../../content/scenes/eightfold.scene.mjs";
 import { EIGHTFOLD_CSS } from "./eightfold.style.mjs";
 import { CARD_IDS, allTried, isPlaced, outcome, placedCount, toneFor, triedCount } from "./eightfold.mjs";
-import { paperBackground } from "../view2d/paper.mjs";
+import { applyGame as applyArtGame, buildBackdrop, buildStageArt } from "./eightfold.art.mjs";
+import { createParallax, paperBackground, resolvePalette } from "../view2d/paper.mjs";
 
 const el_ = (doc, tag, attrs, ...kids) => {
   const n = doc.createElement(tag);
@@ -31,6 +36,7 @@ export function mount(el, ctx) {
   const win = doc.defaultView;
   const html = doc.documentElement;
   const uid = "eightfold" + (mount.count = (mount.count || 0) + 1);
+  const palette = resolvePalette("adult");
   const offs = [];
   const on = (node, type, fn) => { node.addEventListener(type, fn); offs.push(() => node.removeEventListener(type, fn)); };
 
@@ -40,6 +46,10 @@ export function mount(el, ctx) {
   style.textContent = EIGHTFOLD_CSS;
   const tag = el_(doc, "p", { class: "eightfold-tag" }, `${text.tag}　·　${text.modelTag}`);
   const invite = el_(doc, "p", { class: "eightfold-invite" }, scene.invite);
+  const stage = el_(doc, "div", { class: "eightfold-stage", "aria-hidden": "true", style: `background:${paperBackground()}` });
+  const artBg = buildBackdrop(doc, uid);
+  const art = buildStageArt(doc, uid, palette, text.stageLabel, CARD_IDS);
+  stage.append(artBg, art.svg);
   const panelTitle = el_(doc, "p", { class: "eightfold-paneltitle" }, text.panelLabel, el_(doc, "span", { class: "eightfold-sway", "data-sway": "1", "aria-hidden": "true" }));
   const panel = el_(doc, "section", { class: "eightfold-panel", "aria-label": text.panelLabel, style: `background:${paperBackground("var(--note,#f1e6cc)")}` });
   const cardsHost = el_(doc, "div", { class: "eightfold-cards", role: "group", "aria-label": text.cardsLabel });
@@ -95,16 +105,35 @@ export function mount(el, ctx) {
     el_(doc, "h3", null, text.limitsHeading), el_(doc, "p", { "data-limits": "1" }, scene.closing.limits),
     el_(doc, "p", null, bAgain));
   closeHead.setAttribute("id", uid + "-ct");
-  root.append(style, tag, invite, panel, caption, actions, readout, bSeeClosing, closing);
+  root.append(style, tag, invite, stage, panel, caption, actions, readout, bSeeClosing, closing);
   el.appendChild(root);
 
-  // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
+  // ---- motion preference (reduced-motion media, comfort class/object, ctx flag) ----
   const mq = win && win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  const calm = () => !!(ctx.reducedMotion || html.classList.contains("comfort") || (mq && mq.matches));
+  const isComfort = () => !!(
+    (ctx.comfort && typeof ctx.comfort === "object" ? ctx.comfort.on : ctx.comfort) ||
+    html.classList.contains("comfort")
+  );
+  const calm = () => !!(ctx.reducedMotion || isComfort() || (mq && mq.matches));
   let disposed = false;
-  const applyCalm = () => { root.setAttribute("data-calm", calm() ? "1" : "0"); };
+  // Paper-cut parallax across the backdrop planes plus the far/mid depth layers only; the
+  // tiles, threads, and ring loop stay fixed so the state echo never drifts from the buttons.
+  const bgLayers = [
+    { el: artBg.querySelector('[data-layer="sky-hills"]'), depth: 0.16 },
+    { el: artBg.querySelector('[data-layer="shelter"]'), depth: 0.28 },
+    { el: artBg.querySelector('[data-layer="earth-ground"]'), depth: 0.45 },
+    { el: art.far, depth: 0.3 },
+    { el: art.mid, depth: 0.6 },
+  ].filter((x) => x.el);
+  const parallax = createParallax(stage, bgLayers, { maxShift: 5, reducedMotion: calm() });
+  const applyCalm = () => {
+    const c = calm();
+    root.setAttribute("data-calm", c ? "1" : "0");
+    parallax.setReducedMotion(c);
+  };
   const onMq = () => applyCalm();
   if (mq && mq.addEventListener) mq.addEventListener("change", onMq);
+  const unsubComfort = ctx.comfort && typeof ctx.comfort.subscribe === "function" ? ctx.comfort.subscribe(applyCalm) : null;
   const mo = win && win.MutationObserver ? new win.MutationObserver(applyCalm) : null;
   if (mo) mo.observe(html, { attributes: true, attributeFilter: ["class"] });
 
@@ -154,6 +183,8 @@ export function mount(el, ctx) {
       // ring) card: its readings block is highlighted in the list below the ring (audit-06).
       if (u.readings) u.readings.setAttribute("data-active", game.front === id ? "1" : "");
     }
+    // Mirror the same state onto the decorative stage tiles and threads (state stays in the buttons).
+    applyArtGame(art.tiles, game);
     // Retry stays operable in every state (with nothing in front it only announces why there is
     // nothing to take back), so it must not carry aria-disabled: that state is treated as
     // disabled for clicking. Dim it with data-idle instead.
@@ -333,7 +364,9 @@ export function mount(el, ctx) {
       endDragListeners();
       for (const off of offs) off();
       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
+      if (unsubComfort) unsubComfort();
       if (mo) mo.disconnect();
+      parallax.dispose();
       root.remove();
     },
   };
