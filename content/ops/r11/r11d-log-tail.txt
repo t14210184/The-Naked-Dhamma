@@ -52,3 +52,9 @@
 2026-12-10T23:17:47Z Muse a00-ciefd2762 finished
 2026-12-10T23:17:50Z AGY #66 NODELIVERY: requeued original a0-infra.json once
 2026-12-10T23:22:15Z summary logs/summary-20261210T2322Z.md
+2026-12-10T23:30:21Z PUSHED cycle 3324d1db (m-ciefd2762quest ) bf175d39b4af1c8c3513344e02b281a4fd1c1ee0
+2026-12-11T00:06:38Z CI ci-bf175d3 try0 CI_RED bf175d39b4af1c8c3513344e02b281a4fd1c1ee0 run=48673013433 149603727340:history-browser_(webkit,_0)=failure 149603727539:history-browser_(webkit,_3)=failure
+2026-12-11T00:06:39Z MINOR CI product job 149603727340 on bf175d39 has no attributable FAIL line
+2026-12-11T00:06:39Z MAJOR CI red on bf175d39: product failure not attributable to a scene or scene cap exceeded (see r11d.escalate)
+2026-12-11T00:06:39Z summary logs/summary-20261211T0006Z.md
+2026-12-11T00:06:40Z halt receipt posted to PR #10
