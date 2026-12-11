@@ -168,6 +168,7 @@ agy_check(){ for n in $(cat agy/open.tsv 2>/dev/null); do
     printf 'kind=agy\nid=%s\nsha=%s\nbase=%s\nfiles=%s\nscenes=%s\n' $n $sha $base "$files" "$(scenes_of $files)" > ready/a-$n.meta
     log "AGY #$n staged in ready (${sha:0:8})"; done; }
 agy_post(){ j=$(ls agy/queue/*.json 2>/dev/null | head -1); [ -z "$j" ] && return
+  [ -f agy/hold ] && { [ -f cycle/hold-logged ] || { log "agy-post held: $(head -1 agy/hold)"; touch cycle/hold-logged; }; return; } || rm -f cycle/hold-logged   # v2.2.5: Opus hold while a worker-side blocker is fixed
   if python3 -c 'import json,sys,re;sys.exit(0 if any(re.match(r"(tests/v2/run\.mjs|tests/v2/shared(/|$)|scripts(/|$))",p) for t in json.load(open(sys.argv[1])) for p in t["paths"]) else 1)' $j; then
     mkdir -p agy/blocked; mv $j agy/blocked/; esc "R3-A: $(basename $j) names tests/v2/run.mjs, tests/v2/shared/ or scripts/; not posted (rewrite as diagnosis-only)"; return; fi
   [ $(( $(now) - $(cat cycle/start) )) -ge $POST_MAX ] && return   # late in a cycle: wait for the next common base

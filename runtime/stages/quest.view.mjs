@@ -28,7 +28,7 @@ export function mount(el, ctx) {
   const palette = resolvePalette("adult");
 
   // ---- DOM ----
-  const rootAttrs = { class: "quest", "data-quest": "1", "data-at": "", "data-all": "0", "data-calm": "0", "data-comfort": "0" };
+  const rootAttrs = { class: "quest", "data-quest": "1", "data-drag": "idle", "data-at": "", "data-all": "0", "data-calm": "0", "data-comfort": "0" };
   for (const k of STOPS) rootAttrs[`data-viewed-${k}`] = "0";
   const root = el_(doc, "div", rootAttrs);
   const style = el_(doc, "style", { "data-quest-style": "1" });
@@ -40,6 +40,9 @@ export function mount(el, ctx) {
   const artBg = buildBackdrop(doc, uid);
   const art = buildStageArt(doc, uid, palette, text.stageLabel);
   stage.append(artBg, art.svg);
+  // No <image> exists in this art today; if one is ever added it must not become a native
+  // drag source that cancels the traveller drag in WebKit.
+  for (const img of stage.querySelectorAll("image")) { img.setAttribute("draggable", "false"); img.setAttribute("pointer-events", "none"); }
   const caption = el_(doc, "p", { class: "quest-caption", "data-caption": "1" }, text.startCaption);
   const mk = (act, label, cls) => el_(doc, "button", { type: "button", class: cls || "quest-act", "data-act": act }, label);
   const walkButtons = {};
@@ -247,9 +250,23 @@ export function mount(el, ctx) {
     if (ev.pointerId === dragStart.id) return true;
     return dragStart.pointerType === "mouse" && (ev.pointerType === "mouse" || ev.pointerType == null);
   }
+  // A mouse pointercancel in the same gesture right after the press (WebKit can fire one when
+  // a native drag/selection gesture starts) must not snap the traveller home and lose the
+  // press: the following mouse moves still track and pointerup/mouseup ends the drag. Touch
+  // and pen keep the strict cancel-ends-drag semantics below. data-drag is display-only state
+  // for diagnostics (idle | live | cancel:<event type> | end:<event type>).
+  function isMouseDrag(ev) {
+    const pt = (ev && ev.pointerType) || (dragStart && dragStart.pointerType) || null;
+    return !pt || pt === "mouse";
+  }
   function endDrag(ev, cancelled) {
     if (dragIdx < 0) return;
+    if (cancelled && isMouseDrag(ev)) {
+      root.setAttribute("data-drag", `cancel:${ev && ev.type ? ev.type : "pointercancel"}`);
+      return;
+    }
     if (!samePointer(ev)) return;
+    root.setAttribute("data-drag", cancelled ? `cancel:${ev && ev.type ? ev.type : "pointercancel"}` : `end:${ev && ev.type ? ev.type : "unknown"}`);
     dragIdx = -1;
     dragStart = null;
     const zone = ev && !cancelled ? zoneAt(ev) : null;
@@ -298,6 +315,7 @@ export function mount(el, ctx) {
     if (!p) return;
     dragIdx = 0;
     dragStart = { p, spot: { ...currentSpot }, id: ev.pointerId, pointerType: ev.pointerType };
+    root.setAttribute("data-drag", "live");
     for (const n of [art.token.gx, art.token.gy]) { if (n.style) n.style.transition = "none"; }
     ev.preventDefault();
   }
@@ -316,6 +334,21 @@ export function mount(el, ctx) {
   offs.push(on(art.svg, "pointermove", (ev) => { if (dragIdx >= 0) moveDrag(ev); }));
   offs.push(on(art.svg, "pointerup", (ev) => endDrag(ev, false)));
   offs.push(on(art.svg, "pointercancel", (ev) => endDrag(ev, true)));
+  // The stage has no draggable content: a native WebKit drag/selection gesture started from
+  // the press must never cancel the traveller drag, so both are always prevented on the svg.
+  offs.push(on(art.svg, "dragstart", (ev) => ev.preventDefault()));
+  offs.push(on(art.svg, "selectstart", (ev) => ev.preventDefault()));
+  // Mouse fallback: if pointerdown was missing or retargeted in WebKit, a mousedown on the
+  // token/svg within reach of the traveller's current spot still starts the same drag
+  // (guarded by dragIdx, so a pointerdown-started drag is untouched).
+  const tryMouseDrag = (ev) => {
+    if (disposed || dragIdx >= 0) return;
+    const p = svgPoint(ev);
+    if (!p) return;
+    if (Math.hypot(p.x - currentSpot.x, p.y - currentSpot.y) < 30) beginDrag(ev);
+  };
+  offs.push(on(art.token.gx, "mousedown", tryMouseDrag));
+  offs.push(on(art.svg, "mousedown", tryMouseDrag));
   // Window tracking for steps and releases outside the SVG (see the note at beginDrag):
   // registered at mount and removed in dispose; every handler no-ops unless a drag is live.
   if (win) {

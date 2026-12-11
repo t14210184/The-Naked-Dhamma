@@ -1,0 +1,1 @@
+quest	FAIL drag drag without pointer capture still tracks outside the stage and ends cleanly on release :: token moved while outside stage without pointer capture: translate(0.0px,0px)

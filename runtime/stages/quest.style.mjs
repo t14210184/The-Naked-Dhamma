@@ -17,6 +17,8 @@ export const QUEST_CSS = `
 .quest .quest-stage svg{display:block;width:100%;height:100%}
 .quest .quest-stage .quest-bg{position:absolute;inset:0;z-index:0;pointer-events:none}
 .quest .quest-stage .quest-art{position:relative;z-index:1}
+.quest .quest-stage svg,.quest .quest-stage svg *,.quest .q-token{-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
+.quest .quest-stage svg image{pointer-events:none;-webkit-user-drag:none}
 .quest .quest-caption{min-height:3.4em;background:var(--q-surface);color:var(--q-ink);border:1px solid var(--q-line);border-radius:10px;padding:.5em .8em;margin:.5em 0}
 .quest .quest-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6em 0}
 .quest button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--q-ink);background:var(--q-surface);border:2px solid var(--q-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}

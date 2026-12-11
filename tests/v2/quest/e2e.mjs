@@ -396,10 +396,57 @@ try {
           return { x: b.x, y: b.y, width: b.width, height: b.height };
         });
         const stageBox = await page.locator(".quest-stage").boundingBox();
+        const pressX = tokBox.x + tokBox.width / 2;
+        const pressY = tokBox.y + tokBox.height / 2;
         await page.mouse.move(tokBox.x + tokBox.width / 2, tokBox.y + tokBox.height / 2);
+        // QUEST-DRAG-TRACE diagnostics (additions only; no assertion or mouse sequence changes):
+        // capture-phase window recorder installed before mouse.down so a press that never
+        // starts the drag, or is cancelled at once, is visible in the CI log either way.
+        await page.evaluate(() => {
+          window.__questDragTrace = [];
+          window.__questDragTraceOffs = [];
+          const rec = (ev) => {
+            try {
+              const t = ev.target;
+              const partEl = t && typeof t.closest === "function" ? t.closest("[data-part]") : null;
+              window.__questDragTrace.push({
+                type: ev.type,
+                target: t ? t.tagName || t.nodeName || null : null,
+                part: partEl ? partEl.getAttribute("data-part") : null,
+                pointerId: ev.pointerId != null ? ev.pointerId : null,
+                pointerType: ev.pointerType != null ? ev.pointerType : null,
+                clientX: ev.clientX != null ? ev.clientX : null,
+                clientY: ev.clientY != null ? ev.clientY : null,
+                defaultPrevented: !!ev.defaultPrevented,
+              });
+            } catch (_) { /* recorder must never perturb the drag under test */ }
+          };
+          for (const ty of ["pointerdown", "pointermove", "pointerup", "pointercancel", "mousedown", "mousemove", "mouseup", "dragstart", "selectstart", "lostpointercapture"]) {
+            window.addEventListener(ty, rec, { capture: true });
+            window.__questDragTraceOffs.push(() => window.removeEventListener(ty, rec, { capture: true }));
+          }
+        });
         await page.mouse.down();
         await page.mouse.move(stageBox.x + stageBox.width / 2, stageBox.y + stageBox.height + 40, { steps: 8 });
         const movedT = await page.locator('[data-part="token"]').getAttribute("data-t");
+        try {
+          const dragTrace = await page.evaluate((press) => {
+            const tok = document.querySelector('[data-part="token"]');
+            const tb = tok ? tok.getBoundingClientRect() : null;
+            const hit = document.elementFromPoint(press.x, press.y);
+            const hitPart = hit && typeof hit.closest === "function" ? hit.closest("[data-part]") : null;
+            const rootEl = document.querySelector(".quest");
+            return {
+              events: (window.__questDragTrace || []).slice(0, 40),
+              tokenRect: tb ? { x: tb.x, y: tb.y, width: tb.width, height: tb.height } : null,
+              pressFromPoint: hit ? { tag: hit.tagName || hit.nodeName || null, part: hitPart ? hitPart.getAttribute("data-part") : null } : null,
+              dragState: rootEl ? rootEl.getAttribute("data-drag") : null,
+            };
+          }, { x: pressX, y: pressY });
+          console.log("QUEST-DRAG-TRACE " + JSON.stringify({ ...dragTrace, press: { x: pressX, y: pressY }, movedT }));
+        } catch (traceErr) {
+          console.log("QUEST-DRAG-TRACE " + JSON.stringify({ error: String((traceErr && traceErr.message) || traceErr), press: { x: pressX, y: pressY }, movedT }));
+        }
         ok(movedT && movedT !== "translate(0.0px,0px)", `token moved while outside stage without pointer capture: ${movedT}`);
         await page.mouse.up();
         ok((await page.locator(".quest-caption").innerText()).includes("沒有停靠"), "release outside stage ended drag and announced dropped-elsewhere");
@@ -407,6 +454,11 @@ try {
         await dragTo(page, '[data-part="token"]', '[data-part="stop-first"]');
         eq(await attr(page, "data-at"), "first", "drag without pointer capture to stop-first still views it");
       } finally {
+        await page.evaluate(() => {
+          if (window.__questDragTraceOffs) for (const off of window.__questDragTraceOffs) { try { off(); } catch (_) { /* already gone */ } }
+          delete window.__questDragTraceOffs;
+          delete window.__questDragTrace;
+        });
         await page.evaluate(() => {
           const tok = document.querySelector('[data-part="token"]');
           if (tok && window.__origSetCapture) tok.setPointerCapture = window.__origSetCapture;
