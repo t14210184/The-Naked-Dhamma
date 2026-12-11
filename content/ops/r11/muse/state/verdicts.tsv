@@ -219,3 +219,5 @@ ci3e7d8acquest	2026-12-11T01:14:46Z	base=be1f0ff3916a	round=1	dispatch_rc=0	file
 ## ALLDONE muse/running/a00-ci3e7d8ac.tsv 2026-12-11T01:14:46Z
 cica235a0quest	2026-12-11T02:23:14Z	base=ca235a0278e5	round=1	dispatch_rc=0	files=4	PASS
 ## ALLDONE muse/running/a00-cica235a0.tsv 2026-12-11T02:23:14Z
+runwin01	2026-12-11T03:11:50Z	base=b9d42cff6284	round=1	dispatch_rc=0	files=2	PASS
+## ALLDONE muse/running/a00-runwin.tsv 2026-12-11T03:11:50Z
