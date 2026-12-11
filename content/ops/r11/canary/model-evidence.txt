@@ -1,0 +1,3 @@
+      3 modelID=muse-ember-1.1-free
+      3 providerID=opencode
+no auth.json (no billing identity)

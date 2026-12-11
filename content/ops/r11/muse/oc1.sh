@@ -8,5 +8,5 @@ exec env -i PATH=$S/muse/oc/node_modules/.bin:/usr/local/bin:/usr/bin:/bin HOME=
   OPENCODE_CONFIG=$CFG OPENCODE_DISABLE_AUTOUPDATE=1 OPENCODE_DISABLE_SHARE=1 \
   OPENCODE_DISABLE_LSP_DOWNLOAD=1 OPENCODE_DISABLE_DEFAULT_PLUGINS=1 OPENCODE_DISABLE_MODELS_FETCH= \
   HTTPS_PROXY="$HTTPS_PROXY" HTTP_PROXY="$HTTP_PROXY" https_proxy="$https_proxy" http_proxy="$http_proxy" NO_PROXY="$NO_PROXY" no_proxy="$no_proxy" \
-  NODE_EXTRA_CA_CERTS="${CA_BUNDLE:-/root/.ccr/ca-bundle.crt}" SSL_CERT_FILE="${CA_BUNDLE:-/root/.ccr/ca-bundle.crt}" \
+  NODE_EXTRA_CA_CERTS="${CA_BUNDLE:-/etc/ssl/certs/ca-certificates.crt}" SSL_CERT_FILE="${CA_BUNDLE:-/etc/ssl/certs/ca-certificates.crt}" \
   opencode "$@"

@@ -2,6 +2,17 @@
 
 本檔是 R11_REBUILD 施工的**營運規格**：誰做什麼、何時喚醒裁決者、遇到什麼狀況如何處理。內容資格以 [CONSTITUTION.md](../CONSTITUTION.md) 與 [CONSTRUCTION_R9.md](CONSTRUCTION_R9.md) 為最高依據，本檔不放寬任何一條。
 
+## ★ 2026-12-11 Antigravity Opus 接管進度（V8.2；Claude 額度保全中途保存，Neon HIGH 可直接接續）
+
+- **已完成並保存（content/ops/r11）**：`ws.sh`（由 Issue #11 動態解析 PR/分支並驗證 OPEN、同 repo，失敗即拒絕）；`muse-guard.sh`（每次 Muse 請求前驗證台北時窗 12/16 15:30 停派、15:59 停推論、精確 pin `opencode/muse-ember-1.1-free`、Zen 供應及 models.dev 零價格；不明即 DENY）；`muse/dispatch.sh` v2.3（呼叫 guard、timeout 不超過推論截止、事後由 OpenCode 日誌驗證 providerID/modelID，否則丟棄補丁）；`restore.sh` v2.3（還原 `queues/running` 的 TSV/RC 至 `muse/running`，舊 PID 只存 `.pid.stale` 不作存活證據；還原 policy/planner；預設建立 `policy/NO_NEW_AGY`）；`muse/oc1.sh`/`oc.sh` CA 預設改為 `/etc/ssl/certs/ca-certificates.crt`；`policy/NO_NEW_AGY`。Muse Canary 實測 PASS（`canary/RESULT.md`）。
+- **尚未完成（下一位總控依序做，不重做上列）**：
+  1. `r11d.sh` 尚為 v2.2.8，**不可啟動**。需改：(a) 讀 `cycle/ws.env`（ws.sh）取代硬編分支/PR #10（ls-remote、ops_commit、receipt、agy_post target_ref；`ci-chain.sh` 的 `CI_PR`；`commit-push.sh` 的 BR 與 Claude 身分/Session 尾註→真實控制者 `R11_CONTROLLER` 記錄）；(b) `agy_post`、`agy_audit`、`agy_fail` 重派、`muse_rework` integ2 診斷在 `policy/NO_NEW_AGY` 存在時改寫 `planner/escalations.tsv`，不入 agy/queue；`agy-post.sh` 亦須拒絕；(c) `muse_fix_from_audit` 依場景聚合去重 FIX 行，每場景每 SHA 一票、fixcount 每實際輪次只加一次且冪等，超過3輪→planner（quest 已=3：#72 三條 quest finding 保留為未解，不得第4輪）；(d) `muse_poll` 無 pid 檔時 `kill -0 0` 誤判存活，須改為 pid 檔存在且 >1 才檢查；(e) `ops_sync` 持久化 `policy/`、`planner/`、`ws.sh`、`muse-guard.sh`、`agy/hold`；(f) `muse_start` 前呼叫 `muse-guard.sh dispatch`。
+  2. 跑 `drill/drill.sh` 44 項＋新增負測（running 還原 round-trip、NO_NEW_AGY 全入口、FIX 聚合、時窗/價格 DENY）。
+  3. 整合：a-71（`ready/a-71.diff`）、#72 交付 `agy-delivery/r11-agy-audit-b9d42cff-aa192cb5-a@70b16c0a`（agy-verify 後 stage）、q04 t313–t316 既有 patch（`r11d.sh 0 muse-finish muse/running/q04.tsv`，不重推論）→ cycle gate → 新 SHA 九項 QA 綠才關 #71/#72。
+  4. q05–q09：先1–2張 Canary 票，通過後最多4並行；只用 muse-ember-1.1-free。
+- **環境重建（約5分鐘）**：`bash content/ops/r11/restore.sh content/ops/r11 ~/r11s`；`npm --prefix ~/r11s/muse/oc ci && (cd ~/r11s/muse/oc/node_modules/opencode-ai && node postinstall.mjs)`；`npm --prefix ~/r11s install --no-save playwright@1.57.0 @axe-core/playwright@4.10.2 && (cd ~/r11s && npx playwright install --with-deps chromium)`；`sudo apt-get install -y fonts-noto-cjk python3-pil python3-yaml`；`git -C <repo> worktree add --detach ~/r11s/wt-int2 origin/<head_ref>`。容器非永久：本雲端 VM 無 crontab/user systemd，背景 daemon 只在 VM 存活期間有效。
+- **Opus→Neon**：本環境未驗證有可靠自動模型接棒；不得假裝自動切換。人工接管指令：「讀 Issue #11 → PR HEAD → 本節，從『尚未完成』第1項接續；不重做已保存項目；不派 Hydrogen；不等 CI 輪詢。」
+
 ## ★ 2026-12-11 Claude 停機交接（新總控：Gemini 4 Neon）
 
 **狀態：Claude Cloud 監督器 r11d v2.2.8 已以 `r11d.stop` 正常停止；Claude 不再自行啟動第二套整合者。** Claude 只保留為重大事故與獨立裁決備援。
