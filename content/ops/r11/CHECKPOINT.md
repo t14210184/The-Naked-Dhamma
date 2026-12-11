@@ -127,3 +127,5 @@ CI product failures on bf175d3: -> Muse tickets a00-cibf175d3
 - cycle ea4f0879 (m-t305 m-t306 m-t307 m-t308 ) 3e7d8ac
 CI product failures on 3e7d8ac: dead quest -> Muse tickets a00-ci3e7d8ac
 2026-12-11T01:08:43Z v2.2.3: AGY checks back to the 4 mandatory (worker OWNER_GATE_POLICY rejected #67 with 2); v2.2.1 review-only exception withdrawn. Cycle ea4f0879 -> 3e7d8ac (t305-t308 dead/dependent/dhamma-gift/eight-thoughts) CI webkit0/1 RED, attributed dead+quest, fix tickets queued
+- ops v2.2.3: AGY tickets carry all four mandatory checks (#67 owner-gate rejection); cycle 3e7d8ac CI triage be1f0ff
+- 2026-12-11T01:16:27Z v2.2.4: AGY prompts now append the proven [Delivery guard]+common rules (#59/#60 had them; #66/#68 empty_diff lacked them) and a [Deliverable] write-the-file line; queued audits list files to read; checks/model unchanged

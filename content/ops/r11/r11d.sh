@@ -125,7 +125,7 @@ agy_audit(){ id=audit-${1:0:8}; f=content/reviews/agy-audit-${1:0:8}.md
   python3 - "$id" "$f" "$2" > agy/queue/$id.json <<'PY'
 import json,sys
 i,f,sc=sys.argv[1:4]
-p=("Independent audit (read-only except the review file) of the art/interaction just integrated for scenes: "+sc+". For each scene: (1) content fidelity: art depicts only what content/scenes/<scene>.scene.mjs and its registry claims say, no invented events/dialogue, versions not merged, no merit/karma as quantity; (2) D-5 no identifiable Buddha face, D-6 nothing traced/copied, historical props only, no halos/lotus thrones/later temple architecture; (3) dignity: no caricature of disabled, poor, sick or suffering people, nothing frightening for children; (4) interaction quality at 390 and 1440 px, keyboard path, reduced motion, light and dark contrast incl. SVG text fills and background images; (5) anatomy of humans/animals. "
+p=("Independent audit (read-only except the review file) of the art/interaction just integrated for scenes: "+sc+". For each scene <s> read content/scenes/<s>.scene.mjs, runtime/stages/<s>.view.mjs and <s>.style.mjs, assets/v2/<s>/ (if present), s/<s>.html, tests/v2/<s>/e2e.mjs and the scene's claim and witness records in scripts/data (claims-registry.mjs, evidence-registry.mjs). Then check: (1) content fidelity: art depicts only what content/scenes/<scene>.scene.mjs and its registry claims say, no invented events/dialogue, versions not merged, no merit/karma as quantity; (2) D-5 no identifiable Buddha face, D-6 nothing traced/copied, historical props only, no halos/lotus thrones/later temple architecture; (3) dignity: no caricature of disabled, poor, sick or suffering people, nothing frightening for children; (4) interaction quality at 390 and 1440 px, keyboard path, reduced motion, light and dark contrast incl. SVG text fills and background images; (5) anatomy of humans/animals. "
    "Write "+f+": one table row per scene x check with PASS/FAIL/NOT_RUN and exact file:line evidence; then a section 'Required fixes' listing each FAIL as one line starting 'FIX <scene>: <concrete change>'. Do not edit any other file. Human/device checks stay NOT_RUN.")
 print(json.dumps([{"title":"[AGY-TASK] R11 audit "+i,"kind":"audit","paths":[f],"expected":[f],"prompt":p}]))
 PY
@@ -176,7 +176,7 @@ agy_post(){ j=$(ls agy/queue/*.json 2>/dev/null | head -1); [ -z "$j" ] && retur
   B=$(cat cycle/base); rm -f agy/post.ids
   python3 - $j $B "$(basename $j)" agy/task_ids.txt agy/post.ids > agy/post.json <<'PY' || { mkdir -p agy/blocked; mv $j agy/blocked/; esc "AGY $(basename $j): no valid task_id ($(cat agy/post.ids 2>/dev/null)); not posted"; return; }
 import json,sys,re
-T=json.load(open(sys.argv[1])); h=sys.argv[2]; fn=sys.argv[3]; led=set(open(sys.argv[4]).read().split()); out=[]; ids=[]
+GUARD=open('agy/common-guard.txt',encoding='utf-8').read(); T=json.load(open(sys.argv[1])); h=sys.argv[2]; fn=sys.argv[3]; led=set(open(sys.argv[4]).read().split()); out=[]; ids=[]
 # task_id = stable original job id (file name without requeue prefixes) + requeue level + base: never the free-text title
 b=fn; lvl=0
 while b.startswith("r1-"): b=b[3:]; lvl+=1
@@ -190,8 +190,10 @@ for i,t in enumerate(T):
   # v2.2.3: the worker OWNER_GATE_POLICY requires all four checks on every ticket (#67 REJECTED_VALIDATION); the v2.2.1 two-check
   # review-only variant is withdrawn: never relax worker limits. Review-only scope stays enforced by allowed_paths/expected_files.
   CK=["v2-unit","build-v2-check","verify-product-state","verify-content-scope"]
+  # v2.2.4: #66/#68 empty_diff — daemon prompts lacked the [Delivery guard] + common rules that the completed #59/#60 carried; append them verbatim
+  P=t["prompt"]+"\n\n[Deliverable] Create or update every expected file ("+", ".join(t["expected"])+") with real content using your file editing tool inside the workspace. A reply in chat, a plan, or an analysis without writing the file is NOT a delivery. Shell commands are not available to you; do not try to run tests yourself (the worker runs the checks after you finish): record anything you could not run as NOT_RUN in the file.\n\n"+GUARD
   d={"schema":1,"mode":"task","task_id":tid,"target_ref":"feature/history-v2-evidence-museum","base_sha":h,"push_delivery":True,"max_rework_attempts":2,
-     "subtasks":[{"slot":"a","model":"gemini-4-hydrogen-high","effort":"high","allowed_paths":t["paths"],"expected_files":t["expected"],"checks":CK,"prompt":t["prompt"]}]}
+     "subtasks":[{"slot":"a","model":"gemini-4-hydrogen-high","effort":"high","allowed_paths":t["paths"],"expected_files":t["expected"],"checks":CK,"prompt":P}]}
   out.append({"title":t["title"],"body":"R11 "+t["kind"]+" ticket on common cycle base `"+h+"` (live PR #10 HEAD; the supervisor does not push until this cycle closes). Model gemini-4-hydrogen-high, effort high only: no other model, no other effort, no automatic fallback, no paid mode. Scope is mutually exclusive with open Muse work. An empty delivery is not completion.\n\n<!-- AGY_DISPATCH_BEGIN -->\n```json\n"+json.dumps(d,indent=2)+"\n```\n<!-- AGY_DISPATCH_END -->\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_"})
 open(sys.argv[5],"w").write("\n".join(ids)+"\n"); print(json.dumps(out))
 PY

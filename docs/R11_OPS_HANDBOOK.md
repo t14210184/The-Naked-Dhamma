@@ -49,6 +49,7 @@
    - **task_id（v2.2）**：取自原始工單檔名（去除 `r1-` 重派前綴，以 `-r1` 標記層級），加基準 SHA 前 8 碼，例如 `r11-agy-a0-infra-efd27623`；絕不取自標題。派發前必須符合 Worker 安全 slug `[a-z0-9]+(-[a-z0-9]+)*`、長度 ≤64，且不與 `agy/task_ids.txt`（本地紀錄＋全部 `[AGY-TASK]` issue 本文）重複；重複時加 `-n2`…；不合格則不派發，移入 `agy/blocked/` 並升級 minor。不放寬 Worker 檢查。
    - **R3-A**：AGY 不得自主修改 `tests/v2/run.mjs`、`tests/v2/shared/`、`scripts/`。任何允許路徑觸及上述者，監督程式不派發，移入 `agy/blocked/` 並升級 minor。基礎設施問題只派「限定範圍根因診斷＋修復方案」（只寫 `content/reviews/`），由具權限的整合者實作。不得解除 R3-A。
    - **檢查項（v2.2.3）**：每張AGY票一律帶四項 `v2-unit`、`build-v2-check`、`verify-product-state`、`verify-content-scope`（Worker OWNER_GATE_POLICY強制；#67以兩項被REJECTED_VALIDATION）。v2.2.1的審查票兩項例外已撤回，不得放寬Worker限制；審查票範圍仍由allowed_paths／expected_files限定。#66實為a0-infra票`empty_diff`，非檢查項造成。
+   - **交付守則（v2.2.4）**：#66（407秒）、#68（92秒）四項檢查下皆`empty_diff`。比對唯一完成的#59／#60：當時提示含〔Delivery guard〕與共同硬規則（約4 KB），監督程式生成的提示僅約1 KB且缺此段。v2.2.4起每張票提示末尾逐字附加`agy/common-guard.txt`（取自#33已驗證文字）及〔Deliverable〕段：必須以檔案編輯工具寫入每個expected file，聊天回覆或分析不算交付；Worker不提供shell，未執行項目寫NOT_RUN。審查票另列每場景須讀的檔案。不改Worker限制、模型或檢查項。
    - 模型只能是 `gemini-4-hydrogen-high`，effort 只能是 `high`；禁止其他模型、其他等級、自動備援與付費模式。工單本文明載此限制。
 4. **Muse**：
    - 逐佇列（每佇列 4 場景）在週期基準上施工。autopilot 以分離程序執行（`muse/running/<佇列>.tsv/.pid/.rc`），監督迴圈每輪只輪詢，**AGY 收件、裁決與摘要不等待 Muse**。程序無結束碼即消失（容器回收）時，已有判定者照常進 gate，未完成票只重新排入一次（`<佇列>-resume`）。
