@@ -234,16 +234,23 @@ export function mount(el, ctx) {
     return null;
   }
   let dragStart = null;
-  let dragOffs = [];
-  function endDragListeners() {
-    for (const off of dragOffs) off();
-    dragOffs = [];
+  // Only the pointer that started the drag may move or end it. A mouse drag accepts any
+  // mouse move/release: there is only one mouse pointer, and WebKit can present moves
+  // that land outside the pressed SVG (retargeted to the page below the stage) under a
+  // different pointerId than the pointerdown that started the drag, so an id-strict
+  // check on mouse moves would silently drop every outside-stage step. Touch and pen
+  // drags keep the strict id check, and events without a pointerId (the mousemove /
+  // mouseup fallback below) are treated as the dragging pointer.
+  function samePointer(ev) {
+    if (!ev || !dragStart) return true;
+    if (ev.pointerId == null || dragStart.id == null) return true;
+    if (ev.pointerId === dragStart.id) return true;
+    return dragStart.pointerType === "mouse" && (ev.pointerType === "mouse" || ev.pointerType == null);
   }
   function endDrag(ev, cancelled) {
     if (dragIdx < 0) return;
-    if (dragStart && dragStart.id != null && ev && ev.pointerId != null && ev.pointerId !== dragStart.id) return;
+    if (!samePointer(ev)) return;
     dragIdx = -1;
-    endDragListeners();
     dragStart = null;
     const zone = ev && !cancelled ? zoneAt(ev) : null;
     if (zone) {
@@ -262,7 +269,7 @@ export function mount(el, ctx) {
   }
   function moveDrag(ev) {
     if (dragIdx < 0 || !dragStart) return;
-    if (dragStart.id != null && ev.pointerId != null && ev.pointerId !== dragStart.id) return;
+    if (!samePointer(ev)) return;
     const p = svgPoint(ev);
     if (!p) return;
     const nx = dragStart.spot.x + (p.x - dragStart.p.x);
@@ -272,24 +279,25 @@ export function mount(el, ctx) {
   }
   // No pointer capture is taken for a drag. Capture state (and the lostpointercapture that
   // follows a finished drag, with the mouse pointerId reused by the next drag) can leak into
-  // the NEXT drag and cancel it. Instead move/up/cancel are tracked on the window while a
-  // drag is live, so release outside the SVG still finishes the drag wherever it happens;
+  // the NEXT drag and cancel it. Instead move/up/cancel are tracked on the window, so a drag
+  // keeps tracking and still ends wherever the pointer is released, outside the SVG included;
   // the drop is decided by pointer position alone, exactly like the buttons.
-  function attachDragListeners() {
-    if (!win) return;
-    endDragListeners();
-    const add = (type, fn) => { win.addEventListener(type, fn); dragOffs.push(() => win.removeEventListener(type, fn)); };
-    add("pointermove", (ev) => { if (dragIdx >= 0) moveDrag(ev); });
-    add("pointerup", (ev) => { if (dragIdx >= 0) endDrag(ev, false); });
-    add("pointercancel", (ev) => { if (dragIdx >= 0) endDrag(ev, true); });
-  }
+  //
+  // The window handlers are registered permanently at mount (removed in dispose, like the
+  // fruit scene) rather than attached inside pointerdown, and a mousemove/mouseup pair rides
+  // alongside the pointer handlers: in WebKit the traveller stopped tracking as soon as the
+  // pointer left the stage when the only outside-stage feed was a pointermove listener added
+  // mid-gesture during pointerdown, so steps over the page below the stage never reached
+  // moveDrag and the token stayed at its home transform. With the handlers in place before
+  // any press, and the compat mouse events carrying the same client coordinates, outside
+  // steps reach moveDrag whichever event family the browser delivers for them; both feeds
+  // are guarded by dragIdx/samePointer and are idempotent for the same coordinates.
   function beginDrag(ev) {
     if (disposed || dragIdx >= 0) return;
     const p = svgPoint(ev);
     if (!p) return;
     dragIdx = 0;
-    dragStart = { p, spot: { ...currentSpot }, id: ev.pointerId };
-    attachDragListeners();
+    dragStart = { p, spot: { ...currentSpot }, id: ev.pointerId, pointerType: ev.pointerType };
     for (const n of [art.token.gx, art.token.gy]) { if (n.style) n.style.transition = "none"; }
     ev.preventDefault();
   }
@@ -308,6 +316,15 @@ export function mount(el, ctx) {
   offs.push(on(art.svg, "pointermove", (ev) => { if (dragIdx >= 0) moveDrag(ev); }));
   offs.push(on(art.svg, "pointerup", (ev) => endDrag(ev, false)));
   offs.push(on(art.svg, "pointercancel", (ev) => endDrag(ev, true)));
+  // Window tracking for steps and releases outside the SVG (see the note at beginDrag):
+  // registered at mount and removed in dispose; every handler no-ops unless a drag is live.
+  if (win) {
+    offs.push(on(win, "pointermove", (ev) => { if (dragIdx >= 0) moveDrag(ev); }));
+    offs.push(on(win, "pointerup", (ev) => { if (dragIdx >= 0) endDrag(ev, false); }));
+    offs.push(on(win, "pointercancel", (ev) => { if (dragIdx >= 0) endDrag(ev, true); }));
+    offs.push(on(win, "mousemove", (ev) => { if (dragIdx >= 0) moveDrag(ev); }));
+    offs.push(on(win, "mouseup", (ev) => { if (dragIdx >= 0) endDrag(ev, false); }));
+  }
 
   applyCalm();
   update(ctx.getState());
@@ -319,7 +336,6 @@ export function mount(el, ctx) {
       disposed = true;
       dragIdx = -1;
       dragStart = null;
-      endDragListeners();
       for (const off of offs) off();
       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
       if (unsubComfort) unsubComfort();

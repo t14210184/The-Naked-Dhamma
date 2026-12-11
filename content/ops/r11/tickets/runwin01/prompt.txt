@@ -1,0 +1,9 @@
+Infrastructure defect in tests/v2/run.mjs (diagnosed, not a test failure): the runner passes all 249 test files to one `node --test` child as ABSOLUTE paths. On a Windows host the CreateProcess command line is limited to 32767 characters; with a ~100-character worktree prefix the line now exceeds it, spawnSync returns status null with r.error set, nothing is printed and the runner exits 1. Evidence: the same runner PASSED on a Windows worker at 200 files (base 26eca8d4) and FAILED at 245 and 249 files with output ending right after the file list (no test output at all). On Linux it passes 2939/2939.
+
+Fix tests/v2/run.mjs only:
+1. Pass paths RELATIVE to ROOT (the child already runs with cwd: ROOT), using forward slashes is not required.
+2. Split the file list into batches whose joined argument length stays under 8000 characters; run each batch with the same `node --test --test-reporter=spec` child, cwd ROOT, stdio inherit. Run EVERY batch even if an earlier one fails. Exit code: 0 only if every batch exited 0; any batch with status null or non-zero makes the runner exit 1.
+3. If spawnSync reports r.error, print `tests/v2/run: spawn error: <code> <message>` to stderr before failing.
+4. After all batches print one final line: `tests/v2/run: <N> test file(s) in <K> batch(es), failed batches: <F>`.
+Keep the existing file discovery (walk, sort, *.test.mjs) and the empty-list error unchanged. Do NOT skip, filter, delete or loosen any test file or assertion; every file found must still be executed exactly once. No new dependencies.
+Write content/reviews/muse-runwin01.md: root cause, change, and the local result of `node tests/v2/run.mjs` (total tests, pass, fail).

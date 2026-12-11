@@ -274,7 +274,11 @@ export function buildStageArt(doc, uid, palette, stageLabel) {
   const tokens = h(doc, "g", { "data-part": "tokens" });
   const gx = h(doc, "g", { class: "d-tx dead-token", "data-token": "0" });
   const gy = h(doc, "g", { class: "d-ty" });
-  gy.appendChild(h(doc, "rect", { x: HOME.x - 17, y: HOME.y - 13, width: 34, height: 28, fill: "#000000", "fill-opacity": "0", "pointer-events": "all" }));
+  // Invisible grab box, centred on the parcel (centre unchanged): 44x36 svg units so a
+  // real pointer press aimed at the visible offering still lands on the token even
+  // while it is travelling between spots. Still inside the stage at every spot
+  // (hell x 36-22=14, heaven x 268+22=290, home y 216+18=234).
+  gy.appendChild(h(doc, "rect", { x: HOME.x - 22, y: HOME.y - 18, width: 44, height: 36, fill: "#000000", "fill-opacity": "0", "pointer-events": "all" }));
   layered(gy, rectBuild(doc, HOME.x - 11, HOME.y - 6, 22, 15, 3), palette.terracotta, {}, { edgeWidth: 1.6, grain: 0.28 });
   gy.appendChild(h(doc, "rect", { x: HOME.x - 11, y: HOME.y - 6, width: 22, height: 15, rx: 3, fill: `url(#${clayShadeId})` }));
   gy.appendChild(h(doc, "ellipse", { cx: HOME.x, cy: HOME.y - 6, rx: 10, ry: 3.4, fill: "#f7ead0" }));

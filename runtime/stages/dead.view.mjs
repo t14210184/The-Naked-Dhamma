@@ -112,7 +112,8 @@ export function mount(el, ctx) {
   // ---- rendering from game state ----
   let lastGame = null;
   let disposed = false;
-  let dragging = false;
+  let drag = null;
+  let dragOffs = [];
   let currentSpot = { ...HOME };
 
   function spotFor(game) {
@@ -120,7 +121,7 @@ export function mount(el, ctx) {
   }
 
   function placeToken(game) {
-    if (dragging) return;
+    if (drag) return;
     const to = spotFor(game);
     currentSpot = { ...to };
     put(art.gx, `translate(${(to.x - HOME.x).toFixed(1)}px,0px)`);
@@ -232,51 +233,96 @@ export function mount(el, ctx) {
     for (const b of BENEFICIARIES) if (inside(art.cards[b])) return b;
     return null;
   }
-  let dragStart = null;
+  // The token's VISUAL centre in SVG coords, from its live bounding box. This is not
+  // currentSpot (the destination, set the moment a render starts the .7s travel): right
+  // after a retry the offering is still travelling hell -> home, so a press aimed at the
+  // offering the player sees can be far from currentSpot. Grabbing the destination spot
+  // made that press miss entirely ( beside stayed "" ), and freezing with the destination
+  // spot snapped the token there instead of where it was grabbed.
+  function visualSpot() {
+    const sr = art.svg.getBoundingClientRect();
+    const r = art.gx.getBoundingClientRect();
+    if (!sr.width || !sr.height || !r.width || !r.height) return { ...currentSpot };
+    return {
+      x: ((r.left + r.width / 2 - sr.left) * SVG_W) / sr.width,
+      y: ((r.top + r.height / 2 - sr.top) * SVG_H) / sr.height,
+    };
+  }
+  function endDragListeners() {
+    for (const off of dragOffs) off();
+    dragOffs = [];
+  }
   function endDrag(ev, cancelled) {
-    if (!dragging) return;
-    dragging = false;
+    if (!drag) return;
+    drag = null;
+    endDragListeners();
     for (const n of [art.gx, art.gy]) { if (n.style) { n.style.transition = ""; n.style.transitionDelay = ""; } }
-    dragStart = null;
     const zone = ev && !cancelled ? zoneAt(ev) : null;
     if (zone) place(zone);
     placeToken(ctx.getState().game);
   }
   function moveDrag(ev) {
-    if (!dragging || !dragStart) return;
+    if (!drag) return;
+    if (drag.kind === "pointer" && ev.pointerId !== drag.id) return;
     const p = svgPoint(ev);
     if (!p) return;
-    const nx = dragStart.spot.x + (p.x - dragStart.p.x);
-    const ny = dragStart.spot.y + (p.y - dragStart.p.y);
+    const nx = drag.spot.x + (p.x - drag.p.x);
+    const ny = drag.spot.y + (p.y - drag.p.y);
     put(art.gx, `translate(${(nx - HOME.x).toFixed(1)}px,0px)`);
     put(art.gy, `translate(0px,${(ny - HOME.y).toFixed(1)}px)`);
   }
-  function beginDrag(ev) {
-    if (disposed || dragging) return;
+  // Move/up are tracked on the window while a drag is live, so the drop is still seen
+  // if pointer capture is unavailable (best-effort below), the pointer leaves the
+  // token's rect mid-drag, or it is released over another element. Matching pointerId
+  // (and the mouse kind for pointer-less synthetic presses) keeps a stale event from
+  // ending the wrong drag. Losing capture alone never cancels: pointerup always
+  // precedes lostpointercapture, and a loss with buttons still pressed is spurious.
+  function attachDragListeners() {
+    if (!win) return;
+    endDragListeners();
+    const add = (type, fn) => { win.addEventListener(type, fn); dragOffs.push(() => win.removeEventListener(type, fn)); };
+    add("pointermove", (ev) => { if (drag && drag.kind === "pointer" && ev.pointerId === drag.id) moveDrag(ev); });
+    add("pointerup", (ev) => { if (drag && drag.kind === "pointer" && ev.pointerId === drag.id) endDrag(ev, false); });
+    add("pointercancel", (ev) => { if (drag && drag.kind === "pointer" && ev.pointerId === drag.id) endDrag(ev, true); });
+    add("mousemove", (ev) => { if (drag && drag.kind === "mouse") moveDrag(ev); });
+    add("mouseup", (ev) => { if (drag && drag.kind === "mouse") endDrag(ev, false); });
+  }
+  function beginDrag(ev, kind) {
+    if (disposed || drag) return;
     const p = svgPoint(ev);
     if (!p) return;
-    dragging = true;
-    dragStart = { p, spot: { ...currentSpot } };
-    try { art.gx.setPointerCapture(ev.pointerId); } catch { /* capture is best-effort; the svg-level handlers below still finish the drag */ }
+    const spot = visualSpot();
+    drag = { kind, id: kind === "pointer" ? ev.pointerId : null, p, spot };
+    // Freeze the token where it was grabbed: transition off first, then re-put the
+    // grabbed spot in the same task, so an in-flight travel (e.g. back home after a
+    // retry) neither snaps to its destination nor keeps easing under the pointer.
     for (const n of [art.gx, art.gy]) { if (n.style) n.style.transition = "none"; }
+    put(art.gx, `translate(${(spot.x - HOME.x).toFixed(1)}px,0px)`);
+    put(art.gy, `translate(0px,${(spot.y - HOME.y).toFixed(1)}px)`);
+    if (kind === "pointer") { try { art.gx.setPointerCapture(ev.pointerId); } catch { /* capture is best-effort; the window listeners above still finish the drag */ } }
+    attachDragListeners();
     ev.preventDefault();
   }
-  offs.push(on(art.gx, "pointerdown", (ev) => beginDrag(ev)));
-  offs.push(on(art.gx, "pointermove", (ev) => moveDrag(ev)));
-  offs.push(on(art.gx, "pointerup", (ev) => endDrag(ev, false)));
-  offs.push(on(art.gx, "pointercancel", (ev) => endDrag(ev, true)));
-  offs.push(on(art.gx, "lostpointercapture", (ev) => endDrag(ev, true)));
-  // Forgiving grab: a stage press that lands on no token (e.g. it is still travelling
-  // back after a retry) grabs the token when the press is within reach of where it sits.
-  offs.push(on(art.svg, "pointerdown", (ev) => {
-    if (disposed || dragging) return;
+  // Forgiving grab: a stage press that lands on no token child (e.g. the offering is
+  // still travelling back after a retry, so the press is beside its moving hit box)
+  // grabs it when within reach of where it VISUALLY sits (its 44x36 hit box, half
+  // 22x18, plus slack), or of its destination spot when that is where it settles.
+  function forgivingGrab(ev, kind) {
+    if (disposed || drag) return;
     const p = svgPoint(ev);
     if (!p) return;
-    if (Math.hypot(p.x - currentSpot.x, p.y - currentSpot.y) < 30) beginDrag(ev);
+    const v = visualSpot();
+    const nearVisual = Math.abs(p.x - v.x) <= 36 && Math.abs(p.y - v.y) <= 32;
+    const nearSpot = Math.hypot(p.x - currentSpot.x, p.y - currentSpot.y) < 30;
+    if (nearVisual || nearSpot) beginDrag(ev, kind);
+  }
+  offs.push(on(art.gx, "pointerdown", (ev) => beginDrag(ev, "pointer")));
+  offs.push(on(art.gx, "mousedown", (ev) => beginDrag(ev, "mouse")));
+  offs.push(on(art.gx, "lostpointercapture", (ev) => {
+    if (drag && drag.kind === "pointer" && ev.pointerId === drag.id && ev.buttons === 0) endDrag(ev, true);
   }));
-  offs.push(on(art.svg, "pointermove", (ev) => { if (dragging) moveDrag(ev); }));
-  offs.push(on(art.svg, "pointerup", (ev) => endDrag(ev, false)));
-  offs.push(on(art.svg, "pointercancel", (ev) => endDrag(ev, true)));
+  offs.push(on(art.svg, "pointerdown", (ev) => forgivingGrab(ev, "pointer")));
+  offs.push(on(art.svg, "mousedown", (ev) => forgivingGrab(ev, "mouse")));
 
   applyCalm();
   update(ctx.getState());
@@ -286,6 +332,8 @@ export function mount(el, ctx) {
     dispose() {
       if (disposed) return;
       disposed = true;
+      drag = null;
+      endDragListeners();
       for (const off of offs) off();
       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
       if (unsubComfort) unsubComfort();

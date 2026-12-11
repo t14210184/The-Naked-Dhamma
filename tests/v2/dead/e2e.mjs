@@ -106,6 +106,34 @@ async function dragTo(page, fromSel, toSel) {
     if (r && r.width && r.height) return r;
     return page.locator(sel).boundingBox();
   };
+  // A real drag needs both endpoints visible above the fixed source bar. A preceding
+  // button click (retry) auto-scrolls the page, and Chromium/WebKit scroll minimally
+  // in different ways: WebKit can leave the stage top offscreen, so a mouse-down aimed
+  // at the offering's rect centre lands nowhere, no drag starts, and beside stays "".
+  // Scroll the STAGE (stable geometry, unlike the still-travelling token) into the
+  // usable viewport in one computed step — a real user scrolls until they can see the
+  // offering and the mat/card before dragging. No assertion changes: below, both
+  // centres are still required inside the viewport, above the bar, and hit-testable
+  // (elementFromPoint), and the drag itself is the same real mouse down/move/up.
+  const isCoord = toSel.startsWith("@");
+  const coord = isCoord ? JSON.parse(toSel.slice(1)) : null;
+  const stageBefore = isCoord ? await rectOf(".dead-stage") : null;
+  await page.evaluate(() => {
+    const stage = document.querySelector(".dead-stage");
+    if (!stage) return;
+    const bar = document.getElementById("source-bar");
+    const cur = window.scrollY;
+    const barTop = bar ? bar.getBoundingClientRect().top : window.innerHeight;
+    const r = stage.getBoundingClientRect();
+    const topDoc = r.top + cur;
+    const bottomDoc = r.bottom + cur;
+    const lo = bottomDoc - (barTop - 12);
+    const hi = topDoc - 12;
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    let next = lo > hi ? hi : Math.min(Math.max(cur, lo), hi);
+    next = Math.min(Math.max(0, next), maxScroll);
+    if (Math.abs(next - cur) > 0.5) window.scrollTo(0, next);
+  });
   let prev = null;
   for (let k = 0; k < 40; k++) {
     const cur = await rectOf(fromSel);
@@ -114,10 +142,38 @@ async function dragTo(page, fromSel, toSel) {
     await page.waitForTimeout(60);
   }
   const a = await rectOf(fromSel);
-  const b = toSel.startsWith("@") ? toSel.slice(1) : null;
   let tx, ty;
-  if (b) { const t = JSON.parse(b); tx = t[0]; ty = t[1]; }
-  else { const bb = await rectOf(toSel); tx = bb.x + bb.width / 2; ty = bb.y + bb.height / 2; }
+  if (isCoord) {
+    const stageAfter = await rectOf(".dead-stage");
+    tx = stageAfter.x + (coord[0] - stageBefore.x);
+    ty = stageAfter.y + (coord[1] - stageBefore.y);
+  } else { const bb = await rectOf(toSel); tx = bb.x + bb.width / 2; ty = bb.y + bb.height / 2; }
+  const guard = await page.evaluate(([fSel, tSel, tx0, ty0]) => {
+    const centre = (sel) => {
+      const elx = document.querySelector(sel);
+      if (!elx) return null;
+      const r = elx.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      const at = document.elementFromPoint(cx, cy);
+      const piece = (n) => (n && n.closest ? n.closest(".paper-piece") : null);
+      const hit = !!at && (at === elx || elx.contains(at) || (!!piece(at) && piece(at) === piece(elx)));
+      return { cx, cy, hit, hitName: at ? (at.dataset && at.dataset.part) || at.className || at.tagName : "none" };
+    };
+    const bar = document.getElementById("source-bar");
+    return { from: centre(fSel), to: tSel ? centre(tSel) : null, tx: tx0, ty: ty0, w: window.innerWidth, h: window.innerHeight, barTop: bar ? bar.getBoundingClientRect().top : window.innerHeight };
+  }, [fromSel, isCoord ? null : toSel, tx, ty]);
+  const inVp = (x, y) => x >= 0 && y >= 0 && x <= guard.w && y <= guard.h;
+  ok(guard.from && inVp(guard.from.cx, guard.from.cy), `dragTo(${fromSel} -> ${toSel}): offering centre (${guard.from && guard.from.cx},${guard.from && guard.from.cy}) is outside the viewport (${guard.w}x${guard.h})`);
+  ok(guard.from.cy < guard.barTop, `dragTo(${fromSel} -> ${toSel}): offering centre y=${guard.from.cy} is at/under the fixed source-bar top (${guard.barTop}); a real mouse-down there would hit the bar`);
+  ok(guard.from.hit, `dragTo(${fromSel} -> ${toSel}): offering centre is covered by "${guard.from.hitName}", not the offering itself; a real mouse-down there would miss`);
+  if (isCoord) {
+    ok(inVp(tx, ty) && ty < guard.barTop, `dragTo(${fromSel} -> ${toSel}): elsewhere point (${tx},${ty}) is outside the viewport or at/under the fixed source-bar top (${guard.barTop})`);
+  } else {
+    ok(guard.to && inVp(guard.to.cx, guard.to.cy), `dragTo(${fromSel} -> ${toSel}): target centre (${guard.to && guard.to.cx},${guard.to && guard.to.cy}) is outside the viewport (${guard.w}x${guard.h})`);
+    ok(guard.to.cy < guard.barTop, `dragTo(${fromSel} -> ${toSel}): target centre y=${guard.to.cy} is at/under the fixed source-bar top (${guard.barTop}); a real drop there would hit the bar`);
+    ok(guard.to.hit, `dragTo(${fromSel} -> ${toSel}): target centre is covered by "${guard.to.hitName}", not the target itself; a real mouse-up there would miss`);
+  }
   await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
   await page.mouse.down();
   await page.mouse.move(tx, ty, { steps: 12 });
