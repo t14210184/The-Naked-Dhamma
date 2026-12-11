@@ -1,0 +1,2 @@
+ M scripts/build-v2.mjs
+?? tests/v2/build/proper-names.test.mjs

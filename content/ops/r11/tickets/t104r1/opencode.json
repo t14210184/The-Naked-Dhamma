@@ -1,0 +1,25 @@
+{
+ "$schema": "https://opencode.ai/config.json",
+ "model": "opencode/muse-ember-1.1-free",
+ "small_model": "opencode/muse-ember-1.1-free",
+ "enabled_providers": [
+  "opencode"
+ ],
+ "share": "disabled",
+ "autoupdate": false,
+ "permission": {
+  "edit": {
+   "*": "deny",
+   "content/scenes/empty-world.scene.mjs": "allow",
+   "runtime/stages/empty-world*": "allow",
+   "assets/v2/empty-world/*": "allow",
+   "tests/v2/empty-world/*": "allow",
+   "s/empty-world.html": "allow"
+  },
+  "bash": "deny",
+  "webfetch": "deny",
+  "websearch": "deny",
+  "external_directory": "deny",
+  "task": "deny"
+ }
+}

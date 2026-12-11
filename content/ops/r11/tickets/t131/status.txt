@@ -1,0 +1,6 @@
+?? content/scenes/council-700.scene.mjs
+?? runtime/stages/council-700.mjs
+?? runtime/stages/council-700.style.mjs
+?? runtime/stages/council-700.view.mjs
+?? s/council-700.html
+?? tests/v2/council-700/

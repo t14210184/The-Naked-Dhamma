@@ -1,0 +1,4 @@
+Rework of ticket t41 (raft/elephant). The working tree already contains the t41 changes. Only edit runtime/stages/elephant*, tests/v2/elephant/**.
+One existing e2e check now FAILS (Chromium): tests/v2/elephant/e2e.mjs line ~142 "1440 comfort: answer box visible without scrolling after a touch at 1440x900" got {"top":540,"bottom":1112,"h":900}. Cause: the new locator text (.ele-loc) in the say-box makes the box too tall in comfort mode at 1440x900.
+Fix the PRODUCT so the say-box fits fully inside the 900px viewport after a touch in comfort mode (e.g. place the say-box higher / beside the figure at wide widths, compact locator on its own small line, or scroll the say-box into view so top>=0 and bottom<=900), while keeping: locators visible next to witness tags, comfort text >=28px and controls >=56px, no motion. Do NOT edit, weaken or delete that check or any other assertion. Do not remove the locator text.
+End with FIXED:/FILES: lines.

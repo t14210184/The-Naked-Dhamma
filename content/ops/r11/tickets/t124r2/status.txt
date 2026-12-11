@@ -1,0 +1,13 @@
+ A content/scenes/mindfulness.scene.mjs
+ A runtime/stages/mindfulness.mjs
+ A runtime/stages/mindfulness.style.mjs
+ A runtime/stages/mindfulness.view.mjs
+ A s/mindfulness.html
+ A tests/v2/mindfulness/e2e.mjs
+ A tests/v2/mindfulness/harness/harness.mjs
+ A tests/v2/mindfulness/harness/index.html
+ A tests/v2/mindfulness/harness/test-store.mjs
+ A tests/v2/mindfulness/mindfulness-gaps.test.mjs
+ A tests/v2/mindfulness/reducer.test.mjs
+ A tests/v2/mindfulness/scene.test.mjs
+ A tests/v2/mindfulness/style.test.mjs

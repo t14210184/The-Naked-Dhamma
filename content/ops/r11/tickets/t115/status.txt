@@ -1,0 +1,6 @@
+?? content/scenes/three-merits.scene.mjs
+?? runtime/stages/three-merits.mjs
+?? runtime/stages/three-merits.style.mjs
+?? runtime/stages/three-merits.view.mjs
+?? s/three-merits.html
+?? tests/v2/three-merits/

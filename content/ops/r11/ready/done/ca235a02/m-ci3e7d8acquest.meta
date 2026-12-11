@@ -1,0 +1,6 @@
+kind=muse
+id=ci3e7d8acquest
+ticket=ci3e7d8acquest
+scenes=quest
+globs=assets/v2/quest/* runtime/stages/quest.* s/quest.html tests/v2/quest/** content/reviews/muse-ci3e7d8acquest.md
+expected=content/reviews/muse-ci3e7d8acquest.md

@@ -1,0 +1,52 @@
+你是 The Naked Dhamma 的原典校對員。只寫一個檔案：content/reviews/x1-ma14-water-vessel.md（繁體中文）。不得改其他檔案。不可上網；只用下方提供的原文（由 CBETA cbdata API 與 SuttaCentral bilara API 以程式擷取，未經模型改寫）與本庫檔案。不得猜測、不得補字。
+
+任務 X-1：查證羅睺羅水器四動作的用詞，特別是第二動作在 MA14 應作「倒盡」「瀉盡」或其他。
+
+一、須查本庫現況（請自行讀檔並逐行引用行號）：
+- scripts/data/claims-registry.mjs 中 C05-001-R9-01 的 differences 欄（約2465行）
+- scripts/data/evidence-registry.mjs 中 E08-MN61、E08-MA14、E08B-T1442 的 title、locator、support（約4440–4520行；另427行附近 author 欄）
+- content/scenes/rahula.scene.mjs、runtime/stages/rahula.mjs 第17–19行、runtime/stages/rahula.view.mjs 第224、228行、tests/v2/rahula/e2e.mjs 第101行
+
+二、原文（逐字，括號內為 CBETA 行號）：
+A. 《中阿含經》卷3 第14經《羅云經》T01 no.26（CBETA cbdata juan=3 檔，行號範圍 0433a04–0438a25）：
+洗足，佛洗足已，坐羅T01n0026_p0436a19云座。
+於是，世尊即取水器，瀉留少水已，T01n0026_p0436a20問曰：「羅云！汝今見我取此水器，瀉留少T01n0026_p0436a21水耶？」
+羅云答曰：「見也。世尊！」
+佛告羅云：「我T01n0026_p0436a22說彼道少，亦復如是，謂知已妄言，不羞不T01n0026_p0436a23悔，無慚無愧，羅云！彼亦無惡不作。是故，羅T01n0026_p0436a24云！當作是學，不得戲笑妄言。」
+世尊復取T01n0026_p0436a25此少水器，盡瀉棄已，問曰：「羅云！汝復見我T01n0026_p0436a26取少水器，盡瀉棄耶？」
+羅云答曰：「見也。世T01n0026_p0436a27尊！」
+佛告羅云：「我說彼道盡棄，亦復如是，T01n0026_p0436a28謂知已妄言，不羞不悔，無慚無愧，羅云！彼亦T01n0026_p0436a29無惡不作。是故，羅云！當作是學，不得戲T01n0026_p0436b01笑妄言。」
+世尊復取此空水器，覆著地已，問T01n0026_p0436b02曰：「羅云！汝復見我取空水器，覆著地耶？」
+T01n0026_p0436b03羅云答曰：「見也。世尊！」
+佛告羅云：「我說彼T01n0026_p0436b04道覆，亦復如是，謂知已妄言，不羞不悔，無慚T01n0026_p0436b05無愧，羅云！彼亦無惡不作。是故羅云！當T01n0026_p0436b06作是學，不得戱笑妄言。」
+世尊復取此覆水T01n0026_p0436b07器，發令仰已，問曰：「羅云！汝復見我取T01n0026_p0436b08覆水器，發令仰耶？」
+羅云答曰：「見也。世尊！」
+佛T01n0026_p0436b09告羅云：「我說彼道仰，亦復如是，謂知已T01n0026_p0436b10妄言，不羞不悔，不慚不愧，羅云！彼亦無惡T01n0026_p0436b11
+B. 《根本說一切有部毘奈耶》T23 no.1442。CBETA cbdata：卷第二十四檔行號 0755a06–0760b01；卷第二十五檔行號 0760b02–0765c01，卷首題「根本說一切有部毗奈耶卷第二十五」。水器段落出現在卷第二十五檔：
+42_p0760b29]還至本處飯食訖，於食後時即便往詣溫泉[T23n1442_p0760c01]林所羅怙羅住處。時羅怙羅遙見佛來，為佛[T23n1442_p0760c02]敷座即安置瓶水并洗足器，淨洗足手已往[T23n1442_p0760c03]迎世尊，收取上衣白言：「善來世尊！願於此坐。」[T23n1442_p0760c04]佛便就座，坐已即取瓶水自洗雙足，於洗足[T23n1442_p0760c05]器傾去多水餘留少許，告羅怙羅曰：「汝見器[T23n1442_p0760c06]中留少水不？」白佛言：「大德！我已見之。」佛言：[T23n1442_p0760c07]「羅怙羅！若苾芻故心妄語，無有慚恥亦無追[T23n1442_p0760c08]悔，我觀如是愚癡之人，說為乏少沙門之法。」[T23n1442_p0760c09]世尊復以器中少水總瀉于地，告羅怙羅曰：[T23n1442_p0760c10]「汝見少水盡棄于地不？」白佛言：「大德！我已見[T23n1442_p0760c11]之。」佛言：「羅怙羅！若苾芻故心妄語，無有慚恥[T23n1442_p0760c12]亦無追悔，我觀如是愚癡之人，說為棄盡沙[T23n1442_p0760c13]門之法。」世尊復以其器傾側至地，告羅怙羅[T23n1442_p0760c14]曰：「汝見此器傾側不？」白佛言：「大德！我已見[T23n1442_p0760c15]之。」佛言：「羅怙羅！若苾芻故心妄語，無有慚恥[T23n1442_p0760c16]亦無追悔，我觀如是愚癡之人，說為傾側沙[T23n1442_p0760c17]門之法。」世尊復以其器覆之于地，告羅怙羅[T23n1442_p0760c18]曰：「汝見此器覆在地不？」白佛言：「大德！我已[T23n1442_p0760c19]見之。」佛言：「羅怙羅！若苾芻故心妄語，無有[T23n1442_p0760c20]慚恥亦無追悔，我觀如是愚癡之人，說為傾[T23n1442_p0760c21]覆沙門之法。復次羅怙羅！如醉象王有大力[T23n1442_p0760c22]勢，牙如車軸、肥壯勇猛、善能鬪戰，往戰場中[T23n1442_p0760c23]共他戰時，四足兩牙尾及
+C. MN 61（SuttaCentral bilara 巴利原文 mn61:3.1–6.4，ms 版）：
+mn61:3.1	Atha kho bhagavā parittaṁ udakāvasesaṁ udakādhāne ṭhapetvā āyasmantaṁ rāhulaṁ āmantesi: 
+mn61:3.2	“passasi no tvaṁ, rāhula, imaṁ parittaṁ udakāvasesaṁ udakādhāne ṭhapitan”ti? 
+mn61:3.3	“Evaṁ, bhante”. 
+mn61:3.4	“Evaṁ parittakaṁ kho, rāhula, tesaṁ sāmaññaṁ yesaṁ natthi sampajānamusāvāde lajjā”ti. 
+mn61:4.1	Atha kho bhagavā parittaṁ udakāvasesaṁ chaḍḍetvā āyasmantaṁ rāhulaṁ āmantesi: 
+mn61:4.2	“passasi no tvaṁ, rāhula, parittaṁ udakāvasesaṁ chaḍḍitan”ti? 
+mn61:4.3	“Evaṁ, bhante”. 
+mn61:4.4	“Evaṁ chaḍḍitaṁ kho, rāhula, tesaṁ sāmaññaṁ yesaṁ natthi sampajānamusāvāde lajjā”ti. 
+mn61:5.1	Atha kho bhagavā taṁ udakādhānaṁ nikkujjitvā āyasmantaṁ rāhulaṁ āmantesi: 
+mn61:5.2	“passasi no tvaṁ, rāhula, imaṁ udakādhānaṁ nikkujjitan”ti? 
+mn61:5.3	“Evaṁ, bhante”. 
+mn61:5.4	“Evaṁ nikkujjitaṁ kho, rāhula, tesaṁ sāmaññaṁ yesaṁ natthi sampajānamusāvāde lajjā”ti. 
+mn61:6.1	Atha kho bhagavā taṁ udakādhānaṁ ukkujjitvā āyasmantaṁ rāhulaṁ āmantesi: 
+mn61:6.2	“passasi no tvaṁ, rāhula, imaṁ udakādhānaṁ rittaṁ tucchan”ti? 
+mn61:6.3	“Evaṁ, bhante”. 
+mn61:6.4	“Evaṁ rittaṁ tucchaṁ kho, rāhula, tesaṁ sāmaññaṁ yesaṁ natthi sampajānamusāvāde lajjāti. 
+
+三、報告格式：
+1. 來源表：每本的擷取來源、行號、卷號。
+2. 逐字對照表：四動作 × 三本，各列原文字詞與行號；MN61 列巴利詞（ṭhapetvā / chaḍḍetvā / nikkujjitvā / ukkujjitvā）並只作字面說明。
+3. 判定（每項一行，只能用 GENUINE_VARIANT / REGISTRY_ERROR / PARAPHRASE_OK / UNVERIFIED）：
+   (a) differences 欄寫 MA14 第二動作「倒盡」；(b) MN61/T1442 support 欄寫「瀉盡」；(c) differences 把 MN61 與 MA14 次序寫成同一串「留少水、倒盡、倒覆、翻仰」；(d) differences 寫 T1442「留少水、倒盡、傾側、覆地」；(e) E08B-T1442 title「卷24」與 427 行 author「卷二十四」對照水器段實際所在卷。
+   每項附原文證據；「示意摘要」與「原文逐字」須分開說明，摘要用詞若非原文字須標明。
+4. 建議修正：列出檔案、行號、現文、建議文（建議文只可用原文字詞，例如 MA14 作「瀉留少水、盡瀉棄、覆著地、發令仰」）。注意本報告只建議，不修改。
+5. 限制：未查的事項（如 CBETA 校勘記、其他版本）標 UNVERIFIED。

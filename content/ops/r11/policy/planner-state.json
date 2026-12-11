@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "mode": "NEON_PRIMARY",
+  "controller": "Antigravity Gemini 4 Neon HIGH",
+  "previous_controller": "Antigravity Claude Opus 5.5 HIGH",
+  "transition_at_utc": "2026-12-11T14:52:00Z",
+  "transition_reason": "Opus 5h quota exhausted; holder manually handed off to Gemini 4 Neon HIGH",
+  "execution_engine": "opencode/muse-ember-1.1-free",
+  "no_new_agy": true,
+  "muse_dispatch_end_taipei": "2026-12-16T15:30:00+08:00",
+  "muse_infer_end_taipei": "2026-12-16T15:59:00+08:00",
+  "auto_model_switch": "NOT_AVAILABLE_IN_HOST",
+  "host_persistence": "EPHEMERAL_VM_RECONSTRUCTIBLE_FROM_GITHUB"
+}

@@ -1,0 +1,161 @@
+2026-12-10T14:39:16Z queued AGY audit-22175cf2
+2026-12-10T14:40:19Z start pid 8481 head 422b4865451611b490844d8d7265fdc95a1ffb7e
+2026-12-10T14:40:22Z agy-post agy/queue/audit-22175cf2.json: AGY cap reached (3 open): nothing posted
+2026-12-10T14:40:22Z dispatch q01
+2026-12-10T14:51:01Z PUSHED muse q01 (anatta brahma council-500 council-700 ) 7019d9a94ea42a1efff09acd4a70650cdd5e5124
+2026-12-10T15:09:47Z queued AGY audit-22175cf2
+2026-12-10T15:09:50Z queued AGY audit-22175cf2
+2026-12-10T15:23:37Z CI ci-7019d9a try0 SCENES 16 tests/v2/view 13 tests/v2/core 11 tests/v2/build 10 tests/v2/council- 8 tests/v2/anatta 7 tests/v2/twin-sala 7 tests/v2/sigala 7 tests/v2/saw
+2026-12-10T15:23:38Z CI job 149245371977 failed at non-infra step 'Verify R11 scenes in native WebKit (R11 scenes' own acceptance, not the R9 pages)'
+2026-12-10T15:23:38Z MAJOR CI red on 7019d9a94ea42a1efff09acd4a70650cdd5e5124 (ci-7019d9a) after 0 infra reruns; non-infra failure or retries exhausted: SCENES 16 tests/v2/view 13 tests/v2/core 11 tests/v2/build 10 tests/v2/council- 8 tests/v2/anatta 7 tests/v2/twin-sala 7 tests/v2/sigala 7 tests/v2/saw
+2026-12-10T15:23:38Z summary logs/summary-20261210T1523Z.md
+2026-12-10T15:28:53Z PUSHED ops ab46f6a0d33da11cd9e23e3bfe9ec124eb03880c (v2.1 scripts, queues, state, recovery)
+2026-12-10T15:30:57Z CI ci-7019d9a try0 SCENES 16 tests/v2/view 13 tests/v2/core 11 tests/v2/build 10 tests/v2/council- 8 tests/v2/anatta 7 tests/v2/twin-sala 7 tests/v2/sigala 7 tests/v2/saw
+2026-12-10T15:30:59Z CI product job 149245371977: jhana 
+2026-12-10T15:30:59Z CI product job 149245371271: anatta 
+2026-12-10T15:30:59Z CI fix ticket ci7019d9aanatta
+2026-12-10T15:30:59Z CI fix ticket ci7019d9ajhana
+2026-12-10T15:31:00Z CI infra job 149245372217 re-run (1/2) on 7019d9a9
+2026-12-10T15:39:05Z CI ci-7019d9a try1 SCENES 32 tests/v2/view 26 tests/v2/core 22 tests/v2/build 20 tests/v2/council- 16 tests/v2/anatta 14 tests/v2/twin-sala 14 tests/v2/sigala 14 tests/v2/saw
+2026-12-10T15:39:06Z CI product job 149275637606: jhana 
+2026-12-10T15:39:06Z CI product job 149275539706: anatta 
+2026-12-10T15:39:12Z PUSHED ops 7eeb4e210bde719247fd355176251c00b9c3195f (CI triage 7019d9a)
+2026-12-10T15:39:12Z queued AGY audit-7019d9a
+2026-12-10T15:39:12Z epoch base 7eeb4e21
+2026-12-10T15:39:12Z start pid 5179 head 7eeb4e210bde719247fd355176251c00b9c3195f base 7eeb4e21
+2026-12-10T15:39:12Z stop requested
+2026-12-10T15:39:12Z exit
+2026-12-10T16:06:37Z PUSHED ops ddf9b29ffc5eba7fe4891b47978fd96d9b5e73b7 (v2.1.1 audit fixes (SCRATCH env, full state sync, exact-9 CI, single integrator, pause/orig-id, restore+drill))
+2026-12-10T16:07:39Z PUSHED ops 879f30b684fa8ea5b39fcf86dcbaba1f9421e9f2 (v2.1.1 exact ops mirror + synthetic patch round-trip drill)
+2026-12-10T16:08:15Z PUSHED ops efd27623b6356a385d837df8586e1fa015ab0e1d (v2.1.1 drill receipts (44/44 from pushed 879f30b, offline))
+2026-12-10T16:09:14Z start pid 29723 head efd27623b6356a385d837df8586e1fa015ab0e1d base 7eeb4e21
+2026-12-10T16:09:17Z agy-post a0-infra.json: posted ['65'] deferred 0
+2026-12-10T16:09:17Z dispatch a00-ci7019d9a on base 7eeb4e21
+2026-12-10T22:24:25Z CI product job 149303147023: quest 
+2026-12-10T22:24:25Z CI fix ticket ciefd2762quest
+2026-12-10T22:28:15Z Muse ci7019d9aanatta staged in ready
+2026-12-10T22:32:36Z Muse ci7019d9ajhana staged in ready
+2026-12-10T22:32:37Z Muse a00-ci7019d9a finished
+2026-12-10T22:33:06Z PUSHED ops 2d43f9bb4c642c2683e2da4bb9f2a90a8ab1ce45 (v2.2 supervisor: safe task_id from ticket id + ledger, epoch_sync, detached Muse, summary retry, AGY_MAX_OPEN=1; #65 ruled; preserved Muse patches staged; quest CI ticket)
+2026-12-10T22:33:12Z start pid 19964 head 2d43f9bb4c642c2683e2da4bb9f2a90a8ab1ce45 base efd27623
+2026-12-10T22:33:13Z summary logs/summary-20261210T2233Z.md
+2026-12-10T22:33:20Z PUSHED ops 360bb947cf11a74a3e5377d322d7f69653908cac (summary)
+2026-12-10T22:33:20Z epoch_sync: base efd27623 -> 360bb947 (ops-only)
+2026-12-10T22:37:54Z summary logs/summary-20261210T2237Z.md
+2026-12-10T22:38:01Z PUSHED cycle 360bb947 (m-ci7019d9aanatta m-ci7019d9ajhana ) 3324d1db84f42590008780494b4c7d6e987bdfae
+2026-12-10T23:08:16Z CI ci-3324d1d try0 CI_GREEN 3324d1db84f42590008780494b4c7d6e987bdfae run=48664346337 9/9
+2026-12-10T23:08:16Z queued AGY audit-3324d1db
+2026-12-10T23:08:16Z epoch base 3324d1db
+2026-12-10T23:08:20Z agy-post a0-infra.json [r11-agy-a0-infra-3324d1db ]: posted ['66'] deferred 0
+2026-12-10T23:08:20Z dispatch a00-ciefd2762 on base 3324d1db (detached)
+2026-12-10T23:17:47Z Muse ciefd2762quest staged in ready
+2026-12-10T23:17:47Z Muse a00-ciefd2762 finished
+2026-12-10T23:17:50Z AGY #66 NODELIVERY: requeued original a0-infra.json once
+2026-12-10T23:22:15Z summary logs/summary-20261210T2322Z.md
+2026-12-10T23:30:21Z PUSHED cycle 3324d1db (m-ciefd2762quest ) bf175d39b4af1c8c3513344e02b281a4fd1c1ee0
+2026-12-11T00:06:38Z CI ci-bf175d3 try0 CI_RED bf175d39b4af1c8c3513344e02b281a4fd1c1ee0 run=48673013433 149603727340:history-browser_(webkit,_0)=failure 149603727539:history-browser_(webkit,_3)=failure
+2026-12-11T00:06:39Z MINOR CI product job 149603727340 on bf175d39 has no attributable FAIL line
+2026-12-11T00:06:39Z MAJOR CI red on bf175d39: product failure not attributable to a scene or scene cap exceeded (see r11d.escalate)
+2026-12-11T00:06:39Z summary logs/summary-20261211T0006Z.md
+2026-12-11T00:06:40Z halt receipt posted to PR #10
+2026-12-11T00:06:47Z PUSHED ops eda1639b657b0bd9acbdc5ddb4a86bbcb49fdc29 (halt receipt: CI red on bf175d39: product failure not attributable to a scene or scene cap exc)
+2026-12-11T00:08:15Z PUSHED ops 87a25df9a32231674f59ede6debbb50619aedb56 (v2.2.1: review-only AGY checks (#66 empty_diff root cause); CI triage log dir + indented FAIL attribution (bf175d39 false MAJOR))
+2026-12-11T00:08:18Z start pid 29094 head 87a25df9a32231674f59ede6debbb50619aedb56 base 3324d1db
+2026-12-11T00:08:18Z MAJOR cycle base 3324d1db84f42590008780494b4c7d6e987bdfae is not wt-int2 HEAD 87a25df9a32231674f59ede6debbb50619aedb56 and the difference is not ops-only
+2026-12-11T00:08:18Z summary logs/summary-20261211T0008Z.md
+2026-12-11T00:08:19Z halt receipt posted to PR #10
+2026-12-11T00:08:26Z PUSHED ops d2d75ae5fd727fbeed03e6164aef37478531e73c (halt receipt: cycle base 3324d1db84f42590008780494b4c7d6e987bdfae is not wt-int2 HEAD 87a25df9)
+2026-12-11T00:10:18Z PUSHED ops ea4f0879662efef0ac98799eb840dc415eb0c50d (v2.2.2: CI halt deferred until cycle bookkeeping; bf175d39 bookkeeping repaired)
+2026-12-11T00:10:22Z start pid 1584 head ea4f0879662efef0ac98799eb840dc415eb0c50d base d2d75ae5
+2026-12-11T00:10:23Z epoch_sync: ready empty, base d2d75ae5 age 77s
+2026-12-11T00:10:23Z epoch base ea4f0879
+2026-12-11T00:10:27Z agy-post audit-22175cf2.json [r11-agy-audit-22175cf2-ea4f0879 ]: posted ['67'] deferred 0
+2026-12-11T00:10:27Z dispatch q02 on base ea4f0879 (detached)
+2026-12-11T00:19:47Z Muse t305 staged in ready
+2026-12-11T00:24:08Z Muse t306 staged in ready
+2026-12-11T00:28:26Z Muse t307 staged in ready
+2026-12-11T00:32:47Z Muse t308 staged in ready
+2026-12-11T00:32:47Z Muse q02 finished
+2026-12-11T00:32:50Z AGY #67 REJECTED_VALIDATION: requeued original audit-22175cf2.json once
+2026-12-11T00:37:49Z summary logs/summary-20261211T0037Z.md
+2026-12-11T00:37:55Z PUSHED cycle ea4f0879 (m-t305 m-t306 m-t307 m-t308 ) 3e7d8ac60f4dd4c0c58184f0e48f0b7c76a5e04a
+2026-12-11T01:08:11Z CI ci-3e7d8ac try0 CI_RED 3e7d8ac60f4dd4c0c58184f0e48f0b7c76a5e04a run=48683281323 149639426988:history-browser_(webkit,_0)=failure 149639427050:history-browser_(webkit,_1)=failure
+2026-12-11T01:08:13Z CI product job 149639426988: dead 
+2026-12-11T01:08:13Z CI product job 149639427050: quest 
+2026-12-11T01:08:13Z CI fix ticket ci3e7d8acdead
+2026-12-11T01:08:13Z CI fix ticket ci3e7d8acquest
+2026-12-11T01:08:13Z queued AGY audit-3e7d8ac6
+2026-12-11T01:08:14Z epoch base 3e7d8ac6
+2026-12-11T01:08:14Z stop requested
+2026-12-11T01:08:51Z PUSHED ops be1f0ff3916ad852c5e3d45c454d15b6b5213ba8 (v2.2.3: AGY tickets carry all four mandatory checks (#67 owner-gate rejection); cycle 3e7d8ac CI triage)
+2026-12-11T01:08:55Z start pid 31921 head be1f0ff3916ad852c5e3d45c454d15b6b5213ba8 base 3e7d8ac6
+2026-12-11T01:08:55Z epoch_sync: ready empty, base 3e7d8ac6 age 41s
+2026-12-11T01:08:55Z epoch base be1f0ff3
+2026-12-11T01:08:59Z agy-post audit-3324d1db.json [r11-agy-audit-3324d1db-be1f0ff3 ]: posted ['68'] deferred 0
+2026-12-11T01:08:59Z dispatch a00-ci3e7d8ac on base be1f0ff3 (detached)
+2026-12-11T01:14:05Z AGY #68 NODELIVERY: requeued original audit-3324d1db.json once
+2026-12-11T01:14:09Z agy-post audit-3e7d8ac6.json [r11-agy-audit-3e7d8ac6-be1f0ff3 ]: posted ['69'] deferred 0
+2026-12-11T01:19:09Z stop requested
+2026-12-11T01:35:27Z PUSHED ops b0902f3c00c0655ae8dbbeb2e84a29a5e2e87dad (v2.2.4 AGY delivery guard)
+2026-12-11T01:35:33Z start pid 10482 head b0902f3c00c0655ae8dbbeb2e84a29a5e2e87dad base be1f0ff3
+2026-12-11T01:39:53Z Muse ci3e7d8acdead staged in ready
+2026-12-11T01:44:16Z Muse ci3e7d8acquest staged in ready
+2026-12-11T01:44:17Z Muse a00-ci3e7d8ac finished
+2026-12-11T01:44:19Z AGY #69 FAILED: requeued original audit-3e7d8ac6.json once
+2026-12-11T01:44:19Z epoch_sync: base be1f0ff3 -> b0902f3c (ops-only)
+2026-12-11T01:48:56Z summary logs/summary-20261211T0148Z.md
+2026-12-11T01:49:01Z PUSHED cycle b0902f3c (m-ci3e7d8acdead m-ci3e7d8acquest ) ca235a0278e5f17aff28307640979825b36d8e91
+2026-12-11T02:19:16Z CI ci-ca235a0 try0 CI_RED ca235a0278e5f17aff28307640979825b36d8e91 run=48693206606 149673647916:history-browser_(webkit,_1)=failure
+2026-12-11T02:19:18Z CI product job 149673647916: quest 
+2026-12-11T02:19:18Z CI fix ticket cica235a0quest
+2026-12-11T02:19:18Z queued AGY audit-ca235a02
+2026-12-11T02:19:18Z epoch base ca235a02
+2026-12-11T02:19:18Z stop requested
+2026-12-11T02:19:18Z exit
+2026-12-11T02:19:36Z start pid 8318 head ca235a0278e5f17aff28307640979825b36d8e91 base ca235a02
+2026-12-11T02:19:36Z dispatch a00-cica235a0 on base ca235a02 (detached)
+2026-12-11T02:29:02Z Muse cica235a0quest staged in ready
+2026-12-11T02:29:02Z Muse a00-cica235a0 finished
+2026-12-11T02:33:21Z summary logs/summary-20261211T0233Z.md
+2026-12-11T02:33:26Z PUSHED cycle ca235a02 (m-cica235a0quest ) b9d42cff628408d0a9670f4a9bae92cc227c4469
+2026-12-11T03:06:42Z CI ci-b9d42cf try0 CI_GREEN b9d42cff628408d0a9670f4a9bae92cc227c4469 run=48699066262 9/9
+2026-12-11T03:06:42Z queued AGY audit-b9d42cff
+2026-12-11T03:06:42Z epoch base b9d42cff
+2026-12-11T03:06:43Z agy-post held: worker v2-unit: tests/v2/run.mjs exceeds Windows command-line limit (Muse runwin01); hold until integrated
+2026-12-11T03:06:43Z dispatch a00-runwin on base b9d42cff (detached)
+2026-12-11T03:24:52Z Muse runwin01 staged in ready
+2026-12-11T03:24:52Z Muse a00-runwin finished
+2026-12-11T03:32:59Z summary logs/summary-20261211T0332Z.md
+2026-12-11T03:33:05Z PUSHED cycle b9d42cff (m-runwin01 ) 643ab2e23f6319359bc327e31679ee5c4089f9ab
+2026-12-11T04:03:19Z CI ci-643ab2e try0 CI_GREEN 643ab2e23f6319359bc327e31679ee5c4089f9ab run=48706639930 9/9
+2026-12-11T04:03:19Z queued AGY audit-643ab2e2
+2026-12-11T04:03:19Z epoch base 643ab2e2
+2026-12-11T04:03:19Z dispatch q03 on base 643ab2e2 (detached)
+2026-12-11T04:08:26Z agy-post audit-643ab2e2.json [r11-agy-audit-643ab2e2-643ab2e2 ]: posted ['70'] deferred 0
+2026-12-11T04:13:26Z stop requested
+2026-12-11T04:13:26Z exit
+2026-12-11T04:13:43Z start pid 21361 head 643ab2e23f6319359bc327e31679ee5c4089f9ab base 643ab2e2
+2026-12-11T04:13:50Z queued AGY audit-b9d42cff
+2026-12-11T04:18:00Z Muse t309 staged in ready
+2026-12-11T04:22:18Z Muse t310 staged in ready
+2026-12-11T04:26:32Z Muse t311 staged in ready
+2026-12-11T04:30:42Z Muse t312 staged in ready
+2026-12-11T04:30:42Z Muse q03 finished
+2026-12-11T04:35:24Z summary logs/summary-20261211T0435Z.md
+2026-12-11T04:35:30Z PUSHED cycle 643ab2e2 (m-t309 m-t310 m-t311 m-t312 ) aa192cb500b386606ad44f4102997fadb7c07064
+2026-12-11T05:08:45Z CI ci-aa192cb try0 CI_GREEN aa192cb500b386606ad44f4102997fadb7c07064 run=48714394819 9/9
+2026-12-11T05:08:45Z queued AGY audit-aa192cb5
+2026-12-11T05:08:45Z epoch base aa192cb5
+2026-12-11T05:08:45Z stop requested
+2026-12-11T05:08:45Z exit
+2026-12-11T05:09:00Z start pid 861 head aa192cb500b386606ad44f4102997fadb7c07064 base aa192cb5
+2026-12-11T05:09:05Z agy-post audit-aa192cb5.json [r11-agy-audit-aa192cb5-aa192cb5 ]: posted ['71'] deferred 0
+2026-12-11T05:09:05Z dispatch q04 on base aa192cb5 (detached)
+2026-12-11T05:14:08Z AGY #71 #71 VERIFIED agy-delivery/r11-agy-audit-aa192cb5-aa192cb5-a@b9fa9d0f files:1 content/reviews/agy-audit-aa192cb5.md
+2026-12-11T05:14:08Z AGY #71 staged in ready (b9fa9d0f)
+2026-12-11T05:14:12Z agy-post audit-b9d42cff.json [r11-agy-audit-b9d42cff-aa192cb5 ]: posted ['72'] deferred 0
+2026-12-11T05:19:12Z stop requested
+2026-12-11T05:19:12Z exit
+2026-12-11T15:00:31Z PUSHED ops dc90d730c45ea6001c7b0d1223b3a31830316031 (v2.3-neon-takeover-ready)
+2026-12-11T15:00:55Z start pid 34877 controller 'Antigravity Gemini 4 Neon HIGH' pr #10 branch feature/history-v2-evidence-museum head dc90d730c45ea6001c7b0d1223b3a31830316031 base aa192cb5 no_new_agy=1
+2026-12-11T15:00:56Z summary logs/summary-20261211T1500Z.md

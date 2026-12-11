@@ -1,0 +1,16 @@
+你是 The Naked Dhamma 的前端修正工程師。只修「raft」場景的呈現標示缺陷，依據 content/reviews/r11-source-fidelity-01-triage.md（請先讀全文的判定規則與 raft 段）。本票只處理下列 PRODUCT_DEFECT 列：T03 T14 T15 T16 T18。以下是這些列的原文：
+| T03 | A1 | raft | `raft.scene.mjs:23` closing.saw, label ok? no, FAIL | Static saw ends "這是模型裡的畫面，不是處罰。" (`raft.scene.mjs:23`), but the interactive view renders `sawFor` under a bare heading (`runtime/stages/raft.view.mjs:109`): "你看到的" with no 現代改編／示意 in the closing block. The setdown variant has no model phrase at all (`runtime/stages/raft.text.mjs:70-71`): "旅人用手和腳划水，渡到了對岸。上岸後他把筏留在…：肩上空了，身體直起來，輕輕地往前走。" Chips at `raft.view.mjs:55` are at the stage top, not in the closing block. | PRODUCT_DEFECT |
+| T14 | A3 | raft | `raft.scene.mjs:67` E00-MN22.support, tag/locator no, FAIL | Snippet (`raft.scene.mjs:67`): "渡筏非執取" — exact substring of evidence support (`scripts/data/evidence-registry.mjs:5483`): "阿梨吒爭議、錯解與正解、蛇譬、求問、渡筏非執取。" But it is rendered in the scripture column with neither disclaimer nor field nor locator (`runtime/stages/raft.view.mjs:115`): "《中部》第22經〈蛇喻經〉：渡筏非執取；《中阿含》第200經〈阿梨吒經〉：渡水與棄筏". Summary presented as scripture content. | PRODUCT_DEFECT |
+| T15 | A3 | raft | `raft.scene.mjs:68` E00-MA200.support, tag/locator no, FAIL | Snippet (`raft.scene.mjs:68`): "渡水與棄筏" — exact substring of evidence support (`evidence-registry.mjs:5507`): "行欲爭議、顛倒與善解、捉蛇譬喻、渡水與棄筏。" Same rendering as T14 (`raft.view.mjs:115`), no summary disclaimer, no `support` field name, no locator at that line. | PRODUCT_DEFECT |
+| T16 | A4 | raft | `raft.mjs:99-104` toneFor sound captions, label ok? no, FAIL | Sound captions carry no 示意 signal (`runtime/stages/raft.mjs:99`): "輕輕的一聲：草木被拾起。" and siblings at `:100-104`. View prefixes only "（聲音：…）" (`runtime/stages/raft.view.mjs:281`). No scripture claim is made, but the sound block itself has no modern/schematic marker (unlike the adjacent caption text, T17). | PRODUCT_DEFECT |
+| T18 | A1 | raft | `raft.text.mjs:68-71` sawFor, label ok? no, FAIL | Same closing-saw defect as T03, dynamic variant (`runtime/stages/raft.text.mjs:68-71`): carry variant ends "這是模型裡的樣子，不是處罰。" but setdown variant has no such phrase and no 現代改編／示意 in the closing block (`raft.view.mjs:109`). Counted once under T03. | DUPLICATE |
+
+修正規則（全部必守）：
+1. 不得改動任何引自 scripts/data 登錄的 snippet 文字本身；不得改 scripts/data/*、CONSTITUTION.md、docs/*。
+2. 登錄 support/story/differences/limitations/independence 欄的摘要若顯示在經文區、引文區或 blockquote，必須在「同一區塊內」可見地標示來源欄位與「登錄摘要，非經文逐字」，並附該見證的 locator（從場景檔或登錄現有 locator 取，不得自造）。
+3. 現代改編或示意性文字（closing.saw、聲音字幕、即時播報 announce、想法泡泡等）在同一區塊內可見標示「現代改編／示意」；只在 aria-label 不算可見。
+4. 欄位歸屬錯誤要更正（例如把 evidence 的 independence 欄誤標為命題欄）。
+5. 不得新增經文內容、數字、人物或台詞；不得合併不同傳承。
+6. 測試：tests/v2/raft/ 只可新增斷言以鎖住上述標示；不得刪除、放寬或跳過任何既有斷言或負向測試。若既有斷言比對的文字因加標示而改變，以「仍包含原 snippet」方式保持原檢查強度，並在報告說明。
+7. 純靜態 HTML（無 JS）路徑若有同一區塊，也須有同樣標示。
+最後輸出：逐列（T編號）說明改了哪個檔案哪一行、為何符合規則；列出未能處理的列與原因。

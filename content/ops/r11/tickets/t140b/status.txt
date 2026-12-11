@@ -1,0 +1,11 @@
+ M content/scenes/jhana.scene.mjs
+ M content/scenes/mindfulness.scene.mjs
+ M runtime/stages/jhana.style.mjs
+ M runtime/stages/jhana.view.mjs
+ M runtime/stages/mindfulness.style.mjs
+ M runtime/stages/mindfulness.view.mjs
+ M tests/v2/jhana/e2e.mjs
+ M tests/v2/jhana/scene.test.mjs
+ M tests/v2/mindfulness/e2e.mjs
+ M tests/v2/mindfulness/scene.test.mjs
+?? content/reviews/muse-fix-06-02.md

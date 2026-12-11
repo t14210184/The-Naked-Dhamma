@@ -1,0 +1,6 @@
+kind=muse
+id=cica235a0quest
+ticket=cica235a0quest
+scenes=quest
+globs=assets/v2/quest/* runtime/stages/quest.* s/quest.html tests/v2/quest/** content/reviews/muse-cica235a0quest.md
+expected=content/reviews/muse-cica235a0quest.md

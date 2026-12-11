@@ -1,0 +1,7 @@
+Task (tracks, review row R-13). Allowed files: runtime/stages/tracks*, tests/v2/tracks/*, s/tracks.html, content/scenes/tracks.scene.mjs.
+Read: content/reviews/r11-published-scenes-review-01a.md row R-13; s/tracks.html lines 50-60.
+1. In the interactive closing support list (runtime/stages/tracks.view.mjs around line 254), each item must print its literal evidence code (E00-MN27 / E00-MA146) and field 'support', as the static page does.
+2. Add an e2e assertion for it.
+Rules: edit files on disk with your edit tool (never just print code). Do not delete, weaken or skip any existing test or assertion; you may ADD tests. Every source caption must come from the actual registry field the text is taken from (story, differences, limitations, support, …) — never hard-code one field name for all rows. Keep 原典短引, 登錄摘要, 白話改寫, 藝術重建 labels separate. Do not touch scripts/data, CONSTITUTION.md, docs or any file outside the allowed list.
+
+DELIVERY RULE: you must write the changes to the two files on disk with your file edit tool. Pasting file contents or describing changes in chat is a non-delivery and will be rejected. Do not print the files. When done, reply with one line per file listing the captions added.

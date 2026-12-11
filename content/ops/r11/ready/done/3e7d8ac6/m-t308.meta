@@ -1,0 +1,6 @@
+kind=muse
+id=t308
+ticket=t308
+scenes=eight-thoughts
+globs=assets/v2/eight-thoughts/* runtime/stages/eight-thoughts.* s/eight-thoughts.html tests/v2/eight-thoughts/** content/reviews/muse-t308.md
+expected=content/reviews/muse-t308.md

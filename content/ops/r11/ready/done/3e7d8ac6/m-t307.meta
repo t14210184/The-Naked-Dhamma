@@ -1,0 +1,6 @@
+kind=muse
+id=t307
+ticket=t307
+scenes=dhamma-gift
+globs=assets/v2/dhamma-gift/* runtime/stages/dhamma-gift.* s/dhamma-gift.html tests/v2/dhamma-gift/** content/reviews/muse-t307.md
+expected=content/reviews/muse-t307.md

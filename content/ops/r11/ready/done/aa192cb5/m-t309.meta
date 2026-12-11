@@ -1,0 +1,6 @@
+kind=muse
+id=t309
+ticket=t309
+scenes=eightfold
+globs=assets/v2/eightfold/* runtime/stages/eightfold.* s/eightfold.html tests/v2/eightfold/** content/reviews/muse-t309.md
+expected=content/reviews/muse-t309.md

@@ -1,0 +1,12 @@
+ A content/scenes/vinaya-sima.scene.mjs
+ A runtime/stages/vinaya-sima.mjs
+ A runtime/stages/vinaya-sima.style.mjs
+ A runtime/stages/vinaya-sima.view.mjs
+ A s/vinaya-sima.html
+ A tests/v2/vinaya-sima/e2e.mjs
+ A tests/v2/vinaya-sima/harness/harness.mjs
+ A tests/v2/vinaya-sima/harness/index.html
+ A tests/v2/vinaya-sima/harness/test-store.mjs
+ A tests/v2/vinaya-sima/reducer.test.mjs
+ A tests/v2/vinaya-sima/scene.test.mjs
+ A tests/v2/vinaya-sima/style.test.mjs

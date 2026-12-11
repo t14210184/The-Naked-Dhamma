@@ -1,0 +1,32 @@
+Task: scene vinaya-quorum. Fix findings from an independent audit (audit.md next to this prompt, section for vinaya-quorum and cross-scene items listed here).
+Findings to fix: X-1 harness comfort must be an object {on} matching runtime/core/lifecycle.mjs. X-2 view ignores ctx.comfort.on/subscribe: honour comfort mode like other scenes (e.g. vinaya-retreat.view.mjs) and add an e2e check that comfort changes the view. Q-1 messageFor uses prev.seated>0 instead of a tried count, wrong announcement after unseating all then reset. Q-2 swallowClick not cleared when a drag ends off seatBtn.
+Rules: change only the scope files; never delete, skip or loosen an assertion or guard; you may ADD assertions; no browser-specific exemptions; keep this scene Chromium e2e green. Never edit scripts/data/*, scripts/build-v2.mjs. Regenerate s/ pages only with node scripts/build-v2.mjs if needed. Before fixing, confirm each finding against the current code; if a finding is wrong, say so in the review and do not change code for it.
+Write content/reviews/muse-t242.md: per finding confirmed/refuted, root cause, change, checks run.
+
+
+REPAIR ROUND 1: your previous work is already applied in this worktree. The quality gate failed. Fix the cause by editing files on disk. Do not weaken, skip or delete any existing test or assertion. Gate log tail:
+## build
+rc=0
+## tests
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4791.349938
+rc=0
+## product
+R11 product-state self-test: 2 positive state reads, 5 negative state reads, 3 tree positives, 3 tree negatives, 4 package leaks rejected.
+R11_PRODUCT_STATE_PASS: {"r9":"CANDIDATE_ACCEPTANCE","product":"R11_REBUILD","prototypeFiles":1505,"package":null}
+rc=0
+## scope
+rc=0
+## yaml
+rc=0
+## e2e vinaya-quorum
+rc=1
+FAIL reset-announcement reset directly from seated figures also announces the reset :: expected: got "墊子上還沒有人坐。按「請下一位入座」，或把等候的人偶拖到墊子上。" want "全部重來：墊子空下來，已經坐到過的數目也清掉了。"
+PASS theme-contrast w1440: zero console errors in theme-contrast
+
+66/67 checks passed
+## DONE
+GATE_FAIL

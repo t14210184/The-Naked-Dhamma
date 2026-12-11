@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>raft harness</title>
+<style>html,body{margin:0}body{padding:10px 12px;background:#fbf4de;font-family:system-ui,"Noto Sans TC",sans-serif}</style>
+<script>
+// Spies installed before any module runs: count outstanding timers, rAF callbacks and listeners on global targets.
+(() => {
+  const spy = window.__spy = { timers: new Set(), rafs: new Set(), listeners: new Map(), consoleErrors: [], pageErrors: [] };
+  const wrap = (name, add, del) => {
+    const orig = window[name], origDel = window[del];
+    window[name] = function (fn, ...rest) {
+      const run = typeof fn === "function" ? function (...a) { if (name === "setTimeout") spy.timers.delete(id); return fn.apply(this, a); } : fn;
+      const id = orig.call(window, run, ...rest); spy[add].add(id); return id;
+    };
+    window[del] = function (id) { spy[add].delete(id); return origDel.call(window, id); };
+  };
+  wrap("setTimeout", "timers", "clearTimeout");
+  const oi = window.setInterval, oci = window.clearInterval;
+  window.setInterval = function (...a) { const id = oi.apply(window, a); spy.timers.add(id); return id; };
+  window.clearInterval = function (id) { spy.timers.delete(id); return oci.call(window, id); };
+  const oraf = window.requestAnimationFrame, ocaf = window.cancelAnimationFrame;
+  window.requestAnimationFrame = function (fn) { const id = oraf.call(window, t => { spy.rafs.delete(id); fn(t); }); spy.rafs.add(id); return id; };
+  window.cancelAnimationFrame = function (id) { spy.rafs.delete(id); return ocaf.call(window, id); };
+  const oa = EventTarget.prototype.addEventListener, orm = EventTarget.prototype.removeEventListener;
+  const isGlobal = t => t === window || t === document || t === document.documentElement || t === document.body;
+  const key = (t, type, fn, cap) => (t === window ? "window" : t === document ? "document" : t.nodeName) + ":" + type;
+  const fns = new Map();
+  EventTarget.prototype.addEventListener = function (type, fn, opts) {
+    if (isGlobal(this) && fn) { const k = key(this, type); const cap = typeof opts === "object" ? !!opts.capture : !!opts; const id = k + "#" + (fns.get(fn) || fns.set(fn, fns.size + 1).get(fn)) + (cap ? "c" : ""); spy.listeners.set(id, k); }
+    return oa.call(this, type, fn, opts);
+  };
+  EventTarget.prototype.removeEventListener = function (type, fn, opts) {
+    if (isGlobal(this) && fn) { const k = key(this, type); const cap = typeof opts === "object" ? !!opts.capture : !!opts; spy.listeners.delete(k + "#" + (fns.get(fn) || 0) + (cap ? "c" : "")); }
+    return orm.call(this, type, fn, opts);
+  };
+  window.addEventListener("error", e => spy.pageErrors.push(String(e.message)));
+  const ce = console.error; console.error = function (...a) { spy.consoleErrors.push(a.map(String).join(" ")); return ce.apply(console, a); };
+  window.addEventListener("unhandledrejection", e => spy.pageErrors.push("unhandledrejection: " + e.reason));
+  // baseline taken after our own listeners above
+  spy.baseline = () => ({ timers: spy.timers.size, rafs: spy.rafs.size, listeners: spy.listeners.size });
+})();
+</script>
+<script type="module" src="./harness-boot.mjs"></script>
+</head>
+<body>
+<section data-stage="raft" id="host"><p id="static-fallback">（無 JS 靜態內容）岸邊散著草和木，前面是一片沒有船也沒有橋的大水。</p></section>
+<div id="live" aria-live="polite" role="status" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"></div>
+</body>
+</html>

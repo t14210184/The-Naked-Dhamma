@@ -1,0 +1,6 @@
+kind=muse
+id=ci3e7d8acdead
+ticket=ci3e7d8acdead
+scenes=dead
+globs=assets/v2/dead/* runtime/stages/dead.* s/dead.html tests/v2/dead/** content/reviews/muse-ci3e7d8acdead.md
+expected=content/reviews/muse-ci3e7d8acdead.md

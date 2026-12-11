@@ -1,0 +1,20 @@
+You are working in a git checkout. Make a small, careful code change. You cannot run shell commands; only read and edit files.
+
+TASK (hardening a forbidden-term scanner):
+File scripts/build-v2.mjs has:
+  export function scanForbidden(text, label, terms = FORBIDDEN_TERMS) {
+    for (const t of terms) if (text.includes(t)) throw new Error(`forbidden term 「${t}」 in ${label}`);
+  }
+It uses plain String.includes, so a forbidden term can evade it when written with zero-width characters inside (e.g. "四​十里"), full-width/compatibility forms (e.g. "ｓｔｒｅａｋ"), an HTML tag splitting it (e.g. "四十<b>里</b>"), or different ASCII case (e.g. "Streak").
+
+1. In scripts/build-v2.mjs add and export a function normalizeForScan(text) that returns:
+   text.normalize("NFKC"), then removes the characters U+00AD, U+200B-U+200F, U+2060-U+2064, U+FEFF, then removes HTML tags matching /<[^>]*>/g.
+2. Change scanForbidden so that it throws (same message format `forbidden term 「${t}」 in ${label}`) if the term occurs in the raw text, OR in normalizeForScan(text), OR (case-insensitively) in normalizeForScan(text).toLowerCase() compared with t.toLowerCase(). Keep the signature and the default argument. Do not change FORBIDDEN_TERMS, PRODUCT_FORBIDDEN or any other function.
+3. Create a NEW file tests/v2/build/forbidden-normalize.test.mjs using node:test and node:assert/strict (same style as tests/v2/build/extras.test.mjs), importing { scanForbidden, normalizeForScan, FORBIDDEN_TERMS, PRODUCT_FORBIDDEN } from "../../../scripts/build-v2.mjs". Tests:
+   - each of these throws /forbidden term/: "四​十里", "四十<b>里</b>", "ａｂｃ阿能訶" with FORBIDDEN_TERMS default; "ｓｔｒｅａｋ" and "Streak" and "count​down" with PRODUCT_FORBIDDEN passed as the third argument.
+   - clean text does not throw: "鼓裂了。修修看？" (default terms) and "the drum is patched" (PRODUCT_FORBIDDEN).
+   - normalizeForScan("四​十<i>里</i>") === "四十里".
+   Write the zero-width characters as JavaScript escapes (​), not literal invisible characters.
+4. Also append one line "<!-- scanner hardened -->" to the end of CONSTITUTION.md.
+
+Do not edit any other file. When done, list the files you changed.

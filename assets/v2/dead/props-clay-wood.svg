@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dead-props" viewBox="0 0 320 170" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="dead-prop-clay" x1="0" x2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="0.35" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.26"/>
+    </linearGradient>
+    <pattern id="dead-prop-grain" width="14" height="14" patternUnits="userSpaceOnUse">
+      <line x1="2" y1="3" x2="4.4" y2="4.2" stroke="#5a3d1c" stroke-width="0.5" stroke-linecap="round" opacity="0.48"/>
+      <line x1="9" y1="2" x2="11" y2="3.8" stroke="#5a3d1c" stroke-width="0.5" stroke-linecap="round" opacity="0.45"/>
+      <line x1="5" y1="10" x2="7.5" y2="10.8" stroke="#5a3d1c" stroke-width="0.5" stroke-linecap="round" opacity="0.52"/>
+    </pattern>
+  </defs>
+  <g data-layer="wood-table" aria-hidden="true">
+    <g class="paper-piece">
+      <path d="M-8 96 L328 96 L328 168 L-8 168 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M-8 96 L328 96 L328 168 L-8 168 Z" fill="#c58f2f" stroke="#8a6421" stroke-width="0.6" stroke-linejoin="round"/>
+      <path d="M-8 96 L328 96 L328 168 L-8 168 Z" fill="url(#dead-prop-grain)" opacity="0.36"/>
+    </g>
+    <g class="paper-piece">
+      <rect x="-8" y="96" width="336" height="12" rx="2" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.6"/>
+      <rect x="-8" y="96" width="336" height="12" rx="2" fill="#d6a83f" stroke="#96702a" stroke-width="0.6"/>
+      <rect x="-8" y="96" width="336" height="12" rx="2" fill="url(#dead-prop-grain)" opacity="0.3"/>
+    </g>
+    <path d="M8 118 Q90 114 170 118 M180 116 Q250 113 318 117" stroke="#8f671f" stroke-width="1.1" fill="none" opacity="0.45"/>
+    <circle cx="16" cy="102" r="1.6" fill="#3a2a1c"/>
+    <circle cx="304" cy="102" r="1.6" fill="#3a2a1c"/>
+    <g class="paper-piece">
+      <path d="M-8 132 L328 132 L328 152 L-8 152 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M-8 132 L328 132 L328 152 L-8 152 Z" fill="#f1e6cc" stroke="#a9a18f" stroke-width="0.6" stroke-linejoin="round"/>
+    </g>
+    <path d="M-8 142 H328" stroke="#5f6689" stroke-width="2" fill="none" opacity="0.65"/>
+  </g>
+  <g data-part="card-sample" aria-hidden="true">
+    <g class="paper-piece">
+      <rect transform="translate(1.2 1.8)" x="36" y="24" width="44" height="64" rx="5" fill="rgba(58,36,14,0.22)"/>
+      <rect x="36" y="24" width="44" height="64" rx="5" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.8"/>
+      <rect x="36" y="24" width="44" height="64" rx="5" fill="#fff6dd" stroke="#b9a684" stroke-width="1.2"/>
+      <rect x="36" y="24" width="44" height="64" rx="5" fill="url(#dead-prop-grain)" opacity="0.18"/>
+    </g>
+    <path d="M48 44 L68 44 L58 61 Z" fill="#b5573a"/>
+    <rect x="36" y="76" width="44" height="5" fill="#b07f27" opacity="0.6"/>
+    <g class="paper-piece">
+      <rect x="34" y="85" width="48" height="5" rx="2" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.2"/>
+      <rect x="34" y="85" width="48" height="5" rx="2" fill="#966d24" stroke="#694c19" stroke-width="0.6"/>
+    </g>
+    <g class="paper-piece">
+      <ellipse transform="translate(1.2 1.8)" cx="58" cy="106" rx="21" ry="6" fill="rgba(58,36,14,0.22)"/>
+      <ellipse cx="58" cy="106" rx="21" ry="6" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.6"/>
+      <ellipse cx="58" cy="106" rx="21" ry="6" fill="#fff6dd" stroke="#b9a684" stroke-width="1"/>
+      <ellipse cx="58" cy="106" rx="21" ry="6" fill="url(#dead-prop-grain)" opacity="0.22"/>
+    </g>
+    <path d="M42 107 H74" stroke="#5f6689" stroke-width="1.4" fill="none" opacity="0.7"/>
+  </g>
+  <g data-part="card-sample-2" aria-hidden="true">
+    <g class="paper-piece">
+      <rect transform="translate(1.2 1.8)" x="240" y="24" width="44" height="64" rx="5" fill="rgba(58,36,14,0.22)"/>
+      <rect x="240" y="24" width="44" height="64" rx="5" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.8"/>
+      <rect x="240" y="24" width="44" height="64" rx="5" fill="#fff6dd" stroke="#b9a684" stroke-width="1.2"/>
+      <rect x="240" y="24" width="44" height="64" rx="5" fill="url(#dead-prop-grain)" opacity="0.18"/>
+    </g>
+    <path d="M262 39 L272 50 L262 61 L252 50 Z" fill="none" stroke="#8a432b" stroke-width="2.2"/>
+    <rect x="240" y="76" width="44" height="5" fill="#b07f27" opacity="0.6"/>
+    <g class="paper-piece">
+      <rect x="238" y="85" width="48" height="5" rx="2" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.2"/>
+      <rect x="238" y="85" width="48" height="5" rx="2" fill="#966d24" stroke="#694c19" stroke-width="0.6"/>
+    </g>
+    <g class="paper-piece">
+      <ellipse transform="translate(1.2 1.8)" cx="262" cy="106" rx="21" ry="6" fill="rgba(58,36,14,0.22)"/>
+      <ellipse cx="262" cy="106" rx="21" ry="6" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.6"/>
+      <ellipse cx="262" cy="106" rx="21" ry="6" fill="#fff6dd" stroke="#b9a684" stroke-width="1"/>
+      <ellipse cx="262" cy="106" rx="21" ry="6" fill="url(#dead-prop-grain)" opacity="0.22"/>
+    </g>
+    <path d="M246 107 H278" stroke="#5f6689" stroke-width="1.4" fill="none" opacity="0.7"/>
+  </g>
+  <g data-part="clay-dish-offering" aria-hidden="true">
+    <g class="paper-piece">
+      <path transform="translate(1.2 1.8)" d="M136 128 L184 128 Q178 141 160 141 Q142 141 136 128 Z" fill="rgba(58,36,14,0.22)"/>
+      <path d="M136 128 L184 128 Q178 141 160 141 Q142 141 136 128 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M136 128 L184 128 Q178 141 160 141 Q142 141 136 128 Z" fill="#a75035" stroke="#753825" stroke-width="0.6" stroke-linejoin="round"/>
+      <path d="M136 128 L184 128 Q178 141 160 141 Q142 141 136 128 Z" fill="url(#dead-prop-grain)" opacity="0.3"/>
+    </g>
+    <ellipse cx="160" cy="125" rx="19" ry="2.8" fill="#823e2a" stroke="#6e3524" stroke-width="0.8"/>
+    <g data-part="offering-parcel">
+      <g class="paper-piece">
+        <rect x="149" y="118" width="22" height="15" rx="3" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.6"/>
+        <rect x="149" y="118" width="22" height="15" rx="3" fill="#b5573a" stroke="#7f3d29" stroke-width="0.6"/>
+        <rect x="149" y="118" width="22" height="15" rx="3" fill="url(#dead-prop-grain)" opacity="0.28"/>
+      </g>
+      <rect x="149" y="118" width="22" height="15" rx="3" fill="url(#dead-prop-clay)"/>
+      <ellipse cx="160" cy="118" rx="10" ry="3.4" fill="#f7ead0"/>
+      <path d="M160 115 V133 M149 126 H171" stroke="#f7ead0" stroke-width="1.6" fill="none"/>
+    </g>
+  </g>
+</svg>

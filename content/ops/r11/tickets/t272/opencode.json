@@ -1,0 +1,25 @@
+{
+ "$schema": "https://opencode.ai/config.json",
+ "model": "opencode/muse-ember-1.1-free",
+ "small_model": "opencode/muse-ember-1.1-free",
+ "enabled_providers": [
+  "opencode"
+ ],
+ "share": "disabled",
+ "autoupdate": false,
+ "permission": {
+  "edit": {
+   "*": "deny",
+   "assets/v2/two-arrows/*": "allow",
+   "runtime/stages/two-arrows.*": "allow",
+   "s/two-arrows.html": "allow",
+   "tests/v2/two-arrows/**": "allow",
+   "content/reviews/muse-t272.md": "allow"
+  },
+  "bash": "deny",
+  "webfetch": "deny",
+  "websearch": "deny",
+  "external_directory": "deny",
+  "task": "deny"
+ }
+}

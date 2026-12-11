@@ -1,0 +1,18 @@
+Task (new scene, vertical slice): build the "sivaka" scene for claim C00-019-R9-01, following the salt scene exactly as a pattern.
+
+Pattern to copy (read first): content/scenes/salt.scene.mjs, runtime/stages/salt*.mjs, tests/v2/salt/*, and how giving/king were registered. Also read CONSTITUTION.md (do not edit it) and the claim C00-019-R9-01 plus its evidence entries in scripts/data/claims-registry.mjs and scripts/data/evidence-registry.mjs (read only).
+
+Files you may create or edit: content/scenes/sivaka.scene.mjs, runtime/stages/sivaka*.mjs, assets/v2/sivaka/*, tests/v2/sivaka/*, s/sivaka.html. Nothing else.
+
+Rules (hard):
+1. Every quoted or summarised text must come from the registry fields of C00-019-R9-01 or its evidence entries; caption each quote with its claim/evidence ID and the actual registry field it came from (statement, differences, limitations, story, etc. — use the real field name, never a fixed label), marked （登錄摘要，非經文逐字）. Registry apparatus (differences/limitations) must be copied verbatim, never reworded. Invent no dialogue, no Buddha speech, no merged variant readings. Modern-adaptation text must be labelled 現代改編／示意. No identifiable Buddha face in any art.
+2. One verb: set out the several conditions the text names behind a feeling, one at a time, and see that past action is only one of them (an illustrative model, labelled 示意模型, never a formula). No points, badges, scores, rankings, timers, random rewards, or locked sources. Every drag has a tap alternative, and the drop target must be the visible element itself (hit-test its bounding box). Keyboard full flow; works with reduced motion; no-JS page shows the full story and sources.
+3. State via a pure reducer like salt (reading/source events never change game state; same-value re-select is a no-op; reset keeps history).
+4. Tests: reducer, scene and e2e in tests/v2/sivaka/ mirroring salt, including negative cases (a quote bound to a wrong witness must fail). Run node scripts/build-v2.mjs and node tests/v2/sivaka/e2e.mjs and make them pass before finishing.
+5. Write the files to disk with your edit tool; do not paste file contents in chat. End with a 3-line summary.
+
+REPAIR RULING (Opus). The working tree already contains the previous delivery (scene, view, tests, built s/sivaka.html). Fix the VIEW/STAGE code, not the tests. Do not weaken, skip, reorder or delete any test; do not add probe/debug files. After edits run: node scripts/build-v2.mjs  (s/sivaka.html must be regenerated and included).
+Failing in tests/v2/sivaka/e2e.mjs:
+1. "retry and same-card set-out are no-ops with messages; reset keeps history" (w320, w390, w1440): locator.click Timeout 30000ms, "waiting for locator('.sivaka [data-act=\"retry\"]')" — the retry button is not attached/visible/actionable at that point (after the earlier tests on the same page, incl. the all-tried state). The retry and reset buttons must stay in the DOM, visible and clickable in every state; a retry with nothing in front is a no-op that only shows the "沒有剛擺上的那張" caption (aria-disabled is fine, real disabled/hidden is not).
+2. "sound on: one quiet set-out sound per new card, with a caption for it": the caption after a new card with sound on must include "放下聲"; a no-op must play no sound.
+Run the sivaka e2e locally until both pass with every other sivaka test still passing.

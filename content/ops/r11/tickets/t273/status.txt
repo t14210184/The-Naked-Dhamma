@@ -1,0 +1,7 @@
+ M runtime/stages/sigala.style.mjs
+ M runtime/stages/sigala.view.mjs
+ M tests/v2/sigala/e2e.mjs
+?? assets/v2/sigala/
+?? content/reviews/muse-t273.md
+?? runtime/stages/sigala.art.mjs
+?? tests/v2/sigala/art.test.mjs

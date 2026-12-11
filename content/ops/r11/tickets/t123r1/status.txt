@@ -1,0 +1,13 @@
+ A content/scenes/eightfold.scene.mjs
+ A runtime/stages/eightfold.mjs
+ A runtime/stages/eightfold.style.mjs
+ A runtime/stages/eightfold.view.mjs
+ A s/eightfold.html
+ A tests/v2/eightfold/e2e.mjs
+ A tests/v2/eightfold/eightfold-gaps.test.mjs
+ A tests/v2/eightfold/harness/harness.mjs
+ A tests/v2/eightfold/harness/index.html
+ A tests/v2/eightfold/harness/test-store.mjs
+ A tests/v2/eightfold/reducer.test.mjs
+ A tests/v2/eightfold/scene.test.mjs
+ A tests/v2/eightfold/style.test.mjs

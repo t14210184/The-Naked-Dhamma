@@ -1,0 +1,12 @@
+ A content/scenes/vinaya-money.scene.mjs
+ A runtime/stages/vinaya-money.mjs
+ A runtime/stages/vinaya-money.style.mjs
+ A runtime/stages/vinaya-money.view.mjs
+ A s/vinaya-money.html
+ A tests/v2/vinaya-money/e2e.mjs
+ A tests/v2/vinaya-money/harness/harness.mjs
+ A tests/v2/vinaya-money/harness/index.html
+ A tests/v2/vinaya-money/harness/test-store.mjs
+ A tests/v2/vinaya-money/reducer.test.mjs
+ A tests/v2/vinaya-money/scene.test.mjs
+ A tests/v2/vinaya-money/style.test.mjs

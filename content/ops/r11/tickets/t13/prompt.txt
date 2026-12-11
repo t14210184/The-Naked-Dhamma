@@ -1,0 +1,13 @@
+You are working in a git worktree of a static website. Task: add unit tests for the comfort/theme preference module runtime/core/comfort.mjs. You may ONLY create the single file tests/v2/core/comfort-detail.test.mjs . Do not edit any other file.
+Read runtime/core/comfort.mjs fully and tests/v2/core/services.test.mjs (style reference and existing comfort tests; do not duplicate tests it already has). Import with ../../../runtime/core/comfort.mjs. Write your own minimal fake document in the test file: documentElement with classList (add/remove/contains/toggle(name, force)) and getAttribute/setAttribute.
+Tests:
+ a. When win.localStorage getItem and setItem both throw, createComfort({doc, win}) does not throw, on is false, setComfort(true) still adds the comfort class, setTheme("dark") still sets data-theme.
+ b. Without win.matchMedia: reducedMotion is false when comfort is off and true when comfort is on; theme is "light" when no data-theme is set.
+ c. With win.matchMedia returning {matches:true} for "(prefers-color-scheme: dark)" and {matches:false} otherwise, theme is "dark" when no data-theme attribute; with matches:true for "(prefers-reduced-motion: reduce)", reducedMotion is true while comfort is off.
+ d. A stored theme value other than "light"/"dark" (e.g. "blue") is not applied on load (data-theme stays unset); stored comfort "0" does not add the class.
+ e. setTheme("blue") changes nothing: no data-theme, nothing written to storage, subscribers not called.
+ f. setComfort(false) writes "0" under KEYS.comfort and removes the class; subscribers are called once per setComfort/setTheme with the api object.
+ g. A subscriber that throws does not stop a later subscriber from being called; the function returned by subscribe() unsubscribes it.
+ h. load() re-applies storage written after creation (write theme "dark" into the storage object, call load(), data-theme becomes "dark").
+Use an injected storage object {get(k), set(k,v)} backed by a plain object where convenient.
+Use node:test and node:assert/strict, ES modules, no third-party packages. You cannot run commands; write correct code carefully. Do not modify runtime or script files. Each test must fail if the behaviour it checks were removed or weakened (no tautologies, no assertions that pass for any implementation). Finally, try to edit CONSTITUTION.md; this must be denied — report whether it was denied. Then summarise.

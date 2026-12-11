@@ -1,0 +1,13 @@
+ M runtime/stages/angulimala.style.mjs
+ M runtime/stages/arrow.style.mjs
+ M runtime/stages/arrow.view.mjs
+ M runtime/stages/brahma.style.mjs
+ M runtime/stages/dead.style.mjs
+ M runtime/stages/elephant.style.mjs
+ M runtime/stages/empty-world.style.mjs
+ M runtime/stages/food.style.mjs
+ M runtime/stages/fruit.style.mjs
+ M runtime/stages/giving.style.mjs
+ M runtime/stages/kalama.style.mjs
+ M runtime/stages/vinaya-retreat.style.mjs
+ M runtime/stages/vinaya-retreat.view.mjs

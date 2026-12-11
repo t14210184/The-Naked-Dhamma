@@ -1,0 +1,10 @@
+history-browser -> job-history-browser.log
+(webkit, -> job-(webkit,.log
+0) -> job-148888915652.log
+FAIL reduced-motion prefers-reduced-motion: no sway, no transitions, tap and drag still place instantly :: dragCard(uv-craving): board centre y=787.6 is at/under the fixed source bar top (783.0); a real drag could not land there
+FAIL normal-motion sway animation runs and nothing is timed by the player; drag lifts the card and drops it on the tray :: dragging state while lifted: got "0" want "1"
+FAIL w320 tap flow: exists end, drag to arising step, ceasing step, nothing end; closing after all :: horizontal overflow at closing: {"doc":343,"win":320}
+FAIL w390 tap flow: exists end, drag to arising step, ceasing step, nothing end; closing after all :: horizontal overflow at closing: {"doc":433,"win":390}
+FAIL drag dragging the remaining cards onto the panel completes all four; buttons still work after :: page.waitForFunction: Timeout 30000ms exceeded.
+browser-check -> job-148888915372.log
+FAIL vinaya-training.html 320 dark no control is covered by anything :: page.evaluate: Target page, context or browser has been closed

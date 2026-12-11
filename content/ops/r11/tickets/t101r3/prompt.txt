@@ -1,0 +1,16 @@
+Task (new scene, vertical slice): build the "fruit" scene for claim C00-018-R9-01, following the salt scene exactly as a pattern.
+
+Pattern to copy (read first): content/scenes/salt.scene.mjs, runtime/stages/salt*.mjs, tests/v2/salt/*, and how giving/king were registered. Also read CONSTITUTION.md (do not edit it) and the claim C00-018-R9-01 plus its evidence entries in scripts/data/claims-registry.mjs and scripts/data/evidence-registry.mjs (read only).
+
+Files you may create or edit: content/scenes/fruit.scene.mjs, runtime/stages/fruit*.mjs, assets/v2/fruit/*, tests/v2/fruit/*, s/fruit.html. Nothing else.
+
+Rules (hard):
+1. Every quoted or summarised text must come from the registry fields of C00-018-R9-01 or its evidence entries; caption each quote with its claim/evidence ID and the actual registry field it came from (statement, differences, limitations, story, etc. — use the real field name, never a fixed label), marked （登錄摘要，非經文逐字）. Registry apparatus (differences/limitations) must be copied verbatim, never reworded. Invent no dialogue, no Buddha speech, no merged variant readings. Modern-adaptation text must be labelled 現代改編／示意. No identifiable Buddha face in any art.
+2. One verb: ask the king's question: tap or drag question cards from King Ajatasattu to reveal each answer step in sequence (servant who went forth is honoured, then onward to the ending of the taints), ending with the king's confession where regret does not erase consequences. No points, badges, scores, rankings, timers, random rewards, or locked sources. Every drag has a tap alternative, and the drop target must be the visible element itself (hit-test its bounding box). Keyboard full flow; works with reduced motion; no-JS page shows the full story and sources.
+3. State via a pure reducer like salt (reading/source events never change game state; same-value re-select is a no-op; reset keeps history).
+4. Tests: reducer, scene and e2e in tests/v2/fruit/ mirroring salt, including negative cases (a quote bound to a wrong witness must fail). Run node scripts/build-v2.mjs and node tests/v2/fruit/e2e.mjs and make them pass before finishing.
+5. Write the files to disk with your edit tool; do not paste file contents in chat. End with a 3-line summary.
+
+REPAIR RULING (Opus): your previous attempt is already applied to this worktree. 55/56 e2e checks pass. Only one fails:
+  tests/v2/fruit/e2e.mjs group "drag": "dragging the next card onto its own position asks it, exactly like the buttons" :: page.waitForFunction: Timeout 30000ms exceeded (front never becomes "servant").
+It runs right after the "dropping a card outside every position snaps it back" test in the same page. Find the real cause in the product (runtime/stages/fruit*.mjs) — e.g. a drag state or pointer capture left stuck after the snap-back, a drop position scrolled out of view or covered so the hit-test misses it, or the drop handler reading a stale target — and fix it so a valid drag after a rejected/outside drop is accepted exactly like the button. Do NOT weaken, skip or reorder this test or any other test, and add no empty or probe files. Run node scripts/build-v2.mjs, node tests/v2/run.mjs and node tests/v2/fruit/e2e.mjs; all must pass.

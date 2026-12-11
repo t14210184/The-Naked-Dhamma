@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>four-authority harness</title>
+<style>body{margin:0;padding:8px;background:#2b2418;font-family:system-ui,sans-serif}#live{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}</style>
+<script>
+// Instrumentation (test only): count live timers, rAF, observers and listeners on global targets.
+(() => {
+  const live = { timers: new Set(), raf: new Set(), observers: 0, globalListeners: new Map() };
+  const sT = window.setTimeout, cT = window.clearTimeout, sI = window.setInterval, cI = window.clearInterval;
+  window.setTimeout = (fn, ms, ...a) => { const id = sT(() => { live.timers.delete(id); fn(...a); }, ms); live.timers.add(id); return id; };
+  window.clearTimeout = (id) => { live.timers.delete(id); cT(id); };
+  window.setInterval = (fn, ms, ...a) => { const id = sI(fn, ms, ...a); live.timers.add(id); return id; };
+  window.clearInterval = (id) => { live.timers.delete(id); cI(id); };
+  const rA = window.requestAnimationFrame, cA = window.cancelAnimationFrame;
+  window.requestAnimationFrame = (fn) => { const id = rA((t) => { live.raf.delete(id); fn(t); }); live.raf.add(id); return id; };
+  window.cancelAnimationFrame = (id) => { live.raf.delete(id); cA(id); };
+  for (const N of ["MutationObserver", "ResizeObserver", "IntersectionObserver"]) {
+    const O = window[N]; if (!O) continue;
+    window[N] = class extends O { constructor(...a) { super(...a); live.observers++; } disconnect() { live.observers--; super.disconnect(); } };
+  }
+  const isGlobal = (t) => t === window || t === document || t === document.documentElement || t === document.body;
+  const add = EventTarget.prototype.addEventListener, rem = EventTarget.prototype.removeEventListener;
+  const key = (t, type, fn, o) => type + "|" + (typeof o === "boolean" ? o : !!(o && o.capture));
+  EventTarget.prototype.addEventListener = function (type, fn, o) {
+    if (isGlobal(this) && !(o && o.signal && o.signal.aborted)) {
+      const m = live.globalListeners; const k = key(this, type, fn, o) + "|" + (this === window ? "w" : "d");
+      const set = m.get(k) || new Set(); set.add(fn); m.set(k, set);
+      if (o && o.signal) o.signal.addEventListener("abort", () => set.delete(fn), { once: true });
+    }
+    return add.call(this, type, fn, o);
+  };
+  EventTarget.prototype.removeEventListener = function (type, fn, o) {
+    if (isGlobal(this)) { const set = live.globalListeners.get(key(this, type, fn, o) + "|" + (this === window ? "w" : "d")); if (set) set.delete(fn); }
+    return rem.call(this, type, fn, o);
+  };
+  window.__live = () => ({ timers: live.timers.size, raf: live.raf.size, observers: live.observers, globalListeners: [...live.globalListeners.values()].reduce((a, s) => a + s.size, 0) });
+})();
+</script>
+</head>
+<body>
+<main id="host"><section data-stage="four-authority" id="stage"></section></main>
+<div id="live" aria-live="polite"></div>
+<script type="module">
+import * as stage from "../../../runtime/stages/four-authority.mjs";
+import { mount } from "../../../runtime/stages/four-authority.view.mjs";
+import { createStore } from "./harness-store.mjs";
+const params = new URLSearchParams(location.search);
+if (params.get("comfort") === "1") document.documentElement.classList.add("comfort");
+const stageEl = document.getElementById("stage");
+const live = document.getElementById("live");
+const announced = [];
+const played = [];
+const store = createStore(stage);
+const ctx = {
+  dispatch: (e) => store.dispatch(e),
+  getState: () => store.getState(),
+  audio: { enabled: params.get("audio") === "1", play(spec) { if (this.enabled) played.push(spec); } },
+  get comfort() { return document.documentElement.classList.contains("comfort"); },
+  reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
+  announce(t) { announced.push(t); live.textContent = t; },
+  t0: 0,
+};
+let view = null, unsub = null;
+function mountView() {
+  view = mount(stageEl, ctx);
+  unsub = store.subscribe((s, p) => view.update(s, p));
+}
+function disposeView() { if (unsub) unsub(); unsub = null; if (view) view.dispose(); view = null; }
+window.__fa = { store, ctx, announced, played, mountView, disposeView, stage, get view() { return view; } };
+mountView();
+window.__ready = true;
+</script>
+</body>
+</html>

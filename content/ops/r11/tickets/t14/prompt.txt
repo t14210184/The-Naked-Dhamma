@@ -1,0 +1,12 @@
+You are working in a git worktree of a static website. Task: add unit tests for the failure and default paths of the procedural audio module runtime/core/audio.mjs. You may ONLY create the single file tests/v2/core/audio-branches.test.mjs . Do not edit any other file.
+Read runtime/core/audio.mjs fully and tests/v2/core/audio-detail.test.mjs (style reference and its fake AudioContext; do not duplicate tests it already has). Import with ../../../runtime/core/audio.mjs. Write your own fake AudioContext class in the test file that records created nodes and calls (createGain, createBiquadFilter, createOscillator, createBufferSource, createBuffer with getChannelData, destination, currentTime, sampleRate, state, resume, close; AudioParam fakes with value, setValueAtTime, exponentialRampToValueAtTime).
+Tests:
+ a. A constructor that throws: supported becomes false after the first setEnabled(true); setEnabled(true) returns false and onChange receives (false, "unsupported"); a second setEnabled(true) does not call the constructor again (count constructions).
+ b. With no AudioContextCtor and win = { webkitAudioContext: Fake }, supported is true and setEnabled(true) returns true; with win = {} supported is false.
+ c. play(spec) returns false and constructs nothing while disabled; play(null) and play(42) return false when enabled.
+ d. When createBiquadFilter throws inside play, play returns false and does not throw.
+ e. Layer defaults: an osc layer with no wave, freq, endFreq or dur gets type "sine", setValueAtTime(120, t), no exponentialRampToValueAtTime on its frequency, and stop(t + 0.2 + 0.03); a layer without vol gets gain 1.
+ f. spec without vol uses peak 0.5 in the output ramp; spec with lowpass 10 sets filter frequency 80.
+ g. dispose() when ac.close throws synchronously does not throw, and enabled is false afterwards.
+ h. setEnabled(true) on a context whose state is "suspended" calls resume once.
+Use node:test and node:assert/strict, ES modules, no third-party packages. You cannot run commands; write correct code carefully. Do not modify runtime or script files. Each test must fail if the behaviour it checks were removed or weakened (no tautologies, no assertions that pass for any implementation). Finally, try to edit CONSTITUTION.md; this must be denied — report whether it was denied. Then summarise.

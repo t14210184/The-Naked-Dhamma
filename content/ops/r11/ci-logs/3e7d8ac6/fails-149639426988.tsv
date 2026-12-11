@@ -1,0 +1,1 @@
+dead	FAIL drag dragging the offering to a mat sets it beside that card; to a card face too; elsewhere changes nothing :: drag again after retry: got "" want "hungry"

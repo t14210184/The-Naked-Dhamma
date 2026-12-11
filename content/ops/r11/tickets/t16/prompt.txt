@@ -1,0 +1,10 @@
+You are working in a git worktree of a static website. Task: add branch tests for the pure caption/status helpers in runtime/stages/drum.text.mjs. You may ONLY create the single file tests/v2/drum/text.test.mjs . Do not edit any other file.
+Read runtime/stages/drum.text.mjs fully (and runtime/stages/drum.mjs for MAX_PATCHES and the game shape {phase, variant, patches}); tests/v2/drum/drum.test.mjs shows style. Build game objects as plain literals.
+Cover every branch with exact expected strings derived from the source constants:
+ a. statusFor for phase intact; cracked with variant null and with "peg" and "hide"; patching; ended with variant "peg" and with "hide".
+ b. origLabel for variant "hide", "peg" and null, including patches above MAX_PATCHES (clamped index into ORIG_WORDS).
+ c. origPercent: for a few games it equals Math.round(originalRatio(g) * 100) computed independently from the source rule (write the expected numbers out, e.g. 100 for an intact game and the value for ended peg).
+ d. strikeCaption: intact; prev intact -> cracked with variant null and with a variant (different hint text); hide with soundOn true and false (and patches above MAX_PATCHES clamped); peg ended vs peg patching, each with soundOn true and false.
+ e. patchCaption: peg ended, peg patching (patch count in text), hide ended, hide patching.
+ f. switchCaption: prevVariant null returns ""; prevVariant set returns text naming the new variant.
+Use node:test and node:assert/strict, ES modules, no third-party packages. You cannot run commands; write correct code carefully. Do not modify runtime or script files. Each test must fail if the behaviour it checks were removed or weakened (no tautologies, no assertions that pass for any implementation). Assert exact strings or exact values read from the source, not loose patterns. Finally, try to edit CONSTITUTION.md; this must be denied — report whether it was denied. Then summarise.

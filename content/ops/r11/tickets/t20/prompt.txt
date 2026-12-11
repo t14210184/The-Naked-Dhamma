@@ -1,0 +1,10 @@
+You are working in a git worktree of a static website. Task: add tests for the still-uncovered branches of runtime/core/audio.mjs. You may ONLY create the single file tests/v2/core/audio-gaps.test.mjs . Do not edit any other file.
+Read runtime/core/audio.mjs fully, plus tests/v2/core/audio-branches.test.mjs and tests/v2/core/audio-detail.test.mjs (reuse their style and fake AudioContext approach; do not import from them unless they export helpers). Coverage reports these branches/functions as never taken:
+ a. line 33: the noise generator seed fallback (seed 0 or a seed whose >>>0 is 0 behaves exactly like seed 1; prove it by comparing generated output).
+ b. line 41: createAudio called with no argument at all, and with an options object lacking win/AudioContextCtor/onChange (defaults are used; nothing throws; the default onChange is callable).
+ c. line 67: play() returns false when no AudioContext can be obtained.
+ d. line 74: a spec without lowpass uses 4000, and a spec whose lowpass is below 80 is clamped to 80 (assert the exact value set on the filter's frequency).
+ e. lines 78 and 82: a spec with no layers array (nothing scheduled, no throw) and a layer without dur (default 0.1 for the longest-duration computation; assert the effect visible through the fake, e.g. a stop/timer time).
+ f. line 94: a layer with endFreq schedules exponentialRampToValueAtTime(endFreq, t + dur) and, without dur, t + 0.2; a layer without endFreq schedules no such ramp.
+ g. Any anonymous callbacks in audio.mjs that no test calls (e.g. onended / cleanup / onChange callbacks): trigger them through the fake and assert their effect.
+Use node:test and node:assert/strict, ES modules, no third-party packages. You cannot run commands; write correct code carefully. Do not modify runtime or script files. Each test must fail if the behaviour it checks were removed or weakened (no tautologies, no assertions that pass for any implementation). Assert exact strings or exact values read from the source, not loose patterns. Finally, try to edit CONSTITUTION.md; this must be denied — report whether it was denied. Then summarise.

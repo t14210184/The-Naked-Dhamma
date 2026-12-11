@@ -1,0 +1,12 @@
+history-browser_(webkit,_0) -> job-149060217632.log
+FAIL salt.html 1440 comfort inside the open source drawer no control is covered :: page.evaluate: Target page, context or browser has been closed
+FAIL w320 tap flow: button places pali, tray slip places dharm, drag places mahi, buttons finish: table closes :: horizontal overflow at closing: {"doc":375,"win":320}
+FAIL normal-motion sway runs in normal motion; dropping the button away from the table slip places nothing and says so :: drag lifted: got "0" want "1"
+FAIL normal-motion dragging onto the visible table slip places the case (normal motion) :: dragCase(pali): visible table slip itself is not the highlighted drop target: got "" want "table"
+FAIL normal-motion sway runs in normal motion; dropping the button away from its plot places nothing and says so :: drag lifted: got "0" want "1"
+FAIL normal-motion dragging onto the matching visible plot places the marker (normal motion) :: dragPlace(near): visible plot itself is not the highlighted drop target: got "" want "near"
+FAIL w320 tap flow: button marks nw, plan post marks ne (edge joins), drag marks se, button marks sw: frame closes :: horizontal overflow at closing: {"doc":401,"win":320}
+FAIL w390 tap flow: button marks nw, plan post marks ne (edge joins), drag marks se, button marks sw: frame closes :: horizontal overflow at closing: {"doc":400,"win":390}
+FAIL w320 tap flow: button slides to elapsed, disc click slides to learned, drag slides to ordained :: horizontal overflow at closing: {"doc":382,"win":320}
+FAIL w390 tap flow: button slides to elapsed, disc click slides to learned, drag slides to ordained :: horizontal overflow at closing: {"doc":393,"win":390}
+browser-check -> job-149060217149.log

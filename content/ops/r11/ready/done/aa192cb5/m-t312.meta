@@ -1,0 +1,6 @@
+kind=muse
+id=t312
+ticket=t312
+scenes=friend
+globs=assets/v2/friend/* runtime/stages/friend.* s/friend.html tests/v2/friend/** content/reviews/muse-t312.md
+expected=content/reviews/muse-t312.md

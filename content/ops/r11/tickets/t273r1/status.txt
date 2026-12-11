@@ -1,0 +1,8 @@
+ A assets/v2/sigala/backdrop.svg
+ A assets/v2/sigala/props-clay-wood.svg
+ A content/reviews/muse-t273.md
+ A runtime/stages/sigala.art.mjs
+ M runtime/stages/sigala.style.mjs
+ M runtime/stages/sigala.view.mjs
+ A tests/v2/sigala/art.test.mjs
+ M tests/v2/sigala/e2e.mjs

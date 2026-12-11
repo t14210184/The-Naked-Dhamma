@@ -1,0 +1,6 @@
+?? content/scenes/angulimala.scene.mjs
+?? runtime/stages/angulimala.mjs
+?? runtime/stages/angulimala.style.mjs
+?? runtime/stages/angulimala.view.mjs
+?? s/angulimala.html
+?? tests/v2/angulimala/

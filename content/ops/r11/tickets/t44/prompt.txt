@@ -1,0 +1,6 @@
+Rework of rahula scene (working tree already contains the delivered changes). Only edit content/scenes/rahula*, runtime/stages/rahula*, tests/v2/rahula/**.
+Failing e2e check (Chromium), tests/v2/rahula/e2e.mjs ~line 342: for witness MN61, after 4 tilts the [data-el="quote"] text contains "指錯", so `ok(!qtxt.includes("指錯"), w + " does not merge T1442 origin")` fails. The text comes from the registry differences sentence "MN 61、MA 14 水器次序為…；T1442 則為留少水、倒盡、傾側、覆地，另有指錯佛陀住處的緣起。" which explicitly attributes the origin to T1442.
+Required fix (keep registry literals verbatim; never invent text):
+1) In the product, when the selected witness is MN61 or MA14, any text about the 指錯 origin must be inside an element marked data-witness="E08B-T1442" (or a wrapper with a visible "T1442" tag), never as free text attributed to MN61/MA14. Splitting the display of one registry sentence is allowed only by wrapping the T1442 part, not by altering its characters.
+2) Replace the MN61/MA14 branch of that check with a STRICTER check: every element in the quote panel whose text includes "指錯" must have data-witness="E08B-T1442" or contain the text "T1442"; and no element with data-witness of the selected witness (MN61/MA14) contains "指錯". Keep the T1442 branch unchanged. Do not delete or weaken any other assertion.
+End with FIXED:/FILES: lines.

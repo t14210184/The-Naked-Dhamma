@@ -1,0 +1,7 @@
+Task (four-authority, review rows R-11 and R-20). Allowed files: runtime/stages/four-authority*, tests/v2/four-authority/*, s/four-authority.html, content/scenes/four-authority.scene.mjs.
+Read: content/reviews/r11-published-scenes-review-01b.md (or the review file that holds R-11/R-20; grep content/reviews for 'R-11 | four-authority').
+1. R-11: the witness card (view.mjs ~254), the tray line citing the limitations text (~81) and the closing limits (~245) must each name the claim or evidence ID plus the registry field the text comes from.
+2. R-20: add an e2e test that stubs ctx.audio and proves: no sound before a user action; sound only after a comparison raises the checked count; never when audio is disabled; a caption is always announced. Real hearing stays NOT_RUN; do not claim it.
+Rules: edit files on disk with your edit tool (never just print code). Do not delete, weaken or skip any existing test or assertion; you may ADD tests. Every source caption must come from the actual registry field the text is taken from (story, differences, limitations, support, …) — never hard-code one field name for all rows. Keep 原典短引, 登錄摘要, 白話改寫, 藝術重建 labels separate. Do not touch scripts/data, CONSTITUTION.md, docs or any file outside the allowed list.
+
+DELIVERY RULE: you must write the changes to the two files on disk with your file edit tool. Pasting file contents or describing changes in chat is a non-delivery and will be rejected. Do not print the files. When done, reply with one line per file listing the captions added.

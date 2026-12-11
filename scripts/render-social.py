@@ -8,7 +8,7 @@ font="/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
 bold="/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
 def f(n,heavy=False):
     return ImageFont.truetype(bold if heavy else font,n)
-def preview(name, num, lines, sub, art):
+def preview(name, num, lines, sub, art, staged=False):
     im=Image.new("RGB",(1200,630),"#f8f5ee")
     d=ImageDraw.Draw(im)
     d.rectangle((0,0,1200,14),fill="#18594b")
@@ -20,7 +20,7 @@ def preview(name, num, lines, sub, art):
     for i,line in enumerate(sub):
         d.text((65,390+i*48),line,font=f(28),fill="#475b55")
     d.rounded_rectangle((62,525,490,574),radius=16,fill="#18594b")
-    d.text((84,531),"免費閱讀  ·  原典可查  ·  無追蹤",font=f(23,True),fill="#fffdf7")
+    d.text((84,531),"R9 遷移預覽 · 尚未發布" if staged else "免費閱讀  ·  原典可查  ·  無追蹤",font=f(23,True),fill="#fffdf7")
     gold="#e8c58d"; mint="#b7e3ca"; brown="#a8794f"; dark="#183e3a"
     if art=="history":
         d.polygon([(858,180),(908,180),(921,471),(845,471)],fill="#c6a57f",outline=gold,width=4)
@@ -47,10 +47,17 @@ def preview(name, num, lines, sub, art):
         d.arc((885,335,1084,535),0,180,fill=gold,width=12)
     d.text((845,519),"故事 · 思辨 · 查證",font=f(25,True),fill=mint)
     im.save(out/name,format="PNG",optimize=True)
-preview("social-index.png","一",["你看見的，","就是全部嗎？"],["從觀察開始","分辨所見、推論與未知"],"index")
-preview("social-merit.png","二",["功德不是","價目表"],["不花錢能有功德嗎？","布施、慈心與智慧的原典故事"],"merit")
-preview("social-history.png","三",["這真的是","佛陀說的嗎？"],["四位來客、一面古鼓、古代石刻","22 站佛法歷史偵探"],"history")
-for name in ("social-index.png","social-merit.png","social-history.png"):
+if "--r9-stage" in sys.argv[2:]:
+    preview("social-index.png","一",["你看見的，","就是全部嗎？"],["從故事與觀察開始","分辨原典、推論與未知"],"index",staged=True)
+    preview("social-merit.png","二",["功德不是","價目表"],["布施、慈心與實際修行","比較不同早期傳本"],"merit",staged=True)
+    preview("social-history.png","三",["這真的是","佛陀說的嗎？"],["四位來客、一面古鼓","共同早期經律的查驗"],"history",staged=True)
+    preview("social-history-research.png","三",["原典對讀與","證據查驗"],["共同內容、傳本差異與限制","不把信念冒充事實"],"history",staged=True)
+else:
+    preview("social-index.png","一",["你看見的，","就是全部嗎？"],["從觀察開始","分辨所見、推論與未知"],"index")
+    preview("social-merit.png","二",["功德不是","價目表"],["不花錢能有功德嗎？","布施、慈心與智慧的原典故事"],"merit")
+    preview("social-history.png","三",["這真的是","佛陀說的嗎？"],["四位來客、一面古鼓、古代石刻","22 站佛法歷史偵探"],"history")
+    preview("social-history-research.png","三",["命題證據與","研究方法詳頁"],["多語原典對讀、考古碑銘與寫本權利","36 項命題 · 31 組可驗書目"],"history")
+for name in ("social-index.png","social-merit.png","social-history.png","social-history-research.png"):
     with Image.open(out/name) as im:
         assert im.size==(1200,630) and im.format=="PNG"
         print(name,im.size,(out/name).stat().st_size)

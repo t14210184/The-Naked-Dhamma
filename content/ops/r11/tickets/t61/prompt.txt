@@ -1,0 +1,13 @@
+Edit ONLY tests/v2/elephant/e2e.mjs, inside the function motionChecks(). Change nothing else in any file.
+
+Root cause (already diagnosed, do not re-investigate): at page start the paper screen is down, so the CSS rule `.ele[data-screen=down] .p{display:none}` hides every elephant part (`.p`). Chromium keeps CSS animations running on children of a display:none SVG <g>; WebKit (correctly, per spec) does not. So the first motion check measured animations on parts nobody can see; WebKit reports only 3 running (ele-cord, lamp-glow, fig-breath) and the ear transform stays "none". The fix must measure motion while the parts are really visible. Do NOT lower any threshold and do NOT remove any check.
+
+Required changes in the first block of motionChecks() (normal mode, vp 390x844 touch), in this order:
+1. Keep the existing `names` animationName check exactly as is (it reads computed style and passes in both engines).
+2. Add a new check BEFORE lifting: "motion: parts hidden behind the screen are display:none at start" — every `.ele-svg .p` has computed display "none" and `.ele` has data-screen "down".
+3. Lift the screen: `await act(s, "button[data-act=lift]"); await settle(s.page, 520); await paperSettled(s.page);` then check "motion: screen is up after lift" (data-screen === "up") and that every `.ele-svg .p` now has computed display other than "none".
+4. Then compute `running` and `runDiag` exactly as now, but the threshold becomes running >= 8 (stricter than the old 6), and add a check "motion: each idle animation is running" that the set of running animationName values includes all of: ele-ear, ele-sway, ele-swish, ele-breath, ele-blink, ele-fig-breath, ele-cord, ele-flicker (detail = runDiag).
+5. Keep the ear transform-over-time check (t1, waitForTimeout(900), t2, t1 !== t2) after the lift, unchanged in wording.
+6. Then add a second ear-motion check in the down state: lower the screen with `await act(s, "button[data-act=lower]"); await settle(s.page, 520); await paperSettled(s.page);`, touch the ear with `await act(s, "button[data-part=ear]"); await settle(s.page, 300);`, check that `.ele-svg .p-ear` has computed display other than "none", then read `.ele-svg .flap` transform twice 900 ms apart and check "motion: visible ear in the window still moves with the screen down" t1 !== t2.
+7. Leave `await s.ctx.close();` and the following reduced-motion / comfort loop unchanged.
+Use only helpers that already exist in the file (act, settle, paperSettled, check). Keep the file's style (2-space indent, double quotes).

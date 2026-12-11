@@ -1,0 +1,7 @@
+?? assets/v2/middle/
+?? content/scenes/middle.scene.mjs
+?? runtime/stages/middle.mjs
+?? runtime/stages/middle.style.mjs
+?? runtime/stages/middle.view.mjs
+?? s/middle.html
+?? tests/v2/middle/

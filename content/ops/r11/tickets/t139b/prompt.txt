@@ -1,0 +1,28 @@
+Task (WCAG contrast repair, no new features): the CI contrast gate ("text over paper backgrounds and aria-disabled controls reaches 4.5:1") fails for these scenes: kamma king leaks life robe saw teacher ten-deeds two-arrows velama.
+Failures from CI on the live HEAD (theme, width, scene, element, measured ratio, text):
+FAIL chromium light 1440 kamma: text over paper backgrounds and aria-disabled controls reaches 4.5:1 :: 1 low-contrast text(s): kamma-act > button.kamma-act 3.73:1 "收起這一例"
+FAIL chromium light 390 kamma: text over paper backgrounds and aria-disabled controls reaches 4.5:1 :: 1 low-contrast text(s): kamma-act > button.kamma-act 3.73:1 "收起這一例"
+FAIL chromium light 1440 king: text over paper backgrounds and aria-disabled controls reaches 4.5:1 :: 1 low-contrast text(s): king-act > button.king-act 3.73:1 "收起這一格"
+FAIL chromium light 390 king: text over paper backgrounds and aria-disabled controls reaches 4.5:1 :: 1 low-contrast text(s): king-act > button.king-act 3.73:1 "收起這一格"
+FAIL chromium light 1440 leaks: text over paper backgrounds and aria-disabled controls reaches 4.5:1 :: 1 low-contrast text(s): leaks-act > button.leaks-act 3.73:1 "收回所選工具"
+FAIL chromium light 390 leaks: text over paper backgrounds and aria-disabled controls reaches 4.5:1 :: 1 low-contrast text(s): leaks-act > button.leaks-act 3.73:1 "收回所選工具"
+FAIL chromium light 1440 life: text over paper backgrounds and aria-disabled controls reaches 4.5:1 :: 1 low-contrast text(s): life-act > button.life-act 3.73:1 "收起這一格"
+FAIL chromium light 390 life: text over paper backgrounds and aria-disabled controls reaches 4.5:1 :: 1 low-contrast text(s): life-act > button.life-act 3.73:1 "收起這一格"
+FAIL chromium light 1440 robe: text over paper backgrounds and aria-disabled controls reaches 4.5:1 :: 1 low-contrast text(s): robe-act > button.robe-act 3.73:1 "再試一次"
+FAIL chromium light 390 robe: text over paper backgrounds and aria-disabled controls reaches 4.5:1 :: 1 low-contrast text(s): robe-act > button.robe-act 3.73:1 "再試一次"
+FAIL chromium light 1440 saw: text over paper backgrounds and aria-disabled controls reaches 4.5:1 :: 1 low-contrast text(s): saw-act > button.saw-act 3.73:1 "收起這一格"
+FAIL chromium light 390 saw: text over paper backgrounds and aria-disabled controls reaches 4.5:1 :: 1 low-contrast text(s): saw-act > button.saw-act 3.73:1 "收起這一格"
+FAIL chromium light 1440 teacher: text over paper backgrounds and aria-disabled controls reaches 4.5:1 :: 1 low-contrast text(s): teacher-act > button.teacher-act 3.73:1 "停筆"
+FAIL chromium light 390 teacher: text over paper backgrounds and aria-disabled controls reaches 4.5:1 :: 1 low-contrast text(s): teacher-act > button.teacher-act 3.73:1 "停筆"
+FAIL chromium light 1440 ten-deeds: text over paper backgrounds and aria-disabled controls reaches 4.5:1 :: 1 low-contrast text(s): ten-deeds-act > button.ten-deeds-act 3.73:1 "收起這一格"
+FAIL chromium light 390 ten-deeds: text over paper backgrounds and aria-disabled controls reaches 4.5:1 :: 1 low-contrast text(s): ten-deeds-act > button.ten-deeds-act 3.73:1 "收起這一格"
+FAIL chromium light 1440 two-arrows: text over paper backgrounds and aria-disabled controls reaches 4.5:1 :: 1 low-contrast text(s): two-arrows-act > button.two-arrows-act 3.73:1 "再試一次"
+FAIL chromium light 390 two-arrows: text over paper backgrounds and aria-disabled controls reaches 4.5:1 :: 1 low-contrast text(s): two-arrows-act > button.two-arrows-act 3.73:1 "再試一次"
+FAIL chromium light 1440 velama: text over paper backgrounds and aria-disabled controls reaches 4.5:1 :: 1 low-contrast text(s): velama-act > button.velama-act 3.73:1 "收起這一格"
+FAIL chromium light 390 velama: text over paper backgrounds and aria-disabled controls reaches 4.5:1 :: 1 low-contrast text(s): velama-act > button.velama-act 3.73:1 "收起這一格"
+
+Fix every listed element so that its actually rendered text reaches at least 4.5:1 against the actually rendered background, in BOTH light and dark themes and at 390 and 1440 widths.
+- Disabled controls (button[aria-disabled=true]{opacity:.55} in most of these style files): do NOT use opacity on text. Keep a visible disabled cue with a non-colour sign (dashed border, or a muted background plus the existing text), with text colour and background chosen from the scene's existing theme tokens (or explicit colours) so that contrast stays at least 4.5:1 in both themes. The control stays aria-disabled and keeps its accessible name.
+- SVG text (arrow "？", vinaya-retreat stage labels) and the elephant button: set fill/color explicitly per theme (use the existing light/dark custom properties, or currentColor with a theme-aware colour) so that text never sits at 1.0–1.3:1. Do not hide the text or mark it aria-hidden to dodge the check.
+Files you may edit: runtime/stages/<scene>.style.mjs, runtime/stages/<scene>.view.mjs, assets/v2/<scene>/* and s/<scene>.html, for the scenes listed only. Nothing else: never edit tests, shared runtime, content/scenes or scripts. Generated pages s/*.html are rebuilt by the gate, so do not hand-edit them unless a style change requires it.
+Never lower the 4.5:1 threshold, change the test, use opacity tricks, or change any text wording.

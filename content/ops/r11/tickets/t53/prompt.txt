@@ -1,0 +1,15 @@
+你是 The Naked Dhamma 的前端修正工程師。只修「view3d」的呈現標示缺陷，依據 content/reviews/r11-source-fidelity-01-triage.md（先讀全文的判定規則與 view3d 段）。只處理下列列中判定為 PRODUCT_DEFECT／FAIL 者；判為 OK 或 UNSURE 但無需改動者在報告中說明理由即可。列原文：
+| T65 | F3 | view3d | `README.md:71` drum example label, tag partial, UNSURE | Example label (`runtime/view3d/README.md:71`): "古鼓：三處裂縫已補木楔" with geometry on the next line (`README.md:72`): `drumGeometry({ cracks: 5, pegs: 3, hideWraps: 2 })` — pegs (Pali repair) and hide wraps (Han repair) combined on one drum under a pegs-only label. Registry forbids merging: (`claims-registry.mjs:2444`) "巴利《相應部》以木楔修補…漢譯《雜阿含》以牛皮包鼓…這些版本特有細節不能合併為共有。" Example only, but still a merged presentation in repo text. | PRODUCT_DEFECT |
+| T69 | F1 | view3d | `harness.html:54` drum label (current `:57`), merge yes, FAIL | Geometry (`tests/v2/view3d/harness.html:53`): `drumGeometry({ cracks: 5, pegs: 3, hideWraps: 2 })`; label (`harness.html:57`): "一面舊鼓的立體示意：木身、皮面、三根補釘與兩道皮帶". One drum carries both traditions' repairs. Registry: `claims-registry.mjs:2444` "巴利《相應部》以木楔修補，最後只剩木楔的組合…漢譯《雜阿含》以牛皮包鼓…不能合併為共有。"; E05-SN20.7 support (`evidence-registry.mjs:4381`): "1.2–1.5 敘述鼓與木楔"; E05-SA1258 support (`evidence-registry.mjs:4414`): "古鼓裂壞、牛皮修補、聚木". No witness/locator, only "立體示意". | PRODUCT_DEFECT |
+| T71 | F2 | view3d | `harness.html:54` raft label (current `:57`), literal no, FAIL | Label (`tests/v2/view3d/harness.html:57`): "一張草筏的立體示意：五束草以繩捆紮"; geometry (`harness.html:55`): `raftGeometry(5)`. Registry story (`claims-registry.mjs:2878`) says only "收集草木紮成筏，渡到對岸" — no number five, and 木 is dropped in the label. The count is the viewer's geometry parameter (default 5 at `runtime/view3d/README.md:45`), presented as object description with no 現代改編／示意 wording and no locator. | PRODUCT_DEFECT |
+
+修正規則（全部必守）：
+1. 不得改動任何引自 scripts/data 登錄的 snippet 文字本身；不得改 scripts/data/*、CONSTITUTION.md、docs/*。
+2. 登錄 support/story/differences/limitations/independence 欄的摘要若顯示在經文區、引文區或 blockquote，必須在「同一區塊內」可見地標示來源欄位與「登錄摘要，非經文逐字」，並附該見證的 locator（從場景檔或登錄現有 locator 取，不得自造）。
+3. 現代改編或示意性文字（closing.saw、聲音字幕、即時播報 announce、想法泡泡等）在同一區塊內可見標示「現代改編／示意」；只在 aria-label 不算可見。
+4. 欄位歸屬錯誤要更正（例如把 evidence 的 independence 欄誤標為命題欄）。
+5. 不得新增經文內容、數字、人物或台詞；不得合併不同傳承。
+6. 測試：tests/v2/view3d/ 只可新增斷言以鎖住上述標示；不得刪除、放寬或跳過任何既有斷言或負向測試。若既有斷言比對的文字因加標示而改變，以「仍包含原 snippet」方式保持原檢查強度，並在報告說明。
+7. 純靜態 HTML（無 JS）路徑若有同一區塊，也須有同樣標示。
+最後輸出：逐列（T編號）說明改了哪個檔案哪一行、為何符合規則；列出未能處理的列與原因。
+補充（view3d）：立體示意的標籤文字必須與同處幾何參數一致（例如 cracks/pegs/hideWraps 數目、草束數），不得把巴利本木楔與漢譯本牛皮纏縛合併成同一件鼓的標籤；若幾何同時含兩種補法，須改成分開兩件或在標籤明示「示意，兩傳本各自的補法分開呈現」並把幾何拆分。不得宣稱示意數目出自經文；標籤須可見標示「現代改編／示意」。README 範例同樣處理。

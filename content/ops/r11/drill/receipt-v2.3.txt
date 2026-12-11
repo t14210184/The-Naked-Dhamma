@@ -1,0 +1,87 @@
+# R11 offline drill v2.3 2026-12-11T14:58:56Z
+ops dir: /tmp/tmp.YXond0mKgm/content/ops/r11
+fresh scratch: /tmp/tmp.LLBs9Ex7Od/s (mktemp)
+
+PASS restore.sh rebuilds a scratch
+PASS restore leaves r11d.stop (nothing auto-runs)
+PASS restore creates durable policy/NO_NEW_AGY by default
+PASS bash -n on every restored script
+PASS no container path in restored scripts
+PASS agy-post Python reads SCRATCH from env (no literal '$SCRATCH')
+PASS muse/oc1.sh dependency present
+PASS OpenCode lockfile present (rebuildable)
+PASS autopilot no longer calls persist.sh
+PASS ws.sh and muse-guard.sh restored
+PASS restore.sh restores queues/running/q04.tsv and q04.rc
+PASS restore.sh drops saved q04.pid (never trusts stale PID)
+PASS ws.sh resolves Issue #11 + open PR #10
+PASS ws.sh rejects closed/merged PR (fail closed)
+PASS NO_NEW_AGY: manual agy-post.sh refused (exit 8, 0 gh calls)
+PASS NO_NEW_AGY: r11d agy_post posts nothing even with queued json
+PASS NO_NEW_AGY: agy_audit queues no AGY json, writes planner escalation
+PASS NO_NEW_AGY: seed-audit CLI entry point queues no AGY json
+PASS NO_NEW_AGY: muse_rework at integ cap escalates to planner (no AGY diag json)
+PASS NO_NEW_AGY: agy_fail closes legacy issue but does NOT requeue
+  agy-post (legacy mode) -> posted ['900'] deferred 0
+PASS agy-post posts through stub and writes the lock in the drill scratch
+  agy-post (API down) -> ERR:api-failure (capacity unknown; nothing posted)
+HTTP 502 (drill outage)
+PASS agy-post API failure: nothing posted
+  agy-post (3 paused) -> AGY cap reached (3 open): nothing posted
+PASS three PAUSED_QUOTA tickets fill the AGY cap
+PASS agy_post dispatch JSON: only gemini-4-hydrogen-high, effort high
+PASS agy_post records the issue in open.tsv/map.tsv
+PASS PAUSED_QUOTA: still open, slot held
+PASS PAUSED_QUOTA: not closed, no failure ruling
+PASS PAUSED_QUOTA: one minor escalation, logged once
+PASS HOST_PAUSED: slot held
+PASS API outage: ticket kept live, not failed
+PASS first failure requeues the original job once
+PASS requeued title carries a single -r1
+PASS failure of the r1 ticket is NOT requeued again
+PASS requeue identity is the original job
+PASS FIX aggregation: 2 distinct + 1 dup friend findings -> 1 queue row, both findings in prompt
+PASS FIX aggregation: friend fixcount incremented ONCE (not per FIX line)
+PASS FIX aggregation: second call is idempotent (fixcount stays 1, still 1 row)
+PASS FIX cap: quest (already 3/3) gets NO Muse ticket, fixcount stays 3, all 3 findings preserved in planner/
+PASS muse_poll without .pid/.rc does not hang on kill -0 0; re-pends unfinished once
+PASS muse-guard: before 12/16 15:30 +08 free pinned -> OK
+PASS muse-guard: at 12/16 15:30 +08 dispatch -> DENY:dispatch-window-closed
+PASS muse-guard: at 12/16 15:59 +08 infer -> DENY:inference-window-closed
+PASS muse-guard: nonzero price -> DENY:nonzero-price
+PASS muse-guard: deprecated model -> DENY:deprecated
+PASS muse-guard: wrong model pin -> DENY:config-not-pinned
+PASS muse_orig strips rework suffixes only
+PASS muse_orig prefers the saved orig file
+  compared 30 files/tickets against the live scratch
+PASS Muse patches, ready/, rework counters and queued tickets recovered (30 items)
+PASS every queued Muse ticket has its prompt after restore
+PASS unintegrated Muse patches, running TSV/RC, policy/NO_NEW_AGY, ready/, held/, counters survive sync->restore byte-exact
+PASS ops_sync->restore never carries a live .pid file into muse/running
+PASS integrated/old ticket patch is not re-persisted (it lives in git); prompt kept
+PASS ops mirror has no stale top-level files
+  CI_UNKNOWN aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa UNKNOWN api-failure:runs (waited 0s)
+PASS CI API failure -> CI_UNKNOWN
+  CI_UNKNOWN aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa UNKNOWN api-failure:runs (waited 0s)
+PASS CI no pull_request run -> CI_UNKNOWN
+  CI_UNKNOWN aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa UNKNOWN api-failure:jobs-json (waited 0s)
+PASS CI truncated JSON -> CI_UNKNOWN
+  CI_UNKNOWN aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa UNKNOWN run=77 missing:history-browser (webkit, 3) (waited 0s)
+PASS CI 8 of 9 jobs (all success) -> CI_UNKNOWN, never green
+  CI_RED aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa run=77 1005:history-browser_(webkit,_0)=failure
+PASS CI one product job failed -> CI_RED
+  CI_GREEN aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa run=77 9/9
+PASS CI rerun succeeded (latest job id per name) -> CI_GREEN 9/9
+  CI_GREEN aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa run=77 9/9
+PASS CI nine success -> CI_GREEN
+PASS r11d ci(): API outage -> rc 2 (UNKNOWN), not green
+PASS r11d ci(): red but failed job unreadable -> rc 2 (UNKNOWN)
+PASS r11d ci(): exact nine green -> rc 0
+PASS commit-push.sh refuses non-integrator callers (exit 7)
+PASS stale pid after container kill: supervisor starts, honours r11d.stop, exits 0
+PASS state unchanged across the interrupted start
+PASS live pid: second supervisor refuses to start
+PASS no real model call was attempted (stub opencode untouched)
+
+RESULT pass=68 fail=0
+gh calls (all stubbed, offline): 28

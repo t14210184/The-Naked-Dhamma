@@ -1,0 +1,10 @@
+ M content/scenes/rahula.scene.mjs
+ M runtime/stages/rahula.mjs
+ M runtime/stages/rahula.view.mjs
+ M scripts/data/claims-registry.mjs
+ M scripts/data/evidence-registry.mjs
+ M tests/v2/rahula/e2e.mjs
+ M tests/v2/rahula/reducer.test.mjs
+ M tests/v2/rahula/scene.test.mjs
+?? content/reviews/r11-source-fidelity-01-triage.md
+?? content/reviews/x1-ma14-water-vessel.md

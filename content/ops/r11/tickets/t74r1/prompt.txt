@@ -1,0 +1,36 @@
+Task (elephant, review rows R-24, R-25, R-33 + caption fix). Allowed files: runtime/stages/elephant*, content/scenes/elephant.scene.mjs, tests/v2/elephant/*, s/elephant.html.
+Read: content/reviews/r11-published-scenes-review-01a.md rows R-24, R-25, R-33; registry entries for claim C00-010-R9-01 and evidence E00-UD6.4, E00-DA30 (read only).
+1. Caption fix: a previous edit hard-coded the field name 'differences' on every say-box row. Replace with the real field each row's text comes from (look it up in the scene/registry data); if a row's text is not a registry substring, label it 白話改寫 instead of 登錄摘要.
+2. R-24: the closing support line must print the literal evidence codes E00-UD6.4 and E00-DA30 with field 'support', as s/elephant.html already does.
+3. R-25: one touch target groups the Pali 身如倉 with Han back/belly answers, and foreleg groups Pali foot with Han shoulder/track. Make each touch result show the Pali answer and the Han answer as two separate labelled lines (巴利本 / 漢譯本) so no answer is presented as shared; keep the body-part targets.
+4. R-33: elephant view plays no audio but elephant.mjs still exports toneFor. If no code imports toneFor, remove it; otherwise keep it and add an e2e assertion that no audio is requested during play.
+5. Add e2e assertions for items 1-3.
+Rules: edit files on disk with your edit tool (never just print code). Do not delete, weaken or skip any existing test or assertion; you may ADD tests. Every source caption must come from the actual registry field the text is taken from (story, differences, limitations, support, …) — never hard-code one field name for all rows. Keep 原典短引, 登錄摘要, 白話改寫, 藝術重建 labels separate. Do not touch scripts/data, CONSTITUTION.md, docs or any file outside the allowed list.
+
+DELIVERY RULE: you must write the changes to the two files on disk with your file edit tool. Pasting file contents or describing changes in chat is a non-delivery and will be rejected. Do not print the files. When done, reply with one line per file listing the captions added.
+
+
+REPAIR ROUND 1: your previous work is already applied in this worktree. The quality gate failed. Fix the cause by editing files on disk. Do not weaken, skip or delete any existing test or assertion. Gate log tail:
+## build
+rc=0
+## tests
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1661.021933
+rc=0
+## product
+R11 product-state self-test: 2 positive state reads, 5 negative state reads, 3 tree positives, 3 tree negatives, 4 package leaks rejected.
+R11_PRODUCT_STATE_PASS: {"r9":"CANDIDATE_ACCEPTANCE","product":"R11_REBUILD","prototypeFiles":414,"package":null}
+rc=0
+## scope
+rc=0
+## yaml
+rc=0
+## e2e elephant
+rc=1
+
+elephant e2e: 700 passed, 1 failed
+ - 1440 comfort: answer box visible without scrolling after a touch at 1440x900 :: {"top":70,"bottom":918,"h":900}
+## DONE

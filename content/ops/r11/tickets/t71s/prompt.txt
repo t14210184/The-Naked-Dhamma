@@ -1,0 +1,22 @@
+Task (new scene, vertical slice): build the "kalama" scene for claim C04-001-R9-01, following the salt scene exactly as a pattern.
+
+Pattern to copy (read first): content/scenes/salt.scene.mjs, runtime/stages/salt*.mjs, tests/v2/salt/*. Also read CONSTITUTION.md (do not edit it) and the claim C04-001-R9-01 plus its evidence entries in scripts/data/claims-registry.mjs and scripts/data/evidence-registry.mjs (read only).
+
+Files you may create or edit: content/scenes/kalama.scene.mjs, runtime/stages/kalama*.mjs, assets/v2/kalama/*, tests/v2/kalama/*, s/kalama.html. Nothing else.
+
+Rules (hard):
+1. Every quoted or summarised text must come from the registry fields of C04-001-R9-01 or its evidence entries; caption each quote with its claim/evidence ID and field, marked （登錄摘要，非經文逐字）. Invent no dialogue, no Buddha speech, no merged variant readings. Modern-adaptation text must be labelled 現代改編／示意.
+2. One verb taken from the parable itself: test each claim the villagers heard against harm and benefit (panel drag-and-place). No points, badges, timers, random rewards, or locked sources. Every drag has a tap alternative; keyboard full flow; works with reduced motion; no-JS page shows the full story and sources.
+3. State via a pure reducer like salt (reading/source events never change game state; same-value re-select is a no-op; reset keeps history).
+4. Tests: reducer, scene and e2e in tests/v2/kalama/ mirroring salt, including negative cases (a quote bound to a wrong witness must fail).
+5. Write the files to disk with your edit tool; do not paste file contents in chat. End with a 3-line summary.
+
+REWORK (t71s): the scene files are already in this worktree from your previous attempt. Only one defect remains; fix it in the product, not by weakening the test.
+Failing e2e checks (chromium, narrow viewports only; w1440 passes):
+- "w320 tap flow ... drag completes" :: drag placed steal: got "" want "harm"
+- "w320 readout lists every tried card with its tray" :: steal in readout
+- "w320 return keeps what was tried ..." :: still all tried: got "0" want "1"
+- the same three at w390.
+The first drag (kind -> ease) succeeds; the second (steal -> harm) fails. Likely cause: at 320/390 px the "steal" card and the "harm" tray cannot both be inside the viewport at once, so after scrolling the tray into view the card is off screen and the pointer drag starts outside it. A real phone user would hit the same problem.
+Fix in runtime/stages/kalama.view.mjs and/or kalama.style.mjs so that at widths 320-390 the trays (place-harm, place-ease) stay reachable while any card is visible, for example a compact tray row that is position: sticky at the bottom of the stage, or cards laid out in a tighter grid above the trays. Keep: all buttons at least 44px, no horizontal overflow, no overlapping hit targets, tap alternative, keyboard flow, reduced motion.
+Do not change dragCard() or any assertion in tests/v2/kalama/e2e.mjs, and do not delete or skip any test. You may add a test that at w320 the selected card and both trays are in the viewport together.

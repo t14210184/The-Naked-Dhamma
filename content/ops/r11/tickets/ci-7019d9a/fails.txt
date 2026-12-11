@@ -1,0 +1,5 @@
+history-browser_(webkit,_0) -> job-149275637606.log
+FAIL w320 tap flow: formula card, shelf hint, drag simile to its shelf, wrong-shelf drag refused, retry, then all tried :: dragCard(simile-lotus): shelf centre is covered by "set-on", not the shelf itself; a real mouse-down there would miss
+FAIL w320 readout lists every tried card on its own shelf layer :: formula-second in readout
+browser-check -> job-149275539706.log
+FAIL fix06-drag-then-keyboard fix06: drag a tile away, then press Enter on another tile — the second activation registers (no stale swallow) :: drag lifted the formation tile: got "0" want "1"

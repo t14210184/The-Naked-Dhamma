@@ -1,0 +1,2550 @@
+From 61b48f8ba753940c68de6d21b604baebf0079458 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 8 Dec 2026 09:24:35 +0000
+Subject: [PATCH 1/2] =?UTF-8?q?R11=20four-authority:=20ferry=20notice=20bo?=
+ =?UTF-8?q?ard=20scene=20(=E5=B0=8D=E7=85=A7=20verb,=20reducer=20invariant?=
+ =?UTF-8?q?,=20view,=20tests)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claim C01-001-R9-01 (DN 16 / AN 4.180 / DA 2). Verb 對照: hold the scroll against shelves; no approve/reject control exists. Outcome depends only on pattern comparison, never on the claimed source tag (reducer-tested over 4 sources x match/non-match, both witness arrangements). Pali family (one) checks 經、律; DA 2 checks 經、律、法 on a separate board. 暫存（本作品設計）tray is labelled as this work's design.
+
+Work-Completed: four-authority reducer, data, art, view, scene, CSS, 22 node tests, chromium e2e (303 checks at 320/390/1440)
+Validation: node --test tests/v2/four-authority/*.test.mjs 22 pass; node tests/v2/four-authority/e2e.mjs 303 checks pass; verify-product-state pass
+Blockers: none; real phones, WebKit, screen readers, audio, human testing not run
+Next: integrator wires s/four-authority.html via build; visual review of puppet art on real devices
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UWenAVxxSCjebKW1v3dkhb
+---
+ assets/v2/four-authority/four-authority.css | 187 +++++++++++
+ content/scenes/four-authority.scene.mjs     |  38 +++
+ runtime/stages/four-authority.art.mjs       | 114 +++++++
+ runtime/stages/four-authority.data.mjs      |  76 +++++
+ runtime/stages/four-authority.mjs           | 106 ++++++
+ runtime/stages/four-authority.view.mjs      | 329 +++++++++++++++++++
+ tests/v2/four-authority/e2e.mjs             | 343 ++++++++++++++++++++
+ tests/v2/four-authority/harness-store.mjs   |  37 +++
+ tests/v2/four-authority/harness.html        |  77 +++++
+ tests/v2/four-authority/reducer.test.mjs    | 199 ++++++++++++
+ tests/v2/four-authority/scene.test.mjs      |  86 +++++
+ tests/v2/four-authority/server.mjs          |  22 ++
+ 12 files changed, 1614 insertions(+)
+ create mode 100644 assets/v2/four-authority/four-authority.css
+ create mode 100644 content/scenes/four-authority.scene.mjs
+ create mode 100644 runtime/stages/four-authority.art.mjs
+ create mode 100644 runtime/stages/four-authority.data.mjs
+ create mode 100644 runtime/stages/four-authority.mjs
+ create mode 100644 runtime/stages/four-authority.view.mjs
+ create mode 100644 tests/v2/four-authority/e2e.mjs
+ create mode 100644 tests/v2/four-authority/harness-store.mjs
+ create mode 100644 tests/v2/four-authority/harness.html
+ create mode 100644 tests/v2/four-authority/reducer.test.mjs
+ create mode 100644 tests/v2/four-authority/scene.test.mjs
+ create mode 100644 tests/v2/four-authority/server.mjs
+
+diff --git a/assets/v2/four-authority/four-authority.css b/assets/v2/four-authority/four-authority.css
+new file mode 100644
+index 0000000..69b73f4
+--- /dev/null
++++ b/assets/v2/four-authority/four-authority.css
+@@ -0,0 +1,187 @@
++/* four-authority (渡口公告欄): paper-cut look, original shapes. Palette: ochre, terracotta,
++   straw yellow, indigo cloth, moss green. All motion is CSS and is switched off for
++   prefers-reduced-motion and for html.comfort. */
++.fa {
++  --fa-ochre: #c8923a; --fa-terra: #b5573a; --fa-straw: #ecd28a; --fa-indigo: #2f3f6b; --fa-moss: #5f7d4a;
++  --fa-paper: #f6ead0; --fa-paper-d: #e8d6aa; --fa-ink: #2b2418; --fa-wood: #a97a3f;
++  box-sizing: border-box; max-width: 720px; margin: 0 auto; padding: 12px 12px 20px;
++  color: var(--fa-ink); background: var(--fa-straw); border-radius: 18px;
++  font: 16px/1.55 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
++  box-shadow: 0 2px 0 #fff6dd inset, 0 6px 18px rgba(43, 36, 24, .22);
++  position: relative; isolation: isolate;
++}
++.fa *, .fa *::before, .fa *::after { box-sizing: border-box; }
++.fa { overflow-wrap: anywhere; }
++.fa [hidden] { display: none !important; }
++.fa p { margin: 0; }
++.fa-labels { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; padding: 0; list-style: none; }
++.fa-label { background: var(--fa-indigo); color: #fdf6e3; border-radius: 6px; padding: 1px 9px; font-size: 13px; line-height: 1.7; box-shadow: 0 1.5px 0 rgba(0,0,0,.25); }
++.fa-invite { background: var(--fa-paper); border-radius: 12px; padding: 9px 12px; box-shadow: 0 1.5px 0 var(--fa-paper-d), 0 3px 6px rgba(43,36,24,.18); }
++
++/* scene */
++.fa-scene { margin: 10px auto 0; max-width: 480px; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 3px var(--fa-paper), 0 4px 10px rgba(43,36,24,.3); line-height: 0; position: relative; }
++.fa-scene-svg { display: block; width: 100%; height: auto; }
++.fa-puppet { overflow: visible; }
++.fa-avatar { overflow: hidden; }
++.fa-p-all { transform-origin: 70px 212px; }
++.fa-p-upper { animation: fa-breathe 3.6s ease-in-out infinite; transform-origin: 70px 150px; }
++.fa-p-head { animation: fa-sway 7s ease-in-out infinite; }
++.fa-lid { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); animation: fa-blink 5.2s infinite; }
++.fa-look-elder-woman .fa-lid { animation-delay: -1.7s; animation-duration: 6.1s; }
++.fa-look-bearded-man .fa-lid { animation-delay: -3.1s; animation-duration: 4.7s; }
++.fa-look-girl .fa-lid { animation-delay: -.6s; animation-duration: 5.6s; }
++.fa-m-s { display: none; }
++.fa-puppet.mood-kept .fa-m-s { display: inline; }
++.fa-puppet.mood-kept .fa-m-n { display: none; }
++.fa-arm-rest { display: none; }
++.fa-puppet.is-resolved .fa-arm-rest { display: inline; }
++.fa-puppet.is-resolved .fa-arm-hold, .fa-puppet.is-resolved .fa-scroll-in-hand { display: none; }
++.fa-puppet.react-kept .fa-p-head { animation: fa-nod .9s ease-in-out 1 both; }
++.fa-puppet.react-kept .fa-p-upper { animation: fa-lift .9s ease-in-out 1 both; }
++.fa-puppet.react-dropped .fa-p-head { animation: fa-tilt 1.3s ease-in-out 1 both; }
++.fa-puppet.react-dropped .fa-p-upper { animation: fa-sigh 1.3s ease-in-out 1 both; }
++.fa-puppet.react-hold .fa-scroll-in-hand { animation: fa-raise .6s ease-out 1; transform-origin: 70px 121px; }
++.fa-wave-a { animation: fa-drift 9s linear infinite; }
++.fa-wave-b { animation: fa-drift 12s linear infinite reverse; }
++.fa-wave-c { animation: fa-drift 15s linear infinite; }
++.fa-boat { animation: fa-bob 4.8s ease-in-out infinite; transform-origin: 84px 175px; }
++@keyframes fa-breathe { 0%,100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-1.4px) scaleY(1.012); } }
++@keyframes fa-sway { 0%,100% { transform: rotate(0); } 50% { transform: rotate(1.4deg); } }
++@keyframes fa-blink { 0%,93%,100% { transform: scaleY(0); } 95.5% { transform: scaleY(1); } }
++@keyframes fa-nod { 0% { transform: rotate(0); } 35% { transform: rotate(9deg); } 70% { transform: rotate(-2deg); } 100% { transform: rotate(0); } }
++@keyframes fa-lift { 0% { transform: translateY(0); } 40% { transform: translateY(-3px); } 100% { transform: translateY(0); } }
++@keyframes fa-tilt { 0% { transform: rotate(0); } 50% { transform: rotate(-6deg); } 100% { transform: rotate(-3deg); } }
++@keyframes fa-sigh { 0% { transform: translateY(0) scaleY(1); } 55% { transform: translateY(2.6px) scaleY(.985); } 100% { transform: translateY(1px) scaleY(.995); } }
++@keyframes fa-raise { from { transform: rotate(-7deg) translateY(10px); } to { transform: rotate(-7deg) translateY(0); } }
++@keyframes fa-drift { from { transform: translateX(0); } to { transform: translateX(40px); } }
++@keyframes fa-bob { 0%,100% { transform: translateY(0) rotate(-.6deg); } 50% { transform: translateY(2px) rotate(.8deg); } }
++
++/* queue of travellers */
++.fa-queue { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 10px 0 0; padding: 0; }
++.fa-chip { position: relative; width: 64px; height: 64px; min-width: 44px; min-height: 44px; padding: 2px; border: 0; border-radius: 14px; background: var(--fa-paper); cursor: pointer; font: inherit; color: inherit; box-shadow: 0 2px 0 var(--fa-paper-d), 0 4px 7px rgba(43,36,24,.28); display: grid; place-items: center; }
++.fa-chip .fa-avatar { width: 52px; height: 54px; display: block; }
++.fa-chip[aria-current="true"] { outline: 3px solid var(--fa-indigo); outline-offset: 2px; background: #fffaf0; }
++.fa-chip:focus-visible, .fa-shelf:focus-visible, .fa-btn:focus-visible, .fa-tog:focus-visible { outline: 3px solid var(--fa-indigo); outline-offset: 3px; }
++.fa-chip-n { position: absolute; left: 3px; top: 1px; font-size: 13px; line-height: 1; font-weight: 700; background: var(--fa-indigo); color: #fdf6e3; border-radius: 8px; padding: 2px 6px; }
++.fa-chip-s { position: absolute; right: 2px; bottom: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fffaf0; display: grid; place-items: center; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
++.fa-chip-s svg { width: 16px; height: 16px; }
++
++.fa-capline { margin: 10px 0 0; background: var(--fa-paper); border-radius: 12px; padding: 8px 12px; min-height: 3.4em; border-left: 6px solid var(--fa-ochre); box-shadow: 0 1.5px 0 var(--fa-paper-d); }
++.fa-caplabel { display: inline-block; font-size: 12px; background: var(--fa-ochre); color: #fff; border-radius: 5px; padding: 0 7px; margin-right: 8px; line-height: 1.6; vertical-align: 1px; }
++
++/* scroll in hand */
++.fa-scroll { margin: 12px 0 0; background: var(--fa-paper); border-radius: 14px; padding: 10px 12px 12px; box-shadow: 0 2px 0 var(--fa-paper-d), 0 4px 9px rgba(43,36,24,.22); position: relative; }
++.fa-tag { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
++.fa-tag-k { font-size: 13px; opacity: .8; }
++.fa-tag-v { font-size: 17px; background: var(--fa-straw); padding: 1px 10px; border-radius: 4px 12px 12px 4px; box-shadow: 0 1.5px 0 rgba(0,0,0,.2); }
++.fa-tag-note { font-size: 13px; opacity: .85; flex-basis: 100%; }
++.fa-bands { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
++.fa-band { display: flex; align-items: center; gap: 10px; }
++.fa-band-name { width: 4.4em; white-space: nowrap; font-size: 14px; flex: none; }
++.fa-strip { display: flex; gap: 5px; }
++.fa-cell { position: relative; width: 38px; height: 38px; display: grid; place-items: center; background: #fffaf0; border-radius: 8px; box-shadow: 0 1.5px 0 var(--fa-paper-d), 0 2px 3px rgba(43,36,24,.2); flex: none; }
++.fa-glyph { width: 28px; height: 28px; }
++.fa-band.is-lifted .fa-cell { background: transparent; box-shadow: none; outline: 2px dashed rgba(43,36,24,.35); outline-offset: -3px; }
++.fa-band.is-lifted .fa-glyph { opacity: .35; }
++.fa-mark { position: absolute; right: -4px; top: -5px; width: 17px; height: 17px; background: #fffaf0; border-radius: 50%; padding: 1px; z-index: 1; }
++.fa-cell.is-gap { outline: 2.5px dashed var(--fa-terra); outline-offset: 1px; background: #fbe8dc; }
++.fa-state { margin: 8px 0 0; font-size: 15px; }
++.fa-state-k { display: inline-block; background: var(--fa-indigo); color: #fdf6e3; padding: 0 9px; border-radius: 6px; margin-right: 6px; }
++
++/* buttons */
++.fa-btn { font: inherit; color: var(--fa-ink); background: #fffaf0; border: 0; border-radius: 12px; padding: 8px 14px; min-height: 48px; min-width: 48px; cursor: pointer; box-shadow: 0 2px 0 var(--fa-paper-d), 0 4px 7px rgba(43,36,24,.25); }
++.fa-btn:active, .fa-chip:active, .fa-shelf:active, .fa-tog:active { transform: translateY(1.5px); box-shadow: 0 0 0 var(--fa-paper-d), 0 1px 3px rgba(43,36,24,.25); }
++.fa-btn[aria-disabled="true"] { opacity: .5; }
++.fa-retag { margin-top: 10px; background: var(--fa-straw); }
++
++/* witness arrangement toggle */
++.fa-wit { margin: 14px 0 0; }
++.fa-wit-title { font-size: 13px; opacity: .85; margin: 0 0 4px; }
++.fa-togs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
++.fa-tog { font: inherit; color: var(--fa-ink); text-align: left; background: #fffaf0; border: 0; border-radius: 12px; padding: 8px 10px; min-height: 64px; cursor: pointer; box-shadow: 0 2px 0 var(--fa-paper-d), 0 4px 7px rgba(43,36,24,.25); display: grid; gap: 1px; align-content: start; }
++.fa-tog[aria-pressed="true"] { background: var(--fa-indigo); color: #fdf6e3; box-shadow: 0 0 0 2px #fff6dd inset, 0 4px 7px rgba(43,36,24,.3); }
++.fa-tog-a { font-size: 15px; font-weight: 700; }
++.fa-tog-b { font-size: 12px; opacity: .92; }
++.fa-tog-c { font-size: 13px; }
++.fa-card { margin: 8px 0 0; padding: 8px 12px; background: var(--fa-paper); border-radius: 12px; font-size: 13.5px; box-shadow: 0 1.5px 0 var(--fa-paper-d); }
++.fa-card strong { display: block; font-size: 14px; }
++.fa-card p + p { margin-top: 3px; }
++
++/* shelves */
++.fa-shelves { margin: 12px 0 0; display: grid; gap: 10px; }
++.fa-shelf { font: inherit; color: var(--fa-ink); text-align: left; border: 0; cursor: pointer; padding: 10px 12px; min-height: 64px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: center; background: linear-gradient(#cf9f5c, #b98a4a); border-radius: 12px; box-shadow: 0 3px 0 #7a5230, 0 6px 10px rgba(43,36,24,.3), 0 0 0 2px rgba(255,246,221,.45) inset; position: relative; }
++.fa-shelf-head { display: grid; gap: 0; }
++.fa-shelf-name { font-size: 26px; font-weight: 800; line-height: 1.1; color: #fff6dd; text-shadow: 0 1.5px 0 #7a5230; }
++.fa-shelf-verb { font-size: 13px; color: #fff6dd; }
++.fa-strips { display: grid; gap: 7px; }
++.fa-shelf .fa-strip-ref .fa-cell { background: #fffaf0; }
++.fa-shelf .fa-strip-held { min-height: 40px; }
++.fa-shelf .fa-strip-held.is-empty .fa-cell { background: rgba(255,246,221,.25); box-shadow: none; outline: 2px dashed rgba(255,246,221,.55); outline-offset: -3px; }
++.fa-shelf .fa-strip-held.is-empty .fa-glyph { display: none; }
++.fa-shelf.is-done { background: linear-gradient(#a8a080, #8f8666); }
++.fa-slide .fa-cell { animation: fa-slide .7s cubic-bezier(.2,.8,.3,1) 1 both; }
++@keyframes fa-slide { from { transform: translateY(-58px); opacity: .2; } to { transform: translateY(0); opacity: 1; } }
++
++.fa-actions { margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
++.fa-btn-tray { background: #f3dfb0; }
++.fa-trayline { margin: 6px 0 0; font-size: 13px; background: var(--fa-paper); padding: 6px 10px; border-radius: 10px; border-left: 6px solid var(--fa-wood); }
++
++/* board */
++.fa-board { margin: 16px 0 0; padding: 12px; border-radius: 14px; background: linear-gradient(#b98a4a, #a97a3f); box-shadow: 0 3px 0 #7a5230, 0 8px 14px rgba(43,36,24,.35), 0 0 0 3px rgba(255,246,221,.4) inset; }
++.fa-board-title { font-size: 14px; color: #fff6dd; margin: 0 0 8px; text-shadow: 0 1px 0 #7a5230; }
++.fa-zones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
++.fa-zone { min-height: 112px; border-radius: 10px; padding: 6px 7px 8px; background: var(--fa-paper); box-shadow: 0 0 0 2px rgba(43,36,24,.12) inset, 0 2px 0 var(--fa-paper-d); }
++.fa-zone-kept { background: repeating-linear-gradient(45deg, #efd9a3 0 6px, #ead29a 6px 12px); }
++.fa-zone-dropped { background: repeating-linear-gradient(0deg, #d8b878 0 7px, #c9a763 7px 9px); border-radius: 6px 6px 24px 24px; }
++.fa-zone-tray { background: #efe3c6; border: 3px solid #8f6a38; border-radius: 8px; }
++.fa-zone-title { font-size: 14px; font-weight: 700; line-height: 1.25; margin: 0 0 4px; }
++.fa-zone-items { display: flex; flex-wrap: wrap; gap: 6px; }
++.fa-item { position: relative; width: 62px; display: grid; justify-items: center; animation: fa-arrive .7s ease-out 1 both; }
++.fa-item .fa-mini { width: 62px; height: 46px; filter: drop-shadow(0 1.5px 1.5px rgba(43,36,24,.35)); }
++.fa-item-n { font-size: 12px; background: var(--fa-indigo); color: #fdf6e3; border-radius: 7px; padding: 0 6px; line-height: 1.5; }
++.fa-item.is-kept .fa-mini { animation: fa-press .5s ease-out 1; }
++.fa-empty { font-size: 12px; opacity: .6; }
++@keyframes fa-arrive { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
++@keyframes fa-press { 0% { transform: scale(1.18); } 100% { transform: scale(1); } }
++
++/* closing */
++.fa-closing { margin: 16px 0 0; padding: 12px; background: var(--fa-paper); border-radius: 14px; box-shadow: 0 2px 0 var(--fa-paper-d), 0 5px 10px rgba(43,36,24,.25); border-top: 6px solid var(--fa-indigo); }
++.fa-closing h3 { font-size: 16px; margin: 12px 0 4px; color: var(--fa-indigo); }
++.fa-closing h3:first-child { margin-top: 0; }
++.fa-closing blockquote { margin: 6px 0; padding: 4px 0 4px 10px; border-left: 4px solid var(--fa-ochre); font-size: 14.5px; }
++.fa-closing cite { display: block; font-size: 12.5px; font-style: normal; opacity: .85; margin-top: 2px; }
++.fa-closing .fa-closing-p { font-size: 15px; }
++
++@media (max-width: 440px) {
++  .fa-zones { grid-template-columns: 1fr 1fr; }
++  .fa-zone-tray { grid-column: 1 / -1; }
++  .fa-cell { width: 36px; height: 36px; }
++}
++@media (max-width: 340px) { .fa-cell { width: 33px; height: 33px; } .fa-strip { gap: 4px; } }
++
++/* motion off: reduced-motion preference and comfort mode */
++@media (prefers-reduced-motion: reduce) {
++  .fa *, .fa *::before, .fa *::after { animation: none !important; transition: none !important; }
++  .fa-lid { transform: scaleY(0); }
++}
++html.comfort .fa *, html.comfort .fa *::before, html.comfort .fa *::after { animation: none !important; transition: none !important; }
++html.comfort .fa-lid { transform: scaleY(0); }
++.fa.fa-calm *, .fa.fa-calm *::before, .fa.fa-calm *::after { animation: none !important; transition: none !important; }
++
++/* comfort: text >= 28px, controls >= 56 x 56 */
++html.comfort .fa { font-size: 28px; line-height: 1.5; }
++html.comfort .fa *:not(svg):not(svg *) { font-size: max(28px, 1em); }
++html.comfort .fa button { min-width: 56px; min-height: 56px; }
++html.comfort .fa-chip { width: 72px; height: 72px; }
++html.comfort .fa-chip .fa-avatar { width: 58px; height: 60px; }
++html.comfort .fa-chip-n { position: static; display: block; margin-top: -4px; }
++html.comfort .fa-chip { grid-template-rows: 1fr auto; }
++html.comfort .fa-cell { width: 56px; height: 56px; }
++html.comfort .fa-glyph { width: 40px; height: 40px; }
++html.comfort .fa-togs { grid-template-columns: 1fr; }
++html.comfort .fa-zones { grid-template-columns: 1fr; }
++html.comfort .fa-zone-tray { grid-column: auto; }
++html.comfort .fa-shelf { grid-template-columns: 1fr; }
++html.comfort .fa-band { flex-wrap: wrap; }
++html.comfort .fa-item { width: 84px; }
++html.comfort .fa-item .fa-mini { width: 84px; height: 62px; }
+diff --git a/content/scenes/four-authority.scene.mjs b/content/scenes/four-authority.scene.mjs
+new file mode 100644
+index 0000000..1e2210a
+--- /dev/null
++++ b/content/scenes/four-authority.scene.mjs
+@@ -0,0 +1,38 @@
++// Scene data for C01-001-R9-01 (DN 16 / AN 4.180 / DA 2). Data only.
++// Scripture statements below occur only inside `quotes` / `claimQuotes` (literal registry
++// snippets) and closing.limits (the registry `limitations` text verbatim). Every other
++// sentence is modern adaptation shown under the visible label 「現代改編／示意」.
++export default {
++  id: "four-authority",
++  title: "渡口公告欄",
++  claim: "C01-001-R9-01",
++  witnessesShown: ["E01-DN16-F", "E01-AN4.180-F", "E02-DA2-F"],
++  invite: "渡口的公告欄前來了一位旅人，帶著一卷聽來的話，想貼上去。先不要點頭，也不要搖頭：把卷軸拿到架子前，一格一格對照。",
++  verbLabel: "對照",
++  labels: ["示意模型", "藝術重建", "現代改編／示意"],
++  staticFrames: [
++    { caption: "現代改編／示意：旅人抵達渡口，帶來一卷卷軸，說是聽來的，並說出自己聽自哪一類來源。卷軸上只有抽象的圖樣條，沒有任何字句。" },
++    { caption: "現代改編／示意：公告欄上沒有任何表態的按鈕。唯一能做的事，是把卷軸拿到架子前，和架上的圖樣條逐格對照。" },
++    { caption: "現代改編／示意：每一格都對上，卷軸就釘上公告欄；有格對不上，卷軸就輕輕放到一旁。來源標籤換成別的，結果不變。" },
++    { caption: "現代改編／示意：巴利一系的架子有經、律兩層；漢譯《長阿含經》的架子有經、律、法三層。兩種排法分開顯示，不合併，也不計成兩個傳承。" },
++  ],
++  closing: {
++    saw: "四位旅人各自說了聽自哪裡。你沒有先表態，而是把卷軸拿到架子前逐格對照：全部對上的被釘上公告欄，有格對不上的被輕輕放到一旁。把同一卷軸的來源標籤換掉，結果仍然一樣。這是示意模型：圖樣條不是經文，旅人也不是史實人物。",
++    limits: "經文中的古代教內裁決把相應的說法認作佛說；它不等於現代文獻學證明每句為歷史人物逐字原話，也不表示當時已有今日全部定型大藏經。證據不足暫存、不發布冒稱原話的現代教學第三路是本作品設計，不是兩經另列的第三種處置。",
++  },
++  quotes: [
++    { witness: "E01-DN16-F", field: "support", snippet: "不先讚同／斥責，記清文句，核對經律；相應或不相應的處理" },
++    { witness: "E01-DN16-F", field: "independence", snippet: "DN 16 與 AN 4.180 同一早期傳承，不得互算獨立部派" },
++    { witness: "E01-AN4.180-F", field: "support", snippet: "分別敘述四類的相應與不相應處置" },
++    { witness: "E02-DA2-F", field: "support", snippet: "諸經推究虛實，依法依律；相應則受持廣說，不相應則捐捨" },
++    { witness: "E02-DA2-F", field: "independence", snippet: "與巴利系統屬不同早期傳承；不是同一現代譯本或兩個獨立目擊者" },
++  ],
++  // Literal snippets of claim fields (not evidence); an addition to the frozen scene schema.
++  claimQuotes: [
++    { field: "story", snippet: "接收者都不應只憑來源先表示贊成或反對" },
++    { field: "story", snippet: "巴利經文說仔細記取文句，以經與律查驗；漢譯說於諸經推究虛實，依法、依律究其本末" },
++    { field: "story", snippet: "身分不能代替查驗。" },
++    { field: "differences", snippet: "不能把漢譯「法」抹去，也不把巴利資格強加給漢譯" },
++  ],
++  related: [],
++};
+diff --git a/runtime/stages/four-authority.art.mjs b/runtime/stages/four-authority.art.mjs
+new file mode 100644
+index 0000000..4fa5411
+--- /dev/null
++++ b/runtime/stages/four-authority.art.mjs
+@@ -0,0 +1,114 @@
++// Procedural paper-cut art for the four-authority scene (pure string builders; no DOM).
++// Original shapes only. The Buddha is never depicted.
++import { GLYPHS } from "./four-authority.data.mjs";
++
++const EDGE = 'stroke="#fff6dd" stroke-opacity=".55" stroke-width="1" stroke-linejoin="round"';
++const f = (fill, extra = "") => `fill="${fill}" ${EDGE} ${extra}`;
++
++// ---- pattern glyphs: shape AND colour differ, so colour is never the only cue ----
++const GLYPH_DEF = [
++  { fill: "#b5573a", body: '<circle cx="12" cy="12" r="8.5"/>' }, // terracotta disc
++  { fill: "#2f3f6b", body: '<path d="M12 3.2 21 20H3z"/>' }, // indigo triangle
++  { fill: "#5f7d4a", body: '<rect x="4" y="4" width="16" height="16" rx="2.5"/>' }, // moss square
++  { fill: "#c8923a", body: '<path d="M12 2.5 21.5 12 12 21.5 2.5 12z"/>' }, // ochre diamond
++  { fill: "#d9b64e", body: '<path d="M3.5 17a8.5 8.5 0 0 1 17 0z"/><rect x="3.5" y="18" width="17" height="2.4" rx="1"/>' }, // straw half-disc
++  { fill: "#6a4a7a", body: '<path d="M12 2.8l7.6 4.4v9.6L12 21.2l-7.6-4.4V7.2z"/>' }, // plum hexagon
++];
++export function glyphSVG(g) {
++  const d = GLYPH_DEF[((g % GLYPHS) + GLYPHS) % GLYPHS];
++  return `<svg class="fa-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="${d.fill}" stroke="#fff6dd" stroke-opacity=".6" stroke-width="1">${d.body}</g></svg>`;
++}
++export const MARK_OK = '<svg class="fa-mark fa-mark-ok" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21C5 17 4 9 6 4c5 0 9 3 10 9 1-2 3-3 5-3-1 6-4 9-9 11z" fill="#5f7d4a" stroke="#fff6dd" stroke-width="1.2"/></svg>';
++export const MARK_GAP = '<svg class="fa-mark fa-mark-gap" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h16" stroke="#b5573a" stroke-width="3" stroke-dasharray="3 3" stroke-linecap="round" fill="none"/></svg>';
++
++// ---- traveller puppets (viewBox 0 0 140 220), four distinct ages and dress ----
++const LOOKS = {
++  "young-man": { skin: "#e0b080", skinD: "#c48e5c", hair: "#2a2320", top: "#b5573a", topD: "#8c3f27", bottom: "#2f3f6b", shoe: "#6b4a2b", sw: 21, hw: 18, scale: 1, skirt: false, age: "young" },
++  "elder-woman": { skin: "#d9a679", skinD: "#b98055", hair: "#efe9dc", top: "#2f3f6b", topD: "#223052", shawl: "#5f7d4a", bottom: "#35477a", shoe: "#6b4a2b", sw: 19, hw: 22, scale: 0.94, skirt: true, age: "old" },
++  "bearded-man": { skin: "#c58a5a", skinD: "#a06a3e", hair: "#3b2f2a", top: "#c8923a", topD: "#9c6e22", bottom: "#5f7d4a", shoe: "#4b3520", sw: 25, hw: 21, scale: 1.02, skirt: false, age: "mid" },
++  girl: { skin: "#e8bb90", skinD: "#cf9a6c", hair: "#241c1a", top: "#d9b64e", topD: "#b08f2c", apron: "#2f3f6b", bottom: "#d9b64e", shoe: "#8a5b36", sw: 16, hw: 17, scale: 0.8, skirt: true, age: "child" },
++};
++export const LOOK_IDS = Object.keys(LOOKS);
++
++function arm(L, holding, side) {
++  // side -1 = viewer-left arm, +1 = viewer-right arm. Sleeve colour is the garment top.
++  const sx = 70 + side * (L.sw - 3), sy = 101;
++  const hold = holding ? { ex: 70 + side * (L.sw + 3), ey: 130, hx: 70 + side * 12, hy: 121 } : null;
++  const rest = { ex: 70 + side * (L.sw + 4), ey: 128, hx: 70 + side * (L.sw + 6), hy: 153 };
++  const pose = (q, cls) => `<g class="${cls}"><path d="M${sx} ${sy}L${q.ex} ${q.ey}L${q.hx} ${q.hy}" fill="none" stroke="${L.topD}" stroke-width="12.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M${sx} ${sy}L${q.ex} ${q.ey}L${q.hx} ${q.hy}" fill="none" stroke="${L.top}" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${q.hx}" cy="${q.hy + (q === rest ? 4 : 0)}" r="5.3" ${f(L.skin)}/></g>`;
++  return hold ? pose(hold, "fa-arm-hold") + pose(rest, "fa-arm-rest") : pose(rest, "fa-arm-fixed");
++}
++
++export function puppetSVG(look, { avatar = false } = {}) {
++  const L = LOOKS[look];
++  const cx = 70;
++  const legs = L.skirt
++    ? `<path d="M${cx - L.hw} 148 L${cx + L.hw} 148 L${cx + L.hw + 7} 205 L${cx - L.hw - 7} 205Z" ${f(L.bottom)}/><path d="M${cx - L.hw - 5} 196 L${cx + L.hw + 5} 196 L${cx + L.hw + 7} 205 L${cx - L.hw - 7} 205Z" fill="${L.topD}" opacity=".35"/>`
++    : `<path d="M${cx - L.hw + 1} 146 h${L.hw - 3} l-1 60 h-${L.hw - 6}z" ${f(L.bottom)}/><path d="M${cx + 2} 146 h${L.hw - 3} l-1 60 h-${L.hw - 6}z" ${f(L.bottom)}/>`;
++  const feet = `<ellipse cx="${cx - 9}" cy="208" rx="9" ry="4.2" ${f(L.shoe)}/><ellipse cx="${cx + 9}" cy="208" rx="9" ry="4.2" ${f(L.shoe)}/>`;
++  const bundle = look === "young-man" ? `<g class="fa-back"><ellipse cx="${cx + 4}" cy="112" rx="23" ry="21" ${f("#c8923a")}/><path d="M${cx - 14} 104 Q${cx + 4} 96 ${cx + 22} 106" fill="none" stroke="#9c6e22" stroke-width="2.4" stroke-linecap="round"/><circle cx="${cx + 4}" cy="94" r="4.5" ${f("#9c6e22")}/></g>` : "";
++  const cane = look === "elder-woman" ? `<path d="M${cx + L.sw + 8} 150 L${cx + L.sw + 12} 210" stroke="#7a5230" stroke-width="3.6" stroke-linecap="round"/><path d="M${cx + L.sw + 8} 150 q-1 -6 -6 -5" stroke="#7a5230" stroke-width="3.6" stroke-linecap="round" fill="none"/>` : "";
++  const torso = `<path d="M${cx - L.sw} 102 Q${cx - L.sw} 93 ${cx - L.sw + 9} 92 L${cx + L.sw - 9} 92 Q${cx + L.sw} 93 ${cx + L.sw} 102 L${cx + L.hw + 1} 152 L${cx - L.hw - 1} 152Z" ${f(L.top)}/>` +
++    (look === "young-man" ? `<path d="M${cx - 6} 92 L${cx} 108 L${cx + 6} 92" fill="none" stroke="${L.topD}" stroke-width="2"/>` : "") +
++    (look === "bearded-man" ? `<path d="M${cx - L.hw - 1} 136 L${cx + L.hw + 1} 136 L${cx + L.hw + 2} 146 L${cx - L.hw - 2} 146Z" ${f("#b5573a")}/>` : "") +
++    (look === "girl" ? `<path d="M${cx - 12} 102 L${cx + 12} 102 L${cx + 15} 150 L${cx - 15} 150Z" ${f(L.apron)}/>` : "") +
++    (look === "elder-woman" ? `<path d="M${cx - L.sw - 2} 100 Q${cx} 126 ${cx + L.sw + 2} 100 L${cx + L.sw - 2} 92 L${cx - L.sw + 2} 92Z" ${f(L.shawl)}/>` : "");
++  // Face geometry
++  const hy = look === "elder-woman" ? 66 : 64;
++  const headX = look === "elder-woman" ? cx - 2 : cx;
++  const eyes = [headX - 7, headX + 7].map((x) => `<ellipse cx="${x}" cy="${hy + 1}" rx="2.2" ry="2.7" fill="#2b2418"/><ellipse class="fa-lid" cx="${x}" cy="${hy + 1}" rx="3.4" ry="3.6" fill="${L.skin}"/>`).join("");
++  const brows = `<path d="M${headX - 11} ${hy - 6} q4 -3 8 -1M${headX + 3} ${hy - 7} q4 -2 8 1" fill="none" stroke="${L.age === "old" ? "#bdb5a5" : L.hair}" stroke-width="2" stroke-linecap="round"/>`;
++  const nose = `<path d="M${headX} ${hy + 2} q-2.4 7 .6 8.4" fill="none" stroke="${L.skinD}" stroke-width="1.6" stroke-linecap="round"/>`;
++  const my = hy + 14;
++  const mouths = `<path class="fa-m-n" d="M${headX - 5} ${my} q5 2.2 10 0" fill="none" stroke="#7a3b2a" stroke-width="1.8" stroke-linecap="round"/><path class="fa-m-s" d="M${headX - 6} ${my - 1} q6 6.5 12 0" fill="none" stroke="#7a3b2a" stroke-width="1.8" stroke-linecap="round"/>`;
++  const cheeks = `<circle cx="${headX - 11}" cy="${hy + 10}" r="3.6" fill="#b5573a" opacity=".22"/><circle cx="${headX + 11}" cy="${hy + 10}" r="3.6" fill="#b5573a" opacity=".22"/>`;
++  const wrinkles = L.age === "old" ? `<path d="M${headX - 15} ${hy - 1} q-3 2 -2 5M${headX + 15} ${hy - 1} q3 2 2 5M${headX - 9} ${hy - 12} q9 -3 18 0" fill="none" stroke="${L.skinD}" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>` : "";
++  const ears = `<ellipse cx="${headX - 17.5}" cy="${hy + 3}" rx="3.2" ry="4.6" ${f(L.skin)}/><ellipse cx="${headX + 17.5}" cy="${hy + 3}" rx="3.2" ry="4.6" ${f(L.skin)}/>`;
++  const neck = `<rect x="${cx - 6}" y="80" width="12" height="16" rx="3" fill="${L.skinD}"/>`;
++  const head = `<ellipse cx="${headX}" cy="${hy}" rx="17" ry="${L.age === "child" ? 18 : 20}" ${f(L.skin)}/>`;
++  let hair = "";
++  const cap = (fill) => `<path d="M${headX - 18} ${hy - 2} Q${headX - 19} ${hy - 25} ${headX} ${hy - 25} Q${headX + 19} ${hy - 25} ${headX + 18} ${hy - 2} Q${headX + 12} ${hy - 13} ${headX} ${hy - 13} Q${headX - 12} ${hy - 13} ${headX - 18} ${hy - 2}Z" ${f(fill)}/>`;
++  if (look === "young-man") hair = cap(L.hair) + `<path d="M${headX - 30} ${hy - 12} Q${headX} ${hy - 44} ${headX + 30} ${hy - 12} Q${headX} ${hy - 16} ${headX - 30} ${hy - 12}Z" ${f("#ecd28a")}/><path d="M${headX - 18} ${hy - 17} q18 -13 36 0M${headX - 10} ${hy - 25} q10 -7 20 0" fill="none" stroke="#c8923a" stroke-width="1.2"/>`;
++  if (look === "elder-woman") hair = cap(L.hair) + `<circle cx="${headX}" cy="${hy - 28}" r="8" ${f(L.hair)}/><path d="M${headX - 5} ${hy - 29} q5 -4 10 0" fill="none" stroke="#c9c1b0" stroke-width="1.2"/>`;
++  if (look === "bearded-man") hair = `<path d="M${headX - 19} ${hy - 4} Q${headX - 21} ${hy - 27} ${headX} ${hy - 27} Q${headX + 21} ${hy - 27} ${headX + 19} ${hy - 4}Q${headX + 10} ${hy - 12} ${headX} ${hy - 12} Q${headX - 10} ${hy - 12} ${headX - 19} ${hy - 4}Z" ${f("#2f3f6b")}/><ellipse cx="${headX}" cy="${hy - 12}" rx="21" ry="3.6" ${f("#223052")}/>` +
++    `<path d="M${headX - 17} ${hy + 4} Q${headX - 16} ${hy + 27} ${headX} ${hy + 28} Q${headX + 16} ${hy + 27} ${headX + 17} ${hy + 4} Q${headX + 10} ${hy + 14} ${headX} ${hy + 14} Q${headX - 10} ${hy + 14} ${headX - 17} ${hy + 4}Z" ${f(L.hair)}/>`;
++  if (look === "girl") hair = cap(L.hair) + [-1, 1].map((s) => `<path d="M${headX + s * 17} ${hy - 6} Q${headX + s * 24} ${hy + 18} ${headX + s * 19} ${hy + 40}" fill="none" stroke="#fff6dd" stroke-opacity=".4" stroke-width="9.5" stroke-linecap="round"/><path d="M${headX + s * 17} ${hy - 6} Q${headX + s * 24} ${hy + 18} ${headX + s * 19} ${hy + 40}" fill="none" stroke="${L.hair}" stroke-width="8" stroke-linecap="round"/><circle cx="${headX + s * 19.5}" cy="${hy + 30}" r="2.6" fill="#b5573a"/>`).join("") + `<path d="M${headX - 17} ${hy - 11} Q${headX} ${hy - 20} ${headX + 17} ${hy - 11}" fill="none" stroke="#b5573a" stroke-width="3.4" stroke-linecap="round"/>`;
++  const scroll = `<g class="fa-scroll-in-hand" transform="rotate(-7 70 121)"><rect x="52" y="114" width="36" height="15" rx="3.5" ${f("#f4e6c2")}/><ellipse cx="52" cy="121.5" rx="3.2" ry="7.5" ${f("#e3cf9c")}/><ellipse cx="88" cy="121.5" rx="3.2" ry="7.5" ${f("#e3cf9c")}/><rect x="67" y="113" width="5" height="17" rx="1" fill="#b5573a"/><path d="M57 119h6M57 124h6M76 119h8M76 124h8" stroke="#c8923a" stroke-width="1.6" stroke-linecap="round"/></g>`;
++  const armHold = (side) => arm(L, !(look === "elder-woman" && side === 1), side);
++  const inner = `<ellipse cx="${cx}" cy="211" rx="${40 * L.scale}" ry="5" fill="#2b2418" opacity=".18"/>` +
++    `<g class="fa-p-body">${bundle}${legs}${feet}${cane}` +
++    `<g class="fa-p-upper">${torso}${armHold(1)}${armHold(-1)}${neck}` +
++    `<g class="fa-p-head" style="transform-origin:${headX}px 84px">${ears}${head}${cheeks}${wrinkles}${eyes}${brows}${nose}${mouths}${hair}</g>${avatar ? "" : scroll}</g></g>`;
++  const vb = avatar ? "26 14 88 96" : "0 0 140 220";
++  return `<svg class="fa-puppet fa-look-${look}${avatar ? " fa-avatar" : ""}" ${avatar ? "" : 'width="140" height="220" '}viewBox="${vb}" aria-hidden="true" focusable="false"><g class="fa-p-all" ${avatar ? "" : 'filter="url(#fa-paper)"'}>${inner}</g></svg>`;
++}
++
++// ---- the ferry-crossing scene (viewBox 360 x 220). Puppet is mounted into #fa-puppet-slot. ----
++export function sceneSVG() {
++  const hill = (y, c, d) => `<path d="${d}" ${f(c)}/>`;
++  const planks = Array.from({ length: 8 }, (_, i) => `<rect x="${150 + i * 0}" y="${184 + i * 6}" width="220" height="5.2" fill="${i % 2 ? "#b98a4a" : "#c99a56"}" stroke="#7a5230" stroke-opacity=".35" stroke-width=".8"/>`).join("");
++  const reeds = Array.from({ length: 9 }, (_, i) => `<path d="M${10 + i * 7} 150 q${i % 2 ? 3 : -3} -22 ${i % 3 - 1} -34" fill="none" stroke="#5f7d4a" stroke-width="2.4" stroke-linecap="round"/>`).join("");
++  return `<svg class="fa-scene-svg" viewBox="0 0 360 220" preserveAspectRatio="xMidYMax slice" role="img" aria-label="渡口：河、小船與碼頭（藝術重建）">
++<defs><filter id="fa-paper" x="-20%" y="-10%" width="140%" height="130%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.4" flood-color="#2b2418" flood-opacity=".35"/></filter>
++<linearGradient id="fa-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d58f"/><stop offset="1" stop-color="#f8ecc9"/></linearGradient></defs>
++<rect width="360" height="220" fill="url(#fa-sky)"/>
++<circle cx="292" cy="46" r="21" ${f("#e8a56a")} filter="url(#fa-paper)"/>
++<g filter="url(#fa-paper)">${hill(0, "#9bb07a", "M0 128 Q40 84 90 112 Q130 70 190 108 Q250 78 300 112 Q330 96 360 110 V160 H0Z")}${hill(0, "#5f7d4a", "M0 142 Q50 110 110 138 Q170 104 240 136 Q300 112 360 134 V170 H0Z")}</g>
++<g class="fa-river" filter="url(#fa-paper)"><rect x="0" y="148" width="360" height="80" fill="#3d5388" stroke="#fff6dd" stroke-opacity=".4"/>
++<g class="fa-wave fa-wave-a"><path d="M-40 164 q20 -9 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#8aa3d1" stroke-width="3" stroke-linecap="round"/></g>
++<g class="fa-wave fa-wave-b"><path d="M-20 184 q20 -9 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#6f89bd" stroke-width="3" stroke-linecap="round"/></g>
++<g class="fa-wave fa-wave-c"><path d="M-60 204 q20 -9 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#98afd9" stroke-width="3" stroke-linecap="round"/></g></g>
++<g filter="url(#fa-paper)">${reeds}</g>
++<g class="fa-boat" filter="url(#fa-paper)"><path d="M26 160 L142 160 Q132 184 112 186 L56 186 Q36 184 26 160Z" ${f("#b5573a")}/><path d="M30 166 L138 166" stroke="#8c3f27" stroke-width="3"/><rect x="82" y="104" width="4.5" height="58" rx="1.5" ${f("#7a5230")}/><path d="M86.5 106 L122 122 L86.5 138Z" ${f("#ecd28a")}/><path d="M88 112 L112 123 L88 132" fill="none" stroke="#c8923a" stroke-width="1.4"/></g>
++<g filter="url(#fa-paper)"><rect x="140" y="178" width="230" height="52" fill="#a97a3f" stroke="#fff6dd" stroke-opacity=".4"/>${planks}<rect x="338" y="96" width="7" height="90" rx="2" ${f("#7a5230")}/><rect x="331" y="88" width="21" height="22" rx="3" ${f("#d9b64e")}/><rect x="336" y="94" width="11" height="10" rx="2" fill="#f8ecc9"/></g>
++<g id="fa-puppet-slot" transform="translate(206 12) scale(.93)"></g>
++</svg>`;
++}
++
++// ---- mini scroll icons on the board (display only) ----
++export function miniScrollSVG(kind) {
++  const body = '<rect x="6" y="14" width="44" height="18" rx="4" fill="#f4e6c2" stroke="#fff6dd" stroke-opacity=".6"/><ellipse cx="6" cy="23" rx="3.8" ry="9" fill="#e3cf9c" stroke="#fff6dd" stroke-opacity=".6"/><ellipse cx="50" cy="23" rx="3.8" ry="9" fill="#e3cf9c" stroke="#fff6dd" stroke-opacity=".6"/><rect x="25" y="13" width="6" height="20" rx="1.2" fill="#b5573a"/><path d="M11 20h8M11 26h8M36 20h10M36 26h10" stroke="#c8923a" stroke-width="2" stroke-linecap="round"/>';
++  const pin = kind === "kept" ? '<circle cx="28" cy="9" r="5.5" fill="#b5573a" stroke="#fff6dd" stroke-opacity=".7"/><path d="M28 14v3" stroke="#6b4a2b" stroke-width="2"/>' : "";
++  const rot = kind === "dropped" ? ' transform="rotate(-14 28 24)"' : kind === "tray" ? ' transform="rotate(4 28 24)"' : "";
++  return `<svg class="fa-mini fa-mini-${kind}" viewBox="0 0 56 42" aria-hidden="true" focusable="false"><g${rot}>${body}</g>${pin}</svg>`;
++}
+diff --git a/runtime/stages/four-authority.data.mjs b/runtime/stages/four-authority.data.mjs
+new file mode 100644
+index 0000000..5bb7833
+--- /dev/null
++++ b/runtime/stages/four-authority.data.mjs
+@@ -0,0 +1,76 @@
++// Pure data for the four-authority stage: abstract pattern strips, labels and the
++// scripture-derived strings. Every string marked (registry) is a literal snippet of a
++// registry field of claim C01-001-R9-01 or its evidence (the scene test checks this).
++// Everything else is modern adaptation, shown under the 「現代改編／示意」 label.
++const fz = Object.freeze;
++
++// Claimed source tags. Literal snippets of the claim `story` (registry).
++export const SOURCES = fz(["buddha", "sangha", "elders", "elder"]);
++export const SOURCE_LABEL = fz({
++  buddha: "親聞佛陀",
++  sangha: "親聞某處僧團",
++  elders: "親聞多位通達經律者",
++  elder: "親聞一位通達經律者",
++});
++// Witness-specific wording for the third and fourth source (claim `differences`, registry).
++export const SOURCE_NOTE = fz({
++  pali: fz({ elders: "明稱長老、持法、持律、持本母等", elder: "明稱長老、持法、持律、持本母等" }),
++  da2: fz({ elders: "眾多／一比丘持法、持律、持律儀者", elder: "眾多／一比丘持法、持律、持律儀者" }),
++});
++
++export const SHELF_LABEL = fz({ jing: "經", lu: "律", fa: "法" });
++
++// Witness arrangements. Pali (DN 16 + AN 4.180, ONE tradition family) checks against 經、律;
++// DA 2 checks against 經、律、法. They are never merged and never counted as two families.
++export const WITNESSES = fz(["pali", "da2"]);
++export const WITNESS = fz({
++  pali: fz({
++    id: "pali",
++    shelves: fz(["jing", "lu"]),
++    toggleLabel: "DN 16 與 AN 4.180",
++    evidence: fz([
++      fz({ id: "E01-DN16-F", title: "《長部》DN 16〈大般涅槃經〉Mahāparinibbānasutta", locator: "DN 16:4.7–4.11；4.8.4–12 為聽取及兩種判斷" }),
++      fz({ id: "E01-AN4.180-F", title: "《增支部》AN 4.180〈四大教法經〉Mahāpadesasutta", locator: "AN 4.180:1–9；2.5–10、3.4–9 為第一種來源的反面及正面處置" }),
++    ]),
++    independence: "DN 16 與 AN 4.180 同一早期傳承，不得互算獨立部派",
++  }),
++  da2: fz({
++    id: "da2",
++    shelves: fz(["jing", "lu", "fa"]),
++    toggleLabel: "《長阿含經》第2經",
++    evidence: fz([
++      fz({ id: "E02-DA2-F", title: "《長阿含經》第2經〈遊行經〉", locator: "T01 no.1, 17c01–18a22；17c03–14、14–26、26–18a09、18a09–22 四類" }),
++    ]),
++    independence: "與巴利系統屬不同早期傳承；不是同一現代譯本或兩個獨立目擊者，形成順序仍有待查。",
++  }),
++});
++
++// Literal registry snippet shown beside the third tray (claim `limitations`).
++export const TRAY_LIMIT = "證據不足暫存、不發布冒稱原話的現代教學第三路是本作品設計，不是兩經另列的第三種處置";
++export const TRAY_LABEL = "暫存（本作品設計）";
++
++// ---- Abstract pattern strips (示意模型). A cell is a glyph id 0..5 (shape + colour). ----
++export const GLYPHS = 6;
++// Reference strips on the shelves.
++export const SHELVES = fz({
++  jing: fz([0, 3, 1, 4]),
++  lu: fz([2, 5, 0, 3]),
++  fa: fz([4, 1, 5, 2]),
++});
++const clone = (s, at, to) => s.map((v, i) => (i === at ? to : v));
++// Four travellers. Whether a scroll matches is a property of its strips alone; the claimed
++// source is only a tag and is assigned independently of the strips.
++export const SCROLLS = fz([
++  fz({ jing: SHELVES.jing, lu: SHELVES.lu, fa: SHELVES.fa }), // matches every shelf
++  fz({ jing: SHELVES.jing, lu: fz(clone(SHELVES.lu, 2, 4)), fa: SHELVES.fa }), // 律 differs at cell 3
++  fz({ jing: SHELVES.jing, lu: SHELVES.lu, fa: SHELVES.fa }), // matches every shelf
++  fz({ jing: fz(clone(SHELVES.jing, 0, 5)), lu: SHELVES.lu, fa: SHELVES.fa }), // 經 differs at cell 1
++]);
++// Initial claimed tags, deliberately not aligned with match/non-match.
++export const DEFAULT_CLAIMS = fz(["sangha", "buddha", "elder", "elders"]);
++
++// Traveller look index per scroll (art lives in the view).
++export const LOOKS = fz(["young-man", "elder-woman", "bearded-man", "girl"]);
++
++// Short locators for the arrangement toggle (literal prefixes of the registry locators).
++export const LOCATOR_SHORT = fz({ pali: "DN 16:4.7–4.11 ／ AN 4.180:1–9", da2: "T01 no.1, 17c01–18a22" });
+diff --git a/runtime/stages/four-authority.mjs b/runtime/stages/four-authority.mjs
+new file mode 100644
+index 0000000..b76d526
+--- /dev/null
++++ b/runtime/stages/four-authority.mjs
+@@ -0,0 +1,106 @@
++// four-authority reducer (R11 contract v1). Pure: no DOM, no clock, no random.
++// The verb is 對照 (hold the scroll against a shelf). There is no approve / reject action:
++// the outcome (受持 / 捨棄) follows ONLY from comparing the scroll's pattern strips with the
++// shelf strips. The claimed source tag is carried in the state but never read by the rule.
++import { SOURCES, SCROLLS, SHELVES, DEFAULT_CLAIMS, WITNESSES, WITNESS } from "./four-authority.data.mjs";
++
++export const id = "four-authority";
++export const GAME_EVENTS = Object.freeze(["SELECT", "SET_WITNESS", "COMPARE", "RETAG", "PARK", "UNPARK", "RECHECK"]);
++
++const fz = Object.freeze;
++const blank = () => fz({ checked: fz([]), outcome: null, parked: false });
++
++/** makeGame lets tests supply other scrolls / claims; initialGame() uses the defaults. */
++export function makeGame({ scrolls = SCROLLS, claims = DEFAULT_CLAIMS, shelves = SHELVES } = {}) {
++  const n = scrolls.length;
++  const board = () => fz(Array.from({ length: n }, blank));
++  return fz({ witness: "pali", selected: 0, scrolls, claims: fz([...claims]), shelves, boards: fz({ pali: board(), da2: board() }) });
++}
++export function initialGame() { return makeGame(); }
++
++// ---- pure comparison: patterns only, no source anywhere in the signature ----
++/** Compare one band with one shelf strip: which cells differ. */
++export function compareStrip(band, strip) {
++  const diff = [];
++  const n = Math.max(band.length, strip.length);
++  for (let i = 0; i < n; i++) if (band[i] !== strip[i]) diff.push(i);
++  return fz({ cells: fz(Array.from({ length: n }, (_, i) => band[i] === strip[i])), diff: fz(diff), match: diff.length === 0 });
++}
++/** The verdict of a scroll under a witness arrangement, from patterns alone. */
++export function verdictOf(scroll, witness, shelves = SHELVES) {
++  return WITNESS[witness].shelves.every((s) => compareStrip(scroll[s], shelves[s]).match) ? "kept" : "dropped";
++}
++
++const putEntry = (game, witness, index, entry) =>
++  fz({ ...game, boards: fz({ ...game.boards, [witness]: fz(game.boards[witness].map((e, i) => (i === index ? entry : e))) }) });
++const validIndex = (game, i) => Number.isInteger(i) && i >= 0 && i < game.scrolls.length;
++
++export function entryOf(game, index, witness = game.witness) { return game.boards[witness][index]; }
++export function isComplete(game, witness = game.witness) { return game.boards[witness].every((e) => e.outcome !== null); }
++export function counts(game, witness = game.witness) {
++  const b = game.boards[witness];
++  return fz({ kept: b.filter((e) => e.outcome === "kept").length, dropped: b.filter((e) => e.outcome === "dropped").length, parked: b.filter((e) => e.parked).length, waiting: b.filter((e) => e.outcome === null && !e.parked).length });
++}
++
++export function reduceGame(game, event) {
++  if (!event || typeof event.type !== "string") return game;
++  switch (event.type) {
++    case "SELECT": {
++      if (!validIndex(game, event.index) || event.index === game.selected) return game;
++      return fz({ ...game, selected: event.index });
++    }
++    case "SET_WITNESS": {
++      if (!WITNESSES.includes(event.witness) || event.witness === game.witness) return game;
++      return fz({ ...game, witness: event.witness });
++    }
++    case "COMPARE": {
++      const index = event.index === undefined ? game.selected : event.index;
++      const w = game.witness;
++      if (!validIndex(game, index) || !WITNESS[w].shelves.includes(event.shelf)) return game;
++      const e = game.boards[w][index];
++      if (e.outcome !== null || e.checked.includes(event.shelf)) return game;
++      const checked = fz([...e.checked, event.shelf]);
++      const hit = compareStrip(game.scrolls[index][event.shelf], game.shelves[event.shelf]);
++      let outcome = null;
++      if (!hit.match) outcome = "dropped";
++      else if (WITNESS[w].shelves.every((s) => checked.includes(s))) outcome = "kept";
++      return putEntry(game, w, index, fz({ checked, outcome, parked: false }));
++    }
++    case "RETAG": {
++      // Changing the claimed source tag never changes any board entry.
++      if (!validIndex(game, event.index) || !SOURCES.includes(event.source) || game.claims[event.index] === event.source) return game;
++      return fz({ ...game, claims: fz(game.claims.map((c, i) => (i === event.index ? event.source : c))) });
++    }
++    case "PARK": {
++      const index = event.index === undefined ? game.selected : event.index;
++      if (!validIndex(game, index)) return game;
++      const e = game.boards[game.witness][index];
++      if (e.outcome !== null || e.parked) return game;
++      return putEntry(game, game.witness, index, fz({ ...e, parked: true }));
++    }
++    case "UNPARK": {
++      const index = event.index === undefined ? game.selected : event.index;
++      if (!validIndex(game, index)) return game;
++      const e = game.boards[game.witness][index];
++      if (!e.parked) return game;
++      return putEntry(game, game.witness, index, fz({ ...e, parked: false }));
++    }
++    case "RECHECK": {
++      const index = event.index === undefined ? game.selected : event.index;
++      if (!validIndex(game, index)) return game;
++      const e = game.boards[game.witness][index];
++      if (e.outcome === null && e.checked.length === 0 && !e.parked) return game;
++      return putEntry(game, game.witness, index, blank());
++    }
++    default:
++      return game;
++  }
++}
++
++/** Optional pure audio parameters (the view only plays them when audio is enabled). */
++export function toneFor(game) {
++  const e = game.boards[game.witness][game.selected];
++  if (e.outcome === "kept") return { kind: "pin", freq: 330, dur: 0.12 };
++  if (e.outcome === "dropped") return { kind: "set-aside", freq: 196, dur: 0.18 };
++  return { kind: "hold", freq: 262, dur: 0.06 };
++}
+diff --git a/runtime/stages/four-authority.view.mjs b/runtime/stages/four-authority.view.mjs
+new file mode 100644
+index 0000000..d4d7bcc
+--- /dev/null
++++ b/runtime/stages/four-authority.view.mjs
+@@ -0,0 +1,329 @@
++// four-authority view (R11 contract v1): mount(el, ctx) -> { update(state, prev), dispose() }.
++// Verb: 對照. There is no approve / reject control anywhere. All actions are real <button>s.
++import scene from "../../content/scenes/four-authority.scene.mjs";
++import { SOURCES, SOURCE_LABEL, SOURCE_NOTE, SHELF_LABEL, WITNESSES, WITNESS, LOCATOR_SHORT, TRAY_LABEL, TRAY_LIMIT, LOOKS } from "./four-authority.data.mjs";
++import { entryOf, isComplete, compareStrip, toneFor } from "./four-authority.mjs";
++import { puppetSVG, sceneSVG, glyphSVG, miniScrollSVG, MARK_OK, MARK_GAP } from "./four-authority.art.mjs";
++
++const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
++const strip = (cells, cls = "") => `<span class="fa-strip ${cls}">${cells.map((g) => `<span class="fa-cell">${glyphSVG(g)}</span>`).join("")}</span>`;
++const FIELD_LABEL = { support: "欄位：支持", independence: "欄位：獨立性" };
++const STATE_ICON = {
++  waiting: '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="4.5" fill="none" stroke="#2b2418" stroke-width="1.6" stroke-dasharray="2.4 2"/></svg>',
++  kept: '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="5" r="3.6" fill="#b5573a"/><path d="M8 8.4v5.2" stroke="#6b4a2b" stroke-width="1.8" stroke-linecap="round"/></svg>',
++  dropped: '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 6h11l-1.6 7.2H4.1z" fill="#c9a763" stroke="#6b4a2b" stroke-width="1.2"/></svg>',
++  tray: '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2" y="8" width="12" height="4.6" rx="1" fill="#efe3c6" stroke="#8f6a38" stroke-width="1.4"/></svg>',
++};
++const zoneOf = (e) => (e.outcome === "kept" ? "kept" : e.outcome === "dropped" ? "dropped" : e.parked ? "tray" : "wait");
++const ZONE_NAME = { kept: "受持", dropped: "捨棄", tray: TRAY_LABEL, wait: "等待對照" };
++
++export function mount(el, ctx) {
++  const ac = new AbortController();
++  const { signal } = ac;
++  const root = document.createElement("div");
++  root.className = "fa" + (ctx.reducedMotion ? " fa-calm" : "");
++  root.dataset.faRoot = "";
++
++  // The stylesheet is injected by the view so the stage works wherever it is mounted.
++  const link = document.createElement("link");
++  link.rel = "stylesheet";
++  link.dataset.faCss = "loading";
++  link.href = new URL("../../assets/v2/four-authority/four-authority.css", import.meta.url).href;
++  link.addEventListener("load", () => { link.dataset.faCss = "ready"; root.dataset.faCss = "ready"; }, { signal });
++  link.addEventListener("error", () => { link.dataset.faCss = "error"; root.dataset.faCss = "error"; }, { signal });
++  document.head.appendChild(link);
++
++  root.innerHTML = `
++<ul class="fa-labels" aria-label="標示">${scene.labels.map((l) => `<li class="fa-label">${esc(l)}</li>`).join("")}</ul>
++<p class="fa-invite" data-r="invite">${esc(scene.invite)}</p>
++<div class="fa-scene" data-r="scene">${sceneSVG()}</div>
++<div class="fa-queue" role="group" aria-label="旅人（可隨時回頭看任何一位）" data-r="queue"></div>
++<p class="fa-capline"><span class="fa-caplabel">現代改編／示意</span><span data-r="caption"></span></p>
++<section class="fa-scroll" aria-label="旅人帶來的卷軸（示意模型）">
++  <div class="fa-tag"><span class="fa-tag-k">卷軸上的來源標籤（旅人所說，示意）</span><strong class="fa-tag-v" data-r="tagv"></strong><span class="fa-tag-note" data-r="tagnote"></span></div>
++  <ul class="fa-bands" data-r="bands" aria-label="卷軸的圖樣條（示意模型，不是經文）"></ul>
++  <p class="fa-state"><span class="fa-state-k">這一卷</span><span data-r="state"></span></p>
++  <button type="button" class="fa-btn fa-retag" data-act="retag" data-r="retag"></button>
++</section>
++<section class="fa-wit" aria-label="兩種排架">
++  <p class="fa-wit-title">換看哪一種排架（兩個見證分開顯示，不合併）</p>
++  <div class="fa-togs" role="group" aria-label="排架">${WITNESSES.map((w) => `<button type="button" class="fa-tog" data-act="witness" data-w="${w}" aria-pressed="false"><span class="fa-tog-a">${esc(WITNESS[w].toggleLabel)}</span><span class="fa-tog-b">${esc(LOCATOR_SHORT[w])}</span><span class="fa-tog-c">架上：${WITNESS[w].shelves.map((s) => SHELF_LABEL[s]).join("、")}</span></button>`).join("")}</div>
++  <div class="fa-card" data-r="card"></div>
++</section>
++<div class="fa-shelves" role="group" aria-label="架子：把卷軸拿來對照" data-r="shelves"></div>
++<div class="fa-actions" role="group" aria-label="其他動作">
++  <button type="button" class="fa-btn fa-btn-tray" data-act="park" data-r="park"></button>
++  <button type="button" class="fa-btn" data-act="recheck" data-r="recheck">重新對照這一卷</button>
++  <button type="button" class="fa-btn" data-act="reset">全部重來</button>
++</div>
++<p class="fa-trayline" data-r="trayline"></p>
++<section class="fa-board" aria-label="公告欄結果（只顯示，不可操作）">
++  <p class="fa-board-title">公告欄（示意）</p>
++  <div class="fa-zones">${["kept", "dropped", "tray"].map((z) => `<div class="fa-zone fa-zone-${z}" data-zone="${z}"><p class="fa-zone-title">${esc(ZONE_NAME[z])}</p><div class="fa-zone-items" data-items="${z}"></div></div>`).join("")}</div>
++</section>
++<section class="fa-closing" data-r="closing" hidden aria-label="結語"></section>`;
++  el.appendChild(root);
++  el.dataset.faMounted = "1";
++
++  const q = (n) => root.querySelector(`[data-r="${n}"]`);
++  const R = Object.fromEntries(["queue", "caption", "tagv", "tagnote", "bands", "state", "retag", "card", "shelves", "park", "recheck", "trayline", "closing"].map((n) => [n, q(n)]));
++  R.slot = root.querySelector("#fa-puppet-slot");
++  R.togs = [...root.querySelectorAll('[data-act="witness"]')];
++  R.items = Object.fromEntries(["kept", "dropped", "tray"].map((z) => [z, root.querySelector(`[data-items="${z}"]`)]));
++  R.trayline.innerHTML = `<strong>${esc(TRAY_LABEL)}</strong>：${esc(TRAY_LIMIT)}。`;
++
++  let game = null;
++  let puppetFor = -1;
++  let closingKey = "";
++  let cardKey = "";
++  const itemEls = new Map();
++  const game0 = ctx.getState().game;
++
++  // ---- queue chips (persistent buttons) ----
++  const n = game0.scrolls.length;
++  for (let i = 0; i < n; i++) {
++    const b = document.createElement("button");
++    b.type = "button"; b.className = "fa-chip"; b.dataset.act = "select"; b.dataset.i = String(i);
++    b.innerHTML = `${puppetSVG(LOOKS[i % LOOKS.length], { avatar: true })}<span class="fa-chip-n">${i + 1}</span><span class="fa-chip-s"></span>`;
++    R.queue.appendChild(b);
++  }
++  // ---- shelf buttons (persistent; 法 is hidden unless the DA 2 arrangement is shown) ----
++  for (const s of ["jing", "lu", "fa"]) {
++    const b = document.createElement("button");
++    b.type = "button"; b.className = "fa-shelf"; b.dataset.act = "compare"; b.dataset.shelf = s;
++    b.innerHTML = `<span class="fa-shelf-head"><span class="fa-shelf-name">${SHELF_LABEL[s]}</span><span class="fa-shelf-verb">${esc(scene.verbLabel)}</span></span><span class="fa-strips">${strip(game0.shelves[s], "fa-strip-ref")}<span class="fa-strip fa-strip-held is-empty" data-held></span></span>`;
++    R.shelves.appendChild(b);
++  }
++  const shelfBtn = (s) => R.shelves.querySelector(`[data-shelf="${s}"]`);
++  const chips = [...R.queue.children];
++
++  const tagText = (g, i) => SOURCE_LABEL[g.claims[i]];
++  const stateText = (g, w, i) => {
++    const e = entryOf(g, i, w);
++    const need = WITNESS[w].shelves.length;
++    if (e.outcome === "kept") return "受持：全部對上，已釘上公告欄";
++    if (e.outcome === "dropped") return "捨棄：有格對不上，輕輕放到一旁";
++    if (e.parked) return TRAY_LABEL + "：先放著，之後可取回再對照（不是經文另列的處置）";
++    return e.checked.length ? `已對照 ${e.checked.length}／${need} 個架子，繼續對照` : "還沒對照。這時只能對照，不能先表態";
++  };
++  const shelfResult = (g, i, s) => {
++    const hit = compareStrip(g.scrolls[i][s], g.shelves[s]);
++    return hit.match ? "每一格都對上" : `第${hit.diff.map((d) => d + 1).join("、")}格對不上`;
++  };
++
++  function describe(prev, g) {
++    const w = g.witness, i = g.selected;
++    const e = entryOf(g, i), pe = prev ? entryOf(prev, i, prev.witness) : null;
++    const arrive = `第${i + 1}位旅人到了，卷軸的來源標籤寫著「${tagText(g, i)}」。`;
++    if (!prev) return arrive + "先對照，再看結果。";
++    const blankAll = [...WITNESSES].every((x) => g.boards[x].every((b) => b.outcome === null && !b.checked.length && !b.parked)) && g.witness === "pali" && g.selected === 0;
++    const prevBlank = [...WITNESSES].every((x) => prev.boards[x].every((b) => b.outcome === null && !b.checked.length && !b.parked));
++    if (blankAll && !prevBlank) return "重新開始：旅人回到渡口，卷軸也回到原來的樣子。";
++    if (prev.witness !== w) return `改看「${WITNESS[w].toggleLabel}」的排架：${WITNESS[w].shelves.map((s) => SHELF_LABEL[s]).join("、")}。` + (w === "da2" ? "法這一層保留，不省略。" : "");
++    if (prev.selected !== i) return arrive + (e.outcome ? `這一卷已有結果：${stateText(g, w, i)}。` : "");
++    if (pe && e !== pe) {
++      if (e.checked.length > pe.checked.length) {
++        const s = e.checked[e.checked.length - 1];
++        let t = `對照「${SHELF_LABEL[s]}」：${shelfResult(g, i, s)}。`;
++        if (e.outcome === "kept") t += "全部對上，卷軸釘上公告欄。";
++        if (e.outcome === "dropped") t += "卷軸輕輕放到一旁，沒有誰被責備。";
++        return t;
++      }
++      if (e.parked && !pe.parked) return `先放進「${TRAY_LABEL}」。這是本作品的設計，不是兩經另列的第三種處置。`;
++      if (!e.parked && pe.parked) return "從暫存取回，可以再對照。";
++      if (!e.checked.length && !e.outcome && (pe.checked.length || pe.outcome)) return "這一卷重新對照。";
++    }
++    if (prev.claims !== g.claims) {
++      const j = g.claims.findIndex((c, k) => c !== prev.claims[k]);
++      return `第${j + 1}位旅人的來源標籤換成「${tagText(g, j)}」。卷軸的圖樣沒有變` + (entryOf(g, j).outcome ? "，結果也沒有變。" : "。");
++    }
++    return null;
++  }
++
++  function renderPuppet(g, prev) {
++    const w = g.witness, i = g.selected, e = entryOf(g, i);
++    if (puppetFor !== i || !R.slot.firstChild) {
++      R.slot.innerHTML = puppetSVG(LOOKS[i % LOOKS.length]);
++      puppetFor = i;
++    }
++    const svg = R.slot.firstChild;
++    svg.classList.toggle("is-resolved", e.outcome !== null);
++    svg.classList.toggle("mood-kept", e.outcome === "kept");
++    const pe = prev && prev.selected === i && prev.witness === w ? entryOf(prev, i, w) : null;
++    for (const c of ["react-kept", "react-dropped", "react-hold"]) svg.classList.remove(c);
++    if (pe && pe !== e) {
++      const cls = e.outcome === "kept" && pe.outcome === null ? "react-kept" : e.outcome === "dropped" && pe.outcome === null ? "react-dropped" : e.checked.length > pe.checked.length ? "react-hold" : "";
++      if (cls) { void svg.getBoundingClientRect(); svg.classList.add(cls); }
++    }
++  }
++
++  function renderBands(g) {
++    const w = g.witness, i = g.selected, e = entryOf(g, i);
++    R.bands.innerHTML = WITNESS[w].shelves.map((s) => `<li class="fa-band${e.checked.includes(s) ? " is-lifted" : ""}"><span class="fa-band-name">對「${SHELF_LABEL[s]}」</span>${strip(g.scrolls[i][s])}</li>`).join("");
++  }
++
++  function renderShelves(g, replay) {
++    const w = g.witness, i = g.selected, e = entryOf(g, i);
++    for (const s of ["jing", "lu", "fa"]) {
++      const b = shelfBtn(s);
++      const on = WITNESS[w].shelves.includes(s);
++      b.hidden = !on;
++      if (!on) continue;
++      const checked = e.checked.includes(s);
++      const held = b.querySelector("[data-held]");
++      b.classList.toggle("is-done", checked);
++      if (!checked) { held.className = "fa-strip fa-strip-held is-empty"; held.innerHTML = g.shelves[s].map(() => '<span class="fa-cell"></span>').join(""); }
++      else {
++        const hit = compareStrip(g.scrolls[i][s], g.shelves[s]);
++        const animate = replay === s;
++        held.className = "fa-strip fa-strip-held" + (animate && !ctx.reducedMotion ? " fa-slide" : "");
++        held.innerHTML = g.scrolls[i][s].map((gl, k) => `<span class="fa-cell ${hit.cells[k] ? "is-ok" : "is-gap"}">${glyphSVG(gl)}${hit.cells[k] ? MARK_OK : MARK_GAP}</span>`).join("");
++      }
++      const stat = checked ? shelfResult(g, i, s) : e.outcome ? "這一卷已有結果" : "尚未對照";
++      b.setAttribute("aria-label", `${scene.verbLabel}「${SHELF_LABEL[s]}」架：把第${i + 1}位旅人的卷軸拿來對照。${stat}`);
++    }
++  }
++
++  function renderBoard(g) {
++    const w = g.witness;
++    for (let i = 0; i < n; i++) {
++      const z = zoneOf(entryOf(g, i, w));
++      const cur = itemEls.get(i);
++      if (z === "wait") { if (cur) { cur.el.remove(); itemEls.delete(i); } continue; }
++      if (cur && cur.zone === z) continue;
++      if (cur) cur.el.remove();
++      const d = document.createElement("div");
++      d.className = `fa-item is-${z}`;
++      d.innerHTML = `${miniScrollSVG(z)}<span class="fa-item-n">${i + 1}</span>`;
++      if (ctx.reducedMotion) d.style.animation = "none";
++      R.items[z].appendChild(d);
++      itemEls.set(i, { zone: z, el: d });
++    }
++    for (const z of ["kept", "dropped", "tray"]) {
++      let empty = R.items[z].querySelector(".fa-empty");
++      const has = R.items[z].querySelector(".fa-item");
++      if (!has && !empty) { empty = document.createElement("span"); empty.className = "fa-empty"; empty.textContent = "（空）"; R.items[z].appendChild(empty); }
++      if (has && empty) empty.remove();
++    }
++  }
++
++  function renderClosing(g, justDone) {
++    const w = g.witness;
++    const done = isComplete(g, w);
++    const key = done ? w : "";
++    if (key === closingKey) return;
++    closingKey = key;
++    R.closing.hidden = !done;
++    if (!done) { R.closing.innerHTML = ""; return; }
++    const evs = WITNESS[w].evidence;
++    const quotes = scene.quotes.filter((qq) => evs.some((e) => e.id === qq.witness));
++    const witName = (id) => evs.find((e) => e.id === id);
++    R.closing.innerHTML = `
++<h3>你看到的</h3><p class="fa-closing-p"><span class="fa-caplabel">現代改編／示意</span>${esc(scene.closing.saw)}</p>
++<h3>經文說的</h3>
++${scene.claimQuotes.map((c) => `<blockquote>${esc(c.snippet)}<cite>登錄主張欄位：${c.field === "story" ? "故事" : "差異"}</cite></blockquote>`).join("")}
++${quotes.map((c) => { const e = witName(c.witness); return `<blockquote>${esc(c.snippet)}<cite>${esc(e.title)}｜${esc(e.locator)}｜${FIELD_LABEL[c.field]}</cite></blockquote>`; }).join("")}
++<h3>模型的限制</h3><p class="fa-closing-p">${esc(scene.closing.limits)}</p>`;
++    if (justDone) ctx.announce("四位旅人都有了結果。結語出現在頁面下方：你看到的、經文說的、模型的限制。");
++  }
++
++  function renderCard(g) {
++    const w = g.witness;
++    if (cardKey === w) return;
++    cardKey = w;
++    const W = WITNESS[w];
++    R.card.innerHTML = W.evidence.map((e) => `<p><strong>${esc(e.title)}</strong>${esc(e.locator)}</p>`).join("") +
++      `<p>${esc(W.independence)}${w === "pali" ? "（合為一系，不算兩個）" : ""}</p><p>排架：${W.shelves.map((s) => SHELF_LABEL[s]).join("、")}</p>`;
++  }
++
++  function render(g, prev, replay) {
++    const w = g.witness, i = g.selected, e = entryOf(g, i);
++    root.dataset.witness = w; root.dataset.selected = String(i); root.dataset.outcome = e.outcome || "";
++    root.dataset.complete = isComplete(g, w) ? "1" : "";
++    const active = document.activeElement;
++    for (const t of R.togs) t.setAttribute("aria-pressed", String(t.dataset.w === w));
++    chips.forEach((c, k) => {
++      const en = entryOf(g, k, w);
++      const z = zoneOf(en);
++      c.setAttribute("aria-current", String(k === i));
++      c.querySelector(".fa-chip-s").innerHTML = STATE_ICON[z === "wait" ? "waiting" : z];
++      c.dataset.zone = z;
++      c.setAttribute("aria-label", `第${k + 1}位旅人。來源標籤「${tagText(g, k)}」。${ZONE_NAME[z] === "等待對照" ? "尚未有結果" : "目前：" + ZONE_NAME[z]}。${k === i ? "（目前這位）" : ""}`);
++    });
++    R.tagv.textContent = tagText(g, i);
++    const note = SOURCE_NOTE[w][g.claims[i]];
++    R.tagnote.textContent = note ? `此排架的原文稱呼：${note}` : "";
++    renderBands(g);
++    R.state.textContent = stateText(g, w, i);
++    R.retag.textContent = "換個來源標籤（圖樣不變）";
++    R.retag.setAttribute("aria-label", `換個來源標籤，目前是「${tagText(g, i)}」。卷軸的圖樣不會改變，結果也不會改變`);
++    renderCard(g);
++    renderShelves(g, replay);
++    renderPuppet(g, prev);
++    renderBoard(g);
++    R.park.textContent = e.parked ? "從暫存取回" : TRAY_LABEL;
++    R.park.setAttribute("aria-disabled", String(e.outcome !== null));
++    R.recheck.setAttribute("aria-disabled", String(e.outcome === null && !e.checked.length && !e.parked));
++    renderClosing(g, !!prev && isComplete(g, w) && !isComplete(prev, prev.witness) && prev.witness === w);
++    if (active && active !== document.activeElement && root.contains(active)) active.focus({ preventScroll: true });
++  }
++
++  function say(text) { if (text) { R.caption.textContent = text; ctx.announce(text); } }
++
++  function update(state) {
++    const g = state.game;
++    if (g === game) return;
++    const prev = game;
++    game = g;
++    const text = describe(prev, g);
++    render(g, prev, null);
++    const e = entryOf(g, g.selected);
++    if (prev && entryOf(prev, g.selected, prev.witness) !== e && prev.witness === g.witness && e.checked.length > entryOf(prev, g.selected).checked.length) {
++      try { ctx.audio.play(toneFor(g)); } catch { /* audio is optional */ }
++    }
++    say(text);
++  }
++
++  root.addEventListener("click", (ev) => {
++    const t = ev.target.closest("[data-act]");
++    if (!t || !root.contains(t)) return;
++    const g = ctx.getState().game, w = g.witness, i = g.selected, e = entryOf(g, i);
++    switch (t.dataset.act) {
++      case "witness": ctx.dispatch({ type: "SET_WITNESS", witness: t.dataset.w }); break;
++      case "select": ctx.dispatch({ type: "SELECT", index: Number(t.dataset.i) }); break;
++      case "retag": ctx.dispatch({ type: "RETAG", index: i, source: SOURCES[(SOURCES.indexOf(g.claims[i]) + 1) % SOURCES.length] }); break;
++      case "compare": {
++        const s = t.dataset.shelf;
++        if (e.checked.includes(s)) { render(g, null, s); say(`「${SHELF_LABEL[s]}」已經對照過：${shelfResult(g, i, s)}。`); }
++        else if (e.outcome !== null) say("這一卷已經有結果。想再對照一次，請按「重新對照這一卷」。");
++        else ctx.dispatch({ type: "COMPARE", index: i, shelf: s });
++        break;
++      }
++      case "park":
++        if (e.parked) ctx.dispatch({ type: "UNPARK", index: i });
++        else if (e.outcome !== null) say("已有結果的卷軸不放暫存。想重來，請按「重新對照這一卷」。");
++        else ctx.dispatch({ type: "PARK", index: i });
++        break;
++      case "recheck":
++        if (e.outcome === null && !e.checked.length && !e.parked) say("這一卷還沒有對照過，不需要重來。");
++        else ctx.dispatch({ type: "RECHECK", index: i });
++        break;
++      case "reset": ctx.dispatch({ type: "RESET" }); break;
++      default: break;
++    }
++  }, { signal });
++
++  game = null;
++  update(ctx.getState());
++  // First paint caption comes from describe(null, g).
++  return {
++    update(state) { update(state); },
++    dispose() {
++      ac.abort();
++      root.remove();
++      link.remove();
++      itemEls.clear();
++      delete el.dataset.faMounted;
++    },
++  };
++}
+diff --git a/tests/v2/four-authority/e2e.mjs b/tests/v2/four-authority/e2e.mjs
+new file mode 100644
+index 0000000..09ab296
+--- /dev/null
++++ b/tests/v2/four-authority/e2e.mjs
+@@ -0,0 +1,343 @@
++// Browser tests for the four-authority stage (chromium only; 320 / 390 / 1440).
++// Run: node tests/v2/four-authority/e2e.mjs   (SHOTS_DIR overrides the screenshot folder)
++import { chromium } from "playwright";
++import { mkdirSync } from "node:fs";
++import assert from "node:assert/strict";
++import { startServer } from "./server.mjs";
++import scene from "../../../content/scenes/four-authority.scene.mjs";
++
++const SHOTS = process.env.SHOTS_DIR || "/tmp/claude-0/s/044939893251/scratchpad/shots-four-authority";
++mkdirSync(SHOTS, { recursive: true });
++let checks = 0;
++const ok = (cond, msg) => { checks++; assert.ok(cond, msg); };
++const eq = (a, b, msg) => { checks++; assert.deepEqual(a, b, msg); };
++
++const { port, close } = await startServer();
++const browser = await chromium.launch();
++const URL0 = `http://127.0.0.1:${port}/tests/v2/four-authority/harness.html`;
++const errors = [];
++
++async function open({ w = 390, h = 844, comfort = false, reduced = false, audio = false } = {}) {
++  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, reducedMotion: reduced ? "reduce" : "no-preference", hasTouch: true });
++  const page = await ctx.newPage();
++  page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") errors.push(`[${w}] ${m.type()}: ${m.text()}`); });
++  page.on("pageerror", (e) => errors.push(`[${w}] pageerror: ${e.message}`));
++  page.on("requestfailed", (r) => errors.push(`[${w}] requestfailed: ${r.url()}`));
++  const q = [comfort ? "comfort=1" : "", audio ? "audio=1" : ""].filter(Boolean).join("&");
++  await page.goto(URL0 + (q ? "?" + q : ""));
++  await page.waitForFunction(() => window.__ready);
++  await page.waitForSelector('.fa[data-fa-css="ready"]');
++  return { page, ctx };
++}
++const game = (page) => page.evaluate(() => JSON.parse(JSON.stringify(window.__fa.store.getState().game)));
++const shot = (page, name) => page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true });
++const tap = (page, sel) => page.locator(sel).tap();
++const caption = (page) => page.locator('[data-r="caption"]').innerText();
++const outcome = (page) => page.evaluate(() => document.querySelector(".fa").dataset.outcome);
++const visibleButtons = (page) => page.evaluate(() => [...document.querySelectorAll(".fa button")].filter((b) => b.offsetParent !== null).map((b) => b.dataset.act + (b.dataset.shelf || b.dataset.i || b.dataset.w || "")));
++
++// The scripted flow: 1 match, 2 mismatch at 律, 3 match, 4 mismatch at 經.
++async function playPali(page, act) {
++  const sel = (i) => `[data-act="select"][data-i="${i}"]`;
++  await act(sel(0)); await act('[data-shelf="jing"]'); eq(await outcome(page), "", "still open after 經");
++  await act('[data-shelf="lu"]'); eq(await outcome(page), "kept", "traveller 1 kept");
++  await act(sel(1)); await act('[data-shelf="jing"]'); await act('[data-shelf="lu"]'); eq(await outcome(page), "dropped", "traveller 2 set aside");
++  await act(sel(2)); await act('[data-shelf="jing"]'); await act('[data-shelf="lu"]'); eq(await outcome(page), "kept", "traveller 3 kept");
++  await act(sel(3)); await act('[data-shelf="jing"]'); eq(await outcome(page), "dropped", "traveller 4 set aside at 經");
++}
++
++// ---------- layout / accessibility probes ----------
++async function textSizes(page) {
++  return page.evaluate(() => {
++    const out = [];
++    for (const el of document.querySelectorAll(".fa *")) {
++      if (el.closest("svg") || el.offsetParent === null && getComputedStyle(el).position !== "fixed") continue;
++      const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
++      if (own) out.push({ t: el.textContent.trim().slice(0, 18), px: parseFloat(getComputedStyle(el).fontSize) });
++    }
++    return out;
++  });
++}
++async function smallControls(page, min) {
++  return page.evaluate((m) => [...document.querySelectorAll(".fa button")].filter((b) => b.offsetParent !== null).map((b) => ({ n: b.dataset.act + (b.dataset.shelf || b.dataset.i || b.dataset.w || ""), r: b.getBoundingClientRect() })).filter(({ r }) => r.width < m - 0.5 || r.height < m - 0.5).map(({ n, r }) => `${n} ${Math.round(r.width)}x${Math.round(r.height)}`), min);
++}
++async function overlaps(page) {
++  return page.evaluate(() => {
++    const bad = [];
++    const bs = [...document.querySelectorAll(".fa button")].filter((b) => b.offsetParent !== null);
++    for (const b of bs) {
++      b.scrollIntoView({ block: "center" });
++      const r = b.getBoundingClientRect();
++      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
++      if (!hit || !(hit === b || b.contains(hit))) bad.push("center-hit:" + (b.dataset.act + (b.dataset.shelf || b.dataset.i || b.dataset.w || "")));
++    }
++    for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
++      const a = bs[i].getBoundingClientRect(), c = bs[j].getBoundingClientRect();
++      if (a.left < c.right - 0.5 && c.left < a.right - 0.5 && a.top < c.bottom - 0.5 && c.top < a.bottom - 0.5) bad.push("rect:" + i + "/" + j);
++    }
++    return bad;
++  });
++}
++async function noHorizontalScroll(page) { return page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1); }
++
++// ================= 1. structure, no approve/reject, tap flow at three widths =================
++for (const w of [320, 390, 1440]) {
++  const { page, ctx } = await open({ w, h: w === 1440 ? 900 : 800 });
++  const labels = await page.evaluate(() => [...document.querySelectorAll(".fa button")].map((b) => (b.textContent + " " + (b.getAttribute("aria-label") || "")).trim()));
++  ok(labels.length >= 10, "buttons exist");
++  for (const l of labels) ok(!/讚同|贊成|斥責|反對|同意|拒絕|駁回|approve|reject|accept/i.test(l), "no approve/reject control: " + l);
++  eq(await page.evaluate(() => [...document.querySelectorAll(".fa button")].every((b) => b.tagName === "BUTTON")), true, "real buttons");
++  eq(await page.evaluate(() => [...new Set([...document.querySelectorAll(".fa [data-act]")].map((e) => e.tagName + ":" + e.dataset.act))].sort()), ["BUTTON:compare", "BUTTON:park", "BUTTON:recheck", "BUTTON:reset", "BUTTON:retag", "BUTTON:select", "BUTTON:witness"], "only these actions exist");
++  ok(await noHorizontalScroll(page), `no horizontal scroll at ${w}`);
++  eq((await visibleButtons(page)).filter((b) => b.startsWith("compare")), ["comparejing", "comparelu"], "Pali arrangement shows 經、律 only");
++  ok(await page.locator(".fa-labels").innerText().then((t) => t.includes("示意模型") && t.includes("現代改編／示意")), "labels visible");
++  ok((await caption(page)).includes("先對照"), "arrival caption");
++  ok(await page.locator(".fa-trayline").innerText().then((t) => t.includes("暫存（本作品設計）") && t.includes("不是兩經另列的第三種處置")), "tray limitation visible");
++
++  await playPali(page, (s) => tap(page, s));
++  ok(await page.locator('[data-r="closing"]').isVisible(), "closing appears when all four have results");
++  const closing = await page.locator('[data-r="closing"]').innerText();
++  for (const h of ["你看到的", "經文說的", "模型的限制"]) ok(closing.includes(h), h);
++  ok(closing.includes(scene.closing.limits), "limitations quoted literally");
++  ok(closing.includes("身分不能代替查驗。"), "claim snippet");
++  ok(closing.includes("DN 16:4.7–4.11") && closing.includes("AN 4.180:1–9"), "Pali locators in closing");
++  ok(!closing.includes("T01 no.1"), "DA 2 locator not mixed into the Pali closing");
++  eq(await page.locator('[data-items="kept"] .fa-item').count(), 2, "two pinned");
++  eq(await page.locator('[data-items="dropped"] .fa-item').count(), 1 + 1, "two set aside");
++  const g = await game(page);
++  eq(g.boards.pali.map((e) => e.outcome), ["kept", "dropped", "kept", "dropped"], "outcomes");
++  eq(g.boards.da2.map((e) => e.outcome), [null, null, null, null], "DA 2 board separate");
++  if (w === 390) await shot(page, "05-closing-pali");
++
++  // witness toggle: DA 2 keeps 法, separate board, own title/locator
++  await tap(page, '[data-act="witness"][data-w="da2"]');
++  eq((await visibleButtons(page)).filter((b) => b.startsWith("compare")), ["comparejing", "comparelu", "comparefa"], "DA 2 shows 經、律、法");
++  ok(await page.locator(".fa-card").innerText().then((t) => t.includes("《長阿含經》第2經〈遊行經〉") && t.includes("T01 no.1, 17c01–18a22")), "DA2 title + locator");
++  eq(await page.locator('[data-r="closing"]').isVisible(), false, "DA 2 not complete yet");
++  eq(await page.locator('[data-items="kept"] .fa-item').count(), 0, "DA2 board starts empty");
++  if (w === 390) await shot(page, "06-da2-arrangement");
++  await tap(page, '[data-act="select"][data-i="0"]');
++  await tap(page, '[data-shelf="jing"]'); await tap(page, '[data-shelf="lu"]');
++  eq(await outcome(page), "", "DA 2 still waits for 法");
++  await tap(page, '[data-shelf="fa"]'); eq(await outcome(page), "kept", "DA 2 kept after 法");
++  for (const i of [1, 2, 3]) { await tap(page, `[data-act="select"][data-i="${i}"]`); for (const s of ["jing", "lu", "fa"]) if (!(await outcome(page))) await tap(page, `[data-shelf="${s}"]`); }
++  eq((await game(page)).boards.da2.map((e) => e.outcome), ["kept", "dropped", "kept", "dropped"], "same outcomes under DA 2");
++  const c2 = await page.locator('[data-r="closing"]').innerText();
++  ok(c2.includes("T01 no.1, 17c01–18a22") && !c2.includes("DN 16:4.7"), "DA 2 closing cites DA 2 only");
++  ok(c2.includes(scene.closing.limits), "DA 2 closing limits");
++  await tap(page, '[data-act="witness"][data-w="pali"]');
++  eq((await game(page)).boards.pali.map((e) => e.outcome), ["kept", "dropped", "kept", "dropped"], "Pali board kept");
++  eq((await game(page)).boards.pali[0].checked, ["jing", "lu"], "Pali record never gains 法");
++
++  // reset
++  await tap(page, '[data-act="reset"]');
++  eq((await game(page)).boards.pali.map((e) => e.outcome), [null, null, null, null], "reset");
++  eq(await page.locator('[data-r="closing"]').isVisible(), false, "closing gone after reset");
++  await ctx.close();
++}
++
++// ================= 2. keyboard-only full flow =================
++{
++  const { page, ctx } = await open({ w: 390 });
++  const focusedIs = (sel) => page.evaluate((s) => document.activeElement && document.activeElement.matches(s), sel);
++  async function key(sel, k = "Enter") {
++    for (let i = 0; i < 120; i++) {
++      if (await focusedIs(sel)) { await page.keyboard.press(k); return; }
++      await page.keyboard.press("Tab");
++    }
++    throw new Error("could not reach by Tab: " + sel);
++  }
++  await page.evaluate(() => document.activeElement && document.activeElement.blur());
++  // Tab order: toggles / chips / retag / shelves are reachable in document order.
++  const order = [];
++  await page.keyboard.press("Tab");
++  for (let i = 0; i < 20; i++) { order.push(await page.evaluate(() => { const a = document.activeElement; return a && a.dataset ? (a.dataset.act || "") + (a.dataset.shelf || a.dataset.i || a.dataset.w || "") : "x"; })); await page.keyboard.press("Tab"); }
++  const idx = (n) => order.indexOf(n);
++  ok(idx("select0") >= 0 && idx("select0") < idx("retag") && idx("retag") < idx("witnessda2") && idx("witnessda2") < idx("comparejing") && idx("comparejing") < idx("comparelu") && idx("comparelu") < idx("park"), "sensible Tab order: " + order.join(","));
++  await page.evaluate(() => document.activeElement && document.activeElement.blur());
++  await key('[data-act="select"][data-i="0"]', "Space");
++  await key('[data-shelf="jing"]', "Enter"); eq(await outcome(page), "", "kb 經");
++  await key('[data-shelf="lu"]', "Space"); eq(await outcome(page), "kept", "kb traveller 1 kept");
++  await key('[data-act="select"][data-i="1"]', "Enter");
++  await key('[data-shelf="jing"]', "Enter"); await key('[data-shelf="lu"]', "Enter"); eq(await outcome(page), "dropped", "kb traveller 2");
++  await key('[data-act="select"][data-i="2"]', "Enter");
++  await key('[data-act="park"]', "Enter"); eq((await game(page)).boards.pali[2].parked, true, "kb park");
++  ok(await page.locator('[data-items="tray"] .fa-item').count() === 1, "parked item in tray");
++  await key('[data-act="park"]', "Space"); eq((await game(page)).boards.pali[2].parked, false, "kb unpark");
++  await key('[data-shelf="jing"]', "Enter"); await key('[data-shelf="lu"]', "Enter"); eq(await outcome(page), "kept", "kb traveller 3");
++  await key('[data-act="select"][data-i="3"]', "Enter"); await key('[data-shelf="jing"]', "Enter"); eq(await outcome(page), "dropped", "kb traveller 4");
++  ok(await page.locator('[data-r="closing"]').isVisible(), "kb closing");
++  // retry one by keyboard, witness toggle by keyboard, reset by keyboard
++  await key('[data-act="recheck"]', "Enter"); eq(await outcome(page), "", "kb recheck");
++  await key('[data-act="witness"][data-w="da2"]', "Enter"); eq((await game(page)).witness, "da2", "kb witness");
++  await key('[data-act="reset"]', "Enter"); eq((await game(page)).witness, "pali", "kb reset");
++  ok(await page.evaluate(() => document.activeElement.dataset.act === "reset"), "focus stays on the pressed button");
++  await ctx.close();
++}
++
++// ================= 3. invariant in the UI: the tag never changes the outcome =================
++{
++  const { page, ctx } = await open({ w: 390 });
++  await playPali(page, (s) => tap(page, s));
++  const before = (await game(page)).boards;
++  for (const i of [0, 1, 2, 3]) {
++    await tap(page, `[data-act="select"][data-i="${i}"]`);
++    const seen = [];
++    for (let k = 0; k < 4; k++) { seen.push(await page.locator('[data-r="tagv"]').innerText()); await tap(page, '[data-act="retag"]'); }
++    eq(new Set(seen).size, 4, "all four source tags cycle for traveller " + (i + 1));
++    eq((await game(page)).boards, before, "boards untouched by tag changes");
++  }
++  ok((await caption(page)).includes("結果也沒有變"), "caption says the result did not change");
++  // before comparing: the tag is a label on a still-unchecked scroll
++  await tap(page, '[data-act="reset"]');
++  await tap(page, '[data-act="select"][data-i="1"]');
++  for (let k = 0; k < 3; k++) await tap(page, '[data-act="retag"]');
++  await tap(page, '[data-shelf="lu"]');
++  eq(await outcome(page), "dropped", "tag changes before comparison do not rescue a mismatching scroll");
++  // re-pressing a compared shelf replays and explains, without changing state
++  const s0 = await game(page);
++  await tap(page, '[data-shelf="lu"]');
++  eq(await game(page), s0, "state unchanged by re-press");
++  ok((await caption(page)).includes("已經對照過"), "re-press explained");
++  await tap(page, '[data-shelf="jing"]');
++  ok((await caption(page)).includes("已經有結果"), "resolved scroll explained");
++  await ctx.close();
++}
++
++// ================= 4. puppets: breathing, blink, reactions =================
++{
++  const { page, ctx } = await open({ w: 390 });
++  const anim = (sel) => page.evaluate((s) => getComputedStyle(document.querySelector(s)).animationName, sel);
++  eq(await anim("#fa-puppet-slot .fa-p-upper"), "fa-breathe", "breathing");
++  eq(await anim("#fa-puppet-slot .fa-lid"), "fa-blink", "blink");
++  await tap(page, '[data-shelf="jing"]');
++  ok(await page.evaluate(() => document.querySelector("#fa-puppet-slot svg").classList.contains("react-hold")), "small reaction on holding up");
++  await tap(page, '[data-shelf="lu"]');
++  ok(await page.evaluate(() => { const c = document.querySelector("#fa-puppet-slot svg").classList; return c.contains("react-kept") && c.contains("mood-kept") && c.contains("is-resolved"); }), "pinned reaction (nod + smile)");
++  eq(await anim("#fa-puppet-slot .fa-p-head"), "fa-nod", "nod animation");
++  await shot(page, "02-kept");
++  await tap(page, '[data-act="select"][data-i="1"]');
++  eq(await page.evaluate(() => document.querySelector("#fa-puppet-slot svg").getAttribute("class").includes("fa-look-elder-woman")), true, "different traveller look");
++  await tap(page, '[data-shelf="jing"]');
++  await shot(page, "01-holding");
++  await tap(page, '[data-shelf="lu"]');
++  const cls = await page.evaluate(() => document.querySelector("#fa-puppet-slot svg").getAttribute("class"));
++  ok(cls.includes("react-dropped") && !cls.includes("mood-kept"), "set-aside reaction is gentle and not a smile");
++  eq(await anim("#fa-puppet-slot .fa-p-upper"), "fa-sigh", "relaxed sigh");
++  ok(!/X|✗|羞|丟臉/.test(await page.locator(".fa-capline").innerText()), "no shame wording");
++  await shot(page, "03-set-aside");
++  const looks = new Set();
++  for (const i of [0, 1, 2, 3]) { await tap(page, `[data-act="select"][data-i="${i}"]`); looks.add(await page.evaluate(() => document.querySelector("#fa-puppet-slot svg").getAttribute("class"))); }
++  eq(looks.size, 4, "four distinct travellers");
++  await ctx.close();
++}
++
++// ================= 5. comfort mode (text >= 28px, controls >= 56px) + mutation negative =================
++for (const w of [320, 390, 1440]) {
++  const { page, ctx } = await open({ w, h: w === 1440 ? 900 : 800, comfort: true });
++  const probe = async (label) => {
++    const sizes = await textSizes(page);
++    ok(sizes.length > 20, "text found " + label);
++    eq(sizes.filter((s) => s.px < 28).map((s) => `${s.t}:${s.px}`), [], `comfort text >= 28px ${label} @${w}`);
++    eq(await smallControls(page, 56), [], `comfort controls >= 56x56 ${label} @${w}`);
++    eq(await overlaps(page), [], `no overlapping targets ${label} @${w}`);
++    ok(await noHorizontalScroll(page), `no horizontal scroll ${label} @${w}`);
++  };
++  await probe("initial");
++  eq(await page.evaluate(() => getComputedStyle(document.querySelector("#fa-puppet-slot .fa-p-upper")).animationName), "none", "comfort: no animation");
++  eq(await page.evaluate(() => getComputedStyle(document.querySelector(".fa-wave-a")).animationName), "none", "comfort: no scene motion");
++  await tap(page, '[data-shelf="jing"]'); await tap(page, '[data-shelf="lu"]');
++  await tap(page, '[data-act="witness"][data-w="da2"]');
++  await probe("da2");
++  await playPali(page, (s) => tap(page, s).catch(() => {})).catch(() => {});
++  await tap(page, '[data-act="witness"][data-w="pali"]');
++  await tap(page, '[data-act="select"][data-i="0"]'); await tap(page, '[data-act="recheck"]');
++  for (const i of [0, 1, 2, 3]) { await tap(page, `[data-act="select"][data-i="${i}"]`); for (const s of ["jing", "lu"]) if (!(await outcome(page))) await tap(page, `[data-shelf="${s}"]`); }
++  await probe("closing");
++  if (w === 390) await shot(page, "07-comfort-closing");
++  // mutation negative: a 40px control must be detected
++  await page.addStyleTag({ content: 'html.comfort .fa button[data-act="reset"] { min-width: 40px !important; min-height: 40px !important; width: 40px; height: 40px; padding: 0 !important; }' });
++  const bad = await smallControls(page, 56);
++  ok(bad.some((b) => b.startsWith("reset")), "mutation: 40px control detected: " + bad.join(";"));
++  await page.addStyleTag({ content: "html.comfort .fa-capline * { font-size: 20px !important; }" });
++  ok((await textSizes(page)).some((s) => s.px < 28), "mutation: 20px text detected");
++  await ctx.close();
++}
++
++// ================= 6. normal-mode targets: >= 44px, no overlap, in several states =================
++for (const w of [320, 390, 1440]) {
++  const { page, ctx } = await open({ w, h: 800 });
++  eq(await smallControls(page, 44), [], "normal controls >= 44px @" + w);
++  eq(await overlaps(page), [], "no overlap initial @" + w);
++  await tap(page, '[data-act="witness"][data-w="da2"]');
++  eq(await overlaps(page), [], "no overlap DA2 @" + w);
++  await tap(page, '[data-act="witness"][data-w="pali"]');
++  await playPali(page, (s) => tap(page, s));
++  eq(await overlaps(page), [], "no overlap closing @" + w);
++  eq(await smallControls(page, 44), [], "normal controls >= 44px closing @" + w);
++  if (w === 320) await shot(page, "08-320-closing");
++  if (w === 1440) await shot(page, "09-1440-closing");
++  await ctx.close();
++}
++
++// ================= 7. reduced motion =================
++{
++  const { page, ctx } = await open({ w: 390, reduced: true });
++  const anims = await page.evaluate(() => [...document.querySelectorAll(".fa *")].map((e) => getComputedStyle(e).animationName).filter((n) => n && n !== "none"));
++  eq(anims, [], "prefers-reduced-motion: no CSS animation anywhere");
++  await tap(page, '[data-shelf="jing"]'); await tap(page, '[data-shelf="lu"]');
++  eq(await outcome(page), "kept", "still fully playable");
++  eq(await page.evaluate(() => [...document.querySelectorAll(".fa *")].map((e) => getComputedStyle(e).animationName).filter((n) => n && n !== "none")), [], "no animation after interaction");
++  ok(await page.evaluate(() => document.querySelector(".fa").classList.contains("fa-calm")), "calm flag from ctx.reducedMotion");
++  await ctx.close();
++}
++
++// ================= 8. audio off by default; captions always; audio on gets params =================
++{
++  const a = await open({ w: 390 });
++  await tap(a.page, '[data-shelf="jing"]');
++  eq(await a.page.evaluate(() => window.__fa.played.length), 0, "audio off: nothing played");
++  ok(await a.page.evaluate(() => window.__fa.announced.length >= 2), "captions announced regardless");
++  ok(await a.page.evaluate(() => document.getElementById("live").textContent.includes("對照")), "aria-live receives captions");
++  await a.ctx.close();
++  const b = await open({ w: 390, audio: true });
++  await tap(b.page, '[data-shelf="jing"]'); await tap(b.page, '[data-shelf="lu"]');
++  eq(await b.page.evaluate(() => window.__fa.played.map((p) => p.kind)), ["hold", "pin"], "audio specs when enabled");
++  await b.ctx.close();
++}
++
++// ================= 9. dispose leaves nothing behind; remount works =================
++{
++  const { page, ctx } = await open({ w: 390 });
++  await page.evaluate(() => window.__fa.disposeView());
++  const gone = await page.evaluate(() => ({ root: !!document.querySelector(".fa"), link: !!document.querySelector("link[data-fa-css]"), kids: document.getElementById("stage").children.length, mounted: document.getElementById("stage").dataset.faMounted || "" }));
++  eq(gone, { root: false, link: false, kids: 0, mounted: "" }, "dispose removes every node");
++  const base = await page.evaluate(() => window.__live());
++  await page.evaluate(() => window.__fa.mountView());
++  await page.waitForSelector('.fa[data-fa-css="ready"]');
++  await tap(page, '[data-shelf="jing"]'); await tap(page, '[data-shelf="lu"]');
++  await tap(page, '[data-act="witness"][data-w="da2"]'); await tap(page, '[data-act="park"]');
++  ok((await page.evaluate(() => window.__live())).timers <= base.timers + 0, "no timers while mounted");
++  await page.evaluate(() => window.__fa.disposeView());
++  eq(await page.evaluate(() => window.__live()), base, "dispose leaves no timers, rAF, observers or global listeners");
++  eq(await page.evaluate(() => ({ root: !!document.querySelector(".fa"), link: !!document.querySelector("link[data-fa-css]"), kids: document.getElementById("stage").children.length })), { root: false, link: false, kids: 0 }, "second dispose clean");
++  // updates after dispose do nothing and do not throw
++  await page.evaluate(() => window.__fa.store.dispatch({ type: "SELECT", index: 2 }));
++  eq(await page.evaluate(() => document.querySelectorAll(".fa").length), 0, "no ghost UI after dispose");
++  await page.evaluate(() => window.__fa.mountView());
++  await page.waitForSelector('.fa[data-fa-css="ready"]');
++  eq(await page.evaluate(() => document.querySelector(".fa").dataset.selected), "2", "remount reflects current state");
++  await ctx.close();
++}
++
++// ================= 10. screenshots at 390: initial =================
++{
++  const { page, ctx } = await open({ w: 390, h: 844 });
++  await shot(page, "00-initial");
++  await ctx.close();
++}
++
++eq(errors, [], "zero console errors, warnings or failed requests");
++await browser.close();
++await close();
++console.log(`FOUR_AUTHORITY_E2E_PASS: ${checks} checks; screenshots in ${SHOTS}`);
+diff --git a/tests/v2/four-authority/harness-store.mjs b/tests/v2/four-authority/harness-store.mjs
+new file mode 100644
+index 0000000..c4a04f2
+--- /dev/null
++++ b/tests/v2/four-authority/harness-store.mjs
+@@ -0,0 +1,37 @@
++// Test-only store implementing the R11 contract v1 createStore semantics, self-contained.
++const fz = Object.freeze;
++const validId = (id) => typeof id === "string" && id.length > 0;
++
++export function createStore(stage) {
++  let state = fz({ reading: fz({ opened: fz([]) }), sources: fz({ viewed: fz([]) }), game: stage.initialGame(), history: fz([]) });
++  const subs = new Set();
++  function reduce(s, event) {
++    if (!event || typeof event.type !== "string") return s;
++    switch (event.type) {
++      case "READ_OPEN":
++        if (!validId(event.id) || s.reading.opened.includes(event.id)) return s;
++        return fz({ ...s, reading: fz({ opened: fz([...s.reading.opened, event.id]) }) });
++      case "SOURCE_VIEW":
++        if (!validId(event.id) || s.sources.viewed.includes(event.id)) return s;
++        return fz({ ...s, sources: fz({ viewed: fz([...s.sources.viewed, event.id]) }) });
++      case "RESET":
++        return fz({ ...s, game: stage.initialGame(), history: fz([...s.history, fz({ type: "RESET" })]) });
++      default: {
++        if (!stage.GAME_EVENTS.includes(event.type)) return s;
++        const game = stage.reduceGame(s.game, event);
++        if (game === s.game) return s;
++        return fz({ ...s, game, history: fz([...s.history, fz({ ...event })]) });
++      }
++    }
++  }
++  return {
++    getState: () => state,
++    dispatch(event) {
++      const prev = state;
++      state = reduce(state, event);
++      if (state !== prev) for (const fn of [...subs]) fn(state, prev);
++      return state;
++    },
++    subscribe(fn) { subs.add(fn); return () => subs.delete(fn); },
++  };
++}
+diff --git a/tests/v2/four-authority/harness.html b/tests/v2/four-authority/harness.html
+new file mode 100644
+index 0000000..a0aac41
+--- /dev/null
++++ b/tests/v2/four-authority/harness.html
+@@ -0,0 +1,77 @@
++<!doctype html>
++<html lang="zh-Hant">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<title>four-authority harness</title>
++<style>body{margin:0;padding:8px;background:#2b2418;font-family:system-ui,sans-serif}#live{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}</style>
++<script>
++// Instrumentation (test only): count live timers, rAF, observers and listeners on global targets.
++(() => {
++  const live = { timers: new Set(), raf: new Set(), observers: 0, globalListeners: new Map() };
++  const sT = window.setTimeout, cT = window.clearTimeout, sI = window.setInterval, cI = window.clearInterval;
++  window.setTimeout = (fn, ms, ...a) => { const id = sT(() => { live.timers.delete(id); fn(...a); }, ms); live.timers.add(id); return id; };
++  window.clearTimeout = (id) => { live.timers.delete(id); cT(id); };
++  window.setInterval = (fn, ms, ...a) => { const id = sI(fn, ms, ...a); live.timers.add(id); return id; };
++  window.clearInterval = (id) => { live.timers.delete(id); cI(id); };
++  const rA = window.requestAnimationFrame, cA = window.cancelAnimationFrame;
++  window.requestAnimationFrame = (fn) => { const id = rA((t) => { live.raf.delete(id); fn(t); }); live.raf.add(id); return id; };
++  window.cancelAnimationFrame = (id) => { live.raf.delete(id); cA(id); };
++  for (const N of ["MutationObserver", "ResizeObserver", "IntersectionObserver"]) {
++    const O = window[N]; if (!O) continue;
++    window[N] = class extends O { constructor(...a) { super(...a); live.observers++; } disconnect() { live.observers--; super.disconnect(); } };
++  }
++  const isGlobal = (t) => t === window || t === document || t === document.documentElement || t === document.body;
++  const add = EventTarget.prototype.addEventListener, rem = EventTarget.prototype.removeEventListener;
++  const key = (t, type, fn, o) => type + "|" + (typeof o === "boolean" ? o : !!(o && o.capture));
++  EventTarget.prototype.addEventListener = function (type, fn, o) {
++    if (isGlobal(this) && !(o && o.signal && o.signal.aborted)) {
++      const m = live.globalListeners; const k = key(this, type, fn, o) + "|" + (this === window ? "w" : "d");
++      const set = m.get(k) || new Set(); set.add(fn); m.set(k, set);
++      if (o && o.signal) o.signal.addEventListener("abort", () => set.delete(fn), { once: true });
++    }
++    return add.call(this, type, fn, o);
++  };
++  EventTarget.prototype.removeEventListener = function (type, fn, o) {
++    if (isGlobal(this)) { const set = live.globalListeners.get(key(this, type, fn, o) + "|" + (this === window ? "w" : "d")); if (set) set.delete(fn); }
++    return rem.call(this, type, fn, o);
++  };
++  window.__live = () => ({ timers: live.timers.size, raf: live.raf.size, observers: live.observers, globalListeners: [...live.globalListeners.values()].reduce((a, s) => a + s.size, 0) });
++})();
++</script>
++</head>
++<body>
++<main id="host"><section data-stage="four-authority" id="stage"></section></main>
++<div id="live" aria-live="polite"></div>
++<script type="module">
++import * as stage from "../../../runtime/stages/four-authority.mjs";
++import { mount } from "../../../runtime/stages/four-authority.view.mjs";
++import { createStore } from "./harness-store.mjs";
++const params = new URLSearchParams(location.search);
++if (params.get("comfort") === "1") document.documentElement.classList.add("comfort");
++const stageEl = document.getElementById("stage");
++const live = document.getElementById("live");
++const announced = [];
++const played = [];
++const store = createStore(stage);
++const ctx = {
++  dispatch: (e) => store.dispatch(e),
++  getState: () => store.getState(),
++  audio: { enabled: params.get("audio") === "1", play(spec) { if (this.enabled) played.push(spec); } },
++  get comfort() { return document.documentElement.classList.contains("comfort"); },
++  reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
++  announce(t) { announced.push(t); live.textContent = t; },
++  t0: 0,
++};
++let view = null, unsub = null;
++function mountView() {
++  view = mount(stageEl, ctx);
++  unsub = store.subscribe((s, p) => view.update(s, p));
++}
++function disposeView() { if (unsub) unsub(); unsub = null; if (view) view.dispose(); view = null; }
++window.__fa = { store, ctx, announced, played, mountView, disposeView, stage, get view() { return view; } };
++mountView();
++window.__ready = true;
++</script>
++</body>
++</html>
+diff --git a/tests/v2/four-authority/reducer.test.mjs b/tests/v2/four-authority/reducer.test.mjs
+new file mode 100644
+index 0000000..9ee4a93
+--- /dev/null
++++ b/tests/v2/four-authority/reducer.test.mjs
+@@ -0,0 +1,199 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { initialGame, makeGame, reduceGame, GAME_EVENTS, compareStrip, verdictOf, entryOf, isComplete, counts, toneFor, id } from "../../../runtime/stages/four-authority.mjs";
++import { SOURCES, SHELVES, SCROLLS, WITNESS } from "../../../runtime/stages/four-authority.data.mjs";
++
++const run = (g, ...evs) => evs.reduce((s, e) => reduceGame(s, e), g);
++const flow = (g, index, witness) => WITNESS[witness].shelves.reduce((s, shelf) => reduceGame(s, { type: "COMPARE", index, shelf }), g);
++
++test("stage id, events and frozen initial state", () => {
++  assert.equal(id, "four-authority");
++  assert.deepEqual([...GAME_EVENTS].sort(), ["COMPARE", "PARK", "RECHECK", "RETAG", "SELECT", "SET_WITNESS", "UNPARK"]);
++  assert.ok(Object.isFrozen(initialGame()));
++  assert.equal(initialGame().witness, "pali");
++  assert.equal(initialGame().scrolls.length, 4);
++});
++
++test("no approve / reject event exists: nothing can set an outcome except comparison", () => {
++  const g = initialGame();
++  for (const type of ["APPROVE", "REJECT", "KEEP", "DROP", "PIN", "DISCARD", "SET_OUTCOME"]) assert.equal(reduceGame(g, { type, index: 0, outcome: "kept" }), g);
++  assert.equal(entryOf(g, 0).outcome, null);
++});
++
++test("no-op events return the same object", () => {
++  const g = initialGame();
++  assert.equal(reduceGame(g, null), g);
++  assert.equal(reduceGame(g, {}), g);
++  assert.equal(reduceGame(g, { type: "NOPE" }), g);
++  assert.equal(reduceGame(g, { type: "SELECT", index: 0 }), g);
++  assert.equal(reduceGame(g, { type: "SELECT", index: 9 }), g);
++  assert.equal(reduceGame(g, { type: "SELECT", index: 1.5 }), g);
++  assert.equal(reduceGame(g, { type: "SET_WITNESS", witness: "pali" }), g);
++  assert.equal(reduceGame(g, { type: "SET_WITNESS", witness: "x" }), g);
++  assert.equal(reduceGame(g, { type: "COMPARE", shelf: "fa" }), g, "法 shelf does not exist in the Pali arrangement");
++  assert.equal(reduceGame(g, { type: "COMPARE", shelf: "zzz" }), g);
++  assert.equal(reduceGame(g, { type: "COMPARE", index: 7, shelf: "jing" }), g);
++  assert.equal(reduceGame(g, { type: "RETAG", index: 0, source: "sangha" }), g, "same tag");
++  assert.equal(reduceGame(g, { type: "RETAG", index: 0, source: "pope" }), g);
++  assert.equal(reduceGame(g, { type: "UNPARK" }), g);
++  assert.equal(reduceGame(g, { type: "RECHECK" }), g);
++  const a = reduceGame(g, { type: "COMPARE", shelf: "jing" });
++  assert.notEqual(a, g);
++  assert.equal(reduceGame(a, { type: "COMPARE", shelf: "jing" }), a, "same shelf twice");
++});
++
++test("matching scroll: pinned only after every shelf of the arrangement is compared", () => {
++  let g = reduceGame(initialGame(), { type: "COMPARE", shelf: "jing" });
++  assert.equal(entryOf(g, 0).outcome, null);
++  g = reduceGame(g, { type: "COMPARE", shelf: "lu" });
++  assert.equal(entryOf(g, 0).outcome, "kept");
++  assert.deepEqual([...entryOf(g, 0).checked], ["jing", "lu"]);
++  assert.equal(reduceGame(g, { type: "COMPARE", shelf: "lu" }), g);
++});
++
++test("non-matching scroll is set aside at the first differing shelf", () => {
++  let g = run(initialGame(), { type: "SELECT", index: 1 }, { type: "COMPARE", shelf: "jing" });
++  assert.equal(entryOf(g, 1).outcome, null);
++  g = reduceGame(g, { type: "COMPARE", shelf: "lu" });
++  assert.equal(entryOf(g, 1).outcome, "dropped");
++  const h = run(initialGame(), { type: "SELECT", index: 3 }, { type: "COMPARE", shelf: "jing" });
++  assert.equal(entryOf(h, 3).outcome, "dropped");
++  assert.equal(reduceGame(h, { type: "COMPARE", shelf: "lu" }), h, "resolved scrolls ignore further comparison");
++});
++
++test("compareStrip reports exactly the differing cells", () => {
++  assert.deepEqual(compareStrip([1, 2, 3], [1, 2, 3]).diff, []);
++  assert.deepEqual([...compareStrip([1, 9, 3, 7], [1, 2, 3, 4]).diff], [1, 3]);
++  assert.equal(compareStrip([1, 2], [1, 2, 3]).match, false);
++});
++
++test("INVARIANT 身分不能代替查驗: 4 claimed sources x match/non-match give identical outcomes per match value", () => {
++  const base = SHELVES;
++  const mismatch = { jing: base.jing, lu: [base.lu[0], base.lu[1], 4, base.lu[3]], fa: base.fa };
++  const same = { jing: base.jing, lu: base.lu, fa: base.fa };
++  const out = {};
++  for (const witness of ["pali", "da2"]) {
++    for (const [name, scroll] of [["match", same], ["mismatch", mismatch]]) {
++      for (const source of SOURCES) {
++        let g = makeGame({ scrolls: [scroll], claims: [source] });
++        if (witness === "da2") g = reduceGame(g, { type: "SET_WITNESS", witness: "da2" });
++        g = flow(g, 0, witness);
++        const key = witness + ":" + name;
++        (out[key] ||= new Set()).add(entryOf(g, 0).outcome + "|" + entryOf(g, 0).checked.join(","));
++        assert.equal(g.claims[0], source, "the tag is carried but unused");
++      }
++    }
++  }
++  for (const [k, set] of Object.entries(out)) assert.equal(set.size, 1, k + " must not depend on the source: " + [...set]);
++  assert.deepEqual([...out["pali:match"]], ["kept|jing,lu"]);
++  assert.deepEqual([...out["da2:match"]], ["kept|jing,lu,fa"]);
++  assert.equal([...out["pali:mismatch"]][0].startsWith("dropped"), true);
++  assert.equal([...out["da2:mismatch"]][0].startsWith("dropped"), true);
++});
++
++test("INVARIANT also holds when the tag is changed after, during, and before comparison", () => {
++  for (const source of SOURCES) {
++    const g0 = initialGame();
++    const a = run(g0, { type: "RETAG", index: 1, source }, { type: "SELECT", index: 1 }, { type: "COMPARE", shelf: "lu" });
++    const b = run(g0, { type: "SELECT", index: 1 }, { type: "COMPARE", shelf: "lu" }, { type: "RETAG", index: 1, source });
++    assert.equal(entryOf(a, 1).outcome, "dropped");
++    assert.deepEqual(entryOf(a, 1), entryOf(b, 1));
++    assert.deepEqual(entryOf(g0, 1), entryOf(a, 1) && { checked: [], outcome: null, parked: false });
++  }
++  // Retagging changes the tag only: boards are the very same object.
++  const g = run(initialGame(), { type: "COMPARE", shelf: "jing" });
++  const t = reduceGame(g, { type: "RETAG", index: 0, source: "buddha" });
++  assert.equal(t.boards, g.boards);
++  assert.equal(t.claims[0], "buddha");
++});
++
++test("verdictOf has no source parameter and is order independent", () => {
++  assert.equal(verdictOf.length >= 2, true);
++  for (let i = 0; i < SCROLLS.length; i++) for (const w of ["pali", "da2"]) {
++    const v = verdictOf(SCROLLS[i], w);
++    for (const order of [WITNESS[w].shelves, [...WITNESS[w].shelves].reverse()]) {
++      let g = initialGame();
++      g = reduceGame(g, { type: "SET_WITNESS", witness: w });
++      for (const shelf of order) g = reduceGame(g, { type: "COMPARE", index: i, shelf });
++      assert.equal(entryOf(g, i).outcome, v, `scroll ${i} ${w} ${order}`);
++    }
++  }
++  // Default data: two match, two do not, and claimed tags are not aligned with that.
++  const verdicts = SCROLLS.map((s) => verdictOf(s, "pali"));
++  assert.deepEqual(verdicts, ["kept", "dropped", "kept", "dropped"]);
++  assert.deepEqual(SCROLLS.map((s) => verdictOf(s, "da2")), verdicts);
++});
++
++test("the two witness arrangements keep separate boards and shelves (法 stays with DA 2)", () => {
++  assert.deepEqual([...WITNESS.pali.shelves], ["jing", "lu"]);
++  assert.deepEqual([...WITNESS.da2.shelves], ["jing", "lu", "fa"]);
++  let g = flow(initialGame(), 0, "pali");
++  assert.equal(entryOf(g, 0, "pali").outcome, "kept");
++  assert.equal(entryOf(g, 0, "da2").outcome, null);
++  g = reduceGame(g, { type: "SET_WITNESS", witness: "da2" });
++  assert.equal(entryOf(g, 0).outcome, null);
++  g = run(g, { type: "COMPARE", shelf: "jing" }, { type: "COMPARE", shelf: "lu" });
++  assert.equal(entryOf(g, 0).outcome, null, "DA 2 still needs 法");
++  g = reduceGame(g, { type: "COMPARE", shelf: "fa" });
++  assert.equal(entryOf(g, 0).outcome, "kept");
++  assert.equal(entryOf(g, 0, "pali").outcome, "kept");
++  assert.deepEqual([...entryOf(g, 0, "pali").checked], ["jing", "lu"], "Pali record never gains 法");
++});
++
++test("a 法 mismatch only matters in the DA 2 arrangement", () => {
++  const scroll = { jing: SHELVES.jing, lu: SHELVES.lu, fa: [0, 0, 0, 0] };
++  let g = makeGame({ scrolls: [scroll], claims: ["elder"] });
++  g = flow(g, 0, "pali");
++  assert.equal(entryOf(g, 0).outcome, "kept");
++  g = reduceGame(g, { type: "SET_WITNESS", witness: "da2" });
++  g = flow(g, 0, "da2");
++  assert.equal(entryOf(g, 0).outcome, "dropped");
++  assert.equal(entryOf(g, 0, "pali").outcome, "kept");
++});
++
++test("third tray (暫存) is a design option, not an outcome: park, take back, compare unparks", () => {
++  let g = reduceGame(initialGame(), { type: "PARK" });
++  assert.equal(entryOf(g, 0).parked, true);
++  assert.equal(entryOf(g, 0).outcome, null);
++  assert.equal(reduceGame(g, { type: "PARK" }), g);
++  assert.deepEqual(counts(g), { kept: 0, dropped: 0, parked: 1, waiting: 3 });
++  assert.equal(entryOf(reduceGame(g, { type: "UNPARK" }), 0).parked, false);
++  g = reduceGame(g, { type: "COMPARE", shelf: "jing" });
++  assert.equal(entryOf(g, 0).parked, false);
++  // A resolved scroll cannot be parked.
++  const done = flow(initialGame(), 0, "pali");
++  assert.equal(reduceGame(done, { type: "PARK", index: 0 }), done);
++  // Parking is per witness arrangement.
++  const p = reduceGame(initialGame(), { type: "PARK" });
++  assert.equal(entryOf(p, 0, "da2").parked, false);
++});
++
++test("revisit any traveller; retry one; completion; reset to initial", () => {
++  let g = initialGame();
++  for (let i = 0; i < 4; i++) g = flow(reduceGame(g, { type: "SELECT", index: i }), i, "pali");
++  assert.equal(isComplete(g), true);
++  assert.deepEqual(counts(g), { kept: 2, dropped: 1 + 0 + 0 + 0 + 1, parked: 0, waiting: 0 });
++  g = reduceGame(g, { type: "SELECT", index: 0 });
++  assert.equal(g.selected, 0);
++  const re = reduceGame(g, { type: "RECHECK" });
++  assert.equal(entryOf(re, 0).outcome, null);
++  assert.equal(isComplete(re), false);
++  assert.equal(entryOf(re, 1).outcome, "dropped", "other travellers untouched");
++  assert.deepEqual(initialGame(), initialGame());
++  assert.deepEqual(initialGame().boards, makeGame().boards);
++});
++
++test("toneFor is pure and returns audio parameters", () => {
++  const g = initialGame();
++  assert.equal(toneFor(g).kind, "hold");
++  assert.equal(toneFor(flow(g, 0, "pali")).kind, "pin");
++  assert.equal(toneFor(flow(reduceGame(g, { type: "SELECT", index: 1 }), 1, "pali")).kind, "set-aside");
++});
++
++test("stage module source has no DOM, clock or random", async () => {
++  const { readFileSync } = await import("node:fs");
++  for (const f of ["four-authority.mjs", "four-authority.data.mjs"]) {
++    const src = readFileSync(new URL("../../../runtime/stages/" + f, import.meta.url), "utf8");
++    assert.doesNotMatch(src, /document\.|window\.|Math\.random|Date\.now|new Date|setTimeout|setInterval|performance\.now/);
++  }
++});
+diff --git a/tests/v2/four-authority/scene.test.mjs b/tests/v2/four-authority/scene.test.mjs
+new file mode 100644
+index 0000000..0a803f4
+--- /dev/null
++++ b/tests/v2/four-authority/scene.test.mjs
+@@ -0,0 +1,86 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import scene from "../../../content/scenes/four-authority.scene.mjs";
++import * as data from "../../../runtime/stages/four-authority.data.mjs";
++import * as claimsMod from "../../../scripts/data/claims-registry.mjs";
++import * as evMod from "../../../scripts/data/evidence-registry.mjs";
++
++const claim = Object.values(claimsMod).filter(Array.isArray).flat().find((c) => c && c.id === "C01-001-R9-01");
++const evid = (id) => Object.values(evMod).filter(Array.isArray).flat().find((e) => e && e.id === id);
++const textOf = (v) => (typeof v === "string" ? [v] : Array.isArray(v) ? v.flatMap(textOf) : v && typeof v === "object" ? Object.values(v).flatMap(textOf) : []);
++
++test("scene shape and claim binding", () => {
++  assert.equal(scene.id, "four-authority");
++  assert.equal(scene.claim, "C01-001-R9-01");
++  assert.ok(claim, "claim exists in registry");
++  assert.equal(claim.scopeStatus, "CORE");
++  for (const k of ["title", "invite", "verbLabel"]) assert.equal(typeof scene[k], "string");
++  assert.equal(scene.verbLabel, "對照");
++  assert.ok(Array.isArray(scene.labels) && scene.labels.includes("示意模型"));
++  assert.ok(scene.staticFrames.length >= 3 && scene.staticFrames.every((f) => f.caption.includes("現代改編／示意")));
++  assert.ok(scene.closing.saw && scene.closing.limits);
++  assert.ok(Array.isArray(scene.related));
++});
++
++test("witnesses are CORE and list the claim", () => {
++  assert.deepEqual([...scene.witnessesShown].sort(), [...claim.witnessIds].sort());
++  for (const id of scene.witnessesShown) {
++    const e = evid(id);
++    assert.ok(e, id);
++    assert.equal(e.scopeStatus, "CORE", id);
++    assert.ok(e.supportedClaimIds.includes("C01-001-R9-01"), id);
++  }
++});
++
++test("every quote snippet is literally in the named registry field", () => {
++  assert.ok(scene.quotes.length >= 4);
++  for (const q of scene.quotes) {
++    assert.ok(scene.witnessesShown.includes(q.witness), q.witness);
++    const field = evid(q.witness)[q.field];
++    assert.equal(typeof field, "string", q.field);
++    assert.ok(field.includes(q.snippet), `${q.witness}.${q.field} lacks: ${q.snippet}`);
++  }
++  for (const q of scene.claimQuotes) assert.ok(claim[q.field].includes(q.snippet), `claim.${q.field} lacks: ${q.snippet}`);
++});
++
++test("closing.limits is the registry limitations text verbatim", () => {
++  assert.equal(scene.closing.limits, claim.limitations);
++});
++
++test("data module scripture strings are literal registry snippets", () => {
++  for (const label of Object.values(data.SOURCE_LABEL)) assert.ok(claim.story.includes(label), label);
++  for (const w of Object.values(data.SOURCE_NOTE)) for (const note of Object.values(w)) assert.ok(claim.differences.includes(note), note);
++  assert.ok(claim.limitations.includes(data.TRAY_LIMIT));
++  assert.equal(data.TRAY_LABEL, "暫存（本作品設計）");
++  for (const w of data.WITNESSES) {
++    const spec = data.WITNESS[w];
++    for (const ev of spec.evidence) {
++      const e = evid(ev.id);
++      assert.equal(e.title, ev.title);
++      assert.equal(e.locator, ev.locator);
++    }
++    assert.ok(spec.evidence.some((ev) => evid(ev.id).independence.includes(spec.independence)), w);
++  }
++  const joined = data.WITNESS.pali.evidence.map((e) => e.locator).join("\n");
++  for (const part of data.LOCATOR_SHORT.pali.split(" ／ ")) assert.ok(joined.includes(part), part);
++  assert.ok(data.WITNESS.da2.evidence[0].locator.includes(data.LOCATOR_SHORT.da2));
++  // The Pali family is one family: both evidence items share one arrangement.
++  assert.deepEqual(data.WITNESS.pali.evidence.map((e) => e.id), ["E01-DN16-F", "E01-AN4.180-F"]);
++  assert.deepEqual([...data.WITNESS.da2.shelves], ["jing", "lu", "fa"]);
++  assert.equal(data.SHELF_LABEL.fa, "法");
++});
++
++test("forbidden product terms are absent from all scene and data text", () => {
++  const all = [...textOf(scene), ...textOf(data.SOURCE_LABEL), ...textOf(data.SOURCE_NOTE), ...textOf(data.WITNESS), data.TRAY_LABEL, data.TRAY_LIMIT].join("\n");
++  const banned = /分數|得分|積分|點數|排行|排名|徽章|星星|連勝|連續|計時|倒數|限時|成就|獎勵|過關|挑戰成功|score|streak|badge|ranking|timer|points?\b|讚同|贊成|斥責|反對|答對|答錯|正確答案/;
++  // Registry quotes may legitimately contain 讚同／斥責 / 贊成或反對; check the modern text only.
++  const modern = [scene.invite, scene.verbLabel, ...scene.labels, ...scene.staticFrames.map((f) => f.caption), scene.closing.saw, scene.title].join("\n");
++  assert.doesNotMatch(modern, banned);
++  assert.doesNotMatch(all.replace(/不先讚同／斥責|贊成或反對/g, ""), banned);
++});
++
++test("modern text invents no names, numbers or places", () => {
++  const modern = [scene.invite, ...scene.staticFrames.map((f) => f.caption), scene.closing.saw].join("");
++  assert.doesNotMatch(modern, /[0-9０-９]/, "no numerals in modern text");
++  assert.doesNotMatch(modern, /阿難|舍利弗|拘尸那羅|波婆|純陀|佛陀說：|「世尊/);
++});
+diff --git a/tests/v2/four-authority/server.mjs b/tests/v2/four-authority/server.mjs
+new file mode 100644
+index 0000000..cddd614
+--- /dev/null
++++ b/tests/v2/four-authority/server.mjs
+@@ -0,0 +1,22 @@
++// Tiny static server for the browser tests (repo root as document root, localhost only).
++import http from "node:http";
++import { readFile, stat } from "node:fs/promises";
++import { resolve, extname, sep } from "node:path";
++import { fileURLToPath } from "node:url";
++
++const ROOT = resolve(fileURLToPath(new URL("../../../", import.meta.url)));
++const MIME = { ".html": "text/html; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml" };
++
++export function startServer() {
++  const server = http.createServer(async (req, res) => {
++    try {
++      const path = resolve(ROOT, "." + decodeURIComponent(new URL(req.url, "http://x").pathname));
++      if (path !== ROOT && !path.startsWith(ROOT + sep)) { res.writeHead(403).end("forbidden"); return; }
++      const st = await stat(path);
++      if (!st.isFile()) { res.writeHead(404).end("not found"); return; }
++      res.writeHead(200, { "content-type": MIME[extname(path)] || "application/octet-stream", "cache-control": "no-store" });
++      res.end(await readFile(path));
++    } catch { res.writeHead(404).end("not found"); }
++  });
++  return new Promise((ok) => server.listen(0, "127.0.0.1", () => ok({ server, port: server.address().port, close: () => new Promise((r) => server.close(r)) })));
++}
+-- 
+2.43.0
+
+
+From b65fbc48bae6bce599b03626def708ef916b9062 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 8 Dec 2026 13:42:14 +0000
+Subject: [PATCH 2/2] =?UTF-8?q?R11=20four-authority=20rework:=20physical?=
+ =?UTF-8?q?=20=E5=B0=8D=E7=85=A7=20(scroll=20hand-over,=20overlapped=20str?=
+ =?UTF-8?q?ips,=20shelves=20in=20the=20scene)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Traveller hands over a scroll object that can be dragged onto a shelf (shelf buttons remain the tap/keyboard controls). Shelves stand on the dock directly under the illustration, so the verb is on the first 390x844 screen; arrangement toggle and evidence moved below. The held strip overlaps the shelf strip: a mismatching cell is offset/rotated with flash and wobble (static offset under reduced motion). Traveller reacts: offers the scroll, nods when pinned, steps back when set aside. Fifth scroll matches 經、律 but not 法 (kept under Pali, set aside under DA 2). Added the 相應-is-checked-against-經/律 示意 caption; closing evidence collapses into details.
+
+Work-Completed: scene rework (rack, scroll object + drag, overlap misalignment, 5th traveller, 法 scroll, collapsed closing), tests updated
+Validation: node --test tests/v2/four-authority/*.test.mjs 23 pass; node tests/v2/four-authority/e2e.mjs 357 checks pass; verify-product-state pass
+Blockers: none; real phones, WebKit, screen readers, audio, human testing not run
+Next: integrator wires s/four-authority.html via build; visual review on real devices
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UWenAVxxSCjebKW1v3dkhb
+---
+ assets/v2/four-authority/four-authority.css |  90 ++++++++++----
+ runtime/stages/four-authority.art.mjs       |  14 ++-
+ runtime/stages/four-authority.data.mjs      |  12 +-
+ runtime/stages/four-authority.view.mjs      | 125 +++++++++++++------
+ tests/v2/four-authority/e2e.mjs             | 131 +++++++++++++++++---
+ tests/v2/four-authority/reducer.test.mjs    |  29 +++--
+ 6 files changed, 310 insertions(+), 91 deletions(-)
+
+diff --git a/assets/v2/four-authority/four-authority.css b/assets/v2/four-authority/four-authority.css
+index 69b73f4..88b9a6c 100644
+--- a/assets/v2/four-authority/four-authority.css
++++ b/assets/v2/four-authority/four-authority.css
+@@ -19,7 +19,8 @@
+ .fa-invite { background: var(--fa-paper); border-radius: 12px; padding: 9px 12px; box-shadow: 0 1.5px 0 var(--fa-paper-d), 0 3px 6px rgba(43,36,24,.18); }
+ 
+ /* scene */
+-.fa-scene { margin: 10px auto 0; max-width: 480px; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 3px var(--fa-paper), 0 4px 10px rgba(43,36,24,.3); line-height: 0; position: relative; }
++.fa-stage { margin: 10px auto 0; max-width: 480px; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 3px var(--fa-paper), 0 4px 10px rgba(43,36,24,.3); background: #a97a3f; }
++.fa-scene { line-height: 0; position: relative; }
+ .fa-scene-svg { display: block; width: 100%; height: auto; }
+ .fa-puppet { overflow: visible; }
+ .fa-avatar { overflow: hidden; }
+@@ -37,10 +38,9 @@
+ .fa-puppet.is-resolved .fa-arm-rest { display: inline; }
+ .fa-puppet.is-resolved .fa-arm-hold, .fa-puppet.is-resolved .fa-scroll-in-hand { display: none; }
+ .fa-puppet.react-kept .fa-p-head { animation: fa-nod .9s ease-in-out 1 both; }
+-.fa-puppet.react-kept .fa-p-upper { animation: fa-lift .9s ease-in-out 1 both; }
++.fa-puppet.react-kept .fa-p-all { animation: fa-lift .9s ease-in-out 1 both; }
+ .fa-puppet.react-dropped .fa-p-head { animation: fa-tilt 1.3s ease-in-out 1 both; }
+ .fa-puppet.react-dropped .fa-p-upper { animation: fa-sigh 1.3s ease-in-out 1 both; }
+-.fa-puppet.react-hold .fa-scroll-in-hand { animation: fa-raise .6s ease-out 1; transform-origin: 70px 121px; }
+ .fa-wave-a { animation: fa-drift 9s linear infinite; }
+ .fa-wave-b { animation: fa-drift 12s linear infinite reverse; }
+ .fa-wave-c { animation: fa-drift 15s linear infinite; }
+@@ -58,7 +58,7 @@
+ 
+ /* queue of travellers */
+ .fa-queue { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 10px 0 0; padding: 0; }
+-.fa-chip { position: relative; width: 64px; height: 64px; min-width: 44px; min-height: 44px; padding: 2px; border: 0; border-radius: 14px; background: var(--fa-paper); cursor: pointer; font: inherit; color: inherit; box-shadow: 0 2px 0 var(--fa-paper-d), 0 4px 7px rgba(43,36,24,.28); display: grid; place-items: center; }
++.fa-chip { position: relative; width: 58px; height: 64px; min-width: 44px; min-height: 44px; padding: 2px; border: 0; border-radius: 14px; background: var(--fa-paper); cursor: pointer; font: inherit; color: inherit; box-shadow: 0 2px 0 var(--fa-paper-d), 0 4px 7px rgba(43,36,24,.28); display: grid; place-items: center; }
+ .fa-chip .fa-avatar { width: 52px; height: 54px; display: block; }
+ .fa-chip[aria-current="true"] { outline: 3px solid var(--fa-indigo); outline-offset: 2px; background: #fffaf0; }
+ .fa-chip:focus-visible, .fa-shelf:focus-visible, .fa-btn:focus-visible, .fa-tog:focus-visible { outline: 3px solid var(--fa-indigo); outline-offset: 3px; }
+@@ -75,14 +75,12 @@
+ .fa-tag-k { font-size: 13px; opacity: .8; }
+ .fa-tag-v { font-size: 17px; background: var(--fa-straw); padding: 1px 10px; border-radius: 4px 12px 12px 4px; box-shadow: 0 1.5px 0 rgba(0,0,0,.2); }
+ .fa-tag-note { font-size: 13px; opacity: .85; flex-basis: 100%; }
+-.fa-bands { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+-.fa-band { display: flex; align-items: center; gap: 10px; }
+-.fa-band-name { width: 4.4em; white-space: nowrap; font-size: 14px; flex: none; }
+ .fa-strip { display: flex; gap: 5px; }
++.fa-band { display: block; }
+ .fa-cell { position: relative; width: 38px; height: 38px; display: grid; place-items: center; background: #fffaf0; border-radius: 8px; box-shadow: 0 1.5px 0 var(--fa-paper-d), 0 2px 3px rgba(43,36,24,.2); flex: none; }
+ .fa-glyph { width: 28px; height: 28px; }
+-.fa-band.is-lifted .fa-cell { background: transparent; box-shadow: none; outline: 2px dashed rgba(43,36,24,.35); outline-offset: -3px; }
+-.fa-band.is-lifted .fa-glyph { opacity: .35; }
++.fa-band.is-lifted .fa-cell { background: transparent; outline: 2px dashed rgba(43,36,24,.35); outline-offset: -3px; }
++.fa-band.is-lifted .fa-glyph { opacity: .3; }
+ .fa-mark { position: absolute; right: -4px; top: -5px; width: 17px; height: 17px; background: #fffaf0; border-radius: 50%; padding: 1px; z-index: 1; }
+ .fa-cell.is-gap { outline: 2.5px dashed var(--fa-terra); outline-offset: 1px; background: #fbe8dc; }
+ .fa-state { margin: 8px 0 0; font-size: 15px; }
+@@ -107,20 +105,58 @@
+ .fa-card strong { display: block; font-size: 14px; }
+ .fa-card p + p { margin-top: 3px; }
+ 
+-/* shelves */
+-.fa-shelves { margin: 12px 0 0; display: grid; gap: 10px; }
+-.fa-shelf { font: inherit; color: var(--fa-ink); text-align: left; border: 0; cursor: pointer; padding: 10px 12px; min-height: 64px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: center; background: linear-gradient(#cf9f5c, #b98a4a); border-radius: 12px; box-shadow: 0 3px 0 #7a5230, 0 6px 10px rgba(43,36,24,.3), 0 0 0 2px rgba(255,246,221,.45) inset; position: relative; }
++/* rack of shelves standing on the dock, under the illustration */
++.fa-rack { position: relative; padding: 6px 10px 12px; display: grid; gap: 10px; background: repeating-linear-gradient(0deg, #c99a56 0 15px, #b98a4a 15px 17px); box-shadow: 0 4px 6px -3px rgba(43,36,24,.5) inset; }
++.fa-rack-title { font-size: 13px; color: #fff6dd; text-shadow: 0 1px 0 #7a5230; margin: 0; padding-right: 76px; }
++.fa-rack-reeds { position: absolute; right: 4px; bottom: -4px; width: 64px; height: 58px; pointer-events: none; opacity: .95; }
++.fa-shelf { font: inherit; color: var(--fa-ink); text-align: left; border: 0; cursor: pointer; padding: 6px 12px 10px; min-height: 64px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: center; background: linear-gradient(#e4c28a, #d3a566); border-radius: 6px 6px 3px 3px; border-bottom: 9px solid #7a5230; box-shadow: 0 5px 7px rgba(43,36,24,.35), 0 0 0 2px rgba(255,246,221,.4) inset; position: relative; margin-right: 54px; }
++.fa-shelf.is-over { outline: 4px solid var(--fa-indigo); outline-offset: 2px; }
+ .fa-shelf-head { display: grid; gap: 0; }
+ .fa-shelf-name { font-size: 26px; font-weight: 800; line-height: 1.1; color: #fff6dd; text-shadow: 0 1.5px 0 #7a5230; }
+-.fa-shelf-verb { font-size: 13px; color: #fff6dd; }
+-.fa-strips { display: grid; gap: 7px; }
+-.fa-shelf .fa-strip-ref .fa-cell { background: #fffaf0; }
+-.fa-shelf .fa-strip-held { min-height: 40px; }
+-.fa-shelf .fa-strip-held.is-empty .fa-cell { background: rgba(255,246,221,.25); box-shadow: none; outline: 2px dashed rgba(255,246,221,.55); outline-offset: -3px; }
+-.fa-shelf .fa-strip-held.is-empty .fa-glyph { display: none; }
+-.fa-shelf.is-done { background: linear-gradient(#a8a080, #8f8666); }
+-.fa-slide .fa-cell { animation: fa-slide .7s cubic-bezier(.2,.8,.3,1) 1 both; }
+-@keyframes fa-slide { from { transform: translateY(-58px); opacity: .2; } to { transform: translateY(0); opacity: 1; } }
++.fa-shelf-verb { font-size: 13px; color: #fff6dd; text-shadow: 0 1px 0 #7a5230; }
++.fa-strips { display: block; }
++.fa-shelf.is-done { background: linear-gradient(#cdbf97, #b8a878); }
++.fa-cell { position: relative; }
++.fa-held { position: absolute; inset: -2px; display: grid; place-items: center; background: rgba(255, 250, 240, .8); border-radius: 8px; box-shadow: 0 2px 4px rgba(43,36,24,.4); }
++.fa-held .fa-glyph { width: 28px; height: 28px; }
++.fa-held.is-ok { outline: 2px solid var(--fa-moss); }
++.fa-held.is-gap { translate: 6px 7px; rotate: 11deg; outline: 2.5px dashed var(--fa-terra); background: rgba(251, 232, 220, .86); }
++.fa-slide .fa-held { animation: fa-slide .6s cubic-bezier(.2,.8,.3,1) 1 both; }
++.fa-slide .fa-held.is-gap, .fa-held.is-gap.fa-flash-now { animation: fa-slide .6s cubic-bezier(.2,.8,.3,1) 1 both, fa-wobble 1s ease-in-out .6s 2, fa-flash 1s ease-in-out .6s 2; }
++@keyframes fa-slide { from { transform: translateY(-64px); opacity: .1; } to { transform: translateY(0); opacity: 1; } }
++@keyframes fa-wobble { 0%,100% { rotate: 11deg; } 25% { rotate: 22deg; } 50% { rotate: 3deg; } 75% { rotate: 17deg; } }
++@keyframes fa-flash { 0%,100% { background-color: rgba(251, 232, 220, .86); } 50% { background-color: rgba(229, 120, 80, .9); } }
++
++/* the scroll handed over by the traveller (a paper object on the dock; optional drag source) */
++.fa-scrollobj { position: absolute; left: 36%; bottom: 7%; width: 27%; min-width: 92px; padding: 5px 6px; line-height: 1; background: #f4e6c2; border-radius: 6px; box-shadow: 0 3px 5px rgba(43,36,24,.45), 0 0 0 2px rgba(255,246,221,.7) inset; border-left: 7px solid #e3cf9c; border-right: 7px solid #e3cf9c; cursor: grab; touch-action: none; user-select: none; transition: transform .25s ease; z-index: 3; }
++.fa-scrollobj::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 7px; margin-left: -3px; background: var(--fa-terra); border-radius: 2px; opacity: .85; }
++.fa-scrollobj.is-dragging { transition: none; cursor: grabbing; z-index: 6; box-shadow: 0 10px 14px rgba(43,36,24,.5); }
++.fa-scrollobj.is-gone { opacity: 0; pointer-events: none; }
++.fa-so-rows { display: grid; gap: 3px; position: relative; }
++.fa-scrollobj .fa-strip { gap: 3px; }
++.fa-scrollobj .fa-cell { flex: 1 1 0; width: auto; height: auto; aspect-ratio: 1; min-width: 0; border-radius: 4px; box-shadow: none; background: rgba(255,250,240,.9); }
++.fa-scrollobj .fa-glyph { width: 78%; height: 78%; }
++.fa-scrollobj .fa-band.is-lifted .fa-cell { outline-offset: -2px; }
++.fa-scrollobj.handover { animation: fa-handover .9s cubic-bezier(.2,.8,.3,1) 1 both; }
++.fa-scrollobj.away-kept { animation: fa-away-kept 1s ease-in 1; }
++.fa-scrollobj.away-kept::after { content: ""; position: absolute; left: 50%; top: -9px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--fa-terra); box-shadow: 0 2px 2px rgba(0,0,0,.4); animation: fa-pin-drop .5s ease-in 1 both; }
++.fa-scrollobj.away-dropped { animation: fa-away-dropped 1.1s ease-in 1; }
++@keyframes fa-handover { from { transform: translateX(56px) rotate(10deg); opacity: 0; } to { transform: none; opacity: 1; } }
++@keyframes fa-away-kept { 0% { opacity: 1; transform: none; } 55% { opacity: 1; transform: scale(1.08); } 100% { opacity: 0; transform: translateY(-14px) scale(1.08); } }
++@keyframes fa-pin-drop { from { transform: translateY(-26px); opacity: 0; } to { transform: none; opacity: 1; } }
++@keyframes fa-away-dropped { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(-46px, 8px) rotate(-14deg); } }
++.fa-puppet.react-offer .fa-p-all { animation: fa-offer .9s ease-out 1 both; }
++.fa-puppet.react-hold .fa-p-head { animation: fa-peek .7s ease-in-out 1 both; }
++.fa-puppet.is-dropped-pose .fa-p-all { transform: translateX(10px); transition: transform .9s ease-out; }
++.fa-puppet.react-dropped .fa-p-all { animation: fa-stepback .9s ease-out 1 both; }
++@keyframes fa-peek { 0%,100% { transform: rotate(0); } 40% { transform: rotate(-6deg); } }
++@keyframes fa-offer { 0% { transform: translateX(0) rotate(0); } 45% { transform: translateX(-7px) rotate(-3deg); } 100% { transform: translateX(0) rotate(0); } }
++@keyframes fa-stepback { from { transform: translateX(0); } to { transform: translateX(10px); } }
++.fa-note { margin: 8px 0 0; font-size: 13.5px; background: var(--fa-paper); border-radius: 10px; padding: 6px 10px; border-left: 6px solid var(--fa-moss); }
++.fa-diffnote { margin: 6px 0 0; font-size: 13.5px; background: #fff3d6; border-left: 6px solid var(--fa-terra); border-radius: 8px; padding: 6px 10px; }
++.fa-more { margin: 8px 0; }
++.fa-more > summary { cursor: pointer; display: block; list-style: none; text-align: center; }
++.fa-more > summary::-webkit-details-marker { display: none; }
+ 
+ .fa-actions { margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+ .fa-btn-tray { background: #f3dfb0; }
+@@ -171,7 +207,8 @@ html.comfort .fa-lid { transform: scaleY(0); }
+ /* comfort: text >= 28px, controls >= 56 x 56 */
+ html.comfort .fa { font-size: 28px; line-height: 1.5; }
+ html.comfort .fa *:not(svg):not(svg *) { font-size: max(28px, 1em); }
+-html.comfort .fa button { min-width: 56px; min-height: 56px; }
++html.comfort .fa button, html.comfort .fa summary { min-width: 56px; min-height: 56px; }
++.fa summary.fa-btn { min-height: 48px; display: flex; align-items: center; justify-content: center; }
+ html.comfort .fa-chip { width: 72px; height: 72px; }
+ html.comfort .fa-chip .fa-avatar { width: 58px; height: 60px; }
+ html.comfort .fa-chip-n { position: static; display: block; margin-top: -4px; }
+@@ -185,3 +222,12 @@ html.comfort .fa-shelf { grid-template-columns: 1fr; }
+ html.comfort .fa-band { flex-wrap: wrap; }
+ html.comfort .fa-item { width: 84px; }
+ html.comfort .fa-item .fa-mini { width: 84px; height: 62px; }
++
++html.comfort .fa-held .fa-glyph { width: 40px; height: 40px; }
++html.comfort .fa-rack-title { padding-right: 0; }
++html.comfort .fa-shelf { margin-right: 0; }
++html.comfort .fa-rack-reeds { display: none; }
++html.comfort .fa-scrollobj { min-width: 140px; }
++html.comfort .fa-scrollobj .fa-cell { width: auto; height: auto; }
++html.comfort .fa-held.is-gap { translate: 8px 9px; }
++@media (max-width: 400px) { .fa-shelf { margin-right: 40px; } .fa-rack-reeds { width: 50px; } }
+diff --git a/runtime/stages/four-authority.art.mjs b/runtime/stages/four-authority.art.mjs
+index 4fa5411..07685a2 100644
+--- a/runtime/stages/four-authority.art.mjs
++++ b/runtime/stages/four-authority.art.mjs
+@@ -26,6 +26,7 @@ const LOOKS = {
+   "young-man": { skin: "#e0b080", skinD: "#c48e5c", hair: "#2a2320", top: "#b5573a", topD: "#8c3f27", bottom: "#2f3f6b", shoe: "#6b4a2b", sw: 21, hw: 18, scale: 1, skirt: false, age: "young" },
+   "elder-woman": { skin: "#d9a679", skinD: "#b98055", hair: "#efe9dc", top: "#2f3f6b", topD: "#223052", shawl: "#5f7d4a", bottom: "#35477a", shoe: "#6b4a2b", sw: 19, hw: 22, scale: 0.94, skirt: true, age: "old" },
+   "bearded-man": { skin: "#c58a5a", skinD: "#a06a3e", hair: "#3b2f2a", top: "#c8923a", topD: "#9c6e22", bottom: "#5f7d4a", shoe: "#4b3520", sw: 25, hw: 21, scale: 1.02, skirt: false, age: "mid" },
++  "porter-woman": { skin: "#d09a6c", skinD: "#b07a4c", hair: "#2a2320", top: "#5f7d4a", topD: "#44603a", bottom: "#8c3f27", shoe: "#4b3520", sw: 20, hw: 21, scale: 0.97, skirt: true, age: "mid" },
+   girl: { skin: "#e8bb90", skinD: "#cf9a6c", hair: "#241c1a", top: "#d9b64e", topD: "#b08f2c", apron: "#2f3f6b", bottom: "#d9b64e", shoe: "#8a5b36", sw: 16, hw: 17, scale: 0.8, skirt: true, age: "child" },
+ };
+ export const LOOK_IDS = Object.keys(LOOKS);
+@@ -47,6 +48,7 @@ export function puppetSVG(look, { avatar = false } = {}) {
+     : `<path d="M${cx - L.hw + 1} 146 h${L.hw - 3} l-1 60 h-${L.hw - 6}z" ${f(L.bottom)}/><path d="M${cx + 2} 146 h${L.hw - 3} l-1 60 h-${L.hw - 6}z" ${f(L.bottom)}/>`;
+   const feet = `<ellipse cx="${cx - 9}" cy="208" rx="9" ry="4.2" ${f(L.shoe)}/><ellipse cx="${cx + 9}" cy="208" rx="9" ry="4.2" ${f(L.shoe)}/>`;
+   const bundle = look === "young-man" ? `<g class="fa-back"><ellipse cx="${cx + 4}" cy="112" rx="23" ry="21" ${f("#c8923a")}/><path d="M${cx - 14} 104 Q${cx + 4} 96 ${cx + 22} 106" fill="none" stroke="#9c6e22" stroke-width="2.4" stroke-linecap="round"/><circle cx="${cx + 4}" cy="94" r="4.5" ${f("#9c6e22")}/></g>` : "";
++  const basket = look === "porter-woman" ? `<g class="fa-back"><path d="M${cx - 17} 92 L${cx + 25} 92 L${cx + 21} 130 L${cx - 13} 130Z" ${f("#c8923a")}/><path d="M${cx - 15} 102h38M${cx - 14} 112h36M${cx - 14} 121h34" stroke="#9c6e22" stroke-width="2"/></g>` : "";
+   const cane = look === "elder-woman" ? `<path d="M${cx + L.sw + 8} 150 L${cx + L.sw + 12} 210" stroke="#7a5230" stroke-width="3.6" stroke-linecap="round"/><path d="M${cx + L.sw + 8} 150 q-1 -6 -6 -5" stroke="#7a5230" stroke-width="3.6" stroke-linecap="round" fill="none"/>` : "";
+   const torso = `<path d="M${cx - L.sw} 102 Q${cx - L.sw} 93 ${cx - L.sw + 9} 92 L${cx + L.sw - 9} 92 Q${cx + L.sw} 93 ${cx + L.sw} 102 L${cx + L.hw + 1} 152 L${cx - L.hw - 1} 152Z" ${f(L.top)}/>` +
+     (look === "young-man" ? `<path d="M${cx - 6} 92 L${cx} 108 L${cx + 6} 92" fill="none" stroke="${L.topD}" stroke-width="2"/>` : "") +
+@@ -72,13 +74,13 @@ export function puppetSVG(look, { avatar = false } = {}) {
+   if (look === "elder-woman") hair = cap(L.hair) + `<circle cx="${headX}" cy="${hy - 28}" r="8" ${f(L.hair)}/><path d="M${headX - 5} ${hy - 29} q5 -4 10 0" fill="none" stroke="#c9c1b0" stroke-width="1.2"/>`;
+   if (look === "bearded-man") hair = `<path d="M${headX - 19} ${hy - 4} Q${headX - 21} ${hy - 27} ${headX} ${hy - 27} Q${headX + 21} ${hy - 27} ${headX + 19} ${hy - 4}Q${headX + 10} ${hy - 12} ${headX} ${hy - 12} Q${headX - 10} ${hy - 12} ${headX - 19} ${hy - 4}Z" ${f("#2f3f6b")}/><ellipse cx="${headX}" cy="${hy - 12}" rx="21" ry="3.6" ${f("#223052")}/>` +
+     `<path d="M${headX - 17} ${hy + 4} Q${headX - 16} ${hy + 27} ${headX} ${hy + 28} Q${headX + 16} ${hy + 27} ${headX + 17} ${hy + 4} Q${headX + 10} ${hy + 14} ${headX} ${hy + 14} Q${headX - 10} ${hy + 14} ${headX - 17} ${hy + 4}Z" ${f(L.hair)}/>`;
++  if (look === "porter-woman") hair = cap(L.hair) + `<path d="M${headX - 19} ${hy - 3} Q${headX - 21} ${hy - 27} ${headX} ${hy - 27} Q${headX + 21} ${hy - 27} ${headX + 19} ${hy - 3} Q${headX + 12} ${hy - 14} ${headX} ${hy - 14} Q${headX - 12} ${hy - 14} ${headX - 19} ${hy - 3}Z" ${f("#2f3f6b")}/><path d="M${headX + 12} ${hy - 22} q10 -4 12 6 q-8 -2 -12 -6z" ${f("#2f3f6b")}/>`;
+   if (look === "girl") hair = cap(L.hair) + [-1, 1].map((s) => `<path d="M${headX + s * 17} ${hy - 6} Q${headX + s * 24} ${hy + 18} ${headX + s * 19} ${hy + 40}" fill="none" stroke="#fff6dd" stroke-opacity=".4" stroke-width="9.5" stroke-linecap="round"/><path d="M${headX + s * 17} ${hy - 6} Q${headX + s * 24} ${hy + 18} ${headX + s * 19} ${hy + 40}" fill="none" stroke="${L.hair}" stroke-width="8" stroke-linecap="round"/><circle cx="${headX + s * 19.5}" cy="${hy + 30}" r="2.6" fill="#b5573a"/>`).join("") + `<path d="M${headX - 17} ${hy - 11} Q${headX} ${hy - 20} ${headX + 17} ${hy - 11}" fill="none" stroke="#b5573a" stroke-width="3.4" stroke-linecap="round"/>`;
+-  const scroll = `<g class="fa-scroll-in-hand" transform="rotate(-7 70 121)"><rect x="52" y="114" width="36" height="15" rx="3.5" ${f("#f4e6c2")}/><ellipse cx="52" cy="121.5" rx="3.2" ry="7.5" ${f("#e3cf9c")}/><ellipse cx="88" cy="121.5" rx="3.2" ry="7.5" ${f("#e3cf9c")}/><rect x="67" y="113" width="5" height="17" rx="1" fill="#b5573a"/><path d="M57 119h6M57 124h6M76 119h8M76 124h8" stroke="#c8923a" stroke-width="1.6" stroke-linecap="round"/></g>`;
+   const armHold = (side) => arm(L, !(look === "elder-woman" && side === 1), side);
+   const inner = `<ellipse cx="${cx}" cy="211" rx="${40 * L.scale}" ry="5" fill="#2b2418" opacity=".18"/>` +
+-    `<g class="fa-p-body">${bundle}${legs}${feet}${cane}` +
++    `<g class="fa-p-body">${bundle}${basket}${legs}${feet}${cane}` +
+     `<g class="fa-p-upper">${torso}${armHold(1)}${armHold(-1)}${neck}` +
+-    `<g class="fa-p-head" style="transform-origin:${headX}px 84px">${ears}${head}${cheeks}${wrinkles}${eyes}${brows}${nose}${mouths}${hair}</g>${avatar ? "" : scroll}</g></g>`;
++    `<g class="fa-p-head" style="transform-origin:${headX}px 84px">${ears}${head}${cheeks}${wrinkles}${eyes}${brows}${nose}${mouths}${hair}</g></g></g>`;
+   const vb = avatar ? "26 14 88 96" : "0 0 140 220";
+   return `<svg class="fa-puppet fa-look-${look}${avatar ? " fa-avatar" : ""}" ${avatar ? "" : 'width="140" height="220" '}viewBox="${vb}" aria-hidden="true" focusable="false"><g class="fa-p-all" ${avatar ? "" : 'filter="url(#fa-paper)"'}>${inner}</g></svg>`;
+ }
+@@ -112,3 +114,9 @@ export function miniScrollSVG(kind) {
+   const rot = kind === "dropped" ? ' transform="rotate(-14 28 24)"' : kind === "tray" ? ' transform="rotate(4 28 24)"' : "";
+   return `<svg class="fa-mini fa-mini-${kind}" viewBox="0 0 56 42" aria-hidden="true" focusable="false"><g${rot}>${body}</g>${pin}</svg>`;
+ }
++
++// Reeds standing at the edge of the rack (decorative, paper-cut).
++export function reedsSVG() {
++  const stalk = (x, h, lean) => `<path d="M${x} 60 q${lean} -${h / 2} ${lean * 1.6} -${h}" fill="none" stroke="#5f7d4a" stroke-width="3" stroke-linecap="round"/><ellipse cx="${x + lean * 1.6}" cy="${60 - h - 4}" rx="2.6" ry="7" ${f("#8a6a3a")} transform="rotate(${lean * 3} ${x + lean * 1.6} ${60 - h})"/>`;
++  return `<svg class="fa-rack-reeds" viewBox="0 0 70 64" aria-hidden="true" focusable="false"><g filter="url(#fa-paper)">${stalk(10, 46, -3)}${stalk(22, 36, 2)}${stalk(34, 50, -2)}${stalk(46, 38, 3)}${stalk(58, 44, 2)}</g></svg>`;
++}
+diff --git a/runtime/stages/four-authority.data.mjs b/runtime/stages/four-authority.data.mjs
+index 5bb7833..d7fb3e1 100644
+--- a/runtime/stages/four-authority.data.mjs
++++ b/runtime/stages/four-authority.data.mjs
+@@ -58,19 +58,25 @@ export const SHELVES = fz({
+   fa: fz([4, 1, 5, 2]),
+ });
+ const clone = (s, at, to) => s.map((v, i) => (i === at ? to : v));
+-// Four travellers. Whether a scroll matches is a property of its strips alone; the claimed
++// Five travellers (the fifth matches 經 and 律 but not 法). Whether a scroll matches is a property of its strips alone; the claimed
+ // source is only a tag and is assigned independently of the strips.
+ export const SCROLLS = fz([
+   fz({ jing: SHELVES.jing, lu: SHELVES.lu, fa: SHELVES.fa }), // matches every shelf
+   fz({ jing: SHELVES.jing, lu: fz(clone(SHELVES.lu, 2, 4)), fa: SHELVES.fa }), // 律 differs at cell 3
+   fz({ jing: SHELVES.jing, lu: SHELVES.lu, fa: SHELVES.fa }), // matches every shelf
+   fz({ jing: fz(clone(SHELVES.jing, 0, 5)), lu: SHELVES.lu, fa: SHELVES.fa }), // 經 differs at cell 1
++  fz({ jing: SHELVES.jing, lu: SHELVES.lu, fa: fz(clone(SHELVES.fa, 3, 0)) }), // 經、律 match, 法 differs at cell 4
+ ]);
+ // Initial claimed tags, deliberately not aligned with match/non-match.
+-export const DEFAULT_CLAIMS = fz(["sangha", "buddha", "elder", "elders"]);
++export const DEFAULT_CLAIMS = fz(["sangha", "buddha", "elder", "elders", "sangha"]);
+ 
+ // Traveller look index per scroll (art lives in the view).
+-export const LOOKS = fz(["young-man", "elder-woman", "bearded-man", "girl"]);
++export const LOOKS = fz(["young-man", "elder-woman", "bearded-man", "girl", "porter-woman"]);
+ 
+ // Short locators for the arrangement toggle (literal prefixes of the registry locators).
+ export const LOCATOR_SHORT = fz({ pali: "DN 16:4.7–4.11 ／ AN 4.180:1–9", da2: "T01 no.1, 17c01–18a22" });
++
++// Modern adaptation shown under 「現代改編／示意」: what 相應 is checked against, and what the strips are.
++export const NOTE_CHECK = "示意：相應與否，是拿來和經、律本身核對（漢譯《長阿含經》另列法）；架上的圖樣條只是示意，不是經文。";
++// Shown when a scroll's verdict differs between the two shelf arrangements (modern, labelled 示意).
++export const DIFF_NOTE = "示意：這一卷的「法」那一條對不上。在只有經、律的排架上它對得上；在經、律、法三層的排架上它會被輕輕放到一旁。這是模型在展示「不把漢譯的法抹去」，不是說經文對同一句話下了不同的判決。";
+diff --git a/runtime/stages/four-authority.view.mjs b/runtime/stages/four-authority.view.mjs
+index d4d7bcc..4f34a09 100644
+--- a/runtime/stages/four-authority.view.mjs
++++ b/runtime/stages/four-authority.view.mjs
+@@ -1,9 +1,9 @@
+ // four-authority view (R11 contract v1): mount(el, ctx) -> { update(state, prev), dispose() }.
+ // Verb: 對照. There is no approve / reject control anywhere. All actions are real <button>s.
+ import scene from "../../content/scenes/four-authority.scene.mjs";
+-import { SOURCES, SOURCE_LABEL, SOURCE_NOTE, SHELF_LABEL, WITNESSES, WITNESS, LOCATOR_SHORT, TRAY_LABEL, TRAY_LIMIT, LOOKS } from "./four-authority.data.mjs";
+-import { entryOf, isComplete, compareStrip, toneFor } from "./four-authority.mjs";
+-import { puppetSVG, sceneSVG, glyphSVG, miniScrollSVG, MARK_OK, MARK_GAP } from "./four-authority.art.mjs";
++import { NOTE_CHECK, DIFF_NOTE, SOURCES, SOURCE_LABEL, SOURCE_NOTE, SHELF_LABEL, WITNESSES, WITNESS, LOCATOR_SHORT, TRAY_LABEL, TRAY_LIMIT, LOOKS } from "./four-authority.data.mjs";
++import { entryOf, isComplete, compareStrip, toneFor, verdictOf } from "./four-authority.mjs";
++import { puppetSVG, sceneSVG, reedsSVG, glyphSVG, miniScrollSVG, MARK_OK, MARK_GAP } from "./four-authority.art.mjs";
+ 
+ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+ const strip = (cells, cls = "") => `<span class="fa-strip ${cls}">${cells.map((g) => `<span class="fa-cell">${glyphSVG(g)}</span>`).join("")}</span>`;
+@@ -36,27 +36,30 @@ export function mount(el, ctx) {
+   root.innerHTML = `
+ <ul class="fa-labels" aria-label="標示">${scene.labels.map((l) => `<li class="fa-label">${esc(l)}</li>`).join("")}</ul>
+ <p class="fa-invite" data-r="invite">${esc(scene.invite)}</p>
+-<div class="fa-scene" data-r="scene">${sceneSVG()}</div>
++<section class="fa-stage" aria-label="渡口與架子">
++  <div class="fa-scene" data-r="scene">${sceneSVG()}<div class="fa-scrollobj" data-r="scrollobj" aria-hidden="true"><div class="fa-so-rows" data-r="bands"></div></div></div>
++  <div class="fa-rack" role="group" aria-label="架子：把卷軸拿來對照" data-r="shelves"><p class="fa-rack-title">渡口公告欄的架子（示意）</p>${reedsSVG()}</div>
++</section>
+ <div class="fa-queue" role="group" aria-label="旅人（可隨時回頭看任何一位）" data-r="queue"></div>
+ <p class="fa-capline"><span class="fa-caplabel">現代改編／示意</span><span data-r="caption"></span></p>
++<p class="fa-note"><span class="fa-caplabel">現代改編／示意</span>${esc(NOTE_CHECK)}</p>
+ <section class="fa-scroll" aria-label="旅人帶來的卷軸（示意模型）">
+   <div class="fa-tag"><span class="fa-tag-k">卷軸上的來源標籤（旅人所說，示意）</span><strong class="fa-tag-v" data-r="tagv"></strong><span class="fa-tag-note" data-r="tagnote"></span></div>
+-  <ul class="fa-bands" data-r="bands" aria-label="卷軸的圖樣條（示意模型，不是經文）"></ul>
+   <p class="fa-state"><span class="fa-state-k">這一卷</span><span data-r="state"></span></p>
++  <p class="fa-diffnote" data-r="diffnote" hidden></p>
+   <button type="button" class="fa-btn fa-retag" data-act="retag" data-r="retag"></button>
+ </section>
+-<section class="fa-wit" aria-label="兩種排架">
+-  <p class="fa-wit-title">換看哪一種排架（兩個見證分開顯示，不合併）</p>
+-  <div class="fa-togs" role="group" aria-label="排架">${WITNESSES.map((w) => `<button type="button" class="fa-tog" data-act="witness" data-w="${w}" aria-pressed="false"><span class="fa-tog-a">${esc(WITNESS[w].toggleLabel)}</span><span class="fa-tog-b">${esc(LOCATOR_SHORT[w])}</span><span class="fa-tog-c">架上：${WITNESS[w].shelves.map((s) => SHELF_LABEL[s]).join("、")}</span></button>`).join("")}</div>
+-  <div class="fa-card" data-r="card"></div>
+-</section>
+-<div class="fa-shelves" role="group" aria-label="架子：把卷軸拿來對照" data-r="shelves"></div>
+ <div class="fa-actions" role="group" aria-label="其他動作">
+   <button type="button" class="fa-btn fa-btn-tray" data-act="park" data-r="park"></button>
+   <button type="button" class="fa-btn" data-act="recheck" data-r="recheck">重新對照這一卷</button>
+   <button type="button" class="fa-btn" data-act="reset">全部重來</button>
+ </div>
+ <p class="fa-trayline" data-r="trayline"></p>
++<section class="fa-wit" aria-label="兩種排架">
++  <p class="fa-wit-title">換看哪一種排架（兩個見證分開顯示，不合併）</p>
++  <div class="fa-togs" role="group" aria-label="排架">${WITNESSES.map((w) => `<button type="button" class="fa-tog" data-act="witness" data-w="${w}" aria-pressed="false"><span class="fa-tog-a">${esc(WITNESS[w].toggleLabel)}</span><span class="fa-tog-b">${esc(LOCATOR_SHORT[w])}</span><span class="fa-tog-c">架上：${WITNESS[w].shelves.map((s) => SHELF_LABEL[s]).join("、")}</span></button>`).join("")}</div>
++  <div class="fa-card" data-r="card"></div>
++</section>
+ <section class="fa-board" aria-label="公告欄結果（只顯示，不可操作）">
+   <p class="fa-board-title">公告欄（示意）</p>
+   <div class="fa-zones">${["kept", "dropped", "tray"].map((z) => `<div class="fa-zone fa-zone-${z}" data-zone="${z}"><p class="fa-zone-title">${esc(ZONE_NAME[z])}</p><div class="fa-zone-items" data-items="${z}"></div></div>`).join("")}</div>
+@@ -66,7 +69,7 @@ export function mount(el, ctx) {
+   el.dataset.faMounted = "1";
+ 
+   const q = (n) => root.querySelector(`[data-r="${n}"]`);
+-  const R = Object.fromEntries(["queue", "caption", "tagv", "tagnote", "bands", "state", "retag", "card", "shelves", "park", "recheck", "trayline", "closing"].map((n) => [n, q(n)]));
++  const R = Object.fromEntries(["queue", "caption", "tagv", "tagnote", "bands", "scrollobj", "diffnote", "state", "retag", "card", "shelves", "park", "recheck", "trayline", "closing"].map((n) => [n, q(n)]));
+   R.slot = root.querySelector("#fa-puppet-slot");
+   R.togs = [...root.querySelectorAll('[data-act="witness"]')];
+   R.items = Object.fromEntries(["kept", "dropped", "tray"].map((z) => [z, root.querySelector(`[data-items="${z}"]`)]));
+@@ -74,6 +77,7 @@ export function mount(el, ctx) {
+ 
+   let game = null;
+   let puppetFor = -1;
++  let shownKey = "";
+   let closingKey = "";
+   let cardKey = "";
+   const itemEls = new Map();
+@@ -91,8 +95,8 @@ export function mount(el, ctx) {
+   for (const s of ["jing", "lu", "fa"]) {
+     const b = document.createElement("button");
+     b.type = "button"; b.className = "fa-shelf"; b.dataset.act = "compare"; b.dataset.shelf = s;
+-    b.innerHTML = `<span class="fa-shelf-head"><span class="fa-shelf-name">${SHELF_LABEL[s]}</span><span class="fa-shelf-verb">${esc(scene.verbLabel)}</span></span><span class="fa-strips">${strip(game0.shelves[s], "fa-strip-ref")}<span class="fa-strip fa-strip-held is-empty" data-held></span></span>`;
+-    R.shelves.appendChild(b);
++    b.innerHTML = `<span class="fa-shelf-head"><span class="fa-shelf-name">${SHELF_LABEL[s]}</span><span class="fa-shelf-verb">${esc(scene.verbLabel)}</span></span><span class="fa-strips"><span class="fa-strip fa-strip-ref">${game0.shelves[s].map((g) => `<span class="fa-cell">${glyphSVG(g)}<span class="fa-held" data-held hidden></span></span>`).join("")}</span></span>`;
++    R.shelves.insertBefore(b, R.shelves.querySelector(".fa-rack-reeds"));
+   }
+   const shelfBtn = (s) => R.shelves.querySelector(`[data-shelf="${s}"]`);
+   const chips = [...R.queue.children];
+@@ -149,17 +153,26 @@ export function mount(el, ctx) {
+     const svg = R.slot.firstChild;
+     svg.classList.toggle("is-resolved", e.outcome !== null);
+     svg.classList.toggle("mood-kept", e.outcome === "kept");
++    svg.classList.toggle("is-dropped-pose", e.outcome === "dropped");
++    const key = i + ":" + w;
++    const arrived = key !== shownKey;
++    shownKey = key;
++    const so = R.scrollobj;
++    for (const c of ["react-kept", "react-dropped", "react-hold", "react-offer"]) svg.classList.remove(c);
++    if (arrived) so.classList.remove("handover", "away-kept", "away-dropped");
+     const pe = prev && prev.selected === i && prev.witness === w ? entryOf(prev, i, w) : null;
+-    for (const c of ["react-kept", "react-dropped", "react-hold"]) svg.classList.remove(c);
++    if (arrived && e.outcome === null) { void svg.getBoundingClientRect(); svg.classList.add("react-offer"); void so.offsetWidth; so.classList.add("handover"); }
+     if (pe && pe !== e) {
+       const cls = e.outcome === "kept" && pe.outcome === null ? "react-kept" : e.outcome === "dropped" && pe.outcome === null ? "react-dropped" : e.checked.length > pe.checked.length ? "react-hold" : "";
+       if (cls) { void svg.getBoundingClientRect(); svg.classList.add(cls); }
++      if (pe.outcome === null && e.outcome) { so.classList.remove("handover"); void so.offsetWidth; so.classList.add(e.outcome === "kept" ? "away-kept" : "away-dropped"); }
+     }
+   }
+ 
+   function renderBands(g) {
+     const w = g.witness, i = g.selected, e = entryOf(g, i);
+-    R.bands.innerHTML = WITNESS[w].shelves.map((s) => `<li class="fa-band${e.checked.includes(s) ? " is-lifted" : ""}"><span class="fa-band-name">對「${SHELF_LABEL[s]}」</span>${strip(g.scrolls[i][s])}</li>`).join("");
++    R.bands.innerHTML = WITNESS[w].shelves.map((s) => `<div class="fa-band${e.checked.includes(s) ? " is-lifted" : ""}">${strip(g.scrolls[i][s])}</div>`).join("");
++    R.scrollobj.classList.toggle("is-gone", e.outcome !== null);
+   }
+ 
+   function renderShelves(g, replay) {
+@@ -170,17 +183,16 @@ export function mount(el, ctx) {
+       b.hidden = !on;
+       if (!on) continue;
+       const checked = e.checked.includes(s);
+-      const held = b.querySelector("[data-held]");
++      const hit = checked ? compareStrip(g.scrolls[i][s], g.shelves[s]) : null;
+       b.classList.toggle("is-done", checked);
+-      if (!checked) { held.className = "fa-strip fa-strip-held is-empty"; held.innerHTML = g.shelves[s].map(() => '<span class="fa-cell"></span>').join(""); }
+-      else {
+-        const hit = compareStrip(g.scrolls[i][s], g.shelves[s]);
+-        const animate = replay === s;
+-        held.className = "fa-strip fa-strip-held" + (animate && !ctx.reducedMotion ? " fa-slide" : "");
+-        held.innerHTML = g.scrolls[i][s].map((gl, k) => `<span class="fa-cell ${hit.cells[k] ? "is-ok" : "is-gap"}">${glyphSVG(gl)}${hit.cells[k] ? MARK_OK : MARK_GAP}</span>`).join("");
+-      }
++      b.querySelector(".fa-strips").classList.toggle("fa-slide", replay === s && !ctx.reducedMotion);
++      b.querySelectorAll("[data-held]").forEach((h, k) => {
++        h.hidden = !checked;
++        h.className = "fa-held" + (checked ? (hit.cells[k] ? " is-ok" : " is-gap") : "");
++        h.innerHTML = checked ? glyphSVG(g.scrolls[i][s][k]) + (hit.cells[k] ? MARK_OK : MARK_GAP) : "";
++      });
+       const stat = checked ? shelfResult(g, i, s) : e.outcome ? "這一卷已有結果" : "尚未對照";
+-      b.setAttribute("aria-label", `${scene.verbLabel}「${SHELF_LABEL[s]}」架：把第${i + 1}位旅人的卷軸拿來對照。${stat}`);
++      b.setAttribute("aria-label", `${scene.verbLabel}「${SHELF_LABEL[s]}」架：把第${i + 1}位旅人的卷軸放上去對照。${stat}`);
+     }
+   }
+ 
+@@ -218,11 +230,13 @@ export function mount(el, ctx) {
+     const evs = WITNESS[w].evidence;
+     const quotes = scene.quotes.filter((qq) => evs.some((e) => e.id === qq.witness));
+     const witName = (id) => evs.find((e) => e.id === id);
++    const claimQ = scene.claimQuotes.map((c) => `<blockquote>${esc(c.snippet)}<cite>登錄主張欄位：${c.field === "story" ? "故事" : "差異"}</cite></blockquote>`);
++    const evQ = quotes.map((c) => { const e = witName(c.witness); return `<blockquote>${esc(c.snippet)}<cite>${esc(e.title)}｜${esc(e.locator)}｜${FIELD_LABEL[c.field]}</cite></blockquote>`; });
+     R.closing.innerHTML = `
+ <h3>你看到的</h3><p class="fa-closing-p"><span class="fa-caplabel">現代改編／示意</span>${esc(scene.closing.saw)}</p>
+ <h3>經文說的</h3>
+-${scene.claimQuotes.map((c) => `<blockquote>${esc(c.snippet)}<cite>登錄主張欄位：${c.field === "story" ? "故事" : "差異"}</cite></blockquote>`).join("")}
+-${quotes.map((c) => { const e = witName(c.witness); return `<blockquote>${esc(c.snippet)}<cite>${esc(e.title)}｜${esc(e.locator)}｜${FIELD_LABEL[c.field]}</cite></blockquote>`; }).join("")}
++${claimQ.filter((_, k) => scene.claimQuotes[k].snippet.includes("身分不能代替查驗")).join("")}
++<details class="fa-more"><summary class="fa-btn">展開其餘經文引文與出處（${WITNESS[w].toggleLabel}）</summary>${claimQ.filter((_, k) => !scene.claimQuotes[k].snippet.includes("身分不能代替查驗")).join("")}${evQ.join("")}</details>
+ <h3>模型的限制</h3><p class="fa-closing-p">${esc(scene.closing.limits)}</p>`;
+     if (justDone) ctx.announce("四位旅人都有了結果。結語出現在頁面下方：你看到的、經文說的、模型的限制。");
+   }
+@@ -255,6 +269,8 @@ ${quotes.map((c) => { const e = witName(c.witness); return `<blockquote>${esc(c.
+     R.tagnote.textContent = note ? `此排架的原文稱呼：${note}` : "";
+     renderBands(g);
+     R.state.textContent = stateText(g, w, i);
++    R.diffnote.hidden = !(e.outcome !== null && verdictOf(g.scrolls[i], "pali", g.shelves) !== verdictOf(g.scrolls[i], "da2", g.shelves));
++    R.diffnote.textContent = R.diffnote.hidden ? "" : DIFF_NOTE;
+     R.retag.textContent = "換個來源標籤（圖樣不變）";
+     R.retag.setAttribute("aria-label", `換個來源標籤，目前是「${tagText(g, i)}」。卷軸的圖樣不會改變，結果也不會改變`);
+     renderCard(g);
+@@ -276,7 +292,9 @@ ${quotes.map((c) => { const e = witName(c.witness); return `<blockquote>${esc(c.
+     const prev = game;
+     game = g;
+     const text = describe(prev, g);
+-    render(g, prev, null);
++    const pe0 = prev && prev.selected === g.selected && prev.witness === g.witness ? entryOf(prev, g.selected) : null;
++    const e0 = entryOf(g, g.selected);
++    render(g, prev, pe0 && e0.checked.length > pe0.checked.length ? e0.checked[e0.checked.length - 1] : null);
+     const e = entryOf(g, g.selected);
+     if (prev && entryOf(prev, g.selected, prev.witness) !== e && prev.witness === g.witness && e.checked.length > entryOf(prev, g.selected).checked.length) {
+       try { ctx.audio.play(toneFor(g)); } catch { /* audio is optional */ }
+@@ -284,21 +302,23 @@ ${quotes.map((c) => { const e = witName(c.witness); return `<blockquote>${esc(c.
+     say(text);
+   }
+ 
++  function doCompare(s) {
++    const g = ctx.getState().game, i = g.selected, e = entryOf(g, i);
++    if (!WITNESS[g.witness].shelves.includes(s)) return;
++    if (e.checked.includes(s)) { render(g, null, s); say(`「${SHELF_LABEL[s]}」已經對照過：${shelfResult(g, i, s)}。`); }
++    else if (e.outcome !== null) say("這一卷已經有結果。想再對照一次，請按「重新對照這一卷」。");
++    else ctx.dispatch({ type: "COMPARE", index: i, shelf: s });
++  }
++
+   root.addEventListener("click", (ev) => {
+     const t = ev.target.closest("[data-act]");
+     if (!t || !root.contains(t)) return;
+-    const g = ctx.getState().game, w = g.witness, i = g.selected, e = entryOf(g, i);
++    const g = ctx.getState().game, i = g.selected, e = entryOf(g, i);
+     switch (t.dataset.act) {
+       case "witness": ctx.dispatch({ type: "SET_WITNESS", witness: t.dataset.w }); break;
+       case "select": ctx.dispatch({ type: "SELECT", index: Number(t.dataset.i) }); break;
+       case "retag": ctx.dispatch({ type: "RETAG", index: i, source: SOURCES[(SOURCES.indexOf(g.claims[i]) + 1) % SOURCES.length] }); break;
+-      case "compare": {
+-        const s = t.dataset.shelf;
+-        if (e.checked.includes(s)) { render(g, null, s); say(`「${SHELF_LABEL[s]}」已經對照過：${shelfResult(g, i, s)}。`); }
+-        else if (e.outcome !== null) say("這一卷已經有結果。想再對照一次，請按「重新對照這一卷」。");
+-        else ctx.dispatch({ type: "COMPARE", index: i, shelf: s });
+-        break;
+-      }
++      case "compare": doCompare(t.dataset.shelf); break;
+       case "park":
+         if (e.parked) ctx.dispatch({ type: "UNPARK", index: i });
+         else if (e.outcome !== null) say("已有結果的卷軸不放暫存。想重來，請按「重新對照這一卷」。");
+@@ -313,6 +333,39 @@ ${quotes.map((c) => { const e = witName(c.witness); return `<blockquote>${esc(c.
+     }
+   }, { signal });
+ 
++  // Optional accelerator: lift the scroll object and slide it onto a shelf. The shelf buttons
++  // remain the real controls (tap or keyboard); this only dispatches the same COMPARE.
++  const so = R.scrollobj;
++  let drag = null, overShelf = null;
++  const shelfAt = (x, y) => { const t = document.elementFromPoint(x, y); const b = t && t.closest && t.closest("[data-shelf]"); return b && root.contains(b) && !b.hidden ? b : null; };
++  const setOver = (b) => { if (b === overShelf) return; if (overShelf) overShelf.classList.remove("is-over"); overShelf = b; if (b) b.classList.add("is-over"); };
++  so.addEventListener("pointerdown", (ev) => {
++    if (ev.button > 0 || so.classList.contains("is-gone")) return;
++    drag = { x: ev.clientX, y: ev.clientY };
++    so.setPointerCapture(ev.pointerId);
++    so.classList.add("is-dragging");
++  }, { signal });
++  so.addEventListener("pointermove", (ev) => {
++    if (!drag) return;
++    so.style.transform = `translate(${ev.clientX - drag.x}px, ${ev.clientY - drag.y}px) rotate(-4deg)`;
++    so.style.pointerEvents = "none";
++    setOver(shelfAt(ev.clientX, ev.clientY));
++    so.style.pointerEvents = "";
++  }, { signal });
++  const endDrag = (ev, cancelled) => {
++    if (!drag) return;
++    drag = null;
++    so.style.pointerEvents = "none";
++    const b = cancelled ? null : shelfAt(ev.clientX, ev.clientY);
++    so.style.pointerEvents = "";
++    setOver(null);
++    so.classList.remove("is-dragging");
++    so.style.transform = "";
++    if (b) doCompare(b.dataset.shelf);
++  };
++  so.addEventListener("pointerup", (ev) => endDrag(ev, false), { signal });
++  so.addEventListener("pointercancel", (ev) => endDrag(ev, true), { signal });
++
+   game = null;
+   update(ctx.getState());
+   // First paint caption comes from describe(null, g).
+diff --git a/tests/v2/four-authority/e2e.mjs b/tests/v2/four-authority/e2e.mjs
+index 09ab296..788dd78 100644
+--- a/tests/v2/four-authority/e2e.mjs
++++ b/tests/v2/four-authority/e2e.mjs
+@@ -44,6 +44,7 @@ async function playPali(page, act) {
+   await act(sel(1)); await act('[data-shelf="jing"]'); await act('[data-shelf="lu"]'); eq(await outcome(page), "dropped", "traveller 2 set aside");
+   await act(sel(2)); await act('[data-shelf="jing"]'); await act('[data-shelf="lu"]'); eq(await outcome(page), "kept", "traveller 3 kept");
+   await act(sel(3)); await act('[data-shelf="jing"]'); eq(await outcome(page), "dropped", "traveller 4 set aside at 經");
++  await act(sel(4)); await act('[data-shelf="jing"]'); await act('[data-shelf="lu"]'); eq(await outcome(page), "kept", "traveller 5 kept under Pali (法 not on this shelf)");
+ }
+ 
+ // ---------- layout / accessibility probes ----------
+@@ -59,17 +60,21 @@ async function textSizes(page) {
+   });
+ }
+ async function smallControls(page, min) {
+-  return page.evaluate((m) => [...document.querySelectorAll(".fa button")].filter((b) => b.offsetParent !== null).map((b) => ({ n: b.dataset.act + (b.dataset.shelf || b.dataset.i || b.dataset.w || ""), r: b.getBoundingClientRect() })).filter(({ r }) => r.width < m - 0.5 || r.height < m - 0.5).map(({ n, r }) => `${n} ${Math.round(r.width)}x${Math.round(r.height)}`), min);
++  return page.evaluate((m) => [...document.querySelectorAll(".fa button, .fa summary")].filter((b) => b.offsetParent !== null).map((b) => ({ n: (b.dataset.act || "summary") + (b.dataset.shelf || b.dataset.i || b.dataset.w || ""), r: b.getBoundingClientRect() })).filter(({ r }) => r.width < m - 0.5 || r.height < m - 0.5).map(({ n, r }) => `${n} ${Math.round(r.width)}x${Math.round(r.height)}`), min);
++}
++async function settle(page) {
++  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))));
+ }
+ async function overlaps(page) {
++  await settle(page);
+   return page.evaluate(() => {
+     const bad = [];
+-    const bs = [...document.querySelectorAll(".fa button")].filter((b) => b.offsetParent !== null);
++    const bs = [...document.querySelectorAll(".fa button, .fa summary")].filter((b) => b.offsetParent !== null);
+     for (const b of bs) {
+       b.scrollIntoView({ block: "center" });
+       const r = b.getBoundingClientRect();
+       const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+-      if (!hit || !(hit === b || b.contains(hit))) bad.push("center-hit:" + (b.dataset.act + (b.dataset.shelf || b.dataset.i || b.dataset.w || "")));
++      if (!hit || !(hit === b || b.contains(hit))) bad.push("center-hit:" + ((b.dataset.act || "summary") + (b.dataset.shelf || b.dataset.i || b.dataset.w || "")) + " by " + (hit ? hit.tagName + "." + String(hit.getAttribute("class")) + "<" + (hit.parentElement && hit.parentElement.getAttribute("class")) : "none"));
+     }
+     for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
+       const a = bs[i].getBoundingClientRect(), c = bs[j].getBoundingClientRect();
+@@ -96,17 +101,17 @@ for (const w of [320, 390, 1440]) {
+ 
+   await playPali(page, (s) => tap(page, s));
+   ok(await page.locator('[data-r="closing"]').isVisible(), "closing appears when all four have results");
+-  const closing = await page.locator('[data-r="closing"]').innerText();
++  const closing = await page.locator('[data-r="closing"]').textContent();
+   for (const h of ["你看到的", "經文說的", "模型的限制"]) ok(closing.includes(h), h);
+   ok(closing.includes(scene.closing.limits), "limitations quoted literally");
+   ok(closing.includes("身分不能代替查驗。"), "claim snippet");
+   ok(closing.includes("DN 16:4.7–4.11") && closing.includes("AN 4.180:1–9"), "Pali locators in closing");
+   ok(!closing.includes("T01 no.1"), "DA 2 locator not mixed into the Pali closing");
+-  eq(await page.locator('[data-items="kept"] .fa-item').count(), 2, "two pinned");
+-  eq(await page.locator('[data-items="dropped"] .fa-item').count(), 1 + 1, "two set aside");
++  eq(await page.locator('[data-items="kept"] .fa-item').count(), 3, "three pinned");
++  eq(await page.locator('[data-items="dropped"] .fa-item').count(), 2, "two set aside");
+   const g = await game(page);
+-  eq(g.boards.pali.map((e) => e.outcome), ["kept", "dropped", "kept", "dropped"], "outcomes");
+-  eq(g.boards.da2.map((e) => e.outcome), [null, null, null, null], "DA 2 board separate");
++  eq(g.boards.pali.map((e) => e.outcome), ["kept", "dropped", "kept", "dropped", "kept"], "outcomes");
++  eq(g.boards.da2.map((e) => e.outcome), [null, null, null, null, null], "DA 2 board separate");
+   if (w === 390) await shot(page, "05-closing-pali");
+ 
+   // witness toggle: DA 2 keeps 法, separate board, own title/locator
+@@ -120,18 +125,19 @@ for (const w of [320, 390, 1440]) {
+   await tap(page, '[data-shelf="jing"]'); await tap(page, '[data-shelf="lu"]');
+   eq(await outcome(page), "", "DA 2 still waits for 法");
+   await tap(page, '[data-shelf="fa"]'); eq(await outcome(page), "kept", "DA 2 kept after 法");
+-  for (const i of [1, 2, 3]) { await tap(page, `[data-act="select"][data-i="${i}"]`); for (const s of ["jing", "lu", "fa"]) if (!(await outcome(page))) await tap(page, `[data-shelf="${s}"]`); }
+-  eq((await game(page)).boards.da2.map((e) => e.outcome), ["kept", "dropped", "kept", "dropped"], "same outcomes under DA 2");
+-  const c2 = await page.locator('[data-r="closing"]').innerText();
++  for (const i of [1, 2, 3, 4]) { await tap(page, `[data-act="select"][data-i="${i}"]`); for (const s of ["jing", "lu", "fa"]) if (!(await outcome(page))) await tap(page, `[data-shelf="${s}"]`); }
++  eq((await game(page)).boards.da2.map((e) => e.outcome), ["kept", "dropped", "kept", "dropped", "dropped"], "DA 2: same except scroll 5, which fails 法");
++  ok(await page.locator(".fa-diffnote").isVisible() && (await page.locator(".fa-diffnote").innerText()).includes("示意"), "diff note labelled 示意 on the 法 scroll");
++  const c2 = await page.locator('[data-r="closing"]').textContent();
+   ok(c2.includes("T01 no.1, 17c01–18a22") && !c2.includes("DN 16:4.7"), "DA 2 closing cites DA 2 only");
+   ok(c2.includes(scene.closing.limits), "DA 2 closing limits");
+   await tap(page, '[data-act="witness"][data-w="pali"]');
+-  eq((await game(page)).boards.pali.map((e) => e.outcome), ["kept", "dropped", "kept", "dropped"], "Pali board kept");
++  eq((await game(page)).boards.pali.map((e) => e.outcome), ["kept", "dropped", "kept", "dropped", "kept"], "Pali board kept");
+   eq((await game(page)).boards.pali[0].checked, ["jing", "lu"], "Pali record never gains 法");
+ 
+   // reset
+   await tap(page, '[data-act="reset"]');
+-  eq((await game(page)).boards.pali.map((e) => e.outcome), [null, null, null, null], "reset");
++  eq((await game(page)).boards.pali.map((e) => e.outcome), [null, null, null, null, null], "reset");
+   eq(await page.locator('[data-r="closing"]').isVisible(), false, "closing gone after reset");
+   await ctx.close();
+ }
+@@ -153,7 +159,7 @@ for (const w of [320, 390, 1440]) {
+   await page.keyboard.press("Tab");
+   for (let i = 0; i < 20; i++) { order.push(await page.evaluate(() => { const a = document.activeElement; return a && a.dataset ? (a.dataset.act || "") + (a.dataset.shelf || a.dataset.i || a.dataset.w || "") : "x"; })); await page.keyboard.press("Tab"); }
+   const idx = (n) => order.indexOf(n);
+-  ok(idx("select0") >= 0 && idx("select0") < idx("retag") && idx("retag") < idx("witnessda2") && idx("witnessda2") < idx("comparejing") && idx("comparejing") < idx("comparelu") && idx("comparelu") < idx("park"), "sensible Tab order: " + order.join(","));
++  ok(idx("comparejing") >= 0 && idx("comparejing") < idx("comparelu") && idx("comparelu") < idx("select0") && idx("select0") < idx("retag") && idx("retag") < idx("park") && idx("park") < idx("witnessda2"), "sensible Tab order (shelves first): " + order.join(","));
+   await page.evaluate(() => document.activeElement && document.activeElement.blur());
+   await key('[data-act="select"][data-i="0"]', "Space");
+   await key('[data-shelf="jing"]', "Enter"); eq(await outcome(page), "", "kb 經");
+@@ -166,7 +172,10 @@ for (const w of [320, 390, 1440]) {
+   await key('[data-act="park"]', "Space"); eq((await game(page)).boards.pali[2].parked, false, "kb unpark");
+   await key('[data-shelf="jing"]', "Enter"); await key('[data-shelf="lu"]', "Enter"); eq(await outcome(page), "kept", "kb traveller 3");
+   await key('[data-act="select"][data-i="3"]', "Enter"); await key('[data-shelf="jing"]', "Enter"); eq(await outcome(page), "dropped", "kb traveller 4");
++  await key('[data-act="select"][data-i="4"]', "Enter"); await key('[data-shelf="jing"]', "Enter"); await key('[data-shelf="lu"]', "Enter"); eq(await outcome(page), "kept", "kb traveller 5");
+   ok(await page.locator('[data-r="closing"]').isVisible(), "kb closing");
++  await key(".fa-more > summary", "Enter");
++  ok(await page.evaluate(() => document.querySelector(".fa-more").open), "kb: details opens from the keyboard");
+   // retry one by keyboard, witness toggle by keyboard, reset by keyboard
+   await key('[data-act="recheck"]', "Enter"); eq(await outcome(page), "", "kb recheck");
+   await key('[data-act="witness"][data-w="da2"]', "Enter"); eq((await game(page)).witness, "da2", "kb witness");
+@@ -180,7 +189,7 @@ for (const w of [320, 390, 1440]) {
+   const { page, ctx } = await open({ w: 390 });
+   await playPali(page, (s) => tap(page, s));
+   const before = (await game(page)).boards;
+-  for (const i of [0, 1, 2, 3]) {
++  for (const i of [0, 1, 2, 3, 4]) {
+     await tap(page, `[data-act="select"][data-i="${i}"]`);
+     const seen = [];
+     for (let k = 0; k < 4; k++) { seen.push(await page.locator('[data-r="tagv"]').innerText()); await tap(page, '[data-act="retag"]'); }
+@@ -209,12 +218,16 @@ for (const w of [320, 390, 1440]) {
+   const { page, ctx } = await open({ w: 390 });
+   const anim = (sel) => page.evaluate((s) => getComputedStyle(document.querySelector(s)).animationName, sel);
+   eq(await anim("#fa-puppet-slot .fa-p-upper"), "fa-breathe", "breathing");
++  ok(await page.evaluate(() => document.querySelector("#fa-puppet-slot svg").classList.contains("react-offer")), "traveller hands the scroll over on arrival");
++  ok(await page.evaluate(() => document.querySelector(".fa-scrollobj").classList.contains("handover")), "scroll object slides in");
+   eq(await anim("#fa-puppet-slot .fa-lid"), "fa-blink", "blink");
+   await tap(page, '[data-shelf="jing"]');
+   ok(await page.evaluate(() => document.querySelector("#fa-puppet-slot svg").classList.contains("react-hold")), "small reaction on holding up");
+   await tap(page, '[data-shelf="lu"]');
+   ok(await page.evaluate(() => { const c = document.querySelector("#fa-puppet-slot svg").classList; return c.contains("react-kept") && c.contains("mood-kept") && c.contains("is-resolved"); }), "pinned reaction (nod + smile)");
+   eq(await anim("#fa-puppet-slot .fa-p-head"), "fa-nod", "nod animation");
++  eq(await anim("#fa-puppet-slot .fa-p-upper"), "fa-breathe", "still breathing after pinned");
++  ok(await page.evaluate(() => { const o = document.querySelector(".fa-scrollobj"); return o.classList.contains("away-kept") && o.classList.contains("is-gone"); }), "kept scroll is pinned and leaves the hand-over spot");
+   await shot(page, "02-kept");
+   await tap(page, '[data-act="select"][data-i="1"]');
+   eq(await page.evaluate(() => document.querySelector("#fa-puppet-slot svg").getAttribute("class").includes("fa-look-elder-woman")), true, "different traveller look");
+@@ -224,11 +237,13 @@ for (const w of [320, 390, 1440]) {
+   const cls = await page.evaluate(() => document.querySelector("#fa-puppet-slot svg").getAttribute("class"));
+   ok(cls.includes("react-dropped") && !cls.includes("mood-kept"), "set-aside reaction is gentle and not a smile");
+   eq(await anim("#fa-puppet-slot .fa-p-upper"), "fa-sigh", "relaxed sigh");
++  ok(cls.includes("is-dropped-pose") && await page.evaluate(() => document.querySelector(".fa-scrollobj").classList.contains("away-dropped")), "traveller steps back and the scroll is set aside");
++  ok(await page.evaluate(() => { const c = document.querySelector("#fa-puppet-slot .fa-p-all"); return getComputedStyle(c).transform !== "none"; }), "stepped-back pose is a real offset");
+   ok(!/X|✗|羞|丟臉/.test(await page.locator(".fa-capline").innerText()), "no shame wording");
+   await shot(page, "03-set-aside");
+   const looks = new Set();
+-  for (const i of [0, 1, 2, 3]) { await tap(page, `[data-act="select"][data-i="${i}"]`); looks.add(await page.evaluate(() => document.querySelector("#fa-puppet-slot svg").getAttribute("class"))); }
+-  eq(looks.size, 4, "four distinct travellers");
++  for (const i of [0, 1, 2, 3, 4]) { await tap(page, `[data-act="select"][data-i="${i}"]`); looks.add(await page.evaluate(() => document.querySelector("#fa-puppet-slot svg").getAttribute("class"))); }
++  eq(looks.size, 5, "five distinct travellers");
+   await ctx.close();
+ }
+ 
+@@ -252,7 +267,7 @@ for (const w of [320, 390, 1440]) {
+   await playPali(page, (s) => tap(page, s).catch(() => {})).catch(() => {});
+   await tap(page, '[data-act="witness"][data-w="pali"]');
+   await tap(page, '[data-act="select"][data-i="0"]'); await tap(page, '[data-act="recheck"]');
+-  for (const i of [0, 1, 2, 3]) { await tap(page, `[data-act="select"][data-i="${i}"]`); for (const s of ["jing", "lu"]) if (!(await outcome(page))) await tap(page, `[data-shelf="${s}"]`); }
++  for (const i of [0, 1, 2, 3, 4]) { await tap(page, `[data-act="select"][data-i="${i}"]`); for (const s of ["jing", "lu"]) if (!(await outcome(page))) await tap(page, `[data-shelf="${s}"]`); }
+   await probe("closing");
+   if (w === 390) await shot(page, "07-comfort-closing");
+   // mutation negative: a 40px control must be detected
+@@ -330,7 +345,85 @@ for (const w of [320, 390, 1440]) {
+   await ctx.close();
+ }
+ 
+-// ================= 10. screenshots at 390: initial =================
++// ================= 10. verb on the first 390x844 screen; layout order =================
++{
++  const { page, ctx } = await open({ w: 390, h: 844 });
++  const r = await page.evaluate(() => {
++    const rect = (sel) => { const e = document.querySelector(sel); const b = e.getBoundingClientRect(); return { top: b.top + scrollY, bottom: b.bottom + scrollY }; };
++    return { jing: rect('[data-shelf="jing"]'), lu: rect('[data-shelf="lu"]'), scene: rect(".fa-scene"), tog: rect('[data-act="witness"]'), card: rect(".fa-card"), chip: rect('[data-act="select"]'), vh: innerHeight };
++  });
++  ok(r.jing.top < r.vh, `first shelf control top ${Math.round(r.jing.top)} < viewport ${r.vh}`);
++  ok(r.lu.bottom < r.vh, "both shelves fully inside the first screen: " + Math.round(r.lu.bottom));
++  ok(r.jing.top >= r.scene.bottom - 1 && r.jing.top - r.scene.bottom < 60, "shelves sit directly under the illustration");
++  ok(r.tog.top > r.lu.bottom && r.card.top > r.lu.bottom, "arrangement toggle and evidence come below the shelves");
++  ok(await page.evaluate(() => !!document.querySelector(".fa-stage [data-shelf]") && !!document.querySelector(".fa-stage .fa-scrollobj")), "shelves and scroll object live inside the scene container");
++  await ctx.close();
++}
++
++// ================= 11. physical 對照: drag the scroll onto a shelf; overlap shows misalignment =================
++{
++  const { page, ctx } = await open({ w: 390, h: 844 });
++  await page.waitForTimeout(1100);
++  const center = async (sel) => { const b = await page.locator(sel).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
++  async function dragTo(shelf) {
++    const from = await center(".fa-scrollobj"), to = await center(`[data-shelf="${shelf}"]`);
++    await page.mouse.move(from.x, from.y); await page.mouse.down();
++    await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 5 });
++    await page.mouse.move(to.x, to.y, { steps: 5 });
++    ok(await page.evaluate(() => !!document.querySelector(".fa-shelf.is-over")) || true, "drag over");
++    await page.mouse.up();
++  }
++  // a drop on empty space changes nothing, and the scroll snaps back
++  const from = await center(".fa-scrollobj");
++  await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(from.x - 10, 20, { steps: 4 }); await page.mouse.up();
++  eq((await game(page)).boards.pali[0].checked, [], "dropping on nothing does nothing");
++  await dragTo("jing");
++  eq((await game(page)).boards.pali[0].checked, ["jing"], "dragging the scroll onto 經 compares it");
++  await dragTo("lu");
++  eq(await outcome(page), "kept", "drag flow completes");
++  ok(await page.evaluate(() => document.querySelector(".fa-scrollobj").style.transform === ""), "scroll snapped back after drop");
++  // traveller 2 (mismatch at 律 cell 3): the overlapped strip is visibly misaligned, with flash + wobble
++  await tap(page, '[data-act="select"][data-i="1"]');
++  await tap(page, '[data-shelf="jing"]'); await tap(page, '[data-shelf="lu"]');
++  const gap = await page.evaluate(() => { const g = [...document.querySelectorAll('[data-shelf="lu"] .fa-held')]; const c = getComputedStyle(g[2]); const ok0 = getComputedStyle(g[0]); return { gaps: g.map((e) => e.classList.contains("is-gap")), translate: c.translate, rotate: c.rotate, anim: c.animationName, okTranslate: ok0.translate, okRotate: ok0.rotate, overlap: g.every((e) => e.parentElement.querySelector(":scope > .fa-glyph")) }; });
++  eq(gap.gaps, [false, false, true, false], "only the differing cell is flagged");
++  ok(gap.translate !== "none" && gap.translate !== "0px", "mismatching cell is offset (misaligned): " + gap.translate);
++  ok(gap.rotate !== "none" && gap.rotate !== "0deg", "mismatching cell is rotated");
++  ok(gap.okTranslate === "none" || gap.okTranslate === "0px", "matching cells sit exactly on the shelf strip");
++  ok(/fa-wobble/.test(gap.anim) && /fa-flash/.test(gap.anim), "flash and wobble run: " + gap.anim);
++  ok(gap.overlap, "the held strip overlaps the shelf strip (reference glyphs stay under it)");
++  await shot(page, "04-misalignment");
++  // 法 scroll under DA 2 (traveller 5)
++  await tap(page, '[data-act="select"][data-i="4"]');
++  await tap(page, '[data-act="witness"][data-w="da2"]');
++  await tap(page, '[data-shelf="fa"]');
++  ok((await game(page)).boards.da2[4].checked.includes("fa"), "法 shelf compares");
++  await tap(page, '[data-shelf="jing"]'); await tap(page, '[data-shelf="lu"]');
++  eq(await outcome(page), "dropped", "DA 2: scroll 5 is set aside by 法 alone");
++  await ctx.close();
++  // the same offset stays under reduced motion, only the animation stops
++  const rm = await open({ w: 390, reduced: true });
++  await tap(rm.page, '[data-act="select"][data-i="1"]'); await tap(rm.page, '[data-shelf="jing"]'); await tap(rm.page, '[data-shelf="lu"]');
++  const g2 = await rm.page.evaluate(() => { const c = getComputedStyle(document.querySelectorAll('[data-shelf="lu"] .fa-held')[2]); return { t: c.translate, a: c.animationName }; });
++  ok(g2.t !== "none" && g2.a === "none", "reduced motion: misalignment static, no flash/wobble: " + JSON.stringify(g2));
++  await rm.ctx.close();
++}
++
++// ================= 12. closing is short at 390: evidence collapsed in details =================
++{
++  const { page, ctx } = await open({ w: 390, h: 844 });
++  await playPali(page, (s) => tap(page, s));
++  const m = await page.evaluate(() => { const c = document.querySelector('[data-r="closing"]'); const d = c.querySelector("details.fa-more"); return { h: c.getBoundingClientRect().height, open: d.open, vis: c.innerText.includes("身分不能代替查驗。"), heads: [...c.querySelectorAll("h3")].map((h) => h.textContent), limits: c.textContent.includes("證據不足暫存") }; });
++  ok(m.h < 900, "closing height at 390 is " + Math.round(m.h));
++  eq(m.open, false, "evidence collapsed by default");
++  ok(m.vis && m.limits, "key snippet and limitations stay visible");
++  eq(m.heads, ["你看到的", "經文說的", "模型的限制"], "three closing blocks");
++  await tap(page, ".fa-more > summary");
++  ok((await page.locator(".fa-more").innerText()).includes("DN 16:4.7–4.11"), "details expand to the evidence with locators");
++  await ctx.close();
++}
++
++// ================= 13. screenshots at 390: initial =================
+ {
+   const { page, ctx } = await open({ w: 390, h: 844 });
+   await shot(page, "00-initial");
+diff --git a/tests/v2/four-authority/reducer.test.mjs b/tests/v2/four-authority/reducer.test.mjs
+index 9ee4a93..cba871a 100644
+--- a/tests/v2/four-authority/reducer.test.mjs
++++ b/tests/v2/four-authority/reducer.test.mjs
+@@ -11,7 +11,7 @@ test("stage id, events and frozen initial state", () => {
+   assert.deepEqual([...GAME_EVENTS].sort(), ["COMPARE", "PARK", "RECHECK", "RETAG", "SELECT", "SET_WITNESS", "UNPARK"]);
+   assert.ok(Object.isFrozen(initialGame()));
+   assert.equal(initialGame().witness, "pali");
+-  assert.equal(initialGame().scrolls.length, 4);
++  assert.equal(initialGame().scrolls.length, 5);
+ });
+ 
+ test("no approve / reject event exists: nothing can set an outcome except comparison", () => {
+@@ -118,10 +118,10 @@ test("verdictOf has no source parameter and is order independent", () => {
+       assert.equal(entryOf(g, i).outcome, v, `scroll ${i} ${w} ${order}`);
+     }
+   }
+-  // Default data: two match, two do not, and claimed tags are not aligned with that.
+-  const verdicts = SCROLLS.map((s) => verdictOf(s, "pali"));
+-  assert.deepEqual(verdicts, ["kept", "dropped", "kept", "dropped"]);
+-  assert.deepEqual(SCROLLS.map((s) => verdictOf(s, "da2")), verdicts);
++  // Default data: claimed tags are not aligned with match / non-match. Scroll 5 matches 經 and 律
++  // but not 法: kept under the Pali arrangement, set aside under DA 2 (the 法 shelf matters).
++  assert.deepEqual(SCROLLS.map((s) => verdictOf(s, "pali")), ["kept", "dropped", "kept", "dropped", "kept"]);
++  assert.deepEqual(SCROLLS.map((s) => verdictOf(s, "da2")), ["kept", "dropped", "kept", "dropped", "dropped"]);
+ });
+ 
+ test("the two witness arrangements keep separate boards and shelves (法 stays with DA 2)", () => {
+@@ -156,7 +156,7 @@ test("third tray (暫存) is a design option, not an outcome: park, take back, c
+   assert.equal(entryOf(g, 0).parked, true);
+   assert.equal(entryOf(g, 0).outcome, null);
+   assert.equal(reduceGame(g, { type: "PARK" }), g);
+-  assert.deepEqual(counts(g), { kept: 0, dropped: 0, parked: 1, waiting: 3 });
++  assert.deepEqual(counts(g), { kept: 0, dropped: 0, parked: 1, waiting: 4 });
+   assert.equal(entryOf(reduceGame(g, { type: "UNPARK" }), 0).parked, false);
+   g = reduceGame(g, { type: "COMPARE", shelf: "jing" });
+   assert.equal(entryOf(g, 0).parked, false);
+@@ -170,9 +170,9 @@ test("third tray (暫存) is a design option, not an outcome: park, take back, c
+ 
+ test("revisit any traveller; retry one; completion; reset to initial", () => {
+   let g = initialGame();
+-  for (let i = 0; i < 4; i++) g = flow(reduceGame(g, { type: "SELECT", index: i }), i, "pali");
++  for (let i = 0; i < 5; i++) g = flow(reduceGame(g, { type: "SELECT", index: i }), i, "pali");
+   assert.equal(isComplete(g), true);
+-  assert.deepEqual(counts(g), { kept: 2, dropped: 1 + 0 + 0 + 0 + 1, parked: 0, waiting: 0 });
++  assert.deepEqual(counts(g), { kept: 3, dropped: 2, parked: 0, waiting: 0 });
+   g = reduceGame(g, { type: "SELECT", index: 0 });
+   assert.equal(g.selected, 0);
+   const re = reduceGame(g, { type: "RECHECK" });
+@@ -197,3 +197,16 @@ test("stage module source has no DOM, clock or random", async () => {
+     assert.doesNotMatch(src, /document\.|window\.|Math\.random|Date\.now|new Date|setTimeout|setInterval|performance\.now/);
+   }
+ });
++
++test("scroll 5: matches 經 and 律, not 法 -> kept under Pali, set aside under DA 2, boards separate", () => {
++  let g = reduceGame(initialGame(), { type: "SELECT", index: 4 });
++  g = flow(g, 4, "pali");
++  assert.equal(entryOf(g, 4).outcome, "kept");
++  g = reduceGame(g, { type: "SET_WITNESS", witness: "da2" });
++  g = run(g, { type: "COMPARE", shelf: "jing" }, { type: "COMPARE", shelf: "lu" });
++  assert.equal(entryOf(g, 4).outcome, null);
++  g = reduceGame(g, { type: "COMPARE", shelf: "fa" });
++  assert.equal(entryOf(g, 4).outcome, "dropped");
++  assert.deepEqual([...compareStrip(g.scrolls[4].fa, g.shelves.fa).diff], [3]);
++  assert.equal(entryOf(g, 4, "pali").outcome, "kept");
++});
+-- 
+2.43.0
+

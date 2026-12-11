@@ -1,0 +1,6 @@
+?? content/scenes/king.scene.mjs
+?? runtime/stages/king.mjs
+?? runtime/stages/king.style.mjs
+?? runtime/stages/king.view.mjs
+?? s/king.html
+?? tests/v2/king/

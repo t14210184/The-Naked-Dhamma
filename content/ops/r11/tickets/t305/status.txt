@@ -1,0 +1,6 @@
+ M runtime/stages/dead.style.mjs
+ M runtime/stages/dead.view.mjs
+ M tests/v2/dead/e2e.mjs
+?? assets/v2/dead/
+?? content/reviews/muse-t305.md
+?? runtime/stages/dead.art.mjs

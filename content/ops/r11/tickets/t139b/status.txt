@@ -1,0 +1,10 @@
+ M runtime/stages/kamma.style.mjs
+ M runtime/stages/king.style.mjs
+ M runtime/stages/leaks.style.mjs
+ M runtime/stages/life.style.mjs
+ M runtime/stages/robe.style.mjs
+ M runtime/stages/saw.style.mjs
+ M runtime/stages/teacher.style.mjs
+ M runtime/stages/ten-deeds.style.mjs
+ M runtime/stages/two-arrows.style.mjs
+ M runtime/stages/velama.style.mjs

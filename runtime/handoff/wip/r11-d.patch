@@ -1,0 +1,1629 @@
+From cc61a54c3dc9d36b710648ea477fa4dc1c3c541c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 8 Dec 2026 13:37:28 +0000
+Subject: [PATCH 1/2] R11 elephant scene: paper-screen window, reducer, view,
+ scene data, tests
+
+Work-Completed: elephant stage (pure reducer, SVG paper-cut view with sliding lit window, pull-cord screen lift, labeled Ud 6.4 / DA30 answer lists, modern-adaptation quarrel, closing), scene data, reducer/scene/e2e tests
+Validation: node scripts/verify-product-state.mjs PASS; node --test tests/v2/elephant/*.test.mjs 27/27; node tests/v2/elephant/e2e.mjs 440 passed 0 failed (chromium 320/390/1440)
+Blockers: none for this scene; real phones, WebKit, screen readers, audio and human testing NOT_RUN
+Next: integrator wires build-v2 (claimQuotes key), optional puppet reuse after view2d lands
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UWenAVxxSCjebKW1v3dkhb
+---
+ content/scenes/elephant.scene.mjs   |  37 +++
+ runtime/stages/elephant.art.mjs     | 165 +++++++++++++
+ runtime/stages/elephant.data.mjs    |  31 +++
+ runtime/stages/elephant.mjs         |  46 ++++
+ runtime/stages/elephant.style.mjs   | 110 +++++++++
+ runtime/stages/elephant.view.mjs    | 224 +++++++++++++++++
+ tests/v2/elephant/e2e.mjs           | 369 ++++++++++++++++++++++++++++
+ tests/v2/elephant/harness-store.mjs |  29 +++
+ tests/v2/elephant/harness.html      |  61 +++++
+ tests/v2/elephant/reducer.test.mjs  | 115 +++++++++
+ tests/v2/elephant/scene.test.mjs    | 119 +++++++++
+ tests/v2/elephant/server.mjs        |  27 ++
+ 12 files changed, 1333 insertions(+)
+ create mode 100644 content/scenes/elephant.scene.mjs
+ create mode 100644 runtime/stages/elephant.art.mjs
+ create mode 100644 runtime/stages/elephant.data.mjs
+ create mode 100644 runtime/stages/elephant.mjs
+ create mode 100644 runtime/stages/elephant.style.mjs
+ create mode 100644 runtime/stages/elephant.view.mjs
+ create mode 100644 tests/v2/elephant/e2e.mjs
+ create mode 100644 tests/v2/elephant/harness-store.mjs
+ create mode 100644 tests/v2/elephant/harness.html
+ create mode 100644 tests/v2/elephant/reducer.test.mjs
+ create mode 100644 tests/v2/elephant/scene.test.mjs
+ create mode 100644 tests/v2/elephant/server.mjs
+
+diff --git a/content/scenes/elephant.scene.mjs b/content/scenes/elephant.scene.mjs
+new file mode 100644
+index 0000000..c690830
+--- /dev/null
++++ b/content/scenes/elephant.scene.mjs
+@@ -0,0 +1,37 @@
++// Scene data for 「紙屏後的大象」 (claim C00-010-R9-01; witnesses Ud 6.4 and DA30, kept as two separate lists).
++// Scripture statements are literal snippets of registry fields (see tests/v2/elephant/scene.test.mjs).
++// Everything else is modern adaptation and is shown under the label 「現代改編／示意」.
++export default {
++  id: "elephant",
++  title: "紙屏後的大象",
++  claim: "C00-010-R9-01",
++  witnessesShown: ["E00-UD6.4", "E00-DA30"],
++  invite: "紙屏後面有一頭大象，屏上只開著一個小窗，每次只露出一小塊。把小窗拖到屏上任一處，摸一處，看窗口裡的人怎麼說；拉一拉右上的繩子，紙屏就升起。",
++  verbLabel: "摸一處",
++  labels: ["示意模型", "藝術重建", "現代改編／示意"],
++  staticFrames: [
++    { caption: "現代改編／示意：一道紙屏立在牆前，後面有一頭大象；屏上只開一個小窗。" },
++    { caption: "現代改編／示意：小窗移到象耳，窗口裡只看得見耳朵。巴利 Ud 6.4 列「耳如簸箕」，漢譯 DA30 列「耳如箕」。" },
++    { caption: "現代改編／示意：小窗移到象鼻。巴利 Ud 6.4 列「鼻如犁轅」，漢譯 DA30 列「鼻如曲轅」。兩個傳承的清單分開看，不合併。" },
++    { caption: "現代改編／示意：每個人舉著自己摸到的一處，背對背各說各的；畫面沒有任何打鬥。" },
++    { caption: "現代改編／示意：紙屏升起，整頭象一次看見；每個人原本都只碰到其中一處。" }
++  ],
++  closing: {
++    saw: "你隔著紙屏，每次只看見一處，所以每一處都像另一樣東西；紙屏升起，整頭象才一起出現。一處不是整頭象。",
++    limits: "共同的是局部接觸、錯將局部當全體與執見爭訟的譬喻，不證明古代國王事件確曾發生。視覺障礙與能否理解事物無必然關係；遊戲不是模擬視障者，不鼓勵戲弄或以身體差異羞辱他人。局部資料有待對照，不等於所有主張同樣正確。"
++  },
++  quotes: [
++    { witness: "E00-UD6.4", field: "support", snippet: "九部位與爭鬥" },
++    { witness: "E00-DA30", field: "support", snippet: "十部位及爭鬥" },
++    { witness: "E00-UD6.4", field: "locator", snippet: "Ud 6.4:2–16、17–30、31–33" },
++    { witness: "E00-DA30", field: "locator", snippet: "T01 no.1, 128a19–129a24；128c11–129a04故事" }
++  ],
++  // Claim-level snippets (registry claim fields, not tied to one witness).
++  claimQuotes: [
++    { field: "story", snippet: "有人摸頭，說像容器；摸耳的人說像簸箕；摸象鼻的人說像彎曲的犁轅；摸其他部位者另有回答" },
++    { field: "story", snippet: "眾人互相否定，最後爭鬥" },
++    { field: "story", snippet: "經文以此比喻那些執著局部見解、互相爭執而不理解教法的人" },
++    { field: "differences", snippet: "不能合為同一清單" }
++  ],
++  related: []
++};
+diff --git a/runtime/stages/elephant.art.mjs b/runtime/stages/elephant.art.mjs
+new file mode 100644
+index 0000000..110c584
+--- /dev/null
++++ b/runtime/stages/elephant.art.mjs
+@@ -0,0 +1,165 @@
++// Procedural paper-cut art for the elephant scene. Pure string builders (no DOM, no random:
++// the paper fibres use a fixed integer hash so the picture is identical on every load).
++// Original drawing. Asian elephant, seen from its left side, facing left:
++// domed forehead, small eye, moderate ear, trunk hanging, optional tusk, four columnar legs, thin tail with tuft.
++export const CORD = Object.freeze({ x0: 254, x1: 292, y0: 18, y1: 92 });
++export const W = 300, H = 330, PAPER_Y0 = 22, PAPER_Y1 = 226, HOLE_R = 33;
++
++const C = { skinA: "#9a9086", skinB: "#6e655d", skinDark: "#4f4841", edge: "#3f3933", wallA: "#d6bd8a", wallB: "#c4a770", paperA: "#f4e6b8", paperB: "#e6d094", wood: "#77452a", woodHi: "#9c6540", terra: "#b9573a", indigo: "#27325c", indigoHi: "#44558f", moss: "#66793a", mossDk: "#4d5d2b", ochre: "#c58a2b", ivory: "#f1e7cf" };
++
++const hash = n => { let x = (n * 2654435761) >>> 0; x ^= x >>> 15; x = Math.imul(x, 2246822519) >>> 0; x ^= x >>> 13; return (x >>> 0) / 4294967296; };
++const f = n => Math.round(n * 10) / 10;
++
++function fibres() {
++  let s = "";
++  for (let i = 0; i < 70; i++) {
++    const x = 16 + hash(i * 3 + 1) * 268, y = PAPER_Y0 + 4 + hash(i * 3 + 2) * (PAPER_Y1 - PAPER_Y0 - 8), l = 6 + hash(i * 3 + 3) * 14, a = (hash(i + 90) - 0.5) * 30;
++    s += `<path d="M${f(x)} ${f(y)} l${f(l * Math.cos(a * Math.PI / 180))} ${f(l * Math.sin(a * Math.PI / 180))}" stroke="${i % 3 ? "#d9c27f" : "#fff6d6"}" stroke-width="${i % 4 ? 0.6 : 1}" opacity="${i % 3 ? 0.55 : 0.7}" stroke-linecap="round"/>`;
++  }
++  return s;
++}
++function weave() {
++  let s = "";
++  for (let y = 240; y < H; y += 9) s += `<path d="M0 ${y}H${W}" stroke="${y % 18 ? C.mossDk : "#7d9048"}" stroke-width="1" opacity=".45"/>`;
++  for (let x = 6; x < W; x += 14) s += `<path d="M${x} 232V${H}" stroke="${C.mossDk}" stroke-width=".7" opacity=".25"/>`;
++  return s;
++}
++// Trunk wrinkle rings follow the two edges of the trunk (x at given y).
++const trunkL = y => (y < 165 ? 41 - (y - 150) * 0.33 : 36 - (y - 165) * 0.15);
++const trunkR = y => (y < 165 ? 72 - (y - 150) * 0.66 : 62 - (y - 165) * 0.13);
++function trunkRings() {
++  let s = "";
++  for (let y = 150; y <= 204; y += 9) { const l = trunkL(y), r = trunkR(y); s += `<path d="M${f(l)} ${y} Q${f((l + r) / 2)} ${y + 6} ${f(r)} ${y - 1}"/>`; }
++  return s;
++}
++
++export const PART_SVG = {
++  foreleg: () => `<g class="p p-foreleg" data-part="foreleg" filter="url(#ele-cut)">
++    <path d="M128 146H170L170 176 168 212C168 221 162 224 150 224 136 224 130 221 130 212L128 176Z" fill="url(#ele-skin)" stroke="${C.edge}" stroke-width="1.3" stroke-linejoin="round"/>
++    <path d="M131 190Q149 196 168 190M131 200Q149 206 168 200M133 174Q149 179 166 173" fill="none" stroke="${C.skinDark}" stroke-width="1.1" opacity=".7"/>
++    <path d="M141 160V215M158 164V214" stroke="${C.skinB}" stroke-width="1" opacity=".35" fill="none"/>
++    ${[136, 146, 156, 165].map(x => `<ellipse cx="${x}" cy="220.5" rx="3.6" ry="3" fill="${C.ivory}" stroke="${C.edge}" stroke-width=".8"/>`).join("")}
++  </g>`,
++  body: () => `<g class="p p-body" data-part="body" filter="url(#ele-cut)"><g class="breath">
++    <path d="M176 150H200L198 212C198 220 194 224 185 224 177 224 175 220 175 214Z" fill="${C.skinB}" stroke="${C.edge}" stroke-width="1.2"/>
++    <path d="M212 150H240L238 212C238 220 234 224 226 224 218 224 214 220 214 214Z" fill="${C.skinB}" stroke="${C.edge}" stroke-width="1.2"/>
++    <path d="M104 78C125 56 175 54 218 60 250 64 270 82 270 116 270 148 262 166 244 168L148 168C124 168 106 146 104 118Z" fill="url(#ele-skin)" stroke="${C.edge}" stroke-width="1.4" stroke-linejoin="round"/>
++    <path d="M118 70C150 60 190 60 222 66" fill="none" stroke="#b3a99d" stroke-width="2" opacity=".55" stroke-linecap="round"/>
++    <path d="M150 96C164 108 172 122 168 142M186 74C196 92 198 112 192 134M222 84C232 100 234 122 226 142M240 108C248 120 250 136 244 152M170 150C190 156 214 158 240 156" fill="none" stroke="${C.skinDark}" stroke-width="1.2" opacity=".55" stroke-linecap="round"/>
++    <path d="M148 168C124 168 106 146 104 118L108 118C112 146 128 160 150 162ZM150 160H244C256 158 262 150 266 138L270 120C270 148 262 166 244 168L150 168Z" fill="${C.skinDark}" opacity=".35"/>
++    ${Array.from({ length: 26 }, (_, i) => `<circle cx="${f(130 + hash(i + 200) * 130)}" cy="${f(70 + hash(i + 300) * 90)}" r=".9" fill="${C.skinDark}" opacity=".5"/>`).join("")}
++  </g></g>`,
++  hindleg: () => `<g class="p p-hindleg" data-part="hindleg" filter="url(#ele-cut)">
++    <path d="M224 142C222 112 272 108 268 142L268 176 266 212C266 221 260 224 248 224 236 224 230 221 230 212L224 176Z" fill="url(#ele-skin)" stroke="${C.edge}" stroke-width="1.3" stroke-linejoin="round"/>
++    <path d="M232 128C244 118 260 120 266 132" fill="none" stroke="#b3a99d" stroke-width="1.6" opacity=".5" stroke-linecap="round"/>
++    <path d="M226 170Q246 182 268 172M230 196Q248 203 266 196M228 150C238 158 256 160 268 152" fill="none" stroke="${C.skinDark}" stroke-width="1.1" opacity=".65"/>
++    ${[236, 246, 256].map(x => `<ellipse cx="${x}" cy="220.5" rx="3.6" ry="3" fill="${C.ivory}" stroke="${C.edge}" stroke-width=".8"/>`).join("")}
++  </g>`,
++  tail: () => `<g class="p p-tail" data-part="tail" filter="url(#ele-cut)"><g class="swish">
++    <path d="M268 92C277 108 281 128 278 150" fill="none" stroke="${C.edge}" stroke-width="6.4" stroke-linecap="round"/>
++    <path d="M268 92C277 108 281 128 278 150" fill="none" stroke="${C.skinB}" stroke-width="4.4" stroke-linecap="round"/>
++    <path d="M278 148L272 170M278 148L277 173M278 148L282 172M278 148L287 168M278 148L275 172" stroke="${C.edge}" stroke-width="2.2" stroke-linecap="round"/>
++    <path d="M278 150L274 168M278 150L284 167" stroke="#2c2722" stroke-width="1.4" stroke-linecap="round"/>
++  </g></g>`,
++  ear: () => `<g class="p p-ear" data-part="ear" filter="url(#ele-cut)"><g class="flap">
++    <path d="M110 66C146 56 182 76 178 104 175 128 156 146 138 153 122 140 110 112 110 66Z" fill="#8b7f75" stroke="${C.edge}" stroke-width="1.4" stroke-linejoin="round"/>
++    <path d="M118 74C146 68 170 82 168 104 166 122 152 138 138 146 128 132 120 110 118 74Z" fill="#a8857c" opacity=".75"/>
++    <path d="M122 80C142 90 154 102 158 116M126 100C138 108 146 120 146 134M138 74C150 82 160 92 164 102" fill="none" stroke="#7d5f58" stroke-width="1" opacity=".7"/>
++    <path d="M112 68C146 58 182 78 178 104" fill="none" stroke="#6e655d" stroke-width="3" opacity=".6" stroke-linecap="round"/>
++  </g></g>`,
++  head: () => `<g class="p p-head" data-part="head" filter="url(#ele-cut)">
++    <path d="M108 86C108 62 96 44 78 42 66 40 56 46 50 58 44 72 46 96 54 112 58 122 62 132 66 142 76 150 90 152 100 150 110 140 110 112 108 86Z" fill="url(#ele-skin)" stroke="${C.edge}" stroke-width="1.4" stroke-linejoin="round"/>
++    <path d="M78 44C80 56 80 68 76 78" fill="none" stroke="${C.skinDark}" stroke-width="1.3" opacity=".7" stroke-linecap="round"/>
++    <path d="M56 60C60 52 70 48 78 48M88 48C98 52 104 62 106 74" fill="none" stroke="#b3a99d" stroke-width="2" opacity=".5" stroke-linecap="round"/>
++    <path d="M60 84C66 80 72 80 78 82M60 102C68 108 80 110 92 108M92 118C98 126 98 136 94 144" fill="none" stroke="${C.skinDark}" stroke-width="1.1" opacity=".55" stroke-linecap="round"/>
++    <circle cx="92" cy="96" r="2.2" fill="${C.skinDark}" opacity=".6"/>
++    <g class="eye"><ellipse cx="72" cy="93" rx="4.4" ry="3.6" fill="#d9cfc2"/><circle cx="72" cy="93" r="2.7" fill="#241f1b"/><circle cx="71" cy="92" r=".9" fill="#fff"/>
++      <ellipse class="lid" cx="72" cy="93" rx="5" ry="4" fill="#85796f" stroke="${C.edge}" stroke-width=".8"/></g>
++    <path d="M65 88C68 85 73 85 77 87" fill="none" stroke="${C.edge}" stroke-width="1" stroke-linecap="round"/>
++  </g>`,
++  trunk: () => `<g class="p p-trunk" data-part="trunk" filter="url(#ele-cut)"><g class="sway">
++    <path d="M52 116C40 140 30 172 32 200 33 212 40 218 48 217 56 216 58 208 57 198 56 176 68 154 98 148 92 134 70 118 52 116Z" fill="url(#ele-skin)" stroke="${C.edge}" stroke-width="1.4" stroke-linejoin="round"/>
++    <g fill="none" stroke="${C.skinDark}" stroke-width="1.2" opacity=".6" stroke-linecap="round">${trunkRings()}</g>
++    <path d="M44 128C38 148 34 172 36 196" fill="none" stroke="#b3a99d" stroke-width="2" opacity=".45" stroke-linecap="round"/>
++    <path d="M34 207C36 212 42 214 48 213" fill="none" stroke="${C.skinDark}" stroke-width="1.6" opacity=".7" stroke-linecap="round"/>
++    <ellipse cx="40" cy="214" rx="2" ry="1.2" fill="${C.skinDark}"/><ellipse cx="50" cy="214.5" rx="2" ry="1.2" fill="${C.skinDark}"/>
++  </g></g>`,
++  tusk: () => `<g class="p p-tusk" data-part="tusk" filter="url(#ele-cut)">
++    <path d="M96 141C90 158 80 172 66 181 61 184 58 179 63 175 73 167 81 154 86 139Z" fill="${C.ivory}" stroke="#8a7d63" stroke-width="1.2" stroke-linejoin="round"/>
++    <path d="M90 146C86 158 78 168 68 177" fill="none" stroke="#d6c9a8" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>
++    <path d="M85 140C90 144 94 144 97 141" fill="none" stroke="${C.edge}" stroke-width="1" opacity=".6"/>
++  </g>`
++};
++export const PART_DRAW_ORDER = ["foreleg", "body", "hindleg", "tail", "ear", "head", "trunk", "tusk"];
++
++// Neutral silhouette figure, drawn in local units 0..40 x 0..80. Indigo cloth, no face, no hair detail.
++// `arms` = which arm is the pointing arm is chosen by the view through CSS classes (.arm-l/.arm-r).
++export function figureInner() {
++  return `<g class="fig-all"><g class="fig-breath">
++    <path d="M13 24C13 19 27 19 27 24L34 76C34 80 6 80 6 76Z" fill="${C.indigo}" stroke="${C.indigoHi}" stroke-width="1.2" stroke-linejoin="round"/>
++    <path d="M11 45H29L29.6 50H10.4Z" fill="${C.terra}"/>
++    <path d="M20 24L20 78" stroke="${C.indigoHi}" stroke-width=".8" opacity=".5"/>
++    <g class="fig-arm arm-l"><path d="M13 27L13 47" stroke="${C.indigo}" stroke-width="5.2" stroke-linecap="round"/><circle cx="13" cy="48" r="3" fill="${C.indigo}"/></g>
++    <g class="fig-arm arm-r"><path d="M27 27L27 47" stroke="${C.indigo}" stroke-width="5.2" stroke-linecap="round"/><circle cx="27" cy="48" r="3" fill="${C.indigo}"/></g>
++    <g class="fig-head"><path d="M17 20H23V25H17Z" fill="${C.indigo}"/><circle cx="20" cy="13" r="7.2" fill="${C.indigo}" stroke="${C.indigoHi}" stroke-width="1.2"/><circle cx="20" cy="5.4" r="3.2" fill="${C.indigo}" stroke="${C.indigoHi}" stroke-width="1"/></g>
++  </g></g>`;
++}
++export function figureSvg(cls = "") {
++  return `<svg class="ele-fig ${cls}" viewBox="0 0 40 82" aria-hidden="true" focusable="false">${figureInner()}</svg>`;
++}
++
++export function defs() {
++  return `<defs>
++    <linearGradient id="ele-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.skinA}"/><stop offset="1" stop-color="${C.skinB}"/></linearGradient>
++    <linearGradient id="ele-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.wallA}"/><stop offset="1" stop-color="${C.wallB}"/></linearGradient>
++    <linearGradient id="ele-paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.paperA}"/><stop offset="1" stop-color="${C.paperB}"/></linearGradient>
++    <linearGradient id="ele-wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${C.woodHi}"/><stop offset="1" stop-color="${C.wood}"/></linearGradient>
++    <radialGradient id="ele-glow"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".55"/><stop offset=".7" stop-color="#ffd87a" stop-opacity=".18"/><stop offset="1" stop-color="#ffd87a" stop-opacity="0"/></radialGradient>
++    <radialGradient id="ele-lamp"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffd87a" stop-opacity="0"/></radialGradient>
++    <filter id="ele-cut" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.3" flood-color="#2b2118" flood-opacity=".38"/></filter>
++    <filter id="ele-soft" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="2.5" stdDeviation="2.4" flood-color="#2b2118" flood-opacity=".32"/></filter>
++    <mask id="ele-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/><g class="ele-hole"><circle r="${HOLE_R}" fill="#000"/></g></mask>
++  </defs>`;
++}
++
++export function stageSvg({ label }) {
++  return `<svg class="ele-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}" focusable="false">
++  ${defs()}
++  <rect width="${W}" height="232" fill="url(#ele-wall)"/>
++  <path d="M0 226H${W}" stroke="#a98a52" stroke-width="2" opacity=".6"/>
++  <rect y="232" width="${W}" height="${H - 232}" fill="${C.moss}"/>${weave()}
++  <ellipse cx="150" cy="226" rx="140" ry="6" fill="#2b2118" opacity=".18"/>
++  <g class="ele-elephant">${PART_DRAW_ORDER.map(k => PART_SVG[k]()).join("")}</g>
++  <g class="ele-lifted-marks"></g>
++  <g class="ele-glowpos"><circle r="${HOLE_R + 6}" fill="url(#ele-glow)"/></g>
++  <g class="ele-screen">
++    <rect x="1" y="8" width="10" height="224" rx="3" fill="url(#ele-wood)" stroke="#4a2a17" stroke-width="1" filter="url(#ele-soft)"/>
++    <rect x="289" y="8" width="10" height="224" rx="3" fill="url(#ele-wood)" stroke="#4a2a17" stroke-width="1" filter="url(#ele-soft)"/>
++    <g class="ele-paper-wrap"><g mask="url(#ele-mask)"><g class="ele-paper">
++      <rect x="11" y="${PAPER_Y0}" width="278" height="${PAPER_Y1 - PAPER_Y0}" fill="url(#ele-paper)" filter="url(#ele-soft)"/>
++      ${fibres()}
++      <rect x="11" y="${PAPER_Y0}" width="278" height="9" fill="${C.indigo}" opacity=".92"/>
++      <rect x="11" y="${PAPER_Y1 - 9}" width="278" height="9" fill="${C.indigo}" opacity=".92"/>
++      <path d="M11 ${PAPER_Y0 + 9}H289M11 ${PAPER_Y1 - 9}H289" stroke="${C.ochre}" stroke-width="1.6"/>
++      <g fill="${C.terra}" opacity=".5">${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${38 + i * 45} ${PAPER_Y1 - 6.5}l4 -3 4 3 -4 3z"/>`).join("")}</g>
++    </g></g></g>
++    <rect x="3" y="10" width="294" height="13" rx="6.5" fill="url(#ele-wood)" stroke="#4a2a17" stroke-width="1.1" filter="url(#ele-soft)"/>
++    <circle cx="9" cy="16.5" r="3.2" fill="${C.ochre}" stroke="#4a2a17" stroke-width=".8"/><circle cx="291" cy="16.5" r="3.2" fill="${C.ochre}" stroke="#4a2a17" stroke-width=".8"/>
++    <g class="ele-cord"><path d="M272 22V70" stroke="${C.terra}" stroke-width="3" stroke-linecap="round"/><path d="M272 22V70" stroke="#e29a7e" stroke-width="1" stroke-dasharray="3 3"/><circle cx="272" cy="73" r="5.5" fill="${C.terra}" stroke="#7d3420" stroke-width="1"/><path d="M269 78l-1 8M272 78v9M275 78l1 8" stroke="${C.terra}" stroke-width="1.6" stroke-linecap="round"/></g>
++    <rect x="3" y="224" width="294" height="9" rx="3" fill="url(#ele-wood)" stroke="#4a2a17" stroke-width="1"/>
++  </g>
++  <g class="ele-ring"><circle r="${HOLE_R + 1.6}" fill="none" stroke="#2b2118" stroke-opacity=".28" stroke-width="5"/><circle r="${HOLE_R + 0.6}" fill="none" stroke="url(#ele-wood)" stroke-width="3.4"/><circle r="${HOLE_R - 1}" fill="none" stroke="#ffe9a8" stroke-opacity=".7" stroke-width="1.2"/></g>
++  <g class="ele-pointer"><circle r="${HOLE_R - 4}" fill="none" stroke="${C.terra}" stroke-width="2.6" stroke-dasharray="6 5"/></g>
++  <g class="ele-lantern" transform="translate(246 270)">
++    <ellipse cx="0" cy="44" rx="30" ry="8" fill="#2b2118" opacity=".2"/>
++    <circle class="lamp-glow" cx="0" cy="22" r="40" fill="url(#ele-lamp)" opacity=".55"/>
++    <rect x="-14" y="8" width="28" height="36" rx="9" fill="#f6d98e" stroke="${C.terra}" stroke-width="2.4" filter="url(#ele-soft)"/>
++    <path d="M-14 20H14M-14 32H14" stroke="${C.terra}" stroke-width="1.4" opacity=".7"/>
++    <rect x="-11" y="4" width="22" height="5" rx="2" fill="${C.wood}"/><rect x="-11" y="43" width="22" height="5" rx="2" fill="${C.wood}"/>
++  </g>
++  <g class="ele-person" transform="translate(132 248) scale(.98)"><ellipse cx="20" cy="78" rx="22" ry="4" fill="#2b2118" opacity=".25"/>${figureInner()}</g>
++</svg>`;
++}
++
++// Where the figure's shoulders are in stage units (used to aim the pointing arm).
++export const FIGURE = Object.freeze({ x: 132, y: 248, scale: 0.98, shoulderL: [13, 27], shoulderR: [27, 27] });
+diff --git a/runtime/stages/elephant.data.mjs b/runtime/stages/elephant.data.mjs
+new file mode 100644
+index 0000000..acfc491
+--- /dev/null
++++ b/runtime/stages/elephant.data.mjs
+@@ -0,0 +1,31 @@
++// Pure data for the elephant stage (no DOM, no clock, no random).
++// Every answer text below is a literal snippet of claim C00-010-R9-01 `differences`.
++// Ud 6.4 and DA30 are kept as two separate lists: the registry says they cannot be merged.
++export const WITNESSES = Object.freeze({
++  pali: Object.freeze({ id: "E00-UD6.4", tag: "巴利 Ud 6.4", title: "《小部・自說經》Ud 6.4〈外道經第一〉", locator: "Ud 6.4:2–16、17–30、31–33" }),
++  han: Object.freeze({ id: "E00-DA30", tag: "漢譯 DA30", title: "《長阿含》第30經〈世記經・龍鳥品〉", locator: "T01 no.1, 128a19–129a24；128c11–129a04故事" })
++});
++export const WITNESS_KEYS = Object.freeze(["pali", "han"]);
++
++const a = (text, obj) => Object.freeze({ text, obj });
++
++// Order = front (trunk) to back (tail). `label` is the touch verb target shown on the tag.
++// cx,cy = where the lit window rests (stage user units). `tip` is a modern, neutral hint.
++export const PARTS = Object.freeze([
++  { id: "trunk", label: "象鼻", short: "鼻", cx: 48, cy: 166, pali: [a("鼻如犁轅", "犁轅")], han: [a("鼻如曲轅", "曲轅")] },
++  { id: "tusk", label: "象牙", short: "牙", cx: 84, cy: 158, pali: [a("牙如樁（本電子校本 khīlo，其他校本異讀）", "樁")], han: [a("牙如杵", "杵")] },
++  { id: "head", label: "象頭", short: "頭", cx: 80, cy: 90, pali: [a("頭如罐", "罐")], han: [a("頭如鼎", "鼎")] },
++  { id: "ear", label: "象耳", short: "耳", cx: 146, cy: 104, pali: [a("耳如簸箕", "簸箕")], han: [a("耳如箕", "箕")] },
++  { id: "body", label: "身側", short: "身", cx: 206, cy: 106, pali: [a("身如倉", "倉")], han: [a("背如丘阜", "丘阜"), a("腹如壁", "壁")] },
++  { id: "foreleg", label: "前腿", short: "前腿", cx: 150, cy: 184, pali: [a("足如柱", "柱")], han: [a("膊如柱", "柱"), a("跡如臼", "臼")] },
++  { id: "hindleg", label: "後腿", short: "後腿", cx: 250, cy: 166, pali: [a("大腿如臼", "臼")], han: [a("䏶如樹", "樹")] },
++  { id: "tail", label: "象尾", short: "尾", cx: 268, cy: 124, pali: [a("尾如杵", "杵"), a("尾端如掃帚", "掃帚")], han: [a("尾如絙", "絙")] }
++].map(p => Object.freeze({ ...p, pali: Object.freeze(p.pali), han: Object.freeze(p.han) })));
++
++export const PART_IDS = Object.freeze(PARTS.map(p => p.id));
++export const partById = id => PARTS.find(p => p.id === id) || null;
++// Most the quarrel panel draws (screen space): the first four parts the player touched.
++export const QUARREL_MAX = 4;
++
++// Modern adaptation notes (always shown under 「現代改編／示意」).
++export const MODEL_NOTE = "部位名稱只是放在最接近的位置，不代表兩個傳承的部位一一對應；紙屏、燈籠與人物都是現代插畫。";
+diff --git a/runtime/stages/elephant.mjs b/runtime/stages/elephant.mjs
+new file mode 100644
+index 0000000..19fbf10
+--- /dev/null
++++ b/runtime/stages/elephant.mjs
+@@ -0,0 +1,46 @@
++// Pure reducer for the elephant scene (contract: no DOM, no clock, no random).
++// Same object is returned for every no-op so the store records no history entry.
++import { PART_IDS, WITNESS_KEYS } from "./elephant.data.mjs";
++
++export const id = "elephant";
++export const GAME_EVENTS = Object.freeze(["LOOK", "SET_WITNESS", "ARGUE", "CALM", "LIFT", "LOWER"]);
++export const MIN_TO_ARGUE = 2;
++
++export function initialGame() {
++  return Object.freeze({ screen: "down", at: null, seen: Object.freeze([]), witness: "pali", argued: false });
++}
++
++const next = (game, patch) => Object.freeze({ ...game, ...patch });
++
++export function reduceGame(game, event) {
++  if (!event || typeof event.type !== "string") return game;
++  switch (event.type) {
++    case "LOOK": {
++      if (!PART_IDS.includes(event.part)) return game;
++      // Touching is exploration, never scored: the order is kept only so the closing can name what was touched.
++      const seen = game.screen === "down" && !game.seen.includes(event.part) ? Object.freeze([...game.seen, event.part]) : game.seen;
++      if (game.at === event.part && !game.argued && seen === game.seen) return game;
++      return next(game, { at: event.part, seen, argued: false });
++    }
++    case "SET_WITNESS":
++      return WITNESS_KEYS.includes(event.witness) && event.witness !== game.witness ? next(game, { witness: event.witness }) : game;
++    case "ARGUE":
++      return game.argued || game.seen.length < MIN_TO_ARGUE ? game : next(game, { argued: true });
++    case "CALM":
++      return game.argued ? next(game, { argued: false }) : game;
++    case "LIFT":
++      return game.screen === "up" ? game : next(game, { screen: "up" });
++    case "LOWER":
++      return game.screen === "down" ? game : next(game, { screen: "down" });
++    default:
++      return game;
++  }
++}
++
++// Optional pure audio parameters (sound is off by default; every sound has a caption in the view).
++export function toneFor(game) {
++  if (game.screen === "up") return { kind: "lift", caption: "紙屏升起的輕響" };
++  if (game.argued) return { kind: "murmur", caption: "幾個人各說各的" };
++  if (game.at) return { kind: "tap", partIndex: PART_IDS.indexOf(game.at), caption: "輕輕一點" };
++  return null;
++}
+diff --git a/runtime/stages/elephant.style.mjs b/runtime/stages/elephant.style.mjs
+new file mode 100644
+index 0000000..482fe82
+--- /dev/null
++++ b/runtime/stages/elephant.style.mjs
+@@ -0,0 +1,110 @@
++// Stylesheet for the elephant stage (injected as one <style> inside the stage host, removed on dispose).
++export const CSS = `
++.ele{--ink:#2b2118;--paper:#f6ead0;--paper2:#ecd9a8;--wood:#77452a;--terra:#b9573a;--indigo:#27325c;--moss:#4d5d2b;--ochre:#c58a2b;
++  box-sizing:border-box;max-width:560px;margin:0 auto;padding:6px 8px 18px;color:var(--ink);font:17px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;text-align:left}
++.ele *,.ele *::before,.ele *::after{box-sizing:border-box}
++.ele[hidden],.ele [hidden]{display:none!important}
++.ele-labels{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;padding:0;list-style:none}
++.ele-labels li{font-size:13px;line-height:1.3;padding:2px 9px;border:1.5px solid var(--wood);border-radius:999px;background:var(--paper2);color:var(--ink)}
++.ele-stage{position:relative;width:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer;border-radius:12px;overflow:hidden;box-shadow:0 3px 14px rgba(43,33,24,.28)}
++.ele-svg{display:block;width:100%;height:auto}
++/* parts: only the part under the window exists behind the paper; lifting shows all of them */
++.ele[data-screen=down] .p{display:none}
++.ele[data-screen=down] .p.on{display:inline}
++.ele-hole,.ele-ring,.ele-glowpos,.ele-pointer{transition:transform .42s cubic-bezier(.3,.7,.2,1),opacity .3s}
++.ele-paper-wrap{transform-box:view-box;transform-origin:150px 22px;transition:transform .8s cubic-bezier(.55,0,.25,1)}
++.ele[data-screen=up] .ele-paper-wrap{transform:scaleY(.02)}
++.ele[data-screen=up] .ele-ring,.ele[data-screen=up] .ele-glowpos{opacity:0}
++.ele[data-screen=down] .ele-pointer,.ele[data-screen=down] .ele-lifted-marks{opacity:0}
++.ele[data-screen=up] .ele-pointer{opacity:1}
++.ele[data-flying] .p.on{opacity:0}
++.ele-lifted-marks circle{fill:var(--indigo);stroke:#fff6d6;stroke-width:1.6}
++.ele-fig{display:block;overflow:visible}
++.ele-svg .ele-cord{transform-box:view-box;transform-origin:272px 22px}
++.ele-svg .fig-arm{transform-box:view-box;transition:transform .4s cubic-bezier(.3,.7,.2,1)}
++.ele-svg .arm-l{transform-origin:13px 27px}.ele-svg .arm-r{transform-origin:27px 27px}
++.ele-svg .fig-head{transform-box:view-box;transform-origin:20px 22px}
++/* idle life (disabled by comfort mode and prefers-reduced-motion) */
++.ele-svg .lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0)}
++.ele-svg .flap{transform-box:view-box;transform-origin:112px 100px}
++.ele-svg .sway{transform-box:view-box;transform-origin:78px 128px}
++.ele-svg .swish{transform-box:view-box;transform-origin:268px 92px}
++.ele-svg .breath{transform-box:view-box;transform-origin:190px 168px}
++.ele-svg .fig-breath{transform-box:view-box;transform-origin:20px 80px}
++@keyframes ele-ear{0%,100%{transform:scaleX(1)}45%{transform:scaleX(.8)}60%{transform:scaleX(.84)}}
++@keyframes ele-sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2.6deg)}}
++@keyframes ele-swish{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(6deg)}}
++@keyframes ele-breath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.014)}}
++@keyframes ele-blink{0%,90%,100%{transform:scaleY(0)}93%,96%{transform:scaleY(1)}}
++@keyframes ele-fig-breath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.018)}}
++@keyframes ele-flicker{0%,100%{opacity:.5}30%{opacity:.62}55%{opacity:.46}80%{opacity:.58}}
++@keyframes ele-cord{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
++@keyframes ele-arrive{from{opacity:0}to{opacity:1}}
++@keyframes ele-nod{0%,100%{transform:rotate(0)}35%{transform:rotate(7deg) translateY(.6px)}70%{transform:rotate(-3deg)}}
++@keyframes ele-turn{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
++@keyframes ele-card{0%,100%{transform:rotate(var(--r,-3deg))}50%{transform:rotate(calc(var(--r,-3deg) * -.6))}}
++.ele:not([data-still]) .ele-svg .flap{animation:ele-ear 3.8s ease-in-out infinite}
++.ele:not([data-still]) .ele-svg .sway{animation:ele-sway 5.2s ease-in-out infinite}
++.ele:not([data-still]) .ele-svg .swish{animation:ele-swish 2.9s ease-in-out infinite}
++.ele:not([data-still]) .ele-svg .breath{animation:ele-breath 4.4s ease-in-out infinite}
++.ele:not([data-still]) .ele-svg .lid{animation:ele-blink 5.6s linear infinite}
++.ele:not([data-still]) .ele-svg .fig-breath{animation:ele-fig-breath 3.6s ease-in-out infinite}
++.ele:not([data-still]) .ele-svg .lamp-glow{animation:ele-flicker 2.6s ease-in-out infinite}
++.ele:not([data-still])[data-screen=down] .p.on{animation:ele-arrive .28s ease-out}
++.ele:not([data-still]) .ele-svg .ele-cord{animation:ele-cord 3.3s ease-in-out infinite}
++.ele:not([data-still]) .ele-svg .fig-head.react{animation:ele-nod .6s ease-out}
++.ele:not([data-still]) .ele-turnaway{animation:ele-turn 3.4s ease-in-out infinite}
++.ele:not([data-still]) .ele-card{animation:ele-card 3s ease-in-out infinite}
++@media (prefers-reduced-motion:reduce){.ele *,.ele *::before,.ele *::after{animation:none!important;transition:none!important}}
++html.comfort .ele *,html.comfort .ele *::before,html.comfort .ele *::after{animation:none!important;transition:none!important}
++/* speech card */
++.ele-say{position:relative;margin:12px 0 8px;padding:10px 14px 12px;border:2px solid var(--wood);border-radius:12px;background:var(--paper);box-shadow:0 2px 0 rgba(119,69,42,.35)}
++.ele-say::before{content:"";position:absolute;left:46%;top:-9px;width:14px;height:14px;background:var(--paper);border-left:2px solid var(--wood);border-top:2px solid var(--wood);transform:rotate(45deg)}
++.ele-say .who{margin:0 0 4px;font-size:.88em;color:#5a4636}
++.ele-say .say-title{margin:0;font-weight:700}
++.ele-say ul{margin:4px 0 0;padding:0;list-style:none}
++.ele-say li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:3px 0}
++.ele-say .tag{font-size:.78em;padding:1px 9px;border-radius:999px;background:var(--indigo);color:#fff6d6;white-space:nowrap}
++.ele-say q{quotes:none;font-weight:700;font-size:1.12em}
++.ele-say .say-note{margin:6px 0 0;font-size:.82em;color:#5a4636}
++/* buttons */
++.ele button{font:inherit;color:var(--ink);min-width:48px;min-height:48px;padding:6px 10px;border:2px solid var(--wood);border-radius:12px;background:linear-gradient(#f8e7b2,#ecd08a);box-shadow:0 3px 0 rgba(119,69,42,.55);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;line-height:1.25}
++.ele button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(119,69,42,.55)}
++.ele button:focus-visible{outline:4px solid var(--indigo);outline-offset:2px}
++.ele button[aria-pressed=true]{background:var(--terra);color:#fff;border-color:#7d3420}
++.ele button[aria-disabled=true]{opacity:.55;cursor:not-allowed}
++.ele .seen::after{content:"";display:inline-block;width:.45em;height:.45em;margin-left:.35em;border-radius:50%;background:var(--indigo);vertical-align:.08em}
++.ele-parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px;margin:10px 0}
++.ele-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
++.ele-actions button{flex:1 1 auto}
++.ele-hint{margin:2px 0 0;font-size:.85em;color:#5a4636}
++.ele-q{margin:12px 0;padding:10px 12px 12px;border:2px dashed var(--wood);border-radius:12px;background:#f3e3b8}
++.ele-q h3{margin:0 0 4px;font-size:1.02em}
++.ele-q .q-label{display:inline-block;margin:0 0 6px;font-size:.8em;padding:1px 9px;border:1.5px solid var(--wood);border-radius:999px;background:var(--paper2)}
++.ele-q p{margin:6px 0}
++.ele-witness{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
++.ele-witness button{flex:1 1 auto}
++.ele-people{display:flex;flex-wrap:wrap;gap:8px 6px;justify-content:center;margin:6px 0}
++.ele-pers{flex:1 1 40%;max-width:48%;margin:0;text-align:center}
++.ele-pers .ele-fig{width:44px;height:auto;margin:0 auto}
++.ele-pers.flip .ele-fig{transform:scaleX(-1)}
++.ele-card{--r:-3deg;display:inline-block;max-width:100%;margin:0 0 6px;padding:2px 10px;border:2px solid var(--terra);border-radius:8px;background:var(--paper);font-weight:700;transform:rotate(var(--r));overflow-wrap:anywhere}
++.ele-pers.flip .ele-card{--r:3deg}
++.ele-pers figcaption{font-size:.85em;color:#4a3a2c}
++.ele-closing{margin:14px 0 4px;padding:12px 14px;border:2px solid var(--indigo);border-radius:12px;background:#f7efd8}
++.ele-closing h3{margin:12px 0 4px;font-size:1.05em;color:var(--indigo)}
++.ele-closing h3:first-child{margin-top:0}
++.ele-closing p{margin:4px 0}
++.ele-closing blockquote{margin:6px 0;padding:2px 0 2px 10px;border-left:4px solid var(--ochre)}
++.ele-closing .src{display:block;font-size:.82em;color:#5a4636}
++.ele-closing .wit{margin:6px 0}
++.ele-closing .wit strong{font-size:.88em;padding:1px 9px;border-radius:999px;background:var(--indigo);color:#fff6d6;margin-right:6px}
++.ele-closing .note{font-size:.88em;color:#4a3a2c}
++/* comfort: text >= 28px, controls >= 56px, no motion, no hover-only things */
++html.comfort .ele,html.comfort .ele *{font-size:28px!important;line-height:1.5}
++html.comfort .ele button{min-width:56px;min-height:56px;padding:8px 14px}
++html.comfort .ele-parts{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
++html.comfort .ele-pers{flex:1 1 100%;max-width:100%}
++html.comfort .ele-pers .ele-fig{width:56px}
++html.comfort .ele-labels li{padding:4px 12px}
++`;
+diff --git a/runtime/stages/elephant.view.mjs b/runtime/stages/elephant.view.mjs
+new file mode 100644
+index 0000000..a7d163b
+--- /dev/null
++++ b/runtime/stages/elephant.view.mjs
+@@ -0,0 +1,224 @@
++// View for the elephant scene. Contract: mount(el, ctx) -> { update(state, prev), dispose() }.
++// The view never mutates state; it only calls ctx.dispatch. All DOM, timers and listeners are removed by dispose().
++import scene from "../../content/scenes/elephant.scene.mjs";
++import { PARTS, partById, WITNESSES, QUARREL_MAX, MODEL_NOTE } from "./elephant.data.mjs";
++import { MIN_TO_ARGUE } from "./elephant.mjs";
++import { stageSvg, figureSvg, FIGURE, CORD, W, PAPER_Y0, PAPER_Y1 } from "./elephant.art.mjs";
++import { CSS } from "./elephant.style.mjs";
++
++const REST = Object.freeze({ cx: 150, cy: 124 });
++const FIELD_LABEL = Object.freeze({ story: "命題「故事」欄", differences: "命題「差異」欄", support: "證據「支持」欄" });
++const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
++
++export function mount(el, ctx) {
++  const doc = el.ownerDocument, win = doc.defaultView;
++  const style = doc.createElement("style");
++  style.setAttribute("data-ele-style", "");
++  style.textContent = CSS;
++  const root = doc.createElement("div");
++  root.className = "ele";
++  root.dataset.screen = "down";
++  if (ctx.reducedMotion) root.dataset.still = "";
++  root.innerHTML = `
++    <ul class="ele-labels" aria-label="圖像說明">${scene.labels.map(l => `<li>${esc(l)}</li>`).join("")}</ul>
++    <div class="ele-stage" data-role="stage">${stageSvg({ label: "紙屏後有一頭大象，屏上只開一個小窗" })}</div>
++    <div class="ele-say" data-role="say"></div>
++    <div class="ele-parts" role="group" aria-label="${esc(scene.verbLabel)}">${PARTS.map(p => `<button type="button" data-act="look" data-part="${p.id}" aria-pressed="false" aria-label="摸${esc(p.label)}">摸${esc(p.label)}</button>`).join("")}</div>
++    <div class="ele-actions">
++      <button type="button" data-act="argue">讓大家各說各的</button>
++      <button type="button" data-act="lift">拉開紙屏</button>
++      <button type="button" data-act="reset">重新開始</button>
++    </div>
++    <p class="ele-hint" data-role="hint"></p>
++    <section class="ele-q" data-role="quarrel" hidden aria-label="現代改編：各說各的">
++      <span class="q-label">現代改編／示意</span>
++      <h3>各說各的</h3>
++      <p data-role="qtext"></p>
++      <div class="ele-people" data-role="people"></div>
++      <div class="ele-witness" role="group" aria-label="用哪一個傳承的說法">${Object.entries(WITNESSES).map(([k, w]) => `<button type="button" data-act="witness" data-w="${k}" aria-pressed="false">${esc(w.tag)}</button>`).join("")}</div>
++    </section>
++    <section class="ele-closing" data-role="closing" hidden aria-label="結語"></section>`;
++  el.append(style, root);
++
++  const $ = s => root.querySelector(s);
++  const stage = $('[data-role="stage"]'), svg = $(".ele-svg"), say = $('[data-role="say"]'), hint = $('[data-role="hint"]');
++  const quarrel = $('[data-role="quarrel"]'), people = $('[data-role="people"]'), qtext = $('[data-role="qtext"]'), closing = $('[data-role="closing"]');
++  const moveEls = [...svg.querySelectorAll(".ele-hole,.ele-ring,.ele-glowpos,.ele-pointer")];
++  const partEls = new Map([...svg.querySelectorAll(".p")].map(n => [n.dataset.part, n]));
++  const marks = svg.querySelector(".ele-lifted-marks"), figHead = svg.querySelector(".ele-person .fig-head");
++  const armL = svg.querySelector(".ele-person .arm-l"), armR = svg.querySelector(".ele-person .arm-r");
++  const btn = (act, part) => root.querySelector(`button[data-act="${act}"]${part ? `[data-part="${part}"]` : ""}`);
++  const argueBtn = btn("argue"), liftBtn = btn("lift"), resetBtn = btn("reset");
++
++  const timers = new Set(), offs = [];
++  let disposed = false, shown = null, posKey = "";
++  const on = (t, type, fn, opts) => { t.addEventListener(type, fn, opts); offs.push(() => t.removeEventListener(type, fn, opts)); };
++  const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); if (!disposed) fn(); }, ms); timers.add(id); return id; };
++  const still = () => !!(ctx.reducedMotion || ctx.comfort || doc.documentElement.classList.contains("comfort") || (win.matchMedia && win.matchMedia("(prefers-reduced-motion: reduce)").matches));
++
++  // ---- helpers ---------------------------------------------------------------------------------------
++  function setWindow(cx, cy) {
++    const k = cx + "," + cy;
++    if (k === posKey) return;
++    posKey = k;
++    for (const n of moveEls) n.style.transform = `translate(${cx}px,${cy}px)`;
++    aimArm(cx, cy);
++  }
++  function aimArm(cx, cy) {
++    const right = cx >= FIGURE.x + 20 * FIGURE.scale;
++    const sx = FIGURE.x + (right ? FIGURE.shoulderR[0] : FIGURE.shoulderL[0]) * FIGURE.scale, sy = FIGURE.y + 27 * FIGURE.scale;
++    const dx = cx - sx, dy = cy - sy, len = Math.hypot(dx, dy) || 1;
++    let phi = (Math.atan2(-dx / len, dy / len) * 180) / Math.PI;
++    phi = right ? Math.max(-155, Math.min(-25, phi)) : Math.min(155, Math.max(25, phi));
++    const at = shown;
++    (right ? armR : armL).style.transform = at || cx !== REST.cx ? `rotate(${phi.toFixed(1)}deg)` : "";
++    (right ? armL : armR).style.transform = "";
++  }
++  const sayHtml = at => {
++    if (!at) return `<p class="who">現代改編／示意</p><p class="say-title">${esc(scene.invite)}</p>`;
++    const p = partById(at);
++    const rows = k => WITNESSES[k] && p[k].map(a => `<li><span class="tag">${esc(WITNESSES[k].tag)}</span><q>「${esc(a.text)}」</q></li>`).join("");
++    return `<p class="who">窗口裡的人（示意）摸到${esc(p.label)}，說：</p><ul>${rows("pali")}${rows("han")}</ul><p class="say-note">兩個傳承各列各的，不合併。</p>`;
++  };
++  const answerLine = at => { const p = partById(at); return `${WITNESSES.pali.tag}：${p.pali.map(a => a.text).join("、")}。${WITNESSES.han.tag}：${p.han.map(a => a.text).join("、")}。`; };
++
++  function peopleHtml(g) {
++    const w = g.witness;
++    return g.seen.slice(0, QUARREL_MAX).map((id, i) => {
++      const p = partById(id), objs = p[w].map(a => a.obj).join("、");
++      return `<figure class="ele-pers ${i % 2 ? "flip" : ""}"><div class="ele-card">${esc(objs)}</div><div class="ele-turnaway">${figureSvg()}</div><figcaption>摸${esc(p.label)}</figcaption></figure>`;
++    }).join("");
++  }
++  function closingHtml(g) {
++    const names = g.seen.map(id => partById(id).label);
++    const mine = names.length ? `你隔著紙屏摸過：${names.join("、")}。` : "你沒有隔著紙屏摸，直接拉開了它。";
++    const cq = scene.claimQuotes.map(q => `<blockquote>「${esc(q.snippet)}」<span class="src">${esc(FIELD_LABEL[q.field])}（兩個傳承共同整理，非逐字引文）</span></blockquote>`).join("");
++    const wit = ["pali", "han"].map(k => {
++      const w = WITNESSES[k], q = scene.quotes.find(x => x.witness === w.id && x.field === "support");
++      return `<p class="wit"><strong>${esc(w.tag)}</strong>${esc(w.title)}，${esc(w.locator)}${q ? `；證據欄：「${esc(q.snippet)}」` : ""}</p>`;
++    }).join("");
++    return `<h3>你看到的</h3><p>${esc(scene.closing.saw)}</p><p>${esc(mine)}</p>
++      <h3>經文說的</h3>${cq}${wit}
++      <h3>模型的限制</h3><p>${esc(scene.closing.limits)}</p><p class="note">現代改編／示意：${esc(MODEL_NOTE)}</p>`;
++  }
++
++  function showPart(at) {
++    for (const [id, n] of partEls) n.classList.toggle("on", id === at);
++  }
++  function renderMarks(g) {
++    marks.innerHTML = g.seen.map(id => { const p = partById(id); return `<circle cx="${p.cx}" cy="${p.cy - 24}" r="4.6"></circle>`; }).join("");
++  }
++  function announceFor(g, p) {
++    if (!p) return "";
++    if (g.seen.length === 0 && p.seen.length > 0) return "重新開始。紙屏放下，小窗回到中間。";
++    if (g.at !== p.at && g.at) return `摸到${partById(g.at).label}。${answerLine(g.at)}`;
++    if (g.screen !== p.screen) return g.screen === "up" ? "紙屏升起，整頭象一次看見。每個人原本都只摸到一處。" : "紙屏放回，小窗又只露出一小塊。";
++    if (g.argued !== p.argued) return g.argued ? "大家各說各的，每個人只說自己摸到的一處。現代改編，沒有任何打鬥。" : "回到紙屏的小窗。";
++    if (g.witness !== p.witness) return `各說各的改用${WITNESSES[g.witness].tag}的說法。`;
++    return "";
++  }
++
++  // ---- render ----------------------------------------------------------------------------------------
++  function update(state, prev) {
++    if (disposed) return;
++    const g = state.game, pg = prev && prev.game;
++    root.dataset.screen = g.screen;
++    root.dataset.argued = g.argued ? "1" : "0";
++    if (g.at) root.dataset.at = g.at; else delete root.dataset.at;
++
++    const target = g.at ? partById(g.at) : null;
++    const prevAt = shown;
++    const moved = target ? target.id !== prevAt : prevAt !== null;
++    shown = g.at;
++    setWindow(target ? target.cx : REST.cx, target ? target.cy : REST.cy);
++    if (g.screen === "down" && moved && !still()) {
++      showPart(null);
++      root.setAttribute("data-flying", "");
++      for (const t of timers) { clearTimeout(t); timers.delete(t); }
++      later(() => { showPart(shown); root.removeAttribute("data-flying"); }, 380);
++    } else {
++      for (const t of timers) { clearTimeout(t); timers.delete(t); }
++      root.removeAttribute("data-flying");
++      showPart(g.at);
++    }
++    if (moved && figHead && !still()) { figHead.classList.remove("react"); void root.offsetWidth; figHead.classList.add("react"); }
++    svg.setAttribute("aria-label", target ? `紙屏後有一頭大象，小窗現在露出${target.label}` + (g.screen === "up" ? "；紙屏已升起" : "") : "紙屏後有一頭大象，屏上只開一個小窗");
++
++    say.innerHTML = sayHtml(g.at);
++    for (const p of PARTS) {
++      const b = btn("look", p.id);
++      b.setAttribute("aria-pressed", String(g.at === p.id));
++      b.classList.toggle("seen", g.seen.includes(p.id));
++    }
++    renderMarks(g);
++
++    const canArgue = g.seen.length >= MIN_TO_ARGUE;
++    argueBtn.dataset.act = g.argued ? "calm" : "argue";
++    argueBtn.textContent = g.argued ? "回到小窗" : "讓大家各說各的";
++    argueBtn.setAttribute("aria-disabled", String(!g.argued && !canArgue));
++    hint.textContent = !g.argued && !canArgue ? `先摸到${MIN_TO_ARGUE}處以上，才有人可以各說各的。` : "";
++    liftBtn.dataset.act = g.screen === "up" ? "lower" : "lift";
++    liftBtn.textContent = g.screen === "up" ? "放回紙屏" : "拉開紙屏";
++
++    quarrel.hidden = !g.argued;
++    if (g.argued) {
++      people.innerHTML = peopleHtml(g);
++      qtext.textContent = `每個人舉著自己摸到的一處（${WITNESSES[g.witness].tag}的說法），背對背各說各的。畫面沒有打鬥。` + (g.seen.length > QUARREL_MAX ? `畫面只畫最先摸的${QUARREL_MAX}位。` : "");
++      for (const b of root.querySelectorAll('button[data-act="witness"]')) b.setAttribute("aria-pressed", String(b.dataset.w === g.witness));
++    }
++    closing.hidden = g.screen !== "up";
++    if (g.screen === "up") closing.innerHTML = closingHtml(g);
++
++    const msg = announceFor(g, pg);
++    if (msg && pg) ctx.announce(msg);
++  }
++
++  // ---- input: one delegated click listener (buttons), plus optional tap/drag on the paper ------------------
++  on(root, "click", e => {
++    const b = e.target.closest && e.target.closest("button[data-act]");
++    if (!b || !root.contains(b)) return;
++    const a = b.dataset.act;
++    if (a === "look") ctx.dispatch({ type: "LOOK", part: b.dataset.part });
++    else if (a === "witness") ctx.dispatch({ type: "SET_WITNESS", witness: b.dataset.w });
++    else if (a === "argue") { if (b.getAttribute("aria-disabled") === "true") ctx.announce(`先摸到${MIN_TO_ARGUE}處以上，才有人可以各說各的。`); else ctx.dispatch({ type: "ARGUE" }); }
++    else if (a === "calm") ctx.dispatch({ type: "CALM" });
++    else if (a === "lift") ctx.dispatch({ type: "LIFT" });
++    else if (a === "lower") ctx.dispatch({ type: "LOWER" });
++    else if (a === "reset") ctx.dispatch({ type: "RESET" });
++  });
++
++  const nearest = (cx, cy) => { let best = null, bd = Infinity; for (const p of PARTS) { const d = (p.cx - cx) ** 2 + (p.cy - cy) ** 2; if (d < bd) { bd = d; best = p; } } return best; };
++  const toUnits = e => { const r = svg.getBoundingClientRect(); const k = W / (r.width || W); return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; };
++  let press = null;
++  const inCord = u => u.x >= CORD.x0 && u.x <= CORD.x1 && u.y >= CORD.y0 && u.y <= CORD.y1;
++  on(stage, "pointerdown", e => { if (e.button > 0) return; const u = toUnits(e); if (u.y < PAPER_Y0 - 14 || u.y > PAPER_Y1 + 6) return; press = { id: e.pointerId, sx: e.clientX, sy: e.clientY, drag: false, cord: inCord(u) }; });
++  on(stage, "pointermove", e => {
++    if (!press || press.id !== e.pointerId || press.cord) return;
++    if (!press.drag && Math.abs(e.clientX - press.sx) > 8 && Math.abs(e.clientX - press.sx) > Math.abs(e.clientY - press.sy)) { press.drag = true; try { stage.setPointerCapture(e.pointerId); } catch {} }
++    if (press.drag) { const u = toUnits(e), p = nearest(u.x, u.y); ctx.dispatch({ type: "LOOK", part: p.id }); }
++  });
++  on(stage, "pointerup", e => {
++    if (!press || press.id !== e.pointerId) return;
++    const was = press; press = null;
++    try { stage.releasePointerCapture(e.pointerId); } catch {}
++    if (was.drag) return;
++    const u = toUnits(e);
++    if (was.cord) { ctx.dispatch({ type: ctx.getState().game.screen === "up" ? "LOWER" : "LIFT" }); return; } ctx.dispatch({ type: "LOOK", part: nearest(u.x, u.y).id });
++  });
++  on(stage, "pointercancel", () => { press = null; });
++
++  update(ctx.getState(), null);
++
++  return {
++    update,
++    dispose() {
++      if (disposed) return;
++      disposed = true;
++      for (const t of timers) clearTimeout(t);
++      timers.clear();
++      while (offs.length) offs.pop()();
++      root.remove();
++      style.remove();
++    }
++  };
++}
+diff --git a/tests/v2/elephant/e2e.mjs b/tests/v2/elephant/e2e.mjs
+new file mode 100644
+index 0000000..53eae8c
+--- /dev/null
++++ b/tests/v2/elephant/e2e.mjs
+@@ -0,0 +1,369 @@
++// Browser tests for the elephant scene (chromium only). Run: node tests/v2/elephant/e2e.mjs
++// Env: SHOTS_DIR overrides the screenshot folder (default lives in the session scratchpad, never inside the repo).
++import { mkdirSync } from "node:fs";
++import { startServer } from "./server.mjs";
++
++let chromium;
++try { ({ chromium } = await import("playwright")); } catch { ({ chromium } = await import("/usr/local/lib/node_modules_global/playwright/index.mjs")); }
++
++const SHOTS = process.env.SHOTS_DIR || "/tmp/claude-0/s/044939893251/scratchpad/shots-elephant";
++mkdirSync(SHOTS, { recursive: true });
++const VIEWPORTS = [{ w: 320, h: 640, touch: true }, { w: 390, h: 844, touch: true }, { w: 1440, h: 900, touch: false }];
++const FORBIDDEN = ["盲", "瞎", "蒙眼", "分數", "得分", "排名", "計時", "倒數", "答對", "答錯", "正確答案", "測驗", "高興", "好笑"];
++const PART_LABELS = ["摸象鼻", "摸象牙", "摸象頭", "摸象耳", "摸身側", "摸前腿", "摸後腿", "摸象尾"];
++
++let passed = 0, failed = 0;
++const failures = [];
++function check(name, cond, detail = "") {
++  if (cond) { passed++; return; }
++  failed++; failures.push(name + (detail ? " :: " + detail : "")); console.log("  FAIL", name, detail);
++}
++
++const srv = await startServer();
++const BASE = `http://127.0.0.1:${srv.port}/tests/v2/elephant/harness.html`;
++const browser = await chromium.launch();
++
++async function open(vp, { comfort = false, rm = false, query = "" } = {}) {
++  const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, hasTouch: !!vp.touch, deviceScaleFactor: 2, reducedMotion: rm ? "reduce" : "no-preference" });
++  const page = await ctx.newPage();
++  const errors = [], requests = [];
++  page.on("console", m => { if (m.type() === "error" || m.type() === "warning") errors.push(m.type() + ": " + m.text()); });
++  page.on("pageerror", e => errors.push("pageerror: " + e.message));
++  page.on("requestfailed", r => errors.push("requestfailed: " + r.url()));
++  page.on("request", r => requests.push(r.url()));
++  await page.goto(`${BASE}?${comfort ? "comfort=1&" : ""}${query}`);
++  await page.waitForSelector(".ele");
++  return { ctx, page, errors, requests, vp };
++}
++const state = page => page.evaluate(() => JSON.parse(JSON.stringify(window.__h.store.getState().game)));
++const histLen = page => page.evaluate(() => window.__h.store.getState().history.length);
++const act = async (s, selector) => { const l = s.page.locator(selector).first(); await l.scrollIntoViewIfNeeded(); if (s.vp.touch) await l.tap({ force: true }); else await l.click({ force: true }); };
++const settle = (page, ms = 520) => page.waitForTimeout(ms);
++const visibleText = page => page.evaluate(() => document.querySelector(".ele").innerText);
++const partOn = (page, id) => page.waitForFunction(i => document.querySelector(`.p-${i}`)?.classList.contains("on"), id, { timeout: 3000 });
++async function shot(page, name) { await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true }); }
++
++// ---- measurement helpers (run in page) --------------------------------------------------------------------
++const measure = page => page.evaluate(() => {
++  const root = document.querySelector(".ele");
++  const vis = n => { const r = n.getBoundingClientRect(); const cs = getComputedStyle(n); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none"; };
++  const buttons = [...root.querySelectorAll("button")].filter(vis).map(b => { const r = b.getBoundingClientRect(); return { label: b.getAttribute("aria-label") || b.textContent.trim(), w: r.width, h: r.height, fs: parseFloat(getComputedStyle(b).fontSize) }; });
++  const small = [];
++  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
++  for (let n; (n = walker.nextNode());) {
++    if (!n.nodeValue.trim()) continue;
++    const el = n.parentElement;
++    if (el.closest("style,svg,script") || !vis(el)) continue;
++    const fs = parseFloat(getComputedStyle(el).fontSize);
++    small.push({ t: n.nodeValue.trim().slice(0, 20), fs });
++  }
++  return { buttons, texts: small, overflowX: document.scrollingElement.scrollWidth - window.innerWidth };
++});
++const overlaps = page => page.evaluate(async () => {
++  const root = document.querySelector(".ele");
++  const btns = [...root.querySelectorAll("button")].filter(b => { const r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
++  const bad = [];
++  for (const b of btns) {
++    b.scrollIntoView({ block: "center" });
++    await new Promise(r => requestAnimationFrame(r));
++    const r = b.getBoundingClientRect();
++    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
++    if (!hit || hit.closest("button") !== b) bad.push("center:" + b.textContent.trim() + "->" + (hit && hit.tagName));
++  }
++  const rects = btns.map(b => ({ l: b.textContent.trim(), r: b.getBoundingClientRect() }));
++  for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
++    const a = rects[i].r, c = rects[j].r;
++    if (a.left < c.right - 0.5 && c.left < a.right - 0.5 && a.top < c.bottom - 0.5 && c.top < a.bottom - 0.5) bad.push("rects:" + rects[i].l + "x" + rects[j].l);
++  }
++  return { count: btns.length, bad };
++});
++function assertComfort(tag, m) {
++  const smallBtn = m.buttons.filter(b => b.w < 56 - 0.5 || b.h < 56 - 0.5);
++  const smallTxt = m.texts.filter(t => t.fs < 28 - 0.01);
++  check(`${tag}: controls >=56x56`, smallBtn.length === 0, JSON.stringify(smallBtn.slice(0, 3)));
++  check(`${tag}: text >=28px`, smallTxt.length === 0, JSON.stringify(smallTxt.slice(0, 3)));
++  check(`${tag}: no horizontal overflow`, m.overflowX <= 1, String(m.overflowX));
++}
++const pixel = async (page, ux, uy) => {
++  await page.locator(".ele-svg").scrollIntoViewIfNeeded();
++  await page.waitForTimeout(30);
++  const box = await page.locator(".ele-svg").boundingBox();
++  const k = box.width / 300;
++  const png = await page.screenshot({ clip: { x: box.x + ux * k - 1, y: box.y + uy * k - 1, width: 3, height: 3 } });
++  return page.evaluate(async b64 => {
++    const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode();
++    const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const g = c.getContext("2d"); g.drawImage(img, 0, 0);
++    const d = g.getImageData(Math.floor(img.width / 2), Math.floor(img.height / 2), 1, 1).data; return [d[0], d[1], d[2]];
++  }, png.toString("base64"));
++};
++const isPaper = ([r, g, b]) => r > 205 && g > 185 && b > 130 && r - b > 30;
++
++// ---- 1. full tap flow (normal and comfort, every viewport) ------------------------------------------------
++async function tapFlow(vp, comfort) {
++  const tag = `${vp.w}${comfort ? " comfort" : ""}`;
++  const s = await open(vp, { comfort });
++  const { page } = s;
++  const wait = comfort ? 60 : 520;
++  let st = await state(page);
++  check(`${tag}: starts behind the screen, nothing touched`, st.screen === "down" && st.at === null && st.seen.length === 0);
++  check(`${tag}: eight part buttons plus argue/lift/reset`, (await page.locator(".ele-parts button").count()) === 8);
++  check(`${tag}: part labels`, JSON.stringify(await page.locator(".ele-parts button").allTextContents()) === JSON.stringify(PART_LABELS));
++  check(`${tag}: argue disabled until two parts`, (await page.getAttribute("button[data-act=argue]", "aria-disabled")) === "true");
++  const before = await histLen(page);
++  await act(s, "button[data-act=argue]");
++  check(`${tag}: disabled argue is a no-op`, (await histLen(page)) === before && !(await state(page)).argued);
++  if (vp.w === 390 && !comfort) await shot(page, "01-initial");
++  if (!comfort) {
++    const first = await page.evaluate(() => { const b = document.querySelector("button[data-part=trunk]").getBoundingClientRect(); const r = document.querySelector(".ele-parts").getBoundingClientRect(); return { top: b.top, bottom: r.bottom, h: innerHeight }; });
++    check(`${tag}: the verb buttons are on the first screen`, vp.w !== 390 || first.bottom <= first.h, JSON.stringify(first));
++  }
++  {
++    await page.locator(".ele-svg").scrollIntoViewIfNeeded();
++    const b2 = await page.locator(".ele-svg").boundingBox();
++    const x = b2.x + 272 * (b2.width / 300), y = b2.y + 60 * (b2.width / 300);
++    await (vp.touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
++    check(`${tag}: pulling the cord lifts the screen`, (await state(page)).screen === "up");
++    await (vp.touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
++    check(`${tag}: pulling it again lowers the screen`, (await state(page)).screen === "down" && (await state(page)).seen.length === 0);
++  }
++  check(`${tag}: elephant hidden behind paper at start`, isPaper(await pixel(page, 206, 106)) && isPaper(await pixel(page, 50, 170)) && isPaper(await pixel(page, 266, 190)));
++
++  await act(s, "button[data-part=ear]"); await settle(page, wait); await partOn(page, "ear");
++  st = await state(page);
++  check(`${tag}: LOOK ear`, st.at === "ear" && st.seen.join() === "ear");
++  let txt = await visibleText(page);
++  check(`${tag}: ear answers labeled by witness`, txt.includes("巴利 Ud 6.4") && txt.includes("「耳如簸箕」") && txt.includes("漢譯 DA30") && txt.includes("「耳如箕」"));
++  const shown = await page.evaluate(() => [...document.querySelectorAll(".ele-svg .p")].filter(n => getComputedStyle(n).display !== "none").map(n => n.dataset.part));
++  check(`${tag}: only the touched part exists behind the paper`, shown.join() === "ear", shown.join());
++  if (!comfort) {
++    const pts = [[146, 104], [165, 95], [130, 120], [177, 104]];
++    const withPart = []; for (const [x, y] of pts) withPart.push(await pixel(page, x, y));
++    await page.addStyleTag({ content: ".ele-svg .p{display:none!important}" });
++    const without = []; for (const [x, y] of pts) without.push(await pixel(page, x, y));
++    check(`${tag}: window really shows the ear (opening differs when parts are removed)`, withPart.reduce((n, p, i) => n + p.reduce((m, v, j) => m + Math.abs(v - without[i][j]), 0), 0) > 40, JSON.stringify([withPart, without]));
++    await page.evaluate(() => document.head.lastElementChild.remove());
++    check(`${tag}: the rest stays hidden`, isPaper(await pixel(page, 206, 106)) && isPaper(await pixel(page, 50, 170)));
++  }
++  check(`${tag}: announced`, (await page.evaluate(() => window.__h.announced.join("|"))).includes("耳如簸箕"));
++  if (vp.w === 390 && !comfort) await shot(page, "02-ear");
++
++  await act(s, "button[data-part=head]"); await settle(page, wait); await partOn(page, "head");
++  txt = await visibleText(page);
++  check(`${tag}: head answers`, txt.includes("「頭如罐」") && txt.includes("「頭如鼎」"));
++  await act(s, "button[data-part=trunk]"); await settle(page, wait); await partOn(page, "trunk");
++  txt = await visibleText(page);
++  check(`${tag}: trunk answers`, txt.includes("「鼻如犁轅」") && txt.includes("「鼻如曲轅」"));
++  if (vp.w === 390 && !comfort) await shot(page, "03-trunk");
++  await act(s, "button[data-part=tusk]"); await settle(page, wait);
++  check(`${tag}: tusk keeps the textual-variant note`, (await visibleText(page)).includes("牙如樁（本電子校本 khīlo，其他校本異讀）"));
++  await act(s, "button[data-part=tail]"); await settle(page, wait);
++  check(`${tag}: tail lists both Pali parts and the Han part under their witnesses`, await page.evaluate(() => { const li = [...document.querySelectorAll(".ele-say li")].map(l => l.textContent); return li.length === 3 && li[0].includes("巴利") && li[0].includes("尾如杵") && li[1].includes("巴利") && li[1].includes("尾端如掃帚") && li[2].includes("漢譯") && li[2].includes("尾如絙"); }));
++  st = await state(page);
++  check(`${tag}: reselect same part is a no-op`, await (async () => { const h = await histLen(page); await act(s, "button[data-part=tail]"); return (await histLen(page)) === h; })());
++
++  if (comfort) assertComfort(`${tag} [exploring]`, await measure(page));
++  const ov0 = await overlaps(page); check(`${tag}: no overlapping/obscured controls [exploring]`, ov0.bad.length === 0, ov0.bad.join(","));
++
++  // quarrel
++  check(`${tag}: argue enabled after several parts`, (await page.getAttribute("button[data-act=argue]", "aria-disabled")) === "false");
++  await act(s, "button[data-act=argue]"); await settle(page, 120);
++  st = await state(page);
++  check(`${tag}: ARGUE`, st.argued === true);
++  const q = await page.evaluate(() => { const q = document.querySelector("[data-role=quarrel]"); return { vis: !q.hidden, n: q.querySelectorAll(".ele-pers").length, cards: [...q.querySelectorAll(".ele-card")].map(c => c.textContent), label: q.querySelector(".q-label").textContent, text: q.innerText }; });
++  check(`${tag}: quarrel visible, labeled, at most four persons`, q.vis && q.n === 4 && q.label === "現代改編／示意", JSON.stringify(q));
++  check(`${tag}: quarrel cards are Ud 6.4 objects by default`, q.cards.join() === "簸箕,罐,犁轅,樁", q.cards.join());
++  check(`${tag}: quarrel says there is no fighting`, q.text.includes("沒有打鬥"));
++  if (vp.w === 390 && !comfort) await shot(page, "04-quarrel-pali");
++  await act(s, "button[data-act=witness][data-w=han]"); await settle(page, 120);
++  const cards2 = await page.locator(".ele-card").allTextContents();
++  check(`${tag}: switching witness switches the list, never merges`, cards2.join() === "箕,鼎,曲轅,杵", cards2.join());
++  if (vp.w === 390 && !comfort) await shot(page, "05-quarrel-han");
++  if (comfort) assertComfort(`${tag} [quarrel]`, await measure(page));
++  const ov1 = await overlaps(page); check(`${tag}: no overlapping controls [quarrel]`, ov1.bad.length === 0, ov1.bad.join(","));
++  await act(s, "button[data-act=calm]");
++  check(`${tag}: CALM`, (await state(page)).argued === false);
++
++  // lift: whole elephant + closing
++  await act(s, "button[data-act=lift]"); await settle(page, comfort ? 60 : 1000);
++  st = await state(page);
++  check(`${tag}: LIFT`, st.screen === "up");
++  const up = await page.evaluate(() => ({ parts: [...document.querySelectorAll(".ele-svg .p")].filter(n => getComputedStyle(n).display !== "none").length, closing: !document.querySelector("[data-role=closing]").hidden, text: document.querySelector("[data-role=closing]").innerText }));
++  check(`${tag}: whole elephant (8 parts) visible`, up.parts === 8);
++  check(`${tag}: closing has the three headings`, up.closing && ["你看到的", "經文說的", "模型的限制"].every(h => up.text.includes(h)));
++  check(`${tag}: closing quotes registry text + witness titles/locators`, up.text.includes("有人摸頭，說像容器") && up.text.includes("Ud 6.4:2–16、17–30、31–33") && up.text.includes("《長阿含》第30經〈世記經・龍鳥品〉") && up.text.includes("視覺障礙與能否理解事物無必然關係；遊戲不是模擬視障者"));
++  check(`${tag}: closing lists the touched parts`, up.text.includes("你隔著紙屏摸過：象耳、象頭、象鼻、象牙、象尾"));
++  if (!comfort) check(`${tag}: elephant is really visible after lift`, !isPaper(await pixel(page, 206, 106)) && !isPaper(await pixel(page, 146, 104)));
++  if (vp.w === 390 && !comfort) await shot(page, "06-lifted-closing");
++  if (comfort) assertComfort(`${tag} [lifted]`, await measure(page));
++  const ov2 = await overlaps(page); check(`${tag}: no overlapping controls [lifted]`, ov2.bad.length === 0, ov2.bad.join(","));
++  const seenBefore = (await state(page)).seen.length;
++  await page.locator(".ele-stage").scrollIntoViewIfNeeded();
++  const box = await page.locator(".ele-svg").boundingBox();
++  await (vp.touch ? page.touchscreen.tap(box.x + box.width * (150 / 300), box.y + box.height * (180 / 330)) : page.mouse.click(box.x + box.width * (150 / 300), box.y + box.height * (180 / 330)));
++  st = await state(page);
++  check(`${tag}: tapping the lifted elephant highlights a part without adding to touched`, st.at === "foreleg" && st.seen.length === seenBefore, JSON.stringify(st));
++  await act(s, "button[data-act=lower]"); await settle(page, 100);
++  check(`${tag}: LOWER`, (await state(page)).screen === "down");
++
++  // retry / reset
++  await act(s, "button[data-act=reset]"); await settle(page, 100);
++  st = await state(page);
++  check(`${tag}: RESET restores the initial game`, st.screen === "down" && st.at === null && st.seen.length === 0 && !st.argued);
++  check(`${tag}: after reset the elephant is hidden again`, !comfort ? isPaper(await pixel(page, 206, 106)) : true);
++  check(`${tag}: closing and quarrel hidden after reset`, await page.evaluate(() => document.querySelector("[data-role=closing]").hidden && document.querySelector("[data-role=quarrel]").hidden));
++  if (comfort) assertComfort(`${tag} [reset]`, await measure(page));
++  if (vp.w === 390 && comfort) await shot(page, "07-comfort-initial");
++  const ov3 = await overlaps(page); check(`${tag}: no overlapping controls [reset]`, ov3.bad.length === 0, ov3.bad.join(","));
++
++  // retry works: play again
++  await act(s, "button[data-part=body]"); await settle(page, wait);
++  check(`${tag}: replay after reset`, (await state(page)).seen.join() === "body");
++
++  const all = await visibleText(page);
++  for (const w of FORBIDDEN) check(`${tag}: no forbidden term ${w}`, !all.includes(w));
++  check(`${tag}: no external network requests`, s.requests.every(u => u.startsWith("http://127.0.0.1:" + srv.port)), s.requests.filter(u => !u.startsWith("http://127.0.0.1")).join());
++  check(`${tag}: zero console errors`, s.errors.length === 0, s.errors.join(" | "));
++  await s.ctx.close();
++}
++
++// ---- 2. keyboard-only flow --------------------------------------------------------------------------------
++async function keyboardFlow(vp, comfort) {
++  const tag = `kbd ${vp.w}${comfort ? " comfort" : ""}`;
++  const s = await open({ ...vp, touch: false }, { comfort });
++  const { page } = s;
++  const label = () => page.evaluate(() => { const a = document.activeElement; return a && a.tagName === "BUTTON" ? (a.getAttribute("aria-label") || a.textContent.trim()) : "(" + (a.tagName || "none") + ")"; });
++  const seq = [];
++  for (let i = 0; i < 11; i++) { await page.keyboard.press("Tab"); seq.push(await label()); }
++  check(`${tag}: tab order parts -> argue -> lift -> reset`, JSON.stringify(seq.slice(0, 11)) === JSON.stringify([...PART_LABELS, "讓大家各說各的", "拉開紙屏", "重新開始"]), seq.join(","));
++  check(`${tag}: focus ring visible`, await page.evaluate(() => { const a = document.activeElement; return parseFloat(getComputedStyle(a).outlineWidth) >= 3 && getComputedStyle(a).outlineStyle !== "none"; }));
++  // restart tab walk on a fresh load and operate by keys only
++  await page.reload(); await page.waitForSelector(".ele");
++  await page.keyboard.press("Tab"); check(`${tag}: first Tab lands on trunk`, (await label()) === "摸象鼻");
++  await page.keyboard.press("Space"); check(`${tag}: Space looks`, (await state(page)).at === "trunk");
++  await page.keyboard.press("Tab"); await page.keyboard.press("Tab"); check(`${tag}: head focused`, (await label()) === "摸象頭");
++  await page.keyboard.press("Enter"); check(`${tag}: Enter looks`, (await state(page)).at === "head");
++  for (let i = 0; i < 6; i++) await page.keyboard.press("Tab");
++  check(`${tag}: argue focused`, (await label()) === "讓大家各說各的");
++  await page.keyboard.press("Enter"); check(`${tag}: Enter argues`, (await state(page)).argued === true);
++  check(`${tag}: focus stays on the same control (now calm)`, (await label()) === "回到小窗");
++  for (let i = 0; i < 4; i++) await page.keyboard.press("Tab");
++  check(`${tag}: han witness reachable`, (await label()) === "漢譯 DA30");
++  await page.keyboard.press("Enter"); check(`${tag}: witness by keyboard`, (await state(page)).witness === "han" && (await page.locator(".ele-card").allTextContents()).join() === "曲轅,鼎");
++  for (let i = 0; i < 3; i++) await page.keyboard.press("Shift+Tab");
++  check(`${tag}: lift focused via Shift+Tab`, (await label()) === "拉開紙屏");
++  await page.keyboard.press("Enter"); check(`${tag}: Enter lifts`, (await state(page)).screen === "up");
++  check(`${tag}: closing visible by keyboard`, await page.evaluate(() => !document.querySelector("[data-role=closing]").hidden));
++  await page.keyboard.press("Tab"); check(`${tag}: reset focused`, (await label()) === "重新開始");
++  await page.keyboard.press("Space"); const st = await state(page);
++  check(`${tag}: Space resets`, st.screen === "down" && st.seen.length === 0 && st.witness === "pali");
++  check(`${tag}: zero console errors`, s.errors.length === 0, s.errors.join(" | "));
++  await s.ctx.close();
++}
++
++// ---- 3. optional pointer accelerators (tap and drag on the paper) ------------------------------------------
++async function pointerFlow() {
++  const vp = { w: 390, h: 844, touch: false };
++  const s = await open(vp), { page } = s;
++  const box = await page.locator(".ele-svg").boundingBox();
++  const at = (ux, uy) => [box.x + box.width * ux / 300, box.y + box.height * uy / 330];
++  await page.mouse.click(...at(206, 106));
++  check("pointer: tap on paper looks at nearest part", (await state(page)).at === "body");
++  await page.mouse.click(...at(150, 290));
++  check("pointer: tap on the floor does nothing", (await state(page)).at === "body");
++  const h0 = await histLen(page);
++  await page.mouse.move(...at(48, 170)); await page.mouse.down();
++  for (let i = 0; i <= 12; i++) await page.mouse.move(...at(48 + i * 18, 150), { steps: 2 });
++  await page.mouse.up();
++  const st = await state(page);
++  check("pointer: dragging scrubs across parts and ends on the tail side", st.at === "tail" || st.at === "hindleg", st.at);
++  check("pointer: drag recorded several touches", st.seen.length >= 4, st.seen.join());
++  check("pointer: drag release adds no extra event", (await histLen(page)) >= h0 + 3);
++  check("pointer: zero console errors", s.errors.length === 0, s.errors.join(" | "));
++  await s.ctx.close();
++}
++
++// ---- 4. motion: idle life in normal mode; none in comfort / reduced motion ---------------------------------
++async function motionChecks() {
++  const vp = { w: 390, h: 844, touch: true };
++  let s = await open(vp);
++  const names = await s.page.evaluate(() => Object.fromEntries(["flap", "sway", "swish", "breath", "lid", "fig-breath"].map(c => [c, getComputedStyle(document.querySelector(".ele-svg ." + c)).animationName])));
++  check("motion: ear flap, trunk sway, tail swish, breathing, blink, figure breathing are all animated", names.flap === "ele-ear" && names.sway === "ele-sway" && names.swish === "ele-swish" && names.breath === "ele-breath" && names.lid === "ele-blink" && names["fig-breath"] === "ele-fig-breath", JSON.stringify(names));
++  const running = await s.page.evaluate(() => document.querySelector(".ele").getAnimations({ subtree: true }).filter(a => a.playState === "running").length);
++  check("motion: animations are really running", running >= 6, String(running));
++  // the ear really moves over time
++  const t1 = await s.page.evaluate(() => getComputedStyle(document.querySelector(".ele-svg .flap")).transform);
++  await s.page.waitForTimeout(900);
++  const t2 = await s.page.evaluate(() => getComputedStyle(document.querySelector(".ele-svg .flap")).transform);
++  check("motion: ear transform changes over time", t1 !== t2, t1 + " vs " + t2);
++  await s.ctx.close();
++
++  for (const [name, o] of [["reduced-motion", { rm: true }], ["comfort", { comfort: true }]]) {
++    s = await open(vp, o);
++    await act(s, "button[data-part=ear]"); await s.page.waitForTimeout(100);
++    const n = await s.page.evaluate(() => document.querySelector(".ele").getAnimations({ subtree: true }).length);
++    check(`${name}: zero animations or transitions in the stage`, n === 0, String(n));
++    check(`${name}: part appears immediately (no flight)`, await s.page.evaluate(() => document.querySelector(".p-ear").classList.contains("on") && !document.querySelector(".ele").hasAttribute("data-flying")));
++    const probe = await s.page.evaluate(() => window.__probe.snapshot());
++    check(`${name}: no timers`, probe.timers === 0 && probe.raf === 0, JSON.stringify(probe));
++    await s.ctx.close();
++  }
++  // normal mode: window flight uses exactly one short timer
++  s = await open(vp);
++  await act(s, "button[data-part=ear]");
++  check("motion: normal mode has a flight in progress right after the tap", await s.page.evaluate(() => document.querySelector(".ele").hasAttribute("data-flying") && window.__probe.snapshot().timers === 1));
++  await partOn(s.page, "ear");
++  check("motion: flight ends and timer is gone", await s.page.evaluate(() => !document.querySelector(".ele").hasAttribute("data-flying") && window.__probe.snapshot().timers === 0));
++  await s.ctx.close();
++}
++
++// ---- 5. dispose --------------------------------------------------------------------------------------------
++async function disposeChecks() {
++  const s = await open({ w: 390, h: 844, touch: false }), { page } = s;
++  await act(s, "button[data-part=head]");
++  const pre = await page.evaluate(() => window.__probe.snapshot());
++  check("dispose: probe sees live timers and listeners before dispose", pre.timers >= 1 && pre.listeners >= 1, JSON.stringify(pre));
++  await page.evaluate(() => window.__h.dispose());
++  const post = await page.evaluate(() => ({ p: window.__probe.snapshot(), ele: document.querySelectorAll(".ele").length, style: document.querySelectorAll("style[data-ele-style]").length, host: document.getElementById("host").children.length }));
++  check("dispose: no timers, rAF or listeners left", post.p.timers === 0 && post.p.raf === 0 && post.p.listeners === 0, JSON.stringify(post.p));
++  check("dispose: every node removed", post.ele === 0 && post.style === 0 && post.host === 0, JSON.stringify(post));
++  const err = await page.evaluate(async () => { try { window.__h.store.dispatch({ type: "LOOK", part: "tail" }); window.__h.store.dispatch({ type: "RESET" }); await new Promise(r => setTimeout(r, 600)); return null; } catch (e) { return String(e); } });
++  check("dispose: store keeps working and nothing throws afterwards", err === null, String(err));
++  await page.evaluate(() => { window.__h.mount(); });
++  check("dispose: can mount again", (await page.locator(".ele").count()) === 1);
++  await page.evaluate(() => window.__h.dispose()); await page.evaluate(() => window.__h.dispose());
++  check("dispose: double dispose is harmless", (await page.locator(".ele").count()) === 0);
++  check("dispose: zero console errors", s.errors.length === 0, s.errors.join(" | "));
++  await s.ctx.close();
++}
++
++// ---- 6. mutation negative: a 40px control must be detected ------------------------------------------------
++async function mutationNegative() {
++  const s = await open({ w: 390, h: 844, touch: true }, { comfort: true });
++  const clean = await measure(s.page);
++  check("mutation: clean comfort page has no small control", clean.buttons.every(b => b.w >= 55.5 && b.h >= 55.5));
++  await s.page.addStyleTag({ content: ".ele button[data-act=reset]{min-width:0!important;min-height:0!important;width:40px!important;height:40px!important;flex:none!important}" });
++  const m = await measure(s.page);
++  const small = m.buttons.filter(b => b.w < 55.5 || b.h < 55.5);
++  check("mutation: a 40px control IS detected by the comfort check", small.length === 1 && small[0].h <= 40.5, JSON.stringify(small));
++  await s.page.addStyleTag({ content: "html.comfort .ele .ele-say .say-title{font-size:20px!important}" });
++  const m2 = await measure(s.page);
++  check("mutation: a 20px text IS detected by the comfort check", m2.texts.some(t => t.fs < 28));
++  await s.page.addStyleTag({ content: ".ele button[data-act=reset]{position:relative!important;left:-80px!important}" });
++  const o = await overlaps(s.page);
++  check("mutation: an overlapping control IS detected", o.bad.length > 0, JSON.stringify(o));
++  await s.ctx.close();
++}
++
++try {
++  for (const vp of VIEWPORTS) { await tapFlow(vp, false); await tapFlow(vp, true); }
++  await keyboardFlow(VIEWPORTS[1], false); await keyboardFlow(VIEWPORTS[0], true);
++  await pointerFlow();
++  await motionChecks();
++  await disposeChecks();
++  await mutationNegative();
++} finally {
++  await browser.close(); await srv.close();
++}
++console.log(`\nelephant e2e: ${passed} passed, ${failed} failed`);
++if (failed) { console.log(failures.map(f => " - " + f).join("\n")); process.exit(1); }
++console.log("screenshots:", SHOTS);
+diff --git a/tests/v2/elephant/harness-store.mjs b/tests/v2/elephant/harness-store.mjs
+new file mode 100644
+index 0000000..d962356
+--- /dev/null
++++ b/tests/v2/elephant/harness-store.mjs
+@@ -0,0 +1,29 @@
++// Test-only store implementing the R11 contract createStore semantics (the real one lives in runtime/core, owner A).
++export function createStore(stage) {
++  let state = Object.freeze({ reading: Object.freeze({ opened: Object.freeze([]) }), sources: Object.freeze({ viewed: Object.freeze([]) }), game: stage.initialGame(), history: Object.freeze([]) });
++  const subs = new Set();
++  const set = next => { if (next === state) return state; const prev = state; state = next; for (const fn of [...subs]) fn(state, prev); return state; };
++  return {
++    getState: () => state,
++    subscribe(fn) { subs.add(fn); return () => subs.delete(fn); },
++    dispatch(event) {
++      if (!event || typeof event.type !== "string") return state;
++      switch (event.type) {
++        case "READ_OPEN": return state.reading.opened.includes(event.id) ? state : set(Object.freeze({ ...state, reading: Object.freeze({ opened: Object.freeze([...state.reading.opened, event.id]) }) }));
++        case "SOURCE_VIEW": return state.sources.viewed.includes(event.id) ? state : set(Object.freeze({ ...state, sources: Object.freeze({ viewed: Object.freeze([...state.sources.viewed, event.id]) }) }));
++        case "RESET": return set(Object.freeze({ ...state, game: stage.initialGame(), history: Object.freeze([...state.history, { type: "RESET" }]) }));
++        default: {
++          if (!stage.GAME_EVENTS.includes(event.type)) return state;
++          const game = stage.reduceGame(state.game, event);
++          if (game === state.game) return state;
++          return set(Object.freeze({ ...state, game, history: Object.freeze([...state.history, event]) }));
++        }
++      }
++    }
++  };
++}
++export function replay(stage, history) {
++  let from = 0;
++  history.forEach((e, i) => { if (e.type === "RESET") from = i + 1; });
++  return history.slice(from).reduce((g, e) => (stage.GAME_EVENTS.includes(e.type) ? stage.reduceGame(g, e) : g), stage.initialGame());
++}
+diff --git a/tests/v2/elephant/harness.html b/tests/v2/elephant/harness.html
+new file mode 100644
+index 0000000..ed094c9
+--- /dev/null
++++ b/tests/v2/elephant/harness.html
+@@ -0,0 +1,61 @@
++<!doctype html>
++<html lang="zh-Hant">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width,initial-scale=1">
++<title>elephant harness (test only)</title>
++<style>html,body{margin:0;padding:0;background:#f4ecd8;font-family:system-ui,sans-serif}#live{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}</style>
++<script>
++// Probe: counts timers, rAF and listeners registered after __probe.start(); used to prove dispose() leaves nothing behind.
++(() => {
++  const P = { on: false, timers: new Set(), raf: new Set(), listeners: [], errors: [] };
++  const ST = window.setTimeout, CT = window.clearTimeout, SI = window.setInterval, CI = window.clearInterval, RA = window.requestAnimationFrame, CA = window.cancelAnimationFrame;
++  window.setTimeout = (fn, ms, ...a) => { const id = ST(() => { P.timers.delete(id); fn(...a); }, ms); if (P.on) P.timers.add(id); return id; };
++  window.clearTimeout = id => { P.timers.delete(id); CT(id); };
++  window.setInterval = (fn, ms, ...a) => { const id = SI(fn, ms, ...a); if (P.on) P.timers.add(id); return id; };
++  window.clearInterval = id => { P.timers.delete(id); CI(id); };
++  window.requestAnimationFrame = fn => { const id = RA(t => { P.raf.delete(id); fn(t); }); if (P.on) P.raf.add(id); return id; };
++  window.cancelAnimationFrame = id => { P.raf.delete(id); CA(id); };
++  const A = EventTarget.prototype.addEventListener, R = EventTarget.prototype.removeEventListener;
++  const cap = o => (typeof o === "boolean" ? o : !!(o && o.capture));
++  EventTarget.prototype.addEventListener = function (type, fn, opts) { if (P.on && fn) P.listeners.push({ t: this, type, fn, c: cap(opts), s: new Error().stack || "" }); return A.call(this, type, fn, opts); };
++  EventTarget.prototype.removeEventListener = function (type, fn, opts) { const i = P.listeners.findIndex(r => r.t === this && r.type === type && r.fn === fn && r.c === cap(opts)); if (i >= 0) P.listeners.splice(i, 1); return R.call(this, type, fn, opts); };
++  window.__probe = { start() { P.on = true; }, stop() { P.on = false; }, snapshot: () => ({ timers: P.timers.size, raf: P.raf.size, listeners: P.listeners.filter(r => r.s.includes("elephant.view")).length, listenersAll: P.listeners.length, listenerTypes: P.listeners.filter(r => r.s.includes("elephant.view")).map(r => r.type) }) };
++})();
++</script>
++</head>
++<body>
++<div id="live" aria-live="polite" role="status"></div>
++<main><section data-stage="elephant" id="host"></section></main>
++<script type="module">
++import * as stage from "../../../runtime/stages/elephant.mjs";
++import { mount } from "../../../runtime/stages/elephant.view.mjs";
++import { createStore } from "./harness-store.mjs";
++const q = new URLSearchParams(location.search);
++if (q.get("comfort") === "1") document.documentElement.classList.add("comfort");
++const store = createStore(stage);
++const announced = [];
++const live = document.getElementById("live");
++const ctx = {
++  dispatch: e => store.dispatch(e),
++  getState: () => store.getState(),
++  audio: { enabled: false, play() {} },
++  comfort: q.get("comfort") === "1",
++  reducedMotion: q.get("rm") === "1" || matchMedia("(prefers-reduced-motion: reduce)").matches,
++  announce: t => { announced.push(t); live.textContent = t; },
++  t0: 0
++};
++const host = document.getElementById("host");
++let view = null, unsub = null;
++function doMount() {
++  window.__probe.start();
++  view = mount(host, ctx);
++  unsub = store.subscribe((s, p) => view.update(s, p));
++}
++function doDispose() { unsub && unsub(); unsub = null; view && view.dispose(); view = null; }
++window.__h = { store, ctx, announced, mount: doMount, dispose: doDispose, isMounted: () => !!view };
++if (q.get("auto") !== "0") doMount();
++document.documentElement.dataset.ready = "1";
++</script>
++</body>
++</html>
+diff --git a/tests/v2/elephant/reducer.test.mjs b/tests/v2/elephant/reducer.test.mjs
+new file mode 100644
+index 0000000..d4d4a35
+--- /dev/null
++++ b/tests/v2/elephant/reducer.test.mjs
+@@ -0,0 +1,115 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import * as stage from "../../../runtime/stages/elephant.mjs";
++import { PART_IDS, PARTS } from "../../../runtime/stages/elephant.data.mjs";
++
++const run = (...events) => events.reduce((g, e) => stage.reduceGame(g, e), stage.initialGame());
++
++test("stage module shape", () => {
++  assert.equal(stage.id, "elephant");
++  assert.deepEqual([...stage.GAME_EVENTS].sort(), ["ARGUE", "CALM", "LIFT", "LOOK", "LOWER", "SET_WITNESS"]);
++  const g = stage.initialGame();
++  assert.ok(Object.isFrozen(g) && Object.isFrozen(g.seen));
++  assert.equal(g.screen, "down"); assert.equal(g.at, null); assert.equal(g.argued, false); assert.equal(g.witness, "pali");
++});
++
++test("initialGame is deterministic and has no extra scoring fields", () => {
++  assert.deepEqual(stage.initialGame(), stage.initialGame());
++  assert.deepEqual(Object.keys(stage.initialGame()).sort(), ["argued", "at", "screen", "seen", "witness"]);
++});
++
++test("LOOK moves the window and records the part once, in touch order", () => {
++  let g = run({ type: "LOOK", part: "ear" });
++  assert.equal(g.at, "ear"); assert.deepEqual(g.seen, ["ear"]);
++  g = stage.reduceGame(g, { type: "LOOK", part: "head" });
++  g = stage.reduceGame(g, { type: "LOOK", part: "ear" });
++  assert.equal(g.at, "ear"); assert.deepEqual(g.seen, ["ear", "head"]);
++});
++
++test("no-ops return the SAME object", () => {
++  const g0 = stage.initialGame();
++  assert.equal(stage.reduceGame(g0, { type: "LOOK", part: "wing" }), g0);
++  assert.equal(stage.reduceGame(g0, { type: "LOOK" }), g0);
++  assert.equal(stage.reduceGame(g0, { type: "NOPE" }), g0);
++  assert.equal(stage.reduceGame(g0, null), g0);
++  assert.equal(stage.reduceGame(g0, {}), g0);
++  assert.equal(stage.reduceGame(g0, { type: "LOWER" }), g0);
++  assert.equal(stage.reduceGame(g0, { type: "CALM" }), g0);
++  assert.equal(stage.reduceGame(g0, { type: "ARGUE" }), g0, "cannot argue with nobody");
++  assert.equal(stage.reduceGame(g0, { type: "SET_WITNESS", witness: "pali" }), g0);
++  assert.equal(stage.reduceGame(g0, { type: "SET_WITNESS", witness: "x" }), g0);
++  const g1 = stage.reduceGame(g0, { type: "LOOK", part: "tail" });
++  assert.equal(stage.reduceGame(g1, { type: "LOOK", part: "tail" }), g1, "same-value reselect");
++  const g2 = stage.reduceGame(g1, { type: "LIFT" });
++  assert.equal(stage.reduceGame(g2, { type: "LIFT" }), g2);
++  assert.equal(stage.reduceGame(g2, { type: "LOOK", part: "tail" }), g2);
++});
++
++test("ARGUE needs two touched parts; only a LOOK or CALM ends it", () => {
++  let g = run({ type: "LOOK", part: "ear" });
++  assert.equal(stage.reduceGame(g, { type: "ARGUE" }), g, "one part is not enough");
++  g = stage.reduceGame(g, { type: "LOOK", part: "head" });
++  g = stage.reduceGame(g, { type: "ARGUE" });
++  assert.equal(g.argued, true);
++  assert.equal(stage.reduceGame(g, { type: "ARGUE" }), g);
++  const calm = stage.reduceGame(g, { type: "CALM" });
++  assert.equal(calm.argued, false);
++  const look = stage.reduceGame(g, { type: "LOOK", part: "head" });
++  assert.equal(look.argued, false, "looking again leaves the quarrel even on the same part");
++  assert.deepEqual(look.seen, ["ear", "head"]);
++});
++
++test("SET_WITNESS switches the quarrel list and never touches seen", () => {
++  let g = run({ type: "LOOK", part: "ear" }, { type: "SET_WITNESS", witness: "han" });
++  assert.equal(g.witness, "han"); assert.deepEqual(g.seen, ["ear"]);
++});
++
++test("LIFT shows the whole elephant; LOOK after lifting only highlights, it does not add to seen", () => {
++  let g = run({ type: "LOOK", part: "ear" }, { type: "LIFT" });
++  assert.equal(g.screen, "up");
++  g = stage.reduceGame(g, { type: "LOOK", part: "trunk" });
++  assert.equal(g.at, "trunk"); assert.deepEqual(g.seen, ["ear"]);
++  g = stage.reduceGame(g, { type: "LOWER" });
++  assert.equal(g.screen, "down"); assert.deepEqual(g.seen, ["ear"]);
++});
++
++test("every part can be touched; all eight ids are distinct", () => {
++  assert.equal(new Set(PART_IDS).size, 8);
++  let g = stage.initialGame();
++  for (const p of PART_IDS) g = stage.reduceGame(g, { type: "LOOK", part: p });
++  assert.deepEqual(g.seen, PART_IDS);
++});
++
++test("no event ever mutates the previous state", () => {
++  const g0 = stage.initialGame();
++  const snap = JSON.stringify(g0);
++  for (const e of [{ type: "LOOK", part: "ear" }, { type: "LIFT" }, { type: "ARGUE" }, { type: "SET_WITNESS", witness: "han" }]) stage.reduceGame(g0, e);
++  assert.equal(JSON.stringify(g0), snap);
++});
++
++test("replay of a history reaches the same state (pure)", () => {
++  const history = [{ type: "LOOK", part: "ear" }, { type: "LOOK", part: "head" }, { type: "ARGUE" }, { type: "LIFT" }];
++  const a = history.reduce(stage.reduceGame, stage.initialGame());
++  const b = history.reduce(stage.reduceGame, stage.initialGame());
++  assert.deepEqual(a, b);
++});
++
++test("reducer source has no DOM, clock or random", async () => {
++  const { readFileSync } = await import("node:fs");
++  for (const f of ["elephant.mjs", "elephant.data.mjs"]) {
++    const src = readFileSync(new URL("../../../runtime/stages/" + f, import.meta.url), "utf8");
++    assert.doesNotMatch(src, /document\.|window\.|Date\.now|new Date|Math\.random|setTimeout|setInterval|requestAnimationFrame|localStorage|fetch\(/);
++  }
++});
++
++test("toneFor is pure and captions every sound", () => {
++  assert.equal(stage.toneFor(stage.initialGame()), null);
++  for (const e of [[{ type: "LOOK", part: "ear" }], [{ type: "LOOK", part: "ear" }, { type: "LOOK", part: "head" }, { type: "ARGUE" }], [{ type: "LIFT" }]]) {
++    const t = stage.toneFor(run(...e)); assert.ok(t && t.caption);
++  }
++});
++
++test("part data: eight parts, both witnesses answer every part", () => {
++  assert.equal(PARTS.length, 8);
++  for (const p of PARTS) { assert.ok(p.pali.length >= 1 && p.han.length >= 1, p.id); assert.ok(Number.isFinite(p.cx) && Number.isFinite(p.cy)); }
++});
+diff --git a/tests/v2/elephant/scene.test.mjs b/tests/v2/elephant/scene.test.mjs
+new file mode 100644
+index 0000000..bcf88dc
+--- /dev/null
++++ b/tests/v2/elephant/scene.test.mjs
+@@ -0,0 +1,119 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import scene from "../../../content/scenes/elephant.scene.mjs";
++import { PARTS, WITNESSES, MODEL_NOTE } from "../../../runtime/stages/elephant.data.mjs";
++import { CLAIMS, R9_CORE_CLAIMS } from "../../../scripts/data/claims-registry.mjs";
++import { EVIDENCE_ITEMS, R9_CORE_EVIDENCE } from "../../../scripts/data/evidence-registry.mjs";
++
++const claim = [...CLAIMS, ...R9_CORE_CLAIMS].find(c => c.id === "C00-010-R9-01");
++const evidence = id => [...EVIDENCE_ITEMS, ...R9_CORE_EVIDENCE].find(e => e.id === id);
++const ALLOWED_EVIDENCE_FIELDS = ["title", "locator", "support", "independence", "shortReading", "url"];
++const ALLOWED_CLAIM_FIELDS = ["statement", "story", "differences", "limitations", "labPresentation"];
++
++const strings = (v, out = []) => { if (typeof v === "string") out.push(v); else if (Array.isArray(v)) v.forEach(x => strings(x, out)); else if (v && typeof v === "object") Object.values(v).forEach(x => strings(x, out)); return out; };
++// Terms that must never appear in scene text: mockery of people, scoring/quiz language, the king's amusement (L2 static text only).
++const FORBIDDEN = ["瞎", "盲", "蒙眼", "蒙上眼", "矇", "失明", "殘", "笑話", "愚蠢", "笨", "蠢", "分數", "得分", "積分", "星星", "勳章", "徽章", "排名", "排行", "計時", "倒數", "答對", "答錯", "正確答案", "錯誤答案", "測驗", "猜對", "猜錯", "高興", "好笑", "取笑", "戲弄他"];
++
++test("scene metadata matches the contract and the claim", () => {
++  assert.equal(scene.id, "elephant");
++  assert.equal(scene.claim, claim.id);
++  assert.deepEqual([...scene.witnessesShown].sort(), [...claim.witnessIds].sort());
++  for (const k of ["invite", "verbLabel"]) assert.ok(typeof scene[k] === "string" && scene[k].length >= 3, k);
++  assert.ok(scene.labels.includes("示意模型") && scene.labels.includes("藝術重建"));
++  assert.ok(scene.labels.some(l => l.includes("現代改編")), "modern-adaptation label");
++  assert.ok(scene.staticFrames.length >= 4 && scene.staticFrames.every(f => f.caption.includes("現代改編／示意")));
++  assert.ok(scene.closing.saw && scene.closing.limits);
++});
++
++test("witnesses are CORE and list the claim in supportedClaimIds", () => {
++  for (const id of scene.witnessesShown) {
++    const e = evidence(id);
++    assert.ok(e, id);
++    assert.equal(e.scopeStatus, "CORE", id);
++    assert.ok(e.supportedClaimIds.includes(claim.id), id);
++  }
++  assert.equal(claim.scopeStatus, "CORE");
++});
++
++test("every witness quote is literally in the named evidence field", () => {
++  assert.ok(scene.quotes.length >= 2);
++  for (const q of scene.quotes) {
++    assert.ok(scene.witnessesShown.includes(q.witness), q.witness);
++    assert.ok(ALLOWED_EVIDENCE_FIELDS.includes(q.field), q.field);
++    assert.ok(String(evidence(q.witness)[q.field]).includes(q.snippet), `${q.witness}.${q.field}: ${q.snippet}`);
++  }
++});
++
++test("every claim quote is literally in the named claim field", () => {
++  for (const q of scene.claimQuotes) {
++    assert.ok(ALLOWED_CLAIM_FIELDS.includes(q.field), q.field);
++    assert.ok(claim[q.field].includes(q.snippet), q.snippet);
++  }
++});
++
++test("closing.limits is the registry limitations text, verbatim", () => assert.equal(scene.closing.limits, claim.limitations));
++
++test("witness titles/locators shown by the view are verbatim registry values", () => {
++  for (const w of Object.values(WITNESSES)) { const e = evidence(w.id); assert.equal(w.title, e.title); assert.equal(w.locator, e.locator); }
++});
++
++test("every part answer is a literal snippet of the claim differences field", () => {
++  for (const p of PARTS) for (const k of ["pali", "han"]) for (const a of p[k]) {
++    assert.ok(claim.differences.includes(a.text), `${p.id}.${k}: ${a.text}`);
++    assert.ok(a.text.includes(a.obj), `object ${a.obj} inside ${a.text}`);
++  }
++});
++
++test("Ud 6.4 and DA30 lists are never merged: Pali answers come from the Pali sentence, Han from the Han sentence", () => {
++  const i = claim.differences.indexOf("巴利18–29列九個部位："), j = claim.differences.indexOf("漢譯128c23–28列");
++  assert.ok(i >= 0 && j > i);
++  const pali = claim.differences.slice(i, j), han = claim.differences.slice(j);
++  for (const p of PARTS) {
++    for (const a of p.pali) assert.ok(pali.includes(a.text), "pali " + a.text);
++    for (const a of p.han) assert.ok(han.includes(a.text), "han " + a.text);
++  }
++  const palN = PARTS.reduce((n, p) => n + p.pali.length, 0), hanN = PARTS.reduce((n, p) => n + p.han.length, 0);
++  assert.equal(palN, 9, "all nine Pali parts present exactly once");
++  assert.equal(hanN, 10, "all ten Han parts present exactly once");
++  assert.equal(new Set(PARTS.flatMap(p => p.pali.map(a => a.text))).size, 9);
++  assert.equal(new Set(PARTS.flatMap(p => p.han.map(a => a.text))).size, 10);
++});
++
++test("the three answers named in the claim story map to the right parts and witnesses", () => {
++  const by = id => PARTS.find(p => p.id === id);
++  assert.equal(by("head").pali[0].text, "頭如罐"); assert.equal(by("head").han[0].text, "頭如鼎");
++  assert.equal(by("ear").pali[0].text, "耳如簸箕"); assert.equal(by("ear").han[0].text, "耳如箕");
++  assert.equal(by("trunk").pali[0].text, "鼻如犁轅"); assert.equal(by("trunk").han[0].text, "鼻如曲轅");
++  assert.match(by("tusk").pali[0].text, /khīlo，其他校本異讀/, "textual variant note kept with the Pali tusk answer");
++});
++
++test("forbidden terms are absent from all scene text and view data", () => {
++  const texts = [...strings(scene.invite), ...strings(scene.verbLabel), ...strings(scene.labels), ...strings(scene.staticFrames), scene.closing.saw, MODEL_NOTE, ...PARTS.map(p => p.label)];
++  for (const t of texts) for (const w of FORBIDDEN) assert.ok(!t.includes(w), `"${w}" in "${t}"`);
++  // the registry limitations legitimately mention 戲弄 (as a prohibition) so they are checked separately
++  for (const w of FORBIDDEN.filter(w => w !== "戲弄他")) assert.ok(!scene.closing.limits.includes(w) || w === "殘", w);
++});
++
++test("view and art sources contain no scoring, network or storage code and no forbidden terms", () => {
++  for (const f of ["elephant.view.mjs", "elephant.art.mjs", "elephant.style.mjs", "elephant.data.mjs"]) {
++    const src = readFileSync(new URL("../../../runtime/stages/" + f, import.meta.url), "utf8");
++    assert.doesNotMatch(src, /fetch\(|XMLHttpRequest|WebSocket|sendBeacon|localStorage|sessionStorage|Math\.random|Date\.now|setInterval|requestAnimationFrame/, f);
++    for (const w of ["盲", "瞎", "分數", "得分", "排名", "計時", "答對", "答錯", "高興"]) assert.ok(!src.includes(w), `${w} in ${f}`);
++  }
++});
++
++test("no blindfold mode: nothing in the scene asks the player to cover or lose their sight", () => {
++  const all = JSON.stringify(scene) + readFileSync(new URL("../../../runtime/stages/elephant.view.mjs", import.meta.url), "utf8");
++  assert.doesNotMatch(all, /蒙|遮眼|閉眼|關燈|變暗/);
++});
++
++test("the king's amusement stays out of the game: no 高興 and no king in the staged text", () => {
++  const frames = scene.staticFrames.map(f => f.caption).join("");
++  assert.ok(!frames.includes("高興") && !frames.includes("國王"));
++  assert.ok(scene.claimQuotes.every(q => !q.snippet.includes("高興")));
++});
++
++test("quarrel is labeled modern adaptation and says there is no fighting", () => {
++  assert.ok(scene.staticFrames.some(f => f.caption.includes("各說各的") && f.caption.includes("沒有任何打鬥") && f.caption.includes("現代改編")));
++});
+diff --git a/tests/v2/elephant/server.mjs b/tests/v2/elephant/server.mjs
+new file mode 100644
+index 0000000..bd14f00
+--- /dev/null
++++ b/tests/v2/elephant/server.mjs
+@@ -0,0 +1,27 @@
++// Tiny static server for the test harness (serves the repository root; no network access beyond localhost).
++import { createServer } from "node:http";
++import { readFile, stat } from "node:fs/promises";
++import { extname, join, normalize, resolve, sep } from "node:path";
++import { fileURLToPath } from "node:url";
++
++const ROOT = resolve(fileURLToPath(new URL("../../../", import.meta.url)));
++const MIME = { ".html": "text/html; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png" };
++
++export function startServer(port = 0) {
++  const server = createServer(async (req, res) => {
++    try {
++      const url = new URL(req.url, "http://x");
++      const file = normalize(join(ROOT, decodeURIComponent(url.pathname)));
++      if (file !== ROOT && !file.startsWith(ROOT + sep)) { res.writeHead(403).end("forbidden"); return; }
++      const st = await stat(file);
++      if (!st.isFile()) { res.writeHead(404).end("not found"); return; }
++      res.writeHead(200, { "content-type": MIME[extname(file)] || "application/octet-stream", "cache-control": "no-store" });
++      res.end(await readFile(file));
++    } catch { res.writeHead(404).end("not found"); }
++  });
++  return new Promise(ok => server.listen(port, "127.0.0.1", () => ok({ server, port: server.address().port, close: () => new Promise(r => server.close(r)) })));
++}
++if (process.argv[1] === fileURLToPath(import.meta.url)) {
++  const s = await startServer(Number(process.env.PORT || 0));
++  console.log(`http://127.0.0.1:${s.port}/tests/v2/elephant/harness.html`);
++}
+-- 
+2.43.0
+
+
+From ca57a0107965abfb94e84244c6f900d5aa1aa4ac Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 8 Dec 2026 13:39:27 +0000
+Subject: [PATCH 2/2] R11 elephant scene: carry the lit window by hand,
+ pull-cord lift, honest quarrel caption
+
+Work-Completed: grab-and-carry window (opening follows finger, part revealed live, settles on release), pull-cord to lift/lower screen, first-screen verb check, quarrel caption no longer claims a pose that is not drawn
+Validation: verify-product-state PASS; node --test tests/v2/elephant/*.test.mjs 27/27; e2e 443 passed 0 failed (chromium 320/390/1440)
+Blockers: none; real phones, WebKit, screen readers, audio, human testing NOT_RUN
+Next: integrator checks build-v2 accepts claimQuotes key and boot keeps the mounted stage visible
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UWenAVxxSCjebKW1v3dkhb
+---
+ content/scenes/elephant.scene.mjs |  2 +-
+ runtime/stages/elephant.style.mjs |  4 ++-
+ runtime/stages/elephant.view.mjs  | 45 ++++++++++++++++++++++---------
+ tests/v2/elephant/e2e.mjs         | 13 +++++++++
+ 4 files changed, 50 insertions(+), 14 deletions(-)
+
+diff --git a/content/scenes/elephant.scene.mjs b/content/scenes/elephant.scene.mjs
+index c690830..6891b7f 100644
+--- a/content/scenes/elephant.scene.mjs
++++ b/content/scenes/elephant.scene.mjs
+@@ -13,7 +13,7 @@ export default {
+     { caption: "現代改編／示意：一道紙屏立在牆前，後面有一頭大象；屏上只開一個小窗。" },
+     { caption: "現代改編／示意：小窗移到象耳，窗口裡只看得見耳朵。巴利 Ud 6.4 列「耳如簸箕」，漢譯 DA30 列「耳如箕」。" },
+     { caption: "現代改編／示意：小窗移到象鼻。巴利 Ud 6.4 列「鼻如犁轅」，漢譯 DA30 列「鼻如曲轅」。兩個傳承的清單分開看，不合併。" },
+-    { caption: "現代改編／示意：每個人舉著自己摸到的一處，背對背各說各的；畫面沒有任何打鬥。" },
++    { caption: "現代改編／示意：每個人舉著自己摸到的一處，各說各的、彼此不聽；畫面沒有任何打鬥。" },
+     { caption: "現代改編／示意：紙屏升起，整頭象一次看見；每個人原本都只碰到其中一處。" }
+   ],
+   closing: {
+diff --git a/runtime/stages/elephant.style.mjs b/runtime/stages/elephant.style.mjs
+index 482fe82..f8bd9ff 100644
+--- a/runtime/stages/elephant.style.mjs
++++ b/runtime/stages/elephant.style.mjs
+@@ -6,12 +6,14 @@ export const CSS = `
+ .ele[hidden],.ele [hidden]{display:none!important}
+ .ele-labels{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;padding:0;list-style:none}
+ .ele-labels li{font-size:13px;line-height:1.3;padding:2px 9px;border:1.5px solid var(--wood);border-radius:999px;background:var(--paper2);color:var(--ink)}
+-.ele-stage{position:relative;width:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer;border-radius:12px;overflow:hidden;box-shadow:0 3px 14px rgba(43,33,24,.28)}
++.ele-stage{position:relative;width:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:grab;border-radius:12px;overflow:hidden;box-shadow:0 3px 14px rgba(43,33,24,.28)}
+ .ele-svg{display:block;width:100%;height:auto}
+ /* parts: only the part under the window exists behind the paper; lifting shows all of them */
+ .ele[data-screen=down] .p{display:none}
+ .ele[data-screen=down] .p.on{display:inline}
+ .ele-hole,.ele-ring,.ele-glowpos,.ele-pointer{transition:transform .42s cubic-bezier(.3,.7,.2,1),opacity .3s}
++.ele-svg[data-dragging] .ele-hole,.ele-svg[data-dragging] .ele-ring,.ele-svg[data-dragging] .ele-glowpos,.ele-svg[data-dragging] .ele-pointer{transition:none}
++.ele-stage:active{cursor:grabbing}
+ .ele-paper-wrap{transform-box:view-box;transform-origin:150px 22px;transition:transform .8s cubic-bezier(.55,0,.25,1)}
+ .ele[data-screen=up] .ele-paper-wrap{transform:scaleY(.02)}
+ .ele[data-screen=up] .ele-ring,.ele[data-screen=up] .ele-glowpos{opacity:0}
+diff --git a/runtime/stages/elephant.view.mjs b/runtime/stages/elephant.view.mjs
+index a7d163b..2c0dfa9 100644
+--- a/runtime/stages/elephant.view.mjs
++++ b/runtime/stages/elephant.view.mjs
+@@ -3,7 +3,7 @@
+ import scene from "../../content/scenes/elephant.scene.mjs";
+ import { PARTS, partById, WITNESSES, QUARREL_MAX, MODEL_NOTE } from "./elephant.data.mjs";
+ import { MIN_TO_ARGUE } from "./elephant.mjs";
+-import { stageSvg, figureSvg, FIGURE, CORD, W, PAPER_Y0, PAPER_Y1 } from "./elephant.art.mjs";
++import { stageSvg, figureSvg, FIGURE, CORD, W, PAPER_Y0, PAPER_Y1, HOLE_R } from "./elephant.art.mjs";
+ import { CSS } from "./elephant.style.mjs";
+ 
+ const REST = Object.freeze({ cx: 150, cy: 124 });
+@@ -51,7 +51,7 @@ export function mount(el, ctx) {
+   const argueBtn = btn("argue"), liftBtn = btn("lift"), resetBtn = btn("reset");
+ 
+   const timers = new Set(), offs = [];
+-  let disposed = false, shown = null, posKey = "";
++  let disposed = false, shown = null, posKey = "", dragging = false, cur = { x: REST.cx, y: REST.cy };
+   const on = (t, type, fn, opts) => { t.addEventListener(type, fn, opts); offs.push(() => t.removeEventListener(type, fn, opts)); };
+   const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); if (!disposed) fn(); }, ms); timers.add(id); return id; };
+   const still = () => !!(ctx.reducedMotion || ctx.comfort || doc.documentElement.classList.contains("comfort") || (win.matchMedia && win.matchMedia("(prefers-reduced-motion: reduce)").matches));
+@@ -60,7 +60,7 @@ export function mount(el, ctx) {
+   function setWindow(cx, cy) {
+     const k = cx + "," + cy;
+     if (k === posKey) return;
+-    posKey = k;
++    posKey = k; cur = { x: cx, y: cy };
+     for (const n of moveEls) n.style.transform = `translate(${cx}px,${cy}px)`;
+     aimArm(cx, cy);
+   }
+@@ -130,8 +130,8 @@ export function mount(el, ctx) {
+     const prevAt = shown;
+     const moved = target ? target.id !== prevAt : prevAt !== null;
+     shown = g.at;
+-    setWindow(target ? target.cx : REST.cx, target ? target.cy : REST.cy);
+-    if (g.screen === "down" && moved && !still()) {
++    if (!dragging) setWindow(target ? target.cx : REST.cx, target ? target.cy : REST.cy);
++    if (g.screen === "down" && moved && !still() && !dragging) {
+       showPart(null);
+       root.setAttribute("data-flying", "");
+       for (const t of timers) { clearTimeout(t); timers.delete(t); }
+@@ -163,7 +163,7 @@ export function mount(el, ctx) {
+     quarrel.hidden = !g.argued;
+     if (g.argued) {
+       people.innerHTML = peopleHtml(g);
+-      qtext.textContent = `每個人舉著自己摸到的一處（${WITNESSES[g.witness].tag}的說法），背對背各說各的。畫面沒有打鬥。` + (g.seen.length > QUARREL_MAX ? `畫面只畫最先摸的${QUARREL_MAX}位。` : "");
++      qtext.textContent = `每個人舉著自己摸到的一處（${WITNESSES[g.witness].tag}的說法），各說各的、彼此不聽。畫面沒有打鬥。` + (g.seen.length > QUARREL_MAX ? `畫面只畫最先摸的${QUARREL_MAX}位。` : "");
+       for (const b of root.querySelectorAll('button[data-act="witness"]')) b.setAttribute("aria-pressed", String(b.dataset.w === g.witness));
+     }
+     closing.hidden = g.screen !== "up";
+@@ -191,21 +191,42 @@ export function mount(el, ctx) {
+   const toUnits = e => { const r = svg.getBoundingClientRect(); const k = W / (r.width || W); return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; };
+   let press = null;
+   const inCord = u => u.x >= CORD.x0 && u.x <= CORD.x1 && u.y >= CORD.y0 && u.y <= CORD.y1;
+-  on(stage, "pointerdown", e => { if (e.button > 0) return; const u = toUnits(e); if (u.y < PAPER_Y0 - 14 || u.y > PAPER_Y1 + 6) return; press = { id: e.pointerId, sx: e.clientX, sy: e.clientY, drag: false, cord: inCord(u) }; });
++  const clampX = x => Math.max(HOLE_R + 14, Math.min(W - HOLE_R - 14, x)), clampY = y => Math.max(PAPER_Y0 + HOLE_R + 2, Math.min(PAPER_Y1 - HOLE_R - 2, y));
++  const endDrag = () => { if (!dragging) return; dragging = false; svg.removeAttribute("data-dragging"); const g = ctx.getState().game, t = g.at && partById(g.at); posKey = ""; setWindow(t ? t.cx : REST.cx, t ? t.cy : REST.cy); showPart(g.at); root.removeAttribute("data-flying"); };
++  on(stage, "pointerdown", e => {
++    if (e.button > 0) return;
++    const u = toUnits(e);
++    if (u.y < PAPER_Y0 - 14 || u.y > PAPER_Y1 + 6) return;
++    const grab = Math.hypot(u.x - cur.x, u.y - cur.y) <= HOLE_R + 8 && !inCord(u);
++    press = { id: e.pointerId, sx: e.clientX, sy: e.clientY, drag: false, cord: inCord(u), grab };
++  });
+   on(stage, "pointermove", e => {
+     if (!press || press.id !== e.pointerId || press.cord) return;
+-    if (!press.drag && Math.abs(e.clientX - press.sx) > 8 && Math.abs(e.clientX - press.sx) > Math.abs(e.clientY - press.sy)) { press.drag = true; try { stage.setPointerCapture(e.pointerId); } catch {} }
+-    if (press.drag) { const u = toUnits(e), p = nearest(u.x, u.y); ctx.dispatch({ type: "LOOK", part: p.id }); }
++    const moved = Math.hypot(e.clientX - press.sx, e.clientY - press.sy);
++    if (!press.drag && (press.grab ? moved > 3 : Math.abs(e.clientX - press.sx) > 8 && Math.abs(e.clientX - press.sx) > Math.abs(e.clientY - press.sy))) {
++      press.drag = true; dragging = true; svg.setAttribute("data-dragging", "");
++      try { stage.setPointerCapture(e.pointerId); } catch {}
++    }
++    if (press.drag) {
++      const u = toUnits(e), p = nearest(u.x, u.y);
++      // the lit opening follows the finger; the part under it is the nearest one
++      const x = clampX(u.x), y = clampY(u.y);
++      cur = { x, y }; posKey = x + "," + y;
++      for (const n of moveEls) n.style.transform = `translate(${x}px,${y}px)`;
++      ctx.dispatch({ type: "LOOK", part: p.id });
++      showPart(ctx.getState().game.at);
++    }
+   });
+   on(stage, "pointerup", e => {
+     if (!press || press.id !== e.pointerId) return;
+     const was = press; press = null;
+     try { stage.releasePointerCapture(e.pointerId); } catch {}
+-    if (was.drag) return;
++    if (was.drag) { endDrag(); return; }
+     const u = toUnits(e);
+-    if (was.cord) { ctx.dispatch({ type: ctx.getState().game.screen === "up" ? "LOWER" : "LIFT" }); return; } ctx.dispatch({ type: "LOOK", part: nearest(u.x, u.y).id });
++    if (was.cord) { ctx.dispatch({ type: ctx.getState().game.screen === "up" ? "LOWER" : "LIFT" }); return; }
++    ctx.dispatch({ type: "LOOK", part: nearest(u.x, u.y).id });
+   });
+-  on(stage, "pointercancel", () => { press = null; });
++  on(stage, "pointercancel", () => { press = null; endDrag(); });
+ 
+   update(ctx.getState(), null);
+ 
+diff --git a/tests/v2/elephant/e2e.mjs b/tests/v2/elephant/e2e.mjs
+index 53eae8c..78d9bdc 100644
+--- a/tests/v2/elephant/e2e.mjs
++++ b/tests/v2/elephant/e2e.mjs
+@@ -278,6 +278,19 @@ async function pointerFlow() {
+   check("pointer: dragging scrubs across parts and ends on the tail side", st.at === "tail" || st.at === "hindleg", st.at);
+   check("pointer: drag recorded several touches", st.seen.length >= 4, st.seen.join());
+   check("pointer: drag release adds no extra event", (await histLen(page)) >= h0 + 3);
++  // grab the lit window itself and carry it across the paper; it follows the finger, then settles on a part
++  await page.locator(".ele-svg").scrollIntoViewIfNeeded();
++  const b3 = await page.locator(".ele-svg").boundingBox();
++  const to = (ux, uy) => [b3.x + b3.width * ux / 300, b3.y + b3.height * uy / 330];
++  await page.mouse.move(...to(266, 124)); await page.mouse.down();  // window currently rests on the tail
++  await page.mouse.move(...to(200, 118), { steps: 4 });
++  const mid = await page.evaluate(() => ({ drag: document.querySelector(".ele-svg").hasAttribute("data-dragging"), t: document.querySelector(".ele-ring").style.transform }));
++  check("pointer: grabbing the window starts a drag at once and the opening follows the finger", mid.drag && mid.t.includes("200") , JSON.stringify(mid));
++  check("pointer: the part under the carried window is revealed live", (await state(page)).at === "body");
++  await page.mouse.move(...to(100, 100), { steps: 4 });
++  await page.mouse.up();
++  const after = await page.evaluate(() => ({ drag: document.querySelector(".ele-svg").hasAttribute("data-dragging"), t: document.querySelector(".ele-ring").style.transform, on: [...document.querySelectorAll(".p.on")].map(n => n.dataset.part) }));
++  check("pointer: releasing settles the window on the part's rest position", !after.drag && after.t === "translate(80px, 90px)" && after.on.join() === "head" && (await state(page)).at === "head", JSON.stringify(after));
+   check("pointer: zero console errors", s.errors.length === 0, s.errors.join(" | "));
+   await s.ctx.close();
+ }
+-- 
+2.43.0
+

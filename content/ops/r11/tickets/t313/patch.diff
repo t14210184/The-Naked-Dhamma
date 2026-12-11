@@ -1,0 +1,882 @@
+diff --git a/content/reviews/muse-t313.md b/content/reviews/muse-t313.md
+new file mode 100644
+index 0000000..d1b6a9d
+--- /dev/null
++++ b/content/reviews/muse-t313.md
+@@ -0,0 +1,82 @@
++# D-4 Art Upgrade Review: `fruit` (國王問修行成果, task t313)
++
++- **Scene / claim**: `fruit` (`content/scenes/fruit.scene.mjs`, claim `C00-018-R9-01`, witnesses `E00-FRUIT-DN2` / `E00-FRUIT-DA27`)
++- **Reference art studied on base**: `assets/v2/drum/*` + `runtime/stages/drum.view.mjs` / `drum.art.mjs`, `assets/v2/metta/backdrop.svg` + `runtime/stages/metta.view.mjs` / `metta.art.mjs`, `assets/v2/salt/backdrop.svg` + `runtime/stages/salt.view.mjs` / `salt.art.mjs`, the same-pattern `king` upgrade (`runtime/stages/king.art.mjs`, `content/reviews/muse-t261.md`), the shared helpers in `runtime/view2d/paper.mjs` / `svg.mjs` / `puppet.mjs`, and theme tokens in `runtime/ui/v2.css`.
++
++## Content boundary (what is pictured, and what is deliberately not)
++
++The picture shows only what `fruit.scene.mjs` and its registry claim already say at frame level: **a moonlit table with four identical question cards resting above four positions in asking order, beside a tree** (frame 1: 月夜裡，一張桌上放著四張問題卡，旁邊有樹影）. The king's sequential questions are the focus, carried by the cards and their positions exactly as before.
++
++Deliberately **not** pictured, to avoid inventing or merging detail:
++
++- No person at all — no king, no teacher figure from behind or at a distance, no servant or dependent figure (the no-face rule is satisfied by absence; the pre-existing e2e assertion of zero puppet/image/svg-text elements in the art still holds).
++- **No graphic depiction of the patricide.** The final confession step is the same abstract card as the other three steps; its words live only in the readout/closing text, unchanged. No weapon, act, victim, or aftermath is shown.
++- No occupation props for the second figure: the two registry versions differ there (DN 2: 納稅務農居士；DA27: 寄居、領受王廩賜的客民 — different occupations, per the claim `differences` field), so the second card stays generic. No plough, tax, lodging, or grain detail from either version is pictured, and nothing is merged into one picture.
++- No mango-grove place claim beyond the tree already in frame 1: the tree stays a generic swaying tree with no fruit, path, elephant, or garden architecture.
++- No merit or karma as quantity, coin, score, gauge, or ranking; the four cards are identical paper cards (one small clay dot on each alike) distinguished only by position and asking order.
++- No halo, lotus throne, temple architecture, gold, or later-period prop. Historical materials only: thatch, timber, terracotta clay, plain cotton, rammed earth, reed/straw.
++
++Background layers (sky/hills, shelter eaves, fence, earth) are material framing in the manner of the accepted metta/salt backdrops, not a depicted event, dialogue, or place.
++
++## What changed
++
++1. **`runtime/stages/fruit.art.mjs`** (created, 295 lines)
++   - New single source for the scene illustration, built on `paperDefs` / `paperPiece` / `grainPattern` / `EARTH` / `PAPER` / `mix` / `shade` (no external art, fonts, network, three.js or esbuild).
++   - `populateBackdrop` / `backdropSvg` / `buildBackdrop`: a 4-plane cut-paper backdrop (`<svg class="fruit-bg" aria-hidden="true" focusable="false">`):
++     - `sky-hills`: fibre-grain sky sheet, flat cut-paper moon disk (kept from the previous art, no face/glow, two small crater spots), drifting cut-paper clouds (`.f-clouds`, `fruit-drift`), two layered hills (previous paths kept).
++     - `shelter`: thatch-and-timber eaves across the top (two staggered thatch layers, straw strokes), timber posts and beam with terracotta cord lashings, plain woven cotton cloth with an indigo stripe hanging at the left post.
++     - `far-grove`: weathered timber fence rails/posts at the right horizon and cut-paper reed tufts.
++     - `earth-ground`: layered rammed-earth ground, contour strokes, pebbles (mostly behind the table top).
++   - `buildStageArt`: foreground state SVG (`<svg class="fruit-art" role="img">`, same `320×240` viewBox, same card/position coordinates as before):
++     - `far` decorative layer (aria-hidden): the swaying tree (`.f-sway` / `fruit-sway` unchanged, canopy now cut-paper pieces plus one branch stroke), horizon reed tufts, pebbles, and a small terracotta clay jar with rim, throwing ring and clay-shade gradient at the tree base (`data-part="clay-jar"`, material framing only).
++     - `wood-table` decorative layer (aria-hidden): wooden tabletop with a separate wood-grain pattern, grain curves showing through the semi-transparent positions, the previous plank edge, and a woven cotton runner with indigo stripe on the front edge — the hand-made clay/wood material look. It is **not** parallaxed, so the positions stay planted.
++     - The four positions (`data-part="slot-…"`, unchanged geometry/classes) and the four cards (`data-part="card-…"`, `.f-card`, `data-drag-card`, unchanged rest/placed geometry and invisible hit rect): cut-paper pieces with fibre grain, the same three writing lines + top line as before, plus one identical terracotta clay dot on every card.
++   - Exports `SVG_W/H`, `CARD_W/H`, `REST`, `PLACED`, `SLOT_X/W/Y/H` (moved verbatim from the view; card travel stays 92 units).
++
++2. **`runtime/stages/fruit.view.mjs`** (updated)
++   - `buildArt`/`buildCard` moved into `fruit.art.mjs`; the view now mounts `buildBackdrop` + `buildStageArt` into `.fruit-stage`.
++   - Comfort detection now also reads a `ctx.comfort` object (`{ on, subscribe }`, falling back to a boolean, plus the `html.comfort` class) and subscribes/unsubscribes correctly, mirroring metta/salt/king; `data-comfort` is now maintained alongside `data-calm`.
++   - `createParallax` attached to the stage across the 4 backdrop layers plus the foreground `far` layer (depths 0.16–0.55, maxShift 5), disabled under reduced-motion/comfort via `setReducedMotion`, and disposed in `dispose()` (listeners removed, transforms reset). Slots, cards and the wood-table layer are never parallaxed, so drop targets and the forgiving-grab geometry are untouched.
++   - Everything else is the previous behaviour: same DOM structure and order, buttons, `aria-pressed`/`aria-disabled`, captions/announcements, drag handling (including the pointer-position drop logic and forgiving grab) and coordinates, focus-to-closing, sound/tone gating. Reducer (`fruit.mjs`), events, labels, quotes and all text are untouched.
++
++3. **`runtime/stages/fruit.style.mjs`** (updated)
++   - All text/button/tag/caption/readout/closing/blockquote colours bound to `runtime/ui/v2.css` theme variables (new `--f-muted: var(--muted)`; `opacity:.85` on notes/cites replaced by solid `color: var(--f-muted)`), so every text pair is designed for ≥4.5:1 in light **and** dark (ink/muted on surface, ink/muted on note, on-accent on accent, ink on note for the disabled button — all pairs computed from the v2.css light/dark tokens at ≥7:1 by construction).
++   - Added `.fruit-bg` (absolute, `pointer-events:none`) / `.fruit-art` (relative, z-index 1) layering inside `.fruit-stage`, `width:100%` overflow guards, a soft stage shadow, a `fruit-drift` keyframe for the backdrop clouds, and `[data-comfort="1"]` selectors alongside `html.comfort` (28px text, 56px controls, no animation/transition). Reduced-motion media and `[data-calm="1"]` still kill all animation and transition, so the sway, drift and card travel stop instantly in calm/comfort. The exact selectors required by `style.test.mjs` (`html.comfort .fruit`, tag/note/cite rule, 56px button rule, 48px base button rule, motion-off rules, focus outline, `.fruit .fruit-stage svg` touch-action) are all preserved.
++
++4. **`tests/v2/fruit/e2e.mjs`** (updated; additions only, plus two helper-selector narrowings noted below — no existing assertion deleted, skipped or loosened)
++   - New `D-4 paper-cut layers and clay/wood props present, aria-hidden, state unobstructed, no overflow` test in the per-width loop (320 / 390 / 1440): backdrop svg present with `aria-hidden`/`focusable="false"` and a non-zero box; ≥4 backdrop `data-layer`s and ≥2 foreground art layers, every decorative layer `aria-hidden="true"`; backdrop `pointer-events:none`; ≥12 `paper-piece` elements; paper filters/patterns present; no banned motifs (`halo|lotus|throne|temple|gold|buddha|gauge|score|rank`) in the stage HTML; zero SVG `<text>` elements (so there are no SVG text fills to measure — all art marks are shapes/lines); all four cards, all four positions, the tree, the clay jar and the art svg have visible boxes inside the stage; no horizontal overflow.
++   - New parallax tests: layers stay put under `prefers-reduced-motion` and in runtime comfort (`data-comfort` flagged), and move with the pointer in normal motion (foreground `far` + backdrop `shelter`).
++   - New `theme-contrast` group at 320 and 1440: loads `/runtime/ui/v2.css`, then for light and dark themes measures every rendered text pair in start/servant/dependent/deeper/confession+closing states (HTML text via computed `color`, and SVG `<text>` via computed `fill` if any ever appears) against its effective background, asserting ≥4.5:1 and no horizontal overflow.
++   - Helper narrowings (assertions unchanged): `svgClientPoint` and the drag-touch `touch-action` check now select `.fruit-stage svg.fruit-art` instead of the stage's first `<svg>`, because the stage now holds a backdrop svg in front of the interactive art svg in the DOM (same box and viewBox, so the mapped points and expected values are identical). Without this, the generic selector would be ambiguous between the two svgs.
++
++5. **`tests/v2/fruit/art.test.mjs`** (created)
++   - Unit checks: `backdropSvg()` deterministic, ≤60 KB string, ≥4 named layers, `aria-hidden`/`focusable="false"`, paper pieces present, no svg text/image/script/href, no banned motifs; geometry contract (card size, 92-unit travel, positions in asking order).
++
++6. **Unchanged**: `runtime/stages/fruit.mjs` (reducer/events/`toneFor`), `content/scenes/fruit.scene.mjs` (all text/quotes/labels), `scripts/data/*`, `scripts/build-v2.mjs`. `s/fruit.html` was **not** regenerated: its inputs (scene descriptor, registries, related titles, and the `assets/v2/fruit/*.css` link set, which is still empty) are unchanged by this art-only change, so its built bytes do not change; no hand edits were made to it.
++
++## Asset list, sizes & authorship
++
++All art is original hand-authored procedural SVG/CSS written for this task on top of the repo's shared `view2d` paper helpers. No traced or copied art from any game or artwork (D-6); no external fonts, images or network; no figure and no face in the art (D-5 satisfied by absence); historical materials only (thatch, wood, clay, cotton, earth, reed/straw).
++
++| File | Authorship | Size |
++|---|---|---|
++| `runtime/stages/fruit.art.mjs` (new) | Original hand-made paper-cut/clay/wood SVG builders (`populateBackdrop`, `backdropSvg`, `buildBackdrop`, `buildStageArt`, `clayJar`) by Muse Spark via the shared `paper.mjs`/`svg.mjs` helpers | 295 lines; inline procedural SVG, well under the 60 KB per-asset / 150 KB total budget (exact on-disk byte `stat` is `NOT_RUN`, see below; even a generous 160 chars/line bound gives <48 KB) |
++| `runtime/stages/fruit.view.mjs` (updated) | Original view wiring (backdrop + stage art, parallax, comfort subscription); all previous behaviour/text preserved | 385 lines |
++| `runtime/stages/fruit.style.mjs` (updated) | Original scoped CSS bound to `v2.css` theme variables | 53 lines |
++| `tests/v2/fruit/e2e.mjs` (updated, additions only) | Added D-4 layer/parallax/comfort-flag/theme-contrast checks; every pre-existing assertion retained (two helper selectors narrowed to the art svg, see above) | 762 lines |
++| `tests/v2/fruit/art.test.mjs` (new) | Unit checks for `backdropSvg()` determinism/layers/size and the card/position geometry contract | 38 lines |
++| `content/reviews/muse-t313.md` | This review | — |
++
++No standalone `.svg` asset files were added; the backdrop is generated inline by `fruit.art.mjs` (`backdropSvg()` also serves as the string form, matching the accepted drum/metta/salt pattern). Total new inline art is the single `fruit.art.mjs` module above, far under the 150 KB total cap.
++
++## Verification status
++
++Static verification performed here: full read-through of the new/changed modules and tests; cross-check that every name imported by `fruit.view.mjs` is exported by `fruit.art.mjs` (and vice versa for helpers), that no removed symbol (`buildArt`, `buildCard`, `paperPiece`, `shade`, …) is still referenced in the view, that the style rules required by `tests/v2/fruit/style.test.mjs` (exact selectors, comfort sizes, motion-off rules, `fruit-sway`/`fruit-drift` keyframes, focus outline, stage-svg touch-action) are all still present, that card/position/tree geometry, `data-part` names, classes and `data-t` transforms consumed by the existing e2e are unchanged, and that no product-forbidden or registry-forbidden term appears in any `fruit.*.mjs` source (grep-verified). Contrast pairs were computed by construction from the `v2.css` light/dark tokens (all ≥7:1); there are zero SVG `<text>` elements, so there are no SVG text fills to measure beyond the theme-group test code that would measure any future ones.
++
++Execution was not available in this environment (no shell/node/browser tool — file tools only), so the following are **`NOT_RUN`** and must be run by a follow-up/CI before acceptance:
++
++- `NOT_RUN`: `node --test tests/v2/fruit/scene.test.mjs tests/v2/fruit/reducer.test.mjs tests/v2/fruit/style.test.mjs tests/v2/fruit/art.test.mjs` (and any repo-wide unit run)
++- `NOT_RUN`: `node tests/v2/fruit/e2e.mjs` — the full Chromium suite at 320/390/1440, including the per-width D-4 layer checks (present, aria-hidden, no horizontal scroll 320–1440), drag/comfort/reduced-motion groups, the new parallax checks and the new light/dark `theme-contrast` group (rendered ≥4.5:1 measurement is therefore asserted by construction and by the test code, **not** yet by a measured run)
++- `NOT_RUN`: `node scripts/build-v2.mjs` regeneration of `s/fruit.html` (not needed — inputs unchanged — but the generator was not executed to confirm byte-identity; it must also confirm the new `fruit.art.mjs` passes its source scans)
++- `NOT_RUN`: exact on-disk byte sizes (`stat`/`wc -c`) for the files above; sizes are reported as line counts with the budget argument, not measured bytes
++- `NOT_RUN`: screenshot/visual inspection of the new layers, axe/screen-reader checks, real-device (iPhone/LINE) checks, and audio playback inspection
+diff --git a/runtime/stages/fruit.art.mjs b/runtime/stages/fruit.art.mjs
+new file mode 100644
+index 0000000..ee689b5
+--- /dev/null
++++ b/runtime/stages/fruit.art.mjs
+@@ -0,0 +1,295 @@
++// Original hand-made paper-cut, clay, and wood art for 國王問修行成果 (現代改編／示意).
++// Procedural SVG layers built with the shared view2d paper helpers (no external art, no figures,
++// no face in the art, historical materials only: thatch, wood, clay, cotton, earth, reed/straw).
++// Content limit: this depicts only what fruit.scene.mjs already states at frame level -- a moonlit
++// table with four question cards resting above four positions in asking order, beside a tree.
++// The cards stay identical and abstract: no step-specific figure, occupation, event or dialogue is
++// pictured, the two registry versions are never merged into one picture, and the final confession
++// step is shown only as the same kind of card as the others (words live in the readout text).
++// Background layers are material framing only, not a depicted place or event.
++// Pure DOM/string builders; no clock, no randomness.
++import { EARTH, PAPER, grainPattern, mix, paperDefs, paperPiece, shade } from "../view2d/paper.mjs";
++import { fmt, h } from "../view2d/svg.mjs";
++import { STEPS } from "./fruit.mjs";
++
++export const SVG_W = 320;
++export const SVG_H = 240;
++export const CARD_W = 56;
++export const CARD_H = 70;
++// Resting (in a row above the table) top-left corner of each card.
++export const REST = Object.freeze({
++  servant: Object.freeze({ x: 21, y: 64 }),
++  dependent: Object.freeze({ x: 95, y: 64 }),
++  deeper: Object.freeze({ x: 169, y: 64 }),
++  confession: Object.freeze({ x: 243, y: 64 }),
++});
++// Placed top-left corner of each card, on its own position among the four positions on the table.
++export const PLACED = Object.freeze({
++  servant: Object.freeze({ x: 21, y: 156 }),
++  dependent: Object.freeze({ x: 95, y: 156 }),
++  deeper: Object.freeze({ x: 169, y: 156 }),
++  confession: Object.freeze({ x: 243, y: 156 }),
++});
++// The four visible positions (drop targets), left to right in asking order.
++export const SLOT_X = Object.freeze({ servant: 12, dependent: 86, deeper: 160, confession: 234 });
++export const SLOT_W = 74;
++export const SLOT_Y = 152;
++export const SLOT_H = 78;
++
++const escAttr = (v) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
++function makeSvgNode(tag) {
++  const attrs = Object.create(null);
++  const kids = [];
++  return {
++    setAttribute(k, v) { attrs[k] = String(v); },
++    appendChild(c) { if (c) kids.push(c); return c; },
++    toString() {
++      const a = Object.keys(attrs).map((k) => ` ${k}="${escAttr(attrs[k])}"`).join("");
++      return kids.length ? `<${tag}${a}>${kids.join("")}</${tag}>` : `<${tag}${a}/>`;
++    },
++  };
++}
++const strDoc = { createElementNS: (_ns, tag) => makeSvgNode(tag) };
++const pathBuild = (doc, d) => () => h(doc, "path", { d });
++const rectBuild = (doc, x, y, width, height, rx) => () => h(doc, "rect", {
++  x: fmt(x), y: fmt(y), width: fmt(width), height: fmt(height), rx: rx !== undefined ? fmt(rx) : undefined,
++});
++const circleBuild = (doc, cx, cy, r) => () => h(doc, "circle", { cx, cy, r });
++const ellipseBuild = (doc, cx, cy, rx, ry) => () => h(doc, "ellipse", { cx, cy, rx, ry });
++
++/**
++ * Populate a <svg class="fruit-bg"> backdrop with 4 cut-paper depth planes:
++ * sky-hills (flat moon disk, drifting cut-paper clouds, distant hills),
++ * thatch-and-timber shelter eaves, far timber fence & reeds, and rammed-earth ground.
++ * Material framing only: no person, event, dialogue or place from either witness is shown.
++ */
++export function populateBackdrop(doc, svg, uid) {
++  const { defs, fiberId } = paperDefs(doc, uid, { seed: 12 });
++  const grainId = `${uid}-grain`;
++  defs.appendChild(grainPattern(doc, grainId, 23, shade(EARTH.ochre, -0.45)));
++  svg.appendChild(defs);
++
++  const piece = (build, color, opts) => paperPiece(doc, build, color, { grainId, ...opts });
++  const skyMain = "#e7dbc0";
++  const skyTop = "#f0e3c2";
++  const moonFill = "#f6e9bf";
++  const hillFar = shade(EARTH.moss, 0.25);
++  const hillNear = shade(EARTH.moss, 0.1);
++  const woodDark = shade(EARTH.ochre, -0.38);
++  const woodMid = shade(EARTH.ochre, -0.24);
++  const thatchLight = mix(EARTH.straw, EARTH.ochre, 0.32);
++  const thatchDeep = mix(EARTH.ochre, EARTH.straw, 0.45);
++  const cottonCloth = PAPER.cream;
++  const cottonStripe = mix(EARTH.indigo, PAPER.cream, 0.25);
++
++  // Sky paper sheet (fixed behind the depth layers)
++  svg.appendChild(h(doc, "rect", { x: -8, y: -8, width: SVG_W + 16, height: SVG_H + 16, fill: skyMain, filter: `url(#${fiberId})` }));
++  svg.appendChild(h(doc, "rect", { x: -8, y: -8, width: SVG_W + 16, height: 66, fill: skyTop, opacity: "0.6" }));
++
++  // Layer 1: flat cut-paper moon disk (no face, no glow), drifting clouds, and the distant hills
++  const skyHills = h(doc, "g", { class: "bg-layer", "data-layer": "sky-hills", "aria-hidden": "true" });
++  skyHills.appendChild(piece(circleBuild(doc, 282, 38, 17), moonFill, { shadow: false, edgeWidth: 1.6, rim: 0.4, grain: 0.12 }));
++  for (const [cx, cy, rx, ry] of [[276, 32, 3, 2.2], [288, 44, 2.4, 1.8]]) {
++    skyHills.appendChild(h(doc, "ellipse", { cx, cy, rx, ry, fill: shade(moonFill, -0.14), opacity: "0.55" }));
++  }
++  const clouds = h(doc, "g", { class: "f-clouds", "data-part": "clouds" });
++  for (const [cx, cy, rx, ry] of [[150, 36, 20, 6], [212, 44, 16, 5], [240, 28, 13, 4]]) {
++    clouds.appendChild(piece(ellipseBuild(doc, cx, cy, rx, ry), "#fffaf0", { shadow: false, edgeWidth: 1.2, rim: 0.35, grain: 0.1 }));
++  }
++  skyHills.appendChild(clouds);
++  skyHills.appendChild(piece(pathBuild(doc, "M-10 126 Q50 88 110 112 Q150 94 200 116 L200 140 L-10 140 Z"), hillFar, { shadow: false, edgeWidth: 1.8, grain: 0.24 }));
++  skyHills.appendChild(piece(pathBuild(doc, "M140 130 Q210 96 270 114 Q300 102 332 122 L332 142 L140 142 Z"), hillNear, { edgeWidth: 2, grain: 0.26 }));
++  svg.appendChild(skyHills);
++
++  // Layer 2: thatch-and-timber shelter eaves framing the top edge (cord lashings, plain cotton cloth)
++  const shelter = h(doc, "g", { class: "bg-layer", "data-layer": "shelter", "aria-hidden": "true" });
++  shelter.appendChild(piece(rectBuild(doc, 6, 28, 6.5, 120, 2), woodDark, { edgeWidth: 1.5, grain: 0.28 }));
++  shelter.appendChild(piece(rectBuild(doc, 307, 32, 6.5, 116, 2), woodDark, { edgeWidth: 1.5, grain: 0.28 }));
++  shelter.appendChild(piece(rectBuild(doc, -8, 24, 336, 7, 2), woodMid, { edgeWidth: 1.5, grain: 0.3 }));
++  shelter.appendChild(piece(pathBuild(doc, "M15 31 L43 31 L40 76 Q27 79 15 75 Z"), cottonCloth, { edgeWidth: 1.4, grain: 0.2 }));
++  shelter.appendChild(h(doc, "path", { d: "M15 66 H41 M15 71 H40", stroke: cottonStripe, "stroke-width": "1.5", fill: "none", opacity: "0.75" }));
++  shelter.appendChild(piece(pathBuild(doc, "M-8 -4 L328 -4 L328 19 L298 14 L270 21 L242 13 L212 20 L182 13 L152 20 L122 13 L92 20 L62 14 L32 20 L-8 15 Z"), thatchDeep, { edgeWidth: 2, grain: 0.34 }));
++  shelter.appendChild(piece(pathBuild(doc, "M-8 -4 L328 -4 L328 11 L296 7 L266 12 L236 6 L204 11 L174 6 L144 11 L114 6 L84 11 L54 7 L24 11 L-8 7 Z"), thatchLight, { edgeWidth: 1.8, grain: 0.3 }));
++  for (const x of [18, 50, 82, 114, 146, 178, 210, 242, 274, 302]) {
++    shelter.appendChild(h(doc, "path", { d: `M${x} 1 L${x - 2} 13`, stroke: shade(EARTH.ochre, -0.42), "stroke-width": "1", "stroke-linecap": "round", opacity: "0.5" }));
++  }
++  for (const x of [9.25, 310.25]) {
++    shelter.appendChild(h(doc, "path", { d: `M${x - 4} 24.5 L${x + 4} 30.5 M${x + 4} 24.5 L${x - 4} 30.5`, stroke: EARTH.terracotta, "stroke-width": "1.6", "stroke-linecap": "round" }));
++  }
++  svg.appendChild(shelter);
++
++  // Layer 3: far timber fence (right) and cut-paper reed tufts at the horizon
++  const farGrove = h(doc, "g", { class: "bg-layer", "data-layer": "far-grove", "aria-hidden": "true" });
++  farGrove.appendChild(piece(rectBuild(doc, 216, 132, 98, 4, 1.5), woodMid, { shadow: false, edgeWidth: 1.2, grain: 0.25 }));
++  farGrove.appendChild(piece(rectBuild(doc, 216, 142, 98, 4, 1.5), woodMid, { shadow: false, edgeWidth: 1.2, grain: 0.25 }));
++  for (const px of [222, 258, 294]) {
++    farGrove.appendChild(piece(rectBuild(doc, px, 126, 5, 26, 1.5), woodDark, { edgeWidth: 1.2, grain: 0.28 }));
++  }
++  const reedDark = shade(EARTH.moss, -0.22);
++  for (const [x, s] of [[110, 0.85], [196, 0.95]]) {
++    for (let k = -1; k <= 1; k++) {
++      const bx = x + k * 4;
++      const tx = x + k * 8 + 1.5;
++      const ty = 152 - 24 * s + Math.abs(k) * 3;
++      farGrove.appendChild(piece(pathBuild(doc, `M${bx - 1.5} 154 Q${bx + k * 2.5} ${152 - 13 * s} ${tx} ${ty} Q${bx + k * 2.5 + 2.2} ${152 - 12 * s} ${bx + 1.8} 154 Z`), k === 0 ? EARTH.moss : reedDark, { shadow: false, edgeWidth: 1.1, rim: 0.4, grain: 0.18 }));
++    }
++  }
++  svg.appendChild(farGrove);
++
++  // Layer 4: rammed-earth ground with contour lines and pebbles (the table top covers most of it)
++  const earthGround = h(doc, "g", { class: "bg-layer", "data-layer": "earth-ground", "aria-hidden": "true" });
++  const earthTop = mix(EARTH.ochre, EARTH.straw, 0.22);
++  const earthBase = EARTH.ochre;
++  const earthDeep = shade(EARTH.ochre, -0.14);
++  const stoneColor = "#9d8c73";
++  earthGround.appendChild(piece(pathBuild(doc, "M-8 144 Q88 140 176 144 Q256 141 332 145 L332 168 L-8 168 Z"), earthTop, { shadow: false, edgeWidth: 1.8, grain: 0.28 }));
++  earthGround.appendChild(piece(pathBuild(doc, "M-8 158 L332 158 L332 248 L-8 248 Z"), earthBase, { shadow: false, edgeWidth: 1.8, grain: 0.32 }));
++  earthGround.appendChild(piece(pathBuild(doc, "M-8 224 Q160 220 332 226 L332 248 L-8 248 Z"), earthDeep, { shadow: false, edgeWidth: 1.5, grain: 0.3 }));
++  earthGround.appendChild(h(doc, "path", { d: "M12 184 Q94 180 176 186 M184 198 Q248 194 308 200", stroke: shade(EARTH.ochre, -0.24), "stroke-width": "1.1", fill: "none", opacity: "0.48" }));
++  for (const [cx, cy, rx, ry] of [[170, 150, 4.5, 2.5], [180, 154, 3.2, 2], [96, 152, 4, 2.2]]) {
++    earthGround.appendChild(piece(ellipseBuild(doc, cx, cy, rx, ry), stoneColor, { edgeWidth: 1.1, grain: 0.2 }));
++  }
++  svg.appendChild(earthGround);
++}
++
++/** Build the standalone decorative backdrop SVG string (aria-hidden, focusable="false"). */
++export function backdropSvg({ p = "fruit-bg" } = {}) {
++  const svg = h(strDoc, "svg", {
++    class: "fruit-bg",
++    viewBox: `0 0 ${SVG_W} ${SVG_H}`,
++    "aria-hidden": "true",
++    focusable: "false",
++    preserveAspectRatio: "xMidYMid slice",
++  });
++  populateBackdrop(strDoc, svg, p);
++  return String(svg);
++}
++
++/** Build the DOM backdrop SVG element for mounting inside .fruit-stage. */
++export function buildBackdrop(doc, uid) {
++  const svg = h(doc, "svg", {
++    class: "fruit-bg",
++    viewBox: `0 0 ${SVG_W} ${SVG_H}`,
++    "aria-hidden": "true",
++    focusable: "false",
++    preserveAspectRatio: "xMidYMid slice",
++  });
++  populateBackdrop(doc, svg, `${uid}-bg`);
++  return svg;
++}
++
++// Small terracotta clay jar at the tree base: thrown body, dark rim, one throwing ring.
++// Material framing only; it carries no story detail and is never a state part.
++function clayJar(doc, piece, clayShadeId, palette, x, y) {
++  const clayBody = palette.terracotta;
++  const clayDark = shade(palette.terracotta, -0.32);
++  const g = h(doc, "g", { "data-part": "clay-jar" });
++  g.appendChild(piece(pathBuild(doc, `M${x - 10} ${y - 12} L${x + 10} ${y - 12} Q${x + 8} ${y + 2} ${x} ${y + 3} Q${x - 8} ${y + 2} ${x - 10} ${y - 12} Z`), clayBody, { edgeWidth: 1.5, grain: 0.3 }));
++  g.appendChild(h(doc, "path", { d: `M${x - 10} ${y - 12} L${x + 10} ${y - 12} Q${x + 8} ${y + 2} ${x} ${y + 3} Q${x - 8} ${y + 2} ${x - 10} ${y - 12} Z`, fill: `url(#${clayShadeId})` }));
++  g.appendChild(h(doc, "path", { d: `M${x - 8} ${y - 6} Q${x} ${y - 3.5} ${x + 8} ${y - 6}`, stroke: clayDark, "stroke-width": "0.9", fill: "none", opacity: "0.45" }));
++  g.appendChild(h(doc, "ellipse", { cx: x, cy: y - 12, rx: 9, ry: 2.2, fill: clayDark }));
++  return g;
++}
++
++function buildCard(doc, piece, palette, step) {
++  const { x, y } = REST[step];
++  const g = h(doc, "g", { class: "f-card", "data-part": `card-${step}`, "data-drag-card": step });
++  g.appendChild(piece(rectBuild(doc, x, y, CARD_W, CARD_H, 7), "#fffaf0", { shadow: false, edgeWidth: 2, rim: 0.8, grain: 0.18 }));
++  for (let i = 0; i < 3; i++) {
++    g.appendChild(h(doc, "path", { d: `M${x + 9} ${y + 24 + i * 14} h38`, stroke: shade(palette.ochre, -0.1), "stroke-width": "4", "stroke-linecap": "round" }));
++  }
++  g.appendChild(h(doc, "path", { d: `M${x + 9} ${y + 11} h18`, stroke: shade(palette.moss, -0.05), "stroke-width": "4", "stroke-linecap": "round" }));
++  // One small terracotta clay dot on every card alike: a material accent only, so the four
++  // cards stay identical question cards distinguished by position and asking order alone.
++  g.appendChild(h(doc, "circle", { cx: x + CARD_W - 11, cy: y + 11, r: 3, fill: palette.terracotta, stroke: shade(palette.terracotta, -0.3), "stroke-width": "1" }));
++  // invisible hit area: the whole card grabs reliably, wherever inside its box the pointer lands
++  g.appendChild(h(doc, "rect", { x, y, width: CARD_W, height: CARD_H, fill: "#000000", "fill-opacity": "0", "pointer-events": "all" }));
++  return g;
++}
++
++/**
++ * Build the foreground interactive/state SVG for the fruit stage:
++ * far decorative layer (tree with swaying canopy, reed tufts, pebbles, a clay jar at the tree base),
++ * a wooden table layer (grain surface, plank edge, woven cotton runner on the front edge),
++ * the four positions in asking order, and the four question cards resting above them.
++ * Only the table, tree, moon and cards of the scene text are pictured; no figure is shown.
++ */
++export function buildStageArt(doc, uid, palette, stageLabel) {
++  const svg = h(doc, "svg", {
++    class: "fruit-art",
++    viewBox: `0 0 ${SVG_W} ${SVG_H}`,
++    role: "img",
++    "aria-label": stageLabel,
++    preserveAspectRatio: "xMidYMid meet",
++    focusable: "false",
++  });
++
++  const { defs } = paperDefs(doc, uid, { seed: 12 });
++  const grainId = `${uid}-grain`;
++  const woodGrainId = `${uid}-woodgrain`;
++  const clayShadeId = `${uid}-clayshade`;
++  defs.appendChild(grainPattern(doc, grainId, 23, shade(EARTH.ochre, -0.45)));
++  defs.appendChild(grainPattern(doc, woodGrainId, 29, shade(EARTH.ochre, -0.52)));
++  const clayGrad = h(doc, "linearGradient", { id: clayShadeId, x1: "0", x2: "1" },
++    h(doc, "stop", { offset: "0", "stop-color": "#ffffff", "stop-opacity": "0.14" }),
++    h(doc, "stop", { offset: "0.35", "stop-color": "#000000", "stop-opacity": "0" }),
++    h(doc, "stop", { offset: "1", "stop-color": "#000000", "stop-opacity": "0.26" }),
++  );
++  defs.appendChild(clayGrad);
++  svg.appendChild(defs);
++
++  const piece = (build, color, opts) => paperPiece(doc, build, color, { grainId, ...opts });
++  const woodPiece = (build, color, opts) => paperPiece(doc, build, color, { grainId: woodGrainId, ...opts });
++
++  // Far decorative layer: the tree beside the table, horizon tufts, pebbles and the clay jar.
++  // The tree canopy keeps its sway class; the cards are drawn over this layer, as before.
++  const far = h(doc, "g", { class: "fruit-layer", "data-layer": "far", "aria-hidden": "true" });
++  const tree = h(doc, "g", { class: "f-sway", "data-part": "tree" });
++  tree.appendChild(h(doc, "path", { d: "M38 150 Q40 118 44 96", stroke: shade(palette.ochre, -0.35), "stroke-width": "6", fill: "none", "stroke-linecap": "round" }));
++  tree.appendChild(h(doc, "path", { d: "M41 114 Q53 102 64 98", stroke: shade(palette.ochre, -0.35), "stroke-width": "3.5", fill: "none", "stroke-linecap": "round" }));
++  for (const [cx, cy, rx, ry] of [[44, 82, 30, 18], [22, 92, 20, 13], [66, 90, 22, 14]]) {
++    tree.appendChild(piece(ellipseBuild(doc, cx, cy, rx, ry), shade(palette.moss, 0.05), { shadow: false, edgeWidth: 1.4, grain: 0.2 }));
++  }
++  far.appendChild(tree);
++  const reedDark = shade(palette.moss, -0.18);
++  for (const [x, s] of [[150, 0.8], [286, 0.9]]) {
++    for (let k = -1; k <= 1; k++) {
++      const bx = x + k * 4;
++      const tx = x + k * 8 + 1.5;
++      const ty = 150 - 20 * s + Math.abs(k) * 3;
++      far.appendChild(piece(pathBuild(doc, `M${bx - 1.4} 151 Q${bx + k * 2.5} ${150 - 11 * s} ${tx} ${ty} Q${bx + k * 2.5 + 2} ${150 - 10 * s} ${bx + 1.7} 151 Z`), k === 0 ? palette.moss : reedDark, { shadow: false, edgeWidth: 1.1, rim: 0.4, grain: 0.18 }));
++    }
++  }
++  for (const [cx, cy, rx, ry] of [[118, 146, 4.5, 2.5], [252, 147, 3.8, 2.2]]) {
++    far.appendChild(piece(ellipseBuild(doc, cx, cy, rx, ry), "#9d8c73", { shadow: false, edgeWidth: 1.1, grain: 0.2 }));
++  }
++  far.appendChild(clayJar(doc, piece, clayShadeId, palette, 24, 145));
++  svg.appendChild(far);
++
++  // Wooden table layer: grain surface the four positions rest on, plank edge, cotton runner.
++  // This layer is decorative and is not parallaxed by the view, so positions stay planted.
++  const woodDark = shade(palette.ochre, -0.38);
++  const woodTable = h(doc, "g", { class: "fruit-layer", "data-layer": "wood-table", "aria-hidden": "true" });
++  woodTable.appendChild(woodPiece(rectBuild(doc, 0, 148, SVG_W, SVG_H - 148), shade(palette.ochre, 0.16), { shadow: false, edgeWidth: 1.4, grain: 0.3 }));
++  woodTable.appendChild(h(doc, "path", { d: "M8 182 Q120 178 232 183 M20 208 Q140 204 300 209 M12 230 Q120 227 308 231", stroke: woodDark, "stroke-width": "1.1", fill: "none", opacity: "0.32" }));
++  woodTable.appendChild(woodPiece(pathBuild(doc, "M4 150 L316 150 L310 166 L10 166 Z"), shade(palette.ochre, -0.05), { edgeWidth: 1.8, grain: 0.32 }));
++  woodTable.appendChild(piece(pathBuild(doc, "M6 231 L314 231 L312 239 L8 239 Z"), PAPER.cream, { shadow: false, edgeWidth: 1.2, grain: 0.2 }));
++  woodTable.appendChild(h(doc, "path", { d: "M8 235.4 H312", stroke: EARTH.indigo, "stroke-width": "1.3", fill: "none", opacity: "0.65" }));
++  svg.appendChild(woodTable);
++
++  // The four positions, side by side in asking order (state elements; never aria-hidden)
++  const slots = {};
++  for (const step of STEPS) {
++    const slot = h(doc, "rect", { class: `f-slot f-slot-${step}`, "data-part": `slot-${step}`, "data-slot": step, x: SLOT_X[step], y: SLOT_Y, width: SLOT_W, height: SLOT_H, rx: 8 });
++    svg.appendChild(slot);
++    slots[step] = slot;
++  }
++
++  // The four question cards, resting in a row until asked onto their own position below.
++  const cards = {};
++  for (const step of [...STEPS].reverse()) {
++    cards[step] = buildCard(doc, piece, palette, step);
++    svg.appendChild(cards[step]);
++  }
++  return { svg, slots, cards, far, woodTable };
++}
+diff --git a/runtime/stages/fruit.style.mjs b/runtime/stages/fruit.style.mjs
+index 6393233..c211861 100644
+--- a/runtime/stages/fruit.style.mjs
++++ b/runtime/stages/fruit.style.mjs
+@@ -1,38 +1,44 @@
+ // Scoped styles for the fruit view, injected by the view itself (so the page needs no extra CSS file).
+-// Comfort mode (html.comfort): every text >= 28px, every control >= 56x56 CSS px, no animation.
++// Uses runtime/ui/v2.css theme variables (--ink, --muted, --bg, --surface, --line, --accent, --on-accent, --focus, --note)
++// so every text pair keeps >= 4.5:1 contrast in both light and dark themes.
++// Comfort mode (html.comfort or [data-comfort="1"]): every text >= 28px, every control >= 56x56 CSS px, no animation.
+ export const FRUIT_CSS = `
+-.fruit{--f-ink:var(--ink,#2a2118);--f-surface:var(--surface,#fffaf0);--f-line:var(--line,#bba98c);--f-accent:var(--accent,#7a4a1c);--f-on-accent:var(--on-accent,#fff);--f-focus:var(--focus,#0b57d0);--f-note:var(--note,#efe3cc);
+-  color:var(--f-ink);font-size:1rem;line-height:1.7;max-width:36rem;margin:.6em auto;overflow-wrap:anywhere}
++.fruit{--f-bg:var(--bg,#faf6ee);--f-ink:var(--ink,#2a2118);--f-muted:var(--muted,#54463a);--f-surface:var(--surface,#fffaf0);--f-line:var(--line,#bba98c);--f-accent:var(--accent,#7a4a1c);--f-on-accent:var(--on-accent,#fff);--f-focus:var(--focus,#0b57d0);--f-note:var(--note,#efe3cc);
++  color:var(--f-ink);font-size:1rem;line-height:1.7;max-width:36rem;width:100%;margin:.6em auto;overflow-wrap:anywhere}
+ .fruit *{box-sizing:border-box}
+ .fruit [hidden]{display:none!important}
+ .fruit h2,.fruit h3,.fruit h4{margin:.9em 0 .3em;line-height:1.35}
+ .fruit h2{font-size:1.3em}
+ .fruit h3{font-size:1.1em}
+ .fruit p{margin:.4em 0}
+-.fruit .fruit-tag{display:inline-block;background:var(--f-note);border-radius:8px;padding:.1em .7em;font-size:.875em;line-height:1.6;margin:.2em 0}
++.fruit .fruit-tag{display:inline-block;background:var(--f-note);color:var(--f-ink);border:1px solid var(--f-line);border-radius:8px;padding:.1em .7em;font-size:.875em;line-height:1.6;margin:.2em 0}
+ .fruit .fruit-invite{font-size:1.25em;font-weight:700;margin:.3em 0 .5em}
+-.fruit .fruit-stage{position:relative;border:2px solid var(--f-line);border-radius:14px;overflow:hidden;aspect-ratio:320/240;touch-action:manipulation}
++.fruit .fruit-stage{position:relative;width:100%;max-width:100%;border:2px solid var(--f-line);border-radius:14px;overflow:hidden;aspect-ratio:320/240;touch-action:manipulation;box-shadow:0 4px 14px rgba(58,42,28,.16)}
+ .fruit .fruit-stage svg{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+-.fruit .fruit-caption{min-height:3.4em;background:var(--f-surface);border:1px solid var(--f-line);border-radius:10px;padding:.5em .8em;margin:.5em 0}
++.fruit .fruit-stage .fruit-bg{position:absolute;inset:0;z-index:0;pointer-events:none}
++.fruit .fruit-stage .fruit-art{position:relative;z-index:1}
++.fruit .fruit-caption{min-height:3.4em;background:var(--f-surface);color:var(--f-ink);border:1px solid var(--f-line);border-radius:10px;padding:.5em .8em;margin:.5em 0}
+ .fruit .fruit-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6em 0}
+ .fruit button{-webkit-tap-highlight-color:transparent;font:inherit;line-height:1.35;color:var(--f-ink);background:var(--f-surface);border:2px solid var(--f-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
+ .fruit .fruit-ask{flex:1 1 9em}
+ .fruit button[aria-pressed=true]{background:var(--f-accent);color:var(--f-on-accent)}
+-.fruit button[aria-disabled=true]{border-style:dashed;background:var(--f-note);color:var(--f-ink)}
++.fruit button[aria-disabled=true]{color:var(--f-ink);background:var(--f-note);border-style:dashed;border-color:var(--f-line);cursor:not-allowed}
+ .fruit :focus-visible{outline:3px solid var(--f-focus);outline-offset:3px}
+-.fruit .fruit-readout{background:var(--f-surface);border:1px solid var(--f-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
++.fruit .fruit-readout{background:var(--f-surface);color:var(--f-ink);border:1px solid var(--f-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
+ .fruit .fruit-step{border-top:1px solid var(--f-line);padding-top:.3em}
+ .fruit .fruit-step:first-of-type{border-top:none;padding-top:0}
+-.fruit .fruit-note{font-size:.875em;color:inherit;opacity:.85}
+-.fruit .fruit-closing{border:2px solid var(--f-accent);border-radius:14px;background:var(--f-surface);padding:.3em 1em 1em;margin:1em 0}
++.fruit .fruit-note{font-size:.875em;color:var(--f-muted)}
++.fruit .fruit-closing{border:2px solid var(--f-accent);border-radius:14px;background:var(--f-surface);color:var(--f-ink);padding:.3em 1em 1em;margin:1em 0}
+ .fruit .fruit-closing h2:focus{outline:none}
+-.fruit blockquote{margin:.6em 0;padding:.2em .9em;border-left:4px solid var(--f-accent);background:var(--f-note);border-radius:0 8px 8px 0}
+-.fruit blockquote cite{display:block;font-style:normal;font-size:.875em;opacity:.85}
++.fruit blockquote{margin:.6em 0;padding:.2em .9em;border-left:4px solid var(--f-accent);background:var(--f-note);color:var(--f-ink);border-radius:0 8px 8px 0}
++.fruit blockquote cite{display:block;font-style:normal;font-size:.875em;color:var(--f-muted)}
+ /* scene art */
+ .fruit .f-card{transition:transform .7s ease;cursor:grab;touch-action:none}
+ .fruit[data-dragging="1"] .f-card{transition:none;cursor:grabbing}
+ .fruit .f-sway{animation:fruit-sway 3.2s ease-in-out infinite alternate}
+ @keyframes fruit-sway{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
++.fruit .f-clouds{animation:fruit-drift 16s linear infinite}
++@keyframes fruit-drift{from{transform:translateX(0)}to{transform:translateX(-16px)}}
+ .fruit .f-slot{fill:#fffaf0;fill-opacity:.35;stroke:var(--f-line);stroke-width:1.6;stroke-dasharray:5 4}
+ .fruit[data-revealed-servant="1"] .f-slot-servant{fill-opacity:.9}
+ .fruit[data-revealed-dependent="1"] .f-slot-dependent{fill-opacity:.9}
+@@ -40,8 +46,8 @@ export const FRUIT_CSS = `
+ .fruit[data-revealed-confession="1"] .f-slot-confession{fill-opacity:.9}
+ @media (prefers-reduced-motion:reduce){.fruit *,.fruit *::before,.fruit *::after{animation:none!important;transition:none!important}}
+ .fruit[data-calm="1"] *,.fruit[data-calm="1"] *::before,.fruit[data-calm="1"] *::after{animation:none!important;transition:none!important}
+-html.comfort .fruit{font-size:max(28px,1rem)}
+-html.comfort .fruit *{animation:none!important;transition:none!important}
+-html.comfort .fruit .fruit-tag,html.comfort .fruit .fruit-note,html.comfort .fruit blockquote cite{font-size:max(28px,1em)}
+-html.comfort .fruit button{min-height:56px;min-width:56px}
++html.comfort .fruit,.fruit[data-comfort="1"]{font-size:max(28px,1rem)}
++html.comfort .fruit *,html.comfort .fruit *::before,html.comfort .fruit *::after,.fruit[data-comfort="1"] *,.fruit[data-comfort="1"] *::before,.fruit[data-comfort="1"] *::after{animation:none!important;transition:none!important}
++html.comfort .fruit .fruit-tag,html.comfort .fruit .fruit-note,html.comfort .fruit blockquote cite,.fruit[data-comfort="1"] .fruit-tag,.fruit[data-comfort="1"] .fruit-note,.fruit[data-comfort="1"] blockquote cite{font-size:max(28px,1em)}
++html.comfort .fruit button,.fruit[data-comfort="1"] button{min-height:56px;min-width:56px}
+ `;
+diff --git a/runtime/stages/fruit.view.mjs b/runtime/stages/fruit.view.mjs
+index a6b74ad..946f121 100644
+--- a/runtime/stages/fruit.view.mjs
++++ b/runtime/stages/fruit.view.mjs
+@@ -4,22 +4,15 @@
+ // against the visible position element's own bounding box and dispatches the same ASK event
+ // as the buttons, so the tap buttons are a full alternative to dragging.
+ // The scene is a modern paper-cut illustration (現代改編／示意): not a reconstruction of any historical scene,
+-// and it shows no faces.
++// and it shows no faces. The backdrop and foreground art live in fruit.art.mjs; only decorative
++// layers are parallaxed, never the positions or cards.
+ import scene, { extras, text } from "../../content/scenes/fruit.scene.mjs";
+ import { FRUIT_CSS } from "./fruit.style.mjs";
+ import { STEPS, isComplete, nextStep, outcome, toneFor } from "./fruit.mjs";
+-import { grainPattern, paperBackground, paperDefs, paperPiece, resolvePalette, shade } from "../view2d/paper.mjs";
+-import { h, put } from "../view2d/svg.mjs";
++import { CARD_H, CARD_W, PLACED, REST, SVG_H, SVG_W, buildBackdrop, buildStageArt } from "./fruit.art.mjs";
++import { createParallax, paperBackground, resolvePalette } from "../view2d/paper.mjs";
++import { put } from "../view2d/svg.mjs";
+ 
+-const SVG_W = 320, SVG_H = 240;
+-const CARD_W = 56, CARD_H = 70;
+-// Resting (in a row on the table, above the positions) top-left corner of each card.
+-const REST = { servant: { x: 21, y: 64 }, dependent: { x: 95, y: 64 }, deeper: { x: 169, y: 64 }, confession: { x: 243, y: 64 } };
+-// Placed top-left corner of each card, on its own position among the four positions on the table.
+-const PLACED = { servant: { x: 21, y: 156 }, dependent: { x: 95, y: 156 }, deeper: { x: 169, y: 156 }, confession: { x: 243, y: 156 } };
+-// The four visible positions (drop targets), left to right in asking order.
+-const SLOT_X = { servant: 12, dependent: 86, deeper: 160, confession: 234 };
+-const SLOT_W = 74, SLOT_Y = 152, SLOT_H = 78;
+ const HEADING = { servant: text.headingServant, dependent: text.headingDependent, deeper: text.headingDeeper, confession: text.headingConfession };
+ const STEP_CAPTION = { servant: text.servantCaption, dependent: text.dependentCaption, deeper: text.deeperCaption, confession: text.confessionCaption };
+ const ALREADY = { servant: text.alreadyServant, dependent: text.alreadyDependent, deeper: text.alreadyDeeper, confession: text.alreadyConfession };
+@@ -31,62 +24,6 @@ const el_ = (doc, tag, attrs, ...kids) => {
+   return n;
+ };
+ 
+-function buildCard(doc, piece, palette, step) {
+-  const { x, y } = REST[step];
+-  const g = h(doc, "g", { class: "f-card", "data-part": `card-${step}`, "data-drag-card": step });
+-  const body = () => h(doc, "rect", { x, y, width: CARD_W, height: CARD_H, rx: 7, fill: "#fffaf0", stroke: shade(palette.ochre, -0.3), "stroke-width": "2" });
+-  g.appendChild(piece(body, "#fffaf0", { shadow: false }));
+-  for (let i = 0; i < 3; i++) {
+-    g.appendChild(h(doc, "path", { d: `M${x + 9} ${y + 24 + i * 14} h38`, stroke: shade(palette.ochre, -0.1), "stroke-width": "4", "stroke-linecap": "round" }));
+-  }
+-  g.appendChild(h(doc, "path", { d: `M${x + 9} ${y + 11} h18`, stroke: shade(palette.moss, -0.05), "stroke-width": "4", "stroke-linecap": "round" }));
+-  // invisible hit area: the whole card grabs reliably, wherever inside its box the pointer lands
+-  g.appendChild(h(doc, "rect", { x, y, width: CARD_W, height: CARD_H, fill: "#000000", "fill-opacity": "0", "pointer-events": "all" }));
+-  return g;
+-}
+-
+-function buildArt(doc, uid, palette) {
+-  const svg = h(doc, "svg", { viewBox: `0 0 ${SVG_W} ${SVG_H}`, role: "img", "aria-label": text.stageLabel, preserveAspectRatio: "xMidYMid meet", focusable: "false" });
+-  const { defs, fiberId } = paperDefs(doc, uid, { seed: 12 });
+-  const grainId = uid + "-grain";
+-  defs.appendChild(grainPattern(doc, grainId, 23));
+-  svg.appendChild(defs);
+-  const piece = (build, color, o) => paperPiece(doc, build, color, { grainId, ...o });
+-  const path = (d) => () => h(doc, "path", { d });
+-
+-  // fixed back: night sky, a flat moon disk (no face), low hills, and a mango tree (flat shapes, no figures)
+-  svg.appendChild(h(doc, "rect", { x: 0, y: 0, width: SVG_W, height: SVG_H, fill: "#e7dbc0", filter: `url(#${fiberId})` }));
+-  const far = h(doc, "g", { "data-layer": "far" });
+-  far.appendChild(h(doc, "circle", { cx: 282, cy: 38, r: 17, fill: "#f6e9bf" }));
+-  far.appendChild(piece(path("M-10 126 Q50 88 110 112 Q150 94 200 116 L200 140 L-10 140 Z"), shade(palette.moss, 0.25), { shadow: false }));
+-  far.appendChild(piece(path("M140 130 Q210 96 270 114 Q300 102 332 122 L332 142 L140 142 Z"), shade(palette.moss, 0.1), { shadow: false }));
+-  const tree = h(doc, "g", { class: "f-sway", "data-part": "tree" });
+-  tree.appendChild(h(doc, "path", { d: "M38 150 Q40 118 44 96", stroke: shade(palette.ochre, -0.35), "stroke-width": "6", fill: "none", "stroke-linecap": "round" }));
+-  for (const [cx, cy, rx, ry] of [[44, 82, 30, 18], [22, 92, 20, 13], [66, 90, 22, 14]]) {
+-    tree.appendChild(h(doc, "ellipse", { cx, cy, rx, ry, fill: shade(palette.moss, 0.05) }));
+-  }
+-  far.appendChild(tree);
+-  svg.appendChild(far);
+-
+-  // table with the four positions, side by side in asking order
+-  svg.appendChild(h(doc, "rect", { x: 0, y: 148, width: SVG_W, height: SVG_H - 148, fill: shade(palette.ochre, 0.16) }));
+-  svg.appendChild(piece(path("M4 150 L316 150 L310 166 L10 166 Z"), shade(palette.ochre, -0.05)));
+-  const slots = {};
+-  for (const step of STEPS) {
+-    const slot = h(doc, "rect", { class: `f-slot f-slot-${step}`, "data-part": `slot-${step}`, "data-slot": step, x: SLOT_X[step], y: SLOT_Y, width: SLOT_W, height: SLOT_H, rx: 8 });
+-    svg.appendChild(slot);
+-    slots[step] = slot;
+-  }
+-
+-  // the four question cards, resting in a row until asked onto their own position below.
+-  const cards = {};
+-  for (const step of [...STEPS].reverse()) {
+-    cards[step] = buildCard(doc, piece, palette, step);
+-    svg.appendChild(cards[step]);
+-  }
+-  return { svg, slots, cards };
+-}
+-
+ // This scene plays sound (always captioned), so the shell shows the sound toggle.
+ export const usesAudio = true;
+ 
+@@ -98,14 +35,15 @@ export function mount(el, ctx) {
+   const palette = resolvePalette("adult");
+ 
+   // ---- DOM ----
+-  const root = el_(doc, "div", { class: "fruit", "data-fruit": "1", "data-front": "", "data-outcome": "", "data-complete": "0", "data-revealed-servant": "0", "data-revealed-dependent": "0", "data-revealed-deeper": "0", "data-revealed-confession": "0", "data-calm": "0", "data-dragging": "0" });
++  const root = el_(doc, "div", { class: "fruit", "data-fruit": "1", "data-front": "", "data-outcome": "", "data-complete": "0", "data-revealed-servant": "0", "data-revealed-dependent": "0", "data-revealed-deeper": "0", "data-revealed-confession": "0", "data-calm": "0", "data-comfort": "0", "data-dragging": "0" });
+   const style = el_(doc, "style", { "data-fruit-style": "1" });
+   style.textContent = FRUIT_CSS;
+   const tag = el_(doc, "p", { class: "fruit-tag" }, `${text.tag}　·　${text.modelTag}`);
+   const invite = el_(doc, "p", { class: "fruit-invite" }, scene.invite);
+   const stage = el_(doc, "div", { class: "fruit-stage", style: `background:${paperBackground()}` });
+-  const art = buildArt(doc, uid, palette);
+-  stage.appendChild(art.svg);
++  const artBg = buildBackdrop(doc, uid);
++  const art = buildStageArt(doc, uid, palette, text.stageLabel);
++  stage.append(artBg, art.svg);
+   const caption = el_(doc, "p", { class: "fruit-caption", "data-caption": "1" }, text.startCaption);
+   const dragHint = el_(doc, "p", { class: "fruit-note" }, text.dragHint);
+   const mk = (act, label, cls) => el_(doc, "button", { type: "button", class: cls || "fruit-act", "data-act": act }, label);
+@@ -147,12 +85,34 @@ export function mount(el, ctx) {
+   root.append(style, tag, invite, stage, caption, dragHint, actions, readout, closing);
+   el.appendChild(root);
+ 
+-  // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
++  // ---- motion preference (reduced-motion media, comfort object/class, ctx flag) ----
+   const mq = win && win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
+-  const calm = () => !!(ctx.reducedMotion || html.classList.contains("comfort") || (mq && mq.matches));
+-  const applyCalm = () => { root.setAttribute("data-calm", calm() ? "1" : "0"); };
++  const isComfort = () => !!(
++    (ctx.comfort && typeof ctx.comfort === "object" ? ctx.comfort.on : ctx.comfort) ||
++    html.classList.contains("comfort")
++  );
++  const calm = () => !!(ctx.reducedMotion || isComfort() || (mq && mq.matches));
++
++  // Parallax moves decorative layers only, never the positions or the cards, so the
++  // drop targets and drag hit-testing stay exactly where the logical geometry puts them.
++  const bgLayers = [
++    { el: artBg.querySelector('[data-layer="sky-hills"]'), depth: 0.16 },
++    { el: artBg.querySelector('[data-layer="shelter"]'), depth: 0.28 },
++    { el: artBg.querySelector('[data-layer="far-grove"]'), depth: 0.42 },
++    { el: artBg.querySelector('[data-layer="earth-ground"]'), depth: 0.55 },
++    { el: art.far, depth: 0.3 },
++  ].filter((x) => x.el);
++  const parallax = createParallax(stage, bgLayers, { maxShift: 5, reducedMotion: calm() });
++
++  const applyCalm = () => {
++    const c = calm();
++    root.setAttribute("data-calm", c ? "1" : "0");
++    root.setAttribute("data-comfort", isComfort() ? "1" : "0");
++    parallax.setReducedMotion(c);
++  };
+   const onMq = () => applyCalm();
+   if (mq && mq.addEventListener) mq.addEventListener("change", onMq);
++  const unsubComfort = ctx.comfort && typeof ctx.comfort.subscribe === "function" ? ctx.comfort.subscribe(applyCalm) : null;
+   const mo = win && win.MutationObserver ? new win.MutationObserver(applyCalm) : null;
+   if (mo) mo.observe(html, { attributes: true, attributeFilter: ["class"] });
+ 
+@@ -416,7 +376,9 @@ export function mount(el, ctx) {
+       endDrag(null, true);
+       for (const off of offs) off();
+       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
++      if (unsubComfort) unsubComfort();
+       if (mo) mo.disconnect();
++      parallax.dispose();
+       root.remove();
+     },
+   };
+diff --git a/tests/v2/fruit/art.test.mjs b/tests/v2/fruit/art.test.mjs
+new file mode 100644
+index 0000000..bf96722
+--- /dev/null
++++ b/tests/v2/fruit/art.test.mjs
+@@ -0,0 +1,38 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { backdropSvg, CARD_H, CARD_W, PLACED, REST, SLOT_W, SLOT_X } from "../../../runtime/stages/fruit.art.mjs";
++import { STEPS } from "../../../runtime/stages/fruit.mjs";
++
++test("D-4 backdropSvg(): deterministic, layered, aria-hidden, no text/script/image/href, no banned motifs", () => {
++  const a = backdropSvg();
++  const b = backdropSvg();
++  assert.equal(a, b, "backdropSvg must be deterministic");
++  const bytes = Buffer.byteLength(a, "utf8");
++  assert.ok(bytes <= 60 * 1024, `backdropSvg string must be <= 60 KB, got ${bytes}`);
++  assert.ok(bytes > 1000, "backdropSvg string is non-trivial");
++  assert.ok(a.includes('class="fruit-bg"'), "backdrop class");
++  assert.ok(a.includes('viewBox="0 0 320 240"'), "backdrop viewBox");
++  assert.ok(a.includes('aria-hidden="true"'), "backdrop aria-hidden");
++  assert.ok(a.includes('focusable="false"'), "backdrop focusable=false");
++  const layers = [...a.matchAll(/data-layer="([^"]+)"/g)].map((m) => m[1]);
++  assert.ok(layers.length >= 4, "expected >= 4 backdrop layers: " + layers.join(","));
++  for (const name of ["sky-hills", "shelter", "far-grove", "earth-ground"]) assert.ok(layers.includes(name), "missing layer " + name);
++  assert.ok(a.includes("paper-piece"), "cut-paper pieces present");
++  assert.ok(!/<text[\s>]/.test(a), "no svg text elements (no svg text fills to contrast-check)");
++  assert.ok(!/<image[\s>]/.test(a), "no image elements");
++  assert.ok(!/<script[\s>]/.test(a), "no script elements");
++  assert.ok(!/href\s*=/.test(a), "no external references");
++  assert.ok(!/(halo|lotus|throne|temple|gold|buddha|gauge|score|rank)/i.test(a), "no forbidden motifs in backdrop art");
++});
++
++test("D-4 geometry contract: card travel stays 92 units and positions stay in asking order", () => {
++  assert.equal(CARD_W, 56);
++  assert.equal(CARD_H, 70);
++  for (const step of STEPS) {
++    assert.equal(PLACED[step].x - REST[step].x, 0, `${step} travels straight down`);
++    assert.equal(PLACED[step].y - REST[step].y, 92, `${step} travel preserved for the e2e data-t check`);
++  }
++  const xs = STEPS.map((s) => SLOT_X[s]);
++  for (let i = 1; i < xs.length; i++) assert.ok(xs[i] > xs[i - 1], "positions left to right in asking order");
++  assert.equal(SLOT_W, 74);
++});
+diff --git a/tests/v2/fruit/e2e.mjs b/tests/v2/fruit/e2e.mjs
+index 1003799..9834f66 100644
+--- a/tests/v2/fruit/e2e.mjs
++++ b/tests/v2/fruit/e2e.mjs
+@@ -116,7 +116,9 @@ async function dragCardOutside(page, step) {
+   await page.mouse.up();
+ }
+ async function svgClientPoint(page, sx, sy) {
+-  return page.locator(".fruit-stage svg").evaluate((svg, [x, y]) => {
++  // The stage now holds a backdrop svg plus the interactive art svg (same box and viewBox);
++  // points are mapped on the art svg, exactly as on the sole svg before the D-4 backdrop.
++  return page.locator(".fruit-stage svg.fruit-art").evaluate((svg, [x, y]) => {
+     const r = svg.getBoundingClientRect();
+     return { x: r.left + (x / 320) * r.width, y: r.top + (y / 240) * r.height };
+   }, [sx, sy]);
+@@ -182,6 +184,52 @@ try {
+       await noOverflow(page, "start");
+     });
+ 
++    await R.T("D-4 paper-cut layers and clay/wood props present, aria-hidden, state unobstructed, no overflow", async () => {
++      const bg = page.locator(".fruit-stage svg.fruit-bg");
++      eq(await bg.count(), 1, "backdrop svg present");
++      eq(await bg.getAttribute("aria-hidden"), "true", "backdrop svg aria-hidden");
++      eq(await bg.getAttribute("focusable"), "false", "backdrop svg focusable=false");
++      const bgBox = await bg.boundingBox();
++      ok(bgBox && bgBox.width > 100 && bgBox.height > 80, "backdrop svg has non-zero box");
++
++      const layerCheck = await page.evaluate(() => {
++        const bgLayers = [...document.querySelectorAll(".fruit-stage svg.fruit-bg [data-layer]")];
++        const artLayers = [...document.querySelectorAll(".fruit-stage svg.fruit-art [data-layer]")];
++        const stageHtml = document.querySelector(".fruit-stage").innerHTML;
++        const stageBox = document.querySelector(".fruit-stage").getBoundingClientRect();
++        const visibleParts = ["[data-part='card-servant']", "[data-part='card-dependent']", "[data-part='card-deeper']", "[data-part='card-confession']", "[data-part='slot-servant']", "[data-part='slot-dependent']", "[data-part='slot-deeper']", "[data-part='slot-confession']", "[data-part='tree']", "[data-part='clay-jar']", "svg.fruit-art"]
++          .map((sel) => {
++            const n = document.querySelector(`.fruit-stage ${sel}`);
++            const r = n ? n.getBoundingClientRect() : null;
++            return { sel, ok: !!(r && r.width > 0 && r.height > 0 && r.right > stageBox.left && r.left < stageBox.right) };
++          });
++        return {
++          bgNames: bgLayers.map((n) => n.dataset.layer),
++          bgHidden: bgLayers.every((n) => n.getAttribute("aria-hidden") === "true"),
++          bgPointerEvents: getComputedStyle(document.querySelector(".fruit-stage svg.fruit-bg")).pointerEvents,
++          artNames: artLayers.map((n) => n.dataset.layer),
++          artHidden: artLayers.every((n) => n.getAttribute("aria-hidden") === "true"),
++          paperPieces: document.querySelectorAll(".fruit-stage .paper-piece").length,
++          filters: document.querySelectorAll(".fruit-stage filter").length,
++          patterns: document.querySelectorAll(".fruit-stage pattern").length,
++          banned: /(halo|lotus|throne|temple|gold|buddha|gauge|score|rank)/i.test(stageHtml),
++          svgText: document.querySelectorAll(".fruit-stage svg text").length,
++          visibleParts,
++        };
++      });
++      ok(layerCheck.bgNames.length >= 4, "expected >= 4 backdrop layers: " + layerCheck.bgNames.join(","));
++      ok(layerCheck.bgHidden, "every backdrop layer carries aria-hidden=true");
++      eq(layerCheck.bgPointerEvents, "none", "backdrop never intercepts pointer events");
++      ok(layerCheck.artNames.length >= 2, "expected >= 2 stage art layers: " + layerCheck.artNames.join(","));
++      ok(layerCheck.artHidden, "every decorative art layer carries aria-hidden=true");
++      ok(layerCheck.paperPieces >= 12, "paper-piece elements present: " + layerCheck.paperPieces);
++      ok(layerCheck.filters >= 2 && layerCheck.patterns >= 3, "paperDefs filters and grain patterns present");
++      eq(layerCheck.banned, false, "no forbidden motifs in stage art");
++      eq(layerCheck.svgText, 0, "no svg <text> fills in the art (contrast is measured on rendered HTML text in the theme group)");
++      for (const vp of layerCheck.visibleParts) ok(vp.ok, `state part visible: ${vp.sel}`);
++      await noOverflow(page, "layers");
++    });
++
+     await R.T("every action is a real <button> (no div/span with click handlers on the stage)", async () => {
+       const bad = await page.evaluate(() => [...document.querySelectorAll(".fruit [data-act], .fruit .fruit-actions *")].filter((n) => n.tagName !== "BUTTON" && n.tagName !== "DIV").length);
+       eq(bad, 0, "non-button actions");
+@@ -416,7 +464,7 @@ try {
+     const { ctx, page, errs } = await open(390, { touch: true });
+     await R.T("touch context: stage svg has touch-action:none and touch pointer drag + tap buttons work", async () => {
+       const ta = await page.evaluate(() => ({
+-        svg: getComputedStyle(document.querySelector(".fruit-stage svg")).touchAction,
++        svg: getComputedStyle(document.querySelector(".fruit-stage svg.fruit-art")).touchAction,
+         card: getComputedStyle(document.querySelector('[data-part="card-servant"]')).touchAction,
+       }));
+       eq(ta.svg, "none", "stage svg touch-action must be none");
+@@ -498,6 +546,20 @@ try {
+       await page.waitForFunction(() => document.querySelector(".fruit").dataset.calm === "0");
+       eq(await page.locator(".f-sway").evaluate((n) => getComputedStyle(n).animationName), "fruit-sway");
+     });
++    await R.T("toggling comfort at runtime also flags data-comfort and stops parallax", async () => {
++      eq(await attr(page, "data-comfort"), "0");
++      await page.locator("#comfort-toggle").tap();
++      await page.waitForFunction(() => document.querySelector(".fruit").dataset.comfort === "1");
++      eq(await page.locator(".f-sway").evaluate((n) => getComputedStyle(n).animationName), "none");
++      const box = await page.locator(".fruit-stage").boundingBox();
++      await page.mouse.move(box.x + 5, box.y + box.height / 2);
++      await page.mouse.move(box.x + box.width - 5, box.y + box.height / 2);
++      eq(await page.locator('[data-layer="far"]').getAttribute("transform"), null, "parallax off in comfort");
++      eq(await page.locator('svg.fruit-bg [data-layer="shelter"]').getAttribute("transform"), null, "backdrop parallax off in comfort");
++      await page.locator("#comfort-toggle").tap();
++      await page.waitForFunction(() => document.querySelector(".fruit").dataset.comfort === "0");
++      eq(await page.locator(".f-sway").evaluate((n) => getComputedStyle(n).animationName), "fruit-sway");
++    });
+     await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
+     await ctx.close();
+   }
+@@ -513,6 +575,13 @@ try {
+       const t = await page.locator('[data-part="card-servant"]').getAttribute("data-t");
+       ok(t && t.includes("92"), "card transform set at once: " + t);
+     });
++    await R.T("parallax layers stay put under reduced motion", async () => {
++      const box = await page.locator(".fruit-stage").boundingBox();
++      await page.mouse.move(box.x + 5, box.y + box.height / 2);
++      await page.mouse.move(box.x + box.width - 5, box.y + box.height / 2);
++      eq(await page.locator('[data-layer="far"]').getAttribute("transform"), null, "foreground parallax off");
++      eq(await page.locator('svg.fruit-bg [data-layer="shelter"]').getAttribute("transform"), null, "backdrop parallax off");
++    });
+     await R.T("screenshot: reduced motion at 390", async () => { await page.screenshot({ path: `${SHOTS}/fruit-390-reduced.png`, fullPage: true }); });
+     await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
+     await ctx.close();
+@@ -524,6 +593,17 @@ try {
+     await R.T("tree foliage sways in normal motion; nothing is timed by the player", async () => {
+       eq(await page.locator(".f-sway").evaluate((n) => getComputedStyle(n).animationName), "fruit-sway");
+     });
++    await R.T("parallax moves decorative layers with the pointer; nothing is timed by the player", async () => {
++      const box = await page.locator(".fruit-stage").boundingBox();
++      await page.mouse.move(box.x + 4, box.y + box.height / 2);
++      await page.mouse.move(box.x + 6, box.y + box.height / 2);
++      const t = await page.locator('[data-layer="far"]').getAttribute("transform");
++      ok(t && t.startsWith("translate(-"), "far layer moved: " + t);
++      const bt = await page.locator('svg.fruit-bg [data-layer="shelter"]').getAttribute("transform");
++      ok(bt && bt.startsWith("translate(-"), "backdrop shelter layer moved: " + bt);
++      await page.mouse.move(box.x + box.width + 40, box.y + box.height + 40);
++      await page.waitForTimeout(50);
++    });
+     await R.T("the card travels to its position in normal motion (transition runs) and settles", async () => {
+       await page.locator(act("ask-servant")).click();
+       await page.waitForFunction(() => { const g = document.querySelector('[data-part="card-servant"]'); return g && /92/.test(g.getAttribute("data-t") || ""); });
+@@ -599,6 +679,82 @@ try {
+     });
+     await ctx.close();
+   }
++
++  R.group("theme-contrast");
++  for (const width of [320, 1440]) {
++    const { ctx, page, errs } = await open(width, { touch: width < 1000 });
++    await page.evaluate(() => new Promise((res, rej) => {
++      const l = document.createElement("link");
++      l.rel = "stylesheet";
++      l.href = "/runtime/ui/v2.css";
++      l.onload = res;
++      l.onerror = () => rej(new Error("failed to load /runtime/ui/v2.css"));
++      document.head.appendChild(l);
++    }));
++    const checkContrast = () => page.evaluate(() => {
++      const parseRgb = (str) => {
++        const m = String(str).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
++        return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])] : null;
++      };
++      const blend = (fg, bg) => [
++        fg[0] * fg[3] + bg[0] * (1 - fg[3]),
++        fg[1] * fg[3] + bg[1] * (1 - fg[3]),
++        fg[2] * fg[3] + bg[2] * (1 - fg[3]),
++        1,
++      ];
++      const effectiveBg = (el) => {
++        const chain = [];
++        for (let cur = el; cur; cur = cur.parentElement) chain.push(cur);
++        let acc = [255, 255, 255, 1];
++        for (let i = chain.length - 1; i >= 0; i--) {
++          const c = parseRgb(getComputedStyle(chain[i]).backgroundColor);
++          if (c && c[3] > 0) acc = c[3] >= 1 ? c : blend(c, acc);
++        }
++        return acc;
++      };
++      const lum = ([r, g, b]) => {
++        const f = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
++        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
++      };
++      const ratio = (c1, c2) => {
++        const l1 = lum(c1), l2 = lum(c2);
++        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
++      };
++      const bad = [];
++      for (const n of document.querySelectorAll(".fruit *")) {
++        if (n.tagName === "STYLE" || n.closest("style") || n.closest("[hidden]")) continue;
++        const isSvgText = n.namespaceURI === "http://www.w3.org/2000/svg" && n.localName === "text";
++        if (n.closest("svg") && !isSvgText) continue;
++        const own = isSvgText ? !!n.textContent.trim() : [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
++        if (!own) continue;
++        const cs = getComputedStyle(n);
++        if (cs.display === "none" || cs.visibility === "hidden") continue;
++        const fg = parseRgb(isSvgText ? cs.fill : cs.color);
++        const bg = effectiveBg(n);
++        if (!fg || !bg) continue;
++        const cr = ratio(fg[3] < 1 ? blend(fg, bg) : fg, bg);
++        if (cr < 4.5) bad.push(`${n.tagName}.${n.className.baseVal || n.className} ${cr.toFixed(2)}:1 "${n.textContent.trim().slice(0, 12)}"`);
++      }
++      return bad;
++    });
++    for (const theme of ["light", "dark"]) {
++      await R.T(`w${width} ${theme}: all text pairs >= 4.5:1 across states and no horizontal overflow`, async () => {
++        await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
++        await press(page, "click", "reset");
++        let bad = await checkContrast();
++        eq(bad.length, 0, `${theme} start contrast: ${JSON.stringify(bad)}`);
++        await noOverflow(page, `${theme}-start-${width}`);
++        for (const step of ORDER) {
++          await press(page, "click", `ask-${step}`);
++          bad = await checkContrast();
++          eq(bad.length, 0, `${theme} ${step} contrast: ${JSON.stringify(bad)}`);
++        }
++        await noOverflow(page, `${theme}-closing-${width}`);
++      });
++    }
++    await R.T(`w${width}: zero console errors in theme-contrast`, async () => { eq(errs.length, 0, errs.join(" | ")); });
++    await ctx.close();
++  }
+ } finally {
+   await browser.close();
+   await srv.close();

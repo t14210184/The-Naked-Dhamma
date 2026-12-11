@@ -1,0 +1,37 @@
+Task: D-4 art upgrade of the sigala scene to hand-made paper-cut layers + clay/wood material look (reference: accepted art on base in assets/v2/drum, assets/v2/metta, assets/v2/salt and their runtime/stages/*.view.mjs / *.art.mjs).
+Rules: inline SVG/CSS or small hand-authored SVG assets only (each <=60 KB, total new <=150 KB); no three.js, no esbuild, no external fonts or network; no identifiable Buddha face (D-5): the Buddha only from behind or at a distance; no traced or copied art from any game or artwork (D-6); historical props only (thatch, wood, clay, cotton, bullock carts, boats), no halos, lotus thrones or later temple architecture.
+Content: depict only what content/scenes/sigala.scene.mjs and its registry claim text already say; invent no event, dialogue or detail; if the two versions differ, do not merge their details into one picture; never depict merit or karma as a quantity, coin or score.
+Keep reducer, events, labels, scripture text and every existing e2e assertion unchanged; never delete, skip or loosen an assertion; art must not hide state; every text pair >=4.5:1 in light AND dark themes using runtime/ui/v2.css theme variables (measure rendered colors including svg text fills); reduced-motion/comfort stop motion. Add e2e checks for the new layers (present, aria-hidden, no horizontal scroll 320-1440). Never edit scripts/data/* or scripts/build-v2.mjs; if s/sigala.html changes, regenerate it only with node scripts/build-v2.mjs and include it.
+Write content/reviews/muse-t273.md: what changed, asset list with byte sizes and authorship, which checks are NOT_RUN.
+
+
+REPAIR ROUND 1: your previous work is already applied in this worktree. The quality gate failed. Fix the cause by editing files on disk. Do not weaken, skip or delete any existing test or assertion. Gate log tail:
+## build
+rc=0
+## tests
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5069.535268
+rc=0
+## product
+R11 product-state self-test: 2 positive state reads, 5 negative state reads, 3 tree positives, 3 tree negatives, 4 package leaks rejected.
+R11_PRODUCT_STATE_PASS: {"r9":"CANDIDATE_ACCEPTANCE","product":"R11_REBUILD","prototypeFiles":1532,"package":null}
+rc=0
+## scope
+rc=0
+## yaml
+rc=0
+## e2e sigala
+rc=1
+FAIL normal-motion parallax also moves the backdrop layers with the pointer :: backdrop shelter layer moved: null
+FAIL theme-contrast w320 light: all text pairs (HTML + SVG marker words) >= 4.5:1 across states and no horizontal overflow :: light bowed contrast: ["SVG-TEXT.東方 1.00:1"]: got 1 want 0
+FAIL theme-contrast w320 dark: all text pairs (HTML + SVG marker words) >= 4.5:1 across states and no horizontal overflow :: dark start contrast: ["SVG-TEXT.上方 1.21:1","SVG-TEXT.東方 1.23:1","SVG-TEXT.南方 1.21:1","SVG-TEXT.下方 1.21:1","SVG-TEXT.西方 1.21:1","SVG-TEXT.北方 1.21:1"]: g
+FAIL theme-contrast w1440 light: all text pairs (HTML + SVG marker words) >= 4.5:1 across states and no horizontal overflow :: light bowed contrast: ["SVG-TEXT.東方 1.03:1"]: got 1 want 0
+FAIL theme-contrast w1440 dark: all text pairs (HTML + SVG marker words) >= 4.5:1 across states and no horizontal overflow :: dark start contrast: ["SVG-TEXT.上方 1.20:1","SVG-TEXT.東方 1.20:1","SVG-TEXT.南方 1.20:1","SVG-TEXT.下方 1.20:1","SVG-TEXT.西方 1.20:1","SVG-TEXT.北方 1.20:1"]: 
+PASS theme-contrast w1440: zero console errors in theme-contrast
+
+59/64 checks passed
+## DONE
+GATE_FAIL

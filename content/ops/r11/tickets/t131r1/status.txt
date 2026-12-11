@@ -1,0 +1,12 @@
+ A content/scenes/council-700.scene.mjs
+ A runtime/stages/council-700.mjs
+ A runtime/stages/council-700.style.mjs
+ A runtime/stages/council-700.view.mjs
+ A s/council-700.html
+ A tests/v2/council-700/e2e.mjs
+ A tests/v2/council-700/harness/harness.mjs
+ A tests/v2/council-700/harness/index.html
+ A tests/v2/council-700/harness/test-store.mjs
+ A tests/v2/council-700/reducer.test.mjs
+ A tests/v2/council-700/scene.test.mjs
+ A tests/v2/council-700/style.test.mjs

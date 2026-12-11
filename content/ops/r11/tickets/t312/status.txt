@@ -1,0 +1,6 @@
+ M runtime/stages/friend.style.mjs
+ M runtime/stages/friend.view.mjs
+ M tests/v2/friend/e2e.mjs
+?? content/reviews/muse-t312.md
+?? runtime/stages/friend.art.mjs
+?? tests/v2/friend/art.test.mjs

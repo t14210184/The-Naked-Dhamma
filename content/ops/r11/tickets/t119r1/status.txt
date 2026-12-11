@@ -1,0 +1,12 @@
+ A content/scenes/council-500.scene.mjs
+ A runtime/stages/council-500.mjs
+ A runtime/stages/council-500.style.mjs
+ A runtime/stages/council-500.view.mjs
+ A s/council-500.html
+ A tests/v2/council-500/e2e.mjs
+ A tests/v2/council-500/harness/harness.mjs
+ A tests/v2/council-500/harness/index.html
+ A tests/v2/council-500/harness/test-store.mjs
+ A tests/v2/council-500/reducer.test.mjs
+ A tests/v2/council-500/scene.test.mjs
+ A tests/v2/council-500/style.test.mjs

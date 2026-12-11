@@ -1,0 +1,46 @@
+Task: scene council-700. Fix findings from an independent audit (the full audit text is reproduced below the rules; only the council-700 items apply).
+Findings to fix: All four council-700 MINOR items in the audit: (1) framing clarity of scene/view copy as described - only reorder/label existing registry text, never invent claims; (2) pointer drag robustness: guard lostpointercapture/pointercancel as vinaya-money.view.mjs does; (3) add the e2e coverage the audit names; (4) harness passes comfort as bare boolean - pass object with live getter on and assert it.
+Rules: change only the scope files; never delete, skip or loosen an assertion or guard; you may ADD assertions; no browser-specific exemptions; keep this scene Chromium e2e green. Never edit scripts/data/*, scripts/build-v2.mjs. Regenerate s/ pages only with node scripts/build-v2.mjs if needed. Before fixing, confirm each finding against the current code; if a finding is wrong, say so in the review and do not change code for it.
+Write content/reviews/muse-t252.md: per finding confirmed/refuted, root cause, change, checks run.
+
+--- audit excerpt ---
+# Independent Audit 07a: `council-700`, `vinaya-money`, `vinaya-ovada`, `vinaya-parajika`
+- **Auditor**: Antigravity CLI (independent read-only code & registry audit)
+- **Base SHA**: `ce0c5f3080b4591a97537ff095ba48bdaa50e754`
+- **Issue**: #59 (`r11-agy-audit-20261210-07a3`, Slot `a`)
+- **Scope checked**: For each scene `<s>`, read `content/scenes/<s>.scene.mjs`, `runtime/stages/<s>.mjs`, `runtime/stages/<s>.view.mjs`, `runtime/stages/<s>.style.mjs`, `s/<s>.html`, `tests/v2/<s>/e2e.mjs`, `tests/v2/<s>/scene.test.mjs`, `tests/v2/<s>/harness/harness.mjs`, plus `scripts/data/claims-registry.mjs`, `scripts/data/evidence-registry.mjs`, `scripts/data/parallel-alignments.mjs`, and shared runtime modules (`runtime/core/store.mjs`, `runtime/core/comfort.mjs`, `runtime/core/lifecycle.mjs`, `runtime/ui/v2.css`, `runtime/ui/announce.mjs`, `runtime/view2d/paper.mjs`, `runtime/view2d/puppet.mjs`).
+- **Execution status**: Shell/browser execution is disabled by policy in this dispatch; all unit tests (`tests/v2/<scene>/*.test.mjs`, `tests/v2/run.mjs`), Playwright e2e suites (`tests/v2/<scene>/e2e.mjs`), real-device/human/screen-reader/audio checks are **NOT_RUN**. Contrast ratios reported below are computed from exact hex/CSS values in `runtime/ui/v2.css` and each `runtime/stages/*.style.mjs`.
+---
+## Executive Summary
+| Scene | Claim ID | Fidelity | Interaction | Accessibility & Layout | Highest Severity |
+| --- | --- | --- | --- | --- | --- |
+| `council-700` | `C10-003-R9-02` | Pass (1 MINOR clarity note) | Pass (2 MINOR edge/harness notes) | Pass (1 MINOR e2e gap) | **MINOR** |
+| `vinaya-money` | `C11-008-R9-01` | Pass (1 MINOR `<cite>` duplication) | 1 MINOR comfort-object gap + harness note | Pass | **MINOR** |
+| `vinaya-ovada` | `C11-016-R9-01` | Pass | Pass (2 MINOR edge/harness notes) | **1 BLOCKER contrast failure** (`1.22:1` light / `1.17:1` dark) | **BLOCKER** |
+| `vinaya-parajika` | `C11-006-R9-01` | Pass | 1 MINOR comfort-object gap + 2 MINOR edge/harness notes | Pass | **MINOR** |
+---
+## 1. `council-700` (七百結集)
+### Registry baseline checked
+- `scripts/data/claims-registry.mjs:4715-4736` (`C10-003-R9-02`, `scopeStatus: "CORE"`): `witnessIds` = `["E56-KD22", "E56-T1428-SECOND", "E56-T1421-SECOND"]`.
+- `scripts/data/evidence-registry.mjs:11370-11496` (`E56-KD22`, `E56-T1428-SECOND`, `E56-T1421-SECOND`).
+- `scripts/data/parallel-alignments.mjs:1-1310`: no alignment rows for `C10-003-R9-02`.
+### What was verified clean
+- **Fidelity**:
+  - `content/scenes/council-700.scene.mjs:26-30` (`quotes`), `:37-41` (`extras.witnessLabels`), `:44-55` (`extras.points`), `:58-62` (`extras.diffNote`), `:65-69` (`extras.limitCard`) are all exact substrings/matches of their named registry fields (`evidence.support`, `evidence.title`, `claim.differences`, `claim.limitations`).
+  - `content/scenes/council-700.scene.mjs:24` (`closing.limits`) matches `claim.limitations` verbatim and accurately reflects the page (three Vinaya witnesses, fictitious 10-step editing desk, limitation card always visible).
+  - `s/council-700.html:40,42,44,54-57,63-77` matches `claim.statement`, `claim.story`, `claim.differences`, `claim.limitations`, and all three evidence `title`/`locator`/`support`/`independence`/`url` verbatim.
+  - Per-tradition columns stay separated (`runtime/stages/council-700.view.mjs:206-214`); no merged readings; no added Buddha speech/dialogue/attainment; `現代改編／示意` and `示意模型` labels present (`content/scenes/council-700.scene.mjs:13,74-76`, `s/council-700.html:22,27`).
+- **Interaction**:
+  - One verb (`查` / `CHECK`, `runtime/stages/council-700.mjs:13,34-37`) works via pointer drag of SVG token (`runtime/stages/council-700.view.mjs:334-360`), click/touch-tap on `<button data-act="check-next">`, and keyboard `Tab`/`Enter`/`Space` (`:117-121,290-295`).
+  - `RESET` keeps prior history (`runtime/core/store.mjs:43-44`); `READ_OPEN` and `SOURCE_VIEW` never mutate `state.game` (`:35-42`); no score, badge, timer, or ranking (`runtime/stages/council-700.mjs`); focus moves to `closeHead` (`tabindex="-1"`) on completion (`runtime/stages/council-700.view.mjs:279`) and `bNext` on `again` (`:294`), never lost to `body`.
+  - Reduced-motion (`mq.matches`, `ctx.reducedMotion`) and comfort mode (`ctx.comfort.on`, `ctx.comfort.subscribe`, `html.comfort` + `MutationObserver`) are honoured (`runtime/stages/council-700.view.mjs:159-180`, `runtime/stages/council-700.style.mjs:43-48`).
+- **Accessibility & layout**:
+  - `320-1440` layout wraps cleanly (`runtime/stages/council-700.style.mjs:5,17,28-29`, `overflow-wrap:anywhere`).
+  - Light/dark contrast by CSS variable inspection: `--ink` on `--surface`/`--note` (`>12:1`), `--muted` on `--surface` (`9.07:1` light / `8.92:1` dark), `--on-accent` on `--accent` (`7.44:1` light / `8.46:1` dark), `button[data-idle=true]` (`--c7-muted` on `--c7-surface`: `9.07:1` light / `8.92:1` dark). No text inside `<svg>`.
+  - Live-region announcements wired via `ctx.announce(msg)` (`runtime/stages/council-700.view.mjs:272,286,321`) to `runtime/ui/announce.mjs` (`role="status" aria-live="polite"`).
+### Findings
+1. **MINOR (Fidelity / Framing clarity)** — `content/scenes/council-700.scene.mjs:11,44-55` & `runtime/stages/council-700.view.mjs:204-215`:
+   - `invite` asks the user to check ten items (`"編輯桌上有十項要逐項核查"`), and `renderReadout` labels rows `第1項`–`第10項` (`text.pointHeading`). Because `evidence.support` summarizes the narrative rather than enumerating 10 individual rules, `extras.points` slices narrative phrases into 10 rows. As a result, `第6項` displays `"存鹽首項"` / `"兩指抄食先問"` / `"鹽薑共宿首問"`, `第7項` displays `"金銀末項"`, and `第8項`–`第10項` recycle earlier phrases (`第10項` repeats `"存鹽首項、金銀末項"`). Although all snippets are literal substrings and `diffNote` warns `"不將三本強拼為十個逐字對應的現代規則"`, labeling `"存鹽首項"` as `第6項` is slightly confusing.
+   - **Fix**: Label the ten rows as sequential walkthrough steps (e.g., `第N步` / `核查段落 N`) or clarify in `readoutNote` that the ten slots trace the registry summaries step-by-step rather than ten 1-to-1 numbered rules.
+2. **MINOR (Interaction / Pointer drag robustness)** — `runtime/stages/council-700.view.mjs:340-360`:
+   - Drag `pointermove`/`pointerup` listeners are attached only to `gx` and `art.svg`, not `window`. Line 340 catches `setPointerCapture` errors; if capture is unavailable (e.g. synthetic events) and the pointer is released outside `art.svg`, `endDrag` never runs and `dragging` remains `true`.

@@ -1,0 +1,18 @@
+Task t60: label the pot in the view3d test harness as a pure geometry demo. Edit ONLY tests/v2/view3d/harness.html and tests/v2/view3d/geometry.test.mjs.
+
+Ruling (final): the pot (potGeometry({ shape: "pot" })) maps to NO object in the early canon. It is a geometry demo only. It is NOT the Rahula water vessel (水器) and must not suggest any scripture object.
+
+Required edits in tests/v2/view3d/harness.html:
+1. Heading line 41: replace `<h2>陶罐（示意模型）</h2>` with `<h2>陶罐（純幾何示意，非經文物件）</h2>`.
+2. Directly after `<div id="pot"></div>` inside that same section add exactly:
+   <p class="cap">純幾何示意：一只陶罐，用於測試立體檢視器（<code>potGeometry({ shape: "pot" })</code>）。不對應任何經文物件或命題，亦非羅睺羅經中的水器。</p>
+3. In the `labels` object change `pot: "一只陶罐的立體示意"` to
+   pot: "純幾何示意：一只陶罐的立體示意（不對應任何經文物件，非羅睺羅經水器）"
+Change nothing else in the harness (drum, drumHan, raft text stays byte-identical).
+
+Required edit in tests/v2/view3d/geometry.test.mjs: next to the existing harness assertions (around lines 185-195, which read the harness into `harness`), add assertions in the same style:
+  assert.ok(harness.includes("<h2>陶罐（純幾何示意，非經文物件）</h2>"));
+  assert.ok(harness.includes("不對應任何經文物件或命題，亦非羅睺羅經中的水器"));
+  assert.ok(harness.includes('pot: "純幾何示意：一只陶罐的立體示意（不對應任何經文物件，非羅睺羅經水器）"'));
+  assert.ok(!harness.includes("陶罐（示意模型）"));
+Do not delete, skip or loosen any existing assertion. No other files.

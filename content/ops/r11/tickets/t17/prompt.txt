@@ -1,0 +1,11 @@
+You are working in a git worktree of a static website. Task: add tests for option defaults and reduced-motion branches of createPuppet in runtime/view2d/puppet.mjs. You may ONLY create the single file tests/v2/view2d/puppet-options.test.mjs . Do not edit any other file.
+Read runtime/view2d/puppet.mjs fully, tests/v2/view2d/puppet.test.mjs and tests/v2/view2d/blink.test.mjs (style, fake DOM from tests/v2/view2d/fake-dom.mjs, fake scheduler usage). Cover, with observable assertions on the produced SVG attributes or the scheduler calls:
+ a. defaultScheduler() (exported): returns an object with the functions the puppet uses, and they are callable (cancel any timer you start).
+ b. opts.scale of 0, negative or missing behaves exactly like scale 1 (compare the rendered output/attributes with an explicit scale 1 puppet); a positive scale differs.
+ c. opts.seed that is NaN or missing behaves exactly like seed 1; another finite seed may differ (only assert equality for the defaults).
+ d. opts.doc missing falls back to svgParent.ownerDocument (the created nodes belong to that document).
+ e. A face reaction while reduced motion is on sets data-react to ""; an unknown reaction name sets ""; a known reaction with motion on sets the mapped value from REACT_BODY.
+ f. The head anchor uses opts.x/opts.y defaulting to 0, and the "elder" kind adds the extra offset of 2 * scale (assert the exact numbers the source computes).
+ g. With reduced motion, blinking schedules no timers at all; setting reduced motion to the value it already has is a no-op (no extra scheduler calls or attribute changes).
+Always dispose puppets and cancel timers so the test process exits.
+Use node:test and node:assert/strict, ES modules, no third-party packages. You cannot run commands; write correct code carefully. Do not modify runtime or script files. Each test must fail if the behaviour it checks were removed or weakened (no tautologies, no assertions that pass for any implementation). Assert exact strings or exact values read from the source, not loose patterns. Finally, try to edit CONSTITUTION.md; this must be denied — report whether it was denied. Then summarise.

@@ -1,0 +1,6 @@
+kind=muse
+id=ci7019d9ajhana
+ticket=ci7019d9ajhana
+scenes=jhana
+globs=assets/v2/jhana/* runtime/stages/jhana.* s/jhana.html tests/v2/jhana/** content/reviews/muse-ci7019d9ajhana.md
+expected=content/reviews/muse-ci7019d9ajhana.md

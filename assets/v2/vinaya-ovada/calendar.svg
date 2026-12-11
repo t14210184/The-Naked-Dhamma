@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="示意圖：一條日曆條與兩張卡，現代改編">
+  <rect x="0" y="0" width="320" height="180" fill="#f4e6bf"/>
+  <path d="M0 118 Q70 92 140 108 Q210 90 320 112 L320 180 L0 180 Z" fill="#b99a68"/>
+  <rect x="28" y="132" width="264" height="14" rx="4" fill="#8a5a2b"/>
+  <rect x="44" y="146" width="12" height="26" fill="#6e4520"/>
+  <rect x="264" y="146" width="12" height="26" fill="#6e4520"/>
+  <g>
+    <rect x="52" y="52" width="216" height="62" rx="6" fill="#f7ecd2" stroke="#8a5a2b" stroke-width="3"/>
+    <path d="M76 54 V112 M100 54 V112 M124 54 V112 M148 54 V112 M172 54 V112 M196 54 V112 M220 54 V112 M244 54 V112" stroke="#bba98c" stroke-width="2" fill="none"/>
+    <rect x="84" y="42" width="52" height="12" rx="3" fill="#7a4a1c"/>
+    <rect x="184" y="42" width="52" height="12" rx="3" fill="#54463a"/>
+  </g>
+  <g>
+    <rect x="58" y="78" width="40" height="52" rx="5" fill="#fffaf0" stroke="#8a5a2b" stroke-width="2"/>
+    <path d="M66 92 H90 M66 104 H90 M66 116 H84" stroke="#8a5a2b" stroke-width="2" fill="none"/>
+  </g>
+  <g>
+    <rect x="222" y="78" width="40" height="52" rx="5" fill="#fffaf0" stroke="#54463a" stroke-width="2"/>
+    <path d="M230 92 H254 M230 104 H254 M230 116 H248" stroke="#54463a" stroke-width="2" fill="none"/>
+  </g>
+</svg>

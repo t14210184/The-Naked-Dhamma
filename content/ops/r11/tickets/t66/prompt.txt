@@ -1,0 +1,11 @@
+Task (code edit, small): In the interactive views of two published scenes, every quote taken from the registry must name its claim ID and field (or evidence ID and field), the same way the static pages already do in their footers.
+
+Files you may edit: runtime/stages/raft.view.mjs, runtime/stages/elephant.view.mjs only.
+Read first: content/reviews/r11-published-scenes-review-01a.md rows R-02 and R-23; s/raft.html and s/elephant.html (see how the footer names claim + field); content/scenes/raft.scene.mjs and content/scenes/elephant.scene.mjs (which field each quote comes from).
+
+Do:
+1. raft.view.mjs: where story / differences / limitations blockquotes are rendered (around lines 69-136, citeBoth), add a short caption per quote in the form 「C00-004-R9-01｜story（登錄摘要，非經文逐字）」, using the real claim ID and the field the quote comes from.
+2. elephant.view.mjs: in the say-box rows (around line 89) and the closing claim quotes (around line 107), give each quote its own caption naming claim C00-010-R9-01 and its field (story or differences), or the evidence ID and support for witness snippets. Do not share one caption for mixed fields.
+3. Keep all existing text, classes, data-* attributes and test hooks unchanged. Add text only; do not remove or reword existing strings. Escape with the existing esc() helper.
+4. Do not touch tests, scripts/data, CONSTITUTION.md or any other file.
+Output: the edited files only. End with a 3-line summary of what you changed.

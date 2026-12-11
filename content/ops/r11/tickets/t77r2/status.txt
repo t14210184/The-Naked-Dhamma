@@ -1,0 +1,4 @@
+ M content/scenes/rahula.scene.mjs
+ M s/rahula.html
+ M tests/v2/rahula/e2e.mjs
+ M tests/v2/rahula/scene.test.mjs

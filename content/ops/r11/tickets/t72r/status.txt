@@ -1,0 +1,6 @@
+?? content/scenes/teacher.scene.mjs
+?? runtime/stages/teacher.mjs
+?? runtime/stages/teacher.style.mjs
+?? runtime/stages/teacher.view.mjs
+?? s/teacher.html
+?? tests/v2/teacher/

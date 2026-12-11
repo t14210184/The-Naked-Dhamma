@@ -1,0 +1,2 @@
+?? tests/v2/core/lifecycle-gaps.test.mjs
+?? tests/v2/ui/drawer-gaps.test.mjs

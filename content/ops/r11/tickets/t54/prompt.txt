@@ -1,0 +1,15 @@
+你在 The Naked Dhamma 的 rahula 場景工作。工作樹已預先套用上一票（t51）對 rahula 場景、view、stage、tests 的修改；但上一票同時改了 scripts/data 的登錄，該部分已被指揮否決並撤回，所以現在 scene/tests 與登錄不一致。你的任務：在「完全不改 scripts/data/*」的前提下，讓 rahula 場景正確顯示 X-1 裁決結果，並讓 tests 與現狀一致。
+
+否決原因（硬規則，不得繞過）：
+- scripts/verify-product-state.mjs 鎖定舊四頁（history-research.html 等）逐位元不變；scripts/data/claims-registry.mjs 與 evidence-registry.mjs 任何會被舊頁渲染的欄位（含 differences、title、author）都不能改。scripts/data/* 一律不得編輯。
+- 不得刪除或放寬任何既有有效斷言；舊斷言若因上一票改寫而與登錄不符，要改寫成對「真實登錄內容」的同等強度斷言。
+
+資料來源裁決：
+1. MN 61 與 MA 14 的水器四步原文，已逐字存在於 scripts/data/parallel-alignments.mjs 的 EXTRA_PARALLELS 中 sectionId "rahula-reflection" 那一列：w1.original（MN 61 巴利原文，含 ṭhapetvā、chaḍḍetvā、nikkujjitvā、ukkujjitvā；locator "mn61:3.1–6.4"；sourceKind VERBATIM_CANON；PRIMARY_CHECKED）與 w2.original（MA 14 漢譯原文，含「瀉留少水」「盡瀉棄」「覆著地」「發令仰」；locator "T01, no. 26, 436a19–436b12"）。場景的 TRACKS.MN61 用四個巴利原詞（可附中文字面示意：置留、棄去、倒覆、翻起，並標「字面示意」），TRACKS.MA14 用 ["瀉留少水","盡瀉棄","覆著地","發令仰"]，標「原文」並顯示上述 locator。scene.test 必須 import EXTRA_PARALLELS，斷言每個詞都是對應 original 的子字串。
+2. T1442 在本庫沒有逐字原文。TRACKS.T1442 必須取自登錄現有摘要（evidence E08B-T1442 support 或 claim C05-001-R9-01 differences 中現有的「留少水、瀉盡、傾側、覆地」），可見標籤「登錄摘要，非經文逐字」。不得顯示「傾去多水餘留少許」等登錄中不存在的字串。
+3. T1442 卷號：登錄 title 寫「卷24」，X-1 審查（content/reviews/x1-ma14-water-vessel.md，判定(e)）確認水器段在卷第二十五。場景可見文字（witnessInfo、靜態畫格 caption、結尾）改為顯示「卷25」，並在同處可見標註「登錄書目作卷24，依X-1勘誤」。測試鎖定：顯示卷25、附勘誤註；e2e 中舊的「卷24」期望改為卷25。
+4. 登錄 claim differences 中對 MA 14 的摘要措辭（倒盡等）與原文不同：場景不得把該摘要當作 MA 14 原文措辭顯示。若保留該 claimQuote，必須標「登錄摘要，非經文逐字；措辭以原文為準」。claimQuotes 的 snippet 仍必須是登錄欄位的逐字子字串（既有測試規則），use 鍵唯一（vessel 與 vessel-diff 分開）。
+5. 保留上一票已完成的 T52–T62 標示工作（非逐字標籤、MN61 巴利示意標籤、use 鍵唯一），只修正與上列裁決衝突的部分。
+
+允許編輯：content/scenes/rahula.scene.mjs、runtime/stages/rahula*.mjs、tests/v2/rahula/*。
+你沒有 shell，無法執行測試；請逐行靜態核對每一個新斷言字串確實存在於來源檔。結束時列出：每個修改處 file:line、每個斷言依賴的來源 file:line、你無法確認的地方。

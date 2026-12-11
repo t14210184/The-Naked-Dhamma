@@ -1,0 +1,7 @@
+?? assets/v2/vinaya-parajika/
+?? content/scenes/vinaya-parajika.scene.mjs
+?? runtime/stages/vinaya-parajika.mjs
+?? runtime/stages/vinaya-parajika.style.mjs
+?? runtime/stages/vinaya-parajika.view.mjs
+?? s/vinaya-parajika.html
+?? tests/v2/vinaya-parajika/

@@ -1,0 +1,12 @@
+ A content/scenes/fruit.scene.mjs
+ A runtime/stages/fruit.mjs
+ A runtime/stages/fruit.style.mjs
+ A runtime/stages/fruit.view.mjs
+ A s/fruit.html
+ A tests/v2/fruit/e2e.mjs
+ A tests/v2/fruit/harness/harness.mjs
+ A tests/v2/fruit/harness/index.html
+ A tests/v2/fruit/harness/test-store.mjs
+ A tests/v2/fruit/reducer.test.mjs
+ A tests/v2/fruit/scene.test.mjs
+ A tests/v2/fruit/style.test.mjs

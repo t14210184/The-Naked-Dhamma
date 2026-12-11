@@ -1,0 +1,26 @@
+You are working in a git worktree of a static website about early Buddhist texts (early shared suttas/vinaya only). Task: completion pass on the draft "tracks" scene so it is a finished, usable interactive product. You may ONLY create/edit files matching: content/scenes/tracks*, runtime/stages/tracks*, tests/v2/tracks/**. Do not edit any other file (edits elsewhere are denied).
+
+Read first, in full: content/scenes/tracks.scene.mjs; every runtime/stages/tracks*.mjs; every file in tests/v2/tracks/; scripts/build-v2.mjs (scene validation: quote snippets must be LITERAL substrings of the named claim field; FORBIDDEN_TERMS); runtime/stages/elephant.view.mjs and tests/v2/elephant/e2e.mjs as the reference for comfort handling, preview/dwell input, and engine-selectable e2e style.
+DO NOT open scripts/data/claims-registry.mjs or scripts/data/evidence-registry.mjs (huge). The claim's string fields, verbatim (JSON):
+{
+ "id": "C00-007-R9-01",
+ "scopeStatus": "CORE",
+ "statement": "象跡譬喻：線索不等於最後確認，四禪也不是修行終點。",
+ "story": "卑盧異學遇見生聞婆羅門，用剎利、婆羅門、居士、沙門四類論士遇到佛陀後的表現說明信心。生聞轉述，佛陀說象跡譬喻尚不完整：追象者看見大足跡，其他母象也可能留下這些痕跡；須繼續觀察直到親見大象。佛陀接著詳述聽法、出家、戒行、知足、守護感官、正知、獨處、除去五蓋及四禪，尚非終點。兩本皆以知苦、苦的成因、止息、道路、諸漏及其止息、漏盡解脫、自知解脫為修行結局；生聞最後歸依。",
+ "differences": "MN27:2–9與MA146 T01.656a16–c11的論士反應有別，巴利另述成為弟子與沙門出家。MN27:10.1–23明列高處摩擦、牙痕、折枝與三類母象；MA146 T01.656c12–26反覆以高大母象及大足跡說明，未逐項列巴利諸痕。MN27:23–24另有宿住隨念與眾生死生智且非終點；MA146 T01.658a11直接從第四禪轉漏盡智。",
+ "limitations": "這是修道譬喻，不是追蹤野生動物指南；共同文獻記載不等於科學證實涅槃、再生。互動只呈現虛構線索，不認證現實修行。",
+ "scopeReview": "R9_ADMITTED",
+ "scopeReason": "已實讀指定早期傳承正文；只准所列共同部分，異文與限制見本命題。",
+ "publicUse": "CORE_STORY_AND_RESEARCH"
+}
+
+Audit against these seven criteria and FIX every real gap you find (do not invent work where none exists):
+1 Story fidelity: every narrative sentence traceable to the claim fields above; nothing added as if scripture; modern framing labelled 現代改編／示意.
+2 Variant separation: where traditions differ (see "differences"), each witness's wording stays separate with its own tag; never merged into one event.
+3 Accessibility: every control is a real button/labelled element, keyboard-operable, visible focus, live-region announcements, no colour-only meaning.
+4 Mobile: works at 320 and 390 px wide, controls >= 44px (>= 56px in comfort), no horizontal scroll.
+5 Comfort mode (ctx.comfort.on or html.comfort): no motion/camera moves/timers, text >= 28px.
+6 No-JS reading: the static content must still carry the full story and sources.
+7 Source location: each quote shows its witness and locator; nothing locked.
+Rules: never weaken, delete or loosen an existing assertion; you may add tests. Keep draft: true. No points, badges, timers, random rewards. Keep the e2e engine-selectable through tests/v2/engine.mjs.
+Finish with a short receipt only: lines "GAP: <criterion#> <what> -> FIXED|NOT_A_GAP|LEFT(<why>)" and "FILES: <list>".

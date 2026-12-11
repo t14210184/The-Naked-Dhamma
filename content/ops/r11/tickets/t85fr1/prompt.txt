@@ -1,0 +1,44 @@
+Task (new scene, vertical slice): build the "king" scene for claim C00-012-R9-01, following the salt scene exactly as a pattern.
+
+Pattern to copy (read first): content/scenes/salt.scene.mjs, runtime/stages/salt*.mjs, tests/v2/salt/*. Also read CONSTITUTION.md (do not edit it) and the claim C00-012-R9-01 plus its evidence entries in scripts/data/claims-registry.mjs and scripts/data/evidence-registry.mjs (read only).
+
+Files you may create or edit: content/scenes/king.scene.mjs, runtime/stages/king*.mjs, assets/v2/king/*, tests/v2/king/*, s/king.html. Nothing else.
+
+Rules (hard):
+1. Every quoted or summarised text must come from the registry fields of C00-012-R9-01 or its evidence entries; caption each quote with its claim/evidence ID and field, marked （登錄摘要，非經文逐字）. Invent no dialogue, no Buddha speech, no merged variant readings. Modern-adaptation text must be labelled 現代改編／示意.
+2. One verb taken from the parable itself: keep the king's two questions on two separate tracks as the registry describes, never merging the answers (no merit numbers). No points, badges, timers, random rewards, or locked sources. Every drag has a tap alternative; keyboard full flow; works with reduced motion; no-JS page shows the full story and sources.
+3. State via a pure reducer like salt (reading/source events never change game state; same-value re-select is a no-op; reset keeps history).
+4. Tests: reducer, scene and e2e in tests/v2/king/ mirroring salt, including negative cases (a quote bound to a wrong witness must fail).
+5. Write the files to disk with your edit tool; do not paste file contents in chat. End with a 3-line summary.
+
+REWORK (Opus ruling): your previous work is already applied in this worktree. s/king.html must stay non-empty (an earlier round emptied it; that is a non-delivery). One e2e check fails:
+FAIL comfort w390: mutation - a 40px control and a removed min-height are both detected :: removing the 56px rule is detected with 16px text
+Diagnose why controls still measure >= 56px after the test removes the comfort 56px min-height rule (another rule, padding or line-height is also forcing 56px, or the test's mutation does not match the rule's actual selector/text in runtime/stages/king.style.mjs). Fix the product so the single comfort min-height rule is what gives 56px, matching how the other scenes (e.g. runtime/stages/two-arrows.style.mjs) structure it. Do not change, weaken, skip or delete any test or assertion. Run node tests/v2/king/e2e.mjs and confirm all checks pass before finishing.
+
+
+REPAIR ROUND 1: your previous work is already applied in this worktree. The quality gate failed. Fix the cause by editing files on disk. Do not weaken, skip or delete any existing test or assertion. Gate log tail:
+## build
+forbidden term 「成就」 in king.html (product)
+rc=1
+ A s/king.html
+## tests
+      at scanForbidden (file://$SCRATCH/wt-t85f/scripts/build-v2.mjs:49:13)
+      at buildAll (file://$SCRATCH/wt-t85f/scripts/build-v2.mjs:417:5)
+      at async TestContext.<anonymous> (file://$SCRATCH/wt-t85f/tests/v2/build/build.test.mjs:120:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+rc=1
+## product
+R11 product-state self-test: 2 positive state reads, 5 negative state reads, 3 tree positives, 3 tree negatives, 4 package leaks rejected.
+R11_PRODUCT_STATE_PASS: {"r9":"CANDIDATE_ACCEPTANCE","product":"R11_REBUILD","prototypeFiles":638,"package":null}
+rc=0
+## scope
+rc=0
+## yaml
+rc=0
+## e2e king
+rc=0
+PASS dispose view can be mounted again after dispose and works
+
+55/55 checks passed
+## DONE

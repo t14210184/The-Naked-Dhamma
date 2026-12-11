@@ -1,0 +1,6 @@
+?? content/scenes/eightfold.scene.mjs
+?? runtime/stages/eightfold.mjs
+?? runtime/stages/eightfold.style.mjs
+?? runtime/stages/eightfold.view.mjs
+?? s/eightfold.html
+?? tests/v2/eightfold/

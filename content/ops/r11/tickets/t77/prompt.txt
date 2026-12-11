@@ -1,0 +1,8 @@
+Task (rahula, review rows R-32, R-39, and R-26 if still open). Allowed files: runtime/stages/rahula*, tests/v2/rahula/*, s/rahula.html, content/scenes/rahula.scene.mjs.
+Read: the review rows R-26, R-32, R-39 (grep content/reviews for 'R-32 | rahula'); registry entries for claim C05-001-R9-01 (read only).
+1. R-32: the static heading 「兩個版本的差異」 is shown over three witnesses (MN61, MA14, T1442). Correct the heading so it matches the number of witnesses shown, using neutral wording (e.g. 傳本之間的差異).
+2. R-26: if the displayed T1442 title is still not a literal registry substring, show the registry title text exactly.
+3. R-39: add an e2e test that stubs ctx.audio and proves audio is requested only after a user action and only when enabled, with a caption always announced. Real hearing stays NOT_RUN.
+Rules: edit files on disk with your edit tool (never just print code). Do not delete, weaken or skip any existing test or assertion; you may ADD tests. Every source caption must come from the actual registry field the text is taken from (story, differences, limitations, support, …) — never hard-code one field name for all rows. Keep 原典短引, 登錄摘要, 白話改寫, 藝術重建 labels separate. Do not touch scripts/data, CONSTITUTION.md, docs or any file outside the allowed list.
+
+DELIVERY RULE: you must write the changes to the two files on disk with your file edit tool. Pasting file contents or describing changes in chat is a non-delivery and will be rejected. Do not print the files. When done, reply with one line per file listing the captions added.

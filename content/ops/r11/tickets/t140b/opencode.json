@@ -1,0 +1,31 @@
+{
+ "$schema": "https://opencode.ai/config.json",
+ "model": "opencode/muse-ember-1.1-free",
+ "small_model": "opencode/muse-ember-1.1-free",
+ "enabled_providers": [
+  "opencode"
+ ],
+ "share": "disabled",
+ "autoupdate": false,
+ "permission": {
+  "edit": {
+   "*": "deny",
+   "content/scenes/mindfulness.scene.mjs": "allow",
+   "runtime/stages/mindfulness.view.mjs": "allow",
+   "runtime/stages/mindfulness.style.mjs": "allow",
+   "s/mindfulness.html": "allow",
+   "tests/v2/mindfulness/**": "allow",
+   "content/scenes/jhana.scene.mjs": "allow",
+   "runtime/stages/jhana.view.mjs": "allow",
+   "runtime/stages/jhana.style.mjs": "allow",
+   "s/jhana.html": "allow",
+   "tests/v2/jhana/**": "allow",
+   "content/reviews/muse-fix-06-02.md": "allow"
+  },
+  "bash": "deny",
+  "webfetch": "deny",
+  "websearch": "deny",
+  "external_directory": "deny",
+  "task": "deny"
+ }
+}
