@@ -2,6 +2,18 @@
 
 本檔是 R11_REBUILD 施工的**營運規格**：誰做什麼、何時喚醒裁決者、遇到什麼狀況如何處理。內容資格以 [CONSTITUTION.md](../CONSTITUTION.md) 與 [CONSTRUCTION_R9.md](CONSTRUCTION_R9.md) 為最高依據，本檔不放寬任何一條。
 
+## ★ 2026-12-11 Antigravity Gemini 4 Neon HIGH 接管與 v2.3 確定性監督啟動（V8.2）
+
+- **控制器狀態**：`policy/planner-state.json` = `NEON_PRIMARY`（Opus 5h 額度耗盡後由持有人手動交接至 Gemini 4 Neon HIGH；本環境未提供可靠的自動模型切換，絕不假裝已自動化）。
+- **已修復並以離線演練 68/68 PASS 驗收（`drill/receipt-v2.3.txt`）**：
+  1. `r11d.sh`、`commit-push.sh`、`ci-chain.sh`、`agy-post.sh`、`autopilot.sh`、`restore.sh`、`ws.sh`、`muse-guard.sh`、`muse/dispatch.sh` 全面升級至 v2.3。
+  2. 永久禁止新 AGY/Hydrogen 派工（`policy/NO_NEW_AGY` 預設拒絕，`agy-post.sh`、`agy_post`、`agy_audit`/`seed-audit`、`agy_fail` 重派、`muse_rework` 上限均不開新 AGY 票，改寫 `planner/escalations.tsv`）；既有 `#71`/`#72` 收件與綠燈結案保留。
+  3. `muse_fix_from_audit` 依場景聚合去重、冪等、按實際輪次計數；`quest` 已 3/3 時保留全部 finding 於 `planner/unresolved-audit-<sha8>-quest.md` 交總控裁決，不跑第 4 輪、不轉 Hydrogen。
+  4. `muse_poll` 修復無 PID 時 `kill -0 0` 誤判；`restore.sh` 還原 `queues/running` TSV/RC 並棄用舊 PID；`muse-guard.sh` 強制台北時窗（12/16 15:30 停派、15:59 停推論）、精確 pin `opencode/muse-ember-1.1-free` 與零費用驗證；`autopilot.sh` 保留最多 4 個 Muse 並行並以 `gate.lock` 序列跑本地 gate 防 2 vCPU 爭搶；`cycle_close` 結束後觸發 `summary-unpushed` 立即持久化狀態至 GitHub。
+  5. 舊 `r11d.major`（12-11 00:06/00:08 已解決事件）已依 §7 移入 `logs/r11d.major.resolved-20261211`。
+- **雲端確定性流水線**：`r11d.sh` v2.3 以背景常駐啟動，自動依序執行：(1) `muse_poll` 恢復 `q04`（t313–t316 既有補丁，零重推論）與 `agy_check` 收件 `#72`（併入已 staged `a-71`）；(2) `cycle_close` 整合六份交付、跑全 gate、推送新 SHA、確定性等九項產品 QA 綠燈才關 `#71`/`#72`、轉出合併後 `friend` 修正票並保留 `quest` 三條未解 finding 給總控；(3) 續跑 `fx-*` 與 `q05`–`q09`（唯用 `opencode/muse-ember-1.1-free`）。
+- **雲端宿主生命週期**：本 Remote Agent VM 非永久主機（無 crontab/user systemd）。每次週期結束與每 2 小時摘要自動 `ops_commit` 持久化至 GitHub；若容器回收，新 Session 依下方 5 分鐘重建指令 `restore.sh` 即可接續，不遺失成果。
+
 ## ★ 2026-12-11 Antigravity Opus 接管進度（V8.2；Claude 額度保全中途保存，Neon HIGH 可直接接續）
 
 - **已完成並保存（content/ops/r11）**：`ws.sh`（由 Issue #11 動態解析 PR/分支並驗證 OPEN、同 repo，失敗即拒絕）；`muse-guard.sh`（每次 Muse 請求前驗證台北時窗 12/16 15:30 停派、15:59 停推論、精確 pin `opencode/muse-ember-1.1-free`、Zen 供應及 models.dev 零價格；不明即 DENY）；`muse/dispatch.sh` v2.3（呼叫 guard、timeout 不超過推論截止、事後由 OpenCode 日誌驗證 providerID/modelID，否則丟棄補丁）；`restore.sh` v2.3（還原 `queues/running` 的 TSV/RC 至 `muse/running`，舊 PID 只存 `.pid.stale` 不作存活證據；還原 policy/planner；預設建立 `policy/NO_NEW_AGY`）；`muse/oc1.sh`/`oc.sh` CA 預設改為 `/etc/ssl/certs/ca-certificates.crt`；`policy/NO_NEW_AGY`。Muse Canary 實測 PASS（`canary/RESULT.md`）。

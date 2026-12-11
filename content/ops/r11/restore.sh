@@ -5,7 +5,7 @@
 set -euo pipefail
 O=$(cd "$1" && pwd); mkdir -p "$2"; N=$(cd "$2" && pwd)
 [ -f "$O/r11d.sh" ] || { echo "ERR: $O has no r11d.sh"; exit 1; }
-mkdir -p $N/muse/pending $N/muse/done $N/muse/running $N/muse/oc $N/policy $N/planner $N/agy/queue $N/agy/done $N/agy/blocked $N/ready/held $N/ready/rejected \
+mkdir -p $N/muse/pending $N/muse/done $N/muse/running $N/muse/oc $N/policy $N/planner $N/canary $N/agy/queue $N/agy/done $N/agy/blocked $N/ready/held $N/ready/rejected \
   $N/ready/done $N/cycle $N/logs $N/cilogs $N/drill
 cp $O/*.sh $N/ 2>/dev/null || true; cp $O/DEPS.md $N/ 2>/dev/null || true
 for f in CHECKPOINT.md r11d.escalate r11d.major; do [ -f $O/$f ] && cp $O/$f $N/; done
@@ -19,7 +19,7 @@ cp $O/queues/pending/* $N/muse/pending/ 2>/dev/null || true; cp $O/queues/done/*
 for f in $O/queues/running/*.tsv; do [ -f "$f" ] || continue; q=$(basename $f .tsv); cp $f $N/muse/running/
   [ -f $O/queues/running/$q.rc ] && cp $O/queues/running/$q.rc $N/muse/running/
   [ -f $O/queues/running/$q.pid ] && cp $O/queues/running/$q.pid $N/muse/running/$q.pid.stale; done
-cp $O/policy/* $N/policy/ 2>/dev/null || true; cp $O/planner/* $N/planner/ 2>/dev/null || true
+cp $O/policy/* $N/policy/ 2>/dev/null || true; cp $O/planner/* $N/planner/ 2>/dev/null || true; cp $O/canary/* $N/canary/ 2>/dev/null || true
 for d in $O/tickets/*/; do [ -d "$d" ] || continue; t=$(basename $d); mkdir -p $N/muse/$t; cp $d* $N/muse/$t/; done
 cp $O/ready/*.diff $O/ready/*.meta $N/ready/ 2>/dev/null || true
 cp $O/ready/held/* $N/ready/held/ 2>/dev/null || true; cp $O/ready/rejected/* $N/ready/rejected/ 2>/dev/null || true

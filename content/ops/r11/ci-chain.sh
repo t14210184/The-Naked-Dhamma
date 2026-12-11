@@ -1,12 +1,19 @@
 #!/bin/bash
 # usage: ci-chain.sh <sha> [tag]  ->  exactly one line:  CI_GREEN|CI_RED|CI_UNKNOWN <sha> <detail>
 # Same rule as scripts/sync-history-progress.mjs (EXPECTED/currentRun/qaState): the nine product QA jobs
-# browser-check + history-browser (chromium|webkit, 0..3) of the latest pull_request run of PR 10 on this exact SHA,
+# browser-check + history-browser (chromium|webkit, 0..3) of the latest pull_request run of the active PR on this exact SHA,
 # latest job per name (highest id). GREEN only if all nine are success. RED only if all nine are completed and at least
 # one is not success. API failure, missing run, missing job name, incomplete data or timeout -> UNKNOWN (never green).
+# v2.3: resolves active PR from Issue #11 via ws.sh / cycle/ws.env unless CI_PR is explicitly set; never guesses PR #10.
 S=${SCRATCH:-$(cd "$(dirname "$0")" && pwd)}; export SCRATCH=$S
-R=repos/t14210184/The-Naked-Dhamma; SHA=$1; PR=${CI_PR:-10}; POLL=${CI_POLL:-180}; MAX=${CI_MAXWAIT:-7200}; t0=$(date +%s)
+R=repos/t14210184/The-Naked-Dhamma; SHA=$1; POLL=${CI_POLL:-180}; MAX=${CI_MAXWAIT:-7200}; t0=$(date +%s)
 [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "CI_UNKNOWN $SHA bad-sha"; exit 0; }
+PR="${CI_PR:-}"
+if [ -z "$PR" ]; then
+  [ -s "$S/cycle/ws.env" ] || bash "$S/ws.sh" >/dev/null 2>&1 || true
+  for kv in $(cat "$S/cycle/ws.env" 2>/dev/null); do case "$kv" in PR=*) PR=${kv#PR=};; esac; done
+fi
+[[ "$PR" =~ ^[0-9]+$ ]] || { echo "CI_UNKNOWN $SHA ws-unresolvable"; exit 0; }
 once(){ runs=$(gh api "$R/actions/runs?head_sha=$SHA&event=pull_request&per_page=100" 2>/dev/null) || { echo "UNKNOWN api-failure:runs"; return; }
   rid=$(python3 -c '
 import json,sys

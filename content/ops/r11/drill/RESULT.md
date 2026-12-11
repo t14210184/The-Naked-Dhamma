@@ -1,16 +1,15 @@
-# R11 v2.1.1 offline recovery drill: result
+# R11 v2.3 offline recovery & takeover drill: result
 
-- Source: content/ops/r11 at pushed commit 879f30b684fa8ea5b39fcf86dcbaba1f9421e9f2, extracted with git archive into a fresh mktemp directory. Nothing was copied from the live container.
-- Isolation: a stub `gh` (drill/gh-stub.py, fixtures only, 28 calls, no network) and a stub `opencode` (exit 9) come first on PATH. No model quota was used.
-- Result: **44 pass / 0 fail**. Full lines are in receipt-879f30b.txt.
+- Date: 2026-12-11T14:58Z (Antigravity Gemini 4 Neon HIGH takeover)
+- Isolation: stub `gh` (`drill/gh-stub.py`, 28 stubbed calls, no network) and stub `opencode` (exit 9) first on PATH. Zero model quota used.
+- Result: **68 pass / 0 fail**. Full lines in `receipt-v2.3.txt` (previous v2.1.1 receipt kept in `receipt-879f30b.txt`).
 
-| Area | What the drill proves |
+| Area | Verified in v2.3 |
 |---|---|
-| Restore | restore.sh rebuilds a working scratch from GitHub files alone. `bash -n` passes on every script, no container path remains, r11d.stop is left in place, and muse/oc1.sh and the OpenCode lockfile are present. |
-| AGY dispatch | agy-post Python reads `os.environ["SCRATCH"]`. The lock lands in the drill scratch. The dispatch JSON names only gemini-4-hydrogen-high with high effort. An API outage gives ERR:api-failure and posts nothing. |
-| Quota and host pause | PAUSED_QUOTA and HOST_PAUSED keep their slot and stay open. The ticket is neither closed nor ruled failed, and one minor escalation is logged. During an API outage the ticket stays live. |
-| Requeue identity | The original job is requeued once as r1-<file> with a single -r1. A failed r1 ticket is not requeued again. muse_orig maps rework names back to the original ticket. |
-| Muse recovery | The current queue (40 items) matches the live scratch byte-exact. Synthetic unintegrated patches (queued and r1 rework), ready/, held/ and counters survive ops_sync → restore byte-exact. Integrated patches are not re-persisted. |
-| CI | API failure, no PR run, truncated JSON and 8 of 9 jobs all give CI_UNKNOWN. One failure gives CI_RED. A rerun or all nine success gives CI_GREEN 9/9. r11d ci() returns 2 for UNKNOWN or an unreadable red, and 0 only for the exact nine. |
-| Single integrator | commit-push.sh refuses callers without R11_INTEGRATOR (exit 7). autopilot does not call persist.sh. |
-| Container interruption | A stale pid from a killed supervisor lets it start, honour r11d.stop and exit 0 with the pid removed and state unchanged. A live pid refuses a second supervisor. |
+| Restore & running queue | `restore.sh` restores `queues/running/q04.{tsv,rc}` byte-exact, drops saved `.pid` (`.pid.stale`), restores `policy/`, `planner/`, `canary/`, `ws.sh`, `muse-guard.sh`, and enforces default `policy/NO_NEW_AGY` + `r11d.stop`. |
+| Dynamic workstream | `ws.sh` resolves Issue #11 + open PR #10; fails closed (`ERR:pr-not-open`) on closed/merged PR. |
+| Durable `NO_NEW_AGY` | Blocks manual `agy-post.sh` (exit 8, 0 gh calls), `r11d agy_post`, `agy_audit`, `seed-audit`, `muse_rework` integ-cap, and `agy_fail` requeue; routes escalations to `planner/escalations.tsv`. Legacy intake preserved. |
+| FIX aggregation & cap | 2 distinct + 1 duplicate `FIX friend:` lines -> 1 ticket, both findings preserved, `fixcount-friend` incremented once, second call idempotent. 3 `FIX quest:` lines at cap 3/3 -> no Muse ticket, no AGY fallback, `fixcount-quest` stays 3, all 3 findings preserved in `planner/unresolved-audit-<sha8>-quest.md`. |
+| `muse_poll` PID safety | Missing `.pid`/`.rc` no longer hits `kill -0 0`; re-pends unfinished tickets once as `-resume`. |
+| `muse-guard.sh` | Allows free pinned `opencode/muse-ember-1.1-free` before 2026-12-16 15:30 +08; denies dispatch at/after 15:30, infer at/after 15:59, nonzero price, deprecated status, and wrong model pin. |
+| Legacy 44 invariants | Quota/host pause slot holding, API failure safety, single requeue per original job, Muse patch/ready/held sync->restore round-trip, exact 9-job CI/UNKNOWN/RED/GREEN, single integrator (`R11_INTEGRATOR`), stale/live PID checks all pass. |
