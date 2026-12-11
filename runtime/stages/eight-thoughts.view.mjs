@@ -2,25 +2,16 @@
 // Every action is a real <button> (tap / Enter / Space); the small items can also be dragged
 // into the bag or back onto the table, but the buttons always do the same thing. The view
 // never touches state, it only calls ctx.dispatch.
-// The scene is a modern paper-cut illustration (現代改編／示意): not a reconstruction of any historical scene.
+// The scene is a modern paper-cut illustration (現代改編／示意): hand-made paper-cut layers with a
+// clay-and-wood material look, not a reconstruction of any historical scene.
 // There is no person in the picture at all: only a table, eight small items and a travel bag.
 import scene, { extras, text } from "../../content/scenes/eight-thoughts.scene.mjs";
 import { EIGHT_THOUGHTS_CSS } from "./eight-thoughts.style.mjs";
 import { THOUGHTS, allPackedEver, isFull, outcome, packedCount, toneFor } from "./eight-thoughts.mjs";
-import { grainPattern, paperBackground, paperDefs, paperPiece, resolvePalette, shade } from "../view2d/paper.mjs";
-import { h, put } from "../view2d/svg.mjs";
+import { SVG_W, SVG_H, buildBackdrop, buildStageArt, tokenSpots } from "./eight-thoughts.art.mjs";
+import { createParallax, paperBackground, resolvePalette } from "../view2d/paper.mjs";
+import { put } from "../view2d/svg.mjs";
 
-const SVG_W = 320, SVG_H = 240;
-const HOME_COLS = [38, 84, 130, 176];
-const HOME_ROWS = [158, 190];
-const BAG_COLS = [222, 247, 272, 297];
-const BAG_ROWS = [145, 170];
-const TOKEN_COLORS = ["#a6533a", "#6f7f4f", "#8a5a33", "#5b7a8c", "#8c5b6e", "#4f7a6a", "#9c6b3c", "#77743f"];
-const tokenSpots = THOUGHTS.map((k, i) => ({
-  key: k,
-  home: { x: HOME_COLS[i % 4], y: HOME_ROWS[i < 4 ? 0 : 1] },
-  packed: { x: BAG_COLS[i % 4], y: BAG_ROWS[i < 4 ? 0 : 1] },
-}));
 const labelOf = (key) => extras.thoughtCards[key].snippet;
 
 const el_ = (doc, tag, attrs, ...kids) => {
@@ -30,69 +21,7 @@ const el_ = (doc, tag, attrs, ...kids) => {
   return n;
 };
 
-function buildToken(doc, i, color) {
-  const home = tokenSpots[i].home;
-  const gx = h(doc, "g", { class: "et-tx et-token", "data-token": tokenSpots[i].key, "data-token-index": i });
-  const gy = h(doc, "g", { class: "et-ty" });
-  // invisible hit area at the home spot: the whole token grabs reliably, wherever inside its box the pointer lands
-  gy.appendChild(h(doc, "rect", { x: home.x - 16, y: home.y - 13, width: 32, height: 27, fill: "#000000", "fill-opacity": "0", "pointer-events": "all" }));
-  gy.appendChild(h(doc, "path", { d: `M${home.x - 9} ${home.y - 1} L${home.x + 9} ${home.y - 1} Q${home.x + 7} ${home.y + 8} ${home.x} ${home.y + 9} Q${home.x - 7} ${home.y + 8} ${home.x - 9} ${home.y - 1} Z`, fill: color }));
-  gy.appendChild(h(doc, "ellipse", { cx: home.x, cy: home.y - 3, rx: 7, ry: 3.6, fill: "#f7ead0" }));
-  gy.appendChild(h(doc, "circle", { cx: home.x, cy: home.y - 6, r: 2.2, fill: color }));
-  // small abstract mark: shapes differ per item, they carry no meaning on their own
-  const my = home.y + 3;
-  if (i % 4 === 0) gy.appendChild(h(doc, "circle", { cx: home.x, cy: my, r: 2.4, fill: "#fff6dd" }));
-  else if (i % 4 === 1) gy.appendChild(h(doc, "path", { d: `M${home.x - 4} ${my} h8`, stroke: "#fff6dd", "stroke-width": "2", "stroke-linecap": "round" }));
-  else if (i % 4 === 2) gy.appendChild(h(doc, "path", { d: `M${home.x} ${my - 3} l3 3 l-3 3 l-3 -3 Z`, fill: "#fff6dd" }));
-  else gy.appendChild(h(doc, "path", { d: `M${home.x - 3} ${my + 2} l3 -5 l3 5 Z`, fill: "#fff6dd" }));
-  gx.appendChild(gy);
-  return { gx, gy };
-}
-
-function buildArt(doc, uid, palette) {
-  const svg = h(doc, "svg", { viewBox: `0 0 ${SVG_W} ${SVG_H}`, role: "img", "aria-label": text.stageLabel, preserveAspectRatio: "xMidYMid meet", focusable: "false" });
-  const { defs, fiberId } = paperDefs(doc, uid, { seed: 11 });
-  defs.appendChild(grainPattern(doc, uid + "-grain", 21));
-  svg.appendChild(defs);
-  const grainId = uid + "-grain";
-  const piece = (build, color, o) => paperPiece(doc, build, color, { grainId, ...o });
-  const path = (d) => () => h(doc, "path", { d });
-
-  // fixed back: sky, low hills, one small hanging tassel that sways gently
-  svg.appendChild(h(doc, "rect", { x: 0, y: 0, width: SVG_W, height: SVG_H, fill: "#efdcae", filter: `url(#${fiberId})` }));
-  const far = h(doc, "g", { "data-layer": "far" });
-  far.appendChild(piece(path("M-10 122 Q60 84 120 114 Q170 90 230 116 L230 136 L-10 136 Z"), shade(palette.moss, 0.25), { shadow: false }));
-  far.appendChild(piece(path("M150 124 Q220 88 290 112 Q320 100 332 116 L332 136 L150 136 Z"), shade(palette.moss, 0.1), { shadow: false }));
-  const tassel = h(doc, "g", { class: "et-sway", "data-part": "tassel" });
-  tassel.appendChild(h(doc, "line", { x1: 28, y1: 0, x2: 28, y2: 26, stroke: "#6b4a2a", "stroke-width": "2", "stroke-linecap": "round" }));
-  tassel.appendChild(h(doc, "path", { d: "M28 26 l-8 14 h16 Z", fill: "#a6533a" }));
-  far.appendChild(tassel);
-  svg.appendChild(far);
-
-  // ground strip behind the table
-  svg.appendChild(h(doc, "path", { d: "M0 136 L332 136 L332 240 L0 240 Z", fill: palette.ochre, filter: `url(#${fiberId})` }));
-
-  // the table the items start on (also the drop target for unpacking)
-  const table = h(doc, "g", { "data-part": "table" });
-  table.appendChild(h(doc, "rect", { x: 0, y: 198, width: SVG_W, height: SVG_H - 198, fill: shade(palette.ochre, 0.12) }));
-  table.appendChild(piece(path("M0 198 L332 198 L332 206 L0 206 Z"), shade(palette.ochre, -0.12), { shadow: false }));
-  svg.appendChild(table);
-
-  // the travel bag (the drop target for packing)
-  const bag = h(doc, "g", { "data-part": "bag" });
-  bag.appendChild(h(doc, "path", { d: "M224 126 Q256 82 288 126", fill: "none", stroke: shade(palette.terracotta, -0.35), "stroke-width": "5", "stroke-linecap": "round" }));
-  bag.appendChild(piece(() => h(doc, "path", { class: "et-bag-body", d: "M202 128 L310 128 L304 210 Q256 220 208 210 Z", fill: "#b0764a" }), "#b0764a", { shadow: false }));
-  bag.appendChild(h(doc, "path", { d: "M202 128 L310 128 L308 146 L204 146 Z", fill: shade("#b0764a", -0.18) }));
-  bag.appendChild(h(doc, "path", { d: "M228 176 L284 176 L282 200 Q256 206 230 200 Z", fill: "none", stroke: shade("#b0764a", -0.3), "stroke-width": "2" }));
-  svg.appendChild(bag);
-
-  // the eight small items, resting on the table until packed into the bag
-  const tokens = h(doc, "g", { "data-part": "tokens" });
-  const parts = tokenSpots.map((s, i) => buildToken(doc, i, TOKEN_COLORS[i]));
-  for (const p of parts) tokens.appendChild(p.gx);
-  svg.appendChild(tokens);
-  return { svg, far, bag, table, tokens, parts };
-}
+// (Art lives in eight-thoughts.art.mjs: layered paper-cut backdrop + clay/wood stage art.)
 
 // This scene plays sound (always captioned), so the shell shows the sound toggle.
 export const usesAudio = true;
@@ -114,8 +43,9 @@ export function mount(el, ctx) {
   const invite = el_(doc, "p", { class: "eight-thoughts-invite" }, scene.invite);
   const dragHint = el_(doc, "p", { class: "eight-thoughts-note" }, text.dragHint);
   const stage = el_(doc, "div", { class: "eight-thoughts-stage", style: `background:${paperBackground()}` });
-  const art = buildArt(doc, uid, palette);
-  stage.appendChild(art.svg);
+  const artBg = buildBackdrop(doc, uid);
+  const art = buildStageArt(doc, uid, palette, text.stageLabel);
+  stage.append(artBg, art.svg);
   const caption = el_(doc, "p", { class: "eight-thoughts-caption", "data-caption": "1" }, text.startCaption);
   const mk = (act, label, cls) => el_(doc, "button", { type: "button", class: cls || "eight-thoughts-act", "data-act": act }, label);
   const packButtons = {};
@@ -155,12 +85,30 @@ export function mount(el, ctx) {
   root.append(style, tag, invite, dragHint, stage, caption, actions, readout, closing);
   el.appendChild(root);
 
-  // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
+  // ---- motion preference (reduced-motion media, comfort object/class, ctx flag) ----
   const mq = win && win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  const calm = () => !!(ctx.reducedMotion || html.classList.contains("comfort") || (mq && mq.matches));
-  const applyCalm = () => { root.setAttribute("data-calm", calm() ? "1" : "0"); };
+  const isComfort = () => !!(
+    (ctx.comfort && typeof ctx.comfort === "object" ? ctx.comfort.on : ctx.comfort) ||
+    html.classList.contains("comfort")
+  );
+  const calm = () => !!(ctx.reducedMotion || isComfort() || (mq && mq.matches));
+
+  const bgLayers = [
+    { el: artBg.querySelector('[data-layer="sky-hills"]'), depth: 0.16 },
+    { el: artBg.querySelector('[data-layer="far-reeds"]'), depth: 0.42 },
+    { el: artBg.querySelector('[data-layer="earth-ground"]'), depth: 0.55 },
+    { el: art.far, depth: 0.3 },
+    { el: art.mid, depth: 0.6 },
+  ].filter((x) => x.el);
+  const parallax = createParallax(stage, bgLayers, { maxShift: 5, reducedMotion: calm() });
+
+  const applyCalm = () => {
+    root.setAttribute("data-calm", calm() ? "1" : "0");
+    parallax.setReducedMotion(calm());
+  };
   const onMq = () => applyCalm();
   if (mq && mq.addEventListener) mq.addEventListener("change", onMq);
+  const unsubComfort = ctx.comfort && typeof ctx.comfort.subscribe === "function" ? ctx.comfort.subscribe(applyCalm) : null;
   const mo = win && win.MutationObserver ? new win.MutationObserver(applyCalm) : null;
   if (mo) mo.observe(html, { attributes: true, attributeFilter: ["class"] });
 
@@ -377,7 +325,9 @@ export function mount(el, ctx) {
       disposed = true;
       for (const off of offs) off();
       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
+      if (unsubComfort) unsubComfort();
       if (mo) mo.disconnect();
+      parallax.dispose();
       root.remove();
     },
   };

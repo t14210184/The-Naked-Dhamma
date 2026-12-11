@@ -1,0 +1,6 @@
+kind=muse
+id=t305
+ticket=t305
+scenes=dead
+globs=assets/v2/dead/* runtime/stages/dead.* s/dead.html tests/v2/dead/** content/reviews/muse-t305.md
+expected=content/reviews/muse-t305.md

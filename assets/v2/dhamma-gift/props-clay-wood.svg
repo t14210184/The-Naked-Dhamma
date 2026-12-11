@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dhamma-gift-props" viewBox="0 0 320 240" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="dhamma-gift-prop-clay" x1="0" x2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="0.35" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.26"/>
+    </linearGradient>
+    <pattern id="dhamma-gift-prop-grain" width="14" height="14" patternUnits="userSpaceOnUse">
+      <line x1="2" y1="3" x2="4.4" y2="4.2" stroke="#5a3d1c" stroke-width="0.5" stroke-linecap="round" opacity="0.48"/>
+      <line x1="9" y1="2" x2="11" y2="3.8" stroke="#5a3d1c" stroke-width="0.5" stroke-linecap="round" opacity="0.45"/>
+      <line x1="5" y1="10" x2="7.5" y2="10.8" stroke="#5a3d1c" stroke-width="0.5" stroke-linecap="round" opacity="0.52"/>
+    </pattern>
+  </defs>
+  <g data-layer="far" aria-hidden="true">
+    <rect transform="translate(2 3)" x="142" y="28" width="170" height="184" rx="6" fill="rgba(58,36,14,0.22)"/>
+    <ellipse cx="75" cy="219" rx="60" ry="6" fill="rgba(58,36,14,0.22)"/>
+  </g>
+  <g data-part="board" aria-hidden="true">
+    <g class="paper-piece">
+      <rect transform="translate(1.2 1.8)" x="142" y="28" width="170" height="184" rx="6" fill="rgba(58,36,14,0.22)"/>
+      <rect x="142" y="28" width="170" height="184" rx="6" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="142" y="28" width="170" height="184" rx="6" fill="#a27527" stroke="#77561c" stroke-width="0.6" stroke-linejoin="round"/>
+      <rect x="142" y="28" width="170" height="184" rx="6" fill="url(#dhamma-gift-prop-grain)" opacity="0.34"/>
+    </g>
+    <g class="paper-piece">
+      <rect x="152" y="44" width="150" height="152" rx="4" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.6" stroke-linejoin="round"/>
+      <rect x="152" y="44" width="150" height="152" rx="4" fill="#d9b658" stroke="#987f3e" stroke-width="0.6" stroke-linejoin="round"/>
+      <rect x="152" y="44" width="150" height="152" rx="4" fill="url(#dhamma-gift-prop-grain)" opacity="0.26"/>
+    </g>
+    <rect x="155.5" y="48" width="67" height="24" rx="4" fill="#b99746" fill-opacity="0.55" stroke="#f4ecd8" stroke-width="1.4" stroke-dasharray="5 4"/>
+    <rect x="230.5" y="48" width="67" height="24" rx="4" fill="#b99746" fill-opacity="0.55" stroke="#f4ecd8" stroke-width="1.4" stroke-dasharray="5 4"/>
+    <rect x="155.5" y="78" width="67" height="24" rx="4" fill="#b99746" fill-opacity="0.55" stroke="#f4ecd8" stroke-width="1.4" stroke-dasharray="5 4"/>
+    <rect x="230.5" y="78" width="67" height="24" rx="4" fill="#b99746" fill-opacity="0.55" stroke="#f4ecd8" stroke-width="1.4" stroke-dasharray="5 4"/>
+    <rect x="155.5" y="108" width="67" height="24" rx="4" fill="#b99746" fill-opacity="0.55" stroke="#f4ecd8" stroke-width="1.4" stroke-dasharray="5 4"/>
+    <rect x="230.5" y="108" width="67" height="24" rx="4" fill="#b99746" fill-opacity="0.55" stroke="#f4ecd8" stroke-width="1.4" stroke-dasharray="5 4"/>
+    <rect x="155.5" y="138" width="67" height="24" rx="4" fill="#b99746" fill-opacity="0.55" stroke="#f4ecd8" stroke-width="1.4" stroke-dasharray="5 4"/>
+    <rect x="230.5" y="138" width="67" height="24" rx="4" fill="#b99746" fill-opacity="0.55" stroke="#f4ecd8" stroke-width="1.4" stroke-dasharray="5 4"/>
+    <rect x="155.5" y="168" width="67" height="24" rx="4" fill="#b99746" fill-opacity="0.55" stroke="#f4ecd8" stroke-width="1.4" stroke-dasharray="5 4"/>
+    <rect x="230.5" y="168" width="67" height="24" rx="4" fill="#b99746" fill-opacity="0.55" stroke="#f4ecd8" stroke-width="1.4" stroke-dasharray="5 4"/>
+    <rect x="226" y="44" width="3" height="152" fill="#6b4e14" opacity="0.85"/>
+    <circle cx="149" cy="35" r="1.6" fill="#3a2a1c"/>
+    <circle cx="305" cy="35" r="1.6" fill="#3a2a1c"/>
+    <circle cx="149" cy="205" r="1.6" fill="#3a2a1c"/>
+    <circle cx="305" cy="205" r="1.6" fill="#3a2a1c"/>
+  </g>
+  <g data-part="tray" aria-hidden="true">
+    <g class="paper-piece">
+      <rect transform="translate(1.2 1.8)" x="14" y="58" width="122" height="158" rx="8" fill="rgba(58,36,14,0.22)"/>
+      <rect x="14" y="58" width="122" height="158" rx="8" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="14" y="58" width="122" height="158" rx="8" fill="#b5573a" stroke="#7f3d29" stroke-width="0.6" stroke-linejoin="round"/>
+      <rect x="14" y="58" width="122" height="158" rx="8" fill="url(#dhamma-gift-prop-grain)" opacity="0.32"/>
+    </g>
+    <rect x="14" y="58" width="122" height="158" rx="8" fill="url(#dhamma-gift-prop-clay)"/>
+    <g class="paper-piece">
+      <rect x="24" y="76" width="102" height="122" rx="5" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.6" stroke-linejoin="round"/>
+      <rect x="24" y="76" width="102" height="122" rx="5" fill="#9c4a32" stroke="#71351f" stroke-width="0.6" stroke-linejoin="round"/>
+      <rect x="24" y="76" width="102" height="122" rx="5" fill="url(#dhamma-gift-prop-grain)" opacity="0.26"/>
+    </g>
+    <path d="M28 102 Q75 106 122 102 M28 154 Q75 158 122 154 M28 196 Q75 200 122 196" stroke="#7f3d29" stroke-width="0.9" fill="none" opacity="0.4"/>
+  </g>
+  <g data-layer="mid" aria-hidden="true">
+    <g class="paper-piece">
+      <rect x="142" y="198" width="170" height="14" rx="5" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.5" stroke-linejoin="round"/>
+      <rect x="142" y="198" width="170" height="14" rx="5" fill="#8a6421" stroke="#5f4515" stroke-width="0.6" stroke-linejoin="round"/>
+    </g>
+    <g class="paper-piece">
+      <path d="M14 198 L136 198 L136 216 Q75 221 14 216 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M14 198 L136 198 L136 216 Q75 221 14 216 Z" fill="#a75035" stroke="#753825" stroke-width="0.6" stroke-linejoin="round"/>
+    </g>
+    <path d="M22 208 Q75 212 128 208" stroke="#7f3d29" stroke-width="0.9" fill="none" opacity="0.45"/>
+  </g>
+  <g data-part="chips" aria-hidden="true">
+    <g class="paper-piece"><rect x="27" y="78" width="46" height="20" rx="3" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.5" stroke-linejoin="round"/><rect x="27" y="78" width="46" height="20" rx="3" fill="#fffaf0" stroke="#999690" stroke-width="0.6" stroke-linejoin="round"/></g>
+    <g class="paper-piece"><rect x="77" y="78" width="46" height="20" rx="3" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.5" stroke-linejoin="round"/><rect x="77" y="78" width="46" height="20" rx="3" fill="#fffaf0" stroke="#999690" stroke-width="0.6" stroke-linejoin="round"/></g>
+    <g class="paper-piece"><rect x="27" y="103" width="46" height="20" rx="3" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.5" stroke-linejoin="round"/><rect x="27" y="103" width="46" height="20" rx="3" fill="#fffaf0" stroke="#999690" stroke-width="0.6" stroke-linejoin="round"/></g>
+    <g class="paper-piece"><rect x="77" y="103" width="46" height="20" rx="3" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.5" stroke-linejoin="round"/><rect x="77" y="103" width="46" height="20" rx="3" fill="#fffaf0" stroke="#999690" stroke-width="0.6" stroke-linejoin="round"/></g>
+    <g class="paper-piece"><rect x="27" y="128" width="46" height="20" rx="3" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.5" stroke-linejoin="round"/><rect x="27" y="128" width="46" height="20" rx="3" fill="#fffaf0" stroke="#999690" stroke-width="0.6" stroke-linejoin="round"/></g>
+    <g class="paper-piece"><rect x="77" y="128" width="46" height="20" rx="3" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.5" stroke-linejoin="round"/><rect x="77" y="128" width="46" height="20" rx="3" fill="#fffaf0" stroke="#999690" stroke-width="0.6" stroke-linejoin="round"/></g>
+    <g class="paper-piece"><rect x="27" y="153" width="46" height="20" rx="3" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.5" stroke-linejoin="round"/><rect x="27" y="153" width="46" height="20" rx="3" fill="#fffaf0" stroke="#999690" stroke-width="0.6" stroke-linejoin="round"/></g>
+    <g class="paper-piece"><rect x="77" y="153" width="46" height="20" rx="3" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.5" stroke-linejoin="round"/><rect x="77" y="153" width="46" height="20" rx="3" fill="#fffaf0" stroke="#999690" stroke-width="0.6" stroke-linejoin="round"/></g>
+    <g class="paper-piece"><rect x="27" y="178" width="46" height="20" rx="3" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.5" stroke-linejoin="round"/><rect x="27" y="178" width="46" height="20" rx="3" fill="#fffaf0" stroke="#999690" stroke-width="0.6" stroke-linejoin="round"/></g>
+    <g class="paper-piece"><rect x="77" y="178" width="46" height="20" rx="3" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.5" stroke-linejoin="round"/><rect x="77" y="178" width="46" height="20" rx="3" fill="#fffaf0" stroke="#999690" stroke-width="0.6" stroke-linejoin="round"/></g>
+  </g>
+</svg>

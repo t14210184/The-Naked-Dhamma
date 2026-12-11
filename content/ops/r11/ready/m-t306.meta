@@ -1,0 +1,6 @@
+kind=muse
+id=t306
+ticket=t306
+scenes=dependent
+globs=assets/v2/dependent/* runtime/stages/dependent.* s/dependent.html tests/v2/dependent/** content/reviews/muse-t306.md
+expected=content/reviews/muse-t306.md

@@ -65,3 +65,16 @@
 2026-12-11T00:08:18Z summary logs/summary-20261211T0008Z.md
 2026-12-11T00:08:19Z halt receipt posted to PR #10
 2026-12-11T00:08:26Z PUSHED ops d2d75ae5fd727fbeed03e6164aef37478531e73c (halt receipt: cycle base 3324d1db84f42590008780494b4c7d6e987bdfae is not wt-int2 HEAD 87a25df9)
+2026-12-11T00:10:18Z PUSHED ops ea4f0879662efef0ac98799eb840dc415eb0c50d (v2.2.2: CI halt deferred until cycle bookkeeping; bf175d39 bookkeeping repaired)
+2026-12-11T00:10:22Z start pid 1584 head ea4f0879662efef0ac98799eb840dc415eb0c50d base d2d75ae5
+2026-12-11T00:10:23Z epoch_sync: ready empty, base d2d75ae5 age 77s
+2026-12-11T00:10:23Z epoch base ea4f0879
+2026-12-11T00:10:27Z agy-post audit-22175cf2.json [r11-agy-audit-22175cf2-ea4f0879 ]: posted ['67'] deferred 0
+2026-12-11T00:10:27Z dispatch q02 on base ea4f0879 (detached)
+2026-12-11T00:19:47Z Muse t305 staged in ready
+2026-12-11T00:24:08Z Muse t306 staged in ready
+2026-12-11T00:28:26Z Muse t307 staged in ready
+2026-12-11T00:32:47Z Muse t308 staged in ready
+2026-12-11T00:32:47Z Muse q02 finished
+2026-12-11T00:32:50Z AGY #67 REJECTED_VALIDATION: requeued original audit-22175cf2.json once
+2026-12-11T00:37:49Z summary logs/summary-20261211T0037Z.md

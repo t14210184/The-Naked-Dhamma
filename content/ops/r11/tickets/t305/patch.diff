@@ -1,0 +1,1049 @@
+diff --git a/assets/v2/dead/backdrop.svg b/assets/v2/dead/backdrop.svg
+new file mode 100644
+index 0000000..e3484ac
+--- /dev/null
++++ b/assets/v2/dead/backdrop.svg
+@@ -0,0 +1,114 @@
++<svg xmlns="http://www.w3.org/2000/svg" class="dead-bg" viewBox="0 0 320 240" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice">
++  <defs>
++    <filter id="dead-asset-fiber" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
++      <feTurbulence type="fractalNoise" baseFrequency="0.9 0.55" numOctaves="2" seed="8" result="noise"/>
++      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.12  0 0 0 0.5 -0.17" result="speck"/>
++      <feComposite in="speck" in2="SourceGraphic" operator="in" result="grain"/>
++      <feMerge>
++        <feMergeNode in="SourceGraphic"/>
++        <feMergeNode in="grain"/>
++      </feMerge>
++    </filter>
++    <pattern id="dead-asset-grain" width="14" height="14" patternUnits="userSpaceOnUse">
++      <line x1="2.1" y1="3.4" x2="4.2" y2="4.8" stroke="#6c4f1a" stroke-width="0.5" stroke-linecap="round" opacity="0.5"/>
++      <line x1="9.4" y1="1.8" x2="11.2" y2="3.7" stroke="#6c4f1a" stroke-width="0.5" stroke-linecap="round" opacity="0.45"/>
++      <line x1="5.2" y1="9.6" x2="7.6" y2="10.4" stroke="#6c4f1a" stroke-width="0.5" stroke-linecap="round" opacity="0.55"/>
++      <line x1="11.6" y1="8.2" x2="12.9" y2="10.5" stroke="#6c4f1a" stroke-width="0.5" stroke-linecap="round" opacity="0.4"/>
++      <line x1="1.2" y1="12.1" x2="3.5" y2="11.4" stroke="#6c4f1a" stroke-width="0.5" stroke-linecap="round" opacity="0.5"/>
++    </pattern>
++  </defs>
++  <rect x="-8" y="-8" width="336" height="256" fill="#efdcae" filter="url(#dead-asset-fiber)"/>
++  <rect x="-8" y="-8" width="336" height="62" fill="#f4e6bf" opacity="0.65"/>
++  <g class="bg-layer" data-layer="paper-wall" aria-hidden="true">
++    <g class="paper-piece">
++      <rect x="150" y="36" width="58" height="74" rx="3" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.4"/>
++      <rect x="150" y="36" width="58" height="74" rx="3" fill="#eee1bb" stroke="#a89a7d" stroke-width="0.6"/>
++      <rect x="150" y="36" width="58" height="74" rx="3" fill="url(#dead-asset-grain)" opacity="0.18"/>
++    </g>
++    <g class="paper-piece">
++      <rect x="232" y="42" width="54" height="66" rx="3" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.4"/>
++      <rect x="232" y="42" width="54" height="66" rx="3" fill="#eddfb5" stroke="#a69574" stroke-width="0.6"/>
++      <rect x="232" y="42" width="54" height="66" rx="3" fill="url(#dead-asset-grain)" opacity="0.18"/>
++    </g>
++    <g class="paper-piece">
++      <path d="M-8 140 L332 140 L332 176 L-8 176 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.6" stroke-linejoin="round"/>
++      <path d="M-8 140 L332 140 L332 176 L-8 176 Z" fill="#ead8b3" stroke="#a6915e" stroke-width="0.6" stroke-linejoin="round"/>
++      <path d="M-8 140 L332 140 L332 176 L-8 176 Z" fill="url(#dead-asset-grain)" opacity="0.2"/>
++    </g>
++    <path d="M64 -8 V140 M128 -8 V140 M192 -8 V140 M256 -8 V140" stroke="#b98d33" stroke-width="1" fill="none" opacity="0.3"/>
++  </g>
++  <g class="bg-layer" data-layer="shelter" aria-hidden="true">
++    <g class="paper-piece">
++      <rect transform="translate(1.2 1.8)" x="16" y="38" width="7" height="106" rx="2" fill="rgba(58,36,14,0.22)"/>
++      <rect x="16" y="38" width="7" height="106" rx="2" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.5" stroke-linejoin="round"/>
++      <rect x="16" y="38" width="7" height="106" rx="2" fill="#7a591d" stroke="#553e14" stroke-width="0.6" stroke-linejoin="round"/>
++      <rect x="16" y="38" width="7" height="106" rx="2" fill="url(#dead-asset-grain)" opacity="0.28"/>
++    </g>
++    <g class="paper-piece">
++      <rect transform="translate(1.2 1.8)" x="88" y="42" width="7" height="102" rx="2" fill="rgba(58,36,14,0.22)"/>
++      <rect x="88" y="42" width="7" height="102" rx="2" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.5" stroke-linejoin="round"/>
++      <rect x="88" y="42" width="7" height="102" rx="2" fill="#7a591d" stroke="#553e14" stroke-width="0.6" stroke-linejoin="round"/>
++      <rect x="88" y="42" width="7" height="102" rx="2" fill="url(#dead-asset-grain)" opacity="0.28"/>
++    </g>
++    <g class="paper-piece">
++      <rect transform="translate(1.2 1.8)" x="-8" y="34" width="114" height="8" rx="2" fill="rgba(58,36,14,0.22)"/>
++      <rect x="-8" y="34" width="114" height="8" rx="2" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.5" stroke-linejoin="round"/>
++      <rect x="-8" y="34" width="114" height="8" rx="2" fill="#966d24" stroke="#694c19" stroke-width="0.6" stroke-linejoin="round"/>
++      <rect x="-8" y="34" width="114" height="8" rx="2" fill="url(#dead-asset-grain)" opacity="0.3"/>
++    </g>
++    <g class="paper-piece">
++      <path transform="translate(1.2 1.8)" d="M22 42 L48 42 L45 86 Q34 89 22 85 Z" fill="rgba(58,36,14,0.22)"/>
++      <path d="M22 42 L48 42 L45 86 Q34 89 22 85 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.4" stroke-linejoin="round"/>
++      <path d="M22 42 L48 42 L45 86 Q34 89 22 85 Z" fill="#f1e6cc" stroke="#a9a18f" stroke-width="0.6" stroke-linejoin="round"/>
++    </g>
++    <path d="M22 76 H46 M22 81 H45" stroke="#5f6689" stroke-width="1.6" fill="none" opacity="0.75"/>
++    <g class="paper-piece">
++      <path transform="translate(1.2 1.8)" d="M-8 -4 L112 -4 L105 34 L88 28 L72 35 L56 27 L40 35 L24 28 L8 34 L-8 29 Z" fill="rgba(58,36,14,0.22)"/>
++      <path d="M-8 -4 L112 -4 L105 34 L88 28 L72 35 L56 27 L40 35 L24 28 L8 34 L-8 29 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.8" stroke-linejoin="round"/>
++      <path d="M-8 -4 L112 -4 L105 34 L88 28 L72 35 L56 27 L40 35 L24 28 L8 34 L-8 29 Z" fill="#d2a94a" stroke="#937634" stroke-width="0.6" stroke-linejoin="round"/>
++      <path d="M-8 -4 L112 -4 L105 34 L88 28 L72 35 L56 27 L40 35 L24 28 L8 34 L-8 29 Z" fill="url(#dead-asset-grain)" opacity="0.34"/>
++    </g>
++    <g class="paper-piece">
++      <path d="M-8 -4 L102 -4 L96 20 L80 14 L64 21 L48 14 L32 21 L16 15 L-8 20 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.6" stroke-linejoin="round"/>
++      <path d="M-8 -4 L102 -4 L96 20 L80 14 L64 21 L48 14 L32 21 L16 15 L-8 20 Z" fill="#d9b658" stroke="#987f3e" stroke-width="0.6" stroke-linejoin="round"/>
++      <path d="M-8 -4 L102 -4 L96 20 L80 14 L64 21 L48 14 L32 21 L16 15 L-8 20 Z" fill="url(#dead-asset-grain)" opacity="0.3"/>
++    </g>
++    <path d="M10 4 L8 26 M26 4 L24 26 M42 4 L40 26 M58 4 L56 26 M74 4 L72 26 M90 4 L88 26" stroke="#72531b" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
++    <path d="M15.5 35 L23.5 41 M23.5 35 L15.5 41 M87.5 35 L95.5 41 M95.5 35 L87.5 41" stroke="#b5573a" stroke-width="1.6" stroke-linecap="round"/>
++  </g>
++  <g class="bg-layer" data-layer="far-edge" aria-hidden="true">
++    <g class="paper-piece">
++      <rect x="196" y="152" width="124" height="4" rx="1.5" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.2"/>
++      <rect x="196" y="152" width="124" height="4" rx="1.5" fill="#966d24" stroke="#694c19" stroke-width="0.6"/>
++    </g>
++    <g class="paper-piece">
++      <rect x="196" y="162" width="124" height="4" rx="1.5" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.2"/>
++      <rect x="196" y="162" width="124" height="4" rx="1.5" fill="#966d24" stroke="#694c19" stroke-width="0.6"/>
++    </g>
++    <g class="paper-piece">
++      <path d="M10 176 Q13 164 9.5 156.4 Q16.5 165 13.5 176 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.1" stroke-linejoin="round"/>
++      <path d="M10 176 Q13 164 9.5 156.4 Q16.5 165 13.5 176 Z" fill="#495f2d" stroke="#334220" stroke-width="0.4" stroke-linejoin="round"/>
++    </g>
++    <g class="paper-piece">
++      <path d="M14.5 176 Q16 163 18 153.6 Q18.5 164 18 176 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.1" stroke-linejoin="round"/>
++      <path d="M14.5 176 Q16 163 18 153.6 Q18.5 164 18 176 Z" fill="#5d7a3a" stroke="#415529" stroke-width="0.4" stroke-linejoin="round"/>
++    </g>
++    <g class="paper-piece">
++      <path d="M306 176 Q308 162 307 152 Q311 163 310.5 176 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.1" stroke-linejoin="round"/>
++      <path d="M306 176 Q308 162 307 152 Q311 163 310.5 176 Z" fill="#5d7a3a" stroke="#415529" stroke-width="0.4" stroke-linejoin="round"/>
++    </g>
++  </g>
++  <g class="bg-layer" data-layer="earth-floor" aria-hidden="true">
++    <g class="paper-piece">
++      <path d="M-8 168 L332 168 L332 184 L-8 184 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.6" stroke-linejoin="round"/>
++      <path d="M-8 168 L332 168 L332 184 L-8 184 Z" fill="#cb9939" stroke="#8e6d2a" stroke-width="0.6" stroke-linejoin="round"/>
++      <path d="M-8 168 L332 168 L332 184 L-8 184 Z" fill="url(#dead-asset-grain)" opacity="0.28"/>
++    </g>
++    <g class="paper-piece">
++      <path d="M-8 178 L332 178 L332 248 L-8 248 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.6" stroke-linejoin="round"/>
++      <path d="M-8 178 L332 178 L332 248 L-8 248 Z" fill="#a97b28" stroke="#77571d" stroke-width="0.6" stroke-linejoin="round"/>
++      <path d="M-8 178 L332 178 L332 248 L-8 248 Z" fill="url(#dead-asset-grain)" opacity="0.3"/>
++    </g>
++    <path d="M12 172 Q160 169 308 173" stroke="#8a6421" stroke-width="1" fill="none" opacity="0.45"/>
++  </g>
++</svg>
+diff --git a/assets/v2/dead/props-clay-wood.svg b/assets/v2/dead/props-clay-wood.svg
+new file mode 100644
+index 0000000..6e22e84
+--- /dev/null
++++ b/assets/v2/dead/props-clay-wood.svg
+@@ -0,0 +1,95 @@
++<svg xmlns="http://www.w3.org/2000/svg" class="dead-props" viewBox="0 0 320 170" aria-hidden="true" focusable="false">
++  <defs>
++    <linearGradient id="dead-prop-clay" x1="0" x2="1">
++      <stop offset="0" stop-color="#ffffff" stop-opacity="0.14"/>
++      <stop offset="0.35" stop-color="#000000" stop-opacity="0"/>
++      <stop offset="1" stop-color="#000000" stop-opacity="0.26"/>
++    </linearGradient>
++    <pattern id="dead-prop-grain" width="14" height="14" patternUnits="userSpaceOnUse">
++      <line x1="2" y1="3" x2="4.4" y2="4.2" stroke="#5a3d1c" stroke-width="0.5" stroke-linecap="round" opacity="0.48"/>
++      <line x1="9" y1="2" x2="11" y2="3.8" stroke="#5a3d1c" stroke-width="0.5" stroke-linecap="round" opacity="0.45"/>
++      <line x1="5" y1="10" x2="7.5" y2="10.8" stroke="#5a3d1c" stroke-width="0.5" stroke-linecap="round" opacity="0.52"/>
++    </pattern>
++  </defs>
++  <g data-layer="wood-table" aria-hidden="true">
++    <g class="paper-piece">
++      <path d="M-8 96 L328 96 L328 168 L-8 168 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="2" stroke-linejoin="round"/>
++      <path d="M-8 96 L328 96 L328 168 L-8 168 Z" fill="#c58f2f" stroke="#8a6421" stroke-width="0.6" stroke-linejoin="round"/>
++      <path d="M-8 96 L328 96 L328 168 L-8 168 Z" fill="url(#dead-prop-grain)" opacity="0.36"/>
++    </g>
++    <g class="paper-piece">
++      <rect x="-8" y="96" width="336" height="12" rx="2" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.6"/>
++      <rect x="-8" y="96" width="336" height="12" rx="2" fill="#d6a83f" stroke="#96702a" stroke-width="0.6"/>
++      <rect x="-8" y="96" width="336" height="12" rx="2" fill="url(#dead-prop-grain)" opacity="0.3"/>
++    </g>
++    <path d="M8 118 Q90 114 170 118 M180 116 Q250 113 318 117" stroke="#8f671f" stroke-width="1.1" fill="none" opacity="0.45"/>
++    <circle cx="16" cy="102" r="1.6" fill="#3a2a1c"/>
++    <circle cx="304" cy="102" r="1.6" fill="#3a2a1c"/>
++    <g class="paper-piece">
++      <path d="M-8 132 L328 132 L328 152 L-8 152 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.4" stroke-linejoin="round"/>
++      <path d="M-8 132 L328 132 L328 152 L-8 152 Z" fill="#f1e6cc" stroke="#a9a18f" stroke-width="0.6" stroke-linejoin="round"/>
++    </g>
++    <path d="M-8 142 H328" stroke="#5f6689" stroke-width="2" fill="none" opacity="0.65"/>
++  </g>
++  <g data-part="card-sample" aria-hidden="true">
++    <g class="paper-piece">
++      <rect transform="translate(1.2 1.8)" x="36" y="24" width="44" height="64" rx="5" fill="rgba(58,36,14,0.22)"/>
++      <rect x="36" y="24" width="44" height="64" rx="5" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.8"/>
++      <rect x="36" y="24" width="44" height="64" rx="5" fill="#fff6dd" stroke="#b9a684" stroke-width="1.2"/>
++      <rect x="36" y="24" width="44" height="64" rx="5" fill="url(#dead-prop-grain)" opacity="0.18"/>
++    </g>
++    <path d="M48 44 L68 44 L58 61 Z" fill="#b5573a"/>
++    <rect x="36" y="76" width="44" height="5" fill="#b07f27" opacity="0.6"/>
++    <g class="paper-piece">
++      <rect x="34" y="85" width="48" height="5" rx="2" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.2"/>
++      <rect x="34" y="85" width="48" height="5" rx="2" fill="#966d24" stroke="#694c19" stroke-width="0.6"/>
++    </g>
++    <g class="paper-piece">
++      <ellipse transform="translate(1.2 1.8)" cx="58" cy="106" rx="21" ry="6" fill="rgba(58,36,14,0.22)"/>
++      <ellipse cx="58" cy="106" rx="21" ry="6" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.6"/>
++      <ellipse cx="58" cy="106" rx="21" ry="6" fill="#fff6dd" stroke="#b9a684" stroke-width="1"/>
++      <ellipse cx="58" cy="106" rx="21" ry="6" fill="url(#dead-prop-grain)" opacity="0.22"/>
++    </g>
++    <path d="M42 107 H74" stroke="#5f6689" stroke-width="1.4" fill="none" opacity="0.7"/>
++  </g>
++  <g data-part="card-sample-2" aria-hidden="true">
++    <g class="paper-piece">
++      <rect transform="translate(1.2 1.8)" x="240" y="24" width="44" height="64" rx="5" fill="rgba(58,36,14,0.22)"/>
++      <rect x="240" y="24" width="44" height="64" rx="5" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.8"/>
++      <rect x="240" y="24" width="44" height="64" rx="5" fill="#fff6dd" stroke="#b9a684" stroke-width="1.2"/>
++      <rect x="240" y="24" width="44" height="64" rx="5" fill="url(#dead-prop-grain)" opacity="0.18"/>
++    </g>
++    <path d="M262 39 L272 50 L262 61 L252 50 Z" fill="none" stroke="#8a432b" stroke-width="2.2"/>
++    <rect x="240" y="76" width="44" height="5" fill="#b07f27" opacity="0.6"/>
++    <g class="paper-piece">
++      <rect x="238" y="85" width="48" height="5" rx="2" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.2"/>
++      <rect x="238" y="85" width="48" height="5" rx="2" fill="#966d24" stroke="#694c19" stroke-width="0.6"/>
++    </g>
++    <g class="paper-piece">
++      <ellipse transform="translate(1.2 1.8)" cx="262" cy="106" rx="21" ry="6" fill="rgba(58,36,14,0.22)"/>
++      <ellipse cx="262" cy="106" rx="21" ry="6" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.6"/>
++      <ellipse cx="262" cy="106" rx="21" ry="6" fill="#fff6dd" stroke="#b9a684" stroke-width="1"/>
++      <ellipse cx="262" cy="106" rx="21" ry="6" fill="url(#dead-prop-grain)" opacity="0.22"/>
++    </g>
++    <path d="M246 107 H278" stroke="#5f6689" stroke-width="1.4" fill="none" opacity="0.7"/>
++  </g>
++  <g data-part="clay-dish-offering" aria-hidden="true">
++    <g class="paper-piece">
++      <path transform="translate(1.2 1.8)" d="M136 128 L184 128 Q178 141 160 141 Q142 141 136 128 Z" fill="rgba(58,36,14,0.22)"/>
++      <path d="M136 128 L184 128 Q178 141 160 141 Q142 141 136 128 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.8" stroke-linejoin="round"/>
++      <path d="M136 128 L184 128 Q178 141 160 141 Q142 141 136 128 Z" fill="#a75035" stroke="#753825" stroke-width="0.6" stroke-linejoin="round"/>
++      <path d="M136 128 L184 128 Q178 141 160 141 Q142 141 136 128 Z" fill="url(#dead-prop-grain)" opacity="0.3"/>
++    </g>
++    <ellipse cx="160" cy="125" rx="19" ry="2.8" fill="#823e2a" stroke="#6e3524" stroke-width="0.8"/>
++    <g data-part="offering-parcel">
++      <g class="paper-piece">
++        <rect x="149" y="118" width="22" height="15" rx="3" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.6"/>
++        <rect x="149" y="118" width="22" height="15" rx="3" fill="#b5573a" stroke="#7f3d29" stroke-width="0.6"/>
++        <rect x="149" y="118" width="22" height="15" rx="3" fill="url(#dead-prop-grain)" opacity="0.28"/>
++      </g>
++      <rect x="149" y="118" width="22" height="15" rx="3" fill="url(#dead-prop-clay)"/>
++      <ellipse cx="160" cy="118" rx="10" ry="3.4" fill="#f7ead0"/>
++      <path d="M160 115 V133 M149 126 H171" stroke="#f7ead0" stroke-width="1.6" fill="none"/>
++    </g>
++  </g>
++</svg>
+diff --git a/content/reviews/muse-t305.md b/content/reviews/muse-t305.md
+new file mode 100644
+index 0000000..60aeb9d
+--- /dev/null
++++ b/content/reviews/muse-t305.md
+@@ -0,0 +1,136 @@
++# D-4 Art Upgrade Review — `dead` (亡者布施, `muse-t305`)
++
++## What changed
++
++1. **`runtime/stages/dead.art.mjs` (new)** — original hand-made paper-cut / clay / wood art,
++   following the accepted `salt`/`metta`/`drum` pattern (separate backdrop SVG + foreground
++   state SVG, `paperDefs`/`grainPattern`/`paperPiece`, wood-grain pattern, clay shading
++   gradient):
++   - `populateBackdrop` / `backdropSvg` / `buildBackdrop`: `<svg class="dead-bg" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice">`
++     with 4 cut-paper depth planes behind the table, each `aria-hidden="true"`:
++     `paper-wall` (plain paper sheet, two blank wall panels, seams, band),
++     `shelter` (thatch-and-timber eave edge, cord lashings, plain woven cotton cloth),
++     `far-edge` (low timber rail behind the table, cut-paper reed tufts),
++     `earth-floor` (rammed-earth strip behind the table edge).
++     This is the plain room/paper backdrop of the modern table only — it pictures no place
++     beyond the table, and no destination realm of any kind.
++   - `buildStageArt`: `<svg class="dead-art" role="img">` keeping every existing selector and
++     geometry (`CARD_X` hell 36 / animal 94 / human 152 / hungry 210 / heaven 268, `MAT_Y` 194,
++     `HOME` (160,216), token spot y=188, `[data-layer="far"|"mid"]`, `[data-part="card-*"]`,
++     `[data-part="mat-*"]`, `[data-part="card-face-*"]`, `[data-part="dish"]`,
++     `[data-part="tokens"]`, `[data-token="0"]` with `.d-tx`/`.d-ty`, `.d-sway` sprig) so drag,
++     card/mat state fills and token travel are unchanged:
++     - Wooden table (`[data-layer="wood-table"]`): wood-grain `paperPiece` plank front (fibre
++       filter) and top lip, wood-grain strokes, peg dots, woven cotton runner with indigo stripe.
++     - Five plain cards on wooden stand feet, each with one abstract geometric mark only
++       (triangle / circle / square / arch outline / hollow diamond). No people are drawn on
++       the cards, and there is no SVG `<text>` anywhere (the old `?` mark was replaced by the
++       hollow diamond), so there are no SVG text fills to fall below 4.5:1.
++     - Woven cotton mats: layered paper ellipses (main shape keeps `.d-mat`/`.d-mat-<card>`
++       and `[data-part="mat-<card>"]`) with a woven stripe.
++     - Pinched clay dish: layered paper piece, inner hollow ellipse, throwing-ring stroke.
++     - Offering parcel: layered terracotta parcel with clay-shade gradient overlay, cream top
++       and tie strokes; the transparent drag hit-rect is unchanged.
++     - `far` layer keeps the flat paper sun disk (no glow) and the two hill ridges; `mid`
++       keeps the swaying sprig exactly as before.
++
++2. **`runtime/stages/dead.view.mjs` (updated)** — `buildArt` moved out to `dead.art.mjs`; the
++   view now imports `buildBackdrop`/`buildStageArt`/`SVG_W`/`SVG_H`/`HOME`/`tokenSpotFor`,
++   mounts both SVGs into `.dead-stage` (backdrop behind, art above), and binds
++   `createParallax` to the stage across the 4 backdrop layers plus `far`/`mid`. Comfort now
++   also honours a `ctx.comfort` object (`on`/`subscribe`, unsubscribed in `dispose()`) beside
++   the existing `html.comfort` MutationObserver path, and sets `data-comfort` alongside
++   `data-calm`. Reducer, events, labels, captions, readout/closing text, drag logic and
++   dispose cleanup are otherwise unchanged.
++
++3. **`runtime/stages/dead.style.mjs` (updated)** — layered `.dead-bg` (absolute,
++   `pointer-events:none`, z-0) behind `.dead-art` (z-1); all text colors come from
++   `runtime/ui/v2.css` theme variables (`--bg/--ink/--muted/--surface/--line/--accent/--on-accent/--focus/--note`):
++   `.dead-note` and `blockquote cite` now use `--d-muted` instead of reduced-opacity ink, and
++   tag/caption/readout/closing/blockquote set explicit `--d-ink`. `[data-comfort="1"]`
++   selectors added alongside every `html.comfort` rule (same `>=28px` text / `>=56x56px`
++   controls / motion-off declarations). Card/mat state fills, token transitions, `dead-sway`
++   keyframes and the reduced-motion/calm motion-off rules are unchanged.
++
++4. **`assets/v2/dead/backdrop.svg`, `assets/v2/dead/props-clay-wood.svg` (new)** — standalone
++   hand-authored pure-ASCII SVG assets documenting the backdrop layers and the clay/wood/cotton
++   props (wooden table with cotton runner, plain cards with abstract marks on wooden stand
++   feet, cotton mats, pinched clay dish, tied offering parcel), each `aria-hidden="true"`,
++   `focusable="false"`, no text elements.
++
++5. **`tests/v2/dead/e2e.mjs` (updated, additions only)** — every existing assertion unchanged.
++   Added, at 320/390/1440: backdrop SVG present + `aria-hidden` + `focusable="false"` + non-zero
++   box; `paper-wall`/`shelter`/`far-edge`/`earth-floor` backdrop layers and `far`/`mid`/
++   `wood-table` art layers, all `aria-hidden="true"`; `>=12` `.paper-piece`, `>=2` filters and
++   patterns; zero SVG `<text>`; no halo/lotus/throne/temple/gold/buddha/ghost/flame strings in
++   stage HTML; card, mat, dish, token and `far`/`mid` layers visible inside the stage; no
++   horizontal overflow. Added backdrop-parallax assertions (off under reduced-motion, moving
++   in normal motion) next to the existing `far`/`mid` checks. Added a `theme-contrast` group
++   (320/1440, light+dark via `/runtime/ui/v2.css`) measuring every rendered `.dead` text pair
++   at >= 4.5:1 across start/placed/closing states, with no-overflow checks.
++
++## Content compliance
++
++- Depicts only what `content/scenes/dead.scene.mjs` and claim `C00-009-R9-01` already say: one
++  tied offering on a table set beside one plain card at a time （現代改編／示意）, cards with no
++  people drawn, and no scenery of any destination realm. The backdrop is the plain paper wall
++  of the table setting only. No new event, dialogue, person, place or prop detail was invented.
++- Scene-specific rules held: no frightening afterlife imagery, no ghosts, flames or torment
++  motifs; no recipient figures at all (the gift/model stays on the living-world tabletop as
++  the scene text frames it). The two witnesses (`E00-AN10.177`, `E00-SA1041`) are not merged
++  into one picture — the illustration contains no wording and no realm depiction; their
++  differing registry summaries remain separate HTML rows exactly as before.
++- No identifiable Buddha face (there are no figures anywhere); no halos, lotus thrones, later
++  temple architecture; historical materials only (thatch, wood, clay, cotton, earth). Nothing
++  depicts merit or karma as a quantity, coin or score.
++- `content/scenes/dead.scene.mjs`, the reducer (`dead.mjs`), `scripts/data/*`,
++  `scripts/build-v2.mjs`, and `s/dead.html` were not edited. Scene data is unchanged, so
++  `s/dead.html` should be byte-identical; it was **not** regenerated (see NOT_RUN).
++
++## Asset list (authorship & sizes)
++
++All new art is 100% original, hand-authored for this task (muse-t305) on the shared
++`runtime/view2d/paper.mjs` earth/paper palette — no traced or copied art from any game or
++artwork (D-6), no three.js/esbuild/external fonts/network. Exact on-disk byte counts are
++`NOT_RUN` (no shell in this environment); sizes below are close estimates from line content,
++each far under the 60 KB per-asset and 150 KB total limits.
++
++| File | Authorship | Size (estimate) |
++|---|---|---|
++| `assets/v2/dead/backdrop.svg` | Original hand-authored SVG (this task) | 118 lines, ~10–11 KB |
++| `assets/v2/dead/props-clay-wood.svg` | Original hand-authored SVG (this task) | 96 lines, ~8 KB |
++| `runtime/stages/dead.art.mjs` | Original procedural SVG module (this task) | 287 lines, ~20 KB |
++
++Total new standalone SVG assets ≈ 19 KB (limit 150 KB); largest single asset ≈ 11 KB (limit 60 KB).
++
++## Contrast (computed from `runtime/ui/v2.css` hex values; browser measurement NOT_RUN)
++
++No SVG text exists in the new art, so every text pair is an HTML pair driven by the theme
++variables. WCAG ratios computed from the theme hex values (light: ink `#2a2118`, muted
++`#54463a`, surface `#ffffff`, note `#efe3cc`, bg `#faf6ee`, accent `#7a4a1c`, on-accent
++`#ffffff`; dark: ink `#efe6d8`, muted `#cdbfa9`, surface `#26201a`, note `#33291d`, bg
++`#1b1713`, accent `#e0a867`, on-accent `#1b1713`): ink-on-note ≈ 12.5:1 light / ≈ 11:1 dark,
++muted-on-note ≈ 7.1:1 / ≈ 7.9:1, muted-on-surface ≈ 9.1:1 / ≈ 9.0:1, ink-on-surface and
++ink-on-bg higher still, on-accent-on-accent ≈ 7.5:1 light / ≈ 8.5:1 dark — all >= 4.5:1 in
++both themes. The added `theme-contrast` e2e group measures the rendered colors directly.
++
++## Checks status
++
++Static verification performed in this session: full read-back of the new/changed files,
++grep confirming no `buildArt`/`h(doc` leftovers in `dead.view.mjs`, no SVG `<text>` in the new
++art modules/assets, no product-forbidden terms in `dead.*.mjs`, and selector/geometry
++cross-check against the existing e2e expectations (cards, mats, token, `.d-sway`, far/mid
++parallax, comfort/reduced-motion, drag targets).
++
++`NOT_RUN` (no shell/browser execution available in this environment — nothing below was executed):
++
++- `NOT_RUN`: `node tests/v2/dead/e2e.mjs` (Playwright Chromium at 320/390/1440 incl. the new
++  D-4 layer checks, drag, keyboard, comfort, reduced-motion, sound, dispose, and the new
++  light/dark `theme-contrast` group)
++- `NOT_RUN`: `node --test tests/v2/dead/scene.test.mjs tests/v2/dead/reducer.test.mjs tests/v2/dead/style.test.mjs tests/v2/dead/dead-gaps.test.mjs`
++- `NOT_RUN`: `node scripts/build-v2.mjs` (regeneration/diff check of `s/dead.html`)
++- `NOT_RUN`: exact byte-size measurement (`stat`/`wc -c`) for the asset list above
++- `NOT_RUN`: screenshot/visual inspection, axe scan, human / real-device / screen-reader verification
++
++Reviewer please run the `NOT_RUN` commands above before acceptance; if `build-v2` changes
++`s/dead.html`, include that regeneration (and only that) with the change.
+diff --git a/runtime/stages/dead.art.mjs b/runtime/stages/dead.art.mjs
+new file mode 100644
+index 0000000..db8bf0e
+--- /dev/null
++++ b/runtime/stages/dead.art.mjs
+@@ -0,0 +1,287 @@
++// Original hand-made paper-cut, clay, and wood art for 亡者布施 (現代改編／示意).
++// Depicts only the modern table scene the scene/registry already claim: one tied offering on a
++// clay dish on a wooden table, set beside one plain card at a time. The cards carry abstract
++// marks only — no people are drawn on them, and no destination realm, ghost, flame, or afterlife
++// scenery is pictured anywhere. Historical materials only: thatch, wood, clay, cotton, earth.
++// No identifiable Buddha face (there are no figures at all); no halos, lotus thrones, or temple
++// architecture; no writing in the SVG. Procedural layers built with the shared view2d paper
++// helpers (no external art). Pure DOM/string builders; no clock, no randomness.
++import { BENEFICIARIES } from "./dead.mjs";
++import { EARTH, PAPER, grainPattern, mix, paperDefs, paperPiece, shade } from "../view2d/paper.mjs";
++import { fmt, h } from "../view2d/svg.mjs";
++
++export const SVG_W = 320;
++export const SVG_H = 240;
++export const CARD_X = Object.freeze({ hell: 36, animal: 94, human: 152, hungry: 210, heaven: 268 });
++export const MAT_Y = 194;
++export const HOME = Object.freeze({ x: 160, y: 216 });
++export const tokenSpotFor = (b) => ({ x: CARD_X[b], y: 188 });
++
++const escAttr = (v) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
++function makeSvgNode(tag) {
++  const attrs = Object.create(null);
++  const kids = [];
++  return {
++    setAttribute(k, v) { attrs[k] = String(v); },
++    appendChild(c) { if (c) kids.push(c); return c; },
++    toString() {
++      const a = Object.keys(attrs).map((k) => ` ${k}="${escAttr(attrs[k])}"`).join("");
++      return kids.length ? `<${tag}${a}>${kids.join("")}</${tag}>` : `<${tag}${a}/>`;
++    },
++  };
++}
++const strDoc = { createElementNS: (_ns, tag) => makeSvgNode(tag) };
++const pathBuild = (doc, d) => () => h(doc, "path", { d });
++const rectBuild = (doc, x, y, width, height, rx) => () => h(doc, "rect", {
++  x: fmt(x), y: fmt(y), width: fmt(width), height: fmt(height), rx: rx !== undefined ? fmt(rx) : undefined,
++});
++const ellipseBuild = (doc, cx, cy, rx, ry) => () => h(doc, "ellipse", {
++  cx: fmt(cx), cy: fmt(cy), rx: fmt(rx), ry: fmt(ry),
++});
++
++/**
++ * Populate a <svg class="dead-bg"> backdrop with 4 cut-paper depth planes behind the table:
++ * paper-wall (plain paper sheet and wall panels), shelter (thatch-and-timber eave edge with a
++ * plain woven cotton cloth), far-edge (low timber rail and reed tufts behind the table),
++ * and earth-floor (a rammed-earth strip behind the table edge). This is the room/paper
++ * backdrop of the modern table only — it pictures no place beyond the table.
++ */
++export function populateBackdrop(doc, svg, uid) {
++  const { defs, fiberId } = paperDefs(doc, uid, { seed: 8 });
++  const grainId = `${uid}-grain`;
++  defs.appendChild(grainPattern(doc, grainId, 19, shade(EARTH.ochre, -0.45)));
++  svg.appendChild(defs);
++
++  const piece = (build, color, opts) => paperPiece(doc, build, color, { grainId, ...opts });
++  const wallMain = "#efdcae";
++  const wallTop = "#f4e6bf";
++  const woodDark = shade(EARTH.ochre, -0.38);
++  const woodMid = shade(EARTH.ochre, -0.24);
++  const thatchLight = mix(EARTH.straw, EARTH.ochre, 0.32);
++  const thatchDeep = mix(EARTH.ochre, EARTH.straw, 0.45);
++  const cottonCloth = PAPER.cream;
++  const cottonStripe = mix(EARTH.indigo, PAPER.cream, 0.25);
++
++  // Plain paper sheet (fixed behind the parallax layers)
++  svg.appendChild(h(doc, "rect", { x: -8, y: -8, width: SVG_W + 16, height: SVG_H + 16, fill: wallMain, filter: `url(#${fiberId})` }));
++  svg.appendChild(h(doc, "rect", { x: -8, y: -8, width: SVG_W + 16, height: 62, fill: wallTop, opacity: "0.65" }));
++
++  // Layer 1: paper wall — plain panels and seams only, no scenery
++  const paperWall = h(doc, "g", { class: "bg-layer", "data-layer": "paper-wall", "aria-hidden": "true" });
++  paperWall.appendChild(piece(rectBuild(doc, 150, 36, 58, 74, 3), mix(PAPER.cream, EARTH.straw, 0.18), { shadow: false, edgeWidth: 1.4, grain: 0.18 }));
++  paperWall.appendChild(piece(rectBuild(doc, 232, 42, 54, 66, 3), mix(PAPER.cream, EARTH.straw, 0.24), { shadow: false, edgeWidth: 1.4, grain: 0.18 }));
++  paperWall.appendChild(piece(pathBuild(doc, "M-8 140 L332 140 L332 176 L-8 176 Z"), mix(PAPER.cream, EARTH.ochre, 0.16), { shadow: false, edgeWidth: 1.6, grain: 0.2 }));
++  for (const x of [64, 128, 192, 256]) {
++    paperWall.appendChild(h(doc, "path", { d: `M${x} -8 V140`, stroke: shade(EARTH.ochre, -0.18), "stroke-width": "1", fill: "none", opacity: "0.3" }));
++  }
++  svg.appendChild(paperWall);
++
++  // Layer 2: rustic thatch-and-timber shelter edge framing the top-left of the table setting
++  const shelter = h(doc, "g", { class: "bg-layer", "data-layer": "shelter", "aria-hidden": "true" });
++  shelter.appendChild(piece(rectBuild(doc, 16, 38, 7, 106, 2), woodDark, { edgeWidth: 1.5, grain: 0.28 }));
++  shelter.appendChild(piece(rectBuild(doc, 88, 42, 7, 102, 2), woodDark, { edgeWidth: 1.5, grain: 0.28 }));
++  shelter.appendChild(piece(rectBuild(doc, -8, 34, 114, 8, 2), woodMid, { edgeWidth: 1.5, grain: 0.3 }));
++  // Woven plain cotton cloth hung on the timber post
++  shelter.appendChild(piece(pathBuild(doc, "M22 42 L48 42 L45 86 Q34 89 22 85 Z"), cottonCloth, { edgeWidth: 1.4, grain: 0.2 }));
++  shelter.appendChild(h(doc, "path", { d: "M22 76 H46 M22 81 H45", stroke: cottonStripe, "stroke-width": "1.6", fill: "none", opacity: "0.75" }));
++  // Layered thatch overhang
++  shelter.appendChild(piece(pathBuild(doc, "M-8 -4 L112 -4 L105 34 L88 28 L72 35 L56 27 L40 35 L24 28 L8 34 L-8 29 Z"), thatchDeep, { edgeWidth: 1.8, grain: 0.34 }));
++  shelter.appendChild(piece(pathBuild(doc, "M-8 -4 L102 -4 L96 20 L80 14 L64 21 L48 14 L32 21 L16 15 L-8 20 Z"), thatchLight, { edgeWidth: 1.6, grain: 0.3 }));
++  for (const x of [10, 26, 42, 58, 74, 90]) {
++    shelter.appendChild(h(doc, "path", { d: `M${x} 4 L${x - 2} 26`, stroke: shade(EARTH.ochre, -0.42), "stroke-width": "1", "stroke-linecap": "round", opacity: "0.5" }));
++  }
++  // Cord lashings at the timber joints
++  for (const x of [19.5, 91.5]) {
++    shelter.appendChild(h(doc, "path", { d: `M${x - 4} 35 L${x + 4} 41 M${x + 4} 35 L${x - 4} 41`, stroke: EARTH.terracotta, "stroke-width": "1.6", "stroke-linecap": "round" }));
++  }
++  svg.appendChild(shelter);
++
++  // Layer 3: far-edge low timber rail and cut-paper reed tufts behind the table
++  const farEdge = h(doc, "g", { class: "bg-layer", "data-layer": "far-edge", "aria-hidden": "true" });
++  farEdge.appendChild(piece(rectBuild(doc, 196, 152, 124, 4, 1.5), woodMid, { shadow: false, edgeWidth: 1.2, grain: 0.25 }));
++  farEdge.appendChild(piece(rectBuild(doc, 196, 162, 124, 4, 1.5), woodMid, { shadow: false, edgeWidth: 1.2, grain: 0.25 }));
++  for (const px of [202, 256, 304]) {
++    farEdge.appendChild(piece(rectBuild(doc, px, 146, 5, 30, 1.5), woodDark, { edgeWidth: 1.2, grain: 0.28 }));
++  }
++  const reedDark = shade(EARTH.moss, -0.22);
++  for (const [x, s] of [[16, 0.9], [52, 0.8], [312, 1]]) {
++    for (let k = -1; k <= 1; k++) {
++      const bx = x + k * 4;
++      const tx = x + k * 8 + 1.5;
++      const ty = 176 - 24 * s + Math.abs(k) * 3;
++      farEdge.appendChild(piece(pathBuild(doc, `M${bx - 1.5} 176 Q${bx + k * 2.5} ${176 - 13 * s} ${tx} ${ty} Q${bx + k * 2.5 + 2.2} ${176 - 12 * s} ${bx + 1.8} 176 Z`), k === 0 ? EARTH.moss : reedDark, { shadow: false, edgeWidth: 1.1, rim: 0.4, grain: 0.18 }));
++    }
++  }
++  svg.appendChild(farEdge);
++
++  // Layer 4: rammed-earth strip behind the table edge
++  const earthFloor = h(doc, "g", { class: "bg-layer", "data-layer": "earth-floor", "aria-hidden": "true" });
++  const earthTop = mix(EARTH.ochre, EARTH.straw, 0.22);
++  earthFloor.appendChild(piece(pathBuild(doc, "M-8 168 L332 168 L332 184 L-8 184 Z"), earthTop, { shadow: false, edgeWidth: 1.6, grain: 0.28 }));
++  earthFloor.appendChild(piece(pathBuild(doc, "M-8 178 L332 178 L332 248 L-8 248 Z"), shade(EARTH.ochre, -0.14), { shadow: false, edgeWidth: 1.6, grain: 0.3 }));
++  earthFloor.appendChild(h(doc, "path", { d: "M12 172 Q160 169 308 173", stroke: shade(EARTH.ochre, -0.3), "stroke-width": "1", fill: "none", opacity: "0.45" }));
++  svg.appendChild(earthFloor);
++}
++
++/** Build the standalone decorative backdrop SVG string (aria-hidden, focusable="false"). */
++export function backdropSvg({ p = "dead-bg" } = {}) {
++  const svg = h(strDoc, "svg", {
++    class: "dead-bg",
++    viewBox: `0 0 ${SVG_W} ${SVG_H}`,
++    "aria-hidden": "true",
++    focusable: "false",
++    preserveAspectRatio: "xMidYMid slice",
++  });
++  populateBackdrop(strDoc, svg, p);
++  return String(svg);
++}
++
++/** Build the DOM backdrop SVG element for mounting inside .dead-stage. */
++export function buildBackdrop(doc, uid) {
++  const svg = h(doc, "svg", {
++    class: "dead-bg",
++    viewBox: `0 0 ${SVG_W} ${SVG_H}`,
++    "aria-hidden": "true",
++    focusable: "false",
++    preserveAspectRatio: "xMidYMid slice",
++  });
++  populateBackdrop(doc, svg, `${uid}-bg`);
++  return svg;
++}
++
++/**
++ * Build the foreground interactive/state SVG for the dead stage:
++ * far cut-paper hills, a wooden table with a woven cotton runner, five plain cards on wooden
++ * stand feet with woven cotton mats and abstract marks only, one pinched clay dish, and the
++ * one tied-cotton offering parcel. All existing geometry and selectors are preserved
++ * (CARD_X, MAT_Y, HOME, token spot y=188, [data-layer="far"|"mid"], [data-part="card-*"],
++ * [data-part="mat-*"], [data-part="dish"], [data-token="0"] with .d-tx/.d-ty, .d-sway sprig).
++ */
++export function buildStageArt(doc, uid, palette, stageLabel) {
++  const svg = h(doc, "svg", {
++    class: "dead-art",
++    viewBox: `0 0 ${SVG_W} ${SVG_H}`,
++    role: "img",
++    "aria-label": stageLabel,
++    preserveAspectRatio: "xMidYMid meet",
++    focusable: "false",
++  });
++
++  const { defs, fiberId } = paperDefs(doc, uid, { seed: 9 });
++  const grainId = `${uid}-grain`;
++  const woodGrainId = `${uid}-woodgrain`;
++  const clayShadeId = `${uid}-clayshade`;
++  defs.appendChild(grainPattern(doc, grainId, 21, shade(EARTH.ochre, -0.45)));
++  defs.appendChild(grainPattern(doc, woodGrainId, 33, shade(EARTH.ochre, -0.52)));
++  const clayGrad = h(doc, "linearGradient", { id: clayShadeId, x1: "0", x2: "1" },
++    h(doc, "stop", { offset: "0", "stop-color": "#ffffff", "stop-opacity": "0.14" }),
++    h(doc, "stop", { offset: "0.35", "stop-color": "#000000", "stop-opacity": "0" }),
++    h(doc, "stop", { offset: "1", "stop-color": "#000000", "stop-opacity": "0.26" }),
++  );
++  defs.appendChild(clayGrad);
++  svg.appendChild(defs);
++
++  const piece = (build, color, opts) => paperPiece(doc, build, color, { grainId, ...opts });
++  const woodPiece = (build, color, opts) => paperPiece(doc, build, color, { grainId: woodGrainId, ...opts });
++
++  // One cut-paper piece whose main shape carries the caller's attributes (state class / part id),
++  // so CSS state fills and drag hit-testing keep using the exact same element and box as before.
++  const layered = (parent, build, color, mainAttrs = {}, { edgeWidth = 2, rim = 0.6, grain = 0.3, shadow = true } = {}) => {
++    const g = h(doc, "g", { class: "paper-piece" });
++    if (shadow) {
++      const s = build(); s.setAttribute("transform", "translate(1.2 1.8)"); s.setAttribute("fill", PAPER.shadow); s.setAttribute("stroke", "none");
++      g.appendChild(s);
++    }
++    const e = build(); e.setAttribute("fill", PAPER.edge); e.setAttribute("stroke", PAPER.edge); e.setAttribute("stroke-width", fmt(edgeWidth)); e.setAttribute("stroke-linejoin", "round");
++    g.appendChild(e);
++    const m = build(); m.setAttribute("fill", color); m.setAttribute("stroke", shade(color, -0.3)); m.setAttribute("stroke-width", fmt(rim)); m.setAttribute("stroke-linejoin", "round");
++    for (const k of Object.keys(mainAttrs)) m.setAttribute(k, mainAttrs[k]);
++    g.appendChild(m);
++    const t = build(); t.setAttribute("fill", `url(#${grainId})`); t.setAttribute("opacity", fmt(grain)); t.setAttribute("stroke", "none");
++    g.appendChild(t);
++    parent.appendChild(g);
++    return m;
++  };
++
++  // Far foreground layer (kept on [data-layer="far"] for parallax + existing tests):
++  // a flat paper sun disk (no glow) and two cut-paper hill ridges behind the cards.
++  const far = h(doc, "g", { class: "dead-layer", "data-layer": "far", "aria-hidden": "true" });
++  far.appendChild(piece(() => h(doc, "circle", { cx: 292, cy: 40, r: 15 }), "#f6e9bf", { shadow: false, edgeWidth: 1.6, rim: 0.4, grain: 0.12 }));
++  far.appendChild(piece(pathBuild(doc, "M-10 122 Q60 84 120 114 Q170 90 230 116 L230 136 L-10 136 Z"), shade(palette.moss, 0.25), { shadow: false, edgeWidth: 1.8, grain: 0.24 }));
++  far.appendChild(piece(pathBuild(doc, "M150 124 Q220 88 290 112 Q320 100 332 116 L332 136 L150 136 Z"), shade(palette.moss, 0.1), { shadow: false, edgeWidth: 2, grain: 0.26 }));
++  svg.appendChild(far);
++
++  // The wooden table the cards stand on: wood-grain plank front and lip, pegs, cotton runner.
++  const woodMid = shade(palette.ochre, -0.22);
++  const table = h(doc, "g", { class: "dead-layer", "data-layer": "wood-table", "aria-hidden": "true" });
++  table.appendChild(woodPiece(() => h(doc, "path", { d: "M-8 176 L332 176 L332 248 L-8 248 Z", filter: `url(#${fiberId})` }), palette.ochre, { shadow: false, edgeWidth: 2, grain: 0.36 }));
++  table.appendChild(woodPiece(rectBuild(doc, -8, 176, 336, 12, 2), shade(palette.ochre, 0.14), { shadow: false, edgeWidth: 1.6, grain: 0.3 }));
++  table.appendChild(h(doc, "path", { d: "M8 198 Q90 194 170 198 M180 196 Q250 193 318 197 M12 206 Q110 202 200 205", stroke: shade(palette.ochre, -0.28), "stroke-width": "1.1", fill: "none", opacity: "0.45" }));
++  for (const px of [16, 304]) table.appendChild(h(doc, "circle", { cx: px, cy: 182, r: "1.6", fill: PAPER.ink }));
++  // Woven plain cotton runner across the table front, under the dish
++  table.appendChild(piece(pathBuild(doc, "M-8 212 L332 212 L332 232 L-8 232 Z"), PAPER.cream, { shadow: false, edgeWidth: 1.4, grain: 0.2 }));
++  table.appendChild(h(doc, "path", { d: "M-8 222 H332", stroke: mix(EARTH.indigo, PAPER.cream, 0.25), "stroke-width": "2", fill: "none", opacity: "0.65" }));
++  svg.appendChild(table);
++
++  // Midground layer (kept on [data-layer="mid"] for parallax + existing tests):
++  // the swaying sprig on the table edge, woven cotton mats, and the five plain cards.
++  const mid = h(doc, "g", { class: "dead-layer", "data-layer": "mid", "aria-hidden": "true" });
++  const sprigWrap = h(doc, "g", { transform: "translate(306 176)" });
++  const sprig = h(doc, "g", { class: "d-sway" });
++  sprig.appendChild(h(doc, "path", { d: "M0 0 Q-2 -14 -8 -20", stroke: palette.moss, "stroke-width": "2.4", fill: "none", "stroke-linecap": "round" }));
++  sprig.appendChild(h(doc, "ellipse", { cx: -9, cy: -21, rx: 5, ry: 3, fill: palette.moss, transform: "rotate(30 -9 -21)" }));
++  sprig.appendChild(h(doc, "ellipse", { cx: -2, cy: -15, rx: 4.4, ry: 2.6, fill: shade(palette.moss, 0.2), transform: "rotate(60 -2 -15)" }));
++  sprigWrap.appendChild(sprig);
++  mid.appendChild(sprigWrap);
++
++  // Five plain cards on the table, each with one abstract mark only (no figures, no text);
++  // a woven cotton mat lies in front of each card. Marks are plain geometric shapes.
++  const cards = {}, mats = {};
++  const marks = {
++    hell: (x, y) => h(doc, "path", { d: `M${x - 10} ${y - 7} L${x + 10} ${y - 7} L${x} ${y + 10} Z`, fill: palette.terracotta }),
++    animal: (x, y) => h(doc, "circle", { cx: x, cy: y, r: 9, fill: palette.moss }),
++    human: (x, y) => h(doc, "rect", { x: x - 9, y: y - 9, width: 18, height: 18, rx: 2, fill: shade(palette.terracotta, -0.15) }),
++    hungry: (x, y) => h(doc, "path", { d: `M${x - 9} ${y + 10} L${x - 9} ${y - 3} Q${x} ${y - 12} ${x + 9} ${y - 3} L${x + 9} ${y + 10} Z`, fill: "none", stroke: palette.moss, "stroke-width": "2.4" }),
++    heaven: (x, y) => h(doc, "path", { d: `M${x} ${y - 11} L${x + 10} ${y} L${x} ${y + 11} L${x - 10} ${y} Z`, fill: "none", stroke: shade(palette.terracotta, -0.25), "stroke-width": "2.2" }),
++  };
++  for (const b of BENEFICIARIES) {
++    const x = CARD_X[b];
++    mats[b] = layered(mid, ellipseBuild(doc, x, MAT_Y, 21, 6), "#fff6dd",
++      { class: `d-mat d-mat-${b}`, "data-part": `mat-${b}` }, { edgeWidth: 1.6, grain: 0.22 });
++    // Woven stripe across the cotton mat
++    mid.appendChild(h(doc, "path", { d: `M${x - 16} ${MAT_Y + 1} H${x + 16}`, stroke: mix(EARTH.indigo, PAPER.cream, 0.25), "stroke-width": "1.4", fill: "none", opacity: "0.7" }));
++    const card = h(doc, "g", { "data-part": `card-${b}` });
++    layered(card, rectBuild(doc, x - 22, 112, 44, 64, 5), "#fff6dd",
++      { class: `d-card d-card-${b}`, "data-part": `card-face-${b}` }, { edgeWidth: 1.8, grain: 0.18 });
++    card.appendChild(marks[b](x, 138));
++    card.appendChild(h(doc, "rect", { x: x - 22, y: 164, width: 44, height: 5, fill: shade(palette.ochre, -0.1), opacity: "0.6" }));
++    // Small wooden stand foot clamping the card to the table edge
++    card.appendChild(woodPiece(rectBuild(doc, x - 24, 173, 48, 5, 2), woodMid, { shadow: false, edgeWidth: 1.2, grain: 0.28 }));
++    cards[b] = card;
++    mid.appendChild(card);
++  }
++  svg.appendChild(mid);
++
++  // Shallow pinched clay dish at the front of the table, holding the one offering
++  const dishPath = `M${HOME.x - 24} ${HOME.y + 2} L${HOME.x + 24} ${HOME.y + 2} Q${HOME.x + 18} ${HOME.y + 13} ${HOME.x} ${HOME.y + 13} Q${HOME.x - 18} ${HOME.y + 13} ${HOME.x - 24} ${HOME.y + 2} Z`;
++  const dish = h(doc, "g", { "data-part": "dish" });
++  layered(dish, pathBuild(doc, dishPath), shade(palette.terracotta, -0.08), {}, { edgeWidth: 1.8, grain: 0.3 });
++  dish.appendChild(h(doc, "ellipse", { cx: HOME.x, cy: HOME.y - 3, rx: 19, ry: 2.8, fill: shade(palette.terracotta, -0.28), stroke: shade(palette.terracotta, -0.42), "stroke-width": "0.8" }));
++  dish.appendChild(h(doc, "path", { d: `M${HOME.x - 18} ${HOME.y + 7} Q${HOME.x} ${HOME.y + 10} ${HOME.x + 18} ${HOME.y + 7}`, stroke: shade(palette.terracotta, -0.3), "stroke-width": "0.9", fill: "none", opacity: "0.45" }));
++  svg.appendChild(dish);
++
++  // The one offering: a small tied cotton parcel, baked at its home spot like the grains in the salt scene
++  const tokens = h(doc, "g", { "data-part": "tokens" });
++  const gx = h(doc, "g", { class: "d-tx dead-token", "data-token": "0" });
++  const gy = h(doc, "g", { class: "d-ty" });
++  gy.appendChild(h(doc, "rect", { x: HOME.x - 17, y: HOME.y - 13, width: 34, height: 28, fill: "#000000", "fill-opacity": "0", "pointer-events": "all" }));
++  layered(gy, rectBuild(doc, HOME.x - 11, HOME.y - 6, 22, 15, 3), palette.terracotta, {}, { edgeWidth: 1.6, grain: 0.28 });
++  gy.appendChild(h(doc, "rect", { x: HOME.x - 11, y: HOME.y - 6, width: 22, height: 15, rx: 3, fill: `url(#${clayShadeId})` }));
++  gy.appendChild(h(doc, "ellipse", { cx: HOME.x, cy: HOME.y - 6, rx: 10, ry: 3.4, fill: "#f7ead0" }));
++  gy.appendChild(h(doc, "path", { d: `M${HOME.x} ${HOME.y - 9} L${HOME.x} ${HOME.y + 9}`, stroke: "#f7ead0", "stroke-width": "2" }));
++  gy.appendChild(h(doc, "path", { d: `M${HOME.x - 11} ${HOME.y + 2} L${HOME.x + 11} ${HOME.y + 2}`, stroke: "#f7ead0", "stroke-width": "1.4" }));
++  gx.appendChild(gy);
++  tokens.appendChild(gx);
++  svg.appendChild(tokens);
++  return { svg, far, mid, table, tokens, gx, gy, mats, cards, dish };
++}
+diff --git a/runtime/stages/dead.style.mjs b/runtime/stages/dead.style.mjs
+index 4f83f4e..fa7dd56 100644
+--- a/runtime/stages/dead.style.mjs
++++ b/runtime/stages/dead.style.mjs
+@@ -1,33 +1,37 @@
+ // Scoped styles for the dead view, injected by the view itself (so the page needs no extra CSS file).
+-// Comfort mode (html.comfort): every text >= 28px, every control >= 56x56 CSS px, no animation.
++// Uses runtime/ui/v2.css theme variables (--ink, --muted, --bg, --surface, --line, --accent, --on-accent, --focus, --note)
++// so every text pair keeps >= 4.5:1 contrast in both light and dark themes. The art contains no SVG text.
++// Comfort mode (html.comfort or [data-comfort="1"]): every text >= 28px, every control >= 56x56 CSS px, no animation.
+ export const DEAD_CSS = `
+-.dead{--d-ink:var(--ink,#2a2118);--d-surface:var(--surface,#fffaf0);--d-line:var(--line,#bba98c);--d-accent:var(--accent,#7a4a1c);--d-on-accent:var(--on-accent,#fff);--d-focus:var(--focus,#0b57d0);--d-note:var(--note,#efe3cc);
+-  color:var(--d-ink);font-size:1rem;line-height:1.7;max-width:36rem;margin:.6em auto;overflow-wrap:anywhere}
++.dead{--d-bg:var(--bg,#faf6ee);--d-ink:var(--ink,#2a2118);--d-muted:var(--muted,#54463a);--d-surface:var(--surface,#fffaf0);--d-line:var(--line,#bba98c);--d-accent:var(--accent,#7a4a1c);--d-on-accent:var(--on-accent,#fff);--d-focus:var(--focus,#0b57d0);--d-note:var(--note,#efe3cc);
++  color:var(--d-ink);font-size:1rem;line-height:1.7;max-width:36rem;width:100%;margin:.6em auto;overflow-wrap:anywhere}
+ .dead *{box-sizing:border-box}
+ .dead [hidden]{display:none!important}
+ .dead h2,.dead h3{margin:.9em 0 .3em;line-height:1.35}
+ .dead h2{font-size:1.3em}
+ .dead h3{font-size:1.1em}
+ .dead p{margin:.4em 0}
+-.dead .dead-tag{display:inline-block;background:var(--d-note);border-radius:8px;padding:.1em .7em;font-size:.875em;line-height:1.6;margin:.2em 0}
++.dead .dead-tag{display:inline-block;background:var(--d-note);color:var(--d-ink);border:1px solid var(--d-line);border-radius:8px;padding:.1em .7em;font-size:.875em;line-height:1.6;margin:.2em 0}
+ .dead .dead-invite{font-size:1.25em;font-weight:700;margin:.3em 0 .5em}
+-.dead .dead-stage{position:relative;border:2px solid var(--d-line);border-radius:14px;overflow:hidden;aspect-ratio:320/240;touch-action:manipulation}
++.dead .dead-stage{position:relative;width:100%;max-width:100%;border:2px solid var(--d-line);border-radius:14px;overflow:hidden;aspect-ratio:320/240;touch-action:manipulation;box-shadow:0 4px 14px rgba(58,42,28,.16)}
+ .dead .dead-stage svg{display:block;width:100%;height:100%}
+-.dead .dead-caption{min-height:3.4em;background:var(--d-surface);border:1px solid var(--d-line);border-radius:10px;padding:.5em .8em;margin:.5em 0}
++.dead .dead-stage .dead-bg{position:absolute;inset:0;z-index:0;pointer-events:none}
++.dead .dead-stage .dead-art{position:relative;z-index:1}
++.dead .dead-caption{min-height:3.4em;background:var(--d-surface);color:var(--d-ink);border:1px solid var(--d-line);border-radius:10px;padding:.5em .8em;margin:.5em 0}
+ .dead .dead-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6em 0}
+ .dead button{-webkit-tap-highlight-color:transparent;font:inherit;color:var(--d-ink);background:var(--d-surface);border:2px solid var(--d-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
+ .dead .dead-place{flex:1 1 9em}
+ .dead button[aria-pressed=true]{background:var(--d-accent);color:var(--d-on-accent)}
+ .dead button[aria-disabled=true]{border-style:dashed;background:var(--d-note);color:var(--d-ink)}
+ .dead :focus-visible{outline:3px solid var(--d-focus);outline-offset:3px}
+-.dead .dead-readout{background:var(--d-surface);border:1px solid var(--d-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
++.dead .dead-readout{background:var(--d-surface);color:var(--d-ink);border:1px solid var(--d-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
+ .dead .dead-readout ul{margin:.3em 0;padding-left:1.2em}
+ .dead .dead-readout li{margin:.2em 0}
+-.dead .dead-note{font-size:.875em;color:inherit;opacity:.85}
+-.dead .dead-closing{border:2px solid var(--d-accent);border-radius:14px;background:var(--d-surface);padding:.3em 1em 1em;margin:1em 0}
++.dead .dead-note{font-size:.875em;color:var(--d-muted)}
++.dead .dead-closing{border:2px solid var(--d-accent);border-radius:14px;background:var(--d-surface);color:var(--d-ink);padding:.3em 1em 1em;margin:1em 0}
+ .dead .dead-closing h2:focus{outline:none}
+-.dead blockquote{margin:.6em 0;padding:.2em .9em;border-left:4px solid var(--d-accent);background:var(--d-note);border-radius:0 8px 8px 0}
+-.dead blockquote cite{display:block;font-style:normal;font-size:.875em;opacity:.85}
++.dead blockquote{margin:.6em 0;padding:.2em .9em;border-left:4px solid var(--d-accent);background:var(--d-note);color:var(--d-ink);border-radius:0 8px 8px 0}
++.dead blockquote cite{display:block;font-style:normal;font-size:.875em;color:var(--d-muted)}
+ .dead .dead-rowname{font-weight:700}
+ /* scene art */
+ .dead .d-card{fill:#fff6dd;stroke:var(--d-line);stroke-width:1.2;transition:fill .6s ease}
+@@ -50,8 +54,8 @@ export const DEAD_CSS = `
+ @keyframes dead-sway{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
+ @media (prefers-reduced-motion:reduce){.dead *,.dead *::before,.dead *::after{animation:none!important;transition:none!important}}
+ .dead[data-calm="1"] *,.dead[data-calm="1"] *::before,.dead[data-calm="1"] *::after{animation:none!important;transition:none!important}
+-html.comfort .dead{font-size:max(28px,1rem)}
+-html.comfort .dead *{animation:none!important;transition:none!important}
+-html.comfort .dead .dead-tag,html.comfort .dead .dead-note,html.comfort .dead blockquote cite{font-size:max(28px,1em)}
+-html.comfort .dead button{min-height:56px;min-width:56px}
++html.comfort .dead,.dead[data-comfort="1"]{font-size:max(28px,1rem)}
++html.comfort .dead *,html.comfort .dead *::before,html.comfort .dead *::after,.dead[data-comfort="1"] *,.dead[data-comfort="1"] *::before,.dead[data-comfort="1"] *::after{animation:none!important;transition:none!important}
++html.comfort .dead .dead-tag,html.comfort .dead .dead-note,html.comfort .dead blockquote cite,.dead[data-comfort="1"] .dead-tag,.dead[data-comfort="1"] .dead-note,.dead[data-comfort="1"] blockquote cite{font-size:max(28px,1em)}
++html.comfort .dead button,.dead[data-comfort="1"] button{min-height:56px;min-width:56px}
+ `;
+diff --git a/runtime/stages/dead.view.mjs b/runtime/stages/dead.view.mjs
+index b08ed14..881eb92 100644
+--- a/runtime/stages/dead.view.mjs
++++ b/runtime/stages/dead.view.mjs
+@@ -5,14 +5,9 @@
+ import scene, { beneficiaryRows, extras, text } from "../../content/scenes/dead.scene.mjs";
+ import { DEAD_CSS } from "./dead.style.mjs";
+ import { BENEFICIARIES, allTried, outcome, toneFor } from "./dead.mjs";
+-import { createParallax, grainPattern, paperBackground, paperDefs, paperPiece, resolvePalette, shade } from "../view2d/paper.mjs";
+-import { h, put } from "../view2d/svg.mjs";
+-
+-const SVG_W = 320, SVG_H = 240;
+-const CARD_X = { hell: 36, animal: 94, human: 152, hungry: 210, heaven: 268 };
+-const MAT_Y = 194;
+-const HOME = { x: 160, y: 216 };
+-const tokenSpotFor = (b) => ({ x: CARD_X[b], y: 188 });
++import { HOME, SVG_H, SVG_W, buildBackdrop, buildStageArt, tokenSpotFor } from "./dead.art.mjs";
++import { createParallax, paperBackground, resolvePalette } from "../view2d/paper.mjs";
++import { put } from "../view2d/svg.mjs";
+ 
+ const el_ = (doc, tag, attrs, ...kids) => {
+   const n = doc.createElement(tag);
+@@ -21,83 +16,6 @@ const el_ = (doc, tag, attrs, ...kids) => {
+   return n;
+ };
+ 
+-function buildArt(doc, uid, palette) {
+-  const svg = h(doc, "svg", { viewBox: `0 0 ${SVG_W} ${SVG_H}`, role: "img", "aria-label": text.stageLabel, preserveAspectRatio: "xMidYMid meet", focusable: "false" });
+-  const { defs, fiberId } = paperDefs(doc, uid, { seed: 9 });
+-  defs.appendChild(grainPattern(doc, uid + "-grain", 21));
+-  svg.appendChild(defs);
+-  const grainId = uid + "-grain";
+-  const piece = (build, color, o) => paperPiece(doc, build, color, { grainId, ...o });
+-  const path = (d) => () => h(doc, "path", { d });
+-
+-  // fixed back: sky and sun (a flat disk, no glow), hills, and a small sprig swaying on the table edge
+-  svg.appendChild(h(doc, "rect", { x: 0, y: 0, width: SVG_W, height: SVG_H, fill: "#efdcae", filter: `url(#${fiberId})` }));
+-  const far = h(doc, "g", { "data-layer": "far" });
+-  far.appendChild(h(doc, "circle", { cx: 292, cy: 40, r: 15, fill: "#f6e9bf" }));
+-  far.appendChild(piece(path("M-10 122 Q60 84 120 114 Q170 90 230 116 L230 136 L-10 136 Z"), shade(palette.moss, 0.25), { shadow: false }));
+-  far.appendChild(piece(path("M150 124 Q220 88 290 112 Q320 100 332 116 L332 136 L150 136 Z"), shade(palette.moss, 0.1), { shadow: false }));
+-  svg.appendChild(far);
+-
+-  // the table the cards stand on
+-  svg.appendChild(h(doc, "path", { d: "M0 176 L332 176 L332 240 L0 240 Z", fill: palette.ochre, filter: `url(#${fiberId})` }));
+-  svg.appendChild(h(doc, "path", { d: "M0 176 L332 176 L332 188 L0 188 Z", fill: shade(palette.ochre, 0.14), opacity: "0.55" }));
+-
+-  const mid = h(doc, "g", { "data-layer": "mid" });
+-  const sprigWrap = h(doc, "g", { transform: "translate(306 176)" });
+-  const sprig = h(doc, "g", { class: "d-sway" });
+-  sprig.appendChild(h(doc, "path", { d: "M0 0 Q-2 -14 -8 -20", stroke: palette.moss, "stroke-width": "2.4", fill: "none", "stroke-linecap": "round" }));
+-  sprig.appendChild(h(doc, "ellipse", { cx: -9, cy: -21, rx: 5, ry: 3, fill: palette.moss, transform: "rotate(30 -9 -21)" }));
+-  sprig.appendChild(h(doc, "ellipse", { cx: -2, cy: -15, rx: 4.4, ry: 2.6, fill: shade(palette.moss, 0.2), transform: "rotate(60 -2 -15)" }));
+-  sprigWrap.appendChild(sprig);
+-  mid.appendChild(sprigWrap);
+-
+-  // five plain cards on the table, each with one abstract mark; a mat lies in front of each card
+-  const cards = {}, mats = {};
+-  const marks = {
+-    hell: (x, y) => h(doc, "path", { d: `M${x - 10} ${y - 7} L${x + 10} ${y - 7} L${x} ${y + 10} Z`, fill: palette.terracotta }),
+-    animal: (x, y) => h(doc, "circle", { cx: x, cy: y, r: 9, fill: palette.moss }),
+-    human: (x, y) => h(doc, "rect", { x: x - 9, y: y - 9, width: 18, height: 18, rx: 2, fill: shade(palette.terracotta, -0.15) }),
+-    hungry: (x, y) => h(doc, "path", { d: `M${x - 9} ${y + 10} L${x - 9} ${y - 3} Q${x} ${y - 12} ${x + 9} ${y - 3} L${x + 9} ${y + 10} Z`, fill: "none", stroke: palette.moss, "stroke-width": "2.4" }),
+-    heaven: (x, y) => {
+-      const t = h(doc, "text", { x, y: y + 8, "text-anchor": "middle", "font-size": "20", fill: shade(palette.terracotta, -0.25), "font-family": "inherit" });
+-      t.appendChild(doc.createTextNode("?"));
+-      return t;
+-    },
+-  };
+-  for (const b of BENEFICIARIES) {
+-    const x = CARD_X[b];
+-    const matEl = h(doc, "ellipse", { class: `d-mat d-mat-${b}`, "data-part": `mat-${b}`, cx: x, cy: MAT_Y, rx: 21, ry: 6 });
+-    mats[b] = matEl;
+-    mid.appendChild(matEl);
+-    const card = h(doc, "g", { "data-part": `card-${b}` });
+-    card.appendChild(h(doc, "rect", { class: `d-card d-card-${b}`, "data-part": `card-face-${b}`, x: x - 22, y: 112, width: 44, height: 64, rx: 5 }));
+-    card.appendChild(marks[b](x, 138));
+-    card.appendChild(h(doc, "rect", { x: x - 22, y: 164, width: 44, height: 5, fill: shade(palette.ochre, -0.1), opacity: "0.6" }));
+-    cards[b] = card;
+-    mid.appendChild(card);
+-  }
+-  svg.appendChild(mid);
+-
+-  // shallow dish at the front of the table, holding the one offering
+-  const dish = h(doc, "g", { "data-part": "dish" });
+-  dish.appendChild(piece(() => h(doc, "path", { d: `M${HOME.x - 24} ${HOME.y + 2} L${HOME.x + 24} ${HOME.y + 2} Q${HOME.x + 18} ${HOME.y + 13} ${HOME.x} ${HOME.y + 13} Q${HOME.x - 18} ${HOME.y + 13} ${HOME.x - 24} ${HOME.y + 2} Z` }), shade(palette.terracotta, -0.08)));
+-  svg.appendChild(dish);
+-
+-  // the one offering: a small tied parcel, baked at its home spot like the grains in the salt scene
+-  const tokens = h(doc, "g", { "data-part": "tokens" });
+-  const gx = h(doc, "g", { class: "d-tx dead-token", "data-token": "0" });
+-  const gy = h(doc, "g", { class: "d-ty" });
+-  gy.appendChild(h(doc, "rect", { x: HOME.x - 17, y: HOME.y - 13, width: 34, height: 28, fill: "#000000", "fill-opacity": "0", "pointer-events": "all" }));
+-  gy.appendChild(h(doc, "rect", { x: HOME.x - 11, y: HOME.y - 6, width: 22, height: 15, rx: 3, fill: palette.terracotta }));
+-  gy.appendChild(h(doc, "ellipse", { cx: HOME.x, cy: HOME.y - 6, rx: 10, ry: 3.4, fill: "#f7ead0" }));
+-  gy.appendChild(h(doc, "path", { d: `M${HOME.x} ${HOME.y - 9} L${HOME.x} ${HOME.y + 9}`, stroke: "#f7ead0", "stroke-width": "2" }));
+-  gy.appendChild(h(doc, "path", { d: `M${HOME.x - 11} ${HOME.y + 2} L${HOME.x + 11} ${HOME.y + 2}`, stroke: "#f7ead0", "stroke-width": "1.4" }));
+-  gx.appendChild(gy);
+-  tokens.appendChild(gx);
+-  svg.appendChild(tokens);
+-  return { svg, far, mid, tokens, gx, gy, mats, cards };
+-}
+-
+ // This scene plays sound (always captioned), so the shell shows the sound toggle.
+ export const usesAudio = true;
+ 
+@@ -109,7 +27,7 @@ export function mount(el, ctx) {
+   const palette = resolvePalette("adult");
+ 
+   // ---- DOM ----
+-  const rootAttrs = { class: "dead", "data-dead": "1", "data-beside": "", "data-outcome": "", "data-all": "0", "data-calm": "0" };
++  const rootAttrs = { class: "dead", "data-dead": "1", "data-beside": "", "data-outcome": "", "data-all": "0", "data-calm": "0", "data-comfort": "0" };
+   for (const b of BENEFICIARIES) rootAttrs[`data-placed-${b}`] = "0";
+   const root = el_(doc, "div", rootAttrs);
+   const style = el_(doc, "style", { "data-dead-style": "1" });
+@@ -118,8 +36,9 @@ export function mount(el, ctx) {
+   const invite = el_(doc, "p", { class: "dead-invite" }, scene.invite);
+   const dragHint = el_(doc, "p", { class: "dead-note" }, text.dragHint);
+   const stage = el_(doc, "div", { class: "dead-stage", style: `background:${paperBackground()}` });
+-  const art = buildArt(doc, uid, palette);
+-  stage.appendChild(art.svg);
++  const artBg = buildBackdrop(doc, uid);
++  const art = buildStageArt(doc, uid, palette, text.stageLabel);
++  stage.append(artBg, art.svg);
+   const caption = el_(doc, "p", { class: "dead-caption", "data-caption": "1" }, text.startCaption);
+   const mk = (act, label, cls) => el_(doc, "button", { type: "button", class: cls || "dead-act", "data-act": act }, label);
+   const placeButtons = {
+@@ -161,18 +80,32 @@ export function mount(el, ctx) {
+   root.append(style, tag, invite, dragHint, stage, caption, actions, readout, closing);
+   el.appendChild(root);
+ 
+-  // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
++  // ---- motion preference (reduced-motion media, comfort object/class, ctx flag) ----
+   const mq = win && win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
+-  const calm = () => !!(ctx.reducedMotion || html.classList.contains("comfort") || (mq && mq.matches));
++  const isComfort = () => !!(
++    (ctx.comfort && typeof ctx.comfort === "object" ? ctx.comfort.on : ctx.comfort) ||
++    html.classList.contains("comfort")
++  );
++  const calm = () => !!(ctx.reducedMotion || isComfort() || (mq && mq.matches));
+ 
+-  const parallax = createParallax(art.svg, [{ el: art.far, depth: 0.3 }, { el: art.mid, depth: 0.6 }], { maxShift: 5, reducedMotion: calm() });
++  const bgLayers = [
++    { el: artBg.querySelector('[data-layer="paper-wall"]'), depth: 0.16 },
++    { el: artBg.querySelector('[data-layer="shelter"]'), depth: 0.28 },
++    { el: artBg.querySelector('[data-layer="far-edge"]'), depth: 0.42 },
++    { el: artBg.querySelector('[data-layer="earth-floor"]'), depth: 0.55 },
++    { el: art.far, depth: 0.3 },
++    { el: art.mid, depth: 0.6 },
++  ].filter((x) => x.el);
++  const parallax = createParallax(stage, bgLayers, { maxShift: 5, reducedMotion: calm() });
+   const applyCalm = () => {
+     const c = calm();
+     root.setAttribute("data-calm", c ? "1" : "0");
++    root.setAttribute("data-comfort", isComfort() ? "1" : "0");
+     parallax.setReducedMotion(c);
+   };
+   const onMq = () => applyCalm();
+   if (mq && mq.addEventListener) mq.addEventListener("change", onMq);
++  const unsubComfort = ctx.comfort && typeof ctx.comfort.subscribe === "function" ? ctx.comfort.subscribe(applyCalm) : null;
+   const mo = win && win.MutationObserver ? new win.MutationObserver(applyCalm) : null;
+   if (mo) mo.observe(html, { attributes: true, attributeFilter: ["class"] });
+ 
+@@ -355,6 +288,7 @@ export function mount(el, ctx) {
+       disposed = true;
+       for (const off of offs) off();
+       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
++      if (unsubComfort) unsubComfort();
+       if (mo) mo.disconnect();
+       parallax.dispose();
+       root.remove();
+diff --git a/tests/v2/dead/e2e.mjs b/tests/v2/dead/e2e.mjs
+index 8a8b201..24f28c5 100644
+--- a/tests/v2/dead/e2e.mjs
++++ b/tests/v2/dead/e2e.mjs
+@@ -178,6 +178,52 @@ try {
+       await noOverflow(page, "start");
+     });
+ 
++    await R.T("D-4 paper-cut layers and clay/wood table present, aria-hidden, state unobstructed, no overflow", async () => {
++      const bg = page.locator(".dead-stage svg.dead-bg");
++      eq(await bg.count(), 1, "backdrop svg present");
++      eq(await bg.getAttribute("aria-hidden"), "true", "backdrop svg aria-hidden");
++      eq(await bg.getAttribute("focusable"), "false", "backdrop svg focusable=false");
++      const bgBox = await bg.boundingBox();
++      ok(bgBox && bgBox.width > 100 && bgBox.height > 80, "backdrop svg has non-zero box");
++
++      const layerCheck = await page.evaluate(() => {
++        const bgLayers = [...document.querySelectorAll(".dead-stage svg.dead-bg [data-layer]")];
++        const artLayers = [...document.querySelectorAll(".dead-stage svg.dead-art [data-layer]")];
++        const stageHtml = document.querySelector(".dead-stage").innerHTML;
++        const stageBox = document.querySelector(".dead-stage").getBoundingClientRect();
++        const visibleParts = ["[data-part='card-hell']", "[data-part='mat-hungry']", "[data-part='dish']", "[data-token='0']", "[data-layer='far']", "[data-layer='mid']"]
++          .map((sel) => {
++            const n = document.querySelector(`.dead-stage ${sel}`);
++            const r = n ? n.getBoundingClientRect() : null;
++            return { sel, ok: !!(r && r.width > 0 && r.height > 0 && r.right > stageBox.left && r.left < stageBox.right) };
++          });
++        return {
++          bgNames: bgLayers.map((n) => n.dataset.layer),
++          bgHidden: bgLayers.every((n) => n.getAttribute("aria-hidden") === "true"),
++          artNames: artLayers.map((n) => n.dataset.layer),
++          artHidden: artLayers.every((n) => n.getAttribute("aria-hidden") === "true"),
++          paperPieces: document.querySelectorAll(".dead-stage .paper-piece").length,
++          filters: document.querySelectorAll(".dead-stage filter").length,
++          patterns: document.querySelectorAll(".dead-stage pattern").length,
++          svgTexts: document.querySelectorAll(".dead-stage svg text").length,
++          banned: /(halo|lotus|throne|temple|gold|buddha|ghost|flame)/i.test(stageHtml),
++          visibleParts,
++        };
++      });
++      ok(layerCheck.bgNames.length >= 4, "expected >= 4 backdrop layers: " + layerCheck.bgNames.join(","));
++      for (const name of ["paper-wall", "shelter", "far-edge", "earth-floor"]) ok(layerCheck.bgNames.includes(name), "backdrop layer present: " + name);
++      ok(layerCheck.bgHidden, "every backdrop layer carries aria-hidden=true");
++      ok(layerCheck.artNames.length >= 3, "expected >= 3 stage art layers: " + layerCheck.artNames.join(","));
++      for (const name of ["far", "mid", "wood-table"]) ok(layerCheck.artNames.includes(name), "stage art layer present: " + name);
++      ok(layerCheck.artHidden, "every decorative art layer carries aria-hidden=true");
++      ok(layerCheck.paperPieces >= 12, "paper-piece elements present: " + layerCheck.paperPieces);
++      ok(layerCheck.filters >= 2 && layerCheck.patterns >= 2, "paperDefs filters and grain patterns present");
++      eq(layerCheck.svgTexts, 0, "no SVG text elements (no svg text fills to fall below 4.5:1)");
++      eq(layerCheck.banned, false, "no forbidden motifs in stage art");
++      for (const vp of layerCheck.visibleParts) ok(vp.ok, `state part visible: ${vp.sel}`);
++      await noOverflow(page, "layers");
++    });
++
+     await R.T("every action is a real <button> (no div/span with click handlers on the stage)", async () => {
+       const bad = await page.evaluate(() => [...document.querySelectorAll(".dead [data-act], .dead .dead-actions *")].filter((n) => n.tagName !== "BUTTON" && n.tagName !== "DIV").length);
+       eq(bad, 0, "non-button actions");
+@@ -425,6 +471,7 @@ try {
+       await page.mouse.move(box.x + 5, box.y + box.height / 2);
+       await page.mouse.move(box.x + box.width - 5, box.y + box.height / 2);
+       eq(await page.locator('[data-layer="far"]').getAttribute("transform"), null, "parallax off");
++      eq(await page.locator('svg.dead-bg [data-layer="shelter"]').getAttribute("transform"), null, "backdrop parallax off");
+       await page.locator(act("place-hell")).tap();
+       const t = await page.locator('[data-token="0"]').getAttribute("data-t");
+       ok(t && t.startsWith("translate(-"), "token moved at once: " + t);
+@@ -444,6 +491,8 @@ try {
+       await page.mouse.move(box.x + 6, box.y + box.height / 2);
+       const t = await page.locator('[data-layer="mid"]').getAttribute("transform");
+       ok(t && t.startsWith("translate(-"), "mid layer moved: " + t);
++      const bt = await page.locator('svg.dead-bg [data-layer="shelter"]').getAttribute("transform");
++      ok(bt && bt.startsWith("translate(-"), "backdrop shelter layer moved: " + bt);
+       await page.mouse.move(box.x + box.width + 40, box.y + box.height + 40);
+       await page.waitForTimeout(50);
+     });
+@@ -521,6 +570,81 @@ try {
+     });
+     await ctx.close();
+   }
++
++  R.group("theme-contrast");
++  for (const width of [320, 1440]) {
++    const { ctx, page, errs } = await open(width, { touch: width < 1000 });
++    await page.evaluate(() => new Promise((res, rej) => {
++      const l = document.createElement("link");
++      l.rel = "stylesheet";
++      l.href = "/runtime/ui/v2.css";
++      l.onload = res;
++      l.onerror = () => rej(new Error("failed to load /runtime/ui/v2.css"));
++      document.head.appendChild(l);
++    }));
++    const checkContrast = () => page.evaluate(() => {
++      const parseRgb = (str) => {
++        const m = String(str).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
++        return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])] : null;
++      };
++      const blend = (fg, bg) => [
++        fg[0] * fg[3] + bg[0] * (1 - fg[3]),
++        fg[1] * fg[3] + bg[1] * (1 - fg[3]),
++        fg[2] * fg[3] + bg[2] * (1 - fg[3]),
++        1,
++      ];
++      const effectiveBg = (el) => {
++        const chain = [];
++        for (let cur = el; cur; cur = cur.parentElement) chain.push(cur);
++        let acc = [255, 255, 255, 1];
++        for (let i = chain.length - 1; i >= 0; i--) {
++          const c = parseRgb(getComputedStyle(chain[i]).backgroundColor);
++          if (c && c[3] > 0) acc = c[3] >= 1 ? c : blend(c, acc);
++        }
++        return acc;
++      };
++      const lum = ([r, g, b]) => {
++        const f = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
++        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
++      };
++      const ratio = (c1, c2) => {
++        const l1 = lum(c1), l2 = lum(c2);
++        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
++      };
++      const bad = [];
++      for (const n of document.querySelectorAll(".dead *")) {
++        if (n.closest("svg, style, [hidden]")) continue;
++        const own = [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
++        if (!own) continue;
++        const cs = getComputedStyle(n);
++        if (cs.display === "none" || cs.visibility === "hidden") continue;
++        const fg = parseRgb(cs.color);
++        const bg = effectiveBg(n);
++        if (!fg || !bg) continue;
++        const cr = ratio(fg[3] < 1 ? blend(fg, bg) : fg, bg);
++        if (cr < 4.5) bad.push(`${n.tagName}.${n.className} ${cr.toFixed(2)}:1 "${n.textContent.trim().slice(0, 12)}"`);
++      }
++      return bad;
++    });
++    for (const theme of ["light", "dark"]) {
++      await R.T(`w${width} ${theme}: all text pairs >= 4.5:1 across states and no horizontal overflow`, async () => {
++        await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
++        await press(page, "click", "reset");
++        let bad = await checkContrast();
++        eq(bad.length, 0, `${theme} start contrast: ${JSON.stringify(bad)}`);
++        await noOverflow(page, `${theme}-start-${width}`);
++        await press(page, "click", "place-hungry");
++        bad = await checkContrast();
++        eq(bad.length, 0, `${theme} placed contrast: ${JSON.stringify(bad)}`);
++        for (const b of ["hell", "animal", "human", "heaven"]) await press(page, "click", `place-${b}`);
++        bad = await checkContrast();
++        eq(bad.length, 0, `${theme} closing contrast: ${JSON.stringify(bad)}`);
++        await noOverflow(page, `${theme}-closing-${width}`);
++      });
++    }
++    await R.T(`w${width}: zero console errors in theme-contrast`, async () => { eq(errs.length, 0, errs.join(" | ")); });
++    await ctx.close();
++  }
+ } finally {
+   await browser.close();
+   await srv.close();

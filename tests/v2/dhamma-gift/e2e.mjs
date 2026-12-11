@@ -304,6 +304,45 @@ try {
       await noOverflow(page, "start");
     });
 
+    await R.T("D-4 paper-cut layers present, aria-hidden, blank chips in pool, no svg text, no overflow", async () => {
+      const bg = page.locator(".dhamma-gift-stage svg.dhamma-gift-bg");
+      eq(await bg.count(), 1, "backdrop svg present");
+      eq(await bg.getAttribute("aria-hidden"), "true", "backdrop svg aria-hidden");
+      eq(await bg.getAttribute("focusable"), "false", "backdrop svg focusable=false");
+      eq(await page.locator(".dhamma-gift-stage svg.dhamma-gift-art").count(), 1, "stage art svg present");
+      eq(await page.locator(".dhamma-gift-stage [data-part='board']").count(), 1, "wooden board part present");
+      eq(await page.locator(".dhamma-gift-stage [data-part='tray']").count(), 1, "clay tray part present");
+      const info = await page.evaluate(() => {
+        const stage = document.querySelector(".dhamma-gift-stage");
+        const layers = [...document.querySelectorAll(".dhamma-gift-stage [data-layer]")];
+        const chips = [...document.querySelectorAll(".dhamma-gift-stage [data-chip]")];
+        return {
+          stageW: stage.getBoundingClientRect().width,
+          layerNames: layers.map((n) => n.dataset.layer),
+          layersHidden: layers.every((n) => n.getAttribute("aria-hidden") === "true"),
+          layersInteractive: layers.some((n) => n.querySelector("button,a,[tabindex]")),
+          chipCount: chips.length,
+          chipT: chips.map((n) => n.getAttribute("data-t")),
+          paperPieces: document.querySelectorAll(".dhamma-gift-stage .paper-piece").length,
+          filters: document.querySelectorAll(".dhamma-gift-stage filter").length,
+          patterns: document.querySelectorAll(".dhamma-gift-stage pattern").length,
+          svgText: document.querySelectorAll(".dhamma-gift-stage svg text").length,
+          banned: /(halo|lotus|throne|temple|buddha)/i.test(stage.innerHTML),
+        };
+      });
+      ok(info.stageW > 100, "stage has non-zero width");
+      ok(info.layerNames.length >= 5, "backdrop+art layers present: " + info.layerNames.join(","));
+      ok(info.layersHidden, "every data-layer carries aria-hidden=true");
+      eq(info.layersInteractive, false, "layers contain no interactive elements");
+      eq(info.chipCount, 10, "ten blank chips");
+      ok(info.chipT.every((t) => t === "translate(0.0px,0px)"), "chips start in the pool: " + info.chipT.join(" ; "));
+      ok(info.paperPieces >= 12, "cut-paper pieces present: " + info.paperPieces);
+      ok(info.filters >= 2 && info.patterns >= 2, "paper grain filters/patterns present");
+      eq(info.svgText, 0, "no svg text elements (so no svg text fills to contrast)");
+      eq(info.banned, false, "no forbidden motifs in stage art");
+      await noOverflow(page, "d4-layers");
+    });
+
     await R.T("every action is a real <button> (no div/span with click handlers on the panel)", async () => {
       const bad = await page.evaluate(() => [...document.querySelectorAll(".dhamma-gift [data-act]")].filter((n) => n.tagName !== "BUTTON").length);
       eq(bad, 0, "non-button actions");
@@ -395,6 +434,23 @@ try {
           ok(row.includes(card.snippet), `${p}/${prefix} body in its row`);
         }
       }
+    });
+
+    await R.T("D-4 chips mirror placed state in their own slots, stage unobstructed, no overflow", async () => {
+      const info = await page.evaluate(() => {
+        const stage = document.querySelector(".dhamma-gift-stage");
+        const chips = [...document.querySelectorAll(".dhamma-gift-stage [data-chip]")];
+        const sb = stage.getBoundingClientRect();
+        return {
+          chipT: chips.map((n) => n.getAttribute("data-t")),
+          inside: chips.map((n) => { const r = n.getBoundingClientRect(); return r.width > 0 && r.left >= sb.left - 1 && r.right <= sb.right + 1 && r.top >= sb.top - 1 && r.bottom <= sb.bottom + 1; }),
+        };
+      });
+      eq(info.chipT.length, 10, "ten chips");
+      eq(info.chipT[0], "translate(139.0px,0px)", "chip 0 (dhp-giving) moved pool->its own slot");
+      ok(info.chipT.every((t, i) => i === 0 || (t && t.startsWith("translate(") && t !== "translate(0.0px,0px)")), "every chip left the pool: " + info.chipT.join(" ; "));
+      ok(info.inside.every(Boolean), "all chips inside the stage box");
+      await noOverflow(page, "d4-chips-placed");
     });
 
     await R.T("closing has 你看到的 / 經文說的 / 模型的限制; quotes and limits are literal registry text", async () => {
@@ -579,6 +635,16 @@ try {
       eq(await unitOnBoard(page, "uv-craving"), "1", "drag placed at once under reduced motion");
     });
     await R.T("screenshot: reduced motion at 390", async () => { await page.screenshot({ path: `${SHOTS}/dhamma-gift-390-reduced.png`, fullPage: true }); });
+    await R.T("reduced motion: D-4 layers present, chips do not animate", async () => {
+      const info = await page.evaluate(() => ({
+        layers: document.querySelectorAll(".dhamma-gift-stage [data-layer]").length,
+        chipTr: getComputedStyle(document.querySelector(".dhamma-gift-stage .dg-chipx")).transitionDuration,
+        chipYTr: getComputedStyle(document.querySelector(".dhamma-gift-stage .dg-chipy")).transitionDuration,
+      }));
+      ok(info.layers >= 5, "layers present under reduced motion: " + info.layers);
+      eq(info.chipTr, "0s", "chip x transition stopped");
+      eq(info.chipYTr, "0s", "chip y transition stopped");
+    });
     await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
     await ctx.close();
   }
@@ -633,6 +699,82 @@ try {
       eq(s.errs.length, 0, s.errs.join(" | "));
     });
     await s.ctx.close();
+  }
+
+  R.group("theme-contrast");
+  for (const width of [320, 1440]) {
+    const { ctx, page, errs } = await open(width, { touch: width < 1000 });
+    await page.evaluate(() => new Promise((res, rej) => {
+      const l = document.createElement("link");
+      l.rel = "stylesheet";
+      l.href = "/runtime/ui/v2.css";
+      l.onload = res;
+      l.onerror = () => rej(new Error("failed to load /runtime/ui/v2.css"));
+      document.head.appendChild(l);
+    }));
+    const checkContrast = () => page.evaluate(() => {
+      const parseRgb = (str) => {
+        const m = String(str).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+        return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])] : null;
+      };
+      const blend = (fg, bg) => [
+        fg[0] * fg[3] + bg[0] * (1 - fg[3]),
+        fg[1] * fg[3] + bg[1] * (1 - fg[3]),
+        fg[2] * fg[3] + bg[2] * (1 - fg[3]),
+        1,
+      ];
+      const effectiveBg = (el) => {
+        const chain = [];
+        for (let cur = el; cur; cur = cur.parentElement) chain.push(cur);
+        let acc = [255, 255, 255, 1];
+        for (let i = chain.length - 1; i >= 0; i--) {
+          const c = parseRgb(getComputedStyle(chain[i]).backgroundColor);
+          if (c && c[3] > 0) acc = c[3] >= 1 ? c : blend(c, acc);
+        }
+        return acc;
+      };
+      const lum = ([r, g, b]) => {
+        const f = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      };
+      const ratio = (c1, c2) => {
+        const l1 = lum(c1), l2 = lum(c2);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      };
+      const bad = [];
+      for (const n of document.querySelectorAll(".dhamma-gift *")) {
+        if (n.closest("svg, style, [hidden]")) continue;
+        const own = [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+        if (!own) continue;
+        const cs = getComputedStyle(n);
+        if (cs.display === "none" || cs.visibility === "hidden") continue;
+        const fg = parseRgb(cs.color);
+        const bg = effectiveBg(n);
+        if (!fg || !bg) continue;
+        const cr = ratio(fg[3] < 1 ? blend(fg, bg) : fg, bg);
+        if (cr < 4.5) bad.push(`${n.tagName}.${n.className} ${cr.toFixed(2)}:1 "${n.textContent.trim().slice(0, 12)}"`);
+      }
+      return bad;
+    });
+    for (const theme of ["light", "dark"]) {
+      await R.T(`w${width} ${theme}: all text pairs >= 4.5:1 across states, no svg text, no horizontal overflow`, async () => {
+        await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+        await press(page, "click", "reset");
+        eq(await page.locator(".dhamma-gift-stage svg text").count(), 0, "no svg text fills to contrast");
+        let bad = await checkContrast();
+        eq(bad.length, 0, `${theme} start contrast: ${JSON.stringify(bad)}`);
+        await noOverflow(page, `${theme}-start-${width}`);
+        await press(page, "click", "place", "dhp-giving");
+        bad = await checkContrast();
+        eq(bad.length, 0, `${theme} one-placed contrast: ${JSON.stringify(bad)}`);
+        await placeAll(page, "click");
+        bad = await checkContrast();
+        eq(bad.length, 0, `${theme} all-placed/closing contrast: ${JSON.stringify(bad)}`);
+        await noOverflow(page, `${theme}-closing-${width}`);
+      });
+    }
+    await R.T(`w${width}: zero console errors in theme-contrast`, async () => { eq(errs.length, 0, errs.join(" | ")); });
+    await ctx.close();
   }
 
   R.group("dispose");

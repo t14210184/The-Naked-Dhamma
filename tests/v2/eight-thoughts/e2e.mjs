@@ -180,6 +180,52 @@ try {
       await noOverflow(page, "start");
     });
 
+    await R.T("D-4 paper-cut layers and clay/wood props present, aria-hidden, state unobstructed, no overflow", async () => {
+      const bg = page.locator(".eight-thoughts-stage svg.eight-thoughts-bg");
+      eq(await bg.count(), 1, "backdrop svg present");
+      eq(await bg.getAttribute("aria-hidden"), "true", "backdrop svg aria-hidden");
+      eq(await bg.getAttribute("focusable"), "false", "backdrop svg focusable=false");
+      const bgBox = await bg.boundingBox();
+      ok(bgBox && bgBox.width > 100 && bgBox.height > 80, "backdrop svg has non-zero box");
+
+      const layerCheck = await page.evaluate(() => {
+        const bgLayers = [...document.querySelectorAll(".eight-thoughts-stage svg.eight-thoughts-bg [data-layer]")];
+        const artLayers = [...document.querySelectorAll(".eight-thoughts-stage svg.eight-thoughts-art [data-layer]")];
+        const stageHtml = document.querySelector(".eight-thoughts-stage").innerHTML;
+        const stageBox = document.querySelector(".eight-thoughts-stage").getBoundingClientRect();
+        const visibleParts = ["[data-part='table']", "[data-part='bag']", "[data-part='tokens']", "[data-token='few']", "[data-token='wisdom']"]
+          .map((sel) => {
+            const n = document.querySelector(`.eight-thoughts-stage ${sel}`);
+            const r = n ? n.getBoundingClientRect() : null;
+            return { sel, ok: !!(r && r.width > 0 && r.height > 0 && r.right > stageBox.left && r.left < stageBox.right) };
+          });
+        return {
+          bgNames: bgLayers.map((n) => n.dataset.layer),
+          bgHidden: bgLayers.every((n) => n.getAttribute("aria-hidden") === "true"),
+          artNames: artLayers.map((n) => n.dataset.layer),
+          artHidden: artLayers.every((n) => n.getAttribute("aria-hidden") === "true"),
+          paperPieces: document.querySelectorAll(".eight-thoughts-stage .paper-piece").length,
+          filters: document.querySelectorAll(".eight-thoughts-stage filter").length,
+          patterns: document.querySelectorAll(".eight-thoughts-stage pattern").length,
+          tokens: document.querySelectorAll(".eight-thoughts-stage [data-token]").length,
+          svgTextCount: document.querySelectorAll(".eight-thoughts-stage svg text").length,
+          banned: /(halo|lotus|throne|temple|buddha|merit|karma|coin|score)/i.test(stageHtml),
+          visibleParts,
+        };
+      });
+      ok(layerCheck.bgNames.length >= 3, "expected >= 3 backdrop layers: " + layerCheck.bgNames.join(","));
+      ok(layerCheck.bgHidden, "every backdrop layer carries aria-hidden=true");
+      ok(layerCheck.artNames.length >= 2, "expected >= 2 stage art layers: " + layerCheck.artNames.join(","));
+      ok(layerCheck.artHidden, "every decorative art layer carries aria-hidden=true");
+      ok(layerCheck.paperPieces >= 12, "paper-piece elements present: " + layerCheck.paperPieces);
+      ok(layerCheck.filters >= 2 && layerCheck.patterns >= 3, "paperDefs filters and grain patterns present");
+      eq(layerCheck.tokens, 8, "eight clay tokens present");
+      eq(layerCheck.svgTextCount, 0, "no svg text elements (no svg text fills to contrast-check)");
+      eq(layerCheck.banned, false, "no forbidden motifs in stage art");
+      for (const vp of layerCheck.visibleParts) ok(vp.ok, `state part visible: ${vp.sel}`);
+      await noOverflow(page, "layers");
+    });
+
     await R.T("every action is a real <button> (no div/span with click handlers on the stage)", async () => {
       const bad = await page.evaluate(() => [...document.querySelectorAll(".eight-thoughts [data-act], .eight-thoughts .eight-thoughts-actions *")].filter((n) => n.tagName !== "BUTTON" && n.tagName !== "DIV").length);
       eq(bad, 0, "non-button actions");
@@ -435,6 +481,12 @@ try {
       const g = await page.locator('[data-token="few"]').evaluate((n) => n.getAttribute("data-t") || "");
       ok(/translate\(1\d\d/.test(g) || /translate\(18\d/.test(g), "item already at the bag: " + g);
     });
+    await R.T("parallax layers stay put under reduced motion (no layer transform)", async () => {
+      const box = await page.locator(".eight-thoughts-stage").boundingBox();
+      await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.3);
+      const transforms = await page.evaluate(() => [...document.querySelectorAll(".eight-thoughts-stage [data-layer]")].map((n) => n.getAttribute("transform")));
+      ok(transforms.length >= 5 && transforms.every((t) => t === null), "no parallax transform under reduced motion: " + JSON.stringify(transforms));
+    });
     await R.T("screenshot: reduced motion at 390", async () => { await page.screenshot({ path: `${SHOTS}/eight-thoughts-390-reduced.png`, fullPage: true }); });
     await R.T("zero console errors", async () => { eq(errs.join(" | "), ""); });
     await ctx.close();
@@ -482,6 +534,94 @@ try {
       eq(s.errs.length, 0, s.errs.join(" | "));
     });
     await s.ctx.close();
+  }
+
+  R.group("theme-contrast");
+  for (const width of [320, 1440]) {
+    const { ctx, page, errs } = await open(width, { touch: width < 1000 });
+    await page.evaluate(() => new Promise((res, rej) => {
+      const l = document.createElement("link");
+      l.rel = "stylesheet";
+      l.href = "/runtime/ui/v2.css";
+      l.onload = res;
+      l.onerror = () => rej(new Error("failed to load /runtime/ui/v2.css"));
+      document.head.appendChild(l);
+    }));
+    const checkContrast = () => page.evaluate(() => {
+      const parseRgb = (str) => {
+        const m = String(str).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+        return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])] : null;
+      };
+      const blend = (fg, bg) => [
+        fg[0] * fg[3] + bg[0] * (1 - fg[3]),
+        fg[1] * fg[3] + bg[1] * (1 - fg[3]),
+        fg[2] * fg[3] + bg[2] * (1 - fg[3]),
+        1,
+      ];
+      const effectiveBg = (el) => {
+        const chain = [];
+        for (let cur = el; cur; cur = cur.parentElement) chain.push(cur);
+        let acc = [255, 255, 255, 1];
+        for (let i = chain.length - 1; i >= 0; i--) {
+          const c = parseRgb(getComputedStyle(chain[i]).backgroundColor);
+          if (c && c[3] > 0) acc = c[3] >= 1 ? c : blend(c, acc);
+        }
+        return acc;
+      };
+      const lum = ([r, g, b]) => {
+        const f = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      };
+      const ratio = (c1, c2) => {
+        const l1 = lum(c1), l2 = lum(c2);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      };
+      const bad = [];
+      for (const n of document.querySelectorAll(".eight-thoughts *")) {
+        if (n.closest("svg, style, [hidden]")) continue;
+        const own = [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+        if (!own) continue;
+        const cs = getComputedStyle(n);
+        if (cs.display === "none" || cs.visibility === "hidden") continue;
+        const fg = parseRgb(cs.color);
+        const bg = effectiveBg(n);
+        if (!fg || !bg) continue;
+        const cr = ratio(fg[3] < 1 ? blend(fg, bg) : fg, bg);
+        if (cr < 4.5) bad.push(`${n.tagName}.${n.className} ${cr.toFixed(2)}:1 "${n.textContent.trim().slice(0, 12)}"`);
+      }
+      // svg text fills, if any ever appear, are measured the same way (fill vs effective background)
+      const svgBad = [];
+      for (const n of document.querySelectorAll(".eight-thoughts-stage svg text")) {
+        const fg = parseRgb(getComputedStyle(n).fill);
+        const bg = effectiveBg(n);
+        if (!fg || !bg) continue;
+        const cr = ratio(fg[3] < 1 ? blend(fg, bg) : fg, bg);
+        if (cr < 4.5) svgBad.push(`svg text ${cr.toFixed(2)}:1 "${n.textContent.trim().slice(0, 12)}"`);
+      }
+      return { bad, svgBad, svgTextCount: document.querySelectorAll(".eight-thoughts-stage svg text").length };
+    });
+    for (const theme of ["light", "dark"]) {
+      await R.T(`w${width} ${theme}: all text pairs >= 4.5:1 across states and no horizontal overflow`, async () => {
+        await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+        await press(page, "click", "reset");
+        let res = await checkContrast();
+        eq(res.bad.length, 0, `${theme} start contrast: ${JSON.stringify(res.bad)}`);
+        eq(res.svgBad.length, 0, `${theme} start svg text contrast: ${JSON.stringify(res.svgBad)}`);
+        eq(res.svgTextCount, 0, "no svg text elements in either theme");
+        await noOverflow(page, `${theme}-start-${width}`);
+        await press(page, "click", "pack-few");
+        res = await checkContrast();
+        eq(res.bad.length, 0, `${theme} one-packed contrast: ${JSON.stringify(res.bad)}`);
+        eq(res.svgBad.length, 0, `${theme} one-packed svg text contrast: ${JSON.stringify(res.svgBad)}`);
+        for (const k of THOUGHTS) if (k !== "few") await press(page, "click", `pack-${k}`);
+        res = await checkContrast();
+        eq(res.bad.length, 0, `${theme} full/closing contrast: ${JSON.stringify(res.bad)}`);
+        eq(res.svgBad.length, 0, `${theme} closing svg text contrast: ${JSON.stringify(res.svgBad)}`);
+        await noOverflow(page, `${theme}-closing-${width}`);
+      });
+    }
+    await R.T(`w${width}: zero console errors in theme-contrast`, async () => { eq(errs.length, 0, errs.join(" | ")); });
+    await ctx.close();
   }
 
   R.group("dispose");

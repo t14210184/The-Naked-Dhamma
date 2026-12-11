@@ -662,6 +662,68 @@ try {
     await s.ctx.close();
   }
 
+  R.group("art-layers");
+  for (const width of [320, 390, 1440]) {
+    const { ctx, page, errs } = await open(width, { touch: width < 1000 });
+    await R.T(`w${width}: paper-cut stage layers are present, aria-hidden, text-free, and wider than nothing (no horizontal scroll)`, async () => {
+      eq(await page.locator(".dependent-stage").count(), 1, "stage present");
+      eq(await page.locator("svg.dependent-bg").count(), 1, "backdrop svg present");
+      eq(await page.locator("svg.dependent-art").count(), 1, "foreground svg present");
+      eq(await page.locator("svg.dependent-bg").getAttribute("aria-hidden"), "true", "backdrop aria-hidden");
+      eq(await page.locator("svg.dependent-art").getAttribute("aria-hidden"), "true", "foreground aria-hidden");
+      const layers = await page.evaluate(() => [...document.querySelectorAll(".dependent-stage [data-layer]")].map((n) => n.dataset.layer));
+      for (const l of ["sky-hills", "earth-ground", "shelter", "floor-front", "board", "bench"]) ok(layers.includes(l), `missing art layer ${l}: ${layers.join(",")}`);
+      const tags = await page.evaluate(() => [...document.querySelectorAll(".dependent-art .d-tag")].map((n) => n.dataset.card));
+      eq(JSON.stringify(tags), JSON.stringify([...CARD_IDS]), "twelve tags in registry order");
+      eq(await page.locator(".dependent-art .d-link").count(), 11, "eleven cord segments");
+      eq(await page.locator(".dependent-stage text").count(), 0, "no text inside the art svg (HTML carries all wording)");
+      eq(await page.locator(".dependent-stage [data-act]").count(), 0, "art has no fake buttons");
+      await noOverflow(page, "art stage " + width);
+    });
+    await R.T(`w${width}: art mirrors linked state only (tags/cord), take-away drops the first tag, HTML state unchanged`, async () => {
+      await press(page, "click", "link", "ignorance");
+      await press(page, "click", "link", "volition");
+      const on = await page.evaluate(() => ({
+        tags: [...document.querySelectorAll(".dependent-art .d-tag")].map((n) => n.classList.contains("on")),
+        links: [...document.querySelectorAll(".dependent-art .d-link")].map((n) => n.classList.contains("on")),
+      }));
+      eq(JSON.stringify(on.tags.slice(0, 3)), JSON.stringify([true, true, false]), "first two tags on, third off");
+      eq(on.links[0], true, "first cord segment joined");
+      eq(on.links[1], false, "second cord segment not joined yet");
+      eq(await unitLinked(page, "volition"), "1", "HTML card state still authoritative");
+      for (const card of CARD_IDS.slice(2)) await press(page, "click", "link", card);
+      await press(page, "click", "unlink");
+      const ceased = await page.evaluate(() => ({
+        svg: document.querySelector(".dependent-art").getAttribute("data-ceased"),
+        first: document.querySelector('.dependent-art .d-tag[data-card="ignorance"]').className.baseVal,
+        link0: document.querySelector('.dependent-art .d-link[data-link="0"]').classList.contains("on"),
+      }));
+      eq(ceased.svg, "1", "art svg marked ceased");
+      ok(ceased.first.includes("off"), "first tag dropped after take-away: " + ceased.first);
+      eq(ceased.link0, false, "first cord segment released after take-away");
+      await noOverflow(page, "art ceased " + width);
+    });
+    await R.T(`w${width}: zero console errors`, async () => { eq(errs.length, 0, errs.join(" | ")); });
+    await ctx.close();
+  }
+  {
+    const { ctx, page, errs } = await open(390, { touch: true, reducedMotion: "reduce" });
+    await R.T("reduced motion: art transitions and cloud drift are off, end state still applies at once", async () => {
+      const a = await page.evaluate(() => ({
+        tagTr: getComputedStyle(document.querySelector(".dependent-art .d-tag")).transitionDuration,
+        clouds: getComputedStyle(document.querySelector(".dependent-art .d-clouds, .dependent-bg .d-clouds")).animationName,
+        calm: document.querySelector(".dependent").dataset.calm,
+      }));
+      eq(a.tagTr, "0s", "tag transition off");
+      eq(a.clouds, "none", "cloud drift off");
+      eq(a.calm, "1");
+      await page.locator(selAct("link", "ignorance")).tap();
+      ok(await page.locator('.dependent-art .d-tag[data-card="ignorance"]').evaluate((n) => n.classList.contains("on")), "tag on at once under reduced motion");
+      eq(errs.length, 0, errs.join(" | "));
+    });
+    await ctx.close();
+  }
+
   R.group("dispose");
   {
     const { ctx, page, errs } = await open(390, { touch: false, track: true });

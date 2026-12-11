@@ -122,3 +122,5 @@ CI product failures on bf175d3: -> Muse tickets a00-cibf175d3
 - ops v2.2.1: review-only AGY checks (#66 empty_diff root cause); CI triage log dir + indented FAIL attribution (bf175d39 false MAJOR) 87a25df
 - ops halt receipt: cycle base 3324d1db84f42590008780494b4c7d6e987bdfae is not wt-int2 HEAD 87a25df9 d2d75ae
 2026-12-11T00:09:06Z manual: halted cycle_close bookkeeping for bf175d39 completed by Opus (m-ciefd2762quest -> ready/done/bf175d39; new epoch on d2d75ae5); quest audit already queued as audit-ad835192
+- ops v2.2.2: CI halt deferred until cycle bookkeeping; bf175d39 bookkeeping repaired ea4f087
+2026-12-11T00:32:55Z CI bf175d39 run 48673013433: attempt1 webkit0 (drum 146ms first-frame, vinaya-sima page closed) + webkit3 (elephant 17 FAIL @390) RED; rerun-failed-jobs attempt2 webkit0/3 SUCCESS -> 9/9 GREEN; ruled WebKit runner FLAKE (scenes untouched by quest patch; 3324d1d green). Raw logs kept: content/ops/r11/ci-logs/bf175d39/ + scratch cilogs/bf175d39/

@@ -209,3 +209,8 @@ ci7019d9aanatta	2026-12-10T16:12:18Z	base=efd27623b635	round=1	dispatch_rc=0	fil
 ## ALLDONE muse/pending/a00-ci7019d9a.tsv 2026-12-10T16:12:18Z
 ciefd2762quest	2026-12-10T23:11:23Z	base=3324d1db84f4	round=1	dispatch_rc=0	files=2	PASS
 ## ALLDONE muse/running/a00-ciefd2762.tsv 2026-12-10T23:11:23Z
+t306	2026-12-11T00:13:25Z	base=ea4f0879662e	round=1	dispatch_rc=0	files=6	PASS
+t308	2026-12-11T00:14:23Z	base=ea4f0879662e	round=1	dispatch_rc=0	files=5	PASS
+t307	2026-12-11T00:14:51Z	base=ea4f0879662e	round=1	dispatch_rc=0	files=7	PASS
+t305	2026-12-11T00:15:02Z	base=ea4f0879662e	round=1	dispatch_rc=0	files=7	PASS
+## ALLDONE muse/running/q02.tsv 2026-12-11T00:15:02Z

@@ -4,10 +4,13 @@
 // button places that line; dragging a card onto the comparison board (the visible board button
 // itself, hit-tested by its own bounding box) dispatches exactly the same PLACE event.
 // The panel is a modern adaptation（現代改編／示意）: not a reconstruction of any historical scene.
+// The paper-cut stage above it (wooden board, clay tray, blank chips) is the same modern model.
 import scene, { extras, text } from "../../content/scenes/dhamma-gift.scene.mjs";
 import { DHAMMA_GIFT_CSS } from "./dhamma-gift.style.mjs";
 import { CARD_IDS, POINT_IDS, allPlaced, isPlaced, outcome, placedCount, pointComplete, toneFor, triedCount } from "./dhamma-gift.mjs";
-import { paperBackground } from "../view2d/paper.mjs";
+import { buildBackdrop, buildStageArt } from "./dhamma-gift.art.mjs";
+import { createParallax, paperBackground } from "../view2d/paper.mjs";
+import { put } from "../view2d/svg.mjs";
 
 const el_ = (doc, tag, attrs, ...kids) => {
   const n = doc.createElement(tag);
@@ -44,6 +47,12 @@ export function mount(el, ctx) {
   style.textContent = DHAMMA_GIFT_CSS;
   const tag = el_(doc, "p", { class: "dhamma-gift-tag" }, `${text.tag}　·　${text.modelTag}`);
   const invite = el_(doc, "p", { class: "dhamma-gift-invite" }, scene.invite);
+  // Hand-made paper-cut stage (現代改編／示意): a wooden comparison board + clay card-pool tray
+  // with ten blank chips that mirror placed state. Decorative only; the panel below is authoritative.
+  const stage = el_(doc, "div", { class: "dhamma-gift-stage", style: `background:${paperBackground()}` });
+  const artBg = buildBackdrop(doc, uid);
+  const art = buildStageArt(doc, uid, text.stageLabel);
+  stage.append(artBg, art.svg);
   const panelTitle = el_(doc, "p", { class: "dhamma-gift-paneltitle" }, text.panelLabel, el_(doc, "span", { class: "dhamma-gift-sway", "data-sway": "1", "aria-hidden": "true" }));
   const panel = el_(doc, "section", { class: "dhamma-gift-panel", "aria-label": text.panelLabel, style: `background:${paperBackground("var(--note,#f1e6cc)")}` });
   const cardsHost = el_(doc, "div", { class: "dhamma-gift-cards", role: "group", "aria-label": text.cardsLabel });
@@ -110,14 +119,26 @@ export function mount(el, ctx) {
     el_(doc, "h3", null, text.limitsHeading), el_(doc, "p", { "data-limits": "1" }, scene.closing.limits),
     el_(doc, "p", null, bAgain));
   closeHead.setAttribute("id", uid + "-ct");
-  root.append(style, tag, invite, panel, caption, actions, readout, closing);
+  root.append(style, tag, invite, stage, panel, caption, actions, readout, closing);
   el.appendChild(root);
 
   // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
   const mq = win && win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
   const calm = () => !!(ctx.reducedMotion || html.classList.contains("comfort") || (mq && mq.matches));
   let disposed = false;
-  const applyCalm = () => { root.setAttribute("data-calm", calm() ? "1" : "0"); };
+  const bgLayers = [
+    { el: artBg.querySelector('[data-layer="spare-sheets"]'), depth: 0.18 },
+    { el: artBg.querySelector('[data-layer="cotton-mat"]'), depth: 0.34 },
+    { el: artBg.querySelector('[data-layer="wood-table"]'), depth: 0.5 },
+    { el: art.far, depth: 0.3 },
+    { el: art.mid, depth: 0.6 },
+  ].filter((x) => x.el);
+  const parallax = createParallax(stage, bgLayers, { maxShift: 5, reducedMotion: calm() });
+  const applyCalm = () => {
+    const c = calm();
+    root.setAttribute("data-calm", c ? "1" : "0");
+    parallax.setReducedMotion(c);
+  };
   const onMq = () => applyCalm();
   if (mq && mq.addEventListener) mq.addEventListener("change", onMq);
   const mo = win && win.MutationObserver ? new win.MutationObserver(applyCalm) : null;
@@ -146,6 +167,7 @@ export function mount(el, ctx) {
 
   function setCaption(msg) {
     if (caption.textContent !== msg) caption.textContent = msg;
+    art.svg.setAttribute("aria-label", `${text.stageLabel}${msg}`);
   }
 
   function messageFor(prev, game) {
@@ -159,7 +181,20 @@ export function mount(el, ctx) {
     return text.retryCaption;
   }
 
+  // Blank chips mirror state only: in the tray while a card is in the pool, in its own
+  // board slot (never a shared cell) while the card is placed. No words are drawn.
+  function renderChips(game) {
+    art.parts.forEach((p, i) => {
+      const t = isPlaced(game, CARD_IDS[i]) ? p.slot : p.pool;
+      const delay = `${i * 35}ms`;
+      for (const n of [p.gx, p.gy]) { if (n.style) n.style.transitionDelay = delay; }
+      put(p.gx, `translate(${(t.x - p.pool.x).toFixed(1)}px,0px)`);
+      put(p.gy, `translate(0px,${(t.y - p.pool.y).toFixed(1)}px)`);
+    });
+  }
+
   function render(game) {
+    renderChips(game);
     root.setAttribute("data-front", game.front || "");
     root.setAttribute("data-outcome", outcome(game) || "");
     root.setAttribute("data-placed-count", String(placedCount(game)));
@@ -314,6 +349,7 @@ export function mount(el, ctx) {
       for (const off of offs) off();
       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
       if (mo) mo.disconnect();
+      parallax.dispose();
       root.remove();
     },
   };

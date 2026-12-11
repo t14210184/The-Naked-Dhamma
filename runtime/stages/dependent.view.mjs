@@ -8,7 +8,8 @@
 import scene, { extras, text } from "../../content/scenes/dependent.scene.mjs";
 import { DEPENDENT_CSS } from "./dependent.style.mjs";
 import { CARD_IDS, TAKEN_CARD, allLinked, expectedCard, isDone, isLinked, linkedCount, outcome, toneFor, triedCount } from "./dependent.mjs";
-import { paperBackground } from "../view2d/paper.mjs";
+import { applyGame, buildBackdrop, buildStageArt } from "./dependent.art.mjs";
+import { createParallax, paperBackground } from "../view2d/paper.mjs";
 
 const el_ = (doc, tag, attrs, ...kids) => {
   const n = doc.createElement(tag);
@@ -41,6 +42,13 @@ export function mount(el, ctx) {
   style.textContent = DEPENDENT_CSS;
   const tag = el_(doc, "p", { class: "dependent-tag" }, `${text.tag}　·　${text.modelTag}`);
   const invite = el_(doc, "p", { class: "dependent-invite" }, scene.invite);
+  // Decorative paper-cut stage above the panel: a simplified illustration of the board and the
+  // linked row of tags (現代改編／示意模型). aria-hidden throughout — the cards and board buttons
+  // below carry every label and state, so the art never hides or replaces state.
+  const stage = el_(doc, "div", { class: "dependent-stage", "data-art-stage": "1", style: `background:${paperBackground("var(--note,#f1e6cc)")}` });
+  const artBg = buildBackdrop(doc, uid);
+  const art = buildStageArt(doc, uid);
+  stage.append(artBg, art.svg);
   const panelTitle = el_(doc, "p", { class: "dependent-paneltitle" }, text.panelLabel, el_(doc, "span", { class: "dependent-sway", "data-sway": "1", "aria-hidden": "true" }));
   const panel = el_(doc, "section", { class: "dependent-panel", "aria-label": text.panelLabel, style: `background:${paperBackground("var(--note,#f1e6cc)")}` });
   const cardsHost = el_(doc, "div", { class: "dependent-cards", role: "group", "aria-label": text.cardsLabel });
@@ -96,14 +104,27 @@ export function mount(el, ctx) {
     el_(doc, "h3", null, text.limitsHeading), el_(doc, "p", { "data-limits": "1" }, scene.closing.limits),
     el_(doc, "p", null, bAgain));
   closeHead.setAttribute("id", uid + "-ct");
-  root.append(style, tag, invite, panel, caption, actions, readout, bSeeClosing, closing);
+  root.append(style, tag, invite, stage, panel, caption, actions, readout, bSeeClosing, closing);
   el.appendChild(root);
 
   // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
   const mq = win && win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
   const calm = () => !!(ctx.reducedMotion || html.classList.contains("comfort") || (mq && mq.matches));
   let disposed = false;
-  const applyCalm = () => { root.setAttribute("data-calm", calm() ? "1" : "0"); };
+  const bgLayers = [
+    { el: artBg.querySelector('[data-layer="sky-hills"]'), depth: 0.16 },
+    { el: artBg.querySelector('[data-layer="earth-ground"]'), depth: 0.3 },
+    { el: artBg.querySelector('[data-layer="shelter"]'), depth: 0.42 },
+    { el: artBg.querySelector('[data-layer="floor-front"]'), depth: 0.55 },
+    { el: art.board, depth: 0.5 },
+    { el: art.bench, depth: 0.68 },
+  ].filter((x) => x.el);
+  const parallax = createParallax(stage, bgLayers, { maxShift: 5, reducedMotion: calm() });
+  const applyCalm = () => {
+    const c = calm();
+    root.setAttribute("data-calm", c ? "1" : "0");
+    parallax.setReducedMotion(c);
+  };
   const onMq = () => applyCalm();
   if (mq && mq.addEventListener) mq.addEventListener("change", onMq);
   const mo = win && win.MutationObserver ? new win.MutationObserver(applyCalm) : null;
@@ -169,6 +190,7 @@ export function mount(el, ctx) {
       u.stateSpan.textContent = cardStateText(game, id);
     }
     chainSpan.textContent = chainText(game);
+    applyGame(art.svg, game); // decorative mirror only: tags/cord follow the linked state
     // The take-away button stays operable in every state (pressing it early only announces
     // why), so it must not carry aria-disabled: that state is treated as disabled for clicking.
     // Dim it with data-idle instead.
@@ -372,6 +394,7 @@ export function mount(el, ctx) {
       for (const off of offs) off();
       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
       if (mo) mo.disconnect();
+      parallax.dispose();
       root.remove();
     },
   };

@@ -5,14 +5,9 @@
 import scene, { beneficiaryRows, extras, text } from "../../content/scenes/dead.scene.mjs";
 import { DEAD_CSS } from "./dead.style.mjs";
 import { BENEFICIARIES, allTried, outcome, toneFor } from "./dead.mjs";
-import { createParallax, grainPattern, paperBackground, paperDefs, paperPiece, resolvePalette, shade } from "../view2d/paper.mjs";
-import { h, put } from "../view2d/svg.mjs";
-
-const SVG_W = 320, SVG_H = 240;
-const CARD_X = { hell: 36, animal: 94, human: 152, hungry: 210, heaven: 268 };
-const MAT_Y = 194;
-const HOME = { x: 160, y: 216 };
-const tokenSpotFor = (b) => ({ x: CARD_X[b], y: 188 });
+import { HOME, SVG_H, SVG_W, buildBackdrop, buildStageArt, tokenSpotFor } from "./dead.art.mjs";
+import { createParallax, paperBackground, resolvePalette } from "../view2d/paper.mjs";
+import { put } from "../view2d/svg.mjs";
 
 const el_ = (doc, tag, attrs, ...kids) => {
   const n = doc.createElement(tag);
@@ -20,83 +15,6 @@ const el_ = (doc, tag, attrs, ...kids) => {
   for (const k of kids.flat()) if (k) n.appendChild(typeof k === "string" ? doc.createTextNode(k) : k);
   return n;
 };
-
-function buildArt(doc, uid, palette) {
-  const svg = h(doc, "svg", { viewBox: `0 0 ${SVG_W} ${SVG_H}`, role: "img", "aria-label": text.stageLabel, preserveAspectRatio: "xMidYMid meet", focusable: "false" });
-  const { defs, fiberId } = paperDefs(doc, uid, { seed: 9 });
-  defs.appendChild(grainPattern(doc, uid + "-grain", 21));
-  svg.appendChild(defs);
-  const grainId = uid + "-grain";
-  const piece = (build, color, o) => paperPiece(doc, build, color, { grainId, ...o });
-  const path = (d) => () => h(doc, "path", { d });
-
-  // fixed back: sky and sun (a flat disk, no glow), hills, and a small sprig swaying on the table edge
-  svg.appendChild(h(doc, "rect", { x: 0, y: 0, width: SVG_W, height: SVG_H, fill: "#efdcae", filter: `url(#${fiberId})` }));
-  const far = h(doc, "g", { "data-layer": "far" });
-  far.appendChild(h(doc, "circle", { cx: 292, cy: 40, r: 15, fill: "#f6e9bf" }));
-  far.appendChild(piece(path("M-10 122 Q60 84 120 114 Q170 90 230 116 L230 136 L-10 136 Z"), shade(palette.moss, 0.25), { shadow: false }));
-  far.appendChild(piece(path("M150 124 Q220 88 290 112 Q320 100 332 116 L332 136 L150 136 Z"), shade(palette.moss, 0.1), { shadow: false }));
-  svg.appendChild(far);
-
-  // the table the cards stand on
-  svg.appendChild(h(doc, "path", { d: "M0 176 L332 176 L332 240 L0 240 Z", fill: palette.ochre, filter: `url(#${fiberId})` }));
-  svg.appendChild(h(doc, "path", { d: "M0 176 L332 176 L332 188 L0 188 Z", fill: shade(palette.ochre, 0.14), opacity: "0.55" }));
-
-  const mid = h(doc, "g", { "data-layer": "mid" });
-  const sprigWrap = h(doc, "g", { transform: "translate(306 176)" });
-  const sprig = h(doc, "g", { class: "d-sway" });
-  sprig.appendChild(h(doc, "path", { d: "M0 0 Q-2 -14 -8 -20", stroke: palette.moss, "stroke-width": "2.4", fill: "none", "stroke-linecap": "round" }));
-  sprig.appendChild(h(doc, "ellipse", { cx: -9, cy: -21, rx: 5, ry: 3, fill: palette.moss, transform: "rotate(30 -9 -21)" }));
-  sprig.appendChild(h(doc, "ellipse", { cx: -2, cy: -15, rx: 4.4, ry: 2.6, fill: shade(palette.moss, 0.2), transform: "rotate(60 -2 -15)" }));
-  sprigWrap.appendChild(sprig);
-  mid.appendChild(sprigWrap);
-
-  // five plain cards on the table, each with one abstract mark; a mat lies in front of each card
-  const cards = {}, mats = {};
-  const marks = {
-    hell: (x, y) => h(doc, "path", { d: `M${x - 10} ${y - 7} L${x + 10} ${y - 7} L${x} ${y + 10} Z`, fill: palette.terracotta }),
-    animal: (x, y) => h(doc, "circle", { cx: x, cy: y, r: 9, fill: palette.moss }),
-    human: (x, y) => h(doc, "rect", { x: x - 9, y: y - 9, width: 18, height: 18, rx: 2, fill: shade(palette.terracotta, -0.15) }),
-    hungry: (x, y) => h(doc, "path", { d: `M${x - 9} ${y + 10} L${x - 9} ${y - 3} Q${x} ${y - 12} ${x + 9} ${y - 3} L${x + 9} ${y + 10} Z`, fill: "none", stroke: palette.moss, "stroke-width": "2.4" }),
-    heaven: (x, y) => {
-      const t = h(doc, "text", { x, y: y + 8, "text-anchor": "middle", "font-size": "20", fill: shade(palette.terracotta, -0.25), "font-family": "inherit" });
-      t.appendChild(doc.createTextNode("?"));
-      return t;
-    },
-  };
-  for (const b of BENEFICIARIES) {
-    const x = CARD_X[b];
-    const matEl = h(doc, "ellipse", { class: `d-mat d-mat-${b}`, "data-part": `mat-${b}`, cx: x, cy: MAT_Y, rx: 21, ry: 6 });
-    mats[b] = matEl;
-    mid.appendChild(matEl);
-    const card = h(doc, "g", { "data-part": `card-${b}` });
-    card.appendChild(h(doc, "rect", { class: `d-card d-card-${b}`, "data-part": `card-face-${b}`, x: x - 22, y: 112, width: 44, height: 64, rx: 5 }));
-    card.appendChild(marks[b](x, 138));
-    card.appendChild(h(doc, "rect", { x: x - 22, y: 164, width: 44, height: 5, fill: shade(palette.ochre, -0.1), opacity: "0.6" }));
-    cards[b] = card;
-    mid.appendChild(card);
-  }
-  svg.appendChild(mid);
-
-  // shallow dish at the front of the table, holding the one offering
-  const dish = h(doc, "g", { "data-part": "dish" });
-  dish.appendChild(piece(() => h(doc, "path", { d: `M${HOME.x - 24} ${HOME.y + 2} L${HOME.x + 24} ${HOME.y + 2} Q${HOME.x + 18} ${HOME.y + 13} ${HOME.x} ${HOME.y + 13} Q${HOME.x - 18} ${HOME.y + 13} ${HOME.x - 24} ${HOME.y + 2} Z` }), shade(palette.terracotta, -0.08)));
-  svg.appendChild(dish);
-
-  // the one offering: a small tied parcel, baked at its home spot like the grains in the salt scene
-  const tokens = h(doc, "g", { "data-part": "tokens" });
-  const gx = h(doc, "g", { class: "d-tx dead-token", "data-token": "0" });
-  const gy = h(doc, "g", { class: "d-ty" });
-  gy.appendChild(h(doc, "rect", { x: HOME.x - 17, y: HOME.y - 13, width: 34, height: 28, fill: "#000000", "fill-opacity": "0", "pointer-events": "all" }));
-  gy.appendChild(h(doc, "rect", { x: HOME.x - 11, y: HOME.y - 6, width: 22, height: 15, rx: 3, fill: palette.terracotta }));
-  gy.appendChild(h(doc, "ellipse", { cx: HOME.x, cy: HOME.y - 6, rx: 10, ry: 3.4, fill: "#f7ead0" }));
-  gy.appendChild(h(doc, "path", { d: `M${HOME.x} ${HOME.y - 9} L${HOME.x} ${HOME.y + 9}`, stroke: "#f7ead0", "stroke-width": "2" }));
-  gy.appendChild(h(doc, "path", { d: `M${HOME.x - 11} ${HOME.y + 2} L${HOME.x + 11} ${HOME.y + 2}`, stroke: "#f7ead0", "stroke-width": "1.4" }));
-  gx.appendChild(gy);
-  tokens.appendChild(gx);
-  svg.appendChild(tokens);
-  return { svg, far, mid, tokens, gx, gy, mats, cards };
-}
 
 // This scene plays sound (always captioned), so the shell shows the sound toggle.
 export const usesAudio = true;
@@ -109,7 +27,7 @@ export function mount(el, ctx) {
   const palette = resolvePalette("adult");
 
   // ---- DOM ----
-  const rootAttrs = { class: "dead", "data-dead": "1", "data-beside": "", "data-outcome": "", "data-all": "0", "data-calm": "0" };
+  const rootAttrs = { class: "dead", "data-dead": "1", "data-beside": "", "data-outcome": "", "data-all": "0", "data-calm": "0", "data-comfort": "0" };
   for (const b of BENEFICIARIES) rootAttrs[`data-placed-${b}`] = "0";
   const root = el_(doc, "div", rootAttrs);
   const style = el_(doc, "style", { "data-dead-style": "1" });
@@ -118,8 +36,9 @@ export function mount(el, ctx) {
   const invite = el_(doc, "p", { class: "dead-invite" }, scene.invite);
   const dragHint = el_(doc, "p", { class: "dead-note" }, text.dragHint);
   const stage = el_(doc, "div", { class: "dead-stage", style: `background:${paperBackground()}` });
-  const art = buildArt(doc, uid, palette);
-  stage.appendChild(art.svg);
+  const artBg = buildBackdrop(doc, uid);
+  const art = buildStageArt(doc, uid, palette, text.stageLabel);
+  stage.append(artBg, art.svg);
   const caption = el_(doc, "p", { class: "dead-caption", "data-caption": "1" }, text.startCaption);
   const mk = (act, label, cls) => el_(doc, "button", { type: "button", class: cls || "dead-act", "data-act": act }, label);
   const placeButtons = {
@@ -161,18 +80,32 @@ export function mount(el, ctx) {
   root.append(style, tag, invite, dragHint, stage, caption, actions, readout, closing);
   el.appendChild(root);
 
-  // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
+  // ---- motion preference (reduced-motion media, comfort object/class, ctx flag) ----
   const mq = win && win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  const calm = () => !!(ctx.reducedMotion || html.classList.contains("comfort") || (mq && mq.matches));
+  const isComfort = () => !!(
+    (ctx.comfort && typeof ctx.comfort === "object" ? ctx.comfort.on : ctx.comfort) ||
+    html.classList.contains("comfort")
+  );
+  const calm = () => !!(ctx.reducedMotion || isComfort() || (mq && mq.matches));
 
-  const parallax = createParallax(art.svg, [{ el: art.far, depth: 0.3 }, { el: art.mid, depth: 0.6 }], { maxShift: 5, reducedMotion: calm() });
+  const bgLayers = [
+    { el: artBg.querySelector('[data-layer="paper-wall"]'), depth: 0.16 },
+    { el: artBg.querySelector('[data-layer="shelter"]'), depth: 0.28 },
+    { el: artBg.querySelector('[data-layer="far-edge"]'), depth: 0.42 },
+    { el: artBg.querySelector('[data-layer="earth-floor"]'), depth: 0.55 },
+    { el: art.far, depth: 0.3 },
+    { el: art.mid, depth: 0.6 },
+  ].filter((x) => x.el);
+  const parallax = createParallax(stage, bgLayers, { maxShift: 5, reducedMotion: calm() });
   const applyCalm = () => {
     const c = calm();
     root.setAttribute("data-calm", c ? "1" : "0");
+    root.setAttribute("data-comfort", isComfort() ? "1" : "0");
     parallax.setReducedMotion(c);
   };
   const onMq = () => applyCalm();
   if (mq && mq.addEventListener) mq.addEventListener("change", onMq);
+  const unsubComfort = ctx.comfort && typeof ctx.comfort.subscribe === "function" ? ctx.comfort.subscribe(applyCalm) : null;
   const mo = win && win.MutationObserver ? new win.MutationObserver(applyCalm) : null;
   if (mo) mo.observe(html, { attributes: true, attributeFilter: ["class"] });
 
@@ -355,6 +288,7 @@ export function mount(el, ctx) {
       disposed = true;
       for (const off of offs) off();
       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
+      if (unsubComfort) unsubComfort();
       if (mo) mo.disconnect();
       parallax.dispose();
       root.remove();

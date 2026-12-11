@@ -7,6 +7,9 @@
 // scroll-into-view (tap, focus, drag setup) from sliding a centre under the fixed source bar where the
 // engine honours it (Chromium does; WebKit's minimal scroll may not, so a user scrolls a little further
 // and the page reserves bottom room for the bar — see the e2e drag helper).
+// The paper-cut stage (.dependent-stage) is decorative aria-hidden art (see dependent.art.mjs):
+// no text inside the SVG, themed surfaces via the same --dp-* variables, and the calm / comfort /
+// reduced-motion rules above already stop its drift, tag and cord transitions.
 export const DEPENDENT_CSS = `
 .dependent{--dp-ink:var(--ink,#2a2118);--dp-surface:var(--surface,#fffaf0);--dp-line:var(--line,#bba98c);--dp-accent:var(--accent,#7a4a1c);--dp-on-accent:var(--on-accent,#fff);--dp-focus:var(--focus,#0b57d0);--dp-note:var(--note,#efe3cc);
   color:var(--dp-ink);font-size:1rem;line-height:1.7;max-width:36rem;margin:.6em auto;overflow-wrap:anywhere}
@@ -64,4 +67,16 @@ html.comfort .dependent button{min-height:56px;min-width:56px}
 @media (max-width:360px){html.comfort .dependent .dependent-cards{grid-template-columns:1fr}}
 @media (min-width:560px){.dependent .dependent-cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:560px){.dependent .dependent-panel{padding:.45em .55em .6em}.dependent .dependent-cards{gap:.35rem;margin:.3em 0}.dependent .dependent-card{padding:.25em .5em}.dependent .dependent-cardlabel{font-size:1em;line-height:1.35}.dependent .dependent-cardstate{font-size:.78em;line-height:1.4}.dependent .dependent-cardsrc{font-size:.8em;line-height:1.45;padding:.22em .45em}.dependent .dependent-srcs{grid-template-columns:1fr;gap:.35rem}.dependent .dependent-boardhost{background:var(--dp-surface);border:2px solid var(--dp-line);border-radius:12px;padding:.35rem;margin:.35em 0 0}.dependent .dependent-board{min-height:96px;padding:.3em .5em}.dependent .dependent-boardlabel{font-size:1.05em;line-height:1.35}.dependent .dependent-boardsub{font-size:.78em;line-height:1.4}.dependent .dependent-chain{font-size:.78em;line-height:1.45}}
+.dependent .dependent-stage{position:relative;width:100%;max-width:100%;border:2px solid var(--dp-line);border-radius:14px;overflow:hidden;aspect-ratio:320/240;margin:.5em 0;touch-action:manipulation;box-shadow:0 4px 14px rgba(58,42,28,.16)}
+.dependent .dependent-stage svg{display:block;width:100%;height:100%}
+.dependent .dependent-stage .dependent-bg{position:absolute;inset:0;z-index:0;pointer-events:none}
+.dependent .dependent-stage .dependent-art{position:relative;z-index:1}
+.dependent .d-tag{opacity:.45;transition:opacity .5s ease}
+.dependent .d-tag.on{opacity:1}
+.dependent .d-tagmove{transform-box:fill-box;transform-origin:50% 0;transition:transform .6s cubic-bezier(.3,.8,.4,1)}
+.dependent .d-tag.off .d-tagmove{transform:translateY(9px) rotate(-7deg)}
+.dependent .d-link{opacity:0;transition:opacity .5s ease}
+.dependent .d-link.on{opacity:1}
+.dependent .d-clouds{animation:dependent-drift 18s linear infinite}
+@keyframes dependent-drift{from{transform:translateX(0)}to{transform:translateX(-22px)}}
 `;
