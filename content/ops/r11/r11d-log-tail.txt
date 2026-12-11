@@ -59,3 +59,8 @@
 2026-12-11T00:06:39Z summary logs/summary-20261211T0006Z.md
 2026-12-11T00:06:40Z halt receipt posted to PR #10
 2026-12-11T00:06:47Z PUSHED ops eda1639b657b0bd9acbdc5ddb4a86bbcb49fdc29 (halt receipt: CI red on bf175d39: product failure not attributable to a scene or scene cap exc)
+2026-12-11T00:08:15Z PUSHED ops 87a25df9a32231674f59ede6debbb50619aedb56 (v2.2.1: review-only AGY checks (#66 empty_diff root cause); CI triage log dir + indented FAIL attribution (bf175d39 false MAJOR))
+2026-12-11T00:08:18Z start pid 29094 head 87a25df9a32231674f59ede6debbb50619aedb56 base 3324d1db
+2026-12-11T00:08:18Z MAJOR cycle base 3324d1db84f42590008780494b4c7d6e987bdfae is not wt-int2 HEAD 87a25df9a32231674f59ede6debbb50619aedb56 and the difference is not ops-only
+2026-12-11T00:08:18Z summary logs/summary-20261211T0008Z.md
+2026-12-11T00:08:19Z halt receipt posted to PR #10
