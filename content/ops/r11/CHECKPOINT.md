@@ -124,3 +124,6 @@ CI product failures on bf175d3: -> Muse tickets a00-cibf175d3
 2026-12-11T00:09:06Z manual: halted cycle_close bookkeeping for bf175d39 completed by Opus (m-ciefd2762quest -> ready/done/bf175d39; new epoch on d2d75ae5); quest audit already queued as audit-ad835192
 - ops v2.2.2: CI halt deferred until cycle bookkeeping; bf175d39 bookkeeping repaired ea4f087
 2026-12-11T00:32:55Z CI bf175d39 run 48673013433: attempt1 webkit0 (drum 146ms first-frame, vinaya-sima page closed) + webkit3 (elephant 17 FAIL @390) RED; rerun-failed-jobs attempt2 webkit0/3 SUCCESS -> 9/9 GREEN; ruled WebKit runner FLAKE (scenes untouched by quest patch; 3324d1d green). Raw logs kept: content/ops/r11/ci-logs/bf175d39/ + scratch cilogs/bf175d39/
+- cycle ea4f0879 (m-t305 m-t306 m-t307 m-t308 ) 3e7d8ac
+CI product failures on 3e7d8ac: dead quest -> Muse tickets a00-ci3e7d8ac
+2026-12-11T01:08:43Z v2.2.3: AGY checks back to the 4 mandatory (worker OWNER_GATE_POLICY rejected #67 with 2); v2.2.1 review-only exception withdrawn. Cycle ea4f0879 -> 3e7d8ac (t305-t308 dead/dependent/dhamma-gift/eight-thoughts) CI webkit0/1 RED, attributed dead+quest, fix tickets queued

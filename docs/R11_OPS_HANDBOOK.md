@@ -23,7 +23,7 @@
 | Muse（OpenCode） | 標準場景施工（D-4 美術、e2e 圖層檢查、審查紀錄） | 改 `scripts/data/*`、`scripts/build-v2.mjs`、刪斷言 |
 | Antigravity（AGY） | 複雜缺陷根因、Muse 三次失敗後的中央診斷、獨立內容忠實度／互動／對比稽核、高品質美術 | 與 Muse 同時寫同一路徑 |
 
-## 2. 監督迴圈（`content/ops/r11/r11d.sh` v2.2.2）
+## 2. 監督迴圈（`content/ops/r11/r11d.sh` v2.2.3）
 
 監督程式本身不呼叫任何模型。
 
@@ -48,7 +48,7 @@
    - 上限 3 張有效工單，派工時持有 `agy-dispatch.lock`（<1200 秒）。監督程式另以 `AGY_MAX_OPEN`（預設 1）限制：先完成一張工單的完整閉環（領取、施工、交付、遠端 SHA、收件、整合、CI），再由裁決者調高。
    - **task_id（v2.2）**：取自原始工單檔名（去除 `r1-` 重派前綴，以 `-r1` 標記層級），加基準 SHA 前 8 碼，例如 `r11-agy-a0-infra-efd27623`；絕不取自標題。派發前必須符合 Worker 安全 slug `[a-z0-9]+(-[a-z0-9]+)*`、長度 ≤64，且不與 `agy/task_ids.txt`（本地紀錄＋全部 `[AGY-TASK]` issue 本文）重複；重複時加 `-n2`…；不合格則不派發，移入 `agy/blocked/` 並升級 minor。不放寬 Worker 檢查。
    - **R3-A**：AGY 不得自主修改 `tests/v2/run.mjs`、`tests/v2/shared/`、`scripts/`。任何允許路徑觸及上述者，監督程式不派發，移入 `agy/blocked/` 並升級 minor。基礎設施問題只派「限定範圍根因診斷＋修復方案」（只寫 `content/reviews/`），由具權限的整合者實作。不得解除 R3-A。
-   - **檢查項（v2.2.1）**：允許路徑全部為 `content/reviews/*.md` 的稽核／診斷票只帶 `verify-content-scope`、`verify-product-state` 兩項（#59/#60 以此兩項 COMPLETED）；`v2-unit`、`build-v2-check` 會在 Worker 主機重生頁面或命令列過長，造成 #62/#63 OWNERSHIP_VIOLATION、#64/#66 NODELIVERY empty_diff。產品票仍帶四項；整合 gate 與九項 CI 不變。
+   - **檢查項（v2.2.3）**：每張AGY票一律帶四項 `v2-unit`、`build-v2-check`、`verify-product-state`、`verify-content-scope`（Worker OWNER_GATE_POLICY強制；#67以兩項被REJECTED_VALIDATION）。v2.2.1的審查票兩項例外已撤回，不得放寬Worker限制；審查票範圍仍由allowed_paths／expected_files限定。#66實為a0-infra票`empty_diff`，非檢查項造成。
    - 模型只能是 `gemini-4-hydrogen-high`，effort 只能是 `high`；禁止其他模型、其他等級、自動備援與付費模式。工單本文明載此限制。
 4. **Muse**：
    - 逐佇列（每佇列 4 場景）在週期基準上施工。autopilot 以分離程序執行（`muse/running/<佇列>.tsv/.pid/.rc`），監督迴圈每輪只輪詢，**AGY 收件、裁決與摘要不等待 Muse**。程序無結束碼即消失（容器回收）時，已有判定者照常進 gate，未完成票只重新排入一次（`<佇列>-resume`）。
