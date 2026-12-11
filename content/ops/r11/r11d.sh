@@ -111,7 +111,7 @@ ops_commit(){ # $1 tag — push content/ops/r11 (+ handbook) alone; never waits 
   git -C wt-int2 worktree add -f --detach $S/$w HEAD >/dev/null 2>&1 || { log "ops commit: worktree add failed"; return 1; }
   ops_sync $S/$w || { dropwt $w; return 1; }; [ -f docs-handbook.md ] && cp docs-handbook.md $S/$w/docs/R11_OPS_HANDBOOK.md
   git -C $S/$w add content/ops/r11 docs/R11_OPS_HANDBOOK.md
-  msg logs/msg-ops.txt "R11 ops state: $1" "Ops-only persistence (content/ops/r11, docs/R11_OPS_HANDBOOK.md): credential-scanned scripts, queues, tickets, AGY state, cycle, CHECKPOINT, summaries, CI logs; no product file changed." "ops_sync secret scan clean; ops-only paths; CI not awaited by design (persistence is independent of product CI)." "Supervisor continues; product CI handled per job (infra re-run, product -> Muse tickets)."
+  msg logs/msg-ops.txt "R11 ops state: $1" "Ops-only persistence (content/ops/r11, docs/R11_OPS_HANDBOOK.md): credential-scanned scripts, queues, tickets, AGY state, cycle, CHECKPOINT, summaries, CI logs; no product file changed." "${OPS_VALID:-ops_sync secret scan clean; ops-only paths; CI not awaited by design (persistence is independent of product CI).}" "${OPS_NEXT:-Supervisor continues; product CI handled per job (infra re-run, product -> Muse tickets).}"
   o=$(bash commit-push.sh $S/$w $S/logs/msg-ops.txt); dropwt $w
   case "$o" in ERR:nothing-staged*) log "ops commit: nothing to persist"; return 0;; ERR:*) log "ops commit FAILED ($1): $o"; return 1;; esac
   echo "- ops $1 ${o:0:7}" >> CHECKPOINT.md; log "PUSHED ops $o ($1)"; }
@@ -250,7 +250,8 @@ muse_finish(){ q=$1; qn=$(basename $q .tsv); ok=""
     if [ "$vv" = PASS ] && [ "$del" = 0 ]; then ok="$ok $t:$id:$sc"; else log "$t $vv del=$del not staged"; [ "$del" != 0 ] && esc "$t removed $del assertion lines"; fi
   done < $q
   [ -z "$ok" ] && { esc "$qn: no ticket passed autopilot"; mv $q muse/done/; rm -f muse/running/$qn.*; return; }
-  for x in $ok; do IFS=: read t id sc <<<"$x"
+  for x in $ok; do agy_check; agy_post   # v2.2.7: serial gating must not starve AGY intake/posting
+    IFS=: read t id sc <<<"$x"
     ls ready/m-$id.diff ready/held/m-$id.diff ready/done/*/m-$id.diff >/dev/null 2>&1 && { log "Muse $id already staged"; continue; }
     newwt wt-i-$id; row=$(grep -P "^$t\t" $q)
     if apply_build wt-i-$id muse/$id/patch.diff >/dev/null && bash gate.sh $S/wt-i-$id i-$id $sc contrast >/dev/null 2>&1 && gate_ok i-$id; then
@@ -317,8 +318,9 @@ ops_sync(){ O=$1/content/ops/r11; mkdir -p $O   # mirror of the real work state;
   cp muse/dispatch.sh muse/oc.sh muse/oc1.sh muse/ocenv.sh muse/mkticket.sh muse/opencode.json $O/muse/ 2>/dev/null
   cp muse/oc/package.json muse/oc/package-lock.json $O/muse/oc/ 2>/dev/null
   cp muse/verdicts.tsv muse/escalations.tsv muse/ledger.tsv muse/fixcount-* muse/*.integ1 muse/*.integ2 $O/muse/state/ 2>/dev/null
-  cp muse/pending/*.tsv $O/queues/pending/ 2>/dev/null; cp muse/done/*.tsv $O/queues/done/ 2>/dev/null
-  live=$(cat muse/pending/*.tsv 2>/dev/null | cut -f1 | grep . | while read t; do muse_orig $t; done | sort -u)
+  cp muse/pending/*.tsv $O/queues/pending/ 2>/dev/null; mkdir -p $O/queues/running; cp muse/running/* $O/queues/running/ 2>/dev/null;  # v2.2.8: finished-but-unstaged batch survives handoff
+  cp muse/done/*.tsv $O/queues/done/ 2>/dev/null
+  live=$(cat muse/pending/*.tsv muse/running/*.tsv 2>/dev/null | cut -f1 | grep . | while read t; do muse_orig $t; done | sort -u)
   for m in ready/*.meta ready/held/*.meta ready/rejected/*.meta; do [ -f $m ] && meta $m ticket && meta $m id; done 2>/dev/null | grep . > logs/ops-live.txt
   live="$live $(cat logs/ops-live.txt)"; pat=$(tr ' ' '\n' <<<"$live" | grep . | sort -u | tr '\n' '|'); pat=${pat%|}
   for d in muse/*/; do d=${d%/}; [ -f $d/prompt.txt ] || continue; t=$(basename $d); mkdir -p $O/tickets/$t

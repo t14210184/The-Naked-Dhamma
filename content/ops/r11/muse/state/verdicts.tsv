@@ -226,3 +226,8 @@ t311	2026-12-11T04:07:41Z	base=643ab2e23f63	round=1	dispatch_rc=0	files=7	PASS
 t309	2026-12-11T04:07:43Z	base=643ab2e23f63	round=1	dispatch_rc=0	files=5	PASS
 t312	2026-12-11T04:08:31Z	base=643ab2e23f63	round=1	dispatch_rc=0	files=6	PASS
 ## ALLDONE muse/running/q03.tsv 2026-12-11T04:08:31Z
+t314	2026-12-11T05:12:59Z	base=aa192cb500b3	round=1	dispatch_rc=0	files=7	PASS
+t316	2026-12-11T05:13:06Z	base=aa192cb500b3	round=1	dispatch_rc=0	files=7	PASS
+t313	2026-12-11T05:14:47Z	base=aa192cb500b3	round=1	dispatch_rc=0	files=6	PASS
+t315	2026-12-11T05:14:49Z	base=aa192cb500b3	round=1	dispatch_rc=0	files=8	PASS
+## ALLDONE muse/running/q04.tsv 2026-12-11T05:14:49Z

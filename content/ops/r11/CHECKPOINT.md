@@ -139,3 +139,6 @@ CI green on b9d42cff628408d0a9670f4a9bae92cc227c4469 (exact nine product QA jobs
 CI green on 643ab2e23f6319359bc327e31679ee5c4089f9ab (exact nine product QA jobs; infra reruns 0)
 - 2026-12-11T04:13Z v2.2.6: #70 empty_diff = supervisor ticket defect (audit scene "contrast" is a test suite, not a scene); cycle_close audits real scenes only; audit prompt writes the file first; #70 closed not_planned, not requeued; runwin01 measured 2939/2939 locally
 - 2026-12-11T04:40Z v2.2.7: muse_finish serial gating starved agy_check/agy_post (audit-b9d42cff unposted); AGY intake+post now run before each gate
+- cycle 643ab2e2 (m-t309 m-t310 m-t311 m-t312 ) aa192cb
+CI green on aa192cb500b386606ad44f4102997fadb7c07064 (exact nine product QA jobs; infra reruns 0)
+- 2026-12-11T05:2xZ Claude 停機交接：v2.2.8（ops_sync 鏡像 muse/running），r11d.stop；q04 完成未整合、a-71 staged、#72 租約有效；新總控 Gemini 4 Neon

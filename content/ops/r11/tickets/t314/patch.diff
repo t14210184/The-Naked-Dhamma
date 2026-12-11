@@ -1,0 +1,926 @@
+diff --git a/assets/v2/intention/backdrop.svg b/assets/v2/intention/backdrop.svg
+new file mode 100644
+index 0000000..b41f89a
+--- /dev/null
++++ b/assets/v2/intention/backdrop.svg
+@@ -0,0 +1,60 @@
++<svg xmlns="http://www.w3.org/2000/svg" class="intention-bg" viewBox="0 0 320 240" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice">
++  <defs>
++    <filter id="intention-asset-fiber" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
++      <feTurbulence type="fractalNoise" baseFrequency="0.9 0.55" numOctaves="2" seed="13" result="noise"/>
++      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.12  0 0 0 0.5 -0.17" result="speck"/>
++      <feComposite in="speck" in2="SourceGraphic" operator="in" result="grain"/>
++      <feMerge>
++        <feMergeNode in="SourceGraphic"/>
++        <feMergeNode in="grain"/>
++      </feMerge>
++    </filter>
++    <pattern id="intention-asset-grain" width="14" height="14" patternUnits="userSpaceOnUse">
++      <line x1="2.2" y1="3.2" x2="4.4" y2="4.6" stroke="#6c4f1a" stroke-width="0.5" stroke-linecap="round" opacity="0.5"/>
++      <line x1="9.2" y1="2.0" x2="11.2" y2="3.6" stroke="#6c4f1a" stroke-width="0.5" stroke-linecap="round" opacity="0.45"/>
++      <line x1="5.0" y1="9.5" x2="7.4" y2="10.4" stroke="#6c4f1a" stroke-width="0.5" stroke-linecap="round" opacity="0.55"/>
++      <line x1="11.5" y1="8.3" x2="12.9" y2="10.5" stroke="#6c4f1a" stroke-width="0.5" stroke-linecap="round" opacity="0.4"/>
++      <line x1="1.3" y1="12.1" x2="3.5" y2="11.4" stroke="#6c4f1a" stroke-width="0.5" stroke-linecap="round" opacity="0.5"/>
++    </pattern>
++  </defs>
++  <rect x="-8" y="-8" width="336" height="256" fill="#efdcae" filter="url(#intention-asset-fiber)"/>
++  <g class="bg-layer" data-layer="table-back" aria-hidden="true">
++    <g class="paper-piece">
++      <rect x="-8" y="14" width="336" height="32" rx="3" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.8" stroke-linejoin="round"/>
++      <rect x="-8" y="14" width="336" height="32" rx="3" fill="#8a6421" stroke="#613f14" stroke-width="0.6" stroke-linejoin="round"/>
++      <rect x="-8" y="14" width="336" height="32" rx="3" fill="url(#intention-asset-grain)" opacity="0.32"/>
++    </g>
++    <path d="M-8 30 Q120 27 240 30 T328 29" stroke="#613f14" stroke-width="1" fill="none" opacity="0.5"/>
++    <circle cx="28" cy="30" r="1.6" fill="#3a2a1c"/>
++    <circle cx="160" cy="30" r="1.6" fill="#3a2a1c"/>
++    <circle cx="292" cy="30" r="1.6" fill="#3a2a1c"/>
++  </g>
++  <g class="bg-layer" data-layer="tabletop" aria-hidden="true">
++    <g class="paper-piece">
++      <rect x="-8" y="46" width="336" height="62" rx="2" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.7" stroke-linejoin="round"/>
++      <rect x="-8" y="46" width="336" height="62" rx="2" fill="#cb9c3c" stroke="#8e6d2a" stroke-width="0.6" stroke-linejoin="round"/>
++      <rect x="-8" y="46" width="336" height="62" rx="2" fill="url(#intention-asset-grain)" opacity="0.3"/>
++    </g>
++    <g class="paper-piece">
++      <rect x="-8" y="108" width="336" height="62" rx="2" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.7" stroke-linejoin="round"/>
++      <rect x="-8" y="108" width="336" height="62" rx="2" fill="#c19434" stroke="#856622" stroke-width="0.6" stroke-linejoin="round"/>
++      <rect x="-8" y="108" width="336" height="62" rx="2" fill="url(#intention-asset-grain)" opacity="0.3"/>
++    </g>
++    <g class="paper-piece">
++      <rect x="-8" y="170" width="336" height="60" rx="2" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.7" stroke-linejoin="round"/>
++      <rect x="-8" y="170" width="336" height="60" rx="2" fill="#c99a3a" stroke="#8b6a25" stroke-width="0.6" stroke-linejoin="round"/>
++      <rect x="-8" y="170" width="336" height="60" rx="2" fill="url(#intention-asset-grain)" opacity="0.3"/>
++    </g>
++    <path d="M-8 108 L328 108 M-8 170 L328 170 M10 70 Q120 66 240 71 M16 140 Q140 136 260 141 M12 200 Q160 196 308 201" stroke="#613f14" stroke-width="1.1" fill="none" opacity="0.45"/>
++  </g>
++  <g class="bg-layer" data-layer="table-front" aria-hidden="true">
++    <g class="paper-piece">
++      <rect x="-8" y="226" width="336" height="22" rx="3" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.8" stroke-linejoin="round"/>
++      <rect x="-8" y="226" width="336" height="22" rx="3" fill="#a97b28" stroke="#76561c" stroke-width="0.6" stroke-linejoin="round"/>
++      <rect x="-8" y="226" width="336" height="22" rx="3" fill="url(#intention-asset-grain)" opacity="0.34"/>
++    </g>
++    <path d="M-8 233 Q160 230 328 234" stroke="#5b4116" stroke-width="1" fill="none" opacity="0.5"/>
++    <circle cx="36" cy="237" r="1.6" fill="#3a2a1c"/>
++    <circle cx="286" cy="237" r="1.6" fill="#3a2a1c"/>
++  </g>
++</svg>
+diff --git a/assets/v2/intention/props-clay-wood.svg b/assets/v2/intention/props-clay-wood.svg
+new file mode 100644
+index 0000000..894a3e1
+--- /dev/null
++++ b/assets/v2/intention/props-clay-wood.svg
+@@ -0,0 +1,140 @@
++<svg xmlns="http://www.w3.org/2000/svg" class="intention-props" viewBox="0 0 320 240" aria-hidden="true" focusable="false">
++  <defs>
++    <linearGradient id="intention-prop-clay" x1="0" x2="1">
++      <stop offset="0" stop-color="#ffffff" stop-opacity="0.14"/>
++      <stop offset="0.35" stop-color="#000000" stop-opacity="0"/>
++      <stop offset="1" stop-color="#000000" stop-opacity="0.26"/>
++    </linearGradient>
++    <pattern id="intention-prop-grain" width="14" height="14" patternUnits="userSpaceOnUse">
++      <line x1="2" y1="3" x2="4.4" y2="4.2" stroke="#5a3d1c" stroke-width="0.5" stroke-linecap="round" opacity="0.48"/>
++      <line x1="9" y1="2" x2="11" y2="3.8" stroke="#5a3d1c" stroke-width="0.5" stroke-linecap="round" opacity="0.45"/>
++      <line x1="5" y1="10" x2="7.5" y2="10.8" stroke="#5a3d1c" stroke-width="0.5" stroke-linecap="round" opacity="0.52"/>
++    </pattern>
++  </defs>
++  <g data-layer="far" aria-hidden="true">
++    <ellipse cx="36" cy="172" rx="27" ry="5" fill="rgba(58,36,14,0.22)"/>
++    <ellipse cx="98" cy="172" rx="27" ry="5" fill="rgba(58,36,14,0.22)"/>
++    <ellipse cx="160" cy="172" rx="27" ry="5" fill="rgba(58,36,14,0.22)"/>
++    <ellipse cx="222" cy="172" rx="27" ry="5" fill="rgba(58,36,14,0.22)"/>
++    <ellipse cx="284" cy="172" rx="27" ry="5" fill="rgba(58,36,14,0.22)"/>
++  </g>
++  <g data-part="boxes" aria-hidden="true">
++    <g data-box="arising">
++      <g class="paper-piece">
++        <rect x="13" y="124" width="46" height="40" rx="4" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.9" stroke-linejoin="round"/>
++        <rect x="13" y="124" width="46" height="40" rx="4" fill="#a27527" stroke="#71511b" stroke-width="0.6" stroke-linejoin="round"/>
++        <rect x="13" y="124" width="46" height="40" rx="4" fill="url(#intention-prop-grain)" opacity="0.34"/>
++      </g>
++      <g class="paper-piece">
++        <rect x="13" y="160" width="46" height="8" rx="3" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.4" stroke-linejoin="round"/>
++        <rect x="13" y="160" width="46" height="8" rx="3" fill="#825e1f" stroke="#5b4116" stroke-width="0.6" stroke-linejoin="round"/>
++      </g>
++      <g class="paper-piece">
++        <rect x="13" y="124" width="46" height="40" rx="4" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.9" stroke-linejoin="round"/>
++        <rect x="13" y="124" width="46" height="40" rx="4" fill="#b9862c" stroke="#82601e" stroke-width="0.6" stroke-linejoin="round"/>
++        <rect x="13" y="124" width="46" height="40" rx="4" fill="url(#intention-prop-grain)" opacity="0.36"/>
++      </g>
++      <rect x="18" y="129" width="36" height="30" rx="3" fill="none" stroke="#6e4f1a" stroke-width="1" stroke-dasharray="4 3" opacity="0.55"/>
++      <circle cx="36" cy="156" r="3.6" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.2"/>
++      <circle cx="36" cy="156" r="3.6" fill="#b5573a" stroke="#7f3d29" stroke-width="1.2"/>
++    </g>
++    <g data-box="diversity">
++      <g class="paper-piece">
++        <rect x="75" y="124" width="46" height="40" rx="4" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.9" stroke-linejoin="round"/>
++        <rect x="75" y="124" width="46" height="40" rx="4" fill="#a27527" stroke="#71511b" stroke-width="0.6" stroke-linejoin="round"/>
++        <rect x="75" y="124" width="46" height="40" rx="4" fill="url(#intention-prop-grain)" opacity="0.34"/>
++      </g>
++      <g class="paper-piece">
++        <rect x="75" y="160" width="46" height="8" rx="3" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.4" stroke-linejoin="round"/>
++        <rect x="75" y="160" width="46" height="8" rx="3" fill="#825e1f" stroke="#5b4116" stroke-width="0.6" stroke-linejoin="round"/>
++      </g>
++      <g class="paper-piece">
++        <rect x="75" y="124" width="46" height="40" rx="4" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.9" stroke-linejoin="round"/>
++        <rect x="75" y="124" width="46" height="40" rx="4" fill="#b9862c" stroke="#82601e" stroke-width="0.6" stroke-linejoin="round"/>
++        <rect x="75" y="124" width="46" height="40" rx="4" fill="url(#intention-prop-grain)" opacity="0.36"/>
++      </g>
++      <rect x="80" y="129" width="36" height="30" rx="3" fill="none" stroke="#6e4f1a" stroke-width="1" stroke-dasharray="4 3" opacity="0.55"/>
++      <circle cx="98" cy="156" r="3.6" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.2"/>
++      <circle cx="98" cy="156" r="3.6" fill="#b5573a" stroke="#7f3d29" stroke-width="1.2"/>
++    </g>
++    <g data-box="result">
++      <g class="paper-piece">
++        <rect x="137" y="124" width="46" height="40" rx="4" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.9" stroke-linejoin="round"/>
++        <rect x="137" y="124" width="46" height="40" rx="4" fill="#a27527" stroke="#71511b" stroke-width="0.6" stroke-linejoin="round"/>
++        <rect x="137" y="124" width="46" height="40" rx="4" fill="url(#intention-prop-grain)" opacity="0.34"/>
++      </g>
++      <g class="paper-piece">
++        <rect x="137" y="160" width="46" height="8" rx="3" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.4" stroke-linejoin="round"/>
++        <rect x="137" y="160" width="46" height="8" rx="3" fill="#825e1f" stroke="#5b4116" stroke-width="0.6" stroke-linejoin="round"/>
++      </g>
++      <g class="paper-piece">
++        <rect x="142" y="129" width="36" height="30" rx="3" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.3" stroke-linejoin="round"/>
++        <rect x="142" y="129" width="36" height="30" rx="3" fill="#8a422c" stroke="#612f1f" stroke-width="0.6" stroke-linejoin="round"/>
++      </g>
++      <rect x="142" y="129" width="36" height="30" rx="3" fill="url(#intention-prop-clay)"/>
++      <path d="M146 140 Q160 143 174 140" stroke="#7f3d29" stroke-width="0.9" fill="none" opacity="0.45"/>
++      <g data-slip="result">
++        <g class="paper-piece">
++          <rect x="145" y="133" width="30" height="22" rx="2" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.3" stroke-linejoin="round"/>
++          <rect x="145" y="133" width="30" height="22" rx="2" fill="#fffaf0" stroke="#a9a18f" stroke-width="0.6" stroke-linejoin="round"/>
++        </g>
++        <path d="M150 140 H169 M150 145 H165 M150 150 H167" stroke="#77551d" stroke-width="1.1" fill="none" stroke-linecap="round" opacity="0.55"/>
++      </g>
++      <g class="paper-piece">
++        <rect x="137" y="84" width="46" height="40" rx="4" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.9" stroke-linejoin="round"/>
++        <rect x="137" y="84" width="46" height="40" rx="4" fill="#b9862c" stroke="#82601e" stroke-width="0.6" stroke-linejoin="round"/>
++        <rect x="137" y="84" width="46" height="40" rx="4" fill="url(#intention-prop-grain)" opacity="0.36"/>
++      </g>
++      <rect x="142" y="89" width="36" height="30" rx="3" fill="none" stroke="#6e4f1a" stroke-width="1" stroke-dasharray="4 3" opacity="0.55"/>
++      <circle cx="160" cy="92" r="3.6" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.2"/>
++      <circle cx="160" cy="92" r="3.6" fill="#b5573a" stroke="#7f3d29" stroke-width="1.2"/>
++    </g>
++    <g data-box="cessation">
++      <g class="paper-piece">
++        <rect x="199" y="124" width="46" height="40" rx="4" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.9" stroke-linejoin="round"/>
++        <rect x="199" y="124" width="46" height="40" rx="4" fill="#a27527" stroke="#71511b" stroke-width="0.6" stroke-linejoin="round"/>
++        <rect x="199" y="124" width="46" height="40" rx="4" fill="url(#intention-prop-grain)" opacity="0.34"/>
++      </g>
++      <g class="paper-piece">
++        <rect x="199" y="160" width="46" height="8" rx="3" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.4" stroke-linejoin="round"/>
++        <rect x="199" y="160" width="46" height="8" rx="3" fill="#825e1f" stroke="#5b4116" stroke-width="0.6" stroke-linejoin="round"/>
++      </g>
++      <g class="paper-piece">
++        <rect x="199" y="124" width="46" height="40" rx="4" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.9" stroke-linejoin="round"/>
++        <rect x="199" y="124" width="46" height="40" rx="4" fill="#b9862c" stroke="#82601e" stroke-width="0.6" stroke-linejoin="round"/>
++        <rect x="199" y="124" width="46" height="40" rx="4" fill="url(#intention-prop-grain)" opacity="0.36"/>
++      </g>
++      <rect x="204" y="129" width="36" height="30" rx="3" fill="none" stroke="#6e4f1a" stroke-width="1" stroke-dasharray="4 3" opacity="0.55"/>
++      <circle cx="222" cy="156" r="3.6" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.2"/>
++      <circle cx="222" cy="156" r="3.6" fill="#b5573a" stroke="#7f3d29" stroke-width="1.2"/>
++    </g>
++    <g data-box="path">
++      <g class="paper-piece">
++        <rect x="261" y="124" width="46" height="40" rx="4" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.9" stroke-linejoin="round"/>
++        <rect x="261" y="124" width="46" height="40" rx="4" fill="#a27527" stroke="#71511b" stroke-width="0.6" stroke-linejoin="round"/>
++        <rect x="261" y="124" width="46" height="40" rx="4" fill="url(#intention-prop-grain)" opacity="0.34"/>
++      </g>
++      <g class="paper-piece">
++        <rect x="261" y="160" width="46" height="8" rx="3" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.4" stroke-linejoin="round"/>
++        <rect x="261" y="160" width="46" height="8" rx="3" fill="#825e1f" stroke="#5b4116" stroke-width="0.6" stroke-linejoin="round"/>
++      </g>
++      <g class="paper-piece">
++        <rect x="261" y="124" width="46" height="40" rx="4" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.9" stroke-linejoin="round"/>
++        <rect x="261" y="124" width="46" height="40" rx="4" fill="#b9862c" stroke="#82601e" stroke-width="0.6" stroke-linejoin="round"/>
++        <rect x="261" y="124" width="46" height="40" rx="4" fill="url(#intention-prop-grain)" opacity="0.36"/>
++      </g>
++      <rect x="266" y="129" width="36" height="30" rx="3" fill="none" stroke="#6e4f1a" stroke-width="1" stroke-dasharray="4 3" opacity="0.55"/>
++      <circle cx="284" cy="156" r="3.6" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.2"/>
++      <circle cx="284" cy="156" r="3.6" fill="#b5573a" stroke="#7f3d29" stroke-width="1.2"/>
++    </g>
++  </g>
++  <g data-part="cotton-pad" aria-hidden="true">
++    <g class="paper-piece">
++      <path d="M28 198 L292 198 L296 224 L24 224 Z" fill="#f4ecd8" stroke="#f4ecd8" stroke-width="1.6" stroke-linejoin="round"/>
++      <path d="M28 198 L292 198 L296 224 L24 224 Z" fill="#f1e6cc" stroke="#a9a18f" stroke-width="0.6" stroke-linejoin="round"/>
++      <path d="M28 198 L292 198 L296 224 L24 224 Z" fill="url(#intention-prop-grain)" opacity="0.22"/>
++    </g>
++    <path d="M27 211 H293" stroke="#5f6689" stroke-width="1.6" fill="none" opacity="0.7"/>
++    <path d="M64 203 V219 M160 203 V219 M256 203 V219" stroke="#b5573a" stroke-width="1.3" stroke-linecap="round" opacity="0.65"/>
++  </g>
++</svg>
+diff --git a/content/reviews/muse-t314.md b/content/reviews/muse-t314.md
+new file mode 100644
+index 0000000..07a4558
+--- /dev/null
++++ b/content/reviews/muse-t314.md
+@@ -0,0 +1,190 @@
++# Muse t314 — intention （意向）: D-4 hand-made paper-cut layers + clay/wood material look
++
++Scope: `runtime/stages/intention.art.mjs` (new), `runtime/stages/intention.view.mjs`
++(stage integration only), `runtime/stages/intention.style.mjs`,
++`assets/v2/intention/backdrop.svg` + `props-clay-wood.svg` (new hand-authored snapshots),
++`tests/v2/intention/e2e.mjs` (additive only), and this review. Untouched: the reducer
++(`runtime/stages/intention.mjs`), all events (`OPEN`/`RETRY` dispatch paths, drag-to-board
++rule), labels and scripture text (`content/scenes/intention.scene.mjs`), the harness,
++`scripts/data/*`, `scripts/build-v2.mjs`, and `s/intention.html`. No existing e2e (or unit)
++assertion was deleted, skipped, or loosened; every test change is an inserted check. Inline
++SVG/CSS and small hand-authored SVG assets only — no three.js, no esbuild, no external fonts,
++no network requests (the SVG `xmlns` namespace strings in the asset files are not fetches;
++`url(#…)` refs are internal SVG defs).
++
++## Content compliance (what the picture may show)
++
++The scene text (`content/scenes/intention.scene.mjs`) and registry claim `C00-020-R9-01`
++describe only the modern-adaptation model itself: five small boxes (小盒） face-up on a table
++（桌上）, opened one at a time, each holding one slip （字條）, with the empty place beside
++them where a box is opened （旁邊空著一塊地方可以打開 / 打開的地方）; `text.stageLabel` says
++「小盒是現代改編的示意圖，不是歷史重建。」The adaptation text names no people, animals, or
++places (`tests/v2/intention/scene.test.mjs` even forbids 佛／比丘／世尊 and place names in
++adaptation strings), so the new picture invents none:
++
++- **People / D-5:** no figure of any kind is drawn — no person, no Buddha, a fortiori no
++  identifiable Buddha face, front or back. Nothing is caricatured; there is no human or animal
++  anatomy to get wrong.
++- **Objects named by the text, and only those:** the wooden table (back edge, planks, front
++  lip), five face-up wooden boxes with hinged lids and terracotta clay knobs, one blank slip
++  inside the box that is open (abstract ruled lines only, no words, so no summary is quoted,
++  paraphrased, or merged in the picture), and the empty woven-cotton opening place on the
++  table below the boxes, kept empty in every state. The front box's lid flips open in step
++  with `front` state (`applyArt`), so the art mirrors state and never hides it; the
++  interactive panel, board, readout, and closing below remain authoritative and unchanged.
++- **Material dressing:** carved wood table and boxes (wood grain pattern + knots/pegs),
++  clay-dark box interiors with throwing rings and terracotta clay knobs (clay-shade gradient),
++  woven cotton opening pad — presentation furniture for the labelled modern model
++  （現代改編／示意，示意模型）, in the same way the accepted salt/metta/dhamma-gift art puts
++  its named vessels on a wooden plank and cotton mat. No historical scene is claimed, and no
++  halo, lotus throne, temple architecture, gold, coin, gauge, or later-period prop appears
++  (asserted in the new e2e checks).
++- **Versions never merged:** the picture contains no words at all, so the two transmissions'
++  wording differences （巴利三時果報 vs 漢譯黑白等果報， 意向為業並列身語意 vs 思、已思業）
++  stay exactly where the unchanged HTML text puts them, quoted separately with their own
++  claim/evidence captions; only one box is ever open in the picture, mirroring the
++  one-at-a-time rule.
++- **No merit/karma quantity:** nothing depicts merit or karma as a number, coin, score, or
++  reward; the five boxes are identical in size, carry no marks, counts, or fill levels.
++
++## What changed
++
++1. **`runtime/stages/intention.art.mjs` (new)** — original procedural SVG builders in the
++   accepted hand-cut style (pale cut edge + darker rim + fibre grain + clay-shade gradient,
++   cf. `assets/v2/drum`, `assets/v2/metta`, `assets/v2/salt` and their `*.art.mjs`):
++   - `boxSpots` (`:19-20`): deterministic face-up box centres in `POINT_IDS` order.
++   - `populateBackdrop` / `buildBackdrop` / `backdropSvg` (`:51-120`): fibre-filtered paper
++     sheet, `table-back` layer (far plank strip with pegs), `tabletop` layer (three planks
++     with seams and grain), `table-front` layer (darker front lip with pegs). Every layer is
++     `<g data-layer="…" aria-hidden="true">`.
++   - `buildStageArt` (`:129-216`): `far` layer (soft shadows under the boxes), the five boxes
++     (`data-part="boxes"`, one `.i-box` per point with `data-box`: wooden frame, front-face
++     sliver, clay-dark interior with throwing ring, one blank `.i-slip` with abstract ruled
++     lines at `opacity:0`, and a hinged `.i-lid` with dashed inner border and clay knob),
++     and the `mid` layer holding the empty cotton opening pad (`data-part="cotton-pad"`).
++     Returns `{ svg, far, mid, boxes }` for the view, like salt/metta. The art svg is
++     `role="img"` labelled with the existing `text.stageLabel` (kept in step with the
++     caption by the view, as in salt/metta). No SVG `<text>` elements exist anywhere in the
++     art, so there are no SVG text fills beyond the measured zero-element case asserted in e2e.
++   - `applyArt` (`:219-232`): pure state mirroring via the shared `put()` helper — the front
++     box's lid gets `rotate(180deg)` (about its top edge, `transform-box:fill-box;
++     transform-origin:50% 0%`, so it lies open behind the box in plane) and its slip fades
++     in; every other lid is `rotate(0deg)` with its slip hidden.
++2. **`runtime/stages/intention.view.mjs`** — stage integration only, no event/label/state
++   logic touched:
++   - imports the art builders and `createParallax`/`paperBackground` (`:11-12`); builds
++     `.intention-stage` (backdrop svg + art svg) between invite and panel (`:45-50`, `:107`).
++   - `calm()` also honours a boolean `ctx.comfort === true` alongside the existing
++     `{on}` object, `html.comfort`, and media-query paths (`:112`) — the existing
++     comfort-live check (`{on:true}` → `data-calm=1`, sway stops) is unaffected.
++   - parallax over the 3 backdrop layers + `far`/`mid` (`:114-121`), disabled whenever calm
++     via `applyCalm` (`:122-126`) and disposed in `dispose()` (`:318`) alongside the existing
++     observers/listeners.
++   - `setCaption` keeps the art svg's `aria-label` in step (`:149-152`, as in salt/metta);
++     `render` calls `applyArt(art, game)` (`:177`). Drag rule, sound, focus, and captions
++     are otherwise byte-identical.
++3. **`runtime/stages/intention.style.mjs`** — stage layering (`.intention-stage`: relative,
++   `aspect-ratio:320/240`, `overflow:hidden`, soft shadow; absolute backdrop behind relative
++   art; both svgs `pointer-events:none` so the art can never cover a control: `:24-27`) plus
++   lid/slip transitions (`:28-29`) and a soft shadow on the existing panel (`:23`). Text
++   colours already use the shared theme variables at full strength (`--it-ink` from
++   `--ink`, `--it-note` from `--note`; no `opacity` dimming anywhere — asserted by the
++   existing style test), so no colour rule was changed: every themed pair already meets
++   ≥4.5:1 in both themes (arithmetic below), and the art contains no SVG text elements.
++   All unit-tested rules are kept byte-for-byte in selector and effect: comfort 28px text,
++   56px/48px control minima, the three motion-off rules, the `intention-sway` keyframes,
++   the focus outline, and the opacity-free note/src/tag rules. The existing calm /
++   reduced-motion / `html.comfort` universal transition kills also stop the new lid/slip
++   transitions (asserted in the new reduced-motion e2e check).
++4. **`tests/v2/intention/e2e.mjs` (additive only)** — no existing line edited:
++   - `:218-259` (runs at 320/390/1440 before the existing flow): backdrop + art svgs present
++     and correctly attributed, boxes/cotton-pad parts present, ≥5 `[data-layer]` groups all
++     `aria-hidden="true"` with no interactive descendants, five boxes in point order with all
++     lids `rotate(0deg)` and slips hidden, ≥12 paper pieces, ≥2 filters/patterns, zero SVG
++     text elements, no halo/lotus/throne/temple/buddha substrings, no horizontal overflow.
++   - `:297-315` (after all five opened, front = path): exactly one lid is
++     `rotate(180deg)` (the path box) with its slip visible, every other lid is closed with
++     its slip hidden, all box boxes stay inside the stage box (art hides no state), no
++     horizontal overflow.
++   - `:551-560` (reduced-motion context): layers present, lid and slip transition durations
++     `0s`.
++   - `:640-714` (`theme-contrast` group at 320 and 1440): loads the real
++     `runtime/ui/v2.css`, then in light and dark themes measures every visible `.intention`
++     text pair from rendered colours (opacity-blended foregrounds included) across
++     reset / one-open / all-opened-closing states, asserts ≥4.5:1, zero SVG text elements,
++     and no horizontal overflow.
++
++## Asset list (sizes and authorship)
++
++All art is original and hand-authored for this task; nothing was traced or copied from any game
++or artwork (D-6). The two standalone SVGs are hand-authored detail snapshots mirroring the
++runtime builders' geometry/materials, in the same way `assets/v2/salt/` sits beside
++`salt.art.mjs`; only the inline procedural builders are loaded at runtime.
++
++| File | Authorship | Size |
++|---|---|---|
++| `runtime/stages/intention.art.mjs` | Original procedural inline-SVG builders (this task, muse-t314) | 232 lines; approx. 11 KB estimated — exact byte count **NOT_RUN** (no shell in this environment); well under the 60 KB per-asset limit |
++| `assets/v2/intention/backdrop.svg` | Original hand-authored SVG (this task) | approx. 3–4 KB estimated — exact bytes **NOT_RUN**; well under 60 KB |
++| `assets/v2/intention/props-clay-wood.svg` | Original hand-authored SVG (this task) | approx. 7–9 KB estimated — exact bytes **NOT_RUN**; well under 60 KB |
++| `runtime/stages/intention.view.mjs` / `.style.mjs` (edits) | Original wiring/styles (this task) | approx. 1–2 KB added; whole files remain well under 60 KB each |
++
++Total new art (art module + two assets + wiring) is on the order of 25 KB, well under the
++150 KB total limit.
++
++## Checks run here (static only — this environment has no shell/browser tool)
++
++- Full post-edit re-reads: `intention.art.mjs` (whole file), `.view.mjs` changed sections
++  (`:1-130`, `:145-204`, `:295-322`), `.style.mjs` (whole file), and every inserted e2e
++  section in context (`e2e.mjs:208-337`, `:539-563`, `:680-724`).
++- Greps over `runtime/stages/intention.*` and `assets/v2/intention/*`: no build-forbidden
++  product terms （分數／得分／積分／星等／徽章／排名／計時 etc. and the `FORBIDDEN_TERMS`
++  names), no three.js/esbuild/network URLs (only internal `url(#…)` def refs and the xmlns
++  namespace string in the asset files), no `<text>` elements and no halo/lotus/throne/
++  temple/buddha substrings in the art or assets.
++- Hand geometry trace: box centres (36/98/160/222/284, top 124, 46×40) sit inside the
++  320×240 stage with 16px gaps; a flipped lid occupies y≈82–124 (180° about its top edge),
++  still inside the stage; the cotton pad (y198–224) sits below the boxes (bottom 168) with
++  no overlap; plank rows (46/108/170) and the front lip (226–248) tile the backdrop.
++- Hand WCAG arithmetic for the themed pairs (v2.css values; all text uses full-strength
++  `--it-ink`, no opacity): ink `#2a2118` on surface `#fff` / note `#efe3cc` ≈ 15:1 /
++  ≈11:1 (light), ink `#efe6d8` on surface `#26201a` / note `#33291d` ≈ 11:1 / ≈10:1
++  (dark); pressed point button on-accent on accent ≈ 7.5:1 (light `#fff` on `#7a4a1c`) /
++  ≈8.6:1 (dark `#1b1713` on `#e0a867`). Weakest pair (pressed button, light) ≈7.5:1 —
++  all ≥4.5:1 before the browser run confirms. No SVG text fills exist to measure (zero
++  `<text>` elements, asserted in e2e).
++- Traced every pre-existing e2e/unit flow against the new code: reducer, events, labels,
++  scene and harness untouched; the stage is a static block above the panel (point↔board
++  drag span, hit targets, co-visibility scroll computation all unaffected), both svgs are
++  `pointer-events:none` and contain no buttons/tabindex/`data-act`, comfort text/size
++  checks already skip `svg` descendants, the sway/comfort-live/reduced-motion checks still
++  resolve, and the dispose tracker still balances (parallax listeners target the stage
++  element — connected while mounted, removed by `parallax.dispose()` and disconnected by
++  `root.remove()`).
++
++## NOT_RUN
++
++Nothing was executed in this environment (no shell/browser tool available), so no pass is
++claimed for any of the following:
++
++- `node tests/v2/intention/e2e.mjs` — Chromium e2e at 320/390/1440 incl. the new D-4
++  layer/box-mirror/reduced-motion/theme-contrast checks and all pre-existing flows (tap,
++  drag, keyboard, comfort, comfort-live, reduced-motion, sound, dispose).
++- `node --test tests/v2/intention/scene.test.mjs tests/v2/intention/reducer.test.mjs tests/v2/intention/style.test.mjs`
++  (static inspection indicates they are unaffected: scene/reducer untouched, style
++  selectors and tested declarations preserved — but they were not executed).
++- `node scripts/build-v2.mjs` — not run, and not needed for `s/intention.html`: the build
++  embeds only scene/registry/static-frame content, the static frames carry no `art` files
++  and no `.css` asset was added under `assets/v2/intention/` (only `.svg` snapshots), so
++  the generated stylesheet links and page bytes are expected unchanged; `s/intention.html`
++  was not hand-edited. The new `intention.art.mjs` source was grep-checked against the
++  build's forbidden-term scans. If a build run ever changes `s/intention.html`, the
++  regenerated file (from `node scripts/build-v2.mjs` only) must be included instead.
++- Exact byte sizes (`wc -c`) for the new files are likewise NOT_RUN (see estimates above).
++- WebKit/Safari run (`R11_BROWSER=webkit`), human, real-device, and screen-reader acceptance.
++
++## Four-field summary
++
++- Work-Completed: intention D-4 paper-cut/clay/wood upgrade (new `intention.art.mjs` with aria-hidden table-back/tabletop/table-front backdrop layers and five face-up wooden boxes with clay knobs/interiors, blank slips, hinged lids and an empty cotton opening pad mirroring open state; stage + parallax + art-label wiring in the view; stage/lid CSS in the style with all tested rules preserved; hand-authored `assets/v2/intention/` snapshots; additive e2e layer/box-mirror/reduced-motion/light+dark contrast/no-overflow checks). Reducer, events, labels, and scripture text unchanged; no person drawn (no Buddha face).
++- Validation: static re-reads, greps, hand geometry trace, and hand contrast arithmetic as above; browser/unit/build runs NOT_RUN (no shell tool here).
++- Blockers: none in scope; verification is NOT_RUN until run with a shell/Chromium.
++- Next: run `node tests/v2/intention/e2e.mjs` and the intention unit tests, then `node scripts/build-v2.mjs` to confirm `s/intention.html` is unchanged, and `wc -c` the new files to replace the estimated sizes.
+diff --git a/runtime/stages/intention.art.mjs b/runtime/stages/intention.art.mjs
+new file mode 100644
+index 0000000..22b82ec
+--- /dev/null
++++ b/runtime/stages/intention.art.mjs
+@@ -0,0 +1,232 @@
++// Original hand-made paper-cut, clay, and wood art for 意向 (現代改編／示意).
++// Procedural SVG layers built with the shared view2d paper helpers (no external art, no figures,
++// no faces). The picture shows only the modern model the scene text already names: five small
++// boxes face-up on a wooden table, one blank slip inside the box that is open, and the empty
++// place beside them where a box is opened. Slips carry abstract ruled lines and no words, so no
++// summary text is quoted or merged in the picture; the interactive panel below stays authoritative
++// and these boxes only mirror open / closed state. Historical materials only: wood, clay, cotton,
++// paper, earth. Pure DOM/string builders; no clock, no randomness, no network.
++import { EARTH, PAPER, grainPattern, mix, paperDefs, paperPiece, shade } from "../view2d/paper.mjs";
++import { fmt, h, put } from "../view2d/svg.mjs";
++import { POINT_IDS } from "./intention.mjs";
++
++export const SVG_W = 320;
++export const SVG_H = 240;
++export const BOX_W = 46;
++export const BOX_H = 40;
++export const BOX_TOP = 124;
++// Five boxes face-up in one row on the tabletop, in POINT_IDS order.
++export const BOX_CENTERS = Object.freeze([36, 98, 160, 222, 284]);
++export const boxSpots = Object.freeze(POINT_IDS.map((id, i) => Object.freeze({ id, x: BOX_CENTERS[i], y: BOX_TOP })));
++
++const escAttr = (v) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
++function makeSvgNode(tag) {
++  const attrs = Object.create(null);
++  const kids = [];
++  return {
++    setAttribute(k, v) { attrs[k] = String(v); },
++    appendChild(c) { if (c) kids.push(c); return c; },
++    toString() {
++      const a = Object.keys(attrs).map((k) => ` ${k}="${escAttr(attrs[k])}"`).join("");
++      return kids.length ? `<${tag}${a}>${kids.join("")}</${tag}>` : `<${tag}${a}/>`;
++    },
++  };
++}
++const strDoc = { createElementNS: (_ns, tag) => makeSvgNode(tag) };
++const pathBuild = (doc, d) => () => h(doc, "path", { d });
++const rectBuild = (doc, x, y, width, height, rx) => () => h(doc, "rect", {
++  x: fmt(x), y: fmt(y), width: fmt(width), height: fmt(height), rx: rx !== undefined ? fmt(rx) : undefined,
++});
++
++/** What the picture shows for a game state. Pure. */
++export function look(game = {}) {
++  return { front: game.front || "" };
++}
++
++/**
++ * Populate a <svg class="intention-bg"> backdrop with cut-paper tabletop depth planes:
++ * the back edge of the wooden table, the tabletop planks the boxes sit on, and the
++ * darker front lip of the table. Every layer is aria-hidden decoration.
++ */
++export function populateBackdrop(doc, svg, uid) {
++  const { defs, fiberId } = paperDefs(doc, uid, { seed: 13 });
++  const grainId = `${uid}-grain`;
++  const woodGrainId = `${uid}-woodgrain`;
++  defs.appendChild(grainPattern(doc, grainId, 31, shade(EARTH.ochre, -0.45)));
++  defs.appendChild(grainPattern(doc, woodGrainId, 39, shade(EARTH.ochre, -0.52)));
++  svg.appendChild(defs);
++
++  const piece = (build, color, opts) => paperPiece(doc, build, color, { grainId, ...opts });
++  const woodPiece = (build, color, opts) => paperPiece(doc, build, color, { grainId: woodGrainId, ...opts });
++  const sheetMain = "#efdcae";
++  const woodBack = shade(EARTH.ochre, -0.3);
++  const woodDark = shade(EARTH.ochre, -0.42);
++  const plankTones = [mix(EARTH.ochre, EARTH.straw, 0.3), mix(EARTH.ochre, EARTH.straw, 0.18), mix(EARTH.ochre, EARTH.straw, 0.26)];
++
++  // Fixed paper sheet behind the tabletop model
++  svg.appendChild(h(doc, "rect", { x: -8, y: -8, width: SVG_W + 16, height: SVG_H + 16, fill: sheetMain, filter: `url(#${fiberId})` }));
++
++  // Layer 1: back edge of the wooden table (far plank strip with pegs)
++  const tableBack = h(doc, "g", { class: "bg-layer", "data-layer": "table-back", "aria-hidden": "true" });
++  tableBack.appendChild(woodPiece(rectBuild(doc, -8, 14, SVG_W + 16, 32, 3), woodBack, { shadow: false, edgeWidth: 1.8, grain: 0.32 }));
++  tableBack.appendChild(h(doc, "path", { d: "M-8 30 Q120 27 240 30 T328 29", stroke: woodDark, "stroke-width": "1", fill: "none", opacity: "0.5" }));
++  for (const cx of [28, 160, 292]) tableBack.appendChild(h(doc, "circle", { cx, cy: 30, r: "1.6", fill: PAPER.ink }));
++  svg.appendChild(tableBack);
++
++  // Layer 2: tabletop planks the five boxes sit on (seams + grain)
++  const tabletop = h(doc, "g", { class: "bg-layer", "data-layer": "tabletop", "aria-hidden": "true" });
++  const plankRows = [[46, 62], [108, 62], [170, 60]];
++  plankRows.forEach(([py, ph], i) => {
++    tabletop.appendChild(woodPiece(rectBuild(doc, -8, py, SVG_W + 16, ph, 2), plankTones[i], { shadow: false, edgeWidth: 1.7, grain: 0.3 }));
++  });
++  tabletop.appendChild(h(doc, "path", {
++    d: "M-8 108 L328 108 M-8 170 L328 170 M10 70 Q120 66 240 71 M16 140 Q140 136 260 141 M12 200 Q160 196 308 201",
++    stroke: woodDark, "stroke-width": "1.1", fill: "none", opacity: "0.45",
++  }));
++  svg.appendChild(tabletop);
++
++  // Layer 3: front lip of the carved wooden table (darker strip with pegs)
++  const tableFront = h(doc, "g", { class: "bg-layer", "data-layer": "table-front", "aria-hidden": "true" });
++  tableFront.appendChild(woodPiece(rectBuild(doc, -8, 226, SVG_W + 16, 22, 3), shade(EARTH.ochre, -0.2), { shadow: false, edgeWidth: 1.8, grain: 0.34 }));
++  tableFront.appendChild(h(doc, "path", { d: "M-8 233 Q160 230 328 234", stroke: woodDark, "stroke-width": "1", fill: "none", opacity: "0.5" }));
++  for (const cx of [36, 286]) tableFront.appendChild(h(doc, "circle", { cx, cy: 237, r: "1.6", fill: PAPER.ink }));
++  svg.appendChild(tableFront);
++}
++
++/** Build the standalone decorative backdrop SVG string (aria-hidden, focusable="false"). */
++export function backdropSvg({ p = "intention-bg" } = {}) {
++  const svg = h(strDoc, "svg", {
++    class: "intention-bg",
++    viewBox: `0 0 ${SVG_W} ${SVG_H}`,
++    "aria-hidden": "true",
++    focusable: "false",
++    preserveAspectRatio: "xMidYMid slice",
++  });
++  populateBackdrop(strDoc, svg, p);
++  return String(svg);
++}
++
++/** Build the DOM backdrop SVG element for mounting inside .intention-stage. */
++export function buildBackdrop(doc, uid) {
++  const svg = h(doc, "svg", {
++    class: "intention-bg",
++    viewBox: `0 0 ${SVG_W} ${SVG_H}`,
++    "aria-hidden": "true",
++    focusable: "false",
++    preserveAspectRatio: "xMidYMid slice",
++  });
++  populateBackdrop(doc, svg, `${uid}-bg`);
++  return svg;
++}
++
++/**
++ * Build the foreground state SVG for the intention stage: five face-up wooden boxes
++ * on the tabletop (clay-dark interiors, terracotta clay knobs), each holding one blank
++ * slip with abstract ruled lines, plus the empty woven-cotton opening place below them.
++ * The view flips the open box's lid (rotate 180deg about its top edge, in plane) and
++ * fades its slip in; every other lid stays closed. Returns { svg, far, mid, boxes }.
++ */
++export function buildStageArt(doc, uid, stageLabel) {
++  const svg = h(doc, "svg", {
++    class: "intention-art",
++    viewBox: `0 0 ${SVG_W} ${SVG_H}`,
++    role: "img",
++    "aria-label": stageLabel,
++    preserveAspectRatio: "xMidYMid meet",
++    focusable: "false",
++  });
++
++  const { defs } = paperDefs(doc, uid, { seed: 14 });
++  const grainId = `${uid}-grain`;
++  const woodGrainId = `${uid}-woodgrain`;
++  const clayShadeId = `${uid}-clayshade`;
++  defs.appendChild(grainPattern(doc, grainId, 43, shade(EARTH.ochre, -0.45)));
++  defs.appendChild(grainPattern(doc, woodGrainId, 47, shade(EARTH.ochre, -0.52)));
++  defs.appendChild(h(doc, "linearGradient", { id: clayShadeId, x1: "0", x2: "1" },
++    h(doc, "stop", { offset: "0", "stop-color": "#ffffff", "stop-opacity": "0.14" }),
++    h(doc, "stop", { offset: "0.35", "stop-color": "#000000", "stop-opacity": "0" }),
++    h(doc, "stop", { offset: "1", "stop-color": "#000000", "stop-opacity": "0.26" }),
++  ));
++  svg.appendChild(defs);
++
++  const piece = (build, color, opts) => paperPiece(doc, build, color, { grainId, ...opts });
++  const woodPiece = (build, color, opts) => paperPiece(doc, build, color, { grainId: woodGrainId, ...opts });
++
++  const woodFrame = shade(EARTH.ochre, -0.18);
++  const woodLip = shade(EARTH.ochre, -0.34);
++  const lidTone = shade(EARTH.ochre, -0.06);
++  const clayBody = EARTH.terracotta;
++  const clayDark = shade(clayBody, -0.3);
++  const clayWell = shade(clayBody, -0.24);
++
++  // Far layer: soft shadows under the boxes (parallax depth)
++  const far = h(doc, "g", { class: "intention-layer", "data-layer": "far", "aria-hidden": "true" });
++  for (const s of boxSpots) {
++    far.appendChild(h(doc, "ellipse", { cx: s.x, cy: BOX_TOP + BOX_H + 8, rx: 27, ry: 5, fill: PAPER.shadow }));
++  }
++  svg.appendChild(far);
++
++  // The five small boxes, face-up: wooden frame, clay-dark interior, one blank slip,
++  // and a hinged lid (top edge) with a terracotta clay knob near its front edge.
++  const boxesHost = h(doc, "g", { "data-part": "boxes", "aria-hidden": "true" });
++  const boxes = {};
++  for (const s of boxSpots) {
++    const root = h(doc, "g", { class: "i-box", "data-box": s.id, "data-open-now": "" });
++    // Box body and front face sliver
++    root.appendChild(woodPiece(rectBuild(doc, s.x - BOX_W / 2, BOX_TOP, BOX_W, BOX_H, 4), woodFrame, { edgeWidth: 1.9, grain: 0.34 }));
++    root.appendChild(woodPiece(rectBuild(doc, s.x - BOX_W / 2, BOX_TOP + BOX_H - 4, BOX_W, 8, 3), woodLip, { shadow: false, edgeWidth: 1.4, grain: 0.3 }));
++    // Clay-dark interior well with a throwing ring
++    root.appendChild(piece(rectBuild(doc, s.x - 18, BOX_TOP + 5, 36, 30, 3), clayWell, { shadow: false, edgeWidth: 1.3, grain: 0.26 }));
++    root.appendChild(h(doc, "rect", { x: s.x - 18, y: BOX_TOP + 5, width: 36, height: 30, rx: 3, fill: `url(#${clayShadeId})` }));
++    root.appendChild(h(doc, "path", { d: `M${s.x - 14} ${BOX_TOP + 16} Q${s.x} ${BOX_TOP + 19} ${s.x + 14} ${BOX_TOP + 16}`, stroke: clayDark, "stroke-width": "0.9", fill: "none", opacity: "0.45" }));
++    // The one blank slip inside (abstract ruled lines only, no words)
++    const slip = h(doc, "g", { class: "i-slip", "data-slip": s.id, opacity: "0" });
++    slip.appendChild(piece(rectBuild(doc, s.x - 15, BOX_TOP + 9, 30, 22, 2), "#fffaf0", { shadow: false, edgeWidth: 1.3, grain: 0.18 }));
++    slip.appendChild(h(doc, "path", {
++      d: `M${s.x - 10} ${BOX_TOP + 16} H${s.x + 9} M${s.x - 10} ${BOX_TOP + 21} H${s.x + 5} M${s.x - 10} ${BOX_TOP + 26} H${s.x + 7}`,
++      stroke: shade(EARTH.ochre, -0.42), "stroke-width": "1.1", fill: "none", opacity: "0.55", "stroke-linecap": "round",
++    }));
++    root.appendChild(slip);
++    // Hinged lid: covers the box when closed; the view rotates it 180deg about its
++    // top edge (transform-box: fill-box, origin 50% 0%) so it lies open behind the box.
++    const lid = h(doc, "g", { class: "i-lid", "data-lid": s.id });
++    lid.appendChild(woodPiece(rectBuild(doc, s.x - BOX_W / 2, BOX_TOP, BOX_W, BOX_H, 4), lidTone, { edgeWidth: 1.9, grain: 0.36 }));
++    lid.appendChild(h(doc, "rect", {
++      x: s.x - 18, y: BOX_TOP + 5, width: 36, height: 30, rx: 3,
++      fill: "none", stroke: shade(EARTH.ochre, -0.38), "stroke-width": "1", "stroke-dasharray": "4 3", opacity: "0.55",
++    }));
++    lid.appendChild(piece(() => h(doc, "circle", { cx: s.x, cy: BOX_TOP + 32, r: 3.6 }), clayBody, { shadow: false, edgeWidth: 1.2, grain: 0.18 }));
++    root.appendChild(lid);
++    boxesHost.appendChild(root);
++    boxes[s.id] = { root, lid, slip };
++  }
++  svg.appendChild(boxesHost);
++
++  // Mid layer: the empty woven-cotton opening place on the table below the boxes
++  // (the bare place beside the boxes where a box is opened; kept empty in every state).
++  const mid = h(doc, "g", { class: "intention-layer", "data-layer": "mid", "aria-hidden": "true" });
++  const pad = h(doc, "g", { "data-part": "cotton-pad" });
++  pad.appendChild(piece(pathBuild(doc, "M28 198 L292 198 L296 224 L24 224 Z"), PAPER.cream, { edgeWidth: 1.6, grain: 0.22 }));
++  pad.appendChild(h(doc, "path", { d: "M27 211 H293", stroke: mix(EARTH.indigo, PAPER.cream, 0.25), "stroke-width": "1.6", fill: "none", opacity: "0.7" }));
++  pad.appendChild(h(doc, "path", { d: "M64 203 V219 M160 203 V219 M256 203 V219", stroke: EARTH.terracotta, "stroke-width": "1.3", "stroke-linecap": "round", opacity: "0.65" }));
++  mid.appendChild(pad);
++  svg.appendChild(mid);
++
++  return { svg, far, mid, boxes };
++}
++
++/** Mirror a game state into the stage art: the front box flips open, others stay closed. */
++export function applyArt(art, game) {
++  const front = (game && game.front) || "";
++  for (const id of POINT_IDS) {
++    const b = art.boxes[id];
++    if (!b) continue;
++    const openNow = front === id;
++    put(b.lid, openNow ? "rotate(180deg)" : "rotate(0deg)");
++    if (b.slip.style) b.slip.style.opacity = openNow ? "1" : "0";
++    b.slip.setAttribute("opacity", openNow ? "1" : "0");
++    b.slip.setAttribute("data-open", openNow ? "1" : "");
++    b.root.setAttribute("data-open-now", openNow ? "1" : "");
++  }
++  return look(game || {});
++}
+diff --git a/runtime/stages/intention.style.mjs b/runtime/stages/intention.style.mjs
+index c5d298b..491633d 100644
+--- a/runtime/stages/intention.style.mjs
++++ b/runtime/stages/intention.style.mjs
+@@ -20,7 +20,13 @@ export const INTENTION_CSS = `
+ .intention p{margin:.4em 0}
+ .intention .intention-tag{display:inline-block;background:var(--it-note);color:var(--it-ink);border-radius:8px;padding:.1em .7em;font-size:.875em;line-height:1.6;margin:.2em 0}
+ .intention .intention-invite{font-size:1.25em;font-weight:700;margin:.3em 0 .5em}
+-.intention .intention-panel{background:var(--it-surface);color:var(--it-ink);border:2px solid var(--it-line);border-radius:14px;padding:.6em .8em .8em;touch-action:manipulation}
++.intention .intention-panel{background:var(--it-surface);color:var(--it-ink);border:2px solid var(--it-line);border-radius:14px;padding:.6em .8em .8em;touch-action:manipulation;box-shadow:0 4px 14px rgba(58,42,28,.16)}
++.intention .intention-stage{position:relative;width:100%;max-width:100%;border:2px solid var(--it-line);border-radius:14px;overflow:hidden;aspect-ratio:320/240;touch-action:manipulation;box-shadow:0 4px 14px rgba(58,42,28,.16);margin:.4em 0}
++.intention .intention-stage svg{display:block;width:100%;height:100%}
++.intention .intention-stage .intention-bg{position:absolute;inset:0;z-index:0;pointer-events:none}
++.intention .intention-stage .intention-art{position:relative;z-index:1;pointer-events:none}
++.intention .i-lid{transform-box:fill-box;transform-origin:50% 0%;transition:transform .5s ease}
++.intention .i-slip{transition:opacity .4s ease}
+ .intention .intention-sway{display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--it-accent);margin-left:.4em;animation:intention-sway 3s ease-in-out infinite}
+ .intention .intention-paneltitle{font-weight:700}
+ .intention .intention-caption{min-height:3.4em;background:var(--it-surface);color:var(--it-ink);border:1px solid var(--it-line);border-radius:10px;padding:.5em .8em;margin:.5em 0}
+diff --git a/runtime/stages/intention.view.mjs b/runtime/stages/intention.view.mjs
+index 27c2c83..4fcc367 100644
+--- a/runtime/stages/intention.view.mjs
++++ b/runtime/stages/intention.view.mjs
+@@ -8,6 +8,8 @@
+ import scene, { extras, text } from "../../content/scenes/intention.scene.mjs";
+ import { INTENTION_CSS } from "./intention.style.mjs";
+ import { POINT_IDS, allOpened, isOpened, openedCount, outcome, toneFor } from "./intention.mjs";
++import { applyArt, buildBackdrop, buildStageArt } from "./intention.art.mjs";
++import { createParallax, paperBackground } from "../view2d/paper.mjs";
+ 
+ const el_ = (doc, tag, attrs, ...kids) => {
+   const n = doc.createElement(tag);
+@@ -40,6 +42,12 @@ export function mount(el, ctx) {
+   style.textContent = INTENTION_CSS;
+   const tag = el_(doc, "p", { class: "intention-tag" }, `${text.tag}　·　${text.modelTag}`);
+   const invite = el_(doc, "p", { class: "intention-invite" }, scene.invite);
++  // Hand-made paper-cut stage (現代改編／示意): five face-up boxes on a wooden tabletop
++  // with the empty cotton opening place. Decorative only; the panel below is authoritative.
++  const stage = el_(doc, "div", { class: "intention-stage", style: `background:${paperBackground()}` });
++  const artBg = buildBackdrop(doc, uid);
++  const art = buildStageArt(doc, uid, text.stageLabel);
++  stage.append(artBg, art.svg);
+   const panelTitle = el_(doc, "p", { class: "intention-paneltitle" }, text.panelLabel, el_(doc, "span", { class: "intention-sway", "data-sway": "1", "aria-hidden": "true" }));
+   const panel = el_(doc, "section", { class: "intention-panel", "aria-label": text.panelLabel });
+   const pointsHost = el_(doc, "div", { class: "intention-points", role: "group", "aria-label": text.cardsLabel });
+@@ -96,14 +104,26 @@ export function mount(el, ctx) {
+     el_(doc, "p", { class: "intention-note" }, text.soundNote),
+     el_(doc, "p", null, bAgain));
+   closeHead.setAttribute("id", uid + "-ct");
+-  root.append(style, tag, invite, panel, caption, actions, readout, closing);
++  root.append(style, tag, invite, stage, panel, caption, actions, readout, closing);
+   el.appendChild(root);
+ 
+   // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
+   const mq = win && win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
+-  const calm = () => !!(ctx.reducedMotion || (ctx.comfort && ctx.comfort.on) || html.classList.contains("comfort") || (mq && mq.matches));
++  const calm = () => !!(ctx.reducedMotion || ctx.comfort === true || (ctx.comfort && ctx.comfort.on) || html.classList.contains("comfort") || (mq && mq.matches));
+   let disposed = false;
+-  const applyCalm = () => { root.setAttribute("data-calm", calm() ? "1" : "0"); };
++  const bgLayers = [
++    { el: artBg.querySelector('[data-layer="table-back"]'), depth: 0.18 },
++    { el: artBg.querySelector('[data-layer="tabletop"]'), depth: 0.34 },
++    { el: artBg.querySelector('[data-layer="table-front"]'), depth: 0.5 },
++    { el: art.far, depth: 0.3 },
++    { el: art.mid, depth: 0.6 },
++  ].filter((x) => x.el);
++  const parallax = createParallax(stage, bgLayers, { maxShift: 5, reducedMotion: calm() });
++  const applyCalm = () => {
++    const c = calm();
++    root.setAttribute("data-calm", c ? "1" : "0");
++    parallax.setReducedMotion(c);
++  };
+   const onMq = () => applyCalm();
+   if (mq && mq.addEventListener) mq.addEventListener("change", onMq);
+   const mo = win && win.MutationObserver ? new win.MutationObserver(applyCalm) : null;
+@@ -128,6 +148,7 @@ export function mount(el, ctx) {
+ 
+   function setCaption(msg) {
+     if (caption.textContent !== msg) caption.textContent = msg;
++    art.svg.setAttribute("aria-label", `${text.stageLabel}${msg}`);
+   }
+ 
+   function messageFor(prev, game) {
+@@ -153,6 +174,7 @@ export function mount(el, ctx) {
+       u.stateSpan.textContent = stateTextFor(game, id);
+       u.src.hidden = !now;
+     }
++    applyArt(art, game);
+     nothingOpen.hidden = game.front !== null;
+     // Retry stays operable in every state (with nothing open it only announces why there
+     // is nothing to put back), so it must not carry aria-disabled: dim it with data-idle.
+@@ -293,6 +315,7 @@ export function mount(el, ctx) {
+       for (const off of offs) off();
+       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
+       if (mo) mo.disconnect();
++      parallax.dispose();
+       root.remove();
+     },
+   };
+diff --git a/tests/v2/intention/e2e.mjs b/tests/v2/intention/e2e.mjs
+index e93a2d9..ccf970d 100644
+--- a/tests/v2/intention/e2e.mjs
++++ b/tests/v2/intention/e2e.mjs
+@@ -215,6 +215,49 @@ try {
+       await noOverflow(page, "start");
+     });
+ 
++    await R.T("D-4 paper-cut layers present, aria-hidden, five boxes closed, no svg text, no overflow", async () => {
++      const bg = page.locator(".intention-stage svg.intention-bg");
++      eq(await bg.count(), 1, "backdrop svg present");
++      eq(await bg.getAttribute("aria-hidden"), "true", "backdrop svg aria-hidden");
++      eq(await bg.getAttribute("focusable"), "false", "backdrop svg focusable=false");
++      eq(await page.locator(".intention-stage svg.intention-art").count(), 1, "stage art svg present");
++      eq(await page.locator(".intention-stage [data-part='boxes']").count(), 1, "boxes part present");
++      eq(await page.locator(".intention-stage [data-part='cotton-pad']").count(), 1, "cotton opening pad present");
++      const info = await page.evaluate(() => {
++        const stage = document.querySelector(".intention-stage");
++        const layers = [...document.querySelectorAll(".intention-stage [data-layer]")];
++        const boxes = [...document.querySelectorAll(".intention-stage [data-box]")];
++        const lids = [...document.querySelectorAll(".intention-stage .i-lid")];
++        const slips = [...document.querySelectorAll(".intention-stage .i-slip")];
++        return {
++          stageW: stage.getBoundingClientRect().width,
++          layerNames: layers.map((n) => n.dataset.layer),
++          layersHidden: layers.every((n) => n.getAttribute("aria-hidden") === "true"),
++          layersInteractive: layers.some((n) => n.querySelector("button,a,[tabindex]")),
++          boxIds: boxes.map((n) => n.dataset.box),
++          lidT: lids.map((n) => n.getAttribute("data-t")),
++          slipO: slips.map((n) => (n.style ? n.style.opacity : n.getAttribute("opacity"))),
++          paperPieces: document.querySelectorAll(".intention-stage .paper-piece").length,
++          filters: document.querySelectorAll(".intention-stage filter").length,
++          patterns: document.querySelectorAll(".intention-stage pattern").length,
++          svgText: document.querySelectorAll(".intention-stage svg text").length,
++          banned: /(halo|lotus|throne|temple|buddha)/i.test(stage.innerHTML),
++        };
++      });
++      ok(info.stageW > 100, "stage has non-zero width");
++      ok(info.layerNames.length >= 5, "backdrop+art layers present: " + info.layerNames.join(","));
++      ok(info.layersHidden, "every data-layer carries aria-hidden=true");
++      eq(info.layersInteractive, false, "layers contain no interactive elements");
++      eq(info.boxIds.join(","), POINT_IDS.join(","), "five boxes in point order");
++      ok(info.lidT.every((t) => t === "rotate(0deg)"), "all lids closed at start: " + info.lidT.join(" ; "));
++      ok(info.slipO.every((o) => o === "0" || o === ""), "all slips hidden at start: " + info.slipO.join(" ; "));
++      ok(info.paperPieces >= 12, "cut-paper pieces present: " + info.paperPieces);
++      ok(info.filters >= 2 && info.patterns >= 2, "paper grain filters/patterns present");
++      eq(info.svgText, 0, "no svg text elements (so no svg text fills to contrast)");
++      eq(info.banned, false, "no forbidden motifs in stage art");
++      await noOverflow(page, "d4-layers");
++    });
++
+     await R.T("every action is a real <button> (no div/span with click handlers on the stage)", async () => {
+       const bad = await page.evaluate(() => [...document.querySelectorAll(".intention [data-act], .intention .intention-points *")].filter((n) => n.tagName !== "BUTTON" && n.tagName !== "SPAN" && n.tagName !== "DIV").length);
+       eq(bad, 0, "non-button actions");
+@@ -251,6 +294,26 @@ try {
+       await noOverflow(page, "closing");
+     });
+ 
++    await R.T("D-4 boxes mirror open state: front lid flipped, others closed, stage unobstructed, no overflow", async () => {
++      const info = await page.evaluate(() => {
++        const stage = document.querySelector(".intention-stage");
++        const boxes = [...document.querySelectorAll(".intention-stage [data-box]")];
++        const sb = stage.getBoundingClientRect();
++        return {
++          openNow: boxes.map((n) => n.dataset.box + "=" + n.getAttribute("data-open-now")),
++          lidT: boxes.map((n) => ({ box: n.dataset.box, t: n.querySelector(".i-lid")?.getAttribute("data-t"), slip: n.querySelector(".i-slip")?.style.opacity })),
++          inside: boxes.map((n) => { const r = n.getBoundingClientRect(); return r.width > 0 && r.left >= sb.left - 1 && r.right <= sb.right + 1 && r.top >= sb.top - 1 && r.bottom <= sb.bottom + 1; }),
++        };
++      });
++      const open = info.lidT.filter((x) => x.t === "rotate(180deg)");
++      eq(open.length, 1, "exactly one lid flipped open");
++      eq(open[0].box, "path", "the front point (path, last opened) is the open box");
++      eq(open[0].slip, "1", "open box slip visible");
++      ok(info.lidT.filter((x) => x.box !== "path").every((x) => x.t === "rotate(0deg)" && x.slip === "0"), "other lids closed, slips hidden");
++      ok(info.inside.every(Boolean), "all boxes inside the stage box (art hides no state)");
++      await noOverflow(page, "d4-boxes-open");
++    });
++
+     await R.T("closing has 你看到的 / 經文說的 / 模型的限制; quotes, differences and limits are literal registry text with id+field captions", async () => {
+       const c = await page.locator(".intention-closing").innerText();
+       for (const hd of ["你看到的", "經文說的", "模型的限制"]) ok(c.includes(hd), "missing " + hd);
+@@ -485,6 +548,16 @@ try {
+       await dragPoint(page, "result");
+       await checkOpenPoint(page, "result");
+     });
++    await R.T("reduced motion: D-4 layers present, lids and slips do not animate", async () => {
++      const info = await page.evaluate(() => ({
++        layers: document.querySelectorAll(".intention-stage [data-layer]").length,
++        lidTr: getComputedStyle(document.querySelector(".intention-stage .i-lid")).transitionDuration,
++        slipTr: getComputedStyle(document.querySelector(".intention-stage .i-slip")).transitionDuration,
++      }));
++      ok(info.layers >= 5, "layers present under reduced motion: " + info.layers);
++      eq(info.lidTr, "0s", "lid transition stopped");
++      eq(info.slipTr, "0s", "slip transition stopped");
++    });
+     await R.T("zero console errors", async () => { eq(errs.length, 0, errs.join(" | ")); });
+     await ctx.close();
+   }
+@@ -564,6 +637,82 @@ try {
+     await ctx.close();
+   }
+ 
++  R.group("theme-contrast");
++  for (const width of [320, 1440]) {
++    const { ctx, page, errs } = await open(width, { touch: width < 1000 });
++    await page.evaluate(() => new Promise((res, rej) => {
++      const l = document.createElement("link");
++      l.rel = "stylesheet";
++      l.href = "/runtime/ui/v2.css";
++      l.onload = res;
++      l.onerror = () => rej(new Error("failed to load /runtime/ui/v2.css"));
++      document.head.appendChild(l);
++    }));
++    const checkContrast = () => page.evaluate(() => {
++      const parseRgb = (str) => {
++        const m = String(str).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
++        return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])] : null;
++      };
++      const blend = (fg, bg) => [
++        fg[0] * fg[3] + bg[0] * (1 - fg[3]),
++        fg[1] * fg[3] + bg[1] * (1 - fg[3]),
++        fg[2] * fg[3] + bg[2] * (1 - fg[3]),
++        1,
++      ];
++      const effectiveBg = (el) => {
++        const chain = [];
++        for (let cur = el; cur; cur = cur.parentElement) chain.push(cur);
++        let acc = [255, 255, 255, 1];
++        for (let i = chain.length - 1; i >= 0; i--) {
++          const c = parseRgb(getComputedStyle(chain[i]).backgroundColor);
++          if (c && c[3] > 0) acc = c[3] >= 1 ? c : blend(c, acc);
++        }
++        return acc;
++      };
++      const lum = ([r, g, b]) => {
++        const f = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
++        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
++      };
++      const ratio = (c1, c2) => {
++        const l1 = lum(c1), l2 = lum(c2);
++        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
++      };
++      const bad = [];
++      for (const n of document.querySelectorAll(".intention *")) {
++        if (n.closest("svg, style, [hidden]")) continue;
++        const own = [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
++        if (!own) continue;
++        const cs = getComputedStyle(n);
++        if (cs.display === "none" || cs.visibility === "hidden") continue;
++        const fg = parseRgb(cs.color);
++        const bg = effectiveBg(n);
++        if (!fg || !bg) continue;
++        const cr = ratio(fg[3] < 1 ? blend(fg, bg) : fg, bg);
++        if (cr < 4.5) bad.push(`${n.tagName}.${n.className} ${cr.toFixed(2)}:1 "${n.textContent.trim().slice(0, 12)}"`);
++      }
++      return bad;
++    });
++    for (const theme of ["light", "dark"]) {
++      await R.T(`w${width} ${theme}: all text pairs >= 4.5:1 across states, no svg text, no horizontal overflow`, async () => {
++        await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
++        await press(page, "click", "reset");
++        eq(await page.locator(".intention-stage svg text").count(), 0, "no svg text fills to contrast");
++        let bad = await checkContrast();
++        eq(bad.length, 0, `${theme} start contrast: ${JSON.stringify(bad)}`);
++        await noOverflow(page, `${theme}-start-${width}`);
++        await pressPoint(page, "click", "arising");
++        bad = await checkContrast();
++        eq(bad.length, 0, `${theme} one-open contrast: ${JSON.stringify(bad)}`);
++        for (const p of ["diversity", "result", "cessation", "path"]) await pressPoint(page, "click", p);
++        bad = await checkContrast();
++        eq(bad.length, 0, `${theme} all-opened/closing contrast: ${JSON.stringify(bad)}`);
++        await noOverflow(page, `${theme}-closing-${width}`);
++      });
++    }
++    await R.T(`w${width}: zero console errors in theme-contrast`, async () => { eq(errs.length, 0, errs.join(" | ")); });
++    await ctx.close();
++  }
++
+   R.group("dispose");
+   {
+     const { ctx, page, errs } = await open(390, { touch: false, track: true });

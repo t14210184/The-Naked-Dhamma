@@ -2,6 +2,20 @@
 
 本檔是 R11_REBUILD 施工的**營運規格**：誰做什麼、何時喚醒裁決者、遇到什麼狀況如何處理。內容資格以 [CONSTITUTION.md](../CONSTITUTION.md) 與 [CONSTRUCTION_R9.md](CONSTRUCTION_R9.md) 為最高依據，本檔不放寬任何一條。
 
+## ★ 2026-12-11 Claude 停機交接（新總控：Gemini 4 Neon）
+
+**狀態：Claude Cloud 監督器 r11d v2.2.8 已以 `r11d.stop` 正常停止；Claude 不再自行啟動第二套整合者。** Claude 只保留為重大事故與獨立裁決備援。
+
+- **已整合（GitHub 實際 HEAD，勿重做）**：`aa192cb5` = m-t309..t312（CI 9/9 綠，run 48714394819）；之前 643ab2e(runwin01)、b9d42cf(quest)、ca235a0 皆綠。已整合票見 `content/ops/r11/ready/done/*/` 與 git log。
+- **未整合但已完成（可恢復，勿重派）**：
+  1. Muse 批 q04（t313 fruit、t314 intention、t315 jhana、t316 kamma）：rc=0，四票 round1 gate PASS（`muse/state/verdicts.tsv`），尚未 staged；補丁在 `content/ops/r11/tickets/t31[3-6]/patch.diff`，批檔在 `queues/running/q04.{tsv,rc}`。接手者還原後走原 muse_finish→staging→cycle_close 流程（重新跑 contrast gate），不重新施工。
+  2. AGY #71（task `r11-agy-audit-aa192cb5-aa192cb5`）：COMPLETED、遠端 `agy-delivery/r11-agy-audit-aa192cb5-aa192cb5-a@b9fa9d0f`（父 aa192cb5，1 檔）、supervisor VERIFIED，已 staged 為 `ready/a-71.diff`+`.meta`。待 cycle_close 整合→CI 綠→以 completed 關閉 #71。其 `FIX friend:` 兩行（calm() 未讀 ctx.comfort；drag 監聽應掛 window）經 Claude 讀碼確認，整合時由 muse_fix_from_audit 自動轉 Muse 票。
+- **仍有效租約（防重複認領）**：AGY **#72**（task `r11-agy-audit-b9d42cff-aa192cb5`，quest 稽核）OPEN，記錄於 `agy/open.tsv`；交付預期在 `agy-delivery/r11-agy-audit-b9d42cff-aa192cb5-a`。AGY_MAX_OPEN=1：#72 終態前不得再派 AGY。Muse：無執行中程序；待派 q05–q09（`queues/pending/`）。
+- **擱置（逐張放回）**：`agy/held` 中 audit-7019d9a、audit-ad835192、audit-ca235a02、r1-a0-infra、r1-audit-22175cf2、r1-audit-3324d1db、r1-audit-3e7d8ac6（未鏡像者以 ops 前次提交為準）。
+- **返工計數**：fixcount quest=3（已達上限，再失敗即升級裁決）、anatta=1、dead=1、jhana=1。Muse 返工上限 3 輪不變。
+- **不變約束**：AGY 四項 mandatory checks（v2-unit、build-v2-check、verify-product-state、verify-content-scope）；R3-A 路徑限制（AGY 不得改 tests/v2/run.mjs、tests/v2/shared/、scripts/）；AGY 唯一模型 gemini-4-hydrogen-high、禁止自動備援及付費；Muse 僅用既有免費模型與授權期限；空交付不算；最多 4 平行；不改憲法、不推 main、不合併、不部署、真人/裝置驗收維持 NOT_RUN。
+- **接手步驟**：讀 Issue #11→PR #10 實際 HEAD（預期為本 ops 提交，父 aa192cb5）→ `restore.sh`（會建 `r11d.stop`，不自動啟動）→ 確認 #72 狀態 → 由單一控制器恢復；同時間只能有一個整合者推送本分支（commit-push.sh 的遠端 SHA 比對會拒絕過期基準）。
+
 ## 0. 新 Session 初始化（不得略過）
 
 只讀 Issue #11 與本手冊**不足以**開工。依序：
@@ -50,6 +64,9 @@
    - **R3-A**：AGY 不得自主修改 `tests/v2/run.mjs`、`tests/v2/shared/`、`scripts/`。任何允許路徑觸及上述者，監督程式不派發，移入 `agy/blocked/` 並升級 minor。基礎設施問題只派「限定範圍根因診斷＋修復方案」（只寫 `content/reviews/`），由具權限的整合者實作。不得解除 R3-A。
    - **檢查項（v2.2.3）**：每張AGY票一律帶四項 `v2-unit`、`build-v2-check`、`verify-product-state`、`verify-content-scope`（Worker OWNER_GATE_POLICY強制；#67以兩項被REJECTED_VALIDATION）。v2.2.1的審查票兩項例外已撤回，不得放寬Worker限制；審查票範圍仍由allowed_paths／expected_files限定。#66實為a0-infra票`empty_diff`，非檢查項造成。
    - **交付守則（v2.2.4）**：#66（407秒）、#68（92秒）四項檢查下皆`empty_diff`。比對唯一完成的#59／#60：當時提示含〔Delivery guard〕與共同硬規則（約4 KB），監督程式生成的提示僅約1 KB且缺此段。v2.2.4起每張票提示末尾逐字附加`agy/common-guard.txt`（取自#33已驗證文字）及〔Deliverable〕段：必須以檔案編輯工具寫入每個expected file，聊天回覆或分析不算交付；Worker不提供shell，未執行項目寫NOT_RUN。審查票另列每場景須讀的檔案。不改Worker限制、模型或檢查項。
+   - **Worker端v2-unit（v2.2.5）**：#69首次真正寫檔（12,655 bytes），其餘三項PASS，僅v2-unit在Windows Worker失敗；Linux同基準2,939/2,939通過。輸出止於檔案清單、無任何測試輸出：`tests/v2/run.mjs`以絕對路徑把全部測試檔放在單一命令列，200檔（26eca8d4）通過、245／249檔失敗，符合Windows命令列32,767字元上限。修正交Muse（runwin01：相對路徑＋分批、每批皆執行、任一批失敗即失敗、不刪不略任何測試）；AGY依R3-A不得改此檔。修正整合前以`agy/hold`暫停AGY派發，避免票券在同一原因上耗盡唯一重派。
+   - **稽核票只列真實場景（v2.2.6）**：#70（audit-643ab2e2）empty_diff，原因為監督程式工單缺陷：稽核場景清單含`contrast`（主題對比測試套件，非場景，`content/scenes/contrast.scene.mjs`不存在），來自Muse佇列列欄位而未經`scenes_of`過濾。cycle_close現只保留存在`content/scenes/<名>.scene.mjs`者；稽核提示改為「先建立含標題與空結果表的交付檔，再邊讀邊填；缺檔場景列NOT_RUN並註明原因」。#70以not_planned結案、不重派（工單缺陷非Worker責任），證據與工作樹保留。runwin01整合後實測2,939/2,939（Muse自評過度陳述，以本機獨立實測為準）。
+   - **序列閘門不得餓死AGY（v2.2.7）**：muse_finish逐票執行gate（每票約4–7分鐘），期間主迴圈的agy_check／agy_post不會執行，導致audit-b9d42cff重啟後未張貼、終態工單不能即時收件。現於每票閘門前先執行agy_check與agy_post（變數已核對無衝突）。
    - 模型只能是 `gemini-4-hydrogen-high`，effort 只能是 `high`；禁止其他模型、其他等級、自動備援與付費模式。工單本文明載此限制。
 4. **Muse**：
    - 逐佇列（每佇列 4 場景）在週期基準上施工。autopilot 以分離程序執行（`muse/running/<佇列>.tsv/.pid/.rc`），監督迴圈每輪只輪詢，**AGY 收件、裁決與摘要不等待 Muse**。程序無結束碼即消失（容器回收）時，已有判定者照常進 gate，未完成票只重新排入一次（`<佇列>-resume`）。

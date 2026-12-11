@@ -1,0 +1,1077 @@
+diff --git a/assets/v2/kamma/backdrop.svg b/assets/v2/kamma/backdrop.svg
+new file mode 100644
+index 0000000..46935da
+--- /dev/null
++++ b/assets/v2/kamma/backdrop.svg
+@@ -0,0 +1,75 @@
++<svg xmlns="http://www.w3.org/2000/svg" class="kamma-bg" viewBox="0 0 320 240" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice">
++  <defs>
++    <filter id="kamma-asset-fiber" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
++      <feTurbulence type="fractalNoise" baseFrequency="0.9 0.55" numOctaves="2" seed="6" result="noise"/>
++      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.12  0 0 0 0.5 -0.17" result="speck"/>
++      <feComposite in="speck" in2="SourceGraphic" operator="in" result="grain"/>
++      <feMerge>
++        <feMergeNode in="SourceGraphic"/>
++        <feMergeNode in="grain"/>
++      </feMerge>
++    </filter>
++    <pattern id="kamma-asset-grain" width="14" height="14" patternUnits="userSpaceOnUse">
++      <line x1="2.2" y1="3.3" x2="4.4" y2="4.7" stroke="#6f521d" stroke-width="0.5" stroke-linecap="round" opacity="0.5"/>
++      <line x1="9.3" y1="2" x2="11.2" y2="3.6" stroke="#6f521d" stroke-width="0.5" stroke-linecap="round" opacity="0.45"/>
++      <line x1="5" y1="9.5" x2="7.4" y2="10.3" stroke="#6f521d" stroke-width="0.5" stroke-linecap="round" opacity="0.55"/>
++      <line x1="11.5" y1="8.6" x2="12.9" y2="10.7" stroke="#6f521d" stroke-width="0.5" stroke-linecap="round" opacity="0.4"/>
++      <line x1="1.4" y1="12.1" x2="3.7" y2="11.4" stroke="#6f521d" stroke-width="0.5" stroke-linecap="round" opacity="0.5"/>
++    </pattern>
++  </defs>
++  <rect x="-8" y="-8" width="336" height="256" fill="#efdcae" filter="url(#kamma-asset-fiber)"/>
++  <rect x="-8" y="-8" width="336" height="62" fill="#f4e6bf" opacity="0.65"/>
++  <g class="bg-layer" data-layer="sky-hills" aria-hidden="true">
++    <circle cx="292" cy="40" r="13" fill="#f6e9bf" stroke="#f4ecd8" stroke-width="1.5"/>
++    <g class="k-clouds" data-part="clouds">
++      <ellipse cx="52" cy="20" rx="20" ry="6" fill="#fffaf0" stroke="#f4ecd8" stroke-width="1.2"/>
++      <ellipse cx="150" cy="14" rx="16" ry="5" fill="#fffaf0" stroke="#f4ecd8" stroke-width="1.2"/>
++      <ellipse cx="222" cy="22" rx="17" ry="5.5" fill="#fffaf0" stroke="#f4ecd8" stroke-width="1.2"/>
++    </g>
++    <path d="M-10 124 Q54 88 118 114 Q168 92 224 118 L224 140 L-10 140 Z" fill="#87a06b" stroke="#f4ecd8" stroke-width="1.8" stroke-linejoin="round"/>
++    <path d="M-10 124 Q54 88 118 114 Q168 92 224 118 L224 140 L-10 140 Z" fill="url(#kamma-asset-grain)" opacity="0.24"/>
++    <path d="M150 126 Q216 92 284 114 Q312 102 334 118 L334 140 L150 140 Z" fill="#6b8550" stroke="#f4ecd8" stroke-width="2" stroke-linejoin="round"/>
++    <path d="M150 126 Q216 92 284 114 Q312 102 334 118 L334 140 L150 140 Z" fill="url(#kamma-asset-grain)" opacity="0.26"/>
++  </g>
++  <g class="bg-layer" data-layer="shelter" aria-hidden="true">
++    <rect x="10" y="24" width="6.5" height="120" rx="2" fill="#77571e" stroke="#f4ecd8" stroke-width="1.5"/>
++    <rect x="10" y="24" width="6.5" height="120" rx="2" fill="url(#kamma-asset-grain)" opacity="0.28"/>
++    <rect x="-8" y="20" width="104" height="7" rx="2" fill="#946b25" stroke="#f4ecd8" stroke-width="1.5"/>
++    <path d="M-2 27 L16 27 L14 72 Q6 75 -2 71 Z" fill="#f1e6cc" stroke="#f4ecd8" stroke-width="1.4" stroke-linejoin="round"/>
++    <path d="M-2 62 H15 M-2 67 H14" stroke="#5f6689" stroke-width="1.5" fill="none" opacity="0.75"/>
++    <path d="M-8 -4 L104 -4 L98 24 L80 18 L64 25 L48 18 L32 25 L16 18 L-8 23 Z" fill="#c9a34a" stroke="#f4ecd8" stroke-width="1.8" stroke-linejoin="round"/>
++    <path d="M-8 -4 L104 -4 L98 24 L80 18 L64 25 L48 18 L32 25 L16 18 L-8 23 Z" fill="url(#kamma-asset-grain)" opacity="0.34"/>
++    <path d="M-8 -4 L94 -4 L88 16 L72 11 L56 17 L40 11 L24 17 L10 11 L-8 16 Z" fill="#dcb95e" stroke="#f4ecd8" stroke-width="1.6" stroke-linejoin="round"/>
++    <path d="M-8 -4 L94 -4 L88 16 L72 11 L56 17 L40 11 L24 17 L10 11 L-8 16 Z" fill="url(#kamma-asset-grain)" opacity="0.3"/>
++    <path d="M12 2 L10 19 M28 2 L26 19 M44 2 L42 19 M60 2 L58 19 M76 2 L74 19 M90 2 L88 19" stroke="#77571e" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
++    <path d="M9.5 20 L16.5 26 M16.5 20 L9.5 26" stroke="#b5573a" stroke-width="1.6" stroke-linecap="round"/>
++  </g>
++  <g class="bg-layer" data-layer="far-bank" aria-hidden="true">
++    <rect x="216" y="128" width="100" height="4" rx="1.5" fill="#946b25" stroke="#f4ecd8" stroke-width="1.2"/>
++    <rect x="216" y="138" width="100" height="4" rx="1.5" fill="#946b25" stroke="#f4ecd8" stroke-width="1.2"/>
++    <rect x="222" y="122" width="5" height="26" rx="1.5" fill="#77571e" stroke="#f4ecd8" stroke-width="1.2"/>
++    <rect x="258" y="122" width="5" height="26" rx="1.5" fill="#77571e" stroke="#f4ecd8" stroke-width="1.2"/>
++    <rect x="294" y="122" width="5" height="26" rx="1.5" fill="#77571e" stroke="#f4ecd8" stroke-width="1.2"/>
++    <path d="M26 152 Q28 139.9 29.5 131.7 Q30.2 140.9 29.8 152 Z" fill="#5d7a3a" stroke="#f4ecd8" stroke-width="1.1" stroke-linejoin="round"/>
++    <path d="M22.5 152 Q24 139.9 21 131.5 Q26.5 140.8 24.5 152 Z" fill="#4c5e36" stroke="#f4ecd8" stroke-width="1.1" stroke-linejoin="round"/>
++    <path d="M30.5 152 Q32 139.9 33.5 131.5 Q34.2 140.9 33.8 152 Z" fill="#4c5e36" stroke="#f4ecd8" stroke-width="1.1" stroke-linejoin="round"/>
++    <path d="M192.5 152 Q194 139.3 195.5 130.6 Q196.2 139.8 195.8 152 Z" fill="#5d7a3a" stroke="#f4ecd8" stroke-width="1.1" stroke-linejoin="round"/>
++    <path d="M189 152 Q190.5 139.3 187 130.3 Q192.5 139.6 191 152 Z" fill="#4c5e36" stroke="#f4ecd8" stroke-width="1.1" stroke-linejoin="round"/>
++    <path d="M196.5 152 Q198 139.3 199.5 130.3 Q200.2 139.8 199.8 152 Z" fill="#4c5e36" stroke="#f4ecd8" stroke-width="1.1" stroke-linejoin="round"/>
++    <path d="M302.5 152 Q304 138.7 305.5 128.9 Q306.2 139.2 305.8 152 Z" fill="#5d7a3a" stroke="#f4ecd8" stroke-width="1.1" stroke-linejoin="round"/>
++    <path d="M299 152 Q300.5 138.7 297 128.6 Q302.5 138.4 301 152 Z" fill="#4c5e36" stroke="#f4ecd8" stroke-width="1.1" stroke-linejoin="round"/>
++    <path d="M306.5 152 Q308 138.7 309.5 128.6 Q310.2 139.2 309.8 152 Z" fill="#4c5e36" stroke="#f4ecd8" stroke-width="1.1" stroke-linejoin="round"/>
++  </g>
++  <g class="bg-layer" data-layer="earth-ground" aria-hidden="true">
++    <path d="M-8 142 Q88 138 176 142 Q256 139 332 143 L332 162 L-8 162 Z" fill="#cb9c3c" stroke="#f4ecd8" stroke-width="1.8" stroke-linejoin="round"/>
++    <path d="M-8 142 Q88 138 176 142 Q256 139 332 143 L332 162 L-8 162 Z" fill="url(#kamma-asset-grain)" opacity="0.28"/>
++    <path d="M-8 154 L332 154 L332 248 L-8 248 Z" fill="#c58f2f" stroke="#f4ecd8" stroke-width="1.8" stroke-linejoin="round"/>
++    <path d="M-8 154 L332 154 L332 248 L-8 248 Z" fill="url(#kamma-asset-grain)" opacity="0.32"/>
++    <path d="M-8 220 Q160 216 332 222 L332 248 L-8 248 Z" fill="#ab7d29" stroke="#f4ecd8" stroke-width="1.5" stroke-linejoin="round"/>
++    <path d="M-8 220 Q160 216 332 222 L332 248 L-8 248 Z" fill="url(#kamma-asset-grain)" opacity="0.3"/>
++    <path d="M12 180 Q94 176 176 182 M184 194 Q248 190 308 196" stroke="#946b25" stroke-width="1.1" fill="none" opacity="0.48"/>
++    <ellipse cx="24" cy="232" rx="5" ry="2.8" fill="#9d8c73" stroke="#f4ecd8" stroke-width="1.1"/>
++    <ellipse cx="302" cy="228" rx="4.5" ry="2.5" fill="#9d8c73" stroke="#f4ecd8" stroke-width="1.1"/>
++    <ellipse cx="288" cy="235" rx="3.4" ry="2" fill="#9d8c73" stroke="#f4ecd8" stroke-width="1.1"/>
++  </g>
++</svg>
+diff --git a/content/reviews/muse-t316.md b/content/reviews/muse-t316.md
+new file mode 100644
+index 0000000..b9b246e
+--- /dev/null
++++ b/content/reviews/muse-t316.md
+@@ -0,0 +1,201 @@
++# Muse t316 — kamma （四例分開看）: D-4 hand-made paper-cut layers + clay/wood material look
++
++Scope: `runtime/stages/kamma.art.mjs` (new), `runtime/stages/kamma.view.mjs` (art extraction +
++stage/parallax/comfort wiring only), `runtime/stages/kamma.style.mjs`,
++`assets/v2/kamma/backdrop.svg` (new hand-authored snapshot), `tests/v2/kamma/e2e.mjs`
++(additive only), `tests/v2/kamma/art.test.mjs` (new), and this review. Untouched: the reducer
++(`runtime/stages/kamma.mjs`), all events (`OBSERVE`/`RETRY` dispatch paths and the drag-to-robe/mat
++rule), labels and scripture/registry text (`content/scenes/kamma.scene.mjs`), the harness,
++`scripts/data/*`, `scripts/build-v2.mjs`, and `s/kamma.html`. No existing e2e (or unit) assertion
++was deleted, skipped, or loosened; every e2e test change is an inserted group. Inline SVG/CSS
++and small hand-authored SVG assets only — no three.js, no esbuild, no external fonts, no network
++requests (the SVG `xmlns` namespace string in the asset file is not a fetch; `url(#…)` refs are
++internal SVG defs).
++
++## Content compliance (what the picture may show)
++
++The scene text (`content/scenes/kamma.scene.mjs`) names only the modern-adaptation model: the
++invite and `staticFrames` say four illustrated people stand in a row, each with a small card in
++front that lights when that person is observed one at a time; `text.dragHint`/`startCaption` name
++the tray holding the four cards; `closing.saw` repeats exactly that and warns against inferring
++anyone's past from a present result. The new picture adds nothing beyond that:
++
++- **People / D-5 / scene-specific line:** the four illustrated people are drawn exactly as the
++  earlier inline art drew them — plain robe shapes with featureless heads (plain circle plus a
++  simple hair cap, no face features at all; the word "featureless" and that drawing are unchanged,
++  and `tests/v2/kamma/scene.test.mjs` still asserts no identifiable religious markers in the view
++  and style sources). No religious figure of any kind appears, front, back, or at a distance, so
++  a fortiori there is no identifiable Buddha face. All four figures are the same size and pose
++  with the same featureless heads; the four robe colours differ as plain hues (moss, terracotta,
++  indigo, ochre — the earlier art's colours) and are not coded good/bad, bright/dark, rewarded or
++  punished. Nobody is shown suffering, blamed, sick, poor, or harmed, and no destination of any
++  kind is pictured — there is no hell torment, no paradise, no ascent or descent path.
++- **Objects named by the text, and only those:** four people in a row, a woven mat in front of
++  each (the visible drop targets from the earlier art, kept element-for-element), one wooden tray
++  holding four small cards, and the per-person highlight ring (state indicator, unchanged). The
++  cards carry no words in the picture (two ruled decorative lines only, as before), so no
++  tradition's summary is merged, paraphrased, or quoted in the art; the per-case registry
++  summaries, citations, and closing quotes remain separate unchanged HTML card blocks and text.
++- **Versions never merged:** the two witnesses (MN 136 / MA 171) list the four judgment rows in
++  different orders. That difference stays in the registry `differences` field shown verbatim on
++  the built page and in the separate HTML case blocks; the picture shows only the four people
++  and four blank cards common to the scene, with no witness-specific detail, order, or wording
++  drawn in. Nothing from one version is merged into one picture.
++- **Material dressing:** a thatch-and-timber shelter corner with a plain woven cotton cloth, a
++  far timber fence, cut-paper reeds and grass tufts, rammed-earth ground with contour lines and
++  pebbles, a woven straw runner under the mats, and the carved wooden tray (plank, lip, legs,
++  grain line, corner pegs, wood-grain pattern) are generic historical-material framing for the
++  named people/mats/tray model, in the accepted salt/metta manner. No halo, lotus throne, temple
++  architecture, or later-period prop appears (asserted in the new e2e checks).
++- **No merit/karma quantity, no ledger:** nothing depicts merit or karma as a number, coin,
++  score, gauge, scale, or ledger; the four cards are identical in size and carry no marks, and
++  observing a person changes only which card stands in front of them (the pre-existing reducer
++  behaviour). The existing e2e forbidden-wording check over the visible text is unchanged and
++  still passes by inspection (new art comments carry none of the forbidden product terms).
++
++## What changed
++
++1. **`runtime/stages/kamma.art.mjs` (new, 281 lines)** — original procedural SVG builders in the
++   accepted hand-cut style (pale cut edge + darker rim + fibre grain, cf. `assets/v2/drum`,
++   `assets/v2/metta`, `assets/v2/salt` and their `*.art.mjs`):
++   - `populateBackdrop` / `buildBackdrop` / `backdropSvg`: fibre-filtered paper sheet,
++     `sky-hills` layer (`:76`, flat sun disk with no glow, drifting cut-paper clouds, the two low
++     hills from the earlier art extended to the edges), `shelter` layer (`:88`, thatch-and-timber
++     corner with post, cord lashing, plain woven cotton cloth), `far-bank` layer (`:104`, timber
++     fence rails and reed tufts), `earth-ground` layer (`:122`, rammed-earth bands, contours,
++     pebbles). Every layer is `<g data-layer="…" aria-hidden="true">`.
++   - `buildStageArt` (`:166-281`): `far` layer (grass tufts along the ground line), `mid` layer
++     (woven straw runner under the mats), the four highlight rings (unchanged), the four woven
++     mats (`data-part="mat-…"`, same ellipse geometry as before plus a decorative inner stitch
++     ellipse that is pointer-transparent and is not the hit-tested element), the four people
++     (`data-part="robe-…"`, `data-drop`, same robe/head paths and `km-sway` groups as before,
++     plus a hem band and a centre seam inside the robe silhouette), the carved wooden tray
++     (`data-part="tray"`, wood-grain pattern), and the four cards (unchanged home/given spots,
++     hit rect, card rect, and ruled lines). Exports `SVG_W`/`SVG_H`/`PEOPLE_X`/`MAT_Y`/
++     `tokenSpots` with the earlier geometry verbatim (first card given−home is still `(−88, −)`);
++     returns `{ svg, far, mid, rings, mats, robes, tokens, parts }` for the view, like salt/metta.
++     The art svg is `role="img"` labelled with the existing `text.stageLabel`; the view keeps
++     that label in step with the caption. No SVG `<text>` elements exist anywhere in the art, so
++     there are no SVG text fills beyond the measured zero-element case asserted in e2e.
++2. **`runtime/stages/kamma.view.mjs`** — art extraction and stage wiring only; reducer events,
++   labels, captions, drag rule (drop tested against the robe/mat bounding boxes), sound, focus,
++   and dispose logic otherwise unchanged (the DOM construction, render, actions, and drag code
++   are byte-identical in behaviour to the base view; the inline `buildArt` moved to
++   `kamma.art.mjs`):
++   - imports the art builders and `createParallax` (`:13-15`); builds `.kamma-stage` as backdrop
++     svg + art svg (`:44-46`). The backdrop is `pointer-events:none` (CSS), so card dragging on
++     the robes/mats/cards in the foreground svg is unaffected.
++   - comfort detection now also honours a `ctx.comfort` object (`{on, subscribe}`, as supplied by
++     the product lifecycle in `runtime/core/lifecycle.mjs`) in addition to the previous boolean/
++     `html.comfort`/media-query paths (`:95-99`); `applyCalm` sets `data-comfort` and gates
++     parallax (`:111-116`), and the subscription is dropped in `dispose()`.
++   - parallax over the 4 backdrop layers + `far`/`mid` (`:101-109`), disabled whenever calm and
++     disposed in `dispose()` (`:312`) alongside the existing observers/listeners.
++3. **`runtime/stages/kamma.style.mjs`** — stage layering (absolute backdrop behind relative art,
++   `overflow:hidden`, `width:100%`, soft shadow: `:16-19`) and theme-variable text colours:
++   new `--km-muted:var(--muted,#54463a)` (`:6`) replaces the old `opacity:.85` dimming on
++   `.kamma-note` (`:30`) and `blockquote cite` (`:34`), tag gets explicit ink-on-note colour
++   (`:14`), caption/readout/closing get explicit ink colour, and `[data-comfort="1"]` mirrors the
++   `html.comfort` rules (`:57-60`). A gentle cloud drift (`kamma-drift`, `:53-54`) joins the
++   existing sway. All unit-tested rules are kept in selector and effect: comfort 28px text,
++   56px/48px control minima, the three motion-off rules, the `kamma-sway` keyframes, and the
++   focus outline (`tests/v2/kamma/style.test.mjs` selectors re-checked rule by rule).
++4. **`tests/v2/kamma/e2e.mjs` (additive only)** — inserted groups before the final `finally`, no
++   existing line changed:
++   - `:531-594` (`art-layers` at 320 and 1440): backdrop + art svgs present and labelled, the 4
++     named backdrop layers and the `far`/`mid` art layers all `aria-hidden="true"` with no
++     interactive descendants, robes/mats/tray/card/ring visible inside the stage, ≥12 paper
++     pieces, ≥2 filters/patterns, zero svg text elements, no halo/lotus/throne/temple/gold/
++     buddha substrings, observing still moves the first card (`translate(-88…)`), no horizontal
++     overflow.
++   - `:596-615` (`art-parallax-reduced`): backdrop present, `data-calm="1"`, a pointer sweep
++     leaves `far`/`mid`/backdrop `shelter` transforms null, no horizontal overflow.
++   - `:617-631` (`art-parallax`, normal motion): after scrolling the stage into view, a pointer
++     move to the stage's left edge parallaxes `mid` and backdrop `shelter` (`translate(-…)`).
++   - `:633-718` (`theme-contrast` at 320 and 1440): loads the real `runtime/ui/v2.css`, then in
++     light and dark themes measures every visible `.kamma` text pair from rendered colours
++     (plus any svg text fills, of which there are none) across start / first / all-closing
++     states, asserts ≥4.5:1, and zero horizontal overflow at both widths.
++5. **`tests/v2/kamma/art.test.mjs` (new)** — unit checks that `backdropSvg` carries the four
++   named `aria-hidden` layers with no `<text>`, no network refs and no forbidden motifs; that
++   `PEOPLE_X`/`tokenSpots` geometry is unchanged (first card still travels −88); and that
++   backdrop id prefixes are unique per mount.
++
++## Asset list (sizes and authorship)
++
++All art is original and hand-authored for this task; nothing was traced or copied from any game
++or artwork (D-6). The standalone SVG is a hand-authored detail snapshot mirroring the runtime
++builder's geometry/materials, in the same way `assets/v2/metta/backdrop.svg` sits beside
++`metta.art.mjs`; only the inline procedural builders are loaded at runtime.
++
++| File | Authorship | Size |
++|---|---|---|
++| `runtime/stages/kamma.art.mjs` | Original procedural inline-SVG builders (this task, muse-t316) | 281 lines; approx. 15–18 KB estimated — exact byte count **NOT_RUN** (no shell in this environment); well under the 60 KB per-asset limit |
++| `assets/v2/kamma/backdrop.svg` | Original hand-authored SVG (this task) | ~78 lines, pure ASCII; approx. 7–9 KB estimated — exact byte count **NOT_RUN**; well under 60 KB |
++| `runtime/stages/kamma.view.mjs` / `.style.mjs` (edits) | Original wiring/styles (this task) | Whole files remain well under 60 KB each |
++
++Total new art (art module + backdrop asset + wiring) is on the order of 25 KB, well under the
++150 KB total limit.
++
++## Checks run here (static only — this environment has no shell/browser tool)
++
++- Full post-edit re-reads: `kamma.art.mjs` (whole file), `.view.mjs` (whole file), `.style.mjs`
++  (whole file), `art.test.mjs`, `backdrop.svg`, and every inserted e2e section in context
++  (`e2e.mjs:522-723`).
++- Greps over `runtime/stages/kamma.art.mjs`, `.view.mjs`, `.style.mjs` and
++  `assets/v2/kamma/backdrop.svg`: no build-forbidden product terms （分數／得分／積分／星等／
++  徽章／排名／計時 etc. and the `FORBIDDEN_TERMS` names), no Buddha-face markers in the view/style
++  sources checked by `scene.test.mjs` （佛／菩薩／如來／世尊／halo／光環／肉髻 all absent; "featureless"
++  still present in the view), no three.js/esbuild/network URLs (only internal `url(#…)` def refs
++  and the xmlns namespace string), no `<text>` elements in the art or asset, and no leftover
++  inline art builders in the view after the extraction.
++- Traced geometry by hand: `PEOPLE_X`, `MAT_Y`, `tokenSpots`, robe/mat/card/tray boxes and the
++  ring ellipses are unchanged from the base art, so the existing drag tests (drop inside the
++  robe/mat bbox; drop at the stage corner misses), the `data-t` `translate(-88…)` assertions,
++  and the comfort/rectangle hit-target checks resolve as before; the new hem/seam/stitch/runner
++  details sit inside or behind the existing silhouettes, and the backdrop svg is
++  `pointer-events:none` with no buttons/tabindex.
++- Hand WCAG arithmetic for the themed pairs (v2.css values): ink on surface/note/bg ≈ 11–15:1
++  light and ≈ 11–13:1 dark; muted `#54463a` on `#fff` ≈ 9.1:1 and on note `#efe3cc` ≈ 7.1:1
++  (light), muted `#cdbfa9` on `#26201a` ≈ 9.0:1 and on `#33291d` ≈ 7.9:1 (dark); the tray-hint
++  note on page bg is ≈ 8.8:1 light / ≥9:1 dark; accent/on-accent ≈ 7.5:1 (light) / 8.6:1 (dark)
++  for the pressed observe buttons; the disabled retry button is ink on note in both themes.
++  Weakest pair (muted on note, the blockquote cites) ≈ 7.1:1 light / 7.9:1 dark — all ≥4.5:1
++  before the browser run confirms. No element relies on `opacity` for text colour any more, so
++  computed colours are the rendered colours.
++- Traced every pre-existing e2e/unit flow against the new code: reducer, events, labels, scene
++  and harness untouched; `.km-sway` animation name and card transitions still resolve in normal
++  motion and are `none`/`0s` under calm (media query, `html.comfort`, `data-calm`, and the new
++  `data-comfort` mirror); comfort text checks skip `svg` descendants; hit-target, keyboard,
++  sound, drag, and screenshot flows are unaffected (backdrop svg is `pointer-events:none` and
++  contains no buttons/tabindex); the dispose tracker still balances (parallax listeners target
++  the stage element, are counted while mounted, and are removed by `parallax.dispose()`; the
++  comfort subscription is unsubscribed when present; media-query and MutationObserver cleanup
++  are unchanged).
++
++## NOT_RUN
++
++Nothing was executed in this environment (no shell/browser tool available), so no pass is claimed
++for any of the following:
++
++- `node tests/v2/kamma/e2e.mjs` — Chromium e2e at 320/390/1440 incl. the new D-4
++  layer/parallax/reduced-motion/theme-contrast checks and all pre-existing flows (tap, drag,
++  keyboard, comfort, comfort-live, reduced-motion, sound, dispose).
++- `node --test tests/v2/kamma/scene.test.mjs tests/v2/kamma/reducer.test.mjs tests/v2/kamma/style.test.mjs tests/v2/kamma/kamma-gaps.test.mjs tests/v2/kamma/apparatus-verbatim.test.mjs tests/v2/kamma/art.test.mjs`
++  (static inspection indicates they are unaffected: scene/reducer untouched, style selectors and
++  tested declarations preserved by inspection rule-by-rule — but they were not executed).
++- `node scripts/build-v2.mjs` — not run, and `s/kamma.html` was not hand-edited: the build embeds
++  only scene/registry/static-frame content, the static frames carry no `art` files, and no `.css`
++  asset was added under `assets/v2/kamma/` (only a `.svg` snapshot), so the generated stylesheet
++  links and page bytes are expected unchanged. The new `kamma.art.mjs` source was grep-checked
++  against the build's forbidden-term scans. If a build run ever changes `s/kamma.html`, the
++  regenerated file (from `node scripts/build-v2.mjs` only) must be included instead.
++- Exact byte sizes (`wc -c`) for the new files (see estimates above).
++- WebKit/Safari run (`R11_BROWSER=webkit`), human, real-device, and screen-reader acceptance.
++
++## Four-field summary
++
++- Work-Completed: kamma D-4 paper-cut/clay/wood upgrade (new `kamma.art.mjs` with 4 aria-hidden backdrop layers — sky-hills, thatch shelter, far timber fence, earth ground — and foreground far/mid layers, woven straw runner and stitched mats, plain-robed featureless figures unchanged in geometry, carved wooden tray with unchanged cards; backdrop+parallax+comfort-object wiring in the view; theme-variable muted text colours, stage layering and cloud drift in the style; hand-authored `assets/v2/kamma/backdrop.svg`; additive e2e layer/reduced-motion/parallax/light+dark contrast/no-overflow checks; new `art.test.mjs` geometry/backdrop unit checks). Reducer, events, labels, and scripture text unchanged; no religious figure drawn and no face features; no merit/karma quantity, ledger, suffering-blame, or torment imagery.
++- Validation: static re-reads, greps, hand geometry trace, and hand contrast arithmetic as above; browser/unit/build runs NOT_RUN (no shell tool here).
++- Blockers: none in scope; verification is NOT_RUN until run with a shell/Chromium.
++- Next: run `node tests/v2/kamma/e2e.mjs` and the kamma unit tests, then `node scripts/build-v2.mjs` to confirm `s/kamma.html` is unchanged, and `wc -c` the new files to replace the estimated sizes.
+diff --git a/runtime/stages/kamma.art.mjs b/runtime/stages/kamma.art.mjs
+new file mode 100644
+index 0000000..f184aaa
+--- /dev/null
++++ b/runtime/stages/kamma.art.mjs
+@@ -0,0 +1,281 @@
++// Original hand-made paper-cut art for 四例分開看 (現代改編／示意).
++// Procedural SVG layers built with the shared view2d paper helpers (no external art, figures are
++// featureless plain circles with a simple hair cap: no face features are drawn at all, and no
++// religious figure of any kind appears). Historical materials only: thatch, wood, woven cotton,
++// straw, rammed earth. Pure DOM/string builders; no clock, no randomness.
++// The picture shows only what the scene text names: four illustrated people standing in a row,
++// a woven mat in front of each, and a wooden tray holding four small cards. The cards carry no
++// words in the picture (ruled lines only) and every person is drawn alike in size and dignity.
++import { EARTH, PAPER, grainPattern, mix, paperDefs, paperPiece, shade } from "../view2d/paper.mjs";
++import { fmt, h } from "../view2d/svg.mjs";
++import { CASES } from "./kamma.mjs";
++
++export const SVG_W = 320;
++export const SVG_H = 240;
++export const PEOPLE_X = Object.freeze({ first: 48, second: 126, third: 204, fourth: 282 });
++export const MAT_Y = 178;
++// Card spots, unchanged from the earlier inline art: home on the tray, given in front of a person.
++export const tokenSpots = CASES.map((c, i) => ({
++  home: { x: 136 + i * 18, y: i === 1 || i === 2 ? 200 : 204 },
++  given: { x: PEOPLE_X[c], y: 170 },
++}));
++
++const escAttr = (v) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
++function makeSvgNode(tag) {
++  const attrs = Object.create(null);
++  const kids = [];
++  return {
++    setAttribute(k, v) { attrs[k] = String(v); },
++    appendChild(c) { if (c) kids.push(c); return c; },
++    toString() {
++      const a = Object.keys(attrs).map((k) => ` ${k}="${escAttr(attrs[k])}"`).join("");
++      return kids.length ? `<${tag}${a}>${kids.join("")}</${tag}>` : `<${tag}${a}/>`;
++    },
++  };
++}
++const strDoc = { createElementNS: (_ns, tag) => makeSvgNode(tag) };
++const pathBuild = (doc, d) => () => h(doc, "path", { d });
++const rectBuild = (doc, x, y, width, height, rx) => () => h(doc, "rect", {
++  x: fmt(x), y: fmt(y), width: fmt(width), height: fmt(height), rx: rx !== undefined ? fmt(rx) : undefined,
++});
++
++/**
++ * Populate a <svg class="kamma-bg"> backdrop with 4 cut-paper depth planes:
++ * sky-hills (flat sun disk, drifting cut-paper clouds, low hills), a thatch-and-timber
++ * shelter corner with a plain cotton cloth, a far timber fence with reed tufts, and
++ * rammed-earth ground. All decoration is scenery only and carries aria-hidden.
++ */
++export function populateBackdrop(doc, svg, uid) {
++  const { defs, fiberId } = paperDefs(doc, uid, { seed: 6 });
++  const grainId = `${uid}-grain`;
++  defs.appendChild(grainPattern(doc, grainId, 23, "#6f521d"));
++  svg.appendChild(defs);
++
++  const piece = (build, color, opts) => paperPiece(doc, build, color, { grainId, ...opts });
++  const skyMain = "#efdcae";
++  const skyTop = "#f4e6bf";
++  const sunFill = "#f6e9bf";
++  const hillFar = "#87a06b";
++  const hillNear = "#6b8550";
++  const woodDark = "#77571e";
++  const woodMid = "#946b25";
++  const thatchDeep = "#c9a34a";
++  const thatchLight = "#dcb95e";
++  const cottonCloth = "#f1e6cc";
++  const cottonStripe = "#5f6689";
++  const earthTop = "#cb9c3c";
++  const earthBase = "#c58f2f";
++  const earthDeep = "#ab7d29";
++  const stoneColor = "#9d8c73";
++
++  // Sky paper sheet (fixed behind the parallax layers)
++  svg.appendChild(h(doc, "rect", { x: -8, y: -8, width: SVG_W + 16, height: SVG_H + 16, fill: skyMain, filter: `url(#${fiberId})` }));
++  svg.appendChild(h(doc, "rect", { x: -8, y: -8, width: SVG_W + 16, height: 62, fill: skyTop, opacity: "0.65" }));
++
++  // Layer 1: flat cut-paper sun disk (no glow), drifting cut-paper clouds, distant hills
++  const skyHills = h(doc, "g", { class: "bg-layer", "data-layer": "sky-hills", "aria-hidden": "true" });
++  skyHills.appendChild(piece(() => h(doc, "circle", { cx: 292, cy: 40, r: 13 }), sunFill, { shadow: false, edgeWidth: 1.5, rim: 0.4, grain: 0.12 }));
++  const clouds = h(doc, "g", { class: "k-clouds", "data-part": "clouds" });
++  for (const [cx, cy, rx, ry] of [[52, 20, 20, 6], [150, 14, 16, 5], [222, 22, 17, 5.5]]) {
++    clouds.appendChild(piece(() => h(doc, "ellipse", { cx, cy, rx, ry }), "#fffaf0", { shadow: false, edgeWidth: 1.2, rim: 0.35, grain: 0.1 }));
++  }
++  skyHills.appendChild(clouds);
++  skyHills.appendChild(piece(pathBuild(doc, "M-10 124 Q54 88 118 114 Q168 92 224 118 L224 140 L-10 140 Z"), hillFar, { shadow: false, edgeWidth: 1.8, grain: 0.24 }));
++  skyHills.appendChild(piece(pathBuild(doc, "M150 126 Q216 92 284 114 Q312 102 334 118 L334 140 L150 140 Z"), hillNear, { edgeWidth: 2, grain: 0.26 }));
++  svg.appendChild(skyHills);
++
++  // Layer 2: rustic thatch-and-timber shelter corner framing the top-left edge
++  const shelter = h(doc, "g", { class: "bg-layer", "data-layer": "shelter", "aria-hidden": "true" });
++  shelter.appendChild(piece(rectBuild(doc, 10, 24, 6.5, 120, 2), woodDark, { edgeWidth: 1.5, grain: 0.28 }));
++  shelter.appendChild(piece(rectBuild(doc, -8, 20, 104, 7, 2), woodMid, { edgeWidth: 1.5, grain: 0.3 }));
++  // Woven plain cotton hanging cloth on the timber post
++  shelter.appendChild(piece(pathBuild(doc, "M-2 27 L16 27 L14 72 Q6 75 -2 71 Z"), cottonCloth, { edgeWidth: 1.4, grain: 0.2 }));
++  shelter.appendChild(h(doc, "path", { d: "M-2 62 H15 M-2 67 H14", stroke: cottonStripe, "stroke-width": "1.5", fill: "none", opacity: "0.75" }));
++  // Layered thatch overhang above y=27
++  shelter.appendChild(piece(pathBuild(doc, "M-8 -4 L104 -4 L98 24 L80 18 L64 25 L48 18 L32 25 L16 18 L-8 23 Z"), thatchDeep, { edgeWidth: 1.8, grain: 0.34 }));
++  shelter.appendChild(piece(pathBuild(doc, "M-8 -4 L94 -4 L88 16 L72 11 L56 17 L40 11 L24 17 L10 11 L-8 16 Z"), thatchLight, { edgeWidth: 1.6, grain: 0.3 }));
++  for (const x of [12, 28, 44, 60, 76, 90]) {
++    shelter.appendChild(h(doc, "path", { d: `M${x} 2 L${x - 2} 19`, stroke: "#77571e", "stroke-width": "1", "stroke-linecap": "round", opacity: "0.5" }));
++  }
++  shelter.appendChild(h(doc, "path", { d: "M9.5 20 L16.5 26 M16.5 20 L9.5 26", stroke: EARTH.terracotta, "stroke-width": "1.6", "stroke-linecap": "round" }));
++  svg.appendChild(shelter);
++
++  // Layer 3: far timber fence rails (right edge) and cut-paper reed tufts
++  const farBank = h(doc, "g", { class: "bg-layer", "data-layer": "far-bank", "aria-hidden": "true" });
++  farBank.appendChild(piece(rectBuild(doc, 216, 128, 100, 4, 1.5), woodMid, { shadow: false, edgeWidth: 1.2, grain: 0.25 }));
++  farBank.appendChild(piece(rectBuild(doc, 216, 138, 100, 4, 1.5), woodMid, { shadow: false, edgeWidth: 1.2, grain: 0.25 }));
++  for (const px of [222, 258, 294]) {
++    farBank.appendChild(piece(rectBuild(doc, px, 122, 5, 26, 1.5), woodDark, { edgeWidth: 1.2, grain: 0.28 }));
++  }
++  const reedDark = "#4c5e36";
++  for (const [x, s] of [[30, 0.9], [196, 0.95], [306, 1.05]]) {
++    for (let k = -1; k <= 1; k++) {
++      const bx = x + k * 4;
++      const tx = x + k * 8 + 1.5;
++      const ty = 150 - 22 * s + Math.abs(k) * 3;
++      farBank.appendChild(piece(pathBuild(doc, `M${bx - 1.5} 152 Q${bx + k * 2.5} ${150 - 12 * s} ${tx} ${ty} Q${bx + k * 2.5 + 2.2} ${150 - 11 * s} ${bx + 1.8} 152 Z`), k === 0 ? EARTH.moss : reedDark, { shadow: false, edgeWidth: 1.1, rim: 0.4, grain: 0.18 }));
++    }
++  }
++  svg.appendChild(farBank);
++
++  // Layer 4: rammed-earth ground & contour lines
++  const earthGround = h(doc, "g", { class: "bg-layer", "data-layer": "earth-ground", "aria-hidden": "true" });
++  earthGround.appendChild(piece(pathBuild(doc, "M-8 142 Q88 138 176 142 Q256 139 332 143 L332 162 L-8 162 Z"), earthTop, { shadow: false, edgeWidth: 1.8, grain: 0.28 }));
++  earthGround.appendChild(piece(pathBuild(doc, "M-8 154 L332 154 L332 248 L-8 248 Z"), earthBase, { shadow: false, edgeWidth: 1.8, grain: 0.32 }));
++  earthGround.appendChild(piece(pathBuild(doc, "M-8 220 Q160 216 332 222 L332 248 L-8 248 Z"), earthDeep, { shadow: false, edgeWidth: 1.5, grain: 0.3 }));
++  earthGround.appendChild(h(doc, "path", { d: "M12 180 Q94 176 176 182 M184 194 Q248 190 308 196", stroke: "#946b25", "stroke-width": "1.1", fill: "none", opacity: "0.48" }));
++  for (const [cx, cy, rx, ry] of [[24, 232, 5, 2.8], [302, 228, 4.5, 2.5], [288, 235, 3.4, 2]]) {
++    earthGround.appendChild(piece(() => h(doc, "ellipse", { cx, cy, rx, ry }), stoneColor, { edgeWidth: 1.1, grain: 0.2 }));
++  }
++  svg.appendChild(earthGround);
++}
++
++/** Build the standalone decorative backdrop SVG string (aria-hidden, focusable="false"). */
++export function backdropSvg({ p = "kamma-bg" } = {}) {
++  const svg = h(strDoc, "svg", {
++    class: "kamma-bg",
++    viewBox: `0 0 ${SVG_W} ${SVG_H}`,
++    "aria-hidden": "true",
++    focusable: "false",
++    preserveAspectRatio: "xMidYMid slice",
++  });
++  populateBackdrop(strDoc, svg, p);
++  return String(svg);
++}
++
++/** Build the DOM backdrop SVG element for mounting inside .kamma-stage. */
++export function buildBackdrop(doc, uid) {
++  const svg = h(doc, "svg", {
++    class: "kamma-bg",
++    viewBox: `0 0 ${SVG_W} ${SVG_H}`,
++    "aria-hidden": "true",
++    focusable: "false",
++    preserveAspectRatio: "xMidYMid slice",
++  });
++  populateBackdrop(doc, svg, `${uid}-bg`);
++  return svg;
++}
++
++/**
++ * Build the foreground stage SVG for the kamma scene:
++ * a far grass-tuft layer and a mid woven-runner layer (scenery only), the four highlight
++ * rings and woven mats (state indicators / drop targets), the four illustrated people with
++ * featureless heads, a carved wooden tray, and the four tray cards (unchanged home/given
++ * spots; card i moves in front of person i once that person is observed).
++ */
++export function buildStageArt(doc, uid, palette, stageLabel) {
++  const svg = h(doc, "svg", {
++    class: "kamma-art",
++    viewBox: `0 0 ${SVG_W} ${SVG_H}`,
++    role: "img",
++    "aria-label": stageLabel,
++    preserveAspectRatio: "xMidYMid meet",
++    focusable: "false",
++  });
++
++  const { defs } = paperDefs(doc, uid, { seed: 13 });
++  const grainId = `${uid}-grain`;
++  const woodGrainId = `${uid}-woodgrain`;
++  defs.appendChild(grainPattern(doc, grainId, 21, shade(palette.ochre, -0.45)));
++  defs.appendChild(grainPattern(doc, woodGrainId, 31, shade(palette.ochre, -0.52)));
++  svg.appendChild(defs);
++
++  const piece = (build, color, opts) => paperPiece(doc, build, color, { grainId, ...opts });
++  const woodPiece = (build, color, opts) => paperPiece(doc, build, color, { grainId: woodGrainId, ...opts });
++  const path = (d) => () => h(doc, "path", { d });
++
++  // Far foreground scenery: cut-paper grass tufts along the ground line
++  const far = h(doc, "g", { class: "kamma-layer", "data-layer": "far", "aria-hidden": "true" });
++  for (const [x, s] of [[20, 1], [160, 0.8], [300, 1.05]]) {
++    for (let k = -1; k <= 1; k++) {
++      const bx = x + k * 3.5;
++      const tx = x + k * 7 + 1.5;
++      const ty = 150 - 20 * s + Math.abs(k) * 3;
++      far.appendChild(piece(path(`M${bx - 1.4} 152 Q${bx + k * 2} ${150 - 11 * s} ${tx} ${ty} Q${bx + k * 2 + 2} ${150 - 10 * s} ${bx + 1.7} 152 Z`), k === 0 ? shade(palette.moss, -0.08) : shade(palette.moss, -0.2), { shadow: false, edgeWidth: 1.1, rim: 0.4, grain: 0.18 }));
++    }
++  }
++  svg.appendChild(far);
++
++  // Midground scenery: a woven straw runner under the row of mats
++  const mid = h(doc, "g", { class: "kamma-layer", "data-layer": "mid", "aria-hidden": "true" });
++  const runnerTone = mix(EARTH.straw, palette.ochre, 0.3);
++  mid.appendChild(piece(path("M-8 176 Q160 170 332 176 L332 189 Q160 195 -8 189 Z"), runnerTone, { shadow: false, edgeWidth: 1.5, grain: 0.28 }));
++  mid.appendChild(h(doc, "path", { d: "M4 182 Q160 177 316 182", stroke: shade(runnerTone, -0.3), "stroke-width": "1.2", fill: "none", opacity: "0.7" }));
++  for (const wx of [24, 72, 120, 168, 216, 264, 304]) {
++    mid.appendChild(h(doc, "path", { d: `M${wx} 178 L${wx - 2} 188`, stroke: shade(runnerTone, -0.3), "stroke-width": "1", "stroke-linecap": "round", opacity: "0.55" }));
++  }
++  svg.appendChild(mid);
++
++  // highlight rings (one per person; CSS shows only the person in front)
++  const rings = {};
++  for (const c of CASES) {
++    const ring = h(doc, "ellipse", { class: `km-ring km-ring-${c}`, "data-part": `ring-${c}`, cx: PEOPLE_X[c], cy: 132, rx: 25, ry: 48, fill: "none", stroke: "#7a4a1c", "stroke-width": "2.5", "stroke-dasharray": "5 4" });
++    rings[c] = ring;
++    svg.appendChild(ring);
++  }
++
++  // woven mats in front of each person (visible drop targets, together with the robes);
++  // the pale mat ellipse itself is the hit-tested element, the inner stitch ellipse is decoration
++  const mats = {};
++  for (const c of CASES) {
++    const matEl = h(doc, "ellipse", { class: `km-mat km-mat-${c}`, "data-part": `mat-${c}`, cx: PEOPLE_X[c], cy: MAT_Y, rx: 24, ry: 6 });
++    mats[c] = matEl;
++    svg.appendChild(matEl);
++    svg.appendChild(h(doc, "ellipse", { cx: PEOPLE_X[c], cy: MAT_Y, rx: 16, ry: 3.4, fill: "none", stroke: shade(palette.ochre, -0.3), "stroke-width": "1", opacity: "0.6", "pointer-events": "none" }));
++  }
++
++  // four illustrated people in a row: plain robe shapes and featureless heads, nothing more.
++  // The robe group itself is a visible drop target (hit-tested by its own bounding box).
++  const robeColors = [palette.moss, palette.terracotta, palette.indigo, shade(palette.ochre, -0.05)];
++  const robes = {};
++  CASES.forEach((c, i) => {
++    const x = PEOPLE_X[c];
++    const fig = h(doc, "g", { transform: `translate(${x} 132)` });
++    const sway = h(doc, "g", { class: "km-sway" });
++    const robeG = h(doc, "g", { "data-part": `robe-${c}`, "data-drop": c });
++    robeG.appendChild(piece(path("M-14 38 L-11 -18 Q0 -24 11 -18 L14 38 Z"), robeColors[i]));
++    robeG.appendChild(h(doc, "path", { d: "M-13.2 29 L13.2 29 L14 38 L-14 38 Z", fill: shade(robeColors[i], -0.2), opacity: "0.85", "pointer-events": "none" }));
++    robeG.appendChild(h(doc, "path", { d: "M0 -16 L0 28", stroke: shade(robeColors[i], -0.3), "stroke-width": "1.2", fill: "none", opacity: "0.55", "pointer-events": "none" }));
++    robes[c] = robeG;
++    sway.appendChild(robeG);
++    sway.appendChild(h(doc, "path", { d: "M-6 -14 Q0 -9 6 -14", stroke: shade(robeColors[i], -0.35), "stroke-width": "2", fill: "none", "stroke-linecap": "round" }));
++    // featureless head: a plain circle and a simple hair cap, with no face features drawn
++    sway.appendChild(h(doc, "circle", { cx: 0, cy: -30, r: 9, fill: "#eac9a3" }));
++    sway.appendChild(h(doc, "path", { d: "M-9 -32 Q0 -41 9 -32 Q4 -35 0 -35 Q-4 -35 -9 -32 Z", fill: "#4a3421" }));
++    fig.appendChild(sway);
++    svg.appendChild(fig);
++  });
++
++  // carved wooden tray (bottom centre) holding the four observation cards
++  const tray = h(doc, "g", { "data-part": "tray", "aria-hidden": "true" });
++  const woodDark = shade(palette.ochre, -0.4);
++  const woodMid = shade(palette.ochre, -0.22);
++  const woodLip = shade(palette.ochre, -0.32);
++  tray.appendChild(woodPiece(rectBuild(doc, 126, 224, 6, 12, 1.5), woodDark, { edgeWidth: 1.3, grain: 0.28 }));
++  tray.appendChild(woodPiece(rectBuild(doc, 188, 224, 6, 12, 1.5), woodDark, { edgeWidth: 1.3, grain: 0.28 }));
++  tray.appendChild(woodPiece(rectBuild(doc, 116, 212, 88, 13, 3), woodMid, { edgeWidth: 1.7, grain: 0.34 }));
++  tray.appendChild(woodPiece(rectBuild(doc, 116, 221, 88, 5, 2), woodLip, { shadow: false, edgeWidth: 1.2, grain: 0.28 }));
++  tray.appendChild(h(doc, "path", { d: "M124 217 Q160 215 196 218", stroke: woodDark, "stroke-width": "0.9", fill: "none", opacity: "0.45" }));
++  for (const px of [122, 198]) tray.appendChild(h(doc, "circle", { cx: px, cy: 218, r: "1.3", fill: PAPER.ink }));
++  svg.appendChild(tray);
++
++  // the four cards on the tray; card i moves in front of person i once that person is observed,
++  // and any card can be dragged onto any visible robe or mat to observe that person.
++  const tokens = h(doc, "g", { "data-part": "tokens" });
++  const parts = [];
++  for (let i = 0; i < CASES.length; i++) {
++    const home = tokenSpots[i].home; // shapes are baked at the tray home; put() moves them by (target-home)
++    const gx = h(doc, "g", { class: "km-tx km-token", "data-token": i });
++    const gy = h(doc, "g", { class: "km-ty" });
++    // invisible hit area: the whole card grabs reliably, wherever inside its box the pointer lands
++    gy.appendChild(h(doc, "rect", { x: home.x - 16, y: home.y - 12, width: 32, height: 26, fill: "#000000", "fill-opacity": "0", "pointer-events": "all" }));
++    gy.appendChild(h(doc, "rect", { x: home.x - 13, y: home.y - 10, width: 26, height: 20, rx: 4, fill: "#fffaf0", stroke: shade(palette.ochre, -0.3), "stroke-width": "1.6" }));
++    gy.appendChild(h(doc, "path", { d: `M${home.x - 8} ${home.y - 3} h16`, stroke: shade(palette.ochre, -0.1), "stroke-width": "3", "stroke-linecap": "round" }));
++    gy.appendChild(h(doc, "path", { d: `M${home.x - 8} ${home.y + 3} h11`, stroke: shade(palette.ochre, -0.1), "stroke-width": "3", "stroke-linecap": "round" }));
++    gx.appendChild(gy);
++    tokens.appendChild(gx);
++    parts.push({ gx, gy });
++  }
++  svg.appendChild(tokens);
++  return { svg, far, mid, rings, mats, robes, tokens, parts };
++}
+diff --git a/runtime/stages/kamma.style.mjs b/runtime/stages/kamma.style.mjs
+index 1c88092..d57d9e3 100644
+--- a/runtime/stages/kamma.style.mjs
++++ b/runtime/stages/kamma.style.mjs
+@@ -1,33 +1,37 @@
+ // Scoped styles for the kamma view, injected by the view itself (so the page needs no extra CSS file).
+-// Comfort mode (html.comfort): every text >= 28px, every control >= 56x56 CSS px, no animation.
++// Uses runtime/ui/v2.css theme variables (--ink, --muted, --bg, --surface, --line, --accent, --on-accent, --focus, --note)
++// so every text pair keeps >= 4.5:1 contrast in both light and dark themes.
++// Comfort mode (html.comfort or [data-comfort="1"]): every text >= 28px, every control >= 56x56 CSS px, no animation.
+ export const KAMMA_CSS = `
+-.kamma{--km-ink:var(--ink,#2a2118);--km-surface:var(--surface,#fffaf0);--km-line:var(--line,#bba98c);--km-accent:var(--accent,#7a4a1c);--km-on-accent:var(--on-accent,#fff);--km-focus:var(--focus,#0b57d0);--km-note:var(--note,#efe3cc);
+-  color:var(--km-ink);font-size:1rem;line-height:1.7;max-width:36rem;margin:.6em auto;overflow-wrap:anywhere}
++.kamma{--km-ink:var(--ink,#2a2118);--km-muted:var(--muted,#54463a);--km-surface:var(--surface,#fffaf0);--km-line:var(--line,#bba98c);--km-accent:var(--accent,#7a4a1c);--km-on-accent:var(--on-accent,#fff);--km-focus:var(--focus,#0b57d0);--km-note:var(--note,#efe3cc);
++  color:var(--km-ink);font-size:1rem;line-height:1.7;max-width:36rem;width:100%;margin:.6em auto;overflow-wrap:anywhere}
+ .kamma *{box-sizing:border-box}
+ .kamma [hidden]{display:none!important}
+ .kamma h2,.kamma h3,.kamma h4{margin:.9em 0 .3em;line-height:1.35}
+ .kamma h2{font-size:1.3em}
+ .kamma h3{font-size:1.1em}
+ .kamma p{margin:.4em 0}
+-.kamma .kamma-tag{display:inline-block;background:var(--km-note);border-radius:8px;padding:.1em .7em;font-size:.875em;line-height:1.6;margin:.2em 0}
++.kamma .kamma-tag{display:inline-block;background:var(--km-note);color:var(--km-ink);border:1px solid var(--km-line);border-radius:8px;padding:.1em .7em;font-size:.875em;line-height:1.6;margin:.2em 0}
+ .kamma .kamma-invite{font-size:1.25em;font-weight:700;margin:.3em 0 .5em}
+-.kamma .kamma-stage{position:relative;border:2px solid var(--km-line);border-radius:14px;overflow:hidden;aspect-ratio:320/240;touch-action:manipulation}
++.kamma .kamma-stage{position:relative;width:100%;max-width:100%;border:2px solid var(--km-line);border-radius:14px;overflow:hidden;aspect-ratio:320/240;touch-action:manipulation;box-shadow:0 4px 14px rgba(58,42,28,.16)}
+ .kamma .kamma-stage svg{display:block;width:100%;height:100%}
+-.kamma .kamma-caption{min-height:3.4em;background:var(--km-surface);border:1px solid var(--km-line);border-radius:10px;padding:.5em .8em;margin:.5em 0}
++.kamma .kamma-stage .kamma-bg{position:absolute;inset:0;z-index:0;pointer-events:none}
++.kamma .kamma-stage .kamma-art{position:relative;z-index:1}
++.kamma .kamma-caption{min-height:3.4em;background:var(--km-surface);color:var(--km-ink);border:1px solid var(--km-line);border-radius:10px;padding:.5em .8em;margin:.5em 0}
+ .kamma .kamma-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6em 0}
+ .kamma button{-webkit-tap-highlight-color:transparent;font:inherit;line-height:1.35;color:var(--km-ink);background:var(--km-surface);border:2px solid var(--km-accent);border-radius:12px;padding:.4em .9em;min-height:48px;min-width:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
+ .kamma .kamma-observe{flex:1 1 9em}
+ .kamma button[aria-pressed=true]{background:var(--km-accent);color:var(--km-on-accent)}
+ .kamma button[aria-disabled=true]{color:var(--km-ink);background:var(--km-note);border-style:dashed;border-color:var(--km-line);cursor:not-allowed}
+ .kamma :focus-visible{outline:3px solid var(--km-focus);outline-offset:3px}
+-.kamma .kamma-readout{background:var(--km-surface);border:1px solid var(--km-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
++.kamma .kamma-readout{background:var(--km-surface);color:var(--km-ink);border:1px solid var(--km-line);border-radius:10px;padding:.2em .9em .6em;margin:.5em 0}
+ .kamma .kamma-case{border-top:1px solid var(--km-line);padding-top:.3em}
+ .kamma .kamma-case:first-of-type{border-top:none;padding-top:0}
+-.kamma .kamma-note{font-size:.875em;color:inherit;opacity:.85}
+-.kamma .kamma-closing{border:2px solid var(--km-accent);border-radius:14px;background:var(--km-surface);padding:.3em 1em 1em;margin:1em 0}
++.kamma .kamma-note{font-size:.875em;color:var(--km-muted)}
++.kamma .kamma-closing{border:2px solid var(--km-accent);border-radius:14px;background:var(--km-surface);color:var(--km-ink);padding:.3em 1em 1em;margin:1em 0}
+ .kamma .kamma-closing h2:focus{outline:none}
+-.kamma blockquote{margin:.6em 0;padding:.2em .9em;border-left:4px solid var(--km-accent);background:var(--km-note);border-radius:0 8px 8px 0}
+-.kamma blockquote cite{display:block;font-style:normal;font-size:.875em;opacity:.85}
++.kamma blockquote{margin:.6em 0;padding:.2em .9em;border-left:4px solid var(--km-accent);background:var(--km-note);color:var(--km-ink);border-radius:0 8px 8px 0}
++.kamma blockquote cite{display:block;font-style:normal;font-size:.875em;color:var(--km-muted)}
+ /* scene art */
+ .kamma .km-tx{transition:transform .7s ease}
+ .kamma .km-ty{transition:transform .7s cubic-bezier(.35,0,.85,.6)}
+@@ -45,10 +49,12 @@ export const KAMMA_CSS = `
+ .kamma[data-front="fourth"] .km-ring-fourth{opacity:1}
+ .kamma .km-sway{animation:kamma-sway 6s ease-in-out infinite alternate}
+ @keyframes kamma-sway{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
++.kamma .k-clouds{animation:kamma-drift 18s linear infinite}
++@keyframes kamma-drift{from{transform:translateX(0)}to{transform:translateX(-24px)}}
+ @media (prefers-reduced-motion:reduce){.kamma *,.kamma *::before,.kamma *::after{animation:none!important;transition:none!important}}
+ .kamma[data-calm="1"] *,.kamma[data-calm="1"] *::before,.kamma[data-calm="1"] *::after{animation:none!important;transition:none!important}
+-html.comfort .kamma{font-size:max(28px,1rem)}
+-html.comfort .kamma *{animation:none!important;transition:none!important}
+-html.comfort .kamma .kamma-tag,html.comfort .kamma .kamma-note,html.comfort .kamma blockquote cite{font-size:max(28px,1em)}
+-html.comfort .kamma button{min-height:56px;min-width:56px}
++html.comfort .kamma,.kamma[data-comfort="1"]{font-size:max(28px,1rem)}
++html.comfort .kamma *,.kamma[data-comfort="1"] *{animation:none!important;transition:none!important}
++html.comfort .kamma .kamma-tag,html.comfort .kamma .kamma-note,html.comfort .kamma blockquote cite,.kamma[data-comfort="1"] .kamma-tag,.kamma[data-comfort="1"] .kamma-note,.kamma[data-comfort="1"] blockquote cite{font-size:max(28px,1em)}
++html.comfort .kamma button,.kamma[data-comfort="1"] button{min-height:56px;min-width:56px}
+ `;
+diff --git a/runtime/stages/kamma.view.mjs b/runtime/stages/kamma.view.mjs
+index 630f617..3b061dd 100644
+--- a/runtime/stages/kamma.view.mjs
++++ b/runtime/stages/kamma.view.mjs
+@@ -5,20 +5,15 @@
+ // robe / mat element itself by its own bounding box.
+ // The scene is a modern paper-cut illustration (現代改編／示意): not a reconstruction of any historical
+ // scene. The illustrated heads are featureless plain circles with a simple hair cap: no face
+-// features are drawn at all.
++// features are drawn at all. All picture building lives in kamma.art.mjs (cut-paper backdrop
++// layers behind the stage art, pointer-events:none so state and dragging stay unobstructed).
+ import scene, { extras, text } from "../../content/scenes/kamma.scene.mjs";
+ import { KAMMA_CSS } from "./kamma.style.mjs";
+ import { CASES, allObserved, outcome, toneFor } from "./kamma.mjs";
+-import { grainPattern, paperBackground, paperDefs, paperPiece, resolvePalette, shade } from "../view2d/paper.mjs";
+-import { h, put } from "../view2d/svg.mjs";
++import { SVG_H, SVG_W, buildBackdrop, buildStageArt, tokenSpots } from "./kamma.art.mjs";
++import { createParallax, paperBackground, resolvePalette } from "../view2d/paper.mjs";
++import { put } from "../view2d/svg.mjs";
+ 
+-const SVG_W = 320, SVG_H = 240;
+-const PEOPLE_X = { first: 48, second: 126, third: 204, fourth: 282 };
+-const MAT_Y = 178;
+-const tokenSpots = CASES.map((c, i) => ({
+-  home: { x: 136 + i * 18, y: i === 1 || i === 2 ? 200 : 204 },
+-  given: { x: PEOPLE_X[c], y: 170 },
+-}));
+ const OBSERVE_LABELS = { first: text.observeFirst, second: text.observeSecond, third: text.observeThird, fourth: text.observeFourth };
+ 
+ const el_ = (doc, tag, attrs, ...kids) => {
+@@ -28,89 +23,6 @@ const el_ = (doc, tag, attrs, ...kids) => {
+   return n;
+ };
+ 
+-function buildArt(doc, uid, palette) {
+-  const svg = h(doc, "svg", { viewBox: `0 0 ${SVG_W} ${SVG_H}`, role: "img", "aria-label": text.stageLabel, preserveAspectRatio: "xMidYMid meet", focusable: "false" });
+-  const { defs, fiberId } = paperDefs(doc, uid, { seed: 13 });
+-  const grainId = uid + "-grain";
+-  defs.appendChild(grainPattern(doc, grainId, 21));
+-  svg.appendChild(defs);
+-  const piece = (build, color, o) => paperPiece(doc, build, color, { grainId, ...o });
+-  const path = (d) => () => h(doc, "path", { d });
+-
+-  // fixed back: sky, sun and low hills (flat shapes, no glow)
+-  svg.appendChild(h(doc, "rect", { x: 0, y: 0, width: SVG_W, height: SVG_H, fill: "#efdcae", filter: `url(#${fiberId})` }));
+-  const far = h(doc, "g", { "data-layer": "far" });
+-  far.appendChild(h(doc, "circle", { cx: 292, cy: 40, r: 15, fill: "#f6e9bf" }));
+-  far.appendChild(piece(path("M-10 122 Q60 84 120 114 Q170 90 230 116 L230 136 L-10 136 Z"), shade(palette.moss, 0.25), { shadow: false }));
+-  far.appendChild(piece(path("M150 124 Q220 88 290 112 Q320 100 332 116 L332 136 L150 136 Z"), shade(palette.moss, 0.1), { shadow: false }));
+-  svg.appendChild(far);
+-
+-  // ground
+-  svg.appendChild(h(doc, "path", { d: "M0 138 L332 138 L332 240 L0 240 Z", fill: palette.ochre, filter: `url(#${fiberId})` }));
+-  svg.appendChild(h(doc, "path", { d: "M0 138 L332 138 L332 156 L0 156 Z", fill: shade(palette.ochre, 0.14), opacity: "0.55" }));
+-
+-  // highlight rings (one per person; CSS shows only the person in front)
+-  const rings = {};
+-  for (const c of CASES) {
+-    const ring = h(doc, "ellipse", { class: `km-ring km-ring-${c}`, "data-part": `ring-${c}`, cx: PEOPLE_X[c], cy: 132, rx: 25, ry: 48, fill: "none", stroke: "#7a4a1c", "stroke-width": "2.5", "stroke-dasharray": "5 4" });
+-    rings[c] = ring;
+-    svg.appendChild(ring);
+-  }
+-
+-  // mats in front of each person (visible drop targets, together with the robes)
+-  const mats = {};
+-  for (const c of CASES) {
+-    const matEl = h(doc, "ellipse", { class: `km-mat km-mat-${c}`, "data-part": `mat-${c}`, cx: PEOPLE_X[c], cy: MAT_Y, rx: 24, ry: 6 });
+-    mats[c] = matEl;
+-    svg.appendChild(matEl);
+-  }
+-
+-  // four illustrated people in a row: plain robe shapes and featureless heads, nothing more.
+-  // The robe group itself is a visible drop target (hit-tested by its own bounding box).
+-  const robeColors = [palette.moss, palette.terracotta, palette.indigo, shade(palette.ochre, -0.05)];
+-  const robes = {};
+-  CASES.forEach((c, i) => {
+-    const x = PEOPLE_X[c];
+-    const fig = h(doc, "g", { transform: `translate(${x} 132)` });
+-    const sway = h(doc, "g", { class: "km-sway" });
+-    const robeG = h(doc, "g", { "data-part": `robe-${c}`, "data-drop": c });
+-    robeG.appendChild(piece(path("M-14 38 L-11 -18 Q0 -24 11 -18 L14 38 Z"), robeColors[i]));
+-    robes[c] = robeG;
+-    sway.appendChild(robeG);
+-    sway.appendChild(h(doc, "path", { d: "M-6 -14 Q0 -9 6 -14", stroke: shade(robeColors[i], -0.35), "stroke-width": "2", fill: "none", "stroke-linecap": "round" }));
+-    // featureless head: a plain circle and a simple hair cap, with no face features drawn
+-    sway.appendChild(h(doc, "circle", { cx: 0, cy: -30, r: 9, fill: "#eac9a3" }));
+-    sway.appendChild(h(doc, "path", { d: "M-9 -32 Q0 -41 9 -32 Q4 -35 0 -35 Q-4 -35 -9 -32 Z", fill: "#4a3421" }));
+-    fig.appendChild(sway);
+-    svg.appendChild(fig);
+-  });
+-
+-  // tray (bottom centre) holding the four observation cards
+-  const tray = h(doc, "g", { "data-part": "tray" });
+-  tray.appendChild(piece(path("M118 214 L202 214 Q196 229 160 229 Q124 229 118 214 Z"), shade(palette.terracotta, -0.08)));
+-  svg.appendChild(tray);
+-
+-  // the four cards on the tray; card i moves in front of person i once that person is observed,
+-  // and any card can be dragged onto any visible robe or mat to observe that person.
+-  const tokens = h(doc, "g", { "data-part": "tokens" });
+-  const parts = [];
+-  for (let i = 0; i < CASES.length; i++) {
+-    const home = tokenSpots[i].home; // shapes are baked at the tray home; put() moves them by (target-home)
+-    const gx = h(doc, "g", { class: "km-tx km-token", "data-token": i });
+-    const gy = h(doc, "g", { class: "km-ty" });
+-    // invisible hit area: the whole card grabs reliably, wherever inside its box the pointer lands
+-    gy.appendChild(h(doc, "rect", { x: home.x - 16, y: home.y - 12, width: 32, height: 26, fill: "#000000", "fill-opacity": "0", "pointer-events": "all" }));
+-    gy.appendChild(h(doc, "rect", { x: home.x - 13, y: home.y - 10, width: 26, height: 20, rx: 4, fill: "#fffaf0", stroke: shade(palette.ochre, -0.3), "stroke-width": "1.6" }));
+-    gy.appendChild(h(doc, "path", { d: `M${home.x - 8} ${home.y - 3} h16`, stroke: shade(palette.ochre, -0.1), "stroke-width": "3", "stroke-linecap": "round" }));
+-    gy.appendChild(h(doc, "path", { d: `M${home.x - 8} ${home.y + 3} h11`, stroke: shade(palette.ochre, -0.1), "stroke-width": "3", "stroke-linecap": "round" }));
+-    gx.appendChild(gy);
+-    tokens.appendChild(gx);
+-    parts.push({ gx, gy });
+-  }
+-  svg.appendChild(tokens);
+-  return { svg, far, rings, mats, robes, tokens, parts };
+-}
+-
+ // This scene plays sound (always captioned), so the shell shows the sound toggle.
+ export const usesAudio = true;
+ 
+@@ -122,15 +34,16 @@ export function mount(el, ctx) {
+   const palette = resolvePalette("adult");
+ 
+   // ---- DOM ----
+-  const root = el_(doc, "div", { class: "kamma", "data-kamma": "1", "data-front": "", "data-outcome": "", "data-all": "0", "data-observed-first": "0", "data-observed-second": "0", "data-observed-third": "0", "data-observed-fourth": "0", "data-calm": "0" });
++  const root = el_(doc, "div", { class: "kamma", "data-kamma": "1", "data-front": "", "data-outcome": "", "data-all": "0", "data-observed-first": "0", "data-observed-second": "0", "data-observed-third": "0", "data-observed-fourth": "0", "data-calm": "0", "data-comfort": "0" });
+   const style = el_(doc, "style", { "data-kamma-style": "1" });
+   style.textContent = KAMMA_CSS;
+   const tag = el_(doc, "p", { class: "kamma-tag" }, `${text.tag}　·　${text.modelTag}`);
+   const invite = el_(doc, "p", { class: "kamma-invite" }, scene.invite);
+   const dragHint = el_(doc, "p", { class: "kamma-note" }, text.dragHint);
+   const stage = el_(doc, "div", { class: "kamma-stage", style: `background:${paperBackground()}` });
+-  const art = buildArt(doc, uid, palette);
+-  stage.appendChild(art.svg);
++  const artBg = buildBackdrop(doc, uid);
++  const art = buildStageArt(doc, uid, palette, text.stageLabel);
++  stage.append(artBg, art.svg);
+   const caption = el_(doc, "p", { class: "kamma-caption", "data-caption": "1" }, text.startCaption);
+   const mk = (act, label, cls) => el_(doc, "button", { type: "button", class: cls || "kamma-act", "data-act": act }, label);
+   const observeButtons = {};
+@@ -177,12 +90,33 @@ export function mount(el, ctx) {
+   root.append(style, tag, invite, dragHint, stage, caption, actions, readout, closing);
+   el.appendChild(root);
+ 
+-  // ---- motion preference (reduced-motion media, comfort class, ctx flag) ----
++  // ---- motion preference (reduced-motion media, comfort object/class, ctx flag) ----
+   const mq = win && win.matchMedia ? win.matchMedia("(prefers-reduced-motion: reduce)") : null;
+-  const calm = () => !!(ctx.reducedMotion || html.classList.contains("comfort") || (mq && mq.matches));
+-  const applyCalm = () => { root.setAttribute("data-calm", calm() ? "1" : "0"); };
++  const isComfort = () => !!(
++    (ctx.comfort && typeof ctx.comfort === "object" ? ctx.comfort.on : ctx.comfort) ||
++    html.classList.contains("comfort")
++  );
++  const calm = () => !!(ctx.reducedMotion || isComfort() || (mq && mq.matches));
++
++  const bgLayers = [
++    { el: artBg.querySelector('[data-layer="sky-hills"]'), depth: 0.16 },
++    { el: artBg.querySelector('[data-layer="shelter"]'), depth: 0.28 },
++    { el: artBg.querySelector('[data-layer="far-bank"]'), depth: 0.42 },
++    { el: artBg.querySelector('[data-layer="earth-ground"]'), depth: 0.55 },
++    { el: art.far, depth: 0.3 },
++    { el: art.mid, depth: 0.6 },
++  ].filter((x) => x.el);
++  const parallax = createParallax(stage, bgLayers, { maxShift: 5, reducedMotion: calm() });
++
++  const applyCalm = () => {
++    const c = calm();
++    root.setAttribute("data-calm", c ? "1" : "0");
++    root.setAttribute("data-comfort", isComfort() ? "1" : "0");
++    parallax.setReducedMotion(c);
++  };
+   const onMq = () => applyCalm();
+   if (mq && mq.addEventListener) mq.addEventListener("change", onMq);
++  const unsubComfort = ctx.comfort && typeof ctx.comfort.subscribe === "function" ? ctx.comfort.subscribe(applyCalm) : null;
+   const mo = win && win.MutationObserver ? new win.MutationObserver(applyCalm) : null;
+   if (mo) mo.observe(html, { attributes: true, attributeFilter: ["class"] });
+ 
+@@ -373,7 +307,9 @@ export function mount(el, ctx) {
+       dragStart = null;
+       for (const off of offs) off();
+       if (mq && mq.removeEventListener) mq.removeEventListener("change", onMq);
++      if (unsubComfort) unsubComfort();
+       if (mo) mo.disconnect();
++      parallax.dispose();
+       root.remove();
+     },
+   };
+diff --git a/tests/v2/kamma/art.test.mjs b/tests/v2/kamma/art.test.mjs
+new file mode 100644
+index 0000000..8925b27
+--- /dev/null
++++ b/tests/v2/kamma/art.test.mjs
+@@ -0,0 +1,39 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { backdropSvg, PEOPLE_X, tokenSpots, SVG_W, SVG_H } from "../../../runtime/stages/kamma.art.mjs";
++
++test("backdropSvg carries the four named aria-hidden cut-paper layers and no svg text", () => {
++  const svg = backdropSvg({ p: "kamma-test" });
++  assert.ok(svg.includes('class="kamma-bg"'), "backdrop svg class");
++  assert.ok(svg.includes('aria-hidden="true"'), "backdrop svg aria-hidden");
++  assert.ok(svg.includes('focusable="false"'), "backdrop svg not focusable");
++  for (const name of ["sky-hills", "shelter", "far-bank", "earth-ground"]) {
++    assert.ok(svg.includes(`data-layer="${name}"`), `layer ${name} present`);
++  }
++  assert.ok((svg.match(/aria-hidden="true"/g) || []).length >= 5, "svg root plus every layer is aria-hidden");
++  assert.ok(!svg.includes("<text"), "no svg text elements, so no svg text fills");
++  assert.ok(!/(halo|lotus|throne|temple|buddha|gold)/i.test(svg), "no forbidden motifs in the backdrop");
++  assert.ok(!svg.includes("http"), "no network references in the backdrop string");
++});
++
++test("people and card geometry is unchanged from the earlier inline art", () => {
++  assert.deepEqual({ ...PEOPLE_X }, { first: 48, second: 126, third: 204, fourth: 282 });
++  assert.equal(SVG_W, 320);
++  assert.equal(SVG_H, 240);
++  assert.equal(tokenSpots.length, 4);
++  // the first card still travels translate(-88px) to the front of the first person
++  assert.equal(tokenSpots[0].given.x - tokenSpots[0].home.x, -88);
++  assert.equal(tokenSpots[0].given.y, 170);
++  for (const spot of tokenSpots) {
++    assert.ok(spot.home.x >= 136 && spot.home.x <= 200 && spot.home.y >= 190 && spot.home.y <= 214, "card home stays on the tray");
++    assert.ok(spot.given.x >= 48 && spot.given.x <= 282, "card given spot stays in front of a person");
++  }
++});
++
++test("backdropSvg uses a unique id prefix (no collisions between mounted views)", () => {
++  const a = backdropSvg({ p: "one" });
++  const b = backdropSvg({ p: "two" });
++  assert.ok(a.includes('id="one-fiber"') && a.includes('url(#one-grain)'), "first prefix used");
++  assert.ok(b.includes('id="two-fiber"') && b.includes('url(#two-grain)'), "second prefix used");
++  assert.ok(!a.includes("two-fiber") && !b.includes("one-fiber"), "prefixes do not leak");
++});
+diff --git a/tests/v2/kamma/e2e.mjs b/tests/v2/kamma/e2e.mjs
+index 28b9ec0..219fa3f 100644
+--- a/tests/v2/kamma/e2e.mjs
++++ b/tests/v2/kamma/e2e.mjs
+@@ -527,6 +527,195 @@ try {
+     });
+     await ctx.close();
+   }
++
++  R.group("art-layers");
++  for (const width of [320, 1440]) {
++    const { ctx, page, errs } = await open(width, { touch: width < 1000 });
++    await R.T(`w${width}: D-4 paper-cut layers and clay/wood props present, aria-hidden, state unobstructed, no overflow`, async () => {
++      const bg = page.locator(".kamma-stage svg.kamma-bg");
++      eq(await bg.count(), 1, "backdrop svg present");
++      eq(await bg.getAttribute("aria-hidden"), "true", "backdrop svg aria-hidden");
++      eq(await bg.getAttribute("focusable"), "false", "backdrop svg focusable=false");
++      const bgBox = await bg.boundingBox();
++      ok(bgBox && bgBox.width > 100 && bgBox.height > 80, "backdrop svg has non-zero box");
++      const art = page.locator(".kamma-stage svg.kamma-art");
++      eq(await art.count(), 1, "stage art svg present");
++      eq((await art.getAttribute("aria-label") || "").includes("畫面是現代改編的示意圖"), true, "stage art labelled with the modern-adaptation stage label");
++      const layerCheck = await page.evaluate(() => {
++        const bgLayers = [...document.querySelectorAll(".kamma-stage svg.kamma-bg [data-layer]")];
++        const artLayers = [...document.querySelectorAll(".kamma-stage svg.kamma-art [data-layer]")];
++        const stageHtml = document.querySelector(".kamma-stage").innerHTML;
++        const stageBox = document.querySelector(".kamma-stage").getBoundingClientRect();
++        const visibleParts = ["[data-part='robe-first']", "[data-part='mat-second']", "[data-part='tray']", "[data-token='0']", "[data-part='ring-third']"]
++          .map((sel) => {
++            const n = document.querySelector(`.kamma-stage ${sel}`);
++            const r = n ? n.getBoundingClientRect() : null;
++            return { sel, ok: !!(r && r.width > 0 && r.height > 0 && r.right > stageBox.left && r.left < stageBox.right && r.bottom > stageBox.top && r.top < stageBox.bottom) };
++          });
++        const hiddenLayers = [...bgLayers, ...artLayers];
++        return {
++          bgNames: bgLayers.map((n) => n.dataset.layer),
++          bgHidden: bgLayers.every((n) => n.getAttribute("aria-hidden") === "true"),
++          artNames: artLayers.map((n) => n.dataset.layer),
++          artHidden: artLayers.every((n) => n.getAttribute("aria-hidden") === "true"),
++          interactiveInHidden: hiddenLayers.filter((n) => n.querySelector("button, a[href], [tabindex], [data-token], [data-drop]")).length,
++          paperPieces: document.querySelectorAll(".kamma-stage .paper-piece").length,
++          filters: document.querySelectorAll(".kamma-stage filter").length,
++          patterns: document.querySelectorAll(".kamma-stage pattern").length,
++          banned: /(halo|lotus|throne|temple|gold|buddha)/i.test(stageHtml),
++          svgTexts: document.querySelectorAll(".kamma-stage svg text").length,
++          visibleParts,
++        };
++      });
++      ok(layerCheck.bgNames.length >= 4, "expected >= 4 backdrop layers: " + layerCheck.bgNames.join(","));
++      for (const name of ["sky-hills", "shelter", "far-bank", "earth-ground"]) ok(layerCheck.bgNames.includes(name), "backdrop layer present: " + name);
++      ok(layerCheck.bgHidden, "every backdrop layer carries aria-hidden=true");
++      ok(layerCheck.artNames.length >= 2, "expected >= 2 stage art layers: " + layerCheck.artNames.join(","));
++      for (const name of ["far", "mid"]) ok(layerCheck.artNames.includes(name), "stage art layer present: " + name);
++      ok(layerCheck.artHidden, "every decorative art layer carries aria-hidden=true");
++      eq(layerCheck.interactiveInHidden, 0, "aria-hidden layers contain no interactive elements");
++      ok(layerCheck.paperPieces >= 12, "paper-piece elements present: " + layerCheck.paperPieces);
++      ok(layerCheck.filters >= 2 && layerCheck.patterns >= 2, "paperDefs filters and grain patterns present");
++      eq(layerCheck.banned, false, "no forbidden motifs in stage art");
++      eq(layerCheck.svgTexts, 0, "no svg text elements in the picture (icon-only art)");
++      for (const vp of layerCheck.visibleParts) ok(vp.ok, `state part visible: ${vp.sel}`);
++      await noOverflow(page, "layers");
++    });
++    await R.T(`w${width}: state still shows through the new layers (observe moves a card in front of the first person)`, async () => {
++      await press(page, "click", "observe-first");
++      eq(await attr(page, "data-front"), "first");
++      const t0 = await page.locator('[data-token="0"]').getAttribute("data-t");
++      ok(t0 && t0.includes("translate(-88"), "first card moved in front of the first person through the new layers: " + t0);
++      ok(await page.locator('[data-case-block="first"]').isVisible(), "first block visible after observing through the new layers");
++      await noOverflow(page, "layers-state");
++    });
++    await R.T(`w${width}: zero console errors in art-layers`, async () => { eq(errs.length, 0, errs.join(" | ")); });
++    await ctx.close();
++  }
++
++  R.group("art-parallax-reduced");
++  {
++    const { ctx, page, errs } = await open(390, { touch: true, reducedMotion: "reduce" });
++    await R.T("reduced motion: backdrop present, parallax transforms stay null after a pointer sweep, no overflow", async () => {
++      eq(await page.locator(".kamma-stage svg.kamma-bg").count(), 1, "backdrop svg present under reduced motion");
++      eq(await attr(page, "data-calm"), "1", "calm flagged under reduced motion");
++      const box = await page.locator(".kamma-stage").boundingBox();
++      await page.mouse.move(box.x + 4, box.y + box.height / 2, { steps: 6 });
++      await page.mouse.move(box.x + box.width - 4, box.y + box.height / 2, { steps: 6 });
++      const t = await page.evaluate(() => ({
++        far: (document.querySelector('.kamma-stage svg.kamma-art [data-layer="far"]') || {}).getAttribute?.("transform") ?? null,
++        mid: (document.querySelector('.kamma-stage svg.kamma-art [data-layer="mid"]') || {}).getAttribute?.("transform") ?? null,
++        shelter: (document.querySelector('.kamma-stage svg.kamma-bg [data-layer="shelter"]') || {}).getAttribute?.("transform") ?? null,
++      }));
++      eq(t.far, null, "far parallax off"); eq(t.mid, null, "mid parallax off"); eq(t.shelter, null, "backdrop shelter parallax off");
++      await noOverflow(page, "reduced-layers");
++    });
++    await R.T("zero console errors in art-parallax-reduced", async () => { eq(errs.length, 0, errs.join(" | ")); });
++    await ctx.close();
++  }
++
++  R.group("art-parallax");
++  {
++    const { ctx, page, errs } = await open(1440, { touch: false });
++    await R.T("normal motion: pointer sweep parallaxes the mid layer and the backdrop shelter layer", async () => {
++      await page.locator(".kamma-stage").scrollIntoViewIfNeeded();
++      const box = await page.locator(".kamma-stage").boundingBox();
++      await page.mouse.move(box.x + 2, box.y + box.height / 2, { steps: 4 });
++      await page.waitForFunction(() => { const m = document.querySelector('.kamma-stage svg.kamma-art [data-layer="mid"]'); return m && (m.getAttribute("transform") || "").startsWith("translate(-"); });
++      const t = await page.evaluate(() => document.querySelector('.kamma-stage svg.kamma-bg [data-layer="shelter"]').getAttribute("transform"));
++      ok(t && t.startsWith("translate(-"), "backdrop shelter layer moved: " + t);
++      await noOverflow(page, "parallax");
++    });
++    await R.T("zero console errors in art-parallax", async () => { eq(errs.length, 0, errs.join(" | ")); });
++    await ctx.close();
++  }
++
++  R.group("theme-contrast");
++  for (const width of [320, 1440]) {
++    const { ctx, page, errs } = await open(width, { touch: false });
++    await page.evaluate(() => new Promise((res, rej) => {
++      const l = document.createElement("link");
++      l.rel = "stylesheet";
++      l.href = "/runtime/ui/v2.css";
++      l.onload = res;
++      l.onerror = () => rej(new Error("failed to load /runtime/ui/v2.css"));
++      document.head.appendChild(l);
++    }));
++    const checkContrast = () => page.evaluate(() => {
++      const parseRgb = (str) => {
++        const m = String(str).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
++        return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])] : null;
++      };
++      const blend = (fg, bg) => [
++        fg[0] * fg[3] + bg[0] * (1 - fg[3]),
++        fg[1] * fg[3] + bg[1] * (1 - fg[3]),
++        fg[2] * fg[3] + bg[2] * (1 - fg[3]),
++        1,
++      ];
++      const effectiveBg = (el) => {
++        const chain = [];
++        for (let cur = el; cur; cur = cur.parentElement) chain.push(cur);
++        let acc = [255, 255, 255, 1];
++        for (let i = chain.length - 1; i >= 0; i--) {
++          const c = parseRgb(getComputedStyle(chain[i]).backgroundColor);
++          if (c && c[3] > 0) acc = c[3] >= 1 ? c : blend(c, acc);
++        }
++        return acc;
++      };
++      const lum = ([r, g, b]) => {
++        const f = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
++        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
++      };
++      const ratio = (c1, c2) => {
++        const l1 = lum(c1), l2 = lum(c2);
++        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
++      };
++      const bad = [];
++      for (const n of document.querySelectorAll(".kamma *")) {
++        if (n.closest("svg, style, [hidden]")) continue;
++        const own = [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
++        if (!own) continue;
++        const cs = getComputedStyle(n);
++        if (cs.display === "none" || cs.visibility === "hidden") continue;
++        const fg = parseRgb(cs.color);
++        const bg = effectiveBg(n);
++        if (!fg || !bg) continue;
++        const cr = ratio(fg[3] < 1 ? blend(fg, bg) : fg, bg);
++        if (cr < 4.5) bad.push(`${n.tagName}.${n.className} ${cr.toFixed(2)}:1 "${n.textContent.trim().slice(0, 12)}"`);
++      }
++      // SVG text (there is none in the icon-only art): measure its rendered fill against the same backdrop.
++      for (const n of document.querySelectorAll(".kamma svg text")) {
++        const cs = getComputedStyle(n);
++        const fg = parseRgb(cs.fill) || parseRgb(cs.color);
++        const bg = effectiveBg(n);
++        if (!fg || !bg || !n.textContent.trim()) continue;
++        const cr = ratio(fg[3] < 1 ? blend(fg, bg) : fg, bg);
++        if (cr < 4.5) bad.push(`SVGTEXT ${cr.toFixed(2)}:1 "${n.textContent.trim().slice(0, 12)}"`);
++      }
++      return bad;
++    });
++    for (const theme of ["light", "dark"]) {
++      await R.T(`w${width} ${theme}: all text pairs >= 4.5:1 across states and no horizontal overflow`, async () => {
++        await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
++        eq(await page.evaluate(() => document.querySelectorAll(".kamma svg text").length), 0, "no svg text elements (icon-only art, so no svg text fills to contrast)");
++        await press(page, "click", "reset");
++        let bad = await checkContrast();
++        eq(bad.length, 0, `${theme} start contrast: ${JSON.stringify(bad)}`);
++        await noOverflow(page, `${theme}-start-${width}`);
++        await press(page, "click", "observe-first");
++        bad = await checkContrast();
++        eq(bad.length, 0, `${theme} first contrast: ${JSON.stringify(bad)}`);
++        await press(page, "click", "observe-second");
++        await press(page, "click", "observe-third");
++        await press(page, "click", "observe-fourth");
++        bad = await checkContrast();
++        eq(bad.length, 0, `${theme} all/closing contrast: ${JSON.stringify(bad)}`);
++        await noOverflow(page, `${theme}-closing-${width}`);
++      });
++    }
++    await R.T(`w${width}: zero console errors in theme-contrast`, async () => { eq(errs.length, 0, errs.join(" | ")); });
++    await ctx.close();
++  }
+ } finally {
+   await browser.close();
+   await srv.close();
