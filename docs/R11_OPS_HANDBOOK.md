@@ -23,7 +23,7 @@
 | Muse（OpenCode） | 標準場景施工（D-4 美術、e2e 圖層檢查、審查紀錄） | 改 `scripts/data/*`、`scripts/build-v2.mjs`、刪斷言 |
 | Antigravity（AGY） | 複雜缺陷根因、Muse 三次失敗後的中央診斷、獨立內容忠實度／互動／對比稽核、高品質美術 | 與 Muse 同時寫同一路徑 |
 
-## 2. 監督迴圈（`content/ops/r11/r11d.sh` v2.2.1）
+## 2. 監督迴圈（`content/ops/r11/r11d.sh` v2.2.2）
 
 監督程式本身不呼叫任何模型。
 
@@ -66,6 +66,7 @@
    - 基礎設施 job（install／setup／fonts／cache／checkout 步驟失敗，或測試前取消／逾時）：同 SHA 單 job 重跑，最多 2 次；**不派 Muse**。重試用盡升級 minor。
    - 產品 job（測試步驟失敗）：原始日誌 gzip 保存於 `content/ops/r11/ci-logs/<sha8>/`；以 `##[group]` 段落把 FAIL 行歸屬到場景，每場景開 Muse 修正票（同場景上限 3 輪），票文引用原 FAIL 行並**禁止刪除或弱化 hit-test（elementFromPoint）與真實滑鼠拖曳斷言**。
    - **歸屬修正（v2.2.1）**：日誌目錄 `muse/ci-<sha7>/` 先建立；縮排的 `  FAIL` 行（如 elephant）同樣歸屬。bf175d39 的 MAJOR 因舊版兩個缺陷誤判「無可歸屬 FAIL」，原始日誌保留於 `ci-logs/bf175d39/`。
+- 「延後停機（v2.2.2）」：`ci()`發現無法歸屬的產品失敗時只設`CI_HALT`，待`cycle_close`完成ready歸檔、AGY稽核及新週期後才停機；bf175d39因舊順序在推送後中斷，記帳已由Opus手動補完（quest→ready/done/bf175d39）。
    - 只有無法歸屬場景的失敗或超過 3 輪才停機喚醒裁決者。
    - **持久化不等待 CI**：`ops_commit` 只提交 `content/ops/r11/`＋本手冊，不等 CI，紅燈不阻斷。
 7. **稽核閉環**：整合後自動為新美術場景排 AGY 稽核。稽核檔中的 `FIX <scene>: …` 行自動變成 Muse 修正票，同場景最多 3 輪，之後排 AGY 診斷。不喚醒裁決者。

@@ -120,3 +120,5 @@ CI green on 3324d1db84f42590008780494b4c7d6e987bdfae (exact nine product QA jobs
 CI product failures on bf175d3: -> Muse tickets a00-cibf175d3
 - ops halt receipt: CI red on bf175d39: product failure not attributable to a scene or scene cap exc eda1639
 - ops v2.2.1: review-only AGY checks (#66 empty_diff root cause); CI triage log dir + indented FAIL attribution (bf175d39 false MAJOR) 87a25df
+- ops halt receipt: cycle base 3324d1db84f42590008780494b4c7d6e987bdfae is not wt-int2 HEAD 87a25df9 d2d75ae
+2026-12-11T00:09:06Z manual: halted cycle_close bookkeeping for bf175d39 completed by Opus (m-ciefd2762quest -> ready/done/bf175d39; new epoch on d2d75ae5); quest audit already queued as audit-ad835192

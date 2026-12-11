@@ -97,7 +97,7 @@ ci(){ sha=$1; n=0; u=0 # 0 green (exact 9/9); 1 red (infra exhausted -> minor; p
     fids=$(grep -oE ' [0-9]+:' <<<"${out#CI_RED $sha }" | tr -d ' :' | tr '\n' ' ')
     cls=$(ci_classify $sha "$fids"); unk=$(awk '$1=="unknown"{print $2}' <<<"$cls"); inf=$(awk '$1=="infra"{print $2}' <<<"$cls"); prod=$(awk '$1=="product"{print $2}' <<<"$cls")
     [ -z "$inf$prod" ] && { esc "CI red on ${sha:0:8} but the failed jobs could not be read (${fids:-none}${unk:+, unreadable $unk}): UNKNOWN"; return 2; }
-    [ -n "$prod" ] && { ci_product $sha $2 "$prod" || halt "CI red on ${sha:0:8}: product failure not attributable to a scene or scene cap exceeded (see r11d.escalate)"; }
+    [ -n "$prod" ] && { ci_product $sha $2 "$prod" || CI_HALT="CI red on ${sha:0:8}: product failure not attributable to a scene or scene cap exceeded (see r11d.escalate)"; }  # v2.2.1: deferred so cycle_close finishes its bookkeeping first
     if [ -n "$inf" ] && [ $n -lt $CI_RETRY ]; then n=$((n+1))
       for j in $inf; do gh api -X POST $R/actions/jobs/$j/rerun >/dev/null 2>&1 && log "CI infra job $j re-run ($n/$CI_RETRY) on ${sha:0:8}" || esc "CI infra job $j re-run request failed"; done
       echo "CI infra job rerun $n/$CI_RETRY on $sha (jobs $(echo $inf))" >> CHECKPOINT.md; continue; fi
@@ -294,7 +294,7 @@ cycle_close(){ ls ready/*.diff >/dev/null 2>&1 || return 0; wt=wt-cyc; B=$(cat c
     art="$art $(meta $m scenes)"; mv $p $m ready/done/${SHA:0:8}/; done
   [ "$CIRC" = 0 ] && agy_ci_release $SHA
   art=$(tr ' ' '\n' <<<"$art" | sort -u | grep . | tr '\n' ' '); [ -n "$art" ] && agy_audit $SHA "$art"
-  dropwt $wt; new_epoch; }
+  dropwt $wt; new_epoch; [ -n "$CI_HALT" ] && { h=$CI_HALT; CI_HALT=; halt "$h"; }; }
 hold(){ # AGY delivery that no longer applies: keep it (never discard), comment, retry next epoch; 2 holds -> stays held + minor
   m=${1%.diff}.meta; mkdir -p ready/held; h=$(( $(meta $m held 2>/dev/null || echo 0) + 0 + 1 )); sed -i '/^held=/d' $m; echo "held=$h" >> $m
   mv $1 $m ready/held/; n=$(meta ready/held/$(basename $m) id)
@@ -352,7 +352,7 @@ summary(){ f=logs/summary-$(date -u +%Y%m%dT%H%MZ).md; since=$(date -u -d '-2 ho
 [ "$2" = ops-commit ] && { ops_commit "${3:-manual}"; exit $?; }
 [ "$2" = summary ] && { summary; exit 0; }
 [ "$2" = muse-finish ] && { muse_finish $3; exit 0; }   # stage an already-run queue without re-dispatching Muse
-[ "$2" = ci ] && { ci $3 ci-${3:0:7}; r=$?; ops_commit "CI triage ${3:0:7}"; exit $r; }
+[ "$2" = ci ] && { ci $3 ci-${3:0:7}; r=$?; [ -n "$CI_HALT" ] && esc "$CI_HALT"; ops_commit "CI triage ${3:0:7}"; exit $r; }
 [ -f r11d.pid ] && kill -0 $(cat r11d.pid) 2>/dev/null && { echo "already running"; exit 1; }
 echo $$ > r11d.pid; rm -f r11d.halt
 [ -s cycle/base ] || new_epoch
